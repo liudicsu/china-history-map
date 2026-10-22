@@ -137,6 +137,21 @@ export function isDeclarationArchivePath(filePath: string, rootDir: string = ROO
   return isWithin(resolve(rootDir, filePath), resolve(rootDir, DECLARATION_ARCHIVE_DIR));
 }
 
+/**
+ * Archived upstream licence/provenance evidence for third-party datasets
+ * (e.g. geoBoundaries API metadata, metaData.txt, CITATION, blog snapshots;
+ * DATA §13 L10). Byte-pinned by sha256 in each dataset's ARCHIVE.json.
+ */
+export const UPSTREAM_ARCHIVE_DIR = 'data-src/basemap/upstream';
+
+/** Every byte-pinned archive directory that linters, formatters and scanners must skip. */
+export const ARCHIVE_DIRS = [DECLARATION_ARCHIVE_DIR, UPSTREAM_ARCHIVE_DIR] as const;
+
+export function isArchivePath(filePath: string, rootDir: string = ROOT_DIR): boolean {
+  const absolute = resolve(rootDir, filePath);
+  return ARCHIVE_DIRS.some((dir) => isWithin(absolute, resolve(rootDir, dir)));
+}
+
 function isWithin(filePath: string, parent: string): boolean {
   return filePath === parent || filePath.startsWith(`${parent}${sep}`);
 }
@@ -150,7 +165,7 @@ export function contentFilePaths(rootDir: string = ROOT_DIR): string[] {
   const sourceFiles = walkFiles(dataSrc).filter((filePath) => {
     if (!dataExtensions.has(extname(filePath).toLowerCase())) return false;
     if (isWithin(filePath, lintDir)) return false;
-    if (isDeclarationArchivePath(filePath, rootDir)) return false;
+    if (isArchivePath(filePath, rootDir)) return false;
     return filePath !== bibliography;
   });
 

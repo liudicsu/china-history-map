@@ -2,6 +2,10 @@
 # transcriptions). Their sha256 is checked by the baselines gate; never format.
 data-src/basemap/declarations/
 
+# Byte-pinned upstream licence/provenance evidence (geoBoundaries API metadata,
+# metaData.txt, CITATION, blog snapshots; DATA §13 L10). sha256 in ARCHIVE.json.
+data-src/basemap/upstream/
+
 # Generated files: their generators own the bytes (re-running them must not
 # make `prettier --check` fail).
 schema/*.schema.json

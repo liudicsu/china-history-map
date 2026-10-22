@@ -10,10 +10,18 @@
 | --- | --- |
 | `core` | CC-BY-NC-4.0 |
 | `admin` | CC-BY-NC-SA-4.0 |
-| `eras` | CC-BY-SA-3.0 |
+| `eras` | CC-BY-SA-4.0 |
 | `osm` | ODbL-1.0 |
 | `econ-sa` | CC-BY-SA-4.0 |
 | `econ-nc` | CC-BY-NC-SA-4.0 |
+| `dem` | LicenseRef-Copernicus-DEM |
+
+## 必须显示的署名 / Required attribution
+
+以下数据集只要在地图或页面上显示，就必须同时显示其全部署名行（地图右下角署名控件按可见图层取用，`src/lib/attribution.ts`；来源登记 `scripts/validate/datasets.json`）。
+
+- `geoboundaries-chn-adm2`：geoBoundaries (CC BY 4.0, Runfola et al. 2020)；原始数据：国家测绘地理信息局 1:400 万基础地理数据
+- `naturalearth`：Natural Earth（公有领域，v5.1.1）
 
 ## `core` — CC-BY-NC-4.0
 
@@ -23,7 +31,7 @@
 
 （尚无数据）
 
-## `eras` — CC-BY-SA-3.0
+## `eras` — CC-BY-SA-4.0
 
 （尚无数据）
 
@@ -36,5 +44,9 @@
 （尚无数据）
 
 ## `econ-nc` — CC-BY-NC-SA-4.0
+
+（尚无数据）
+
+## `dem` — LicenseRef-Copernicus-DEM
 
 （尚无数据）
