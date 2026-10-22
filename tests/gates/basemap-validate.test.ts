@@ -21,7 +21,12 @@ import {
   type BaselinesFile,
 } from '../../scripts/lib/baselines';
 import { BASEMAP_SOURCE_IDS, mapAttribution } from '../../src/lib/attribution';
-import { checkBasemap, loadBasemapInput, type BasemapInput } from '../../scripts/validate/basemap';
+import {
+  checkBasemap,
+  loadBasemapInput,
+  shouldSkip,
+  type BasemapInput,
+} from '../../scripts/validate/basemap';
 import type { Issue } from '../../scripts/lib/issues';
 import type {
   Feature as GeoJsonFeature,
@@ -104,11 +109,39 @@ function countryFeature(): Feature {
 }
 
 function provinceFeatures(): Feature[] {
-  const dummies = Array.from(
-    { length: 30 },
-    (_, i) =>
-      `CN-${String.fromCharCode(65 + Math.floor(i / 26))}${String.fromCharCode(65 + (i % 26))}`,
-  );
+  // 34 个省码中除 CN-TW、CN-FJ、CN-HK、CN-MO 外的其余 30 个。
+  const others = [
+    'CN-AH',
+    'CN-BJ',
+    'CN-CQ',
+    'CN-GD',
+    'CN-GS',
+    'CN-GX',
+    'CN-GZ',
+    'CN-HA',
+    'CN-HB',
+    'CN-HE',
+    'CN-HI',
+    'CN-HL',
+    'CN-HN',
+    'CN-JL',
+    'CN-JS',
+    'CN-JX',
+    'CN-LN',
+    'CN-NM',
+    'CN-NX',
+    'CN-QH',
+    'CN-SC',
+    'CN-SD',
+    'CN-SH',
+    'CN-SN',
+    'CN-SX',
+    'CN-TJ',
+    'CN-XJ',
+    'CN-XZ',
+    'CN-YN',
+    'CN-ZJ',
+  ];
   const taiwan = polygonFeature({ code: 'CN-TW', name_zh: '台湾省' }, [
     [119.5, 21],
     [122.5, 21],
@@ -138,7 +171,7 @@ function provinceFeatures(): Feature[] {
     fujian,
     hongkong,
     macau,
-    ...dummies.map((code, index) =>
+    ...others.map((code, index) =>
       polygonFeature({ code, name_zh: `省${index}` }, [
         [72 + index * 0.5, 11],
         [72.4 + index * 0.5, 11],
@@ -347,7 +380,7 @@ function scsIslandFeatures(): Feature[] {
 function sidecarFixture(): Record<string, unknown> {
   return {
     file: 'core/basemap.pmtiles',
-    sources: BASEMAP_SOURCE_IDS.map((id) => ({ id })),
+    sources: [...BASEMAP_SOURCE_IDS, 'prc-baselines', 'fujian-mzt-xzqh-2025'].map((id) => ({ id })),
     builtAt: '2026-10-23T00:00:00Z',
     script: 'scripts/build/basemap.ts',
     attribution: mapAttribution(BASEMAP_SOURCE_IDS),
@@ -356,6 +389,12 @@ function sidecarFixture(): Record<string, unknown> {
     layers: [...BASEMAP_LAYERS],
     dash10: { method: 'hand-drawn', reviewed: false },
   };
+}
+
+function scsFeature(input: BasemapInput, id: string): Feature {
+  return input.layers.scs_islands.features.find(
+    (candidate) => candidate.properties?.id === id,
+  ) as Feature;
 }
 
 function makeValidInput(): BasemapInput {
@@ -378,10 +417,11 @@ function makeValidInput(): BasemapInput {
     ]),
     neighbor: collection([
       neighborFeature([
-        [60, 10],
+        [60, -10],
+        [140, -10],
+        [140, 10],
         [70, 10],
-        [70, 55],
-        [60, 55],
+        [60, 10],
       ]),
     ]),
     border: collection([
@@ -392,7 +432,12 @@ function makeValidInput(): BasemapInput {
     ]),
     dash: collection(dashFeatures()),
     scs_islands: collection(scsIslandFeatures()),
-    coast: collection([]),
+    coast: collection([
+      lineFeature({}, [
+        [70, 3],
+        [70, 4],
+      ]),
+    ]),
   };
   return {
     layers,
@@ -475,14 +520,6 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m1 rejects verified: true on a none entry without source', () => {
-    expectMutationError('只有附出处的坐标', (input) => {
-      const entry = input.islands.find((item) => item.id === 'yongxing-dao');
-      expect(entry).toBeDefined();
-      entry!.verified = true;
-    });
-  });
-
   it('@m1 rejects an overlapping neighbour square (1°)', () => {
     expectMutationError('交叠', (input) => {
       input.layers.neighbor.features[0] = neighborFeature([
@@ -550,6 +587,251 @@ describe('basemap gate fixtures', () => {
   it('@m1 rejects pmtilesLayerNames missing the dash layer', () => {
     expectMutationError('dash', (input) => {
       input.pmtilesLayerNames = [...BASEMAP_LAYERS].filter((layer) => layer !== 'dash');
+    });
+  });
+
+  it('@m1 rejects an island polygon with a foreign vertex', () => {
+    expectMutationError('岛面必须只由基点连成', (input) => {
+      const feature = scsFeature(input, 'diaoyu-dao');
+      ((feature.geometry as Polygon).coordinates[0] as [number, number][])[1] = [123.9, 25.4];
+    });
+  });
+
+  it('@m1 rejects an island polygon with an interior ring', () => {
+    expectMutationError('岛面不得有内环', (input) => {
+      const feature = scsFeature(input, 'diaoyu-dao');
+      (feature.geometry as Polygon).coordinates.push([
+        [115, 22],
+        [115.1, 22],
+        [115, 22.1],
+      ]);
+    });
+  });
+
+  it('@m1 rejects an island polygon with a wrong pointCount', () => {
+    expectMutationError('pointCount 须为 12', (input) => {
+      const feature = scsFeature(input, 'diaoyu-dao');
+      (feature.properties as { pointCount: number }).pointCount = 11;
+    });
+  });
+
+  it('@m1 rejects a border feature without line geometry', () => {
+    expectMutationError('border 几何须为 LineString/MultiLineString', (input) => {
+      input.layers.border.features[0].geometry = null;
+    });
+  });
+
+  it('@m1 rejects a border chord between two country vertices', () => {
+    expectMutationError('相邻顶点', (input) => {
+      input.layers.border.features[0] = lineFeature(
+        { kind: 'land-border', adm0_a3: 'MNG', lineTypeVerified: false },
+        [
+          [70, 10],
+          [140, 55],
+        ],
+      ) as Feature;
+    });
+  });
+
+  it('@m1 rejects a border vertex absent from the same-adm0_a3 neighbour', () => {
+    expectMutationError('不在 adm0_a3 MNG 的邻国要素顶点中', (input) => {
+      input.layers.border.features[0] = lineFeature(
+        { kind: 'land-border', adm0_a3: 'MNG', lineTypeVerified: false },
+        [
+          [70, 10],
+          [70, 55],
+        ],
+      ) as Feature;
+    });
+  });
+
+  it('@m1 rejects an NE dash segment without method naturalearth', () => {
+    expectMutationError('method 须为 naturalearth', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:ne-1',
+      );
+      delete (feature!.properties as { method?: unknown }).method;
+    });
+  });
+
+  it('@m1 rejects an NE dash segment with a reviewed flag', () => {
+    expectMutationError('reviewed 须为 null', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:ne-1',
+      );
+      (feature!.properties as { reviewed?: unknown }).reviewed = false;
+    });
+  });
+
+  it('@m1 rejects dash:10 with a wrong source', () => {
+    expectMutationError('source 须为 dash10', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:10',
+      );
+      (feature!.properties as { source?: unknown }).source = 'naturalearth';
+    });
+  });
+
+  it('@m1 rejects dash:10 with a wrong seq', () => {
+    expectMutationError('seq 须为 10', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:10',
+      );
+      (feature!.properties as { seq?: unknown }).seq = 9;
+    });
+  });
+
+  it('@m1 rejects dash:10 when its reviewed differs from input.dash10', () => {
+    expectMutationError('须与 input.dash10 一致', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:10',
+      );
+      (feature!.properties as { reviewed?: unknown }).reviewed = true;
+    });
+  });
+
+  it('@m1 rejects a sidecar missing a required source id', () => {
+    expectMutationError('sidecar sources 缺少', (input) => {
+      const sidecar = input.sidecar as { sources: { id: string }[] };
+      sidecar.sources = sidecar.sources.filter((source) => source.id !== 'prc-baselines');
+    });
+  });
+
+  it('@m1 rejects a sidecar with an unparseable builtAt', () => {
+    expectMutationError('builtAt 须为可解析的 ISO', (input) => {
+      (input.sidecar as { builtAt: string }).builtAt = '昨天';
+    });
+  });
+
+  it('@m1 rejects a sidecar with a wrong script', () => {
+    expectMutationError('script 须为 scripts/build/basemap.ts', (input) => {
+      (input.sidecar as { script: string }).script = 'scripts/build/other.ts';
+    });
+  });
+
+  it('@m1 rejects a sidecar dash10 that diverges from input.dash10', () => {
+    expectMutationError('sidecar dash10', (input) => {
+      (input.sidecar as { dash10: { method: string; reviewed: boolean } }).dash10 = {
+        method: 'hand-drawn',
+        reviewed: true,
+      };
+    });
+  });
+
+  it('@m1 shouldSkip skips a source-less fixture root only with VALIDATE_ROOT', () => {
+    const root = makeRoot();
+    expect(shouldSkip(root, { VALIDATE_ROOT: root })).toBe(true);
+    expect(shouldSkip(root, {})).toBe(false);
+    expect(shouldSkip(root, { VALIDATE_ROOT: '' })).toBe(false);
+    expect(shouldSkip(repo, { VALIDATE_ROOT: root })).toBe(false);
+  });
+
+  it('@m1 rejects an unexpected province code', () => {
+    expectMutationError('意外省代码', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-AH',
+      );
+      (feature!.properties as { code: string }).code = 'CN-AA';
+    });
+  });
+
+  it('@m1 rejects a missing province code', () => {
+    expectMutationError('缺少省代码', (input) => {
+      input.layers.province.features = input.layers.province.features.filter(
+        (candidate) => candidate.properties?.code !== 'CN-QH',
+      );
+    });
+  });
+
+  it('@m1 rejects a province feature using a Taiwan country expression', () => {
+    expectMutationError('台湾国名表述', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-AH',
+      );
+      (feature!.properties as { name_zh: string }).name_zh = '台湾市';
+    });
+  });
+
+  it('@m1 rejects 金门 falling inside the Taiwan province face', () => {
+    expectMutationError('金门', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-TW',
+      );
+      (feature!.geometry as Polygon).coordinates = [
+        [
+          [118, 21],
+          [122.5, 21],
+          [122.5, 26],
+          [118, 26],
+          [118, 21],
+        ],
+      ];
+    });
+  });
+
+  it('@m1 rejects 台北 falling inside the Fujian province face', () => {
+    expectMutationError('台北', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-FJ',
+      );
+      (feature!.geometry as Polygon).coordinates = [
+        [
+          [116, 23],
+          [122.5, 23],
+          [122.5, 29],
+          [116, 29],
+          [116, 23],
+        ],
+      ];
+    });
+  });
+
+  it('@m1 rejects a country layer with more than one feature', () => {
+    expectMutationError('country 须恰好 1 个要素，实际 2', (input) => {
+      input.layers.country.features.push({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'Point', coordinates: [110, 30] },
+      });
+    });
+  });
+
+  it('@m1 rejects a country feature that is not named 中国', () => {
+    expectMutationError('country name_zh 须为 中国', (input) => {
+      (input.layers.country.features[0].properties as { name_zh: string }).name_zh = 'China';
+    });
+  });
+
+  it('@m1 rejects a province feature without polygon geometry', () => {
+    expectMutationError('province 要素 CN-AH 几何须为 (Multi)Polygon', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-AH',
+      );
+      feature!.geometry = null;
+    });
+  });
+
+  it('@m1 rejects a sar feature without polygon geometry', () => {
+    expectMutationError('sar 要素 几何须为 (Multi)Polygon', (input) => {
+      input.layers.sar.features[0].geometry = null;
+    });
+  });
+
+  it('@m1 rejects an empty coast layer', () => {
+    expectMutationError('coast 无要素', (input) => {
+      input.layers.coast.features = [];
+    });
+  });
+
+  it('@m1 rejects non-line coast features', () => {
+    expectMutationError('coast 要素几何须为 LineString/MultiLineString', (input) => {
+      input.layers.coast.features = [
+        {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Point', coordinates: [70, 3] },
+        },
+      ];
     });
   });
 

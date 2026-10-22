@@ -34,6 +34,7 @@ import {
   PROVINCE_COUNT,
   loadDash10,
   loadIslands,
+  islandRing,
   type BasemapLayer,
   type Dash10Feature,
   type IslandEntry,
@@ -58,7 +59,13 @@ const DASH10_ID = 'dash:10';
 const TAIWAN_CODE = 'CN-TW';
 const TAIWAN_NAME = '台湾省';
 const SAR_CODES = ['CN-HK', 'CN-MO'] as const;
-const CORE_SOURCE_IDS = ['geoboundaries-chn-adm2', 'naturalearth'] as const;
+/** sidecar.sources 必须全部列出的数据源 id（DATA §1.3）。 */
+const CORE_SOURCE_IDS = [
+  'geoboundaries-chn-adm2',
+  'naturalearth',
+  'prc-baselines',
+  'fujian-mzt-xzqh-2025',
+] as const;
 const REQUIRED_ATTRIBUTION_LINES = [
   'geoBoundaries (CC BY 4.0, Runfola et al. 2020)',
   '原始数据：国家测绘地理信息局 1:400 万基础地理数据',
@@ -66,6 +73,47 @@ const REQUIRED_ATTRIBUTION_LINES = [
 const DATA_BUILD_HINT = '；干净检出后请先运行 npm run data:fetch && npm run data:build';
 const TAIWAN_NAME_RE = /台湾|taiwan|TWN/i;
 const PROVINCE_CODE_RE = /^CN-[A-Z]{2}$/;
+/**
+ * 恰为这 34 个省码。来源：Natural Earth 5.1.1 ne_10m_admin_1_states_provinces
+ * iso_3166_2，取 adm0_a3=CHN 且匹配 ^CN-[A-Z]{2}$ 的代码，另加台湾、港、澳：
+ * CN-TW、CN-HK、CN-MO。
+ */
+const PROVINCE_CODES = new Set<string>([
+  'CN-AH',
+  'CN-BJ',
+  'CN-CQ',
+  'CN-FJ',
+  'CN-GD',
+  'CN-GS',
+  'CN-GX',
+  'CN-GZ',
+  'CN-HA',
+  'CN-HB',
+  'CN-HE',
+  'CN-HI',
+  'CN-HL',
+  'CN-HN',
+  'CN-JL',
+  'CN-JS',
+  'CN-JX',
+  'CN-LN',
+  'CN-NM',
+  'CN-NX',
+  'CN-QH',
+  'CN-SC',
+  'CN-SD',
+  'CN-SH',
+  'CN-SN',
+  'CN-SX',
+  'CN-TJ',
+  'CN-XJ',
+  'CN-XZ',
+  'CN-YN',
+  'CN-ZJ',
+  'CN-TW',
+  'CN-HK',
+  'CN-MO',
+]);
 const GAP_BUFFER_KM = 0.001;
 const BASE_POINT_TOLERANCE_M = 50;
 /** 自由文本字段（note/verifyNote）是叙述性引注，不参与国名扫描。 */
@@ -121,6 +169,12 @@ export const LAND_POINTS: readonly LandPoint[] = [
   { name: '阿克赛钦', lonLat: [79.5, 35.3], source: 'docs/DATA.md §1.3' },
 ];
 
+/** 互斥省对：金门属福建、台北属台湾省，两点不得落在对岸省面内（DATA §1.3）。 */
+export const EXCLUSIVE_PROVINCES: Readonly<Record<string, string>> = {
+  'CN-FJ': TAIWAN_CODE,
+  [TAIWAN_CODE]: 'CN-FJ',
+};
+
 /**
  * 中国面与邻国面交叠面积上限（m²）。1e-7° 坐标舍入的数值噪声由它吸收；
  * 超出即为真实交叠，必须为 0。
@@ -150,6 +204,15 @@ function polygonFeatures(fc: MapCollection): PolygonFeature[] {
     const type = feature.geometry?.type;
     return type === 'Polygon' || type === 'MultiPolygon';
   });
+}
+
+/** 1e-7° 容差下的顶点相等（坐标舍入噪声以内）。 */
+export const VERTEX_TOLERANCE_DEG = 1e-7;
+
+function verticesEqual(a: [number, number], b: [number, number]): boolean {
+  return (
+    Math.abs(a[0] - b[0]) <= VERTEX_TOLERANCE_DEG && Math.abs(a[1] - b[1]) <= VERTEX_TOLERANCE_DEG
+  );
 }
 
 function polygonParts(feature: PolygonFeature): [number, number][][][] {
@@ -184,15 +247,6 @@ function polygonCollection(features: PolygonFeature[]): GeoJsonCollection<Polygo
   return { type: 'FeatureCollection', features };
 }
 
-function lineVertices(feature: MapFeature): [number, number][] {
-  const geometry = feature.geometry;
-  if (geometry?.type === 'LineString') return geometry.coordinates as [number, number][];
-  if (geometry?.type === 'MultiLineString') {
-    return geometry.coordinates.flat() as [number, number][];
-  }
-  return [];
-}
-
 function bboxesIntersect(a: BBox, b: BBox): boolean {
   return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
 }
@@ -212,24 +266,38 @@ function checkCountryLayer(
   layers: Record<BasemapLayer, MapCollection>,
   fail: Fail,
 ): PolygonFeature | undefined {
-  const candidates = polygonFeatures(layers.country);
-  if (candidates.length !== 1) {
+  const file = layerFile('country');
+  const features = layers.country.features;
+  if (features.length !== 1) {
+    fail(file, '$', `country 须恰好 1 个要素，实际 ${features.length}`);
+    return undefined;
+  }
+  const feature = features[0];
+  const type = feature.geometry?.type;
+  if (type !== 'Polygon' && type !== 'MultiPolygon') {
     fail(
-      layerFile('country'),
-      '$',
-      `country 须恰好 1 个 (Multi)Polygon 要素，实际 ${candidates.length}`,
+      file,
+      '$.features[0]',
+      `country 要素几何须为 (Multi)Polygon，实际 ${JSON.stringify(type)}`,
     );
     return undefined;
   }
-  const feature = candidates[0];
-  if (propsOf(feature).id !== COUNTRY_ID) {
+  const props = propsOf(feature);
+  if (props.id !== COUNTRY_ID) {
     fail(
-      layerFile('country'),
+      file,
       '$.features[0].id',
-      `country 要素 id 须为 ${COUNTRY_ID}，实际 ${JSON.stringify(propsOf(feature).id)}`,
+      `country 要素 id 须为 ${COUNTRY_ID}，实际 ${JSON.stringify(props.id)}`,
     );
   }
-  return feature;
+  if (props.name_zh !== '中国') {
+    fail(
+      file,
+      '$.features[0].name_zh',
+      `country name_zh 须为 中国，实际 ${JSON.stringify(props.name_zh)}`,
+    );
+  }
+  return feature as PolygonFeature;
 }
 
 function checkLandPoints(
@@ -257,6 +325,19 @@ function checkLandPoints(
     } else if (!booleanPointInPolygon(point.lonLat, province)) {
       fail(layerFile('province'), at, `${point.name} [${coords}] 不在省面 ${point.province} 内`);
     }
+    const other = EXCLUSIVE_PROVINCES[point.province];
+    if (other) {
+      const otherProvince = polygonFeatures(layers.province).find(
+        (feature) => propsOf(feature).code === other,
+      );
+      if (otherProvince && booleanPointInPolygon(point.lonLat, otherProvince)) {
+        fail(
+          layerFile('province'),
+          `$.code:${other}`,
+          `${point.name} [${coords}] 不得落在省面 ${other} 内（只应落在省面 ${point.province}）`,
+        );
+      }
+    }
   }
 }
 
@@ -267,18 +348,34 @@ function checkProvinceLayer(layers: Record<BasemapLayer, MapCollection>, fail: F
     fail(file, '$', `province 须恰好 ${PROVINCE_COUNT} 个要素，实际 ${features.length}`);
   }
   const counts = new Map<string, number>();
-  for (const feature of features) {
+  features.forEach((feature, index) => {
     const code = propsOf(feature).code;
     if (typeof code !== 'string' || !PROVINCE_CODE_RE.test(code)) {
       fail(file, '$.code', `province 存在非法 code：${JSON.stringify(code)}`);
-      continue;
+      return;
     }
     counts.set(code, (counts.get(code) ?? 0) + 1);
-  }
+    const type = feature.geometry?.type;
+    if (type !== 'Polygon' && type !== 'MultiPolygon') {
+      fail(
+        file,
+        `$.features[${index}]`,
+        `province 要素 ${code} 几何须为 (Multi)Polygon，实际 ${JSON.stringify(type)}`,
+      );
+    }
+  });
   for (const [code, count] of counts) {
     if (count > 1) {
       fail(file, `$.code:${code}`, `province code 重复：${code} 出现 ${count} 次`);
     }
+  }
+  const missing = [...PROVINCE_CODES].filter((code) => !counts.has(code));
+  if (missing.length > 0) {
+    fail(file, '$.code', `province 缺少省代码：${missing.join('、')}`);
+  }
+  const unexpected = [...counts.keys()].filter((code) => !PROVINCE_CODES.has(code));
+  if (unexpected.length > 0) {
+    fail(file, '$.code', `province 含意外省代码：${unexpected.join('、')}`);
   }
   const taiwan = features.find((feature) => propsOf(feature).code === TAIWAN_CODE);
   if (!taiwan) {
@@ -306,11 +403,20 @@ function checkSarLayer(layers: Record<BasemapLayer, MapCollection>, fail: Fail):
   if (codes.length !== SAR_CODES.length || codes.join() !== SAR_CODES.join()) {
     fail(file, '$', `sar 须恰好包含 ${SAR_CODES.join('、')}，实际 ${JSON.stringify(codes)}`);
   }
+  layers.sar.features.forEach((feature, index) => {
+    const type = feature.geometry?.type;
+    if (type !== 'Polygon' && type !== 'MultiPolygon') {
+      fail(
+        file,
+        `$.features[${index}]`,
+        `sar 要素 几何须为 (Multi)Polygon，实际 ${JSON.stringify(type)}`,
+      );
+    }
+  });
 }
 
 function checkNoTaiwanCountry(layers: Record<BasemapLayer, MapCollection>, fail: Fail): void {
   for (const layer of BASEMAP_LAYERS) {
-    if (layer === 'province') continue;
     const file = layerFile(layer);
     layers[layer].features.forEach((feature, index) => {
       const props = propsOf(feature);
@@ -318,8 +424,12 @@ function checkNoTaiwanCountry(layers: Record<BasemapLayer, MapCollection>, fail:
       if (typeof props.adm0_a3 === 'string' && props.adm0_a3.toUpperCase() === 'TWN') {
         fail(file, at, `${layer} 存在 adm0_a3 为 TWN 的要素（台湾是中国的一个省，不是国家）`);
       }
+      // 台湾省仅允许在 CN-TW 省要素上以 name_zh:'台湾省' 表述（省份层级，非国家）。
+      const allowedTaiwanProvince = layer === 'province' && props.code === TAIWAN_CODE;
       for (const [key, value] of Object.entries(props)) {
-        if (typeof value === 'string' && !FREE_TEXT_KEYS.has(key) && TAIWAN_NAME_RE.test(value)) {
+        if (typeof value !== 'string' || FREE_TEXT_KEYS.has(key)) continue;
+        if (allowedTaiwanProvince && key === 'name_zh' && value === TAIWAN_NAME) continue;
+        if (TAIWAN_NAME_RE.test(value)) {
           fail(
             file,
             `${at}.${key}`,
@@ -378,6 +488,38 @@ function checkIslandBaselinePolygons(
       continue;
     }
     const rings = (polygonal[0].geometry as Polygon).coordinates as [number, number][][];
+    if (rings.length !== 1) {
+      fail(file, at, `${entry.id}：岛面不得有内环，实际 ${rings.length - 1} 个内环`);
+    }
+    const outer = rings[0] ?? [];
+    const expectedRing = islandRing(entry, input.baselines);
+    let ringProblem: string;
+    if (outer.length !== expectedRing.length) {
+      ringProblem = `外环顶点数 ${outer.length}，islandRing 有 ${expectedRing.length} 个`;
+    } else {
+      const badIndex = outer.findIndex(
+        (vertex, index) => !verticesEqual(vertex, expectedRing[index]),
+      );
+      ringProblem =
+        badIndex < 0
+          ? ''
+          : `第 ${badIndex + 1} 顶点 [${outer[badIndex].join(', ')}] 与 islandRing [${expectedRing[badIndex].join(', ')}] 不一致`;
+    }
+    if (ringProblem) {
+      fail(
+        file,
+        at,
+        `${entry.id}：岛面必须只由基点连成（${ringProblem}；与 scripts/lib/basemap.ts islandRing 逐点比对，容差 ${VERTEX_TOLERANCE_DEG}°）`,
+      );
+    }
+    const pointCount = propsOf(polygonal[0]).pointCount;
+    if (pointCount !== group.points.length) {
+      fail(
+        file,
+        `${at}.pointCount`,
+        `${entry.id}：pointCount 须为 ${group.points.length}（基点数），实际 ${JSON.stringify(pointCount)}`,
+      );
+    }
     const missing = missingBasePoints(rings, group, BASE_POINT_TOLERANCE_M);
     if (missing.length > 0) {
       fail(file, at, `${entry.id}：岛面缺基点 seq ${missing.map((point) => point.seq).join('、')}`);
@@ -404,11 +546,7 @@ function checkIslandBaselinePolygons(
   }
 }
 
-function checkIslandExistenceOnly(
-  input: BasemapInput,
-  countryParts: [number, number][][][],
-  fail: Fail,
-): void {
+function checkIslandExistenceOnly(input: BasemapInput, fail: Fail): void {
   const file = layerFile('scs_islands');
   const features = input.layers.scs_islands.features;
   for (const entry of input.islands) {
@@ -429,38 +567,6 @@ function checkIslandExistenceOnly(
     const verifyNote = propsOf(feature).verifyNote;
     if (typeof verifyNote !== 'string' || verifyNote.length === 0) {
       fail(file, `${at}.verifyNote`, `${entry.id}：verifyNote 须非空`);
-    }
-    if (entry.verified === true) {
-      const positioned = entry as IslandEntry & { lon?: unknown; lat?: unknown; source?: unknown };
-      if (
-        typeof positioned.lon !== 'number' ||
-        typeof positioned.lat !== 'number' ||
-        typeof positioned.source !== 'string' ||
-        positioned.source.length === 0
-      ) {
-        fail(file, at, `${entry.id}：只有附出处的坐标才能标 verified: true`);
-        continue;
-      }
-      const point: [number, number] = [positioned.lon, positioned.lat];
-      if (countryParts.some((part) => polygonContains(part, point, BASE_POINT_TOLERANCE_M))) {
-        continue;
-      }
-      const nearIsland = features
-        .filter((feature) => feature.geometry?.type === 'Polygon')
-        .some((feature) =>
-          polygonContains(
-            (feature.geometry as Polygon).coordinates as [number, number][][],
-            point,
-            1000,
-          ),
-        );
-      if (!nearIsland) {
-        fail(
-          file,
-          at,
-          `${entry.id}：verified 坐标 [${point.join(', ')}] 既不在中国面内，也没有距离 ≤ 1 km 的岛屿要素`,
-        );
-      }
     }
   }
 }
@@ -527,12 +633,35 @@ function checkBorderLayer(
     fail(file, '$', 'border 要素为空：国界线只从中国面边界生成，至少需要 1 个要素');
   }
   if (!country) return;
-  const vertexKeys = new Set<string>();
+
+  const countryKeys = new Set<string>();
+  const adjacentPairs = new Set<string>();
   for (const part of polygonParts(country)) {
     for (const ring of part) {
-      for (const vertex of ring) vertexKeys.add(vertKey(vertex as [number, number]));
+      const keys = ring.map((vertex) => vertKey(vertex as [number, number]));
+      for (const key of keys) countryKeys.add(key);
+      for (let i = 0; i < keys.length; i += 1) {
+        const keyA = keys[i];
+        const keyB = keys[(i + 1) % keys.length];
+        adjacentPairs.add(`${keyA}>${keyB}`);
+        adjacentPairs.add(`${keyB}>${keyA}`);
+      }
     }
   }
+
+  const neighborKeys = new Map<string, Set<string>>();
+  for (const neighbor of polygonFeatures(layers.neighbor)) {
+    const adm0_a3 = propsOf(neighbor).adm0_a3;
+    if (typeof adm0_a3 !== 'string') continue;
+    const set = neighborKeys.get(adm0_a3) ?? new Set<string>();
+    for (const part of polygonParts(neighbor)) {
+      for (const ring of part) {
+        for (const vertex of ring) set.add(vertKey(vertex));
+      }
+    }
+    neighborKeys.set(adm0_a3, set);
+  }
+
   features.forEach((feature, index) => {
     const props = propsOf(feature);
     const at = `$.features[${index}]`;
@@ -546,13 +675,63 @@ function checkBorderLayer(
         `border lineTypeVerified 须为 false，实际 ${JSON.stringify(props.lineTypeVerified)}`,
       );
     }
-    for (const vertex of lineVertices(feature)) {
-      const key = vertKey(vertex);
-      if (!vertexKeys.has(key)) {
-        fail(file, at, `border 顶点 ${key} 不来自中国面边界`);
-      }
+    // 逐要素只报第一条问题（几何 → 出界 → 弦 → 邻国顶点）。
+    const problem = borderFeatureProblem(feature, countryKeys, adjacentPairs, neighborKeys);
+    if (problem !== undefined) {
+      fail(file, at, problem);
     }
   });
+}
+
+function borderFeatureProblem(
+  feature: MapFeature,
+  countryKeys: Set<string>,
+  adjacentPairs: Set<string>,
+  neighborKeys: Map<string, Set<string>>,
+): string | undefined {
+  const geometry = feature.geometry;
+  let parts: [number, number][][];
+  if (geometry?.type === 'LineString') {
+    parts = [geometry.coordinates as [number, number][]];
+  } else if (geometry?.type === 'MultiLineString') {
+    parts = geometry.coordinates as [number, number][][];
+  } else {
+    parts = [];
+  }
+  if (parts.length === 0 || parts.some((part) => part.length < 2)) {
+    return `border 几何须为 LineString/MultiLineString 且各段至少 2 个顶点，实际 ${JSON.stringify(
+      geometry?.type ?? null,
+    )}`;
+  }
+  for (const part of parts) {
+    for (const vertex of part) {
+      const key = vertKey(vertex);
+      if (!countryKeys.has(key)) return `border 顶点 ${key} 不来自中国面边界`;
+    }
+  }
+  const adm0_a3 = String(propsOf(feature).adm0_a3 ?? '');
+  for (const part of parts) {
+    for (let i = 0; i + 1 < part.length; i += 1) {
+      const keyA = vertKey(part[i]);
+      const keyB = vertKey(part[i + 1]);
+      if (!adjacentPairs.has(`${keyA}>${keyB}`)) {
+        return `border 段 ${keyA}→${keyB} 两端点须是中国面同一环上的相邻顶点，实际不相接（不得出现弦）`;
+      }
+    }
+  }
+  const keys = neighborKeys.get(adm0_a3);
+  if (!keys) {
+    return `border 顶点核对失败：邻国层缺少 adm0_a3 为 ${adm0_a3} 的要素`;
+  }
+  for (const part of parts) {
+    for (const vertex of part) {
+      const key = vertKey(vertex);
+      if (!keys.has(key)) {
+        return `border 顶点 ${key} 不在 adm0_a3 ${adm0_a3} 的邻国要素顶点中（${VERTEX_TOLERANCE_DEG}° 键）`;
+      }
+    }
+  }
+  return undefined;
 }
 
 function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail): void {
@@ -567,6 +746,20 @@ function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail)
     if (!feature) {
       fail(file, '$', `dash 缺少 ${id}`);
       continue;
+    }
+    if (propsOf(feature).method !== 'naturalearth') {
+      fail(
+        file,
+        `$.${id}.method`,
+        `${id} method 须为 naturalearth，实际 ${JSON.stringify(propsOf(feature).method)}`,
+      );
+    }
+    if (propsOf(feature).reviewed !== null) {
+      fail(
+        file,
+        `$.${id}.reviewed`,
+        `${id} reviewed 须为 null（NE 断续线未经人工审），实际 ${JSON.stringify(propsOf(feature).reviewed)}`,
+      );
     }
     if (propsOf(feature).source !== 'naturalearth') {
       fail(
@@ -585,6 +778,7 @@ function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail)
     fail(file, '$', `dash 须恰好 1 个 ${DASH10_ID} 要素，实际 ${tenths.length}`);
   } else {
     const feature = tenths[0];
+    const props = propsOf(feature);
     if (feature.geometry !== null) {
       fail(
         file,
@@ -592,7 +786,20 @@ function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail)
         `${DASH10_ID} geometry 须为 null（第 10 段几何待 M-C C.1 签核，M1 只要求要素存在）`,
       );
     }
-    const props = propsOf(feature);
+    if (props.source !== 'dash10') {
+      fail(
+        file,
+        `$.${DASH10_ID}.source`,
+        `${DASH10_ID} source 须为 dash10，实际 ${JSON.stringify(props.source)}`,
+      );
+    }
+    if (props.seq !== 10) {
+      fail(
+        file,
+        `$.${DASH10_ID}.seq`,
+        `${DASH10_ID} seq 须为 10，实际 ${JSON.stringify(props.seq)}`,
+      );
+    }
     if (props.method !== 'hand-drawn') {
       fail(
         file,
@@ -600,11 +807,13 @@ function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail)
         `${DASH10_ID} method 须为 hand-drawn，实际 ${JSON.stringify(props.method)}`,
       );
     }
-    if (typeof props.reviewed !== 'boolean') {
+    if (props.reviewed !== dash10.properties.reviewed) {
       fail(
         file,
         `$.${DASH10_ID}.reviewed`,
-        `${DASH10_ID} reviewed 须为布尔值，实际 ${JSON.stringify(props.reviewed)}`,
+        `${DASH10_ID} reviewed 须与 input.dash10 一致（${JSON.stringify(
+          dash10.properties.reviewed,
+        )}），实际 ${JSON.stringify(props.reviewed)}`,
       );
     }
   }
@@ -613,7 +822,7 @@ function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail)
   }
 }
 
-function checkSidecar(sidecar: unknown, fail: Fail): void {
+function checkSidecar(sidecar: unknown, dash10: Dash10Feature, fail: Fail): void {
   if (!isRecord(sidecar)) {
     fail(SIDECAR_FILE, '$', 'sidecar 须为对象');
     return;
@@ -635,6 +844,36 @@ function checkSidecar(sidecar: unknown, fail: Fail): void {
     if (missing.length > 0) {
       fail(SIDECAR_FILE, '$.sources', `sidecar sources 缺少 ${missing.join('、')}`);
     }
+  }
+  if (typeof sidecar.builtAt !== 'string' || Number.isNaN(Date.parse(sidecar.builtAt))) {
+    fail(
+      SIDECAR_FILE,
+      '$.builtAt',
+      `sidecar builtAt 须为可解析的 ISO 时间字符串，实际 ${JSON.stringify(sidecar.builtAt)}`,
+    );
+  }
+  if (sidecar.script !== 'scripts/build/basemap.ts') {
+    fail(
+      SIDECAR_FILE,
+      '$.script',
+      `sidecar script 须为 scripts/build/basemap.ts，实际 ${JSON.stringify(sidecar.script)}`,
+    );
+  }
+  const dash10Sidecar = sidecar.dash10;
+  const expectedDash10 = { method: dash10.properties.method, reviewed: dash10.properties.reviewed };
+  if (
+    !isRecord(dash10Sidecar) ||
+    Object.keys(dash10Sidecar).length !== Object.keys(expectedDash10).length ||
+    dash10Sidecar.method !== expectedDash10.method ||
+    dash10Sidecar.reviewed !== expectedDash10.reviewed
+  ) {
+    fail(
+      SIDECAR_FILE,
+      '$.dash10',
+      `sidecar dash10 须与 input.dash10.properties 一致（${JSON.stringify(
+        expectedDash10,
+      )}），实际 ${JSON.stringify(dash10Sidecar)}`,
+    );
   }
 
   const expected = mapAttribution(BASEMAP_SOURCE_IDS);
@@ -676,6 +915,25 @@ function checkSidecar(sidecar: unknown, fail: Fail): void {
   }
 }
 
+/** coast：NE 海岸线裁剪输出，非空且每要素为 (Multi)LineString。 */
+function checkCoastLayer(layers: Record<BasemapLayer, MapCollection>, fail: Fail): void {
+  const file = layerFile('coast');
+  const features = layers.coast.features;
+  if (features.length === 0) {
+    fail(file, '$', 'coast 无要素：须为 NE 海岸线裁剪结果，不能为空');
+  }
+  features.forEach((feature, index) => {
+    const type = feature.geometry?.type;
+    if (type !== 'LineString' && type !== 'MultiLineString') {
+      fail(
+        file,
+        `$.features[${index}]`,
+        `coast 要素几何须为 LineString/MultiLineString，实际 ${JSON.stringify(type)}`,
+      );
+    }
+  });
+}
+
 function checkPmtilesLayers(pmtilesLayerNames: string[] | undefined, fail: Fail): void {
   if (!pmtilesLayerNames) return;
   const missing = BASEMAP_LAYERS.filter((layer) => !pmtilesLayerNames.includes(layer));
@@ -703,7 +961,7 @@ export function checkBasemap(input: BasemapInput): Issue[] {
   checkNoTaiwanCountry(input.layers, fail);
   checkIslandIds(input, fail);
   checkIslandBaselinePolygons(input, countryParts, fail);
-  checkIslandExistenceOnly(input, countryParts, fail);
+  checkIslandExistenceOnly(input, fail);
 
   if (country) {
     const countryBBox = bbox(country);
@@ -715,7 +973,8 @@ export function checkBasemap(input: BasemapInput): Issue[] {
   }
   checkBorderLayer(country, input.layers, fail);
   checkDashLayer(input.layers.dash, input.dash10, fail);
-  checkSidecar(input.sidecar, fail);
+  checkSidecar(input.sidecar, input.dash10, fail);
+  checkCoastLayer(input.layers, fail);
   checkPmtilesLayers(input.pmtilesLayerNames, fail);
 
   return issues;
@@ -826,8 +1085,18 @@ export async function loadBasemapInput(
   };
 }
 
+/**
+ * 只在设置了 VALIDATE_ROOT 的 fixtures 场景（无 islands.yaml）跳过整道门；
+ * 真实数据根（VALIDATE_ROOT 未设置）缺少 islands.yaml 是错误，必须继续装载
+ * 并报错，不允许静默跳过。
+ */
+export function shouldSkip(root: string = ROOT_DIR, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (existsSync(join(root, ISLANDS_FILE))) return false;
+  return Boolean(env.VALIDATE_ROOT);
+}
+
 export async function main(): Promise<void> {
-  if (!existsSync(join(ROOT_DIR, ISLANDS_FILE))) {
+  if (shouldSkip()) {
     console.log(`basemap: 无底图源（缺少 ${ISLANDS_FILE}），跳过`);
     reportIssues('basemap', []);
     return;

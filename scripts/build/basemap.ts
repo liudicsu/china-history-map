@@ -602,6 +602,7 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
   let droppedCount = 0;
   let droppedArea = 0;
 
+  const delaunay = await loadDelaunay();
   for (const part of parts) {
     const bbox = bboxOf(part.geometry);
     const candidates = neighbours.filter((neighbour) => bboxesIntersect(neighbour.bbox, bbox));
@@ -623,7 +624,7 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
       piecesByAdm0.set(touched[0].adm0_a3, list);
       assignedArea.set(touched[0].adm0_a3, (assignedArea.get(touched[0].adm0_a3) ?? 0) + partArea);
     } else {
-      const splits = await splitGapPart(await loadDelaunay(), part, touched);
+      const splits = await splitGapPart(delaunay, part, touched);
       if (splits.length === 0) {
         droppedCount += 1;
         droppedArea += partArea;
@@ -703,6 +704,7 @@ export function borderFeatures(countryPath: string, neighborPath: string): Featu
         geometry: { type: 'LineString', coordinates: current.run },
       });
     }
+    current = undefined;
   };
   for (const line of lines) {
     flush();
@@ -891,6 +893,15 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     const dash10 = loadDash10(root);
     assertDash10Releasable(dash10, buildKind);
     assertInputs(root);
+    // 上一次构建的衍生输出只在本构建通过 release 门与输入校验后才清理，
+    // 失败的构建必须保留旧文件（rmSync force：文件不存在时直接忽略）。
+    for (const layer of BASEMAP_LAYERS) {
+      rmSync(join(buildDir, `${layer}.geojson`), { force: true });
+    }
+    rmSync(join(coreDir, 'basemap.pmtiles'), { force: true });
+    rmSync(join(coreDir, 'basemap.sources.json'), { force: true });
+    rmSync(join(coreDir, 'SOURCES.json'), { force: true });
+
     const islands = loadIslands(root);
     const baselinesResult = loadBaselines(root);
     if (!baselinesResult.data) {
@@ -996,9 +1007,15 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         throw new Error('political error: TW 列入邻国层');
       }
     }
+    const assignedKm2 = [...gapSummary.assignedArea.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([adm0_a3, areaM2]) => `${adm0_a3}:${(areaM2 / 1e6).toFixed(1)}km²`)
+      .join(' ');
     console.log(
       `[basemap 5/11] neighbors ${neighborsFinal.features.length} 国；` +
-        `缝隙板块 ${gapSummary.gapParts} 个（丢弃 ${gapSummary.droppedCount} 个）`,
+        `缝隙板块 ${gapSummary.gapParts} 个（丢弃 ${gapSummary.droppedCount} 个，` +
+        `${(gapSummary.droppedArea / 1e6).toFixed(1)} km²）；` +
+        `缝隙归属面积 ${assignedKm2}`,
     );
 
     // [6/11] 边界线（country 边界与邻国顶点重合的连续段）

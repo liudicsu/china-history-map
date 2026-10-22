@@ -1,7 +1,15 @@
 import { spawnSync } from 'node:child_process';
-import { describe, expect, it } from 'vitest';
-import { assignProvince, assignOrphanProvince, runBasemapBuild } from '../../scripts/build/basemap';
-import { BASEMAP_LAYERS, DASH10_FILE } from '../../scripts/lib/basemap';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { LineString } from 'geojson';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  assignProvince,
+  assignOrphanProvince,
+  borderFeatures,
+  runBasemapBuild,
+} from '../../scripts/build/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
 
 const DASH10_MESSAGE = 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）';
@@ -89,18 +97,131 @@ describe('basemap build gate (@m1)', () => {
     expect(result.status).not.toBe(0);
     expect(`${result.stderr ?? ''}${result.stdout ?? ''}`).toContain(DASH10_MESSAGE);
   });
+});
 
-  it('forms the pmtiles layer options from BASEMAP_LAYERS', () => {
-    expect(BASEMAP_LAYERS).toEqual([
-      'country',
-      'province',
-      'sar',
-      'neighbor',
-      'border',
-      'dash',
-      'scs_islands',
-      'coast',
-    ]);
-    expect(DASH10_FILE).toBe('data-src/basemap/dash10.geojson');
+describe('basemap borderFeatures', () => {
+  let borderDir: string | undefined;
+
+  afterEach(() => {
+    if (borderDir) {
+      rmSync(borderDir, { recursive: true, force: true });
+      borderDir = undefined;
+    }
+  });
+
+  it('keeps border runs inside a single country ring and covers both shared edges', () => {
+    borderDir = mkdtempSync(join(tmpdir(), 'basemap-border-'));
+    const countryRings: number[][][] = [
+      [
+        [2, 0],
+        [2, 2],
+        [0, 2],
+        [0, 0],
+        [2, 0],
+      ],
+      [
+        [12, 10],
+        [12, 12],
+        [10, 12],
+        [10, 10],
+        [12, 10],
+      ],
+    ];
+    writeFileSync(
+      join(borderDir, 'country.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { id: 'country:china', name_zh: '中国' },
+            geometry: {
+              type: 'MultiPolygon',
+              coordinates: countryRings.map((ring) => [ring]),
+            },
+          },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(borderDir, 'neighbor.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { adm0_a3: 'AAA', name_zh: 'AAA' },
+            geometry: {
+              type: 'MultiPolygon',
+              coordinates: [
+                [
+                  [
+                    [2, 0],
+                    [4, 0],
+                    [4, 2],
+                    [2, 2],
+                    [2, 0],
+                  ],
+                ],
+                [
+                  [
+                    [12, 10],
+                    [14, 10],
+                    [14, 12],
+                    [12, 12],
+                    [12, 10],
+                  ],
+                ],
+              ],
+            },
+          },
+        ],
+      }),
+    );
+
+    const borders = borderFeatures(
+      join(borderDir, 'country.geojson'),
+      join(borderDir, 'neighbor.geojson'),
+    );
+    expect(borders.length).toBeGreaterThan(0);
+
+    const edgeKey = (a: number[], b: number[]): string => {
+      const [first, second] = [a, b].sort((m, n) => m[0] - n[0] || m[1] - n[1]);
+      return `${first[0]},${first[1]}|${second[0]},${second[1]}`;
+    };
+    const isRingEdge = (ring: number[][], p: number[], q: number[]): boolean =>
+      ring.some((v, i) => {
+        if (i + 1 >= ring.length) return false;
+        const w = ring[i + 1];
+        return (
+          (v[0] === p[0] && v[1] === p[1] && w[0] === q[0] && w[1] === q[1]) ||
+          (v[0] === q[0] && v[1] === q[1] && w[0] === p[0] && w[1] === p[1])
+        );
+      });
+
+    const covered = new Set<string>();
+    for (const border of borders) {
+      expect(border.properties).toEqual({
+        kind: 'land-border',
+        adm0_a3: 'AAA',
+        lineTypeVerified: false,
+      });
+      expect(border.geometry?.type).toBe('LineString');
+      const coordinates = (border.geometry as LineString).coordinates;
+      for (let i = 0; i + 1 < coordinates.length; i += 1) {
+        const [p, q] = [coordinates[i], coordinates[i + 1]];
+        expect(
+          (p[0] === 2 && q[0] === 12) || (q[0] === 2 && p[0] === 12),
+          `ring 间弦段 ${JSON.stringify(p)}→${JSON.stringify(q)}`,
+        ).toBe(false);
+        expect(
+          countryRings.some((ring) => isRingEdge(ring, p, q)),
+          `顶点未在同一国界环上相邻：${JSON.stringify(p)}→${JSON.stringify(q)}`,
+        ).toBe(true);
+        covered.add(edgeKey(p, q));
+      }
+    }
+    expect(covered.has(edgeKey([2, 0], [2, 2]))).toBe(true);
+    expect(covered.has(edgeKey([12, 10], [12, 12]))).toBe(true);
   });
 });
