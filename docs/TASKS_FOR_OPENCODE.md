@@ -1,15 +1,19 @@
-# 实施任务清单（给 opencode）v3 · MVP 907–1279
+# 实施任务清单（给 opencode）v3.1 · MVP 907–1279
+
+> v3.1（2026-10-22）：按复审 2（GAP_REVIEW_2）修订。对已开工 M0 代码的影响见 Start here 第 8 条。
 
 > 依据：[`DESIGN.md`](DESIGN.md)（产品/交互/合规/史观）、[`DATA.md`](DATA.md)（来源/许可/模型/流水线）、[`STYLE_GUIDE.md`](STYLE_GUIDE.md)（用语）、[`research/`](research/README.md)。用户决定 D1–D8 见 DESIGN §21，**全部已决，可直接开工**。
 
 ## Start here（先读这一节）
 1. **范围**：只做 MVP 纵切片 **907–1279**（五代十国 → 宋辽夏金 → 蒙元统一前）。常量 `MVP_RANGE = [907, 1280] as const`（半开区间）写在 `src/config.ts`，所有数据构建脚本都从这里读。纪年表例外：全量导入（便宜且测试需要）。
 2. **按顺序执行**：M0 → M1 → M2 → M3 → M4 → M5 → M6 → M-C → 打标签 `v0.1-mvp`。M7、M8（横向扩展）与 M9（1912 至今）不在本轮。
-3. **环境**：Node 22 LTS（`.nvmrc` 写 `22`）、npm 10；系统工具用 `bash scripts/setup-tools.sh` 安装（Ubuntu 24.04：`osmium-tool gdal-bin sqlite3 jq unzip`，tippecanoe 从 `felt/tippecanoe` 源码编译，`pmtiles` CLI 从 `protomaps/go-pmtiles` Release 下载）；`scripts/setup-tools.sh --check` 打印各工具版本，缺一个就以非 0 退出。
+3. **环境**：**Node ≥ 22.12**（vitest 5 要求 `^22.12`；`.nvmrc` 写 `22.12`，`package.json` `engines.node` 写 `>=22.12`，CI `actions/setup-node` 用 `node-version-file: .nvmrc`）、npm 10；系统工具用 `bash scripts/setup-tools.sh` 安装（Ubuntu 24.04：`osmium-tool gdal-bin sqlite3 jq unzip`，tippecanoe 从 `felt/tippecanoe` 源码编译，`pmtiles` CLI 从 `protomaps/go-pmtiles` Release 下载）；`scripts/setup-tools.sh --check` 打印各工具版本，缺一个就以非 0 退出。
 4. **每个任务**：新分支 `m<N>-<slug>` → 实现 → `npm run check` 通过 → PR → 合并到 `main`。**每个里程碑结束**：`npm run accept:m<N>` 全绿（该命令运行该里程碑全部 🤖 验收），并把 👁 截图放进 PR 描述。
 5. **完成的定义**：验收里的每条 🤖 都对应一个测试文件或脚本，路径写在条目里；不能自动验证的标 👁。不要删改既有验收以求通过。
 6. **不要做**：账号系统；MVP_RANGE 之外的政区、河道、经济数据；1912 年后任何内容；五帝、夏；第三方底图或标注（OpenFreeMap、OSM 栅格等）；把 `data-private/` 写进 `public/`；在 `core/admin/eras/econ-*` 包里放描摹自 OSM 的几何；运行时引用 GitHub Release 资产（无 CORS）；复制维基百科正文；在 M-C 通过前去掉 `noindex`。
-7. **卡住时**：数据许可或史实问题不要自行裁决——写进 `docs/OPEN_ISSUES.md`（标题、阻塞的任务、建议），用占位数据加 `confidence: 'none'` 继续。
+7. **需要仓库所有者操作的事项**（编码代理做不了，写进 PR 描述提醒）：① 仓库 Settings → Pages → Source 设为“GitHub Actions”；② 打发布标签 `v*`；③ M-C 的 👁 签核与抽检；④ DATA §13 许可函。
+8. **复审 2 对已开工 M0 的影响**（分支 `m0-scaffold`）：TS 锁 6.0.3 + ESLint（已符合）；Node 改 ≥ 22.12；`check` 必须跑门禁测试；`accept:*` 加“无用例不失败”参数；Pages 只从标签部署；目录补 `data-src/basemap/`、`docs/adr/`、`reports/`；`licenses.ts` 改为只按矩阵判断并加正例与 CHGIS、ODbL 同类规则；style-lint 去重与豁免；新增 0.11 维基文库抓取；`Regime` 加 `startJdn/endJdn/subYear`。
+9. **卡住时**：数据许可或史实问题不要自行裁决——写进 `docs/OPEN_ISSUES.md`（标题、阻塞的任务、建议），用占位数据加 `confidence: 'none'` 继续。
 
 ---
 
@@ -19,25 +23,28 @@
 | 命令 | 作用 |
 |---|---|
 | `npm run dev` / `build` / `preview` | Vite；`build` 默认预览构建（noindex + 横幅），`BUILD_KIND=release npm run build` 为发布构建 |
-| `npm run typecheck` / `lint` / `test` | `tsc --noEmit` / ESLint / Vitest（`tests/unit/**`、`src/**/*.test.ts`） |
+| `npm run typecheck` / `lint` / `test` | `tsc --noEmit` / ESLint（+ typescript-eslint，不用 oxlint） / `vitest run --project unit --project gates`（`tests/unit/**`、`src/**/*.test.ts`、`tests/gates/**`） |
 | `npm run data:fetch` | `tsx scripts/fetch/index.ts [--only=<name>]` → `data-raw/`（gitignore，CI 用 Actions cache；每个下载记录 URL、日期、sha256 到 `data-raw/MANIFEST.json`） |
 | `npm run data:build` | `tsx scripts/build/index.ts [--only=<name>]` → `public/data/<pkg>/`（大文件 gitignore） |
 | `npm run data:validate` | `tsx scripts/validate/index.ts`：依次运行 `scripts/validate/*.ts`，任一失败非 0 退出 |
-| `npm run check` | `typecheck && lint && test && data:validate`（`data:validate` 在无数据时只跑 schema 与内容门禁） |
+| `npm run check` | `typecheck && lint && test && data:validate`；**`test` 必须包含 `gates` 项目**（门禁负例是 PR 拦截违规内容的唯一手段）；`data:validate` 在无数据时只跑 schema 与内容门禁 |
 | `npm run e2e` | Playwright（项目：`chromium`、`webkit`、`mobile-iphone13`）；用 `vite preview` 起服务 |
-| `npm run accept:m<N>` | `vitest run --project accept -t "@m<N>" && playwright test --grep @m<N>`；测试标题以 `@m<N>` 标注 |
+| `npm run accept:m<N>` | `vitest run --project accept --project gates -t "@m<N>" --passWithNoTests && playwright test --grep @m<N> --pass-with-no-tests`；测试标题以 `@m<N>` 标注（M0 没有 e2e 用例，不加参数会因“No tests found”失败；参数行为在 0.1 中实测确认） |
 
 ### 0.2 目录
 ```
 src/{app,map,panels,timeline,charts,modes,learn,lib,workers,store}/   src/config.ts
 schema/                      # TS 类型 + JSON Schema + enums + ids.registry.json（0.6 冻结）
 data-src/                    # 手工数据（YAML/GeoJSON，进 git）
-  regimes/ eras/ water/ works/ walls/ passes/ campaigns/ routes/ econ/ stories/ lessons/ patches/ lint/ bibliography.yaml
+  basemap/ regimes/ eras/ water/ works/ walls/ passes/ campaigns/ routes/ econ/ stories/ lessons/ patches/ lint/ bibliography.yaml
+                             # basemap/：islands.yaml、dash10.geojson（DATA §1.3）
 data-raw/  data-private/     # gitignore
 public/data/{core,admin,eras,osm,econ-sa,econ-nc}/   # 每包含 LICENSE.md 与 SOURCES.json
 scripts/{fetch,build,validate}/   scripts/setup-tools.sh
 tests/{unit,accept,e2e,gates,fixtures}/   # gates = 门禁负例；fixtures/bad/* 故意错误的数据
 docs/review/                 # 敏感区域签核清单、抽检记录
+docs/adr/                    # 架构决定记录（0001-schema.md 起）
+reports/                     # 内部报告（覆盖率、CHGIS 比对、review 覆盖率），gitignore 中只忽略 *.html 大文件，不进 public/
 ```
 
 ### 0.3 每个数据产物必须
@@ -47,39 +54,54 @@ docs/review/                 # 敏感区域签核清单、抽检记录
 
 ---
 
+### 0.4 工期（工程 + 内容分开估算，复审 2 P1-1）
+| 里程碑 | 工程 | 内容（数据录入、出处核对、文案、审校） |
+|---|---|---|
+| M0 | 2–3 天 | 词表与书目 1 天 |
+| M1 | 1.5 周 | 政权表约 60 条 × 出处核对 ≈ 1 周；年号覆写约 40 条 ≈ 3 天；手绘疆域 piece ≈ 1 周 |
+| M2 | 2.5 周 | 六测试地 fixture 出处 ≈ 3 天；patch 补洞 ≈ 1–2 周（取决于覆盖率） |
+| M3 | 2 周 | 河道关键帧 ≈ 1 周；两个专题 12 章 + 课程 6 章 ≈ 1.5 周（含核对 agent 与返工） |
+| M4 | 2.5 周 | 4 关隘 + 9 战役 + 路网驿路 ≈ 2 周；宋代程限出处调查 2–3 天 |
+| M5 | 1.5 周 | 序列录入与口径说明 ≈ 1 周 |
+| M6 | 1 周 | 引导文案 2 天 |
+| M-C | — | 签核与 ≥ 10% 抽检 ≈ 1 周（所有者） |
+| 合计 | 约 11.5 周 | 约 9–11 人周，可与工程并行，但 M1、M2 的内容是工程验收的前置 |
+
 ## M0 工程骨架与门禁（约 2 天）
 | # | 任务 | 文件 / 命令 |
 |---|---|---|
-| 0.1 | 脚手架：`npm create vite@latest . -- --template react-ts`；`npm i -E maplibre-gl@6.15.0 pmtiles@4.5.0 zustand@5 d3-scale d3-shape d3-array opencc-js yaml ajv`；`npm i -DE vitest @playwright/test @axe-core/playwright tsx eslint prettier @turf/turf flatbush d3-delaunay mapshaper better-sqlite3 ts-json-schema-generator fake-indexeddb`；TS `strict`；别名 `@/` | `package.json`、`tsconfig.json`、`vite.config.ts`（`base: '/china-history-map/'`）、`.nvmrc` |
+| 0.1 | 脚手架：**不要在仓库根目录运行交互式 `create vite`**（仓库非空：`create-vite` 9.3.1 非交互时直接取消，交互选“Remove existing files”会删掉 `docs/`；禁止 `--overwrite`）。做法：`npm create vite@9.3.1 /tmp/chm-tpl -- --template react-ts` 生成到临时目录，只复制 `index.html`、`src/`、`tsconfig*.json`、`vite.config.ts` 等需要的文件，`package.json` 手工合并；把模板自带的 `oxlint` 换成 ESLint 10 + typescript-eslint 8.72；**TypeScript 锁 `6.0.3`**（typescript-eslint 8.72.0 的 peer 为 `typescript >=4.8.4 <6.1.0`，7.x 不兼容，等其支持后再升）；`npm i -E maplibre-gl@6.15.0 pmtiles@4.5.0 zustand@5 d3-scale d3-shape d3-array opencc-js yaml ajv`；`npm i -DE vitest @playwright/test @axe-core/playwright tsx eslint prettier @turf/turf flatbush d3-delaunay mapshaper better-sqlite3 ts-json-schema-generator fake-indexeddb`；TS `strict`；别名 `@/`；`engines.node: ">=22.12"` | `package.json`、`tsconfig.json`、`vite.config.ts`（`base: '/china-history-map/'`）、`.nvmrc`（`22.12`）、`eslint.config.js`、`vitest.config.ts`（projects：`unit`、`gates`、`accept`） |
 | 0.2 | 目录与 `.gitignore`（§0.2）；`src/config.ts` 导出 `MVP_RANGE`、`BUILD_KIND` | — |
-| 0.3 | `scripts/setup-tools.sh`（安装 + `--check`） | — |
-| 0.4 | CI：`.github/workflows/ci.yml`（PR：`npm ci && npm run check && npm run build && npm run e2e`）；`.github/workflows/pages.yml`（main：缓存 `data-raw/` → `data:fetch` → `data:build` → `data:validate` → `build` → `actions/deploy-pages`） | — |
+| 0.3 | `scripts/setup-tools.sh`（安装 + `--check`；含 `mysql2sqlite`：从 `dumblob/mysql2sqlite` 锁 commit 下载 awk 脚本到 `tools/`，`--check` 校验 sha256 与 `awk` 可用） | — |
+| 0.4 | CI 与部署（**一个仓库只有一个 Pages 站点，预览与发布不能都往上推**）：`.github/workflows/ci.yml`（PR 与 push 到 main：`npm ci && npm run check && npm run build && npm run e2e`，`actions/upload-artifact` 上传 `dist/` 作为**预览产物**，7 天）；`.github/workflows/pages.yml` **只由标签触发**：`v*` → `BUILD_KIND=release`；`preview-*` → 预览构建（noindex + 横幅），**只允许在第一个 `v*` 之前使用**（工作流检查：已存在 `v*` 标签时 `preview-*` 直接失败）；推送到 main 不部署。步骤：缓存 `data-raw/` → `data:fetch` → `data:build` → `data:validate` → `build` → `actions/upload-pages-artifact` → `actions/deploy-pages`；`permissions: { contents: read, pages: write, id-token: write }`；末步 `curl -sfI https://liudicsu.github.io/china-history-map/` 返回 200 | — |
 | 0.5 | `LICENSE`（MIT，注明数据另行许可）；`scripts/build/attribution.ts` 由各包 `SOURCES.json` 生成 `docs/DATA_LICENSES.md` 与 `public/data/ATTRIBUTION.md` | — |
 | 0.6 | 冻结 `schema/`：`schema/types.ts`（DATA §2–§10 全部接口）、`schema/*.schema.json`（由 types 生成，`ts-json-schema-generator`）、`schema/enums.ts`（`Confidence`、`method`、`polity`、`school`…）、`schema/ids.registry.json`（DATA §0 ID 规则）；`docs/adr/0001-schema.md` | `npm run schema:gen` |
-| 0.7 | 内容门禁脚本（DESIGN §19.2、§17 C6/C7）：`scripts/validate/quotes.ts`（引文在 `data-raw/wikisource/<书名>/<篇>.txt` 中逐字找到，OpenCC 繁简归一、去标点空白）、`numbers.ts`（数字必有 `locator` 与 `method`）、`style-lint.ts`（读 `data-src/lint/terms.yaml`，扫描 `data-src/**` 除 `data-src/lint/`、`src/**/*.tsx` 字符串字面量；`quote` 字段豁免）、`refs.ts`（`sources[].id` 必在 `bibliography.yaml` 或数据集登记中）、`ai-label.ts`（所有内容实体 `aiGenerated: true`；`review.status` 覆盖率报告）、`licenses.ts`（DATA §1.2 矩阵；`data-private` 来源、`tracedFrom: osm` 出现在非 osm 包、ODbL 来源出现在非 osm 包即失败） | — |
+| 0.7 | 内容门禁脚本（`style-lint` 按 STYLE_GUIDE §5.1 去重与豁免）（DESIGN §19.2、§17 C6/C7）：`scripts/validate/quotes.ts`（引文在 `data-raw/wikisource/<书名>/<篇>.txt` 中逐字找到，OpenCC 繁简归一、去标点空白）、`numbers.ts`（数字必有 `locator` 与 `method`）、`style-lint.ts`（读 `data-src/lint/terms.yaml`，扫描 `data-src/**` 除 `data-src/lint/`、`src/**/*.tsx` 字符串字面量；`quote` 字段豁免）、`refs.ts`（`sources[].id` 必在 `bibliography.yaml` 或数据集登记中）、`ai-label.ts`（所有内容实体 `aiGenerated: true`；`review.status` 覆盖率报告）、`licenses.ts`（**只按 DATA §1.2 矩阵判断能否合并**；`data-private` 来源、`tracedFrom: osm` 出现在非 osm 包、ODbL 来源出现在非 osm 包即失败；任何发布产物依据集合含 `chgis-*` 即失败；同一 `period` + 同一 1° 网格的墙体 `geomRef.pkg` 不唯一即失败）、`review.ts`（读 `review/*.json`，输出核对覆盖率到 `reports/review-coverage.json`；M0 只要求脚本存在且无数据时退出 0） | — |
 | 0.8 | `data-src/lint/terms.yaml`（复制 STYLE_GUIDE §5 词表并补全）；`data-src/bibliography.yaml`（DESIGN §19.4 全部条目，字段 `id/title/author/publisher/year/edition/kind/group`） | — |
 | 0.9 | 预览构建：`index.html` 注入 noindex 与“开发预览”横幅（`BUILD_KIND!=='release'`）；页脚 `AiNotice` 组件（DESIGN §17 C7 文案）；`<meta name="ai-generated" content="true">` | `src/app/AiNotice.tsx` |
 | 0.10 | `scripts/validate/size.ts`：`dist/` 总量 > 450 MB（MVP）失败；单文件 > 100 MB 失败 | — |
+| 0.11 | `scripts/fetch/wikisource.ts`：书目固定在 `data-src/wikisource-books.yaml`（`{ title, wikisourceTitle, pages[], revid }`，如 `元豐九域志 (金陵書局刊本)`、`攬轡錄`、`南詔野史`、`十國春秋`、`續資治通鑑長編`、`建炎以來繫年要錄`、`宋史`、`遼史`、`金史`、`新五代史`）；用 MediaWiki API `action=parse&oldid=<revid>` 取**锁定版本**，≤ 1 req/s，User-Agent 带项目 URL，缓存到 `data-raw/wikisource/<书名>/<篇>.txt`，revid 与 sha256 记入 `MANIFEST.json`；维基文库没有的书（《庆元条法事类》《宋刑统》）在 yaml 中标 `noText: true`，`quotes.ts` 遇到其引文报错（只能注卷页） | `tests/gates/wikisource.test.ts`（夹具 API 响应，不连网） |
 
 **验收 M0**（`npm run accept:m0`）：
 - 🤖 `npm run check` 通过；`scripts/setup-tools.sh --check` 退出 0。
 - 🤖 `tests/gates/preview.test.ts`：预览构建 `dist/index.html` 含 `noindex` 与横幅文本；`BUILD_KIND=release` 构建不含二者；两者都含 `ai-generated` meta。
-- 🤖 `tests/gates/style-lint.test.ts`：对 `tests/fixtures/bad/style.yaml`（含“抵御外族”“日治”“foreign-in-china”）运行 style-lint 报 3 个 error；把“抵御外族”放进 `quote` 字段则不报。
+- 🤖 `tests/gates/style-lint.test.ts`：对 `tests/fixtures/bad/style.yaml`（含“抵御外族”“日治”“foreign-in-china”）运行 style-lint 报 **3** 个 error（重叠区间去重，STYLE_GUIDE §5.1）；把“抵御外族”放进 `quote` 字段则不报；“刘豫齐（宋人称“伪齐”）”与 `exonyms` 字段中的“交趾”不报。
 - 🤖 `tests/gates/quotes.test.ts`：夹具引文“吴城邗，沟通江淮”（左传·哀公九年，夹具原文随测试提交）通过；改一个字即失败。
-- 🤖 `tests/gates/licenses.test.ts`：`tests/fixtures/bad/SOURCES.chgis.json`（`{"id":"chgis-v6","license":"CHGIS-EULA"}` 放入 core）失败；`SOURCES.osm-in-core.json`（ODbL 来源进 core）失败；`SOURCES.eras-plus-cbdb.json`（eras 包含 CBDB）失败；合法夹具通过。
+- 🤖 `tests/gates/licenses.test.ts`：`tests/fixtures/bad/SOURCES.chgis.json`（`{"id":"chgis-v6","license":"CHGIS-EULA"}` 放入 core）失败；`segments.chgis-method.json`（`CountyYearSegment` 依据含 `chgis-v6`，放入 admin）失败；`SOURCES.osm-in-core.json`（ODbL 来源进 core）失败；`SOURCES.eras-plus-cbdb.json`（eras 包含 CBDB）失败；`walls.mixed.json`（同一 period、同一网格墙体分属 osm 与 core）失败；**正例** `tests/fixtures/good/SOURCES.admin-tgaz-cbdb.json`（TGAZ BY-NC + CBDB BY-NC-SA 进 admin）通过。
 - 🤖 `tests/gates/numbers.test.ts`：无 `locator` 的数字夹具失败。
 - 🤖 `tests/gates/ai-label.test.ts`：缺 `aiGenerated` 的实体夹具失败。
-- 🤖 Pages 部署后 `curl -sI https://liudicsu.github.io/china-history-map/` 返回 200（`pages.yml` 末步）。
+- 🤖 `tests/gates/ci-config.test.ts`：解析两个工作流 YAML——`pages.yml` 的 `on` 只有 `push.tags`（`v*`、`preview-*`），没有 `branches`；有 `pages: write`、`id-token: write`；`ci.yml` 运行 `npm run check` 且上传 `dist` artifact；`package.json` 的 `test` 含 `gates`；`.nvmrc` ≥ 22.12。
+- 👁 首次打 `preview-*` 标签后 `pages.yml` 末步 curl 返回 200（需所有者先完成 Start here 第 7 条①；本地不运行）。
 
 ## M1 纪年 + 标准底图 + 政权疆域（907–1279）（约 1.5 周）
 | # | 任务 | 文件 |
 |---|---|---|
-| 1.1 | `scripts/fetch/ddbc-time.ts`：取 `DILA-edu/Authority-Databases` 的 `authority_time/SQL/authority_time_chinese.sql`（锁 commit 与 sha256）→ `data-raw/ddbc/time.sqlite`；`scripts/build/eras.ts` 按 DATA §5.1 **正月锚点**生成 `EraSpan/EraYear/MonthRow`，应用 `data-src/eras/overrides.yaml`（DATA §5.1 覆写表）→ `public/data/eras/eras.json` + `months.json`（懒加载）+ `LICENSE.md`（CC BY-SA 3.0，署名法鼓文理学院） | — |
-| 1.2 | `src/lib/era/`：`getYearLabels(y)`、`parseYearInput(s)`、`parseTraditional(s)`、`formatYear(y)`、`ganzhi(y)`、`toAstro/fromAstro`（DATA §5.3）；`tests/fixtures/era-expect.json`：DATA §5.4 全表 + 907–1279 每个政权 ≥ 1 例（≥ 60 例，每例附 `source`） | `src/lib/era/era.test.ts` |
-| 1.3 | `scripts/fetch/naturalearth.ts`（10m coastline/lakes/rivers + 5.1.1 `admin_0_countries_chn`、`boundary_lines_maritime_indicator_chn`）与 `geoboundaries.ts`（CHN ADM2 PDDL，锁 sha256） | — |
-| 1.4 | **标准画法底图**（DATA §1.3、DESIGN §17 C2）：`scripts/build/basemap.ts` → ADM2 dissolve 省/国；NE CHN 补南海诸岛与钓鱼岛；`Scarborough Reef` 并入 CHN；`data-src/basemap/dash10.geojson`（台湾以东第 10 段，`method: hand-drawn`）；`data-src/basemap/scs-points.yaml`（曾母暗沙等点）；港澳 `sar` 图层 → `public/data/core/basemap.pmtiles`；`src/map/ScsInset.tsx`（南海诸岛附图）；宣纸配色（DESIGN §13） | `scripts/validate/basemap.ts` |
-| 1.5 | 政权表 `data-src/regimes/907-1279.yaml`（DATA §4.1 全部条目，含藩镇、割据、起事政权与周边国家；`labels`、`nominalAllegiance`、`sources`、`claims` 必填处必填）；`scripts/validate/regimes.ts` | — |
-| 1.6 | 疆域 piece：MVP 先用手绘 `data-src/regimes/territory/*.geojson`（每 piece 带 `vf/vt`，在政权兴亡年自动打断；M2 后由政区 dissolve 替换农耕区）；`scripts/build/regimes.ts` → `public/data/core/territory.pmtiles` | — |
+| 1.1 | `scripts/fetch/ddbc-time.ts`：取 `DILA-edu/Authority-Databases` 的 `authority_time/SQL/authority_time_chinese.sql`（**MySQL dump**，锁 commit 与 sha256）→ `tools/mysql2sqlite` 转换 → `sqlite3` 导入 → `data-raw/ddbc/time.sqlite`；`scripts/build/eras.ts` 按 DATA §5.1 **正月锚点**生成 `EraSpan/EraYear/MonthRow`，应用 `data-src/eras/overrides.yaml`（DATA §5.1 覆写表；**MVP 缺口必须补**：大长和/大天兴/大义宁/大理/大中国/后理、刘豫齐 阜昌、东夏 天泰、大渤海 隆基、兴辽 天庆、东辽 天统（claims 元统）、奚 天复、北辽、殷 天德（从“閩”移出）、各起事政权；出处只用公版原典，**不从 CBDB 复制**；南楚、南平等用 `followsEraOf`）→ `public/data/eras/eras.json` + `months.json`（懒加载）+ `LICENSE.md`（CC BY-SA 3.0，署名法鼓文理学院） | — |
+| 1.2 | `src/lib/era/`：`getYearLabels(y)`、`parseYearInput(s)`、`parseTraditional(s)`、`formatYear(y)`、`ganzhi(y)`、`toAstro/fromAstro`（DATA §5.3）；`tests/fixtures/era-expect.json`：DATA §5.4 全表 + 907–1279 每个**有自有年号**的政权 ≥ 1 例、每个奉正朔政权 ≥ 1 例 `followsEraOf`（≥ 60 例，每例附 `source`；含 944 年 殷 天德二年 与 闽 永隆六年 并列——年份以 overrides 出处为准） | `src/lib/era/era.test.ts` |
+| 1.3 | `scripts/fetch/naturalearth.ts`（10m coastline/lakes/rivers + 5.1.1 `admin_0_countries_chn`、`boundary_lines_maritime_indicator_chn`）与 `geoboundaries.ts`（CHN ADM2 PDDL，锁 sha256；同时保存 API 元数据 JSON 作为上游权属证据，DATA §13 L10） | — |
+| 1.4 | **标准画法底图**（DATA §1.3、DESIGN §17 C2）：`scripts/build/basemap.ts`：① 中国面 = ADM2 dissolve（**唯一国界源**），dissolve 出省界；② 岛屿 = `data-src/basemap/islands.yaml`（钓鱼岛、黄尾屿、南小岛、赤尾屿按 2012 基线声明基点；黄岩岛按 2024 基线声明 15 基点围成小面；西沙按 1996 声明；永兴岛、曾母暗沙等按官方标准地名，坐标出处待核时标 `confidence: medium` 并写 `OPEN_ISSUES`）并入中国面；③ 邻国面 = NE `admin_0_countries_chn` 减中国面，陆地接边缝隙按最近邻国分配；国界线只从中国面边界生成；④ 断续线 9 段取 NE，第 10 段 `data-src/basemap/dash10.geojson`（`method: hand-drawn`、`reviewed: false`，**M1 只要求存在**，几何在 M-C C.1 签核；`reviewed:false` 时 release 构建失败）；不用 NE 的小岛面与 `Scarborough Reef` 要素；港澳 `sar` 图层 → `public/data/core/basemap.pmtiles`；`src/map/ScsInset.tsx`（触发条件：视口覆盖中国外包框 ≥ 60%）；宣纸配色（DESIGN §13） | `scripts/validate/basemap.ts` |
+| 1.5 | 政权表 `data-src/regimes/907-1279.yaml`（DATA §4.1 表格全部条目，含晋、北辽、渤海、东丹、大长和/大天兴/大义宁/大中国、西汉金山国、殷、兴辽、大渤海、奚、东辽、东夏、吴曦蜀、清海军、吴朝/十二使君、虔州、王则、漠北诸部；`mongol-yuan` 为同一政权；`labels`、`nominalAllegiance`、`sources`、`claims` 必填处必填；表中标 ◐/⚠️ 的条目入库时补原典卷页，查不到的保留 claims 并写 `OPEN_ISSUES`）；不满一年的政权填 `startJdn/endJdn/subYear`；`scripts/validate/regimes.ts`（DATA §4.1 口径自检四条）；“部族地区（无政权数据）”斜纹图层（DESIGN §5.3） | — |
+| 1.6 | 疆域 piece：手绘 `data-src/regimes/territory/*.geojson`（每 piece 带 `vf/vt`，在政权兴亡年自动打断）；`scripts/build/regimes.ts` → `public/data/core/territory-hand.pmtiles`（**core 只放手绘 piece**）；M2 后农耕区由 admin 的 dissolve piece 接替：手绘 piece 的 `vt` 在该处截止，两层在运行时叠加，不合并几何（DATA §4） | — |
 | 1.7 | `scripts/validate/territory.ts`：对 907–1279 **逐年**断言（DESIGN §5.3 硬约束）：出现的政权必存续；存续且有领土的政权必出现或标 `missing`；无 piece 借用 | — |
 | 1.8 | `TimelineDock`（DESIGN §5.2）：MVP 区间外灰显“即将推出”；年份徽章（公元 + 干支 + 并立政权年号，焦点政权在前）；年份/年号输入；播放（关键帧停顿，`?nopause=1` 关闭） | `src/timeline/*` |
 | 1.9 | zustand `AppState`（DESIGN §3.2）+ URL 同步（§3.9），`t` 接受年号字符串；区间外的 `t` 夹到 MVP 边界并提示 | `src/store/*` |
@@ -87,10 +109,10 @@ docs/review/                 # 敏感区域签核清单、抽检记录
 
 **验收 M1**（`npm run accept:m1`）：
 - 🤖 `era.test.ts` 全部通过：DATA §5.4 全表中不依赖先秦表的用例（955 七方、1127 五号、627、1582、1644、220 三号、-104 去重、-221（overrides）、-220、-140 追记、1911、建元多解、天文纪年换算）；依赖 `pre-qin.yaml` 的用例（-1300、-842、-841、-722）标 `@m7`，本轮以 `it.todo` 保留。
-- 🤖 `tests/accept/basemap.test.ts`（`@m1`）：`validate/basemap.ts` 点位断言全部通过（台北、钓鱼岛 123.47/25.74、达旺 91.86/27.59、阿克赛钦 79.5/35.3、永兴岛 112.34/16.83、黄岩岛 117.75/15.15 均在 CHN 面内）；`dash` 图层要素数 = 10；曾母暗沙点存在；不存在名为 Taiwan/TWN 的国家要素。
+- 🤖 `tests/accept/basemap.test.ts`（`@m1`）：`validate/basemap.ts` 全部通过——陆地点（台北、达旺 91.86/27.59、阿克赛钦 79.5/35.3）在中国面内；岛屿点（钓鱼岛、赤尾屿、永兴岛、黄岩岛、曾母暗沙，坐标**从 `islands.yaml` 读取**，不在测试里另写）在中国面内或距同名岛屿要素 ≤ 1 km；中国面与邻国面交叠面积 = 0、陆地接边缝隙 = 0；`dash` 图层 9 段 NE 要素 + 1 段 `dash10`（`reviewed: false`、`method: 'hand-drawn'`）存在；不存在名为 Taiwan/TWN 的国家要素；`BUILD_KIND=release` 且 `dash10.reviewed=false` 时 `basemap.ts` 失败。
 - 🤖 `tests/gates/style-sources.test.ts`：地图样式 `sources` 只含同源 URL 与 DEM 白名单（`tiles.mapterhorn.com`、`s3.amazonaws.com/elevation-tiles-prod`）。
-- 🤖 E2E `tests/e2e/inset.spec.ts`（`@m1`）：`/?z=3.5&c=105,35` 时 `[data-testid=scs-inset]` 可见；`/?z=8&c=120.16,30.27` 时不可见。
-- 🤖 `territory.ts` 907–1279 逐年通过；`tests/accept/territory.test.ts`：`t=960` 有北宋无后周；`t=1127` 无北宋、有南宋（1127 年五月起）与金；`t=1130` 有刘豫齐；`t=1234` 无金；`t=1278` 有南宋与元；`t=1279` 无南宋（崖山之战后，按“年内变动显示变动后状态”）、有元。
+- 🤖 E2E `tests/e2e/inset.spec.ts`（`@m1`）：`/?z=3.5&c=105,35` 时 `[data-testid=scs-inset]` 可见；`mobile-iphone13` 下 `/?z=2.8&c=105,35` 可见；`/?z=8&c=120.16,30.27` 时不可见。
+- 🤖 `territory.ts` 907–1279 逐年通过；`tests/accept/territory.test.ts`：`t=960` 有北宋无后周；`t=1127` 无北宋、有南宋（1127 年五月起）与金；`t=1127` 有张邦昌楚且带“本年内存续约 1 个月”角标（`subYear`）；`t=944` 有殷与闽两个政权；`t=1207` 有吴曦蜀（角标）；`t=1130` 有刘豫齐；`t=920` 有晋、岐；`t=1095` 有大中国、无大理；`t=1234` 无金；`t=1278` 有南宋与元；`t=1279` 无南宋（崖山之战后，按“年内变动显示变动后状态”）、有元。
 - 🤖 E2E `tests/e2e/era.spec.ts`：`/?t=955` 徽章含“显德二年”，展开含“保大十三年”“应历五年”“广政十八年”；`/?t=显德二年` 规范化为 `t=955`；`/?t=1600` 被夹到 1279 并显示提示。
 - 🤖 拖柄 `aria-valuetext` 同时含公元年与年号。
 - 🤖 `/?t=920&allegiance=nominal` 时成德、义武等藩镇显示名义宗主描边（`feature-state` 断言）。
@@ -101,9 +123,9 @@ docs/review/                 # 敏感区域签核清单、抽检记录
 |---|---|---|
 | 2.1 | `scripts/fetch/tgaz-dump.ts`（Dataverse doi:10.7910/DVN/H3OB28 → `data-raw/tgaz/tgaz.sqlite`，锁 sha256）；`tgaz-api.ts`（六城关键记录增量刷新 `https://chgis.hudci.org/tgaz/placename/json/hvd_<id>`，`JSON.parse` 前清理控制字符，≤ 2 req/s，缓存 `data-raw/tgaz/api/`） | — |
 | 2.2 | `scripts/fetch/cbdb.ts`：锁定不晚于单机版的历史快照（DATA §1.1）+ sha256；导出 `ADDR_CODES`、`ADDR_BELONGS_DATA` | — |
-| 2.3 | `scripts/build/units.ts → clusters.ts → assign.ts`：生成 `UnitVersion/UnitChange/LineageCluster/CountyYearSegment`（DATA §3.2–3.3），**只保留与 MVP_RANGE 相交的版本**（谱系链可延伸到区间外作为上下文，但不生成区间外的面）；补洞 `data-src/patches/*.yaml`（每条带出处）；输出 `reports/coverage.html` 与 `reports/review-queue.csv` | — |
+| 2.3 | `scripts/build/units.ts → clusters.ts → assign.ts`（**`assign.ts` 不读任何 CHGIS 面**，`within` 只由 TGAZ/CBDB 隶属链与同府兄弟县推断；`scripts/build/chgis-compare.ts` 在发布产物生成后另跑 IoU，输出 `reports/chgis-compare.html`）：生成 `UnitVersion/UnitChange/LineageCluster/CountyYearSegment`（DATA §3.2–3.3），**只保留与 MVP_RANGE 相交的版本**（谱系链可延伸到区间外作为上下文，但不生成区间外的面）；补洞 `data-src/patches/*.yaml`（每条带出处）；输出 `reports/coverage.html` 与 `reports/review-queue.csv` | — |
 | 2.4 | 今政区：`scripts/fetch/modood.ts`（区划代码）+ ADM2 积木 → `place:cn-<GB>` 实体与今政区树；`data-src/place-crosswalk.csv`；界面注“今界为 2017 年近似，名称为 2024 年” | — |
-| 2.5 | `scripts/build/blocks.ts`：在 MVP_RANGE 内每个变动年份断点 dissolve 积木 → 县面 → 州府面 → 路/道面 → 政权疆域 piece（替换 1.6 中农耕区的手绘 piece），带 `vf/vt/fid/vid/level` → tippecanoe → `public/data/admin/units.pmtiles` | — |
+| 2.5 | `scripts/build/blocks.ts`：在 MVP_RANGE 内每个变动年份断点 dissolve 积木 → 县面 → 州府面 → 路/道面 → 政权疆域 piece（`source: units-dissolve`，输出 `public/data/admin/territory-units.pmtiles`，与 core 的手绘层运行时叠加），带 `vf/vt/fid/vid/level` → tippecanoe → `public/data/admin/units.pmtiles` | — |
 | 2.6 | 地图：按 `t` `setFilter`、LOD（DESIGN §4.1）、hover/selected `feature-state`、单击上卷/Alt 下钻、重叠要素选择、古今名并列标注 | `src/map/*` |
 | 2.7 | `src/workers/lookup.worker.ts`：点 → 各层级单元（按 t）；实体 id → 谱系/上级链/变动列表/同名异地 | — |
 | 2.8 | `EntityPanel` + 组件 `NowCard`、`NameLineageSwimlane`、`ParentStairs`、`ShapeFilmstrip`、`ChangeEventList`、`HomonymPanel`、`SourceList`、`ClaimsChip`、`AiBadge` | `src/panels/*` |
@@ -135,6 +157,7 @@ docs/review/                 # 敏感区域签核清单、抽检记录
 | 3.4 | 专题：“汴河：北宋的命脉”“黄河北流、东流与 1128 夺淮”（DESIGN §8.3 MVP 行） | — |
 | 3.5 | 对比模式：卷帘、并排、幽灵、政区差异（`diff.worker`）、差异清单（导出 CSV） | `src/modes/compare/*` |
 | 3.6 | 学习闭环（DESIGN §18）：`schema` 中 `Lesson/QuizItem`；三种题型 `which-regime`、`name-at-time`、`scrub-to-year`；IndexedDB 进度/收藏/笔记 + 导出/导入 JSON；“复制引用”；第 1 门课 `data-src/lessons/five-dynasties-to-yuan.yaml`（6 章，每章 1 题） | `src/learn/*` |
+| 3.7 | **核对 agent 运行**（DESIGN §19.2）：`scripts/review/run.ts` 对每个内容实体（专题章节、叙事卡、政权简介、课程题目）调用核对 agent，输入为实体 + `data-raw/wikisource/` 中对应原文 + `sources`，输出 `review/<entityId>.json`（`status: pass|doubt|fail`、逐句依据）；`validate/review.ts` 汇总覆盖率到 `reports/review-coverage.json`。M3 门槛：已写内容覆盖率 100%，`fail` 0 条 | `tests/gates/review.test.ts` |
 
 **验收 M3**（`npm run accept:m3`）：
 - 🤖 `/?m=story&story=bian-river&ch=2` 打开后 `t` 等于该章 `t`，`work:bian-he` 处于高亮 `feature-state`。
@@ -143,28 +166,31 @@ docs/review/                 # 敏感区域签核清单、抽检记录
 - 🤖 `diff(955, 1111, 'county', bbox=开封府)` 含 `浚仪县→祥符县 rename`；E2E 打开对比·政区差异后清单计数 > 0，点击清单项地图飞到对应县。
 - 🤖 卷帘拖柄键盘可操作（←/→ 改变 5%）。
 - 🤖 `tests/e2e/lesson.spec.ts`：课 6 章各有 1 题；`which-regime`（955 钱塘县 → 吴越）答对判对、答错判错；`name-at-time` 接受“臨安府”与“临安府”；`scrub-to-year` 容差生效；刷新后进度保留；导出 JSON 再导入后笔记一致。
+- 🤖 `reports/review-coverage.json`：M3 已有内容实体覆盖率 100%，`fail` 0 条。
 - 👁 `prefers-reduced-motion` 下专题无飞行动画。
 
 ## M4 3D 地形·关隘·防线·战役·路线（约 2.5 周）
 | # | 任务 | 文件 |
 |---|---|---|
-| 4.1 | 3D：raster-dem（Mapterhorn 主 → AWS 回退 → 同源 `public/data/core/dem-z8.pmtiles` 兜底；`scripts/build/dem.ts` 用 `pmtiles extract` 截中国本部 z0–8）、hillshade、夸张滑杆、自动降级（DESIGN §10）；Copernicus 署名；剖面读数取整 20 m 并标“示意”（§17 C4） | `src/map/terrain/*` |
+| 4.0 | **宋代速度表出处**（DATA §8）：查《庆元条法事类》《宋会要辑稿》等的程限条文，定 `speed-song.yaml` 每条出处；查不到就在 `OPEN_ISSUES` 记录，M4 路由验收按 4.6 说明降级 | `data-src/routes/speed-song.yaml` |
+| 4.1 | 3D：raster-dem（Mapterhorn 主 → AWS 回退 → 同源兜底；**所有 DEM 源 `maxzoom: 10`**；兜底两个文件：`public/data/core/dem-cn-z7.pmtiles`（73–135°E、3–54°N，z0–7）与 `dem-mvp-z10.pmtiles`（MVP 关隘与 S8/S11 走廊 15 km 缓冲，z8–10），各 < 100 MB；`scripts/build/dem.ts` 用 `pmtiles extract https://download.mapterhorn.com/planet.pmtiles`（URL 以 https://mapterhorn.com/data-access/ 为准）截取）、hillshade、夸张滑杆、自动降级（DESIGN §10）；Copernicus 署名；剖面读数取整 20 m 并标“示意”（§17 C4） | `src/map/terrain/*` |
 | 4.2 | `ElevationProfile` 与剖面工具（worker 内解码 terrarium） | `src/charts/ElevationProfile.tsx` |
 | 4.3 | 关隘（MVP 4 个：剑门关、潼关、居庸关、雁门关），各含 `versions`、`cameraPreset`、`profileLine` + annotations、`whyHere` ≥ 2、MVP 时段战事链接；坐标全部人工核对（Wikidata 只作 QID） | `data-src/passes/*.yaml` |
 | 4.4 | 防线（`WallSegment`，字段用 `context` 不用 `against`）：金界壕（OSM 墙体几何 + greatwallarchive 点 2 km 缓冲赋初值，全部在 `osm` 包；`wall_osm_map.csv`；叙事在 `core`）；北宋河北塘泊防线、陕西沿边堡寨（自绘入 `core`） | — |
 | 4.5 | 战役（`Campaign`，MVP 9 个：澶渊 1004、好水川 1041、靖康 1126–27、富平 1130、郾城 1140、采石 1161、钓鱼城 1259、襄樊 1267–73、崖山 1279），各含 steps、双方、兵力 claims（无出处写“暂无可靠数据”） | `data-src/campaigns/*.yaml` |
-| 4.6 | 路网（DATA §8）：北宋、南宋/金两个断面；汴河/运河边由 `Work.status` 生成；驿路手工（以《元丰九域志》四至八到与《揽辔录》站点为据）；越野边 `scripts/build/offroad.ts`；**过境规则**（宋金 1142–1234 只在约定口岸过界，默认盱眙—泗州）；速度表 `data-src/routes/speed-song.yaml`（每条必须有出处，无出处不得上线，结果标“模型估计”）；`src/workers/route.worker.ts`（Dijkstra/A* + 坡度代价兜底）；路线表单、结果面板、跨时代比较 | — |
+| 4.6 | 路网（DATA §8）：北宋、南宋/金两个断面；汴河/运河边由 `Work.status` 生成；驿路手工（以《元豐九域志 (金陵書局刊本)》〔维基文库标题〕四至八到与《攬轡錄》站点为据）；越野边 `scripts/build/offroad.ts`；**过境规则**（宋金 1142–1234 只在约定口岸过界，默认盱眙—泗州）；速度表 `data-src/routes/speed-song.yaml`（每条必须有出处，无出处不得上线，结果标“模型估计”；4.0 未定出处时界面不显示天数）；`src/workers/route.worker.ts`（Dijkstra/A* + 坡度代价兜底）；路线表单、结果面板、跨时代比较 | — |
 | 4.7 | 专题：“宋金对峙：淮河—秦岭一线”（含剑门关、潼关 3D 章节） | — |
 
 **验收 M4**（`npm run accept:m4`）：
-- 🤖 `/?sel=pass:jianmen&p=60&terrain=1` 加载后 `map.getTerrain()` 非空，剖面最高与最低点差 ≥ 300 m；潼关预设剖面北端 < 450 m、南端 > 1,000 m；所有读数 % 20 === 0。
-- 🤖 阻断 `tiles.mapterhorn.com` 后 3 s 内切到 AWS；再阻断 AWS 后切到同源 z8 兜底（`tests/e2e/dem-fallback.spec.ts`）。
+- 🤖 `/?sel=pass:jianmen&p=60&terrain=1` 加载后 `map.getTerrain()` 非空，剖面最高与最低点差 ≥ 300 m；潼关预设剖面北端 < 450 m、南端 > 1,000 m（参照值须先在 z10 重测并写入 fixture，DATA §7）；所有读数 % 20 === 0；样式中所有 raster-dem 源 `maxzoom ≤ 10`。
+- 🤖 DEM 回退（`tests/e2e/dem-fallback.spec.ts`，**全部用 Playwright `page.route` 模拟，不连外网**）：模拟 Mapterhorn 返回 503 → 3 s 内切到 AWS；再模拟 AWS 超时 → 切到同源兜底；模拟两者正常 → 使用主源。
 - 🤖 模拟 `hardwareConcurrency=2` 时 3D 按钮禁用、显示晕渲。
 - 🤖 路由（`tests/accept/route.test.ts`）：
+  - （宋代速度表出处未定时，以下只断言路径、长度与过境点，不断言天数。）
   - A1 `开封→杭州, 1100, grain-barge`：经汴河—泗州—淮南运河—扬州—京口—江南运河，总长 1,200–1,300 km。
   - A1' `开封→杭州, 1135, borderRules=off`：不含汴河边（1128 后废）。
   - S11 `临安→中都, 1170, official, borderRules=on`：路径含 `node:xuyi` 与 `node:sizhou` 且只穿越宋金界一次；关闭 borderRules 后允许其他过界点。
-  - B1 `长安(京兆府)→成都, 1000, official`：经剑门关节点；封锁剑门关后改道且天数更长、`confidence: low`。
+  - B1 `长安(京兆府)→成都, 1000, official`：经剑门关节点；封锁剑门关后改道且代价更高、`confidence: low`。
 - 🤖 路线计算 p95 ≤ 300 ms（20 组随机起终点）。
 - 🤖 选中金界壕任一段 → 面板含 `builder`、`builtFrom`、`context`、`remains`（无数据显示“未知”）；署名控件出现“© OpenStreetMap contributors”。
 - 🤖 `licenses.ts`：`osm` 包中不含 TGAZ/CBDB/DDBC 来源；`core` 中无 `tracedFrom: osm`。
@@ -195,6 +221,7 @@ docs/review/                 # 敏感区域签核清单、抽检记录
 | 6.4 | Service Worker、PMTiles LRU 缓存、离线降级 |
 | 6.5 | 表格替代视图（该年政权纪年表、县沿革表、路线分段表）；axe-core；性能预算（DESIGN §15.4） |
 | 6.6 | 静态摘要页 `scripts/build/static-pages.ts`（`/place/<slug>/`、`/regime/<slug>/`、`/story/<id>/`）+ `sitemap.xml` |
+| 6.7 | Lighthouse CI（`@lhci/cli`，`lighthouserc.json`：performance ≥ 0.8、accessibility ≥ 0.9、SEO ≥ 0.9，桌面与移动各跑首页与 1 个静态摘要页；接入 `ci.yml`） |
 
 **验收 M6**（`npm run accept:m6`）：
 - 🤖 Playwright `mobile-iphone13`：S1 流程可完成；抽屉三段可切换。
@@ -203,13 +230,15 @@ docs/review/                 # 敏感区域签核清单、抽检记录
 - 🤖 断网刷新后应用壳与年号可用、3D 自动降级。
 - 🤖 MVP 场景深链全部可打开且无 console error（chromium + webkit）。
 - 🤖 每个地图视图都有表格替代视图入口；抽样 10 个静态摘要页 200 且含 `<h1>`。
+- 🤖 Lighthouse CI 达到 6.7 阈值。
 
 ## M-C 发布门禁（打 `v0.1-mvp` 标签前）
 | # | 任务 |
 |---|---|
-| C.1 | 标准画法终检（DESIGN §17 C2）：`validate/basemap.ts` 全绿；人工逐段核对国界/未定国界线型与第 10 段断续线（DATA §13 L9），结论写 `docs/review/basemap.md` |
+| C.1 | 标准画法终检（DESIGN §17 C2）：`validate/basemap.ts` 全绿；人工逐段核对国界/未定国界线型（含中印、中不段）与第 10 段断续线几何（DATA §13 L9），签核后把 `dash10.reviewed` 改为 `true`，结论写 `docs/review/basemap.md` |
 | C.2 | 敏感区域签核（§17 C5）：`docs/review/sensitive-907-1279.md`，台湾、南海、新疆、西藏、东北 + 燕云十六州、河西与西夏、大理、大瞿越/大越、高丽北界、澎湖，逐年份切片签核 |
 | C.3 | 内容核对（§19.2）：核对 agent 的 `review/*.json` 覆盖率 100%，无 `doubt/fail` 条目上线；项目所有者抽检 ≥ 10%，记录 `docs/review/spot-check-m-c.md` |
+| C.3′ | 历史内容核对：DATA §4.1 表中 ◐/⚠️ 的政权全部补原典卷页或保留 claims 并写明；`OPEN_ISSUES` 无阻塞项 |
 | C.4 | 发布构建：`BUILD_KIND=release`（去掉 noindex 与预览横幅，保留 AI 生成标识）；`size.ts` ≤ 450 MB |
 | C.5 | 真机走通 S1：iOS Safari、微信内置浏览器、一款国产浏览器（可访问性不作门禁，D1 已接受风险） |
 

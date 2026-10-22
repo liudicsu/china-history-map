@@ -1,6 +1,6 @@
 # 舆图千年 · 设计文档 v2（产品 · 信息架构 · 交互 · 架构）
 
-> 版本 v2.2（2026-10-22，已纳入用户对 §21 全部问题的决定 D1–D8）　实现方：opencode　仓库：https://github.com/liudicsu/china-history-map
+> 版本 v2.3（2026-10-22，已纳入用户决定 D1–D8 与复审 2 的全部建议）　实现方：opencode　仓库：https://github.com/liudicsu/china-history-map
 > 本文是**产品与交互的唯一依据**。数据来源、许可、数据模型、构建流水线见 [`docs/DATA.md`](DATA.md)；调研与实测记录见 [`docs/research/`](research/)；实施顺序与验收见 [`docs/TASKS_FOR_OPENCODE.md`](TASKS_FOR_OPENCODE.md)。
 > 界面文字一律简体中文；代码标识符、文件名、JSON 字段一律英文。
 > v1 → v2 的根本变化：v1 是“按时间看色块”的地图；v2 是**以“实体”（政区、地名、河渠、关隘、长城、战役、路线、数据序列）为中心、可逐县交互、带经济与军事分析、面向自学者的**用地图学历史的站点**。MVP 纵切片为 907–1279（五代十国 → 宋辽夏金 → 蒙元统一前）。
@@ -70,7 +70,7 @@
 
 ### S11 「1170 年范成大从临安出使金中都，沿途经过哪些州、何处过界」（MVP）
 1. 「算路线」选 临安 → 中都（燕京），年份 1170，方式“官员/使节”，开启“过境规则”。
-2. 结果路线须在盱眙—泗州一带过淮河宋金界，沿途经宿州、开封（金南京）、相州、真定；分段表标出宋境/金境、过界点与“模型估计”天数；“来源”页签引范成大《揽辔录》。
+2. 结果路线须在盱眙—泗州一带过淮河宋金界，沿途经宿州、开封（金南京）、相州、真定；分段表标出宋境/金境、过界点与“模型估计”天数（宋代程限出处确定前不显示天数，只显示“暂无可靠程限数据”，DATA §8）；“来源”页签引范成大《揽辔录》。
 3. 点“对照史料”→ 路线上标出《揽辔录》所记站点（引文逐字校验）。
 
 每个场景写出：用户目标 → 操作路径 → 系统表现 → 用到的实体与数据。界面设计必须让每条路径 ≤ 3 次点击到达第一个有用答案。
@@ -141,7 +141,7 @@
 
 | type | 中文 | 例子 | 地图几何 | 时间性 |
 |------|------|------|----------|--------|
-| `regime` | 政权 | `regime:later-zhou` 后周 | 疆域面（按切片） | [start,end) |
+| `regime` | 政权 | `regime:later-zhou` 后周 | 疆域 piece（带 `vf/vt`，由政区 dissolve 或手绘） | [start,end)；不满一年者见 §5.3 |
 | `unit` | 政区单元（任意级：诸侯国/郡/国/州/府/路/道/省/县/军/监/厅/卫所…） | `unit:hvd_40079` 钱塘县 | 面（近似）+ 治所点 | 每个“版本”一个 id（改名/改隶即新版本） |
 | `place` | 现代地点（今政区或现代城市） | `place:cn-330102` 杭州上城区 | 今界面 / 点 | 现代 |
 | `settlement` | 聚落/古城/遗址/都城 | `settlement:yinxu` 殷墟 | 点 | 年代区间（可“约”） |
@@ -249,7 +249,7 @@ type EntityRef = `${EntityType}:${string}`;
 **组合筛选 FilterState**（与 URL 同步，播放动画时持续生效）：
 ```ts
 interface FilterState {
-  regimes: { scope: 'all' | 'custom'; ids: string[]; categories: RegimeCategory[] };
+  regimes: { scope: 'all' | 'custom'; ids: string[]; regions: Regime['labels']['region'][]; polities: Regime['labels']['polity'][] };
   adminLevel: 'auto' | 'regime' | 'r1' | 'r2' | 'county';  // auto = 随 zoom
   adminTypes?: string[];          // 只显示某些通名：['州'] / ['府','直隶州']
   changeKinds?: ('rename'|'split'|'merge'|'reparent'|'create'|'abolish')[]; // 只显示该期内有此类变动的单元
@@ -257,7 +257,7 @@ interface FilterState {
   placeConditions?: { capitalsOnly?: boolean; nameContains?: string };
   waters: { kinds: ('river'|'lake'|'coast'|'canal')[]; onlyChanged?: boolean };
   confidenceMin: 'low' | 'medium' | 'high';
-  colorBy: 'regime' | 'category' | 'r1' | 'density' | 'changeKind';
+  colorBy: 'regime' | 'region' | 'r1' | 'density' | 'changeKind';
 }
 ```
 示例组合：“只显示唐的州级 + 河流 + 运河，并播放 618→907”= `regimes.ids=[tang]`, `adminLevel='r2'`, `adminTypes=['州','府','都护府']`, `waters.kinds=['river','canal']`，按播放键。
@@ -353,7 +353,8 @@ interface FilterState {
 
 ### 5.3 时间语义
 - 全局 `t` 为整数年。数据中改名/改隶等事件可精确到月日，但地图只按年显示：**某年内发生变动 → 该年显示变动后的状态，并在该单元上加“本年有变动”小三角**，详情面板列出变动月日。
-- 无数据年份不插值。**硬约束**：任一年 y 地图上出现的每个政权必须满足 `start ≤ y < end`；疆域由政区版本（`vf/vt`）合成，手绘疆域面同样带 `vf/vt` 并在政权兴亡年自动打断；某政权在 y 年存续但缺疆域数据时，显示“缺数据”斜纹 + 其都城点，**绝不借用相邻年份或其他政权的面**（CI 逐年校验，见 TASKS M1）。
+- **不满一年的政权**（张邦昌楚 1127、大渤海 1116、吴曦蜀 1207、北辽德兴 1123 等）：数据存 `startJdn/endJdn`；地图按 `[y, y+1)` 显示，并加“本年内存续约 n 个月”角标与虚线边；其所在年份的“年内变动后状态”规则对它例外（同年先后出现的政权并列显示）。
+- 无数据年份不插值。**硬约束**：任一年 y 地图上出现的每个政权必须满足 `start ≤ y < end`；疆域由政区版本（`vf/vt`）合成，手绘疆域面同样带 `vf/vt` 并在政权兴亡年自动打断；某政权在 y 年存续但缺疆域数据时，显示“缺数据”斜纹 + 其都城点，**绝不借用相邻年份或其他政权的面**（CI 逐年校验，见 TASKS M1）。没有收录政权的地区（如部分年份的漠北、青藏）显示“部族地区（无政权数据）”浅斜纹图层，点开说明原因与出处，不留空白。
 
 ---
 
@@ -533,7 +534,7 @@ chapters:
 
 ## 10. 3D 地形、关隘与剖面
 - 开关：右下“3D”按钮（`G`）：启用 MapLibre `terrain`（raster-dem，terrarium 编码）+ `hillshade`；夸张系数滑杆 1.0–3.0（默认 1.5）；`pitch` 自动到 55°。
-- DEM 源（详见 DATA §1.1）：默认 **Mapterhorn**（Copernicus GLO-30，terrarium webp 512px，CORS `*`，免 Key）；回退 AWS Terrain Tiles（`s3.amazonaws.com/...`，勿用区域化端点）；首屏对主源请求 1 张瓦片、3 s 超时即切换。**不自建全量镜像**（D1：只用 GitHub Pages；R2/OSS 不再采用；Release 资产无 CORS，只作 CI 缓存）：Pages 同源只放中国本部 z0–8 兜底（约 100 MB，用于 2D 晕渲与低精度 3D），外部源全部失败时降级到它。剖面读数取整 20 m（§17 C4）。
+- DEM 源（详见 DATA §1.1）：默认 **Mapterhorn**（Copernicus GLO-30，terrarium webp 512px，CORS `*`，免 Key）；回退 AWS Terrain Tiles（`s3.amazonaws.com/...`，勿用区域化端点）；首屏对主源请求 1 张瓦片、3 s 超时即切换。**所有 DEM 源的 `maxzoom` 一律设为 10**（§17 C4）。**不自建全量镜像**（D1：只用 GitHub Pages；R2/OSS 不再采用；Release 资产无 CORS，只作 CI 缓存）：Pages 同源兜底 = 中国全境（73–135°E、3–54°N）z0–7 + MVP 关隘与蜀道、太行走廊 15 km 缓冲区 z8–10，分成两个文件、各 < 100 MB（从 Mapterhorn `planet.pmtiles` 用 `pmtiles extract` 截取，见 https://mapterhorn.com/data-access/ ），外部源全部失败时降级到它。剖面读数取整 20 m（§17 C4）。
 - **关隘预设**：每个 `pass` 实体带 `versions`（函谷、阳平、玉门等同名多址按时代拆分，随 t 切换位置）、`cameraPreset`（center/zoom/pitch/bearing；山地夸张 1.5、平原微地形如黄泛故道 2.5）与 `profileLine`（2–5 点，附剖面注记）。实测参照：潼关北→南 黄河滩约 370 m → 塬面约 550 m → 秦岭 1,150 m+。剖面优先 `map.queryTerrainElevation`，否则 Worker 解码 terrarium（`elev = R*256 + G + B/256 − 32768`）。详情面板“3D 看”→ 1.8 s 飞行；“剖面”→ 显示 `ElevationProfile`（D3 面积图，横轴距离、纵轴海拔，标注关口、河谷、城址；鼠标在剖面上移动 → 地图上同步移动标记点）。
 - **剖面工具**（`P`）：在地图上点 2+ 点画线 → 剖面图；可保存为 URL。
 - **“为何是雄关”图示**（不写长文）：地图上叠加 3 类标注 —— 两侧高差（▲ +800 m）、通道宽度（↔ 约 2 km）、唯一通道（被高山包夹的谷道高亮）；坡度着色（> 25° 红）可选。
@@ -634,13 +635,13 @@ chapters:
 ### 15.1 技术栈
 | 层 | 选型 |
 |----|------|
-| 前端 | Vite 8 + React 19 + TypeScript（strict；2026-10 npm 实测 vite 8.3.5、react 19.3.1、typescript 7.0.2，`npm i -E` 锁定）；zustand 5；CSS Modules + CSS 变量；Node 22 LTS |
+| 前端 | Vite 8 + React 19 + **TypeScript 6.0.x**（strict；锁 6.0.3。typescript-eslint 8.72.0 的 peer 要求 `typescript >=4.8.4 <6.1.0`，TS 7 待其支持后再升）；ESLint + typescript-eslint（不用 oxlint）；zustand 5；CSS Modules + CSS 变量；**Node ≥ 22.12**（vitest 5 要求 `^22.12`） |
 | 地图 | MapLibre GL JS **锁定 6.x**（实测 npm 最新 6.15.0；用 `terrain`、`hillshade`、`feature-state`；不用 `globe`） |
 | 矢量瓦片 | **PMTiles**（`pmtiles` 协议，单文件、静态托管、HTTP Range）承载大体量几何：现代县积木、历史政区面、河道、长城、路网线 |
 | 小体量数据 | JSON（按需懒加载）：实体元数据、谱系、年号表、序列、专题 |
 | 计算 | Web Workers：`lookup.worker`（点→单元/谱系）、`route.worker`（路径）、`diff.worker`（政区差异）、`era.worker`（纪年解析与查询，可主线程） |
 | 图表 | 手写 SVG + d3-scale/d3-shape/d3-array |
-| 构建期 | Node 20 + tsx；tippecanoe（生成 MBTiles）+ `pmtiles convert`；mapshaper；d3-delaunay；sqlite（读 CBDB）；见 DATA.md |
+| 构建期 | Node ≥ 22.12 + tsx；tippecanoe（生成 MBTiles）+ `pmtiles convert`；mapshaper；d3-delaunay；sqlite（读 CBDB）；见 DATA.md |
 | 测试 | Vitest、Playwright、axe-core、Lighthouse CI |
 | 部署 | **仅 GitHub Pages**（D1）：站点与全部 PMTiles 同源（Pages 支持 Range/206）；**PMTiles 不提交进 git**，由 CI 构建（或从 Release 下载缓存——Release 实测无 CORS 头，**绝不在运行时引用**）后随 Pages 产物部署；Pages 站点 ≤ 1 GB（CI 体积门禁 950 MB）、单文件建议 ≤ 100 MB；Service Worker 缓存。合规见 §17 |
 
@@ -679,7 +680,7 @@ flowchart LR
 | 线要素（河/渠/墙/路/海岸） | 数万段 | PMTiles | 10–30 MB |
 | 年号月表 | 932 年号 / 1.8 万月 | 压缩 JSON | ~300 KB gzip |
 | 路网 | 节点 ~1–2 万，边 ~3–5 万，分期 | 二进制（Float32/Int32 数组） | 1–3 MB |
-| DEM | 外部瓦片（Mapterhorn → AWS）；Pages 兜底中国本部 z0–8 | PMTiles | 兜底约 100 MB（Pages） |
+| DEM | 外部瓦片（Mapterhorn → AWS，maxzoom 10）；Pages 兜底：全境 z0–7 + MVP 走廊 z8–10 | PMTiles | 兜底每文件 < 100 MB（超限拆分，见 DATA §12） |
 
 ### 15.4 性能预算
 首屏 JS ≤ 400 KB gzip；首屏数据 ≤ 1 MB；拖动时间轴 ≥ 50 fps（桌面）/ ≥ 30 fps（中端手机）；点击 → 选择卡 ≤ 100 ms；路线计算 ≤ 300 ms；3D 开启后 ≥ 30 fps，否则自动降级。
@@ -703,14 +704,14 @@ Service Worker：预缓存应用壳、年号表、实体分片索引；PMTiles �
 
 | 项 | 需求 | 验证 |
 |---|---|---|
-| C1 部署与预览 | 唯一部署目标：`https://liudicsu.github.io/china-history-map/`（可选自有域名 CNAME 到 Pages；不做境内备案和境内 CDN）。M0–M6 与 M-C 通过前：`<meta name="robots" content="noindex">` + 页首“开发预览”横幅；打 `v0.1-mvp` 标签（M-C 通过）时移除。**不设审图号位** | 🤖 `tests/gates/preview.test.ts` 断言预览构建含 noindex 与横幅、release 构建不含 |
-| C2 现代国界：标准画法 | 底图国界与省级界按标准地图画法（数据与处理见 DATA §1.3）：台湾省是中国的一个省（省界线型，不用国界线型）；钓鱼岛、赤尾屿可见并属中国；藏南、阿克赛钦在中国境内；香港、澳门画特别行政区界；南海诸岛（东沙、西沙、中沙、南沙，含黄岩岛）属中国，曾母暗沙标出；断续线 **10 段**（2013 年版起标准地图在台湾以东增一段）；视图包含中国全图范围（`zoom ≤ 4.5` 且视口含 105°E/35°N）时右下角显示“南海诸岛”附图；各段国界、未定国界的线型逐段对照标准地图样图（bzdt.ch.mnr.gov.cn）。**历史图层只画当时疆域；现代国界作“今界”参考层，在“看时期”模式默认关闭，在“古今对照”与今地底图中打开** | 🤖 `validate/basemap.ts` 点位断言（台北、钓鱼岛 123.47/25.74、达旺 91.86/27.59、阿克赛钦 79.5/35.3、永兴岛、黄岩岛 117.75/15.15 落在 CHN 面内；断续线要素数 = 10；曾母暗沙点存在）；🤖 E2E `?z=3.5` 时附图 DOM 存在；👁 与标准地图 1:4000 万样图并排截图签核 |
+| C1 部署与预览 | 唯一部署目标：`https://liudicsu.github.io/china-history-map/`（可选自有域名 CNAME 到 Pages；不做境内备案和境内 CDN）。**Pages 只从 tag 部署**：`v*` 标签 → 发布构建；首个 `v*` 之前允许 `preview-*` 标签 → 预览构建（noindex + “开发预览”横幅）；首个 `v*` 之后 `preview-*` 标签被 CI 拒绝。日常预览 = PR 的构建 artifact 与本地 `npm run preview`，**main 推送不部署**。**不设审图号位** | 🤖 `tests/gates/preview.test.ts` 断言预览构建含 noindex 与横幅、release 构建不含 |
+| C2 现代国界：标准画法 | 底图国界与省级界按标准地图画法（数据与处理见 DATA §1.3）：台湾省是中国的一个省（省界线型，不用国界线型）；钓鱼岛、赤尾屿可见并属中国；藏南、阿克赛钦在中国境内；香港、澳门画特别行政区界；南海诸岛（东沙、西沙、中沙、南沙，含黄岩岛）属中国，曾母暗沙标出；断续线 **10 段**（2013 年版起标准地图在台湾以东增一段）；视口覆盖中国陆地外包框（73–135°E、18–54°N）≥ 60% 时右下角显示“南海诸岛”附图；钓鱼岛、赤尾屿、黄岩岛、永兴岛、曾母暗沙等用**本站自建岛屿要素**（坐标取自中国政府公布的领海基线声明等，DATA §1.3）；第 10 段断续线 M1 只要求“存在且标未审”，几何在 M-C 签核；各段国界、未定国界的线型逐段对照标准地图样图（bzdt.ch.mnr.gov.cn）。**历史图层只画当时疆域；现代国界作“今界”参考层，在“看时期”模式默认关闭，在“古今对照”与今地底图中打开** | 🤖 `validate/basemap.ts`：台北、达旺、阿克赛钦落在 CHN 面内；钓鱼岛、赤尾屿、黄岩岛、永兴岛、曾母暗沙“在 CHN 面内或距本站岛屿要素 ≤ 1 km”（测试坐标与 `islands.yaml` 同源）；中国面与邻国面无重叠、接边缝隙 = 0；断续线要素数 = 10 且第 10 段 `reviewed` 字段存在；🤖 E2E 覆盖率 ≥ 60% 时附图 DOM 存在；👁 与标准地图 1:4000 万样图并排截图签核 |
 | C3 第三方底图/标注 | 不使用 OpenFreeMap、OSM 栅格/矢量底图、Mapbox 等任何第三方底图或现状标注；所有标注由本站数据生成。OSM 只用于长城、运河、水体几何（`osm` 包，DATA §1.2），**不使用 OSM 行政边界**（其边界按实际控制线绘制，与 C2 冲突） | 🤖 `tests/gates/style-sources.test.ts`：样式 `sources` 只允许同源 PMTiles 与白名单 DEM 域名 |
 | C4 高程精度 | 作为风险缓解，仍执行《公开地图内容表示规范》第 19 条：境内剖面/点取读数取整到 20 m 并标“示意”；不提供精确高程查询；DEM 最高用 z10 | 🤖 `ElevationProfile` 单元测试：所有读数 % 20 === 0 |
 | C5 敏感区域审校 | 每个疆域切片对 **台湾、南海、新疆、西藏、东北** 五区单独签核；MVP 时段另加 **燕云十六州、河西与西夏、大理、大瞿越/大越、高丽北界、澎湖** | 👁 `docs/review/sensitive-<slice>.md` 签核清单 |
-| C6 用语规范 | [`docs/STYLE_GUIDE.md`](STYLE_GUIDE.md) + 词表 `data-src/lint/terms.yaml`；`validate/style-lint.ts` 扫描 `data-src/**`、`src/**/*.tsx` 字面量与专题文本；引文（`quote` 字段）内的原典用语豁免但须带原典出处 | 🤖 lint 0 命中；🤖 负例夹具必须失败 |
+| C6 用语规范 | [`docs/STYLE_GUIDE.md`](STYLE_GUIDE.md) + 词表 `data-src/lint/terms.yaml`；`validate/style-lint.ts` 扫描 `data-src/**`（不含 `data-src/lint/`）、`src/**/*.tsx` 字面量与专题文本；豁免：`quote` 字段、`exonyms` 字段、“X 人称‘…’”句式中引号内的他称；同一文本区间被多条规则命中只计 1 次 | 🤖 lint 0 命中；🤖 负例夹具必须失败 |
 | C7 AI 生成标识（D7） | 全站页脚常驻“本站文字内容由 AI 生成，已按所列出处核对，仍可能有误”；每张叙事卡、讲解卡、数字卡、专题章节显示“AI 生成”角标；隐式标识：`<meta name="ai-generated" content="true">`、内容 JSON `aiGenerated: true`、导出 PNG 写入 tEXt 元数据（参照《人工智能生成合成内容标识办法》，2025-09-01 施行） | 🤖 E2E 任一实体面板与专题页都有角标；🤖 schema 要求 `aiGenerated` |
-| H1 托管与体积 | 所有运行时资源同源（字体子集、PMTiles、JSON、DEM 兜底）；Pages 站点 ≤ 1 GB → CI 体积门禁：MVP ≤ 450 MB、V1 ≤ 950 MB（超限先把 DEM 兜底降到 z0–7）；带宽软限 100 GB/月；Release 资产只作 CI 缓存 | 🤖 `validate/size.ts`；🤖 E2E 阻断外部 DEM 域名后 3 s 内切到同源兜底 |
+| H1 托管与体积 | 除白名单 DEM 域名（`tiles.mapterhorn.com`、`s3.amazonaws.com/elevation-tiles-prod`）外，所有运行时资源同源（字体子集、PMTiles、JSON、DEM 兜底）；Pages 站点 ≤ 1 GB → CI 体积门禁：MVP ≤ 450 MB、V1 ≤ 950 MB（超限先把 DEM 兜底降到 z0–7）；带宽软限 100 GB/月；Release 资产只作 CI 缓存 | 🤖 `validate/size.ts`；🤖 E2E 阻断外部 DEM 域名后 3 s 内切到同源兜底 |
 | H2 境内可达（接受风险） | 不做境内托管；缓解手段：首屏数据 ≤ 1 MB、字体自托管子集、PWA 首次访问后离线可用 | 👁 itdog 三网拨测作参考，不作门禁 |
 | H3 SEO | 构建期生成静态摘要页（`/place/<slug>/`、`/regime/<slug>/`、`/story/<id>/`）+ sitemap（面向 Google/Bing；Pages 对百度 403，接受） | 🤖 抽样页 200 且含 `<h1>` |
 
@@ -774,7 +775,8 @@ Service Worker：预缓存应用壳、年号表、实体分片索引；PMTiles �
 - 吴松弟《中国人口史·第三卷 辽宋金元时期》（复旦大学出版社，2000）；漆侠《宋代经济史》；邹逸麟《黄淮海平原历史地理》；岑仲勉《黄河变迁史》；史念海《中国的运河》；方诗铭《中国历史纪年表》；《中国大百科全书》第三版（网络版）。
 
 **丙 · 公版原典**（引文校验库，取维基文库文本）
-- 《旧五代史》《新五代史》《宋史》《辽史》《金史》《元史》《资治通鉴》《续资治通鉴长编》《建炎以来系年要录》《太平寰宇记》《元丰九域志》《宋会要辑稿》《十国春秋》《武经总要》《揽辔录》（范成大，1170 年使金行程）。
+- 《旧五代史》《新五代史》《宋史》《辽史》《金史》《元史》《资治通鉴》《续资治通鉴长编》《建炎以来系年要录》《太平寰宇记》《元丰九域志》（维基文库标题《元豐九域志 (金陵書局刊本)》《元豐九域志 (四庫全書本)》）《宋会要辑稿》《十国春秋》《武经总要》《揽辔录》（范成大，1170 年使金行程）《南诏野史》。
+- 维基文库**没有**电子文本的书（如《庆元条法事类》《宋刑统》）只能注卷页，不作逐字引文；`quotes.ts` 对其引文直接报错。
 
 **丁 · 1912 年后（P2 阶段）国内权威来源**
 - 民政部区划地名司“全国行政区划信息查询平台”（xzqh.mca.gov.cn）与民政部编历年《中华人民共和国行政区划简册》；GB/T 2260《中华人民共和国行政区划代码》及其历年版本；国家统计局统计用区划代码。
@@ -810,3 +812,4 @@ Service Worker：预缓存应用壳、年号表、实体分片索引；PMTiles �
 2. 许可函 L1–L8（DATA §13）尚未发出；未获回复前，相关数据按 DATA 规定降级使用或只作内部 QA。
 3. 项目所有者每里程碑 ≥ 10% 抽检的时间安排。
 4. 国家标准《公开中国历史地图内容表示要求》（计划号 20210646-T-466）是否已发布未核实；发布后对照修订 STYLE_GUIDE。
+5. 复审 2（GAP_REVIEW_2）留下的未核实事项，见 [GAP_RESOLUTION](research/GAP_RESOLUTION.md) 第三节：中印/中不段线型、永兴岛与曾母暗沙的官方坐标出处、geoBoundaries 上游条款、DDBC 2.5 TW 与 3.0、1260 年后西北诸汗口径、宋代程限出处、部分政权起止年的原典卷页、汇率与米价锚点。
