@@ -19,6 +19,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import {
   PACKAGE_ID,
   PACKAGE_LICENSE,
@@ -957,42 +958,123 @@ export function loadAndCheck(
 
 const SCRIPT_EXTENSION = /\.(?:ts|tsx|mts|cts)$/i;
 
+interface PathReference {
+  text: string;
+  line: number;
+  /** Concrete public/data/eras or public/data/osm path. */
+  erasOrOsm: boolean;
+  /** public/data/<interpolated package>/... — may resolve to eras/osm at runtime. */
+  dynamicPackage: boolean;
+  dataPrivate: boolean;
+}
+
 interface BuildModule {
   file: string;
   relativePath: string;
   text: string;
+  lines: string[];
   literals: string[];
   imports: string[];
+  references: PathReference[];
 }
 
-function extractStringLiterals(text: string): string[] {
+function staticTextOf(expression: ts.Expression): { text: string; dynamic: boolean } | undefined {
+  if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) {
+    return { text: expression.text, dynamic: false };
+  }
+  if (ts.isTemplateExpression(expression)) {
+    const parts = [
+      expression.head.text,
+      ...expression.templateSpans.map((span) => span.literal.text),
+    ];
+    return { text: parts.join('${}'), dynamic: true };
+  }
+  return undefined;
+}
+
+function calleeName(expression: ts.Expression): string | undefined {
+  if (ts.isIdentifier(expression)) return expression.text;
+  if (ts.isPropertyAccessExpression(expression)) return expression.name.text;
+  return undefined;
+}
+
+function pathReference(text: string, line: number): PathReference {
+  const normalized = text.replace(/\\/g, '/').toLowerCase();
+  return {
+    text,
+    line,
+    erasOrOsm: /public\/data\/(?:eras|osm)(?:[^a-z0-9_-]|$)/.test(normalized),
+    dynamicPackage: /public\/data\/[^/]*\$\{\}/.test(normalized),
+    dataPrivate: normalized.includes('data-private'),
+  };
+}
+
+interface ModuleAnalysis {
+  literals: string[];
+  imports: string[];
+  references: PathReference[];
+}
+
+function analyzeModule(text: string, file: string): ModuleAnalysis {
+  const scriptKind = /\.tsx$/i.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sourceFile = ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind,
+  );
   const literals: string[] = [];
-  const pattern = /(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(text)) !== null) {
-    literals.push(match[2] ?? '');
-  }
-  return literals;
-}
+  const imports = new Set<string>();
+  const references: PathReference[] = [];
 
-function extractImportSpecifiers(text: string): string[] {
-  const specifiers = new Set<string>();
-  const patterns = [
-    /\bimport\s+(?:[^'"`;]*?\s+from\s+)?['"]([^'"]+)['"]/g,
-    /\bexport\s+[^'"`;]*?\s+from\s+['"]([^'"]+)['"]/g,
-    /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
-    /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
-    /\bfrom\s*['"]([^'"]+)['"]/g,
-  ];
+  const addReference = (value: string, node: ts.Node): void => {
+    const line =
+      sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+    references.push(pathReference(value, line));
+  };
 
-  for (const pattern of patterns) {
-    let match: RegExpExecArray | null;
-    while ((match = pattern.exec(text)) !== null) {
-      if (match[1]) specifiers.add(match[1]);
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      const specifier = node.moduleSpecifier;
+      if (
+        specifier &&
+        (ts.isStringLiteral(specifier) || ts.isNoSubstitutionTemplateLiteral(specifier))
+      ) {
+        imports.add(specifier.text);
+      }
     }
-  }
 
-  return [...specifiers];
+    if (ts.isCallExpression(node)) {
+      const name = calleeName(node.expression);
+      const isDynamicImport = node.expression.kind === ts.SyntaxKind.ImportKeyword;
+      if ((name === 'require' || isDynamicImport) && node.arguments[0]) {
+        const specifier = staticTextOf(node.arguments[0]);
+        if (specifier) imports.add(specifier.text);
+      }
+
+      if (name === 'join' || name === 'resolve') {
+        const parts = node.arguments.map((argument) => staticTextOf(argument)?.text ?? '${}');
+        addReference(parts.join('/'), node);
+      }
+    }
+
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      literals.push(node.text);
+      addReference(node.text, node);
+    } else if (ts.isTemplateExpression(node)) {
+      const value = staticTextOf(node);
+      if (value) {
+        literals.push(value.text);
+        addReference(value.text, node);
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+  return { literals, imports: [...imports], references };
 }
 
 function annotationPackages(text: string): Set<string> {
@@ -1012,6 +1094,11 @@ function writesPackage(module: BuildModule, pkg: string, annotations: Set<string
     annotations.has(pkg) ||
     module.literals.some((literal) => literal.includes(`public/data/${pkg}`))
   );
+}
+
+function hasDynamicPkgAllow(module: BuildModule, line: number): boolean {
+  const lineText = module.lines[line - 1] ?? '';
+  return /\/\/\s*licenses-allow-dynamic-pkg:\s*\S+/.test(lineText);
 }
 
 function isErasOrOsmPath(rootDir: string, filePath: string): boolean {
@@ -1060,6 +1147,13 @@ function resolveImport(
 /**
  * Static build import-graph isolation (DATA §1.2, §1 “门禁实现” 6).
  * `rootDir` is the `scripts/build` directory.
+ *
+ * Besides import specifiers, every string/template literal and join()/resolve()
+ * call is scanned for concrete public/data/eras or public/data/osm paths.
+ * A `public/data/${pkg}/...` template (dynamic package segment) is also
+ * suspicious in core/admin writers, unless that line carries
+ * `// licenses-allow-dynamic-pkg: <reason>`. Any string form containing
+ * `data-private` is an error in every build module.
  */
 export function checkBuildImports(rootDir: string): Issue[] {
   if (!existsSync(rootDir) || !statSync(rootDir).isDirectory()) return [];
@@ -1069,12 +1163,15 @@ export function checkBuildImports(rootDir: string): Issue[] {
     if (!SCRIPT_EXTENSION.test(file)) continue;
     const text = readFileSync(file, 'utf8');
     const resolved = resolve(file);
+    const analysis = analyzeModule(text, file);
     modules.set(resolved, {
       file: resolved,
       relativePath: relative(rootDir, resolved).split(sep).join('/'),
       text,
-      literals: extractStringLiterals(text),
-      imports: extractImportSpecifiers(text),
+      lines: text.split(/\r?\n/),
+      literals: analysis.literals,
+      imports: analysis.imports,
+      references: analysis.references,
     });
   }
 
@@ -1085,7 +1182,7 @@ export function checkBuildImports(rootDir: string): Issue[] {
   }
 
   for (const module of modules.values()) {
-    if (module.literals.some((literal) => literal.includes('data-private'))) {
+    if (module.references.some((reference) => reference.dataPrivate)) {
       issues.push({
         level: 'error',
         file: module.relativePath,
@@ -1116,10 +1213,12 @@ export function checkBuildImports(rootDir: string): Issue[] {
       const annotations = annotationsByFile.get(currentFile) ?? new Set<string>();
       const writesEras = writesPackage(current, 'eras', annotations);
       const writesOsm = writesPackage(current, 'osm', annotations);
-      const referencesErasOsm = current.literals.some(
-        (literal) =>
-          literal.includes('public/data/eras') || literal.includes('public/data/osm'),
+      const concreteErasOsm = current.references.some((reference) => reference.erasOrOsm);
+      const suspiciousDynamic = current.references.some(
+        (reference) =>
+          reference.dynamicPackage && !hasDynamicPkgAllow(current, reference.line),
       );
+      const referencesErasOsm = concreteErasOsm || suspiciousDynamic;
       const pathIsErasOsm = isErasOrOsmPath(rootDir, currentFile);
 
       if (
@@ -1127,11 +1226,14 @@ export function checkBuildImports(rootDir: string): Issue[] {
         !reported.has(currentFile)
       ) {
         reported.add(currentFile);
+        const detail = concreteErasOsm || writesEras || writesOsm || pathIsErasOsm
+          ? '不得引用 eras/osm 构建模块或产物'
+          : '不得使用动态拼出的 public/data/<pkg> 路径（如确需，加 // licenses-allow-dynamic-pkg: <reason>）';
         issues.push({
           level: 'error',
           file: startModule.relativePath,
           path: '$',
-          message: `写 ${targetPackage} 的构建模块不得引用 eras/osm 构建模块或产物：${current.relativePath}`,
+          message: `写 ${targetPackage} 的构建模块${detail}：${current.relativePath}`,
         });
       }
 

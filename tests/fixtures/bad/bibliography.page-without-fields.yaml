@@ -1,0 +1,8 @@
+- id: fixture-book
+  title: 测试书
+  author: 测试作者
+  publisher: null
+  year: null
+  edition: null
+  kind: secondary
+  group: 乙

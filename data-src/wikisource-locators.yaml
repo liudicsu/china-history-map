@@ -1,0 +1,5 @@
+# Hand-maintained Wikisource locator exceptions. The main table is generated in
+# wikisource-locators.generated.yaml; add a row here only when the generated
+# map cannot express an exception. heading must match a standalone section line
+# exactly (no substring anchors such as “九年”).
+[]

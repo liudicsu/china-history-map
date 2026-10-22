@@ -2,8 +2,16 @@ name: CI
 
 # CI never deploys. Pull requests and pushes to main build a *preview* artifact (dist/, 7 days);
 # Pages deploys happen exclusively in pages.yml (tags v* / preview-*).
+#
+# Jobs (round-2 B2):
+#   tools  – builds the pinned tippecanoe/pmtiles into ~/.local/bin and caches it (key = setup-tools.sh hash)
+#   data   – data:fetch → data:build → accept:m1 on a cached data-raw/; uploads public/data as an artifact
+#   test   – check, build and e2e on top of the data artifact; uploads reports/ and dist/
+#   accept – npm run accept:m<N>, N from the branch name m<N>-* or a PR label m<N> / milestone:m<N>
+#   qa     – the ONLY job that may mount data-private/ (CHGIS comparison; exports unit ids only)
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches:
       - main
@@ -11,8 +19,33 @@ on:
 permissions:
   contents: read
 
+env:
+  # setup-tools.sh installs tippecanoe/pmtiles here (even with sudo) so actions/cache can keep them.
+  TOOLS_PREFIX: user
+
 jobs:
-  test:
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache pinned tools
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin
+          key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+
+      # Validates the system-tool installer on Ubuntu 24.04 (TASKS 0.4 / Start here 10 ③).
+      - name: Install system tools
+        run: bash scripts/setup-tools.sh
+
+      - name: Verify system tools
+        run: bash scripts/setup-tools.sh --check
+
+  data:
+    needs: tools
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -25,7 +58,78 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # Validates the system-tool installer on Ubuntu 24.04 (TASKS 0.4 / Start here 10 ③).
+      - name: Restore pinned tools
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.local/bin
+          key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+          fail-on-cache-miss: true
+
+      - name: Install system tools
+        run: bash scripts/setup-tools.sh
+
+      - name: Verify system tools
+        run: bash scripts/setup-tools.sh --check
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify Node satisfies package.json engines
+        run: npx --yes semver -r "$(node -p "require('./package.json').engines.node")" "$(node -v)"
+
+      # Exact inputs only (no restore-keys): a hit means the same fetchers and pinned revids.
+      - name: Cache data-raw
+        uses: actions/cache@v4
+        with:
+          path: data-raw
+          key: data-raw-${{ hashFiles('scripts/fetch/**', 'data-src/wikisource-books.yaml') }}
+
+      - name: Fetch raw data
+        run: npm run data:fetch
+
+      - name: Record tool versions in MANIFEST
+        run: bash scripts/setup-tools.sh --check --manifest
+
+      - name: Build data
+        run: npm run data:build
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Accept M1
+        run: npm run accept:m1
+
+      - name: Upload built data
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-data
+          path: |
+            public/data
+            data-raw/MANIFEST.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  test:
+    needs: [tools, data]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Restore pinned tools
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.local/bin
+          key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+          fail-on-cache-miss: true
+
       - name: Install system tools
         run: bash scripts/setup-tools.sh
 
@@ -47,6 +151,12 @@ jobs:
 
       - name: Fetch Wikisource texts
         run: npm run data:fetch -- --only=wikisource
+
+      - name: Download built data
+        uses: actions/download-artifact@v4
+        with:
+          name: public-data
+          path: .
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit
@@ -83,5 +193,124 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  accept:
+    needs: tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Resolve milestone
+        id: milestone
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          n=""
+          if [[ "${BRANCH}" =~ ^m([0-9]+)- ]]; then
+            n="${BASH_REMATCH[1]}"
+          else
+            n="$(jq -r '.[]? // empty' <<<"${LABELS:-[]}" | sed -nE 's/^(milestone:)?m([0-9]+)$/\2/p' | sort -n | tail -n 1)"
+          fi
+          if [[ -z "${n}" ]]; then
+            echo "::notice::no milestone in branch '${BRANCH}' or PR labels; skipping accept:m<N>"
+          fi
+          echo "n=${n}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout
+        if: steps.milestone.outputs.n != ''
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: steps.milestone.outputs.n != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Restore pinned tools
+        if: steps.milestone.outputs.n != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.local/bin
+          key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+          fail-on-cache-miss: true
+
+      - name: Install system tools
+        if: steps.milestone.outputs.n != ''
+        run: bash scripts/setup-tools.sh
+
+      - name: Install dependencies
+        if: steps.milestone.outputs.n != ''
+        run: npm ci
+
+      - name: Cache Wikisource texts
+        if: steps.milestone.outputs.n != ''
+        uses: actions/cache@v4
+        with:
+          path: data-raw/wikisource
+          key: wikisource-${{ hashFiles('data-src/wikisource-books.yaml', 'scripts/fetch/**') }}
+
+      - name: Fetch Wikisource texts
+        if: steps.milestone.outputs.n != ''
+        run: npm run data:fetch -- --only=wikisource
+
+      - name: Install Playwright browsers
+        if: steps.milestone.outputs.n != ''
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Accept milestone
+        if: steps.milestone.outputs.n != ''
+        run: npm run "accept:m${{ steps.milestone.outputs.n }}"
+
+  qa:
+    needs: tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # The only job that may mount data-private/ (CHGIS, licence forbids redistribution).
+    # Its output is limited to unit ids (reports/chgis-compare-ids.json); geometry never leaves the job.
+    env:
+      DATA_PRIVATE_URL: ${{ secrets.DATA_PRIVATE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Mount data-private
+        id: mount
+        run: |
+          if [[ -z "${DATA_PRIVATE_URL}" ]]; then
+            echo "::notice::DATA_PRIVATE_URL secret not configured (forks / first PRs); skipping CHGIS comparison"
+            echo "mounted=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          mkdir -p data-private
+          curl -fsSL --retry 3 "${DATA_PRIVATE_URL}" | tar -xz -C data-private
+          echo "mounted=true" >> "${GITHUB_OUTPUT}"
+
+      - name: CHGIS comparison (unit ids only)
+        if: steps.mount.outputs.mounted == 'true'
+        run: |
+          if [[ -f scripts/qa/chgis-compare.ts ]]; then
+            npx tsx scripts/qa/chgis-compare.ts --ids-only --out reports/chgis-compare-ids.json
+          else
+            echo "::notice::scripts/qa/chgis-compare.ts not implemented yet (M1 1.x)"
+          fi
+
+      - name: Upload review list (unit ids only)
+        if: steps.mount.outputs.mounted == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chgis-compare-ids
+          path: reports/chgis-compare-ids.json
           if-no-files-found: ignore
           retention-days: 7

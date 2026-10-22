@@ -1,0 +1,8 @@
+- id: fixture-book
+  title: 测试书
+  author: 测试作者
+  publisher: 测试出版社
+  year: 2020
+  edition: 第1版
+  kind: secondary
+  group: 乙

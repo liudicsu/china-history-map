@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 function run(command: string, timeout: number) {
@@ -58,5 +59,23 @@ describe('@m0 repository checks', () => {
     expect(result.status).not.toBe(0);
     expect(result.stdout).toContain('VERSION MISMATCH');
     expect(result.stderr).toContain('先运行 bash scripts/setup-tools.sh');
+  }, 180_000);
+
+  it('@m0 setup-tools check fails when the GDAL major.minor pin does not match', () => {
+    const result = run('GDAL_MAJOR_MINOR=0.0 bash scripts/setup-tools.sh --check', 180_000);
+    expect(result.status).not.toBe(0);
+    expect(result.stdout).toContain('VERSION MISMATCH');
+    expect(result.stdout).toContain('expected GDAL 0.0');
+  }, 180_000);
+
+  it('@m0 setup-tools check rejects an unknown platform unless pins are overridden', () => {
+    const unknown = resolve(process.cwd(), 'tests/fixtures/os-release/unknown');
+    const result = run(
+      `OS_RELEASE_FILE="${unknown}" bash scripts/setup-tools.sh --check`,
+      180_000,
+    );
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('无法识别平台');
+    expect(result.stderr).toContain('GDAL_MAJOR_MINOR');
   }, 180_000);
 });

@@ -5,12 +5,21 @@
  * published content entities have a review verdict. The report is deterministic:
  * no timestamps, sorted inputs, fixed key order.
  *
+ * Coverage is `reviewCoverage(report)`: reviewed/entities, or 1 (100%) when
+ * there are no published entities. The same function feeds the printed report
+ * and the `--min-coverage` check, so `--min-coverage 1` passes with zero
+ * entities.
+ *
  * Exit status:
  * - 0 when there is no review data and no explicit threshold (M0);
  * - 1 when `--min-coverage` / `--max-fail` are not met;
  * - 1 with REVIEW_STRICT=1 when a published entity verdict is doubt/fail.
  *
- * `BUILD_KIND=release` also writes `public/data/core/review-summary.json`.
+ * Output lives under `reports/` only. `BUILD_KIND=release` additionally writes
+ * `reports/review-summary.json`; vite.config.ts copies that report into
+ * `dist/review-summary.json` at build time. This file must never write into
+ * `public/data/<pkg>/`, because those directories are license packages and a
+ * stray data file breaks the licenses gate.
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -50,8 +59,8 @@ interface ReviewFileResult {
   issue?: Issue;
 }
 
-function readReviewFile(filePath: string): ReviewFileResult {
-  const result = parseDataFileResult(filePath);
+function readReviewFile(filePath: string, rootDir: string): ReviewFileResult {
+  const result = parseDataFileResult(filePath, rootDir);
   if (result.issue) return { records: [], issue: result.issue };
 
   const parsed = result.data;
@@ -65,8 +74,8 @@ function readReviewFile(filePath: string): ReviewFileResult {
   };
 }
 
-function loadReviews(): { records: VerdictRecord[]; issues: Issue[] } {
-  const reviewDir = join(ROOT_DIR, 'review');
+function loadReviews(rootDir: string = ROOT_DIR): { records: VerdictRecord[]; issues: Issue[] } {
+  const reviewDir = join(rootDir, 'review');
   if (!existsSync(reviewDir)) return { records: [], issues: [] };
 
   const records: VerdictRecord[] = [];
@@ -74,11 +83,17 @@ function loadReviews(): { records: VerdictRecord[]; issues: Issue[] } {
   for (const filePath of walkFiles(reviewDir).filter((filePath) =>
     filePath.toLowerCase().endsWith('.json'),
   )) {
-    const result = readReviewFile(filePath);
+    const result = readReviewFile(filePath, rootDir);
     records.push(...result.records);
     if (result.issue) issues.push(result.issue);
   }
   return { records, issues };
+}
+
+export function reviewCoverage(
+  report: Pick<ReviewCoverageReport, 'entities' | 'reviewed'>,
+): number {
+  return report.entities === 0 ? 1 : report.reviewed / report.entities;
 }
 
 export function buildReviewReport(
@@ -104,8 +119,7 @@ export function buildReviewReport(
 
   const entities = published.size;
   const reviewed = verdictByEntity.size;
-  const coverage =
-    entities === 0 ? 100 : Math.round((reviewed / entities) * 10000) / 100;
+  const coverage = Math.round(reviewCoverage({ entities, reviewed }) * 10000) / 100;
 
   return {
     generatedBy: 'scripts/validate/review.ts',
@@ -116,6 +130,20 @@ export function buildReviewReport(
     fail,
     coverage,
   };
+}
+
+/**
+ * Builds the same deterministic report that `main` writes, for the release
+ * build plugin. `rootDir` is explicit so importing this module from
+ * vite.config.ts cannot accidentally use the config file's directory.
+ */
+export function buildReviewReportForRoot(rootDir: string = ROOT_DIR): ReviewCoverageReport {
+  const { entities } = collectContentEntitiesWithIssues(rootDir);
+  const reviews = loadReviews(rootDir);
+  return buildReviewReport(
+    entities.map(({ entity }) => entity.id as string),
+    reviews.records,
+  );
 }
 
 interface ReviewArgs {
@@ -221,10 +249,8 @@ export function main(): void {
   );
 
   if (process.env.BUILD_KIND === 'release') {
-    const coreDir = join(ROOT_DIR, 'public', 'data', 'core');
-    mkdirSync(coreDir, { recursive: true });
     writeFileSync(
-      join(coreDir, 'review-summary.json'),
+      join(reportsDir, 'review-summary.json'),
       `${JSON.stringify(report, null, 2)}\n`,
       'utf8',
     );
@@ -237,14 +263,14 @@ export function main(): void {
 
   reportIssues('review', issues);
 
-  const effectiveCoverage = report.entities === 0 ? 0 : report.coverage;
+  const coverage = reviewCoverage(report);
   const belowCoverage =
-    args.minCoverage !== undefined && effectiveCoverage / 100 < args.minCoverage;
+    args.minCoverage !== undefined && coverage < args.minCoverage;
   const tooManyFailures = args.maxFail !== undefined && report.fail > args.maxFail;
 
   if (belowCoverage) {
     console.log(
-      `review: coverage ${effectiveCoverage}% is below --min-coverage ${args.minCoverage}`,
+      `review: coverage ${report.coverage}% is below --min-coverage ${args.minCoverage}`,
     );
   }
   if (tooManyFailures) {

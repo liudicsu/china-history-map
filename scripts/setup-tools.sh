@@ -6,19 +6,29 @@ PMTILES_VERSION="${PMTILES_VERSION:-1.28.0}"
 # Pinned integrity values. Change them together with the versions above.
 # go-pmtiles publishes no checksums file for v1.28.0; these sha256 values were computed from the
 # release assets on 2026-10-22 (trust-on-first-use) and are verified on every install.
+# 上游不发布校验和，PMTILES_SHA256_* 为首次下载时自算。
 TIPPECANOE_COMMIT="${TIPPECANOE_COMMIT:-68ab8dcc229f95b8b25877697d5e8d66783af503}"
 PMTILES_SHA256_X86_64="${PMTILES_SHA256_X86_64:-35c33b3881fabf2669f85455bd38e8102d76acd58802d7f310164e2bab1a5e23}"
 PMTILES_SHA256_ARM64="${PMTILES_SHA256_ARM64:-f21c4d61812ddf0c209ad642dd5d8b9744ca9513fdc7d40c09ef91e92f792840}"
-# Expected major versions for apt-provided tools (Ubuntu 24.04: GDAL 3.8, osmium-tool 1.16;
-# Debian 13: GDAL 3.10, osmium-tool 1.18). --check requires the major to match exactly.
-GDAL_MAJOR="${GDAL_MAJOR:-3}"
-OSMIUM_MAJOR="${OSMIUM_MAJOR:-1}"
+# Platform-specific major.minor pins for apt-provided tools:
+# Ubuntu 24.04 -> GDAL 3.8, osmium-tool 1.16; Debian 13 -> GDAL 3.10, osmium-tool 1.18.
+# Both pins are env-overridable. --check requires an exact major.minor match.
+GDAL_MAJOR_MINOR="${GDAL_MAJOR_MINOR:-}"
+OSMIUM_MAJOR_MINOR="${OSMIUM_MAJOR_MINOR:-}"
+OS_RELEASE_FILE="${OS_RELEASE_FILE:-/etc/os-release}"
+PLATFORM=""
 MYSQL2SQLITE_COMMIT="d14d22ad7029cdf4d11825ee3c96922e8fbb0122"
 MYSQL2SQLITE_SHA256="2c8bcdb6bb9f46714dc5dab5177bc84bd939a67331b733a6d3a648b5eb587a70"
 LOCAL_BIN="${HOME}/.local/bin"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools"
 MYSQL2SQLITE_PATH="${TOOLS_DIR}/mysql2sqlite"
 export PATH="${LOCAL_BIN}:${PATH}"
+# TOOLS_PREFIX=user installs tippecanoe/pmtiles into ~/.local/bin even when sudo is available, so CI
+# can cache that directory (ci.yml `tools` job, key = hash of this script).
+# On GitHub Actions, expose ~/.local/bin to later steps.
+if [[ -n "${GITHUB_PATH:-}" ]]; then
+  echo "${LOCAL_BIN}" >> "${GITHUB_PATH}"
+fi
 
 MODE="install"
 WRITE_MANIFEST=0
@@ -37,9 +47,14 @@ usage() {
   Environment overrides:
     TIPPECANOE_VERSION  default 2.79.0
     PMTILES_VERSION     default 1.28.0
+    GDAL_MAJOR_MINOR    override the platform pin, e.g. 3.10
+    OSMIUM_MAJOR_MINOR  override the platform pin, e.g. 1.18
+    OS_RELEASE_FILE     default /etc/os-release (tests point this at a fixture)
 
---check   打印各工具版本；缺一个或版本不符（tippecanoe/pmtiles 严格相等，gdal/osmium 主版本）则以非 0 退出。
---manifest  与 --check 同用：把工具版本写入 data-raw/MANIFEST.json 的 tools 字段。
+--check   打印各工具版本；缺一个或版本不符（tippecanoe/pmtiles 严格相等，gdal/osmium major.minor）
+          则以非 0 退出。平台从 /etc/os-release 的 ID + VERSION_ID 识别（ubuntu 24.04 / debian 13）；
+          无法识别时必须用 GDAL_MAJOR_MINOR / OSMIUM_MAJOR_MINOR 覆盖。
+--manifest  与 --check 同用：把平台与工具版本写入 data-raw/MANIFEST.json 的 tools 字段。
           Print each tool version; exit 1 if any tool is missing or has the wrong version.
 --help    显示本帮助 / Show this help.
 EOF
@@ -48,6 +63,42 @@ EOF
 if ((EUID != 0)) && command -v sudo >/dev/null 2>&1; then
   SUDO=(sudo)
 fi
+
+# Reads ID/VERSION_ID from OS_RELEASE_FILE and sets PLATFORM + the default
+# GDAL/osmium major.minor pins. Explicit environment overrides always win.
+detect_platform() {
+  local id="" version_id="" key value default_gdal="" default_osmium=""
+
+  if [[ -r "${OS_RELEASE_FILE}" ]]; then
+    while IFS='=' read -r key value; do
+      value="${value%\"}"; value="${value#\"}"
+      value="${value%\'}"; value="${value#\'}"
+      case "${key}" in
+        ID) id="${value}" ;;
+        VERSION_ID) version_id="${value}" ;;
+      esac
+    done <"${OS_RELEASE_FILE}"
+  fi
+
+  case "${id}:${version_id}" in
+    ubuntu:24.04|ubuntu:24.04.*)
+      PLATFORM="ubuntu-24.04"
+      default_gdal="3.8"
+      default_osmium="1.16"
+      ;;
+    debian:13|debian:13.*)
+      PLATFORM="debian-13"
+      default_gdal="3.10"
+      default_osmium="1.18"
+      ;;
+    *)
+      PLATFORM="${id:-unknown}-${version_id:-unknown}"
+      ;;
+  esac
+
+  : "${GDAL_MAJOR_MINOR:=${default_gdal}}"
+  : "${OSMIUM_MAJOR_MINOR:=${default_osmium}}"
+}
 
 install_packages() {
   local packages=(
@@ -116,7 +167,9 @@ install_tippecanoe() {
   echo "tippecanoe: source commit ${head} verified"
   make -C "${tmp}/tippecanoe" -j"$(nproc)"
 
-  if ((EUID == 0)); then
+  if [[ "${TOOLS_PREFIX:-}" == "user" ]]; then
+    make -C "${tmp}/tippecanoe" install PREFIX="${HOME}/.local"
+  elif ((EUID == 0)); then
     make -C "${tmp}/tippecanoe" install
   elif ((${#SUDO[@]} > 0)); then
     "${SUDO[@]}" make -C "${tmp}/tippecanoe" install
@@ -137,17 +190,15 @@ install_pmtiles() {
     echo "pmtiles: installed version $(numeric_version pmtiles) != ${PMTILES_VERSION}; reinstalling pinned version"
   fi
 
-  local machine
+  local machine asset expected_sha
   machine="$(uname -m)"
-  local asset expected_sha
+  expected_sha="$(pmtiles_sha256_for_arch)"
   case "${machine}" in
     x86_64 | amd64)
       asset="go-pmtiles_${PMTILES_VERSION}_Linux_x86_64.tar.gz"
-      expected_sha="${PMTILES_SHA256_X86_64}"
       ;;
     aarch64 | arm64)
       asset="go-pmtiles_${PMTILES_VERSION}_Linux_arm64.tar.gz"
-      expected_sha="${PMTILES_SHA256_ARM64}"
       ;;
     *)
       echo "error: unsupported architecture for go-pmtiles: ${machine}" >&2
@@ -181,7 +232,10 @@ install_pmtiles() {
     exit 1
   fi
 
-  if ((EUID == 0)); then
+  if [[ "${TOOLS_PREFIX:-}" == "user" ]]; then
+    mkdir -p "${LOCAL_BIN}"
+    install -m 0755 "${binary}" "${LOCAL_BIN}/pmtiles"
+  elif ((EUID == 0)); then
     install -m 0755 "${binary}" /usr/local/bin/pmtiles
   elif ((${#SUDO[@]} > 0)); then
     "${SUDO[@]}" install -m 0755 "${binary}" /usr/local/bin/pmtiles
@@ -247,6 +301,24 @@ numeric_version() {
   { version_of "${name}" 2>/dev/null || true; } | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1
 }
 
+# First two numeric components of a version string (e.g. 3.10.3 -> 3.10).
+major_minor_version() {
+  local version="$1"
+  if [[ "${version}" =~ ^([0-9]+)\.([0-9]+) ]]; then
+    printf '%s.%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+  else
+    printf '%s\n' "${version}"
+  fi
+}
+
+pmtiles_sha256_for_arch() {
+  case "$(uname -m)" in
+    x86_64 | amd64) printf '%s\n' "${PMTILES_SHA256_X86_64}" ;;
+    aarch64 | arm64) printf '%s\n' "${PMTILES_SHA256_ARM64}" ;;
+    *) printf '\n' ;;
+  esac
+}
+
 tippecanoe_version_ok() {
   command -v tippecanoe >/dev/null 2>&1 && [[ "$(numeric_version tippecanoe)" == "${TIPPECANOE_VERSION}" ]]
 }
@@ -255,19 +327,20 @@ pmtiles_version_ok() {
   command -v pmtiles >/dev/null 2>&1 && [[ "$(numeric_version pmtiles)" == "${PMTILES_VERSION}" ]]
 }
 
-# Prints "ok" or a mismatch description for tools with a pinned (exact) or major-only expectation.
+# Prints "ok" or a mismatch description for tools with a pinned (exact) or major.minor expectation.
 version_status() {
-  local name="$1" actual
+  local name="$1" actual actual_mm
   actual="$(numeric_version "${name}")"
+  actual_mm="$(major_minor_version "${actual}")"
   case "${name}" in
     tippecanoe)
       [[ "${actual}" == "${TIPPECANOE_VERSION}" ]] && echo ok || echo "expected ${TIPPECANOE_VERSION}, got ${actual:-unknown}" ;;
     pmtiles)
       [[ "${actual}" == "${PMTILES_VERSION}" ]] && echo ok || echo "expected ${PMTILES_VERSION}, got ${actual:-unknown}" ;;
     ogr2ogr)
-      [[ "${actual%%.*}" == "${GDAL_MAJOR}" ]] && echo ok || echo "expected GDAL major ${GDAL_MAJOR}, got ${actual:-unknown}" ;;
+      [[ "${actual_mm}" == "${GDAL_MAJOR_MINOR}" ]] && echo ok || echo "expected GDAL ${GDAL_MAJOR_MINOR}, got ${actual:-unknown}" ;;
     osmium)
-      [[ "${actual%%.*}" == "${OSMIUM_MAJOR}" ]] && echo ok || echo "expected osmium major ${OSMIUM_MAJOR}, got ${actual:-unknown}" ;;
+      [[ "${actual_mm}" == "${OSMIUM_MAJOR_MINOR}" ]] && echo ok || echo "expected osmium ${OSMIUM_MAJOR_MINOR}, got ${actual:-unknown}" ;;
     *) echo ok ;;
   esac
 }
@@ -292,6 +365,14 @@ check_tools() {
   local tools=(osmium ogr2ogr sqlite3 jq unzip tippecanoe pmtiles awk)
   local failed=0
   local name output status
+
+  if [[ -z "${GDAL_MAJOR_MINOR}" || -z "${OSMIUM_MAJOR_MINOR}" ]]; then
+    printf 'setup-tools: 无法识别平台 %s；请设置 GDAL_MAJOR_MINOR 和 OSMIUM_MAJOR_MINOR（例：GDAL_MAJOR_MINOR=3.10 OSMIUM_MAJOR_MINOR=1.18）\n' "${PLATFORM}" >&2
+    printf 'setup-tools: unsupported platform %s; set GDAL_MAJOR_MINOR and OSMIUM_MAJOR_MINOR\n' "${PLATFORM}" >&2
+    return 1
+  fi
+
+  printf 'platform: %s (GDAL %s, osmium %s)\n' "${PLATFORM}" "${GDAL_MAJOR_MINOR}" "${OSMIUM_MAJOR_MINOR}"
 
   for name in "${tools[@]}"; do
     if command -v "${name}" >/dev/null 2>&1; then
@@ -321,29 +402,41 @@ check_tools() {
 
 # Records tool versions in data-raw/MANIFEST.json under "tools" (round-2 A8).
 write_manifest() {
-  local root manifest tmp
+  local root manifest tmp pmtiles_sha
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   manifest="${root}/data-raw/MANIFEST.json"
   mkdir -p "${root}/data-raw"
   [[ -s "${manifest}" ]] || echo '{}' >"${manifest}"
   tmp="$(mktemp)"
-  jq --arg osmium "$(numeric_version osmium)" \
+  pmtiles_sha="$(pmtiles_sha256_for_arch)"
+  jq --arg platform "${PLATFORM}" \
+    --arg osmium "$(numeric_version osmium)" \
+    --arg osmiumMajorMinor "${OSMIUM_MAJOR_MINOR}" \
     --arg gdal "$(numeric_version ogr2ogr)" \
+    --arg gdalMajorMinor "${GDAL_MAJOR_MINOR}" \
     --arg sqlite3 "$(numeric_version sqlite3)" \
     --arg jq "$(numeric_version jq)" \
     --arg tippecanoe "$(numeric_version tippecanoe)" \
     --arg tippecanoeCommit "${TIPPECANOE_COMMIT}" \
     --arg pmtiles "$(numeric_version pmtiles)" \
+    --arg pmtilesSha256 "${pmtiles_sha}" \
     --arg mysql2sqlite "${MYSQL2SQLITE_COMMIT}" \
     --arg mysql2sqliteSha256 "${MYSQL2SQLITE_SHA256}" \
-    '.tools = { osmium: $osmium, gdal: $gdal, sqlite3: $sqlite3, jq: $jq,
+    '.tools = { platform: $platform,
+                osmium: $osmium, osmiumMajorMinor: $osmiumMajorMinor,
+                gdal: $gdal, gdalMajorMinor: $gdalMajorMinor,
+                sqlite3: $sqlite3, jq: $jq,
                 tippecanoe: $tippecanoe, tippecanoeCommit: $tippecanoeCommit,
-                pmtiles: $pmtiles, mysql2sqlite: $mysql2sqlite,
+                pmtiles: $pmtiles, pmtilesSha256: $pmtilesSha256,
+                sha256Note: "首次下载时自算",
+                mysql2sqlite: $mysql2sqlite,
                 mysql2sqliteSha256: $mysql2sqliteSha256 }' \
     "${manifest}" >"${tmp}"
   mv "${tmp}" "${manifest}"
   echo "setup-tools: wrote tool versions to ${manifest}"
 }
+
+detect_platform
 
 while (($# > 0)); do
   case "$1" in

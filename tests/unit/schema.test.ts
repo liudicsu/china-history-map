@@ -110,10 +110,49 @@ describe('schema', () => {
     expect(validate({ ...regime, selfName: [{ name: '大元' }] })).toBe(false);
   });
 
+  it('validates EraEventDates runtime-join records', async () => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    const validate = ajv.compile(await readSchema('EraEventDates'));
+
+    const good = {
+      'regime:northern-song': {
+        jdn: 2159691,
+        gregorian: '0960-02-04',
+        sources: [{ id: 'ddbc-time', license: 'CC-BY-SA-3.0' }],
+      },
+    };
+    expect(validate(good), JSON.stringify(validate.errors)).toBe(true);
+    expect(
+      validate({
+        'regime:northern-song': {
+          jdn: '2159691',
+          gregorian: '0960-02-04',
+          sources: [],
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it('validates HandPieceClip runtime-join records', async () => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    const validate = ajv.compile(await readSchema('HandPieceClip'));
+
+    const good = {
+      'territory:northern-song': { action: 'hide' },
+      'territory:southern-song': {
+        action: 'clip',
+        clipBy: ['territory:units-1200'],
+      },
+    };
+    expect(validate(good), JSON.stringify(validate.errors)).toBe(true);
+    expect(validate({ 'territory:northern-song': { action: 'crop' } })).toBe(false);
+    expect(
+      validate({ 'territory:southern-song': { action: 'clip', clipBy: 'territory:units-1200' } }),
+    ).toBe(false);
+  });
+
   it('compiles every generated JSON Schema', async () => {
-    const files = (await readdir(schemaDir))
-      .filter((file) => file.endsWith('.schema.json'))
-      .sort();
+    const files = (await readdir(schemaDir)).filter((file) => file.endsWith('.schema.json')).sort();
 
     expect(files.length).toBeGreaterThan(0);
 

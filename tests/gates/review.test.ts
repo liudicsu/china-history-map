@@ -79,6 +79,27 @@ describe('review coverage gate', () => {
     expect(report).not.toHaveProperty('date');
   });
 
+  it('@m0 treats zero entities as 100% coverage for --min-coverage 1', () => {
+    const root = makeEmptyRoot();
+    const result = spawnSync(
+      process.execPath,
+      [tsxCli, reviewScript, '--min-coverage', '1'],
+      {
+        cwd: repo,
+        env: { ...process.env, VALIDATE_ROOT: root, REVIEW_STRICT: '' },
+        encoding: 'utf8',
+      },
+    );
+
+    expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toContain('0/0 (100%)');
+
+    const report = JSON.parse(
+      readFileSync(join(root, 'reports', 'review-coverage.json'), 'utf8'),
+    ) as Record<string, unknown>;
+    expect(report.coverage).toBe(100);
+  });
+
   it('@m0 fails when coverage is below --min-coverage', () => {
     const root = makeEmptyRoot();
     writeEntity(root);
@@ -130,8 +151,9 @@ describe('review coverage gate', () => {
     });
 
     expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
-    const summaryPath = join(root, 'public', 'data', 'core', 'review-summary.json');
+    const summaryPath = join(root, 'reports', 'review-summary.json');
     expect(existsSync(summaryPath)).toBe(true);
+    expect(existsSync(join(root, 'public', 'data', 'core', 'review-summary.json'))).toBe(false);
     const summary = JSON.parse(readFileSync(summaryPath, 'utf8')) as Record<string, unknown>;
     expect(summary).toMatchObject({
       generatedBy: 'scripts/validate/review.ts',
