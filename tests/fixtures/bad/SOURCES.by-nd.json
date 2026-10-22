@@ -1,0 +1,8 @@
+[
+  {
+    "file": "x.json",
+    "sources": [{ "id": "by-nd-source", "license": "CC BY-ND 4.0" }],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]

@@ -1,6 +1,6 @@
 import { REVIEW_STATUS } from '../../schema/enums';
 import { isMain } from '../lib/cli';
-import { collectContentEntities, isRecord } from '../lib/io';
+import { collectContentEntitiesWithIssues, isRecord } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
 export function checkAiLabel(
@@ -51,9 +51,9 @@ export function reviewCoverage(entities: Record<string, unknown>[]): ReviewCover
 }
 
 export function main(): void {
-  const located = collectContentEntities();
-  const issues = located.flatMap(({ entity, file, path }) => checkAiLabel(entity, file, path));
-  const coverage = reviewCoverage(located.map(({ entity }) => entity));
+  const { entities, issues } = collectContentEntitiesWithIssues();
+  issues.push(...entities.flatMap(({ entity, file, path }) => checkAiLabel(entity, file, path)));
+  const coverage = reviewCoverage(entities.map(({ entity }) => entity));
 
   const statuses = Object.entries(coverage.byStatus)
     .filter(([, count]) => count > 0)

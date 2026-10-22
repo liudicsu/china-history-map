@@ -1,0 +1,8 @@
+[
+  {
+    "file": "x.json",
+    "sources": [{ "id": "custom-source", "license": "Some custom terms" }],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]

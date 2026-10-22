@@ -12,7 +12,7 @@
  * deliberately not treated as number claims.
  */
 import { isMain } from '../lib/cli';
-import { contentDocuments, isRecord } from '../lib/io';
+import { contentDocumentsWithIssues, isRecord } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
 const NUMBER_KEYS = ['value', 'raw', 'lo', 'hi', 'count', 'troops', 'strength'] as const;
@@ -92,8 +92,9 @@ export function checkNumbers(entity: unknown, file = ''): Issue[] {
 }
 
 export function main(): void {
-  const issues = contentDocuments().flatMap((document) =>
-    checkNumbers(document.data, document.file),
+  const { documents, issues } = contentDocumentsWithIssues();
+  issues.push(
+    ...documents.flatMap((document) => checkNumbers(document.data, document.file)),
   );
   reportIssues('numbers', issues);
 }

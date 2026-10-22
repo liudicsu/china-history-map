@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PACKAGE_ID } from '../../schema/enums';
 import {
   checkChgisEvidence,
   checkSourcesJson,
@@ -110,5 +111,76 @@ describe('licenses gate', () => {
     expect(hasError(checkSourcesJson('core', sourceJson('ddbc-time', 'CC-BY-SA-3.0')))).toBe(
       true,
     );
+  });
+
+  it('@m0 rejects a tgaz prefix in core even when the license says BY-NC', () => {
+    const issues = loadAndCheck('core', fixture('bad/SOURCES.tgaz-dump-in-core.json'));
+    expect(hasError(issues)).toBe(true);
+  });
+
+  it('@m0 lets the cbdb id prefix override a CC0 license in core', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.cbdb-prefix-in-core.json')))).toBe(
+      true,
+    );
+  });
+
+  it('@m0 lets the ddbc id prefix override a CC BY license in core', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.ddbc-prefix-in-core.json')))).toBe(
+      true,
+    );
+  });
+
+  it('@m0 rejects BY-NC-ND in core without falling back to BY-NC', () => {
+    const issues = loadAndCheck('core', fixture('bad/SOURCES.nd-in-core.json'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('ND'))).toBe(true);
+  });
+
+  it('@m0 rejects BY-ND in every package', () => {
+    for (const pkg of PACKAGE_ID) {
+      expect(
+        hasError(loadAndCheck(pkg, fixture('bad/SOURCES.by-nd.json'))),
+        `package ${pkg}`,
+      ).toBe(true);
+    }
+  });
+
+  it('@m0 rejects GPL in every package', () => {
+    const issues = loadAndCheck('admin', fixture('bad/SOURCES.gpl.json'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('GPL'))).toBe(true);
+  });
+
+  it('@m0 rejects an unrecognised license', () => {
+    const issues = loadAndCheck('core', fixture('bad/SOURCES.unknown.json'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('未知许可'))).toBe(true);
+  });
+
+  it('@m0 accepts a tgaz prefix in admin', () => {
+    expect(hasError(checkSourcesJson('admin', sourceJson('tgaz-dump', 'CC BY-NC 4.0')))).toBe(
+      false,
+    );
+  });
+
+  it('@m0 accepts a generic CC BY-NC source in core', () => {
+    expect(hasError(checkSourcesJson('core', sourceJson('owtrad', 'CC BY-NC 4.0')))).toBe(
+      false,
+    );
+  });
+
+  it('@m0 accepts CC BY-SA 4.0 in econ-sa but not eras', () => {
+    expect(hasError(checkSourcesJson('econ-sa', sourceJson('iish-hpw', 'CC BY-SA 4.0')))).toBe(
+      false,
+    );
+    expect(hasError(checkSourcesJson('eras', sourceJson('iish-hpw', 'CC BY-SA 4.0')))).toBe(
+      true,
+    );
+  });
+
+  it('@m0 accepts a ddbc prefix in econ-sa', () => {
+    expect(
+      hasError(checkSourcesJson('econ-sa', sourceJson('ddbc-authority', 'CC BY-SA 3.0'))),
+    ).toBe(false);
   });
 });

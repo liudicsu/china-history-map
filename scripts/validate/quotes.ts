@@ -2,7 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import * as OpenCC from 'opencc-js';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, contentDocuments, isRecord } from '../lib/io';
+import {
+  ROOT_DIR,
+  contentDocumentsWithIssues,
+  isRecord,
+  parseDataFileResult,
+} from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
 let converter: ((text: string) => string) | undefined;
@@ -33,6 +38,38 @@ export function parseLocator(locator: string): QuoteLocation | null {
   const parts = locator.split('·').map((part) => part.trim());
   if (parts.length < 2 || !parts[0] || !parts[1]) return null;
   return { book: parts[0], chapter: parts[1] };
+}
+
+export interface NoTextBookSet {
+  names: Set<string>;
+  issue?: Issue;
+}
+
+export function loadNoTextBooks(
+  filePath: string = join(ROOT_DIR, 'data-src', 'wikisource-books.yaml'),
+): NoTextBookSet {
+  if (!existsSync(filePath)) return { names: new Set() };
+
+  const result = parseDataFileResult(filePath);
+  if (result.issue) return { names: new Set(), issue: result.issue };
+
+  const parsed = result.data;
+  const books = Array.isArray(parsed)
+    ? parsed
+    : isRecord(parsed) && Array.isArray(parsed.books)
+      ? parsed.books
+      : [];
+  const names = new Set<string>();
+
+  for (const book of books) {
+    if (!isRecord(book) || book.noText !== true) continue;
+    if (typeof book.title === 'string') names.add(normalizeText(book.title));
+    if (typeof book.wikisourceTitle === 'string') {
+      names.add(normalizeText(book.wikisourceTitle));
+    }
+  }
+
+  return { names };
 }
 
 export function checkQuote(
@@ -90,9 +127,11 @@ export function main(): void {
     ? resolve(process.env.QUOTES_ROOT)
     : join(ROOT_DIR, 'data-raw', 'wikisource');
   const allowMissing = process.env.QUOTES_ALLOW_MISSING === '1';
-  const issues: Issue[] = [];
+  const noTextBooks = loadNoTextBooks();
+  const { documents, issues } = contentDocumentsWithIssues();
+  if (noTextBooks.issue) issues.push(noTextBooks.issue);
 
-  for (const document of contentDocuments()) {
+  for (const document of documents) {
     visitQuotes(document.data, document.file, '$', (quote, locator, file, path) => {
       if (!locator) {
         issues.push({
@@ -110,6 +149,16 @@ export function main(): void {
           file,
           path,
           message: `引文 locator 格式无效：${locator}`,
+        });
+        return;
+      }
+
+      if (noTextBooks.names.has(normalizeText(location.book))) {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `《${location.book}》维基文库无文本（noText），不能作为逐字引文来源，只能注卷页`,
         });
         return;
       }

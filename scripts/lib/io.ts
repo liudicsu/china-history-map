@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse as parseYaml } from 'yaml';
+import { YAMLParseError, parse as parseYaml } from 'yaml';
+import type { Issue } from './issues';
 
 export const ROOT_DIR = process.env.VALIDATE_ROOT
   ? resolve(process.env.VALIDATE_ROOT)
@@ -33,11 +34,110 @@ export function walkFiles(dir: string): string[] {
   return files.sort();
 }
 
+export interface ParseResult {
+  data?: unknown;
+  issue?: Issue;
+}
+
+function stripErrorDetail(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.split(/\r?\n/)[0] ?? message;
+}
+
+function jsonLineColumn(error: unknown, text: string): { line?: number; column?: number } {
+  const message = error instanceof Error ? error.message : String(error);
+  const lineColumn = /line (\d+) column (\d+)/i.exec(message);
+  if (lineColumn) {
+    return { line: Number(lineColumn[1]), column: Number(lineColumn[2]) };
+  }
+  const position = /position (\d+)/i.exec(message);
+  if (!position) return {};
+  const index = Number(position[1]);
+  const before = text.slice(0, index);
+  const lines = before.split(/\r\n|\r|\n/);
+  return { line: lines.length, column: (lines.at(-1)?.length ?? 0) + 1 };
+}
+
+function parseIssue(
+  file: string,
+  kind: 'YAML' | 'JSON',
+  error: unknown,
+  text: string,
+): Issue {
+  let line: number | undefined;
+  let column: number | undefined;
+
+  if (kind === 'YAML' && error instanceof YAMLParseError) {
+    const position = error.linePos?.[0];
+    if (position) {
+      line = position.line;
+      column = position.col;
+    }
+  } else if (kind === 'JSON') {
+    ({ line, column } = jsonLineColumn(error, text));
+  }
+
+  const location =
+    line === undefined
+      ? '$'
+      : `line ${line}${column === undefined ? '' : `, column ${column}`}`;
+
+  return {
+    level: 'error',
+    file,
+    path: location,
+    message: `${kind} 解析失败：${stripErrorDetail(error)}`,
+  };
+}
+
+export function parseTextResult(
+  text: string,
+  file = '',
+  extension = '.yaml',
+): ParseResult {
+  if (extension === '.json' || extension === '.geojson') {
+    try {
+      return { data: JSON.parse(text) as unknown };
+    } catch (error) {
+      return { issue: parseIssue(file, 'JSON', error, text) };
+    }
+  }
+  try {
+    return { data: parseYaml(text) as unknown };
+  } catch (error) {
+    return { issue: parseIssue(file, 'YAML', error, text) };
+  }
+}
+
+export function parseDataFileResult(
+  filePath: string,
+  rootDir: string = ROOT_DIR,
+): ParseResult {
+  const file = displayPath(filePath, rootDir);
+  let text: string;
+  try {
+    text = readFileSync(filePath, 'utf8');
+  } catch (error) {
+    return {
+      issue: {
+        level: 'error',
+        file,
+        path: '$',
+        message: `读取失败：${stripErrorDetail(error)}`,
+      },
+    };
+  }
+  return parseTextResult(text, file, extname(filePath).toLowerCase());
+}
+
 export function parseDataFile(filePath: string): unknown {
-  const extension = extname(filePath).toLowerCase();
-  const text = readFileSync(filePath, 'utf8');
-  if (extension === '.json' || extension === '.geojson') return JSON.parse(text) as unknown;
-  return parseYaml(text) as unknown;
+  const result = parseDataFileResult(filePath);
+  if (result.issue) {
+    const error = new Error(result.issue.message);
+    Object.assign(error, { issue: result.issue });
+    throw error;
+  }
+  return result.data;
 }
 
 function isWithin(filePath: string, parent: string): boolean {
@@ -72,12 +172,35 @@ export interface ContentDocument {
   data: unknown;
 }
 
+export interface ContentDocumentsResult {
+  documents: ContentDocument[];
+  issues: Issue[];
+}
+
+export function contentDocumentsWithIssues(
+  rootDir: string = ROOT_DIR,
+): ContentDocumentsResult {
+  const documents: ContentDocument[] = [];
+  const issues: Issue[] = [];
+
+  for (const absPath of contentFilePaths(rootDir)) {
+    const result = parseDataFileResult(absPath, rootDir);
+    if (result.issue) {
+      issues.push(result.issue);
+      continue;
+    }
+    documents.push({
+      absPath,
+      file: displayPath(absPath, rootDir),
+      data: result.data,
+    });
+  }
+
+  return { documents, issues };
+}
+
 export function contentDocuments(rootDir: string = ROOT_DIR): ContentDocument[] {
-  return contentFilePaths(rootDir).map((absPath) => ({
-    absPath,
-    file: displayPath(absPath, rootDir),
-    data: parseDataFile(absPath),
-  }));
+  return contentDocumentsWithIssues(rootDir).documents;
 }
 
 export interface LocatedEntity {
@@ -112,8 +235,23 @@ export function findContentEntities(
   return found;
 }
 
+export interface ContentEntitiesResult {
+  entities: LocatedEntity[];
+  issues: Issue[];
+}
+
+export function collectContentEntitiesWithIssues(
+  rootDir: string = ROOT_DIR,
+): ContentEntitiesResult {
+  const { documents, issues } = contentDocumentsWithIssues(rootDir);
+  return {
+    entities: documents.flatMap((document) =>
+      findContentEntities(document.data, document.file),
+    ),
+    issues,
+  };
+}
+
 export function collectContentEntities(rootDir: string = ROOT_DIR): LocatedEntity[] {
-  return contentDocuments(rootDir).flatMap((document) =>
-    findContentEntities(document.data, document.file),
-  );
+  return collectContentEntitiesWithIssues(rootDir).entities;
 }

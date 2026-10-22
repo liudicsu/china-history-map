@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv, { type AnySchema, type ValidateFunction } from 'ajv';
 import { isMain } from '../lib/cli';
-import { collectContentEntities } from '../lib/io';
+import { collectContentEntitiesWithIssues } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
 const REPO_DIR = resolveRepoDir();
@@ -66,12 +66,15 @@ export function validateEntity(
 }
 
 export function main(): void {
-  const issues = collectContentEntities().flatMap(({ entity, file, path }) =>
-    validateEntity(entity).map((issue) => ({
-      ...issue,
-      file,
-      path: `${path}${issue.path.slice(1)}`,
-    })),
+  const { entities, issues } = collectContentEntitiesWithIssues();
+  issues.push(
+    ...entities.flatMap(({ entity, file, path }) =>
+      validateEntity(entity).map((issue) => ({
+        ...issue,
+        file,
+        path: `${path}${issue.path.slice(1)}`,
+      })),
+    ),
   );
 
   reportIssues('schema', issues);

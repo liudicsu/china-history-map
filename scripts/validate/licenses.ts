@@ -5,7 +5,7 @@
  * - ODbL sources and `tracedFrom: 'osm'` may only appear in the `osm` package;
  * - source license classes must be compatible with the target package matrix.
  */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PACKAGE_ID, type PackageId } from '../../schema/enums';
 import { isMain } from '../lib/cli';
@@ -13,7 +13,7 @@ import {
   ROOT_DIR,
   displayPath,
   isRecord,
-  parseDataFile,
+  parseDataFileResult,
   walkFiles,
 } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
@@ -28,6 +28,8 @@ export type SourceClass =
   | 'ADMIN'
   | 'ODbL'
   | 'PRIVATE'
+  | 'ND'
+  | 'GPL'
   | 'UNKNOWN';
 
 const ALLOWED_CLASSES: Record<PackageId, SourceClass[]> = {
@@ -50,13 +52,12 @@ function normalize(value: string): string {
   return value.toLowerCase().replace(/[_ ]+/g, '-').replace(/-+/g, '-').trim();
 }
 
-function isPrivateSource(id: string, license: string): boolean {
-  const normalizedId = normalize(id);
-  return (
-    PRIVATE_IDS.has(normalizedId) ||
-    normalizedId.startsWith('chgis') ||
-    /eula|proprietary|private|academic-use-only/i.test(license)
-  );
+function hasNoDerivatives(license: string): boolean {
+  return /(^|-)(?:nd|noderivatives)(?=-|$)/.test(license);
+}
+
+function isPrivateLicense(license: string): boolean {
+  return /eula|proprietary|private|academic-use-only/.test(license);
 }
 
 export function classifyLicense(source: Record<string, unknown>): SourceClass {
@@ -65,18 +66,26 @@ export function classifyLicense(source: Record<string, unknown>): SourceClass {
   const normalizedId = normalize(id);
   const normalizedLicense = normalize(license);
 
-  if (isPrivateSource(id, license)) return 'PRIVATE';
+  if (normalizedId.startsWith('chgis') || PRIVATE_IDS.has(normalizedId)) {
+    return 'PRIVATE';
+  }
 
-  if (normalizedId === 'tgaz' || normalizedId === 'tgaz-api') return 'ADMIN';
-  if (normalizedId === 'cbdb') return 'ADMIN';
-  if (normalizedId === 'ddbc-time') return 'BY-SA-3.0';
-
+  if (normalizedId.startsWith('tgaz')) return 'ADMIN';
+  if (normalizedId.startsWith('cbdb')) return 'ADMIN';
+  if (normalizedId.startsWith('ddbc')) return 'BY-SA-3.0';
   if (
-    /odbl|openstreetmap/.test(normalizedLicense) ||
-    /^(osm|openstreetmap)(?:-|$)/.test(normalizedId)
+    normalizedId.startsWith('osm') ||
+    normalizedId.startsWith('openstreetmap')
   ) {
     return 'ODbL';
   }
+
+  if (normalizedLicense.length === 0) return 'UNKNOWN';
+  if (hasNoDerivatives(normalizedLicense)) return 'ND';
+  if (/gpl/.test(normalizedLicense)) return 'GPL';
+  if (isPrivateLicense(normalizedLicense)) return 'PRIVATE';
+
+  if (/odbl|openstreetmap/.test(normalizedLicense)) return 'ODbL';
   if (/(^|-)pd(?:-|$)|pddl|wtfpl|cc0|public-?domain/.test(normalizedLicense)) return 'PD';
   if (/by-nc-sa|nc-sa/.test(normalizedLicense)) return 'BY-NC-SA';
   if (/by-nc|(^|-)nc(?:-|$)/.test(normalizedLicense)) return 'BY-NC';
@@ -323,6 +332,26 @@ export function checkSourcesJson(
         return;
       }
 
+      if (sourceClass === 'ND') {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `ND 许可不允许改编：${id || license}`,
+        });
+        return;
+      }
+
+      if (sourceClass === 'GPL') {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `GPL 许可不允许进入数据包：${id || license}`,
+        });
+        return;
+      }
+
       if (sourceClass === 'UNKNOWN') {
         issues.push({
           level: 'error',
@@ -371,22 +400,11 @@ export function checkSourcesJson(
 }
 
 export function loadAndCheck(pkg: PackageId, filePath: string): Issue[] {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(filePath, 'utf8')) as unknown;
-  } catch (error) {
-    return [
-      {
-        level: 'error',
-        file: filePath,
-        path: '$',
-        message: `无法读取 SOURCES.json：${error instanceof Error ? error.message : String(error)}`,
-      },
-    ];
-  }
+  const result = parseDataFileResult(filePath);
+  if (result.issue) return [{ ...result.issue, file: filePath }];
   return [
-    ...checkSourcesJson(pkg, parsed, { file: filePath }),
-    ...checkChgisEvidence(pkg, parsed, filePath),
+    ...checkSourcesJson(pkg, result.data, { file: filePath }),
+    ...checkChgisEvidence(pkg, result.data, filePath),
   ];
 }
 
@@ -433,15 +451,14 @@ export function main(): void {
       });
 
       for (const filePath of jsonFiles) {
-        let parsed: unknown;
-        try {
-          parsed = parseDataFile(filePath);
-        } catch {
+        const result = parseDataFileResult(filePath);
+        if (result.issue) {
+          issues.push(result.issue);
           continue;
         }
         const file = displayPath(filePath);
-        issues.push(...checkChgisEvidence(pkg, parsed, file));
-        issues.push(...checkWallMixing(parsed, file));
+        issues.push(...checkChgisEvidence(pkg, result.data, file));
+        issues.push(...checkWallMixing(result.data, file));
       }
     }
   }

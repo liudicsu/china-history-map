@@ -1,8 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { parse as parseYaml } from 'yaml';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, displayPath, isRecord, parseDataFile, walkFiles } from '../lib/io';
+import {
+  ROOT_DIR,
+  displayPath,
+  isRecord,
+  parseDataFileResult,
+  parseTextResult,
+  walkFiles,
+} from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 import { collectStringEntries, type StringEntry } from '../lib/values';
 
@@ -21,24 +27,39 @@ interface Match {
   order: number;
 }
 
+export interface TermsLoadResult {
+  terms: StyleTerm[];
+  issue?: Issue;
+}
+
+export function loadTermsWithIssues(
+  filePath: string = join(ROOT_DIR, 'data-src', 'lint', 'terms.yaml'),
+): TermsLoadResult {
+  if (!existsSync(filePath)) return { terms: [] };
+  const result = parseDataFileResult(filePath);
+  if (result.issue) return { terms: [], issue: result.issue };
+  const parsed = result.data;
+  if (!Array.isArray(parsed)) return { terms: [] };
+
+  return {
+    terms: parsed.flatMap((entry) => {
+      if (!isRecord(entry) || typeof entry.term !== 'string') return [];
+      const level = entry.level === 'warn' ? 'warn' : 'error';
+      const term: StyleTerm = { term: entry.term, level };
+      if (typeof entry.suggest === 'string') term.suggest = entry.suggest;
+      if (Array.isArray(entry.except)) {
+        term.except = entry.except.filter((value): value is string => typeof value === 'string');
+      }
+      if (term.term.length === 0) return [];
+      return [term];
+    }),
+  };
+}
+
 export function loadTerms(
   filePath: string = join(ROOT_DIR, 'data-src', 'lint', 'terms.yaml'),
 ): StyleTerm[] {
-  if (!existsSync(filePath)) return [];
-  const parsed = parseYaml(readFileSync(filePath, 'utf8')) as unknown;
-  if (!Array.isArray(parsed)) return [];
-
-  return parsed.flatMap((entry) => {
-    if (!isRecord(entry) || typeof entry.term !== 'string') return [];
-    const level = entry.level === 'warn' ? 'warn' : 'error';
-    const term: StyleTerm = { term: entry.term, level };
-    if (typeof entry.suggest === 'string') term.suggest = entry.suggest;
-    if (Array.isArray(entry.except)) {
-      term.except = entry.except.filter((value): value is string => typeof value === 'string');
-    }
-    if (term.term.length === 0) return [];
-    return [term];
-  });
+  return loadTermsWithIssues(filePath).terms;
 }
 
 function isRegexTerm(term: string): boolean {
@@ -239,8 +260,9 @@ function lintEntries(entries: StringEntry[], file: string, terms: StyleTerm[]): 
 }
 
 export function lintYamlText(text: string, file: string, terms: StyleTerm[] = loadTerms()): Issue[] {
-  const parsed = parseYaml(text) as unknown;
-  return lintEntries(collectStringEntries(parsed), file, terms);
+  const result = parseTextResult(text, file, '.yaml');
+  if (result.issue) return [result.issue];
+  return lintEntries(collectStringEntries(result.data), file, terms);
 }
 
 export function lintFile(filePath: string, terms: StyleTerm[] = loadTerms()): Issue[] {
@@ -256,15 +278,15 @@ export function lintFile(filePath: string, terms: StyleTerm[] = loadTerms()): Is
     };
     return lintEntries([entry], filePath, terms);
   }
-  return lintEntries(
-    collectStringEntries(parseDataFile(filePath)),
-    filePath,
-    terms,
-  );
+  const result = parseDataFileResult(filePath);
+  if (result.issue) return [result.issue];
+  return lintEntries(collectStringEntries(result.data), filePath, terms);
 }
 
 export function main(): void {
-  const terms = loadTerms();
+  const termsResult = loadTermsWithIssues();
+  const terms = termsResult.terms;
+  const issues: Issue[] = termsResult.issue ? [termsResult.issue] : [];
   const dataSrc = join(ROOT_DIR, 'data-src');
   const lintDir = join(dataSrc, 'lint');
   const dataExtensions = new Set(['.yaml', '.yml', '.json', '.geojson', '.md']);
@@ -277,11 +299,13 @@ export function main(): void {
     (filePath) => extname(filePath).toLowerCase() === '.tsx',
   );
 
-  const issues = [...dataFiles, ...sourceFiles].flatMap((filePath) =>
-    lintFile(filePath, terms).map((issue) => ({
-      ...issue,
-      file: displayPath(filePath),
-    })),
+  issues.push(
+    ...[...dataFiles, ...sourceFiles].flatMap((filePath) =>
+      lintFile(filePath, terms).map((issue) => ({
+        ...issue,
+        file: displayPath(filePath),
+      })),
+    ),
   );
 
   reportIssues('style-lint', issues);

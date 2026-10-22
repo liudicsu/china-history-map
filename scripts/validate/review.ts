@@ -9,10 +9,17 @@
  * - 0 when there is no review data (M0) or no published entity is doubt/fail;
  * - 1 only with REVIEW_STRICT=1 and a published entity verdict is doubt/fail.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, collectContentEntities, isRecord, walkFiles } from '../lib/io';
+import {
+  ROOT_DIR,
+  collectContentEntitiesWithIssues,
+  isRecord,
+  parseDataFileResult,
+  walkFiles,
+} from '../lib/io';
+import { reportIssues, type Issue } from '../lib/issues';
 
 export type ReviewVerdict = 'pass' | 'doubt' | 'fail';
 
@@ -35,34 +42,40 @@ function isVerdict(value: unknown): value is ReviewVerdict {
   return value === 'pass' || value === 'doubt' || value === 'fail';
 }
 
-function readReviewFile(filePath: string): VerdictRecord[] {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(filePath, 'utf8')) as unknown;
-  } catch (error) {
-    console.warn(
-      `review: 跳过无法读取的文件 ${basename(filePath)}：${
-        error instanceof Error ? error.message : String(error)
-      }`,
-    );
-    return [];
-  }
-
-  const entries = Array.isArray(parsed) ? parsed : [parsed];
-  return entries.flatMap((entry) => {
-    if (!isRecord(entry)) return [];
-    if (typeof entry.entityId !== 'string' || !isVerdict(entry.verdict)) return [];
-    return [{ entityId: entry.entityId, verdict: entry.verdict }];
-  });
+interface ReviewFileResult {
+  records: VerdictRecord[];
+  issue?: Issue;
 }
 
-function loadReviews(): VerdictRecord[] {
-  const reviewDir = join(ROOT_DIR, 'review');
-  if (!existsSync(reviewDir)) return [];
+function readReviewFile(filePath: string): ReviewFileResult {
+  const result = parseDataFileResult(filePath);
+  if (result.issue) return { records: [], issue: result.issue };
 
-  return walkFiles(reviewDir)
-    .filter((filePath) => filePath.toLowerCase().endsWith('.json'))
-    .flatMap(readReviewFile);
+  const parsed = result.data;
+  const entries = Array.isArray(parsed) ? parsed : [parsed];
+  return {
+    records: entries.flatMap((entry) => {
+      if (!isRecord(entry)) return [];
+      if (typeof entry.entityId !== 'string' || !isVerdict(entry.verdict)) return [];
+      return [{ entityId: entry.entityId, verdict: entry.verdict }];
+    }),
+  };
+}
+
+function loadReviews(): { records: VerdictRecord[]; issues: Issue[] } {
+  const reviewDir = join(ROOT_DIR, 'review');
+  if (!existsSync(reviewDir)) return { records: [], issues: [] };
+
+  const records: VerdictRecord[] = [];
+  const issues: Issue[] = [];
+  for (const filePath of walkFiles(reviewDir).filter((filePath) =>
+    filePath.toLowerCase().endsWith('.json'),
+  )) {
+    const result = readReviewFile(filePath);
+    records.push(...result.records);
+    if (result.issue) issues.push(result.issue);
+  }
+  return { records, issues };
 }
 
 export function buildReviewReport(
@@ -103,11 +116,12 @@ export function buildReviewReport(
 }
 
 export function main(): void {
-  const located = collectContentEntities();
-  const records = loadReviews();
+  const { entities: located, issues } = collectContentEntitiesWithIssues();
+  const reviews = loadReviews();
+  issues.push(...reviews.issues);
   const report = buildReviewReport(
     located.map(({ entity }) => entity.id as string),
-    records,
+    reviews.records,
   );
 
   const reportsDir = join(ROOT_DIR, 'reports');
@@ -122,6 +136,8 @@ export function main(): void {
     `review coverage: ${report.reviewed}/${report.entities} (${report.coverage}%) ` +
       `[pass=${report.pass}, doubt=${report.doubt}, fail=${report.fail}]`,
   );
+
+  reportIssues('review', issues);
 
   if (process.env.REVIEW_STRICT === '1' && (report.doubt > 0 || report.fail > 0)) {
     process.exitCode = 1;

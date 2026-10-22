@@ -1,0 +1,8 @@
+[
+  {
+    "file": "x.json",
+    "sources": [{ "id": "tgaz-dump", "license": "CC BY-NC 4.0" }],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]

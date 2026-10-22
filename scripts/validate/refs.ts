@@ -1,34 +1,61 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse as parseYaml } from 'yaml';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, contentDocuments, isRecord } from '../lib/io';
+import {
+  ROOT_DIR,
+  contentDocumentsWithIssues,
+  isRecord,
+  parseDataFileResult,
+} from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
-export function loadBibliographyIds(
+export interface IdLoadResult {
+  ids: string[];
+  issue?: Issue;
+}
+
+export function loadBibliographyWithIssues(
   filePath: string = join(ROOT_DIR, 'data-src', 'bibliography.yaml'),
-): string[] {
-  if (!existsSync(filePath)) return [];
-  const parsed = parseYaml(readFileSync(filePath, 'utf8')) as unknown;
+): IdLoadResult {
+  if (!existsSync(filePath)) return { ids: [] };
+  const result = parseDataFileResult(filePath);
+  if (result.issue) return { ids: [], issue: result.issue };
+  const parsed = result.data;
   const entries = Array.isArray(parsed)
     ? parsed
     : isRecord(parsed) && Array.isArray(parsed.entries)
       ? parsed.entries
       : [];
-  return entries.flatMap((entry) =>
-    isRecord(entry) && typeof entry.id === 'string' ? [entry.id] : [],
-  );
+  return {
+    ids: entries.flatMap((entry) =>
+      isRecord(entry) && typeof entry.id === 'string' ? [entry.id] : [],
+    ),
+  };
+}
+
+export function loadDatasetWithIssues(
+  filePath: string = join(dirname(fileURLToPath(import.meta.url)), 'datasets.json'),
+): IdLoadResult {
+  if (!existsSync(filePath)) return { ids: [] };
+  const result = parseDataFileResult(filePath);
+  if (result.issue) return { ids: [], issue: result.issue };
+  const parsed = result.data;
+  const registry =
+    isRecord(parsed) && isRecord(parsed.datasets) ? parsed.datasets : parsed;
+  return { ids: isRecord(registry) ? Object.keys(registry) : [] };
+}
+
+export function loadBibliographyIds(
+  filePath: string = join(ROOT_DIR, 'data-src', 'bibliography.yaml'),
+): string[] {
+  return loadBibliographyWithIssues(filePath).ids;
 }
 
 export function loadDatasetIds(
   filePath: string = join(dirname(fileURLToPath(import.meta.url)), 'datasets.json'),
 ): string[] {
-  if (!existsSync(filePath)) return [];
-  const parsed = JSON.parse(readFileSync(filePath, 'utf8')) as unknown;
-  const registry =
-    isRecord(parsed) && isRecord(parsed.datasets) ? parsed.datasets : parsed;
-  return isRecord(registry) ? Object.keys(registry) : [];
+  return loadDatasetWithIssues(filePath).ids;
 }
 
 function checkSourceRefs(
@@ -78,9 +105,16 @@ export function checkRefs(value: unknown, file: string, knownIds: Iterable<strin
 }
 
 export function main(): void {
-  const knownIds = new Set([...loadBibliographyIds(), ...loadDatasetIds()]);
-  const issues = contentDocuments().flatMap((document) =>
-    checkRefs(document.data, document.file, knownIds),
+  const bibliography = loadBibliographyWithIssues();
+  const datasets = loadDatasetWithIssues();
+  const knownIds = new Set([...bibliography.ids, ...datasets.ids]);
+  const { documents, issues } = contentDocumentsWithIssues();
+  if (bibliography.issue) issues.push(bibliography.issue);
+  if (datasets.issue) issues.push(datasets.issue);
+  issues.push(
+    ...documents.flatMap((document) =>
+      checkRefs(document.data, document.file, knownIds),
+    ),
   );
   reportIssues('refs', issues);
 }
