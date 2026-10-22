@@ -315,9 +315,21 @@ type TerritoryPiece =
 | 起事                | 王小波—李顺 993–995（李顺建号“大蜀”，年号应运，claims）；**王则 1047 年十一月–1048 年闰正月**（称东平郡王，国号安阳，年号得圣/德圣 claims，约 65–66 日），`subYear` 跨年处理为 1047–1048；侬智高 大历国 1041、大南国 1052（年号启历）；方腊 1120–1121（年号永乐）；钟相—杨幺 1130–1135（钟相称楚王，年号天载）                                                                                                                             | 同左                                                           | 《续资治通鉴长编》卷一六一—一六二（王则）；《宋史》            | 王则 ◐（已对照《长编》检索文本与《宋史纪事本末》卷三十二；未对照点校本卷页）；其余 ◐ |
 | 周边（灰）          | 高丽 918–1392；日本；大瞿越/大越（见上）                                                                                                                                                                                                                                                                                                                                                                                                   | 同左                                                           | —                                                              | ◐                                                                                    |
 
-**口径自检**（`validate/regimes.ts`）：① DDBC `t_dynasty` 中凡与 MVP_RANGE 相交的政权必须在表中有对应条目（或在 `data-src/regimes/excluded.yaml` 写明不收理由）；② `start === end` 的政权必须有 `startJdn/endJdn` 且 `subYear: true`；③ 每个政权 ≥ 1 条 `sources`；④ `nominalAllegiance` 区间落在存续期内。
+**口径自检**（`validate/regimes.ts`，2026-10-23 与门禁同步）：
 
-- `validate/territory.ts` 对 907–1279 **逐年**断言硬约束（DESIGN §5.3）；`validate/regimes.ts` 按上文“口径自检”四条断言（`start ≤ end`；`start === end` 仅限 `subYear`）。
+- ① DDBC `t_dynasty` 中凡与 MVP_RANGE 相交的政权（经 `data-raw/ddbc/time.sqlite` 的 emperor→era→month 求 JDN 跨度；MVP_RANGE 按儒略历 907-01-01 至 1280-01-01，JDN 2052340–2188578）必须三选一：被某政权的 `ddbcDynastyId` 收录；或在 `data-src/regimes/excluded.yaml` 写明**永不收录**的理由（`{ddbcDynastyId, name, reason}`）；或在 `data-src/regimes/pending.yaml` 登记**暂缓收录**（`{ddbcDynastyId, reason, plannedPr}`，plannedPr 为计划收录它的 PR）。另报 ERROR：excluded 或 pending 中的 id 不是 DDBC 政权；同一 id 同时在 pending 与 excluded；pending 中的 id 已被政权收录（应删除）；pending 中的 id 不与 MVP_RANGE 相交；政权的 `ddbcDynastyId` 不在 DDBC 中；同一 id 既被收录又列入 excluded。excluded 中的 id 不与 MVP_RANGE 相交只报 WARN。
+- ② `start === end` ⇒ 必须有整数 `startJdn/endJdn` 且 `subYear: true`。此约束是**单向**的：`subYear: true` 的政权允许 `start ≠ end`（不满一年但跨公历年，如王则 1047 年十一月–1048 年闰正月，记作 1047–1048、`subYear: true`）。另要求 `start ≤ end`、`startJdn ≤ endJdn`，且给出的 `startJdn` 落在 `start` 年、`endJdn` 落在 `end` 年的公历年内（1582 年前按儒略历，之后按格里历）；给出的 startJdn/endJdn 必须是整数。
+- ③ 每个政权 ≥ 1 条 `sources`。
+- ④ nominalAllegiance 若出现必须是数组；`nominalAllegiance` 每段 `from ≤ to` 且落在存续期 `[start, end]` 内，`regimeId` 必须存在且不指向自身。
+
+**WARN 期规则**：
+
+- ① 的“未收录”在政权表为空时报 WARN（逐条 + 汇总一条），政权表有任一条目后即为 ERROR；缺 `time.sqlite` 时 ① 报 WARN 并跳过（CI 的 test job 无 sqlite，data job 有并由 gates 测试强制）；data job 的 accept:m1:vitest 步骤设 `REQUIRE_DDBC_SQLITE=1`，此时缺 sqlite 则 `@m1 DDBC sqlite` 仓库状态测试失败（未设 REQUIRE_DDBC_SQLITE 且缺 sqlite 时——本地或 CI 的 test/accept job——该测试显式 skip；本地有 sqlite 时照常运行）。
+- 列入 pending.yaml 的政权无论政权表是否为空都只报 WARN（注明计划 PR）。**pending.yaml 必须在 M1 验收前清空**：`npm run accept:m1` 断言其为空；任何 Pages 部署构建（`pages.yml` 对 `preview-*` 标签设 `BUILD_KIND=preview`、对 `v*` 标签设 `BUILD_KIND=release`）中，pending 非空即 ERROR，构建失败。
+- 疆域覆盖（下条 T3）在疆域层完全为空（0 个 piece 且 0 条 missing 标记）时报 WARN（政权表为空时无可报项，不出汇总 WARN），疆域层出现任一条记录后即为 ERROR；`accept:m1` 以严格模式（`strictCoverage`）要求疆域层非空且覆盖检查以 ERROR 模式通过（PR10 落地前为 `it.todo`）。
+
+- `validate/territory.ts` 对 907–1279 **逐年**断言硬约束（DESIGN §5.3），显示区间一律半开 `[start, max(end, start+1))`（piece 用 `vf/vt`，missing 标记用 `from/to`，同此规则）：T1 piece 的 `regimeId` 必须存在；T2 piece 只能在其政权存续的年份显示（禁止借用相邻年份）；T3 每个存续中的政权每一年都必须有 piece，或在 `data-src/regimes/territory/missing.yaml` 标 missing；T4 missing 标记的政权必须存在、区间在存续期内；T5 同一政权同一年既有 piece 又标 missing 报 WARN；T6 不同政权不得共用同一几何（同一 `geomRef` 或同一几何内容）；piece 字段不全或 `vf > vt` 报 ERROR；piece 的 geometry 为空报 ERROR（暂无几何须用 missing 标记）。T2/T4 均只在 907–1279 内逐年检查（区间先截到 MVP_RANGE）。
+- **missing.yaml**：冻结 schema 没有“缺数据”的表示，故另设非实体文件 `data-src/regimes/territory/missing.yaml`，每条 `{regimeId, from, to, note?}`，表示该政权在该区间存续但暂无疆域几何（地图只画都城点、不画面）；当前假定每个政权都有领土（没有 hasTerritory 字段）。
 
 ## 5. 纪年
 

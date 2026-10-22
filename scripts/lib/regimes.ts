@@ -1,0 +1,421 @@
+import { existsSync } from 'node:fs';
+import { extname, join, sep } from 'node:path';
+import {
+  ROOT_DIR,
+  displayPath,
+  findContentEntities,
+  isRecord,
+  parseDataFileResult,
+  walkFiles,
+} from './io';
+import type { Issue } from './issues';
+
+export const REGIMES_DIR = 'data-src/regimes';
+export const TERRITORY_DIR = 'data-src/regimes/territory';
+export const EXCLUDED_FILE = 'data-src/regimes/excluded.yaml';
+export const PENDING_FILE = 'data-src/regimes/pending.yaml';
+export const MISSING_FILE = 'data-src/regimes/territory/missing.yaml';
+
+const REGIME_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);
+const TERRITORY_EXTENSIONS = new Set(['.geojson', '.json', '.yaml', '.yml']);
+const EXCLUDED_KEYS = new Set(['ddbcDynastyId', 'name', 'reason']);
+const PENDING_KEYS = new Set(['ddbcDynastyId', 'reason', 'plannedPr']);
+const MISSING_KEYS = new Set(['regimeId', 'from', 'to', 'note']);
+
+export function displayEnd(start: number, end: number): number {
+  return Math.max(end, start + 1);
+}
+
+export function aliveIn(start: number, end: number, year: number): boolean {
+  return start <= year && year < displayEnd(start, end);
+}
+
+export interface Located<T> {
+  value: T;
+  file: string;
+  path: string;
+}
+
+export interface LoadResult<T> {
+  items: Located<T>[];
+  issues: Issue[];
+}
+
+export interface PieceRecord {
+  props: Record<string, unknown>;
+  geometry?: unknown;
+}
+
+export interface ExcludedDynasty {
+  ddbcDynastyId: string;
+  name: string;
+  reason: string;
+}
+
+export interface PendingDynasty {
+  ddbcDynastyId: string;
+  reason: string;
+  plannedPr: string;
+}
+
+export interface MissingMark {
+  regimeId: string;
+  from: number;
+  to: number;
+  note?: string;
+}
+
+function isWithinDir(filePath: string, dir: string): boolean {
+  return filePath === dir || filePath.startsWith(`${dir}${sep}`);
+}
+
+function nonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function integer(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value);
+}
+
+function fieldIssue(file: string, index: number, field: string, message: string): Issue {
+  return {
+    level: 'error',
+    file,
+    path: `$[${index}].${field}`,
+    message,
+  };
+}
+
+function elementIssue(file: string, index: number, message: string): Issue {
+  return {
+    level: 'error',
+    file,
+    path: `$[${index}]`,
+    message,
+  };
+}
+
+export function loadRegimes(rootDir: string = ROOT_DIR): LoadResult<Record<string, unknown>> {
+  const items: Located<Record<string, unknown>>[] = [];
+  const issues: Issue[] = [];
+  const territoryDir = join(rootDir, TERRITORY_DIR);
+  const excludedPath = join(rootDir, EXCLUDED_FILE);
+  const pendingPath = join(rootDir, PENDING_FILE);
+  const seen = new Set<string>();
+
+  for (const filePath of walkFiles(join(rootDir, REGIMES_DIR))) {
+    if (!REGIME_EXTENSIONS.has(extname(filePath).toLowerCase())) continue;
+    if (
+      isWithinDir(filePath, territoryDir) ||
+      filePath === excludedPath ||
+      filePath === pendingPath
+    )
+      continue;
+
+    const result = parseDataFileResult(filePath, rootDir);
+    if (result.issue) {
+      issues.push(result.issue);
+      continue;
+    }
+
+    const file = displayPath(filePath, rootDir);
+    for (const found of findContentEntities(result.data, file)) {
+      if (found.entity.type !== 'regime') continue;
+      items.push({ value: found.entity, file: found.file, path: found.path });
+
+      const id = found.entity.id;
+      if (typeof id !== 'string') continue;
+      if (seen.has(id)) {
+        issues.push({
+          level: 'error',
+          file,
+          path: found.path,
+          message: `政权 id 重复：${id}`,
+        });
+      } else {
+        seen.add(id);
+      }
+    }
+  }
+
+  return { items, issues };
+}
+
+export function loadTerritoryPieces(rootDir: string = ROOT_DIR): LoadResult<PieceRecord> {
+  const items: Located<PieceRecord>[] = [];
+  const issues: Issue[] = [];
+  const missingPath = join(rootDir, MISSING_FILE);
+  const seen = new Set<string>();
+
+  for (const filePath of walkFiles(join(rootDir, TERRITORY_DIR))) {
+    const extension = extname(filePath).toLowerCase();
+    if (!TERRITORY_EXTENSIONS.has(extension)) continue;
+    if (filePath === missingPath) continue;
+
+    const result = parseDataFileResult(filePath, rootDir);
+    if (result.issue) {
+      issues.push(result.issue);
+      continue;
+    }
+
+    const file = displayPath(filePath, rootDir);
+    const located: Located<PieceRecord>[] = [];
+
+    const data = result.data;
+
+    if (isRecord(data) && data.type === 'FeatureCollection' && Array.isArray(data.features)) {
+      data.features.forEach((feature, index) => {
+        if (!isRecord(feature) || !isRecord(feature.properties)) {
+          issues.push({
+            level: 'error',
+            file,
+            path: `$.features[${index}]`,
+            message: 'feature 缺少 properties',
+          });
+          return;
+        }
+        const props = feature.properties;
+        if (props.type !== 'territory-piece') {
+          issues.push({
+            level: 'error',
+            file,
+            path: `$.features[${index}].properties.type`,
+            message: `feature 的 properties.type 必须是 territory-piece，实际为 ${String(props.type)}`,
+          });
+          return;
+        }
+        located.push({
+          value: { props, geometry: feature.geometry },
+          file,
+          path: `$.features[${index}].properties`,
+        });
+      });
+    } else if (extension === '.geojson') {
+      issues.push({
+        level: 'error',
+        file,
+        path: '$',
+        message: `${file} 不是 GeoJSON FeatureCollection`,
+      });
+    } else {
+      for (const found of findContentEntities(result.data, file)) {
+        if (found.entity.type !== 'territory-piece') continue;
+        located.push({ value: { props: found.entity }, file: found.file, path: found.path });
+      }
+    }
+
+    for (const item of located) {
+      items.push(item);
+      const id = item.value.props.id;
+      if (typeof id !== 'string') continue;
+      if (seen.has(id)) {
+        issues.push({
+          level: 'error',
+          file,
+          path: item.path,
+          message: `疆域 piece id 重复：${id}`,
+        });
+      } else {
+        seen.add(id);
+      }
+    }
+  }
+
+  return { items, issues };
+}
+
+interface ListFile {
+  file: string;
+  items?: unknown[];
+  issues: Issue[];
+}
+
+function loadListFile(rootDir: string, relativePath: string): ListFile {
+  const filePath = join(rootDir, relativePath);
+  const file = displayPath(filePath, rootDir);
+  if (!existsSync(filePath)) return { file, issues: [] };
+
+  const result = parseDataFileResult(filePath, rootDir);
+  if (result.issue) return { file, issues: [result.issue] };
+  if (result.data === null || result.data === undefined) return { file, items: [], issues: [] };
+  if (!Array.isArray(result.data)) {
+    return {
+      file,
+      issues: [{ level: 'error', file, path: '$', message: `${file} 顶层必须是列表` }],
+    };
+  }
+  return { file, items: result.data, issues: [] };
+}
+
+export function loadExcluded(rootDir: string = ROOT_DIR): LoadResult<ExcludedDynasty> {
+  const { file, items, issues } = loadListFile(rootDir, EXCLUDED_FILE);
+  const located: Located<ExcludedDynasty>[] = [];
+  const seen = new Set<string>();
+
+  (items ?? []).forEach((raw, index) => {
+    if (!isRecord(raw)) {
+      issues.push(elementIssue(file, index, '条目必须是对象'));
+      return;
+    }
+
+    let ok = true;
+    let ddbcDynastyId = '';
+    const rawId = raw.ddbcDynastyId;
+    if (typeof rawId === 'number' && Number.isFinite(rawId)) {
+      ddbcDynastyId = String(rawId);
+    } else if (nonEmptyString(rawId)) {
+      ddbcDynastyId = rawId;
+    } else {
+      issues.push(fieldIssue(file, index, 'ddbcDynastyId', 'ddbcDynastyId 必须是非空字符串或数字'));
+      ok = false;
+    }
+
+    if (!nonEmptyString(raw.name)) {
+      issues.push(fieldIssue(file, index, 'name', 'name 必须是非空字符串'));
+      ok = false;
+    }
+    if (!nonEmptyString(raw.reason)) {
+      issues.push(fieldIssue(file, index, 'reason', 'reason 必须是非空字符串'));
+      ok = false;
+    }
+
+    for (const key of Object.keys(raw)) {
+      if (EXCLUDED_KEYS.has(key)) continue;
+      issues.push(fieldIssue(file, index, key, `未知字段：${key}`));
+      ok = false;
+    }
+
+    if (!ok) return;
+
+    if (seen.has(ddbcDynastyId)) {
+      issues.push(fieldIssue(file, index, 'ddbcDynastyId', `DDBC 政权 id 重复：${ddbcDynastyId}`));
+    } else {
+      seen.add(ddbcDynastyId);
+    }
+
+    located.push({
+      value: {
+        ddbcDynastyId,
+        name: raw.name as string,
+        reason: raw.reason as string,
+      },
+      file,
+      path: `$[${index}]`,
+    });
+  });
+
+  return { items: located, issues };
+}
+
+export function loadPending(rootDir: string = ROOT_DIR): LoadResult<PendingDynasty> {
+  const { file, items, issues } = loadListFile(rootDir, PENDING_FILE);
+  const located: Located<PendingDynasty>[] = [];
+  const seen = new Set<string>();
+
+  (items ?? []).forEach((raw, index) => {
+    if (!isRecord(raw)) {
+      issues.push(elementIssue(file, index, '条目必须是对象'));
+      return;
+    }
+
+    let ok = true;
+    let ddbcDynastyId = '';
+    const rawId = raw.ddbcDynastyId;
+    if (typeof rawId === 'number' && Number.isFinite(rawId)) {
+      ddbcDynastyId = String(rawId);
+    } else if (nonEmptyString(rawId)) {
+      ddbcDynastyId = rawId;
+    } else {
+      issues.push(fieldIssue(file, index, 'ddbcDynastyId', 'ddbcDynastyId 必须是非空字符串或数字'));
+      ok = false;
+    }
+
+    if (!nonEmptyString(raw.reason)) {
+      issues.push(fieldIssue(file, index, 'reason', 'reason 必须是非空字符串'));
+      ok = false;
+    }
+    if (!nonEmptyString(raw.plannedPr)) {
+      issues.push(fieldIssue(file, index, 'plannedPr', 'plannedPr 必须是非空字符串'));
+      ok = false;
+    }
+
+    for (const key of Object.keys(raw)) {
+      if (PENDING_KEYS.has(key)) continue;
+      issues.push(fieldIssue(file, index, key, `未知字段：${key}`));
+      ok = false;
+    }
+
+    if (!ok) return;
+
+    if (seen.has(ddbcDynastyId)) {
+      issues.push(fieldIssue(file, index, 'ddbcDynastyId', `DDBC 政权 id 重复：${ddbcDynastyId}`));
+    } else {
+      seen.add(ddbcDynastyId);
+    }
+
+    located.push({
+      value: {
+        ddbcDynastyId,
+        reason: raw.reason as string,
+        plannedPr: raw.plannedPr as string,
+      },
+      file,
+      path: `$[${index}]`,
+    });
+  });
+
+  return { items: located, issues };
+}
+
+export function loadMissingMarks(rootDir: string = ROOT_DIR): LoadResult<MissingMark> {
+  const { file, items, issues } = loadListFile(rootDir, MISSING_FILE);
+  const located: Located<MissingMark>[] = [];
+
+  (items ?? []).forEach((raw, index) => {
+    if (!isRecord(raw)) {
+      issues.push(elementIssue(file, index, '条目必须是对象'));
+      return;
+    }
+
+    let ok = true;
+    if (!nonEmptyString(raw.regimeId)) {
+      issues.push(fieldIssue(file, index, 'regimeId', 'regimeId 必须是非空字符串'));
+      ok = false;
+    }
+    if (!integer(raw.from)) {
+      issues.push(fieldIssue(file, index, 'from', 'from 必须是整数'));
+      ok = false;
+    }
+    if (!integer(raw.to)) {
+      issues.push(fieldIssue(file, index, 'to', 'to 必须是整数'));
+      ok = false;
+    }
+    if (integer(raw.from) && integer(raw.to) && raw.from > raw.to) {
+      issues.push(fieldIssue(file, index, 'from', 'from 不能大于 to'));
+      ok = false;
+    }
+    if (raw.note !== undefined && typeof raw.note !== 'string') {
+      issues.push(fieldIssue(file, index, 'note', 'note 必须是字符串'));
+      ok = false;
+    }
+
+    for (const key of Object.keys(raw)) {
+      if (MISSING_KEYS.has(key)) continue;
+      issues.push(fieldIssue(file, index, key, `未知字段：${key}`));
+      ok = false;
+    }
+
+    if (!ok) return;
+
+    const value: MissingMark = {
+      regimeId: raw.regimeId as string,
+      from: raw.from as number,
+      to: raw.to as number,
+    };
+    if (typeof raw.note === 'string') value.note = raw.note;
+
+    located.push({ value, file, path: `$[${index}]` });
+  });
+
+  return { items: located, issues };
+}

@@ -1,0 +1,464 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Database from 'better-sqlite3';
+import { MVP_RANGE } from '../../src/config';
+import { isMain } from '../lib/cli';
+import { ROOT_DIR, displayPath, isRecord } from '../lib/io';
+import { reportIssues, type Issue, type IssueLevel } from '../lib/issues';
+import {
+  EXCLUDED_FILE,
+  loadExcluded,
+  loadPending,
+  loadRegimes,
+  type ExcludedDynasty,
+  type Located,
+  type PendingDynasty,
+} from '../lib/regimes';
+
+export interface DdbcDynasty {
+  id: string;
+  name: string;
+  firstJdn: number;
+  lastJdn: number;
+}
+
+function integer(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value);
+}
+
+export function julianCalendarJdn(year: number, month: number, day: number): number {
+  const a = Math.floor((14 - month) / 12);
+  const y = year + 4800 - a;
+  const m = month + 12 * a - 3;
+  return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+}
+
+export function gregorianCalendarJdn(year: number, month: number, day: number): number {
+  const a = Math.floor((14 - month) / 12);
+  const y = year + 4800 - a;
+  const m = month + 12 * a - 3;
+  return (
+    day +
+    Math.floor((153 * m + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    Math.floor(y / 100) +
+    Math.floor(y / 400) -
+    32045
+  );
+}
+
+export function calendarYearJdnRange(year: number): [number, number] {
+  if (year < 1582) {
+    return [julianCalendarJdn(year, 1, 1), julianCalendarJdn(year + 1, 1, 1)];
+  }
+  if (year > 1582) {
+    return [gregorianCalendarJdn(year, 1, 1), gregorianCalendarJdn(year + 1, 1, 1)];
+  }
+  return [julianCalendarJdn(1582, 1, 1), gregorianCalendarJdn(1583, 1, 1)];
+}
+
+export const MVP_JDN_RANGE: readonly [number, number] = [
+  julianCalendarJdn(MVP_RANGE[0], 1, 1),
+  julianCalendarJdn(MVP_RANGE[1], 1, 1),
+];
+
+export function ddbcSqlitePath(rootDir: string = ROOT_DIR): string {
+  return join(rootDir, 'data-raw', 'ddbc', 'time.sqlite');
+}
+
+interface DdbcRow {
+  id: number | string;
+  name: string | null;
+  firstJdn: number;
+  lastJdn: number;
+}
+
+export function readDdbcDynasties(sqlitePath: string): DdbcDynasty[] {
+  const db = new Database(sqlitePath, { readonly: true });
+  try {
+    const rows = db
+      .prepare(
+        `select d.id as id,
+                (select n.name
+                   from t_dynasty_names n
+                  where n.dynasty_id = d.id
+                  order by case when n.language_id = 1 then 0 else 1 end,
+                           n.ranking,
+                           n.language_id,
+                           n.name
+                  limit 1) as name,
+                min(m.first) as firstJdn,
+                max(m.last) as lastJdn
+           from t_dynasty d
+           join t_emperor e on e.dynasty_id = d.id
+           join t_era r on r.emperor_id = e.id
+           join t_month m on m.era_id = r.id
+          group by d.id
+          order by cast(d.id as integer)`,
+      )
+      .all() as DdbcRow[];
+
+    return rows.map((row) => ({
+      id: String(row.id),
+      name: row.name ?? '',
+      firstJdn: Number(row.firstJdn),
+      lastJdn: Number(row.lastJdn),
+    }));
+  } finally {
+    db.close();
+  }
+}
+
+export function dynastiesInMvpRange(dynasties: DdbcDynasty[]): DdbcDynasty[] {
+  return dynasties.filter(
+    (dynasty) => dynasty.firstJdn < MVP_JDN_RANGE[1] && dynasty.lastJdn >= MVP_JDN_RANGE[0],
+  );
+}
+
+export function ddbcInclusionLevel(regimeCount: number): IssueLevel {
+  return regimeCount === 0 ? 'warn' : 'error';
+}
+
+export function checkDdbcInclusion(
+  regimes: Located<Record<string, unknown>>[],
+  excluded: Located<ExcludedDynasty>[],
+  dynasties: DdbcDynasty[] | null,
+  pending: Located<PendingDynasty>[] = [],
+): Issue[] {
+  const issues: Issue[] = [];
+  const known = new Map<string, DdbcDynasty>();
+  if (dynasties !== null) {
+    for (const dynasty of dynasties) known.set(String(dynasty.id), dynasty);
+  }
+
+  const included = new Map<string, string>();
+  for (const regime of regimes) {
+    const rawId = regime.value.ddbcDynastyId;
+    if (typeof rawId !== 'string' && typeof rawId !== 'number') continue;
+    const id = String(rawId);
+    const regimeId = String(regime.value.id);
+    if (!included.has(id)) included.set(id, regimeId);
+
+    if (dynasties !== null && !known.has(id)) {
+      issues.push({
+        level: 'error',
+        file: regime.file,
+        path: `${regime.path}.ddbcDynastyId`,
+        message: `政权 ${regimeId} 的 ddbcDynastyId ${id} 不在 DDBC t_dynasty 中`,
+      });
+    }
+  }
+
+  const excludedIds = new Set(excluded.map((entry) => entry.value.ddbcDynastyId));
+  const pendingIds = new Set<string>();
+
+  for (const entry of pending) {
+    const id = entry.value.ddbcDynastyId;
+    pendingIds.add(id);
+    let reported = false;
+
+    if (excludedIds.has(id)) {
+      issues.push({
+        level: 'error',
+        file: entry.file,
+        path: entry.path,
+        message: `DDBC t_dynasty ${id} 同时列在 pending.yaml 与 excluded.yaml`,
+      });
+      reported = true;
+    }
+
+    if (included.has(id)) {
+      issues.push({
+        level: 'error',
+        file: entry.file,
+        path: entry.path,
+        message: `DDBC t_dynasty ${id} 已被政权 ${included.get(id)} 收录，应从 pending.yaml 删除`,
+      });
+      reported = true;
+    }
+
+    if (dynasties !== null) {
+      const dynasty = known.get(id);
+      const inRange =
+        dynasty !== undefined &&
+        dynasty.firstJdn < MVP_JDN_RANGE[1] &&
+        dynasty.lastJdn >= MVP_JDN_RANGE[0];
+
+      if (!inRange) {
+        issues.push({
+          level: 'error',
+          file: entry.file,
+          path: entry.path,
+          message: `pending.yaml 的 ddbcDynastyId ${id} 不是与 MVP_RANGE 相交的 DDBC 政权`,
+        });
+      } else if (!reported) {
+        issues.push({
+          level: 'warn',
+          file: entry.file,
+          path: entry.path,
+          message: `DDBC t_dynasty ${id}「${dynasty.name}」暂缓收录（pending.yaml：${entry.value.reason}；计划 ${entry.value.plannedPr}）`,
+        });
+      }
+    }
+  }
+
+  if (dynasties === null) {
+    issues.unshift({
+      level: 'warn',
+      file: 'data-raw/ddbc/time.sqlite',
+      path: '$',
+      message:
+        '缺少 data-raw/ddbc/time.sqlite，跳过 DDBC t_dynasty 收录检查（先运行 npm run data:fetch -- --only=ddbc-time）',
+    });
+    return issues;
+  }
+
+  const level = ddbcInclusionLevel(regimes.length);
+
+  let uncovered = 0;
+  for (const dynasty of dynastiesInMvpRange(dynasties)) {
+    const id = String(dynasty.id);
+    if (included.has(id) || excludedIds.has(id) || pendingIds.has(id)) continue;
+    uncovered += 1;
+    issues.push({
+      level,
+      file: EXCLUDED_FILE,
+      path: '$',
+      message: `DDBC t_dynasty ${id}「${dynasty.name}」与 MVP_RANGE 相交（JDN ${dynasty.firstJdn}–${dynasty.lastJdn}），政权表中没有 ddbcDynastyId 为 ${id} 的条目，也未在 excluded.yaml 写明不收理由`,
+    });
+  }
+
+  if (level === 'warn' && uncovered > 0) {
+    issues.push({
+      level: 'warn',
+      file: EXCLUDED_FILE,
+      path: '$',
+      message: `政权表为空：${uncovered} 个与 MVP_RANGE 相交的 DDBC 政权待收录（PR8/PR9 录入政权后此项为 ERROR；暂缓的写入 pending.yaml）`,
+    });
+  }
+
+  for (const entry of excluded) {
+    const id = entry.value.ddbcDynastyId;
+    const dynasty = known.get(id);
+    if (!dynasty) {
+      issues.push({
+        level: 'error',
+        file: entry.file,
+        path: entry.path,
+        message: `excluded.yaml 的 ddbcDynastyId ${id} 不在 DDBC t_dynasty 中`,
+      });
+      continue;
+    }
+
+    if (dynasty.firstJdn >= MVP_JDN_RANGE[1] || dynasty.lastJdn < MVP_JDN_RANGE[0]) {
+      issues.push({
+        level: 'warn',
+        file: entry.file,
+        path: entry.path,
+        message: `excluded.yaml 的 ddbcDynastyId ${id} 与 MVP_RANGE 不相交，无需列出`,
+      });
+    }
+
+    if (included.has(id)) {
+      issues.push({
+        level: 'error',
+        file: entry.file,
+        path: entry.path,
+        message: `DDBC t_dynasty ${id} 既被政权 ${included.get(id)} 收录，又列在 excluded.yaml`,
+      });
+    }
+  }
+
+  return issues;
+}
+
+export function pendingBlocksBuild(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.BUILD_KIND === 'release' || env.BUILD_KIND === 'preview';
+}
+
+export function checkPendingForBuild(
+  pending: Located<PendingDynasty>[],
+  env: NodeJS.ProcessEnv = process.env,
+): Issue[] {
+  if (!pendingBlocksBuild(env) || pending.length === 0) return [];
+
+  return pending.map((entry) => ({
+    level: 'error',
+    file: entry.file,
+    path: entry.path,
+    message: `BUILD_KIND=${env.BUILD_KIND} 构建要求 pending.yaml 为空：DDBC t_dynasty ${entry.value.ddbcDynastyId} 仍暂缓收录（计划 ${entry.value.plannedPr}）`,
+  }));
+}
+
+export function checkRegime(
+  regime: Located<Record<string, unknown>>,
+  knownRegimeIds: Set<string>,
+): Issue[] {
+  const issues: Issue[] = [];
+  const entity = regime.value;
+  const id = String(entity.id);
+  const add = (path: string, message: string): void => {
+    issues.push({
+      level: 'error',
+      file: regime.file,
+      path: `${regime.path}${path}`,
+      message: `政权 ${id}：${message}`,
+    });
+  };
+
+  const start = entity.start;
+  const end = entity.end;
+  const startOk = integer(start);
+  const endOk = integer(end);
+  if (!startOk) add('.start', 'start 必须是整数');
+  if (!endOk) add('.end', 'end 必须是整数');
+
+  if (entity.startJdn !== undefined && !integer(entity.startJdn)) {
+    add('.startJdn', 'startJdn 必须是整数');
+  }
+  if (entity.endJdn !== undefined && !integer(entity.endJdn)) {
+    add('.endJdn', 'endJdn 必须是整数');
+  }
+
+  if (startOk && endOk) {
+    if (start > end) add('.start', `start ${start} 大于 end ${end}`);
+
+    if (start === end) {
+      if (entity.startJdn === undefined) {
+        add('.startJdn', 'start===end 时必须给出 startJdn');
+      }
+      if (entity.endJdn === undefined) {
+        add('.endJdn', 'start===end 时必须给出 endJdn');
+      }
+      if (entity.subYear !== true) add('.subYear', 'start===end 时 subYear 必须为 true');
+    }
+  }
+
+  if (integer(entity.startJdn) && integer(entity.endJdn) && entity.startJdn > entity.endJdn) {
+    add('.startJdn', `startJdn ${entity.startJdn} 大于 endJdn ${entity.endJdn}`);
+  }
+
+  if (startOk && integer(entity.startJdn)) {
+    const [a, b] = calendarYearJdnRange(start);
+    if (entity.startJdn < a || entity.startJdn >= b) {
+      add('.startJdn', `startJdn ${entity.startJdn} 不在 ${start} 年内（JDN ${a}–${b - 1}）`);
+    }
+  }
+
+  if (endOk && integer(entity.endJdn)) {
+    const [a, b] = calendarYearJdnRange(end);
+    if (entity.endJdn < a || entity.endJdn >= b) {
+      add('.endJdn', `endJdn ${entity.endJdn} 不在 ${end} 年内（JDN ${a}–${b - 1}）`);
+    }
+  }
+
+  if (!Array.isArray(entity.sources) || entity.sources.length < 1) {
+    add('.sources', '至少需要 1 条 sources');
+  }
+
+  if (entity.nominalAllegiance !== undefined && !Array.isArray(entity.nominalAllegiance)) {
+    add('.nominalAllegiance', 'nominalAllegiance 必须是数组');
+  }
+
+  const allegiances = entity.nominalAllegiance;
+  if (Array.isArray(allegiances)) {
+    allegiances.forEach((raw, index) => {
+      if (!isRecord(raw)) {
+        add(`.nominalAllegiance[${index}]`, `nominalAllegiance[${index}] 必须是对象`);
+        return;
+      }
+
+      const from = raw.from;
+      const to = raw.to;
+      const fromOk = integer(from);
+      const toOk = integer(to);
+      if (startOk && endOk) {
+        const intervalOk = fromOk && toOk && from <= to && start <= from && to <= end;
+        if (!intervalOk) {
+          add(
+            `.nominalAllegiance[${index}]`,
+            `nominalAllegiance[${index}] ${String(from)}–${String(to)} 不在存续期 ${String(start)}–${String(end)} 内`,
+          );
+        }
+      } else {
+        if (!fromOk) {
+          add(`.nominalAllegiance[${index}].from`, `nominalAllegiance[${index}].from 必须是整数`);
+        }
+        if (!toOk) {
+          add(`.nominalAllegiance[${index}].to`, `nominalAllegiance[${index}].to 必须是整数`);
+        }
+        if (fromOk && toOk && from > to) {
+          add(
+            `.nominalAllegiance[${index}]`,
+            `nominalAllegiance[${index}] ${from}–${to} 的 from 大于 to`,
+          );
+        }
+      }
+
+      const target = raw.regimeId;
+      if (typeof target !== 'string' || !knownRegimeIds.has(target)) {
+        add(
+          `.nominalAllegiance[${index}].regimeId`,
+          `nominalAllegiance[${index}] 的 regimeId ${String(target)} 不在政权表中`,
+        );
+      } else if (target === id) {
+        add(
+          `.nominalAllegiance[${index}].regimeId`,
+          `nominalAllegiance[${index}] 的 regimeId 不能指向政权自身`,
+        );
+      }
+    });
+  }
+
+  return issues;
+}
+
+export function validateRegimes(
+  rootDir: string = ROOT_DIR,
+  options: { dynasties?: DdbcDynasty[] | null; env?: NodeJS.ProcessEnv } = {},
+): Issue[] {
+  const regimes = loadRegimes(rootDir);
+  const excluded = loadExcluded(rootDir);
+  const pending = loadPending(rootDir);
+  const issues: Issue[] = [...regimes.issues, ...excluded.issues, ...pending.issues];
+  const pendingBuildIssues = checkPendingForBuild(pending.items, options.env ?? process.env);
+
+  const knownRegimeIds = new Set(
+    regimes.items.map((item) => item.value.id).filter((id): id is string => typeof id === 'string'),
+  );
+  for (const regime of regimes.items) issues.push(...checkRegime(regime, knownRegimeIds));
+
+  let dynasties: DdbcDynasty[] | null;
+  if (options.dynasties !== undefined) {
+    dynasties = options.dynasties;
+  } else {
+    const sqlitePath = ddbcSqlitePath(rootDir);
+    if (!existsSync(sqlitePath)) {
+      dynasties = null;
+    } else {
+      try {
+        dynasties = readDdbcDynasties(sqlitePath);
+      } catch (error) {
+        issues.push({
+          level: 'error',
+          file: displayPath(sqlitePath, rootDir),
+          path: '$',
+          message: `读取 DDBC t_dynasty 失败：${error instanceof Error ? error.message : String(error)}`,
+        });
+        issues.push(...pendingBuildIssues);
+        return issues;
+      }
+    }
+  }
+
+  issues.push(...checkDdbcInclusion(regimes.items, excluded.items, dynasties, pending.items));
+  issues.push(...pendingBuildIssues);
+  return issues;
+}
+
+export function main(): void {
+  reportIssues('regimes', validateRegimes());
+}
+
+if (isMain(import.meta.url)) main();

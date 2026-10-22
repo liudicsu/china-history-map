@@ -1,0 +1,68 @@
+- id: regime:fixture-alpha
+  type: regime
+  name: 夹具甲
+  confidence: low
+  sources:
+    - id: fixture-source
+      license: CC0-1.0
+      locator: 夹具
+  aiGenerated: true
+  start: 950
+  end: 980
+  beginEvent: 夹具甲建立
+  endEvent: 夹具甲灭亡
+  capitals: []
+  labels:
+    polity: dynasty
+    economy: agrarian
+    region: zhongyuan
+  colorKey: fixture-alpha
+  ddbcDynastyId: '9001'
+- id: regime:fixture-beta
+  type: regime
+  name: 夹具乙
+  confidence: low
+  sources:
+    - id: fixture-source
+      license: CC0-1.0
+      locator: 夹具
+  aiGenerated: true
+  start: 1000
+  end: 1000
+  startJdn: 2086500
+  endJdn: 2086600
+  subYear: true
+  beginEvent: 夹具乙建立
+  endEvent: 夹具乙灭亡
+  capitals: []
+  labels:
+    polity: kingdom
+    economy: agrarian
+    region: jiangnan
+  colorKey: fixture-beta
+  ddbcDynastyId: '9002'
+- id: regime:fixture-gamma
+  type: regime
+  name: 夹具丙
+  confidence: low
+  sources:
+    - id: fixture-source
+      license: CC0-1.0
+      locator: 夹具
+  aiGenerated: true
+  start: 960
+  end: 990
+  beginEvent: 夹具丙建立
+  endEvent: 夹具丙灭亡
+  capitals: []
+  labels:
+    polity: fanzhen
+    economy: agrarian
+    region: zhongyuan
+  nominalAllegiance:
+    - regimeId: regime:fixture-alpha
+      from: 965
+      to: 975
+      kind: vassal
+  colorKey: fixture-gamma
+  ddbcDynastyId: '9003'

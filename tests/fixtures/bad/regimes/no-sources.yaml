@@ -1,0 +1,17 @@
+- id: regime:fixture-bad-no-sources
+  type: regime
+  name: 夹具无出处
+  confidence: low
+  sources: []
+  aiGenerated: true
+  start: 1000
+  end: 1010
+  beginEvent: 夹具建立
+  endEvent: 夹具灭亡
+  capitals: []
+  labels:
+    polity: dynasty
+    economy: agrarian
+    region: zhongyuan
+  colorKey: fixture-bad-no-sources
+  ddbcDynastyId: '9001'

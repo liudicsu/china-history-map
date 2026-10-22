@@ -1,0 +1,21 @@
+- id: regime:fixture-bad-same-year-no-jdn
+  type: regime
+  name: 夹具无儒略日
+  confidence: low
+  sources:
+    - id: fixture-source
+      license: CC0-1.0
+      locator: 夹具
+  aiGenerated: true
+  start: 1000
+  end: 1000
+  subYear: true
+  beginEvent: 夹具建立
+  endEvent: 夹具灭亡
+  capitals: []
+  labels:
+    polity: dynasty
+    economy: agrarian
+    region: zhongyuan
+  colorKey: fixture-bad-same-year-no-jdn
+  ddbcDynastyId: '9001'

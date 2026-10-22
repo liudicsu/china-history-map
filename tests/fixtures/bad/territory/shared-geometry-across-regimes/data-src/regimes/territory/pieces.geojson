@@ -1,0 +1,101 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "piece:fixture-aa",
+        "type": "territory-piece",
+        "regimeId": "regime:fixture-alpha",
+        "vf": 907,
+        "vt": 960,
+        "confidence": "low",
+        "method": "hand-drawn",
+        "source": "hand-drawn",
+        "sources": [
+          {
+            "id": "fixture-source",
+            "license": "CC0-1.0",
+            "tracedFrom": "naturalearth"
+          }
+        ],
+        "aiGenerated": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "piece:fixture-bb",
+        "type": "territory-piece",
+        "regimeId": "regime:fixture-beta",
+        "vf": 950,
+        "vt": 960,
+        "confidence": "low",
+        "method": "hand-drawn",
+        "source": "hand-drawn",
+        "sources": [
+          {
+            "id": "fixture-source",
+            "license": "CC0-1.0",
+            "tracedFrom": "naturalearth"
+          }
+        ],
+        "aiGenerated": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
