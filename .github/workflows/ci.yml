@@ -1,10 +1,10 @@
 name: CI
 
+# CI never deploys. Pull requests and pushes to any branch build a *preview* artifact only;
+# production Pages deploys happen exclusively in pages.yml (tags v* / release/** branches).
 on:
   pull_request:
   push:
-    branches-ignore:
-      - main
 
 permissions:
   contents: read
@@ -23,6 +23,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      - name: Verify Node >= 22.12
+        run: node -e "const [a,b]=process.versions.node.split('.').map(Number); if (a<22||(a===22&&b<12)) { console.error('Node >= 22.12 required, got '+process.version); process.exit(1) }"
+
       - name: Install dependencies
         run: npm ci
 
@@ -37,6 +40,13 @@ jobs:
 
       - name: E2E
         run: npm run e2e
+
+      - name: Upload preview build (artifact only, never deployed)
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-dist
+          path: dist
+          retention-days: 7
 
       - name: Upload Playwright report
         if: failure()
