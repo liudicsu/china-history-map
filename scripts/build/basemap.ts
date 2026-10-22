@@ -1,7 +1,7 @@
 /**
  * Basemap build (DATA §1.3): derives the province/sar/neighbor/border/dash/
  * island/coast layers and the core pmtiles package from the pinned ADM2 and
- * Natural Earth inputs, following .specs/SPEC-A2-build.md.
+ * Natural Earth inputs (DATA §1.3, §13; DESIGN §17 C2; TASKS_FOR_OPENCODE M1 1.4).
  *
  * ADM2 variant (full, not simplified): the simplified variant saves only ~8%
  * vertices (145,801 vs 159,315) with identical topology/coverage (the same

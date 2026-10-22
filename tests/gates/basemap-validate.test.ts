@@ -1,5 +1,5 @@
 /**
- * NEGATIVE gate tests on purely synthetic fixtures (SPEC-B): no real data,
+ * NEGATIVE gate tests on purely synthetic fixtures: no real data,
  * each mutation of a valid fixture must produce an error naming the failure.
  */
 import { spawnSync } from 'node:child_process';
