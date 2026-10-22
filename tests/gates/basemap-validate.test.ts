@@ -111,77 +111,64 @@ function countryFeature(): Feature {
 }
 
 function provinceFeatures(): Feature[] {
-  // 34 个省码中除 CN-TW、CN-FJ、CN-HK、CN-MO 外的其余 30 个。
-  const others = [
-    'CN-AH',
-    'CN-BJ',
-    'CN-CQ',
-    'CN-GD',
-    'CN-GS',
-    'CN-GX',
-    'CN-GZ',
-    'CN-HA',
-    'CN-HB',
-    'CN-HE',
-    'CN-HI',
-    'CN-HL',
-    'CN-HN',
-    'CN-JL',
-    'CN-JS',
-    'CN-JX',
-    'CN-LN',
-    'CN-NM',
-    'CN-NX',
-    'CN-QH',
-    'CN-SC',
-    'CN-SD',
-    'CN-SH',
-    'CN-SN',
-    'CN-SX',
-    'CN-TJ',
-    'CN-XJ',
-    'CN-XZ',
-    'CN-YN',
-    'CN-ZJ',
+  // 34 个瓦片精确铺满国家矩形 [70,140]×[10,55]（同纬同行共享边界），因此
+  // Σ area(province) 严格等于 area(country)（勾稽门 ≤ 1 km²）；有坐标断言的
+  // 省份放在相应点所在的瓦片里：C3 代表点、LAND_POINTS（台北/金门）与基线岛面。
+  const tiles: [string, number, number, number, number][] = [
+    // lat 35–55
+    ['CN-XZ', 70, 35, 78, 55],
+    ['CN-QH', 78, 35, 86, 55],
+    ['CN-GS', 86, 35, 94, 55],
+    ['CN-NX', 94, 35, 102, 55],
+    ['CN-SN', 102, 35, 110, 55],
+    ['CN-SX', 110, 35, 118, 55],
+    ['CN-HE', 118, 35, 126, 55],
+    ['CN-HL', 126, 35, 133, 55],
+    ['CN-JL', 133, 35, 140, 55],
+    // lat 27–35
+    ['CN-NM', 70, 27, 80, 35],
+    ['CN-SC', 80, 27, 90, 35],
+    ['CN-YN', 90, 27, 100, 35],
+    ['CN-HB', 100, 27, 115, 35],
+    ['CN-ZJ', 115, 27, 140, 35],
+    // lat 10–21
+    ['CN-GX', 70, 10, 85, 21],
+    ['CN-GZ', 85, 10, 95, 21],
+    ['CN-HN', 95, 10, 100, 21],
+    ['CN-JS', 100, 10, 111, 21],
+    ['CN-HI', 111, 10, 119, 21],
+    ['CN-SD', 119, 10, 140, 21],
+    // lat 21–23
+    ['CN-MO', 70, 21, 70.2, 23],
+    ['CN-HK', 70.2, 21, 71.2, 23],
+    ['CN-AH', 71.2, 21, 88.2, 23],
+    ['CN-JX', 88.2, 21, 104, 23],
+    ['CN-GD', 104, 21, 116, 23],
+    ['CN-LN', 116, 21, 140, 23],
+    // lat 23–27
+    ['CN-BJ', 70, 23, 84, 27],
+    ['CN-CQ', 84, 23, 98, 27],
+    ['CN-HA', 98, 23, 102, 27],
+    ['CN-TJ', 102, 23, 105, 27],
+    ['CN-FJ', 105, 23, 119, 27],
+    ['CN-TW', 119, 23, 126, 27],
+    ['CN-XJ', 126, 23, 133, 27],
+    ['CN-SH', 133, 23, 140, 27],
   ];
-  const taiwan = polygonFeature({ code: 'CN-TW', name_zh: '台湾省' }, [
-    [119.5, 21],
-    [122.5, 21],
-    [122.5, 26],
-    [119.5, 26],
-  ]);
-  const fujian = polygonFeature({ code: 'CN-FJ', name_zh: '福建省' }, [
-    [116, 23],
-    [120, 23],
-    [120, 29],
-    [116, 29],
-  ]);
-  const hongkong = polygonFeature({ code: 'CN-HK', name_zh: '香港特别行政区' }, [
-    [113.8, 22.1],
-    [114.5, 22.1],
-    [114.5, 22.6],
-    [113.8, 22.6],
-  ]);
-  const macau = polygonFeature({ code: 'CN-MO', name_zh: '澳门特别行政区' }, [
-    [113.5, 22.1],
-    [113.6, 22.1],
-    [113.6, 22.2],
-    [113.5, 22.2],
-  ]);
-  return [
-    taiwan,
-    fujian,
-    hongkong,
-    macau,
-    ...others.map((code, index) =>
-      polygonFeature({ code, name_zh: `省${index}` }, [
-        [72 + index * 0.5, 11],
-        [72.4 + index * 0.5, 11],
-        [72.4 + index * 0.5, 11.4],
-        [72 + index * 0.5, 11.4],
-      ]),
-    ),
-  ];
+  const named: Record<string, string> = {
+    'CN-TW': '台湾省',
+    'CN-FJ': '福建省',
+    'CN-HK': '香港特别行政区',
+    'CN-MO': '澳门特别行政区',
+  };
+  return tiles.map(([code, west, south, east, north], index) =>
+    polygonFeature({ code, name_zh: named[code] ?? `省${index}` }, [
+      [west, south],
+      [east, south],
+      [east, north],
+      [west, north],
+    ]),
+  );
 }
 
 function neighborFeature(ring: [number, number][]): Feature {
@@ -269,6 +256,16 @@ function islandsFixture(): IslandEntry[] {
       feature: 'zengmu-ansha',
       verified: false,
       verifyNote: '未核实：测试用',
+    },
+    {
+      id: 'dongsha-qundao',
+      name: '东沙群岛（代表点）',
+      province: 'CN-GD',
+      geometry: 'point',
+      point: [116.824787, 20.695042],
+      pointSource: 'Natural Earth 5.1.1 ne_10m_reefs 外包框中心：测试用',
+      verified: false,
+      verifyNote: '代表点：测试用',
     },
   ];
 }
@@ -370,6 +367,7 @@ function scsIslandFeatures(): Feature[] {
     'xisha-qundao': 'CN-HI',
     'yongxing-dao': 'CN-HI',
     'zengmu-ansha': 'CN-HI',
+    'dongsha-qundao': 'CN-GD',
   };
   const polygons = ISLAND_GROUPS.map((island) => {
     const points = groupPoints(island);
@@ -397,7 +395,18 @@ function scsIslandFeatures(): Feature[] {
       verifyNote: '未核实：测试用',
     },
   }));
-  return [...polygons, ...existenceOnly] as Feature[];
+  const dongsha: Feature = {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [116.824787, 20.695042] },
+    properties: {
+      id: 'dongsha-qundao',
+      name_zh: 'dongsha-qundao',
+      province: provinceById['dongsha-qundao'],
+      verified: false,
+      verifyNote: '代表点：测试用',
+    },
+  };
+  return [...polygons, ...existenceOnly, dongsha] as Feature[];
 }
 
 function sidecarFixture(): Record<string, unknown> {
@@ -1053,6 +1062,324 @@ describe('basemap gate fixtures', () => {
         '原始数据：国家测绘地理信息局 1:400 万基础地理数据',
         'Natural Earth（公有领域，v5.1.1）',
       ];
+    });
+  });
+
+  it('@m1 rejects a country polygon with an interior hole', () => {
+    expectMutationError('国家多边形有内陆洞', (input) => {
+      (input.layers.country.features[0].geometry as Polygon).coordinates = [
+        ringOf(countryRing()),
+        [
+          [104, 20],
+          [105, 20],
+          [105, 21],
+          [104, 21],
+        ],
+      ];
+    });
+  });
+
+  it('@m1 rejects a country part that lies in no province', () => {
+    expectMutationError('不属于任何省份', (input) => {
+      input.layers.country.features[0].geometry = {
+        type: 'MultiPolygon',
+        coordinates: [
+          [ringOf(countryRing())],
+          [
+            ringOf([
+              [70, 60],
+              [71, 60],
+              [71, 61],
+              [70, 61],
+            ]),
+          ],
+        ],
+      };
+    });
+  });
+
+  it('@m1 rejects province areas that drift away from the country area', () => {
+    expectMutationError('省份面积之和与国家面积相差', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-XZ',
+      );
+      (feature!.geometry as Polygon).coordinates = [
+        ringOf([
+          [70, 35],
+          [72, 35],
+          [72, 55],
+          [70, 55],
+        ]),
+      ];
+    });
+  });
+
+  it('@m1 rejects 太平岛 when its province face no longer contains it', () => {
+    expectMutationError('代表点 太平岛 不在 CN-HI 内（实际', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-HI',
+      );
+      (feature!.geometry as Polygon).coordinates = [
+        ringOf([
+          [111, 10],
+          [113, 10],
+          [113, 21],
+          [111, 21],
+        ]),
+      ];
+    });
+  });
+
+  it('@m1 rejects 澎湖马公 when the point stays in the country but lands in CN-FJ', () => {
+    expectMutationError('代表点 澎湖马公 不在 CN-TW 内（实际 CN-FJ）', (input) => {
+      const taiwan = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-TW',
+      );
+      (taiwan!.geometry as Polygon).coordinates = [
+        ringOf([
+          [119.8, 23],
+          [126, 23],
+          [126, 27],
+          [119.8, 27],
+        ]),
+      ];
+      const fujian = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-FJ',
+      );
+      (fujian!.geometry as Polygon).coordinates = [
+        ringOf([
+          [105, 23],
+          [120.5, 23],
+          [120.5, 27],
+          [105, 27],
+        ]),
+      ];
+    });
+  });
+
+  it('@m1 rejects an island feature whose province diverges from islands.yaml', () => {
+    expectMutationError('diaoyu-dao：scs 要素 province 须为 CN-TW', (input) => {
+      (scsFeature(input, 'diaoyu-dao').properties as { province: string }).province = 'CN-FJ';
+    });
+  });
+
+  it('@m1 rejects a dongsha-qundao island entry missing a scs feature', () => {
+    expectMutationError('dongsha-qundao：scs_islands 须恰好有 1 个要素（实际 0）', (input) => {
+      input.layers.scs_islands.features = input.layers.scs_islands.features.filter(
+        (feature) => feature.properties?.id !== 'dongsha-qundao',
+      );
+    });
+  });
+
+  it('@m1 rejects a dongsha-qundao feature carrying a Polygon instead of a Point', () => {
+    expectMutationError('dongsha-qundao：geometry 须为 Point，实际 "Polygon"', (input) => {
+      scsFeature(input, 'dongsha-qundao').geometry = {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [116.8, 20.6],
+            [116.9, 20.6],
+            [116.85, 20.75],
+            [116.8, 20.6],
+          ],
+        ],
+      };
+    });
+  });
+
+  it('@m1 rejects a sidecar without the gaps summary', () => {
+    expectMutationError('sidecar gaps 须为对象', (input) => {
+      delete (input.sidecar as { gaps?: unknown }).gaps;
+    });
+  });
+
+  it('@m1 rejects dropped gap pieces at or above the 1000 m² epsilon', () => {
+    expectMutationError('缝隙碎片被丢弃：最大 1500.000', (input) => {
+      (input.sidecar as { gaps: { dropped: { maxAreaM2: number } } }).gaps.dropped.maxAreaM2 = 1500;
+    });
+  });
+
+  it('@m1 rejects an unknown gap island assignment method', () => {
+    expectMutationError('gaps.islands[0].method', (input) => {
+      (input.sidecar as { gaps: { islands: unknown[] } }).gaps.islands = [
+        { centroid: [110, 20], areaKm2: 1, province: 'CN-GD', method: 'guess' },
+      ];
+    });
+  });
+
+  it('@m1 rejects a gap island province that is not a province code', () => {
+    expectMutationError('gaps.islands[0].province 须为 CN-xx 省码', (input) => {
+      (input.sidecar as { gaps: { islands: unknown[] } }).gaps.islands = [
+        { centroid: [110, 20], areaKm2: 1, province: 'XQ', method: 'ne-admin1' },
+      ];
+    });
+  });
+
+  it('@m1 rejects a gap island province absent from the province layer', () => {
+    expectMutationError('不在 province 层省码中', (input) => {
+      (input.sidecar as { gaps: { islands: unknown[] } }).gaps.islands = [
+        { centroid: [110, 20], areaKm2: 1, province: 'CN-QD', method: 'ne-admin1' },
+      ];
+    });
+  });
+
+  it('@m1 rejects a non-province-code key in gaps.restored.byProvince', () => {
+    expectMutationError('含非省码 key', (input) => {
+      (
+        input.sidecar as { gaps: { restored: { byProvince: Record<string, number> } } }
+      ).gaps.restored.byProvince['CN-1'] = 5;
+    });
+  });
+
+  it('@m1 rejects holesFilled total that does not equal the two branches', () => {
+    expectMutationError(
+      'gaps.holesFilled.count 须为 inland.count + afterRestore.count',
+      (input) => {
+        (input.sidecar as { gaps: { holesFilled: { count: number } } }).gaps.holesFilled.count = 2;
+      },
+    );
+  });
+
+  it('@m1 rejects holesFilled.inland count that drifts from its holes list', () => {
+    expectMutationError('gaps.holesFilled.inland.count 须与 holes 数量一致', (input) => {
+      (
+        input.sidecar as { gaps: { holesFilled: { inland: { count: number } } } }
+      ).gaps.holesFilled.inland.count = 2;
+    });
+  });
+
+  it('@m1 rejects a filled hole with a bad province code', () => {
+    expectMutationError('holes[0].code 须为 CN-xx', (input) => {
+      const sidecar = input.sidecar as {
+        gaps: {
+          holesFilled: {
+            count: number;
+            areaM2: number;
+            inland: { count: number; areaM2: number; holes: unknown[] };
+          };
+        };
+      };
+      sidecar.gaps.holesFilled.inland = {
+        count: 1,
+        areaM2: 5000,
+        holes: [{ centroid: [110, 20], areaKm2: 5, code: 'CN-A' }],
+      };
+      sidecar.gaps.holesFilled.count = 1;
+      sidecar.gaps.holesFilled.areaM2 = 5000;
+    });
+  });
+
+  it('@m1 rejects a hole list that is not an array in holesFilled.afterRestore', () => {
+    expectMutationError('holes 须为数组', (input) => {
+      (
+        input.sidecar as { gaps: { holesFilled: { afterRestore: { holes: unknown } } } }
+      ).gaps.holesFilled.afterRestore.holes = 3;
+    });
+  });
+
+  it('@m1 rejects a gap island centroid that is not a [lon, lat] pair', () => {
+    expectMutationError('gaps.islands[0].centroid 须为 [lon, lat]', (input) => {
+      (input.sidecar as { gaps: { islands: unknown[] } }).gaps.islands = [
+        { centroid: [110], areaKm2: 1, province: 'CN-GD', method: 'ne-admin1' },
+      ];
+    });
+  });
+
+  it('@m1 rejects a sidecar with gaps.dropped deleted', () => {
+    expectMutationError('gaps.dropped 须为对象', (input) => {
+      delete (input.sidecar as { gaps: { dropped?: unknown } }).gaps.dropped;
+    });
+  });
+
+  it('@m1 rejects a sidecar with gaps.dropped nulled', () => {
+    expectMutationError('gaps.dropped 须为对象', (input) => {
+      (input.sidecar as { gaps: { dropped: unknown } }).gaps.dropped = null;
+    });
+  });
+
+  it('@m1 rejects a sidecar with gaps.holesFilled deleted', () => {
+    expectMutationError('gaps.holesFilled 须为对象', (input) => {
+      delete (input.sidecar as { gaps: { holesFilled?: unknown } }).gaps.holesFilled;
+    });
+  });
+
+  it('@m1 rejects a sidecar with gaps.toNeighbours deleted', () => {
+    expectMutationError('gaps.toNeighbours 须为对象', (input) => {
+      delete (input.sidecar as { gaps: { toNeighbours?: unknown } }).gaps.toNeighbours;
+    });
+  });
+
+  it('@m1 rejects a sidecar with gaps.coastalSplit deleted', () => {
+    expectMutationError('gaps.coastalSplit 须为对象', (input) => {
+      delete (input.sidecar as { gaps: { coastalSplit?: unknown } }).gaps.coastalSplit;
+    });
+  });
+
+  it('@m1 rejects a sidecar with gaps.restored deleted', () => {
+    expectMutationError('gaps.restored 须为对象', (input) => {
+      delete (input.sidecar as { gaps: { restored?: unknown } }).gaps.restored;
+    });
+  });
+
+  it('@m1 rejects a sidecar with gaps.restored.byProvince deleted', () => {
+    expectMutationError('gaps.restored.byProvince 须为对象', (input) => {
+      const sidecar = input.sidecar as { gaps: { restored: { byProvince?: unknown } } };
+      delete sidecar.gaps.restored.byProvince;
+    });
+  });
+
+  it('@m1 rejects a sidecar gaps number that is negative', () => {
+    expectMutationError('须为有限非负数', (input) => {
+      (input.sidecar as { gaps: { parts: number } }).gaps.parts = -1;
+    });
+  });
+
+  it('@m1 rejects a country point covered by two provinces at once', () => {
+    expectMutationError('属于多个省份', (input) => {
+      for (const code of ['CN-AH', 'CN-JX']) {
+        const feature = input.layers.province.features.find(
+          (candidate) => candidate.properties?.code === code,
+        );
+        (feature!.geometry as Polygon).coordinates = [ringOf(countryRing())];
+      }
+    });
+  });
+
+  it('@m1 rejects a representative point lying outside the country polygon', () => {
+    expectMutationError('不在国家多边形内', (input) => {
+      (input.layers.country.features[0].geometry as Polygon).coordinates = [
+        ringOf([
+          [70, 40],
+          [140, 40],
+          [140, 55],
+          [70, 55],
+        ]),
+      ];
+    });
+  });
+
+  it('@m1 rejects a baseline island whose pointOnFeature leaves its province', () => {
+    expectMutationError('岛面 pointOnFeature', (input) => {
+      (scsFeature(input, 'diaoyu-dao').geometry as Polygon).coordinates = [
+        ringOf([
+          [70, 12],
+          [71, 12],
+          [71, 13],
+          [70, 13],
+        ]),
+      ];
+    });
+  });
+
+  it('@m1 rejects a dongsha-qundao islands.yaml province that is not CN-GD', () => {
+    expectMutationError('dongsha-qundao province 须为 CN-GD', (input) => {
+      input.islands.find((entry) => entry.id === 'dongsha-qundao')!.province = 'CN-FJ';
+    });
+  });
+
+  it('@m1 rejects a dongsha Point drifting from the islands.yaml point', () => {
+    expectMutationError('Point 坐标', (input) => {
+      scsFeature(input, 'dongsha-qundao').geometry = { type: 'Point', coordinates: [0, 0] };
     });
   });
 });

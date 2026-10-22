@@ -14,6 +14,7 @@ import {
   buffer,
   centroid,
   intersect,
+  pointOnFeature,
   union,
 } from '@turf/turf';
 import type {
@@ -35,6 +36,8 @@ import {
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
   GEOBOUNDARIES_ATTRIBUTION,
+  GAP_EPSILON_M2,
+  ISLAND_ASSERT_POINTS,
   buildKindFromEnv,
   dash10Gate,
   loadDash10,
@@ -129,6 +132,7 @@ const ISLAND_IDS = [
   'xisha-qundao',
   'yongxing-dao',
   'zengmu-ansha',
+  'dongsha-qundao',
 ] as const;
 
 type MapFeature = GeoJsonFeature<Geometry | null>;
@@ -185,10 +189,13 @@ export const EXCLUSIVE_PROVINCES: Readonly<Record<string, string>> = {
 export const OVERLAP_EPSILON_M2 = 1000;
 
 /**
- * 陆地接边缝隙（union 产生的洞）面积上限（m²）。真缝隙必须为 0；
- * 该容差只用于吸收 1e-7° 坐标舍入与布尔运算的浮点误差。
+ * 陆地接边缝隙碎片面积上限（m²）——统一在 scripts/lib/basemap.ts 定义并在
+ * 构建侧使用；此处 re-export 保持既有公共面（两侧共用同一个容差）。
  */
-export const GAP_EPSILON_M2 = 1000;
+export { GAP_EPSILON_M2 };
+
+/** sidecar gaps.islands 允许的整片判省方法（CONTRACT C2）。 */
+const GAP_ISLAND_METHODS: readonly string[] = ['baseline-island', 'ne-admin1', 'nearest-province'];
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -211,6 +218,12 @@ function polygonFeatures(fc: MapCollection): PolygonFeature[] {
 
 /** 1e-7° 容差下的顶点相等（坐标舍入噪声以内）。 */
 export const VERTEX_TOLERANCE_DEG = 1e-7;
+
+/**
+ * point 条目（如 dongsha-qundao）的 Point 要素坐标与 islands.yaml point 的
+ * 一致容差（CONTRACT C1/C3 的 1e-6° 精度）。
+ */
+export const POINT_COORD_TOLERANCE_DEG = 1e-6;
 
 function verticesEqual(a: [number, number], b: [number, number]): boolean {
   return (
@@ -571,11 +584,16 @@ function checkIslandBaselinePolygons(
   }
 }
 
+/**
+ * 存在性断言（只断言要素存在与所属省份，不断言几何位置）：`none` 条目
+ * geometry 须为 null；`point` 条目 geometry 须为 Point。两类条目都得有
+ * verified: false 且非空 verifyNote。
+ */
 function checkIslandExistenceOnly(input: BasemapInput, fail: Fail): void {
   const file = layerFile('scs_islands');
   const features = input.layers.scs_islands.features;
   for (const entry of input.islands) {
-    if (entry.geometry !== 'none') continue;
+    if (entry.geometry !== 'none' && entry.geometry !== 'point') continue;
     const at = `$.id:${entry.id}`;
     const matches = features.filter((feature) => propsOf(feature).id === entry.id);
     if (matches.length !== 1) {
@@ -583,8 +601,41 @@ function checkIslandExistenceOnly(input: BasemapInput, fail: Fail): void {
       continue;
     }
     const feature = matches[0];
-    if (feature.geometry !== null) {
-      fail(file, `${at}.geometry`, `${entry.id}：geometry 须为 null`);
+    if (entry.geometry === 'none') {
+      if (feature.geometry !== null) {
+        fail(file, `${at}.geometry`, `${entry.id}：geometry 须为 null`);
+      }
+    } else if (feature.geometry?.type !== 'Point') {
+      fail(
+        file,
+        `${at}.geometry`,
+        `${entry.id}：geometry 须为 Point，实际 ${JSON.stringify(feature.geometry?.type ?? null)}`,
+      );
+    } else if (entry.point) {
+      const coords = feature.geometry.coordinates as unknown;
+      if (
+        !Array.isArray(coords) ||
+        coords.length !== 2 ||
+        !coords.every((value) => typeof value === 'number' && Number.isFinite(value))
+      ) {
+        fail(
+          file,
+          `${at}.geometry.coordinates`,
+          `${entry.id}：Point 坐标须为有限的 [lon, lat]，实际 ${JSON.stringify(coords ?? null)}`,
+        );
+      } else {
+        const [lon, lat] = coords as [number, number];
+        const drift =
+          Math.abs(lon - entry.point[0]) > POINT_COORD_TOLERANCE_DEG ||
+          Math.abs(lat - entry.point[1]) > POINT_COORD_TOLERANCE_DEG;
+        if (drift) {
+          fail(
+            file,
+            `${at}.geometry.coordinates`,
+            `${entry.id}：Point 坐标 [${lon}, ${lat}] 须与 islands.yaml point [${entry.point[0]}, ${entry.point[1]}] 一致（容差 ${POINT_COORD_TOLERANCE_DEG}°）`,
+          );
+        }
+      }
     }
     if (propsOf(feature).verified !== false) {
       fail(file, `${at}.verified`, `${entry.id}：verified 须为 false`);
@@ -592,6 +643,26 @@ function checkIslandExistenceOnly(input: BasemapInput, fail: Fail): void {
     const verifyNote = propsOf(feature).verifyNote;
     if (typeof verifyNote !== 'string' || verifyNote.length === 0) {
       fail(file, `${at}.verifyNote`, `${entry.id}：verifyNote 须非空`);
+    }
+  }
+}
+
+/** scs 要素携带的 province 属性须与 islands.yaml 声明一致（含 point 条目）。 */
+function checkIslandFeatureProvinces(input: BasemapInput, fail: Fail): void {
+  const file = layerFile('scs_islands');
+  const features = input.layers.scs_islands.features;
+  for (const entry of input.islands) {
+    const at = `$.id:${entry.id}`;
+    const matches = features.filter((feature) => propsOf(feature).id === entry.id);
+    if (matches.length !== 1) continue; // 数量门已在存在性检查处报
+    const feature = matches[0];
+    const province = propsOf(feature).province;
+    if (province !== entry.province) {
+      fail(
+        file,
+        `${at}.province`,
+        `${entry.id}：scs 要素 province 须为 ${entry.province}，实际 ${JSON.stringify(province ?? null)}`,
+      );
     }
   }
 }
@@ -644,6 +715,384 @@ function checkSeamGaps(country: PolygonFeature, neighbors: PolygonFeature[], fai
       '$',
       `陆上接边缝隙未闭：洞面积 ${areaM2.toFixed(3)} m²（> ${GAP_EPSILON_M2} m²），形心 [${center.join(', ')}]`,
     );
+  }
+}
+
+/** 国家多边形不得有内陆洞：填洞后的中国面必须没有内环。 */
+function checkCountryHoles(country: PolygonFeature, fail: Fail): void {
+  const rings = interiorRings(country);
+  if (rings.length === 0) return;
+  const scored = rings.map((ring) => {
+    const hole = holeFeature(ring);
+    return { areaM2: area(hole), center: centroid(hole).geometry.coordinates };
+  });
+  const worst = scored.reduce((max, item) => (item.areaM2 > max.areaM2 ? item : max));
+  fail(
+    layerFile('country'),
+    '$',
+    `国家多边形有内陆洞：${rings.length} 个（最大 ${worst.areaM2.toFixed(3)} m²，形心 [${worst.center.join(', ')}]）`,
+  );
+}
+
+/**
+ * 国家面与其省面互相覆盖（勾稽）：每块国家面的 pointOnFeature 必须恰好落进
+ * 一个省面，且省面面积之和与国家面积相差 ≤ 1 km²（坐标舍入与浮点噪声余量）。
+ */
+function checkProvinceCoverage(
+  country: PolygonFeature,
+  provinces: PolygonFeature[],
+  fail: Fail,
+): void {
+  const file = layerFile('country');
+  polygonParts(country).forEach((part, index) => {
+    const partFeature = {
+      type: 'Feature' as const,
+      properties: {},
+      geometry: { type: 'Polygon' as const, coordinates: part },
+    };
+    const point = pointOnFeature(partFeature).geometry.coordinates as [number, number];
+    const hits = provinces.filter((province) => booleanPointInPolygon(point, province));
+    if (hits.length === 0 || hits.length > 1) {
+      const center = centroid(partFeature).geometry.coordinates;
+      const hint = hits
+        .map((province) => JSON.stringify(propsOf(province).code ?? null))
+        .join('、');
+      fail(
+        file,
+        '$',
+        hits.length === 0
+          ? `国家第 ${index + 1} 块（形心 [${center.join(', ')}]）不属于任何省份`
+          : `国家第 ${index + 1} 块（形心 [${center.join(', ')}]）属于多个省份：${hint}`,
+      );
+    }
+  });
+  const provinceKm2 = provinces.reduce((sum, province) => sum + area(province), 0) / 1e6;
+  const countryKm2 = area(country) / 1e6;
+  const diffKm2 = Math.abs(provinceKm2 - countryKm2);
+  if (diffKm2 > 1) {
+    fail(
+      layerFile('province'),
+      '$',
+      `省份面积之和与国家面积相差 ${diffKm2.toFixed(1)} km²（容差 1 km²）`,
+    );
+  }
+}
+
+/**
+ * 代表点门（CONTRACT C3，wikidata P625）：每个代表点都必须落在国家多边形内，
+ * 且落在其归属省面内。
+ */
+function checkIslandPoints(
+  layers: Record<BasemapLayer, MapCollection>,
+  country: PolygonFeature | undefined,
+  fail: Fail,
+): void {
+  if (!country) return;
+  const countryFile = layerFile('country');
+  const provinceFile = layerFile('province');
+  for (const assertPoint of ISLAND_ASSERT_POINTS) {
+    const lonLat: [number, number] = [assertPoint.lon, assertPoint.lat];
+    if (!booleanPointInPolygon(lonLat, country)) {
+      fail(
+        countryFile,
+        '$',
+        `代表点 ${assertPoint.name} 不在国家多边形内（[${lonLat.join(', ')}]；${assertPoint.source}）`,
+      );
+    }
+    const containing = polygonFeatures(layers.province).filter((province) =>
+      booleanPointInPolygon(lonLat, province),
+    );
+    if (!containing.some((province) => propsOf(province).code === assertPoint.province)) {
+      const actual =
+        containing
+          .map((province) => String(propsOf(province).code ?? '(无 code)'))
+          .sort()
+          .join('、') || '无省面';
+      fail(
+        provinceFile,
+        '$',
+        `代表点 ${assertPoint.name} 不在 ${assertPoint.province} 内（实际 ${actual}）`,
+      );
+    }
+  }
+}
+
+/**
+ * 岛屿省份门：基线岛面（Polygon）的 pointOnFeature 须落进其省份面内；
+ * 东沙群岛只断言 province 为 CN-GD（存在性与 Point 形状在 existence 门）。
+ */
+function checkIslandProvinces(input: BasemapInput, fail: Fail): void {
+  const file = layerFile('scs_islands');
+  const features = input.layers.scs_islands.features;
+  const provinces = polygonFeatures(input.layers.province);
+  for (const entry of input.islands) {
+    const at = `$.id:${entry.id}`;
+    const matches = features.filter((feature) => propsOf(feature).id === entry.id);
+    if (matches.length !== 1) continue; // 数量门在 checkIslandIds / existence 处已报
+    const feature = matches[0];
+    const geometry = feature.geometry;
+    if (entry.geometry !== 'baseline-polygon' || geometry?.type !== 'Polygon') continue;
+    const matchedProvinces = provinces.filter(
+      (province) => propsOf(province).code === entry.province,
+    );
+    const point = pointOnFeature({
+      type: 'Feature',
+      properties: feature.properties,
+      geometry,
+    }).geometry.coordinates as [number, number];
+    const inside = matchedProvinces.some((province) => booleanPointInPolygon(point, province));
+    if (!inside) {
+      fail(
+        file,
+        at,
+        `${entry.id}：岛面 pointOnFeature [${point.join(', ')}] 不在省面 ${entry.province} 内`,
+      );
+    }
+  }
+  const dongsha = input.islands.find((entry) => entry.id === 'dongsha-qundao');
+  if (dongsha && dongsha.province !== 'CN-GD') {
+    fail(
+      file,
+      '$.id:dongsha-qundao.province',
+      `dongsha-qundao province 须为 CN-GD，实际 ${JSON.stringify(dongsha.province)}`,
+    );
+  }
+}
+
+function finiteNonNegative(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+/** sidecar.gaps 的一个正数数值字段（CONTRACT C2）：有限且 ≥ 0。 */
+function gapNumber(fail: Fail, holder: unknown, key: string, path: string): number | undefined {
+  if (!isRecord(holder)) return undefined;
+  const value = (holder as Record<string, unknown>)[key];
+  if (!finiteNonNegative(value)) {
+    fail(SIDECAR_FILE, path, `${path} 须为有限非负数，实际 ${JSON.stringify(value ?? null)}`);
+    return undefined;
+  }
+  return value;
+}
+
+/** sidecar.gaps 的数值字段（CONTRACT C2）与 restored.byProvince 的省码键。 */
+function checkGapNumberFields(fail: Fail, gaps: Record<string, unknown>): void {
+  gapNumber(fail, gaps, 'parts', '$.gaps.parts');
+  for (const [key, fields] of [
+    ['toNeighbours', ['count', 'areaKm2']],
+    ['coastalSplit', ['count', 'areaKm2ToChina', 'areaKm2ToNeighbour']],
+    ['dropped', ['count', 'areaM2', 'maxAreaM2']],
+    ['holesFilled', ['count', 'areaM2']],
+  ] as const) {
+    const holder = gaps[key];
+    if (!isRecord(holder)) {
+      fail(
+        SIDECAR_FILE,
+        `$.gaps.${key}`,
+        `gaps.${key} 须为对象，实际 ${JSON.stringify(holder ?? null)}`,
+      );
+      continue;
+    }
+    for (const field of fields) gapNumber(fail, holder, field, `$.gaps.${key}.${field}`);
+  }
+  const restored = gaps.restored;
+  if (!isRecord(restored)) {
+    fail(
+      SIDECAR_FILE,
+      '$.gaps.restored',
+      `gaps.restored 须为对象，实际 ${JSON.stringify(restored ?? null)}`,
+    );
+    return;
+  }
+  gapNumber(fail, restored, 'count', '$.gaps.restored.count');
+  gapNumber(fail, restored, 'areaKm2', '$.gaps.restored.areaKm2');
+  const byProvince = restored.byProvince;
+  if (!isRecord(byProvince)) {
+    fail(
+      SIDECAR_FILE,
+      '$.gaps.restored.byProvince',
+      `gaps.restored.byProvince 须为对象，实际 ${JSON.stringify(byProvince ?? null)}`,
+    );
+    return;
+  }
+  for (const [key, value] of Object.entries(byProvince)) {
+    if (!PROVINCE_CODE_RE.test(key)) {
+      fail(
+        SIDECAR_FILE,
+        '$.gaps.restored.byProvince',
+        `gaps.restored.byProvince 含非省码 key：${JSON.stringify(key)}`,
+      );
+    } else if (!finiteNonNegative(value)) {
+      fail(
+        SIDECAR_FILE,
+        `$.gaps.restored.byProvince.${key}`,
+        `gaps.restored.byProvince.${key} 须为有限非负数，实际 ${JSON.stringify(value)}`,
+      );
+    }
+  }
+}
+
+/** sidecar.gaps 单个岛屿分片：centroid 须为 [lon, lat]，省码与 method 白名单。 */
+function checkGapIslandEntry(fail: Fail, entry: unknown, index: number, codes: Set<string>): void {
+  const at = `$.gaps.islands[${index}]`;
+  if (!isRecord(entry)) {
+    fail(SIDECAR_FILE, at, `gaps.islands[${index}] 须为对象，实际 ${JSON.stringify(entry)}`);
+    return;
+  }
+  const centroidValue = entry.centroid;
+  if (
+    !Array.isArray(centroidValue) ||
+    centroidValue.length !== 2 ||
+    !centroidValue.every((value) => typeof value === 'number' && Number.isFinite(value))
+  ) {
+    fail(
+      SIDECAR_FILE,
+      `${at}.centroid`,
+      `gaps.islands[${index}].centroid 须为 [lon, lat]，实际 ${JSON.stringify(centroidValue ?? null)}`,
+    );
+  }
+  gapNumber(fail, entry, 'areaKm2', `${at}.areaKm2`);
+  const province = entry.province;
+  if (typeof province !== 'string' || !PROVINCE_CODE_RE.test(province)) {
+    fail(
+      SIDECAR_FILE,
+      `${at}.province`,
+      `gaps.islands[${index}].province 须为 CN-xx 省码，实际 ${JSON.stringify(province ?? null)}`,
+    );
+  } else if (!codes.has(province)) {
+    fail(
+      SIDECAR_FILE,
+      `${at}.province`,
+      `gaps.islands[${index}].province ${province} 不在 province 层省码中`,
+    );
+  }
+  const method = entry.method;
+  if (!GAP_ISLAND_METHODS.includes(method as string)) {
+    fail(
+      SIDECAR_FILE,
+      `${at}.method`,
+      `gaps.islands[${index}].method 须为 ${GAP_ISLAND_METHODS.join('、')} 之一，实际 ${JSON.stringify(method ?? null)}`,
+    );
+  }
+}
+
+/** sidecar.gaps.holesFilled 的单支（inland / afterRestore）：计数与洞清单互恰。 */
+function checkGapHolesBranch(
+  fail: Fail,
+  branch: unknown,
+  key: string,
+): { count: number } | undefined {
+  const at = `$.gaps.holesFilled.${key}`;
+  if (!isRecord(branch)) {
+    fail(
+      SIDECAR_FILE,
+      at,
+      `gaps.holesFilled.${key} 须为对象，实际 ${JSON.stringify(branch ?? null)}`,
+    );
+    return undefined;
+  }
+  const count = gapNumber(fail, branch, 'count', `${at}.count`) ?? -1;
+  gapNumber(fail, branch, 'areaM2', `${at}.areaM2`);
+  const holes = branch.holes;
+  const holeList = Array.isArray(holes) ? holes : undefined;
+  if (!holeList) {
+    fail(
+      SIDECAR_FILE,
+      `${at}.holes`,
+      `gaps.holesFilled.${key}.holes 须为数组，实际 ${JSON.stringify(holes ?? null)}`,
+    );
+    return { count: Math.max(count, 0) };
+  }
+  holeList.forEach((hole, index) => {
+    const holeAt = `${at}.holes[${index}]`;
+    if (!isRecord(hole)) {
+      fail(SIDECAR_FILE, holeAt, `holes[${index}] 须为对象，实际 ${JSON.stringify(hole)}`);
+      return;
+    }
+    const holeCentroid = hole.centroid;
+    if (
+      !Array.isArray(holeCentroid) ||
+      holeCentroid.length !== 2 ||
+      !holeCentroid.every((value) => typeof value === 'number' && Number.isFinite(value))
+    ) {
+      fail(
+        SIDECAR_FILE,
+        `${holeAt}.centroid`,
+        `holes[${index}].centroid 须为 [lon, lat]，实际 ${JSON.stringify(holeCentroid ?? null)}`,
+      );
+    }
+    gapNumber(fail, hole, 'areaKm2', `${holeAt}.areaKm2`);
+    const code = hole.code;
+    if (typeof code !== 'string' || !PROVINCE_CODE_RE.test(code)) {
+      fail(
+        SIDECAR_FILE,
+        `${holeAt}.code`,
+        `holes[${index}].code 须为 CN-xx 省码，实际 ${JSON.stringify(code ?? null)}`,
+      );
+    }
+  });
+  if (count >= 0 && holeList.length !== count) {
+    fail(
+      SIDECAR_FILE,
+      `${at}.count`,
+      `gaps.holesFilled.${key}.count 须与 holes 数量一致（${holeList.length}），实际 ${count}`,
+    );
+  }
+  return { count: Math.max(count, 0) };
+}
+
+/**
+ * sidecar 缝隙勾稽总门（CONTRACT C2）：gaps 全字段形状、丢弃碎片最大面积
+ * < GAP_EPSILON_M2、判省方法白名单、填洞计数与洞清单互恰。
+ */
+function checkGapSummary(sidecar: unknown, provinces: PolygonFeature[], fail: Fail): void {
+  if (!isRecord(sidecar)) return; // sidecar 形状由 checkSidecar 负责
+  const gaps = sidecar.gaps;
+  if (!isRecord(gaps)) {
+    fail(SIDECAR_FILE, '$.gaps', `sidecar gaps 须为对象，实际 ${JSON.stringify(gaps ?? null)}`);
+    return;
+  }
+  const codes = new Set(provinces.map((province) => String(propsOf(province).code ?? '')));
+  checkGapNumberFields(fail, gaps);
+
+  const islands = gaps.islands;
+  if (!Array.isArray(islands)) {
+    fail(
+      SIDECAR_FILE,
+      '$.gaps.islands',
+      `gaps.islands 须为数组，实际 ${JSON.stringify(islands ?? null)}`,
+    );
+  } else {
+    islands.forEach((entry, index) => checkGapIslandEntry(fail, entry, index, codes));
+  }
+
+  const dropped = gaps.dropped;
+  if (isRecord(dropped)) {
+    const maxAreaM2 = finiteNonNegative(dropped.maxAreaM2) ? dropped.maxAreaM2 : undefined;
+    if (maxAreaM2 !== undefined && maxAreaM2 >= GAP_EPSILON_M2) {
+      fail(
+        SIDECAR_FILE,
+        '$.gaps.dropped.maxAreaM2',
+        `缝隙碎片被丢弃：最大 ${maxAreaM2.toFixed(3)} m²（≥ ${GAP_EPSILON_M2} m²）`,
+      );
+    }
+  }
+
+  const holesFilled = gaps.holesFilled;
+  if (isRecord(holesFilled)) {
+    const total = gapNumber(fail, holesFilled, 'count', '$.gaps.holesFilled.count') ?? -1;
+    gapNumber(fail, holesFilled, 'areaM2', '$.gaps.holesFilled.areaM2');
+    const inland = checkGapHolesBranch(fail, holesFilled.inland, 'inland');
+    const afterRestore = checkGapHolesBranch(fail, holesFilled.afterRestore, 'afterRestore');
+    if (total >= 0 && inland !== undefined && afterRestore !== undefined) {
+      const sum = inland.count + afterRestore.count;
+      if (total !== sum) {
+        fail(
+          SIDECAR_FILE,
+          '$.gaps.holesFilled.count',
+          `gaps.holesFilled.count 须为 inland.count + afterRestore.count（${inland.count} + ${afterRestore.count}），实际 ${total}`,
+        );
+      }
+    }
   }
 }
 
@@ -1002,18 +1451,24 @@ export function checkBasemap(
   checkIslandIds(input, fail);
   checkIslandBaselinePolygons(input, countryParts, fail);
   checkIslandExistenceOnly(input, fail);
+  checkIslandFeatureProvinces(input, fail);
+  checkIslandProvinces(input, fail);
+  checkIslandPoints(input.layers, country, fail);
 
   if (country) {
+    checkCountryHoles(country, fail);
     const countryBBox = bbox(country);
     const neighbors = polygonFeatures(input.layers.neighbor).filter((neighbor) =>
       bboxesIntersect(bbox(neighbor), countryBBox),
     );
     checkOverlap(country, neighbors, fail);
     checkSeamGaps(country, neighbors, fail);
+    checkProvinceCoverage(country, polygonFeatures(input.layers.province), fail);
   }
   checkBorderLayer(country, input.layers, fail);
   checkDashLayer(input.layers.dash, input.dash10, fail);
   checkSidecar(input.sidecar, input.dash10, fail);
+  checkGapSummary(input.sidecar, polygonFeatures(input.layers.province), fail);
   checkCoastLayer(input.layers, fail);
   checkPmtilesLayers(input.pmtilesLayerNames, fail);
 
