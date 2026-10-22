@@ -25,19 +25,89 @@ export function normalizeText(text: string): string {
 
 export interface QuoteLocation {
   book: string;
-  chapter: string;
+  /** Whole-file page name for the legacy `书名·篇名` locator form. */
+  chapter?: string;
+  /** Wikisource page, e.g. 哀公. */
+  page?: string;
+  /** Exact standalone section heading, e.g. 哀公九年. */
+  heading?: string;
+  /** Frozen revision, formatted as `wikisource@<digits>`. */
+  textBasis?: string;
 }
 
 export interface QuoteCheckResult {
   ok: boolean;
-  reason?: 'missing-file' | 'not-found' | 'bad-locator' | 'empty-quote';
+  reason?: 'missing-file' | 'not-found' | 'bad-locator' | 'empty-quote' | 'section-not-found';
   textFile?: string;
+}
+
+const TEXT_BASIS_PATTERN = /^wikisource@\d+$/;
+const SECTION_HEADING_PATTERN = /^.{1,6}[0-9一二三四五六七八九十百]+年$/u;
+
+function isSafeSegment(value: string | undefined): value is string {
+  return typeof value === 'string' && value.length > 0 && !value.includes('/') && !value.includes('..');
 }
 
 export function parseLocator(locator: string): QuoteLocation | null {
   const parts = locator.split('·').map((part) => part.trim());
   if (parts.length < 2 || !parts[0] || !parts[1]) return null;
   return { book: parts[0], chapter: parts[1] };
+}
+
+/**
+ * Parse either the legacy string locator (`书名·篇名`) or the structured form
+ * `{ book, page, heading, textBasis }` used for whole-chapter Wikisource pages.
+ */
+export function parseLocatorValue(locator: unknown): QuoteLocation | null {
+  if (typeof locator === 'string') return parseLocator(locator);
+  if (!isRecord(locator)) return null;
+
+  const book = locator.book;
+  if (typeof book !== 'string' || !book) return null;
+
+  const chapter = typeof locator.chapter === 'string' ? locator.chapter : undefined;
+  const page = typeof locator.page === 'string' ? locator.page : undefined;
+  const heading = typeof locator.heading === 'string' ? locator.heading : undefined;
+  const textBasis = typeof locator.textBasis === 'string' ? locator.textBasis : undefined;
+
+  if (!chapter && !page && !heading) return null;
+  return { book, chapter, page, heading, textBasis };
+}
+
+export function isSectionHeading(line: string): boolean {
+  const trimmed = line.trim();
+  return trimmed.length > 0 && SECTION_HEADING_PATTERN.test(trimmed);
+}
+
+function splitLines(text: string): string[] {
+  return text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
+}
+
+interface SectionResult {
+  section?: string;
+  reason?: 'bad-locator' | 'section-not-found';
+}
+
+function findSection(text: string, heading: string): SectionResult {
+  const lines = splitLines(text);
+  const matches = lines
+    .map((line, index) => (line.trim() === heading ? index : -1))
+    .filter((index) => index >= 0);
+
+  if (matches.length > 1) return { reason: 'bad-locator' };
+  if (matches.length === 0) {
+    return { reason: text.includes(heading) ? 'bad-locator' : 'section-not-found' };
+  }
+
+  const start = matches[0] + 1;
+  let end = lines.length;
+  for (let index = start; index < lines.length; index += 1) {
+    if (isSectionHeading(lines[index])) {
+      end = index;
+      break;
+    }
+  }
+  return { section: lines.slice(start, end).join('\n') };
 }
 
 export interface NoTextBookSet {
@@ -80,32 +150,48 @@ export function checkQuote(
   const normalizedQuote = normalizeText(quote);
   if (normalizedQuote.length === 0) return { ok: false, reason: 'empty-quote' };
 
-  if (
-    !location.book ||
-    !location.chapter ||
-    location.book.includes('/') ||
-    location.chapter.includes('/') ||
-    location.book.includes('..') ||
-    location.chapter.includes('..')
-  ) {
+  if (!isSafeSegment(location.book)) return { ok: false, reason: 'bad-locator' };
+  if (location.textBasis !== undefined && !TEXT_BASIS_PATTERN.test(location.textBasis)) {
     return { ok: false, reason: 'bad-locator' };
   }
 
+  const page = location.page ?? location.chapter;
+  if (!isSafeSegment(page)) return { ok: false, reason: 'bad-locator' };
+  if (location.heading !== undefined && !location.page) return { ok: false, reason: 'bad-locator' };
+
   const root = resolve(rootDir);
-  const textFile = resolve(root, location.book, `${location.chapter}.txt`);
+  const textFile = resolve(root, location.book, `${page}.txt`);
   if (!textFile.startsWith(`${root}${sep}`)) return { ok: false, reason: 'bad-locator' };
   if (!existsSync(textFile)) return { ok: false, reason: 'missing-file', textFile };
 
-  const text = normalizeText(readFileSync(textFile, 'utf8'));
-  if (text.includes(normalizedQuote)) return { ok: true, textFile };
+  const raw = readFileSync(textFile, 'utf8');
+  if (location.heading !== undefined) {
+    const section = findSection(raw, location.heading);
+    if (section.reason) return { ok: false, reason: section.reason, textFile };
+    if (normalizeText(section.section ?? '').includes(normalizedQuote)) {
+      return { ok: true, textFile };
+    }
+    return { ok: false, reason: 'not-found', textFile };
+  }
+
+  if (normalizeText(raw).includes(normalizedQuote)) return { ok: true, textFile };
   return { ok: false, reason: 'not-found', textFile };
+}
+
+function formatLocator(locator: unknown): string {
+  if (typeof locator === 'string') return locator;
+  try {
+    return JSON.stringify(locator);
+  } catch {
+    return String(locator);
+  }
 }
 
 function visitQuotes(
   node: unknown,
   file: string,
   path: string,
-  callback: (quote: string, locator: string | undefined, file: string, path: string) => void,
+  callback: (quote: string, locator: unknown, file: string, path: string) => void,
 ): void {
   if (Array.isArray(node)) {
     node.forEach((item, index) => visitQuotes(item, file, `${path}[${index}]`, callback));
@@ -114,7 +200,8 @@ function visitQuotes(
   if (!isRecord(node)) return;
 
   if (typeof node.quote === 'string') {
-    const locator = typeof node.locator === 'string' ? node.locator : undefined;
+    const locator =
+      node.locator ?? (typeof node.book === 'string' ? node : undefined);
     callback(node.quote, locator, file, path);
   }
   for (const [key, child] of Object.entries(node)) {
@@ -138,17 +225,17 @@ export function main(): void {
           level: 'error',
           file,
           path,
-          message: '引文缺少 locator（应形如 <书名>·<篇名>）',
+          message: '引文缺少 locator（应形如 <书名>·<篇名> 或 {book,page,heading,textBasis}）',
         });
         return;
       }
-      const location = parseLocator(locator);
+      const location = parseLocatorValue(locator);
       if (!location) {
         issues.push({
           level: 'error',
           file,
           path,
-          message: `引文 locator 格式无效：${locator}`,
+          message: `引文 locator 格式无效：${formatLocator(locator)}`,
         });
         return;
       }
@@ -163,6 +250,7 @@ export function main(): void {
         return;
       }
 
+      const label = formatLocator(locator);
       const result = checkQuote(quote, location, rootDir);
       if (result.ok) return;
 
@@ -172,8 +260,8 @@ export function main(): void {
           file,
           path,
           message: allowMissing
-            ? `原文缺失（已按 QUOTES_ALLOW_MISSING=1 降级为警告）：${locator}`
-            : `原文缺失：${locator}`,
+            ? `原文缺失（已按 QUOTES_ALLOW_MISSING=1 降级为警告）：${label}`
+            : `原文缺失：${label}`,
         });
         return;
       }
@@ -183,11 +271,31 @@ export function main(): void {
         return;
       }
 
+      if (result.reason === 'bad-locator') {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `引文 locator 无效或标题不是唯一整行（bad-locator）：${label}`,
+        });
+        return;
+      }
+
+      if (result.reason === 'section-not-found') {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `引文章节未找到（section not found）：${label}`,
+        });
+        return;
+      }
+
       issues.push({
         level: 'error',
         file,
         path,
-        message: `引文未在原文中找到：${locator}`,
+        message: `引文未在原文中找到：${label}`,
       });
     });
   }

@@ -1,0 +1,13 @@
+{
+  "id": "regime:test",
+  "type": "regime",
+  "sources": [
+    { "id": "cbdb", "license": "CC-BY-NC-SA-4.0" }
+  ],
+  "claims": [
+    {
+      "id": "claim:test",
+      "sources": [{ "id": "cbdb", "license": "CC-BY-NC-SA-4.0" }]
+    }
+  ]
+}

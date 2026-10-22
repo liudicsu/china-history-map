@@ -52,7 +52,8 @@
       "type": "object",
       "properties": {
         "jdn": {
-          "type": "number"
+          "type": "number",
+          "description": "Julian day number. In `core` this may only be entered by hand, backed by a date source that is not DDBC (original text + a public-domain calendar table); build scripts must never generate it (§1.2)."
         },
         "y": {
           "$ref": "#/definitions/Year"
@@ -153,6 +154,18 @@
         },
         "sha256": {
           "type": "string"
+        },
+        "tracedFrom": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TracedFrom"
+            },
+            {
+              "type": "string",
+              "const": "osm"
+            }
+          ],
+          "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
         }
       },
       "required": [
@@ -161,6 +174,16 @@
       ],
       "additionalProperties": false,
       "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
     }
   }
 }

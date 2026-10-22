@@ -42,6 +42,13 @@ export type {
 export type Year = number;
 
 /**
+ * Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4.
+ * `osm` is accepted on SourceRef so the licenses gate can reject it outside the
+ * osm package; hand-drawn territory pieces only allow the four values below.
+ */
+export type TracedFrom = 'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade';
+
+/**
  * A bibliographic or dataset reference attached to an entity or claim.
  *
  * @see docs/DATA.md §2
@@ -58,6 +65,8 @@ export interface SourceRef {
   license: string;
   version?: string;
   sha256?: string;
+  /** Basemap the geometry was traced from; only valid for hand-drawn pieces. */
+  tracedFrom?: TracedFrom | 'osm';
 }
 
 /**
@@ -124,6 +133,11 @@ export interface Claim {
  * @see docs/DATA.md §2
  */
 export interface HistDate {
+  /**
+   * Julian day number. In `core` this may only be entered by hand, backed by a
+   * date source that is not DDBC (original text + a public-domain calendar
+   * table); build scripts must never generate it (§1.2).
+   */
   jdn?: number;
   y: Year;
   lunar?: {
@@ -226,10 +240,13 @@ export interface Regime extends EntityBase {
   type: 'regime';
   start: Year;
   end: Year;
-  /** 不满一年的政权必填 JDN；显示区间 [start, max(end, start+1))。 */
+  /**
+   * 不满一年的政权必填 JDN；显示区间 [start, max(end, start+1))。
+   * 人工录入，sources 写明非 DDBC 的日期依据；构建脚本不得生成（§1.2）。
+   */
   startJdn?: number;
   endJdn?: number;
-  /** start===end 时为 true（地图加“本年内存续约 n 个月”角标）。 */
+  /** start===end 时必须为 true（地图加“本年内存续约 n 个月”角标）。 */
   subYear?: boolean;
   beginEvent: string;
   endEvent: string;
@@ -257,27 +274,60 @@ export interface Regime extends EntityBase {
 }
 
 /**
+ * Fields shared by both territory piece branches.
+ *
+ * Records live next to their geometry: hand-drawn pieces in
+ * `core/territory-hand.json` (+ `.pmtiles`), units-dissolve pieces in
+ * `admin/territory-units.json` (+ `.pmtiles`). The two layers are only
+ * overlaid at runtime and are never merged into one geometry.
+ *
+ * @see docs/DATA.md §4
+ */
+export interface TerritoryPieceBase {
+  id: string;
+  type: 'territory-piece';
+  regimeId: string;
+  vf: Year;
+  vt: Year;
+  /**
+   * 不满一年的政权/片段；人工录入并附非 DDBC 日期依据，构建脚本不得生成
+   * （§1.2 构建期派生值）。
+   */
+  startJdn?: number;
+  endJdn?: number;
+  /** vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。 */
+  subYear?: boolean;
+  confidence: Confidence;
+  method: 'hand-drawn' | 'algorithmic';
+  /** Participates in the licenses and refs gates. */
+  sources: SourceRef[];
+  aiGenerated: true;
+  review?: EntityBase['review'];
+}
+
+/**
+ * A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be
+ * one of the four allowed basemaps (enforced by validate/schema.ts).
+ */
+export interface HandDrawnTerritoryPiece extends TerritoryPieceBase {
+  source: 'hand-drawn';
+  method: 'hand-drawn';
+  geomRef: { pkg: 'core'; fid: number };
+}
+
+/** A piece dissolved from administrative units, stored in `admin`. */
+export interface UnitsDissolveTerritoryPiece extends TerritoryPieceBase {
+  source: 'units-dissolve';
+  method: 'algorithmic';
+  geomRef: { pkg: 'admin'; fid: number };
+}
+
+/**
  * A territory polygon/version belonging to a regime.
  *
  * @see docs/DATA.md §4
  */
-export type TerritoryPiece =
-  | {
-      regimeId: string;
-      vf: Year;
-      vt: Year;
-      source: 'hand-drawn';
-      confidence: Confidence;
-      geomRef: { pkg: 'core'; fid: number };
-    }
-  | {
-      regimeId: string;
-      vf: Year;
-      vt: Year;
-      source: 'units-dissolve';
-      confidence: Confidence;
-      geomRef: { pkg: 'admin'; fid: number };
-    };
+export type TerritoryPiece = HandDrawnTerritoryPiece | UnitsDissolveTerritoryPiece;
 
 /**
  * A ruler associated with an era span.

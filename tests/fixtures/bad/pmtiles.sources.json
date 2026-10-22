@@ -1,0 +1,6 @@
+{
+  "file": "layer.pmtiles",
+  "sources": [{ "id": "osm", "license": "ODbL-1.0" }],
+  "builtAt": "2026-10-22",
+  "script": "tests"
+}

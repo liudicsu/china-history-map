@@ -18,6 +18,7 @@ const SCHEMA_DIR = join(REPO_DIR, 'schema');
 
 const SCHEMA_BY_TYPE: Record<string, string> = {
   regime: 'Regime',
+  'territory-piece': 'TerritoryPiece',
   unit: 'UnitVersion',
   water: 'WaterPhase',
   work: 'Work',
@@ -50,19 +51,101 @@ export function schemaNameForType(type: unknown): string {
   return (typeof type === 'string' ? SCHEMA_BY_TYPE[type] : undefined) ?? 'EntityBase';
 }
 
+const HAND_DRAWN_TRACED_FROM = new Set([
+  'naturalearth',
+  'hydrosheds',
+  'pd-historic-map',
+  'dem-hillshade',
+]);
+
+/**
+ * Cross-field rules that JSON Schema cannot express cleanly:
+ * - a TerritoryPiece with vf === vt and a Regime with start === end need subYear;
+ * - the first source of a hand-drawn piece must name an allowed tracedFrom.
+ */
+function customSchemaIssues(entity: Record<string, unknown>, schemaName: string): Issue[] {
+  const issues: Issue[] = [];
+
+  if (schemaName === 'TerritoryPiece') {
+    if (
+      typeof entity.vf === 'number' &&
+      typeof entity.vt === 'number' &&
+      entity.vf === entity.vt &&
+      entity.subYear !== true
+    ) {
+      issues.push({
+        level: 'error',
+        file: '',
+        path: '$.subYear',
+        message: 'TerritoryPiece schema: vf===vt 时 subYear 必须为 true',
+      });
+    }
+
+    if (entity.source === 'hand-drawn') {
+      const first =
+        Array.isArray(entity.sources) && entity.sources.length > 0
+          ? entity.sources[0]
+          : undefined;
+      const tracedFrom =
+        typeof first === 'object' && first !== null && !Array.isArray(first)
+          ? (first as Record<string, unknown>).tracedFrom
+          : undefined;
+      if (typeof tracedFrom !== 'string') {
+        issues.push({
+          level: 'error',
+          file: '',
+          path: '$.sources[0].tracedFrom',
+          message: 'TerritoryPiece schema: hand-drawn piece 的 sources[0].tracedFrom 必填',
+        });
+      } else if (!HAND_DRAWN_TRACED_FROM.has(tracedFrom)) {
+        issues.push({
+          level: 'error',
+          file: '',
+          path: '$.sources[0].tracedFrom',
+          message: `TerritoryPiece schema: tracedFrom '${tracedFrom}' 不在允许的四个底图之内`,
+        });
+      }
+    }
+  }
+
+  if (
+    schemaName === 'Regime' &&
+    typeof entity.start === 'number' &&
+    typeof entity.end === 'number' &&
+    entity.start === entity.end &&
+    entity.subYear !== true
+  ) {
+    issues.push({
+      level: 'error',
+      file: '',
+      path: '$.subYear',
+      message: 'Regime schema: start===end 时 subYear 必须为 true',
+    });
+  }
+
+  return issues;
+}
+
 export function validateEntity(
   entity: Record<string, unknown>,
   schemaName: string = schemaNameForType(entity.type),
 ): Issue[] {
   const validate = getValidator(schemaName);
-  if (validate(entity)) return [];
+  const issues: Issue[] = [];
 
-  return (validate.errors ?? []).map((error) => ({
-    level: 'error',
-    file: '',
-    path: `$${error.instancePath}`,
-    message: `${schemaName} schema: ${error.keyword} ${error.message ?? ''}`.trim(),
-  }));
+  if (!validate(entity)) {
+    issues.push(
+      ...(validate.errors ?? []).map((error) => ({
+        level: 'error' as const,
+        file: '',
+        path: `$${error.instancePath}`,
+        message: `${schemaName} schema: ${error.keyword} ${error.message ?? ''}`.trim(),
+      })),
+    );
+  }
+
+  issues.push(...customSchemaIssues(entity, schemaName));
+  return issues;
 }
 
 export function main(): void {

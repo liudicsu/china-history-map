@@ -6,7 +6,8 @@
       "type": "object",
       "properties": {
         "jdn": {
-          "type": "number"
+          "type": "number",
+          "description": "Julian day number. In `core` this may only be entered by hand, backed by a date source that is not DDBC (original text + a public-domain calendar table); build scripts must never generate it (§1.2)."
         },
         "y": {
           "$ref": "#/definitions/Year"

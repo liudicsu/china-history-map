@@ -1,0 +1,11 @@
+[
+  {
+    "file": "x.json",
+    "sources": [
+      { "id": "owtrad", "license": "CC BY-NC 4.0" },
+      { "id": "iish-hpw", "license": "CC BY-SA 4.0" }
+    ],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]

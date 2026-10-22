@@ -155,6 +155,18 @@
             },
             "sha256": {
               "type": "string"
+            },
+            "tracedFrom": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TracedFrom"
+                },
+                {
+                  "type": "string",
+                  "const": "osm"
+                }
+              ],
+              "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
             }
           },
           "required": [
@@ -184,6 +196,16 @@
     "Year": {
       "type": "number",
       "description": "Historical year, integer, no year zero."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
     },
     "Confidence": {
       "type": "string",

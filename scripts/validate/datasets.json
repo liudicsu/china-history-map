@@ -57,7 +57,9 @@
   },
   "gpih": {
     "license": "unknown",
-    "url": "https://www.gpih.ucdavis.edu/"
+    "url": "https://www.gpih.ucdavis.edu/",
+    "clearance": null,
+    "note": "CITATION-ONLY；DATA §13 L5 关闭前 release 构建失败"
   },
   "iish-hpw": {
     "license": "CC-BY-SA-4.0",

@@ -19,7 +19,12 @@ const require = createRequire(import.meta.url);
 const tsxCli = require.resolve('tsx/cli');
 const quotesScript = join(repo, 'scripts', 'validate', 'quotes.ts');
 const rootDir = resolve(here, '../fixtures/wikisource');
-const location = { book: '左传', chapter: '哀公九年' };
+const location = {
+  book: '左传',
+  page: '哀公',
+  heading: '哀公九年',
+  textBasis: 'wikisource@7908334',
+};
 const roots: string[] = [];
 
 function makeRoot(): string {
@@ -53,6 +58,36 @@ describe('quotes gate', () => {
 
   it('@m0 rejects a quote altered by one character', () => {
     expect(checkQuote('吴城邗，沟通江河', location, rootDir).ok).toBe(false);
+  });
+
+  it('@m0 rejects a substring heading as bad-locator', () => {
+    const result = checkQuote(
+      '吴城邗，沟通江淮',
+      { book: '左传', page: '哀公', heading: '九年' },
+      rootDir,
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('bad-locator');
+  });
+
+  it('@m0 fails when the heading is absent', () => {
+    const result = checkQuote(
+      '吴城邗，沟通江淮',
+      { book: '左传', page: '哀公', heading: '哀公十年' },
+      rootDir,
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('section-not-found');
+  });
+
+  it('@m0 validates the textBasis format', () => {
+    const result = checkQuote(
+      '吴城邗，沟通江淮',
+      { book: '左传', page: '哀公', heading: '哀公九年', textBasis: '7908334' },
+      rootDir,
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('bad-locator');
   });
 
   for (const allowMissing of ['0', '1']) {

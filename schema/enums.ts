@@ -108,15 +108,32 @@ export const ENTITY_TYPE = [
 export type EntityType = (typeof ENTITY_TYPE)[number];
 
 /** Published data packages, DATA §1.2. */
-export const PACKAGE_ID = ['core', 'admin', 'eras', 'osm', 'econ-sa', 'econ-nc'] as const;
+export const PACKAGE_ID = [
+  'core',
+  'admin',
+  'eras',
+  'osm',
+  'econ-sa',
+  'econ-nc',
+  'dem',
+] as const;
 export type PackageId = (typeof PACKAGE_ID)[number];
 
-/** SPDX license identifier for each package, DATA §1.2. */
-export const LICENSE_BY_PACKAGE = {
+/**
+ * SPDX license identifier for each package, DATA §1.2.
+ *
+ * `eras` is published as CC BY-SA 4.0 even though DDBC is BY-SA 3.0/2.5
+ * (DATA §13 L11); `dem` keeps the upstream Copernicus DEM license reference.
+ */
+export const PACKAGE_LICENSE = {
   core: 'CC-BY-NC-4.0',
   admin: 'CC-BY-NC-SA-4.0',
-  eras: 'CC-BY-SA-3.0',
+  eras: 'CC-BY-SA-4.0',
   'econ-sa': 'CC-BY-SA-4.0',
   'econ-nc': 'CC-BY-NC-SA-4.0',
   osm: 'ODbL-1.0',
+  dem: 'LicenseRef-Copernicus-DEM',
 } as const satisfies Record<PackageId, string>;
+
+/** Backwards-compatible alias for `PACKAGE_LICENSE`. */
+export const LICENSE_BY_PACKAGE = PACKAGE_LICENSE;

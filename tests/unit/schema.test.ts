@@ -47,14 +47,24 @@ describe('schema', () => {
     const validate = ajv.compile(await readSchema('TerritoryPiece'));
 
     const handDrawn = {
+      id: 'territory:northern-song',
+      type: 'territory-piece',
       regimeId: 'regime:northern-song',
       vf: 960,
       vt: 1127,
       source: 'hand-drawn',
+      method: 'hand-drawn',
       confidence: 'high',
+      sources: [{ id: 'naturalearth', license: 'PD', tracedFrom: 'naturalearth' }],
+      aiGenerated: true,
       geomRef: { pkg: 'core', fid: 12 },
     };
-    const dissolved = { ...handDrawn, source: 'units-dissolve', geomRef: { pkg: 'admin', fid: 12 } };
+    const dissolved = {
+      ...handDrawn,
+      source: 'units-dissolve',
+      method: 'algorithmic',
+      geomRef: { pkg: 'admin', fid: 12 },
+    };
 
     expect(validate(handDrawn), JSON.stringify(validate.errors)).toBe(true);
     expect(validate(dissolved), JSON.stringify(validate.errors)).toBe(true);
