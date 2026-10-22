@@ -218,6 +218,29 @@ export function loadDatasetIds(
   return loadDatasetWithIssues(filePath).ids;
 }
 
+export function loadDatasetLicenses(
+  filePath: string = join(dirname(fileURLToPath(import.meta.url)), 'datasets.json'),
+): Map<string, string> {
+  if (!existsSync(filePath)) {
+    throw new Error(`Dataset licenses file not found: ${filePath}`);
+  }
+  const result = parseDataFileResult(filePath);
+  if (result.issue) {
+    throw new Error(`Failed to parse dataset licenses file ${filePath}: ${result.issue.message}`);
+  }
+  const data = result.data;
+  const registry = isRecord(data) && isRecord(data.datasets) ? data.datasets : data;
+  const licenses = new Map<string, string>();
+  if (isRecord(registry)) {
+    for (const [id, entry] of Object.entries(registry)) {
+      if (isRecord(entry) && typeof entry.license === 'string') {
+        licenses.set(id, entry.license);
+      }
+    }
+  }
+  return licenses;
+}
+
 function checkSourceRefs(
   node: unknown,
   file: string,

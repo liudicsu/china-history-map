@@ -1,5 +1,7 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { dateToJdn } from '../../src/lib/era/calendar';
+import { ROOT_DIR } from '../../scripts/lib/io';
 import { ganzhi, ordinalCn } from '../../src/lib/era/year';
 import {
   anchorYearForRows,
@@ -10,6 +12,8 @@ import {
   toSimplified,
   type EraMonthRow,
 } from '../../scripts/build/eras-lib';
+import { usedSourceEntries } from '../../scripts/build/eras';
+import { loadDatasetLicenses } from '../../scripts/validate/refs';
 
 function row(partial: Partial<EraMonthRow> = {}): EraMonthRow {
   const month = partial.month ?? 1;
@@ -217,5 +221,59 @@ describe('DDBC era build helpers', () => {
     ]);
     expect(result.eras[0]).toMatchObject({ kind: 'regnal', name: '甲帝' });
     expect(result.eraYears[0]?.label).toBe('甲帝元年');
+  });
+
+  describe('loadDatasetLicenses', () => {
+    it('@m1 reads the licence registry from the default and explicit paths', () => {
+      expect(loadDatasetLicenses().get('ddbc-time')).toBe('CC-BY-SA-3.0');
+      expect(
+        loadDatasetLicenses(join(ROOT_DIR, 'scripts', 'validate', 'datasets.json')).get(
+          'ddbc-time',
+        ),
+      ).toBe('CC-BY-SA-3.0');
+    });
+  });
+
+  describe('usedSourceEntries', () => {
+    it('@m1 drops ddbc-time', () => {
+      const datasetLicenses = new Map([['ddbc-time', 'CC-BY-SA-3.0']]);
+      const result = usedSourceEntries(['ddbc-time', 'zizhi-tongjian'], datasetLicenses);
+      expect(result.find((r) => r.id === 'ddbc-time')).toBeUndefined();
+      expect(result).toEqual([{ id: 'zizhi-tongjian', license: 'PD' }]);
+    });
+
+    it('@m1 dataset id keeps its dataset licence', () => {
+      const datasetLicenses = new Map([
+        ['ddbc-time', 'CC-BY-SA-3.0'],
+        ['tgaz', 'CC-BY-NC-4.0'],
+      ]);
+      const result = usedSourceEntries(['tgaz', 'zizhi-tongjian'], datasetLicenses);
+      expect(result).toEqual([
+        { id: 'tgaz', license: 'CC-BY-NC-4.0' },
+        { id: 'zizhi-tongjian', license: 'PD' },
+      ]);
+    });
+
+    it('@m1 bibliography id gets PD', () => {
+      const datasetLicenses = new Map([['tgaz', 'CC-BY-NC-4.0']]);
+      const result = usedSourceEntries(['songshi', 'zizhi-tongjian'], datasetLicenses);
+      expect(result).toEqual([
+        { id: 'songshi', license: 'PD' },
+        { id: 'zizhi-tongjian', license: 'PD' },
+      ]);
+    });
+
+    it('@m1 sorted + deduped', () => {
+      const datasetLicenses = new Map([['tgaz', 'CC-BY-NC-4.0']]);
+      const result = usedSourceEntries(
+        ['zizhi-tongjian', 'tgaz', 'songshi', 'tgaz'],
+        datasetLicenses,
+      );
+      expect(result).toEqual([
+        { id: 'songshi', license: 'PD' },
+        { id: 'tgaz', license: 'CC-BY-NC-4.0' },
+        { id: 'zizhi-tongjian', license: 'PD' },
+      ]);
+    });
   });
 });

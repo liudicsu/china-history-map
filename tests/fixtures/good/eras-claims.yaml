@@ -14,3 +14,35 @@ eraYears:
             kind: primary
             locator: { book: 左传, page: 哀公, textBasis: wikisource@7908334 }
             quote: 合成测试引文
+      - id: fake-era-999999-2-start
+        field: start
+        value: 正月
+        method: recorded
+        school: cn-mainstream
+        note: 《通鉴》作正月改元，建构采用《后汉书》三月
+        sources:
+          - id: ddbc-time
+            license: CC-BY-SA-3.0
+            kind: dataset
+      - id: fake-era-999999-2-end
+        field: end
+        value: 220-12-11（辛未）
+        method: recorded
+        school: cn-mainstream
+        note: 《通鉴》作辛未始，建构采用庚午
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷069, textBasis: wikisource@1234567 }
+      - id: fake-era-999999-2-label
+        field: label
+        value: 元德八年
+        method: recorded
+        school: cn-official
+        note: 《宋史》称1127为元德八年，建构不采用
+        sources:
+          - id: songshi
+            license: PD
+            kind: primary
+            locator: { book: 宋史, page: 孝宗纪, textBasis: wikisource@7654321 }

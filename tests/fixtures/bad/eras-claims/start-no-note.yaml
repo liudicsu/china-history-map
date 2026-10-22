@@ -1,0 +1,13 @@
+version: 1
+eraYears:
+  - target: { ddbcEraId: 999999, yearNo: 2 }
+    claims:
+      - id: bad-start-no-note
+        field: start
+        value: 正月
+        method: recorded
+        school: cn-mainstream
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary

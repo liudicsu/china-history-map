@@ -211,7 +211,7 @@ interface ClaimSourceYaml {
 interface ClaimsYaml {
   eraYears: {
     target: { ddbcEraId: number; yearNo: number };
-    claims: { id: string; field: string; value: number; sources: ClaimSourceYaml[] }[];
+    claims: { id: string; field: string; value: number | string; sources: ClaimSourceYaml[] }[];
   }[];
 }
 interface MonthRowJson {
@@ -257,7 +257,9 @@ describe('子正/丑正 era years (lead decision 1)', () => {
   });
 
   it('@m1 claims.yaml covers exactly the 14 cases', () => {
-    const targets = claimsFile.eraYears.map((e) => `${e.target.ddbcEraId}/${e.target.yearNo}`);
+    const targets = claimsFile.eraYears
+      .filter((e) => e.claims.some((c) => c.field === 'y'))
+      .map((e) => `${e.target.ddbcEraId}/${e.target.yearNo}`);
     expect(targets.sort()).toEqual(ZHENG_SHIFT_CASES.map(([e, o]) => `${e}/${o}`).sort());
   });
 
