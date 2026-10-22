@@ -111,11 +111,22 @@ const fullReport: ContinuityReport = {
 };
 
 describe('@m1 eras continuity allowlist', () => {
-  it('@m1 ships a valid (still empty) continuity allowlist', () => {
+  it('@m1 ships a valid continuity allowlist', () => {
     const result = loadContinuityAllow(repo, bibliographyIds);
     expect(result.issues).toEqual([]);
-    expect(result.allow).toEqual([]);
-    expect(result.unchecked).toEqual([]);
+    expect(result.allow.length).toBeGreaterThan(0);
+    expect(new Set(result.allow.map((entry) => entry.id)).size).toBe(result.allow.length);
+    expect(result.unchecked.length).toBeGreaterThan(0);
+    const headings = loadOpenIssueHeadings(repo);
+    for (const entry of result.allow) {
+      if (entry.category === 'ddbc-omission-open') {
+        const { openIssue } = entry;
+        expect(openIssue).toBeTruthy();
+        if (openIssue) {
+          expect(headings.has(openIssue)).toBe(true);
+        }
+      }
+    }
   });
 
   it('@m1 accepts the synthetic good fixture with one entry per category', () => {
@@ -226,9 +237,12 @@ describe('@m1 eras continuity allowlist', () => {
   });
 
   it('@m1 reads OPEN_ISSUES.md headings after the leading hashes', () => {
-    // The shipped good fixture's heading is not in the repo (docs/OPEN_ISSUES.md is absent), but
-    // the parser: "## x" → "x"; the empty-issues case must behave like a missing file.
-    expect(loadOpenIssueHeadings(repo).size).toBe(0);
+    // The parser strips the leading hashes: "## x" → "x".
+    const headings = loadOpenIssueHeadings(repo);
+    expect(headings.has('纪年：DDBC 秦汉至南北朝月表缺口与重叠待核')).toBe(true);
+    for (const heading of headings) {
+      expect(heading.startsWith('#')).toBe(false);
+    }
   });
 
   it('@m1 parses OPEN_ISSUES.md headings (## 甲, ### 乙 丙) in a temp dir and gates openIssue', () => {

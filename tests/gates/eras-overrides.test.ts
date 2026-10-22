@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -12,6 +11,7 @@ import {
   validateEraOverridesData,
   validateEraOverridesFile,
 } from '../../scripts/build/eras-overrides';
+import type { EraOverride } from '../../scripts/build/eras-overrides';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const bibliographyIds = loadBibliographyIds(repo);
@@ -22,10 +22,10 @@ function validateBad(name: string) {
 }
 
 describe('@m1 eras overrides', () => {
-  it('@m1 ships an empty valid overrides file', () => {
+  it('@m1 ships a valid overrides file with data', () => {
     const result = loadEraOverrides(repo, bibliographyIds);
     expect(result.issues).toEqual([]);
-    expect(result.overrides).toEqual([]);
+    expect(result.overrides.length).toBeGreaterThan(0);
   });
 
   it('@m1 accepts one entry per operation plus the 朔闰表 citation form', () => {
@@ -159,6 +159,10 @@ describe('@m1 eras overrides', () => {
     expect(messages('patch-month-empty-set.yaml')).toMatch(/patch-month 的 set 至少需要一个字段/);
   });
 
+  it('@m1 rejects patch-era with an empty name', () => {
+    expect(messages('patch-era-empty-name.yaml')).toMatch(/patch-era name 不能为空/);
+  });
+
   it('@m1 rejects patch-month with an invalid date', () => {
     expect(messages('patch-month-bad-date.yaml')).toMatch(/patch-month firstDay 不是有效日期/);
   });
@@ -237,9 +241,202 @@ describe('@m1 eras overrides', () => {
     );
   });
 
-  it('@m1 keeps the shipped overrides file byte-parseable', () => {
-    expect(readFileSync(resolve(repo, 'data-src/eras/overrides.yaml'), 'utf8')).toContain(
-      'overrides: []',
+  it('@m1 rejects renumber-year with a zero target.yearNo', () => {
+    expect(messages('renumber-year-target-zero.yaml')).toMatch(/target\.yearNo 必须是非零整数/);
+  });
+
+  it('@m1 rejects add-months with a zero yearNo', () => {
+    expect(messages('add-months-bad-yearno.yaml')).toMatch(/months\[0\]\.yearNo 必须是非零整数/);
+  });
+
+  it('@m1 add-era stores a simplified name and a traditional nameTrad', () => {
+    const tables: EraTables = {
+      regimes: [],
+      rulers: [],
+      eras: [],
+      eraYears: [],
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-era-traditional-name',
+        op: 'add-era',
+        reason: 'test',
+        sources: [],
+        era: {
+          slug: 'fake-min-guo',
+          regimeId: 'regime:fake-min-guo',
+          regimeName: '民國',
+          rulerName: '大總統',
+          name: '民國',
+          kind: 'regnal',
+          confidence: 'high',
+        },
+        years: [
+          {
+            ordinal: 1,
+            y: 1912,
+            firstMonth: 1,
+            lastMonth: 12,
+            firstDay: '1912-01-01',
+            lastDay: '1912-12-31',
+          },
+        ],
+      },
+    ];
+    const result = applyEraOverrides(tables, overrides);
+    expect(result.issues).toEqual([]);
+    const era = tables.eras.find((item) => item.id === 'era:local-fake-min-guo');
+    expect(era?.name).toBe('民国');
+    expect(tables.eraNames['era:local-fake-min-guo']).toMatchObject({ nameTrad: '民國' });
+    expect(tables.regimes.find((item) => item.id === 'regime:fake-min-guo')).toMatchObject({
+      name: '民国',
+      nameTrad: '民國',
+    });
+    expect(tables.rulers.find((item) => item.id === 'ruler:local-fake-min-guo')).toMatchObject({
+      name: '大总统',
+      nameTrad: '大總統',
+    });
+  });
+
+  it('@m1 patch-era with name 「乾祐」 updates nameTrad from the old DDBC 「乾佑」', () => {
+    const tables: EraTables = {
+      regimes: [],
+      rulers: [],
+      eras: [
+        {
+          id: 'era:ddbc-461',
+          regimeId: 'regime:ddbc-63',
+          rulerId: 'ruler:ddbc-461',
+          kind: 'nianhao',
+          name: '乾佑',
+          startJdn: 0,
+          endJdn: 0,
+          startYear: 948,
+          endYear: 950,
+          firstYearNumber: 1,
+          confidence: 'low',
+          sources: [],
+        },
+      ],
+      eraYears: [],
+      eraNames: { 'era:ddbc-461': { nameTrad: '乾佑', altNames: [] } },
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-era-name-trad',
+        op: 'patch-era',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 461 },
+        set: { name: '乾祐' },
+      },
+    ];
+    const result = applyEraOverrides(tables, overrides);
+    expect(result.issues).toEqual([]);
+    const era = tables.eras.find((item) => item.id === 'era:ddbc-461');
+    expect(era?.name).toBe('乾祐');
+    expect(tables.eraNames['era:ddbc-461']).toMatchObject({ nameTrad: '乾祐' });
+  });
+
+  it('@m1 patch-era with name 「後梁」 and rulerName 「後主」 stores simplified names', () => {
+    const tables: EraTables = {
+      regimes: [],
+      rulers: [],
+      eras: [
+        {
+          id: 'era:ddbc-999',
+          regimeId: 'regime:ddbc-64',
+          rulerId: 'ruler:ddbc-999',
+          kind: 'nianhao',
+          name: '开平',
+          startJdn: 0,
+          endJdn: 0,
+          startYear: 907,
+          endYear: 911,
+          firstYearNumber: 1,
+          confidence: 'low',
+          sources: [],
+        },
+      ],
+      eraYears: [],
+      eraNames: { 'era:ddbc-999': { nameTrad: '開平', altNames: [] } },
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-era-synthetic',
+        op: 'patch-era',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 999 },
+        set: { name: '後梁', rulerName: '後主' },
+      },
+    ];
+    const result = applyEraOverrides(tables, overrides);
+    expect(result.issues).toEqual([]);
+    const era = tables.eras.find((item) => item.id === 'era:ddbc-999');
+    expect(era?.name).toBe('后梁');
+    expect(tables.eraNames['era:ddbc-999']).toMatchObject({ nameTrad: '後梁' });
+    expect(tables.rulers.find((item) => item.id === 'ruler:ddbc-999')).toMatchObject({
+      name: '后主',
+      nameTrad: '後主',
+    });
+  });
+
+  it('@m1 add-era on an existing regime keeps the regime name and reports a mismatch', () => {
+    const tables: EraTables = {
+      regimes: [{ id: 'regime:fake-min-guo', name: '民国', nameTrad: '民國', ddbcDynastyId: null }],
+      rulers: [],
+      eras: [],
+      eraYears: [],
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-era-existing-regime',
+        op: 'add-era',
+        reason: 'test',
+        sources: [],
+        era: {
+          slug: 'fake-min-guo-2',
+          regimeId: 'regime:fake-min-guo',
+          regimeName: '中華民國',
+          rulerName: '大總統',
+          name: '民國',
+          kind: 'regnal',
+          confidence: 'high',
+        },
+        years: [
+          {
+            ordinal: 1,
+            y: 1913,
+            firstMonth: 1,
+            lastMonth: 12,
+            firstDay: '1913-01-01',
+            lastDay: '1913-12-31',
+          },
+        ],
+      },
+    ];
+    const result = applyEraOverrides(tables, overrides);
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /add-era 的 regimeName 与已有政权 regime:fake-min-guo 名称不符/,
     );
+    expect(tables.regimes.find((item) => item.id === 'regime:fake-min-guo')).toMatchObject({
+      name: '民国',
+      nameTrad: '民國',
+    });
   });
 });

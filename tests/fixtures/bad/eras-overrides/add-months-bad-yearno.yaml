@@ -1,0 +1,15 @@
+version: 1
+overrides:
+  - id: add-months-bad-yearno
+    op: add-months
+    reason: 合成测试：月份行 yearNo 为零
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
+    target:
+      ddbcEraId: 1
+    months:
+      - yearNo: 0
+        month: 2
+        monthNameTrad: 二
+        firstDay: '0001-02-01'
+        lastDay: '0001-02-28'
