@@ -27,6 +27,16 @@ const CHEN_YUAN_LOCATOR = /SSID-12410173|勵耘書屋本|励耘书屋本|朔閏�
 const BIBLIOGRAPHY_PATH = 'data-src/bibliography.yaml';
 const CONFIDENCE = new Set<Confidence>(['high', 'medium', 'low', 'none']);
 const PATCH_MONTH_KEYS = ['firstDay', 'lastDay', 'startFrom', 'yearNo'] as const;
+const STEMS = '甲乙丙丁戊己庚辛壬癸';
+const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+
+function nextGanzhi(value: string): string | undefined {
+  if (value.length !== 2) return undefined;
+  const stem = STEMS.indexOf(value[0]!);
+  const branch = BRANCHES.indexOf(value[1]!);
+  if (stem < 0 || branch < 0 || stem % 2 !== branch % 2) return undefined;
+  return `${STEMS[(stem + 1) % STEMS.length]}${BRANCHES[(branch + 1) % BRANCHES.length]}`;
+}
 
 export interface EraOverrideSource {
   id: string;
@@ -1047,7 +1057,12 @@ export function applyMonthOverrides(
       const ganzhiRow = current.find(
         (row) => row.eraId === override.target.ddbcEraId && row.year === month.yearNo,
       );
-      if (!ganzhiRow) {
+      const previousYearRows = ganzhiRow
+        ? []
+        : current.filter(
+            (row) => row.eraId === override.target.ddbcEraId && row.year === month.yearNo - 1,
+          );
+      if (!ganzhiRow && previousYearRows.length === 0) {
         issues.push(
           issue(
             file,
@@ -1058,6 +1073,35 @@ export function applyMonthOverrides(
         );
         failed = true;
         return;
+      }
+      let derivedGanzhi: string | undefined;
+      if (!ganzhiRow) {
+        const previousGanzhis = [...new Set(previousYearRows.map((row) => row.ganzhi))];
+        if (previousGanzhis.length > 1) {
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `add-months 上一年各行年干支不一致：${override.target.ddbcEraId}/${month.yearNo - 1}（${previousGanzhis.join('、')}）`,
+            ),
+          );
+          failed = true;
+          return;
+        }
+        derivedGanzhi = nextGanzhi(previousGanzhis[0]!);
+        if (!derivedGanzhi) {
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `add-months 上一年年干支无法顺推：${override.target.ddbcEraId}/${month.yearNo - 1}（${previousGanzhis[0]}）`,
+            ),
+          );
+          failed = true;
+          return;
+        }
       }
       const first = parseCalendarDate(month.firstDay);
       const last = parseCalendarDate(month.lastDay);
@@ -1072,6 +1116,21 @@ export function applyMonthOverrides(
         );
         failed = true;
         return;
+      }
+      if (!ganzhiRow) {
+        const previousLast = Math.max(...previousYearRows.map((row) => row.last));
+        if (first.jdn <= previousLast) {
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `add-months 新开年份 ${override.target.ddbcEraId}/${month.yearNo} 的月份须在上一年末月之后`,
+            ),
+          );
+          failed = true;
+          return;
+        }
       }
 
       additions.push({
@@ -1090,7 +1149,7 @@ export function applyMonthOverrides(
         monthNameTrad: month.monthNameTrad,
         first: first.jdn,
         last: last.jdn,
-        ganzhi: ganzhiRow.ganzhi,
+        ganzhi: ganzhiRow ? ganzhiRow.ganzhi : derivedGanzhi!,
         startFrom: month.startFrom ?? 1,
         status: 'S',
       });
