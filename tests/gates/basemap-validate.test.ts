@@ -615,6 +615,12 @@ describe('basemap gate fixtures', () => {
     });
   });
 
+  it('@m1 reports an island whose baseline group cannot form a ring', () => {
+    expectMutationError('无法由基线组生成岛面', (input) => {
+      input.baselines.declarations[0].groups[0].closed = false;
+    });
+  });
+
   it('@m1 rejects a border feature without line geometry', () => {
     expectMutationError('border 几何须为 LineString/MultiLineString', (input) => {
       input.layers.border.features[0].geometry = null;

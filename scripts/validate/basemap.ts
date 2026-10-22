@@ -492,7 +492,14 @@ function checkIslandBaselinePolygons(
       fail(file, at, `${entry.id}：岛面不得有内环，实际 ${rings.length - 1} 个内环`);
     }
     const outer = rings[0] ?? [];
-    const expectedRing = islandRing(entry, input.baselines);
+    let expectedRing: [number, number][];
+    try {
+      expectedRing = islandRing(entry, input.baselines);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      fail(file, at, `${entry.id}：无法由基线组生成岛面（${message}）`);
+      continue;
+    }
     let ringProblem: string;
     if (outer.length !== expectedRing.length) {
       ringProblem = `外环顶点数 ${outer.length}，islandRing 有 ${expectedRing.length} 个`;
