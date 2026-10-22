@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-    timeout-minutes: 120
+    timeout-minutes: 40
     env:
       BUILD_KIND: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || 'preview' }}
     steps:
@@ -91,7 +91,16 @@ jobs:
       - name: Check
         run: npm run check
 
+      # Capped at 8 min per attempt with one retry (the install occasionally hangs 20+ min).
       - name: Install Playwright browsers
+        id: pw-install
+        continue-on-error: true
+        timeout-minutes: 8
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Install Playwright browsers (retry)
+        if: steps.pw-install.outcome != 'success'
+        timeout-minutes: 8
         run: npx playwright install --with-deps chromium webkit
 
       - name: E2E
@@ -129,6 +138,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 10
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
