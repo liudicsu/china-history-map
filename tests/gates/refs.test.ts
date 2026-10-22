@@ -4,6 +4,9 @@ import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import {
   checkBibliographyPageReferences,
+  checkVerifiedBySources,
+  classifyVerifiedBy,
+  loadBibliographyEntriesWithIssues,
   type BibliographyEntry,
 } from '../../scripts/validate/refs';
 
@@ -76,5 +79,46 @@ describe('bibliography page locator rule @m0', () => {
     };
 
     expect(checkBibliographyPageReferences(entity, 'entity.json', entries)).toHaveLength(0);
+  });
+});
+
+describe('bibliography verifiedBy strength @m0', () => {
+  it('classifies weak, strong and unknown sources', () => {
+    expect(classifyVerifiedBy('https://book.douban.com/subject/1')).toBe('weak');
+    expect(classifyVerifiedBy('https://zh.wikipedia.org/wiki/宋史')).toBe('weak');
+    expect(classifyVerifiedBy('https://baike.baidu.com/item/宋史')).toBe('weak');
+    expect(classifyVerifiedBy('https://opac.nlc.cn/F?func=find-b')).toBe('strong');
+    expect(classifyVerifiedBy('https://www.cambridge.org/core/books/x')).toBe('strong');
+    expect(classifyVerifiedBy('https://collection.sl.nsw.gov.au/record/1')).toBe(
+      'unknown',
+    );
+  });
+
+  it('warns about a weak verifiedBy entry', () => {
+    const issues = checkVerifiedBySources([
+      { id: 'fixture-book', verifiedBy: 'https://book.douban.com/subject/1' },
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.level).toBe('warn');
+    expect(issues[0]?.file).toBe('data-src/bibliography.yaml');
+    expect(issues[0]?.path).toBe('$[0].verifiedBy');
+    expect(issues[0]?.message).toContain('fixture-book');
+    expect(issues[0]?.message).toContain('弱来源');
+  });
+
+  it('warns about an unknown verifiedBy entry', () => {
+    const issues = checkVerifiedBySources([
+      { id: 'fixture-book', verifiedBy: 'https://collection.sl.nsw.gov.au/record/1' },
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.level).toBe('warn');
+    expect(issues[0]?.message).toContain('不是出版社页面');
+  });
+
+  it('never errors on the real bibliography (warnings leave the exit status alone)', () => {
+    const { entries } = loadBibliographyEntriesWithIssues();
+    const issues = checkVerifiedBySources(entries);
+    expect(issues.some((issue) => issue.level === 'error')).toBe(false);
+    expect(issues.length).toBeGreaterThan(0);
   });
 });

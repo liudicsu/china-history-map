@@ -978,18 +978,137 @@ interface BuildModule {
   references: PathReference[];
 }
 
-function staticTextOf(expression: ts.Expression): { text: string; dynamic: boolean } | undefined {
-  if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) {
-    return { text: expression.text, dynamic: false };
+interface FoldedText {
+  text: string;
+  dynamic: boolean;
+}
+
+const DYNAMIC_PART: FoldedText = { text: '${}', dynamic: true };
+
+function unwrapExpression(expression: ts.Expression): ts.Expression {
+  let current = expression;
+  while (
+    ts.isParenthesizedExpression(current) ||
+    ts.isAsExpression(current) ||
+    ts.isSatisfiesExpression(current) ||
+    ts.isNonNullExpression(current) ||
+    ts.isTypeAssertionExpression(current)
+  ) {
+    current = current.expression;
   }
-  if (ts.isTemplateExpression(expression)) {
-    const parts = [
-      expression.head.text,
-      ...expression.templateSpans.map((span) => span.literal.text),
-    ];
-    return { text: parts.join('${}'), dynamic: true };
+  return current;
+}
+
+function constInitializers(sourceFile: ts.SourceFile): Map<string, ts.Expression> {
+  const initializers = new Map<string, ts.Expression>();
+
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer &&
+      ts.isVariableDeclarationList(node.parent) &&
+      (node.parent.flags & ts.NodeFlags.Const) !== 0
+    ) {
+      initializers.set(node.name.text, node.initializer);
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+  return initializers;
+}
+
+function resolveArrayLiteral(
+  expression: ts.Expression,
+  initializers: Map<string, ts.Expression>,
+  seen: Set<string>,
+): ts.ArrayLiteralExpression | undefined {
+  const unwrapped = unwrapExpression(expression);
+  if (ts.isArrayLiteralExpression(unwrapped)) return unwrapped;
+  if (ts.isIdentifier(unwrapped)) {
+    const name = unwrapped.text;
+    const initializer = initializers.get(name);
+    if (!initializer || seen.has(name)) return undefined;
+    const next = new Set(seen);
+    next.add(name);
+    return resolveArrayLiteral(initializer, initializers, next);
   }
   return undefined;
+}
+
+function foldText(
+  expression: ts.Expression,
+  initializers: Map<string, ts.Expression>,
+  seen: Set<string> = new Set<string>(),
+): FoldedText {
+  const unwrapped = unwrapExpression(expression);
+
+  if (ts.isStringLiteral(unwrapped) || ts.isNoSubstitutionTemplateLiteral(unwrapped)) {
+    return { text: unwrapped.text, dynamic: false };
+  }
+
+  if (ts.isTemplateExpression(unwrapped)) {
+    let text = unwrapped.head.text;
+    let dynamic = false;
+    for (const span of unwrapped.templateSpans) {
+      const folded = foldText(span.expression, initializers, seen);
+      text += `${folded.text}${span.literal.text}`;
+      dynamic ||= folded.dynamic;
+    }
+    return { text, dynamic };
+  }
+
+  if (ts.isBinaryExpression(unwrapped) && unwrapped.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+    const left = foldText(unwrapped.left, initializers, seen);
+    const right = foldText(unwrapped.right, initializers, seen);
+    return {
+      text: `${left.text}${right.text}`,
+      dynamic: left.dynamic || right.dynamic,
+    };
+  }
+
+  if (ts.isIdentifier(unwrapped)) {
+    const name = unwrapped.text;
+    const initializer = initializers.get(name);
+    if (!initializer || seen.has(name)) return DYNAMIC_PART;
+    const next = new Set(seen);
+    next.add(name);
+    return foldText(initializer, initializers, next);
+  }
+
+  if (ts.isCallExpression(unwrapped)) {
+    const callee = unwrapped.expression;
+
+    if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'join') {
+      const array = resolveArrayLiteral(callee.expression, initializers, seen);
+      if (array) {
+        const separator = unwrapped.arguments[0]
+          ? foldText(unwrapped.arguments[0], initializers, seen)
+          : { text: ',', dynamic: false };
+        const parts = array.elements.map((element) =>
+          ts.isSpreadElement(element) ? DYNAMIC_PART : foldText(element, initializers, seen),
+        );
+        return {
+          text: parts.map((part) => part.text).join(separator.text),
+          dynamic: separator.dynamic || parts.some((part) => part.dynamic),
+        };
+      }
+    }
+
+    const name = calleeName(callee);
+    if (name === 'join' || name === 'resolve') {
+      const parts = unwrapped.arguments.map((argument) =>
+        foldText(argument, initializers, seen),
+      );
+      return {
+        text: parts.map((part) => part.text).join('/'),
+        dynamic: parts.some((part) => part.dynamic),
+      };
+    }
+  }
+
+  return DYNAMIC_PART;
 }
 
 function calleeName(expression: ts.Expression): string | undefined {
@@ -998,15 +1117,61 @@ function calleeName(expression: ts.Expression): string | undefined {
   return undefined;
 }
 
-function pathReference(text: string, line: number): PathReference {
+function pathReference(text: string, line: number, literal = false): PathReference {
   const normalized = text.replace(/\\/g, '/').toLowerCase();
+  const dataMarker = 'public/data/';
+  const dataIndex = normalized.indexOf(dataMarker);
+  const afterData =
+    dataIndex === -1
+      ? ''
+      : (normalized.slice(dataIndex + dataMarker.length).split(/[:\s]/)[0] ?? '');
+  const placeholderAfterData = afterData.includes('${}');
+  const packageBase =
+    normalized.endsWith('public/data') || normalized.endsWith('public/data/');
   return {
     text,
     line,
     erasOrOsm: /public\/data\/(?:eras|osm)(?:[^a-z0-9_-]|$)/.test(normalized),
-    dynamicPackage: /public\/data\/[^/]*\$\{\}/.test(normalized),
+    dynamicPackage: placeholderAfterData || (!literal && packageBase),
     dataPrivate: normalized.includes('data-private'),
   };
+}
+
+function isBinaryPlus(node: ts.Node): node is ts.BinaryExpression {
+  return (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.PlusToken
+  );
+}
+
+function isJoinOrResolveCall(node: ts.Node): node is ts.CallExpression {
+  return (
+    ts.isCallExpression(node) &&
+    (calleeName(node.expression) === 'join' || calleeName(node.expression) === 'resolve')
+  );
+}
+
+function transparentParent(node: ts.Node): ts.Node | undefined {
+  let parent = node.parent;
+  while (
+    parent &&
+    (ts.isParenthesizedExpression(parent) ||
+      ts.isAsExpression(parent) ||
+      ts.isSatisfiesExpression(parent) ||
+      ts.isNonNullExpression(parent) ||
+      ts.isTypeAssertionExpression(parent))
+  ) {
+    parent = parent.parent;
+  }
+  return parent;
+}
+
+function isOutermostChainNode(node: ts.Node): boolean {
+  const parent = transparentParent(node);
+  if (!parent) return true;
+  if (isBinaryPlus(node) && isBinaryPlus(parent)) return false;
+  if (isJoinOrResolveCall(node) && isJoinOrResolveCall(parent)) return false;
+  return true;
 }
 
 interface ModuleAnalysis {
@@ -1027,11 +1192,12 @@ function analyzeModule(text: string, file: string): ModuleAnalysis {
   const literals: string[] = [];
   const imports = new Set<string>();
   const references: PathReference[] = [];
+  const initializers = constInitializers(sourceFile);
 
-  const addReference = (value: string, node: ts.Node): void => {
+  const addReference = (value: string, node: ts.Node, literal = false): void => {
     const line =
       sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
-    references.push(pathReference(value, line));
+    references.push(pathReference(value, line, literal));
   };
 
   const visit = (node: ts.Node): void => {
@@ -1049,25 +1215,26 @@ function analyzeModule(text: string, file: string): ModuleAnalysis {
       const name = calleeName(node.expression);
       const isDynamicImport = node.expression.kind === ts.SyntaxKind.ImportKeyword;
       if ((name === 'require' || isDynamicImport) && node.arguments[0]) {
-        const specifier = staticTextOf(node.arguments[0]);
-        if (specifier) imports.add(specifier.text);
+        const specifier = foldText(node.arguments[0], initializers);
+        if (!specifier.dynamic) imports.add(specifier.text);
       }
 
-      if (name === 'join' || name === 'resolve') {
-        const parts = node.arguments.map((argument) => staticTextOf(argument)?.text ?? '${}');
-        addReference(parts.join('/'), node);
+      if (isJoinOrResolveCall(node) && isOutermostChainNode(node)) {
+        addReference(foldText(node, initializers).text, node);
       }
+    }
+
+    if (isBinaryPlus(node) && isOutermostChainNode(node)) {
+      addReference(foldText(node, initializers).text, node);
     }
 
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       literals.push(node.text);
-      addReference(node.text, node);
+      addReference(node.text, node, true);
     } else if (ts.isTemplateExpression(node)) {
-      const value = staticTextOf(node);
-      if (value) {
-        literals.push(value.text);
-        addReference(value.text, node);
-      }
+      const folded = foldText(node, initializers);
+      literals.push(folded.text);
+      addReference(folded.text, node);
     }
 
     ts.forEachChild(node, visit);
@@ -1148,10 +1315,12 @@ function resolveImport(
  * Static build import-graph isolation (DATA §1.2, §1 “门禁实现” 6).
  * `rootDir` is the `scripts/build` directory.
  *
- * Besides import specifiers, every string/template literal and join()/resolve()
- * call is scanned for concrete public/data/eras or public/data/osm paths.
- * A `public/data/${pkg}/...` template (dynamic package segment) is also
- * suspicious in core/admin writers, unless that line carries
+ * Besides import specifiers, path expressions are folded: const string
+ * initializers, template literals, `+` concatenation, array `.join(sep)` and
+ * join()/resolve() calls. Concrete public/data/eras or public/data/osm paths
+ * are errors in core/admin writer graphs; a `public/data/${pkg}/...` template
+ * or an unresolved package segment is treated as a dynamic package and is also
+ * suspicious, unless that line carries
  * `// licenses-allow-dynamic-pkg: <reason>`. Any string form containing
  * `data-private` is an error in every build module.
  */

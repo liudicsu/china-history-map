@@ -25,6 +25,102 @@ export interface BibliographyLoadResult extends IdLoadResult {
   entries: BibliographyEntry[];
 }
 
+export const PUBLISHER_HOSTS = [
+  'cambridge.org',
+  'hup.harvard.edu',
+  'asiacenter.harvard.edu',
+  'yalebooks.yale.edu',
+  'zhbc.com.cn',
+  'fudanpress.com',
+  'fudanpress.com.cn',
+  'sinomaps.com',
+  'press.princeton.edu',
+  'global.oup.com',
+  'brill.com',
+  'sscp.cssn.cn',
+  'ssap.com.cn',
+] as const;
+
+const WEAK_HOSTS = [
+  'douban.com',
+  'wikipedia.org',
+  'baike.baidu.com',
+  'baike.sogou.com',
+  'baike.so.com',
+  'baike.com',
+  'zhihu.com',
+  'jd.com',
+  'dangdang.com',
+  'kongfz.com',
+] as const;
+
+function hostOf(url: string): string | null {
+  try {
+    const withProtocol = /^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : `https://${url}`;
+    const host = new URL(withProtocol).hostname.toLowerCase().replace(/\.$/, '');
+    return host || null;
+  } catch {
+    return null;
+  }
+}
+
+function matchesHost(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
+/**
+ * Classify the strength of a bibliography `verifiedBy` URL.
+ *
+ * strong: National Library of China (nlc.cn and subdomains), CIP data, or a
+ * known publisher host. weak: encyclopaedias, wikis and bookshops. Anything
+ * else, including other library catalogues, is unknown.
+ */
+export function classifyVerifiedBy(url: string): 'strong' | 'weak' | 'unknown' {
+  const host = hostOf(url);
+  if (!host) return 'unknown';
+
+  if (matchesHost(host, 'nlc.cn')) return 'strong';
+  if (PUBLISHER_HOSTS.some((domain) => matchesHost(host, domain))) return 'strong';
+
+  if (host.includes('amazon.')) return 'weak';
+  if (WEAK_HOSTS.some((domain) => matchesHost(host, domain))) return 'weak';
+
+  return 'unknown';
+}
+
+/**
+ * Warn (never error) about bibliography entries whose verification URL is a
+ * weak or unknown source.
+ */
+export function checkVerifiedBySources(entries: Iterable<BibliographyEntry>): Issue[] {
+  const issues: Issue[] = [];
+  let index = 0;
+
+  for (const entry of entries) {
+    const currentIndex = index;
+    index += 1;
+
+    const verifiedBy = entry.verifiedBy;
+    if (typeof verifiedBy !== 'string' || verifiedBy.trim().length === 0) continue;
+
+    const strength = classifyVerifiedBy(verifiedBy);
+    if (strength === 'strong') continue;
+
+    const host = hostOf(verifiedBy) ?? verifiedBy;
+    issues.push({
+      level: 'warn',
+      file: 'data-src/bibliography.yaml',
+      path: `$[${currentIndex}].verifiedBy`,
+      message:
+        strength === 'weak'
+          ? `书目 ${entry.id} 的 verifiedBy 为弱来源（${host}）；须改用出版社页面、CIP 数据或国家图书馆书目记录`
+          : `书目 ${entry.id} 的 verifiedBy（${host}）不是出版社页面、CIP 数据或国家图书馆书目记录`,
+    });
+  }
+
+  return issues;
+}
+
 export function loadBibliographyEntriesWithIssues(
   filePath: string = join(ROOT_DIR, 'data-src', 'bibliography.yaml'),
 ): BibliographyLoadResult {
@@ -230,6 +326,7 @@ export function main(): void {
   const { documents, issues } = contentDocumentsWithIssues();
   if (bibliography.issue) issues.push(bibliography.issue);
   if (datasets.issue) issues.push(datasets.issue);
+  issues.push(...checkVerifiedBySources(bibliography.entries));
   issues.push(
     ...documents.flatMap((document) => checkRefs(document.data, document.file, knownIds)),
   );
