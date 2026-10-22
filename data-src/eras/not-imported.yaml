@@ -1,0 +1,9 @@
+# 已知未导入的 DDBC 纪年清单（DDBC 缺少记录或 language_id=1 名称，无法导入）。
+# 只有在此登记的未导入纪年才不产生 WARN；未登记的仍会警告，已登记的若恢复导入则构建报错。
+# 格式：
+# eras:
+#   - ddbcEraId: 798          # 正整数，唯一
+#     reason: 中文原因（非空）
+#     duplicateOf: 1507       # 可选正整数，不能等于 ddbcEraId；对应纪年必须已导入
+version: 1
+eras: []

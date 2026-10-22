@@ -1,0 +1,5 @@
+version: 1
+eras:
+  - ddbcEraId: 798
+    reason: 合成测试
+    note: 不存在的字段

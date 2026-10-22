@@ -20,6 +20,7 @@ import {
 import { applyEraClaims, loadEraClaims } from './eras-claims';
 import { checkMonthContinuity } from './eras-continuity';
 import { loadContinuityAllow, matchContinuityAllowlist } from './eras-continuity-allow';
+import { loadNotImported, matchNotImported } from './eras-not-imported';
 import { loadDatasetLicenses } from '../validate/refs';
 
 interface MonthDbRow {
@@ -231,6 +232,14 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     throw new Error('纪年连续性 allowlist 校验失败');
   }
 
+  const notImported = loadNotImported(rootDir);
+  if (notImported.issues.length > 0) {
+    for (const issue of notImported.issues) {
+      console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('纪年未导入清单校验失败');
+  }
+
   const db = new Database(sqlitePath, { readonly: true });
   let allMonths: MonthDbRow[];
   let eraDbRows: EraDbRow[];
@@ -354,8 +363,13 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   }
 
   tables.warnings.push(...dropped.warnings);
-  for (const [eraId, missing] of [...skippedEras].sort((a, b) => a[0] - b[0])) {
-    tables.warnings.push(`DDBC era ${eraId} 缺${missing}，未导入`);
+  const notImportedMatch = matchNotImported(skippedEras, notImported.entries);
+  tables.warnings.push(...notImportedMatch.warnings);
+  if (notImportedMatch.issues.length > 0) {
+    for (const issue of notImportedMatch.issues) {
+      console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('纪年未导入清单与构建结果不符');
   }
   crossCheckAddedEras(overrides, allMonths, eraDb, emperorDb, tables.warnings);
   // Lead review item 3: DDBC start_from vs first, and month continuity per regime. Findings are
@@ -434,7 +448,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
 
   for (const warning of tables.warnings) console.warn(`WARN ${warning}`);
   console.log(
-    `eras: ${tables.eras.length}, eraYears: ${tables.eraYears.length}, months: ${months.length}, droppedProlepsis: ${tables.droppedProlepsis}, anchorGanzhiMismatch: ${tables.anchorGanzhiMismatch}, overrides: ${dropped.applied + monthOverrides.applied + applied.applied + appliedNameEras}, claims: ${appliedClaims.eraYearClaims.length}, startFromMismatch: ${continuity.startFrom.length} (unchecked ${continuity.startFromUnchecked}), monthGaps: ${continuity.gaps.length}, monthOverlaps: ${continuity.overlaps.length}, allowed: ${continuityMatch.allowed}`,
+    `eras: ${tables.eras.length}, eraYears: ${tables.eraYears.length}, months: ${months.length}, droppedProlepsis: ${tables.droppedProlepsis}, anchorGanzhiMismatch: ${tables.anchorGanzhiMismatch}, overrides: ${dropped.applied + monthOverrides.applied + applied.applied + appliedNameEras}, claims: ${appliedClaims.eraYearClaims.length}, startFromMismatch: ${continuity.startFrom.length} (unchecked ${continuity.startFromUnchecked}), monthGaps: ${continuity.gaps.length}, monthOverlaps: ${continuity.overlaps.length}, allowed: ${continuityMatch.allowed}, knownNotImported: ${notImportedMatch.known}`,
   );
   console.log(`wrote ${erasDir}`);
 }
