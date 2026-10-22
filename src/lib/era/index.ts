@@ -1,4 +1,3 @@
-import type { Method } from '../../../schema/enums';
 import type { Claim, Confidence, EraSpan, EraYear, YearLabel } from '../../../schema/types';
 import { formatJdn } from './calendar';
 import { formatYear, ganzhi, parseOrdinalCn } from './year';
@@ -24,14 +23,11 @@ export interface EraNameRecord {
   altNames: string[];
 }
 
-/** schema/Claim plus the `method` the numbers gate requires on every numeric claim. */
-export type EraClaim = Claim & { method: Method };
-
 export interface EraYearClaims {
   eraId: string;
   ordinal: number;
   y: number;
-  claims: EraClaim[];
+  claims: Claim[];
 }
 
 export interface ErasData {

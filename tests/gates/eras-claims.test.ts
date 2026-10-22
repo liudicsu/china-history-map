@@ -92,6 +92,12 @@ describe('@m1 era-year claims', () => {
     ).toMatch(/school 非法/);
   });
 
+  it('@m1 rejects a geometry method on a claim', () => {
+    const issues = validateBad('geometry-method.yaml').issues;
+    expect(issues).toHaveLength(1);
+    expect(issues.map((issue) => issue.message).join('\n')).toMatch(/method 非法或缺失/);
+  });
+
   it('@m1 rejects a zero claim value', () => {
     expect(
       validateBad('value-zero.yaml')
