@@ -1,0 +1,17 @@
+version: 1
+overrides:
+  - id: web-uppercase-scheme
+    op: patch-era
+    reason: 合成测试：大写 scheme 的 locator 仍按网页出处校验
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷二百一十八
+        textBasis: wikisource@7908334
+      - id: npc-1949-guodu-jinian-jueyi
+        locator: HTTPS://evil.example.com/x
+        accessed: 2026-10-23
+        textBasis: wikisource@7908334
+    target:
+      ddbcEraId: 999999
+    set:
+      name: 甲元

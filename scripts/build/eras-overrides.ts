@@ -35,6 +35,7 @@ export interface EraOverrideSource {
   pageVerified?: boolean;
   sha1?: string;
   page?: string;
+  accessed?: string;
 }
 
 interface OverrideBase {
@@ -217,6 +218,26 @@ function issue(
   };
 }
 
+/** 网页出处：locator 以 http:// 或 https:// 开头（DESIGN 丁组，无法逐字核对，不带 quote）。 */
+function isWebLocator(value: unknown): value is string {
+  return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
+}
+
+function isGovHost(hostname: string): boolean {
+  return hostname === 'gov.cn' || hostname.endsWith('.gov.cn');
+}
+
+function isGregorianDateText(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number) as [number, number, number];
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
+
 export function validateSource(
   value: unknown,
   issues: Issue[],
@@ -226,6 +247,7 @@ export function validateSource(
   bibliographyIds: Set<string>,
   prefix: string,
   pathPrefix = 'overrides',
+  bibliographyGroups?: Map<string, string>,
 ): value is EraOverrideSource {
   const sourceIssue = (message: string) => issue(file, index, id, message, pathPrefix);
   if (!isRecord(value)) {
@@ -245,6 +267,56 @@ export function validateSource(
     issues.push(sourceIssue(`${prefix} 缺少 locator`));
     ok = false;
   }
+  const locatorText = typeof value.locator === 'string' ? value.locator : '';
+  if (isWebLocator(locatorText)) {
+    const webLocator = locatorText.trim();
+    if (value.accessed === undefined) {
+      issues.push(sourceIssue('网页出处需要 accessed（YYYY-MM-DD）'));
+      ok = false;
+    } else if (typeof value.accessed !== 'string') {
+      issues.push(sourceIssue('accessed 必须是 YYYY-MM-DD 字符串'));
+      ok = false;
+    } else if (!isGregorianDateText(value.accessed)) {
+      issues.push(sourceIssue(`accessed 不是有效日期（YYYY-MM-DD）：${value.accessed}`));
+      ok = false;
+    }
+    const hostname = (() => {
+      try {
+        return new URL(webLocator).hostname;
+      } catch {
+        return '';
+      }
+    })();
+    if (!isGovHost(hostname)) {
+      issues.push(sourceIssue(`网页出处必须是政府网站域名（gov.cn）：${hostname || webLocator}`));
+      ok = false;
+    }
+    if (
+      value.quote !== undefined ||
+      value.textBasis !== undefined ||
+      value.sha1 !== undefined ||
+      value.page !== undefined ||
+      value.pageVerified !== undefined
+    ) {
+      issues.push(
+        sourceIssue('网页出处不能带 quote/textBasis/sha1/page/pageVerified（无法逐字核对）'),
+      );
+      ok = false;
+    }
+    if (bibliographyGroups !== undefined) {
+      const group = nonEmpty(sourceId) ? bibliographyGroups.get(sourceId) : undefined;
+      if (group !== '丁') {
+        issues.push(sourceIssue('网页出处只限书目丁组（1912 年后国内权威来源）'));
+        ok = false;
+      }
+    }
+    // 网页出处即满足「缺少 textBasis 或 sha1+page」的要求（无法逐字核对，故不带）。
+    return ok;
+  }
+  if (value.accessed !== undefined) {
+    issues.push(sourceIssue('accessed 只用于网页出处'));
+    ok = false;
+  }
   if (
     value.textBasis !== undefined &&
     !(typeof value.textBasis === 'string' && /^wikisource@\d+$/.test(value.textBasis))
@@ -252,7 +324,6 @@ export function validateSource(
     issues.push(sourceIssue(`${prefix} textBasis 格式错误（应如 wikisource@123）`));
     ok = false;
   }
-  const locatorText = typeof value.locator === 'string' ? value.locator : '';
   const citesShuorun = CHEN_YUAN_LOCATOR.test(locatorText);
   if (value.sha1 !== undefined || citesShuorun) {
     // Q4 / lead review item 4: the only scan we cite by sha1 is 陈垣《二十史朔闰表》勵耘書屋本,
@@ -294,6 +365,7 @@ export function validateEraOverridesData(
   data: unknown,
   bibliographyIds: Set<string>,
   file = OVERRIDES_PATH,
+  bibliographyGroups?: Map<string, string>,
 ): OverrideValidationResult {
   const issues: Issue[] = [];
   const overrides: EraOverride[] = [];
@@ -335,9 +407,22 @@ export function validateEraOverridesData(
       issues.push(issue(file, index, id, '缺少 sources'));
     } else {
       raw.sources.forEach((source, sourceIndex) => {
-        validateSource(source, issues, file, index, id, bibliographyIds, `sources[${sourceIndex}]`);
+        validateSource(
+          source,
+          issues,
+          file,
+          index,
+          id,
+          bibliographyIds,
+          `sources[${sourceIndex}]`,
+          'overrides',
+          bibliographyGroups,
+        );
         if (isRecord(source) && nonEmpty(source.id)) sourceIds.add(source.id);
       });
+      if (raw.sources.every((source) => isRecord(source) && isWebLocator(source.locator))) {
+        issues.push(issue(file, index, id, '至少需要一条可逐字核对的出处（维基文库或陈垣）'));
+      }
     }
 
     const op = raw.op;
@@ -616,9 +701,26 @@ export function loadBibliographyIds(rootDir: string = ROOT_DIR): Set<string> {
   return ids;
 }
 
+/** 书目 id → 组（甲/乙/丙/丁…）。网页出处只限丁组（1912 年后国内权威来源）。 */
+export function loadBibliographyGroups(rootDir: string = ROOT_DIR): Map<string, string> {
+  const path = join(rootDir, BIBLIOGRAPHY_PATH);
+  const groups = new Map<string, string>();
+  if (!existsSync(path)) return groups;
+  const result = parseDataFileResult(path, rootDir);
+  if (result.issue) throw new Error(result.issue.message);
+  if (!Array.isArray(result.data)) return groups;
+  for (const item of result.data) {
+    if (isRecord(item) && nonEmpty(item.id) && nonEmpty(item.group)) {
+      groups.set(item.id, item.group);
+    }
+  }
+  return groups;
+}
+
 export function loadEraOverrides(
   rootDir: string = ROOT_DIR,
   bibliographyIds: Set<string> = loadBibliographyIds(rootDir),
+  bibliographyGroups: Map<string, string> = loadBibliographyGroups(rootDir),
 ): OverrideValidationResult {
   const path = join(rootDir, OVERRIDES_PATH);
   if (!existsSync(path)) {
@@ -628,19 +730,30 @@ export function loadEraOverrides(
   if (result.issue) {
     return { overrides: [], issues: [result.issue], sourceIds: new Set() };
   }
-  return validateEraOverridesData(result.data, bibliographyIds, displayPath(path, rootDir));
+  return validateEraOverridesData(
+    result.data,
+    bibliographyIds,
+    displayPath(path, rootDir),
+    bibliographyGroups,
+  );
 }
 
 export function validateEraOverridesFile(
   filePath: string,
   bibliographyIds: Set<string>,
   rootDir: string = ROOT_DIR,
+  bibliographyGroups?: Map<string, string>,
 ): OverrideValidationResult {
   const result = parseDataFileResult(filePath, rootDir);
   if (result.issue) {
     return { overrides: [], issues: [result.issue], sourceIds: new Set() };
   }
-  return validateEraOverridesData(result.data, bibliographyIds, displayPath(filePath, rootDir));
+  return validateEraOverridesData(
+    result.data,
+    bibliographyIds,
+    displayPath(filePath, rootDir),
+    bibliographyGroups,
+  );
 }
 
 export function applyDropMonths(
