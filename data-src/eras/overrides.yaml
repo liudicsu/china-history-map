@@ -1047,3 +1047,121 @@ overrides:
       ddbcEraId: 601
     set:
       name: 乾祐
+  - id: xixia-1038-tianshou-split
+    op: add-months
+    reason: >-
+      西夏宝元元年（1038）十月 DDBC 无行。《宋史·夏国传上》元昊表称「十月十一日郊壇備禮」即皇帝位、年号天授礼法延祚；陈垣表十月甲子朔（1038-10-31），十一日为 11-10。
+      十月初一至初十（10-31..11-09）仍为大庆三年，十一日起为天授礼法延祚元年（startFrom 11）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂以十月十一日郊壇備禮
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 國稱大夏，年號天授禮法延祚
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第127頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 127
+    target:
+      ddbcEraId: 579
+    months:
+      - yearNo: 3
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1038-10-31
+        lastDay: 1038-11-09
+  - id: xixia-1038-tianshou-start
+    op: add-months
+    reason: 同上，天授礼法延祚元年十月自十一日（1038-11-10）起，至月终（十一月癸巳朔 11-29 前一日）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂以十月十一日郊壇備禮
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第127頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 127
+    target:
+      ddbcEraId: 580
+    months:
+      - yearNo: 1
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1038-11-10
+        lastDay: 1038-11-28
+        startFrom: 11
+  - id: xixia-1086-qichang-july
+    op: add-months
+    reason: >-
+      西夏 1086 年七月 DDBC 无行。《宋史·夏国传下》秉常七月乙丑（初十，1086-08-21）殂，乾顺立；天仪治平改元之日未见，DDBC 天仪治平自八月起。
+      七月按旧号记为天安礼定元年七月（陈垣表七月丙辰朔 08-12，八月丙戌朔 09-11）；改元日待核，见 OPEN_ISSUES。
+    sources:
+      - id: songshi
+        locator: 宋史·卷486
+        textBasis: wikisource@2325721
+        quote: 秋七月乙丑，秉常殂
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第132頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 132
+    target:
+      ddbcEraId: 589
+    months:
+      - yearNo: 1
+        month: 7
+        leap: false
+        monthNameTrad: 七
+        firstDay: 1086-08-12
+        lastDay: 1086-09-10
+  - id: xixia-1206-tianqing-zhengyue
+    op: add-months
+    reason: >-
+      西夏 1206 年正月 DDBC 无行。《宋史·夏国传下》纯佑开禧二年正月二十日废，安全自立；DDBC 应天自二月起。正月按旧号记为天庆十三年正月
+      （陈垣表正月癸未朔 02-10，二月壬子朔 03-11）；改元日待核，见 OPEN_ISSUES。同传又称安全「明年改元應天」（1207），与 DDBC 应天元年 = 1206 不合，未改。
+    sources:
+      - id: songshi
+        locator: 宋史·卷486
+        textBasis: wikisource@2325721
+        quote: 開禧二年正月二十日廢
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第144頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 144
+    target:
+      ddbcEraId: 602
+    months:
+      - yearNo: 13
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1206-02-10
+        lastDay: 1206-03-10
+  - id: xixia-1211-huangjian-july
+    op: add-months
+    reason: >-
+      西夏 1211 年七月 DDBC 无行。《宋史·夏国传下》遵顼嘉定四年七月三日立、改元光定，改元之日未见；DDBC 光定自八月起。
+      七月按旧号记为皇建二年七月（陈垣表七月庚戌朔 08-10，八月庚辰朔 09-09）；改元日待核，见 OPEN_ISSUES。
+    sources:
+      - id: songshi
+        locator: 宋史·卷486
+        textBasis: wikisource@2325721
+        quote: 嘉定四年七月三日立，時年四十九，改元光定
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第145頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 145
+    target:
+      ddbcEraId: 604
+    months:
+      - yearNo: 2
+        month: 7
+        leap: false
+        monthNameTrad: 七
+        firstDay: 1211-08-10
+        lastDay: 1211-09-08
