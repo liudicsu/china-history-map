@@ -422,6 +422,34 @@ describe('ci-config gate', () => {
     ).toBe(true);
   });
 
+  it('@m1 data job requires the DDBC sqlite for accept:m1:vitest (REQUIRE_DDBC_SQLITE=1) and no other job sets it', () => {
+    const ci = readWorkflow('ci.yml');
+    const jobs = jobsOf(ci);
+
+    const dataSteps = Array.isArray(jobs.data?.steps) ? jobs.data.steps.filter(isRecord) : [];
+    const accept = dataSteps.find((step) => step.run === 'npm run accept:m1:vitest');
+    expect(accept).toBeDefined();
+    expect(isRecord(accept?.env) ? accept?.env.REQUIRE_DDBC_SQLITE : undefined).toBe('1');
+
+    const otherJobSetsRequirement = (workflow: Record<string, unknown>, skippedJob: string) => {
+      if (isRecord(workflow.env) && workflow.env.REQUIRE_DDBC_SQLITE !== undefined) return true;
+      for (const [jobName, job] of Object.entries(jobsOf(workflow))) {
+        if (jobName === skippedJob) continue;
+        if (isRecord(job.env) && job.env.REQUIRE_DDBC_SQLITE !== undefined) return true;
+        const steps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : [];
+        if (
+          steps.some((step) => isRecord(step.env) && step.env.REQUIRE_DDBC_SQLITE !== undefined)
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    expect(otherJobSetsRequirement(ci, 'data')).toBe(false);
+    expect(otherJobSetsRequirement(readWorkflow('pages.yml'), '')).toBe(false);
+  });
+
   it('@m1 accept job runs @m<N> Playwright e2e on cached browsers with the data artifact', () => {
     const ci = readWorkflow('ci.yml');
     const jobs = jobsOf(ci);
@@ -630,9 +658,9 @@ describe('ci-config gate', () => {
       });
     }
 
-    const testSteps = Array.isArray(jobs.test?.steps) ? jobs.test.steps.filter(isRecord) : [];
+    const jobTestSteps = Array.isArray(jobs.test?.steps) ? jobs.test.steps.filter(isRecord) : [];
     expect(
-      testSteps.some(
+      jobTestSteps.some(
         (step) =>
           String(step.uses ?? '').startsWith('actions/cache@') &&
           isRecord(step.with) &&
