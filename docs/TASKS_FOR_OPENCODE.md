@@ -1,19 +1,21 @@
 # 实施任务清单（给 opencode）v3.1 · MVP 907–1279
 
 > v3.1（2026-10-22）：按复审 2（GAP_REVIEW_2）修订。对已开工 M0 代码的影响见 Start here 第 8 条。
+> v3.2（2026-10-22）：处理 PR #1 描述中列出的文档矛盾（许可矩阵第三方行、`TerritoryPiece` 联合类型、引文→维基文库页映射、`.nvmrc`、`reports/` 不进 git、M0 冒烟 e2e、Ubuntu 24.04 校验）。对 PR #1 的必改项见 Start here 第 10 条。
 
 > 依据：[`DESIGN.md`](DESIGN.md)（产品/交互/合规/史观）、[`DATA.md`](DATA.md)（来源/许可/模型/流水线）、[`STYLE_GUIDE.md`](STYLE_GUIDE.md)（用语）、[`research/`](research/README.md)。用户决定 D1–D8 见 DESIGN §21，**全部已决，可直接开工**。
 
 ## Start here（先读这一节）
 1. **范围**：只做 MVP 纵切片 **907–1279**（五代十国 → 宋辽夏金 → 蒙元统一前）。常量 `MVP_RANGE = [907, 1280] as const`（半开区间）写在 `src/config.ts`，所有数据构建脚本都从这里读。纪年表例外：全量导入（便宜且测试需要）。
 2. **按顺序执行**：M0 → M1 → M2 → M3 → M4 → M5 → M6 → M-C → 打标签 `v0.1-mvp`。M7、M8（横向扩展）与 M9（1912 至今）不在本轮。
-3. **环境**：**Node ≥ 22.12**（vitest 5 要求 `^22.12`；`.nvmrc` 写 `22.12`，`package.json` `engines.node` 写 `>=22.12`，CI `actions/setup-node` 用 `node-version-file: .nvmrc`）、npm 10；系统工具用 `bash scripts/setup-tools.sh` 安装（Ubuntu 24.04：`osmium-tool gdal-bin sqlite3 jq unzip`，tippecanoe 从 `felt/tippecanoe` 源码编译，`pmtiles` CLI 从 `protomaps/go-pmtiles` Release 下载）；`scripts/setup-tools.sh --check` 打印各工具版本，缺一个就以非 0 退出。
+3. **环境**：**Node ≥ 22.12**（vitest 5 要求 `^22.12`；**`.nvmrc` 写 `22`**（v3.2 决定：setup-node 解析为最新 22.x，及时获得安全修复），`package.json` `engines.node` 仍写 `>=22.12`，CI `actions/setup-node` 用 `node-version-file: .nvmrc`，CI 另有“Node ≥ 22.12”断言兜底。⚠️ 实测：Node 22.12.0 + `engine-strict=true` 下 `npm ci` 失败——`@eslint/config-array@0.23.5` 要求 `^20.19.0 || ^22.13.0 || >=24`；engines 下限是否提到 `>=22.13` 待所有者复议，opencode 不自行改）、npm 10；系统工具用 `bash scripts/setup-tools.sh` 安装（Ubuntu 24.04：`osmium-tool gdal-bin sqlite3 jq unzip`，tippecanoe 从 `felt/tippecanoe` 源码编译，`pmtiles` CLI 从 `protomaps/go-pmtiles` Release 下载）；`scripts/setup-tools.sh --check` 打印各工具版本，缺一个就以非 0 退出。脚本目标平台是 Ubuntu 24.04，但 M0 只在 Debian 13 上实测过（apt 包名相同）→ **以 CI（`runs-on: ubuntu-24.04`）中 `bash scripts/setup-tools.sh && bash scripts/setup-tools.sh --check` 的成功作为 Ubuntu 24.04 的验证**（见 0.4）。新克隆的仓库须先跑一次 `setup-tools.sh`（下载 `tools/mysql2sqlite`），否则 `accept:m0` 的 setup-tools 检查失败。
 4. **每个任务**：新分支 `m<N>-<slug>` → 实现 → `npm run check` 通过 → PR → 合并到 `main`。**每个里程碑结束**：`npm run accept:m<N>` 全绿（该命令运行该里程碑全部 🤖 验收），并把 👁 截图放进 PR 描述。
 5. **完成的定义**：验收里的每条 🤖 都对应一个测试文件或脚本，路径写在条目里；不能自动验证的标 👁。不要删改既有验收以求通过。
 6. **不要做**：账号系统；MVP_RANGE 之外的政区、河道、经济数据；1912 年后任何内容；五帝、夏；第三方底图或标注（OpenFreeMap、OSM 栅格等）；把 `data-private/` 写进 `public/`；在 `core/admin/eras/econ-*` 包里放描摹自 OSM 的几何；运行时引用 GitHub Release 资产（无 CORS）；复制维基百科正文；在 M-C 通过前去掉 `noindex`。
 7. **需要仓库所有者操作的事项**（编码代理做不了，写进 PR 描述提醒）：① 仓库 Settings → Pages → Source 设为“GitHub Actions”；② 打发布标签 `v*`；③ M-C 的 👁 签核与抽检；④ DATA §13 许可函。
 8. **复审 2 对已开工 M0 的影响**（分支 `m0-scaffold`）：TS 锁 6.0.3 + ESLint（已符合）；Node 改 ≥ 22.12；`check` 必须跑门禁测试；`accept:*` 加“无用例不失败”参数；Pages 只从标签部署；目录补 `data-src/basemap/`、`docs/adr/`、`reports/`；`licenses.ts` 改为只按矩阵判断并加正例与 CHGIS、ODbL 同类规则；style-lint 去重与豁免；新增 0.11 维基文库抓取；`Regime` 加 `startJdn/endJdn/subYear`。
 9. **卡住时**：数据许可或史实问题不要自行裁决——写进 `docs/OPEN_ISSUES.md`（标题、阻塞的任务、建议），用占位数据加 `confidence: 'none'` 继续。
+10. **v3.2 对 PR #1（`m0-scaffold`）的必改项**（独立验证发现，合并前完成）：① `.nvmrc` 改为 `22`，同时放宽 `tests/gates/ci-config.test.ts` 对 `.nvmrc` 的解析（接受仅主版本 `22`，主版本 ≥ 22 即可；现正则 `^v?(\d+)\.(\d+)` 会让 `22` 失败）——这也修复当前 CI 失败（setup-node 装 22.12.0 → `npm ci` EBADENGINE）；② `reports/review-coverage.json` 移出 git（`git rm --cached`），`.gitignore` 加 `reports/*` 与 `!reports/.gitkeep`，CI 跑 `data:validate` 后用 `actions/upload-artifact` 上传 `reports/`；③ `ci.yml` 增加 `bash scripts/setup-tools.sh` 与 `bash scripts/setup-tools.sh --check` 两步（Ubuntu 24.04 校验）；④ `licenses.ts` 按 DATA §1.2 第三方行改两处：`tgaz*` / `cbdb*` / `ddbc*` 按 id **前缀**归类（现只认完整 id `tgaz`、`tgaz-api`、`cbdb`、`ddbc-time`，`tgaz-dump` + `CC BY-NC 4.0` 能进 core），含 `ND` 的许可（`CC BY-ND`、`CC BY-NC-ND`）一律报错（现被归为 BY / BY-NC 而放行），并为这两条各加负例夹具；⑤ 删除 main 上 `dd81c07` 新增的 `.github/workflows/static.yml`（push 到 main 即把整个仓库部署到 Pages，违反“只从标签部署”），`ci-config.test.ts` 增加断言：除 `pages.yml` 外没有工作流使用 `actions/deploy-pages` 或 `pages: write`；⑥ `pages.yml` 把 `pages: write`、`id-token: write` 从顶层移到 `deploy` job，`build` job 只留 `contents: read`（build job 会执行 `setup-tools.sh`、`npm ci`、`data:fetch` 等外部代码），`ci-config.test.ts` 相应改为检查 deploy job 的权限；⑦ 先 rebase 到最新 `main`。
 
 ---
 
@@ -29,7 +31,7 @@
 | `npm run data:validate` | `tsx scripts/validate/index.ts`：依次运行 `scripts/validate/*.ts`，任一失败非 0 退出 |
 | `npm run check` | `typecheck && lint && test && data:validate`；**`test` 必须包含 `gates` 项目**（门禁负例是 PR 拦截违规内容的唯一手段）；`data:validate` 在无数据时只跑 schema 与内容门禁 |
 | `npm run e2e` | Playwright（项目：`chromium`、`webkit`、`mobile-iphone13`）；用 `vite preview` 起服务 |
-| `npm run accept:m<N>` | `vitest run --project accept --project gates -t "@m<N>" --passWithNoTests && playwright test --grep @m<N> --pass-with-no-tests`；测试标题以 `@m<N>` 标注（M0 没有 e2e 用例，不加参数会因“No tests found”失败；参数行为在 0.1 中实测确认） |
+| `npm run accept:m<N>` | `vitest run --project accept --project gates -t "@m<N>" --passWithNoTests && playwright test --grep @m<N> --pass-with-no-tests`；测试标题以 `@m<N>` 标注（没有对应 e2e 用例的里程碑不加参数会因“No tests found”失败；参数行为已实测：无用例时 `accept:m1` 退出 0；M0 有一个 `@m0` 冒烟 e2e，见 M0 验收） |
 
 ### 0.2 目录
 ```
@@ -44,7 +46,7 @@ scripts/{fetch,build,validate}/   scripts/setup-tools.sh
 tests/{unit,accept,e2e,gates,fixtures}/   # gates = 门禁负例；fixtures/bad/* 故意错误的数据
 docs/review/                 # 敏感区域签核清单、抽检记录
 docs/adr/                    # 架构决定记录（0001-schema.md 起）
-reports/                     # 内部报告（覆盖率、CHGIS 比对、review 覆盖率），gitignore 中只忽略 *.html 大文件，不进 public/
+reports/                     # 内部报告（覆盖率、CHGIS 比对、review 覆盖率）：全部是生成物，**不进 git**（`.gitignore`：`reports/*` + `!reports/.gitkeep`），CI 生成后作为 artifact 上传；不进 public/
 ```
 
 ### 0.3 每个数据产物必须
@@ -67,17 +69,24 @@ reports/                     # 内部报告（覆盖率、CHGIS 比对、review 
 | M-C | — | 签核与 ≥ 10% 抽检 ≈ 1 周（所有者） |
 | 合计 | 约 11.5 周 | 约 9–11 人周，可与工程并行，但 M1、M2 的内容是工程验收的前置 |
 
+### 0.5 入库核对清单（每条数据入库时逐项过）
+- [ ] 每个 `sources[].id` 在 `bibliography.yaml` 或数据集登记中存在（`refs.ts`）。
+- [ ] **`bibliography.yaml` 中 `version`/`edition`、`publisher`、`year` 为 `null` 的条目**：第一次被数据引用时，必须核对实物或可靠书目（出版社官网、国图/CALIS 书目）补全，并在条目加 `verified: <日期>`；补不全的写进 `OPEN_ISSUES` 并在引用处只注书名卷次，不注页码版本。
+- [ ] 数字有 `locator` 与 `method`；引文 `locator` 能经 `wikisource-locators.yaml` 解析到锁定 revid 的页面（2.11）。
+- [ ] 来源许可类别与目标包符合 DATA §1.2（含第三方行）。
+- [ ] `aiGenerated: true`，`review.status` 已填。
+
 ## M0 工程骨架与门禁（约 2 天）
 | # | 任务 | 文件 / 命令 |
 |---|---|---|
-| 0.1 | 脚手架：**不要在仓库根目录运行交互式 `create vite`**（仓库非空：`create-vite` 9.3.1 非交互时直接取消，交互选“Remove existing files”会删掉 `docs/`；禁止 `--overwrite`）。做法：`npm create vite@9.3.1 /tmp/chm-tpl -- --template react-ts` 生成到临时目录，只复制 `index.html`、`src/`、`tsconfig*.json`、`vite.config.ts` 等需要的文件，`package.json` 手工合并；把模板自带的 `oxlint` 换成 ESLint 10 + typescript-eslint 8.72；**TypeScript 锁 `6.0.3`**（typescript-eslint 8.72.0 的 peer 为 `typescript >=4.8.4 <6.1.0`，7.x 不兼容，等其支持后再升）；`npm i -E maplibre-gl@6.15.0 pmtiles@4.5.0 zustand@5 d3-scale d3-shape d3-array opencc-js yaml ajv`；`npm i -DE vitest @playwright/test @axe-core/playwright tsx eslint prettier @turf/turf flatbush d3-delaunay mapshaper better-sqlite3 ts-json-schema-generator fake-indexeddb`；TS `strict`；别名 `@/`；`engines.node: ">=22.12"` | `package.json`、`tsconfig.json`、`vite.config.ts`（`base: '/china-history-map/'`）、`.nvmrc`（`22.12`）、`eslint.config.js`、`vitest.config.ts`（projects：`unit`、`gates`、`accept`） |
+| 0.1 | 脚手架：**不要在仓库根目录运行交互式 `create vite`**（仓库非空：`create-vite` 9.3.1 非交互时直接取消，交互选“Remove existing files”会删掉 `docs/`；禁止 `--overwrite`）。做法：`npm create vite@9.3.1 /tmp/chm-tpl -- --template react-ts` 生成到临时目录，只复制 `index.html`、`src/`、`tsconfig*.json`、`vite.config.ts` 等需要的文件，`package.json` 手工合并；把模板自带的 `oxlint` 换成 ESLint 10 + typescript-eslint 8.72；**TypeScript 锁 `6.0.3`**（typescript-eslint 8.72.0 的 peer 为 `typescript >=4.8.4 <6.1.0`，7.x 不兼容，等其支持后再升）；`npm i -E maplibre-gl@6.15.0 pmtiles@4.5.0 zustand@5 d3-scale d3-shape d3-array opencc-js yaml ajv`；`npm i -DE vitest @playwright/test @axe-core/playwright tsx eslint prettier @turf/turf flatbush d3-delaunay mapshaper better-sqlite3 ts-json-schema-generator fake-indexeddb`；TS `strict`；别名 `@/`；`engines.node: ">=22.12"` | `package.json`、`tsconfig.json`、`vite.config.ts`（`base: '/china-history-map/'`）、`.nvmrc`（`22`）、`eslint.config.js`、`vitest.config.ts`（projects：`unit`、`gates`、`accept`） |
 | 0.2 | 目录与 `.gitignore`（§0.2）；`src/config.ts` 导出 `MVP_RANGE`、`BUILD_KIND` | — |
 | 0.3 | `scripts/setup-tools.sh`（安装 + `--check`；含 `mysql2sqlite`：从 `dumblob/mysql2sqlite` 锁 commit 下载 awk 脚本到 `tools/`，`--check` 校验 sha256 与 `awk` 可用） | — |
-| 0.4 | CI 与部署（**一个仓库只有一个 Pages 站点，预览与发布不能都往上推**）：`.github/workflows/ci.yml`（PR 与 push 到 main：`npm ci && npm run check && npm run build && npm run e2e`，`actions/upload-artifact` 上传 `dist/` 作为**预览产物**，7 天）；`.github/workflows/pages.yml` **只由标签触发**：`v*` → `BUILD_KIND=release`；`preview-*` → 预览构建（noindex + 横幅），**只允许在第一个 `v*` 之前使用**（工作流检查：已存在 `v*` 标签时 `preview-*` 直接失败）；推送到 main 不部署。步骤：缓存 `data-raw/` → `data:fetch` → `data:build` → `data:validate` → `build` → `actions/upload-pages-artifact` → `actions/deploy-pages`；`permissions: { contents: read, pages: write, id-token: write }`；末步 `curl -sfI https://liudicsu.github.io/china-history-map/` 返回 200 | — |
+| 0.4 | CI 与部署（**一个仓库只有一个 Pages 站点，预览与发布不能都往上推**）：`.github/workflows/ci.yml`（PR 与 push 到 main：`npm ci && npm run check && npm run build && npm run e2e`，`actions/upload-artifact` 上传 `dist/` 作为**预览产物**，7 天；`data:validate` 生成的 `reports/`（含 `review-coverage.json`）也作为 artifact 上传；`runs-on: ubuntu-24.04`，在 `npm ci` 前运行 `bash scripts/setup-tools.sh && bash scripts/setup-tools.sh --check`，作为安装脚本在 Ubuntu 24.04 上的验证）；**除 `pages.yml` 外不得有任何部署 Pages 的工作流**；`.github/workflows/pages.yml` **只由标签触发**：`v*` → `BUILD_KIND=release`；`preview-*` → 预览构建（noindex + 横幅），**只允许在第一个 `v*` 之前使用**（工作流检查：已存在 `v*` 标签时 `preview-*` 直接失败）；推送到 main 不部署。步骤：缓存 `data-raw/` → `data:fetch` → `data:build` → `data:validate` → `build` → `actions/upload-pages-artifact` → `actions/deploy-pages`；`permissions`：顶层 `contents: read`，`pages: write` 与 `id-token: write` 只给 `deploy` job；末步 `curl -sfI https://liudicsu.github.io/china-history-map/` 返回 200 | — |
 | 0.5 | `LICENSE`（MIT，注明数据另行许可）；`scripts/build/attribution.ts` 由各包 `SOURCES.json` 生成 `docs/DATA_LICENSES.md` 与 `public/data/ATTRIBUTION.md` | — |
 | 0.6 | 冻结 `schema/`：`schema/types.ts`（DATA §2–§10 全部接口）、`schema/*.schema.json`（由 types 生成，`ts-json-schema-generator`）、`schema/enums.ts`（`Confidence`、`method`、`polity`、`school`…）、`schema/ids.registry.json`（DATA §0 ID 规则）；`docs/adr/0001-schema.md` | `npm run schema:gen` |
-| 0.7 | 内容门禁脚本（`style-lint` 按 STYLE_GUIDE §5.1 去重与豁免）（DESIGN §19.2、§17 C6/C7）：`scripts/validate/quotes.ts`（引文在 `data-raw/wikisource/<书名>/<篇>.txt` 中逐字找到，OpenCC 繁简归一、去标点空白）、`numbers.ts`（数字必有 `locator` 与 `method`）、`style-lint.ts`（读 `data-src/lint/terms.yaml`，扫描 `data-src/**` 除 `data-src/lint/`、`src/**/*.tsx` 字符串字面量；`quote` 字段豁免）、`refs.ts`（`sources[].id` 必在 `bibliography.yaml` 或数据集登记中）、`ai-label.ts`（所有内容实体 `aiGenerated: true`；`review.status` 覆盖率报告）、`licenses.ts`（**只按 DATA §1.2 矩阵判断能否合并**；`data-private` 来源、`tracedFrom: osm` 出现在非 osm 包、ODbL 来源出现在非 osm 包即失败；任何发布产物依据集合含 `chgis-*` 即失败；同一 `period` + 同一 1° 网格的墙体 `geomRef.pkg` 不唯一即失败）、`review.ts`（读 `review/*.json`，输出核对覆盖率到 `reports/review-coverage.json`；M0 只要求脚本存在且无数据时退出 0） | — |
-| 0.8 | `data-src/lint/terms.yaml`（复制 STYLE_GUIDE §5 词表并补全）；`data-src/bibliography.yaml`（DESIGN §19.4 全部条目，字段 `id/title/author/publisher/year/edition/kind/group`） | — |
+| 0.7 | 内容门禁脚本（`style-lint` 按 STYLE_GUIDE §5.1 去重与豁免）（DESIGN §19.2、§17 C6/C7）：`scripts/validate/quotes.ts`（引文在 `data-raw/wikisource/<书名>/<篇>.txt` 中逐字找到，OpenCC 繁简归一、去标点空白）、`numbers.ts`（数字必有 `locator` 与 `method`）、`style-lint.ts`（读 `data-src/lint/terms.yaml`，扫描 `data-src/**` 除 `data-src/lint/`、`src/**/*.tsx` 字符串字面量；`quote` 字段豁免）、`refs.ts`（`sources[].id` 必在 `bibliography.yaml` 或数据集登记中）、`ai-label.ts`（所有内容实体 `aiGenerated: true`；`review.status` 覆盖率报告）、`licenses.ts`（**只按 DATA §1.2 矩阵判断能否合并**；`data-private` 来源、`tracedFrom: osm` 出现在非 osm 包、ODbL 来源出现在非 osm 包即失败；任何发布产物依据集合含 `chgis-*` 即失败；同一 `period` + 同一 1° 网格的墙体 `geomRef.pkg` 不唯一即失败）、`review.ts`（读 `review/*.json`，输出核对覆盖率到 `reports/review-coverage.json`（生成物，不进 git，CI 上传为 artifact）；M0 只要求脚本存在且无数据时退出 0） | — |
+| 0.8 | `data-src/lint/terms.yaml`（复制 STYLE_GUIDE §5 词表并补全）；`data-src/bibliography.yaml`（DESIGN §19.4 全部条目，字段 `id/title/author/publisher/year/edition/kind/group`；不确定的 `edition`/`publisher` 等写 `null`，入库时按 §0.5 入库核对清单核对） | — |
 | 0.9 | 预览构建：`index.html` 注入 noindex 与“开发预览”横幅（`BUILD_KIND!=='release'`）；页脚 `AiNotice` 组件（DESIGN §17 C7 文案）；`<meta name="ai-generated" content="true">` | `src/app/AiNotice.tsx` |
 | 0.10 | `scripts/validate/size.ts`：`dist/` 总量 > 450 MB（MVP）失败；单文件 > 100 MB 失败 | — |
 | 0.11 | `scripts/fetch/wikisource.ts`：书目固定在 `data-src/wikisource-books.yaml`（`{ title, wikisourceTitle, pages[], revid }`，如 `元豐九域志 (金陵書局刊本)`、`攬轡錄`、`南詔野史`、`十國春秋`、`續資治通鑑長編`、`建炎以來繫年要錄`、`宋史`、`遼史`、`金史`、`新五代史`）；用 MediaWiki API `action=parse&oldid=<revid>` 取**锁定版本**，≤ 1 req/s，User-Agent 带项目 URL，缓存到 `data-raw/wikisource/<书名>/<篇>.txt`，revid 与 sha256 记入 `MANIFEST.json`；维基文库没有的书（《庆元条法事类》《宋刑统》）在 yaml 中标 `noText: true`，`quotes.ts` 遇到其引文报错（只能注卷页） | `tests/gates/wikisource.test.ts`（夹具 API 响应，不连网） |
@@ -90,7 +99,10 @@ reports/                     # 内部报告（覆盖率、CHGIS 比对、review 
 - 🤖 `tests/gates/licenses.test.ts`：`tests/fixtures/bad/SOURCES.chgis.json`（`{"id":"chgis-v6","license":"CHGIS-EULA"}` 放入 core）失败；`segments.chgis-method.json`（`CountyYearSegment` 依据含 `chgis-v6`，放入 admin）失败；`SOURCES.osm-in-core.json`（ODbL 来源进 core）失败；`SOURCES.eras-plus-cbdb.json`（eras 包含 CBDB）失败；`walls.mixed.json`（同一 period、同一网格墙体分属 osm 与 core）失败；**正例** `tests/fixtures/good/SOURCES.admin-tgaz-cbdb.json`（TGAZ BY-NC + CBDB BY-NC-SA 进 admin）通过。
 - 🤖 `tests/gates/numbers.test.ts`：无 `locator` 的数字夹具失败。
 - 🤖 `tests/gates/ai-label.test.ts`：缺 `aiGenerated` 的实体夹具失败。
-- 🤖 `tests/gates/ci-config.test.ts`：解析两个工作流 YAML——`pages.yml` 的 `on` 只有 `push.tags`（`v*`、`preview-*`），没有 `branches`；有 `pages: write`、`id-token: write`；`ci.yml` 运行 `npm run check` 且上传 `dist` artifact；`package.json` 的 `test` 含 `gates`；`.nvmrc` ≥ 22.12。
+- 🤖 `tests/gates/ci-config.test.ts`：解析全部工作流 YAML——`pages.yml` 的 `on` 只有 `push.tags`（`v*`、`preview-*`），没有 `branches`；`deploy` job 有 `pages: write`、`id-token: write`，顶层只有 `contents: read`；其他工作流都不含 `actions/deploy-pages` 与 `pages: write`；`ci.yml` 运行 `setup-tools.sh --check`、`npm run check`，上传 `dist` 与 `reports` artifact；`package.json` 的 `test` 含 `gates`；`.nvmrc` 为 `22`（或主版本 ≥ 22 且不低于 22.12）。
+- 🤖 E2E 冒烟 `tests/e2e/smoke.spec.ts`（`@m0`，PR #1 新增，已接受）：chromium、webkit、mobile-iphone13 上应用壳显示 `AiNotice` 页脚、预览横幅与 `ai-generated` meta。
+- 🤖 CI（ubuntu-24.04）`bash scripts/setup-tools.sh --check` 退出 0（安装脚本的 Ubuntu 24.04 验证；本地仅在 Debian 13 实测过）。
+- 🤖 `reports/review-coverage.json` 不在 `git ls-files` 中，且出现在 CI artifact 里。
 - 👁 首次打 `preview-*` 标签后 `pages.yml` 末步 curl 返回 200（需所有者先完成 Start here 第 7 条①；本地不运行）。
 
 ## M1 纪年 + 标准底图 + 政权疆域（907–1279）（约 1.5 周）
@@ -131,6 +143,7 @@ reports/                     # 内部报告（覆盖率、CHGIS 比对、review 
 | 2.8 | `EntityPanel` + 组件 `NowCard`、`NameLineageSwimlane`、`ParentStairs`、`ShapeFilmstrip`、`ChangeEventList`、`HomonymPanel`、`SourceList`、`ClaimsChip`、`AiBadge` | `src/panels/*` |
 | 2.9 | 搜索（古今名、繁简、实体类型前缀）；今政区树；“锁定地区” | `src/lib/search/*` |
 | 2.10 | `scripts/validate/lineage.ts`：无环；同一 lineage 同一通名版本不重叠；父版本覆盖子版本区间；每个 unit 有 ≥ 1 source | — |
+| 2.11 | **引文定位 → 维基文库页映射表（M3 前置）**：引文与数字的 `locator` 是篇章级（如 `左传·哀公九年`），维基文库按整篇/整公分页（如 `春秋左氏傳/哀公` 含哀公全部年份），`quotes.ts` 无法按 `<书名>/<篇>.txt` 找到文件。建 `data-src/wikisource-locators.yaml`：`{ book, chapter, wikisourceTitle, page, section?: { start: '九年', end?: '十年' } }`（`section` 为页面内的起止标题或锚文本，用于把整公页面切到该年）；`quotes.ts` 改为先查此表 → 读 `data-raw/wikisource/<书名>/<page>.txt` → 按 `section` 截取后再比对；`scripts/validate/locators.ts`：每个 `quote` 的 `locator` 都有映射，映射的 `page` 必须在 `wikisource-books.yaml` 中且 revid 已锁定（非 null），指向 `noText: true` 的书即失败，`section.start` 在缓存文本中必须唯一命中；把 M0 夹具 `tests/fixtures/wikisource/左传/哀公九年.txt` 换成整公页夹具 `哀公.txt` | `tests/gates/locator-map.test.ts`（夹具，不连网） |
 
 **验收 M2**（测试地：杭州、南京、开封、扬州、成都、绍兴；`npm run accept:m2`）：
 - 🤖 `tests/accept/units.test.ts`：杭州附郭县在 907–1279 内同时存在 钱塘县 与 钱江县 → 仁和县（`rename` 事件存在，年份读 fixture）；`lineage('place:cn-330102','prefecture')` 含 杭州 → 临安府（1129 起，止年读 fixture）。
@@ -146,6 +159,8 @@ reports/                     # 内部报告（覆盖率、CHGIS 比对、review 
 - 🤖 拖动时间轴桌面平均帧时长 ≤ 20 ms（`tests/e2e/perf.spec.ts`，`performance` 采样）。
 - 👁 六个测试地在 950、1050、1150、1250 的县级截图。
 
+- 🤖 **2.11 门禁** `tests/gates/locator-map.test.ts`（`@m2`）：`左传·哀公九年` 经映射解析到 `春秋左氏傳/哀公` 的“九年”段，夹具引文“吴城邗，沟通江淮”通过；把 `section.start` 改成“十年”即失败；locator 无映射、映射页 revid 为 null、映射到 `noText` 书，三种夹具各自失败。**M3 开工前必须通过**（M3 的专题与课程引文全部依赖它）。
+
 > 注：M2 期望值（起止年、名称）一律写在 `tests/fixtures/units-expect.json`，**每条附出处**（TGAZ id、CBDB 记录、或《中国行政区划通史》卷页）；不要在测试代码里硬编码未经出处核对的年份。
 
 ## M3 水系·运河 + 专题引擎 + 对比 + 学习闭环（约 2 周）
@@ -157,7 +172,7 @@ reports/                     # 内部报告（覆盖率、CHGIS 比对、review 
 | 3.4 | 专题：“汴河：北宋的命脉”“黄河北流、东流与 1128 夺淮”（DESIGN §8.3 MVP 行） | — |
 | 3.5 | 对比模式：卷帘、并排、幽灵、政区差异（`diff.worker`）、差异清单（导出 CSV） | `src/modes/compare/*` |
 | 3.6 | 学习闭环（DESIGN §18）：`schema` 中 `Lesson/QuizItem`；三种题型 `which-regime`、`name-at-time`、`scrub-to-year`；IndexedDB 进度/收藏/笔记 + 导出/导入 JSON；“复制引用”；第 1 门课 `data-src/lessons/five-dynasties-to-yuan.yaml`（6 章，每章 1 题） | `src/learn/*` |
-| 3.7 | **核对 agent 运行**（DESIGN §19.2）：`scripts/review/run.ts` 对每个内容实体（专题章节、叙事卡、政权简介、课程题目）调用核对 agent，输入为实体 + `data-raw/wikisource/` 中对应原文 + `sources`，输出 `review/<entityId>.json`（`status: pass|doubt|fail`、逐句依据）；`validate/review.ts` 汇总覆盖率到 `reports/review-coverage.json`。M3 门槛：已写内容覆盖率 100%，`fail` 0 条 | `tests/gates/review.test.ts` |
+| 3.7 | **核对 agent 运行**（DESIGN §19.2）：`scripts/review/run.ts` 对每个内容实体（专题章节、叙事卡、政权简介、课程题目）调用核对 agent，输入为实体 + `data-raw/wikisource/` 中对应原文 + `sources`，输出 `review/<entityId>.json`（`status: pass|doubt|fail`、逐句依据）；`validate/review.ts` 汇总覆盖率到 `reports/review-coverage.json`（CI artifact，不进 git）。M3 门槛：已写内容覆盖率 100%，`fail` 0 条 | `tests/gates/review.test.ts` |
 
 **验收 M3**（`npm run accept:m3`）：
 - 🤖 `/?m=story&story=bian-river&ch=2` 打开后 `t` 等于该章 `t`，`work:bian-he` 处于高亮 `feature-state`。
@@ -166,7 +181,7 @@ reports/                     # 内部报告（覆盖率、CHGIS 比对、review 
 - 🤖 `diff(955, 1111, 'county', bbox=开封府)` 含 `浚仪县→祥符县 rename`；E2E 打开对比·政区差异后清单计数 > 0，点击清单项地图飞到对应县。
 - 🤖 卷帘拖柄键盘可操作（←/→ 改变 5%）。
 - 🤖 `tests/e2e/lesson.spec.ts`：课 6 章各有 1 题；`which-regime`（955 钱塘县 → 吴越）答对判对、答错判错；`name-at-time` 接受“臨安府”与“临安府”；`scrub-to-year` 容差生效；刷新后进度保留；导出 JSON 再导入后笔记一致。
-- 🤖 `reports/review-coverage.json`：M3 已有内容实体覆盖率 100%，`fail` 0 条。
+- 🤖 `reports/review-coverage.json`（CI 生成并上传为 artifact）：M3 已有内容实体覆盖率 100%，`fail` 0 条。
 - 👁 `prefers-reduced-motion` 下专题无飞行动画。
 
 ## M4 3D 地形·关隘·防线·战役·路线（约 2.5 周）
