@@ -330,3 +330,62 @@ eraYears:
             kind: primary
             locator: { book: 资治通鉴, page: 卷222, textBasis: wikisource@982271 }
             quote: 建子月，壬午朔，上受朝賀，如正旦儀
+  - target: { ddbcEraId: 39, yearNo: 1 }
+    claims:
+      - id: era-ddbc-39-1-start-tongjian
+        field: start
+        value: 正月
+        school: cn-mainstream
+        method: recorded
+        note: '《通鉴》卷六十九把「改元延康」系于建安二十五年正月（在「二月，丁未朔」之前）；本表从《后汉书·孝献帝纪》「三月，改元延康」（DDBC 同），不采此说。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷069, textBasis: wikisource@2457431 }
+            quote: 改元延康
+          - id: houhanshu
+            license: PD
+            kind: primary
+            locator: { book: 后汉书, page: 卷9, textBasis: wikisource@2676946 }
+            quote: 三月，改元延康
+  - target: { ddbcEraId: 40, yearNo: 1 }
+    claims:
+      - id: era-ddbc-40-1-start-xiandizhuan
+        field: start
+        value: 辛未（220-12-11）
+        school: cn-mainstream
+        method: recorded
+        note: '裴注引《献帝传》作十月辛未魏王登坛受禅（DDBC 亦以辛未为黄初起日）；本表从《三国志·文帝纪》正文「庚午，王升壇即阼……改延康爲黃初」，起于庚午（220-12-10）。'
+        sources:
+          - id: sanguozhi
+            license: PD
+            kind: primary
+            locator: { book: 三国志, page: 卷02, textBasis: wikisource@7913642 }
+            quote: 辛未，魏王登壇受禪
+  - target: { ddbcEraId: 375, yearNo: 2 }
+    claims:
+      - id: era-ddbc-375-2-end-ddbc
+        field: end
+        value: 761-10-23（壬寅）
+        school: cn-mainstream
+        method: recorded
+        note: 'DDBC 以九月癸卯（761-10-24）为去上元号之日，上元二年止于壬寅（761-10-23）；本表从《新唐书·肃宗纪》「九月壬寅，大赦，去「上元」號」及陈垣，止于辛丑（761-10-22），元年自壬寅起。'
+        sources:
+          - id: ddbc-time
+            license: CC-BY-SA-3.0
+            kind: dataset
+  - target: { ddbcEraId: 595, yearNo: 9 }
+    claims:
+      - id: era-ddbc-595-9-label-songshi
+        field: label
+        value: 元德八年止
+        school: cn-mainstream
+        method: recorded
+        note: '《宋史·夏国传》列崇宗年号作「元德八年」；DDBC 与本表记元德九年（1127）四月改元正德。现代西夏史研究的结论尚未核对，见 PR 说明。'
+        sources:
+          - id: songshi
+            license: PD
+            kind: primary
+            locator: { book: 宋史, page: 卷486, textBasis: wikisource@2325721 }
+            quote: 元德八年

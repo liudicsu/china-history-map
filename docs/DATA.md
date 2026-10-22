@@ -328,8 +328,8 @@ type TerritoryPiece =
 - **子正/丑正例外（14 处，lead 决定 2026-10-22）**：王莽行丑正、武周行周正（子正）、唐肃宗元年以建子月为岁首，这几段的正月起于前一儒略年，按上条规则会与 DDBC 年干支相差一年。处理办法是年份取与年干支相合的相邻年，月级 JDN 按实际历法不改；每处在 `data-src/eras/claims.yaml` 有引《资治通鉴》（维基文库锁定 revid、quotes 门禁逐字核对）的 claim，并在 `src/lib/era/era.test.ts` 单独断言：
   - 王莽：天凤三年 = 16，天凤六年 = 19。
   - 武周：载初元年 = 690；天授二年 = 691，天授三年 = 692；长寿二年 = 693，长寿三年 = 694；证圣元年 = 695；天册万岁二年 = 696；万岁通天二年 = 697；圣历元年 = 698，圣历二年 = 699，圣历三年 = 700。
-  - 唐肃宗：去年号后以建子月为岁首的一年（DDBC 第 2 年，壬寅）= 762，建子月始于 761 年 12 月。
-  - 其余年份不受影响。该年显示标签（DDBC 作“肃宗二年”）留待 PR3 依原典复核。
+  - 唐肃宗：去年号后以建子月为岁首的一年（壬寅）= 762，建子月始于 761 年 12 月。DDBC 记作第 2 年；PR3 依《新唐书·肃宗纪》「稱元年」用 renumber-year 并入元年，显示标签为“肃宗元年”。
+  - 其余年份不受影响。
 - **`data-src/eras/claims.yaml` 结构**：每条 claim 的 `field` 仅允许 `y` / `start` / `end` / `label`。非 `y` 类 claim 的 `value` 必须为非空字符串，且必须提供 `note` 说明异说。claim 的 `source.id` 可以是书目 id（`bibliography.yaml`）或数据集 id（`scripts/validate/datasets.json`）；若为数据集 id，其 `license` 必须与数据集注册表一致，否则校验失败。
 - **DDBC 已知缺陷与覆写表**（`data-src/eras/overrides.yaml`）：缺前 221 年及更早（秦王政二十六年需手补）；缺大顺“永昌”、大西“大顺”（据《明史》《明季北略》等公版原典补，CBDB NIAN_HAO 只作比对，不复制）；前 104 年太初元年与元封七年重复（去重）；西辽延庆起年存疑（1124/1132 多说）；1644 南明行显示“崇祯十七年（福王监国）”，弘光元年 = 1645；DDBC 用庙号（宣统为“恭宗”），UI 显示“宣统帝”等通称。
 - **DDBC 转换**：DDBC 提供的是 MySQL dump，用 `mysql2sqlite`（dumblob/mysql2sqlite，awk 脚本，MIT，锁 commit）转 SQLite；`setup-tools.sh --check` 检查 awk 与脚本 sha256。
