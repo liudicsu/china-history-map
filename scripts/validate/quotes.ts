@@ -2,7 +2,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import * as OpenCC from 'opencc-js';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, contentDocumentsWithIssues, isRecord, parseDataFileResult } from '../lib/io';
+import {
+  ROOT_DIR,
+  contentDocumentsWithIssues,
+  displayPath,
+  isRecord,
+  parseDataFileResult,
+} from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
 let converter: ((text: string) => string) | undefined;
@@ -205,6 +211,164 @@ function visitQuotes(
   }
 }
 
+function quoteIssueForLocation(
+  quote: string,
+  location: QuoteLocation,
+  label: string,
+  file: string,
+  path: string,
+  rootDir: string,
+  noTextNames: Set<string>,
+  allowMissing: boolean,
+): Issue | null {
+  if (noTextNames.has(normalizeText(location.book))) {
+    return {
+      level: 'error',
+      file,
+      path,
+      message: `《${location.book}》维基文库无文本（noText），不能作为逐字引文来源，只能注卷页`,
+    };
+  }
+
+  const result = checkQuote(quote, location, rootDir);
+  if (result.ok) return null;
+
+  if (result.reason === 'missing-file') {
+    return {
+      level: allowMissing ? 'warn' : 'error',
+      file,
+      path,
+      message: allowMissing
+        ? `原文缺失（已按 QUOTES_ALLOW_MISSING=1 降级为警告）：${label}`
+        : `原文缺失：${label}`,
+    };
+  }
+
+  if (result.reason === 'empty-quote') {
+    return { level: 'error', file, path, message: '引文为空' };
+  }
+
+  if (result.reason === 'bad-locator') {
+    return {
+      level: 'error',
+      file,
+      path,
+      message: `引文 locator 无效或标题不是唯一整行（bad-locator）：${label}`,
+    };
+  }
+
+  if (result.reason === 'section-not-found') {
+    return {
+      level: 'error',
+      file,
+      path,
+      message: `引文章节未找到（section not found）：${label}`,
+    };
+  }
+
+  return { level: 'error', file, path, message: `引文未在原文中找到：${label}` };
+}
+
+function quoteIssue(
+  quote: string,
+  locator: unknown,
+  file: string,
+  path: string,
+  rootDir: string,
+  noTextNames: Set<string>,
+  allowMissing: boolean,
+): Issue | null {
+  if (!locator) {
+    return {
+      level: 'error',
+      file,
+      path,
+      message: '引文缺少 locator（应形如 <书名>·<篇名> 或 {book,page,heading,textBasis}）',
+    };
+  }
+
+  const location = parseLocatorValue(locator);
+  if (!location) {
+    return {
+      level: 'error',
+      file,
+      path,
+      message: `引文 locator 格式无效：${formatLocator(locator)}`,
+    };
+  }
+
+  return quoteIssueForLocation(
+    quote,
+    location,
+    formatLocator(locator),
+    file,
+    path,
+    rootDir,
+    noTextNames,
+    allowMissing,
+  );
+}
+
+export function eraExpectQuoteIssues(
+  data: unknown,
+  file: string,
+  rootDir: string,
+  noTextNames: Set<string>,
+  allowMissing: boolean,
+): Issue[] {
+  const issues: Issue[] = [];
+  if (!isRecord(data) || !Array.isArray(data.cases)) return issues;
+
+  data.cases.forEach((testCase, caseIndex) => {
+    if (!isRecord(testCase) || !Array.isArray(testCase.sources)) return;
+    testCase.sources.forEach((source, sourceIndex) => {
+      if (!isRecord(source) || typeof source.quote !== 'string') return;
+      const path = `$.cases[${caseIndex}].sources[${sourceIndex}]`;
+
+      const title = typeof source.wikisourceTitle === 'string' ? source.wikisourceTitle : undefined;
+      const slashIndex = title === undefined ? -1 : title.indexOf('/');
+      if (title === undefined || slashIndex <= 0 || slashIndex === title.length - 1) {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `引文 locator 格式无效：${formatLocator(source.wikisourceTitle)}`,
+        });
+        return;
+      }
+
+      const book = title.slice(0, slashIndex);
+      const page = title.slice(slashIndex + 1);
+
+      const locator = `${normalizeText(book)}·${page}`;
+      const location = parseLocator(locator);
+      if (!location) {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `引文 locator 格式无效：${formatLocator(source.wikisourceTitle)}`,
+        });
+        return;
+      }
+
+      const issue = quoteIssueForLocation(
+        source.quote,
+        location,
+        `${book}·${page}`,
+        file,
+        path,
+        rootDir,
+        noTextNames,
+        allowMissing,
+      );
+      if (issue) issues.push(issue);
+    });
+  });
+
+  return issues;
+}
+
 export function main(): void {
   const rootDir = process.env.QUOTES_ROOT
     ? resolve(process.env.QUOTES_ROOT)
@@ -216,84 +380,35 @@ export function main(): void {
 
   for (const document of documents) {
     visitQuotes(document.data, document.file, '$', (quote, locator, file, path) => {
-      if (!locator) {
-        issues.push({
-          level: 'error',
-          file,
-          path,
-          message: '引文缺少 locator（应形如 <书名>·<篇名> 或 {book,page,heading,textBasis}）',
-        });
-        return;
-      }
-      const location = parseLocatorValue(locator);
-      if (!location) {
-        issues.push({
-          level: 'error',
-          file,
-          path,
-          message: `引文 locator 格式无效：${formatLocator(locator)}`,
-        });
-        return;
-      }
-
-      if (noTextBooks.names.has(normalizeText(location.book))) {
-        issues.push({
-          level: 'error',
-          file,
-          path,
-          message: `《${location.book}》维基文库无文本（noText），不能作为逐字引文来源，只能注卷页`,
-        });
-        return;
-      }
-
-      const label = formatLocator(locator);
-      const result = checkQuote(quote, location, rootDir);
-      if (result.ok) return;
-
-      if (result.reason === 'missing-file') {
-        issues.push({
-          level: allowMissing ? 'warn' : 'error',
-          file,
-          path,
-          message: allowMissing
-            ? `原文缺失（已按 QUOTES_ALLOW_MISSING=1 降级为警告）：${label}`
-            : `原文缺失：${label}`,
-        });
-        return;
-      }
-
-      if (result.reason === 'empty-quote') {
-        issues.push({ level: 'error', file, path, message: '引文为空' });
-        return;
-      }
-
-      if (result.reason === 'bad-locator') {
-        issues.push({
-          level: 'error',
-          file,
-          path,
-          message: `引文 locator 无效或标题不是唯一整行（bad-locator）：${label}`,
-        });
-        return;
-      }
-
-      if (result.reason === 'section-not-found') {
-        issues.push({
-          level: 'error',
-          file,
-          path,
-          message: `引文章节未找到（section not found）：${label}`,
-        });
-        return;
-      }
-
-      issues.push({
-        level: 'error',
+      const issue = quoteIssue(
+        quote,
+        locator,
         file,
         path,
-        message: `引文未在原文中找到：${label}`,
-      });
+        rootDir,
+        noTextBooks.names,
+        allowMissing,
+      );
+      if (issue) issues.push(issue);
     });
+  }
+
+  const eraExpectPath = join(ROOT_DIR, 'tests', 'fixtures', 'era-expect.json');
+  if (existsSync(eraExpectPath)) {
+    const parsed = parseDataFileResult(eraExpectPath);
+    if (parsed.issue) {
+      issues.push(parsed.issue);
+    } else {
+      issues.push(
+        ...eraExpectQuoteIssues(
+          parsed.data,
+          displayPath(eraExpectPath),
+          rootDir,
+          noTextBooks.names,
+          allowMissing,
+        ),
+      );
+    }
   }
 
   reportIssues('quotes', issues);
