@@ -7,5 +7,7 @@ overrides:
       - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
     target:
       monthId: 1
+    was:
+      firstDay: '0001-01-01'
     set:
       firstDay: '0001-13-01'

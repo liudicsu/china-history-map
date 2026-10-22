@@ -70,6 +70,11 @@ overrides:
         textBasis: wikisource@7908334
     target:
       monthId: 999999
+    was:
+      firstDay: '0001-01-01'
+      lastDay: '0001-01-29'
+      startFrom: 1
+      yearNo: 1
     set:
       firstDay: '0001-01-02'
       lastDay: '0001-01-30'
