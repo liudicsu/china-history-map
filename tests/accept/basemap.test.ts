@@ -20,6 +20,7 @@ import {
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
 } from '../../scripts/lib/basemap';
+import { checkNumbers } from '../../scripts/validate/numbers';
 
 type Feature = GeoJsonFeature<Geometry | null>;
 
@@ -52,6 +53,15 @@ describe('@m1 built basemap', () => {
   it('@m1 passes the full basemap gate on the real build', async () => {
     const input = await loadBuilt();
     const issues = checkBasemap(input);
+    expect(
+      issues,
+      issues.map((issue) => `${issue.file}:${issue.path} ${issue.message}`).join('\n'),
+    ).toEqual([]);
+  });
+
+  it('@m1 declares the gap method so the sidecar passes the numbers gate', async () => {
+    const input = await loadBuilt();
+    const issues = checkNumbers(input.sidecar, 'public/data/core/basemap.sources.json');
     expect(
       issues,
       issues.map((issue) => `${issue.file}:${issue.path} ${issue.message}`).join('\n'),
