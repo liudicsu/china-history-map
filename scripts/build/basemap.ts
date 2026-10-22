@@ -57,6 +57,7 @@ import {
   type Dash10Feature,
   type IslandEntry,
 } from '../lib/basemap';
+import { GAPS_DROPPED_FILE_NAME, droppedGapReport, formatGapReport } from './basemap-gap-report';
 import { loadBaselines } from '../lib/baselines';
 import type { BaselinesFile } from '../lib/baselines';
 import { isMain } from '../lib/cli';
@@ -601,6 +602,7 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
   const assignedArea = new Map<string, number>();
   let droppedCount = 0;
   let droppedArea = 0;
+  const dropped: Feature[] = [];
 
   const delaunay = await loadDelaunay();
   for (const part of parts) {
@@ -618,6 +620,11 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
     if (touched.length === 0) {
       droppedCount += 1;
       droppedArea += partArea;
+      dropped.push({
+        type: 'Feature',
+        properties: { area_km2: partArea / 1e6, reason: 'no-neighbour' },
+        geometry: part.geometry,
+      });
     } else if (touched.length === 1) {
       const list = piecesByAdm0.get(touched[0].adm0_a3) ?? [];
       list.push(part.geometry);
@@ -628,6 +635,11 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
       if (splits.length === 0) {
         droppedCount += 1;
         droppedArea += partArea;
+        dropped.push({
+          type: 'Feature',
+          properties: { area_km2: partArea / 1e6, reason: 'split-empty' },
+          geometry: part.geometry,
+        });
         continue;
       }
       for (const piece of splits) {
@@ -654,7 +666,14 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
   });
 
   writeGeoJson(join(tmp, 'neighbors-updated.geojson'), updated);
-  return { neighbours, gapParts: parts.length, droppedCount, droppedArea, assignedArea };
+  return {
+    neighbours,
+    gapParts: parts.length,
+    droppedCount,
+    droppedArea,
+    assignedArea,
+    dropped,
+  };
 }
 
 interface GapSummary {
@@ -663,6 +682,7 @@ interface GapSummary {
   droppedCount: number;
   droppedArea: number;
   assignedArea: Map<string, number>;
+  dropped: Feature[];
 }
 
 // --- step 6: borders -----------------------------------------------------------
@@ -898,6 +918,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     for (const layer of BASEMAP_LAYERS) {
       rmSync(join(buildDir, `${layer}.geojson`), { force: true });
     }
+    rmSync(join(buildDir, GAPS_DROPPED_FILE_NAME), { force: true });
     rmSync(join(coreDir, 'basemap.pmtiles'), { force: true });
     rmSync(join(coreDir, 'basemap.sources.json'), { force: true });
     rmSync(join(coreDir, 'SOURCES.json'), { force: true });
@@ -1017,6 +1038,10 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         `${(gapSummary.droppedArea / 1e6).toFixed(1)} km²）；` +
         `缝隙归属面积 ${assignedKm2}`,
     );
+    const droppedSorted = [...gapSummary.dropped].sort(
+      (a, b) => Number(featureProp(b, 'area_km2') ?? 0) - Number(featureProp(a, 'area_km2') ?? 0),
+    );
+    writeGeoJson(join(buildDir, GAPS_DROPPED_FILE_NAME), droppedSorted);
 
     // [6/11] 边界线（country 边界与邻国顶点重合的连续段）
     const borders = borderFeatures(
@@ -1141,6 +1166,26 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       console.log(`basemap ${layer}: ${count} 要素`);
     }
     console.log(`[basemap 11/11] core 包写入 ${relativeToRoot(pmtilesPath, root)}`);
+    const droppedFc = readFeatureCollection(join(buildDir, GAPS_DROPPED_FILE_NAME));
+    const gapTotals = droppedFc.features.reduce(
+      (sum, feature) => ({
+        count: sum.count + 1,
+        areaKm2: sum.areaKm2 + Number(featureProp(feature, 'area_km2') ?? 0),
+      }),
+      { count: 0, areaKm2: 0 },
+    );
+    console.log('[basemap 11/11] 丢弃缝隙碎片前 10（面积降序）');
+    console.log(
+      formatGapReport(
+        droppedGapReport(
+          droppedFc,
+          readFeatureCollection(join(buildDir, 'province.geojson')),
+          readFeatureCollection(join(buildDir, 'neighbor.geojson')),
+          readFeatureCollection(join(buildDir, 'coast.geojson')),
+        ),
+        gapTotals,
+      ),
+    );
   } finally {
     if (existsSync(tmpDir)) rmSync(tmpDir, { recursive: true, force: true });
   }
