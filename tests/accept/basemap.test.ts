@@ -135,6 +135,18 @@ describe('@m1 built basemap', () => {
     }
   });
 
+  it('@m1 preview validation only warns about the unreviewed dash10', async () => {
+    const input = await loadBuilt();
+    const issues = checkBasemap(input, { buildKind: 'preview' });
+    expect(
+      issues.filter((issue) => issue.level === 'error'),
+      issues.map((issue) => `${issue.file}:${issue.path} ${issue.message}`).join('\n'),
+    ).toEqual([]);
+    const warns = issues.filter((issue) => issue.level === 'warn');
+    expect(warns, warns.map((issue) => issue.message).join('\n')).toHaveLength(1);
+    expect(warns[0].message).toContain('preview 构建仅警告');
+  });
+
   it('@m1 fails the release build while dash10 is unreviewed', () => {
     const result = spawnSync('npx', ['tsx', 'scripts/build/index.ts', '--only=basemap'], {
       env: { ...process.env, BUILD_KIND: 'release' },

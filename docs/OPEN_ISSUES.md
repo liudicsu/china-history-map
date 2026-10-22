@@ -14,7 +14,7 @@
 
 ### BM-3 第 10 段断续线未绘制、未签核
 
-第 10 段断续线（台湾以东）：`data-src/basemap/dash10.geojson` 只有一个 `geometry: null` 的要素，`method: hand-drawn`、`reviewed: false`；几何须在 M-C C.1 对照标准地图样图（bzdt.ch.mnr.gov.cn）绘制并签核。`reviewed: false` 时 `BUILD_KIND=release` 的 `npm run data:build` 失败（有意为之）。
+第 10 段断续线（台湾以东）：`data-src/basemap/dash10.geojson` 只有一个 `geometry: null` 的要素，`method: hand-drawn`、`reviewed: false`；几何须在 M-C C.1 对照标准地图样图（bzdt.ch.mnr.gov.cn）绘制并签核。reviewed: false 时 BUILD_KIND=release（v* 标签）的 npm run data:build 与 data:validate 失败（有意为之）；BUILD_KIND=preview（preview-* 标签）只报 WARN、退出码 0；未设 BUILD_KIND 的普通/开发构建不检查此项。
 
 ### BM-4 国界线型未逐段核对
 

@@ -2,12 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { stringify } from 'yaml';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadBaselines, type BaselineGroup, type BaselinesFile } from '../../scripts/lib/baselines';
 import {
   assertDash10Releasable,
   buildKindFromEnv,
   DASH10_FILE,
+  dash10Gate,
   ISLANDS_FILE,
   islandRing,
   loadDash10,
@@ -321,14 +322,51 @@ describe('basemap lib', () => {
     expect(() => assertDash10Releasable(dash10Feature(true), 'release')).not.toThrow();
   });
 
-  it('@m1 assertDash10Releasable accepts an unreviewed preview build', () => {
-    expect(() => assertDash10Releasable(dash10Feature(false), 'preview')).not.toThrow();
+  it('@m1 dash10Gate classifies every buildKind × reviewed combination', () => {
+    const release = {
+      level: 'error' as const,
+      message: 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）',
+    };
+    const preview = {
+      level: 'warn' as const,
+      message:
+        'dash10.reviewed=false：preview 构建仅警告（第 10 段断续线未签核，v* release 构建会失败，DATA §1.3）',
+    };
+    expect(dash10Gate(dash10Feature(true), 'release')).toBeNull();
+    expect(dash10Gate(dash10Feature(true), 'preview')).toBeNull();
+    expect(dash10Gate(dash10Feature(true), 'dev')).toBeNull();
+    expect(dash10Gate(dash10Feature(false), 'dev')).toBeNull();
+    expect(dash10Gate(dash10Feature(false), 'release')).toEqual(release);
+    expect(dash10Gate(dash10Feature(false), 'preview')).toEqual(preview);
   });
 
-  it('@m1 buildKindFromEnv only treats BUILD_KIND=release as release', () => {
+  it('@m1 assertDash10Releasable warns (exit 0) on an unreviewed preview build', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(() => assertDash10Releasable(dash10Feature(false), 'preview')).not.toThrow();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('dash10.reviewed=false：preview 构建仅警告'),
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('@m1 assertDash10Releasable prints nothing about dash10 on a dev build', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(() => assertDash10Releasable(dash10Feature(false), 'dev')).not.toThrow();
+      expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('dash10'));
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('@m1 buildKindFromEnv maps BUILD_KIND to release/preview, else dev', () => {
     expect(buildKindFromEnv({ BUILD_KIND: 'release' })).toBe('release');
     expect(buildKindFromEnv({ BUILD_KIND: 'preview' })).toBe('preview');
-    expect(buildKindFromEnv({})).toBe('preview');
+    expect(buildKindFromEnv({})).toBe('dev');
+    expect(buildKindFromEnv({ BUILD_KIND: 'production' })).toBe('dev');
   });
 
   it('@m1 the real islands produce all four baseline rings', () => {
