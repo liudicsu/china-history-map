@@ -36,8 +36,7 @@
     "commit": "9469f09592ced973a3448cf66b6100b741b64c0d",
     "boundaryId": "CHN-ADM2-17275852",
     "attribution": [
-      "geoBoundaries (CC BY 4.0, Runfola et al. 2020)",
-      "原始数据：国家测绘地理信息局 1:400 万基础地理数据"
+      "geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据"
     ],
     "citation": "Runfola D, Anderson A, Baier H, Crittenden M, Dowker E, Fuhrig S, et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLoS ONE 15(4): e0231866. https://doi.org/10.1371/journal.pone.0231866",
     "archive": "data-src/basemap/upstream/geoboundaries-chn-adm2/ARCHIVE.json",
@@ -99,7 +98,7 @@
     "url": "https://www.mfa.gov.cn/ziliao_674904/tytj_674911/tyfg_674913/200904/t20090409_9866755.shtml",
     "kind": "primary",
     "locator": "data-src/basemap/baselines.yaml",
-    "note": "中华人民共和国政府领海基线声明（1996、2012、2024），逐点转录见 data-src/basemap/baselines.yaml；政府声明按《著作权法》第五条不受著作权保护，许可记为 PD（待负责人确认）"
+    "note": "中华人民共和国政府领海基线声明（政府声明）：本项目只取声明原文中的基点名称、序号与经纬度（事实与名录），不使用、不复制任何地图图像。逐点转录见 data-src/basemap/baselines.yaml（1996、2012、2024 声明）；政府声明按《著作权法》第五条不受著作权保护，许可记为 PD（负责人已确认，2026-10-23）"
   },
   "fujian-mzt-xzqh-2025": {
     "license": "PD",
@@ -107,6 +106,6 @@
     "kind": "primary",
     "locator": "福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527",
     "retrieved": "2026-10-23",
-    "note": "金门县属福建省泉州市的依据（底图省级归属 TW-KIN → CN-FJ）；行政规范性文件按《著作权法》第五条不受著作权保护，许可记为 PD（待负责人确认）"
+    "note": "福建省民政厅公布的行政区划名录文本：本项目只取名录原文中的行政区划名称与代码（金门县 350527 属泉州市，事实与名录），不使用、不复制任何地图图像。用作底图省级归属 TW-KIN → CN-FJ 的依据；行政规范性文件按《著作权法》第五条不受著作权保护，许可记为 PD（负责人已确认，2026-10-23）"
   }
 }

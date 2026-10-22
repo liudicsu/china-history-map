@@ -246,3 +246,15 @@ export function buildKindFromEnv(env: NodeJS.ProcessEnv = process.env): BuildKin
   if (env.BUILD_KIND === 'preview') return 'preview';
   return 'dev';
 }
+
+/** PD scope note for prc-baselines (exact text from lead decision). */
+export const PRC_BASELINES_NOTE =
+  '中华人民共和国政府领海基线声明（政府声明）：本项目只取声明原文中的基点名称、序号与经纬度（事实与名录），不使用、不复制任何地图图像。';
+
+/** PD scope note for fujian-mzt-xzqh-2025 (exact text from lead decision). */
+export const FUJIAN_XZQH_NOTE =
+  '福建省民政厅公布的行政区划名录文本：本项目只取名录原文中的行政区划名称与代码（金门县 350527 属泉州市，事实与名录），不使用、不复制任何地图图像。';
+
+/** Exact geoBoundaries attribution line (single line, verbatim from lead decision). */
+export const GEOBOUNDARIES_ATTRIBUTION =
+  'geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据';

@@ -49,6 +49,8 @@ import {
   CLIP_BBOX,
   NEIGHBOR_EXCLUDED_ADM0,
   PROVINCE_COUNT,
+  PRC_BASELINES_NOTE,
+  FUJIAN_XZQH_NOTE,
   assertDash10Releasable,
   buildKindFromEnv,
   islandRing,
@@ -1134,8 +1136,12 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         license: 'PD',
         kind: 'primary',
         locator: 'data-src/basemap/baselines.yaml',
+        note: PRC_BASELINES_NOTE,
       },
-      FUJIAN_TW_KIN_SOURCE,
+      {
+        ...FUJIAN_TW_KIN_SOURCE,
+        note: FUJIAN_XZQH_NOTE,
+      },
     ];
     const record = {
       file: 'core/basemap.pmtiles',
