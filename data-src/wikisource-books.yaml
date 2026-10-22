@@ -283,9 +283,147 @@
 - title: 续资治通鉴
   wikisourceTitle: 續資治通鑑
   pages:
+    - name: 卷001
+      wikisourceTitle: 續資治通鑑/卷001
+      revid: 8750223
+    - name: 卷005
+      wikisourceTitle: 續資治通鑑/卷005
+      revid: 2271037
+    - name: 卷009
+      wikisourceTitle: 續資治通鑑/卷009
+      revid: 2606561
+    - name: 卷013
+      wikisourceTitle: 續資治通鑑/卷013
+      revid: 2601957
+    - name: 卷017
+      wikisourceTitle: 續資治通鑑/卷017
+      revid: 2611601
+    - name: 卷021
+      wikisourceTitle: 續資治通鑑/卷021
+      revid: 2261201
+    - name: 卷025
+      wikisourceTitle: 續資治通鑑/卷025
+      revid: 1328373
+    - name: 卷029
+      wikisourceTitle: 續資治通鑑/卷029
+      revid: 2626339
+    - name: 卷033
+      wikisourceTitle: 續資治通鑑/卷033
+      revid: 2271049
+    - name: 卷037
+      wikisourceTitle: 續資治通鑑/卷037
+      revid: 2611801
+    - name: 卷041
+      wikisourceTitle: 續資治通鑑/卷041
+      revid: 2267613
+    - name: 卷045
+      wikisourceTitle: 續資治通鑑/卷045
+      revid: 2612682
+    - name: 卷049
+      wikisourceTitle: 續資治通鑑/卷049
+      revid: 2268739
+    - name: 卷053
+      wikisourceTitle: 續資治通鑑/卷053
+      revid: 2311105
+    - name: 卷057
+      wikisourceTitle: 續資治通鑑/卷057
+      revid: 2299550
+    - name: 卷061
+      wikisourceTitle: 續資治通鑑/卷061
+      revid: 2311112
+    - name: 卷065
+      wikisourceTitle: 續資治通鑑/卷065
+      revid: 2271141
+    - name: 卷069
+      wikisourceTitle: 續資治通鑑/卷069
+      revid: 2299555
+    - name: 卷073
+      wikisourceTitle: 續資治通鑑/卷073
+      revid: 2311113
+    - name: 卷077
+      wikisourceTitle: 續資治通鑑/卷077
+      revid: 2295393
+    - name: 卷081
+      wikisourceTitle: 續資治通鑑/卷081
+      revid: 2296207
+    - name: 卷085
+      wikisourceTitle: 續資治通鑑/卷085
+      revid: 2311114
+    - name: 卷089
+      wikisourceTitle: 續資治通鑑/卷089
+      revid: 2299127
+    - name: 卷093
+      wikisourceTitle: 續資治通鑑/卷093
+      revid: 2299408
     - name: 卷097
       wikisourceTitle: 續資治通鑑/卷097
       revid: 2309869
+    - name: 卷101
+      wikisourceTitle: 續資治通鑑/卷101
+      revid: 2300360
+    - name: 卷105
+      wikisourceTitle: 續資治通鑑/卷105
+      revid: 2305894
+    - name: 卷109
+      wikisourceTitle: 續資治通鑑/卷109
+      revid: 2311117
+    - name: 卷113
+      wikisourceTitle: 續資治通鑑/卷113
+      revid: 2607631
+    - name: 卷117
+      wikisourceTitle: 續資治通鑑/卷117
+      revid: 2307900
+    - name: 卷121
+      wikisourceTitle: 續資治通鑑/卷121
+      revid: 2309441
+    - name: 卷125
+      wikisourceTitle: 續資治通鑑/卷125
+      revid: 2309858
+    - name: 卷129
+      wikisourceTitle: 續資治通鑑/卷129
+      revid: 2310657
+    - name: 卷133
+      wikisourceTitle: 續資治通鑑/卷133
+      revid: 2310817
+    - name: 卷137
+      wikisourceTitle: 續資治通鑑/卷137
+      revid: 2311192
+    - name: 卷141
+      wikisourceTitle: 續資治通鑑/卷141
+      revid: 2312444
+    - name: 卷145
+      wikisourceTitle: 續資治通鑑/卷145
+      revid: 2313254
+    - name: 卷149
+      wikisourceTitle: 續資治通鑑/卷149
+      revid: 2314425
+    - name: 卷153
+      wikisourceTitle: 續資治通鑑/卷153
+      revid: 2315990
+    - name: 卷157
+      wikisourceTitle: 續資治通鑑/卷157
+      revid: 2316394
+    - name: 卷161
+      wikisourceTitle: 續資治通鑑/卷161
+      revid: 2318637
+    - name: 卷165
+      wikisourceTitle: 續資治通鑑/卷165
+      revid: 2324262
+    - name: 卷169
+      wikisourceTitle: 續資治通鑑/卷169
+      revid: 2324257
+    - name: 卷173
+      wikisourceTitle: 續資治通鑑/卷173
+      revid: 2327411
+    - name: 卷177
+      wikisourceTitle: 續資治通鑑/卷177
+      revid: 2603107
+    - name: 卷181
+      wikisourceTitle: 續資治通鑑/卷181
+      revid: 2329823
+    - name: 卷184
+      wikisourceTitle: 續資治通鑑/卷184
+      revid: 2330966
 
 - title: 明季北略
   wikisourceTitle: 明季北略

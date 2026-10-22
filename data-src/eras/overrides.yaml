@@ -442,6 +442,12 @@ overrides:
         locator: 中华人民共和国中央人民政府公告·全文
         textBasis: wikisource@2573561
         quote: 中華人民共和國中央人民政府委員會於本日在首都就職
+      - id: cppcc-1949-renmin-ribao-0928
+        locator: http://www.cppcc.gov.cn/2011/09/21/ARTI1316572513289861.shtml
+        accessed: 2026-10-23
+      - id: cppcc-1949-dashiji
+        locator: http://www.cppcc.gov.cn/zxww/2017/12/25/ARTI1514166497981494.shtml
+        accessed: 2026-10-23
     era:
       slug: minguo
       regimeId: regime:ddbc-93
