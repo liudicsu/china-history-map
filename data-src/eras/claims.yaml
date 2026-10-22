@@ -389,6 +389,20 @@ eraYears:
             kind: primary
             locator: { book: 宋史, page: 卷018, textBasis: wikisource@7908324 }
             quote: 夏四月乙巳朔
+  - target: { ddbcEraId: 558, yearNo: 1 }
+    claims:
+      - id: era-ddbc-558-1-start-jinshi-zhuishu
+        field: start
+        value: 正月朔丙申（1209-02-07）起即书大安元年（追书）
+        school: cn-mainstream
+        method: recorded
+        note: '《金史·卫绍王纪》以「大安元年正月辛丑」（1209-02-12）起书，整个正月归大安元年；而同卷记改元在正月「壬戌，改元，大赦」（1209-03-05，正月二十七日），辛丑在改元之前，属史书追书。本表按日分界：正月朔（陈垣《二十史朔闰表》第144頁，丙申 1209-02-07）至壬戌前一日称泰和九年，壬戌起称大安元年（lead 决定 2）。'
+        sources:
+          - id: jinshi-1975
+            license: PD
+            kind: primary
+            locator: { book: 金史, page: 卷13, textBasis: wikisource@2432650 }
+            quote: 大安元年正月辛丑
   - target: { ddbcEraId: 595, yearNo: 9 }
     claims:
       - id: era-ddbc-595-9-label-songshi
