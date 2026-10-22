@@ -9,7 +9,7 @@
 
 declarations:
   - id: prc-1996-baselines
-    title: "中华人民共和国政府关于中华人民共和国领海基线的声明"
+    title: '中华人民共和国政府关于中华人民共和国领海基线的声明'
     date: 1996-05-15
     url: https://www.mfa.gov.cn/ziliao_674904/tytj_674911/tyfg_674913/200904/t20090409_9866755.shtml
     retrieved: 2026-10-22
@@ -20,644 +20,644 @@ declarations:
       sha256: ed314b8586b8f5d4d6a62901d4c542ce9ef88aacc6d38a9211ab86a6536f545c
       text: data-src/basemap/declarations/prc-1996-baselines.un.txt
       pdf: data-src/basemap/declarations/prc-1996-baselines.un.pdf
-      method: "pdftotext -layout 提取文字层"
+      method: 'pdftotext -layout 提取文字层'
       result: 77/77 点度分一致
     groups:
       - id: mainland
-        name: "大陆领海的部分基线"
+        name: '大陆领海的部分基线'
         pointCount: 49
         closed: false
-        notes: "原文为开放折线，不闭合"
+        notes: '原文为开放折线，不闭合'
         points:
           - seq: 1
-            name: "山东高角（1）"
-            nameUn: "Shandonggaojiao (1)"
-            latDM: "北纬37°24.0′"
-            lonDM: "东经122°42.3′"
+            name: '山东高角（1）'
+            nameUn: 'Shandonggaojiao (1)'
+            latDM: '北纬37°24.0′'
+            lonDM: '东经122°42.3′'
             lat: 37.4
             lon: 122.705
-            raw: "1．山东高角（1） 北纬37°24．0’ 东经122°42．3’"
+            raw: '1．山东高角（1） 北纬37°24．0’ 东经122°42．3’'
           - seq: 2
-            name: "山东高角（2）"
-            nameUn: "Shandonggaojiao (2)"
-            latDM: "北纬37°23.7′"
-            lonDM: "东经122°42.3′"
+            name: '山东高角（2）'
+            nameUn: 'Shandonggaojiao (2)'
+            latDM: '北纬37°23.7′'
+            lonDM: '东经122°42.3′'
             lat: 37.395
             lon: 122.705
-            raw: "2．山东高角（2） 北纬37°23．7’ 东经122°42．3’"
+            raw: '2．山东高角（2） 北纬37°23．7’ 东经122°42．3’'
           - seq: 3
-            name: "（1）"
-            nameUn: "Moyedao (1)"
-            latDM: "北纬36°57.8′"
-            lonDM: "东经122°34.2′"
+            name: '（1）'
+            nameUn: 'Moyedao (1)'
+            latDM: '北纬36°57.8′'
+            lonDM: '东经122°34.2′'
             lat: 36.963333
             lon: 122.57
-            raw: "（1） 北纬36°57．8’ 东经122°34．2’"
-            note: "外交部页面此行缺序号与中文点名（疑为生僻字丢失）；中文名不凭记忆补录，以联合国交存文本的拼音名 nameUn 为准"
+            raw: '（1） 北纬36°57．8’ 东经122°34．2’'
+            note: '外交部页面此行缺序号与中文点名（疑为生僻字丢失）；中文名不凭记忆补录，以联合国交存文本的拼音名 nameUn 为准'
           - seq: 4
-            name: "（2）"
-            nameUn: "Moyedao (2)"
-            latDM: "北纬36°55.1′"
-            lonDM: "东经122°32.7′"
+            name: '（2）'
+            nameUn: 'Moyedao (2)'
+            latDM: '北纬36°55.1′'
+            lonDM: '东经122°32.7′'
             lat: 36.918333
             lon: 122.545
-            raw: "（2） 北纬36°55．1’ 东经122°32．7’"
-            note: "外交部页面此行缺序号与中文点名（疑为生僻字丢失）；中文名不凭记忆补录，以联合国交存文本的拼音名 nameUn 为准"
+            raw: '（2） 北纬36°55．1’ 东经122°32．7’'
+            note: '外交部页面此行缺序号与中文点名（疑为生僻字丢失）；中文名不凭记忆补录，以联合国交存文本的拼音名 nameUn 为准'
           - seq: 5
-            name: "（3）"
-            nameUn: "Moyedao (3)"
-            latDM: "北纬36°53.7′"
-            lonDM: "东经122°31.1′"
+            name: '（3）'
+            nameUn: 'Moyedao (3)'
+            latDM: '北纬36°53.7′'
+            lonDM: '东经122°31.1′'
             lat: 36.895
             lon: 122.518333
-            raw: "（3） 北纬36°53．7’ 东经122°31．1’"
-            note: "外交部页面此行缺序号与中文点名（疑为生僻字丢失）；中文名不凭记忆补录，以联合国交存文本的拼音名 nameUn 为准"
+            raw: '（3） 北纬36°53．7’ 东经122°31．1’'
+            note: '外交部页面此行缺序号与中文点名（疑为生僻字丢失）；中文名不凭记忆补录，以联合国交存文本的拼音名 nameUn 为准'
           - seq: 6
-            name: "苏山岛"
-            nameUn: "Sushandao"
-            latDM: "北纬36°44.8′"
-            lonDM: "东经122°15.8′"
+            name: '苏山岛'
+            nameUn: 'Sushandao'
+            latDM: '北纬36°44.8′'
+            lonDM: '东经122°15.8′'
             lat: 36.746667
             lon: 122.263333
-            raw: "6．苏山岛 北纬36°44．8’ 东经122°15．8’"
+            raw: '6．苏山岛 北纬36°44．8’ 东经122°15．8’'
           - seq: 7
-            name: "朝连岛"
-            nameUn: "Chaoliandao"
-            latDM: "北纬35°53.6′"
-            lonDM: "东经120°53.1′"
+            name: '朝连岛'
+            nameUn: 'Chaoliandao'
+            latDM: '北纬35°53.6′'
+            lonDM: '东经120°53.1′'
             lat: 35.893333
             lon: 120.885
-            raw: "7．朝连岛 北纬35°53．6’ 东经120°53．1’"
+            raw: '7．朝连岛 北纬35°53．6’ 东经120°53．1’'
           - seq: 8
-            name: "达山岛"
-            nameUn: "Dashandao"
-            latDM: "北纬35°00.2′"
-            lonDM: "东经119°54.2′"
+            name: '达山岛'
+            nameUn: 'Dashandao'
+            latDM: '北纬35°00.2′'
+            lonDM: '东经119°54.2′'
             lat: 35.003333
             lon: 119.903333
-            raw: "8．达山岛 北纬35°00．2’ 东经119°54．2’"
+            raw: '8．达山岛 北纬35°00．2’ 东经119°54．2’'
           - seq: 9
-            name: "麻菜珩"
-            nameUn: "Macaiheng"
-            latDM: "北纬33°21.8′"
-            lonDM: "东经121°20.8′"
+            name: '麻菜珩'
+            nameUn: 'Macaiheng'
+            latDM: '北纬33°21.8′'
+            lonDM: '东经121°20.8′'
             lat: 33.363333
             lon: 121.346667
-            raw: "9．麻菜珩 北纬33°21．8’ 东经121°20．8’"
+            raw: '9．麻菜珩 北纬33°21．8’ 东经121°20．8’'
           - seq: 10
-            name: "外磕脚"
-            nameUn: "Waikejiao"
-            latDM: "北纬33°00.9′"
-            lonDM: "东经121°38.4′"
+            name: '外磕脚'
+            nameUn: 'Waikejiao'
+            latDM: '北纬33°00.9′'
+            lonDM: '东经121°38.4′'
             lat: 33.015
             lon: 121.64
-            raw: "10．外磕脚 北纬33°00．9’ 东经121°38．4’"
+            raw: '10．外磕脚 北纬33°00．9’ 东经121°38．4’'
           - seq: 11
-            name: "佘山岛"
-            nameUn: "Sheshandao"
-            latDM: "北纬31°25.3′"
-            lonDM: "东经122°14.6′"
+            name: '佘山岛'
+            nameUn: 'Sheshandao'
+            latDM: '北纬31°25.3′'
+            lonDM: '东经122°14.6′'
             lat: 31.421667
             lon: 122.243333
-            raw: "11．佘山岛 北纬31°25．3’ 东经122°14．6’"
+            raw: '11．佘山岛 北纬31°25．3’ 东经122°14．6’'
           - seq: 12
-            name: "海礁"
-            nameUn: "Haijiao"
-            latDM: "北纬30°44.1′"
-            lonDM: "东经123°09.4′"
+            name: '海礁'
+            nameUn: 'Haijiao'
+            latDM: '北纬30°44.1′'
+            lonDM: '东经123°09.4′'
             lat: 30.735
             lon: 123.156667
-            raw: "12．海礁 北纬30°44．1’ 东经123°09．4’"
+            raw: '12．海礁 北纬30°44．1’ 东经123°09．4’'
           - seq: 13
-            name: "东南礁"
-            nameUn: "Dongnanjiao"
-            latDM: "北纬30°43.5′"
-            lonDM: "东经123°09.7′"
+            name: '东南礁'
+            nameUn: 'Dongnanjiao'
+            latDM: '北纬30°43.5′'
+            lonDM: '东经123°09.7′'
             lat: 30.725
             lon: 123.161667
-            raw: "13．东南礁 北纬30°43．5’ 东经123°09．7’"
+            raw: '13．东南礁 北纬30°43．5’ 东经123°09．7’'
           - seq: 14
-            name: "两兄弟屿"
-            nameUn: "Liangxiongdiyu"
-            latDM: "北纬30°10.1′"
-            lonDM: "东经122°56.7′"
+            name: '两兄弟屿'
+            nameUn: 'Liangxiongdiyu'
+            latDM: '北纬30°10.1′'
+            lonDM: '东经122°56.7′'
             lat: 30.168333
             lon: 122.945
-            raw: "14．两兄弟屿 北纬30°10．1’ 东经122°56．7’"
+            raw: '14．两兄弟屿 北纬30°10．1’ 东经122°56．7’'
           - seq: 15
-            name: "渔山列岛"
-            nameUn: "Yushanliedao"
-            latDM: "北纬28°53.3′"
-            lonDM: "东经122°16.5′"
+            name: '渔山列岛'
+            nameUn: 'Yushanliedao'
+            latDM: '北纬28°53.3′'
+            lonDM: '东经122°16.5′'
             lat: 28.888333
             lon: 122.275
-            raw: "15．渔山列岛 北纬28°53．3’ 东经122°16．5’"
+            raw: '15．渔山列岛 北纬28°53．3’ 东经122°16．5’'
           - seq: 16
-            name: "台州列岛（1）"
-            nameUn: "Taizhouliedao (1)"
-            latDM: "北纬28°23.9′"
-            lonDM: "东经121°55.0′"
+            name: '台州列岛（1）'
+            nameUn: 'Taizhouliedao (1)'
+            latDM: '北纬28°23.9′'
+            lonDM: '东经121°55.0′'
             lat: 28.398333
             lon: 121.916667
-            raw: "16．台州列岛（1） 北纬28°23．9’ 东经121°55．0’"
+            raw: '16．台州列岛（1） 北纬28°23．9’ 东经121°55．0’'
           - seq: 17
-            name: "台州列岛（2）"
-            nameUn: "Taizhouliedao (2)"
-            latDM: "北纬28°23.5′"
-            lonDM: "东经121°54.7′"
+            name: '台州列岛（2）'
+            nameUn: 'Taizhouliedao (2)'
+            latDM: '北纬28°23.5′'
+            lonDM: '东经121°54.7′'
             lat: 28.391667
             lon: 121.911667
-            raw: "17．台州列岛（2） 北纬28°23．5’ 东经121°54．7’"
+            raw: '17．台州列岛（2） 北纬28°23．5’ 东经121°54．7’'
           - seq: 18
-            name: "稻挑山"
-            nameUn: "Daotiaoshan"
-            latDM: "北纬27°27.9′"
-            lonDM: "东经121°07.8′"
+            name: '稻挑山'
+            nameUn: 'Daotiaoshan'
+            latDM: '北纬27°27.9′'
+            lonDM: '东经121°07.8′'
             lat: 27.465
             lon: 121.13
-            raw: "18．稻挑山 北纬27°27．9’ 东经121°07．8’"
+            raw: '18．稻挑山 北纬27°27．9’ 东经121°07．8’'
           - seq: 19
-            name: "东引岛"
-            nameUn: "Dongyindao"
-            latDM: "北纬26°22.6′"
-            lonDM: "东经120°30.4′"
+            name: '东引岛'
+            nameUn: 'Dongyindao'
+            latDM: '北纬26°22.6′'
+            lonDM: '东经120°30.4′'
             lat: 26.376667
             lon: 120.506667
-            raw: "19．东引岛 北纬26°22．6’ 东经120°30．4’"
+            raw: '19．东引岛 北纬26°22．6’ 东经120°30．4’'
           - seq: 20
-            name: "东沙岛"
-            nameUn: "Dongshadao"
-            latDM: "北纬26°09.4′"
-            lonDM: "东经120°24.3′"
+            name: '东沙岛'
+            nameUn: 'Dongshadao'
+            latDM: '北纬26°09.4′'
+            lonDM: '东经120°24.3′'
             lat: 26.156667
             lon: 120.405
-            raw: "20．东沙岛 北纬26°09．4’ 东经120°24．3’"
+            raw: '20．东沙岛 北纬26°09．4’ 东经120°24．3’'
           - seq: 21
-            name: "牛山岛"
-            nameUn: "Niushandao"
-            latDM: "北纬25°25.8′"
-            lonDM: "东经119°56.3′"
+            name: '牛山岛'
+            nameUn: 'Niushandao'
+            latDM: '北纬25°25.8′'
+            lonDM: '东经119°56.3′'
             lat: 25.43
             lon: 119.938333
-            raw: "21．牛山岛 北纬25°25．8’ 东经119°56．3’"
+            raw: '21．牛山岛 北纬25°25．8’ 东经119°56．3’'
           - seq: 22
-            name: "乌丘屿"
-            nameUn: "Wuqiuyu"
-            latDM: "北纬24°58.6′"
-            lonDM: "东经119°28.7′"
+            name: '乌丘屿'
+            nameUn: 'Wuqiuyu'
+            latDM: '北纬24°58.6′'
+            lonDM: '东经119°28.7′'
             lat: 24.976667
             lon: 119.478333
-            raw: "22．乌丘屿 北纬24°58．6’ 东经119°28．7’"
+            raw: '22．乌丘屿 北纬24°58．6’ 东经119°28．7’'
           - seq: 23
-            name: "东碇岛"
-            nameUn: "Dongdingdao"
-            latDM: "北纬24°09.7′"
-            lonDM: "东经118°14.2′"
+            name: '东碇岛'
+            nameUn: 'Dongdingdao'
+            latDM: '北纬24°09.7′'
+            lonDM: '东经118°14.2′'
             lat: 24.161667
             lon: 118.236667
-            raw: "23．东碇岛 北纬24°09．7’ 东经118°14．2’"
+            raw: '23．东碇岛 北纬24°09．7’ 东经118°14．2’'
           - seq: 24
-            name: "大柑山"
-            nameUn: "Daganshan"
-            latDM: "北纬23°31.9′"
-            lonDM: "东经117°41.3′"
+            name: '大柑山'
+            nameUn: 'Daganshan'
+            latDM: '北纬23°31.9′'
+            lonDM: '东经117°41.3′'
             lat: 23.531667
             lon: 117.688333
-            raw: "24．大柑山 北纬23°31．9’ 东经117°41．3’"
+            raw: '24．大柑山 北纬23°31．9’ 东经117°41．3’'
           - seq: 25
-            name: "南澎列岛（1）"
-            nameUn: "Nanpengliedao (1)"
-            latDM: "北纬23°12.9′"
-            lonDM: "东经117°14.9′"
+            name: '南澎列岛（1）'
+            nameUn: 'Nanpengliedao (1)'
+            latDM: '北纬23°12.9′'
+            lonDM: '东经117°14.9′'
             lat: 23.215
             lon: 117.248333
-            raw: "25．南澎列岛（1） 北纬23°12．9’ 东经117°14．9’"
+            raw: '25．南澎列岛（1） 北纬23°12．9’ 东经117°14．9’'
           - seq: 26
-            name: "南澎列岛（2）"
-            nameUn: "Nanpengliedao (2)"
-            latDM: "北纬23°12.3′"
-            lonDM: "东经117°13.9′"
+            name: '南澎列岛（2）'
+            nameUn: 'Nanpengliedao (2)'
+            latDM: '北纬23°12.3′'
+            lonDM: '东经117°13.9′'
             lat: 23.205
             lon: 117.231667
-            raw: "26．南澎列岛（2） 北纬23°12．3’ 东经117°13．9’"
+            raw: '26．南澎列岛（2） 北纬23°12．3’ 东经117°13．9’'
           - seq: 27
-            name: "石碑山角"
-            nameUn: "Shibeishanjiao"
-            latDM: "北纬22°56.1′"
-            lonDM: "东经116°29.7′"
+            name: '石碑山角'
+            nameUn: 'Shibeishanjiao'
+            latDM: '北纬22°56.1′'
+            lonDM: '东经116°29.7′'
             lat: 22.935
             lon: 116.495
-            raw: "27．石碑山角 北纬22°56．1’ 东经116°29．7’"
+            raw: '27．石碑山角 北纬22°56．1’ 东经116°29．7’'
           - seq: 28
-            name: "针头岩"
-            nameUn: "Zhentouyan"
-            latDM: "北纬22°18.9′"
-            lonDM: "东经115°07.5′"
+            name: '针头岩'
+            nameUn: 'Zhentouyan'
+            latDM: '北纬22°18.9′'
+            lonDM: '东经115°07.5′'
             lat: 22.315
             lon: 115.125
-            raw: "28．针头岩 北纬22°18．9’ 东经115°07．5’"
+            raw: '28．针头岩 北纬22°18．9’ 东经115°07．5’'
           - seq: 29
-            name: "佳蓬列岛"
-            nameUn: "Jiapengliedao"
-            latDM: "北纬21°48.5′"
-            lonDM: "东经113°58.0′"
+            name: '佳蓬列岛'
+            nameUn: 'Jiapengliedao'
+            latDM: '北纬21°48.5′'
+            lonDM: '东经113°58.0′'
             lat: 21.808333
             lon: 113.966667
-            raw: "29．佳蓬列岛 北纬21°48．5’ 东经113°58．0’"
+            raw: '29．佳蓬列岛 北纬21°48．5’ 东经113°58．0’'
           - seq: 30
-            name: "围夹岛"
-            nameUn: "Weijiadao"
-            latDM: "北纬21°34.1′"
-            lonDM: "东经112°47.9′"
+            name: '围夹岛'
+            nameUn: 'Weijiadao'
+            latDM: '北纬21°34.1′'
+            lonDM: '东经112°47.9′'
             lat: 21.568333
             lon: 112.798333
-            raw: "30．围夹岛 北纬21°34．1’ 东经112°47．9’"
+            raw: '30．围夹岛 北纬21°34．1’ 东经112°47．9’'
           - seq: 31
-            name: "大帆石"
-            nameUn: "Dafanshi"
-            latDM: "北纬21°27.7′"
-            lonDM: "东经112°21.5′"
+            name: '大帆石'
+            nameUn: 'Dafanshi'
+            latDM: '北纬21°27.7′'
+            lonDM: '东经112°21.5′'
             lat: 21.461667
             lon: 112.358333
-            raw: "31．大帆石 北纬21°27．7’ 东经112°21．5’"
+            raw: '31．大帆石 北纬21°27．7’ 东经112°21．5’'
           - seq: 32
-            name: "七洲列岛"
-            nameUn: "Qizhouliedao"
-            latDM: "北纬19°58.5′"
-            lonDM: "东经111°16.4′"
+            name: '七洲列岛'
+            nameUn: 'Qizhouliedao'
+            latDM: '北纬19°58.5′'
+            lonDM: '东经111°16.4′'
             lat: 19.975
             lon: 111.273333
-            raw: "32．七洲列岛 北纬19°58．5’ 东经111°16．4’"
+            raw: '32．七洲列岛 北纬19°58．5’ 东经111°16．4’'
           - seq: 33
-            name: "双帆"
-            nameUn: "Shuangfan"
-            latDM: "北纬19°53.0′"
-            lonDM: "东经111°12.8′"
+            name: '双帆'
+            nameUn: 'Shuangfan'
+            latDM: '北纬19°53.0′'
+            lonDM: '东经111°12.8′'
             lat: 19.883333
             lon: 111.213333
-            raw: "33．双帆 北纬19°53．0’ 东经111°12．8’"
+            raw: '33．双帆 北纬19°53．0’ 东经111°12．8’'
           - seq: 34
-            name: "大洲岛（1）"
-            nameUn: "Dazhoudao (1)"
-            latDM: "北纬18°39.7′"
-            lonDM: "东经110°29.6′"
+            name: '大洲岛（1）'
+            nameUn: 'Dazhoudao (1)'
+            latDM: '北纬18°39.7′'
+            lonDM: '东经110°29.6′'
             lat: 18.661667
             lon: 110.493333
-            raw: "34．大洲岛（1） 北纬18°39．7’ 东经110°29．6’"
+            raw: '34．大洲岛（1） 北纬18°39．7’ 东经110°29．6’'
           - seq: 35
-            name: "大洲岛（2）"
-            nameUn: "Dazhoudao (2)"
-            latDM: "北纬18°39.4′"
-            lonDM: "东经110°29.1′"
+            name: '大洲岛（2）'
+            nameUn: 'Dazhoudao (2)'
+            latDM: '北纬18°39.4′'
+            lonDM: '东经110°29.1′'
             lat: 18.656667
             lon: 110.485
-            raw: "35．大洲岛（2） 北纬18°39．4’ 东经110°29．1’"
+            raw: '35．大洲岛（2） 北纬18°39．4’ 东经110°29．1’'
           - seq: 36
-            name: "双帆石"
-            nameUn: "Shuangfanshi"
-            latDM: "北纬18°26.1′"
-            lonDM: "东经110°08.4′"
+            name: '双帆石'
+            nameUn: 'Shuangfanshi'
+            latDM: '北纬18°26.1′'
+            lonDM: '东经110°08.4′'
             lat: 18.435
             lon: 110.14
-            raw: "36．双帆石 北纬18°26．1’ 东经110°08．4’"
+            raw: '36．双帆石 北纬18°26．1’ 东经110°08．4’'
           - seq: 37
-            name: "陵水角"
-            nameUn: "Lingshuijiao"
-            latDM: "北纬18°23.0′"
-            lonDM: "东经110°03.0′"
+            name: '陵水角'
+            nameUn: 'Lingshuijiao'
+            latDM: '北纬18°23.0′'
+            lonDM: '东经110°03.0′'
             lat: 18.383333
             lon: 110.05
-            raw: "37．陵水角 北纬18°23．0’ 东经110°03．0’"
+            raw: '37．陵水角 北纬18°23．0’ 东经110°03．0’'
           - seq: 38
-            name: "东洲（1）"
-            nameUn: "Dongzhou (1)"
-            latDM: "北纬18°11.0′"
-            lonDM: "东经109°42.1′"
+            name: '东洲（1）'
+            nameUn: 'Dongzhou (1)'
+            latDM: '北纬18°11.0′'
+            lonDM: '东经109°42.1′'
             lat: 18.183333
             lon: 109.701667
-            raw: "38．东洲（1） 北纬18°11．0’ 东经109°42．1’"
+            raw: '38．东洲（1） 北纬18°11．0’ 东经109°42．1’'
           - seq: 39
-            name: "东洲（2）"
-            nameUn: "Dongzhou (2)"
-            latDM: "北纬18°11.0′"
-            lonDM: "东经109°41.8′"
+            name: '东洲（2）'
+            nameUn: 'Dongzhou (2)'
+            latDM: '北纬18°11.0′'
+            lonDM: '东经109°41.8′'
             lat: 18.183333
             lon: 109.696667
-            raw: "39．东洲（2） 北纬18°11．0’ 东经109°41．8’"
+            raw: '39．东洲（2） 北纬18°11．0’ 东经109°41．8’'
           - seq: 40
-            name: "锦母角"
-            nameUn: "Jinmujiao"
-            latDM: "北纬18°09.5′"
-            lonDM: "东经109°34.4′"
+            name: '锦母角'
+            nameUn: 'Jinmujiao'
+            latDM: '北纬18°09.5′'
+            lonDM: '东经109°34.4′'
             lat: 18.158333
             lon: 109.573333
-            raw: "40．锦母角 北纬18°09．5’ 东经109°34．4’"
+            raw: '40．锦母角 北纬18°09．5’ 东经109°34．4’'
           - seq: 41
-            name: "深石礁"
-            nameUn: "Shenshijiao"
-            latDM: "北纬18°14.6′"
-            lonDM: "东经109°07.6′"
+            name: '深石礁'
+            nameUn: 'Shenshijiao'
+            latDM: '北纬18°14.6′'
+            lonDM: '东经109°07.6′'
             lat: 18.243333
             lon: 109.126667
-            raw: "41．深石礁 北纬18°14．6’ 东经109°07．6’"
+            raw: '41．深石礁 北纬18°14．6’ 东经109°07．6’'
           - seq: 42
-            name: "西鼓岛"
-            nameUn: "Xigudao"
-            latDM: "北纬18°19.3′"
-            lonDM: "东经108°57.1′"
+            name: '西鼓岛'
+            nameUn: 'Xigudao'
+            latDM: '北纬18°19.3′'
+            lonDM: '东经108°57.1′'
             lat: 18.321667
             lon: 108.951667
-            raw: "42．西鼓岛 北纬18°19．3’ 东经108°57．1’"
+            raw: '42．西鼓岛 北纬18°19．3’ 东经108°57．1’'
           - seq: 43
-            name: "莺歌嘴（1）"
-            nameUn: "Yinggezui (1)"
-            latDM: "北纬18°30.2′"
-            lonDM: "东经108°41.3′"
+            name: '莺歌嘴（1）'
+            nameUn: 'Yinggezui (1)'
+            latDM: '北纬18°30.2′'
+            lonDM: '东经108°41.3′'
             lat: 18.503333
             lon: 108.688333
-            raw: "43．莺歌嘴（1） 北纬18°30．2’ 东经108°41．3’"
+            raw: '43．莺歌嘴（1） 北纬18°30．2’ 东经108°41．3’'
           - seq: 44
-            name: "莺歌嘴（2）"
-            nameUn: "Yinggezui (2)"
-            latDM: "北纬18°30.4′"
-            lonDM: "东经108°41.1′"
+            name: '莺歌嘴（2）'
+            nameUn: 'Yinggezui (2)'
+            latDM: '北纬18°30.4′'
+            lonDM: '东经108°41.1′'
             lat: 18.506667
             lon: 108.685
-            raw: "44．莺歌嘴（2） 北纬18°30．4’ 东经108°41．1’"
+            raw: '44．莺歌嘴（2） 北纬18°30．4’ 东经108°41．1’'
           - seq: 45
-            name: "莺歌嘴（3）"
-            nameUn: "Yinggezui (3)"
-            latDM: "北纬18°31.0′"
-            lonDM: "东经108°40.6′"
+            name: '莺歌嘴（3）'
+            nameUn: 'Yinggezui (3)'
+            latDM: '北纬18°31.0′'
+            lonDM: '东经108°40.6′'
             lat: 18.516667
             lon: 108.676667
-            raw: "45．莺歌嘴（3） 北纬18°31．0’ 东经108°40．6’"
+            raw: '45．莺歌嘴（3） 北纬18°31．0’ 东经108°40．6’'
           - seq: 46
-            name: "莺歌嘴（4）"
-            nameUn: "Yinggezui (4)"
-            latDM: "北纬18°31.1′"
-            lonDM: "东经108°40.5′"
+            name: '莺歌嘴（4）'
+            nameUn: 'Yinggezui (4)'
+            latDM: '北纬18°31.1′'
+            lonDM: '东经108°40.5′'
             lat: 18.518333
             lon: 108.675
-            raw: "46．莺歌嘴（4） 北纬18°31．1’ 东经108°40．5’"
+            raw: '46．莺歌嘴（4） 北纬18°31．1’ 东经108°40．5’'
           - seq: 47
-            name: "感恩角"
+            name: '感恩角'
             nameUn: "Gan'enjiao"
-            latDM: "北纬18°50.5′"
-            lonDM: "东经108°37.3′"
+            latDM: '北纬18°50.5′'
+            lonDM: '东经108°37.3′'
             lat: 18.841667
             lon: 108.621667
-            raw: "47．感恩角 北纬18°50．5’ 东经108°37．3’"
+            raw: '47．感恩角 北纬18°50．5’ 东经108°37．3’'
           - seq: 48
-            name: "四更沙角"
-            nameUn: "Sigengshajiao"
-            latDM: "北纬19°11.6′"
-            lonDM: "东经108°36.0′"
+            name: '四更沙角'
+            nameUn: 'Sigengshajiao'
+            latDM: '北纬19°11.6′'
+            lonDM: '东经108°36.0′'
             lat: 19.193333
             lon: 108.6
-            raw: "48．四更沙角 北纬19°11．6’ 东经108°36．0’"
+            raw: '48．四更沙角 北纬19°11．6’ 东经108°36．0’'
           - seq: 49
-            name: "峻壁角"
-            nameUn: "Junbijiao"
-            latDM: "北纬19°21.1′"
-            lonDM: "东经108°38.6′"
+            name: '峻壁角'
+            nameUn: 'Junbijiao'
+            latDM: '北纬19°21.1′'
+            lonDM: '东经108°38.6′'
             lat: 19.351667
             lon: 108.643333
-            raw: "49．峻壁角 北纬19°21．1’ 东经108°38．6’"
+            raw: '49．峻壁角 北纬19°21．1’ 东经108°38．6’'
       - id: xisha
-        name: "西沙群岛领海基线"
+        name: '西沙群岛领海基线'
         pointCount: 28
         closed: true
-        notes: "原文末行回到 1．东岛（1），闭合"
+        notes: '原文末行回到 1．东岛（1），闭合'
         points:
           - seq: 1
-            name: "东岛（1）"
-            nameUn: "Dongdao (1)"
-            latDM: "北纬16°40.5′"
-            lonDM: "东经112°44.2′"
+            name: '东岛（1）'
+            nameUn: 'Dongdao (1)'
+            latDM: '北纬16°40.5′'
+            lonDM: '东经112°44.2′'
             lat: 16.675
             lon: 112.736667
-            raw: "1．东岛（1） 北纬16°40．5’ 东经112°44．2’"
+            raw: '1．东岛（1） 北纬16°40．5’ 东经112°44．2’'
           - seq: 2
-            name: "东岛（2）"
-            nameUn: "Dongdao (2)"
-            latDM: "北纬16°40.1′"
-            lonDM: "东经112°44.5′"
+            name: '东岛（2）'
+            nameUn: 'Dongdao (2)'
+            latDM: '北纬16°40.1′'
+            lonDM: '东经112°44.5′'
             lat: 16.668333
             lon: 112.741667
-            raw: "2．东岛（2） 北纬16°40．1’ 东经112°44．5’"
+            raw: '2．东岛（2） 北纬16°40．1’ 东经112°44．5’'
           - seq: 3
-            name: "东岛（3）"
-            nameUn: "Dongdao (3)"
-            latDM: "北纬16°39.8′"
-            lonDM: "东经112°44.7′"
+            name: '东岛（3）'
+            nameUn: 'Dongdao (3)'
+            latDM: '北纬16°39.8′'
+            lonDM: '东经112°44.7′'
             lat: 16.663333
             lon: 112.745
-            raw: "3．东岛（3） 北纬16°39．8’ 东经112°44．7’"
+            raw: '3．东岛（3） 北纬16°39．8’ 东经112°44．7’'
           - seq: 4
-            name: "浪花礁（1）"
-            nameUn: "Langhuajiao (1)"
-            latDM: "北纬16°04.4′"
-            lonDM: "东经112°35.8′"
+            name: '浪花礁（1）'
+            nameUn: 'Langhuajiao (1)'
+            latDM: '北纬16°04.4′'
+            lonDM: '东经112°35.8′'
             lat: 16.073333
             lon: 112.596667
-            raw: "4．浪花礁（1） 北纬16°04．4’ 东经112°35．8’"
+            raw: '4．浪花礁（1） 北纬16°04．4’ 东经112°35．8’'
           - seq: 5
-            name: "浪花礁（2）"
-            nameUn: "Langhuajiao (2)"
-            latDM: "北纬16°01.9′"
-            lonDM: "东经112°32.7′"
+            name: '浪花礁（2）'
+            nameUn: 'Langhuajiao (2)'
+            latDM: '北纬16°01.9′'
+            lonDM: '东经112°32.7′'
             lat: 16.031667
             lon: 112.545
-            raw: "5．浪花礁（2） 北纬16°01．9’ 东经112°32．7’"
+            raw: '5．浪花礁（2） 北纬16°01．9’ 东经112°32．7’'
           - seq: 6
-            name: "浪花礁（3）"
-            nameUn: "Langhuajiao (3)"
-            latDM: "北纬16°01.5′"
-            lonDM: "东经112°31.8′"
+            name: '浪花礁（3）'
+            nameUn: 'Langhuajiao (3)'
+            latDM: '北纬16°01.5′'
+            lonDM: '东经112°31.8′'
             lat: 16.025
             lon: 112.53
-            raw: "6．浪花礁（3） 北纬16。01．5’ 东经112°31．8’"
-            note: "原文度符号作“。”（排印错误），按“°”换算"
+            raw: '6．浪花礁（3） 北纬16。01．5’ 东经112°31．8’'
+            note: '原文度符号作“。”（排印错误），按“°”换算'
           - seq: 7
-            name: "浪花礁（4）"
-            nameUn: "Langhuajiao (4)"
-            latDM: "北纬16°01.0′"
-            lonDM: "东经112°29.8′"
+            name: '浪花礁（4）'
+            nameUn: 'Langhuajiao (4)'
+            latDM: '北纬16°01.0′'
+            lonDM: '东经112°29.8′'
             lat: 16.016667
             lon: 112.496667
-            raw: "7．浪花礁（4） 北纬16°01．0’ 东经112°29．8’"
+            raw: '7．浪花礁（4） 北纬16°01．0’ 东经112°29．8’'
           - seq: 8
-            name: "中建岛（1）"
-            nameUn: "Zhongjiandao (1)"
-            latDM: "北纬15°46.5′"
-            lonDM: "东经111°12.6′"
+            name: '中建岛（1）'
+            nameUn: 'Zhongjiandao (1)'
+            latDM: '北纬15°46.5′'
+            lonDM: '东经111°12.6′'
             lat: 15.775
             lon: 111.21
-            raw: "8．中建岛（1） 北纬15°46．5’ 东经111°12．6’"
+            raw: '8．中建岛（1） 北纬15°46．5’ 东经111°12．6’'
           - seq: 9
-            name: "中建岛（2）"
-            nameUn: "Zhongjiandao (2)"
-            latDM: "北纬15°46.4′"
-            lonDM: "东经111°12.1′"
+            name: '中建岛（2）'
+            nameUn: 'Zhongjiandao (2)'
+            latDM: '北纬15°46.4′'
+            lonDM: '东经111°12.1′'
             lat: 15.773333
             lon: 111.201667
-            raw: "9．中建岛（2） 北纬15°46．4’ 东经111°12．1’"
+            raw: '9．中建岛（2） 北纬15°46．4’ 东经111°12．1’'
           - seq: 10
-            name: "中建岛（3）"
-            nameUn: "Zhongjiandao (3)"
-            latDM: "北纬15°46.4′"
-            lonDM: "东经111°11.8′"
+            name: '中建岛（3）'
+            nameUn: 'Zhongjiandao (3)'
+            latDM: '北纬15°46.4′'
+            lonDM: '东经111°11.8′'
             lat: 15.773333
             lon: 111.196667
-            raw: "10．中建岛（3） 北纬15°46．4’ 东经111°11．8’"
+            raw: '10．中建岛（3） 北纬15°46．4’ 东经111°11．8’'
           - seq: 11
-            name: "中建岛（4）"
-            nameUn: "Zhongjiandao (4)"
-            latDM: "北纬15°46.5′"
-            lonDM: "东经111°11.6′"
+            name: '中建岛（4）'
+            nameUn: 'Zhongjiandao (4)'
+            latDM: '北纬15°46.5′'
+            lonDM: '东经111°11.6′'
             lat: 15.775
             lon: 111.193333
-            raw: "11．中建岛（4） 北纬15°46．5’ 东经111°11．6’"
+            raw: '11．中建岛（4） 北纬15°46．5’ 东经111°11．6’'
           - seq: 12
-            name: "中建岛（5）"
-            nameUn: "Zhongjiandao (5)"
-            latDM: "北纬15°46.7′"
-            lonDM: "东经111°11.4′"
+            name: '中建岛（5）'
+            nameUn: 'Zhongjiandao (5)'
+            latDM: '北纬15°46.7′'
+            lonDM: '东经111°11.4′'
             lat: 15.778333
             lon: 111.19
-            raw: "12．中建岛（5） 北纬15°46．7’ 东经111°11．4’"
+            raw: '12．中建岛（5） 北纬15°46．7’ 东经111°11．4’'
           - seq: 13
-            name: "中建岛（6）"
-            nameUn: "Zhongjiandao (6)"
-            latDM: "北纬15°46.9′"
-            lonDM: "东经111°11.3′"
+            name: '中建岛（6）'
+            nameUn: 'Zhongjiandao (6)'
+            latDM: '北纬15°46.9′'
+            lonDM: '东经111°11.3′'
             lat: 15.781667
             lon: 111.188333
-            raw: "13．中建岛（6） 北纬15°46．9’ 东经111°11．3’"
+            raw: '13．中建岛（6） 北纬15°46．9’ 东经111°11．3’'
           - seq: 14
-            name: "中建岛（7）"
-            nameUn: "Zhongjiandao (7)"
-            latDM: "北纬15°47.2′"
-            lonDM: "东经111°11.4′"
+            name: '中建岛（7）'
+            nameUn: 'Zhongjiandao (7)'
+            latDM: '北纬15°47.2′'
+            lonDM: '东经111°11.4′'
             lat: 15.786667
             lon: 111.19
-            raw: "14．中建岛（7） 北纬15°47．2’ 东经111°11．4’"
+            raw: '14．中建岛（7） 北纬15°47．2’ 东经111°11．4’'
           - seq: 15
-            name: "北礁（1）"
-            nameUn: "Beijiao (1)"
-            latDM: "北纬17°04.9′"
-            lonDM: "东经111°26.9′"
+            name: '北礁（1）'
+            nameUn: 'Beijiao (1)'
+            latDM: '北纬17°04.9′'
+            lonDM: '东经111°26.9′'
             lat: 17.081667
             lon: 111.448333
-            raw: "15．北礁（1） 北纬17°04．9’ 东经111°26．9’"
+            raw: '15．北礁（1） 北纬17°04．9’ 东经111°26．9’'
           - seq: 16
-            name: "北礁（2）"
-            nameUn: "Beijiao (2)"
-            latDM: "北纬17°05.4′"
-            lonDM: "东经111°26.9′"
+            name: '北礁（2）'
+            nameUn: 'Beijiao (2)'
+            latDM: '北纬17°05.4′'
+            lonDM: '东经111°26.9′'
             lat: 17.09
             lon: 111.448333
-            raw: "16．北礁（2） 北纬17°05．4’ 东经111°26．9’"
+            raw: '16．北礁（2） 北纬17°05．4’ 东经111°26．9’'
           - seq: 17
-            name: "北礁（3）"
-            nameUn: "Beijiao (3)"
-            latDM: "北纬17°05.7′"
-            lonDM: "东经111°27.2′"
+            name: '北礁（3）'
+            nameUn: 'Beijiao (3)'
+            latDM: '北纬17°05.7′'
+            lonDM: '东经111°27.2′'
             lat: 17.095
             lon: 111.453333
-            raw: "17．北礁（3） 北纬17°05．7’ 东经111°27．2’"
+            raw: '17．北礁（3） 北纬17°05．7’ 东经111°27．2’'
           - seq: 18
-            name: "北礁（4）"
-            nameUn: "Beijiao (4)"
-            latDM: "北纬17°06.0′"
-            lonDM: "东经111°27.8′"
+            name: '北礁（4）'
+            nameUn: 'Beijiao (4)'
+            latDM: '北纬17°06.0′'
+            lonDM: '东经111°27.8′'
             lat: 17.1
             lon: 111.463333
-            raw: "18．北礁（4） 北纬17°06．0’ 东经111°27．8’"
+            raw: '18．北礁（4） 北纬17°06．0’ 东经111°27．8’'
           - seq: 19
-            name: "北礁（5）"
-            nameUn: "Beijiao (5)"
-            latDM: "北纬17°06.5′"
-            lonDM: "东经111°29.2′"
+            name: '北礁（5）'
+            nameUn: 'Beijiao (5)'
+            latDM: '北纬17°06.5′'
+            lonDM: '东经111°29.2′'
             lat: 17.108333
             lon: 111.486667
-            raw: "19．北礁（5） 北纬17°06．5’ 东经111°29．2’"
+            raw: '19．北礁（5） 北纬17°06．5’ 东经111°29．2’'
           - seq: 20
-            name: "北礁（6）"
-            nameUn: "Beijiao (6)"
-            latDM: "北纬17°07.0′"
-            lonDM: "东经111°31.0′"
+            name: '北礁（6）'
+            nameUn: 'Beijiao (6)'
+            latDM: '北纬17°07.0′'
+            lonDM: '东经111°31.0′'
             lat: 17.116667
             lon: 111.516667
-            raw: "20．北礁（6） 北纬17°07．0’ 东经111°31．0’"
+            raw: '20．北礁（6） 北纬17°07．0’ 东经111°31．0’'
           - seq: 21
-            name: "北礁（7）"
-            nameUn: "Beijiao (7)"
-            latDM: "北纬17°07.1′"
-            lonDM: "东经111°31.6′"
+            name: '北礁（7）'
+            nameUn: 'Beijiao (7)'
+            latDM: '北纬17°07.1′'
+            lonDM: '东经111°31.6′'
             lat: 17.118333
             lon: 111.526667
-            raw: "21．北礁（7） 北纬17°07．1’ 东经111°31．6’"
+            raw: '21．北礁（7） 北纬17°07．1’ 东经111°31．6’'
           - seq: 22
-            name: "北礁（8）"
-            nameUn: "Beijiao (8)"
-            latDM: "北纬17°06.9′"
-            lonDM: "东经111°32.0′"
+            name: '北礁（8）'
+            nameUn: 'Beijiao (8)'
+            latDM: '北纬17°06.9′'
+            lonDM: '东经111°32.0′'
             lat: 17.115
             lon: 111.533333
-            raw: "22．北礁（8） 北纬17°06．9’ 东经111°32．0’"
+            raw: '22．北礁（8） 北纬17°06．9’ 东经111°32．0’'
           - seq: 23
-            name: "赵述岛（1）"
-            nameUn: "Zhaoshudao (1)"
-            latDM: "北纬16°59.9′"
-            lonDM: "东经112°14.7′"
+            name: '赵述岛（1）'
+            nameUn: 'Zhaoshudao (1)'
+            latDM: '北纬16°59.9′'
+            lonDM: '东经112°14.7′'
             lat: 16.998333
             lon: 112.245
-            raw: "23．赵述岛（1） 北纬16°59．9’ 东经112°14．7’"
+            raw: '23．赵述岛（1） 北纬16°59．9’ 东经112°14．7’'
           - seq: 24
-            name: "赵述岛（3）"
-            nameUn: "Zhaoshudao (2)"
-            latDM: "北纬16°59.7′"
-            lonDM: "东经112°15.6′"
+            name: '赵述岛（3）'
+            nameUn: 'Zhaoshudao (2)'
+            latDM: '北纬16°59.7′'
+            lonDM: '东经112°15.6′'
             lat: 16.995
             lon: 112.26
-            raw: "24．赵述岛（3） 北纬16°59．7’ 东经112°15．6’"
-            note: "原文第 24 点名作“赵述岛（3）”，与第 25 点重名；联合国交存文本作 Zhaoshudao (2)，坐标两者一致"
+            raw: '24．赵述岛（3） 北纬16°59．7’ 东经112°15．6’'
+            note: '原文第 24 点名作“赵述岛（3）”，与第 25 点重名；联合国交存文本作 Zhaoshudao (2)，坐标两者一致'
           - seq: 25
-            name: "赵述岛（3）"
-            nameUn: "Zhaoshudao (3)"
-            latDM: "北纬16°59.4′"
-            lonDM: "东经112°16.6′"
+            name: '赵述岛（3）'
+            nameUn: 'Zhaoshudao (3)'
+            latDM: '北纬16°59.4′'
+            lonDM: '东经112°16.6′'
             lat: 16.99
             lon: 112.276667
-            raw: "25．赵述岛（3） 北纬16°59．4’ 东经112°16．6’"
+            raw: '25．赵述岛（3） 北纬16°59．4’ 东经112°16．6’'
           - seq: 26
-            name: "北岛"
-            nameUn: "Beidao"
-            latDM: "北纬16°58.4′"
-            lonDM: "东经112°18.3′"
+            name: '北岛'
+            nameUn: 'Beidao'
+            latDM: '北纬16°58.4′'
+            lonDM: '东经112°18.3′'
             lat: 16.973333
             lon: 112.305
-            raw: "26．北岛 北纬16°58．4’ 东经112°18．3’"
+            raw: '26．北岛 北纬16°58．4’ 东经112°18．3’'
           - seq: 27
-            name: "中岛"
-            nameUn: "Zhongdao"
-            latDM: "北纬16°57.6′"
-            lonDM: "东经112°19.6′"
+            name: '中岛'
+            nameUn: 'Zhongdao'
+            latDM: '北纬16°57.6′'
+            lonDM: '东经112°19.6′'
             lat: 16.96
             lon: 112.326667
-            raw: "27．中岛 北纬16°57．6’ 东经112°19．6’"
+            raw: '27．中岛 北纬16°57．6’ 东经112°19．6’'
           - seq: 28
-            name: "南岛"
-            nameUn: "Nandao"
-            latDM: "北纬16°56.9′"
-            lonDM: "东经112°20.5′"
+            name: '南岛'
+            nameUn: 'Nandao'
+            latDM: '北纬16°56.9′'
+            lonDM: '东经112°20.5′'
             lat: 16.948333
             lon: 112.341667
-            raw: "28．南岛 北纬16°56．9’ 东经112°20．5’"
+            raw: '28．南岛 北纬16°56．9’ 东经112°20．5’'
   - id: prc-2012-diaoyu-baselines
-    title: "中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明"
+    title: '中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明'
     date: 2012-09-10
     url: https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhsmgb/201209/t20120910_320427.shtml
     retrieved: 2026-10-22
@@ -666,145 +666,145 @@ declarations:
     crossCheck:
       url: https://www.un.org/depts/los/LEGISLATIONANDTREATIES/PDFFILES/DEPOSIT/chn_mzn89_2012_c.pdf
       sha256: e0425793e60804ba10f414577b4fd768e60ff70bc324d0702dbbb651da88d330
-      deposit: "M.Z.N.89.2012.LOS（2012-09-21）"
+      deposit: 'M.Z.N.89.2012.LOS（2012-09-21）'
       text: data-src/basemap/declarations/prc-2012-diaoyu-baselines.un.txt
       pdf: data-src/basemap/declarations/prc-2012-diaoyu-baselines.un.pdf
-      method: "交存件为扫描 PDF（无文字层），text 为人工目视转录"
+      method: '交存件为扫描 PDF（无文字层），text 为人工目视转录'
       result: 17/17 点度分一致
     groups:
       - id: diaoyu
-        name: "钓鱼岛、黄尾屿、南小岛、北小岛、南屿、北屿、飞屿"
+        name: '钓鱼岛、黄尾屿、南小岛、北小岛、南屿、北屿、飞屿'
         pointCount: 12
         closed: true
-        notes: "原文末点回到 1、钓鱼岛1，闭合"
+        notes: '原文末点回到 1、钓鱼岛1，闭合'
         points:
           - seq: 1
-            name: "钓鱼岛1"
-            latDM: "北纬25°44.1′"
-            lonDM: "东经123°27.5′"
+            name: '钓鱼岛1'
+            latDM: '北纬25°44.1′'
+            lonDM: '东经123°27.5′'
             lat: 25.735
             lon: 123.458333
-            raw: "1 、 钓鱼岛1 北纬25°44.1′ 东经123°27.5′"
+            raw: '1 、 钓鱼岛1 北纬25°44.1′ 东经123°27.5′'
           - seq: 2
-            name: "钓鱼岛2"
-            latDM: "北纬25°44.2′"
-            lonDM: "东经123°27.4′"
+            name: '钓鱼岛2'
+            latDM: '北纬25°44.2′'
+            lonDM: '东经123°27.4′'
             lat: 25.736667
             lon: 123.456667
-            raw: "2 、 钓鱼岛2 北纬25°44.2′ 东经123°27.4′"
+            raw: '2 、 钓鱼岛2 北纬25°44.2′ 东经123°27.4′'
           - seq: 3
-            name: "钓鱼岛3"
-            latDM: "北纬25°44.4′"
-            lonDM: "东经123°27.4′"
+            name: '钓鱼岛3'
+            latDM: '北纬25°44.4′'
+            lonDM: '东经123°27.4′'
             lat: 25.74
             lon: 123.456667
-            raw: "3 、 钓鱼岛3 北纬25°44.4′ 东经123°27.4′"
+            raw: '3 、 钓鱼岛3 北纬25°44.4′ 东经123°27.4′'
           - seq: 4
-            name: "钓鱼岛4"
-            latDM: "北纬25°44.7′"
-            lonDM: "东经123°27.5′"
+            name: '钓鱼岛4'
+            latDM: '北纬25°44.7′'
+            lonDM: '东经123°27.5′'
             lat: 25.745
             lon: 123.458333
-            raw: "4 、 钓鱼岛4 北纬25°44.7′ 东经123°27.5′"
+            raw: '4 、 钓鱼岛4 北纬25°44.7′ 东经123°27.5′'
           - seq: 5
-            name: "海豚岛"
-            latDM: "北纬25°55.8′"
-            lonDM: "东经123°40.7′"
+            name: '海豚岛'
+            latDM: '北纬25°55.8′'
+            lonDM: '东经123°40.7′'
             lat: 25.93
             lon: 123.678333
-            raw: "5 、 海豚岛 北纬25°55.8′ 东经123°40.7′"
+            raw: '5 、 海豚岛 北纬25°55.8′ 东经123°40.7′'
           - seq: 6
-            name: "下虎牙岛"
-            latDM: "北纬25°55.8′"
-            lonDM: "东经123°41.1′"
+            name: '下虎牙岛'
+            latDM: '北纬25°55.8′'
+            lonDM: '东经123°41.1′'
             lat: 25.93
             lon: 123.685
-            raw: "6 、 下虎牙岛 北纬25°55.8′ 东经123°41.1′"
+            raw: '6 、 下虎牙岛 北纬25°55.8′ 东经123°41.1′'
           - seq: 7
-            name: "海星岛"
-            latDM: "北纬25°55.6′"
-            lonDM: "东经123°41.3′"
+            name: '海星岛'
+            latDM: '北纬25°55.6′'
+            lonDM: '东经123°41.3′'
             lat: 25.926667
             lon: 123.688333
-            raw: "7 、 海星岛 北纬25°55.6′ 东经123°41.3′"
+            raw: '7 、 海星岛 北纬25°55.6′ 东经123°41.3′'
           - seq: 8
-            name: "黄尾屿"
-            latDM: "北纬25°55.4′"
-            lonDM: "东经123°41.4′"
+            name: '黄尾屿'
+            latDM: '北纬25°55.4′'
+            lonDM: '东经123°41.4′'
             lat: 25.923333
             lon: 123.69
-            raw: "8 、 黄尾屿 北纬25°55.4′ 东经123°41.4′"
+            raw: '8 、 黄尾屿 北纬25°55.4′ 东经123°41.4′'
           - seq: 9
-            name: "海龟岛"
-            latDM: "北纬25°55.3′"
-            lonDM: "东经123°41.4′"
+            name: '海龟岛'
+            latDM: '北纬25°55.3′'
+            lonDM: '东经123°41.4′'
             lat: 25.921667
             lon: 123.69
-            raw: "9 、 海龟岛 北纬25°55.3′ 东经123°41.4′"
+            raw: '9 、 海龟岛 北纬25°55.3′ 东经123°41.4′'
           - seq: 10
-            name: "长龙岛"
-            latDM: "北纬25°43.2′"
-            lonDM: "东经123°33.4′"
+            name: '长龙岛'
+            latDM: '北纬25°43.2′'
+            lonDM: '东经123°33.4′'
             lat: 25.72
             lon: 123.556667
-            raw: "10 、 长龙岛 北纬25°43.2′ 东经123°33.4′"
+            raw: '10 、 长龙岛 北纬25°43.2′ 东经123°33.4′'
           - seq: 11
-            name: "南小岛"
-            latDM: "北纬25°43.2′"
-            lonDM: "东经123°33.2′"
+            name: '南小岛'
+            latDM: '北纬25°43.2′'
+            lonDM: '东经123°33.2′'
             lat: 25.72
             lon: 123.553333
-            raw: "11 、 南小岛 北纬25°43.2′ 东经123°33.2′"
+            raw: '11 、 南小岛 北纬25°43.2′ 东经123°33.2′'
           - seq: 12
-            name: "鲳鱼岛"
-            latDM: "北纬25°44.0′"
-            lonDM: "东经123°27.6′"
+            name: '鲳鱼岛'
+            latDM: '北纬25°44.0′'
+            lonDM: '东经123°27.6′'
             lat: 25.733333
             lon: 123.46
-            raw: "12 、 鲳鱼岛 北纬25°44.0′ 东经123°27.6′"
+            raw: '12 、 鲳鱼岛 北纬25°44.0′ 东经123°27.6′'
       - id: chiwei
-        name: "赤尾屿"
+        name: '赤尾屿'
         pointCount: 5
         closed: true
-        notes: "原文末点回到 1、赤尾屿，闭合"
+        notes: '原文末点回到 1、赤尾屿，闭合'
         points:
           - seq: 1
-            name: "赤尾屿"
-            latDM: "北纬25°55.3′"
-            lonDM: "东经124°33.7′"
+            name: '赤尾屿'
+            latDM: '北纬25°55.3′'
+            lonDM: '东经124°33.7′'
             lat: 25.921667
             lon: 124.561667
-            raw: "1 、 赤尾屿 北纬25°55.3′ 东经124°33.7′"
+            raw: '1 、 赤尾屿 北纬25°55.3′ 东经124°33.7′'
           - seq: 2
-            name: "望赤岛"
-            latDM: "北纬25°55.2′"
-            lonDM: "东经124°33.2′"
+            name: '望赤岛'
+            latDM: '北纬25°55.2′'
+            lonDM: '东经124°33.2′'
             lat: 25.92
             lon: 124.553333
-            raw: "2 、 望赤岛 北纬25°55.2′ 东经124°33.2′"
+            raw: '2 、 望赤岛 北纬25°55.2′ 东经124°33.2′'
           - seq: 3
-            name: "小赤尾岛"
-            latDM: "北纬25°55.3′"
-            lonDM: "东经124°33.3′"
+            name: '小赤尾岛'
+            latDM: '北纬25°55.3′'
+            lonDM: '东经124°33.3′'
             lat: 25.921667
             lon: 124.555
-            raw: "3 、 小赤尾岛 北纬25°55.3′ 东经124°33.3′"
+            raw: '3 、 小赤尾岛 北纬25°55.3′ 东经124°33.3′'
           - seq: 4
-            name: "赤背北岛"
-            latDM: "北纬25°55.5′"
-            lonDM: "东经124°33.5′"
+            name: '赤背北岛'
+            latDM: '北纬25°55.5′'
+            lonDM: '东经124°33.5′'
             lat: 25.925
             lon: 124.558333
-            raw: "4 、 赤背北岛 北纬25°55.5′ 东经124°33.5′"
+            raw: '4 、 赤背北岛 北纬25°55.5′ 东经124°33.5′'
           - seq: 5
-            name: "赤背东岛"
-            latDM: "北纬25°55.5′"
-            lonDM: "东经124°33.7′"
+            name: '赤背东岛'
+            latDM: '北纬25°55.5′'
+            lonDM: '东经124°33.7′'
             lat: 25.925
             lon: 124.561667
-            raw: "5 、 赤背东岛 北纬25°55.5′ 东经124°33.7′"
+            raw: '5 、 赤背东岛 北纬25°55.5′ 东经124°33.7′'
   - id: prc-2024-huangyan-baselines
-    title: "中华人民共和国政府关于黄岩岛领海基线的声明"
+    title: '中华人民共和国政府关于黄岩岛领海基线的声明'
     date: 2024-11-10
     url: https://www.mfa.gov.cn/ziliao_674904/1179_674909/202411/t20241110_11524120.shtml
     retrieved: 2026-10-22
@@ -813,132 +813,132 @@ declarations:
     crossCheck:
       url: https://www.un.org/depts/los/LEGISLATIONANDTREATIES/PDFFILES/DEPOSIT/ChnMzn165StatementCH.pdf
       sha256: 766554d74f0210512c470a16934cca373f5fc56dc50d4144cb271d3adfc0bcdf
-      deposit: "M.Z.N.165.2024.LOS（2024-12-04）"
+      deposit: 'M.Z.N.165.2024.LOS（2024-12-04）'
       text: data-src/basemap/declarations/prc-2024-huangyan-baselines.un.txt
       pdf: data-src/basemap/declarations/prc-2024-huangyan-baselines.un.pdf
-      method: "交存件为扫描 PDF（无文字层），text 为人工目视转录"
+      method: '交存件为扫描 PDF（无文字层），text 为人工目视转录'
       result: 15/15 点度分一致
     groups:
       - id: huangyan
-        name: "黄岩岛"
+        name: '黄岩岛'
         pointCount: 15
         closed: true
-        notes: "原文第 16 行回到 1. 黄岩岛1，闭合"
+        notes: '原文第 16 行回到 1. 黄岩岛1，闭合'
         points:
           - seq: 1
-            name: "黄岩岛1"
-            latDM: "北纬15°08.1′"
-            lonDM: "东经117°50.9′"
+            name: '黄岩岛1'
+            latDM: '北纬15°08.1′'
+            lonDM: '东经117°50.9′'
             lat: 15.135
             lon: 117.848333
-            raw: "1. 黄岩岛1 北纬15°08.1´ 东经117°50.9´"
+            raw: '1. 黄岩岛1 北纬15°08.1´ 东经117°50.9´'
           - seq: 2
-            name: "黄岩岛2"
-            latDM: "北纬15°07.4′"
-            lonDM: "东经117°50.8′"
+            name: '黄岩岛2'
+            latDM: '北纬15°07.4′'
+            lonDM: '东经117°50.8′'
             lat: 15.123333
             lon: 117.846667
-            raw: "2. 黄岩岛2 北纬15°07.4´ 东经117°50.8´"
+            raw: '2. 黄岩岛2 北纬15°07.4´ 东经117°50.8´'
           - seq: 3
-            name: "黄岩岛3"
-            latDM: "北纬15°07.0′"
-            lonDM: "东经117°50.6′"
+            name: '黄岩岛3'
+            latDM: '北纬15°07.0′'
+            lonDM: '东经117°50.6′'
             lat: 15.116667
             lon: 117.843333
-            raw: "3. 黄岩岛3 北纬15°07.0´ 东经117°50.6´"
+            raw: '3. 黄岩岛3 北纬15°07.0´ 东经117°50.6´'
           - seq: 4
-            name: "黄岩岛4"
-            latDM: "北纬15°06.6′"
-            lonDM: "东经117°50.2′"
+            name: '黄岩岛4'
+            latDM: '北纬15°06.6′'
+            lonDM: '东经117°50.2′'
             lat: 15.11
             lon: 117.836667
-            raw: "4. 黄岩岛4 北纬15°06.6´ 东经117°50.2´"
+            raw: '4. 黄岩岛4 北纬15°06.6´ 东经117°50.2´'
           - seq: 5
-            name: "黄岩岛5"
-            latDM: "北纬15°06.1′"
-            lonDM: "东经117°49.5′"
+            name: '黄岩岛5'
+            latDM: '北纬15°06.1′'
+            lonDM: '东经117°49.5′'
             lat: 15.101667
             lon: 117.825
-            raw: "5. 黄岩岛5 北纬15°06.1´ 东经117°49.5´"
+            raw: '5. 黄岩岛5 北纬15°06.1´ 东经117°49.5´'
           - seq: 6
-            name: "黄岩岛6"
-            latDM: "北纬15°06.3′"
-            lonDM: "东经117°44.2′"
+            name: '黄岩岛6'
+            latDM: '北纬15°06.3′'
+            lonDM: '东经117°44.2′'
             lat: 15.105
             lon: 117.736667
-            raw: "6. 黄岩岛6 北纬15°06.3´ 东经117°44.2´"
+            raw: '6. 黄岩岛6 北纬15°06.3´ 东经117°44.2´'
           - seq: 7
-            name: "黄岩岛7"
-            latDM: "北纬15°07.3′"
-            lonDM: "东经117°43.1′"
+            name: '黄岩岛7'
+            latDM: '北纬15°07.3′'
+            lonDM: '东经117°43.1′'
             lat: 15.121667
             lon: 117.718333
-            raw: "7. 黄岩岛7 北纬15°07.3´ 东经117°43.1´"
+            raw: '7. 黄岩岛7 北纬15°07.3´ 东经117°43.1´'
           - seq: 8
-            name: "黄岩岛8"
-            latDM: "北纬15°12.7′"
-            lonDM: "东经117°42.6′"
+            name: '黄岩岛8'
+            latDM: '北纬15°12.7′'
+            lonDM: '东经117°42.6′'
             lat: 15.211667
             lon: 117.71
-            raw: "8. 黄岩岛8 北纬15°12.7´ 东经117°42.6´"
+            raw: '8. 黄岩岛8 北纬15°12.7´ 东经117°42.6´'
           - seq: 9
-            name: "黄岩岛9"
-            latDM: "北纬15°13.1′"
-            lonDM: "东经117°42.8′"
+            name: '黄岩岛9'
+            latDM: '北纬15°13.1′'
+            lonDM: '东经117°42.8′'
             lat: 15.218333
             lon: 117.713333
-            raw: "9. 黄岩岛9 北纬15°13.1´ 东经117°42.8´"
+            raw: '9. 黄岩岛9 北纬15°13.1´ 东经117°42.8´'
           - seq: 10
-            name: "黄岩岛10"
-            latDM: "北纬15°13.4′"
-            lonDM: "东经117°43.3′"
+            name: '黄岩岛10'
+            latDM: '北纬15°13.4′'
+            lonDM: '东经117°43.3′'
             lat: 15.223333
             lon: 117.721667
-            raw: "10. 黄岩岛10 北纬15°13.4´ 东经117°43.3´"
+            raw: '10. 黄岩岛10 北纬15°13.4´ 东经117°43.3´'
           - seq: 11
-            name: "黄岩岛11"
-            latDM: "北纬15°13.5′"
-            lonDM: "东经117°43.9′"
+            name: '黄岩岛11'
+            latDM: '北纬15°13.5′'
+            lonDM: '东经117°43.9′'
             lat: 15.225
             lon: 117.731667
-            raw: "11. 黄岩岛11 北纬15°13.5´ 东经117°43.9´"
+            raw: '11. 黄岩岛11 北纬15°13.5´ 东经117°43.9´'
           - seq: 12
-            name: "黄岩岛12"
-            latDM: "北纬15°13.5′"
-            lonDM: "东经117°44.4′"
+            name: '黄岩岛12'
+            latDM: '北纬15°13.5′'
+            lonDM: '东经117°44.4′'
             lat: 15.225
             lon: 117.74
-            raw: "12. 黄岩岛12 北纬15°13.5´ 东经117°44.4´"
+            raw: '12. 黄岩岛12 北纬15°13.5´ 东经117°44.4´'
           - seq: 13
-            name: "黄岩岛13"
-            latDM: "北纬15°09.6′"
-            lonDM: "东经117°49.7′"
+            name: '黄岩岛13'
+            latDM: '北纬15°09.6′'
+            lonDM: '东经117°49.7′'
             lat: 15.16
             lon: 117.828333
-            raw: "13. 黄岩岛13 北纬15°09.6´ 东经117°49.7´"
+            raw: '13. 黄岩岛13 北纬15°09.6´ 东经117°49.7´'
           - seq: 14
-            name: "黄岩岛14"
-            latDM: "北纬15°09.0′"
-            lonDM: "东经117°50.4′"
+            name: '黄岩岛14'
+            latDM: '北纬15°09.0′'
+            lonDM: '东经117°50.4′'
             lat: 15.15
             lon: 117.84
-            raw: "14. 黄岩岛14 北纬15°09.0´ 东经117°50.4´"
+            raw: '14. 黄岩岛14 北纬15°09.0´ 东经117°50.4´'
           - seq: 15
-            name: "黄岩岛15"
-            latDM: "北纬15°08.5′"
-            lonDM: "东经117°50.8′"
+            name: '黄岩岛15'
+            latDM: '北纬15°08.5′'
+            lonDM: '东经117°50.8′'
             lat: 15.141667
             lon: 117.846667
-            raw: "15. 黄岩岛15 北纬15°08.5´ 东经117°50.8´"
+            raw: '15. 黄岩岛15 北纬15°08.5´ 东经117°50.8´'
 
 features:
   - id: yongxing-dao
-    name: "永兴岛"
+    name: '永兴岛'
     baselinePoint: false
     verified: false
-    verifyNote: "未核实：非领海基点；待所有者指定民政部或自然资源部标准地名文件。M1 只断言要素存在，不断言位置"
+    verifyNote: '未核实：非领海基点；待所有者指定民政部或自然资源部标准地名文件。M1 只断言要素存在，不断言位置'
   - id: zengmu-ansha
-    name: "曾母暗沙"
+    name: '曾母暗沙'
     baselinePoint: false
     verified: false
-    verifyNote: "未核实：非领海基点；待所有者指定民政部或自然资源部标准地名文件。M1 只断言要素存在，不断言位置"
+    verifyNote: '未核实：非领海基点；待所有者指定民政部或自然资源部标准地名文件。M1 只断言要素存在，不断言位置'

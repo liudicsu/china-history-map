@@ -68,9 +68,7 @@ function isRegexTerm(term: string): boolean {
 }
 
 function isExemptPath(fieldPath: string): boolean {
-  return fieldPath
-    .split(/[.[\]]+/)
-    .some((segment) => segment === 'quote' || segment === 'exonyms');
+  return fieldPath.split(/[.[\]]+/).some((segment) => segment === 'quote' || segment === 'exonyms');
 }
 
 interface QuoteSpan {
@@ -260,7 +258,11 @@ function lintEntries(entries: StringEntry[], file: string, terms: StyleTerm[]): 
   );
 }
 
-export function lintYamlText(text: string, file: string, terms: StyleTerm[] = loadTerms()): Issue[] {
+export function lintYamlText(
+  text: string,
+  file: string,
+  terms: StyleTerm[] = loadTerms(),
+): Issue[] {
   const result = parseTextResult(text, file, '.yaml');
   if (result.issue) return [result.issue];
   return lintEntries(collectStringEntries(result.data), file, terms);

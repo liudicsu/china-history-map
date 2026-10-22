@@ -44,8 +44,12 @@ describe('@m0 preview build gate', () => {
     build(releaseDir, 'release');
 
     previewHtml = readFileSync(join(previewDir, 'index.html'), 'utf8');
-    previewInfo = JSON.parse(readFileSync(join(previewDir, 'build-info.json'), 'utf8')) as BuildInfo;
-    releaseInfo = JSON.parse(readFileSync(join(releaseDir, 'build-info.json'), 'utf8')) as BuildInfo;
+    previewInfo = JSON.parse(
+      readFileSync(join(previewDir, 'build-info.json'), 'utf8'),
+    ) as BuildInfo;
+    releaseInfo = JSON.parse(
+      readFileSync(join(releaseDir, 'build-info.json'), 'utf8'),
+    ) as BuildInfo;
     releaseHtml = readFileSync(join(releaseDir, 'index.html'), 'utf8');
   }, BUILD_TIMEOUT * 2);
 

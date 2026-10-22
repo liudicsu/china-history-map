@@ -1,17 +1,9 @@
 import { isMain } from '../lib/cli';
 import { collectContentEntitiesWithIssues } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
-import {
-  buildReviewReportForRoot,
-  formatCoverage,
-  reviewCoverage,
-} from '../lib/review-coverage';
+import { buildReviewReportForRoot, formatCoverage, reviewCoverage } from '../lib/review-coverage';
 
-export function checkAiLabel(
-  entity: Record<string, unknown>,
-  file = '',
-  path = '$',
-): Issue[] {
+export function checkAiLabel(entity: Record<string, unknown>, file = '', path = '$'): Issue[] {
   if (entity.aiGenerated === true) return [];
   return [
     {

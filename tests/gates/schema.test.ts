@@ -21,9 +21,9 @@ describe('schema gate', () => {
   it('@m0 rejects an entity missing sources', () => {
     const withoutSources = entity();
     delete withoutSources.sources;
-    expect(validateEntity(withoutSources, 'EntityBase').some((issue) => issue.level === 'error')).toBe(
-      true,
-    );
+    expect(
+      validateEntity(withoutSources, 'EntityBase').some((issue) => issue.level === 'error'),
+    ).toBe(true);
   });
 
   it('@m0 rejects an unknown confidence value', () => {
@@ -73,9 +73,7 @@ describe('territory piece schema', () => {
 
   it('@m0 rejects a hand-drawn piece traced from osm', () => {
     expect(
-      errors(
-        piece({ sources: [{ id: 'osm', license: 'ODbL-1.0', tracedFrom: 'osm' }] }),
-      ).length,
+      errors(piece({ sources: [{ id: 'osm', license: 'ODbL-1.0', tracedFrom: 'osm' }] })).length,
     ).toBeGreaterThan(0);
   });
 

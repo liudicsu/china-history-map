@@ -9,8 +9,7 @@
   --rule: #d8cdb6;
   color: var(--ink);
   background: var(--paper);
-  font-family:
-    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }

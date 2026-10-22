@@ -1,11 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import {
-  copyFileSync,
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -27,8 +21,14 @@ function makeRoot(): string {
 
   mkdirSync(join(root, 'data-src', 'lint'), { recursive: true });
   mkdirSync(join(root, 'data-src', 'basemap'), { recursive: true });
-  copyFileSync(join(repo, 'data-src', 'lint', 'terms.yaml'), join(root, 'data-src', 'lint', 'terms.yaml'));
-  copyFileSync(join(repo, 'data-src', 'bibliography.yaml'), join(root, 'data-src', 'bibliography.yaml'));
+  copyFileSync(
+    join(repo, 'data-src', 'lint', 'terms.yaml'),
+    join(root, 'data-src', 'lint', 'terms.yaml'),
+  );
+  copyFileSync(
+    join(repo, 'data-src', 'bibliography.yaml'),
+    join(root, 'data-src', 'bibliography.yaml'),
+  );
   copyFileSync(
     join(repo, 'data-src', 'basemap', 'baselines.yaml'),
     join(root, 'data-src', 'basemap', 'baselines.yaml'),

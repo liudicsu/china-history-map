@@ -61,9 +61,10 @@ function readReviewFile(filePath: string, rootDir: string): ReviewFileResult {
   };
 }
 
-export function loadReviews(
-  rootDir: string = ROOT_DIR,
-): { records: VerdictRecord[]; issues: Issue[] } {
+export function loadReviews(rootDir: string = ROOT_DIR): {
+  records: VerdictRecord[];
+  issues: Issue[];
+} {
   const reviewDir = join(rootDir, 'review');
   if (!existsSync(reviewDir)) return { records: [], issues: [] };
 
@@ -126,9 +127,7 @@ export function buildReviewReport(
  * release build plugin. `rootDir` is explicit so importing this module from
  * vite.config.ts cannot accidentally use the config file's directory.
  */
-export function buildReviewReportForRoot(
-  rootDir: string = ROOT_DIR,
-): ReviewCoverageReport {
+export function buildReviewReportForRoot(rootDir: string = ROOT_DIR): ReviewCoverageReport {
   const { entities } = collectContentEntitiesWithIssues(rootDir);
   const reviews = loadReviews(rootDir);
   return buildReviewReport(

@@ -117,9 +117,7 @@ describe('wikisource @m0', () => {
 
     expect(calls).toHaveLength(1);
     expect(calls[0]).toContain('oldid=123');
-    expect(result.skipped).toEqual([
-      { title: '测试书', page: '未锁定', reason: 'revid is null' },
-    ]);
+    expect(result.skipped).toEqual([{ title: '测试书', page: '未锁定', reason: 'revid is null' }]);
     await expect(stat(join(workDir, 'wikisource', '测试书', '未锁定.txt'))).rejects.toThrow();
     await expect(stat(join(workDir, 'wikisource', '测试书', '卷一.txt'))).resolves.toBeTruthy();
   });

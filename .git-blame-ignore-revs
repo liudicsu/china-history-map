@@ -1,0 +1,4 @@
+# Commits that only reformat code (prettier). Use with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# style: format repository with prettier (formatting only, no logic changes)
+3eb782093f146e60f7c17ce90e5475a596da25fb

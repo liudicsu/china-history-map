@@ -1,3 +1,17 @@
 # Byte-pinned official declarations (raw HTML snapshots, UN deposit PDFs and
 # transcriptions). Their sha256 is checked by the baselines gate; never format.
 data-src/basemap/declarations/
+
+# Generated files: their generators own the bytes (re-running them must not
+# make `prettier --check` fail).
+schema/*.schema.json
+data-src/wikisource-locators.generated.yaml
+docs/DATA_LICENSES.md
+public/data/
+package-lock.json
+
+# Byte-exact test fixtures (some intentionally malformed).
+tests/fixtures/
+
+# Archived research and review records, kept verbatim.
+docs/research/

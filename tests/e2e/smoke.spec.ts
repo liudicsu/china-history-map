@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const AI_NOTICE_TEXT =
-  '本站文字内容由 AI 生成，已按所列出处核对，仍可能有误。';
+const AI_NOTICE_TEXT = '本站文字内容由 AI 生成，已按所列出处核对，仍可能有误。';
 
 // The default server builds with the ambient BUILD_KIND (pages.yml runs e2e with BUILD_KIND=release
 // for v* tags), so the banner/noindex expectation follows it. release.spec.ts always covers release.
@@ -30,10 +29,7 @@ test('@m0 app shell shows AI notice and preview banner', async ({ page }) => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   }
 
-  await expect(page.locator('meta[name="ai-generated"]')).toHaveAttribute(
-    'content',
-    'true',
-  );
+  await expect(page.locator('meta[name="ai-generated"]')).toHaveAttribute('content', 'true');
 
   expect(consoleErrors).toEqual([]);
 });

@@ -70,10 +70,7 @@ describe('@m0 repository checks', () => {
 
   it('@m0 setup-tools check rejects an unknown platform unless pins are overridden', () => {
     const unknown = resolve(process.cwd(), 'tests/fixtures/os-release/unknown');
-    const result = run(
-      `OS_RELEASE_FILE="${unknown}" bash scripts/setup-tools.sh --check`,
-      180_000,
-    );
+    const result = run(`OS_RELEASE_FILE="${unknown}" bash scripts/setup-tools.sh --check`, 180_000);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('无法识别平台');
     expect(result.stderr).toContain('GDAL_MAJOR_MINOR');
