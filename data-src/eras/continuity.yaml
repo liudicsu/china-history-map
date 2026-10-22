@@ -7,12 +7,16 @@
 #   - id: kebab-case-id            # 唯一，^[a-z0-9]+(-[a-z0-9]+)*$
 #     category: rival-claimants    # 枚举请见 CONTINUITY_CATEGORIES
 #     reason: 中文说明（非空）
-#     openIssue: 标题文字          # 仅 category == ddbc-omission-open 时必填，须是 docs/OPEN_ISSUES.md 的标题
+#     openIssue: 标题文字          # category == ddbc-omission-open 或 ddbc-months-missing 时必填，须是 docs/OPEN_ISSUES.md 的标题
 #     sources: [ ... ]             # 与 data-src/eras/overrides.yaml 相同的 source 对象；部分类别必填
 #     findings:                    # 至少一条，字段须与检查结果一致
 #       - { kind: start-from, monthId: 86194, offset: 2 }
 #       - { kind: gap, dynasty: 11, afterMonthId: 52782, beforeMonthId: 52783, days: 93 }
 #       - { kind: overlap, dynasty: 17, eraIds: [279, 280], days: 29 }
+# add-era 的本地月行（data-src/eras/overrides.yaml 的 months）也参与同一 DDBC 王朝的连续性检查：
+#   monthId = -(1_000_000 + overrideIndexInFile*1000 + monthIndex)
+#   eraId   = -(1_000_000 + overrideIndexInFile)   # 每个本地纪年唯一，避免同日多纪年被合并
+# 因此本表可直接引用这些负数 id（overrideIndexInFile 即该条在 overrides.yaml overrides 数组中的下标）。
 # unchecked:                       # start_from > 1 且无可参照日一行：逐行给中文结论
 #   - monthId: 123
 #     conclusion: 中文结论（非空）
@@ -416,8 +420,24 @@ allow:
         beforeMonthId: 18009
         days: 1
   - id: yuan-1332-zhishun
-    category: same-era-split-by-ruler
-    reason: 元文宗崩至宁宗即位、宁宗崩至顺帝即位期间仍行至顺年号，DDBC 只有 P 行，正式月行按君主拆开。
+    category: ddbc-months-missing
+    reason: >-
+      元文宗至顺三年八月己酉崩，宁宗十月庚子即位、十一月壬辰崩，顺帝至顺四年六月己巳即位；其间仍行至顺年号。
+      DDBC 这两段只有 P 行，正式月行缺失（1332-10 前后 50 日、1333-03 前后 216 日），在 MVP 范围外，待 PR3b 依陈垣表补月行。
+    openIssue: 纪年：元至顺三年、四年月行缺失待补
+    sources:
+      - id: yuanshi-wikisource
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 至順三年八月己酉，文宗崩于上都
+      - id: yuanshi-wikisource
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 壬辰，帝崩，年七歲
+      - id: yuanshi-wikisource
+        locator: 元史·卷038
+        textBasis: wikisource@2642605
+        quote: 四年六月己巳，帝即位于上都
     findings:
       - kind: gap
         dynasty: 89
@@ -429,50 +449,6 @@ allow:
         afterMonthId: 52027
         beforeMonthId: 52037
         days: 216
-  - id: jin-1189-dading
-    category: same-era-split-by-ruler
-    reason: 金世宗大定二十九年正月崩，章宗续用大定至年末；本 PR 以 add-era 补章宗大定二十九年，月行仍归世宗行。
-    sources:
-      - id: jinshi-1975
-        locator: 金史·卷9
-        textBasis: wikisource@2432723
-        quote: 二十九年春正月癸巳，世宗崩，即皇帝位於柩前
-    findings:
-      - kind: gap
-        dynasty: 88
-        afterMonthId: 52909
-        beforeMonthId: 32683
-        days: 383
-  - id: jin-1209-daan-zhengyue
-    category: calendar-differs
-    reason: 金历大安元年正月朔丙申（1209-02-07），宋历正月朔乙未（02-06），金、宋历法相差一日（陈垣）。DDBC 大安元年正月行起于改元日壬戌（03-05），startFrom 27 依金历推得丙申朔，不误；对照行为南宋正月行，故差 1 日。
-    sources:
-      - id: chen-yuan-shuorunbiao
-        locator: 勵耘書屋本（Commons SSID-12410173）第144頁
-        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
-        page: 144
-      - id: jinshi-1975
-        locator: 金史·卷13
-        textBasis: wikisource@2432650
-        quote: 壬戌，改元，大赦
-    findings:
-      - kind: start-from
-        monthId: 33662
-        offset: 1
-  - id: jin-1208-taihe
-    category: same-era-split-by-ruler
-    reason: 金章宗泰和八年十一月崩，卫绍王续用泰和至大安改元；本 PR 以 add-era 补卫绍王泰和，月行仍归章宗行。
-    sources:
-      - id: jinshi-1975
-        locator: 金史·卷13
-        textBasis: wikisource@2432650
-        quote: 大安元年
-    findings:
-      - kind: gap
-        dynasty: 88
-        afterMonthId: 33649
-        beforeMonthId: 33662
-        days: 66
   - id: xihan-xin-9-23
     category: no-own-era
     reason: 王莽代汉建新，西汉年号中断，至更始帝方复汉号；新朝另列 DDBC 王朝 32。

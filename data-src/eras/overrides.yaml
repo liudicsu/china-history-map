@@ -333,6 +333,26 @@ overrides:
         lastMonth: 1
         firstDay: 1209-02-07
         lastDay: 1209-03-04
+    months:
+      - yearOrdinal: 8
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1208-12-29
+        lastDay: 1209-01-07
+        startFrom: 20
+      - yearOrdinal: 8
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1209-01-08
+        lastDay: 1209-02-06
+      - yearOrdinal: 9
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1209-02-07
+        lastDay: 1209-03-04
   - id: jingtai-1457-zhengyue-shuo
     op: patch-month
     reason: 景泰八年正月朔，陈垣作丙寅（1457-01-26），DDBC 作乙丑（01-25），与景泰七年十二月重叠一日。依陈垣改正后，天顺改元日正月丙戌（02-15）为正月二十一日，与 DDBC 天顺行 startFrom 21 相合。
@@ -359,6 +379,10 @@ overrides:
         locator: 金史·卷9
         textBasis: wikisource@2432723
         quote: 二十九年春正月癸巳，世宗崩，即皇帝位於柩前
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第142頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 142
     era:
       slug: jin-zhangzong-dading
       regimeId: regime:ddbc-88
@@ -374,6 +398,86 @@ overrides:
         firstMonth: 1
         lastMonth: 12
         firstDay: 1189-01-20
+        lastDay: 1190-02-06
+    months:
+      - yearOrdinal: 29
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1189-01-20
+        lastDay: 1189-02-16
+        startFrom: 2
+      - yearOrdinal: 29
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1189-02-17
+        lastDay: 1189-03-18
+      - yearOrdinal: 29
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1189-03-19
+        lastDay: 1189-04-17
+      - yearOrdinal: 29
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1189-04-18
+        lastDay: 1189-05-16
+      - yearOrdinal: 29
+        month: 5
+        leap: false
+        monthNameTrad: 五
+        firstDay: 1189-05-17
+        lastDay: 1189-06-15
+      - yearOrdinal: 29
+        month: 5
+        leap: true
+        monthNameTrad: 閏五
+        firstDay: 1189-06-16
+        lastDay: 1189-07-14
+      - yearOrdinal: 29
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1189-07-15
+        lastDay: 1189-08-13
+      - yearOrdinal: 29
+        month: 7
+        leap: false
+        monthNameTrad: 七
+        firstDay: 1189-08-14
+        lastDay: 1189-09-11
+      - yearOrdinal: 29
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1189-09-12
+        lastDay: 1189-10-11
+      - yearOrdinal: 29
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1189-10-12
+        lastDay: 1189-11-09
+      - yearOrdinal: 29
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1189-11-10
+        lastDay: 1189-12-09
+      - yearOrdinal: 29
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1189-12-10
+        lastDay: 1190-01-07
+      - yearOrdinal: 29
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1190-01-08
         lastDay: 1190-02-06
   - id: huangchu-220-yankang-end
     op: patch-month
