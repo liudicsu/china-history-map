@@ -14,7 +14,12 @@ import {
   loadBasemapInput,
   type BasemapInput,
 } from '../../scripts/validate/basemap';
-import { PRC_BASELINES_NOTE, FUJIAN_XZQH_NOTE } from '../../scripts/lib/basemap';
+import {
+  GAP_EPSILON_M2,
+  ISLAND_ASSERT_POINTS,
+  PRC_BASELINES_NOTE,
+  FUJIAN_XZQH_NOTE,
+} from '../../scripts/lib/basemap';
 
 type Feature = GeoJsonFeature<Geometry | null>;
 
@@ -176,4 +181,62 @@ describe('@m1 built basemap', () => {
     expect(result.status, output).not.toBe(0);
     expect(output).toContain('dash10.reviewed=false');
   }, 120000);
+
+  it('@m1 reports the restored gaps with dropped pieces under the 1000 m² epsilon', async () => {
+    const input = await loadBuilt();
+    const sidecar = input.sidecar as {
+      gaps: {
+        dropped: { count: number; areaM2: number; maxAreaM2: number };
+        restored: { count: number; areaKm2: number; byProvince: Record<string, number> };
+        islands: { province: string; method: string }[];
+      };
+    };
+    const codes = input.layers.province.features
+      .map((feature) => (feature.properties as Record<string, unknown> | null)?.code)
+      .filter((code): code is string => typeof code === 'string');
+    expect(codes).toHaveLength(34);
+    // 缝隙碎片按片都在容差内：最大一片 < GAP_EPSILON_M2，总量 < 10000 m²。
+    expect(sidecar.gaps.dropped.maxAreaM2).toBeLessThan(GAP_EPSILON_M2);
+    expect(sidecar.gaps.dropped.areaM2).toBeLessThan(10000);
+    // 缝隙恢复勾稽：恢复面积断言与省份码都必须落在省层省码中。
+    expect(sidecar.gaps.restored.areaKm2).toBeGreaterThan(15000);
+    for (const key of Object.keys(sidecar.gaps.restored.byProvince)) {
+      expect(key, 'byProvince key').toMatch(/^CN-[A-Z]{2}$/);
+      expect(codes, `byProvince ${key}`).toContain(key);
+    }
+    for (const island of sidecar.gaps.islands) {
+      expect(codes, `gaps.islands ${island.province}`).toContain(island.province);
+      expect(['baseline-island', 'ne-admin1', 'nearest-province']).toContain(island.method);
+    }
+  });
+
+  it('@m1 fills every inland hole so the country polygon has none left', async () => {
+    const input = await loadBuilt();
+    const geometry = input.layers.country.features[0].geometry;
+    const parts =
+      geometry?.type === 'Polygon'
+        ? geometry.coordinates
+        : geometry?.type === 'MultiPolygon'
+          ? geometry.coordinates
+          : [];
+    const holeCount = parts.reduce((sum, part) => sum + Math.max(0, part.length - 1), 0);
+    expect(holeCount, '国家多边形不得有内环').toBe(0);
+  });
+
+  it('@m1 places every C3 representative point in the country and its province', async () => {
+    const input = await loadBuilt();
+    for (const assertPoint of ISLAND_ASSERT_POINTS) {
+      const lonLat = [assertPoint.lon, assertPoint.lat] as [number, number];
+      const inCountry = input.layers.country.features.some((feature) =>
+        booleanPointInPolygon(lonLat, feature as GeoJsonFeature<Polygon>),
+      );
+      expect(inCountry, `${assertPoint.name} 应在国家多边形内`).toBe(true);
+      const inProvince = input.layers.province.features.some(
+        (feature) =>
+          (feature.properties as Record<string, unknown> | null)?.code === assertPoint.province &&
+          booleanPointInPolygon(lonLat, feature as GeoJsonFeature<Polygon>),
+      );
+      expect(inProvince, `${assertPoint.name} 应在省面 ${assertPoint.province} 内`).toBe(true);
+    }
+  });
 });
