@@ -5,7 +5,7 @@ overrides:
     reason: sha1 缺 page
     sources:
       - id: zizhi-tongjian
-        locator: 一
-        sha1: '0000000000000000000000000000000000000000'
+        locator: 勵耘書屋本（Commons SSID-12410173）
+        sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a'
     target: { ddbcEraId: 1 }
     set: { name: 甲 }

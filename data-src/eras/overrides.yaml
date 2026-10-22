@@ -3,5 +3,6 @@
 # 日期依据为陈垣《二十史朔闰表》勵耘書屋本（Commons SSID-12410173，记 sha1 与页码）；
 # DDBC 只作比对，CBDB 不得复制。条目格式与校验规则见 scripts/build/eras-overrides.ts
 # （op: patch-era / drop-months / add-era）。数据由后续 PR 录入。
+# 新增纪年 id 一律为 era:local-<slug>，发布后永不更改。
 version: 1
 overrides: []

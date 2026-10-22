@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import type { EraTables } from '../../scripts/build/eras-lib';
 import {
+  applyEraOverrides,
+  CHEN_YUAN_SHUORUN,
   loadBibliographyIds,
   loadEraOverrides,
   validateEraOverridesFile,
@@ -82,12 +85,72 @@ describe('@m1 eras overrides', () => {
     ).toMatch(/不在 bibliography/);
   });
 
-  it('@m1 rejects a sha1 citation without a page', () => {
+  it('@m1 rejects add-era without a slug', () => {
     expect(
-      validateBad('sha1-no-page.yaml')
+      validateBad('add-era-no-slug.yaml')
         .issues.map((issue) => issue.message)
         .join('\n'),
-    ).toMatch(/缺少 textBasis、sha1\+page/);
+    ).toMatch(/需要 era\.slug/);
+  });
+
+  it('@m1 rejects add-era with a malformed slug', () => {
+    expect(
+      validateBad('add-era-bad-slug.yaml')
+        .issues.map((issue) => issue.message)
+        .join('\n'),
+    ).toMatch(/需要 era\.slug/);
+  });
+
+  it('@m1 applies add-era as era:local-<slug> and ruler:local-<slug>', () => {
+    const validation = validateEraOverridesFile(
+      resolve(repo, 'tests/fixtures/good/eras-overrides.yaml'),
+      bibliographyIds,
+      repo,
+    );
+    expect(validation.issues).toEqual([]);
+    const tables: EraTables = {
+      regimes: [],
+      rulers: [],
+      eras: [],
+      eraYears: [],
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+    const added = validation.overrides.filter((override) => override.op === 'add-era');
+    const result = applyEraOverrides(tables, added);
+    expect(result.issues).toEqual([]);
+    expect(tables.eras.map((era) => era.id)).toContain('era:local-fake-jia-yuan');
+    expect(tables.rulers.map((ruler) => ruler.id)).toContain('ruler:local-fake-jia-yuan');
+  });
+
+  const messages = (name: string) =>
+    validateBad(name)
+      .issues.map((issue) => issue.message)
+      .join('\n');
+
+  it('@m1 rejects a 朔闰表 citation without a page', () => {
+    expect(messages('sha1-no-page.yaml')).toMatch(/朔闰表引文须有 page（1–242）/);
+  });
+
+  it('@m1 pins the 朔闰表 sha1 exactly (a different 40-hex hash fails)', () => {
+    expect(CHEN_YUAN_SHUORUN.sha1).toBe('6b3c72dddde02d3f79cf255b424d62627d6a348a');
+    expect(messages('sha1-wrong.yaml')).toMatch(/sha1 必须是勵耘書屋本/);
+  });
+
+  it('@m1 rejects a 朔闰表 locator without the pinned sha1', () => {
+    expect(messages('shuorun-no-sha1.yaml')).toMatch(/sha1 必须是勵耘書屋本/);
+  });
+
+  it('@m1 rejects a 朔闰表 page outside 1–242', () => {
+    expect(messages('shuorun-page-out-of-range.yaml')).toMatch(/page（1–242）/);
+  });
+
+  it('@m1 rejects pageVerified:false without textBasis', () => {
+    expect(messages('page-unverified-no-text-basis.yaml')).toMatch(
+      /pageVerified:false 的出处必须带 textBasis/,
+    );
   });
 
   it('@m1 keeps the shipped overrides file byte-parseable', () => {

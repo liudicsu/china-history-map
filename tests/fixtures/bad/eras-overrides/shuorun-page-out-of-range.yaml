@@ -1,0 +1,12 @@
+version: 1
+overrides:
+  - id: shuorun-page-243
+    op: patch-era
+    reason: 合成测试：页码超出 242 页
+    sources:
+      - id: zizhi-tongjian
+        locator: 勵耘書屋本（Commons SSID-12410173）第243頁
+        sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a'
+        page: 243
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }

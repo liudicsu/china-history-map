@@ -28,7 +28,7 @@ Vite + React + TypeScript + MapLibre GL JS 6.x。矢量数据用 PMTiles，地�
 - **数据**：站点是多个数据包的汇编，各包分别按其来源许可发布，不在源数据层合并。详见 [docs/DATA.md §1](docs/DATA.md#1-数据包与许可分层)。
   - `core`：CC BY-NC 4.0（含现代底图：geoBoundaries CHN ADM2〔PDDL〕与 Natural Earth 中国视角〔PD〕加工）
   - `admin`：CC BY-NC-SA 4.0（派生自 TGAZ / CBDB）
-  - `eras`：CC BY-SA 3.0（派生自 DDBC 時間規範資料庫）
+  - `eras`：CC BY-SA 4.0（派生自 DDBC 時間規範資料庫〔CC BY-SA 3.0〕，依其第 4(b) 条以 4.0 发布）
   - `osm`：ODbL 1.0（© OpenStreetMap contributors；只含长城、运河、水体几何，不含行政边界）
   - `econ-sa`：CC BY-SA 4.0
   - `econ-nc`：CC BY-NC-SA 4.0

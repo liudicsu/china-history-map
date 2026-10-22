@@ -1,0 +1,11 @@
+version: 1
+eraYears:
+  - target: { ddbcEraId: 999999, yearNo: 2 }
+    claims:
+      - id: fake-unknown-bibliography
+        field: y
+        value: 762
+        method: recorded
+        school: cn-mainstream
+        sources:
+          - { id: fake-not-in-bibliography, license: PD }

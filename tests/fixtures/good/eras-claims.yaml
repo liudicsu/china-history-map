@@ -1,0 +1,16 @@
+version: 1
+eraYears:
+  - target: { ddbcEraId: 999999, yearNo: 2 }
+    claims:
+      - id: fake-era-999999-2-y
+        field: y
+        value: 762
+        method: recorded
+        school: cn-mainstream
+        note: 合成测试
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 合成书, page: 合成卷, textBasis: wikisource@123456 }
+            quote: 合成测试引文

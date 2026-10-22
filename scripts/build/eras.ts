@@ -14,6 +14,8 @@ import {
   applyEraOverrides,
   loadEraOverrides,
 } from './eras-overrides';
+import { applyEraClaims, loadEraClaims } from './eras-claims';
+import { checkMonthContinuity, continuityWarnings } from './eras-continuity';
 
 interface MonthDbRow {
   id: number;
@@ -21,6 +23,7 @@ interface MonthDbRow {
   year: number;
   month: number;
   leap_month: number;
+  month_name: string;
   first: number;
   last: number;
   ganzhi: string;
@@ -121,7 +124,7 @@ function crossCheckAddedEras(
 function readMonths(db: Database.Database): MonthDbRow[] {
   return db
     .prepare(
-      `select id, era_id, year, month, leap_month, first, last, ganzhi, start_from, status
+      `select id, era_id, year, month, leap_month, month_name, first, last, ganzhi, start_from, status
          from t_month
         order by first, last, id`,
     )
@@ -188,6 +191,14 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   }
   const overrides = overridesResult.overrides;
 
+  const claimsResult = loadEraClaims(rootDir);
+  if (claimsResult.issues.length > 0) {
+    for (const issue of claimsResult.issues) {
+      console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('纪年 claims 校验失败');
+  }
+
   const db = new Database(sqlitePath, { readonly: true });
   let allMonths: MonthDbRow[];
   let eraDbRows: EraDbRow[];
@@ -215,15 +226,30 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   const emperorDb = new Map(emperorDbRows.map((row) => [row.id, row]));
 
   const buildRows: EraMonthRow[] = [];
+  // Eras that cannot be imported because DDBC lacks the record or its language_id=1 name. Reported,
+  // never dropped silently (LICENSE.md states the import count).
+  const skippedEras = new Map<number, string>();
   for (const month of allMonths) {
     const era = eraDb.get(month.era_id);
-    if (!era) continue;
-    const emperor = emperorDb.get(era.emperor_id);
-    if (!emperor) continue;
+    const emperor = era ? emperorDb.get(era.emperor_id) : undefined;
     const eraName = eraNames.get(month.era_id);
-    const emperorName = emperorNames.get(era.emperor_id);
-    const dynastyName = dynastyNames.get(emperor.dynasty_id);
-    if (!eraName || !emperorName || !dynastyName) continue;
+    const emperorName = era ? emperorNames.get(era.emperor_id) : undefined;
+    const dynastyName = emperor ? dynastyNames.get(emperor.dynasty_id) : undefined;
+    if (!era || !emperor || !eraName || !emperorName || !dynastyName) {
+      if (month.status !== 'P' && !skippedEras.has(month.era_id)) {
+        const missing = !era
+          ? 't_era 记录'
+          : !emperor
+            ? `t_emperor ${era.emperor_id}`
+            : !eraName
+              ? '年号名（language_id=1）'
+              : !emperorName
+                ? `帝王 ${era.emperor_id} 的名称（language_id=1）`
+                : `朝代 ${emperor.dynasty_id} 的名称（language_id=1）`;
+        skippedEras.set(month.era_id, missing);
+      }
+      continue;
+    }
 
     buildRows.push({
       monthId: month.id,
@@ -238,6 +264,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
       year: month.year,
       month: month.month,
       leap: Boolean(month.leap_month),
+      monthNameTrad: month.month_name,
       first: month.first,
       last: month.last,
       ganzhi: month.ganzhi,
@@ -263,8 +290,23 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     throw new Error('纪年覆写应用失败');
   }
 
+  const appliedClaims = applyEraClaims(tables, claimsResult.entries);
+  if (appliedClaims.issues.length > 0) {
+    for (const issue of appliedClaims.issues) {
+      console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('纪年 claims 应用失败');
+  }
+
   tables.warnings.push(...dropped.warnings);
+  for (const [eraId, missing] of [...skippedEras].sort((a, b) => a[0] - b[0])) {
+    tables.warnings.push(`DDBC era ${eraId} 缺${missing}，未导入（待 PR3 覆写）`);
+  }
   crossCheckAddedEras(overrides, allMonths, eraDb, emperorDb, tables.warnings);
+  // Lead review item 3: DDBC start_from vs first, and month continuity per regime. Warnings only
+  // in PR #8 (full list printed); corrections belong to PR 3 overrides.
+  const continuity = checkMonthContinuity(dropped.rows.filter((row) => row.status !== 'P'));
+  tables.warnings.push(...continuityWarnings(continuity));
 
   tables.eras.sort((a, b) => a.startJdn - b.startJdn || a.id.localeCompare(b.id));
 
@@ -295,6 +337,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     eras: tables.eras,
     eraNames: tables.eraNames,
     eraYears: tables.eraYears,
+    eraYearClaims: appliedClaims.eraYearClaims,
   };
 
   writeFileSync(join(erasDir, 'eras.json'), JSON.stringify(erasJson));
@@ -302,6 +345,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   writeFileSync(join(erasDir, 'event-dates.json'), JSON.stringify({}));
 
   const usedSourceIds = new Set(applied.sourceIds);
+  for (const id of appliedClaims.sourceIds) usedSourceIds.add(id);
   if (dropped.applied > 0) {
     for (const override of overrides) {
       if (override.op === 'drop-months') {
@@ -332,7 +376,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
 
   for (const warning of tables.warnings) console.warn(`WARN ${warning}`);
   console.log(
-    `eras: ${tables.eras.length}, eraYears: ${tables.eraYears.length}, months: ${months.length}, droppedProlepsis: ${tables.droppedProlepsis}, anchorGanzhiMismatch: ${tables.anchorGanzhiMismatch}, overrides: ${dropped.applied + applied.applied}`,
+    `eras: ${tables.eras.length}, eraYears: ${tables.eraYears.length}, months: ${months.length}, droppedProlepsis: ${tables.droppedProlepsis}, anchorGanzhiMismatch: ${tables.anchorGanzhiMismatch}, overrides: ${dropped.applied + applied.applied}, claims: ${appliedClaims.eraYearClaims.length}, startFromMismatch: ${continuity.startFrom.length} (unchecked ${continuity.startFromUnchecked}), monthGaps: ${continuity.gaps.length}, monthOverlaps: ${continuity.overlaps.length}`,
   );
   console.log(`wrote ${erasDir}`);
 }

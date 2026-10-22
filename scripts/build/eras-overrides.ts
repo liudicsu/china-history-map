@@ -15,6 +15,14 @@ import {
 } from './eras-lib';
 
 const OVERRIDES_PATH = 'data-src/eras/overrides.yaml';
+
+/** 陈垣《二十史朔闰表》勵耘書屋本 scan on Wikimedia Commons (Q4). */
+export const CHEN_YUAN_SHUORUN = {
+  commonsFile: 'File:SSID-12410173 二十史朔閏表.pdf',
+  sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a',
+  pages: 242,
+} as const;
+const CHEN_YUAN_LOCATOR = /SSID-12410173|勵耘書屋本|励耘书屋本|朔閏表|朔闰表/u;
 const BIBLIOGRAPHY_PATH = 'data-src/bibliography.yaml';
 const CONFIDENCE = new Set<Confidence>(['high', 'medium', 'low', 'none']);
 
@@ -72,6 +80,7 @@ export interface AddEraYear {
 export interface AddEraOverride extends OverrideBase {
   op: 'add-era';
   era: {
+    slug: string;
     regimeId: string;
     regimeName: string;
     rulerName: string;
@@ -176,22 +185,50 @@ function validateSource(
     issues.push(issue(file, index, id, `${prefix} textBasis 格式错误（应如 wikisource@123）`));
     ok = false;
   }
-  if (
-    value.sha1 !== undefined &&
-    !(typeof value.sha1 === 'string' && /^[0-9a-f]{40}$/.test(value.sha1))
-  ) {
-    issues.push(issue(file, index, id, `${prefix} sha1 格式错误（应为 40 位小写十六进制）`));
-    ok = false;
+  const locatorText = typeof value.locator === 'string' ? value.locator : '';
+  const citesShuorun = CHEN_YUAN_LOCATOR.test(locatorText);
+  if (value.sha1 !== undefined || citesShuorun) {
+    // Q4 / lead review item 4: the only scan we cite by sha1 is 陈垣《二十史朔闰表》勵耘書屋本,
+    // Commons File:SSID-12410173 二十史朔閏表.pdf (242 pages). Pin the exact hash.
+    if (value.sha1 !== CHEN_YUAN_SHUORUN.sha1) {
+      issues.push(
+        issue(
+          file,
+          index,
+          id,
+          `${prefix} sha1 必须是勵耘書屋本《二十史朔閏表》（Commons SSID-12410173）的 ${CHEN_YUAN_SHUORUN.sha1}`,
+        ),
+      );
+      ok = false;
+    }
+    const page = typeof value.page === 'number' ? value.page : Number(value.page);
+    if (!Number.isInteger(page) || page < 1 || page > CHEN_YUAN_SHUORUN.pages) {
+      issues.push(
+        issue(file, index, id, `${prefix} 朔闰表引文须有 page（1–${CHEN_YUAN_SHUORUN.pages}）`),
+      );
+      ok = false;
+    }
   }
   if (value.pageVerified !== undefined && typeof value.pageVerified !== 'boolean') {
     issues.push(issue(file, index, id, `${prefix} pageVerified 必须是布尔值`));
     ok = false;
   }
-  const hasTextBasis = nonEmpty(value.textBasis);
-  const hasShaPage = nonEmpty(value.sha1) && nonEmpty(value.page);
-  if (!hasTextBasis && !hasShaPage && value.pageVerified !== false) {
+  const hasTextBasis = nonEmpty(value.textBasis) || /wikisource@\d+/.test(locatorText);
+  const hasShaPage =
+    nonEmpty(value.sha1) && (nonEmpty(value.page) || typeof value.page === 'number');
+  if (value.pageVerified === false && !hasTextBasis) {
     issues.push(
-      issue(file, index, id, `${prefix} 缺少 textBasis、sha1+page 或 pageVerified:false`),
+      issue(
+        file,
+        index,
+        id,
+        `${prefix} pageVerified:false 的出处必须带 textBasis（wikisource@<revid>）`,
+      ),
+    );
+    ok = false;
+  } else if (!hasTextBasis && !hasShaPage) {
+    issues.push(
+      issue(file, index, id, `${prefix} 缺少 textBasis（wikisource@<revid>）或 sha1+page`),
     );
     ok = false;
   }
@@ -220,6 +257,7 @@ export function validateEraOverridesData(
   }
 
   const seen = new Set<string>();
+  const seenSlugs = new Set<string>();
 
   data.overrides.forEach((raw, index) => {
     if (!isRecord(raw)) {
@@ -309,6 +347,19 @@ export function validateEraOverridesData(
     } else {
       for (const key of ['regimeId', 'regimeName', 'rulerName', 'name'] as const) {
         if (!nonEmpty(era[key])) issues.push(issue(file, index, id, `add-era era.${key} 不能为空`));
+      }
+      const slug = era.slug;
+      if (!nonEmpty(slug) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
+        issues.push(issue(file, index, id, 'add-era 需要 era.slug（小写字母、数字、连字符）'));
+      } else if (seenSlugs.has(slug)) {
+        issues.push(issue(file, index, id, `add-era era.slug 重复：${slug}`));
+      } else {
+        seenSlugs.add(slug);
+      }
+      if (nonEmpty(era.regimeId) && !/^regime:[a-z0-9-]+$/.test(era.regimeId)) {
+        issues.push(
+          issue(file, index, id, 'add-era regimeId 必须形如 regime:<小写字母、数字、连字符>'),
+        );
       }
       if (era.kind !== 'nianhao' && era.kind !== 'regnal') {
         issues.push(issue(file, index, id, 'add-era era.kind 必须是 nianhao 或 regnal'));
@@ -540,7 +591,7 @@ export function applyEraOverrides(
 
   overrides.forEach((override, index) => {
     if (override.op !== 'add-era') return;
-    const id = `era:x-${override.id}`;
+    const id = `era:local-${override.era.slug}`;
     if (eras.has(id)) {
       issues.push(issue(file, index, override.id, `add-era 生成的 era id 重复：${id}`));
       return;
@@ -552,7 +603,7 @@ export function applyEraOverrides(
       override.era.regimeName,
       override.era.regimeName,
     );
-    const rulerId = `ruler:x-${override.id}`;
+    const rulerId = `ruler:local-${override.era.slug}`;
     ensureRuler(tables, rulerId, regime.id, override.era.rulerName);
 
     const years = override.years

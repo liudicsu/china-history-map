@@ -11,8 +11,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
+import { parse as parseYaml } from 'yaml';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createEraIndex, type ErasData } from './index';
+import { jdnToDate } from './calendar';
 import { formatYear, fromAstro, ganzhi, toAstro } from './year';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -93,6 +95,13 @@ function checkYearCase(id: string): void {
 }
 
 describe('built eras package', () => {
+  it('@m1 imports all 923 DDBC eras, as public/data/eras/LICENSE.md states', () => {
+    expect(data.eras.filter((era) => era.id.startsWith('era:ddbc-'))).toHaveLength(923);
+    expect(readFileSync(resolve(repo, 'public/data/eras/LICENSE.md'), 'utf8')).toContain(
+      '全部 923 个年号',
+    );
+  });
+
   it('@m1 eras.json validates against schema/EraSpan and schema/EraYear', () => {
     const ajv = new Ajv({ allErrors: true, strict: false });
     for (const [name, rows] of [
@@ -186,4 +195,95 @@ describe('year arithmetic — DATA §5.3 / §5.4', () => {
     expect(ganzhi(1127)).toBe('丁未');
     expect(ganzhi(-104)).toBe('丁丑');
   });
+});
+
+/**
+ * Lead decision 1 (PR #8): in 子正 / 丑正 calendars the 正月 rule and the year 干支 disagree; the year
+ * follows the 干支 (adjacent year) while month JDNs keep the actual calendar. Each of the 14 cases has a
+ * sourced claim in data-src/eras/claims.yaml whose quotes are verified verbatim by the quotes gate
+ * against the pinned 《资治通鉴》 revision. Expected years below come from those claims' 通鉴 headings.
+ */
+interface ClaimSourceYaml {
+  id: string;
+  quote?: string;
+  locator?: { book: string; page: string; textBasis: string };
+}
+interface ClaimsYaml {
+  eraYears: {
+    target: { ddbcEraId: number; yearNo: number };
+    claims: { id: string; field: string; value: number; sources: ClaimSourceYaml[] }[];
+  }[];
+}
+interface MonthRowJson {
+  eraId: string;
+  yearNo: number;
+  firstJdn: number;
+  lastJdn: number;
+}
+
+const ZHENG_SHIFT_CASES: [number, number, number, string][] = [
+  [681, 3, 16, '天凤三年'],
+  [681, 6, 19, '天凤六年'],
+  [351, 1, 690, '载初元年'],
+  [352, 2, 691, '天授二年'],
+  [352, 3, 692, '天授三年'],
+  [354, 2, 693, '长寿二年'],
+  [354, 3, 694, '长寿三年'],
+  [356, 1, 695, '证圣元年'],
+  [357, 2, 696, '天册万岁二年'],
+  [359, 2, 697, '万岁通天二年'],
+  [361, 1, 698, '圣历元年'],
+  [361, 2, 699, '圣历二年'],
+  [361, 3, 700, '圣历三年'],
+  [671, 2, 762, '肃宗二年'],
+];
+
+describe('子正/丑正 era years (lead decision 1)', () => {
+  const claimsFile = parseYaml(
+    readFileSync(resolve(repo, 'data-src/eras/claims.yaml'), 'utf8'),
+  ) as ClaimsYaml;
+  let months: MonthRowJson[] = [];
+  beforeAll(() => {
+    months = (
+      JSON.parse(readFileSync(resolve(repo, 'public/data/eras/months.json'), 'utf8')) as {
+        months: MonthRowJson[];
+      }
+    ).months;
+  });
+
+  it('@m1 claims.yaml covers exactly the 14 cases', () => {
+    const targets = claimsFile.eraYears.map((e) => `${e.target.ddbcEraId}/${e.target.yearNo}`);
+    expect(targets.sort()).toEqual(ZHENG_SHIFT_CASES.map(([e, o]) => `${e}/${o}`).sort());
+  });
+
+  for (const [eraNo, ordinal, year, label] of ZHENG_SHIFT_CASES) {
+    it(`@m1 ${label}: 公元 ${year}（干支 ${ganzhi(year)}），正月起于前一儒略年，月 JDN 不变`, () => {
+      const eraId = `era:ddbc-${eraNo}`;
+      const entry = claimsFile.eraYears.find(
+        (e) => e.target.ddbcEraId === eraNo && e.target.yearNo === ordinal,
+      );
+      const claim = entry?.claims.find((c) => c.field === 'y');
+      expect(claim?.value).toBe(year);
+      // The claim's 通鉴 heading carries the year 干支 that fixes the year (DATA §5.3 formula).
+      const heading = claim?.sources.find((s) => s.quote?.includes(`（${ganzhi(year)}，`));
+      expect(heading?.locator?.textBasis).toMatch(/^wikisource@\d+$/);
+
+      const eraYear = data.eraYears.filter((r) => r.eraId === eraId && r.ordinal === ordinal);
+      expect(eraYear).toHaveLength(1);
+      expect(eraYear[0]!.y).toBe(year);
+      expect(eraYear[0]!.label).toBe(label);
+      expect(index.getYearLabels(year).entries.map((e) => e.label)).toContain(label);
+      expect(index.getEraYearClaims(eraId, ordinal).map((c) => c.id)).toContain(claim?.id);
+
+      const rows = months
+        .filter((m) => m.eraId === eraId && m.yearNo === ordinal)
+        .sort((a, b) => a.firstJdn - b.firstJdn);
+      expect(rows.length).toBeGreaterThan(0);
+      // Month JDNs follow the actual calendar: the era-year starts at its first month's JDN, which
+      // lies in the previous Julian year (子正 / 丑正 正月), and ends at its last month's JDN.
+      expect(eraYear[0]!.startJdn).toBe(rows[0]!.firstJdn);
+      expect(eraYear[0]!.endJdn).toBe(rows.at(-1)!.lastJdn);
+      expect(fromAstro(jdnToDate(rows[0]!.firstJdn).year)).toBe(year - 1);
+    });
+  }
 });

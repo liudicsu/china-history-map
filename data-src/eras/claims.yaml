@@ -1,0 +1,332 @@
+# 纪年年份 claims（DESIGN §19.3；lead 决定 PR #8 第 1 条）。
+# 子正/丑正历法下，正月起于前一儒略年，DATA §5.3 的“正月所在公历年”规则与年干支冲突；
+# 本表按年干支取相邻年，月级 JDN 一律按实际历法（DDBC 月表）不改。每条 claim 引原典（维基文库锁定 revid，
+# 引文由 data:validate 的 quotes 门禁逐字核对）。日期为儒略历，取自构建所得月表（DDBC 交叉核对）。
+version: 1
+eraYears:
+  - target: { ddbcEraId: 681, yearNo: 3 }
+    claims:
+      - id: era-ddbc-681-3-y
+        field: y
+        value: 16
+        school: cn-mainstream
+        method: recorded
+        note: '王莽行丑正（以十二月为正月）。天凤三年正月始于儒略历 15 年 12 月 30 日，即公元 15 年；《通鉴》系于天鳳三年（丙子）条下，取公元 16 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷038, textBasis: wikisource@2381099 }
+            quote: 天鳳三年（丙子，公元一六年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷036, textBasis: wikisource@2592050 }
+            quote: 以十二月朔癸酉為始建國元年正月之朔
+  - target: { ddbcEraId: 681, yearNo: 6 }
+    claims:
+      - id: era-ddbc-681-6-y
+        field: y
+        value: 19
+        school: cn-mainstream
+        method: recorded
+        note: '王莽行丑正（以十二月为正月）。天凤六年正月始于儒略历 18 年 12 月 27 日，即公元 18 年；《通鉴》系于天鳳六年（己卯）条下，取公元 19 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷038, textBasis: wikisource@2381099 }
+            quote: 天鳳六年（己卯，公元一九年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷036, textBasis: wikisource@2592050 }
+            quote: 以十二月朔癸酉為始建國元年正月之朔
+  - target: { ddbcEraId: 351, yearNo: 1 }
+    claims:
+      - id: era-ddbc-351-1-y
+        field: y
+        value: 690
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。载初元年正月始于儒略历 689 年 12 月 18 日，即公元 689 年；《通鉴》系于天授元年（庚寅）条下，取公元 690 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 天授元年（庚寅，公元六九零年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 352, yearNo: 2 }
+    claims:
+      - id: era-ddbc-352-2-y
+        field: y
+        value: 691
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。天授二年正月始于儒略历 690 年 12 月 6 日，即公元 690 年；《通鉴》系于天授二年（辛卯）条下，取公元 691 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 天授二年（辛卯，公元六九一年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 352, yearNo: 3 }
+    claims:
+      - id: era-ddbc-352-3-y
+        field: y
+        value: 692
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。天授三年正月始于儒略历 691 年 11 月 26 日，即公元 691 年；《通鉴》系于長壽元年（壬辰）条下，取公元 692 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷205, textBasis: wikisource@1502886 }
+            quote: 長壽元年（壬辰，公元六九二年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 354, yearNo: 2 }
+    claims:
+      - id: era-ddbc-354-2-y
+        field: y
+        value: 693
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。长寿二年正月始于儒略历 692 年 12 月 14 日，即公元 692 年；《通鉴》系于長壽二年（癸巳）条下，取公元 693 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷205, textBasis: wikisource@1502886 }
+            quote: 長壽二年（癸巳，公元六九三年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 354, yearNo: 3 }
+    claims:
+      - id: era-ddbc-354-3-y
+        field: y
+        value: 694
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。长寿三年正月始于儒略历 693 年 12 月 3 日，即公元 693 年；《通鉴》系于延載元年（甲午）条下，取公元 694 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷205, textBasis: wikisource@1502886 }
+            quote: 延載元年（甲午，公元六九四年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 356, yearNo: 1 }
+    claims:
+      - id: era-ddbc-356-1-y
+        field: y
+        value: 695
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。证圣元年正月始于儒略历 694 年 11 月 23 日，即公元 694 年；《通鉴》系于天冊萬歲元年（乙未）条下，取公元 695 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷205, textBasis: wikisource@1502886 }
+            quote: 天冊萬歲元年（乙未，公元六九五年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 357, yearNo: 2 }
+    claims:
+      - id: era-ddbc-357-2-y
+        field: y
+        value: 696
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。天册万岁二年正月始于儒略历 695 年 12 月 12 日，即公元 695 年；《通鉴》系于萬歲通天元年（丙申）条下，取公元 696 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷205, textBasis: wikisource@1502886 }
+            quote: 萬歲通天元年（丙申，公元六九六年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 359, yearNo: 2 }
+    claims:
+      - id: era-ddbc-359-2-y
+        field: y
+        value: 697
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。万岁通天二年正月始于儒略历 696 年 11 月 30 日，即公元 696 年；《通鉴》系于神功元年（丁酉）条下，取公元 697 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷206, textBasis: wikisource@1554189 }
+            quote: 神功元年（丁酉，公元六九七年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 361, yearNo: 1 }
+    claims:
+      - id: era-ddbc-361-1-y
+        field: y
+        value: 698
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。圣历元年正月始于儒略历 697 年 12 月 20 日，即公元 697 年；《通鉴》系于聖歷元年（戊戌）条下，取公元 698 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷206, textBasis: wikisource@1554189 }
+            quote: 聖歷元年（戊戌，公元六九八年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 361, yearNo: 2 }
+    claims:
+      - id: era-ddbc-361-2-y
+        field: y
+        value: 699
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。圣历二年正月始于儒略历 698 年 12 月 8 日，即公元 698 年；《通鉴》系于聖歷二年（己亥）条下，取公元 699 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷206, textBasis: wikisource@1554189 }
+            quote: 聖歷二年（己亥，公元六九九年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 361, yearNo: 3 }
+    claims:
+      - id: era-ddbc-361-3-y
+        field: y
+        value: 700
+        school: cn-mainstream
+        method: recorded
+        note: '武周行周正（子正，以十一月为正月、十二月为腊月、夏正月为一月，载初元年至圣历三年/久视元年十月复夏正）。圣历三年正月始于儒略历 699 年 11 月 27 日，即公元 699 年；《通鉴》系于久視元年（庚子）条下，取公元 700 年。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷206, textBasis: wikisource@1554189 }
+            quote: 久視元年（庚子，公元七零零年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷204, textBasis: wikisource@1553956 }
+            quote: 始用周正，改永昌元年十一月為載初元年正月，以十二月為臘月，夏正月為一月
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷207, textBasis: wikisource@1756151 }
+            quote: 制復以正月爲十一月，一月爲正月
+  - target: { ddbcEraId: 671, yearNo: 2 }
+    claims:
+      - id: era-ddbc-671-2-y
+        field: y
+        value: 762
+        school: cn-mainstream
+        method: recorded
+        note: '肃宗上元二年九月去年号、但称元年，以建子月为岁首（DDBC 把元年起于建子月的部分记为第 2 年，干支壬寅）。此年建子月始于儒略历 761 年 12 月 2 日，跨公元 761/762 年，至建巳月改元宝应。本表依年干支壬寅取公元 762 年，月 JDN 不变。注意：《通鉴》把建子月、建丑月两月系于上元二年（辛丑，761）条下，建寅月以后才进入宝应元年（壬寅，762）条，与 DDBC 的年号序数和干支不尽一致；显示标签“肃宗二年”待 PR3 依原典复核。'
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷222, textBasis: wikisource@982271 }
+            quote: 寶應元年（壬寅，公元七六二年）
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷222, textBasis: wikisource@982271 }
+            quote: 去年號，但稱元年；以建子月為歲首，月皆以所建為數
+          - id: zizhi-tongjian
+            license: PD
+            kind: primary
+            locator: { book: 资治通鉴, page: 卷222, textBasis: wikisource@982271 }
+            quote: 建子月，壬午朔，上受朝賀，如正旦儀

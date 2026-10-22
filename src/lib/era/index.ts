@@ -1,4 +1,5 @@
-import type { Confidence, EraSpan, EraYear, YearLabel } from '../../../schema/types';
+import type { Method } from '../../../schema/enums';
+import type { Claim, Confidence, EraSpan, EraYear, YearLabel } from '../../../schema/types';
 import { formatJdn } from './calendar';
 import { formatYear, ganzhi, parseOrdinalCn } from './year';
 
@@ -23,6 +24,16 @@ export interface EraNameRecord {
   altNames: string[];
 }
 
+/** schema/Claim plus the `method` the numbers gate requires on every numeric claim. */
+export type EraClaim = Claim & { method: Method };
+
+export interface EraYearClaims {
+  eraId: string;
+  ordinal: number;
+  y: number;
+  claims: EraClaim[];
+}
+
 export interface ErasData {
   version: number;
   builtAt: string;
@@ -32,6 +43,7 @@ export interface ErasData {
   eras: EraSpan[];
   eraNames: Record<string, EraNameRecord>;
   eraYears: EraYear[];
+  eraYearClaims?: EraYearClaims[];
 }
 
 export interface EraRef {
@@ -57,6 +69,7 @@ export type ParseYearInputResult = { y: number; candidates?: EraRef[] } | { erro
 
 export interface EraIndex {
   getYearLabels(y: number, opts?: YearLabelOptions): YearLabel;
+  getEraYearClaims(eraId: string, ordinal: number): Claim[];
   parseTraditional(s: string): TraditionalMatch[];
   parseYearInput(s: string): ParseYearInputResult;
 }
@@ -70,8 +83,10 @@ function unique(values: string[]): string[] {
 }
 
 function eraSourceId(eraId: string): string {
-  const prefix = 'era:x-';
-  return eraId.startsWith(prefix) ? eraId.slice(prefix.length) : 'ddbc-time';
+  for (const prefix of ['era:local-', 'era:x-']) {
+    if (eraId.startsWith(prefix)) return eraId.slice(prefix.length);
+  }
+  return 'ddbc-time';
 }
 
 export function createEraIndex(data: ErasData): EraIndex {
@@ -80,6 +95,7 @@ export function createEraIndex(data: ErasData): EraIndex {
   const rulers = new Map<string, EraRuler>();
   const years = new Map<number, EraYear[]>();
   const namesByEra = new Map<string, string[]>();
+  const claimsByEraYear = new Map<string, Claim[]>();
 
   for (const regime of data.regimes) regimes.set(regime.id, regime);
   for (const ruler of data.rulers) rulers.set(ruler.id, ruler);
@@ -101,6 +117,13 @@ export function createEraIndex(data: ErasData): EraIndex {
     const list = years.get(eraYear.y) ?? [];
     list.push(eraYear);
     years.set(eraYear.y, list);
+  }
+
+  for (const eraYearClaim of data.eraYearClaims ?? []) {
+    const key = `${eraYearClaim.eraId}:${eraYearClaim.ordinal}`;
+    const list = claimsByEraYear.get(key) ?? [];
+    list.push(...eraYearClaim.claims);
+    claimsByEraYear.set(key, list);
   }
 
   function entryFor(eraYear: EraYear, primaryRegimeId: string | undefined) {
@@ -197,6 +220,10 @@ export function createEraIndex(data: ErasData): EraIndex {
     };
   }
 
+  function getEraYearClaims(eraId: string, ordinal: number): Claim[] {
+    return [...(claimsByEraYear.get(`${eraId}:${ordinal}`) ?? [])];
+  }
+
   function parseInside(body: string, regimeFilter?: string): TraditionalMatch[] {
     const matches: TraditionalMatch[] = [];
 
@@ -280,7 +307,7 @@ export function createEraIndex(data: ErasData): EraIndex {
     return { y: matches[0]!.y, candidates: matches.map((match) => match.era) };
   }
 
-  return { getYearLabels, parseTraditional, parseYearInput };
+  return { getYearLabels, getEraYearClaims, parseTraditional, parseYearInput };
 }
 
 let currentIndex: EraIndex | undefined;
@@ -296,6 +323,10 @@ function requireIndex(): EraIndex {
 
 export function getYearLabels(year: number, opts?: YearLabelOptions): YearLabel {
   return requireIndex().getYearLabels(year, opts);
+}
+
+export function getEraYearClaims(eraId: string, ordinal: number): Claim[] {
+  return requireIndex().getEraYearClaims(eraId, ordinal);
 }
 
 export function parseTraditional(text: string): TraditionalMatch[] {

@@ -4,6 +4,7 @@ import { ganzhi, ordinalCn } from '../../src/lib/era/year';
 import {
   anchorYearForRows,
   buildEraTables,
+  monthLabel,
   monthName,
   monthsLabelForRows,
   toSimplified,
@@ -11,6 +12,9 @@ import {
 } from '../../scripts/build/eras-lib';
 
 function row(partial: Partial<EraMonthRow> = {}): EraMonthRow {
+  const month = partial.month ?? 1;
+  const leap = partial.leap ?? false;
+  const monthNameTrad = monthName(month, leap).replace(/^闰/, '閏').replace(/月$/, '');
   return {
     monthId: 1,
     eraId: 1,
@@ -22,8 +26,9 @@ function row(partial: Partial<EraMonthRow> = {}): EraMonthRow {
     dynastyId: 1,
     dynastyName: '甲国',
     year: 1,
-    month: 1,
-    leap: false,
+    month,
+    leap,
+    monthNameTrad,
     first: dateToJdn(100, 1, 1),
     last: dateToJdn(100, 1, 29),
     ganzhi: ganzhi(100),
@@ -73,6 +78,57 @@ describe('DDBC era build helpers', () => {
       }),
     );
     expect(monthsLabelForRows(complete)).toBeUndefined();
+  });
+
+  it('formats DDBC month names, including branches and traditional forms', () => {
+    expect(monthLabel({ month: 1, leap: false, monthNameTrad: '正' })).toBe('正月');
+    expect(monthLabel({ month: 5, leap: true, monthNameTrad: '閏五' })).toBe('闰五月');
+    expect(monthLabel({ month: -1, leap: false, monthNameTrad: '臘' })).toBe('腊月');
+    expect(monthLabel({ month: 9, leap: false, monthNameTrad: '後九' })).toBe('后九月');
+    expect(monthLabel({ month: -2, leap: false, monthNameTrad: '一' })).toBe('一月');
+    expect(monthLabel({ month: 1, leap: false, monthNameTrad: '子' })).toBe('建子月');
+    expect(monthLabel({ month: 1, leap: false, monthNameTrad: '' })).toBe('正月');
+  });
+
+  it('recognises a complete 子正 year by its non-leap month names', () => {
+    const base = 2450000;
+    const names = ['正', '臘', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    const zheng = names.map((name, index) =>
+      row({
+        month: index + 1,
+        monthNameTrad: name,
+        startFrom: 1,
+        first: base + index * 30,
+        last: base + index * 30 + 29,
+      }),
+    );
+    expect(monthsLabelForRows(zheng)).toBeUndefined();
+
+    const partialNames = ['正', '二', '三', '四', '五', '六', '七', '八', '九'];
+    const partial = partialNames.map((name, index) =>
+      row({
+        month: index + 1,
+        monthNameTrad: name,
+        startFrom: 1,
+        first: base + index * 30,
+        last: base + index * 30 + 29,
+      }),
+    );
+    expect(monthsLabelForRows(partial)).toBe('正月–九月');
+  });
+
+  it('labels a branch-named partial year with 建X月', () => {
+    const base = 2450000;
+    const branches = ['子', '丑', '寅', '卯', '辰', '巳'];
+    const rows = branches.map((name, index) =>
+      row({
+        month: index + 1,
+        monthNameTrad: name,
+        first: base + index * 30,
+        last: base + index * 30 + 29,
+      }),
+    );
+    expect(monthsLabelForRows(rows)).toBe('建子月–建巳月');
   });
 
   it('anchors a year by its 正月', () => {

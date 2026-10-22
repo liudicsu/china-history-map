@@ -1,0 +1,12 @@
+version: 1
+overrides:
+  - id: shuorun-no-sha1
+    op: patch-era
+    reason: 合成测试：引朔闰表却不带 sha1
+    sources:
+      - id: zizhi-tongjian
+        locator: 勵耘書屋本（Commons SSID-12410173）第1頁
+        page: 1
+        textBasis: wikisource@1
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }

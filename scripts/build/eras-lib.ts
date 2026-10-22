@@ -19,6 +19,7 @@ export interface EraMonthRow {
   year: number;
   month: number;
   leap: boolean;
+  monthNameTrad: string;
   first: number;
   last: number;
   ganzhi: string;
@@ -111,6 +112,15 @@ export function monthName(month: number, leap = false): string {
   return `${leap ? '闰' : ''}${names[month - 1] ?? String(month)}月`;
 }
 
+const EARTHLY_BRANCHES = new Set([...'子丑寅卯辰巳午未申酉戌亥']);
+
+export function monthLabel(row: Pick<EraMonthRow, 'month' | 'leap' | 'monthNameTrad'>): string {
+  const name = (row.monthNameTrad ?? '').trim();
+  if (name.length === 0) return monthName(row.month, row.leap);
+  if (EARTHLY_BRANCHES.has(name)) return `建${name}月`;
+  return `${toSimplified(name)}月`;
+}
+
 export function anchorYearForRows(rows: EraMonthRow[]): AnchorResult {
   const sorted = [...rows].sort(byFirst);
   const zheng = sorted.find((row) => row.month === 1 && !row.leap);
@@ -154,13 +164,16 @@ export function monthsLabelForRows(rows: EraMonthRow[]): string | undefined {
   const last = [...rows].sort(byLast).at(-1);
   if (!first || !last) return undefined;
 
-  const hasZheng = rows.some((row) => row.month === 1 && !row.leap);
-  const hasTwelve = rows.some((row) => row.month === 12 && !row.leap);
   const allLongEnough = rows.every((row) => row.last - row.first + 1 >= 29);
-  const complete = hasZheng && hasTwelve && first.startFrom === 1 && allLongEnough;
+  const nonLeapNames = new Set(
+    rows
+      .filter((row) => !row.leap)
+      .map((row) => row.monthNameTrad || monthName(row.month, row.leap)),
+  );
+  const complete = first.startFrom === 1 && allLongEnough && nonLeapNames.size >= 12;
 
   if (complete) return undefined;
-  return `${monthName(first.month, first.leap)}–${monthName(last.month, last.leap)}`;
+  return `${monthLabel(first)}–${monthLabel(last)}`;
 }
 
 function eraLabel(name: string, ordinal: number): string {

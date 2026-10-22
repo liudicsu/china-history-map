@@ -84,3 +84,28 @@
   wikisourceTitle: 宋刑統
   noText: true
   pages: []
+
+- title: 资治通鉴
+  wikisourceTitle: 資治通鑑
+  pages:
+    - name: 卷036
+      wikisourceTitle: 資治通鑑/卷036
+      revid: 2592050
+    - name: 卷038
+      wikisourceTitle: 資治通鑑/卷038
+      revid: 2381099
+    - name: 卷204
+      wikisourceTitle: 資治通鑑/卷204
+      revid: 1553956
+    - name: 卷205
+      wikisourceTitle: 資治通鑑/卷205
+      revid: 1502886
+    - name: 卷206
+      wikisourceTitle: 資治通鑑/卷206
+      revid: 1554189
+    - name: 卷207
+      wikisourceTitle: 資治通鑑/卷207
+      revid: 1756151
+    - name: 卷222
+      wikisourceTitle: 資治通鑑/卷222
+      revid: 982271

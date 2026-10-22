@@ -1,0 +1,10 @@
+version: 1
+eraYears:
+  - target: { ddbcEraId: 999999, yearNo: 2 }
+    claims:
+      - id: fake-missing-sources
+        field: y
+        value: 762
+        method: recorded
+        school: cn-mainstream
+        sources: []

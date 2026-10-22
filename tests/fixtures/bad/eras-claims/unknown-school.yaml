@@ -1,0 +1,11 @@
+version: 1
+eraYears:
+  - target: { ddbcEraId: 999999, yearNo: 2 }
+    claims:
+      - id: fake-unknown-school
+        field: y
+        value: 762
+        method: recorded
+        school: fake-school
+        sources:
+          - { id: zizhi-tongjian, license: PD }
