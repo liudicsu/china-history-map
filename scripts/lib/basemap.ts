@@ -206,17 +206,43 @@ export function loadDash10(root: string = ROOT_DIR): Dash10Feature {
   return feature as unknown as Dash10Feature;
 }
 
-/** Throw when a release build includes the unreviewed tenth dash-line. */
-export function assertDash10Releasable(
+/** How far the dash10 gate enforcement goes: release fails, preview warns, dev does nothing. */
+export type BuildKind = 'release' | 'preview' | 'dev';
+
+/**
+ * dash10 (DATA §1.3) gate for each build kind: null when the build may include
+ * the unreviewed tenth dash-line, otherwise how loud to be about it.
+ */
+export function dash10Gate(
   dash10: Dash10Feature,
-  buildKind: 'preview' | 'release',
-): void {
-  if (buildKind === 'release' && dash10.properties.reviewed !== true) {
-    throw new Error('dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）');
+  buildKind: BuildKind,
+): { level: 'error' | 'warn'; message: string } | null {
+  if (dash10.properties.reviewed === true) return null;
+  if (buildKind === 'dev') return null;
+  if (buildKind === 'release') {
+    return {
+      level: 'error',
+      message: 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）',
+    };
   }
+  return {
+    level: 'warn',
+    message:
+      'dash10.reviewed=false：preview 构建仅警告（第 10 段断续线未签核，v* release 构建会失败，DATA §1.3）',
+  };
 }
 
-/** Read the build kind from BUILD_KIND; only 'release' selects release. */
-export function buildKindFromEnv(env: NodeJS.ProcessEnv = process.env): 'preview' | 'release' {
-  return env.BUILD_KIND === 'release' ? 'release' : 'preview';
+/** Fail release builds and warn on preview builds when dash10 is unreviewed. */
+export function assertDash10Releasable(dash10: Dash10Feature, buildKind: BuildKind): void {
+  const gate = dash10Gate(dash10, buildKind);
+  if (!gate) return;
+  if (gate.level === 'error') throw new Error(gate.message);
+  console.warn(`WARN ${gate.message}`);
+}
+
+/** Read the build kind from BUILD_KIND; release/preview, anything else is dev. */
+export function buildKindFromEnv(env: NodeJS.ProcessEnv = process.env): BuildKind {
+  if (env.BUILD_KIND === 'release') return 'release';
+  if (env.BUILD_KIND === 'preview') return 'preview';
+  return 'dev';
 }

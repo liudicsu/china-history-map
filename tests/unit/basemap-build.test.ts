@@ -1,15 +1,16 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { LineString } from 'geojson';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assignProvince,
   assignOrphanProvince,
   borderFeatures,
   runBasemapBuild,
 } from '../../scripts/build/basemap';
+import { DASH10_FILE } from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
 
 const DASH10_MESSAGE = 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）';
@@ -96,6 +97,59 @@ describe('basemap build gate (@m1)', () => {
     });
     expect(result.status).not.toBe(0);
     expect(`${result.stderr ?? ''}${result.stdout ?? ''}`).toContain(DASH10_MESSAGE);
+  });
+
+  describe('BUILD_KIND preview/dev gate', () => {
+    let tempRoot: string;
+
+    beforeEach(() => {
+      // 只装 dash10：预览/开发构建先过 dash10 门，再因缺输入而失败。
+      tempRoot = mkdtempSync(join(tmpdir(), 'basemap-build-kind-'));
+      mkdirSync(dirname(join(tempRoot, DASH10_FILE)), { recursive: true });
+      copyFileSync(join(ROOT_DIR, DASH10_FILE), join(tempRoot, DASH10_FILE));
+    });
+
+    afterEach(() => {
+      rmSync(tempRoot, { recursive: true, force: true });
+      tempRoot = '';
+    });
+
+    async function missingInputsRejection(buildKind: 'preview' | 'dev'): Promise<string> {
+      try {
+        await runBasemapBuild({ root: tempRoot, buildKind });
+      } catch (error) {
+        return error instanceof Error ? error.message : String(error);
+      }
+      throw new Error('runBasemapBuild 应因缺少输入而失败');
+    }
+
+    it('preview build warns about dash10 and later fails on missing inputs only', async () => {
+      const warnMock = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        const message = await missingInputsRejection('preview');
+        expect(message, message).not.toContain('dash10');
+        expect(
+          warnMock.mock.calls.some((call) => String(call[0]).includes('preview 构建仅警告')),
+          warnMock.mock.calls.map((call) => String(call[0])).join('\n'),
+        ).toBe(true);
+      } finally {
+        warnMock.mockRestore();
+      }
+    });
+
+    it('dev build prints nothing about dash10', async () => {
+      const warnMock = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        const message = await missingInputsRejection('dev');
+        expect(message, message).not.toContain('dash10');
+        expect(
+          warnMock.mock.calls.some((call) => String(call[0]).includes('dash10')),
+          warnMock.mock.calls.map((call) => String(call[0])).join('\n'),
+        ).toBe(false);
+      } finally {
+        warnMock.mockRestore();
+      }
+    });
   });
 });
 

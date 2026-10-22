@@ -32,10 +32,13 @@ import {
   ISLANDS_FILE,
   NEIGHBOR_EXCLUDED_ADM0,
   PROVINCE_COUNT,
+  buildKindFromEnv,
+  dash10Gate,
   loadDash10,
   loadIslands,
   islandRing,
   type BasemapLayer,
+  type BuildKind,
   type Dash10Feature,
   type IslandEntry,
 } from '../lib/basemap';
@@ -953,7 +956,10 @@ function checkPmtilesLayers(pmtilesLayerNames: string[] | undefined, fail: Fail)
   }
 }
 
-export function checkBasemap(input: BasemapInput): Issue[] {
+export function checkBasemap(
+  input: BasemapInput,
+  options: { buildKind?: BuildKind } = {},
+): Issue[] {
   const issues: Issue[] = [];
   const fail: Fail = (file, path, message) => {
     issues.push({ level: 'error', file, path, message });
@@ -983,6 +989,17 @@ export function checkBasemap(input: BasemapInput): Issue[] {
   checkSidecar(input.sidecar, input.dash10, fail);
   checkCoastLayer(input.layers, fail);
   checkPmtilesLayers(input.pmtilesLayerNames, fail);
+
+  // dash10 签核门（BUILD_KIND 决定 error/warn/不检查；release/preview/dev）。
+  const gate = dash10Gate(input.dash10, options.buildKind ?? 'dev');
+  if (gate) {
+    issues.push({
+      level: gate.level,
+      file: DASH10_FILE,
+      path: '$.features[0].properties.reviewed',
+      message: gate.message,
+    });
+  }
 
   return issues;
 }
@@ -1109,7 +1126,7 @@ export async function main(): Promise<void> {
     return;
   }
   const { input, issues } = await loadBasemapInput();
-  reportIssues('basemap', input ? checkBasemap(input) : issues);
+  reportIssues('basemap', input ? checkBasemap(input, { buildKind: buildKindFromEnv() }) : issues);
 }
 
 if (isMain(import.meta.url)) void main();

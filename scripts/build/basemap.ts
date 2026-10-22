@@ -55,6 +55,7 @@ import {
   loadDash10,
   loadIslands,
   type Dash10Feature,
+  type BuildKind,
   type IslandEntry,
 } from '../lib/basemap';
 import { loadBaselines } from '../lib/baselines';
@@ -878,7 +879,7 @@ function adm2ManifestEntry(root: string): Adm2ManifestRecord | undefined {
 
 export interface BasemapBuildOptions {
   root?: string;
-  buildKind?: 'preview' | 'release';
+  buildKind?: BuildKind;
 }
 
 export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promise<void> {
@@ -909,7 +910,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         `基线数据无法读取：${baselinesResult.issues.map((i) => i.message).join('; ')}`,
       );
     }
-    console.log(`[basemap 0/11] release=${buildKind} 输入存证齐全`);
+    console.log(`[basemap 0/11] buildKind=${buildKind} 输入存证齐全`);
 
     mkdirSync(tmpDir, { recursive: true });
     // [1/11] ADM2 × admin_1 join → 省级归属（code/name_zh）

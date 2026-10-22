@@ -453,18 +453,20 @@ function makeValidInput(): BasemapInput {
   };
 }
 
-function mutationErrors(mutate: (input: BasemapInput) => void): Issue[] {
+/**
+ * checkBasemap 是纯函数：一次 mutation 同时在默认（dev）与 preview 两种
+ * buildKind 下各用一份克隆断言，保证 preview 只放宽 dash10 门、不放宽其他门。
+ */
+function expectMutationError(substring: string, mutate: (input: BasemapInput) => void): void {
   const input = structuredClone(makeValidInput());
   mutate(input);
-  return checkBasemap(input).filter((issue) => issue.level === 'error');
-}
-
-function expectMutationError(substring: string, mutate: (input: BasemapInput) => void): void {
-  const issues = mutationErrors(mutate);
-  expect(
-    issues.some((issue) => issue.message.includes(substring)),
-    `${substring}\n${issues.map((issue) => issue.message).join('\n')}`,
-  ).toBe(true);
+  const run = (label: string, issues: Issue[]) =>
+    expect(
+      issues.some((issue) => issue.level === 'error' && issue.message.includes(substring)),
+      `${substring} — ${label}\n${issues.map((issue) => issue.message).join('\n')}`,
+    ).toBe(true);
+  run('默认（dev）', checkBasemap(input));
+  run('preview', checkBasemap(structuredClone(input), { buildKind: 'preview' }));
 }
 
 afterEach(() => {
@@ -474,6 +476,42 @@ afterEach(() => {
 describe('basemap gate fixtures', () => {
   it('@m1 the valid synthetic fixture yields no errors', () => {
     expect(checkBasemap(makeValidInput())).toEqual([]);
+  });
+
+  it('@m1 release build fails on the unreviewed dash10 fixture with exactly one error', () => {
+    const issues = checkBasemap(makeValidInput(), { buildKind: 'release' });
+    const errors = issues.filter((issue) => issue.level === 'error');
+    expect(errors).toHaveLength(1);
+    expect(errors[0].message).toBe(
+      'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）',
+    );
+    expect(errors[0].file).toBe('data-src/basemap/dash10.geojson');
+    expect(errors[0].path).toBe('$.features[0].properties.reviewed');
+  });
+
+  it('@m1 preview build reports 0 errors and exactly one dash10 warn', () => {
+    const issues = checkBasemap(makeValidInput(), { buildKind: 'preview' });
+    expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
+    const warns = issues.filter((issue) => issue.level === 'warn');
+    expect(warns).toHaveLength(1);
+    expect(warns[0].message).toContain('dash10.reviewed=false');
+    expect(warns[0].message).toContain('preview 构建仅警告');
+  });
+
+  it('@m1 dev (or no option) reports 0 errors and 0 warnings about nothing', () => {
+    expect(checkBasemap(makeValidInput(), { buildKind: 'dev' })).toEqual([]);
+    expect(checkBasemap(makeValidInput())).toEqual([]);
+  });
+
+  it('@m1 a reviewed dash10 passes even a release build', () => {
+    const input = structuredClone(makeValidInput());
+    input.dash10.properties.reviewed = true;
+    const tenth = input.layers.dash.features.find(
+      (feature) => feature.properties?.id === 'dash:10',
+    );
+    (tenth!.properties as { reviewed?: unknown }).reviewed = true;
+    (input.sidecar as { dash10: { reviewed: boolean } }).dash10.reviewed = true;
+    expect(checkBasemap(input, { buildKind: 'release' })).toEqual([]);
   });
 
   it('@m1 rejects a country that lost a land point (达旺)', () => {
