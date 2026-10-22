@@ -95,6 +95,10 @@ overrides:
         locator: 旧唐书·卷19下
         textBasis: wikisource@2402061
         quote: 二十日，即皇帝位於柩前
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第111頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 111
     target:
       monthId: 86338
     was:
@@ -160,6 +164,10 @@ overrides:
         locator: 资治通鉴·卷282
         textBasis: wikisource@2303983
         quote: 是日，將吏以元瓘遺命，承製以鎮海、鎮東副大使弘佐為節度使
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第118頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 118
     target:
       monthId: 46688
     was:
@@ -174,6 +182,10 @@ overrides:
         locator: 辽史·卷6
         textBasis: wikisource@2673692
         quote: 天祿五年秋九月癸亥，世宗遇害。逆臣察割等伏誅。丁卯，即皇帝位，群臣上尊號曰天順皇帝，改元應歷
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第119頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 119
     target:
       monthId: 52767
     was:
@@ -190,6 +202,10 @@ overrides:
         locator: 辽史·卷6
         textBasis: wikisource@2673692
         quote: 丁卯，即皇帝位，群臣上尊號曰天順皇帝，改元應歷
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第119頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 119
     target:
       monthId: 23996
     was:
@@ -774,6 +790,10 @@ overrides:
         locator: 辽史·卷2
         textBasis: wikisource@2325084
         quote: 天贊元年春二月庚申，復徇幽、薊地。癸酉，詔改元，赦軍前殊死以下
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第116頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 116
     target:
       monthId: 23237
     was:
