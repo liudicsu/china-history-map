@@ -358,6 +358,13 @@
   revid: 2525132
   heading: null
   sectionIndex: 0
+- book: 历代建元考
+  chapter: 卷05
+  wikisourceTitle: 厯代建元考 (四庫全書本)/卷05
+  page: 卷05
+  revid: 754696
+  heading: null
+  sectionIndex: 0
 - book: 史记
   chapter: 卷026
   wikisourceTitle: 史記/卷026
@@ -3977,3 +3984,52 @@
   revid: 2361318
   heading: 校勘記
   sectionIndex: 10
+- book: 陔余丛考
+  chapter: "25"
+  wikisourceTitle: 陔餘叢考/25
+  page: "25"
+  revid: 2344597
+  heading: 年號重襲
+  sectionIndex: 1
+- book: 陔余丛考
+  chapter: "25"
+  wikisourceTitle: 陔餘叢考/25
+  page: "25"
+  revid: 2344597
+  heading: 歷代正史編年各號
+  sectionIndex: 2
+- book: 陔余丛考
+  chapter: "25"
+  wikisourceTitle: 陔餘叢考/25
+  page: "25"
+  revid: 2344597
+  heading: 歷代僭竊各年號
+  sectionIndex: 3
+- book: 陔余丛考
+  chapter: "25"
+  wikisourceTitle: 陔餘叢考/25
+  page: "25"
+  revid: 2344597
+  heading: 此外有蕃年號見於《唐書》、宋、元、明史及《通鑒》、《玉海》者，今並摘錄土番讚普（彝泰）。
+  sectionIndex: 4
+- book: 陔余丛考
+  chapter: "25"
+  wikisourceTitle: 陔餘叢考/25
+  page: "25"
+  revid: 2344597
+  heading: 改元
+  sectionIndex: 5
+- book: 陔余丛考
+  chapter: "25"
+  wikisourceTitle: 陔餘叢考/25
+  page: "25"
+  revid: 2344597
+  heading: 年號用字
+  sectionIndex: 6
+- book: 陔余丛考
+  chapter: "25"
+  wikisourceTitle: 陔餘叢考/25
+  page: "25"
+  revid: 2344597
+  heading: 年號並稱
+  sectionIndex: 7

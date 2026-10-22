@@ -527,3 +527,17 @@
     - name: 全文
       wikisourceTitle: 中華人民共和國中央人民政府公告
       revid: 2573561
+
+- title: 历代建元考
+  wikisourceTitle: 厯代建元考 (四庫全書本)
+  pages:
+    - name: 卷05
+      wikisourceTitle: 厯代建元考 (四庫全書本)/卷05
+      revid: 754696
+
+- title: 陔余丛考
+  wikisourceTitle: 陔餘叢考
+  pages:
+    - name: 卷25
+      wikisourceTitle: 陔餘叢考/25
+      revid: 2344597

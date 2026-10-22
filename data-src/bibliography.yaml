@@ -376,6 +376,26 @@
   group: 丙
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准（作者据卷001 录文「畢沅編集」）'
+- id: lidai-jianyuan-kao
+  title: 历代建元考（四库全书本）
+  author: 钟渊映
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: 四库全书本
+  kind: secondary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本（四库全书本）；作者据提要「國朝鍾淵映撰」；引文以 textBasis 为准'
+- id: gaiyu-congkao
+  title: 陔余丛考
+  author: 赵翼
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: secondary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次；作者据维基文库页头 author = 趙翼；引文以 textBasis 为准'
 - id: jianyan-xinian-yaolu
   title: 建炎以来系年要录
   author: 李心传

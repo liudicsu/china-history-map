@@ -57,12 +57,22 @@ allow:
         days: 30
   - id: houyan-397-rivals
     category: rival-claimants
-    reason: 后燕 397 年慕容宝出奔后，慕容详在中山称帝改元建始，赵王慕容麟改元延平，与慕容宝永康并行。延平改元一句本卷未见，暂只引建始。
+    reason: >-
+      后燕 397 年慕容宝出奔后，慕容详在中山称帝改元建始，赵王慕容麟杀详自立改元延平，与慕容宝永康并行。
+      《资治通鉴》卷109、卷110、《晋书》卷124、《十六国春秋》卷11、《魏书》卷95 未见延平年号，延平据钟渊映《历代建元考》卷五（列于慕容麟条下）与赵翼《陔余丛考》卷二十五「历代僭窃各年号」。
     sources:
       - id: zizhi-tongjian
         locator: 资治通鉴·卷109
         textBasis: wikisource@1497681
         quote: 乃即皇帝位，改元建始
+      - id: lidai-jianyuan-kao
+        locator: 历代建元考·卷05
+        textBasis: wikisource@754696
+        quote: 趙王麟垂子以丁酉殺慕容詳自立
+      - id: gaiyu-congkao
+        locator: 陔余丛考·卷25
+        textBasis: wikisource@2344597
+        quote: 慕容麟（延平）
     findings:
       - kind: overlap
         dynasty: 48
@@ -181,13 +191,21 @@ allow:
           - 204
         days: 4
   - id: dongjin-402-daheng
-    category: rival-claimants
-    reason: 东晋 402 年桓玄入建康改元大亨，DDBC 同时保留元兴月行。
+    category: ddbc-omission-open
+    reason: >-
+      不是并立年号，是同一朝廷的改元与事后追复：元兴元年三月壬申桓玄入京「復隆安年號」，随后「大赦，改元大亨」；桓玄败后晋廷追复元兴，
+      《资治通鉴》年标题即作元兴元年、二年。DDBC 把元兴与大亨两套月行并存（402-04-18 至 403-02-07）。按日拆分须有改元大亨日与复称元兴日，
+      两者在《资治通鉴》卷112、卷113 和《晋书》卷99 中都没有日干支（改元大亨一句接在三月癸酉事后，未书日），无法依原典按日拆分，暂留并列入 OPEN_ISSUES。
+    openIssue: 纪年：东晋大亨、吴越天福改元重叠缺改元日
     sources:
       - id: zizhi-tongjian
         locator: 资治通鉴·卷112
         textBasis: wikisource@617576
         quote: 大赦，改元大亨
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷112
+        textBasis: wikisource@617576
+        quote: 壬申，復隆安年號
     findings:
       - kind: overlap
         dynasty: 40
@@ -226,8 +244,12 @@ allow:
           - 452
         days: 361
   - id: wuyue-936-tianfu
-    category: rival-claimants
-    reason: 936 年后晋改长兴七年（后唐清泰三年）为天福元年，后唐清泰同时尚存；吴越奉中原正朔，DDBC 两号月行重叠。
+    category: ddbc-omission-open
+    reason: >-
+      吴越本身不是两号并立：936 年后晋改长兴七年（后唐清泰三年）为天福元年（十一月己亥），后唐至闰十一月灭亡前仍行清泰，吴越奉中原正朔，
+      由清泰改奉天福的日子不详。DDBC 吴越清泰行延至 937-01-11，与天福行重叠 43 日。按日拆分须有吴越改奉天福之日，所据《资治通鉴》卷280
+      未载，暂留并列入 OPEN_ISSUES。
+    openIssue: 纪年：东晋大亨、吴越天福改元重叠缺改元日
     sources:
       - id: zizhi-tongjian
         locator: 资治通鉴·卷280
@@ -353,7 +375,12 @@ allow:
         days: 4752
   - id: ddbc-duplicate-rows
     category: ddbc-duplicate-rows
-    reason: DDBC 同一年号月行重复录入（西燕中兴、南汉白龙、闽天德、后蜀明德），不影响换算结果。
+    reason: >-
+      DDBC 同一年号月行重复录入，重复行与原行的 year、month_name、leap_month、first、last、start_from 逐字段相同（据
+      data-raw/ddbc/time.sqlite t_month 逐行比对），不影响换算结果。行号：西燕中兴（era 284）二年二月 50529=50530、三月
+      50531=50532=50533（387-03-06 至 387-05-03）；南汉白龙（era 436）23330–23411（步长 3，28 行）与 45699–45726 逐行相同
+      （925-12-19 至 928-03-24）；闽天德（era 452）45076–45107 与 45563–45594 逐行相同（32 对，943-03-09 至
+      945-10-08）；后蜀明德（era 453）23566、23569、23572 与 44651–44653 逐行相同（934-05-16 至 934-08-12）。
     findings:
       - kind: overlap
         dynasty: 17
