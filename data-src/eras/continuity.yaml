@@ -409,7 +409,7 @@ allow:
       - id: jinshi-1975
         locator: 金史·卷9
         textBasis: wikisource@2432723
-        quote: 大定二十九年正月
+        quote: 二十九年春正月癸巳，世宗崩，即皇帝位於柩前
     findings:
       - kind: gap
         dynasty: 88
