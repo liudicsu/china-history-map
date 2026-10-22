@@ -27,51 +27,70 @@
 - 开工前在 `schema/`（TS 类型 + JSON Schema + 枚举表 + `ids.registry.json`）冻结；改动走 ADR（`docs/adr/`）；CI 检查唯一性与引用完整性。各 agent 只写自己目录，合并时跑全量校验。
 
 ## 1. 数据包与许可分层
-代码 MIT。站点整体是**汇编作品**（collection），数据按来源许可**分包发布**，只在**运行时叠加**，不在源数据层合并（OSM 与 CC 数据、BY-SA 与 BY-NC-SA 均不可合并改编）。用户已决定接受多许可并存（D6），CBDB 与 OSM 均可使用；兼容规则见 §1.2。
+代码 MIT。站点整体是**汇编作品**（collection），数据按来源许可**分包发布**，只在**运行时叠加**，不在源数据层合并（OSM 与 CC NC/SA 数据、**任何 NC（含纯 BY-NC）与任何 SA** 均不可合并改编；构建期把一个包的派生值写进另一个包也算合并，见 §1.2“构建期派生值”）。用户已决定接受多许可并存（D6），CBDB 与 OSM 均可使用；兼容规则见 §1.2。
 
 | 数据包（`public/data/<pkg>/`） | 内容 | 主要来源 | 发布许可 |
 |---|---|---|---|
 | `core` | 政权表、手绘疆域 piece、都城/遗址点、专题、课程与测验、色板、关隘、战役、自录史籍数字（户口、漕运、财政）、自绘河道/湖泊/海岸/古运河、**现代底图（国界/省界/南海诸岛/断续线，§1.3）** | 自建（据公版原典）、Natural Earth 5.1.1 含 CHN 视角（PD）、geoBoundaries CHN ADM2 dissolve 的国界与省界（PDDL）、Wikidata（CC0）、Maddison（CC BY 4.0）、REACHES/Ge 2013（NOAA PD）、Bai–Kung、明清府级面板（CC0，仅属性）、Zenodo 疫病/旱涝（CC BY 4.0）、greatwallarchive 子集（CC BY 4.0）、明代驿路驿站/茶马古道（Dataverse CC0 ⚠️见 §13） | **CC BY-NC 4.0** |
 | `admin` | 政区单元版本、谱系、变动事件、治所点、`county_year_segment`、由 ADM2 积木 dissolve 的历史政区面、由政区面 dissolve 的疆域 piece | TGAZ（API 记录 CC BY-NC 4.0；dump 坐标虽标 Dataverse CC0，按 API 从严视同 BY-NC，**只进 admin / econ-nc**，2026-10-22 决定）、CBDB 单机版范围（CC BY-NC-SA 4.0）、geoBoundaries CHN ADM2（ODC-PDDL 1.0，2017，2,391 块） | **CC BY-NC-SA 4.0** |
-| `eras` | 年号/帝王纪年、月表 | DDBC 時間規範資料庫（CC BY-SA 3.0）+ 公版史籍年表（自录） | **CC BY-SA 3.0**（独立文件；CBDB NIAN_HAO 只作校验，不并入） |
+| `eras` | 年号/帝王纪年、月表；构建期算出的事件 JDN/公历日期（`event-dates.json`，见 §2） | DDBC 時間規範資料庫（GitHub 副本 CC BY-SA 3.0 Unported；官网下载页 CC BY-SA 2.5 TW）+ 公版史籍年表（自录） | **CC BY-SA 4.0**（2026-10-22 决定：3.0 与 2.5 的改编均可以更高版本 BY-SA 发布，§13 L11 已关闭；独立文件；CBDB NIAN_HAO 只作校验，不并入） |
 | `osm` | OSM 长城墙体、京杭运河/灵渠/通惠河等现代运河线、现代水体（MVP 用于太湖、洪泽湖岸参照）、`wall_osm_map.csv`（OSM way id ↔ 本站 `wall:*` id），及写入同一文件的分期属性（`dynastyGuess`、`builtFrom` 等，只来自本站自录或 CC BY/CC0 来源） | OpenStreetMap（ODbL 1.0；Geofabrik china-latest.osm.pbf + osmium 抽取，不依赖 Overpass）、greatwallarchive（CC BY 4.0，可并入 ODbL） | **ODbL 1.0** + 抽取脚本与日期。**不含 OSM 行政边界**（§1.2 第 5 条） |
 | `econ-sa` | 依赖 BY-SA 来源的价格/工资序列（IISH HPW 派生） | IISH（CC BY-SA 4.0，D 笔记实测）；自录部分随之 BY-SA | **CC BY-SA 4.0** |
-| `econ-nc` | 依赖 NC 来源的统计：CBDB 进士/人物地理、明代乡试举人（CC BY-NC 4.0）、书院（CC BY-NC-SA 4.0）；GPIH 转录序列（许可未声明 ⚠️，确认前暂放此包并只发布派生十年/朝代值与引用） | — | **CC BY-NC-SA 4.0** |
+| `econ-nc` | 依赖 NC 来源的统计：CBDB 进士/人物地理、明代乡试举人（CC BY-NC 4.0）、书院（CC BY-NC-SA 4.0）；GPIH 转录序列（许可未声明 ⚠️，门禁类别 `CITATION-ONLY`：只进本包、只发布派生十年/朝代聚合值并附引用；§13 L5 关闭前 release 构建失败） | — | **CC BY-NC-SA 4.0** |
+| `dem` | 同源 DEM 兜底（`dem-cn-z7.pmtiles`、`dem-mvp-z10.pmtiles`，从 Mapterhorn `planet.pmtiles` 截取，只含高程，不与其他数据合并） | Copernicus GLO-30（Copernicus DEM 许可，门禁类别 `COPERNICUS-DEM`）经 Mapterhorn | **沿用 Copernicus DEM 许可 + 署名**（独立包，2026-10-22 决定；不放 core） |
 | 运行时外部 | DEM（Mapterhorn，Copernicus GLO-30 署名；回退 AWS Terrain Tiles） | — | 运行时署名 |
 | **不得公开（`data-private/`）** | CHGIS V6 各层（含时序府面、1911 县面、1820 层）、Hartwell、CHGIS V4 1820 水系、明清府级面板所附 `pref_1820_polygon`、chinawarfare、清代粮价资料库原始记录、CBDB 周更版超单机版部分 | EULA / 未开放 ⛔ | 仅构建期内部 QA（点落区、IoU 校验、坐标核对）；取得书面许可前不得进入 `public/` |
 
-**许可门禁**（`validate/licenses.ts`，完整矩阵见 §1.2）：每个产物文件记录其来源集合；规则：① **是否允许合并只按 §1.2 兼容矩阵判断**（唯一依据，含下方“第三方来源”各行；例如 TGAZ〔BY-NC〕+ CBDB〔BY-NC-SA〕进 `admin` 以 BY-NC-SA 发布是合法的，M0 门禁测试用它作正例；**NC-SA 与 BY-SA 来源永不进同一个包**）；② ODbL 字段只能出现在 `osm` 包；③ `data-private` 来源出现即失败；③′ `CountyYearSegment` 或任何发布产物的依据集合中出现 `chgis-*` 即失败（CHGIS 只作事后比对，§3.3）；④ 维基百科正文、二手汇编整表（梁方仲、彭信威、丘光明等，只可引个别数字并注页码）不得入库；⑤ 每个数字有 `locator`。
+**许可门禁**（`validate/licenses.ts`，完整矩阵见 §1.2）：每个产物文件记录其来源集合；规则：① **是否允许合并只按 §1.2 兼容矩阵判断**（唯一依据，含下方“第三方来源”各行；例如 TGAZ〔BY-NC〕+ CBDB〔BY-NC-SA〕进 `admin`、整包以 CC BY-NC-SA 4.0 发布是合法的，两个来源仍分别署名并注明改动，M0 门禁测试用它作正例；**任何 NC（含纯 BY-NC、BY-NC-SA）与任何 SA（BY-SA）不进同一个包；ODbL 不与任何 CC NC/SA 内容同包**）；② ODbL 字段只能出现在 `osm` 包；③ `data-private` 来源出现即失败；③′ `CountyYearSegment` 或任何发布产物的依据集合中出现 `chgis-*` 即失败（CHGIS 只作事后比对，§3.3）；④ 维基百科正文、二手汇编整表（梁方仲、彭信威、丘光明等，只可引个别数字并注页码）不得入库；⑤ 每个数字有 `locator`。
+
+**门禁实现（2026-10-22 复审定稿，替换 PR #1 只查 `SOURCES.json` 的做法）**：
+1. 包目录内有任何数据文件而缺 `SOURCES.json` → 失败；`LICENSE.md` 首行 SPDX 标识必须等于该包发布许可（`PACKAGE_LICENSE`）。
+2. 扫描包内**所有** JSON/GeoJSON 实体的 `sources[]`（含嵌套 `source`、`parents[].source`、`claims[].sources`），取并集；并集必须 ⊆ `SOURCES.json` 登记的来源，且并集逐条按矩阵检查（不是只查自报清单）。
+3. 每个 `.pmtiles`（及其他二进制产物）必须有同名旁注 `<name>.sources.json`（由构建脚本写出，列该文件的来源集合），门禁同样按矩阵检查；缺旁注即失败。
+4. 归类：先按 id 前缀（`tgaz*`、`cbdb*`、`ddbc*`、`chgis*`、`osm*`/`openstreetmap*`），再按 license 字符串（先用正则抽出许可族与版本号，如 `CC BY-SA 2.5 TW` → BY-SA 2.5，不再误归 4.0）；含 `ND` → `FORBIDDEN`；GPL、`Academic Use Only`（大小写、空格、括号任意）、EULA、未声明、无法识别 → 失败；
+5. 每条规则（含正例 TGAZ+CBDB 进 admin、GPIH 进 econ-nc、Copernicus 进 dem）都配夹具。
+6. **构建隔离**：`scripts/build/` 中写 `core`/`admin` 的模块不得 import `eras`/`osm` 的产物或其构建模块（静态 import 图检查，同在 `licenses.ts`）；`data:build` 的进程环境不提供 `data-private/` 路径（只在 CI 的独立 `qa` job 中挂载），构建脚本 import 图中不得出现 `data-private`。
 
 ### 1.2 许可兼容矩阵与 ODbL 决定（D6，2026-10-22）
 **能否把 A 包内容与 B 包内容写进同一个数据文件（= 合并改编）**：
 
-| 合并到 → | core（BY-NC 4.0） | admin（BY-NC-SA 4.0） | eras（BY-SA 3.0） | econ-sa（BY-SA 4.0） | econ-nc（BY-NC-SA 4.0） | osm（ODbL 1.0） |
+| 合并到 → | core（BY-NC 4.0） | admin（BY-NC-SA 4.0） | eras（BY-SA 4.0） | econ-sa（BY-SA 4.0） | econ-nc（BY-NC-SA 4.0） | osm（ODbL 1.0） |
 |---|---|---|---|---|---|---|
 | PD / CC0 / PDDL / WTFPL 来源 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | CC BY 4.0 来源 | ✅ | ✅ | ✅（以 BY-SA 发布） | ✅ | ✅ | ✅（署名随附） |
 | core 内容 | — | ✅（结果为 BY-NC-SA） | ❌（NC） | ❌ | ✅ | ❌ |
 | admin 内容（TGAZ BY-NC、CBDB BY-NC-SA） | ❌ | — | ❌ | ❌ | ✅ | ❌ |
-| eras 内容（DDBC BY-SA 3.0） | ❌ | ❌ | — | ⚠️ 暂不合并（BY-SA 3.0 允许以 4.0 发布改编；但 DDBC 下载页写的是 2.5 TW，两者关系未核实，§13 L11） | ❌ | ❌ |
+| eras 内容（DDBC 派生，BY-SA 4.0） | ❌ | ❌ | — | ✅（同为 BY-SA 4.0） | ❌ | ❌ |
 | osm 内容（ODbL） | ❌ | ❌ | ❌ | ❌ | ❌ | — |
 
 **第三方来源逐行规则**（2026-10-22 决定，补齐上表只列“包内容”而未列第三方 NC/SA 来源的缺口；与 PR #1 `licenses.ts` 的解读一致，其中“TGAZ 按 id 前缀从严”“ND/未知许可一律拒绝”两条比 PR 现状更严，已采纳为规则）。门禁先按**来源 id 前缀**归类（`tgaz*`、`cbdb*`、`ddbc*`、`chgis*`、`osm*`/`openstreetmap*`，不看 license 字符串），其余按 license 字符串归类：
 
-| 来源（门禁类别） | core（BY-NC 4.0） | admin（BY-NC-SA 4.0） | eras（BY-SA 3.0） | econ-sa（BY-SA 4.0） | econ-nc（BY-NC-SA 4.0） | osm（ODbL 1.0） |
-|---|---|---|---|---|---|---|
-| TGAZ（CHGIS 地名志 API 与 dump，`tgaz*`，CC BY-NC 4.0 从严） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| CBDB 单机版快照（`cbdb*`，CC BY-NC-SA 4.0） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| DDBC 時間規範資料庫（`ddbc*`，CC BY-SA 3.0） | ❌ | ❌ | ✅ | ✅（以 4.0 发布；**实际写入 econ-sa 前须先关闭 §13 L11**） | ❌ | ❌ |
-| 其他第三方 CC BY-NC（2.5/3.0/4.0，如 OWTRAD、明代乡试举人） | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| 其他第三方 CC BY-NC-SA（如书院数据） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| 其他第三方 CC BY-SA 3.0 | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
-| 其他第三方 CC BY-SA 4.0（如 IISH HPW、邢义田蒙古长城） | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| OSM（ODbL 1.0，含 `tracedFrom: osm`） | ❌ | ❌ | ❌ | ❌ | ❌ | ✅（独立成包） |
-| CHGIS V4/V6 图层（`chgis*`）、其他 `data-private` 来源 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| 含 ND 条款（CC BY-ND、BY-NC-ND）、GPL、未声明或无法识别的许可 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| 来源（门禁类别） | core（BY-NC 4.0） | admin（BY-NC-SA 4.0） | eras（BY-SA 4.0） | econ-sa（BY-SA 4.0） | econ-nc（BY-NC-SA 4.0） | osm（ODbL 1.0） | dem（Copernicus） |
+|---|---|---|---|---|---|---|---|
+| TGAZ（CHGIS 地名志 API 与 dump，`tgaz*`，CC BY-NC 4.0 从严） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| CBDB 单机版快照（`cbdb*`，CC BY-NC-SA 4.0） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| DDBC 時間規範資料庫（`ddbc*`，CC BY-SA 3.0 Unported / 2.5 TW） | ❌ | ❌ | ✅（以 4.0 发布） | ✅（以 4.0 发布） | ❌ | ❌ | ❌ |
+| 其他第三方 CC BY-NC（2.5/3.0/4.0，如 OWTRAD、明代乡试举人） | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| 其他第三方 CC BY-NC-SA（如书院数据） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| 其他第三方 CC BY-SA 2.5 / 3.0 | ❌ | ❌ | ✅（以 4.0 发布） | ✅（以 4.0 发布） | ❌ | ❌ | ❌ |
+| 其他第三方 CC BY-SA 4.0（如 IISH HPW、邢义田蒙古长城） | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| GPIH（许可未声明，`CITATION-ONLY`：只发布派生十年/朝代聚合值并附引用） | ❌ | ❌ | ❌ | ❌ | ✅（§13 L5 关闭前 release 构建失败） | ❌ | ❌ |
+| Copernicus DEM（GLO-30，经 Mapterhorn，`COPERNICUS-DEM`） | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| OSM（ODbL 1.0，含 `tracedFrom: osm`） | ❌ | ❌ | ❌ | ❌ | ❌ | ✅（独立成包） | ❌ |
+| CHGIS V4/V6 图层（`chgis*`）、其他 `data-private` 来源 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| 含 ND 条款（CC BY-ND、BY-NC-ND）、GPL、未声明或无法识别的许可（GPIH 例外见上行） | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
-要点：① NC 与 NC-SA 只进 `admin`、`econ-nc`（BY-NC 另可进 `core`）；② BY-SA 只进 `eras`（仅 3.0）与 `econ-sa`；③ 因此 **NC-SA 与 BY-SA 永不同包**，`econ-nc` 与 `econ-sa` 各自独立；④ ODbL 自成 `osm` 包；⑤ ND 不允许改编，不能入任何包；⑥ 门禁对“未知”一律报错，不猜。
+要点：① NC 与 NC-SA 只进 `admin`、`econ-nc`（BY-NC 另可进 `core`）；② BY-SA（2.5/3.0/4.0）只进 `eras` 与 `econ-sa`，两包均以 BY-SA 4.0 发布；③ 因此 **任何 NC（含纯 BY-NC）与任何 SA 永不同包**，`econ-nc` 与 `econ-sa` 各自独立；④ ODbL 自成 `osm` 包，不与任何 CC NC/SA 同包；⑤ ND 不允许改编，不能入任何包；⑥ 门禁对“未知”一律报错，不猜（GPIH 以 `CITATION-ONLY` 显式登记）；⑦ Copernicus DEM 自成 `dem` 包。
 
-**运行时叠加**（多个包作为独立图层/独立 JSON 同屏显示）始终允许：这是汇编（collection），各包保留自己的许可；地图画面与截图属 ODbL 所称的 **Produced Work**，可使用任意许可，但必须附 OSM 署名。
+> 说明：以上兼容性结论（含 DDBC 3.0/2.5 → 4.0、BY-NC + BY-NC-SA → BY-NC-SA 4.0、运行时汇编不构成改编）是复审方与规划方对 CC/ODbL 许可文本的解读，**未经律师确认，不构成法律意见**。依据：https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses/ ；https://creativecommons.org/faq/#can-i-combine-material-under-different-creative-commons-licenses-in-my-work ；https://github.com/DILA-edu/Authority-Databases/blob/master/COPYING.rst ；https://authority.dila.edu.tw/docs/open_content/download.php 。
+
+**运行时叠加**（多个包作为独立图层/独立 JSON 同屏显示）始终允许：这是汇编（collection；BY-SA 3.0 §1(a)(b)、§4(b) 与 CC 4.0 同样区分汇编与改编），各包保留自己的许可；地图画面与截图属 ODbL 所称的 **Produced Work**，可使用任意许可，但必须附 OSM 署名。
+
+**构建期派生值 = 合并**（2026-10-22 决定）：构建期把一个包的数据算出的值写进另一个许可的发布文件，按矩阵处理，`eras`/`admin` 的派生值**不得写进 `core`**。具体：
+1. **JDN/公历换算**：`core` 只存原始农历纪年（据公版原典自录）与历史纪年整数 `y`；用 DDBC 月表算出的 JDN/公历日期要么在运行时由 `src/lib/era/` 读 `eras` 包计算，要么写进 `eras` 包独立的 `event-dates.json`（以实体 id 为键，运行时连接）。`core` 中出现的 `jdn`/`startJdn`/`endJdn` 只能是人工录入、且 `sources` 中写明非 DDBC 的日期依据（原典日期 + 公版历表），构建脚本不得生成。
+2. **手绘疆域截止年**（原 §4 “由 build/regimes.ts 写入 core 的 vf/vt”）：改为运行时处理——`admin` 包输出 `hand-piece-clip.json`（某年某区已有 dissolve piece 的列表），客户端据此隐藏或裁剪手绘 piece；`core` 手绘 piece 的 `vf/vt` 只按政权兴亡与手绘依据填写。
+3. **预渲染页面**（DESIGN H3 静态摘要页）：年号以独立元素或 `data-*` 属性嵌入，不与 NC 叙事拼成同一段文本；页脚列出 `eras` 署名。
+4. 门禁见上文“门禁实现”第 6 条（import 图检查）。
 
 **ODbL 决定**（复议了 v2 “OSM 只作参考”的结论）：
 1. **使用 OSM**，但只用于本站自己画不出、且与中国标准画法无关的**现代实体几何**：长城墙体（≈3,888 km）、现代运河航道（京杭大运河 relation 1112801、灵渠 14416255、通惠河 19773466）、现代水体。这些全部在 `osm` 包，以 ODbL 1.0 发布，附抽取日期与 `scripts/fetch/osm.ts`。
@@ -93,13 +112,15 @@
 |---|---|---|
 | 中国陆地国界与省界（**唯一国界源**） | geoBoundaries **CHN ADM2**（PDDL，来源字段为“National Administration of Surveying, Mapping and Geoinformation of China, Revolutionary GIS”，2017，2,391 单元）dissolve 为省、国 | ✅ 台湾（20 个县市单元）、藏南、阿克赛钦、香港、澳门均在内；❌ 简化版缺南海诸岛与钓鱼岛（由下行自建补）。上游条款未核实（§13 L10） |
 | 邻国面 | NE 5.1.1 `ne_10m_admin_0_countries_chn`（PD）**减去**中国面；陆地接边处的缝隙（NE 与 ADM2 边界不重合处，实测藏南方框内约 0.13–0.15 平方度）按“最近邻国面”分配（Voronoi），使中国面与邻国面无缝无叠；**国界线只从中国面边界生成** | 复审实测：Pasighat 一点在 ADM2 属中国、在 NE 属印度 → 以 ADM2 为准 |
-| 岛屿（**全部自建**） | `data-src/basemap/islands.yaml`：点 + 由基点连成的小面。钓鱼岛、黄尾屿、南小岛、赤尾屿：《中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明》（2012-09-10，外交部网站），如钓鱼岛 1 北纬 25°44.1′ 东经 123°27.5′、赤尾屿 北纬 25°55.3′ 东经 124°33.7′；黄岩岛：《中华人民共和国政府关于黄岩岛领海基线的声明》（2024-11-10），15 个基点，如黄岩岛 1 北纬 15°08.1′ 东经 117°50.9′；西沙群岛：1996 年领海基线声明（基点表入库时核对）；永兴岛、曾母暗沙及南沙岛礁：标准名称与坐标以民政部/自然资源部公布的标准地名为准（⚠️ 具体文件与坐标未核实，入库前核对） | NE 的小岛面不再使用（复审实测：钓鱼岛点距 NE 岛面约 5 km、永兴岛约 0.003°，NE 无赤尾屿）；NE 的 `Scarborough Reef` 要素 SOVEREIGNT 实为“Scarborough Reef”，不使用 |
+| 岛屿（**全部自建**） | `data-src/basemap/islands.yaml`：点 + 由基点连成的小面。钓鱼岛、黄尾屿、南小岛、赤尾屿：《中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明》（2012-09-10，外交部网站），如钓鱼岛 1 北纬 25°44.1′ 东经 123°27.5′、赤尾屿 北纬 25°55.3′ 东经 124°33.7′；黄岩岛：《中华人民共和国政府关于黄岩岛领海基线的声明》（2024-11-10），15 个基点，如黄岩岛 1 北纬 15°08.1′ 东经 117°50.9′；西沙群岛：1996 年领海基线声明（基点表入库时核对）；永兴岛、曾母暗沙及南沙岛礁：标准名称与坐标以民政部/自然资源部公布的标准地名文件为准，**每个坐标必须附具体文件出处**；找不到出处的标 `verified: false`（界面与文档写“未核实”），**不得凭记忆填写** | NE 的小岛面不再使用（复审实测：钓鱼岛点距 NE 岛面约 5 km、永兴岛约 0.003°，NE 无赤尾屿）；NE 的 `Scarborough Reef` 要素 SOVEREIGNT 实为“Scarborough Reef”，不使用 |
 | 南海断续线 | 9 段取 NE 5.1.1 `ne_10m_admin_0_boundary_lines_maritime_indicator_chn`（PD）；第 10 段（台湾以东）自绘入 `data-src/basemap/dash10.geojson`，`method: 'hand-drawn'`、`reviewed: false` | **M1 只要求第 10 段存在并标未审**；几何在 M-C C.1 对照标准地图签核；`reviewed: false` 时发布构建失败 |
 | 港澳 | 来自 ADM2 | 画特别行政区界线型 |
 | 南海诸岛附图 | 同上数据另起一个 MapLibre 实例（固定范围约 105–125°E、3–25°N） | 触发：视口覆盖中国陆地外包框 ≥ 60%（DESIGN §17 C2） |
 | 线型（国界/未定国界） | 按标准地图样图逐段设置 `kind` | ⚠️ 中印、中不等段线型未核实，需人工在可访问 bzdt.ch.mnr.gov.cn 的环境核对（§13 L9） |
 
-**断言规则**（`scripts/validate/basemap.ts`）：陆地点（台北、达旺 91.86/27.59、阿克赛钦 79.5/35.3）须在中国面内；岛屿点须“在中国面内，或距本站同名岛屿要素 ≤ 1 km”，测试坐标直接读 `islands.yaml`（与数据同源，不在测试里另写坐标）；中国面 ∩ 邻国面面积 = 0；陆地接边缝隙 = 0。
+**基点表**（2026-10-22 决定，M1 开工前完成）：`data-src/basemap/baselines.yaml` 与 `islands.yaml` 分开，**按政府领海基线声明原文逐点转录**：2012 年钓鱼岛及其附属岛屿声明、2024 年黄岩岛声明、1996 年西沙群岛声明（复审记录的点数为钓鱼岛 12、赤尾屿 5、黄岩岛 15、西沙 28，录入时以原文为准复核）。每条附声明标题、外交部 URL、原文页面 sha256 与原文度分写法；不得从地图或记忆取值。来源优先级：领海基线声明 → 民政部/自然资源部标准地名文件；都没有 → `verified: false`。
+
+**断言规则**（`scripts/validate/basemap.ts`）：陆地点（台北、达旺 91.86/27.59、阿克赛钦 79.5/35.3）须在中国面内；**岛屿断言不再“yaml 与自己比”**：`islands.yaml` 的每个岛面必须包含 `baselines.yaml` 中属于它的全部基点（容差 50 m），且各声明的基点数与原文一致；永兴岛、曾母暗沙等无基线声明的点，只有 `verified: true`（附出处）时才断言位置，否则只断言“要素存在并标未核实”；中国面 ∩ 邻国面面积 = 0；陆地接边缝隙 = 0。
 
 构建：`scripts/build/basemap.ts` → `public/data/core/basemap.pmtiles`（图层 `country`、`province`、`sar`、`dash`、`scs_islands`、`coast`）；校验：`scripts/validate/basemap.ts`（DESIGN §17 C2 点位断言）。
 
@@ -155,7 +176,7 @@ interface EntityBase {
 }
 interface Claim { id: string; field: string; value: unknown; sources: SourceRef[]; school: 'intl-consensus' | 'cn-mainstream' | 'cn-official' | 'alt'; note?: string }   // 口径见 DESIGN §19.1；1912 后首选说须为 cn-official
 interface HistDate { jdn?: number; y: Year; lunar?: { eraId: string; yearNo: number; month: number; leap?: boolean; day?: number }; precision: 'year'|'month'|'day'|'approx' }
-// 事件日期统一存 JDN + 原始农历；公历显示：1582-10-15 前用（先天）儒略历，之后格里历；年末事件可能跨入下一公历年（如隆武二年十二月=1647 年 1 月），必须按 JDN 计算
+// 事件日期：core 只存原始农历 + y（自录）；JDN 由运行时读 eras 计算或取自 eras/event-dates.json（§1.2 构建期派生值）；人工录入的 jdn 须在 sources 写明非 DDBC 依据；公历显示：1582-10-15 前用（先天）儒略历，之后格里历；年末事件可能跨入下一公历年（如隆武二年十二月=1647 年 1 月），必须按 JDN 计算
 ```
 
 ## 3. 政区单元
@@ -212,7 +233,7 @@ interface CountyYearSegment {
 ## 4. 政权与疆域
 **不再使用 v1 的“年份快照 + 最近有效版本”**（会出现 1683–1758 准噶尔故地画成清、1895–1911 台湾画成清、263–280 仍显示蜀汉、190–220 空档等错误；v1 切片表在 git `4f0f363:docs/DESIGN.md §16.1`，仅作参考）。
 ```ts
-interface Regime extends EntityBase { type: 'regime'; start: Year; end: Year; startJdn?: number; endJdn?: number;   // 不满一年的政权必填 JDN；显示区间 [start, max(end, start+1))
+interface Regime extends EntityBase { type: 'regime'; start: Year; end: Year; startJdn?: number; endJdn?: number;   // 不满一年的政权必填 JDN（人工录入，sources 写明非 DDBC 的日期依据；不得由构建期查 DDBC 生成，§1.2）；显示区间 [start, max(end, start+1))
   subYear?: boolean;               // start===end 时为 true，地图加“本年内存续约 n 个月”角标（DESIGN §5.3）
   beginEvent: string; endEvent: string;
   capitals: { settlementId: string; from: Year; to: Year }[];
@@ -223,12 +244,24 @@ interface Regime extends EntityBase { type: 'regime'; start: Year; end: Year; st
   nominalAllegiance?: { regimeId: string; from: Year; to: Year; kind: 'vassal'|'follows-era'|'titular' }[];   // 藩镇/割据的名义归属
   colorKey: string; selfName?: string | { name: string; from: Year; to: Year }[]; exonyms?: { name: string; by: string }[];
   tgazRegimeIds?: string[]; cbdbDy?: number; ddbcDynastyId?: string }
-// 可辨识联合（与 schema/types.ts 一致，PR #1 实现）：source 决定 geomRef.pkg，类型层面禁止 hand-drawn 指向 admin 或 units-dissolve 指向 core
+// 可辨识联合（v3.3：在 PR #1 联合类型基础上补来源、审核与年内日期字段；改动走 docs/adr/0002，并重新 schema:gen）
+interface TerritoryPieceBase {
+  id: string; regimeId: string; vf: Year; vt: Year;
+  startJdn?: number; endJdn?: number;   // 不满一年的政权/片段；人工录入并附非 DDBC 日期依据（§1.2 构建期派生值）
+  subYear?: boolean;                    // vf===vt 时为 true；显示区间 [vf, max(vt, vf+1))
+  confidence: Confidence;
+  method: 'hand-drawn' | 'algorithmic';
+  sources: SourceRef[];                 // 参与 licenses / refs 门禁
+  aiGenerated: true;
+  review?: EntityBase['review'];
+}
 type TerritoryPiece =
-  | { regimeId: string; vf: Year; vt: Year; source: 'hand-drawn';     confidence: Confidence; geomRef: { pkg: 'core';  fid: number } }
-  | { regimeId: string; vf: Year; vt: Year; source: 'units-dissolve'; confidence: Confidence; geomRef: { pkg: 'admin'; fid: number } };
-// 包归属（固定）：hand-drawn → core/territory-hand.pmtiles；units-dissolve → admin/territory-units.pmtiles。两层只在运行时叠加，不合并成一个几何；
-// 某年某区一旦有 dissolve piece，手绘 piece 用 vt 截止（由 build/regimes.ts 写入 core 的 vf/vt，不读 admin 几何）
+  | (TerritoryPieceBase & { source: 'hand-drawn'; method: 'hand-drawn'; geomRef: { pkg: 'core'; fid: number };
+      // sources[0].tracedFrom 必填，限定 'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade'（§1.2 ODbL 决定第 4 条）
+    })
+  | (TerritoryPieceBase & { source: 'units-dissolve'; method: 'algorithmic'; geomRef: { pkg: 'admin'; fid: number } });
+// 记录与几何同包存放：hand-drawn → core/territory-hand.json + core/territory-hand.pmtiles；units-dissolve → admin/territory-units.json + admin/territory-units.pmtiles（记录由 admin 数据派生，必须在 admin）。两层只在运行时叠加，不合并成一个几何；
+// 某年某区一旦有 dissolve piece，手绘 piece 在运行时按 admin/hand-piece-clip.json 隐藏或裁剪（§1.2 构建期派生值第 2 条）；build/regimes.ts 不得读 admin 产物、不得据此改写 core 的 vf/vt
 ```
 - **疆域 = 政区面 dissolve ∪ 手绘 piece**：农耕王朝区域由 `CountyYearSegment.regimeId` 自动生成；争夺区/前线人工判读“某现代县某年属某政权”（只记录事实，参考《中国历史地图集》但**不描摹其线条**）；边疆/游牧政权（匈奴、鲜卑、柔然、突厥、回鹘、吐蕃、契丹早期、蒙古）用少量控制点手绘低精度面，渲染为半透明晕渲、无硬边界。
 - **商/西周不画“疆域”**：只画都邑点（Wikidata 实测：殷墟 114.3186,36.1225；郑州商城 113.6831,34.7453；丰镐 108.7136,34.2050；周原 107.8414,34.4900；盘龙城；成周需手填洛阳）、封国点（CBDB `State` 类：西周封国含蔡等分条迁徙）+ 影响范围晕圈，并明示“商周无明确疆界概念”。春秋战国县邑点来自 CBDB `County` 505 条（315 有坐标）。
@@ -521,13 +554,13 @@ scripts/
 | L2 | CBDB | 确认单机版快照版本号与公开网站使用范围 | 待确认 |
 | L3 | Dataverse 明驿路（SB8ZTM）、茶马古道 | 页标 CC0；入库前检查包内是否附 CHGIS EULA（D 笔记曾疑） | 待核 |
 | L4 | 明卫（5RUXK8） | CC0 vs “Academic Use Only (GPL)” 冲突 | 待去函（Szonyi/Wong/Berman） |
-| L5 | GPIH（Lindert）/ IISH（van Zanden） | 原表再分发许可；IISH 连接超时需重试 | 待去函 |
+| L5 | GPIH（Lindert）/ IISH（van Zanden） | 原表再分发许可；IISH 连接超时需重试。GPIH 以 `CITATION-ONLY` 进 econ-nc，本条关闭前 release 构建失败 | 待去函 |
 | L6 | 清代粮价资料库（中研院近史所） | 仅发布派生指标的许可 | 待去函 |
 | L7 | Skinner/ChinaW、Hartwell、Dincecco & Wang、Tian 2011 蝗灾、Chen & Kung 玉米 | 许可 | 待去函/待查 |
 | L8 | greatwallarchive | 上游（2012 官方调查）许可链 | 署名并注明来源链 |
 | L9 | 标准地图样图（自然资源部 bzdt） | 逐段核对国界/未定国界线型与第 10 段断续线位置；仅对照，不使用其图片或矢量 | 待人工核对（M-C C.1） |
 | L10 | geoBoundaries CHN ADM2 上游 | API 来源字段为“National Administration of Surveying, Mapping and Geoinformation of China, Revolutionary GIS”，PDDL 为 geoBoundaries 的声明；上游条款未核实 → 保存 API 响应与下载包快照（`data-raw/MANIFEST.json`）作为证据，并去函/查证 | 待核 |
-| L11 | DDBC 许可版本 | COPYING 为 CC BY-SA 3.0，下载页写 2.5 TW；两者关系与可否以 4.0 发布改编未核实 → 在此之前 eras 不与任何包合并；§1.2 第三方行允许 DDBC 进 `econ-sa`，但实际写入前须先关闭本条 | 待核 |
+| L11 | DDBC 许可版本 | GitHub `COPYING.rst`/`README.rst`：CC BY-SA 3.0 Unported；官网下载页：CC BY-SA 2.5 TW。我们取 GitHub 副本（适用 3.0 Unported），两者的改编均可以更高版本 BY-SA 发布 → `eras` 以 **CC BY-SA 4.0** 发布；`eras/LICENSE.md` 与 `SOURCES.json` 写 DDBC 署名、原许可 URI、“已修改”说明（3.0 §3(b)、§4(c)）与 GitHub commit sha；`datasets.json` 中 `ddbc-time` 仍标来源许可 `CC-BY-SA-3.0`。解读未经律师确认 | **已关闭**（2026-10-22） |
 | O4 | 今政区代码与名称来源 | 代码来自 modood（年份以其版本为准），名称取民政部 2024 年底数据；两者年份不一致之处在 `place-crosswalk.csv` 中逐条记录 `codeSource/nameSource/year` | 已定规则 |
 | O5 | 现代价格与汇率锚点 | DATA §9.5 的汇率与米价锚点为二手来源，未核实；M5 前替换为国家统计局等一手来源并写日期 | 待核 |
 | O1 | 合规与托管路线 | 只用境外 GitHub Pages，不送审、不 ICP，标准画法（D1） | **已决** |

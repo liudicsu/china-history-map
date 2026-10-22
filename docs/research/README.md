@@ -21,3 +21,4 @@
 7. **评审 P0 项全部写入**：DESIGN §17–21、TASKS 中的 M-C 门禁与纵切片策略。
 8. **用户决定 D1–D8（2026-10-22）已全部落实**：逐项对照见 [GAP_RESOLUTION.md](GAP_RESOLUTION.md)。
 9. **现代底图实测（2026-10-22）**：geoBoundaries CHN ADM2（来源国家测绘地理信息局 2017）已覆盖台湾、藏南、阿克赛钦、港澳；Natural Earth 5.1.1 中国视角补南海诸岛与钓鱼岛，黄岩岛需并入，断续线 9 段需补台湾以东第 10 段（DATA §1.3）。
+10. **M0 独立复审（2026-10-22）**：[M0_REVIEW.md](M0_REVIEW.md)（PR #1 @e9a7309）；所有者授权全部采纳，已并入 TASKS v3.3（Start here 第 3、7、11 条）、DATA §1–§4、§13 L11、DESIGN §5.3/§19.4、STYLE_GUIDE §3。兼容性结论为对许可文本的解读，未经律师确认。
