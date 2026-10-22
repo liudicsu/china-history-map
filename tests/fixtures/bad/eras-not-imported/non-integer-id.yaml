@@ -1,0 +1,4 @@
+version: 1
+eras:
+  - ddbcEraId: 1.5
+    reason: 合成测试

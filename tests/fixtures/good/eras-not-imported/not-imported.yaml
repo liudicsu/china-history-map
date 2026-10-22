@@ -1,0 +1,7 @@
+version: 1
+eras:
+  - ddbcEraId: 798
+    reason: 合成测试：DDBC 重复纪年
+    duplicateOf: 1507
+  - ddbcEraId: 999
+    reason: 合成测试：DDBC 缺少名称
