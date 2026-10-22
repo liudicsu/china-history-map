@@ -3186,6 +3186,3155 @@
           "bibliographyId": "jinshi-1975"
         }
       ]
+    },
+    {
+      "id": "xtj-960",
+      "y": 960,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建隆元年",
+          {
+            "label": "应历十年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "庚申"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷001",
+          "textBasis": "wikisource@8750223",
+          "quote": "建隆元年〈遼應曆十年〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷001",
+          "textBasis": "wikisource@8750223",
+          "quote": "起上章涒灘正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-967",
+      "y": 967,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "乾德五年",
+          {
+            "label": "应历十七年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丁卯"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷005",
+          "textBasis": "wikisource@2271037",
+          "quote": "太祖啓運立極英武睿文神德聖功至明大孝皇帝乾德五年〈（遼應曆十七年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷005",
+          "textBasis": "wikisource@2271037",
+          "quote": "強圉單閼正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-968",
+      "y": 968,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "开宝元年",
+          {
+            "label": "应历十八年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷005",
+          "textBasis": "wikisource@2271037",
+          "quote": "太祖啓運立極英武睿文神德聖功至明大孝皇帝開寶元年〈（遼應曆十八年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷005",
+          "textBasis": "wikisource@2271037",
+          "quote": "強圉單閼正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-969",
+      "y": 969,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "开宝二年",
+          {
+            "label": "应历十九年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷005",
+          "textBasis": "wikisource@2271037",
+          "quote": "太祖啓運立極英武睿文神德聖功至明大孝皇帝開寶二年〈（遼應曆十九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷005",
+          "textBasis": "wikisource@2271037",
+          "quote": "強圉單閼正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-976",
+      "y": 976,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太平兴国元年",
+          {
+            "label": "保宁八年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丙子"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷009",
+          "textBasis": "wikisource@2606561",
+          "quote": "太宗至仁應運神功聖德睿烈大明廣孝皇帝太平興國元年〈（遼保寧八年。丙子，九七六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷009",
+          "textBasis": "wikisource@2606561",
+          "quote": "起柔兆困敦十二月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-977",
+      "y": 977,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太平兴国二年",
+          {
+            "label": "保宁九年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷009",
+          "textBasis": "wikisource@2606561",
+          "quote": "太宗至仁應運神功聖德睿烈大明廣孝皇帝太平興國二年〈（遼保寧九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷009",
+          "textBasis": "wikisource@2606561",
+          "quote": "起柔兆困敦十二月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-978",
+      "y": 978,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太平兴国三年",
+          {
+            "label": "保宁十年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷009",
+          "textBasis": "wikisource@2606561",
+          "quote": "太宗至仁應運神功聖德睿烈大明廣孝皇帝太平興國三年〈（遼保寧十年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷009",
+          "textBasis": "wikisource@2606561",
+          "quote": "起柔兆困敦十二月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-979",
+      "y": 979,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太平兴国四年",
+          {
+            "label": "乾亨元年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷009",
+          "textBasis": "wikisource@2606561",
+          "quote": "太宗至仁應運神功聖德睿烈大明廣孝皇帝太平興國四年〈（遼乾亨元年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷009",
+          "textBasis": "wikisource@2606561",
+          "quote": "起柔兆困敦十二月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-986",
+      "y": 986,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "雍熙三年",
+          {
+            "label": "统和四年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丙戌"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷013",
+          "textBasis": "wikisource@2601957",
+          "quote": "太宗至仁應道神功聖德睿烈大明廣孝皇帝雍熙三年〈（遼統和四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷013",
+          "textBasis": "wikisource@2601957",
+          "quote": "起柔兆閹茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-987",
+      "y": 987,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "雍熙四年",
+          {
+            "label": "统和五年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷013",
+          "textBasis": "wikisource@2601957",
+          "quote": "太宗至仁應道神功聖德睿烈大明廣孝皇帝雍熙四年〈（遼統和五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷013",
+          "textBasis": "wikisource@2601957",
+          "quote": "起柔兆閹茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-993",
+      "y": 993,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳化四年",
+          {
+            "label": "统和十一年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "癸巳"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷017",
+          "textBasis": "wikisource@2611601",
+          "quote": "太宗至仁應道神功聖德睿烈大明廣孝皇帝淳化四年〈（遼統和十一年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷017",
+          "textBasis": "wikisource@2611601",
+          "quote": "起昭陽大荒落十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-994",
+      "y": 994,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳化五年",
+          {
+            "label": "统和十二年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷017",
+          "textBasis": "wikisource@2611601",
+          "quote": "太宗至仁應道神功聖德睿烈大明廣孝皇帝淳化五年〈（遼統和十二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷017",
+          "textBasis": "wikisource@2611601",
+          "quote": "起昭陽大荒落十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-999",
+      "y": 999,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "咸平二年",
+          {
+            "label": "统和十七年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "己亥"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷021",
+          "textBasis": "wikisource@2261201",
+          "quote": "真宗膺符稽古神功讓德文明武定章聖元孝皇帝咸平二年〈（遼統和十七年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷021",
+          "textBasis": "wikisource@2261201",
+          "quote": "起屠維大淵獻六月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1000",
+      "y": 1000,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "咸平三年",
+          {
+            "label": "统和十八年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷021",
+          "textBasis": "wikisource@2261201",
+          "quote": "真宗膺符稽古神功讓德文明武定章聖元孝皇帝咸平三年〈（遼統和十八年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷021",
+          "textBasis": "wikisource@2261201",
+          "quote": "起屠維大淵獻六月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1004",
+      "y": 1004,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "景德元年",
+          {
+            "label": "统和二十二年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "甲辰"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷025",
+          "textBasis": "wikisource@1328373",
+          "quote": "真宗膺符稽古神功讓德文明武定章聖元孝皇帝景德元年〈（遼統和二十二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷025",
+          "textBasis": "wikisource@1328373",
+          "quote": "起閼逢執徐十一月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1005",
+      "y": 1005,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "景德二年",
+          {
+            "label": "统和二十三年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷025",
+          "textBasis": "wikisource@1328373",
+          "quote": "真宗膺符稽古神功讓德文明武定章聖元孝皇帝景德二年〈（遼統和二十三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷025",
+          "textBasis": "wikisource@1328373",
+          "quote": "起閼逢執徐十一月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1010",
+      "y": 1010,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "大中祥符三年",
+          {
+            "label": "统和二十八年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "庚戌"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷029",
+          "textBasis": "wikisource@2626339",
+          "quote": "真宗膺符稽古神功讓德文明武定章聖元孝皇帝大中祥符三年〈（遼統和二十八年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷029",
+          "textBasis": "wikisource@2626339",
+          "quote": "起上章閹茂五月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1011",
+      "y": 1011,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "大中祥符四年",
+          {
+            "label": "统和二十九年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷029",
+          "textBasis": "wikisource@2626339",
+          "quote": "真宗膺符稽古神功讓德文明武定章聖元孝皇帝大中祥符四年〈（遼統和二十九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷029",
+          "textBasis": "wikisource@2626339",
+          "quote": "起上章閹茂五月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1026",
+      "y": 1026,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天圣四年",
+          {
+            "label": "太平六年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丙寅"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷037",
+          "textBasis": "wikisource@2611801",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝天聖四年〈（遼太平六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷037",
+          "textBasis": "wikisource@2611801",
+          "quote": "起柔兆攝提格四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1027",
+      "y": 1027,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天圣五年",
+          {
+            "label": "太平七年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷037",
+          "textBasis": "wikisource@2611801",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝天聖五年〈（遼太平七年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷037",
+          "textBasis": "wikisource@2611801",
+          "quote": "起柔兆攝提格四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1028",
+      "y": 1028,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天圣六年",
+          {
+            "label": "太平八年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷037",
+          "textBasis": "wikisource@2611801",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝天聖六年〈（遼太平八年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷037",
+          "textBasis": "wikisource@2611801",
+          "quote": "起柔兆攝提格四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1029",
+      "y": 1029,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天圣七年",
+          {
+            "label": "太平九年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷037",
+          "textBasis": "wikisource@2611801",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝天聖七年〈（遼太平九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷037",
+          "textBasis": "wikisource@2611801",
+          "quote": "起柔兆攝提格四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1037",
+      "y": 1037,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "景祐四年",
+          {
+            "label": "重熙六年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丁丑"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷041",
+          "textBasis": "wikisource@2267613",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝景祐四年〈（遼重熙六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷041",
+          "textBasis": "wikisource@2267613",
+          "quote": "起強圉赤奮若八月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1038",
+      "y": 1038,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "宝元元年",
+          {
+            "label": "重熙七年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷041",
+          "textBasis": "wikisource@2267613",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝寶元元年〈（遼重熙七年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷041",
+          "textBasis": "wikisource@2267613",
+          "quote": "起強圉赤奮若八月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1039",
+      "y": 1039,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "宝元二年",
+          {
+            "label": "重熙八年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷041",
+          "textBasis": "wikisource@2267613",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝寶元二年〈（遼重熙八年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷041",
+          "textBasis": "wikisource@2267613",
+          "quote": "起強圉赤奮若八月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1042",
+      "y": 1042,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "庆历二年",
+          {
+            "label": "重熙十一年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "壬午"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷045",
+          "textBasis": "wikisource@2612682",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝慶曆二年〈（遼重熙十一年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷045",
+          "textBasis": "wikisource@2612682",
+          "quote": "起玄黓敦牂十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1043",
+      "y": 1043,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "庆历三年",
+          {
+            "label": "重熙十二年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷045",
+          "textBasis": "wikisource@2612682",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝慶曆三年〈（遼重熙十二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷045",
+          "textBasis": "wikisource@2612682",
+          "quote": "起玄黓敦牂十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1047",
+      "y": 1047,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "庆历七年",
+          {
+            "label": "重熙十六年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丁亥"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷049",
+          "textBasis": "wikisource@2268739",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝慶曆七年〈（遼重熙十六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷049",
+          "textBasis": "wikisource@2268739",
+          "quote": "起強圉大淵獻四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1048",
+      "y": 1048,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "庆历八年",
+          {
+            "label": "重熙十七年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷049",
+          "textBasis": "wikisource@2268739",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝慶曆八年〈（遼重熙十七年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷049",
+          "textBasis": "wikisource@2268739",
+          "quote": "起強圉大淵獻四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1052",
+      "y": 1052,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "皇祐四年",
+          {
+            "label": "重熙二十一年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "壬辰"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷053",
+          "textBasis": "wikisource@2311105",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝皇祐四年〈（遼重熙二十一年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷053",
+          "textBasis": "wikisource@2311105",
+          "quote": "起玄黓执徐九月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1053",
+      "y": 1053,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "皇祐五年",
+          {
+            "label": "重熙二十二年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷053",
+          "textBasis": "wikisource@2311105",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝皇祐五年〈（遼重熙二十二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷053",
+          "textBasis": "wikisource@2311105",
+          "quote": "起玄黓执徐九月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1057",
+      "y": 1057,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉祐二年",
+          {
+            "label": "清宁三年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丁酉"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷057",
+          "textBasis": "wikisource@2299550",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝嘉祐二年〈（遼清寧三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷057",
+          "textBasis": "wikisource@2299550",
+          "quote": "起強圉作噩八月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1058",
+      "y": 1058,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉祐三年",
+          {
+            "label": "清宁四年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷057",
+          "textBasis": "wikisource@2299550",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝嘉祐三年〈（遼清寧四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷057",
+          "textBasis": "wikisource@2299550",
+          "quote": "起強圉作噩八月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1059",
+      "y": 1059,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉祐四年",
+          {
+            "label": "清宁五年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷057",
+          "textBasis": "wikisource@2299550",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝嘉祐四年〈（遼清寧五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷057",
+          "textBasis": "wikisource@2299550",
+          "quote": "起強圉作噩八月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1063",
+      "y": 1063,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉祐八年",
+          {
+            "label": "清宁九年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "癸卯"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷061",
+          "textBasis": "wikisource@2311112",
+          "quote": "仁宗體天法道極功全德神文聖武睿哲明孝皇帝嘉祐八年〈（遼清寧九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷061",
+          "textBasis": "wikisource@2311112",
+          "quote": "起昭陽單閼正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1067",
+      "y": 1067,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "治平四年",
+          {
+            "label": "咸雍三年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丁未"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷065",
+          "textBasis": "wikisource@2271141",
+          "quote": "英宗體乾應曆隆功盛德憲文肅武睿聖宣孝皇帝治平四年〈（遼咸雍三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷065",
+          "textBasis": "wikisource@2271141",
+          "quote": "起強圉協洽正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1072",
+      "y": 1072,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "熙宁五年",
+          {
+            "label": "咸雍八年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "壬子"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷069",
+          "textBasis": "wikisource@2299555",
+          "quote": "神宗體元顯道法古立憲帝德王功英文烈武欽仁聖孝皇帝熙甯五年〈（遼咸雍八年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷069",
+          "textBasis": "wikisource@2299555",
+          "quote": "起玄黓困敦正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1073",
+      "y": 1073,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "熙宁六年",
+          {
+            "label": "咸雍九年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷069",
+          "textBasis": "wikisource@2299555",
+          "quote": "神宗體元顯道法古立憲帝德王功英文烈武欽仁聖孝皇帝熙甯六年〈（遼咸雍九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷069",
+          "textBasis": "wikisource@2299555",
+          "quote": "起玄黓困敦正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1078",
+      "y": 1078,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元丰元年",
+          {
+            "label": "大康四年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "戊午"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷073",
+          "textBasis": "wikisource@2311113",
+          "quote": "神宗體元顯道法古立憲帝德王功英文烈武欽仁聖孝皇帝元豐元年〈（遼太康四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷073",
+          "textBasis": "wikisource@2311113",
+          "quote": "起著雍敦牂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1082",
+      "y": 1082,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元丰五年",
+          {
+            "label": "大康八年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "壬戌"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷077",
+          "textBasis": "wikisource@2295393",
+          "quote": "神宗體元顯道法古立憲帝德元豐五年〈（遼太康八年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷077",
+          "textBasis": "wikisource@2295393",
+          "quote": "玄黓閹茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1083",
+      "y": 1083,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元丰六年",
+          {
+            "label": "大康九年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷077",
+          "textBasis": "wikisource@2295393",
+          "quote": "神宗體元顯道法古立憲帝德元豐六年〈（遼太康九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷077",
+          "textBasis": "wikisource@2295393",
+          "quote": "玄黓閹茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1084",
+      "y": 1084,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元丰七年",
+          {
+            "label": "大康十年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷077",
+          "textBasis": "wikisource@2295393",
+          "quote": "神宗體元顯道法古立憲帝德元豐七年〈（遼太康十年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷077",
+          "textBasis": "wikisource@2295393",
+          "quote": "玄黓閹茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1088",
+      "y": 1088,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元祐三年",
+          {
+            "label": "大安四年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "戊辰"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷081",
+          "textBasis": "wikisource@2296207",
+          "quote": "哲宗憲元繼道顯德定功欽文睿武齊聖昭孝皇帝元祐三年〈（遼大安四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷081",
+          "textBasis": "wikisource@2296207",
+          "quote": "起著雍執徐七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1089",
+      "y": 1089,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元祐四年",
+          {
+            "label": "大安五年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷081",
+          "textBasis": "wikisource@2296207",
+          "quote": "哲宗憲元繼道顯德定功欽文睿武齊聖昭孝皇帝元祐四年〈（遼大安五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷081",
+          "textBasis": "wikisource@2296207",
+          "quote": "起著雍執徐七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1090",
+      "y": 1090,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元祐五年",
+          {
+            "label": "大安六年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷081",
+          "textBasis": "wikisource@2296207",
+          "quote": "哲宗憲元繼道顯德定功欽文睿武齊聖昭孝皇帝元祐五年〈（遼大安六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷081",
+          "textBasis": "wikisource@2296207",
+          "quote": "起著雍執徐七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1097",
+      "y": 1097,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍圣四年",
+          {
+            "label": "寿昌三年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "丁丑"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷085",
+          "textBasis": "wikisource@2311114",
+          "quote": "哲宗憲元繼道顯德定功欽文睿武齊聖昭孝皇帝紹聖四年〈（遼壽昌三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷085",
+          "textBasis": "wikisource@2311114",
+          "quote": "起強圉赤奮若正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1098",
+      "y": 1098,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元符元年",
+          {
+            "label": "寿昌四年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷085",
+          "textBasis": "wikisource@2311114",
+          "quote": "哲宗憲元繼道顯德定功欽文睿武齊聖昭孝皇帝元符元年〈（遼壽昌四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷085",
+          "textBasis": "wikisource@2311114",
+          "quote": "起強圉赤奮若正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1104",
+      "y": 1104,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "崇宁三年",
+          {
+            "label": "乾统四年",
+            "regime": "辽"
+          }
+        ],
+        "ganzhi": "甲申"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷089",
+          "textBasis": "wikisource@2299127",
+          "quote": "徽宗體神合道駿烈遜功聖文仁德憲慈顯孝皇帝崇甯三年〈（遼乾統四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷089",
+          "textBasis": "wikisource@2299127",
+          "quote": "起閼逢涒灘五月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1105",
+      "y": 1105,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "崇宁四年",
+          {
+            "label": "乾统五年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷089",
+          "textBasis": "wikisource@2299127",
+          "quote": "徽宗體神合道駿烈遜功聖文仁德憲慈顯孝皇帝崇甯四年〈（遼乾統五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷089",
+          "textBasis": "wikisource@2299127",
+          "quote": "起閼逢涒灘五月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1106",
+      "y": 1106,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "崇宁五年",
+          {
+            "label": "乾统六年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷089",
+          "textBasis": "wikisource@2299127",
+          "quote": "徽宗體神合道駿烈遜功聖文仁德憲慈顯孝皇帝崇甯五年〈（遼乾統六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷089",
+          "textBasis": "wikisource@2299127",
+          "quote": "起閼逢涒灘五月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1118",
+      "y": 1118,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "重和元年",
+          {
+            "label": "天庆八年",
+            "regime": "辽"
+          },
+          {
+            "label": "天辅二年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "戊戌"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷093",
+          "textBasis": "wikisource@2299408",
+          "quote": "徽宗體神合道駿烈遜功聖文仁德憲慈顯孝皇帝重和元年〈（遼天慶八年，金天輔二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷093",
+          "textBasis": "wikisource@2299408",
+          "quote": "起著雍閹茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1119",
+      "y": 1119,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "宣和元年",
+          {
+            "label": "天庆九年",
+            "regime": "辽"
+          },
+          {
+            "label": "天辅三年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷093",
+          "textBasis": "wikisource@2299408",
+          "quote": "徽宗體神合道駿烈遜功聖文仁德憲慈顯孝皇帝宣和元年〈（遼天慶九年，金天輔三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷093",
+          "textBasis": "wikisource@2299408",
+          "quote": "起著雍閹茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1120",
+      "y": 1120,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "宣和二年",
+          {
+            "label": "天庆十年",
+            "regime": "辽"
+          },
+          {
+            "label": "天辅四年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷093",
+          "textBasis": "wikisource@2299408",
+          "quote": "徽宗體神合道駿烈遜功聖文仁德憲慈顯孝皇帝宣和二年〈（遼天慶十年，金天輔四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷093",
+          "textBasis": "wikisource@2299408",
+          "quote": "起著雍閹茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1126",
+      "y": 1126,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "靖康元年",
+          {
+            "label": "天会四年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "丙午"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷097",
+          "textBasis": "wikisource@2309869",
+          "quote": "欽宗恭文順德仁孝皇帝靖康元年〈（金天會四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷097",
+          "textBasis": "wikisource@2309869",
+          "quote": "起柔兆敦牂七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1127",
+      "y": 1127,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "靖康二年",
+          {
+            "label": "天会五年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷097",
+          "textBasis": "wikisource@2309869",
+          "quote": "欽宗恭文順德仁孝皇帝靖康二年〈（金天會五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷097",
+          "textBasis": "wikisource@2309869",
+          "quote": "起柔兆敦牂七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1128",
+      "y": 1128,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建炎二年",
+          {
+            "label": "天会六年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "戊申"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷101",
+          "textBasis": "wikisource@2300360",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝建炎二年〈（金天會六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷101",
+          "textBasis": "wikisource@2300360",
+          "quote": "起著雍涒灘正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1129",
+      "y": 1129,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建炎三年",
+          {
+            "label": "天会七年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "己酉"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷105",
+          "textBasis": "wikisource@2305894",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝建炎三年〈（金天會七年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷105",
+          "textBasis": "wikisource@2305894",
+          "quote": "起屠維作噩四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1131",
+      "y": 1131,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴元年",
+          {
+            "label": "天会九年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "辛亥"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷109",
+          "textBasis": "wikisource@2311117",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興元年〈（金天會九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷109",
+          "textBasis": "wikisource@2311117",
+          "quote": "起重光大淵獻正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1133",
+      "y": 1133,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴三年",
+          {
+            "label": "天会十一年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "癸丑"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷113",
+          "textBasis": "wikisource@2607631",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興三年〈（金天會十一年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷113",
+          "textBasis": "wikisource@2607631",
+          "quote": "起昭陽赤備若十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1134",
+      "y": 1134,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴四年"
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷113",
+          "textBasis": "wikisource@2607631",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興四年〈（金天會十一年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷113",
+          "textBasis": "wikisource@2607631",
+          "quote": "起昭陽赤備若十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1136",
+      "y": 1136,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴六年",
+          {
+            "label": "天会十四年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "丙辰"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷117",
+          "textBasis": "wikisource@2307900",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興六年〈（金天會十四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷117",
+          "textBasis": "wikisource@2307900",
+          "quote": "起柔兆執徐六月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1138",
+      "y": 1138,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴八年",
+          {
+            "label": "天眷元年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "戊午"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷121",
+          "textBasis": "wikisource@2309441",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興八年〈（金天眷元年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷121",
+          "textBasis": "wikisource@2309441",
+          "quote": "起著雍敦牂十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1139",
+      "y": 1139,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴九年",
+          {
+            "label": "天眷二年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷121",
+          "textBasis": "wikisource@2309441",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興九年〈（金天眷二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷121",
+          "textBasis": "wikisource@2309441",
+          "quote": "起著雍敦牂十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1142",
+      "y": 1142,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴十二年",
+          {
+            "label": "皇统二年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "壬戌"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷125",
+          "textBasis": "wikisource@2309858",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興十二年〈（金皇統二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷125",
+          "textBasis": "wikisource@2309858",
+          "quote": "起玄黓掩茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1150",
+      "y": 1150,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴二十年",
+          {
+            "label": "天德二年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "庚午"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷129",
+          "textBasis": "wikisource@2310657",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興二十年〈（金天德二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷129",
+          "textBasis": "wikisource@2310657",
+          "quote": "起上章敦牂四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1151",
+      "y": 1151,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴二十一年",
+          {
+            "label": "天德三年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷129",
+          "textBasis": "wikisource@2310657",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興二十一年〈（金天德三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷129",
+          "textBasis": "wikisource@2310657",
+          "quote": "起上章敦牂四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1152",
+      "y": 1152,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴二十二年",
+          {
+            "label": "天德四年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷129",
+          "textBasis": "wikisource@2310657",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興二十二年〈（金天德四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷129",
+          "textBasis": "wikisource@2310657",
+          "quote": "起上章敦牂四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1159",
+      "y": 1159,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴二十九年",
+          {
+            "label": "正隆四年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "己卯"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷133",
+          "textBasis": "wikisource@2310817",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興二十九年〈（金正隆四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷133",
+          "textBasis": "wikisource@2310817",
+          "quote": "起屠維單閼七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1160",
+      "y": 1160,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴三十年",
+          {
+            "label": "正隆五年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷133",
+          "textBasis": "wikisource@2310817",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興三十年〈（金正隆五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷133",
+          "textBasis": "wikisource@2310817",
+          "quote": "起屠維單閼七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1162",
+      "y": 1162,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍兴三十二年",
+          {
+            "label": "大定二年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "壬午"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷137",
+          "textBasis": "wikisource@2311192",
+          "quote": "高宗受命中興全功至德聖神武文昭仁憲孝皇帝紹興三十二年〈（金大定二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷137",
+          "textBasis": "wikisource@2311192",
+          "quote": "起玄黓敦牂四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1169",
+      "y": 1169,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "乾道五年",
+          {
+            "label": "大定九年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "己丑"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷141",
+          "textBasis": "wikisource@2312444",
+          "quote": "孝宗紹統同道冠德昭功哲文神武明聖成孝皇帝乾道五年〈（金大定九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷141",
+          "textBasis": "wikisource@2312444",
+          "quote": "起屠維赤奮若正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1170",
+      "y": 1170,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "乾道六年",
+          {
+            "label": "大定十年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷141",
+          "textBasis": "wikisource@2312444",
+          "quote": "孝宗紹統同道冠德昭功哲文神武明聖成孝皇帝乾道六年〈（金大定十年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷141",
+          "textBasis": "wikisource@2312444",
+          "quote": "起屠維赤奮若正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1176",
+      "y": 1176,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳熙三年",
+          {
+            "label": "大定十六年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "丙申"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷145",
+          "textBasis": "wikisource@2313254",
+          "quote": "孝宗紹統同道冠德昭功哲文神武明聖成孝皇帝淳熙三年〈（金大定十六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷145",
+          "textBasis": "wikisource@2313254",
+          "quote": "起柔兆涒灘正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1177",
+      "y": 1177,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳熙四年",
+          {
+            "label": "大定十七年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷145",
+          "textBasis": "wikisource@2313254",
+          "quote": "孝宗紹統同道冠德昭功哲文神武明聖成孝皇帝淳熙四年〈（金大定十七年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷145",
+          "textBasis": "wikisource@2313254",
+          "quote": "起柔兆涒灘正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1183",
+      "y": 1183,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳熙十年",
+          {
+            "label": "大定二十三年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "癸卯"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷149",
+          "textBasis": "wikisource@2314425",
+          "quote": "孝宗紹統同道冠德昭功哲文神武明聖成孝皇帝淳熙十年〈（金大定二十三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷149",
+          "textBasis": "wikisource@2314425",
+          "quote": "起昭陽單閼七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1184",
+      "y": 1184,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳熙十一年",
+          {
+            "label": "大定二十四年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷149",
+          "textBasis": "wikisource@2314425",
+          "quote": "孝宗紹統同道冠德昭功哲文神武明聖成孝皇帝淳熙十一年〈（金大定二十四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷149",
+          "textBasis": "wikisource@2314425",
+          "quote": "起昭陽單閼七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1193",
+      "y": 1193,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍熙四年",
+          {
+            "label": "明昌四年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "癸丑"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷153",
+          "textBasis": "wikisource@2315990",
+          "quote": "光宗循道憲仁明功茂德溫文順武聖哲慈孝皇帝紹熙四年〈（金明昌四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷153",
+          "textBasis": "wikisource@2315990",
+          "quote": "起昭陽赤奮若正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1194",
+      "y": 1194,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍熙五年",
+          {
+            "label": "明昌五年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷153",
+          "textBasis": "wikisource@2315990",
+          "quote": "光宗循道憲仁明功茂德溫文順武聖哲慈孝皇帝紹熙五年〈（金明昌五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷153",
+          "textBasis": "wikisource@2315990",
+          "quote": "起昭陽赤奮若正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1204",
+      "y": 1204,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉泰四年",
+          {
+            "label": "泰和四年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "甲子"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷157",
+          "textBasis": "wikisource@2316394",
+          "quote": "甯宗法天備道純德茂功仁文哲武聖睿恭孝皇帝嘉泰四年〈（金泰和四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷157",
+          "textBasis": "wikisource@2316394",
+          "quote": "起閼逢困敦四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1205",
+      "y": 1205,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "开禧元年",
+          {
+            "label": "泰和五年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷157",
+          "textBasis": "wikisource@2316394",
+          "quote": "甯宗法天備道純德茂功仁文哲武聖睿恭孝皇帝開禧元年〈（金泰和五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷157",
+          "textBasis": "wikisource@2316394",
+          "quote": "起閼逢困敦四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1206",
+      "y": 1206,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "开禧二年",
+          {
+            "label": "泰和六年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷157",
+          "textBasis": "wikisource@2316394",
+          "quote": "甯宗法天備道純德茂功仁文哲武聖睿恭孝皇帝開禧二年〈（金泰和六年，蒙古太祖稱帝之元年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷157",
+          "textBasis": "wikisource@2316394",
+          "quote": "起閼逢困敦四月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1217",
+      "y": 1217,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉定十年",
+          {
+            "label": "兴定元年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "丁丑"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "甯宗法天備道純德茂功仁文哲武聖睿恭孝皇帝嘉定十年〈（金興定元年，蒙古太祖十二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "起強圉赤奮若七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1218",
+      "y": 1218,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉定十一年",
+          {
+            "label": "兴定二年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "甯宗法天備道純德茂功仁文哲武聖睿恭孝皇帝嘉定十一年〈（金興定二年，蒙古太祖十三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "起強圉赤奮若七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1219",
+      "y": 1219,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉定十二年",
+          {
+            "label": "兴定三年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "甯宗法天備道純德茂功仁文哲武聖睿恭孝皇帝嘉定十二年〈（金興定三年，蒙古太祖十四年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "起強圉赤奮若七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1220",
+      "y": 1220,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉定十三年",
+          {
+            "label": "兴定四年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "甯宗法天備道純德茂功仁文哲武聖睿恭孝皇帝嘉定十三年〈（金興定四年，蒙古太祖十五年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "起強圉赤奮若七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1221",
+      "y": 1221,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉定十四年",
+          {
+            "label": "兴定五年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "甯宗法天備道純德茂功仁文哲武聖睿恭孝皇帝嘉定十四年〈（金興定五年，蒙古太祖十六年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷161",
+          "textBasis": "wikisource@2318637",
+          "quote": "起強圉赤奮若七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1229",
+      "y": 1229,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍定二年",
+          {
+            "label": "正大六年",
+            "regime": "金"
+          }
+        ],
+        "ganzhi": "己丑"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷165",
+          "textBasis": "wikisource@2324262",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝紹定二年〈（金正大六年，蒙古太宗元年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷165",
+          "textBasis": "wikisource@2324262",
+          "quote": "起屠維赤奮苦十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1230",
+      "y": 1230,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍定三年",
+          {
+            "label": "正大七年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷165",
+          "textBasis": "wikisource@2324262",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝紹定三年〈（金正大七年，蒙古太宗二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷165",
+          "textBasis": "wikisource@2324262",
+          "quote": "起屠維赤奮苦十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1231",
+      "y": 1231,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "绍定四年",
+          {
+            "label": "正大八年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷165",
+          "textBasis": "wikisource@2324262",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝紹定四年〈（金正大八年，蒙古太宗三年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷165",
+          "textBasis": "wikisource@2324262",
+          "quote": "起屠維赤奮苦十月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1237",
+      "y": 1237,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉熙元年"
+        ],
+        "ganzhi": "丁酉"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷169",
+          "textBasis": "wikisource@2324257",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝嘉熙元年〈（蒙古太宗九年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷169",
+          "textBasis": "wikisource@2324257",
+          "quote": "起強圉作噩正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1238",
+      "y": 1238,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉熙二年"
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷169",
+          "textBasis": "wikisource@2324257",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝嘉熙二年〈（蒙古太宗十年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷169",
+          "textBasis": "wikisource@2324257",
+          "quote": "起強圉作噩正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1239",
+      "y": 1239,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "嘉熙三年"
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷169",
+          "textBasis": "wikisource@2324257",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝嘉熙三年〈（蒙古太宗十一年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷169",
+          "textBasis": "wikisource@2324257",
+          "quote": "起強圉作噩正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1250",
+      "y": 1250,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳祐十年"
+        ],
+        "ganzhi": "庚戌"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷173",
+          "textBasis": "wikisource@2327411",
+          "quote": "理宗建道備德大功復興烈文仁武明聖安孝皇帝淳祐十年〈（蒙古定宗皇后稱制二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷173",
+          "textBasis": "wikisource@2327411",
+          "quote": "起上章掩茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1251",
+      "y": 1251,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳祐十一年"
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷173",
+          "textBasis": "wikisource@2327411",
+          "quote": "理宗建道備德大功復興烈文仁武明聖安孝皇帝淳祐十一年〈（蒙古憲宗元年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷173",
+          "textBasis": "wikisource@2327411",
+          "quote": "起上章掩茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1252",
+      "y": 1252,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "淳祐十二年"
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷173",
+          "textBasis": "wikisource@2327411",
+          "quote": "理宗建道備德大功復興烈文仁武明聖安孝皇帝淳祐十二年〈（蒙古憲宗二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷173",
+          "textBasis": "wikisource@2327411",
+          "quote": "起上章掩茂正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1262",
+      "y": 1262,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "景定三年"
+        ],
+        "ganzhi": "壬戌"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷177",
+          "textBasis": "wikisource@2603107",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝景定三年〈（蒙古中統三年，1262）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷177",
+          "textBasis": "wikisource@2603107",
+          "quote": "起玄黓掩茂七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1263",
+      "y": 1263,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "景定四年"
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷177",
+          "textBasis": "wikisource@2603107",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝景定四年〈（蒙古中統四年,1263）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷177",
+          "textBasis": "wikisource@2603107",
+          "quote": "起玄黓掩茂七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1264",
+      "y": 1264,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "景定五年"
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷177",
+          "textBasis": "wikisource@2603107",
+          "quote": "理宗建道備德大功復興烈文仁武聖明安孝皇帝景定五年〈（蒙古至元元年,1264）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷177",
+          "textBasis": "wikisource@2603107",
+          "quote": "起玄黓掩茂七月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1275",
+      "y": 1275,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "德祐元年",
+          {
+            "label": "至元十二年",
+            "regime": "元"
+          }
+        ],
+        "ganzhi": "乙亥"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷181",
+          "textBasis": "wikisource@2329823",
+          "quote": "帝㬎德祐元年〈（元至元十二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷181",
+          "textBasis": "wikisource@2329823",
+          "quote": "起旃蒙大淵獻正月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1278",
+      "y": 1278,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "至元十五年",
+          {
+            "label": "祥兴元年",
+            "regime": "南宋"
+          }
+        ],
+        "ganzhi": "戊寅"
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷184",
+          "textBasis": "wikisource@2330966",
+          "quote": "世祖聖德神功文武皇帝至元十五年〈（宋祥興元年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷184",
+          "textBasis": "wikisource@2330966",
+          "quote": "起著雍攝提格五月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "xtj-1279",
+      "y": 1279,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "至元十六年",
+          {
+            "label": "祥兴二年",
+            "regime": "南宋"
+          }
+        ]
+      },
+      "derivation": "续资治通鉴卷首「起…」岁阳岁阴给出起始年干支，按卷序定公元年；年标题给出年号年次（括注为辽/金/宋/元年号年次）；标签取简体（生成脚本 scripts/tools/gen-era-expect-xtj.ts）",
+      "sources": [
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷184",
+          "textBasis": "wikisource@2330966",
+          "quote": "世祖聖德神功文武皇帝至元十六年〈（宋祥興二年）〉",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷184",
+          "textBasis": "wikisource@2330966",
+          "quote": "起著雍攝提格五月",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
     }
   ]
 }

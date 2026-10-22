@@ -22,6 +22,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run data:validate",
     "e2e": "playwright test",
     "schema:gen": "tsx scripts/schema-gen.ts",
+    "era-expect:xtj": "tsx scripts/tools/gen-era-expect-xtj.ts",
     "accept:m0": "vitest run --project accept --project gates -t \"@m0\" --passWithNoTests && playwright test --grep @m0 --pass-with-no-tests",
     "accept:m1:vitest": "vitest run --project accept --project gates -t \"@m1\" --passWithNoTests",
     "accept:m1:e2e": "playwright test --grep @m1 --pass-with-no-tests",
