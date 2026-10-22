@@ -1,170 +1,226 @@
-# 实施任务清单（给 opencode）v2
+# 实施任务清单（给 opencode）v3 · MVP 907–1279
 
-> 依据：[`DESIGN.md`](DESIGN.md)（产品/交互/架构）、[`DATA.md`](DATA.md)（数据/许可/模型）、[`research/`](research/)。
-> 规则：按里程碑顺序执行；每个任务完成后运行 `npm run check`（类型检查 + lint + 单元测试 + 数据校验）；每个里程碑结束时所有“验收”条目必须可由命令或 Playwright 脚本自动验证（标 🤖），少数需人工审阅（标 👁，附截图到 PR）。
-> 分支：每个里程碑一个 PR（`m1-time` 等），合并到 `main` 后由 GitHub Actions 部署 Pages。
-> 不要做：账号系统、1912 年后政区演变、把 `data-private/` 内任何数据写入 `public/`、在 M-C 通过前面向公众推广站点。
-> **开工前置条件**：DESIGN §21 的 Q1（合规路线）、Q8（MVP 纵切片时段）、Q9（许可取舍）已由用户拍板；`schema/` 已冻结（任务 0.6）。
-> **范围策略：先纵切片后横扩**。M1–M5 的数据任务先只在 MVP 时段（建议 907–1279 或 220–589）内做深做透（五个模式 + 1 门课 + 县级沿革 + 3 个关隘 + 1 条路线 + 1 组经济序列），通过 M-C 后再按朝代横向扩展（M7+）。表中“≥ N 个”数量指全量目标；MVP 时取其中落在纵切片时段内的部分。
-> **工作量**：每个里程碑分“工程”与“内容”两部分估算；内容以条目计（县版本数、关隘数、引文数），并写明人工抽检比例（≥ 10%）。
+> 依据：[`DESIGN.md`](DESIGN.md)（产品/交互/合规/史观）、[`DATA.md`](DATA.md)（来源/许可/模型/流水线）、[`STYLE_GUIDE.md`](STYLE_GUIDE.md)（用语）、[`research/`](research/README.md)。用户决定 D1–D8 见 DESIGN §21，**全部已决，可直接开工**。
+
+## Start here（先读这一节）
+1. **范围**：只做 MVP 纵切片 **907–1279**（五代十国 → 宋辽夏金 → 蒙元统一前）。常量 `MVP_RANGE = [907, 1280] as const`（半开区间）写在 `src/config.ts`，所有数据构建脚本都从这里读。纪年表例外：全量导入（便宜且测试需要）。
+2. **按顺序执行**：M0 → M1 → M2 → M3 → M4 → M5 → M6 → M-C → 打标签 `v0.1-mvp`。M7、M8（横向扩展）与 M9（1912 至今）不在本轮。
+3. **环境**：Node 22 LTS（`.nvmrc` 写 `22`）、npm 10；系统工具用 `bash scripts/setup-tools.sh` 安装（Ubuntu 24.04：`osmium-tool gdal-bin sqlite3 jq unzip`，tippecanoe 从 `felt/tippecanoe` 源码编译，`pmtiles` CLI 从 `protomaps/go-pmtiles` Release 下载）；`scripts/setup-tools.sh --check` 打印各工具版本，缺一个就以非 0 退出。
+4. **每个任务**：新分支 `m<N>-<slug>` → 实现 → `npm run check` 通过 → PR → 合并到 `main`。**每个里程碑结束**：`npm run accept:m<N>` 全绿（该命令运行该里程碑全部 🤖 验收），并把 👁 截图放进 PR 描述。
+5. **完成的定义**：验收里的每条 🤖 都对应一个测试文件或脚本，路径写在条目里；不能自动验证的标 👁。不要删改既有验收以求通过。
+6. **不要做**：账号系统；MVP_RANGE 之外的政区、河道、经济数据；1912 年后任何内容；五帝、夏；第三方底图或标注（OpenFreeMap、OSM 栅格等）；把 `data-private/` 写进 `public/`；在 `core/admin/eras/econ-*` 包里放描摹自 OSM 的几何；运行时引用 GitHub Release 资产（无 CORS）；复制维基百科正文；在 M-C 通过前去掉 `noindex`。
+7. **卡住时**：数据许可或史实问题不要自行裁决——写进 `docs/OPEN_ISSUES.md`（标题、阻塞的任务、建议），用占位数据加 `confidence: 'none'` 继续。
 
 ---
 
-## M0 工程骨架与门禁（约 1–2 天）
-| # | 任务 | 产出 |
-|---|------|------|
-| 0.1 | Vite + React + TS strict 脚手架；ESLint/Prettier；Vitest；Playwright；路径别名 `@/` | `package.json` scripts：`dev/build/test/e2e/check/data:*` |
-| 0.2 | 目录：`src/{app,map,panels,timeline,charts,modes,lib,workers,store}`、`scripts/{fetch,build,validate}`、`data-src/`（手工数据 YAML）、`data-raw/`、`data-private/`（均 gitignore）、`public/data/<pkg>/` | — |
-| 0.3 | GitHub Actions：`check` + `build` + Pages 部署；Lighthouse CI（仅报告） | `.github/workflows/*.yml` |
-| 0.4 | `scripts/validate/licenses.ts`：读取每个 `public/data/<pkg>/SOURCES.json`，检查来源许可与包许可兼容（DATA.md §1 表），检查无 `data-private` 来源 | 门禁 |
-| 0.5 | `LICENSE`（MIT，注明数据另行许可）、`docs/DATA_LICENSES.md`（由 SOURCES.json 生成）、`public/data/ATTRIBUTION.md` | — |
-| 0.6 | 冻结 `schema/`：TS 类型、JSON Schema、枚举表、`ids.registry.json`（DATA §0）；`docs/adr/0001-schema.md` | 合同 |
-| 0.7 | 内容门禁脚本：`validate/quotes.ts`（引文逐字匹配公版原典，繁简归一）、`validate/numbers.ts`（数字必有 locator 与 method）、`validate/style-lint.ts`（敏感词/禁用词表，DESIGN §17 C7）、`validate/review.ts`（`review.json` 覆盖率） | 门禁 |
-| 0.8 | 预览部署：`noindex`、“开发预览，非正式出版地图”横幅；PMTiles 不进 git（CI 生成/下载后随 Pages 产物发布）；Playwright 项目含 Chromium + WebKit | — |
-**验收**：🤖 `npm run check` 通过；🤖 构建产物 `index.html` 含 `noindex` 与预览横幅；🤖 故意在 YAML 写入“抵御外族”时 style-lint 失败；🤖 故意写一条原典中不存在的 `quote` 时 quotes.ts 失败；🤖 故意在 `public/data/core/SOURCES.json` 加入 `{"id":"chgis-v6","license":"CHGIS-EULA"}` 时 `licenses.ts` 失败；🤖 Pages 部署后首页 200。
+## 0. 全局约定
 
-## M1 时间系统 + 底图 + 政权疆域（约 1 周）
-| # | 任务 |
-|---|------|
-| 1.1 | `scripts/fetch/ddbc-time.ts` 从 GitHub `DILA-edu/Authority-Databases`（authority_time/SQL/authority_time_chinese.sql）取 DDBC 時間規範資料庫，MySQL→SQLite，导出 t_era/t_emperor/t_dynasty/t_month（56,327 行）；按 DATA §5.1 **正月锚点**生成 EraYear；应用 `overrides.yaml`（补秦王政二十六年、大顺永昌、大西大顺，去重太初/元封，西辽延庆 claims，1644 南明行）；`scripts/build/eras.ts` → `public/data/eras/eras.json`（EraSpan + MonthRow 压缩：月以 `startJdn` 差分编码）+ `LICENSE.md`（CC BY-SA 3.0，署名法鼓文理学院） |
-| 1.2 | `data-src/eras/pre-qin.yaml`（约 1,200 行）：前 841–前 477 周王 + 十二诸侯；前 476–前 221 周王 + 七国（`confidence: medium` + 《竹书纪年》系统 claims）；前 1600–前 841 商、西周王年（断代工程，`approx: true` + 争议 claims），数值见 DATA §5.1 |
-| 1.3 | `src/lib/era/`：`getYearLabels`、`parseTraditional`、`parseYearInput`、`formatYear`、`toAstro/fromAstro`（DATA §5.3）；`tests/fixtures/era-expect.json` 覆盖 DATA §5.4 全部用例 + 每个朝代至少 1 例（≥ 80 例），每例附来源 |
-| 1.4 | 底图：Natural Earth 海岸线/湖泊/河流 + 今省界（自建 PMTiles `base.pmtiles`），宣纸配色（DESIGN §13） |
-| 1.5 | 政权（`Regime` 含多维 `labels`，DATA §4）与带 `vf/vt` 的疆域 piece；商、西周、春秋、战国政权与都城/封国点（`data-src/regimes/*.yaml`，置信度、claims 必填处必填）。v1 切片表（git `4f0f363`）只作参考，逐条按 DATA §4 已知错误修正 |
-| 1.5b | `validate/territory.ts`：前 841–1911 逐年（更早每 10 年）断言“出现的政权必存续；存续且有领土的政权必出现或显示缺数据” |
-| 1.6 | `TimelineDock`：朝代色带（非线性刻度，前 1600–前 841 压缩 8%）、并存政权流图、拖柄、播放（关键帧自动停顿）、年份徽章（双纪年 + 并立政权折叠）、年份/年号输入框 |
-| 1.7 | zustand `AppState`（DESIGN §3.2）+ URL 同步（§3.9）；`t` 接受年号字符串 |
-| 1.8 | 「看时期」模式最小版：右侧时期概览（并立政权及其纪年、都城） |
-**验收**：
-- 🤖 `era.test.ts` 全部通过（DATA §5.4 全表：1582、627、626、955 七方、1644、220 三号、1127 五号、-104 去重、-221、-220、-841、-842、-722、-140 追记、1911、建元多解、解析与天文纪年换算）。
-- 🤖 E2E：打开 `/?t=万历十年` → URL 规范化为 `t=1582`，徽章文本含“1582”“万历十年”“壬午”。
-- 🤖 E2E：`/?t=955` 徽章含“显德二年”，展开后含“保大十三年”“应历五年”“广政十八年”。
-- 🤖 E2E：`/?t=-1300` 徽章含“约”；`/?t=-841` 不含“约”。
-- 🤖 拖柄 `aria-valuetext` 含公元与年号。
-- 🤖 播放 ×1（e2e 中关闭关键帧停顿 `?nopause=1`）时 10 秒内 t 增加 180–220。
-- 🤖 `territory.ts` 通过；`/?t=1700` 新疆北部不显示为清、`/?t=1900` 台湾不显示为清（措辞“日本侵占台湾时期”）、`/?t=270` 无蜀汉。
-- 🤖 `/?t=-120` 年号旁有“追记”角标。
-- 👁 截图：-1046、-260、221、955、1582 五个年份疆域。
+### 0.1 npm scripts（M0 建立，之后不改名）
+| 命令 | 作用 |
+|---|---|
+| `npm run dev` / `build` / `preview` | Vite；`build` 默认预览构建（noindex + 横幅），`BUILD_KIND=release npm run build` 为发布构建 |
+| `npm run typecheck` / `lint` / `test` | `tsc --noEmit` / ESLint / Vitest（`tests/unit/**`、`src/**/*.test.ts`） |
+| `npm run data:fetch` | `tsx scripts/fetch/index.ts [--only=<name>]` → `data-raw/`（gitignore，CI 用 Actions cache；每个下载记录 URL、日期、sha256 到 `data-raw/MANIFEST.json`） |
+| `npm run data:build` | `tsx scripts/build/index.ts [--only=<name>]` → `public/data/<pkg>/`（大文件 gitignore） |
+| `npm run data:validate` | `tsx scripts/validate/index.ts`：依次运行 `scripts/validate/*.ts`，任一失败非 0 退出 |
+| `npm run check` | `typecheck && lint && test && data:validate`（`data:validate` 在无数据时只跑 schema 与内容门禁） |
+| `npm run e2e` | Playwright（项目：`chromium`、`webkit`、`mobile-iphone13`）；用 `vite preview` 起服务 |
+| `npm run accept:m<N>` | `vitest run --project accept -t "@m<N>" && playwright test --grep @m<N>`；测试标题以 `@m<N>` 标注 |
 
-## M2 政区单元与「查地方」（约 2 周）—— 核心
-| # | 任务 |
-|---|------|
-| 2.1 | `scripts/fetch/tgaz-dump.ts`：下载 TGAZ 2018 MySQL dump（Dataverse doi:10.7910/DVN/H3OB28，锁 sha256）→ SQLite；`tgaz-api.ts`：对六城等关键记录从 `https://chgis.hudci.org/tgaz/placename/json/hvd_<id>` 增量刷新并取 `source note`（JSON 含控制字符需宽松解析；≤ 2 req/s；缓存）|
-| 2.2 | `scripts/fetch/cbdb.ts`：**锁定不晚于单机版（CBDB_BJ_20260602）的历史快照**（如 HF `history/CBDB_20250520`）+ sha256，导出 `ADDR_CODES`、`ADDR_BELONGS_DATA`（本版无 ADDR_PLACE 表）；过滤明代巡抚/总督/兵备道等非正式层；补 TGAZ 缺口（如宋金开封府）与先秦封国/县邑点 |
-| 2.3 | `scripts/build/units.ts → clusters.ts → assign.ts`：生成 `UnitVersion`/`UnitChange`/`LineageCluster`/`CountyYearSegment`（DATA §3.2–3.3），合并 1820/1911 断面，`preceded by` 反向索引，begin/end rule 与 censoredEnd，断链补洞（`data-src/patches/*.yaml`，每条带出处），输出覆盖率热力图与复核清单 |
-| 2.4 | 今政区：geoBoundaries CHN ADM2（PDDL，积木）+ modood 区划代码/民政部 2024 名称 → `place` 实体与今政区树；`place-crosswalk.csv`；OSM admin_level=6 仅入 `osm` 包作参考层（DATA §3.4） |
-| 2.5 | `scripts/build/blocks.ts`：县积木 dissolve（DATA §3.4），在 y ∈ 所有变动年份上增量计算，输出带 `vf/vt/fid/vid/level` 的 GeoJSONSeq → tippecanoe → `admin/units.pmtiles` |
-| 2.6 | 地图：按 `t` 过滤（`setFilter`）、LOD（DESIGN §4.1）、hover/selected `feature-state`、单击上卷/Alt 下钻、重叠要素选择、标注规则与古今名并列 |
-| 2.7 | `lookup.worker`：点 → 各层级单元（按 t），实体 id → 谱系/上级链/变动列表/同名异地 |
-| 2.8 | `EntityPanel` + 页签框架；组件：`NowCard`、`NameLineageSwimlane`、`ParentStairs`、`ShapeFilmstrip`、`ChangeEventList`、`HomonymPanel`、`SourceList` |
-| 2.9 | 搜索（古今名、繁简、实体类型前缀；结果按名称+时期+今地分组）；今政区树；“锁定地区” |
-| 2.10 | 数据校验：谱系无环；版本区间不重叠于同一 lineage 同一通名；父版本区间覆盖子版本对应区间；每个 unit 有 ≥1 source |
-**验收**（测试地：杭州、南京、开封、扬州、成都、绍兴）：
-- 🤖 `units.test.ts`：`lineage('place:cn-330102', level='county')` 名称序列包含按序的 钱唐(-222–13) → 泉亭(14–22) → 钱唐(23–620) → 钱塘(621–1911)；州府序列含 会稽郡、吴郡、杭州、余杭郡、临安府(1129–1277)、杭州路、杭州府。
-- 🤖 南京：上元县 761 起、江宁县 917 起并存；建业(212)→建邺(282)→建康(313) 序列存在。
-- 🤖 开封：浚仪县 → 祥符县 1009 的 `rename` 事件存在；开封县（-112–446）的治所不在今开封市区（治所迁移提示存在）；开封县 758–1287 的上级链经补洞后非空（来源含 CBDB 或 patch）。
-- 🤖 同名异地：搜索“应天府”“临安府”“东京”“越州”“山阴县”“广陵县”各返回 ≥ 2 组且今地不同。
-- 🤖 `coverage.ts` 报告：东南七省（浙闽粤赣湘皖苏）现代县 × 年 中 `seat|within` 占比 ≥ 80%（MVP 区域门槛）；全国结果写入报告不设门槛。
-- 🤖 扬州：广陵/江都/江阳 并存期正确；成都：华阳县 1669–1727 缺口被识别为 `merge`/`restore`。
-- 🤖 绍兴：山阴县在 589–620 有缺口且同锚会稽县存续；`HomonymPanel('山阴县')` 含山西山阴。
-- 🤖 E2E S1：搜索“杭州”→ 选中 → 沿革泳道出现 ≥ 4 个县名块；拖动泳道竖线到 1200，地图标注出现“临安府”。
-- 🤖 E2E：在县级 LOD 点击任意县 → 选择卡 ≤ 100 ms 出现；再次单击 → 选中其上级州府。
-- 🤖 E2E S5：今政区树“浙江省/绍兴市/越城区”→ 隶属阶梯图有 ≥ 3 层。
-- 🤖 `units.pmtiles` ≤ 120 MB；任一瓦片 ≤ 500 KB（`pmtiles verify` + 自写脚本）。
-- 🤖 拖动时间轴（Playwright + `performance` 记录）桌面平均帧时长 ≤ 20 ms。
-- 👁 六个测试地在 -200、600、1000、1400、1800 的县级截图。
+### 0.2 目录
+```
+src/{app,map,panels,timeline,charts,modes,learn,lib,workers,store}/   src/config.ts
+schema/                      # TS 类型 + JSON Schema + enums + ids.registry.json（0.6 冻结）
+data-src/                    # 手工数据（YAML/GeoJSON，进 git）
+  regimes/ eras/ water/ works/ walls/ passes/ campaigns/ routes/ econ/ stories/ lessons/ patches/ lint/ bibliography.yaml
+data-raw/  data-private/     # gitignore
+public/data/{core,admin,eras,osm,econ-sa,econ-nc}/   # 每包含 LICENSE.md 与 SOURCES.json
+scripts/{fetch,build,validate}/   scripts/setup-tools.sh
+tests/{unit,accept,e2e,gates,fixtures}/   # gates = 门禁负例；fixtures/bad/* 故意错误的数据
+docs/review/                 # 敏感区域签核清单、抽检记录
+```
 
-## M3 水系·运河 + 专题引擎 + 对比（约 2 周）
-| # | 任务 |
-|---|------|
-| 3.1 | 河流/湖泊/海岸线分期（DATA §6 关键帧：黄河 7 帧、淮河 3 帧含 1851 入江、7 湖泊、5 岸段）：航点法手工数字化（`data-src/water/*.geojson`，每条附 waypoints 与来源），1495–1855 沿“废黄河”、1855 后用现代河道；现代水系用 Natural Earth + HydroSHEDS 简化衍生 |
-| 3.2 | 运河/渠/堰（DATA §6 年表，带 `status` 区间）：现代段取 OSM relation 1112801/14416255/19773466（`osm` 包）；古段（汴河、永济渠、会通河/济州河、胶莱运河等）独立手绘入 `core`，**不贴 OSM 描线**（否则须归 ODbL） |
-| 3.3 | 专题引擎：YAML → JSON；章节 choreography（camera、show、dim、animate:grow/flow/pulse/morph/march、numbers、charts）；scrollytelling + 播放；“自由探索/回到叙事” |
-| 3.4 | 专题：“大运河两千五百年”“黄河改道与淮河” |
-| 3.4b | 学习层（DESIGN §18）：Lesson/QuizItem schema；五种题型；本地进度/收藏/笔记（IndexedDB）与导入导出；分享图 PNG（含二维码与署名）；第 1 门完整课 + 测验 |
-| 3.5 | 对比模式：卷帘、并排、幽灵、政区差异（`diff.worker`，基于谱系）、差异清单（可导出 CSV）、古今透视镜 |
-**验收**：
-- 🤖 `/?m=story&story=grand-canal&ch=4` 打开后 `t=605`，地图中 `work:tongji-qu` 处于高亮状态。
-- 🤖 大运河专题 ≥ 10 章，每章 `t`、`camera`、`sources` 齐全（schema 校验）。
-- 🤖 `t=1127` 与 `t=1129` 黄河河道要素 id 不同；`t=1856` 黄河入渤海；`t=1852` 淮河主流经高邮湖入江。
-- 🤖 每条河道/湖泊/岸线要素有 ≥ 3 个带来源的 waypoints。
-- 🤖 `diff(955,1111, level='county', bbox=开封府)` 结果含 `浚仪县→祥符县 rename`；E2E 打开对比·政区差异后清单计数 > 0 且点击清单项地图飞到对应县。
+### 0.3 每个数据产物必须
+- 在其包目录的 `SOURCES.json` 中登记：`{ file, sources: [{id, license, url, version, sha256}], builtAt, script }`。
+- 每个实体通过 JSON Schema（ajv）校验；`aiGenerated: true`；有 `sources`（≥ 1）；数字有 `locator`。
+- 历史要素带整数 `vf/vt`（半开区间，历史纪年无 0 年，DATA 卷首约定）。
+
+---
+
+## M0 工程骨架与门禁（约 2 天）
+| # | 任务 | 文件 / 命令 |
+|---|---|---|
+| 0.1 | 脚手架：`npm create vite@latest . -- --template react-ts`；`npm i -E maplibre-gl@6.15.0 pmtiles@4.5.0 zustand@5 d3-scale d3-shape d3-array opencc-js yaml ajv`；`npm i -DE vitest @playwright/test @axe-core/playwright tsx eslint prettier @turf/turf flatbush d3-delaunay mapshaper better-sqlite3 ts-json-schema-generator fake-indexeddb`；TS `strict`；别名 `@/` | `package.json`、`tsconfig.json`、`vite.config.ts`（`base: '/china-history-map/'`）、`.nvmrc` |
+| 0.2 | 目录与 `.gitignore`（§0.2）；`src/config.ts` 导出 `MVP_RANGE`、`BUILD_KIND` | — |
+| 0.3 | `scripts/setup-tools.sh`（安装 + `--check`） | — |
+| 0.4 | CI：`.github/workflows/ci.yml`（PR：`npm ci && npm run check && npm run build && npm run e2e`）；`.github/workflows/pages.yml`（main：缓存 `data-raw/` → `data:fetch` → `data:build` → `data:validate` → `build` → `actions/deploy-pages`） | — |
+| 0.5 | `LICENSE`（MIT，注明数据另行许可）；`scripts/build/attribution.ts` 由各包 `SOURCES.json` 生成 `docs/DATA_LICENSES.md` 与 `public/data/ATTRIBUTION.md` | — |
+| 0.6 | 冻结 `schema/`：`schema/types.ts`（DATA §2–§10 全部接口）、`schema/*.schema.json`（由 types 生成，`ts-json-schema-generator`）、`schema/enums.ts`（`Confidence`、`method`、`polity`、`school`…）、`schema/ids.registry.json`（DATA §0 ID 规则）；`docs/adr/0001-schema.md` | `npm run schema:gen` |
+| 0.7 | 内容门禁脚本（DESIGN §19.2、§17 C6/C7）：`scripts/validate/quotes.ts`（引文在 `data-raw/wikisource/<书名>/<篇>.txt` 中逐字找到，OpenCC 繁简归一、去标点空白）、`numbers.ts`（数字必有 `locator` 与 `method`）、`style-lint.ts`（读 `data-src/lint/terms.yaml`，扫描 `data-src/**` 除 `data-src/lint/`、`src/**/*.tsx` 字符串字面量；`quote` 字段豁免）、`refs.ts`（`sources[].id` 必在 `bibliography.yaml` 或数据集登记中）、`ai-label.ts`（所有内容实体 `aiGenerated: true`；`review.status` 覆盖率报告）、`licenses.ts`（DATA §1.2 矩阵；`data-private` 来源、`tracedFrom: osm` 出现在非 osm 包、ODbL 来源出现在非 osm 包即失败） | — |
+| 0.8 | `data-src/lint/terms.yaml`（复制 STYLE_GUIDE §5 词表并补全）；`data-src/bibliography.yaml`（DESIGN §19.4 全部条目，字段 `id/title/author/publisher/year/edition/kind/group`） | — |
+| 0.9 | 预览构建：`index.html` 注入 noindex 与“开发预览”横幅（`BUILD_KIND!=='release'`）；页脚 `AiNotice` 组件（DESIGN §17 C7 文案）；`<meta name="ai-generated" content="true">` | `src/app/AiNotice.tsx` |
+| 0.10 | `scripts/validate/size.ts`：`dist/` 总量 > 450 MB（MVP）失败；单文件 > 100 MB 失败 | — |
+
+**验收 M0**（`npm run accept:m0`）：
+- 🤖 `npm run check` 通过；`scripts/setup-tools.sh --check` 退出 0。
+- 🤖 `tests/gates/preview.test.ts`：预览构建 `dist/index.html` 含 `noindex` 与横幅文本；`BUILD_KIND=release` 构建不含二者；两者都含 `ai-generated` meta。
+- 🤖 `tests/gates/style-lint.test.ts`：对 `tests/fixtures/bad/style.yaml`（含“抵御外族”“日治”“foreign-in-china”）运行 style-lint 报 3 个 error；把“抵御外族”放进 `quote` 字段则不报。
+- 🤖 `tests/gates/quotes.test.ts`：夹具引文“吴城邗，沟通江淮”（左传·哀公九年，夹具原文随测试提交）通过；改一个字即失败。
+- 🤖 `tests/gates/licenses.test.ts`：`tests/fixtures/bad/SOURCES.chgis.json`（`{"id":"chgis-v6","license":"CHGIS-EULA"}` 放入 core）失败；`SOURCES.osm-in-core.json`（ODbL 来源进 core）失败；`SOURCES.eras-plus-cbdb.json`（eras 包含 CBDB）失败；合法夹具通过。
+- 🤖 `tests/gates/numbers.test.ts`：无 `locator` 的数字夹具失败。
+- 🤖 `tests/gates/ai-label.test.ts`：缺 `aiGenerated` 的实体夹具失败。
+- 🤖 Pages 部署后 `curl -sI https://liudicsu.github.io/china-history-map/` 返回 200（`pages.yml` 末步）。
+
+## M1 纪年 + 标准底图 + 政权疆域（907–1279）（约 1.5 周）
+| # | 任务 | 文件 |
+|---|---|---|
+| 1.1 | `scripts/fetch/ddbc-time.ts`：取 `DILA-edu/Authority-Databases` 的 `authority_time/SQL/authority_time_chinese.sql`（锁 commit 与 sha256）→ `data-raw/ddbc/time.sqlite`；`scripts/build/eras.ts` 按 DATA §5.1 **正月锚点**生成 `EraSpan/EraYear/MonthRow`，应用 `data-src/eras/overrides.yaml`（DATA §5.1 覆写表）→ `public/data/eras/eras.json` + `months.json`（懒加载）+ `LICENSE.md`（CC BY-SA 3.0，署名法鼓文理学院） | — |
+| 1.2 | `src/lib/era/`：`getYearLabels(y)`、`parseYearInput(s)`、`parseTraditional(s)`、`formatYear(y)`、`ganzhi(y)`、`toAstro/fromAstro`（DATA §5.3）；`tests/fixtures/era-expect.json`：DATA §5.4 全表 + 907–1279 每个政权 ≥ 1 例（≥ 60 例，每例附 `source`） | `src/lib/era/era.test.ts` |
+| 1.3 | `scripts/fetch/naturalearth.ts`（10m coastline/lakes/rivers + 5.1.1 `admin_0_countries_chn`、`boundary_lines_maritime_indicator_chn`）与 `geoboundaries.ts`（CHN ADM2 PDDL，锁 sha256） | — |
+| 1.4 | **标准画法底图**（DATA §1.3、DESIGN §17 C2）：`scripts/build/basemap.ts` → ADM2 dissolve 省/国；NE CHN 补南海诸岛与钓鱼岛；`Scarborough Reef` 并入 CHN；`data-src/basemap/dash10.geojson`（台湾以东第 10 段，`method: hand-drawn`）；`data-src/basemap/scs-points.yaml`（曾母暗沙等点）；港澳 `sar` 图层 → `public/data/core/basemap.pmtiles`；`src/map/ScsInset.tsx`（南海诸岛附图）；宣纸配色（DESIGN §13） | `scripts/validate/basemap.ts` |
+| 1.5 | 政权表 `data-src/regimes/907-1279.yaml`（DATA §4.1 全部条目，含藩镇、割据、起事政权与周边国家；`labels`、`nominalAllegiance`、`sources`、`claims` 必填处必填）；`scripts/validate/regimes.ts` | — |
+| 1.6 | 疆域 piece：MVP 先用手绘 `data-src/regimes/territory/*.geojson`（每 piece 带 `vf/vt`，在政权兴亡年自动打断；M2 后由政区 dissolve 替换农耕区）；`scripts/build/regimes.ts` → `public/data/core/territory.pmtiles` | — |
+| 1.7 | `scripts/validate/territory.ts`：对 907–1279 **逐年**断言（DESIGN §5.3 硬约束）：出现的政权必存续；存续且有领土的政权必出现或标 `missing`；无 piece 借用 | — |
+| 1.8 | `TimelineDock`（DESIGN §5.2）：MVP 区间外灰显“即将推出”；年份徽章（公元 + 干支 + 并立政权年号，焦点政权在前）；年份/年号输入；播放（关键帧停顿，`?nopause=1` 关闭） | `src/timeline/*` |
+| 1.9 | zustand `AppState`（DESIGN §3.2）+ URL 同步（§3.9），`t` 接受年号字符串；区间外的 `t` 夹到 MVP 边界并提示 | `src/store/*` |
+| 1.10 | 「看时期」最小版：右侧时期概览（并立政权、纪年、都城）；“按实际控制/按名义归属”开关（DATA §4.1） | `src/modes/period/*` |
+
+**验收 M1**（`npm run accept:m1`）：
+- 🤖 `era.test.ts` 全部通过：DATA §5.4 全表中不依赖先秦表的用例（955 七方、1127 五号、627、1582、1644、220 三号、-104 去重、-221（overrides）、-220、-140 追记、1911、建元多解、天文纪年换算）；依赖 `pre-qin.yaml` 的用例（-1300、-842、-841、-722）标 `@m7`，本轮以 `it.todo` 保留。
+- 🤖 `tests/accept/basemap.test.ts`（`@m1`）：`validate/basemap.ts` 点位断言全部通过（台北、钓鱼岛 123.47/25.74、达旺 91.86/27.59、阿克赛钦 79.5/35.3、永兴岛 112.34/16.83、黄岩岛 117.75/15.15 均在 CHN 面内）；`dash` 图层要素数 = 10；曾母暗沙点存在；不存在名为 Taiwan/TWN 的国家要素。
+- 🤖 `tests/gates/style-sources.test.ts`：地图样式 `sources` 只含同源 URL 与 DEM 白名单（`tiles.mapterhorn.com`、`s3.amazonaws.com/elevation-tiles-prod`）。
+- 🤖 E2E `tests/e2e/inset.spec.ts`（`@m1`）：`/?z=3.5&c=105,35` 时 `[data-testid=scs-inset]` 可见；`/?z=8&c=120.16,30.27` 时不可见。
+- 🤖 `territory.ts` 907–1279 逐年通过；`tests/accept/territory.test.ts`：`t=960` 有北宋无后周；`t=1127` 无北宋、有南宋（1127 年五月起）与金；`t=1130` 有刘豫齐；`t=1234` 无金；`t=1278` 有南宋与元；`t=1279` 无南宋（崖山之战后，按“年内变动显示变动后状态”）、有元。
+- 🤖 E2E `tests/e2e/era.spec.ts`：`/?t=955` 徽章含“显德二年”，展开含“保大十三年”“应历五年”“广政十八年”；`/?t=显德二年` 规范化为 `t=955`；`/?t=1600` 被夹到 1279 并显示提示。
+- 🤖 拖柄 `aria-valuetext` 同时含公元年与年号。
+- 🤖 `/?t=920&allegiance=nominal` 时成德、义武等藩镇显示名义宗主描边（`feature-state` 断言）。
+- 👁 截图：907、955、1005、1127、1142、1234、1279 七个年份；中国全图截图与标准地图 1:4000 万样图并排（存 `docs/review/basemap-compare.png`）。
+
+## M2 政区单元与「查地方」（约 2.5 周）—— 核心
+| # | 任务 | 文件 |
+|---|---|---|
+| 2.1 | `scripts/fetch/tgaz-dump.ts`（Dataverse doi:10.7910/DVN/H3OB28 → `data-raw/tgaz/tgaz.sqlite`，锁 sha256）；`tgaz-api.ts`（六城关键记录增量刷新 `https://chgis.hudci.org/tgaz/placename/json/hvd_<id>`，`JSON.parse` 前清理控制字符，≤ 2 req/s，缓存 `data-raw/tgaz/api/`） | — |
+| 2.2 | `scripts/fetch/cbdb.ts`：锁定不晚于单机版的历史快照（DATA §1.1）+ sha256；导出 `ADDR_CODES`、`ADDR_BELONGS_DATA` | — |
+| 2.3 | `scripts/build/units.ts → clusters.ts → assign.ts`：生成 `UnitVersion/UnitChange/LineageCluster/CountyYearSegment`（DATA §3.2–3.3），**只保留与 MVP_RANGE 相交的版本**（谱系链可延伸到区间外作为上下文，但不生成区间外的面）；补洞 `data-src/patches/*.yaml`（每条带出处）；输出 `reports/coverage.html` 与 `reports/review-queue.csv` | — |
+| 2.4 | 今政区：`scripts/fetch/modood.ts`（区划代码）+ ADM2 积木 → `place:cn-<GB>` 实体与今政区树；`data-src/place-crosswalk.csv`；界面注“今界为 2017 年近似，名称为 2024 年” | — |
+| 2.5 | `scripts/build/blocks.ts`：在 MVP_RANGE 内每个变动年份断点 dissolve 积木 → 县面 → 州府面 → 路/道面 → 政权疆域 piece（替换 1.6 中农耕区的手绘 piece），带 `vf/vt/fid/vid/level` → tippecanoe → `public/data/admin/units.pmtiles` | — |
+| 2.6 | 地图：按 `t` `setFilter`、LOD（DESIGN §4.1）、hover/selected `feature-state`、单击上卷/Alt 下钻、重叠要素选择、古今名并列标注 | `src/map/*` |
+| 2.7 | `src/workers/lookup.worker.ts`：点 → 各层级单元（按 t）；实体 id → 谱系/上级链/变动列表/同名异地 | — |
+| 2.8 | `EntityPanel` + 组件 `NowCard`、`NameLineageSwimlane`、`ParentStairs`、`ShapeFilmstrip`、`ChangeEventList`、`HomonymPanel`、`SourceList`、`ClaimsChip`、`AiBadge` | `src/panels/*` |
+| 2.9 | 搜索（古今名、繁简、实体类型前缀）；今政区树；“锁定地区” | `src/lib/search/*` |
+| 2.10 | `scripts/validate/lineage.ts`：无环；同一 lineage 同一通名版本不重叠；父版本覆盖子版本区间；每个 unit 有 ≥ 1 source | — |
+
+**验收 M2**（测试地：杭州、南京、开封、扬州、成都、绍兴；`npm run accept:m2`）：
+- 🤖 `tests/accept/units.test.ts`：杭州附郭县在 907–1279 内同时存在 钱塘县 与 钱江县 → 仁和县（`rename` 事件存在，年份读 fixture）；`lineage('place:cn-330102','prefecture')` 含 杭州 → 临安府（1129 起，止年读 fixture）。
+- 🤖 南京：上元县、江宁县在 917–1279 并存；州府序列含 金陵府/江宁府/建康府（按 fixture）。
+- 🤖 开封：浚仪县 → 祥符县 1009 `rename` 事件存在；开封县 907–1279 上级链非空（来源含 CBDB 或 patch）。
+- 🤖 同名异地：搜索“应天府”“东京”“越州”“山阴县”各返回 ≥ 2 组且今地不同。
+- 🤖 `coverage.ts`：东南七省（浙闽粤赣湘皖苏）现代县 × 年（907–1279）中 `seat|within` 占比 ≥ 80%；全国数字写入报告不设门槛。
+- 🤖 绍兴：越州 → 绍兴府（1131）`rename` 存在；`HomonymPanel('山阴县')` 含山西山阴（如该县在 MVP_RANGE 内存续，否则断言为“区间外”提示）。
+- 🤖 E2E S1（`tests/e2e/s1.spec.ts`）：搜索“杭州”→ 选中 → 泳道出现 ≥ 2 个州府名块；拖竖线到 1200 → 地图标注出现“临安府”；面板可见 `AiBadge` 与 `SourceList`。
+- 🤖 E2E：县级 LOD 点击任意县 → 选择卡 ≤ 100 ms；再次单击 → 选中上级州府。
+- 🤖 E2E S5：今政区树“浙江省/绍兴市/越城区”→ 隶属阶梯 ≥ 3 层。
+- 🤖 `units.pmtiles` ≤ 60 MB（MVP）；任一瓦片 ≤ 500 KB（`scripts/validate/tiles.ts` 调 `pmtiles verify` + 遍历瓦片大小）。
+- 🤖 拖动时间轴桌面平均帧时长 ≤ 20 ms（`tests/e2e/perf.spec.ts`，`performance` 采样）。
+- 👁 六个测试地在 950、1050、1150、1250 的县级截图。
+
+> 注：M2 期望值（起止年、名称）一律写在 `tests/fixtures/units-expect.json`，**每条附出处**（TGAZ id、CBDB 记录、或《中国行政区划通史》卷页）；不要在测试代码里硬编码未经出处核对的年份。
+
+## M3 水系·运河 + 专题引擎 + 对比 + 学习闭环（约 2 周）
+| # | 任务 | 文件 |
+|---|---|---|
+| 3.1 | 河道/湖泊/海岸（MVP 关键帧，DATA §6）：黄河 4 帧（907 前后故道、1048 商胡北流、1060 二股河东流（与北流并存期按 claims）、1128 杜充决河南流）；梁山泊（扩张期）；太湖；苏北海岸（范公堤）。航点法手工数字化 `data-src/water/*.geojson`（每条 ≥ 3 个带出处的 waypoints，`method: hand-drawn`，`tracedFrom` 不得为 osm）；现代水系用 Natural Earth | — |
+| 3.2 | 运河（`Work`，带 `status` 区间）：汴河、惠民河、广济河（五丈河）、金水河、江南运河、淮南运河（楚州—扬州）、真扬楚泗诸闸；现代航道参照线取 OSM relation 1112801（`osm` 包，`scripts/fetch/osm.ts`）；古段自绘入 `core` | — |
+| 3.3 | 专题引擎：`data-src/stories/*.yaml` → JSON；choreography（camera、show、dim、animate:grow/flow/pulse/morph/march、numbers、charts）；scrollytelling + 播放；“自由探索/回到叙事” | `src/modes/story/*` |
+| 3.4 | 专题：“汴河：北宋的命脉”“黄河北流、东流与 1128 夺淮”（DESIGN §8.3 MVP 行） | — |
+| 3.5 | 对比模式：卷帘、并排、幽灵、政区差异（`diff.worker`）、差异清单（导出 CSV） | `src/modes/compare/*` |
+| 3.6 | 学习闭环（DESIGN §18）：`schema` 中 `Lesson/QuizItem`；三种题型 `which-regime`、`name-at-time`、`scrub-to-year`；IndexedDB 进度/收藏/笔记 + 导出/导入 JSON；“复制引用”；第 1 门课 `data-src/lessons/five-dynasties-to-yuan.yaml`（6 章，每章 1 题） | `src/learn/*` |
+
+**验收 M3**（`npm run accept:m3`）：
+- 🤖 `/?m=story&story=bian-river&ch=2` 打开后 `t` 等于该章 `t`，`work:bian-he` 处于高亮 `feature-state`。
+- 🤖 两个专题各 ≥ 6 章，每章 `t`、`camera`、`sources` 齐全（schema）；全部 `quote` 通过 `quotes.ts`；每章可见 `AiBadge`。
+- 🤖 `tests/accept/water.test.ts`：`t=1047` 与 `t=1049` 黄河要素 id 不同；`t=1129` 黄河要素南流入淮（要素末端点 y < 34.5°N）；每个河道要素 ≥ 3 个 waypoints 且每个 waypoint 有 source。
+- 🤖 `diff(955, 1111, 'county', bbox=开封府)` 含 `浚仪县→祥符县 rename`；E2E 打开对比·政区差异后清单计数 > 0，点击清单项地图飞到对应县。
 - 🤖 卷帘拖柄键盘可操作（←/→ 改变 5%）。
+- 🤖 `tests/e2e/lesson.spec.ts`：课 6 章各有 1 题；`which-regime`（955 钱塘县 → 吴越）答对判对、答错判错；`name-at-time` 接受“臨安府”与“临安府”；`scrub-to-year` 容差生效；刷新后进度保留；导出 JSON 再导入后笔记一致。
 - 👁 `prefers-reduced-motion` 下专题无飞行动画。
-- 🤖 第 1 门课每章有 ≥ 1 题；`pick-on-map` 题点中目标实体判为正确、偏离 > 判定半径判为错误；刷新后进度保留；导出 JSON 再导入后笔记一致。
-- 🤖 专题所有 `quote` 通过 quotes.ts；所有叙事文本带 `review.status`，未审定显示“AI 辅助撰写 · 未审定”。
 
-## M4 3D 地形·关隘·长城·军事·路线（约 2–3 周）
-| # | 任务 |
-|---|------|
-| 4.1 | 3D：raster-dem（Mapterhorn 默认 / AWS 备选 / 自建同源备选，可配置）、hillshade、夸张滑杆、自动降级（DESIGN §10）；署名 Copernicus；境内高程精度处理（DESIGN §17 C4：剖面读数取整 20 m、标“示意”） |
-| 4.2 | `ElevationProfile` 与剖面工具（DEM 采样：terrarium 解码，worker 内取瓦片像素）|
-| 4.3 | 关隘 ≥ 30 个（DATA §7 首批清单），Wikidata 初值 + **全部人工核对**（修复昆仑关、大庾岭；函谷/阳平/玉门拆 versions），每个含 cameraPreset、profileLine + annotations、whyHere ≥ 2、battles；太行八陉、蜀道为线状通道；`validate/passes.ts` 坐标省份告警 |
-| 4.4 | 长城分期段（OSM 墙体几何 + greatwallarchive 点 2 km 缓冲赋 `dynastyGuess` 并人工复核，全部在 `osm` 包；OSM 稀疏的战国/秦/汉/北朝/金段手工连线入 `core`）：战国各国、秦、汉（含河西、居延烽燧）、北魏/北齐/北周/隋、金界壕、明（九边） |
-| 4.5 | 军事单元（九边十一镇、明卫 375（许可确认后）、唐方镇约 50、汉唐都护府、屯田/牧监点）与战役（Wikidata ~150 + 手工 30；chinawarfare 仅内部校对；11 个带 steps 与 logistics 的战役：长平、巨鹿、垓下、赤壁、淝水、安史之乱、靖康、襄阳、土木堡、萨尔浒、山海关） |
-| 4.6 | 路网：明代驿路驿站（Dataverse SB8ZTM，许可核对后）为首个骨干网；运河/水路由 `Work.status` 生成边（多段 `valid`）；唐宋清手工；离线越野边（`offroad.py`）；断面 汉/唐/宋/元/明/清；速度用分朝代程限表（DATA §8，唐据《唐六典》卷三，其他朝代须有出处，无出处不得上线）；结果标“模型估计”；`route.worker`（Dijkstra/A* + 坡度代价兜底）；路线表单与结果面板；跨时代比较 |
-| 4.7 | 专题：“长城”“关中四塞与太行八陉”“蜀道”“安史之乱→藩镇→江淮命脉” |
-**验收**：
-- 🤖 `/?sel=pass:jianmen&p=60&terrain=1` 加载后 `map.getTerrain()` 非空，剖面图最高点与最低点差 ≥ 300 m；潼关预设剖面北端 < 450 m、南端 > 1,000 m。
-- 🤖 主 DEM 源被阻断时 3 s 内切换到回退源。
-- 🤖 模拟低端设备（`hardwareConcurrency=2`）时 3D 按钮禁用且显示晕渲。
-- 🤖 路由验收（research B §7.5）：
-  - A1 `开封→杭州, 1100, grain-barge`：经汴河—淮河—楚州—邗沟—扬州—京口—江南运河，总长 1,200–1,300 km。
-  - A2 `开封→杭州, 1400`：不含汴河边，**不含会通河边**。
-  - A3 `北京→杭州, 1300`：含通惠河与会通河边。
-  - A4 `北京→杭州, 1400`：会通河 1391–1411 淤塞 → 不含会通河，选海运或绕行，天数 > A3 与 A5。
-  - A5/A6 `北京→杭州, 1500 / 1700`：1700 路径含泇河或中河，黄河段长度 < 1500 路径。
-  - A7 `北京→杭州, 1870`：张秋段截断 → 含 `sea` 边。
-  - B1 `长安→成都, 750, official`：经大散关或褒斜道之一、金牛道、剑门关节点；B2 封锁剑门关后经阴平道，`confidence: low` 且天数更长。
-  - C1 `洛阳→长安, 756`：封锁潼关后经武关或蒲津。
+## M4 3D 地形·关隘·防线·战役·路线（约 2.5 周）
+| # | 任务 | 文件 |
+|---|---|---|
+| 4.1 | 3D：raster-dem（Mapterhorn 主 → AWS 回退 → 同源 `public/data/core/dem-z8.pmtiles` 兜底；`scripts/build/dem.ts` 用 `pmtiles extract` 截中国本部 z0–8）、hillshade、夸张滑杆、自动降级（DESIGN §10）；Copernicus 署名；剖面读数取整 20 m 并标“示意”（§17 C4） | `src/map/terrain/*` |
+| 4.2 | `ElevationProfile` 与剖面工具（worker 内解码 terrarium） | `src/charts/ElevationProfile.tsx` |
+| 4.3 | 关隘（MVP 4 个：剑门关、潼关、居庸关、雁门关），各含 `versions`、`cameraPreset`、`profileLine` + annotations、`whyHere` ≥ 2、MVP 时段战事链接；坐标全部人工核对（Wikidata 只作 QID） | `data-src/passes/*.yaml` |
+| 4.4 | 防线（`WallSegment`，字段用 `context` 不用 `against`）：金界壕（OSM 墙体几何 + greatwallarchive 点 2 km 缓冲赋初值，全部在 `osm` 包；`wall_osm_map.csv`；叙事在 `core`）；北宋河北塘泊防线、陕西沿边堡寨（自绘入 `core`） | — |
+| 4.5 | 战役（`Campaign`，MVP 9 个：澶渊 1004、好水川 1041、靖康 1126–27、富平 1130、郾城 1140、采石 1161、钓鱼城 1259、襄樊 1267–73、崖山 1279），各含 steps、双方、兵力 claims（无出处写“暂无可靠数据”） | `data-src/campaigns/*.yaml` |
+| 4.6 | 路网（DATA §8）：北宋、南宋/金两个断面；汴河/运河边由 `Work.status` 生成；驿路手工（以《元丰九域志》四至八到与《揽辔录》站点为据）；越野边 `scripts/build/offroad.ts`；**过境规则**（宋金 1142–1234 只在约定口岸过界，默认盱眙—泗州）；速度表 `data-src/routes/speed-song.yaml`（每条必须有出处，无出处不得上线，结果标“模型估计”）；`src/workers/route.worker.ts`（Dijkstra/A* + 坡度代价兜底）；路线表单、结果面板、跨时代比较 | — |
+| 4.7 | 专题：“宋金对峙：淮河—秦岭一线”（含剑门关、潼关 3D 章节） | — |
+
+**验收 M4**（`npm run accept:m4`）：
+- 🤖 `/?sel=pass:jianmen&p=60&terrain=1` 加载后 `map.getTerrain()` 非空，剖面最高与最低点差 ≥ 300 m；潼关预设剖面北端 < 450 m、南端 > 1,000 m；所有读数 % 20 === 0。
+- 🤖 阻断 `tiles.mapterhorn.com` 后 3 s 内切到 AWS；再阻断 AWS 后切到同源 z8 兜底（`tests/e2e/dem-fallback.spec.ts`）。
+- 🤖 模拟 `hardwareConcurrency=2` 时 3D 按钮禁用、显示晕渲。
+- 🤖 路由（`tests/accept/route.test.ts`）：
+  - A1 `开封→杭州, 1100, grain-barge`：经汴河—泗州—淮南运河—扬州—京口—江南运河，总长 1,200–1,300 km。
+  - A1' `开封→杭州, 1135, borderRules=off`：不含汴河边（1128 后废）。
+  - S11 `临安→中都, 1170, official, borderRules=on`：路径含 `node:xuyi` 与 `node:sizhou` 且只穿越宋金界一次；关闭 borderRules 后允许其他过界点。
+  - B1 `长安(京兆府)→成都, 1000, official`：经剑门关节点；封锁剑门关后改道且天数更长、`confidence: low`。
 - 🤖 路线计算 p95 ≤ 300 ms（20 组随机起终点）。
-- 🤖 选中任一长城段 → 面板含 builder、builtFrom、context（对峙政权）、remains 字段（无数据显示“未知”）。
+- 🤖 选中金界壕任一段 → 面板含 `builder`、`builtFrom`、`context`、`remains`（无数据显示“未知”）；署名控件出现“© OpenStreetMap contributors”。
+- 🤖 `licenses.ts`：`osm` 包中不含 TGAZ/CBDB/DDBC 来源；`core` 中无 `tracedFrom: osm`。
 - 👁 剑门关、潼关、居庸关 3D 截图。
 
-## M5 经济、物价、环境与图表坞（约 2 周）
-| # | 任务 |
-|---|------|
-| 5.1 | 序列（DATA §9–10，统一 `Observation` 外壳）：P0 先做 元海运 47 年、汉书地理志 103 郡国户口 + 铁官/盐官/工官点、唐宋明清漕运原文数据点、明清府级面板（仅属性）、REACHES、Ge 2013、Bai–Kung、Maddison、GPIH 米价/工资（许可确认前仅派生值）、度量衡表；P1 新唐书天宝/元丰九域志/宋史崇宁/元史户口解析、清史稿财政 8 帧、市舶司/榷场/盐场点 |
-| 5.2 | `ChartDock`：时间轴对齐、缺数据留白、悬停广播、钉住序列 |
-| 5.3 | 分析视图：地区时序、南北对比、因果链（专题内） |
-| 5.4 | 漕运流图、户口密度分级设色、盐区/市舶司/榷场图层 |
-| 5.5 | 物价卡与换算器（DATA §9.5：米价/工资/白银/GDP 份额四法、`modern-anchors.yaml`、UnitConv、ExchangeRate）；`price.test.ts` 以五个算例为期望区间 |
-| 5.6 | 专题：“漕运：帝国的生命线”“经济重心南移” |
-**验收**：
-- 🤖 `price.test.ts`：五个算例（725 文、熙宁两、万历两、1760 两、1900 两）各方法区间与 DATA §9.5 期望重叠 ≥ 80%；所有结果 `lo<hi`，无单一数字字段；熙宁工资法返回 null。
-- 🤖 `cnnum` 汉字数字解析：“千二百二十三萬三千六十二” = 12,233,062。
-- 🤖 户口断面之间不插值：`t=1000` 显示的户口图层角标为最近断面年份。
-- 🤖 某方法缺输入时该方法结果为 `null`，UI 显示“无可靠数据”。
-- 🤖 ChartDock 在序列缺年份处不连线（SVG path 有 ≥ 2 段）。
-- 🤖 选中“扬州”且图表坞打开时至少显示 1 条该地序列，或显示“该地暂无序列数据”。
+## M5 经济、物价、环境与图表坞（约 1.5 周）
+| # | 任务 | 文件 |
+|---|---|---|
+| 5.1 | 序列（DATA §9–10，统一 `Observation` 外壳，均带 `definition` 与 `coverage`）：Maddison 2023 中国 1000/1090/1150 行（Broadberry–Guan–Li 系列）、北宋户口断面（《元丰九域志》1080、《宋史·地理志》崇宁 1102，按路）、北宋漕运（汴河岁漕，《宋史·食货志》）、GPIH/彭信威十年米价 961–1279（许可确认前只发布派生值）、Ge 2013 温度、Bai–Kung 十年战事、宋代度量衡 `UnitConv` | `data-src/econ/*` |
+| 5.2 | `ChartDock`：与时间轴对齐、缺数据留白、悬停广播、钉住序列 | `src/charts/ChartDock.tsx` |
+| 5.3 | 户口密度分级设色（只在断面年显示，角标注断面年份）；漕运流图（汴河） | — |
+| 5.4 | 物价卡与换算器（DATA §9.5 四法；币种：钱/贯（省陌）/铁钱/交子/会子/银两/绢/石米；`modern-anchors.yaml` 含人民币与美元及汇率出处）；`price.test.ts` | `src/lib/price/*` |
+
+**验收 M5**（`npm run accept:m5`）：
+- 🤖 `price.test.ts`：熙宁算例各方法区间与 DATA §9.5 期望重叠 ≥ 80%；全部结果 `lo < hi`，无单一数字字段；工资法缺输入返回 `null`，UI 显示“无可靠数据”。
+- 🤖 `cnnum` 汉字数字解析用例（“千二百二十三萬三千六十二” = 12,233,062）。
+- 🤖 户口不插值：`t=1090` 显示的户口图层角标为 1080。
+- 🤖 ChartDock 在缺年份处断线（SVG path 段数 ≥ 2）。
+- 🤖 选中“扬州”且图表坞打开时显示 ≥ 1 条该地序列，或“该地暂无序列数据”。
+- 🤖 每个 `Observation` 有 `locator`（`numbers.ts`）。
 
 ## M6 移动端、引导、无障碍、性能、离线（约 1 周）
 | # | 任务 |
-|---|------|
-| 6.1 | 移动端布局（DESIGN §14）：底部三段抽屉、精简时间轴、模式下拉 |
-| 6.2 | 引导 4 步 + 每模式空状态“试试看”深链（S1–S10） |
+|---|---|
+| 6.1 | 移动端（DESIGN §14）：底部三段抽屉、精简时间轴、模式下拉 |
+| 6.2 | 引导 4 步 + 每模式空状态“试试看”深链（MVP 场景，DESIGN §2 注） |
 | 6.3 | 快捷键（DESIGN §3.9）与帮助浮层（`?`） |
 | 6.4 | Service Worker、PMTiles LRU 缓存、离线降级 |
-| 6.5 | axe-core、Lighthouse、性能预算（DESIGN §15.4） |
-**验收**：
-- 🤖 Playwright iPhone 13 视口：S1 流程可完成；底部抽屉三段高度可切换。
+| 6.5 | 表格替代视图（该年政权纪年表、县沿革表、路线分段表）；axe-core；性能预算（DESIGN §15.4） |
+| 6.6 | 静态摘要页 `scripts/build/static-pages.ts`（`/place/<slug>/`、`/regime/<slug>/`、`/story/<id>/`）+ `sitemap.xml` |
+
+**验收 M6**（`npm run accept:m6`）：
+- 🤖 Playwright `mobile-iphone13`：S1 流程可完成；抽屉三段可切换。
 - 🤖 axe-core：0 个 serious/critical。
-- 🤖 首屏 JS ≤ 400 KB gzip（`vite build` 报告）。
+- 🤖 首屏 JS ≤ 400 KB gzip（`scripts/validate/bundle.ts` 读 Vite manifest）；首屏数据 ≤ 1 MB。
 - 🤖 断网刷新后应用壳与年号可用、3D 自动降级。
-- 🤖 S1–S10 深链接全部可打开且无 console error。
-- 🤖 课堂演示模式 `?present=1`：PageDown 翻章；字号 ≥ 20px。
-- 🤖 每个地图视图都有表格替代视图入口。
+- 🤖 MVP 场景深链全部可打开且无 console error（chromium + webkit）。
+- 🤖 每个地图视图都有表格替代视图入口；抽样 10 个静态摘要页 200 且含 `<h1>`。
 
-## M-C 合规与正式发布门禁（任何面向公众的发布之前；路线取决于 DESIGN §21 Q1/Q2）
+## M-C 发布门禁（打 `v0.1-mvp` 标签前）
 | # | 任务 |
-|---|------|
-| C.1 | 现代底图合规：默认不画国界；中国全图范围带南海诸岛附图、钓鱼岛/赤尾屿可见；maxBounds 南界 ≤ 3.5°N；移除第三方现状标注 |
-| C.2 | 敏感区域（台湾、南海、新疆、西藏、东北）历史疆界审校清单逐切片签核；STYLE_GUIDE 定稿 |
-| C.3 | 按 Q1 选定路线：送审材料准备（与有资质单位合作）/ 境外站点限定 / 仅私有演示；页脚审图号位与 2 年到期提醒 |
-| C.4 | 托管：自有域名；按 Q2 境内备案 + 国内 CDN/OSS 或 DNS 分线路；所有运行时资源同源；R2/OSS 配置 CORS + Range |
-| C.5 | 静态摘要页 + sitemap + OG 图（SEO 与微信分享） |
-| C.6 | 史实抽检：每里程碑随机抽 ≥ 10% 条目人工核对 |
-**验收**：🤖 C.1 CI 断言全部通过；👁 C.2 清单 100% 签核；👁 国内三网拨测首页与首屏数据成功率 ≥ 95%；👁 史实抽检通过率 ≥ 95%；🤖 style-lint 0 命中；👁 微信内置浏览器、iOS Safari、一款国产浏览器真机走通 S1。
+|---|---|
+| C.1 | 标准画法终检（DESIGN §17 C2）：`validate/basemap.ts` 全绿；人工逐段核对国界/未定国界线型与第 10 段断续线（DATA §13 L9），结论写 `docs/review/basemap.md` |
+| C.2 | 敏感区域签核（§17 C5）：`docs/review/sensitive-907-1279.md`，台湾、南海、新疆、西藏、东北 + 燕云十六州、河西与西夏、大理、大瞿越/大越、高丽北界、澎湖，逐年份切片签核 |
+| C.3 | 内容核对（§19.2）：核对 agent 的 `review/*.json` 覆盖率 100%，无 `doubt/fail` 条目上线；项目所有者抽检 ≥ 10%，记录 `docs/review/spot-check-m-c.md` |
+| C.4 | 发布构建：`BUILD_KIND=release`（去掉 noindex 与预览横幅，保留 AI 生成标识）；`size.ts` ≤ 450 MB |
+| C.5 | 真机走通 S1：iOS Safari、微信内置浏览器、一款国产浏览器（可访问性不作门禁，D1 已接受风险） |
 
-## M7+ 横向扩展
-按朝代逐段扩展纵切片之外的数据（每段重复 M2–M5 的数据任务与内容审校），并落地 DESIGN §20 扩展维度（制度时间带、对外关系连线、海防海禁、人口迁徙、晚清条约口岸与割地）。每扩一段都须重新通过 M-C 的 C.2 与 C.6。
+**验收 M-C**：🤖 `npm run check && npm run e2e` 全绿；🤖 style-lint 0 命中；🤖 `ai-label.ts` 覆盖 100%；👁 C.1、C.2 签核完成；👁 抽检通过率 ≥ 95%；然后 `git tag v0.1-mvp && git push --tags`（触发 release 构建部署）。
+
+## M7–M8 横向扩展（本轮不做）
+- **M7**：商—唐（先秦表 `pre-qin.yaml`、商周都邑与封国点、秦汉—隋唐政区、长城各期、大运河专题、学习层推迟项：`pick-on-map`、`order` 题型、分享 PNG、课堂演示模式）。
+- **M8**：1279–1911（元明清政区、明长城九边、明清运河与漕运、1840–1911 条约口岸与割地、明清经济序列）。
+- 每扩一段都重复 M2–M5 的数据任务，并重新通过 M-C 的 C.2、C.3；V1 = 商—1911 全部完成。
+
+## M9 P2 阶段：1912 至今（V1 之后单独立项）
+- 民国省区与政区沿革、抗日战争、1949 年后行政区划沿革；来源只用国内权威来源（DESIGN §19.1 第 3 条、§19.4 丁组：民政部行政区划沿革、GB/T 2260 历年版本、国家标准地图、国内主流史学著作）。
+- 数据模型复用 `UnitVersion`；今政区与历史政区在 2024 年衔接。
+- 重新跑完整 M-C（标准画法、敏感区域、用语规范、AI 标识）。
