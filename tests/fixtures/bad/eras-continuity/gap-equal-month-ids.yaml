@@ -1,0 +1,12 @@
+version: 1
+allow:
+  - id: gap-equal-month-ids-fake
+    category: no-own-era
+    reason: 合成测试：afterMonthId 与 beforeMonthId 相同
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第六
+        textBasis: wikisource@7908334
+    findings:
+      - { kind: gap, dynasty: 999001, afterMonthId: 52782, beforeMonthId: 52782, days: 93 }
+unchecked: []
