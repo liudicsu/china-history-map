@@ -14,7 +14,7 @@ import Ajv from 'ajv';
 import { parse as parseYaml } from 'yaml';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createEraIndex, type ErasData } from './index';
-import { jdnToDate } from './calendar';
+import { dateToJdn, jdnToDate } from './calendar';
 import { formatYear, fromAstro, ganzhi, toAstro } from './year';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -182,6 +182,60 @@ describe('1209 金 泰和→大安 按日分界（lead 决定 2）', () => {
     expect(b!.startJdn).toBe(2162709);
     expect(a!.endJdn + 1).toBe(b!.startJdn);
     expect(a!.startJdn).toBe(2162683);
+  });
+});
+
+const JDN_1912_02_18 = 2419451;
+
+describe('民国纪年不依赖月行（lead 复核 5）', () => {
+  let months: MonthRowJson[] = [];
+  beforeAll(() => {
+    months = (
+      JSON.parse(readFileSync(resolve(repo, 'public/data/eras/months.json'), 'utf8')) as {
+        months: MonthRowJson[];
+      }
+    ).months;
+  });
+
+  it('@m1 months.json 没有末行 lastJdn ≥ 1912-02-18 的 JDN（最末行止于 1912-02-12）', () => {
+    expect(dateToJdn(1912, 2, 18)).toBe(JDN_1912_02_18);
+    const bad = months.filter((m) => m.lastJdn >= JDN_1912_02_18);
+    expect(bad, `超界行 ${JSON.stringify(bad.slice(0, 3))}`).toEqual([]);
+  });
+
+  it('@m1 1912-03-01 落在民国元年区间内，该 entry 无 months 字段', () => {
+    const entry = index
+      .getYearLabels(1912)
+      .entries.find((e) => e.label === '民国元年' && e.regime === '民国');
+    if (!entry) throw new Error('getYearLabels(1912) 没有 民国元年 entry');
+    const { startDate, endDate } = entry;
+    if (startDate === undefined || endDate === undefined)
+      throw new Error('entry 缺少起止 ISO 日期');
+    expect(startDate <= '1912-03-01' && '1912-03-01' <= endDate).toBe(true);
+    expect('months' in entry).toBe(false);
+  });
+
+  it('@m1 1930-06-15 落在民国十九年区间内，该 entry 无 months 字段', () => {
+    const entry = index
+      .getYearLabels(1930)
+      .entries.find((e) => e.label === '民国十九年' && e.regime === '民国');
+    if (!entry) throw new Error('getYearLabels(1930) 没有 民国十九年 entry');
+    const { startDate, endDate } = entry;
+    if (startDate === undefined || endDate === undefined)
+      throw new Error('entry 缺少起止 ISO 日期');
+    expect(startDate <= '1930-06-15' && '1930-06-15' <= endDate).toBe(true);
+    expect('months' in entry).toBe(false);
+  });
+
+  it('@m1 民国年区间取自公历（不由月行给出）：months.json 无民国行，eraYears 起/止为公历年首/末', () => {
+    expect(months.filter((m) => m.eraId === 'era:local-minguo')).toEqual([]);
+    for (const y of [1912, 1930]) {
+      const rows = data.eraYears.filter((row) => row.eraId === 'era:local-minguo' && row.y === y);
+      expect(rows, String(y)).toHaveLength(1);
+      expect(rows[0]!.startJdn).toBe(dateToJdn(y, 1, 1));
+      expect(rows[0]!.endJdn).toBe(dateToJdn(y, 12, 31));
+      expect('monthsLabel' in rows[0]!).toBe(false);
+    }
   });
 });
 
