@@ -12,6 +12,7 @@ import {
   recomputeEraYearLabels,
   recomputeFollows,
   recomputePrimary,
+  toSimplified,
 } from './eras-lib';
 
 const OVERRIDES_PATH = 'data-src/eras/overrides.yaml';
@@ -366,6 +367,11 @@ export function validateEraOverridesData(
         if (raw.set.followsEraOf !== undefined && typeof raw.set.followsEraOf !== 'string') {
           issues.push(issue(file, index, id, 'patch-era followsEraOf 必须是字符串'));
         }
+        for (const key of ['name', 'regimeName', 'rulerName'] as const) {
+          if (raw.set[key] !== undefined && !nonEmpty(raw.set[key])) {
+            issues.push(issue(file, index, id, `patch-era ${key} 不能为空`));
+          }
+        }
         if (raw.set.retroactive !== undefined && typeof raw.set.retroactive !== 'boolean') {
           issues.push(issue(file, index, id, 'patch-era retroactive 必须是布尔值'));
         }
@@ -440,8 +446,8 @@ export function validateEraOverridesData(
       if (!isRecord(target) || !integer(target.ddbcEraId)) {
         issues.push(issue(file, index, id, 'renumber-year 缺少 target.ddbcEraId'));
       }
-      if (!isRecord(target) || !integer(target.yearNo)) {
-        issues.push(issue(file, index, id, 'renumber-year 的 target.yearNo 必须是整数'));
+      if (!isRecord(target) || !integer(target.yearNo) || target.yearNo === 0) {
+        issues.push(issue(file, index, id, 'renumber-year 的 target.yearNo 必须是非零整数'));
       }
       if (!isRecord(raw.set) || !integer(raw.set.yearNo) || raw.set.yearNo === 0) {
         issues.push(issue(file, index, id, 'renumber-year 的 set.yearNo 必须是非零整数'));
@@ -466,8 +472,8 @@ export function validateEraOverridesData(
             issues.push(issue(file, index, id, `months[${monthIndex}] 必须是对象`));
             return;
           }
-          if (!integer(month.yearNo)) {
-            issues.push(issue(file, index, id, `months[${monthIndex}].yearNo 必须是整数`));
+          if (!integer(month.yearNo) || month.yearNo === 0) {
+            issues.push(issue(file, index, id, `months[${monthIndex}].yearNo 必须是非零整数`));
           }
           if (!integer(month.month) || month.month < 1 || month.month > 12) {
             issues.push(issue(file, index, id, `months[${monthIndex}].month 非法`));
@@ -922,11 +928,17 @@ function ensureRegime(tables: EraTables, id: string, name: string, nameTrad: str
   return created;
 }
 
-function ensureRuler(tables: EraTables, id: string, regimeId: string, name: string): EraRuler {
+function ensureRuler(
+  tables: EraTables,
+  id: string,
+  regimeId: string,
+  name: string,
+  nameTrad: string,
+): EraRuler {
   const existing = tables.rulers.find((ruler) => ruler.id === id);
   if (existing) {
     existing.name = name;
-    existing.nameTrad = name;
+    existing.nameTrad = nameTrad;
     existing.regimeId = regimeId;
     return existing;
   }
@@ -934,7 +946,7 @@ function ensureRuler(tables: EraTables, id: string, regimeId: string, name: stri
     id,
     regimeId,
     name,
-    nameTrad: name,
+    nameTrad,
     altNames: [],
     ddbcEmperorId: null,
   };
@@ -971,8 +983,12 @@ export function applyEraOverrides(
     if (set.regimeId) {
       regimeId = set.regimeId;
       const currentRegime = tables.regimes.find((regime) => regime.id === era.regimeId);
-      const targetName = set.regimeName ?? currentRegime?.name ?? regimeId;
-      const targetTrad = set.regimeName ?? currentRegime?.nameTrad ?? targetName;
+      const targetName =
+        set.regimeName !== undefined
+          ? toSimplified(set.regimeName)
+          : (currentRegime?.name ?? regimeId);
+      const targetTrad =
+        set.regimeName !== undefined ? set.regimeName : (currentRegime?.nameTrad ?? targetName);
       ensureRegime(tables, regimeId, targetName, targetTrad);
       era.regimeId = regimeId;
       const ruler = tables.rulers.find((item) => item.id === era.rulerId);
@@ -980,15 +996,25 @@ export function applyEraOverrides(
     } else if (set.regimeName) {
       const regime = tables.regimes.find((item) => item.id === era.regimeId);
       if (regime) {
-        regime.name = set.regimeName;
+        regime.name = toSimplified(set.regimeName);
         regime.nameTrad = set.regimeName;
       } else {
-        ensureRegime(tables, era.regimeId, set.regimeName, set.regimeName);
+        ensureRegime(tables, era.regimeId, toSimplified(set.regimeName), set.regimeName);
       }
     }
 
-    if (set.rulerName) ensureRuler(tables, era.rulerId, regimeId, set.rulerName);
-    if (set.name !== undefined) era.name = set.name;
+    if (set.rulerName) {
+      ensureRuler(tables, era.rulerId, regimeId, toSimplified(set.rulerName), set.rulerName);
+    }
+    if (set.name !== undefined) {
+      era.name = toSimplified(set.name);
+      const nameRecord = tables.eraNames[era.id];
+      if (nameRecord) {
+        nameRecord.nameTrad = set.name;
+      } else {
+        tables.eraNames[era.id] = { nameTrad: set.name, altNames: [] };
+      }
+    }
     if (set.retroactive !== undefined) era.retroactive = set.retroactive;
     if (set.confidence !== undefined) era.confidence = set.confidence;
     if (set.note !== undefined) era.note = set.note;
@@ -1006,14 +1032,36 @@ export function applyEraOverrides(
       return;
     }
 
-    const regime = ensureRegime(
-      tables,
-      override.era.regimeId,
-      override.era.regimeName,
-      override.era.regimeName,
-    );
+    const existingRegime = tables.regimes.find((item) => item.id === override.era.regimeId);
+    let regime: EraRegime;
+    if (existingRegime) {
+      if (toSimplified(override.era.regimeName) !== existingRegime.name) {
+        issues.push(
+          issue(
+            file,
+            index,
+            override.id,
+            `add-era 的 regimeName 与已有政权 ${existingRegime.id} 名称不符`,
+          ),
+        );
+      }
+      regime = existingRegime;
+    } else {
+      regime = ensureRegime(
+        tables,
+        override.era.regimeId,
+        toSimplified(override.era.regimeName),
+        override.era.regimeName,
+      );
+    }
     const rulerId = `ruler:local-${override.era.slug}`;
-    ensureRuler(tables, rulerId, regime.id, override.era.rulerName);
+    ensureRuler(
+      tables,
+      rulerId,
+      regime.id,
+      toSimplified(override.era.rulerName),
+      override.era.rulerName,
+    );
 
     const years = override.years
       .map((year) => {
@@ -1044,7 +1092,7 @@ export function applyEraOverrides(
       regimeId: regime.id,
       rulerId,
       kind: override.era.kind,
-      name: override.era.name,
+      name: toSimplified(override.era.name),
       startJdn: firstYear.startJdn,
       endJdn: lastYear.endJdn,
       startYear: firstYear.y,

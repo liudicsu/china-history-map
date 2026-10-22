@@ -337,7 +337,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
 
   tables.warnings.push(...dropped.warnings);
   for (const [eraId, missing] of [...skippedEras].sort((a, b) => a[0] - b[0])) {
-    tables.warnings.push(`DDBC era ${eraId} 缺${missing}，未导入（待 PR3 覆写）`);
+    tables.warnings.push(`DDBC era ${eraId} 缺${missing}，未导入`);
   }
   crossCheckAddedEras(overrides, allMonths, eraDb, emperorDb, tables.warnings);
   // Lead review item 3: DDBC start_from vs first, and month continuity per regime. Findings are

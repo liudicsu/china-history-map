@@ -1,0 +1,12 @@
+version: 1
+overrides:
+  - id: renumber-year-target-zero
+    op: renumber-year
+    reason: 合成测试：目标年号为零年
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
+    target:
+      ddbcEraId: 1
+      yearNo: 0
+    set:
+      yearNo: 2
