@@ -290,27 +290,91 @@ function sourceHasPage(source: Record<string, unknown>): boolean {
   return locatorHasPage(source.locator) || locatorHasPage(source.page);
 }
 
-function collectSourceRefs(
+interface LocatedSourceRef {
+  source: Record<string, unknown>;
+  path: string;
+}
+
+function collectSourceRefsWithPaths(
   node: unknown,
-  refs: Record<string, unknown>[] = [],
-): Record<string, unknown>[] {
+  refs: LocatedSourceRef[] = [],
+  path = '$',
+): LocatedSourceRef[] {
   if (Array.isArray(node)) {
-    for (const item of node) collectSourceRefs(item, refs);
+    node.forEach((item, index) => collectSourceRefsWithPaths(item, refs, `${path}[${index}]`));
     return refs;
   }
   if (!isRecord(node)) return refs;
 
   for (const [key, child] of Object.entries(node)) {
     if (key === 'sources' && Array.isArray(child)) {
-      for (const source of child) {
-        if (isRecord(source)) refs.push(source);
-      }
+      child.forEach((source, index) => {
+        if (isRecord(source)) {
+          refs.push({ source, path: `${path}.sources[${index}]` });
+        }
+      });
     } else if (key === 'source' && isRecord(child)) {
-      refs.push(child);
+      refs.push({ source: child, path: `${path}.source` });
     }
-    collectSourceRefs(child, refs);
+    collectSourceRefsWithPaths(child, refs, `${path}.${key}`);
   }
   return refs;
+}
+
+function collectSourceRefs(
+  node: unknown,
+  refs: Record<string, unknown>[] = [],
+): Record<string, unknown>[] {
+  for (const located of collectSourceRefsWithPaths(node)) refs.push(located.source);
+  return refs;
+}
+
+const TEXT_BASIS_SOURCE_PATTERN = /^wikisource@\d+$/;
+
+/**
+ * Enforce the M1 citation marker: `pageVerified: false` means the locator only
+ * names book and volume, backed by a pinned Wikisource revision.
+ */
+export function checkPageVerifiedReferences(value: unknown, file: string): Issue[] {
+  const issues: Issue[] = [];
+
+  for (const { source, path } of collectSourceRefsWithPaths(value)) {
+    if (!Object.hasOwn(source, 'pageVerified')) continue;
+    const pageVerified = source.pageVerified;
+
+    if (typeof pageVerified !== 'boolean') {
+      issues.push({
+        level: 'error',
+        file,
+        path: `${path}.pageVerified`,
+        message: 'pageVerified 必须是布尔值',
+      });
+      continue;
+    }
+
+    if (pageVerified) continue;
+
+    const textBasis = source.textBasis;
+    if (typeof textBasis !== 'string' || !TEXT_BASIS_SOURCE_PATTERN.test(textBasis)) {
+      issues.push({
+        level: 'error',
+        file,
+        path: `${path}.textBasis`,
+        message: 'pageVerified: false 的引用须给出 textBasis（wikisource@<revid>）',
+      });
+    }
+
+    if (sourceHasPage(source)) {
+      issues.push({
+        level: 'error',
+        file,
+        path: `${path}.locator`,
+        message: 'pageVerified: false 的引用不应写页码（只写卷次）',
+      });
+    }
+  }
+
+  return issues;
 }
 
 function missingBibliographyFields(entry: BibliographyEntry): string[] {
@@ -347,6 +411,7 @@ export function checkBibliographyPageReferences(
   const seen = new Set<string>();
   for (const located of findContentEntities(value, file)) {
     for (const source of collectSourceRefs(located.entity)) {
+      if (source.pageVerified === false) continue;
       if (typeof source.id !== 'string' || !sourceHasPage(source)) continue;
       const entry = byId.get(source.id);
       if (!entry) continue;
@@ -383,6 +448,9 @@ export function main(): void {
     ...documents.flatMap((document) =>
       checkBibliographyPageReferences(document.data, document.file, bibliography.entries),
     ),
+  );
+  issues.push(
+    ...documents.flatMap((document) => checkPageVerifiedReferences(document.data, document.file)),
   );
   reportIssues('refs', issues);
 }

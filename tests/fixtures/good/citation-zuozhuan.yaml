@@ -1,0 +1,13 @@
+- id: fixture:zuozhuan-citation
+  sources:
+    - id: zuozhuan
+      license: PD
+      locator: 左传·哀公
+      textBasis: wikisource@7908334
+      pageVerified: false
+  quote: 吴城邗，沟通江淮
+  locator:
+    book: 左传
+    page: 哀公
+    heading: 哀公九年
+    textBasis: wikisource@7908334

@@ -67,6 +67,17 @@ export interface SourceRef {
   sha256?: string;
   /** Basemap the geometry was traced from; only valid for hand-drawn pieces. */
   tracedFrom?: TracedFrom | 'osm';
+  /**
+   * Pinned Wikisource revision of the cited volume, formatted as
+   * `wikisource@<revid>`.
+   */
+  textBasis?: string;
+  /**
+   * `false` means the locator names only the book and volume (卷次) and no
+   * print page number has been checked yet; print pages are added later by the
+   * owner (TASKS §0.5, lead decision Q3).
+   */
+  pageVerified?: boolean;
 }
 
 /**
@@ -760,14 +771,7 @@ export interface Observation {
   /** Converted via UnitConv, expressed as an interval. */
   valueMetric?: { lo: number; hi: number; unit: string; method: string };
   definition?:
-    | 'hu'
-    | 'kou'
-    | 'ding'
-    | 'nankou'
-    | 'zhuhu'
-    | 'kehu'
-    | 'registered'
-    | 'scholar-estimate';
+    'hu' | 'kou' | 'ding' | 'nankou' | 'zhuhu' | 'kehu' | 'registered' | 'scholar-estimate';
   /** Coverage of the statistic. */
   coverage?: string;
   source: SourceRef & { kind: 'primary' | 'secondary-compilation' | 'estimate' };

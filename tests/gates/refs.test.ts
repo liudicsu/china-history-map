@@ -4,6 +4,7 @@ import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import {
   checkBibliographyPageReferences,
+  checkPageVerifiedReferences,
   checkVerifiedBySources,
   classifyVerifiedBy,
   loadBibliographyEntriesWithIssues,
@@ -188,5 +189,108 @@ describe('bibliography verifiedBy strength @m0', () => {
         id,
       ).toEqual([]);
     }
+  });
+});
+
+describe('pageVerified citations @m1', () => {
+  it('accepts a volume-only locator with a pinned Wikisource textBasis', () => {
+    const entity = {
+      id: 'fixture:zuozhuan-citation',
+      type: 'claim',
+      sources: [
+        {
+          id: 'zuozhuan',
+          license: 'PD',
+          locator: '左传·哀公',
+          textBasis: 'wikisource@7908334',
+          pageVerified: false,
+        },
+      ],
+    };
+
+    expect(checkPageVerifiedReferences(entity, 'citation.yaml')).toEqual([]);
+  });
+
+  it('requires textBasis when pageVerified is false', () => {
+    const entity = {
+      sources: [{ id: 'zuozhuan', license: 'PD', locator: '左传·哀公', pageVerified: false }],
+    };
+
+    const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('须给出 textBasis');
+  });
+
+  it('requires textBasis to use the wikisource@<revid> form', () => {
+    const entity = {
+      sources: [
+        {
+          id: 'zuozhuan',
+          license: 'PD',
+          locator: '左传·哀公',
+          textBasis: '7908334',
+          pageVerified: false,
+        },
+      ],
+    };
+
+    const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('须给出 textBasis');
+  });
+
+  it('rejects a print page number when pageVerified is false', () => {
+    const entity = {
+      sources: [
+        {
+          id: 'zuozhuan',
+          license: 'PD',
+          locator: '左传·哀公 頁 12',
+          textBasis: 'wikisource@7908334',
+          pageVerified: false,
+        },
+      ],
+    };
+
+    const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('不应写页码');
+  });
+
+  it('rejects a non-boolean pageVerified value', () => {
+    const entity = {
+      sources: [
+        {
+          id: 'zuozhuan',
+          license: 'PD',
+          locator: '左传·哀公',
+          textBasis: 'wikisource@7908334',
+          pageVerified: 'false',
+        },
+      ],
+    };
+
+    const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('必须是布尔值');
+  });
+
+  it('exempts pageVerified: false citations from the bibliography page rule', async () => {
+    const entries = await readYaml('bad/bibliography.page-without-fields.yaml');
+    const entity = {
+      id: 'regime:fixture',
+      type: 'regime',
+      sources: [
+        {
+          id: 'fixture-book',
+          license: 'PD',
+          locator: 'fixture-book 頁 12',
+          textBasis: 'wikisource@7908334',
+          pageVerified: false,
+        },
+      ],
+    };
+
+    expect(checkBibliographyPageReferences(entity, 'entity.json', entries)).toEqual([]);
   });
 });
