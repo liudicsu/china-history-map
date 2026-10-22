@@ -1,0 +1,100 @@
+name: Deploy Pages
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install system tools
+        run: bash scripts/setup-tools.sh
+
+      - name: Verify system tools
+        run: bash scripts/setup-tools.sh --check
+
+      - name: Cache data-raw
+        uses: actions/cache@v4
+        with:
+          path: data-raw
+          key: data-raw-${{ hashFiles('scripts/fetch/**') }}
+          restore-keys: |
+            data-raw-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch data
+        run: npm run data:fetch
+
+      - name: Build data
+        run: npm run data:build
+
+      - name: Validate data
+        run: npm run data:validate
+
+      - name: Build site
+        run: npm run build
+        env:
+          BUILD_KIND: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || 'preview' }}
+
+      - name: Check artifact size
+        run: npx tsx scripts/validate/size.ts
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify deployed site returns HTTP 200
+        run: |
+          url="https://liudicsu.github.io/china-history-map/"
+          for attempt in $(seq 1 8); do
+            code="$(curl -sfI -o /dev/null -w '%{http_code}' "${url}" || true)"
+            if [[ "${code}" == "200" ]]; then
+              echo "Page is live (HTTP 200): ${url}"
+              exit 0
+            fi
+            echo "Attempt ${attempt}/8: HTTP ${code:-000}; retrying in 15s..."
+            sleep 15
+          done
+          echo "error: ${url} did not return HTTP 200 after 8 attempts" >&2
+          exit 1

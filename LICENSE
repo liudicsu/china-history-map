@@ -21,6 +21,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-This license covers the source code only. Data files (data-src/, data-derived/,
-public/data/) are licensed separately; see docs/DESIGN.md section 3 and
-docs/DATA_LICENSES.md.
+MIT 许可仅适用于本仓库的源代码。数据按包另行许可（`public/data/<pkg>/`），各包保留自己的许可：
+
+- `core` — CC BY-NC 4.0
+- `admin` — CC BY-NC-SA 4.0
+- `eras` — CC BY-SA 3.0
+- `osm` — ODbL 1.0
+- `econ-sa` — CC BY-SA 4.0
+- `econ-nc` — CC BY-NC-SA 4.0
+
+具体来源与许可见各包的 `LICENSE.md`、`SOURCES.json`，以及 `docs/DATA_LICENSES.md`。
+
+The MIT license above covers source code only. Data under `public/data/<pkg>/` is
+licensed separately per package: core CC BY-NC 4.0; admin CC BY-NC-SA 4.0;
+eras CC BY-SA 3.0; osm ODbL 1.0; econ-sa CC BY-SA 4.0; econ-nc CC BY-NC-SA 4.0.
+See each package's `LICENSE.md` and `SOURCES.json`, and `docs/DATA_LICENSES.md`.
