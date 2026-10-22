@@ -671,6 +671,49 @@ describe('ci-config gate', () => {
       else expect(allow[name] === true || approved.includes(id), id).toBe(false);
     }
   });
+
+  it('@m1 every job in every workflow sets timeout-minutes', () => {
+    for (const name of workflowFiles()) {
+      for (const [jobName, job] of Object.entries(jobsOf(readWorkflow(name)))) {
+        const timeout = job['timeout-minutes'];
+        expect(typeof timeout, `${name}#${jobName}`).toBe('number');
+        expect(Number(timeout), `${name}#${jobName}`).toBeGreaterThan(0);
+        expect(Number(timeout), `${name}#${jobName}`).toBeLessThanOrEqual(60);
+      }
+    }
+  });
+
+  it('@m1 Playwright browser install has an 8-minute timeout and one automatic retry', () => {
+    const found = new Set<string>();
+    for (const name of workflowFiles()) {
+      for (const [jobName, job] of Object.entries(jobsOf(readWorkflow(name)))) {
+        const steps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : [];
+        const installs = steps.filter((step) =>
+          String(step.run ?? '').includes('playwright install'),
+        );
+        if (installs.length === 0) continue;
+        found.add(`${name}#${jobName}`);
+        expect(installs, `${name}#${jobName}`).toHaveLength(2);
+        const [attempt, retry] = installs;
+        expect(typeof attempt.id, `${name}#${jobName}`).toBe('string');
+        expect(String(attempt.id), `${name}#${jobName}`).not.toBe('');
+        expect(attempt['continue-on-error'], `${name}#${jobName}`).toBe(true);
+        expect(attempt['timeout-minutes'], `${name}#${jobName}`).toBe(8);
+        expect(steps.indexOf(retry), `${name}#${jobName}`).toBeGreaterThan(steps.indexOf(attempt));
+        expect(retry['timeout-minutes'], `${name}#${jobName}`).toBe(8);
+        expect(retry['continue-on-error'], `${name}#${jobName}`).toBeUndefined();
+        expect(String(retry.if), `${name}#${jobName}`).toContain(`steps.${attempt.id}.outcome`);
+        // The retry re-runs the same command after killing the timed-out attempt's apt-get,
+        // which otherwise keeps holding /var/lib/apt/lists/lock.
+        const retryRun = String(retry.run).trim().split('\n');
+        expect(retryRun.at(-1)?.trim(), `${name}#${jobName}`).toBe(String(attempt.run).trim());
+        expect(String(retry.run), `${name}#${jobName}`).toContain('pkill -KILL -x apt-get');
+      }
+    }
+    for (const key of ['ci.yml#test', 'ci.yml#accept', 'pages.yml#build']) {
+      expect(found.has(key), key).toBe(true);
+    }
+  });
 });
 
 describe('declaration archive is excluded from every lint/format/scan', () => {

@@ -14,6 +14,10 @@ name: CI
 #            the ONLY job that may mount data-private/ (CHGIS comparison; exports unit ids only)
 #
 # apt installs use retries/timeouts and (when APT_ARCHIVES_DIR is set) an exact-key archive cache.
+#
+# Every job sets timeout-minutes (~2-3x its normal green duration plus the Playwright retry
+# budget). The Playwright browser install is capped at 8 min per attempt and retried once
+# (`pw-install` attempt with continue-on-error + a retry step guarded by its outcome).
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
@@ -34,7 +38,7 @@ env:
 jobs:
   tools:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -64,7 +68,7 @@ jobs:
   data:
     needs: tools
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -136,7 +140,7 @@ jobs:
   test:
     needs: [tools, data]
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -198,8 +202,24 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-24.04-${{ hashFiles('package-lock.json') }}
 
+      # `playwright install --with-deps` occasionally hangs (apt / CDN) for 20+ min: cap each
+      # attempt at 8 min and retry once. The browser cache above is reused by both attempts.
       - name: Install Playwright browsers
+        id: pw-install
+        continue-on-error: true
+        timeout-minutes: 8
         run: npx playwright install --with-deps chromium webkit
+
+      - name: Install Playwright browsers (retry)
+        if: steps.pw-install.outcome != 'success'
+        timeout-minutes: 8
+        # A timed-out attempt can leave its root apt-get running and holding the apt lists lock
+        # (seen on this PR's first CI run), so clear it before retrying.
+        run: |
+          sudo pkill -KILL -x apt-get || true
+          sudo pkill -KILL -f /usr/lib/apt/methods/ || true
+          sudo dpkg --configure -a || true
+          npx playwright install --with-deps chromium webkit
 
       - name: Check
         run: npm run check
@@ -239,7 +259,7 @@ jobs:
   accept:
     needs: [tools, data]
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - name: Resolve milestone
         id: milestone
@@ -322,9 +342,24 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-24.04-${{ hashFiles('package-lock.json') }}
 
+      # Same 8-min cap + one retry as in the test job.
       - name: Install Playwright browsers
+        id: pw-install
         if: steps.milestone.outputs.n != ''
+        continue-on-error: true
+        timeout-minutes: 8
         run: npx playwright install --with-deps chromium webkit
+
+      - name: Install Playwright browsers (retry)
+        if: steps.milestone.outputs.n != '' && steps.pw-install.outcome != 'success'
+        timeout-minutes: 8
+        # A timed-out attempt can leave its root apt-get running and holding the apt lists lock
+        # (seen on this PR's first CI run), so clear it before retrying.
+        run: |
+          sudo pkill -KILL -x apt-get || true
+          sudo pkill -KILL -f /usr/lib/apt/methods/ || true
+          sudo dpkg --configure -a || true
+          npx playwright install --with-deps chromium webkit
 
       - name: Accept milestone
         if: steps.milestone.outputs.n != ''
@@ -333,7 +368,7 @@ jobs:
   qa:
     needs: tools
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 10
     # Never on pull_request: only main pushes or an explicit manual run, gated by the
     # `data-private` environment (required reviewers) so the secret is never exposed to PRs.
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
