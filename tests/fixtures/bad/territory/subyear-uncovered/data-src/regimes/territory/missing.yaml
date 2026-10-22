@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "regimeId": "regime:fixture-other",
+    "from": 1000,
+    "to": 1010,
+    "note": "夹具缺数据示例"
+  }
+]

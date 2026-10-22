@@ -234,6 +234,36 @@ describe('@m1 regimes lib', () => {
     ]);
   });
 
+  it('@m1 rejects a feature whose properties.type is not territory-piece', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      join(TERRITORY_DIR, 'typo.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { id: 'piece:fixture-a', type: 'territory-peice' },
+            geometry: { type: 'Point', coordinates: [0, 0] },
+          },
+        ],
+      }),
+    );
+
+    const result = loadTerritoryPieces(root);
+
+    expect(result.items).toEqual([]);
+    expect(result.issues).toEqual([
+      {
+        level: 'error',
+        file: 'data-src/regimes/territory/typo.geojson',
+        path: '$.features[0].properties.type',
+        message: 'feature 的 properties.type 必须是 territory-piece，实际为 territory-peice',
+      },
+    ]);
+  });
+
   it('@m1 reports duplicate regime ids and keeps both items', () => {
     const root = tempRoot();
     writeFixture(

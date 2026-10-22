@@ -161,7 +161,15 @@ export function loadTerritoryPieces(rootDir: string = ROOT_DIR): LoadResult<Piec
           return;
         }
         const props = feature.properties;
-        if (props.type !== 'territory-piece') return;
+        if (props.type !== 'territory-piece') {
+          issues.push({
+            level: 'error',
+            file,
+            path: `$.features[${index}].properties.type`,
+            message: `feature 的 properties.type 必须是 territory-piece，实际为 ${String(props.type)}`,
+          });
+          return;
+        }
         located.push({
           value: { props, geometry: feature.geometry },
           file,

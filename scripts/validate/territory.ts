@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 import { MVP_RANGE } from '../../src/config';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
-import { reportIssues, type Issue } from '../lib/issues';
+import { reportIssues, type Issue, type IssueLevel } from '../lib/issues';
 import {
+  MISSING_FILE,
   aliveIn,
   displayEnd,
   loadMissingMarks,
@@ -49,6 +50,10 @@ export function yearRuns(years: number[]): [number, number][] {
     previous = year;
   }
   return runs;
+}
+
+export function territoryCoverageLevel(pieceCount: number, missingCount: number): IssueLevel {
+  return pieceCount === 0 && missingCount === 0 ? 'warn' : 'error';
 }
 
 function canonicalJson(value: unknown): string {
@@ -207,6 +212,8 @@ export function checkTerritory(
     }
   }
 
+  const level = territoryCoverageLevel(input.pieces.length, input.missing.length);
+  let uncoveredRegimes = 0;
   for (const [id, life] of lives) {
     const aliveFrom = Math.max(life.start, lo);
     const aliveTo = Math.min(displayEnd(life.start, life.end), hi);
@@ -218,14 +225,24 @@ export function checkTerritory(
       const index = year - lo;
       if (!shownFlags?.[index] && !markedFlags?.[index]) uncovered.push(year);
     }
+    if (uncovered.length === 0) continue;
+    uncoveredRegimes += 1;
     for (const [y1, y2] of yearRuns(uncovered)) {
       issues.push({
-        level: 'error',
+        level,
         file: life.located.file,
         path: life.located.path,
         message: `政权 ${id} 在 ${y1}–${y2} 年存续，但既没有疆域 piece，也没有在 territory/missing.yaml 标 missing`,
       });
     }
+  }
+  if (level === 'warn' && uncoveredRegimes > 0) {
+    issues.push({
+      level: 'warn',
+      file: MISSING_FILE,
+      path: '$',
+      message: `疆域层为空（没有 piece，也没有 missing 标记）：${uncoveredRegimes} 个政权的存续年份暂无疆域记录（PR10 起为 ERROR）`,
+    });
   }
 
   for (const [id, life] of lives) {
