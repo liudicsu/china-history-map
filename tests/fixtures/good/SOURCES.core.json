@@ -1,0 +1,12 @@
+[
+  {
+    "file": "x.json",
+    "sources": [
+      { "id": "naturalearth", "license": "PD" },
+      { "id": "wikidata", "license": "CC0" },
+      { "id": "maddison-2023", "license": "CC-BY-4.0" }
+    ],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]

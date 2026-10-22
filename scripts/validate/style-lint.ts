@@ -1,0 +1,239 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { parse as parseYaml } from 'yaml';
+import { isMain } from '../lib/cli';
+import { ROOT_DIR, displayPath, isRecord, parseDataFile, walkFiles } from '../lib/io';
+import { reportIssues, type Issue } from '../lib/issues';
+import { collectStringEntries, type StringEntry } from '../lib/values';
+
+export interface StyleTerm {
+  term: string;
+  level: 'error' | 'warn';
+  suggest?: string;
+  except?: string[];
+}
+
+interface Match {
+  start: number;
+  end: number;
+  text: string;
+  term: StyleTerm;
+  order: number;
+}
+
+export function loadTerms(
+  filePath: string = join(ROOT_DIR, 'data-src', 'lint', 'terms.yaml'),
+): StyleTerm[] {
+  if (!existsSync(filePath)) return [];
+  const parsed = parseYaml(readFileSync(filePath, 'utf8')) as unknown;
+  if (!Array.isArray(parsed)) return [];
+
+  return parsed.flatMap((entry) => {
+    if (!isRecord(entry) || typeof entry.term !== 'string') return [];
+    const level = entry.level === 'warn' ? 'warn' : 'error';
+    const term: StyleTerm = { term: entry.term, level };
+    if (typeof entry.suggest === 'string') term.suggest = entry.suggest;
+    if (Array.isArray(entry.except)) {
+      term.except = entry.except.filter((value): value is string => typeof value === 'string');
+    }
+    if (term.term.length === 0) return [];
+    return [term];
+  });
+}
+
+function isRegexTerm(term: string): boolean {
+  return term.length > 2 && term.startsWith('/') && term.endsWith('/');
+}
+
+function lastPathKey(fieldPath: string): string {
+  const match = fieldPath.match(/([^.[\]]+)(?:\[\d+\])?$/);
+  return match ? match[1] : fieldPath;
+}
+
+function levelRank(level: StyleTerm['level']): number {
+  return level === 'error' ? 2 : 1;
+}
+
+function findMatches(text: string, term: StyleTerm, order: number): Match[] {
+  const matches: Match[] = [];
+
+  if (isRegexTerm(term.term)) {
+    let expression: RegExp;
+    try {
+      expression = new RegExp(term.term.slice(1, -1), 'gu');
+    } catch {
+      return matches;
+    }
+    let match = expression.exec(text);
+    while (match !== null) {
+      if (match[0].length === 0) {
+        expression.lastIndex += 1;
+        match = expression.exec(text);
+        continue;
+      }
+      matches.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        text: match[0],
+        term,
+        order,
+      });
+      match = expression.exec(text);
+    }
+    return matches;
+  }
+
+  let index = text.indexOf(term.term);
+  while (index !== -1) {
+    matches.push({
+      start: index,
+      end: index + term.term.length,
+      text: term.term,
+      term,
+      order,
+    });
+    index = text.indexOf(term.term, index + Math.max(1, term.term.length));
+  }
+  return matches;
+}
+
+export function lintValue(text: string, fieldPath: string, terms: StyleTerm[]): Issue[] {
+  const key = lastPathKey(fieldPath);
+  if (key === 'quote') return [];
+
+  const matches: Match[] = [];
+  for (const [order, term] of terms.entries()) {
+    if (term.except?.includes(key)) continue;
+    matches.push(...findMatches(text, term, order));
+  }
+  if (matches.length === 0) return [];
+
+  matches.sort(
+    (a, b) =>
+      a.start - b.start ||
+      b.end - b.start - (a.end - a.start) ||
+      levelRank(b.term.level) - levelRank(a.term.level) ||
+      a.order - b.order,
+  );
+
+  const clusters: Match[][] = [];
+  let current: Match[] = [];
+  let currentEnd = -1;
+
+  for (const match of matches) {
+    if (current.length === 0 || match.start < currentEnd) {
+      current.push(match);
+      currentEnd = Math.max(currentEnd, match.end);
+    } else {
+      clusters.push(current);
+      current = [match];
+      currentEnd = match.end;
+    }
+  }
+  if (current.length > 0) clusters.push(current);
+
+  return clusters.map((cluster) => {
+    const best = cluster.reduce((winner, candidate) => {
+      const winnerLength = winner.end - winner.start;
+      const candidateLength = candidate.end - candidate.start;
+      if (candidateLength !== winnerLength) {
+        return candidateLength > winnerLength ? candidate : winner;
+      }
+      const levelDifference = levelRank(candidate.term.level) - levelRank(winner.term.level);
+      if (levelDifference !== 0) return levelDifference > 0 ? candidate : winner;
+      return candidate.order < winner.order ? candidate : winner;
+    });
+
+    const suggestion = best.term.suggest ? `；建议：${best.term.suggest}` : '';
+    return {
+      level: best.term.level,
+      file: '',
+      path: fieldPath,
+      message: `用语「${best.text}」命中 ${best.term.term}${suggestion}`,
+    };
+  });
+}
+
+function extractTsxStrings(text: string): StringEntry[] {
+  const entries: StringEntry[] = [];
+  const literal = /'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`/g;
+  let literalMatch = literal.exec(text);
+  while (literalMatch !== null) {
+    entries.push({
+      value: literalMatch[0].slice(1, -1),
+      path: `$.literal[${entries.length}]`,
+      key: 'literal',
+    });
+    literalMatch = literal.exec(text);
+  }
+
+  const jsxText = />([^<>{}]+)</g;
+  let jsxMatch = jsxText.exec(text);
+  while (jsxMatch !== null) {
+    entries.push({
+      value: jsxMatch[1],
+      path: `$.jsx[${entries.length}]`,
+      key: 'jsx',
+    });
+    jsxMatch = jsxText.exec(text);
+  }
+
+  return entries;
+}
+
+function lintEntries(entries: StringEntry[], file: string, terms: StyleTerm[]): Issue[] {
+  return entries.flatMap((entry) =>
+    lintValue(entry.value, entry.path, terms).map((issue) => ({ ...issue, file })),
+  );
+}
+
+export function lintYamlText(text: string, file: string, terms: StyleTerm[] = loadTerms()): Issue[] {
+  const parsed = parseYaml(text) as unknown;
+  return lintEntries(collectStringEntries(parsed), file, terms);
+}
+
+export function lintFile(filePath: string, terms: StyleTerm[] = loadTerms()): Issue[] {
+  const extension = extname(filePath).toLowerCase();
+  if (extension === '.tsx') {
+    return lintEntries(extractTsxStrings(readFileSync(filePath, 'utf8')), filePath, terms);
+  }
+  if (extension === '.md') {
+    const entry: StringEntry = {
+      value: readFileSync(filePath, 'utf8'),
+      path: '$',
+      key: 'markdown',
+    };
+    return lintEntries([entry], filePath, terms);
+  }
+  return lintEntries(
+    collectStringEntries(parseDataFile(filePath)),
+    filePath,
+    terms,
+  );
+}
+
+export function main(): void {
+  const terms = loadTerms();
+  const dataSrc = join(ROOT_DIR, 'data-src');
+  const lintDir = join(dataSrc, 'lint');
+  const dataExtensions = new Set(['.yaml', '.yml', '.json', '.geojson', '.md']);
+
+  const dataFiles = walkFiles(dataSrc).filter((filePath) => {
+    if (!dataExtensions.has(extname(filePath).toLowerCase())) return false;
+    return !filePath.startsWith(`${lintDir}/`) && filePath !== lintDir;
+  });
+  const sourceFiles = walkFiles(join(ROOT_DIR, 'src')).filter(
+    (filePath) => extname(filePath).toLowerCase() === '.tsx',
+  );
+
+  const issues = [...dataFiles, ...sourceFiles].flatMap((filePath) =>
+    lintFile(filePath, terms).map((issue) => ({
+      ...issue,
+      file: displayPath(filePath),
+    })),
+  );
+
+  reportIssues('style-lint', issues);
+}
+
+if (isMain(import.meta.url)) main();

@@ -1,0 +1,10 @@
+{
+  "id": "series:maddison-test",
+  "type": "series",
+  "dataset": "maddison-test",
+  "time": { "y": 1000, "precision": "year" },
+  "value": { "raw": 120, "unit": "shi" },
+  "source": { "id": "maddison-2023", "license": "CC-BY-4.0" },
+  "confidence": "high",
+  "redistributable": true
+}

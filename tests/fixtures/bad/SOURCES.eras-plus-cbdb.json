@@ -1,0 +1,11 @@
+[
+  {
+    "file": "x.json",
+    "sources": [
+      { "id": "ddbc-time", "license": "CC-BY-SA-3.0" },
+      { "id": "cbdb", "license": "CC-BY-NC-SA-4.0" }
+    ],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]
