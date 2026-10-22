@@ -1,0 +1,9 @@
+version: 1
+overrides:
+  - id: bad-source
+    op: patch-era
+    reason: 来源不在书目
+    sources:
+      - { id: not-in-bibliography, locator: 一, textBasis: 'wikisource@1' }
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }

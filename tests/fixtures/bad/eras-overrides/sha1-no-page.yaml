@@ -1,0 +1,11 @@
+version: 1
+overrides:
+  - id: no-page
+    op: patch-era
+    reason: sha1 缺 page
+    sources:
+      - id: zizhi-tongjian
+        locator: 一
+        sha1: '0000000000000000000000000000000000000000'
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }

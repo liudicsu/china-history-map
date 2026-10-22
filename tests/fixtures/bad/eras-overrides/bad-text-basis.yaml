@@ -1,0 +1,9 @@
+version: 1
+overrides:
+  - id: bad-basis
+    op: patch-era
+    reason: 坏 textBasis
+    sources:
+      - { id: zizhi-tongjian, locator: 一, textBasis: 'not-a-revid' }
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }
