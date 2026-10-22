@@ -403,6 +403,131 @@ describe('ci-config gate', () => {
     }
   });
 
+  it('@m1 qa runs only on main/workflow_dispatch, is environment-gated, and is the only secret reader', () => {
+    const ci = readWorkflow('ci.yml');
+    const on = ci.on;
+    expect(isRecord(on)).toBe(true);
+    if (!isRecord(on)) return;
+    expect(on.workflow_dispatch).toBeDefined();
+
+    const qa = jobsOf(ci).qa;
+    expect(qa).toBeDefined();
+    if (!qa) return;
+
+    const condition = String(qa.if ?? '');
+    expect(condition).toContain("github.event_name == 'push'");
+    expect(condition).toContain('refs/heads/main');
+    expect(condition).toContain('workflow_dispatch');
+    expect(condition).not.toContain('pull_request');
+
+    const environment = qa.environment;
+    const environmentName =
+      typeof environment === 'string'
+        ? environment
+        : isRecord(environment)
+          ? environment.name
+          : undefined;
+    expect(environmentName).toBe('data-private');
+
+    expect(isRecord(qa.env) ? qa.env.DATA_PRIVATE_URL : undefined).toBeUndefined();
+    expect(isRecord(ci.env) ? ci.env.DATA_PRIVATE_URL : undefined).toBeUndefined();
+
+    const secretSteps = collectSteps(ci).filter((step) =>
+      JSON.stringify(step).includes('secrets.DATA_PRIVATE_URL'),
+    );
+    expect(secretSteps).toHaveLength(1);
+    const mount = secretSteps[0];
+    expect(mount.id).toBe('mount');
+    expect(isRecord(mount.env) ? mount.env.DATA_PRIVATE_URL : undefined).toBe(
+      '${{ secrets.DATA_PRIVATE_URL }}',
+    );
+
+    const text = readFileSync(join(repo, '.github', 'workflows', 'ci.yml'), 'utf8');
+    expect(text.match(/secrets\.DATA_PRIVATE_URL/g) ?? []).toHaveLength(1);
+  });
+
+  it('@m1 every setup-tools job configures apt retries and caches apt archives before installing', () => {
+    const ci = readWorkflow('ci.yml');
+    for (const [name, job] of Object.entries(jobsOf(ci))) {
+      const steps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : [];
+      const setupIdx = steps.findIndex(
+        (step) => String(step.run ?? '').trim() === 'bash scripts/setup-tools.sh',
+      );
+      if (setupIdx === -1) continue;
+
+      const retriesIdx = steps.findIndex((step) => {
+        const run = String(step.run ?? '');
+        return (
+          run.includes('Acquire::Retries "3"') &&
+          run.includes('Timeout') &&
+          run.includes('/etc/apt/apt.conf.d/')
+        );
+      });
+      expect(retriesIdx, `${name}: apt retries before setup-tools`).toBeGreaterThanOrEqual(0);
+      expect(retriesIdx, `${name}: apt retries before setup-tools`).toBeLessThan(setupIdx);
+
+      const cacheIdx = steps.findIndex(
+        (step) =>
+          String(step.uses ?? '').startsWith('actions/cache@') &&
+          isRecord(step.with) &&
+          step.with.path === '~/.cache/apt-archives' &&
+          step.with['restore-keys'] === undefined,
+      );
+      expect(cacheIdx, `${name}: apt cache before setup-tools`).toBeGreaterThanOrEqual(0);
+      expect(cacheIdx, `${name}: apt cache before setup-tools`).toBeLessThan(setupIdx);
+    }
+
+    expect(isRecord(ci.env) ? ci.env.APT_ARCHIVES_DIR : undefined).toBe(
+      '/home/runner/.cache/apt-archives',
+    );
+
+    const text = readFileSync(join(repo, 'scripts/setup-tools.sh'), 'utf8');
+    for (const needle of [
+      'Acquire::Retries=3',
+      'Acquire::http::Timeout=',
+      'APT_ARCHIVES_DIR',
+      '--no-download',
+    ]) {
+      expect(text, needle).toContain(needle);
+    }
+  });
+
+  it('@m1 caches Playwright browsers only where they are installed (data installs none)', () => {
+    const ci = readWorkflow('ci.yml');
+    const jobs = jobsOf(ci);
+
+    const dataSteps = Array.isArray(jobs.data?.steps) ? jobs.data.steps.filter(isRecord) : [];
+    expect(
+      dataSteps.some((step) => String(step.run ?? '').includes('playwright install')),
+    ).toBe(false);
+
+    for (const [name, job] of Object.entries(jobs)) {
+      const steps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : [];
+      steps.forEach((step, index) => {
+        if (!String(step.run ?? '').includes('playwright install')) return;
+        const cacheIdx = steps.findIndex(
+          (candidate, candidateIndex) =>
+            candidateIndex < index &&
+            String(candidate.uses ?? '').startsWith('actions/cache@') &&
+            isRecord(candidate.with) &&
+            candidate.with.path === '~/.cache/ms-playwright' &&
+            candidate.with['restore-keys'] === undefined,
+        );
+        expect(cacheIdx, `${name}: Playwright cache before install`).toBeGreaterThanOrEqual(0);
+      });
+    }
+
+    const testSteps = Array.isArray(jobs.test?.steps) ? jobs.test.steps.filter(isRecord) : [];
+    expect(
+      testSteps.some(
+        (step) =>
+          String(step.uses ?? '').startsWith('actions/cache@') &&
+          isRecord(step.with) &&
+          step.with.path === '~/.cache/ms-playwright',
+      ),
+    ).toBe(true);
+  });
+
   it('@m0 install scripts are approved only for pinned better-sqlite3 and esbuild', () => {
     const pkg = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as Record<string, unknown>;
     const allow = pkg.allowScripts;
