@@ -61,3 +61,58 @@ overrides:
       ddbcEraId: 999999
     set:
       retroactive: false
+  - id: patch-month-fake
+    op: patch-month
+    reason: 合成测试：修正月份
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第四页
+        textBasis: wikisource@7908334
+    target:
+      monthId: 999999
+    set:
+      firstDay: '0001-01-02'
+      lastDay: '0001-01-30'
+      startFrom: 2
+      yearNo: 2
+  - id: renumber-year-fake
+    op: renumber-year
+    reason: 合成测试：重编年号年份
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第五页
+        textBasis: wikisource@7908334
+    target:
+      ddbcEraId: 999999
+      yearNo: 1
+    set:
+      yearNo: 2
+  - id: add-months-fake
+    op: add-months
+    reason: 合成测试：补月
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第六页
+        textBasis: wikisource@7908334
+    target:
+      ddbcEraId: 999999
+    months:
+      - yearNo: 1
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: '0001-02-01'
+        lastDay: '0001-02-28'
+        startFrom: 1
+  - id: name-era-fake
+    op: name-era
+    reason: 合成测试：补年号名与帝王名
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第七页
+        textBasis: wikisource@7908334
+    target:
+      ddbcEraId: 999999
+    set:
+      name: 甲元
+      rulerName: 甲祖

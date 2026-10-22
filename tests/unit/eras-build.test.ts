@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { dateToJdn } from '../../src/lib/era/calendar';
 import { ganzhi, ordinalCn } from '../../src/lib/era/year';
+import { toMonthRows } from '../../scripts/build/eras';
+import {
+  applyMonthOverrides,
+  eraNameOverrides,
+  type EraOverride,
+} from '../../scripts/build/eras-overrides';
 import {
   anchorYearForRows,
   buildEraTables,
@@ -217,5 +223,278 @@ describe('DDBC era build helpers', () => {
     ]);
     expect(result.eras[0]).toMatchObject({ kind: 'regnal', name: '甲帝' });
     expect(result.eraYears[0]?.label).toBe('甲帝元年');
+  });
+
+  it('@m1 patches a month first/last, startFrom and year', () => {
+    const rows = [
+      row({
+        monthId: 7,
+        year: 1,
+        month: 1,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-month',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        set: {
+          firstDay: '0100-02-01',
+          lastDay: '0100-02-29',
+          startFrom: 3,
+          yearNo: 2,
+        },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.rows[0]).toMatchObject({
+      first: dateToJdn(100, 2, 1),
+      last: dateToJdn(100, 2, 29),
+      startFrom: 3,
+      year: 2,
+    });
+  });
+
+  it('@m1 reports a patch-month with an unknown monthId', () => {
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-missing',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 999 },
+        set: { startFrom: 2 },
+      },
+    ];
+    const result = applyMonthOverrides([row({ monthId: 1 })], overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.issues[0]?.message).toMatch(/找不到目标 monthId/);
+  });
+
+  it('@m1 renumbers an era-year so buildEraTables yields one era-year', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        year: 1,
+        month: 1,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+      row({
+        monthId: 2,
+        year: 1,
+        month: 2,
+        first: dateToJdn(100, 2, 1),
+        last: dateToJdn(100, 2, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'renumber',
+        op: 'renumber-year',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 1, yearNo: 1 },
+        set: { yearNo: 2 },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.rows.map((item) => item.year)).toEqual([2, 2]);
+    expect(buildEraTables(result.rows).eraYears).toHaveLength(1);
+  });
+
+  it('@m1 inserts add-months rows with negative ids and copied fields', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        emperorId: 9,
+        dynastyId: 3,
+        year: 1,
+        month: 1,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 1,
+            month: 2,
+            monthNameTrad: '二',
+            firstDay: '0100-02-01',
+            lastDay: '0100-02-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.rows).toHaveLength(2);
+    expect(result.rows[1]).toMatchObject({
+      monthId: -1001,
+      eraId: 5,
+      eraName: '甲元',
+      emperorId: 9,
+      emperorName: '甲祖',
+      dynastyId: 3,
+      dynastyName: '甲国',
+      year: 1,
+      month: 2,
+      monthNameTrad: '二',
+      first: dateToJdn(100, 2, 1),
+      last: dateToJdn(100, 2, 29),
+      ganzhi: ganzhi(100),
+      startFrom: 1,
+      status: 'S',
+    });
+  });
+
+  it('@m1 reports a patch that makes first later than last', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-order',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 1 },
+        set: { firstDay: '0100-03-01' },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.issues[0]?.message).toMatch(/first 晚于 last/);
+  });
+
+  it('@m1 maps name-era names and ruler names by era id', () => {
+    const overrides: EraOverride[] = [
+      {
+        id: 'name-era',
+        op: 'name-era',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 11 },
+        set: { name: '甲元', rulerName: '甲祖' },
+      },
+      {
+        id: 'name-era-ruler',
+        op: 'name-era',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 12 },
+        set: { rulerName: '乙祖' },
+      },
+    ];
+    const result = eraNameOverrides(overrides);
+    expect(result.eraNames.get(11)).toBe('甲元');
+    expect(result.eraNames.has(12)).toBe(false);
+    expect(result.rulerNames.get(11)).toBe('甲祖');
+    expect(result.rulerNames.get(12)).toBe('乙祖');
+  });
+
+  it('@m1 does not append any add-months rows when one month fails', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        year: 1,
+        month: 1,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-partial',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 1,
+            month: 2,
+            monthNameTrad: '二',
+            firstDay: '0100-02-01',
+            lastDay: '0100-02-29',
+          },
+          {
+            yearNo: 99,
+            month: 3,
+            monthNameTrad: '三',
+            firstDay: '0100-03-01',
+            lastDay: '0100-03-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.rows).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues.length).toBeGreaterThan(0);
+  });
+
+  it('@m1 reports add-months when the target era has no rows', () => {
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-missing-era',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 1,
+            month: 2,
+            monthNameTrad: '二',
+            firstDay: '0100-02-01',
+            lastDay: '0100-02-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides([row({ eraId: 1 })], overrides);
+    expect(result.rows).toHaveLength(1);
+    expect(result.issues[0]?.message).toMatch(/找不到 era 5 的现有月行/);
+  });
+
+  it('@m1 keeps a name-skipped era row in the months output', () => {
+    const skipped = row({
+      monthId: 42,
+      eraId: 798,
+      eraName: '',
+      emperorName: '',
+      dynastyName: '',
+      status: 'S',
+    });
+    const months = toMonthRows([skipped, row({ monthId: 43, eraId: 1 })]);
+    expect(months).toHaveLength(2);
+    expect(months[0]).toMatchObject({
+      eraId: 'era:ddbc-798',
+      yearNo: 1,
+      month: 1,
+      leap: false,
+      firstJdn: skipped.first,
+      lastJdn: skipped.last,
+    });
   });
 });
