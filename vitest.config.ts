@@ -30,7 +30,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'accept',
-          include: ['tests/accept/**/*.test.ts', 'tests/gates/**/*.test.ts'],
+          include: ['tests/accept/**/*.test.ts'], // gates run via --project gates (accept:m<N> passes both)
           environment: 'node',
           testTimeout: 600_000,
         },

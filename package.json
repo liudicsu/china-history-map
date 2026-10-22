@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,8 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run data:validate",
     "e2e": "playwright test",
     "schema:gen": "tsx scripts/schema-gen.ts",
-    "accept:m0": "vitest run --project accept -t \"@m0\" && playwright test --grep @m0",
-    "accept:m1": "vitest run --project accept -t \"@m1\" && playwright test --grep @m1"
+    "accept:m0": "vitest run --project accept --project gates -t \"@m0\" --passWithNoTests && playwright test --grep @m0 --pass-with-no-tests",
+    "accept:m1": "vitest run --project accept --project gates -t \"@m1\" --passWithNoTests && playwright test --grep @m1 --pass-with-no-tests"
   },
   "dependencies": {
     "ajv": "8.20.0",

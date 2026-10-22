@@ -1,10 +1,12 @@
 name: CI
 
-# CI never deploys. Pull requests and pushes to any branch build a *preview* artifact only;
-# production Pages deploys happen exclusively in pages.yml (tags v* / release/** branches).
+# CI never deploys. Pull requests and pushes to main build a *preview* artifact (dist/, 7 days);
+# Pages deploys happen exclusively in pages.yml (tags v* / preview-*).
 on:
   pull_request:
   push:
+    branches:
+      - main
 
 permissions:
   contents: read
