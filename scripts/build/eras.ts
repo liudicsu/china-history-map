@@ -20,6 +20,7 @@ import {
 import { applyEraClaims, loadEraClaims } from './eras-claims';
 import { checkMonthContinuity } from './eras-continuity';
 import { loadContinuityAllow, matchContinuityAllowlist } from './eras-continuity-allow';
+import { loadDatasetLicenses } from '../validate/refs';
 
 interface MonthDbRow {
   id: number;
@@ -160,6 +161,23 @@ function alternateNames(db: Database.Database, table: string, idColumn: string):
         order by ${idColumn}, ranking`,
     )
     .all() as NameDbRow[];
+}
+
+export function usedSourceEntries(
+  ids: Iterable<string>,
+  datasetLicenses: Map<string, string>,
+): { id: string; license: string }[] {
+  const seen = new Set<string>();
+  const result: { id: string; license: string }[] = [];
+  for (const id of ids) {
+    if (id === 'ddbc-time') continue;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const license = datasetLicenses.get(id) ?? 'PD';
+    result.push({ id, license });
+  }
+  result.sort((a, b) => a.id.localeCompare(b.id));
+  return result;
 }
 
 export interface ErasBuildOptions {
@@ -398,7 +416,10 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     version: DDBC_COMMIT,
     sha256: DDBC_SHA256,
   };
-  const usedSources = [...usedSourceIds].sort().map((id) => ({ id, license: 'PD' }));
+  const datasetLicenses = loadDatasetLicenses(
+    join(rootDir, 'scripts', 'validate', 'datasets.json'),
+  );
+  const usedSources = usedSourceEntries(usedSourceIds, datasetLicenses);
   const sourcesJson: SourcesRecord[] = [
     'eras/eras.json',
     'eras/months.json',

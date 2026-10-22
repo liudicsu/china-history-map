@@ -1,0 +1,14 @@
+version: 1
+eraYears:
+  - target: { ddbcEraId: 999999, yearNo: 2 }
+    claims:
+      - id: bad-dataset-license-mismatch
+        field: y
+        value: 762
+        method: recorded
+        school: cn-mainstream
+        note: test
+        sources:
+          - id: ddbc-time
+            license: PD
+            kind: dataset

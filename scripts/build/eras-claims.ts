@@ -7,8 +7,12 @@ import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from '../lib/io'
 import type { Issue } from '../lib/issues';
 import type { EraTables } from './eras-lib';
 import { loadBibliographyIds } from './eras-overrides';
+import { loadDatasetLicenses } from '../validate/refs';
 
 export const CLAIMS_PATH = 'data-src/eras/claims.yaml';
+
+export const ERA_CLAIM_FIELDS = ['y', 'start', 'end', 'label'] as const;
+export type EraClaimField = (typeof ERA_CLAIM_FIELDS)[number];
 
 export interface EraClaimLocator {
   book: string;
@@ -83,20 +87,35 @@ function validateSource(
   file: string,
   path: string,
   bibliographyIds: Set<string>,
+  datasetIds: Set<string>,
+  datasetLicenses: Map<string, string>,
 ): void {
   if (!isRecord(value)) {
     issues.push(claimIssue(file, path, 'source 必须是对象'));
     return;
   }
-  if (!nonEmpty(value.id)) {
+  const sourceId = value.id as string | undefined;
+  const sourceLicense = value.license as string | undefined;
+  if (!nonEmpty(sourceId)) {
     issues.push(claimIssue(file, path, 'source 缺少 id'));
-  } else if (!bibliographyIds.has(value.id)) {
-    issues.push(claimIssue(file, path, `source id 不在 bibliography：${value.id}`));
+  } else if (!bibliographyIds.has(sourceId) && !datasetIds.has(sourceId)) {
+    issues.push(claimIssue(file, path, `source id 不在 bibliography 或 datasets：${sourceId}`));
   }
-  if (!nonEmpty(value.license)) {
+  if (!nonEmpty(sourceLicense)) {
     issues.push(claimIssue(file, path, 'source license 缺失'));
+  } else if (sourceId && datasetIds.has(sourceId) && datasetLicenses.has(sourceId)) {
+    const expectedLicense = datasetLicenses.get(sourceId);
+    if (expectedLicense !== sourceLicense) {
+      issues.push(
+        claimIssue(
+          file,
+          path,
+          `source license 许可与 datasets.json 不符：期望 ${expectedLicense}，实际 ${sourceLicense}`,
+        ),
+      );
+    }
   }
-  if (nonEmpty(value.quote) && !validQuoteLocator(value.locator)) {
+  if (nonEmpty(value.quote as string | undefined) && !validQuoteLocator(value.locator)) {
     issues.push(
       claimIssue(
         file,
@@ -110,10 +129,13 @@ function validateSource(
 export function validateEraClaimsData(
   data: unknown,
   bibliographyIds: Set<string>,
+  datasetLicenses: Map<string, string> = loadDatasetLicenses(),
   file = CLAIMS_PATH,
 ): EraClaimsValidationResult {
   const issues: Issue[] = [];
   const entries: EraClaimsEntry[] = [];
+
+  const datasetIds = new Set(datasetLicenses.keys());
 
   if (!isRecord(data)) {
     issues.push(claimIssue(file, '$', '纪年 claims 文件必须是对象'));
@@ -168,59 +190,114 @@ export function validateEraClaimsData(
 
     const claims = raw.claims;
     let claimsValid = false;
+    const validatedClaims: EraClaimInput[] = [];
     if (!Array.isArray(claims) || claims.length === 0) {
       issues.push(claimIssue(file, `${path}.claims`, 'claims 不能为空'));
     } else {
       claimsValid = true;
       claims.forEach((claim, claimIndex) => {
         const claimPath = `${path}.claims[${claimIndex}]`;
+        let claimHasIssues = false;
         if (!isRecord(claim)) {
           issues.push(claimIssue(file, claimPath, 'claim 必须是对象'));
           return;
         }
 
-        if (!nonEmpty(claim.id)) {
+        const claimId = claim.id as string | undefined;
+        const claimField = claim.field as string | undefined;
+        const claimValue = claim.value as unknown;
+        const claimSchool = claim.school as string | undefined;
+        const claimMethod = claim.method as string | undefined;
+        const claimNote = claim.note as string | undefined;
+        const claimSources = claim.sources as unknown;
+
+        if (!nonEmpty(claimId)) {
           issues.push(claimIssue(file, claimPath, 'claim 缺少 id'));
-        } else if (!/^[a-z0-9-]+$/.test(claim.id)) {
+          claimHasIssues = true;
+        } else if (!/^[a-z0-9-]+$/.test(claimId)) {
           issues.push(claimIssue(file, claimPath, 'claim id 只能包含小写字母、数字和连字符'));
-        } else if (seenClaimIds.has(claim.id)) {
-          issues.push(claimIssue(file, claimPath, `claim id 重复：${claim.id}`));
+          claimHasIssues = true;
+        } else if (seenClaimIds.has(claimId)) {
+          issues.push(claimIssue(file, claimPath, `claim id 重复：${claimId}`));
+          claimHasIssues = true;
         } else {
-          seenClaimIds.add(claim.id);
+          seenClaimIds.add(claimId);
         }
 
-        if (claim.field !== 'y') {
-          issues.push(claimIssue(file, claimPath, "field 仅支持 'y'"));
+        let field: EraClaimField | null = null;
+        if (!ERA_CLAIM_FIELDS.includes(claimField as EraClaimField)) {
+          issues.push(claimIssue(file, claimPath, 'field 仅支持 y / start / end / label'));
+          claimHasIssues = true;
+        } else {
+          field = claimField as EraClaimField;
+          if (field === 'y') {
+            if (!nonZeroInteger(claimValue)) {
+              issues.push(claimIssue(file, claimPath, 'value 必须是非零整数'));
+              claimHasIssues = true;
+            }
+          } else {
+            if (typeof claimValue !== 'string' || claimValue.trim().length === 0) {
+              issues.push(claimIssue(file, claimPath, `field ${field} 的 value 必须是非空字符串`));
+              claimHasIssues = true;
+            }
+            if (typeof claimNote !== 'string' || claimNote.trim().length === 0) {
+              issues.push(claimIssue(file, claimPath, `field ${field} 必须写 note 说明异说`));
+              claimHasIssues = true;
+            }
+          }
         }
-        if (!nonZeroInteger(claim.value)) {
-          issues.push(claimIssue(file, claimPath, 'value 必须是非零整数'));
+        if (!SCHOOL.includes(claimSchool as School)) {
+          issues.push(claimIssue(file, claimPath, `school 非法：${String(claimSchool)}`));
+          claimHasIssues = true;
         }
-        if (!SCHOOL.includes(claim.school as School)) {
-          issues.push(claimIssue(file, claimPath, `school 非法：${String(claim.school)}`));
-        }
-        if (!CLAIM_METHOD.includes(claim.method as ClaimMethod)) {
-          issues.push(claimIssue(file, claimPath, `method 非法或缺失：${String(claim.method)}`));
+        if (!CLAIM_METHOD.includes(claimMethod as ClaimMethod)) {
+          issues.push(claimIssue(file, claimPath, `method 非法或缺失：${String(claimMethod)}`));
+          claimHasIssues = true;
         }
 
-        const sources = claim.sources;
-        if (!Array.isArray(sources) || sources.length === 0) {
+        if (!Array.isArray(claimSources) || claimSources.length === 0) {
           issues.push(claimIssue(file, `${claimPath}.sources`, 'sources 不能为空'));
+          claimHasIssues = true;
         } else {
-          sources.forEach((source, sourceIndex) => {
+          claimSources.forEach((source, sourceIndex) => {
+            const issuesBefore = issues.length;
             validateSource(
               source,
               issues,
               file,
               `${claimPath}.sources[${sourceIndex}]`,
               bibliographyIds,
+              datasetIds,
+              datasetLicenses,
             );
+            if (issues.length > issuesBefore) {
+              claimHasIssues = true;
+            }
           });
+        }
+
+        if (!claimHasIssues && field !== null) {
+          const validatedClaim: EraClaimInput = {
+            id: claimId!,
+            field,
+            value: claimValue,
+            school: claimSchool as School,
+            method: claimMethod as ClaimMethod,
+            note: claimNote as string | undefined,
+            sources: claimSources as EraClaimSource[],
+          };
+          validatedClaims.push(validatedClaim);
+        } else {
+          claimsValid = false;
         }
       });
     }
 
-    if (targetValid && claimsValid) {
-      entries.push(raw as unknown as EraClaimsEntry);
+    if (targetValid && claimsValid && validatedClaims.length > 0) {
+      entries.push({
+        target: { ddbcEraId, yearNo },
+        claims: validatedClaims,
+      });
     }
   });
 
@@ -230,6 +307,7 @@ export function validateEraClaimsData(
 export function loadEraClaims(
   rootDir: string = ROOT_DIR,
   bibliographyIds: Set<string> = loadBibliographyIds(rootDir),
+  datasetLicenses?: Map<string, string>,
 ): EraClaimsValidationResult {
   const path = join(rootDir, CLAIMS_PATH);
   if (!existsSync(path)) {
@@ -239,7 +317,15 @@ export function loadEraClaims(
   if (result.issue) {
     return { entries: [], issues: [result.issue] };
   }
-  return validateEraClaimsData(result.data, bibliographyIds, displayPath(path, rootDir));
+  let licenses = datasetLicenses;
+  if (!licenses) {
+    try {
+      licenses = loadDatasetLicenses(join(rootDir, 'scripts', 'validate', 'datasets.json'));
+    } catch {
+      licenses = new Map();
+    }
+  }
+  return validateEraClaimsData(result.data, bibliographyIds, licenses, displayPath(path, rootDir));
 }
 
 function locatorText(locator: unknown): string | undefined {

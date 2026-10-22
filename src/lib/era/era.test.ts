@@ -220,7 +220,7 @@ interface ClaimSourceYaml {
 interface ClaimsYaml {
   eraYears: {
     target: { ddbcEraId: number; yearNo: number };
-    claims: { id: string; field: string; value: number; sources: ClaimSourceYaml[] }[];
+    claims: { id: string; field: string; value: number | string; sources: ClaimSourceYaml[] }[];
   }[];
 }
 interface MonthRowJson {
