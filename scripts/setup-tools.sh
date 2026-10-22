@@ -148,12 +148,19 @@ install_packages() {
   if [[ -n "${APT_ARCHIVES_DIR:-}" ]]; then
     mkdir -p "${APT_ARCHIVES_DIR}/partial"
     APT_OPTS+=(-o "Dir::Cache::Archives=${APT_ARCHIVES_DIR}")
-    echo "apt packages: trying offline install from ${APT_ARCHIVES_DIR}"
-    if "${SUDO[@]}" apt-get "${APT_OPTS[@]}" install -y --no-download "${missing[@]}"; then
-      "${SUDO[@]}" chown -R "$(id -u):$(id -g)" "${APT_ARCHIVES_DIR}"
-      return 0
+    # The runner image's package lists are stale, so install the cached .deb files directly
+    # (no apt-get update, no download) and then confirm every wanted package is present.
+    local debs=("${APT_ARCHIVES_DIR}"/*.deb)
+    if [[ -e "${debs[0]}" ]]; then
+      echo "apt packages: trying offline install of ${#debs[@]} cached .deb files from ${APT_ARCHIVES_DIR}"
+      if "${SUDO[@]}" apt-get "${APT_OPTS[@]}" install -y --no-download "${debs[@]}" &&
+        dpkg -s "${missing[@]}" >/dev/null 2>&1; then
+        "${SUDO[@]}" chown -R "$(id -u):$(id -g)" "${APT_ARCHIVES_DIR}"
+        echo "apt packages: installed offline from cache"
+        return 0
+      fi
+      echo "apt packages: offline install failed; falling back to apt-get update + install"
     fi
-    echo "apt packages: offline install failed; falling back to apt-get update + install"
   fi
 
   echo "apt packages: installing ${missing[*]}"
