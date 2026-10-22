@@ -266,7 +266,12 @@ export function checkRefs(value: unknown, file: string, knownIds: Iterable<strin
   return issues;
 }
 
-const PAGE_NUMBER_PATTERN = /(?:[页頁]\s*[0-9一二三四五六七八九十百千]+)|(?:\bpp?\.?\s*[0-9]+)/i;
+// Page numbers in any of the forms 「页12」「頁 12」「12页」「第12页」「12頁」「第十二頁」 or `p. 12` / `pp. 12`.
+const PAGE_NUMERAL = '[0-9０-９〇零一二三四五六七八九十百千]+';
+const PAGE_NUMBER_PATTERN = new RegExp(
+  `(?:[页頁]\\s*${PAGE_NUMERAL})|(?:${PAGE_NUMERAL}\\s*[页頁])|(?:\\bpp?\\.?\\s*[0-9]+)`,
+  'iu',
+);
 
 function locatorHasPage(locator: unknown): boolean {
   if (typeof locator === 'string') return PAGE_NUMBER_PATTERN.test(locator);

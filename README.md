@@ -30,7 +30,7 @@ Vite + React + TypeScript + MapLibre GL JS 6.x。矢量数据用 PMTiles，地�
     - 现代国界、省界与县积木来自 geoBoundaries CHN ADM2（gbOpen，锁定提交 `9469f09`，数据标 PDDL 1.0）。署名：**geoBoundaries (CC BY 4.0, Runfola et al. 2020)**；**原始数据：国家测绘地理信息局 1:400 万基础地理数据**。上游授权链存疑，所有者已决定接受此风险（[DATA §13 L10](docs/DATA.md#13-待办许可函与开放问题)）；上游元数据与 CITATION 存档于 `data-src/basemap/upstream/geoboundaries-chn-adm2/`。
     - 海岸线、湖泊、河流、邻国面与南海断续线 9 段来自 Natural Earth 5.1.1（公有领域）。
   - `admin`：CC BY-NC-SA 4.0（派生自 TGAZ / CBDB）
-  - `eras`：CC BY-SA 3.0（派生自 DDBC 時間規範資料庫）
+  - `eras`：CC BY-SA 4.0（派生自 DDBC 時間規範資料庫〔CC BY-SA 3.0〕，依其第 4(b) 条以 4.0 发布）
   - `osm`：ODbL 1.0（© OpenStreetMap contributors；只含长城、运河、水体几何，不含行政边界）
   - `econ-sa`：CC BY-SA 4.0
   - `econ-nc`：CC BY-NC-SA 4.0

@@ -31,11 +31,21 @@ function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+/** A string locator, or the structured `{ book, page | chapter }` form quotes.ts also accepts. */
+function isLocator(value: unknown): boolean {
+  if (nonEmptyString(value)) return true;
+  return (
+    isRecord(value) &&
+    nonEmptyString(value.book) &&
+    (nonEmptyString(value.page) || nonEmptyString(value.chapter))
+  );
+}
+
 function hasLocator(node: Record<string, unknown>): boolean {
-  if (nonEmptyString(node.locator)) return true;
-  if (isRecord(node.source) && nonEmptyString(node.source.locator)) return true;
+  if (isLocator(node.locator)) return true;
+  if (isRecord(node.source) && isLocator(node.source.locator)) return true;
   if (Array.isArray(node.sources)) {
-    return node.sources.some((source) => isRecord(source) && nonEmptyString(source.locator));
+    return node.sources.some((source) => isRecord(source) && isLocator(source.locator));
   }
   return false;
 }

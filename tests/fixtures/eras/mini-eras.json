@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "builtAt": "2000-01-01T00:00:00.000Z",
+  "source": {
+    "id": "ddbc-time",
+    "commit": "ff797ea05708759c3b06c750a74fd0b5cff3fa04",
+    "sha256": "423bd0b2126011275c354307cf5416a3952e23f3a88f017f97b2c11ca36d5974"
+  },
+  "regimes": [
+    { "id": "regime:fake-jia", "name": "甲国", "nameTrad": "甲國", "ddbcDynastyId": 1 },
+    { "id": "regime:fake-yi", "name": "乙国", "nameTrad": "乙國", "ddbcDynastyId": 2 }
+  ],
+  "rulers": [
+    { "id": "ruler:fake-jia-zu", "regimeId": "regime:fake-jia", "name": "甲祖", "nameTrad": "甲祖", "altNames": [], "ddbcEmperorId": 1 },
+    { "id": "ruler:fake-jia-zong", "regimeId": "regime:fake-jia", "name": "甲宗", "nameTrad": "甲宗", "altNames": [], "ddbcEmperorId": 2 },
+    { "id": "ruler:fake-yi-zu", "regimeId": "regime:fake-yi", "name": "乙祖", "nameTrad": "乙祖", "altNames": [], "ddbcEmperorId": 3 },
+    { "id": "ruler:fake-jia-wang", "regimeId": "regime:fake-jia", "name": "甲王", "nameTrad": "甲王", "altNames": [], "ddbcEmperorId": 4 }
+  ],
+  "eras": [
+    {
+      "id": "era:ddbc-1",
+      "regimeId": "regime:fake-jia",
+      "rulerId": "ruler:fake-jia-zu",
+      "kind": "nianhao",
+      "name": "甲元",
+      "startJdn": 2450000,
+      "endJdn": 2450150,
+      "startYear": 100,
+      "startMonth": 1,
+      "endYear": 101,
+      "endMonth": 6,
+      "firstYearNumber": 1,
+      "confidence": "high",
+      "sources": []
+    },
+    {
+      "id": "era:ddbc-2",
+      "regimeId": "regime:fake-jia",
+      "rulerId": "ruler:fake-jia-zong",
+      "kind": "nianhao",
+      "name": "甲新",
+      "startJdn": 2450150,
+      "endJdn": 2450300,
+      "startYear": 101,
+      "startMonth": 6,
+      "endYear": 101,
+      "endMonth": 12,
+      "firstYearNumber": 1,
+      "confidence": "high",
+      "sources": []
+    },
+    {
+      "id": "era:ddbc-3",
+      "regimeId": "regime:fake-yi",
+      "rulerId": "ruler:fake-yi-zu",
+      "kind": "nianhao",
+      "name": "甲元",
+      "startJdn": 2450200,
+      "endJdn": 2450300,
+      "startYear": 101,
+      "startMonth": 7,
+      "endYear": 101,
+      "endMonth": 12,
+      "firstYearNumber": 3,
+      "followsEraOf": "era:ddbc-1",
+      "confidence": "medium",
+      "sources": []
+    },
+    {
+      "id": "era:ddbc-4",
+      "regimeId": "regime:fake-jia",
+      "rulerId": "ruler:fake-jia-wang",
+      "kind": "regnal",
+      "name": "甲王",
+      "startJdn": 2450300,
+      "endJdn": 2450400,
+      "startYear": 102,
+      "startMonth": 1,
+      "endYear": 102,
+      "endMonth": 12,
+      "firstYearNumber": 1,
+      "retroactive": true,
+      "confidence": "high",
+      "sources": []
+    }
+  ],
+  "eraNames": {
+    "era:ddbc-1": { "nameTrad": "甲元", "altNames": ["甲初"] },
+    "era:ddbc-2": { "nameTrad": "甲新", "altNames": [] },
+    "era:ddbc-3": { "nameTrad": "甲元", "altNames": [] },
+    "era:ddbc-4": { "nameTrad": "甲王", "altNames": [] }
+  },
+  "eraYears": [
+    {
+      "y": 100,
+      "eraId": "era:ddbc-1",
+      "ordinal": 1,
+      "label": "甲元元年",
+      "firstMonth": 1,
+      "lastMonth": 12,
+      "startJdn": 2450000,
+      "endJdn": 2450100,
+      "primary": true,
+      "displayOrder": 1
+    },
+    {
+      "y": 101,
+      "eraId": "era:ddbc-1",
+      "ordinal": 2,
+      "label": "甲元二年",
+      "firstMonth": 1,
+      "lastMonth": 5,
+      "monthsLabel": "正月–五月",
+      "startJdn": 2450100,
+      "endJdn": 2450150,
+      "primary": false,
+      "displayOrder": 1
+    },
+    {
+      "y": 101,
+      "eraId": "era:ddbc-2",
+      "ordinal": 1,
+      "label": "甲新元年",
+      "firstMonth": 6,
+      "lastMonth": 12,
+      "monthsLabel": "六月–十二月",
+      "startJdn": 2450150,
+      "endJdn": 2450300,
+      "primary": true,
+      "displayOrder": 1
+    },
+    {
+      "y": 101,
+      "eraId": "era:ddbc-3",
+      "ordinal": 2,
+      "label": "甲元二年",
+      "firstMonth": 7,
+      "lastMonth": 12,
+      "monthsLabel": "七月–十二月",
+      "startJdn": 2450200,
+      "endJdn": 2450300,
+      "primary": true,
+      "displayOrder": 2
+    },
+    {
+      "y": 102,
+      "eraId": "era:ddbc-4",
+      "ordinal": 1,
+      "label": "甲王元年",
+      "firstMonth": 1,
+      "lastMonth": 12,
+      "startJdn": 2450300,
+      "endJdn": 2450400,
+      "primary": true,
+      "displayOrder": 1
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+version: 1
+overrides:
+  - id: no-sources
+    op: patch-era
+    reason: 缺来源
+    sources: []
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }

@@ -1,0 +1,12 @@
+version: 1
+overrides:
+  - id: wrong-sha1
+    op: patch-era
+    reason: 合成测试：sha1 不是锁定的朔闰表扫描
+    sources:
+      - id: zizhi-tongjian
+        locator: 勵耘書屋本（Commons SSID-12410173）第1頁
+        sha1: '0000000000000000000000000000000000000000'
+        page: 1
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }

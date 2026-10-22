@@ -1,0 +1,14 @@
+version: 1
+eraYears:
+  - target: { ddbcEraId: 999999, yearNo: 2 }
+    claims:
+      - id: fake-quote-string-locator
+        field: y
+        value: 762
+        method: recorded
+        school: cn-mainstream
+        sources:
+          - id: zizhi-tongjian
+            license: PD
+            locator: 合成测试卷
+            quote: 合成测试引文

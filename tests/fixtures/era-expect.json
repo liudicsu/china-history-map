@@ -1,0 +1,434 @@
+{
+  "$comment": "era.test.ts 期望值。每例出处为原典（维基文库锁定 revid 的录文），不取 DDBC 输出（负责人决定 Q11）。quote 已用 action=parse&oldid=<revid> 取回的 wikitext（去模板/标签后）逐字核对。",
+  "verifiedAt": "2026-10-22",
+  "cases": [
+    {
+      "id": "y1582",
+      "y": 1582,
+      "expect": {
+        "includes": [
+          "万历十年"
+        ],
+        "ganzhi": "壬午"
+      },
+      "derivation": "原典给出“万历十年”的岁次为壬午；ganzhi(1582)=壬午（DATA §5.3 公式），且 1582 是万历年间唯一的壬午年",
+      "sources": [
+        {
+          "work": "明季北略",
+          "wikisourceTitle": "明季北略/卷01",
+          "textBasis": "wikisource@2554621",
+          "quote": "帝諱常洛，神宗之子，萬曆十年壬午生。"
+        }
+      ]
+    },
+    {
+      "id": "y626",
+      "y": 626,
+      "expect": {
+        "includes": [
+          "武德九年"
+        ]
+      },
+      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷192",
+          "textBasis": "wikisource@2510432",
+          "quote": "武德九年（丙戌，公元六二六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "y627",
+      "y": 627,
+      "expect": {
+        "primary": "贞观元年",
+        "excludes": [
+          "武德九年"
+        ]
+      },
+      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）；贞观元年正月即改元，故 627 年的农历年中没有武德年号的月份",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷192",
+          "textBasis": "wikisource@2510432",
+          "quote": "貞觀元年（丁亥，公元六二七年）",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷192",
+          "textBasis": "wikisource@2510432",
+          "quote": "春，正月，乙酉，改元。",
+          "bibliographyId": "zizhi-tongjian",
+          "underHeading": "貞觀元年（丁亥，公元六二七年）"
+        }
+      ]
+    },
+    {
+      "id": "y955",
+      "y": 955,
+      "expect": {
+        "ganzhi": "乙卯",
+        "includes": [
+          {
+            "label": "显德二年",
+            "regime": "后周"
+          },
+          {
+            "label": "保大十三年",
+            "regime": "南唐"
+          },
+          {
+            "label": "广政十八年",
+            "regime": "后蜀"
+          },
+          {
+            "label": "乾和十三年",
+            "regime": "南汉"
+          },
+          {
+            "label": "应历五年",
+            "regime": "辽"
+          },
+          {
+            "label": "显德二年",
+            "regime": "吴越",
+            "followsEraOf": true
+          }
+        ],
+        "todo": [
+          {
+            "label": "乾祐八年",
+            "regime": "北汉",
+            "reason": "十國世家年譜作“乾祐”，DDBC 作“乾佑”；名称更正属 overrides（PR 3）"
+          }
+        ]
+      },
+      "derivation": "通鉴给出显德二年=乙卯=955；十國世家年譜乙卯行给出各国年次；辽应历元年=后周广顺元年（舊五代史引五代會要），广顺元年=951（通鉴），辽史穆宗纪应历年次连续，故应历五年=955",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷292",
+          "textBasis": "wikisource@1769707",
+          "quote": "顯德二年（乙卯，公元九五五年）",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷71",
+          "textBasis": "wikisource@1674776",
+          "quote": "吳越、荊、楚，常行中國年號。",
+          "bibliographyId": "xin-wudaishi-1974"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷71",
+          "textBasis": "wikisource@1674776",
+          "bibliographyId": "xin-wudaishi-1974",
+          "tableRow": {
+            "ganzhi": "乙卯",
+            "cells": [
+              "二",
+              "八",
+              "十三",
+              "十八",
+              "十三",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "columns": "中原（周）、東漢（北汉）、南唐、後蜀、南漢、楚、吳越、閩、南平（列名据表头及前行‘乾祐四年 東漢劉旻立’‘南唐昇元’‘後蜀明德’）"
+          }
+        },
+        {
+          "work": "舊五代史",
+          "wikisourceTitle": "舊五代史/卷137",
+          "textBasis": "wikisource@2692158",
+          "quote": "其年九月，永康王為部下太寧王所弒，德光之子勒所部兵誅太寧王自立，稱應歷元年",
+          "bibliographyId": "jiu-wudaishi-1976",
+          "note": "此段为辑本案语所引《五代會要》；“其年”承上文“周廣順元年正月”"
+        },
+        {
+          "work": "舊五代史",
+          "wikisourceTitle": "舊五代史/卷137",
+          "textBasis": "wikisource@2692158",
+          "quote": "周廣順元年正月，太祖命左千牛衛將軍朱憲往修和好",
+          "bibliographyId": "jiu-wudaishi-1976"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷290",
+          "textBasis": "wikisource@1554171",
+          "quote": "廣順元年（辛亥年；公元九五一年",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "遼史",
+          "wikisourceTitle": "遼史/卷6",
+          "textBasis": "wikisource@2673692",
+          "quote": "===應歷五年===",
+          "bibliographyId": "liaoshi-1974",
+          "note": "卷六穆宗紀上以應歷元年至十三年逐年立目，年次連續"
+        }
+      ]
+    },
+    {
+      "id": "y220",
+      "y": 220,
+      "expect": {
+        "includes": [
+          {
+            "label": "建安二十五年",
+            "months": "正月–二月"
+          },
+          {
+            "label": "延康元年",
+            "months": "三月–十月"
+          },
+          {
+            "label": "黄初元年",
+            "months": "十月–十二月"
+          }
+        ]
+      },
+      "derivation": "後漢書獻帝紀：建安二十五年三月改元延康，十月禅位；通鉴：十月辛未曹丕即位改元，黄初元年=庚子=220",
+      "sources": [
+        {
+          "work": "後漢書",
+          "wikisourceTitle": "後漢書/卷9",
+          "textBasis": "wikisource@2676946",
+          "quote": "二十五年春正月庚子，魏王曹操薨。"
+        },
+        {
+          "work": "後漢書",
+          "wikisourceTitle": "後漢書/卷9",
+          "textBasis": "wikisource@2676946",
+          "quote": "三月，改元延康。冬十月乙卯，皇帝遜位，魏王丕稱天子。"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷069",
+          "textBasis": "wikisource@2457431",
+          "quote": "黃初元年（庚子，西元二二零年）",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷069",
+          "textBasis": "wikisource@2457431",
+          "quote": "辛未，升壇受璽綬，即皇帝位，燎祭天地、岳瀆，改元，大赦。",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ],
+      "conflict": "通鉴卷六十九把“改元延康”记在正月曹丕嗣位之后、二月之前（未书月）；後漢書献帝纪明书三月。期望值从後漢書（与 DATA §5.4 一致）"
+    },
+    {
+      "id": "y1127",
+      "y": 1127,
+      "expect": {
+        "includes": [
+          "靖康二年",
+          "建炎元年",
+          "天会五年",
+          "正德元年"
+        ],
+        "todo": [
+          {
+            "label": "元德九年",
+            "reason": "宋史夏國傳下作“元德八年”（乾顺年号年数），与 DATA §5.4 / DDBC 的“元德九年”不一致，未找到支持“元德九年”的原典，按 Q11 暂不断言"
+          }
+        ]
+      },
+      "derivation": "繫年要錄：建炎元年岁次丁未，即金天会五年；五月庚寅朔改元建炎；續通鑑：靖康二年即金天会五年；宋史夏国传：岁丁未改元正德，时建炎元年；ganzhi(1127)=丁未",
+      "sources": [
+        {
+          "work": "建炎以來繫年要錄",
+          "wikisourceTitle": "建炎以來繫年要錄/卷001",
+          "textBasis": "wikisource@2170913",
+          "quote": "歲次丁未。金太宗晟天會五年",
+          "bibliographyId": "jianyan-xinian-yaolu"
+        },
+        {
+          "work": "建炎以來繫年要錄",
+          "wikisourceTitle": "建炎以來繫年要錄/卷005",
+          "textBasis": "wikisource@2177133",
+          "quote": "兵馬大元帥康王卽皇帝位於南京，改元建炎。",
+          "bibliographyId": "jianyan-xinian-yaolu"
+        },
+        {
+          "work": "續資治通鑑",
+          "wikisourceTitle": "續資治通鑑/卷097",
+          "textBasis": "wikisource@2309869",
+          "quote": "靖康二年（金天會五年）"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷486",
+          "textBasis": "wikisource@2325721",
+          "quote": "歲丁未，乾順改元正德，時建炎元年也。",
+          "bibliographyId": "songshi"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷486",
+          "textBasis": "wikisource@2325721",
+          "quote": "元德八年，正德八年",
+          "bibliographyId": "songshi",
+          "note": "与“元德九年”冲突，见 todo"
+        }
+      ]
+    },
+    {
+      "id": "y-104",
+      "y": -104,
+      "expect": {
+        "includes": [
+          "太初元年"
+        ],
+        "todo": [
+          {
+            "label": "元封七年",
+            "reason": "通鉴自元封六年径接太初元年，不立元封七年；DDBC 去掉 P 行后仍有元封七年（十月–四月），去重属 overrides（PR 3）"
+          }
+        ]
+      },
+      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "太初元年（丁丑，公元前一零四年）",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "夏，五月，詔卿、遂、遷等共造漢《太初曆》，以正月為歲首",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "y-220",
+      "y": -220,
+      "expect": {
+        "includes": [
+          "始皇帝二十七年"
+        ]
+      },
+      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷007",
+          "textBasis": "wikisource@1249886",
+          "quote": "始皇帝二十七年（辛巳，西元前二二〇年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "y1911",
+      "y": 1911,
+      "expect": {
+        "first": "宣统三年",
+        "ganzhi": "辛亥",
+        "todo": [
+          {
+            "field": "ruler",
+            "value": "宣统帝",
+            "reason": "DDBC 用庙号“恭宗”，显示名覆写属 overrides（PR 3）"
+          }
+        ]
+      },
+      "derivation": "清史稿表以“宣統三年辛亥”立行；ganzhi(1911)=辛亥，宣统年间唯一辛亥年",
+      "sources": [
+        {
+          "work": "清史稿",
+          "wikisourceTitle": "清史稿/卷212",
+          "textBasis": "wikisource@2692362",
+          "quote": "宣統三年辛亥"
+        }
+      ]
+    },
+    {
+      "id": "jianyuan",
+      "parseTraditional": "建元元年",
+      "expect": {
+        "includesYears": [
+          -140,
+          315,
+          343,
+          365,
+          479
+        ]
+      },
+      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）；315、365 两年为通鉴在晋年下记他国改元",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷017",
+          "textBasis": "wikisource@1511464",
+          "quote": "建元元年（辛丑，公元前一四零年）",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷089",
+          "textBasis": "wikisource@7904751",
+          "quote": "漢大赦，改元建元。",
+          "bibliographyId": "zizhi-tongjian",
+          "underHeading": "建興三年（乙亥，公元三一五年）"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷097",
+          "textBasis": "wikisource@2617598",
+          "quote": "建元元年（癸卯，公元三四三年）",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "秦大赦，改元建元。",
+          "bibliographyId": "zizhi-tongjian",
+          "underHeading": "興寧三年（乙丑，公元三六五年）"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷135",
+          "textBasis": "wikisource@2298526",
+          "quote": "建元元年己未，西元四七九年",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "parse-input",
+      "parseYearInput": {
+        "万历十年": 1582,
+        "贞观三年": 629,
+        "前221": -221,
+        "-221": -221
+      },
+      "derivation": "万历十年见 y1582；贞观三年：通鉴卷一九三标题；前221/-221 为纯数字解析",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷193",
+          "textBasis": "wikisource@2293559",
+          "quote": "貞觀三年（己丑、公元六二九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    }
+  ]
+}

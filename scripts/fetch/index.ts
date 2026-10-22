@@ -1,3 +1,4 @@
+import { runDdbcFetch } from './ddbc-time';
 import { runGeoBoundariesFetch } from './geoboundaries';
 import { runNaturalEarthFetch } from './naturalearth';
 import { runWikisourceFetch } from './wikisource';
@@ -11,6 +12,7 @@ async function main(): Promise<void> {
 
   if (only === undefined) {
     await runWikisourceFetch();
+    await runDdbcFetch();
     await runNaturalEarthFetch();
     await runGeoBoundariesFetch();
     return;
@@ -26,6 +28,11 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (only === 'ddbc-time') {
+    await runDdbcFetch();
+    return;
+  }
+
   if (only === 'naturalearth') {
     await runNaturalEarthFetch();
     return;
@@ -37,7 +44,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `no fetcher named ${only}; available: wikisource, wikisource-index, naturalearth, geoboundaries`,
+    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries`,
   );
 }
 

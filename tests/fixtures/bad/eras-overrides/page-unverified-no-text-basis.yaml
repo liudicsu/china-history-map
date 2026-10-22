@@ -1,0 +1,11 @@
+version: 1
+overrides:
+  - id: unverified-bare
+    op: patch-era
+    reason: 合成测试：pageVerified:false 而无 textBasis
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第一页
+        pageVerified: false
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }

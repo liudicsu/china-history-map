@@ -30,6 +30,7 @@ public/data-private/
 npm-debug.log*
 
 # built data artifacts
+public/data/eras/*.json
 public/data/**/*.pmtiles
 *.mbtiles
 public/data/dem/*.pmtiles

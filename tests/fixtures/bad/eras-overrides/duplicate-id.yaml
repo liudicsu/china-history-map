@@ -1,0 +1,16 @@
+version: 1
+overrides:
+  - id: same-id
+    op: patch-era
+    reason: 重复
+    sources:
+      - { id: zizhi-tongjian, locator: 一, textBasis: 'wikisource@1' }
+    target: { ddbcEraId: 1 }
+    set: { name: 甲 }
+  - id: same-id
+    op: patch-era
+    reason: 重复
+    sources:
+      - { id: zizhi-tongjian, locator: 二, textBasis: 'wikisource@2' }
+    target: { ddbcEraId: 2 }
+    set: { name: 乙 }

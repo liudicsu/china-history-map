@@ -1,0 +1,21 @@
+version: 1
+overrides:
+  - id: zero-year
+    op: add-era
+    reason: 零年
+    sources:
+      - { id: zizhi-tongjian, locator: 一, textBasis: 'wikisource@1' }
+    era:
+      regimeId: regime:fake
+      regimeName: 甲国
+      rulerName: 甲祖
+      name: 甲元
+      kind: nianhao
+      confidence: low
+    years:
+      - ordinal: 1
+        y: 0
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: '0001-01-01'
+        lastDay: '0001-12-31'

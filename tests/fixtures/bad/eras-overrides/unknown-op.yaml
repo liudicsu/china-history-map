@@ -1,0 +1,7 @@
+version: 1
+overrides:
+  - id: weird-op
+    op: rename-everything
+    reason: 未知操作
+    sources:
+      - { id: zizhi-tongjian, locator: 一, textBasis: 'wikisource@1' }
