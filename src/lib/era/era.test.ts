@@ -151,8 +151,8 @@ describe('getYearLabels — DATA §5.4 cases that DDBC alone covers', () => {
     checkYearCase('y220'));
   it('@m1 1127: 靖康二年、建炎元年、天会五年、正德元年', () => checkYearCase('y1127'));
   it.todo('1127: 元德九年 — 宋史夏國傳作“元德八年”（已录为 label claim），取舍待 lead（PR3b）');
-  it('@m1 -104: 含 太初元年', () => checkYearCase('y-104'));
-  it.todo('-104: 不含 元封七年 — 去重待 PR3b');
+  it('@m1 -104: 含 元封七年(十月–四月)、太初元年(五月–十二月)（lead 决定 7）', () =>
+    checkYearCase('y-104'));
   it('@m1 -220: 含 始皇帝二十七年', () => checkYearCase('y-220'));
   it('@m1 1911: entries[0] = 宣统三年, 干支 辛亥', () => checkYearCase('y1911'));
   it.todo('1911: ruler 显示“宣统帝” — DDBC 用庙号，显示名覆写待 PR3b');
@@ -167,6 +167,22 @@ describe('getYearLabels — DATA §5.4 cases that DDBC alone covers', () => {
   it.todo('@m7 -842: approx = true（周厉王三十六年，约）（pre-qin.yaml）');
   it.todo('@m7 -722: 周平王四十九年；includeFeudal 时含 鲁隐公元年（pre-qin.yaml）');
   it.todo('@m7 -1300: 盘庚迁殷，约（pre-qin.yaml）');
+});
+
+describe('1209 金 泰和→大安 按日分界（lead 决定 2）', () => {
+  it('@m1 泰和九年止于大安元年前一日，大安元年起于 1209-03-05（壬戌改元）', () => {
+    const a: ErasData['eraYears'][number] | undefined = data.eraYears.find(
+      (row) => row.eraId === 'era:local-jin-weishaowang-taihe' && row.ordinal === 9,
+    );
+    const b: ErasData['eraYears'][number] | undefined = data.eraYears.find(
+      (row) => row.eraId === 'era:ddbc-558' && row.ordinal === 1,
+    );
+    expect(a).toBeDefined();
+    expect(b).toBeDefined();
+    expect(b!.startJdn).toBe(2162709);
+    expect(a!.endJdn + 1).toBe(b!.startJdn);
+    expect(a!.startJdn).toBe(2162683);
+  });
 });
 
 describe('parsing — DATA §5.4', () => {

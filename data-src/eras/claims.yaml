@@ -375,6 +375,20 @@ eraYears:
           - id: ddbc-time
             license: CC-BY-SA-3.0
             kind: dataset
+  - target: { ddbcEraId: 491, yearNo: 1 }
+    claims:
+      - id: era-ddbc-491-1-start-songshi-shuo
+        field: start
+        value: 四月乙巳朔（1094-04-21），癸丑为四月九日
+        school: cn-mainstream
+        method: recorded
+        note: '《宋史·哲宗纪》作「夏四月乙巳朔」，则改元日癸丑（1094-04-29）为四月九日；本表从陈垣《二十史朔闰表》四月壬寅朔（1094-04-18，第133頁），癸丑为四月十二日。改元日同为 1094-04-29，两说只差四月朔日。'
+        sources:
+          - id: songshi
+            license: PD
+            kind: primary
+            locator: { book: 宋史, page: 卷018, textBasis: wikisource@7908324 }
+            quote: 夏四月乙巳朔
   - target: { ddbcEraId: 595, yearNo: 9 }
     claims:
       - id: era-ddbc-595-9-label-songshi

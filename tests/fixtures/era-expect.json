@@ -288,16 +288,17 @@
       "y": -104,
       "expect": {
         "includes": [
-          "太初元年"
-        ],
-        "todo": [
           {
             "label": "元封七年",
-            "reason": "通鉴自元封六年径接太初元年，不立元封七年；DDBC 去掉 P 行后仍有元封七年（十月–四月），去重属 overrides（PR 3）"
+            "months": "十月–四月"
+          },
+          {
+            "label": "太初元年",
+            "months": "五月–十二月"
           }
         ]
       },
-      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）",
+      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）。lead 决定 7：元封七年属实，按月分段保留。《汉书·律历志》称此年为「元封七年」，《史记·历书》诏「其更以七年為太初元年」；《汉书·武帝纪》「夏五月，正曆，以正月為歲首」，故五月起为太初元年、十月至四月为元封七年。原文分歧：《汉书·武帝纪》以「太初元年冬十月」起记全年（追书），不立元封七年，《资治通鉴》亦自元封六年径接太初元年；《史记·历书》改元诏系于十一月甲子朔旦冬至之后，与五月正历不同月。本表从 DDBC 及武帝纪五月正历分段",
       "sources": [
         {
           "work": "資治通鑑",
@@ -312,6 +313,34 @@
           "textBasis": "wikisource@1511468",
           "quote": "夏，五月，詔卿、遂、遷等共造漢《太初曆》，以正月為歲首",
           "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "漢書",
+          "wikisourceTitle": "漢書/卷021",
+          "textBasis": "wikisource@1373695",
+          "quote": "至武帝元封七年",
+          "bibliographyId": "hanshu"
+        },
+        {
+          "work": "史記",
+          "wikisourceTitle": "史記/卷026",
+          "textBasis": "wikisource@2637674",
+          "quote": "其更以七年為太初元年",
+          "bibliographyId": "shiji"
+        },
+        {
+          "work": "漢書",
+          "wikisourceTitle": "漢書/卷006",
+          "textBasis": "wikisource@2631854",
+          "quote": "夏五月，正曆，以正月為歲首",
+          "bibliographyId": "hanshu"
+        },
+        {
+          "work": "漢書",
+          "wikisourceTitle": "漢書/卷006",
+          "textBasis": "wikisource@2631854",
+          "quote": "太初元年冬十月",
+          "bibliographyId": "hanshu"
         }
       ]
     },
@@ -3116,6 +3145,47 @@
         }
       ],
       "auto": true
+    },
+    {
+      "id": "pr3-1209-daan",
+      "auto": true,
+      "y": 1209,
+      "expect": {
+        "includes": [
+          {
+            "label": "泰和九年",
+            "months": "正月"
+          },
+          {
+            "label": "大安元年",
+            "months": "正月–十二月"
+          }
+        ]
+      },
+      "derivation": "金史卫绍王纪：章宗泰和八年十一月丙辰崩，卫绍王即位；大安元年正月壬戌改元，二月乙丑朔。陈垣：金大安元年正月丙申朔（1209-02-07），壬戌为正月二十七日（1209-03-05）。正月丙申至辛酉仍用泰和（泰和九年），壬戌起为大安元年，按日分界",
+      "sources": [
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷13",
+          "textBasis": "wikisource@2432650",
+          "quote": "壬戌，改元，大赦",
+          "bibliographyId": "jinshi-1975"
+        },
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷13",
+          "textBasis": "wikisource@2432650",
+          "quote": "二月乙丑朔",
+          "bibliographyId": "jinshi-1975"
+        },
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷12",
+          "textBasis": "wikisource@2432653",
+          "quote": "丙辰，崩于福安殿",
+          "bibliographyId": "jinshi-1975"
+        }
+      ]
     }
   ]
 }

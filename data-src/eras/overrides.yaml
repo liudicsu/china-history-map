@@ -169,7 +169,7 @@ overrides:
       firstDay: 0951-10-11
   - id: shaosheng-1094-start
     op: patch-month
-    reason: 元祐九年四月癸丑（1094-04-29）改元绍圣（lead 决定）；四月朔依陈垣为壬寅（1094-04-18），癸丑为四月十二日。《宋史》作「四月乙巳朔」，与陈垣不合，见 PR 说明。
+    reason: 元祐九年四月癸丑（1094-04-29）改元绍圣（lead 决定）；四月朔依陈垣为壬寅（1094-04-18），癸丑为四月十二日。《宋史》作「四月乙巳朔」，与陈垣不合，从陈垣，宋史说录为 claim（claims.yaml era 491 第 1 年）。
     sources:
       - id: songshi
         locator: 宋史·卷018
@@ -234,21 +234,9 @@ overrides:
     set:
       firstDay: 1123-10-07
       lastDay: 1123-10-20
-  - id: daan-1209-startfrom
-    op: patch-month
-    reason: 大安元年正月壬戌（1209-03-05）改元；正月朔乙未（1209-02-06），壬戌为正月二十八日，DDBC 记 startFrom 27。
-    sources:
-      - id: jinshi-1975
-        locator: 金史·卷13
-        textBasis: wikisource@2432650
-        quote: 壬戌，改元，大赦
-    target:
-      monthId: 33662
-    set:
-      startFrom: 28
   - id: taihe-1208-weishaowang
     op: add-era
-    reason: 章宗泰和八年十一月丙辰崩，卫绍王即位于柩前，次年正月壬戌始改元大安；其间仍用泰和年号。DDBC 缺此段（1208-12-29 至 1209-03-04）。“泰和九年”这一称呼为本表按序数所记，原典仅记“大安元年正月”，见 PR 说明。
+    reason: 章宗泰和八年十一月丙辰（1208-12-29）崩，卫绍王即位于柩前；《金史·卫绍王纪》「大安元年正月辛丑……壬戌，改元，大赦」「二月乙丑朔」，改元在正月壬戌（1209-03-05），为金历正月二十七日（陈垣：金大安元年正月丙申朔，1209-02-07；宋历正月乙未朔）。故正月丙申至辛酉（1209-02-07 至 03-04）仍用泰和，按日与大安元年分界，不整月重叠。DDBC 大安元年正月行 startFrom 27 与此相合。“泰和九年”这一称呼为本表按序数所记，原典只记“大安元年正月”。
     sources:
       - id: jinshi-1975
         locator: 金史·卷12
@@ -262,6 +250,14 @@ overrides:
         locator: 金史·卷13
         textBasis: wikisource@2432650
         quote: 壬戌，改元，大赦
+      - id: jinshi-1975
+        locator: 金史·卷13
+        textBasis: wikisource@2432650
+        quote: 二月乙丑朔
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第144頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 144
     era:
       slug: jin-weishaowang-taihe
       regimeId: regime:ddbc-88
@@ -277,12 +273,12 @@ overrides:
         firstMonth: 11
         lastMonth: 12
         firstDay: 1208-12-29
-        lastDay: 1209-02-05
+        lastDay: 1209-02-06
       - ordinal: 9
         y: 1209
         firstMonth: 1
         lastMonth: 1
-        firstDay: 1209-02-06
+        firstDay: 1209-02-07
         lastDay: 1209-03-04
   - id: jingtai-1457-zhengyue-shuo
     op: patch-month
@@ -425,7 +421,7 @@ overrides:
   - id: minguo-gregorian
     op: add-era
     calendar: gregorian
-    reason: 中华民国纪年，公历，自 1912-01-01 起。本表在中国大陆时间线上记至 1949-09-30：1949 年 9 月 27 日政协决议中华人民共和国纪年采用公元。终止日期待 lead 确认，见 PR 说明。
+    reason: 中华民国纪年，公历，自 1912-01-01 起。本表在中国大陆时间线上记至 1949-09-30（lead 决定 4）：1949 年 9 月 27 日政协决议中华人民共和国纪年采用公元，10 月 1 日中央人民政府成立。决议未写生效日，止于 9-30 是推定（中央人民政府成立前一日），故 confidence 记 low，见 OPEN_ISSUES。台湾地区续用民国纪年不在范围内。
     sources:
       - id: linshi-dazongtong-gaili-tongdian
         locator: 临时大总统改历改元通电·全文
@@ -435,6 +431,10 @@ overrides:
         locator: 四个决议案·全文
         textBasis: wikisource@7906928
         quote: 中華人民共和國的紀年採用公元
+      - id: zhongyang-renmin-zhengfu-gonggao-1949
+        locator: 中华人民共和国中央人民政府公告·全文
+        textBasis: wikisource@2573561
+        quote: 中華人民共和國中央人民政府委員會於本日在首都就職
     era:
       slug: minguo
       regimeId: regime:ddbc-93
@@ -442,7 +442,7 @@ overrides:
       rulerName: 民國紀元
       name: 民國
       kind: regnal
-      confidence: high
+      confidence: low
       note: 公历纪年
     years:
       - ordinal: 1
@@ -963,7 +963,7 @@ overrides:
       name: 乾祐
   - id: xixia-qianyou-name
     op: patch-era
-    reason: 西夏仁宗年号“乾祐”（祐字从示），DDBC 误作“乾佑”。
+    reason: 西夏仁宗年号“乾祐”（祐字从示），DDBC 误作“乾佑”。出处《宋史·外国二·夏国下》（卷486，维基文库 revid 2325721）「四年，夏改元乾祐」；lead 已确认（PR #12 决定第 8 条）。
     sources:
       - id: songshi
         locator: 宋史·卷486

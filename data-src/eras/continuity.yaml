@@ -416,6 +416,22 @@ allow:
         afterMonthId: 52909
         beforeMonthId: 32683
         days: 383
+  - id: jin-1209-daan-zhengyue
+    category: calendar-differs
+    reason: 金历大安元年正月朔丙申（1209-02-07），宋历正月朔乙未（02-06），金、宋历法相差一日（陈垣）。DDBC 大安元年正月行起于改元日壬戌（03-05），startFrom 27 依金历推得丙申朔，不误；对照行为南宋正月行，故差 1 日。
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第144頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 144
+      - id: jinshi-1975
+        locator: 金史·卷13
+        textBasis: wikisource@2432650
+        quote: 壬戌，改元，大赦
+    findings:
+      - kind: start-from
+        monthId: 33662
+        offset: 1
   - id: jin-1208-taihe
     category: same-era-split-by-ruler
     reason: 金章宗泰和八年十一月崩，卫绍王续用泰和至大安改元；本 PR 以 add-era 补卫绍王泰和，月行仍归章宗行。

@@ -365,3 +365,27 @@
     - name: 全文
       wikisourceTitle: 四個決議案
       revid: 7906928
+
+- title: 汉书
+  wikisourceTitle: 漢書
+  pages:
+    - name: 卷006
+      wikisourceTitle: 漢書/卷006
+      revid: 2631854
+    - name: 卷021
+      wikisourceTitle: 漢書/卷021
+      revid: 1373695
+
+- title: 史记
+  wikisourceTitle: 史記
+  pages:
+    - name: 卷026
+      wikisourceTitle: 史記/卷026
+      revid: 2637674
+
+- title: 中华人民共和国中央人民政府公告
+  wikisourceTitle: 中華人民共和國中央人民政府公告
+  pages:
+    - name: 全文
+      wikisourceTitle: 中華人民共和國中央人民政府公告
+      revid: 2573561

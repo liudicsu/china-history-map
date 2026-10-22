@@ -528,7 +528,58 @@
   verified: false
   verifyNote: '待核实：维基文库底本为《中央人民政府法令汇编（一九四九——一九五〇）》第 15 页扫描；引文以 textBasis 为准'
 
+- id: hanshu
+  title: 汉书
+  author: 班固
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: shiji
+  title: 史记
+  author: 司马迁
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: zhongyang-renmin-zhengfu-gonggao-1949
+  title: 中华人民共和国中央人民政府公告（1949 年 10 月 1 日）
+  author: 中华人民共和国中央人民政府主席毛泽东
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: official
+  group: 丙
+  verified: false
+  verifyNote: '待核实：维基文库注明收录于《中央人民政府法令彙編（一九四九——一九五〇）》，页码未核；引文以 textBasis 为准'
+
 # —— 丁 · 1912 年后（P2 阶段）国内权威来源 ——
+- id: cppcc-1949-renmin-ribao-0928
+  title: 中国人民政协全体会议重大决议……国旗国歌及纪年均已确定（新华社北京二十七日电，《人民日报》1949-09-28 第 1 版）
+  author: 新华社
+  publisher: 中国政协网（全国政协）
+  year: 2011
+  edition: null
+  kind: official
+  group: 丁
+  verified: false
+  verifyNote: '网页转载，2026-10-23 访问 http://www.cppcc.gov.cn/2011/09/21/ARTI1316572513289861.shtml ，含「全体一致通过中华人民共和国的纪年采用公元，今年为一九四九年」；待核实《人民日报》原版面'
+- id: cppcc-1949-dashiji
+  title: 1949年全国政协大事记
+  author: 中国政协网
+  publisher: 中国政协网（全国政协）
+  year: 2017
+  edition: null
+  kind: official
+  group: 丁
+  verified: false
+  verifyNote: '网页，2026-10-23 访问 http://www.cppcc.gov.cn/zxww/2017/12/25/ARTI1514166497981494.shtml ，含 9 月 27 日纪年决议与「10月1日……宣告中华人民共和国中央人民政府成立」；无纸本版次'
 - id: mca-xzqh
   title: 全国行政区划信息查询平台
   author: 民政部区划地名司

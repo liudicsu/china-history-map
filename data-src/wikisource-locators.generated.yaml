@@ -8,6 +8,13 @@
   revid: 7913642
   heading: null
   sectionIndex: 0
+- book: 中华人民共和国中央人民政府公告
+  chapter: 中華人民共和國中央人民政府公告
+  wikisourceTitle: 中華人民共和國中央人民政府公告
+  page: 中華人民共和國中央人民政府公告
+  revid: 2573561
+  heading: null
+  sectionIndex: 0
 - book: 临时大总统改历改元通电
   chapter: 臨時大總統改曆改元通電
   wikisourceTitle: 臨時大總統改曆改元通電
@@ -351,6 +358,55 @@
   revid: 2525132
   heading: null
   sectionIndex: 0
+- book: 史记
+  chapter: 卷026
+  wikisourceTitle: 史記/卷026
+  page: 卷026
+  revid: 2637674
+  heading: 曆術甲子篇
+  sectionIndex: 1
+- book: 史记
+  chapter: 卷026
+  wikisourceTitle: 史記/卷026
+  page: 卷026
+  revid: 2637674
+  heading: 正北
+  sectionIndex: 2
+- book: 史记
+  chapter: 卷026
+  wikisourceTitle: 史記/卷026
+  page: 卷026
+  revid: 2637674
+  heading: 正西
+  sectionIndex: 3
+- book: 史记
+  chapter: 卷026
+  wikisourceTitle: 史記/卷026
+  page: 卷026
+  revid: 2637674
+  heading: 正南
+  sectionIndex: 4
+- book: 史记
+  chapter: 卷026
+  wikisourceTitle: 史記/卷026
+  page: 卷026
+  revid: 2637674
+  heading: 正東
+  sectionIndex: 5
+- book: 史记
+  chapter: 卷026
+  wikisourceTitle: 史記/卷026
+  page: 卷026
+  revid: 2637674
+  heading: 右曆書
+  sectionIndex: 6
+- book: 史记
+  chapter: 卷026
+  wikisourceTitle: 史記/卷026
+  page: 卷026
+  revid: 2637674
+  heading: 索隱述贊
+  sectionIndex: 7
 - book: 后汉书
   chapter: 卷5
   wikisourceTitle: 後漢書/卷5
@@ -1772,6 +1828,27 @@
   revid: 2554621
   heading: 熊廷弼回籍
   sectionIndex: 16
+- book: 汉书
+  chapter: 卷006
+  wikisourceTitle: 漢書/卷006
+  page: 卷006
+  revid: 2631854
+  heading: 武帝
+  sectionIndex: 1
+- book: 汉书
+  chapter: 卷006
+  wikisourceTitle: 漢書/卷006
+  page: 卷006
+  revid: 2631854
+  heading: 【贊】
+  sectionIndex: 2
+- book: 汉书
+  chapter: 卷021
+  wikisourceTitle: 漢書/卷021
+  page: 卷021
+  revid: 1373695
+  heading: null
+  sectionIndex: 0
 - book: 清史稿
   chapter: 卷212
   wikisourceTitle: 清史稿/卷212
