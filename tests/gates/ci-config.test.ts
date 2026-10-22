@@ -204,5 +204,142 @@ describe('ci-config gate', () => {
     }
     // The runtime running this test must itself satisfy engines.
     expect(semver.satisfies(process.versions.node, range)).toBe(true);
+
+    // @types/node is pinned exactly and its major equals the .nvmrc major (round-2 A1).
+    const devDeps = packageJson.devDependencies;
+    expect(isRecord(devDeps)).toBe(true);
+    if (!isRecord(devDeps)) return;
+    const typesNode = String(devDeps['@types/node']);
+    expect(typesNode, '@types/node must be an exact version').toMatch(/^\d+\.\d+\.\d+$/);
+    expect(semver.major(typesNode)).toBe(Number(match[1]));
+  });
+
+  it('@m0 both workflows verify Node against package.json engines via semver', () => {
+    for (const name of ['ci.yml', 'pages.yml']) {
+      const runs = collectSteps(readWorkflow(name)).map((step) => String(step.run ?? ''));
+      expect(
+        runs.some(
+          (run) =>
+            run.includes('npx --yes semver -r') &&
+            run.includes("require('./package.json').engines.node") &&
+            run.includes('node -v'),
+        ),
+        name,
+      ).toBe(true);
+      // No other hard-coded Node version checks.
+      expect(runs.some((run) => /22\.1[23]/.test(run)), name).toBe(false);
+    }
+  });
+
+  it('@m0 CI fetches pinned Wikisource texts (exact cache key) before npm run check', () => {
+    const steps = collectSteps(readWorkflow('ci.yml'));
+    const cacheIdx = steps.findIndex(
+      (step) =>
+        String(step.uses ?? '').startsWith('actions/cache') &&
+        isRecord(step.with) &&
+        step.with.path === 'data-raw/wikisource',
+    );
+    expect(cacheIdx).toBeGreaterThanOrEqual(0);
+    const cache = steps[cacheIdx].with as Record<string, unknown>;
+    expect(cache.key).toBe(
+      "wikisource-${{ hashFiles('data-src/wikisource-books.yaml', 'scripts/fetch/**') }}",
+    );
+    expect(cache['restore-keys']).toBeUndefined();
+    const runs = steps.map((step) => String(step.run ?? '').trim());
+    const fetchIdx = runs.indexOf('npm run data:fetch -- --only=wikisource');
+    const checkIdx = runs.indexOf('npm run check');
+    expect(fetchIdx).toBeGreaterThan(cacheIdx);
+    expect(checkIdx).toBeGreaterThan(fetchIdx);
+  });
+
+  it('@m0 no workflow sets QUOTES_ALLOW_MISSING', () => {
+    for (const name of workflowFiles()) {
+      const text = readFileSync(join(repo, '.github', 'workflows', name), 'utf8');
+      expect(text, name).not.toMatch(/QUOTES_ALLOW_MISSING/);
+    }
+  });
+
+  it('@m0 pages.yml: exact data-raw cache key, main-ancestor check, check+e2e before deploy, release reports', () => {
+    const pages = readWorkflow('pages.yml');
+    const build = jobsOf(pages).build;
+    const steps = collectSteps({ jobs: { build } });
+    const runs = steps.map((step) => String(step.run ?? '').trim());
+
+    const cache = steps.find(
+      (step) =>
+        String(step.uses ?? '').startsWith('actions/cache') &&
+        isRecord(step.with) &&
+        step.with.path === 'data-raw',
+    );
+    expect(cache).toBeDefined();
+    const cacheWith = (cache?.with ?? {}) as Record<string, unknown>;
+    expect(String(cacheWith.key)).toContain('data-src/wikisource-books.yaml');
+    expect(cacheWith['restore-keys']).toBeUndefined();
+
+    const ancestor = runs.findIndex(
+      (run) =>
+        run.includes('git fetch origin main') &&
+        run.includes('git merge-base --is-ancestor "$GITHUB_SHA" origin/main'),
+    );
+    expect(ancestor).toBeGreaterThanOrEqual(0);
+
+    const check = runs.indexOf('npm run check');
+    const pw = runs.indexOf('npx playwright install --with-deps chromium webkit');
+    const e2e = runs.indexOf('npm run e2e');
+    const upload = steps.findIndex((step) =>
+      String(step.uses ?? '').startsWith('actions/upload-pages-artifact'),
+    );
+    expect(check).toBeGreaterThan(ancestor);
+    expect(pw).toBeGreaterThan(check);
+    expect(e2e).toBeGreaterThan(pw);
+    expect(upload).toBeGreaterThan(e2e);
+    // e2e (and the build) run with the tag's BUILD_KIND.
+    expect(String((build.env as Record<string, unknown> | undefined)?.BUILD_KIND)).toContain(
+      "startsWith(github.ref, 'refs/tags/v') && 'release' || 'preview'",
+    );
+
+    const reports = steps.find(
+      (step) =>
+        String(step.uses ?? '').startsWith('actions/upload-artifact') &&
+        isRecord(step.with) &&
+        String(step.with.path).replace(/\/$/, '') === 'reports',
+    );
+    expect(reports).toBeDefined();
+    expect(String(reports?.if)).toContain("startsWith(github.ref, 'refs/tags/v')");
+    expect((reports?.with as Record<string, unknown>)['retention-days']).toBe(90);
+  });
+
+  it('@m0 both workflows use the same major version of each shared action', () => {
+    const shared = [
+      'actions/checkout',
+      'actions/setup-node',
+      'actions/cache',
+      'actions/upload-artifact',
+      'actions/upload-pages-artifact',
+      'actions/deploy-pages',
+    ];
+    const majors = new Map<string, Set<string>>();
+    for (const name of workflowFiles()) {
+      for (const step of collectSteps(readWorkflow(name))) {
+        const uses = String(step.uses ?? '');
+        const [action, ref] = uses.split('@');
+        if (!shared.includes(action)) continue;
+        const major = (ref ?? '').match(/^v?(\d+)/)?.[1] ?? ref;
+        if (!majors.has(action)) majors.set(action, new Set());
+        majors.get(action)?.add(major);
+      }
+    }
+    for (const action of shared) {
+      expect(majors.get(action)?.size ?? 0, `${action} used with one major version`).toBeLessThanOrEqual(1);
+    }
+    expect(majors.get('actions/deploy-pages')?.size).toBe(1);
+  });
+
+  it('@m0 tools/ is ignored except its README', () => {
+    execFileSync('git', ['check-ignore', '-q', 'tools/mysql2sqlite'], { cwd: repo });
+    const tracked = execFileSync('git', ['ls-files', 'tools'], { cwd: repo, encoding: 'utf8' })
+      .split('\n')
+      .filter(Boolean);
+    expect(tracked).toEqual(['tools/README.md']);
   });
 });

@@ -4,6 +4,7 @@ name: Deploy Pages
 # cannot both push to it. Pushes to main / PRs never deploy (ci.yml uploads dist/ as a preview artifact).
 #   v*         → BUILD_KIND=release
 #   preview-*  → preview build (noindex + banner); allowed only while no v* tag exists yet.
+# The github-pages environment additionally only admits v* / preview-* tag refs (owner setting).
 on:
   push:
     tags:
@@ -24,7 +25,9 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-    timeout-minutes: 90
+    timeout-minutes: 120
+    env:
+      BUILD_KIND: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || 'preview' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,6 +43,14 @@ jobs:
             exit 1
           fi
 
+      - name: Tagged commit must be on main
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "error: tag ${GITHUB_REF_NAME} (${GITHUB_SHA}) is not an ancestor of origin/main" >&2
+            exit 1
+          fi
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -52,22 +63,24 @@ jobs:
       - name: Verify system tools
         run: bash scripts/setup-tools.sh --check
 
+      # No restore-keys: a partial/stale cache must never stand in for the pinned inputs.
       - name: Cache data-raw
         uses: actions/cache@v4
         with:
           path: data-raw
-          key: data-raw-${{ hashFiles('scripts/fetch/**') }}
-          restore-keys: |
-            data-raw-
+          key: data-raw-${{ hashFiles('scripts/fetch/**', 'data-src/wikisource-books.yaml') }}
 
       - name: Install dependencies
         run: npm ci
 
       - name: Verify Node satisfies package.json engines
-        run: node -e "const s=require('semver'),r=require('./package.json').engines.node; if(!s.satisfies(process.versions.node,r)){console.error('Node '+process.version+' does not satisfy engines '+r);process.exit(1)} console.log('Node '+process.version+' satisfies '+r)"
+        run: npx --yes semver -r "$(node -p "require('./package.json').engines.node")" "$(node -v)"
 
       - name: Fetch data
         run: npm run data:fetch
+
+      - name: Record tool versions in data-raw/MANIFEST.json
+        run: bash scripts/setup-tools.sh --check --manifest
 
       - name: Build data
         run: npm run data:build
@@ -75,14 +88,29 @@ jobs:
       - name: Validate data
         run: npm run data:validate
 
-      # v* → release build (no noindex/banner, DESIGN §17 C1); preview-* → preview build.
+      - name: Check
+        run: npm run check
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: E2E
+        run: npm run e2e
+
       - name: Build site
         run: npm run build
-        env:
-          BUILD_KIND: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || 'preview' }}
 
       - name: Check artifact size
         run: npx tsx scripts/validate/size.ts
+
+      - name: Upload reports (release)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ github.ref_name }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 90
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

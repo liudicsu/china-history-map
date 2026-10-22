@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
@@ -24,12 +25,37 @@ function previewGate(buildKind: 'preview' | 'release'): Plugin {
   };
 }
 
+function resolveCommit(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
+
+/** Writes dist/build-info.json: { node, commit, buildKind } (round-2 A1). */
+function buildInfo(buildKind: 'preview' | 'release'): Plugin {
+  return {
+    name: 'china-history-map:build-info',
+    apply: 'build',
+    generateBundle() {
+      const info = { node: process.version, commit: resolveCommit(), buildKind };
+      this.emitFile({
+        type: 'asset',
+        fileName: 'build-info.json',
+        source: `${JSON.stringify(info, null, 2)}\n`,
+      });
+    },
+  };
+}
+
 export default defineConfig(() => {
   const buildKind = process.env.BUILD_KIND === 'release' ? 'release' : 'preview';
 
   return {
     base: '/china-history-map/',
-    plugins: [react(), previewGate(buildKind)],
+    plugins: [react(), previewGate(buildKind), buildInfo(buildKind)],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

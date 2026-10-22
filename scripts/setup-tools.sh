@@ -9,6 +9,10 @@ PMTILES_VERSION="${PMTILES_VERSION:-1.28.0}"
 TIPPECANOE_COMMIT="${TIPPECANOE_COMMIT:-68ab8dcc229f95b8b25877697d5e8d66783af503}"
 PMTILES_SHA256_X86_64="${PMTILES_SHA256_X86_64:-35c33b3881fabf2669f85455bd38e8102d76acd58802d7f310164e2bab1a5e23}"
 PMTILES_SHA256_ARM64="${PMTILES_SHA256_ARM64:-f21c4d61812ddf0c209ad642dd5d8b9744ca9513fdc7d40c09ef91e92f792840}"
+# Expected major versions for apt-provided tools (Ubuntu 24.04: GDAL 3.8, osmium-tool 1.16;
+# Debian 13: GDAL 3.10, osmium-tool 1.18). --check requires the major to match exactly.
+GDAL_MAJOR="${GDAL_MAJOR:-3}"
+OSMIUM_MAJOR="${OSMIUM_MAJOR:-1}"
 MYSQL2SQLITE_COMMIT="d14d22ad7029cdf4d11825ee3c96922e8fbb0122"
 MYSQL2SQLITE_SHA256="2c8bcdb6bb9f46714dc5dab5177bc84bd939a67331b733a6d3a648b5eb587a70"
 LOCAL_BIN="${HOME}/.local/bin"
@@ -17,6 +21,7 @@ MYSQL2SQLITE_PATH="${TOOLS_DIR}/mysql2sqlite"
 export PATH="${LOCAL_BIN}:${PATH}"
 
 MODE="install"
+WRITE_MANIFEST=0
 SUDO=()
 
 usage() {
@@ -33,8 +38,9 @@ usage() {
     TIPPECANOE_VERSION  default 2.79.0
     PMTILES_VERSION     default 1.28.0
 
---check   打印各工具版本；缺一个则以非 0 退出。
-          Print each tool version; exit 1 if any tool is missing.
+--check   打印各工具版本；缺一个或版本不符（tippecanoe/pmtiles 严格相等，gdal/osmium 主版本）则以非 0 退出。
+--manifest  与 --check 同用：把工具版本写入 data-raw/MANIFEST.json 的 tools 字段。
+          Print each tool version; exit 1 if any tool is missing or has the wrong version.
 --help    显示本帮助 / Show this help.
 EOF
 }
@@ -86,9 +92,12 @@ install_packages() {
 }
 
 install_tippecanoe() {
-  if command -v tippecanoe >/dev/null 2>&1; then
-    echo "tippecanoe: already installed"
+  if tippecanoe_version_ok; then
+    echo "tippecanoe: ${TIPPECANOE_VERSION} already installed"
     return 0
+  fi
+  if command -v tippecanoe >/dev/null 2>&1; then
+    echo "tippecanoe: installed version $(numeric_version tippecanoe) != ${TIPPECANOE_VERSION}; rebuilding pinned version"
   fi
 
   local tmp
@@ -120,9 +129,12 @@ install_tippecanoe() {
 }
 
 install_pmtiles() {
-  if command -v pmtiles >/dev/null 2>&1; then
-    echo "pmtiles: already installed"
+  if pmtiles_version_ok; then
+    echo "pmtiles: ${PMTILES_VERSION} already installed"
     return 0
+  fi
+  if command -v pmtiles >/dev/null 2>&1; then
+    echo "pmtiles: installed version $(numeric_version pmtiles) != ${PMTILES_VERSION}; reinstalling pinned version"
   fi
 
   local machine
@@ -229,6 +241,37 @@ version_of() {
   esac
 }
 
+# Numeric version (x.y.z) reported by a tool, or empty if it cannot be determined.
+numeric_version() {
+  local name="$1"
+  { version_of "${name}" 2>/dev/null || true; } | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1
+}
+
+tippecanoe_version_ok() {
+  command -v tippecanoe >/dev/null 2>&1 && [[ "$(numeric_version tippecanoe)" == "${TIPPECANOE_VERSION}" ]]
+}
+
+pmtiles_version_ok() {
+  command -v pmtiles >/dev/null 2>&1 && [[ "$(numeric_version pmtiles)" == "${PMTILES_VERSION}" ]]
+}
+
+# Prints "ok" or a mismatch description for tools with a pinned (exact) or major-only expectation.
+version_status() {
+  local name="$1" actual
+  actual="$(numeric_version "${name}")"
+  case "${name}" in
+    tippecanoe)
+      [[ "${actual}" == "${TIPPECANOE_VERSION}" ]] && echo ok || echo "expected ${TIPPECANOE_VERSION}, got ${actual:-unknown}" ;;
+    pmtiles)
+      [[ "${actual}" == "${PMTILES_VERSION}" ]] && echo ok || echo "expected ${PMTILES_VERSION}, got ${actual:-unknown}" ;;
+    ogr2ogr)
+      [[ "${actual%%.*}" == "${GDAL_MAJOR}" ]] && echo ok || echo "expected GDAL major ${GDAL_MAJOR}, got ${actual:-unknown}" ;;
+    osmium)
+      [[ "${actual%%.*}" == "${OSMIUM_MAJOR}" ]] && echo ok || echo "expected osmium major ${OSMIUM_MAJOR}, got ${actual:-unknown}" ;;
+    *) echo ok ;;
+  esac
+}
+
 check_mysql2sqlite() {
   if [[ ! -f "${MYSQL2SQLITE_PATH}" ]]; then
     printf 'mysql2sqlite: MISSING\n'
@@ -247,31 +290,69 @@ check_mysql2sqlite() {
 
 check_tools() {
   local tools=(osmium ogr2ogr sqlite3 jq unzip tippecanoe pmtiles awk)
-  local missing=0
-  local name
-  local output
+  local failed=0
+  local name output status
 
   for name in "${tools[@]}"; do
     if command -v "${name}" >/dev/null 2>&1; then
       output="$(version_of "${name}" 2>&1)" || output="unknown"
-      printf '%s: %s\n' "${name}" "${output}"
+      status="$(version_status "${name}")"
+      if [[ "${status}" == "ok" ]]; then
+        printf '%s: %s\n' "${name}" "${output}"
+      else
+        printf '%s: VERSION MISMATCH (%s) — %s\n' "${name}" "${status}" "${output}"
+        failed=1
+      fi
     else
       printf '%s: MISSING\n' "${name}"
-      missing=1
+      failed=1
     fi
   done
 
   if ! check_mysql2sqlite; then
-    missing=1
+    failed=1
   fi
 
-  return "${missing}"
+  if ((failed != 0)); then
+    echo "setup-tools: check failed — 先运行 bash scripts/setup-tools.sh (run bash scripts/setup-tools.sh first)" >&2
+  fi
+  return "${failed}"
+}
+
+# Records tool versions in data-raw/MANIFEST.json under "tools" (round-2 A8).
+write_manifest() {
+  local root manifest tmp
+  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  manifest="${root}/data-raw/MANIFEST.json"
+  mkdir -p "${root}/data-raw"
+  [[ -s "${manifest}" ]] || echo '{}' >"${manifest}"
+  tmp="$(mktemp)"
+  jq --arg osmium "$(numeric_version osmium)" \
+    --arg gdal "$(numeric_version ogr2ogr)" \
+    --arg sqlite3 "$(numeric_version sqlite3)" \
+    --arg jq "$(numeric_version jq)" \
+    --arg tippecanoe "$(numeric_version tippecanoe)" \
+    --arg tippecanoeCommit "${TIPPECANOE_COMMIT}" \
+    --arg pmtiles "$(numeric_version pmtiles)" \
+    --arg mysql2sqlite "${MYSQL2SQLITE_COMMIT}" \
+    --arg mysql2sqliteSha256 "${MYSQL2SQLITE_SHA256}" \
+    '.tools = { osmium: $osmium, gdal: $gdal, sqlite3: $sqlite3, jq: $jq,
+                tippecanoe: $tippecanoe, tippecanoeCommit: $tippecanoeCommit,
+                pmtiles: $pmtiles, mysql2sqlite: $mysql2sqlite,
+                mysql2sqliteSha256: $mysql2sqliteSha256 }' \
+    "${manifest}" >"${tmp}"
+  mv "${tmp}" "${manifest}"
+  echo "setup-tools: wrote tool versions to ${manifest}"
 }
 
 while (($# > 0)); do
   case "$1" in
     --check)
       MODE="check"
+      shift
+      ;;
+    --manifest)
+      WRITE_MANIFEST=1
       shift
       ;;
     --help | -h)
@@ -288,6 +369,9 @@ done
 
 if [[ "${MODE}" == "check" ]]; then
   if check_tools; then
+    if ((WRITE_MANIFEST == 1)); then
+      write_manifest
+    fi
     exit 0
   fi
   exit 1

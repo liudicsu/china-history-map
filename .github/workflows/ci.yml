@@ -36,7 +36,17 @@ jobs:
         run: npm ci
 
       - name: Verify Node satisfies package.json engines
-        run: node -e "const s=require('semver'),r=require('./package.json').engines.node; if(!s.satisfies(process.versions.node,r)){console.error('Node '+process.version+' does not satisfy engines '+r);process.exit(1)} console.log('Node '+process.version+' satisfies '+r)"
+        run: npx --yes semver -r "$(node -p "require('./package.json').engines.node")" "$(node -v)"
+
+      # Pinned-revid Wikisource texts for quotes.ts (no restore-keys: exact inputs only).
+      - name: Cache Wikisource texts
+        uses: actions/cache@v4
+        with:
+          path: data-raw/wikisource
+          key: wikisource-${{ hashFiles('data-src/wikisource-books.yaml', 'scripts/fetch/**') }}
+
+      - name: Fetch Wikisource texts
+        run: npm run data:fetch -- --only=wikisource
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit

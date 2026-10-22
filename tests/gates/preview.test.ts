@@ -22,10 +22,18 @@ function build(outDir: string, buildKind?: string) {
   });
 }
 
+interface BuildInfo {
+  node: string;
+  commit: string;
+  buildKind: string;
+}
+
 describe('@m0 preview build gate', () => {
   let tmpRoot = '';
   let previewHtml = '';
   let releaseHtml = '';
+  let previewInfo: BuildInfo | undefined;
+  let releaseInfo: BuildInfo | undefined;
 
   beforeAll(() => {
     tmpRoot = mkdtempSync(join(tmpdir(), 'china-history-map-preview-'));
@@ -36,6 +44,8 @@ describe('@m0 preview build gate', () => {
     build(releaseDir, 'release');
 
     previewHtml = readFileSync(join(previewDir, 'index.html'), 'utf8');
+    previewInfo = JSON.parse(readFileSync(join(previewDir, 'build-info.json'), 'utf8')) as BuildInfo;
+    releaseInfo = JSON.parse(readFileSync(join(releaseDir, 'build-info.json'), 'utf8')) as BuildInfo;
     releaseHtml = readFileSync(join(releaseDir, 'index.html'), 'utf8');
   }, BUILD_TIMEOUT * 2);
 
@@ -61,5 +71,13 @@ describe('@m0 preview build gate', () => {
     const meta = '<meta name="ai-generated" content="true" />';
     expect(previewHtml).toContain(meta);
     expect(releaseHtml).toContain(meta);
+  });
+
+  it('@m0 both builds write dist/build-info.json with node, commit and buildKind', () => {
+    expect(previewInfo?.node).toBe(process.version);
+    expect(releaseInfo?.node).toBe(process.version);
+    expect(previewInfo?.commit).toMatch(/^([0-9a-f]{40}|unknown)$/);
+    expect(previewInfo?.buildKind).toBe('preview');
+    expect(releaseInfo?.buildKind).toBe('release');
   });
 });

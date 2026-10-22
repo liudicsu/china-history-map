@@ -46,7 +46,17 @@ describe('@m0 repository checks', () => {
       console.error(result.stderr);
     }
 
-    expect(result.status).toBe(0);
+    expect(
+      result.status,
+      `setup-tools.sh --check failed — 先运行 bash scripts/setup-tools.sh\n${result.stdout}\n${result.stderr}`,
+    ).toBe(0);
     expect(result.stdout).toContain('tippecanoe');
+  }, 180_000);
+
+  it('@m0 setup-tools check fails on a pinned-version mismatch and tells you to run setup-tools.sh', () => {
+    const result = run('TIPPECANOE_VERSION=0.0.0 bash scripts/setup-tools.sh --check', 180_000);
+    expect(result.status).not.toBe(0);
+    expect(result.stdout).toContain('VERSION MISMATCH');
+    expect(result.stderr).toContain('先运行 bash scripts/setup-tools.sh');
   }, 180_000);
 });
