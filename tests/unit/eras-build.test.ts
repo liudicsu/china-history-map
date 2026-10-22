@@ -250,6 +250,12 @@ describe('DDBC era build helpers', () => {
         reason: 'test',
         sources: [],
         target: { monthId: 7 },
+        was: {
+          firstDay: '0100-01-01',
+          lastDay: '0100-01-29',
+          startFrom: 1,
+          yearNo: 1,
+        },
         set: {
           firstDay: '0100-02-01',
           lastDay: '0100-02-29',
@@ -260,12 +266,204 @@ describe('DDBC era build helpers', () => {
     ];
     const result = applyMonthOverrides(rows, overrides);
     expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
     expect(result.rows[0]).toMatchObject({
       first: dateToJdn(100, 2, 1),
       last: dateToJdn(100, 2, 29),
       startFrom: 3,
       year: 2,
     });
+  });
+
+  it('@m1 applies a patch-month whose was matches the DDBC original', () => {
+    const rows = [
+      row({
+        monthId: 7,
+        year: 1,
+        month: 1,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-was-match',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        was: { firstDay: '0100-01-01', lastDay: '0100-01-29', startFrom: 1 },
+        set: { firstDay: '0100-02-01', lastDay: '0100-02-28', startFrom: 2 },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(result.rows[0]).toMatchObject({
+      first: dateToJdn(100, 2, 1),
+      last: dateToJdn(100, 2, 28),
+      startFrom: 2,
+    });
+  });
+
+  it('@m1 skips a patch-month whose was firstDay mismatches DDBC', () => {
+    const rows = [
+      row({
+        monthId: 7,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-was-first-mismatch',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        was: { firstDay: '0100-01-02' },
+        set: { firstDay: '0100-02-01' },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(
+      /patch-month firstDay 的 was（0100-01-02）与 DDBC 原值（0100-01-01）不符/,
+    );
+    expect(result.rows[0]).toMatchObject({ first: dateToJdn(100, 1, 1) });
+  });
+
+  it('@m1 skips a patch-month whose was lastDay mismatches DDBC', () => {
+    const rows = [
+      row({
+        monthId: 7,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-was-last-mismatch',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        was: { lastDay: '0100-01-30' },
+        set: { lastDay: '0100-02-28' },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(
+      /patch-month lastDay 的 was（0100-01-30）与 DDBC 原值（0100-01-29）不符/,
+    );
+    expect(result.rows[0]).toMatchObject({ last: dateToJdn(100, 1, 29) });
+  });
+
+  it('@m1 skips a patch-month whose was startFrom mismatches DDBC', () => {
+    const rows = [row({ monthId: 7, startFrom: 1 })];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-was-startfrom-mismatch',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        was: { startFrom: 2 },
+        set: { startFrom: 3 },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(
+      /patch-month startFrom 的 was（2）与 DDBC 原值（1）不符/,
+    );
+    expect(result.rows[0]).toMatchObject({ startFrom: 1 });
+  });
+
+  it('@m1 skips a patch-month whose was yearNo mismatches DDBC', () => {
+    const rows = [row({ monthId: 7, year: 1 })];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-was-yearno-mismatch',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        was: { yearNo: 2 },
+        set: { yearNo: 3 },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(
+      /patch-month yearNo 的 was（2）与 DDBC 原值（1）不符/,
+    );
+    expect(result.rows[0]).toMatchObject({ year: 1 });
+  });
+
+  it('@m1 skips a patch-month whose was is missing at apply time', () => {
+    const overrides = [
+      {
+        id: 'patch-was-missing-apply',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        set: { startFrom: 2 },
+      },
+    ] as unknown as EraOverride[];
+    const result = applyMonthOverrides([row({ monthId: 7, startFrom: 1 })], overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.issues[0]?.message).toMatch(/patch-month 缺少 was（DDBC 原值）/);
+    expect(result.applied).toBe(0);
+    expect(result.rows[0]).toMatchObject({ startFrom: 1 });
+  });
+
+  it('@m1 skips a patch-month whose was date is invalid at apply time', () => {
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-was-invalid-apply',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        was: { firstDay: '0100-00-01' },
+        set: { firstDay: '0100-01-02' },
+      },
+    ];
+    const result = applyMonthOverrides([row({ monthId: 7 })], overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.issues[0]?.message).toMatch(/patch-month was firstDay 不是有效日期：0100-00-01/);
+    expect(result.applied).toBe(0);
+    expect(result.rows[0]).toMatchObject({ first: dateToJdn(100, 1, 1) });
+  });
+
+  it('@m1 skips a patch-month whose was key set differs from set at apply time', () => {
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-was-keyset-mismatch-apply',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 7 },
+        was: { firstDay: '0100-01-01' },
+        set: { lastDay: '0100-01-28' },
+      },
+    ];
+    const result = applyMonthOverrides([row({ monthId: 7 })], overrides);
+    expect(result.applied).toBe(0);
+    expect(result.rows[0]).toMatchObject({
+      first: dateToJdn(100, 1, 1),
+      last: dateToJdn(100, 1, 29),
+    });
+    const text = result.issues.map((issue) => issue.message).join('\n');
+    expect(text).toMatch(/patch-month was 缺少字段：lastDay/);
+    expect(text).toMatch(/patch-month was 有多余字段：firstDay/);
   });
 
   it('@m1 reports a patch-month with an unknown monthId', () => {
@@ -276,6 +474,7 @@ describe('DDBC era build helpers', () => {
         reason: 'test',
         sources: [],
         target: { monthId: 999 },
+        was: { startFrom: 1 },
         set: { startFrom: 2 },
       },
     ];
@@ -335,6 +534,7 @@ describe('DDBC era build helpers', () => {
         reason: 'test',
         sources: [],
         target: { monthId: 1 },
+        was: { yearNo: 1 },
         set: { yearNo: 2 },
       },
       {
@@ -439,6 +639,7 @@ describe('DDBC era build helpers', () => {
         reason: 'test',
         sources: [],
         target: { monthId: 1 },
+        was: { firstDay: '0100-01-01' },
         set: { firstDay: '0100-03-01' },
       },
     ];

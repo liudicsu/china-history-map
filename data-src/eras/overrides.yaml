@@ -3,6 +3,8 @@
 # 日期依据为陈垣《二十史朔闰表》勵耘書屋本（Commons SSID-12410173，记 sha1 与页码）；
 # DDBC 只作比对，CBDB 不得复制。条目格式与校验规则见 scripts/build/eras-overrides.ts
 # （op: patch-era / drop-months / add-era / patch-month / renumber-year / add-months / name-era）。
+# patch-month 必须带 was 字段，登记被修正的 DDBC 原值：键与 set 完全一致（缺一多一均为错误），值必须与 set 不同；
+# 应用时逐一与 DDBC 目标行的现值核对（firstDay/lastDay 按儒略日比较），不符即报错并跳过该条目。
 # 新增纪年 id 一律为 era:local-<slug>，发布后永不更改。
 #
 # 1912 年后（丁组）条目可引用国内权威网页出处，形如：

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Confidence } from '../../schema/types';
-import { dateToJdn, jdnToDate } from '../../src/lib/era/calendar';
+import { dateToJdn, formatJdn, jdnToDate } from '../../src/lib/era/calendar';
 import type { EraNameRecord, EraRegime, EraRuler } from '../../src/lib/era';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
@@ -26,6 +26,7 @@ export const CHEN_YUAN_SHUORUN = {
 const CHEN_YUAN_LOCATOR = /SSID-12410173|勵耘書屋本|励耘书屋本|朔閏表|朔闰表/u;
 const BIBLIOGRAPHY_PATH = 'data-src/bibliography.yaml';
 const CONFIDENCE = new Set<Confidence>(['high', 'medium', 'low', 'none']);
+const PATCH_MONTH_KEYS = ['firstDay', 'lastDay', 'startFrom', 'yearNo'] as const;
 
 export interface EraOverrideSource {
   id: string;
@@ -99,6 +100,12 @@ export interface AddEraOverride extends OverrideBase {
 export interface PatchMonthOverride extends OverrideBase {
   op: 'patch-month';
   target: { monthId: number };
+  was: {
+    firstDay?: string;
+    lastDay?: string;
+    startFrom?: number;
+    yearNo?: number;
+  };
   set: {
     firstDay?: string;
     lastDay?: string;
@@ -522,6 +529,53 @@ export function validateEraOverridesData(
           issues.push(issue(file, index, id, 'patch-month 结果 first 晚于 last'));
         }
       }
+      const was = raw.was;
+      if (!isRecord(was)) {
+        issues.push(issue(file, index, id, 'patch-month 缺少 was（DDBC 原值）'));
+      }
+      if (isRecord(set) && isRecord(was)) {
+        const setKeys = Object.keys(set);
+        const wasKeys = Object.keys(was);
+        for (const key of setKeys) {
+          if (!wasKeys.includes(key)) {
+            issues.push(issue(file, index, id, `patch-month was 缺少字段：${key}`));
+          }
+        }
+        for (const key of wasKeys) {
+          if (!setKeys.includes(key)) {
+            issues.push(issue(file, index, id, `patch-month was 有多余字段：${key}`));
+          }
+        }
+        for (const key of PATCH_MONTH_KEYS) {
+          const wasValue = was[key];
+          if (wasValue === undefined) continue;
+          if (key === 'firstDay' || key === 'lastDay') {
+            if (!isDateText(wasValue) || !parseCalendarDate(wasValue)) {
+              issues.push(issue(file, index, id, `patch-month was ${key} 不是有效日期`));
+            }
+          } else if (key === 'startFrom') {
+            if (!integer(wasValue) || wasValue < 1) {
+              issues.push(issue(file, index, id, 'patch-month was startFrom 必须是 ≥1 的整数'));
+            }
+          } else {
+            if (!integer(wasValue) || wasValue === 0) {
+              issues.push(issue(file, index, id, 'patch-month was yearNo 必须是非零整数'));
+            }
+          }
+          if (set[key] === undefined) continue;
+          if (key === 'firstDay' || key === 'lastDay') {
+            const wasDate = isDateText(wasValue) ? parseCalendarDate(wasValue) : null;
+            const setDate = isDateText(set[key]) ? parseCalendarDate(set[key]) : null;
+            if (wasDate && setDate && wasDate.jdn === setDate.jdn) {
+              issues.push(
+                issue(file, index, id, `patch-month ${key} 的 was 与 set 相同，覆写无效`),
+              );
+            }
+          } else if (wasValue === set[key]) {
+            issues.push(issue(file, index, id, `patch-month ${key} 的 was 与 set 相同，覆写无效`));
+          }
+        }
+      }
       overrides.push(raw as unknown as PatchMonthOverride);
       return;
     }
@@ -824,6 +878,75 @@ export function applyMonthOverrides(
     }
 
     const row = current[rowIndex]!;
+    const wasRecord: unknown = override.was;
+    if (!isRecord(wasRecord)) {
+      issues.push(issue(file, index, override.id, 'patch-month 缺少 was（DDBC 原值）'));
+      return;
+    }
+    const setRecord: unknown = override.set;
+    if (!isRecord(setRecord)) {
+      issues.push(issue(file, index, override.id, 'patch-month 缺少 set（待覆写字段）'));
+      return;
+    }
+    const wasKeyList = Object.keys(wasRecord);
+    const setKeyList = Object.keys(setRecord);
+    const missingKeys = setKeyList.filter((key) => !wasKeyList.includes(key));
+    const extraKeys = wasKeyList.filter((key) => !setKeyList.includes(key));
+    if (missingKeys.length > 0 || extraKeys.length > 0) {
+      for (const key of missingKeys) {
+        issues.push(issue(file, index, override.id, `patch-month was 缺少字段：${key}`));
+      }
+      for (const key of extraKeys) {
+        issues.push(issue(file, index, override.id, `patch-month was 有多余字段：${key}`));
+      }
+      return;
+    }
+    let wasMismatched = false;
+    for (const key of PATCH_MONTH_KEYS) {
+      const wasValue = wasRecord[key];
+      if (wasValue === undefined) continue;
+      if (key === 'firstDay' || key === 'lastDay') {
+        const wasDate = typeof wasValue === 'string' ? parseCalendarDate(wasValue) : null;
+        if (!wasDate) {
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `patch-month was ${key} 不是有效日期：${String(wasValue)}`,
+            ),
+          );
+          return;
+        }
+        const actual = key === 'firstDay' ? row.first : row.last;
+        if (wasDate.jdn !== actual) {
+          wasMismatched = true;
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `patch-month ${key} 的 was（${String(wasValue)}）与 DDBC 原值（${formatJdn(actual)}）不符`,
+            ),
+          );
+        }
+      } else {
+        const actual = key === 'startFrom' ? row.startFrom : row.year;
+        if (wasValue !== actual) {
+          wasMismatched = true;
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `patch-month ${key} 的 was（${String(wasValue)}）与 DDBC 原值（${String(actual)}）不符`,
+            ),
+          );
+        }
+      }
+    }
+    if (wasMismatched) return;
+
     const first =
       override.set.firstDay !== undefined ? parseCalendarDate(override.set.firstDay) : null;
     const last =

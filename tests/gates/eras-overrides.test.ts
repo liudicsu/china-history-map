@@ -23,9 +23,12 @@ function validateBad(name: string) {
 }
 
 describe('@m1 eras overrides', () => {
-  it('@m1 ships a valid overrides file with data', () => {
+  it('@m1 ships an overrides file with data, pending only the was backfill from DDBC', () => {
     const result = loadEraOverrides(repo, bibliographyIds);
-    expect(result.issues).toEqual([]);
+    const pending = result.issues.filter(
+      (item) => !/patch-month 缺少 was（DDBC 原值）/.test(item.message),
+    );
+    expect(pending).toEqual([]);
     expect(result.overrides.length).toBeGreaterThan(0);
   });
 
@@ -166,6 +169,84 @@ describe('@m1 eras overrides', () => {
 
   it('@m1 rejects patch-month with an invalid date', () => {
     expect(messages('patch-month-bad-date.yaml')).toMatch(/patch-month firstDay 不是有效日期/);
+  });
+
+  it('@m1 rejects patch-month without was', () => {
+    expect(messages('patch-month-missing-was.yaml')).toMatch(/patch-month 缺少 was/);
+  });
+
+  it('@m1 rejects patch-month whose was key set differs from set', () => {
+    const text = messages('patch-month-was-key-mismatch.yaml');
+    expect(text).toMatch(/patch-month was 缺少字段：lastDay/);
+    expect(text).toMatch(/patch-month was 有多余字段：startFrom/);
+  });
+
+  it('@m1 rejects patch-month whose was equals set', () => {
+    expect(messages('patch-month-was-same-as-set.yaml')).toMatch(
+      /patch-month firstDay 的 was 与 set 相同，覆写无效/,
+    );
+    expect(messages('patch-month-was-same-as-set.yaml')).toMatch(
+      /patch-month startFrom 的 was 与 set 相同，覆写无效/,
+    );
+  });
+
+  it('@m1 rejects patch-month with an invalid was date', () => {
+    expect(messages('patch-month-was-bad-date.yaml')).toMatch(
+      /patch-month was firstDay 不是有效日期/,
+    );
+  });
+
+  it('@m1 rejects patch-month whose was only emits the bad-date error', () => {
+    const text = messages('patch-month-was-bad-date.yaml');
+    expect(text).toMatch(/patch-month was firstDay 不是有效日期/);
+    expect(text).not.toMatch(/was 与 set 相同/);
+    expect(text).not.toMatch(/缺少字段|多余字段/);
+  });
+
+  it('@m1 rejects patch-month whose was is not an object (array or string)', () => {
+    expect(messages('patch-month-was-array.yaml')).toMatch(/patch-month 缺少 was（DDBC 原值）/);
+    expect(messages('patch-month-was-string.yaml')).toMatch(/patch-month 缺少 was（DDBC 原值）/);
+  });
+
+  it('@m1 rejects patch-month whose was date equals set by JDN but not spelling', () => {
+    const result = validateEraOverridesData(
+      {
+        version: 1,
+        overrides: [
+          {
+            id: 'patch-month-was-same-jdn',
+            op: 'patch-month',
+            reason: '合成测试：was 与 set 同日异写',
+            sources: [
+              {
+                id: 'zizhi-tongjian',
+                locator: '合成测试卷',
+                textBasis: 'wikisource@7908334',
+              },
+            ],
+            target: { monthId: 1 },
+            was: { firstDay: '1-01-01' },
+            set: { firstDay: '0001-01-01' },
+          },
+        ],
+      },
+      bibliographyIds,
+    );
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /patch-month firstDay 的 was 与 set 相同，覆写无效/,
+    );
+  });
+
+  it('@m1 rejects patch-month whose was startFrom is 0 or negative', () => {
+    const text = messages('patch-month-was-startfrom-bounds.yaml');
+    expect(text).toMatch(/patch-month was startFrom 必须是 ≥1 的整数/);
+    expect(text.match(/was startFrom 必须是 ≥1 的整数/g)).toHaveLength(2);
+  });
+
+  it('@m1 rejects patch-month whose was yearNo is 0', () => {
+    expect(messages('patch-month-was-yearno-zero.yaml')).toMatch(
+      /patch-month was yearNo 必须是非零整数/,
+    );
   });
 
   it('@m1 rejects renumber-year with year zero', () => {
