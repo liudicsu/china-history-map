@@ -124,7 +124,10 @@ jobs:
       - name: Build data
         run: npm run data:build
 
+      # Make the DDBC repo-state gate fail (not skip) if data-raw/ddbc/time.sqlite is missing.
       - name: Accept M1 (Vitest only, no browsers)
+        env:
+          REQUIRE_DDBC_SQLITE: '1'
         run: npm run accept:m1:vitest
 
       - name: Upload built data

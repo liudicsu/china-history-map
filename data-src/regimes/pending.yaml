@@ -1,0 +1,7 @@
+# DDBC t_dynasty 中与 MVP_RANGE 相交、但暂缓到后续 PR 收录的政权，须写明理由与计划 PR（DATA §4.1 ①）。
+# 每条字段：ddbcDynastyId（字符串或数字）、reason、plannedPr。以下仅为格式示例（'0000' 并非真实 DDBC id）：
+# - ddbcDynastyId: '0000'
+#   reason: 夹具暂缓理由
+#   plannedPr: PR9
+# 本表必须在 accept:m1 / 任何 Pages 构建前清空（release 与 preview 构建遇到非空 pending.yaml 会报错）。
+[]

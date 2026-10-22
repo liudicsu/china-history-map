@@ -1,0 +1,6 @@
+# DDBC t_dynasty 中与 MVP_RANGE 相交、但本表有意不收录的政权，须写明理由（DATA §4.1 ①）。
+# 每条字段：ddbcDynastyId（字符串）、name、reason。以下仅为格式示例（'0000' 并非真实 DDBC id）：
+# - ddbcDynastyId: '0000'
+#   name: 夹具名
+#   reason: 夹具理由
+[]
