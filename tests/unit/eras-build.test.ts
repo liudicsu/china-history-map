@@ -750,7 +750,7 @@ describe('DDBC era build helpers', () => {
         target: { ddbcEraId: 5 },
         months: [
           {
-            yearNo: 2,
+            yearNo: 3,
             month: 3,
             monthNameTrad: '三',
             firstDay: '0100-03-01',
@@ -763,6 +763,250 @@ describe('DDBC era build helpers', () => {
     expect(result.rows).toHaveLength(1);
     expect(result.applied).toBe(0);
     expect(result.issues[0]?.message).toMatch(/需该年已有行以取年干支/);
+  });
+
+  it('@m1 opens the next year of an era with the following ganzhi', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        year: 12,
+        month: 12,
+        ganzhi: '乙丑',
+        first: dateToJdn(100, 12, 1),
+        last: dateToJdn(100, 12, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-open-year',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 13,
+            month: 1,
+            monthNameTrad: '正',
+            firstDay: '0101-01-01',
+            lastDay: '0101-01-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.rows).toHaveLength(2);
+    expect(result.rows[1]).toMatchObject({ eraId: 5, year: 13, month: 1, ganzhi: '丙寅' });
+  });
+
+  it('@m1 wraps the ganzhi after 癸亥 to 甲子 when opening a year', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        year: 12,
+        month: 12,
+        ganzhi: '癸亥',
+        first: dateToJdn(100, 12, 1),
+        last: dateToJdn(100, 12, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-wrap-ganzhi',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 13,
+            month: 1,
+            monthNameTrad: '正',
+            firstDay: '0101-01-01',
+            lastDay: '0101-01-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.rows[1]?.ganzhi).toBe('甲子');
+  });
+
+  it('@m1 rejects opening a year when the previous ganzhi is malformed', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        year: 12,
+        month: 12,
+        ganzhi: '乙寅',
+        first: dateToJdn(100, 12, 1),
+        last: dateToJdn(100, 12, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-bad-previous-ganzhi',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 13,
+            month: 1,
+            monthNameTrad: '正',
+            firstDay: '0101-01-01',
+            lastDay: '0101-01-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.rows).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(/add-months 上一年年干支无法顺推：5\/12（乙寅）/);
+  });
+
+  it('@m1 rejects opening a year when the previous rows disagree on ganzhi', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        year: 12,
+        month: 11,
+        ganzhi: '乙丑',
+        first: dateToJdn(100, 11, 1),
+        last: dateToJdn(100, 11, 29),
+      }),
+      row({
+        monthId: 2,
+        eraId: 5,
+        year: 12,
+        month: 12,
+        ganzhi: '丙寅',
+        first: dateToJdn(100, 12, 1),
+        last: dateToJdn(100, 12, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-inconsistent-previous-ganzhi',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 13,
+            month: 1,
+            monthNameTrad: '正',
+            firstDay: '0101-01-01',
+            lastDay: '0101-01-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.rows).toHaveLength(2);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(
+      /add-months 上一年各行年干支不一致：5\/12（乙丑、丙寅）/,
+    );
+  });
+
+  it('@m1 rejects a new year month that does not start after the previous year', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        year: 12,
+        month: 12,
+        ganzhi: '乙丑',
+        first: dateToJdn(100, 12, 1),
+        last: dateToJdn(100, 12, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-too-early',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 13,
+            month: 1,
+            monthNameTrad: '正',
+            firstDay: '0100-12-29',
+            lastDay: '0101-01-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.rows).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(/add-months 新开年份 5\/13 的月份须在上一年末月之后/);
+  });
+
+  it('@m1 adds multiple new-year months mixed with an existing year', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        year: 12,
+        month: 1,
+        ganzhi: '乙丑',
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-mixed-years',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 12,
+            month: 2,
+            monthNameTrad: '二',
+            firstDay: '0100-02-01',
+            lastDay: '0100-02-29',
+          },
+          {
+            yearNo: 13,
+            month: 1,
+            monthNameTrad: '正',
+            firstDay: '0101-01-01',
+            lastDay: '0101-01-29',
+          },
+          {
+            yearNo: 13,
+            month: 2,
+            monthNameTrad: '二',
+            firstDay: '0101-02-01',
+            lastDay: '0101-02-28',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.rows.map((item) => [item.year, item.month, item.ganzhi])).toEqual([
+      [12, 1, '乙丑'],
+      [12, 2, '乙丑'],
+      [13, 1, '丙寅'],
+      [13, 2, '丙寅'],
+    ]);
   });
 
   it('@m1 keeps a name-skipped era row in the months output', () => {
