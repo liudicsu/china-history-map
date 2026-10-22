@@ -1,0 +1,15 @@
+version: 1
+overrides:
+  - id: add-months-bad-month
+    op: add-months
+    reason: 合成测试：月份 13 非法
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
+    target:
+      ddbcEraId: 1
+    months:
+      - yearNo: 1
+        month: 13
+        monthNameTrad: 十三
+        firstDay: '0001-01-01'
+        lastDay: '0001-01-29'

@@ -8,6 +8,8 @@ import {
   CHEN_YUAN_SHUORUN,
   loadBibliographyIds,
   loadEraOverrides,
+  validateEraNameOverrides,
+  validateEraOverridesData,
   validateEraOverridesFile,
 } from '../../scripts/build/eras-overrides';
 
@@ -33,7 +35,7 @@ describe('@m1 eras overrides', () => {
       repo,
     );
     expect(result.issues).toEqual([]);
-    expect(result.overrides).toHaveLength(4);
+    expect(result.overrides).toHaveLength(8);
     expect([...result.sourceIds]).toContain('zizhi-tongjian');
   });
 
@@ -150,6 +152,88 @@ describe('@m1 eras overrides', () => {
   it('@m1 rejects pageVerified:false without textBasis', () => {
     expect(messages('page-unverified-no-text-basis.yaml')).toMatch(
       /pageVerified:false 的出处必须带 textBasis/,
+    );
+  });
+
+  it('@m1 rejects patch-month with an empty set', () => {
+    expect(messages('patch-month-empty-set.yaml')).toMatch(/patch-month 的 set 至少需要一个字段/);
+  });
+
+  it('@m1 rejects patch-month with an invalid date', () => {
+    expect(messages('patch-month-bad-date.yaml')).toMatch(/patch-month firstDay 不是有效日期/);
+  });
+
+  it('@m1 rejects renumber-year with year zero', () => {
+    expect(messages('renumber-year-zero.yaml')).toMatch(/set\.yearNo 必须是非零整数/);
+  });
+
+  it('@m1 rejects add-months without months', () => {
+    expect(messages('add-months-empty.yaml')).toMatch(/add-months 至少需要一个 months 条目/);
+  });
+
+  it('@m1 rejects add-months with month 13', () => {
+    expect(messages('add-months-bad-month.yaml')).toMatch(/months\[0\]\.month 非法/);
+  });
+
+  it('@m1 rejects name-era with an empty set', () => {
+    expect(messages('name-era-empty-set.yaml')).toMatch(/name-era 的 set 至少需要一个字段/);
+  });
+
+  it('@m1 rejects add-months with more than 999 months', () => {
+    const months = Array.from({ length: 1000 }, () => ({
+      yearNo: 1,
+      month: 1,
+      monthNameTrad: '正',
+      firstDay: '0001-01-01',
+      lastDay: '0001-01-29',
+    }));
+    const result = validateEraOverridesData(
+      {
+        version: 1,
+        overrides: [
+          {
+            id: 'add-months-too-many',
+            op: 'add-months',
+            reason: '合成测试',
+            sources: [
+              {
+                id: 'zizhi-tongjian',
+                locator: '合成测试卷第八页',
+                textBasis: 'wikisource@7908334',
+              },
+            ],
+            target: { ddbcEraId: 999999 },
+            months,
+          },
+        ],
+      },
+      bibliographyIds,
+    );
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(/最多 999 个月/);
+  });
+
+  it('@m1 rejects name-era when DDBC already names the era', () => {
+    const issues = validateEraNameOverrides(
+      [
+        {
+          id: 'name-era-existing',
+          op: 'name-era',
+          reason: 'test',
+          sources: [],
+          target: { ddbcEraId: 7 },
+          set: { name: '新名' },
+        },
+      ],
+      new Map([[7, { emperor_id: 3 }]]),
+      new Map([[7, '旧名']]),
+      new Map([[3, '旧帝']]),
+    );
+    expect(issues.map((issue) => issue.message).join('\n')).toMatch(/DDBC 已有，请改用 patch-era/);
+  });
+
+  it('@m1 rejects a gregorian add-era with leap flags', () => {
+    expect(messages('add-era-gregorian-leap.yaml')).toMatch(
+      /gregorian 年不能有 firstLeap\/lastLeap/,
     );
   });
 

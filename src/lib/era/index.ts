@@ -89,6 +89,87 @@ function eraSourceId(eraId: string): string {
   return 'ddbc-time';
 }
 
+function monthsStart(months: string): string {
+  const index = months.indexOf('–');
+  return index === -1 ? months : months.slice(0, index);
+}
+
+function monthsEnd(months: string): string {
+  const index = months.lastIndexOf('–');
+  return index === -1 ? months : months.slice(index + 1);
+}
+
+interface MergedRange {
+  startJdn: number;
+  endJdn: number;
+  firstMonths?: string;
+  lastMonths?: string;
+  sources: number;
+}
+
+function mergeEntries(
+  entries: { eraYear: EraYear; entry: YearLabel['entries'][number] }[],
+): YearLabel['entries'] {
+  const merged: YearLabel['entries'] = [];
+  const positions = new Map<string, number>();
+  const rulers = new Map<number, string[]>();
+  const ranges = new Map<number, MergedRange>();
+
+  for (const { eraYear, entry } of entries) {
+    const key = `${entry.regimeId}\u0000${entry.label}`;
+    const existing = positions.get(key);
+    if (existing === undefined) {
+      const position = merged.length;
+      positions.set(key, position);
+      merged.push({ ...entry });
+      rulers.set(position, entry.ruler ? [entry.ruler] : []);
+      ranges.set(position, {
+        startJdn: eraYear.startJdn,
+        endJdn: eraYear.endJdn,
+        firstMonths: entry.months,
+        lastMonths: entry.months,
+        sources: 1,
+      });
+      continue;
+    }
+
+    const target = merged[existing]!;
+    const range = ranges.get(existing)!;
+    range.sources += 1;
+    range.startJdn = Math.min(range.startJdn, eraYear.startJdn);
+    range.endJdn = Math.max(range.endJdn, eraYear.endJdn);
+    range.lastMonths = entry.months;
+    if (entry.ruler) {
+      const list = rulers.get(existing) ?? [];
+      list.push(entry.ruler);
+      rulers.set(existing, list);
+    }
+    target.primary = target.primary || entry.primary;
+  }
+
+  for (let position = 0; position < merged.length; position += 1) {
+    const entry = merged[position]!;
+    const range = ranges.get(position)!;
+    if (range.sources < 2) continue;
+
+    const names = unique(rulers.get(position) ?? []);
+    if (names.length > 0) entry.ruler = names.join('、');
+    else delete entry.ruler;
+
+    entry.startDate = formatJdn(range.startJdn);
+    entry.endDate = formatJdn(range.endJdn);
+    if (range.firstMonths !== undefined && range.lastMonths !== undefined) {
+      const months = `${monthsStart(range.firstMonths)}–${monthsEnd(range.lastMonths)}`;
+      if (months === '正月–十二月') delete entry.months;
+      else entry.months = months;
+    } else {
+      delete entry.months;
+    }
+  }
+
+  return merged;
+}
+
 export function createEraIndex(data: ErasData): EraIndex {
   const eras = new Map<string, EraSpan>();
   const regimes = new Map<string, EraRegime>();
@@ -209,14 +290,23 @@ export function createEraIndex(data: ErasData): EraIndex {
     const firstEra = first ? eras.get(first.eraId) : undefined;
     const primaryRegimeId = firstEra?.regimeId;
 
+    const entries = candidates
+      .map((eraYear) => ({ eraYear, entry: entryFor(eraYear, primaryRegimeId) }))
+      .filter(
+        (
+          item,
+        ): item is {
+          eraYear: EraYear;
+          entry: NonNullable<ReturnType<typeof entryFor>>;
+        } => item.entry !== null,
+      );
+
     return {
       y: year,
       yLabel: formatYear(year),
       ganzhi: ganzhi(year),
       approx: year < -841,
-      entries: candidates
-        .map((eraYear) => entryFor(eraYear, primaryRegimeId))
-        .filter((entry): entry is NonNullable<typeof entry> => entry !== null),
+      entries: mergeEntries(entries),
     };
   }
 
