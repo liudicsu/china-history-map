@@ -11,6 +11,7 @@ import {
   checkTerritory,
   geometryKey,
   territoryCoverageLevel,
+  territoryStrictForBuild,
   validateTerritory,
   yearRuns,
   type TerritoryInput,
@@ -333,9 +334,11 @@ describe('@m1 territory gate', () => {
   }
 
   it('@m1 CLI exits 1 and prints ERROR on a bad fixture root', () => {
+    const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: badRoot('piece-outside-life') };
+    delete env.BUILD_KIND;
     const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
       cwd: repo,
-      env: { ...process.env, VALIDATE_ROOT: badRoot('piece-outside-life') },
+      env,
       encoding: 'utf8',
       maxBuffer: 32 * 1024 * 1024,
     });
@@ -346,15 +349,129 @@ describe('@m1 territory gate', () => {
   });
 
   it('@m1 CLI exits 0 on a good fixture root', () => {
+    const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: goodRoot };
+    delete env.BUILD_KIND;
     const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
       cwd: repo,
-      env: { ...process.env, VALIDATE_ROOT: goodRoot },
+      env,
       encoding: 'utf8',
       maxBuffer: 32 * 1024 * 1024,
     });
     const output = `${result.stdout}${result.stderr}`;
     expect(result.status, output).toBe(0);
     expect(output).toContain('territory: 0 error(s), 0 warning(s)');
+  });
+});
+
+const makeRoot = (regime?: Record<string, unknown>, missing?: unknown[]): string => {
+  const root = mkdtempSync(join(tmpdir(), 'china-history-map-territory-build-'));
+  mkdirSync(join(root, 'data-src', 'regimes'), { recursive: true });
+  if (regime) {
+    writeFileSync(join(root, 'data-src', 'regimes', 'regimes.yaml'), stringify([regime]), 'utf8');
+  }
+  if (missing) {
+    mkdirSync(join(root, 'data-src', 'regimes', 'territory'), { recursive: true });
+    writeFileSync(
+      join(root, 'data-src', 'regimes', 'territory', 'missing.yaml'),
+      stringify(missing),
+      'utf8',
+    );
+  }
+  return root;
+};
+
+const runCli = (root: string, buildKind?: string) => {
+  const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: root };
+  delete env.BUILD_KIND;
+  if (buildKind !== undefined) env.BUILD_KIND = buildKind;
+  const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
+    cwd: repo,
+    env,
+    encoding: 'utf8',
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  return { result, output: `${result.stdout}${result.stderr}` };
+};
+
+const tempRegime = { id: 'regime:temp', type: 'regime', name: '临时', start: 907, end: 923 };
+
+describe('@m1 territory gate: release/preview builds force strictCoverage', () => {
+  it('@m1 release/preview fail on one regime with an empty territory layer', () => {
+    const root = makeRoot(tempRegime);
+    try {
+      for (const buildKind of ['release', 'preview']) {
+        const { result, output } = runCli(root, buildKind);
+        expect(result.status, output).toBe(1);
+        expect(output).toContain(`BUILD_KIND=${buildKind} 构建要求疆域层非空`);
+        expect(output).toContain('territory: ');
+        expect(output).not.toContain('0 error(s)');
+        expect(output).toContain('ERROR');
+        expect(output).toMatch(/政权 regime:temp 在 907–922 年存续/);
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('@m1 release with no regimes and no territory passes', () => {
+    const root = makeRoot();
+    try {
+      const { result, output } = runCli(root, 'release');
+      expect(result.status, output).toBe(0);
+      expect(output).toContain('0 error(s)');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('@m1 release with one regime covered by a missing mark passes', () => {
+    const root = makeRoot(tempRegime, [{ regimeId: 'regime:temp', from: 907, to: 923 }]);
+    try {
+      const { result, output } = runCli(root, 'release');
+      expect(result.status, output).toBe(0);
+      expect(output).toContain('0 error(s)');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('@m1 territoryStrictForBuild matches the exact BUILD_KIND strings', () => {
+    expect(territoryStrictForBuild({})).toBe(false);
+    expect(territoryStrictForBuild({ BUILD_KIND: 'release' })).toBe(true);
+    expect(territoryStrictForBuild({ BUILD_KIND: 'preview' })).toBe(true);
+    expect(territoryStrictForBuild({ BUILD_KIND: 'ci' })).toBe(false);
+    expect(territoryStrictForBuild({ BUILD_KIND: 'Release' })).toBe(false);
+  });
+});
+
+describe('territory gate: dev builds keep the empty-layer WARN period (check only, intentionally untagged)', () => {
+  it('dev and ci builds keep the WARN period for one regime with an empty layer', () => {
+    const root = makeRoot(tempRegime);
+    try {
+      const dev = runCli(root);
+      expect(dev.result.status, dev.output).toBe(0);
+      expect(dev.output).toContain('territory: 0 error(s), 2 warning(s)');
+
+      const ci = runCli(root, 'ci');
+      expect(ci.result.status, ci.output).toBe(0);
+      expect(ci.output).toContain('territory: 0 error(s), 2 warning(s)');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('validateTerritory ignores process.env.BUILD_KIND without options.env', () => {
+    const root = makeRoot(tempRegime);
+    const original = process.env.BUILD_KIND;
+    try {
+      process.env.BUILD_KIND = 'release';
+      const errors = validateTerritory(root).filter((issue) => issue.level === 'error');
+      expect(errors).toEqual([]);
+    } finally {
+      if (original === undefined) delete process.env.BUILD_KIND;
+      else process.env.BUILD_KIND = original;
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 
@@ -418,9 +535,11 @@ describe('territory gate: empty-layer WARN period (check only, intentionally unt
         stringify([{ id: 'regime:temp', type: 'regime', name: '临时', start: 907, end: 1125 }]),
         'utf8',
       );
+      const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: root };
+      delete env.BUILD_KIND;
       const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
         cwd: repo,
-        env: { ...process.env, VALIDATE_ROOT: root },
+        env,
         encoding: 'utf8',
         maxBuffer: 32 * 1024 * 1024,
       });
