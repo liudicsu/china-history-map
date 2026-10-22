@@ -63,6 +63,7 @@ import { loadBaselines } from '../lib/baselines';
 import type { BaselinesFile } from '../lib/baselines';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
+import { containsTaiwanCountryName, toSimplifiedZh } from '../lib/zh';
 import { GB_COMMIT, GB_FILES, geoBoundariesUrl } from '../fetch/geoboundaries';
 import { NE_VERSION } from '../fetch/naturalearth';
 import { BASEMAP_SOURCE_IDS, mapAttribution } from '../../src/lib/attribution';
@@ -473,9 +474,10 @@ function neighbourFeatures(path: string): NeighbourFeature[] {
       throw new Error(`${path} 第 ${index} 个要素缺少 adm0_a3`);
     }
     const geometry = requirePolygon(feature.geometry, `邻国 ${adm0_a3}`);
+    const nameZh = featureProp(feature, 'name_zh') ?? null;
     neighbours.push({
       adm0_a3,
-      name_zh: featureProp(feature, 'name_zh') ?? null,
+      name_zh: typeof nameZh === 'string' ? toSimplifiedZh(nameZh) : nameZh,
       feature: boxFeature(geometry),
       bbox: bboxOf(geometry),
     });
@@ -1022,9 +1024,12 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     ]);
     const neighborsFinal = readFeatureCollection(join(buildDir, 'neighbor.geojson'));
     for (const feature of neighborsFinal.features) {
+      const properties = feature.properties as Record<string, unknown> | null;
       if (
         featureProp(feature, 'adm0_a3') === 'TWN' ||
-        /taiwan|台湾/i.test(String(featureProp(feature, 'name_zh') ?? ''))
+        Object.values(properties ?? {}).some(
+          (value) => typeof value === 'string' && containsTaiwanCountryName(value),
+        )
       ) {
         throw new Error('political error: TW 列入邻国层');
       }

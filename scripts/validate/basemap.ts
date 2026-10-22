@@ -53,6 +53,7 @@ import {
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord, parseDataFileResult } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
+import { containsTaiwanCountryName, isSimplifiedZh, toSimplifiedZh } from '../lib/zh';
 import { BASEMAP_SOURCE_IDS, mapAttribution } from '../../src/lib/attribution';
 
 const SIDECAR_FILE = 'public/data/core/basemap.sources.json';
@@ -74,7 +75,6 @@ const REQUIRED_ATTRIBUTION_LINES = [
   '原始数据：国家测绘地理信息局 1:400 万基础地理数据',
 ] as const;
 const DATA_BUILD_HINT = '；干净检出后请先运行 npm run data:fetch && npm run data:build';
-const TAIWAN_NAME_RE = /台湾|taiwan|TWN/i;
 const PROVINCE_CODE_RE = /^CN-[A-Z]{2}$/;
 /**
  * 恰为这 34 个省码。来源：Natural Earth 5.1.1 ne_10m_admin_1_states_provinces
@@ -432,7 +432,7 @@ function checkNoTaiwanCountry(layers: Record<BasemapLayer, MapCollection>, fail:
       for (const [key, value] of Object.entries(props)) {
         if (typeof value !== 'string' || FREE_TEXT_KEYS.has(key)) continue;
         if (allowedTaiwanProvince && key === 'name_zh' && value === TAIWAN_NAME) continue;
-        if (TAIWAN_NAME_RE.test(value)) {
+        if (containsTaiwanCountryName(value)) {
           fail(
             file,
             `${at}.${key}`,
@@ -447,6 +447,21 @@ function checkNoTaiwanCountry(layers: Record<BasemapLayer, MapCollection>, fail:
       ) {
         fail(file, at, `neighbor 含被排除的 adm0_a3 ${String(props.adm0_a3)}`);
       }
+    });
+  }
+}
+
+function checkSimplifiedNames(layers: Record<BasemapLayer, MapCollection>, fail: Fail): void {
+  for (const layer of BASEMAP_LAYERS) {
+    const file = layerFile(layer);
+    layers[layer].features.forEach((feature, index) => {
+      const value = propsOf(feature).name_zh;
+      if (typeof value !== 'string' || isSimplifiedZh(value)) return;
+      fail(
+        file,
+        `$.features[${index}].name_zh`,
+        `${layer} name_zh 不是简体中文：${value}（应为 ${toSimplifiedZh(value)}）`,
+      );
     });
   }
 }
@@ -972,6 +987,7 @@ export function checkBasemap(
   checkProvinceLayer(input.layers, fail);
   checkSarLayer(input.layers, fail);
   checkNoTaiwanCountry(input.layers, fail);
+  checkSimplifiedNames(input.layers, fail);
   checkIslandIds(input, fail);
   checkIslandBaselinePolygons(input, countryParts, fail);
   checkIslandExistenceOnly(input, fail);

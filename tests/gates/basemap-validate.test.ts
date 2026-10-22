@@ -796,6 +796,83 @@ describe('basemap gate fixtures', () => {
     });
   });
 
+  const taiwanNameVariants: { variant: string; key: string; value: string }[] = [
+    { variant: '臺灣', key: 'name_zh', value: '臺灣' },
+    { variant: '台灣', key: 'name_zh', value: '台灣' },
+    { variant: '臺湾', key: 'name_zh', value: '臺湾' },
+    { variant: '台湾', key: 'name_zh', value: '台湾' },
+    { variant: '中华民国', key: 'name_zh', value: '中华民国' },
+    { variant: '中華民國', key: 'name_zh', value: '中華民國' },
+    { variant: '中华台北', key: 'name_zh', value: '中华台北' },
+    { variant: '中華台北', key: 'name_zh', value: '中華台北' },
+    { variant: 'ROC', key: 'name', value: 'ROC' },
+    { variant: 'R.O.C.', key: 'name', value: 'R.O.C.' },
+    { variant: 'TWN', key: 'name', value: 'TWN' },
+    { variant: 'Republic of China', key: 'name', value: 'Republic of China' },
+    { variant: 'Formosa', key: 'name', value: 'Formosa' },
+    { variant: 'Chinese Taipei', key: 'name', value: 'Chinese Taipei' },
+    { variant: 'Taiwan', key: 'name', value: 'Taiwan' },
+    { variant: 'ＴＡＩＷＡＮ', key: 'name', value: 'ＴＡＩＷＡＮ' },
+  ];
+
+  it.each(taiwanNameVariants)(
+    '@m1 rejects a neighbour feature carrying the Taiwan name variant $variant',
+    ({ key, value }) => {
+      expectMutationError('台湾国名表述', (input) => {
+        const properties = input.layers.neighbor.features[0].properties as Record<string, unknown>;
+        properties[key] = value;
+      });
+    },
+  );
+
+  it('@m1 rejects 臺灣省 on a non-CN-TW province name_zh', () => {
+    expectMutationError('台湾国名表述', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-AH',
+      );
+      (feature!.properties as { name_zh: string }).name_zh = '臺灣省';
+    });
+  });
+
+  it('@m1 rejects a neighbour feature with adm0_a3 TWN', () => {
+    expectMutationError('TWN', (input) => {
+      (input.layers.neighbor.features[0].properties as { adm0_a3: string }).adm0_a3 = 'TWN';
+    });
+  });
+
+  it('@m1 allows a neighbour named 摩洛哥 with name Morocco', () => {
+    const input = structuredClone(makeValidInput());
+    const properties = input.layers.neighbor.features[0].properties as Record<string, unknown>;
+    properties.name_zh = '摩洛哥';
+    properties.name = 'Morocco';
+    expect(checkBasemap(input)).toEqual([]);
+  });
+
+  it('@m1 allows the CN-TW province named 台湾省', () => {
+    const input = structuredClone(makeValidInput());
+    const taiwan = input.layers.province.features.find(
+      (candidate) => candidate.properties?.code === 'CN-TW',
+    );
+    expect(taiwan!.properties?.name_zh).toBe('台湾省');
+    expect(checkBasemap(input)).toEqual([]);
+  });
+
+  it('@m1 rejects a neighbour name_zh 澳屬印度洋領地 that is not simplified', () => {
+    expectMutationError('不是简体', (input) => {
+      const properties = input.layers.neighbor.features[0].properties as Record<string, unknown>;
+      properties.name_zh = '澳屬印度洋領地';
+    });
+  });
+
+  it('@m1 rejects a province name_zh 廣東省 that is not simplified', () => {
+    expectMutationError('不是简体', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-AH',
+      );
+      (feature!.properties as { name_zh: string }).name_zh = '廣東省';
+    });
+  });
+
   it('@m1 rejects 金门 falling inside the Taiwan province face', () => {
     expectMutationError('金门', (input) => {
       const feature = input.layers.province.features.find(
