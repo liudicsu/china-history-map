@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/WikisourceLocator",
+  "definitions": {
+    "WikisourceLocator": {
+      "type": "object",
+      "properties": {
+        "book": {
+          "type": "string"
+        },
+        "chapter": {
+          "type": "string"
+        },
+        "wikisourceTitle": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "revid": {
+          "type": "number"
+        },
+        "heading": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Exact section heading, or null when the page has no sections."
+        },
+        "sectionIndex": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "book",
+        "chapter",
+        "wikisourceTitle",
+        "page",
+        "revid",
+        "heading",
+        "sectionIndex"
+      ],
+      "additionalProperties": false,
+      "description": "One locator-map row generated from Wikisource section headings.\n\n`book` is the logical book title from `wikisource-books.yaml`; `chapter` and `page` are the Wikisource subpage name; `wikisourceTitle` is the full page title used for API requests."
+    }
+  }
+}

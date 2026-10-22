@@ -1,0 +1,12 @@
+{
+  "id": "regime:fixture",
+  "type": "regime",
+  "name": "测试政权",
+  "sources": [
+    {
+      "id": "fixture-book",
+      "license": "PD",
+      "locator": "卷三，页 12"
+    }
+  ]
+}

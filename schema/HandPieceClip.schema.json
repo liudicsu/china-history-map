@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/HandPieceClip",
+  "definitions": {
+    "HandPieceClip": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "hide",
+              "clip"
+            ]
+          },
+          "clipBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "units-dissolve piece ids that take over the area."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Client-side instructions for hiding or clipping a hand-drawn piece once an `admin` dissolve piece covers the same area, stored in `admin/hand-piece-clip.json` and keyed by TerritoryPiece id.\n\nThis file belongs to the `admin` package and is joined to `core` hand-drawn pieces only at runtime in the browser. `scripts/build/regimes.ts` must not read admin products and must never rewrite `core` `vf`/`vt` (DATA §1.2 构建期 派生值)."
+    }
+  }
+}

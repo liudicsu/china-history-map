@@ -5,6 +5,7 @@ import { isMain } from '../lib/cli';
 import {
   ROOT_DIR,
   contentDocumentsWithIssues,
+  findContentEntities,
   isRecord,
   parseDataFileResult,
 } from '../lib/io';
@@ -15,23 +16,38 @@ export interface IdLoadResult {
   issue?: Issue;
 }
 
-export function loadBibliographyWithIssues(
+export interface BibliographyEntry {
+  id: string;
+  [key: string]: unknown;
+}
+
+export interface BibliographyLoadResult extends IdLoadResult {
+  entries: BibliographyEntry[];
+}
+
+export function loadBibliographyEntriesWithIssues(
   filePath: string = join(ROOT_DIR, 'data-src', 'bibliography.yaml'),
-): IdLoadResult {
-  if (!existsSync(filePath)) return { ids: [] };
+): BibliographyLoadResult {
+  if (!existsSync(filePath)) return { ids: [], entries: [] };
   const result = parseDataFileResult(filePath);
-  if (result.issue) return { ids: [], issue: result.issue };
+  if (result.issue) return { ids: [], entries: [], issue: result.issue };
   const parsed = result.data;
-  const entries = Array.isArray(parsed)
+  const rawEntries = Array.isArray(parsed)
     ? parsed
     : isRecord(parsed) && Array.isArray(parsed.entries)
       ? parsed.entries
       : [];
-  return {
-    ids: entries.flatMap((entry) =>
-      isRecord(entry) && typeof entry.id === 'string' ? [entry.id] : [],
-    ),
-  };
+  const entries = rawEntries.filter(
+    (entry): entry is BibliographyEntry => isRecord(entry) && typeof entry.id === 'string',
+  );
+  return { ids: entries.map((entry) => entry.id), entries };
+}
+
+export function loadBibliographyWithIssues(
+  filePath: string = join(ROOT_DIR, 'data-src', 'bibliography.yaml'),
+): IdLoadResult {
+  const { ids, issue } = loadBibliographyEntriesWithIssues(filePath);
+  return issue ? { ids, issue } : { ids };
 }
 
 export function loadDatasetWithIssues(
@@ -41,8 +57,7 @@ export function loadDatasetWithIssues(
   const result = parseDataFileResult(filePath);
   if (result.issue) return { ids: [], issue: result.issue };
   const parsed = result.data;
-  const registry =
-    isRecord(parsed) && isRecord(parsed.datasets) ? parsed.datasets : parsed;
+  const registry = isRecord(parsed) && isRecord(parsed.datasets) ? parsed.datasets : parsed;
   return { ids: isRecord(registry) ? Object.keys(registry) : [] };
 }
 
@@ -66,7 +81,9 @@ function checkSourceRefs(
   issues: Issue[],
 ): void {
   if (Array.isArray(node)) {
-    node.forEach((item, index) => checkSourceRefs(item, file, `${path}[${index}]`, knownIds, issues));
+    node.forEach((item, index) =>
+      checkSourceRefs(item, file, `${path}[${index}]`, knownIds, issues),
+    );
     return;
   }
   if (!isRecord(node)) return;
@@ -104,16 +121,121 @@ export function checkRefs(value: unknown, file: string, knownIds: Iterable<strin
   return issues;
 }
 
+const PAGE_NUMBER_PATTERN = /(?:[页頁]\s*[0-9一二三四五六七八九十百千]+)|(?:\bpp?\.?\s*[0-9]+)/i;
+
+function locatorHasPage(locator: unknown): boolean {
+  if (typeof locator === 'string') return PAGE_NUMBER_PATTERN.test(locator);
+  if (typeof locator === 'number') return Number.isInteger(locator);
+  if (Array.isArray(locator)) return locator.some(locatorHasPage);
+  if (!isRecord(locator)) return false;
+
+  for (const key of ['page', 'pages', 'locator']) {
+    const value = locator[key];
+    if (key === 'locator' ? locatorHasPage(value) : value !== undefined && value !== null) {
+      if (key === 'page' || key === 'pages') return true;
+      if (typeof value === 'string' && PAGE_NUMBER_PATTERN.test(value)) return true;
+      if (typeof value === 'number') return true;
+      if (Array.isArray(value)) return value.length > 0;
+    }
+  }
+  return false;
+}
+
+function sourceHasPage(source: Record<string, unknown>): boolean {
+  return locatorHasPage(source.locator) || locatorHasPage(source.page);
+}
+
+function collectSourceRefs(
+  node: unknown,
+  refs: Record<string, unknown>[] = [],
+): Record<string, unknown>[] {
+  if (Array.isArray(node)) {
+    for (const item of node) collectSourceRefs(item, refs);
+    return refs;
+  }
+  if (!isRecord(node)) return refs;
+
+  for (const [key, child] of Object.entries(node)) {
+    if (key === 'sources' && Array.isArray(child)) {
+      for (const source of child) {
+        if (isRecord(source)) refs.push(source);
+      }
+    } else if (key === 'source' && isRecord(child)) {
+      refs.push(child);
+    }
+    collectSourceRefs(child, refs);
+  }
+  return refs;
+}
+
+function missingBibliographyFields(entry: BibliographyEntry): string[] {
+  const missing: string[] = [];
+  for (const field of ['edition', 'publisher', 'year']) {
+    const value = entry[field];
+    if (value === null || value === undefined || value === '') missing.push(field);
+  }
+  return missing;
+}
+
+function hasVerifiedNote(entry: BibliographyEntry): boolean {
+  const note = entry.verifyNote;
+  const hasNote = typeof note === 'string' && note.trim().length > 0;
+  const verifiedBy = entry.verifiedBy;
+  if (typeof verifiedBy === 'string' && verifiedBy.trim().length > 0) return true;
+  return Object.hasOwn(entry, 'verified') && hasNote;
+}
+
+/**
+ * Any bibliography entry referenced by a published entity with a page locator
+ * must have a non-null edition, publisher and year, unless the entry carries a
+ * verification note (verified: false + verifyNote, or verifiedBy).
+ */
+export function checkBibliographyPageReferences(
+  value: unknown,
+  file: string,
+  entries: Iterable<BibliographyEntry>,
+): Issue[] {
+  const issues: Issue[] = [];
+  const byId = new Map<string, BibliographyEntry>();
+  for (const entry of entries) byId.set(entry.id, entry);
+
+  const seen = new Set<string>();
+  for (const located of findContentEntities(value, file)) {
+    for (const source of collectSourceRefs(located.entity)) {
+      if (typeof source.id !== 'string' || !sourceHasPage(source)) continue;
+      const entry = byId.get(source.id);
+      if (!entry) continue;
+      const missing = missingBibliographyFields(entry);
+      if (missing.length === 0 || hasVerifiedNote(entry)) continue;
+
+      const key = `${file}:${entry.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      issues.push({
+        level: 'error',
+        file,
+        path: `${located.path}.sources`,
+        message: `书目 ${entry.id} 被含页码的 locator 引用，但 ${missing.join('/')} 为 null，且没有 verified + verifyNote`,
+      });
+    }
+  }
+
+  return issues;
+}
+
 export function main(): void {
-  const bibliography = loadBibliographyWithIssues();
+  const bibliography = loadBibliographyEntriesWithIssues();
   const datasets = loadDatasetWithIssues();
   const knownIds = new Set([...bibliography.ids, ...datasets.ids]);
   const { documents, issues } = contentDocumentsWithIssues();
   if (bibliography.issue) issues.push(bibliography.issue);
   if (datasets.issue) issues.push(datasets.issue);
   issues.push(
+    ...documents.flatMap((document) => checkRefs(document.data, document.file, knownIds)),
+  );
+  issues.push(
     ...documents.flatMap((document) =>
-      checkRefs(document.data, document.file, knownIds),
+      checkBibliographyPageReferences(document.data, document.file, bibliography.entries),
     ),
   );
   reportIssues('refs', issues);

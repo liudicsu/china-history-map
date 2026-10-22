@@ -1,4 +1,5 @@
 import { runWikisourceFetch } from './wikisource';
+import { runWikisourceIndex } from './wikisource-index';
 
 const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
 const only = onlyArg?.slice('--only='.length);
@@ -11,7 +12,12 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log(`no fetcher named ${only}; available: wikisource`);
+  if (only === 'wikisource-index') {
+    await runWikisourceIndex();
+    return;
+  }
+
+  console.log(`no fetcher named ${only}; available: wikisource, wikisource-index`);
 }
 
 main().catch((error: unknown) => {

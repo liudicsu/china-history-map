@@ -330,6 +330,69 @@ export interface UnitsDissolveTerritoryPiece extends TerritoryPieceBase {
 export type TerritoryPiece = HandDrawnTerritoryPiece | UnitsDissolveTerritoryPiece;
 
 /**
+ * Event dates computed from the DDBC month table, stored in
+ * `eras/event-dates.json` and keyed by entity id.
+ *
+ * This file belongs to the `eras` package. It is joined to `core` entities by
+ * id only at runtime in the browser; build scripts (including
+ * `scripts/build/regimes.ts`) must never read it or write its values into
+ * `core` (DATA §1.2 构建期派生值).
+ *
+ * @see docs/DATA.md §1.2
+ * @see docs/adr/0003-cross-package-runtime-join.md
+ */
+export interface EraEventDates {
+  [entityId: string]: {
+    /** Julian day number computed from the DDBC month table. */
+    jdn: number;
+    /** Proleptic ISO-like date, e.g. "-0221-03-01" or "0960-02-04". */
+    gregorian: string;
+    sources: SourceRef[];
+  };
+}
+
+/**
+ * Client-side instructions for hiding or clipping a hand-drawn piece once an
+ * `admin` dissolve piece covers the same area, stored in
+ * `admin/hand-piece-clip.json` and keyed by TerritoryPiece id.
+ *
+ * This file belongs to the `admin` package and is joined to `core` hand-drawn
+ * pieces only at runtime in the browser. `scripts/build/regimes.ts` must not
+ * read admin products and must never rewrite `core` `vf`/`vt` (DATA §1.2 构建期
+ * 派生值).
+ *
+ * @see docs/DATA.md §1.2
+ * @see docs/adr/0003-cross-package-runtime-join.md
+ */
+export interface HandPieceClip {
+  [territoryPieceId: string]: {
+    action: 'hide' | 'clip';
+    /** units-dissolve piece ids that take over the area. */
+    clipBy?: string[];
+  };
+}
+
+/**
+ * One locator-map row generated from Wikisource section headings.
+ *
+ * `book` is the logical book title from `wikisource-books.yaml`; `chapter` and
+ * `page` are the Wikisource subpage name; `wikisourceTitle` is the full page
+ * title used for API requests.
+ *
+ * @see docs/TASKS_FOR_OPENCODE.md §2.11
+ */
+export interface WikisourceLocator {
+  book: string;
+  chapter: string;
+  wikisourceTitle: string;
+  page: string;
+  revid: number;
+  /** Exact section heading, or null when the page has no sections. */
+  heading: string | null;
+  sectionIndex: number;
+}
+
+/**
  * A ruler associated with an era span.
  *
  * @see docs/DATA.md §5.2
