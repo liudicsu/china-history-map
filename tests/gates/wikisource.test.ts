@@ -189,7 +189,7 @@ describe('wikisource @m0', () => {
       expect(titles.has(title), title).toBe(true);
     }
     expect(books.find((book) => book.title === '左传')?.pages[0]).toMatchObject({
-      name: '哀公九年',
+      name: '哀公',
       wikisourceTitle: '春秋左氏傳/哀公',
     });
     expect(books.find((book) => book.title === '庆元条法事类')?.noText).toBe(true);

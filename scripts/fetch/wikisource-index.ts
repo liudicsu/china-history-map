@@ -41,6 +41,8 @@ export interface WikisourceIndexOptions {
   booksPath?: string;
   outPath?: string;
   minDelayMs?: number;
+  /** List every subpage and take the latest revision (pre-M3 full freeze). */
+  all?: boolean;
 }
 
 export interface IndexedBookPages {
@@ -356,33 +358,54 @@ async function fetchRevisionIds(
 export async function indexBook(
   book: WikisourceBook,
   client: MediaWikiClient,
+  options: { all?: boolean } = {},
 ): Promise<IndexedBookPages> {
   if (book.noText) {
     return { book, pages: [], locators: [] };
   }
 
-  const titles = await listPageTitles(client, book.wikisourceTitle);
-  const revids = await fetchRevisionIds(client, titles);
+  const entries: { title: string; revid: number }[] = [];
+
+  if (options.all) {
+    const titles = await listPageTitles(client, book.wikisourceTitle);
+    const revids = await fetchRevisionIds(client, titles);
+    for (const title of [...titles].sort(compareStrings)) {
+      const revid = revids.get(title);
+      if (typeof revid === 'number' && Number.isFinite(revid)) {
+        entries.push({ title, revid });
+      }
+    }
+  } else {
+    for (const page of book.pages) {
+      let revid: number | null | undefined = page.revid;
+      if (typeof revid !== 'number' || !Number.isFinite(revid)) {
+        const current = await fetchRevisionIds(client, [page.wikisourceTitle]);
+        revid = current.get(page.wikisourceTitle);
+      }
+      if (typeof revid === 'number' && Number.isFinite(revid)) {
+        entries.push({ title: page.wikisourceTitle, revid });
+      }
+    }
+    entries.sort((a, b) => compareStrings(a.title, b.title));
+  }
 
   const pages: { title: string; revid: number }[] = [];
   const locators: WikisourceLocator[] = [];
 
-  for (const title of [...titles].sort(compareStrings)) {
-    const revid = revids.get(title);
-    if (typeof revid !== 'number' || !Number.isFinite(revid)) continue;
-    pages.push({ title, revid });
+  for (const entry of entries) {
+    pages.push(entry);
 
     const payload = await client.request({
       action: 'parse',
       prop: 'sections',
-      oldid: revid,
+      oldid: entry.revid,
     });
     const rows = parseSectionRows(payload);
     if (rows.length === 0) {
-      locators.push(makeLocator(book, title, revid, null, 0));
+      locators.push(makeLocator(book, entry.title, entry.revid, null, 0));
     } else {
       for (const row of rows) {
-        locators.push(makeLocator(book, title, revid, row.heading, row.sectionIndex));
+        locators.push(makeLocator(book, entry.title, entry.revid, row.heading, row.sectionIndex));
       }
     }
   }
@@ -397,7 +420,7 @@ export async function generateLocators(
   const client = new MediaWikiClient(options);
   const indexed: IndexedBookPages[] = [];
   for (const book of books) {
-    indexed.push(await indexBook(book, client));
+    indexed.push(await indexBook(book, client, { all: options.all }));
   }
   return indexed;
 }
@@ -417,6 +440,22 @@ export interface RunWikisourceIndexOptions extends WikisourceIndexOptions {
   freezeBooks?: boolean;
 }
 
+async function readGeneratedLocators(outPath: string): Promise<WikisourceLocator[]> {
+  let text: string;
+  try {
+    text = await readFile(outPath, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
+  const parsed = parseYaml(text) as unknown;
+  if (parsed === null || parsed === undefined) return [];
+  if (!Array.isArray(parsed)) {
+    throw new Error(`wikisource-index: ${outPath} must contain a top-level locator list`);
+  }
+  return parsed as WikisourceLocator[];
+}
+
 export async function runWikisourceIndex(
   options: RunWikisourceIndexOptions = {},
 ): Promise<{ locators: WikisourceLocator[]; indexed: IndexedBookPages[] }> {
@@ -431,7 +470,13 @@ export async function runWikisourceIndex(
   }
 
   const indexed = await generateLocators(books, { ...options, books: undefined });
-  const locators = sortLocators(indexed.flatMap((entry) => entry.locators));
+  const generated = sortLocators(indexed.flatMap((entry) => entry.locators));
+
+  let locators = generated;
+  if (options.book) {
+    const existing = await readGeneratedLocators(outPath);
+    locators = sortLocators([...existing.filter((row) => row.book !== options.book), ...generated]);
+  }
 
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, renderLocatorsYaml(locators), 'utf8');
@@ -449,6 +494,7 @@ function parseArgs(argv: string[]): RunWikisourceIndexOptions {
   for (const arg of argv) {
     if (arg.startsWith('--book=')) options.book = arg.slice('--book='.length);
     else if (arg === '--freeze-books') options.freezeBooks = true;
+    else if (arg === '--all') options.all = true;
   }
   return options;
 }

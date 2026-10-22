@@ -29,7 +29,7 @@
     - 【M0 阻断】e2e：`smoke.spec.ts` 增加 `@m0 release` 用例（`BUILD_KIND=release` 构建：无 noindex、无横幅，有 `ai-generated` meta 与 AiNotice）。
     - 【M0 阻断】`review/`：核对证据 `review/<entityId>.json` **入库**（git 跟踪，目录建 `review/.gitkeep`）；`reports/` 仍只是 artifact；`review.ts` 增加 `--min-coverage <0..1> --max-fail <n>`，M0 先实现参数与门禁测试，M3 起 `check` 以 `--min-coverage 1 --max-fail 0` 运行；发布构建把覆盖率摘要写进 `public/data/core/review-summary.json`。
     - 【M0 阻断】quotes：节匹配改为**节标题整行精确匹配**（缓存文本中独立成行、与 `heading` 严格相等，如 `哀公九年`；禁止裸的“九年”——实测“九年”在 `春秋左氏傳/哀公` 出现 5 次，含“哀公十九年”），或存 MediaWiki `sectionIndex` 并校验标题；M0 夹具换成整公页 `哀公.txt` + 节标题；locator 增加 `textBasis: 'wikisource@<revid>'`，与印本卷页分开。
-    - 【M1 前】`scripts/fetch/wikisource-index.ts`：对 books.yaml 每部书列出全部子页（`list=allpages` / `prop=links`），一次性取 revid 并**冻结所有卷**（现《宋史》《长编》《辽史》等只锁了 `卷001`），同时用 `action=parse&prop=sections` 自动生成 `data-src/wikisource-locators.generated.yaml`；手工表 `wikisource-locators.yaml` 只放例外（2.11 改为基于此生成表）。
+    - 【M1 前】`scripts/fetch/wikisource-index.ts`：对 books.yaml 每部书列出全部子页（`list=allpages` / `prop=links`），一次性取 revid 并**冻结所有卷**（现《宋史》《长编》《辽史》等只锁了 `卷001`），同时用 `action=parse&prop=sections` 自动生成 `data-src/wikisource-locators.generated.yaml`；手工表 `wikisource-locators.yaml` 只放例外（2.11 改为基于此生成表）。（2026-10-22 负责人 Q8：M1 只冻结 M1 数据/夹具实际引用的卷，`npm run data:index -- --book=<书名>` 按书合并进生成表；`scripts/validate/locators.ts` 断言生成表非空、每个被引用的卷已冻结且被生成表覆盖；全量冻结（`--all`）留到 M3 前。引用写卷次 + `textBasis`，未核页码的标 `pageVerified: false`（Q3）。）
     - 【M1 前】CI：增加 `tools` job（缓存 `~/.local/bin`，只在 `scripts/setup-tools.sh` 或 `scripts/build/**` 变更时重建）；增加 `accept` job（按分支名 `m<N>-*` 或 PR 标签执行 `npm run accept:m<N>`（Vitest + `@m<N>` Playwright e2e，用缓存的浏览器，下载 `data` job 的 `public-data` 产物；`accept:m1` = `accept:m1:vitest && accept:m1:e2e`，均带无用例不失败参数））；增加 `data` job（缓存 `data-raw/`，`data:fetch` → `data:build` → `accept:m1:vitest`（只跑 accept:m1 的 Vitest 部分，不装浏览器），产物作为 artifact 传给 e2e）；增加独立 `qa` job，只有它挂载 `data-private/`（CHGIS 比对），`chgis-compare` 复核清单只导出 unit id，不导出几何或年份。（2026-10-22 m1-prep 已实现）
     - 【M1 前】基点表：`data-src/basemap/baselines.yaml` 按政府领海基线声明原文逐点转录（DATA §1.3），`basemap.ts` 改为“岛面包含全部基点（50 m）+ 点数与声明一致”；永兴岛、曾母暗沙等坐标须附官方出处，否则 `verified: false`、只断言存在。
     - 【M1 前】书目：`bibliography.yaml` 49 条中 48 条含 null，全部补齐或加 `verified` 说明；正史按版本拆条（修订本 / 原点校本，DESIGN §19.4）；`refs.ts` 加规则：被发布实体引用且 locator 含页码的条目，`edition/publisher/year` 不得为 null（或须有 `verified`）。
@@ -99,7 +99,7 @@ reports/                     # 内部报告（覆盖率、CHGIS 比对、review 
 - [ ] 每个 `sources[].id` 在 `bibliography.yaml` 或数据集登记中存在（`refs.ts`）。
 - [ ] **`bibliography.yaml` 中 `version`/`edition`、`publisher`、`year` 为 `null` 的条目**：第一次被数据引用时，必须核对实物或可靠书目（出版社官网、国图/CALIS 书目）补全，并在条目加 `verified: <日期>`；补不全的写进 `OPEN_ISSUES` 并在引用处只注书名卷次，不注页码版本。
 - [ ] 数字有 `locator` 与 `method`；引文 `locator` 能经 `wikisource-locators.yaml` 解析到锁定 revid 的页面（2.11）。
-- [ ] 正史按 DESIGN §19.4 用修订本（无修订本用原点校本），引用写版次与页码；引文另记 `textBasis: 'wikisource@<revid>'`。
+- [ ] 正史按 DESIGN §19.4 用修订本（无修订本用原点校本），引用写版次与页码；引文另记 `textBasis: 'wikisource@<revid>'`。 M1 起未核印本页码的引用标 `pageVerified: false`（只写卷次 + textBasis）。
 - [ ] 海岛/南海坐标取自领海基线声明或标准地名文件并附出处；没有出处写“未核实”（`verified: false`），不凭记忆。
 - [ ] 来源许可类别与目标包符合 DATA §1.2（含第三方行）；构建期派生值没有跨包写入（尤其 eras/admin → core）。
 - [ ] `aiGenerated: true`，`review.status` 已填。
