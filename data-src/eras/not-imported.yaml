@@ -6,4 +6,7 @@
 #     reason: 中文原因（非空）
 #     duplicateOf: 1507       # 可选正整数，不能等于 ddbcEraId；对应纪年必须已导入
 version: 1
-eras: []
+eras:
+  - ddbcEraId: 798
+    reason: DDBC 重复记录：与 1507（大曆）同属 emperor 190，月行同为大曆十四年五月至十二月（DDBC year 14，JDN 2005748–2005993；仅五月首日早一日），但 798 在 t_era_names 中没有任何名称行，无法导入；1507 已导入。lead 确认不导入（PR #12 决定第 5 条）。
+    duplicateOf: 1507
