@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { METHOD, SCHOOL, type Method, type School } from '../../schema/enums';
-import type { SourceRef } from '../../schema/types';
-import type { EraClaim, EraYearClaims } from '../../src/lib/era';
+import { CLAIM_METHOD, SCHOOL, type ClaimMethod, type School } from '../../schema/enums';
+import type { Claim, SourceRef } from '../../schema/types';
+import type { EraYearClaims } from '../../src/lib/era';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from '../lib/io';
 import type { Issue } from '../lib/issues';
 import type { EraTables } from './eras-lib';
@@ -29,8 +29,8 @@ export interface EraClaimInput {
   field: string;
   value: unknown;
   school: School;
-  /** DATA numbers gate: every numeric claim names its method (schema/enums.ts METHOD). */
-  method: Method;
+  /** DATA numbers gate: every numeric claim names its method (schema/enums.ts CLAIM_METHOD, ADR 0005). */
+  method: ClaimMethod;
   note?: string;
   sources: EraClaimSource[];
 }
@@ -198,7 +198,7 @@ export function validateEraClaimsData(
         if (!SCHOOL.includes(claim.school as School)) {
           issues.push(claimIssue(file, claimPath, `school 非法：${String(claim.school)}`));
         }
-        if (!METHOD.includes(claim.method as Method)) {
+        if (!CLAIM_METHOD.includes(claim.method as ClaimMethod)) {
           issues.push(claimIssue(file, claimPath, `method 非法或缺失：${String(claim.method)}`));
         }
 
@@ -301,7 +301,7 @@ export function applyEraClaims(
     }
 
     const eraYear = matches[0]!;
-    const claims: EraClaim[] = entry.claims.map((claim) => {
+    const claims: Claim[] = entry.claims.map((claim) => {
       if (claim.field === 'y' && eraYear.y !== claim.value) {
         issues.push(
           claimIssue(
@@ -311,7 +311,7 @@ export function applyEraClaims(
           ),
         );
       }
-      const result: EraClaim = {
+      const result: Claim = {
         id: claim.id,
         field: claim.field,
         value: claim.value,

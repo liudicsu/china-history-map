@@ -32,6 +32,38 @@ describe('schema', () => {
     expect(validate({ ...entity, aiGenerated: false })).toBe(false);
   });
 
+  it('@m1 accepts a Claim with method derived', async () => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    const validate = ajv.compile(await readSchema('Claim'));
+
+    const claim = {
+      id: 'claim:fake-y-762',
+      field: 'y',
+      value: 762,
+      sources: [{ id: 'zizhi-tongjian', license: 'PD' }],
+      school: 'cn-mainstream',
+    };
+
+    expect(validate({ ...claim, method: 'derived' }), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+  it('@m1 rejects a Claim whose method is a geometry method', async () => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    const validate = ajv.compile(await readSchema('Claim'));
+
+    const claim = {
+      id: 'claim:fake-y-762',
+      field: 'y',
+      value: 762,
+      sources: [{ id: 'zizhi-tongjian', license: 'PD' }],
+      school: 'cn-mainstream',
+    };
+
+    expect(validate({ ...claim, method: 'hand-drawn' }), JSON.stringify(validate.errors)).toBe(
+      false,
+    );
+  });
+
   it('validates ids against DATA §0', () => {
     expect(isValidId('place:cn-330102')).toBe(true);
     expect(isValidId('place:hangzhou')).toBe(false);

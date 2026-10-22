@@ -404,6 +404,10 @@
         "school": {
           "$ref": "#/definitions/School"
         },
+        "method": {
+          "$ref": "#/definitions/ClaimMethod",
+          "description": "How the value was obtained; required by the numbers gate for numeric values (ADR 0005)."
+        },
         "note": {
           "type": "string"
         }
@@ -425,6 +429,15 @@
         "cn-mainstream",
         "cn-official",
         "alt"
+      ]
+    },
+    "ClaimMethod": {
+      "type": "string",
+      "enum": [
+        "recorded",
+        "derived",
+        "estimated",
+        "pd-historic-map"
       ]
     },
     "ReviewStatus": {
