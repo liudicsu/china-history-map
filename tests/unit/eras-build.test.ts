@@ -106,6 +106,12 @@ describe('@m1 add-era months', () => {
     );
   });
 
+  it('@m1 rejects a month whose number is outside the year firstMonth..lastMonth', () => {
+    expect(fixtureMessages('bad', 'add-era-months-month-outside-range.yaml')).toMatch(
+      /months\[1\]\.month 超出该年 firstMonth\.\.lastMonth/,
+    );
+  });
+
   it('@m1 requires a 陈垣 citation for add-era months', () => {
     expect(fixtureMessages('bad', 'add-era-months-no-chen.yaml')).toMatch(
       /add-era months 须引陈垣朔闰表（sha1\+page）/,

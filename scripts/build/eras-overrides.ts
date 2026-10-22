@@ -825,7 +825,9 @@ export function validateEraOverridesData(
               }
             }
             if (!integer(monthRaw.yearOrdinal) || !yearOrdinals.has(monthRaw.yearOrdinal)) {
-              issues.push(issue(file, index, id, 'yearOrdinal 不在 years 中'));
+              issues.push(
+                issue(file, index, id, `months[${monthIndex}].yearOrdinal 不在 years 中`),
+              );
             }
             if (!integer(monthRaw.month) || monthRaw.month < 1 || monthRaw.month > 12) {
               issues.push(issue(file, index, id, `months[${monthIndex}].month 非法`));
@@ -895,6 +897,24 @@ export function validateEraOverridesData(
                     issue(file, index, id, `months[${monthIndex}] 超出该年 firstDay..lastDay`),
                   );
                 }
+              }
+            }
+            if (yearEntry && integer(monthRaw.month)) {
+              const yFirstMonth = yearEntry.firstMonth;
+              const yLastMonth = yearEntry.lastMonth;
+              if (
+                integer(yFirstMonth) &&
+                integer(yLastMonth) &&
+                (monthRaw.month < yFirstMonth || monthRaw.month > yLastMonth)
+              ) {
+                issues.push(
+                  issue(
+                    file,
+                    index,
+                    id,
+                    `months[${monthIndex}].month 超出该年 firstMonth..lastMonth`,
+                  ),
+                );
               }
             }
           });

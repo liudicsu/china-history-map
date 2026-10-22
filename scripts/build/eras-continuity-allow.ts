@@ -405,7 +405,7 @@ export function validateContinuityAllowData(
       level: 'error',
       file,
       path: '$.allow',
-      message: `${OPEN_ISSUES_PATH} 缺失或无标题，无法校验 ddbc-omission-open 条目`,
+      message: `${OPEN_ISSUES_PATH} 缺失或无标题，无法校验 ddbc-omission-open/ddbc-months-missing 条目`,
     });
   }
 
