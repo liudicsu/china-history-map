@@ -83,9 +83,7 @@ function customSchemaIssues(entity: Record<string, unknown>, schemaName: string)
 
     if (entity.source === 'hand-drawn') {
       const first =
-        Array.isArray(entity.sources) && entity.sources.length > 0
-          ? entity.sources[0]
-          : undefined;
+        Array.isArray(entity.sources) && entity.sources.length > 0 ? entity.sources[0] : undefined;
       const tracedFrom =
         typeof first === 'object' && first !== null && !Array.isArray(first)
           ? (first as Record<string, unknown>).tracedFrom

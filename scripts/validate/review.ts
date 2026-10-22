@@ -34,11 +34,7 @@ import {
   reviewCoverage,
 } from '../lib/review-coverage';
 
-export type {
-  ReviewCoverageReport,
-  ReviewVerdict,
-  VerdictRecord,
-} from '../lib/review-coverage';
+export type { ReviewCoverageReport, ReviewVerdict, VerdictRecord } from '../lib/review-coverage';
 export { buildReviewReportForRoot, reviewCoverage };
 
 interface ReviewArgs {
@@ -99,11 +95,7 @@ function parseArgs(argv: string[]): ReviewArgs {
       }
       args.minCoverage = parsed.value;
     } else {
-      if (
-        parsed.value === undefined ||
-        !Number.isInteger(parsed.value) ||
-        parsed.value < 0
-      ) {
+      if (parsed.value === undefined || !Number.isInteger(parsed.value) || parsed.value < 0) {
         return {
           issue: {
             level: 'error',
@@ -159,8 +151,7 @@ export function main(): void {
 
   reportIssues('review', issues);
 
-  const belowCoverage =
-    args.minCoverage !== undefined && coverage < args.minCoverage;
+  const belowCoverage = args.minCoverage !== undefined && coverage < args.minCoverage;
   const tooManyFailures = args.maxFail !== undefined && report.fail > args.maxFail;
 
   if (belowCoverage && args.minCoverage !== undefined) {

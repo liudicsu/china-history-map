@@ -130,9 +130,7 @@ async function verifyDeclaration(decl: BaselineDeclaration): Promise<boolean> {
       console.log(`ok ${decl.id} un ${actual}`);
     } else {
       ok = false;
-      console.log(
-        `CHANGED ${decl.id} un expected ${decl.crossCheck.sha256} got ${actual}`,
-      );
+      console.log(`CHANGED ${decl.id} un expected ${decl.crossCheck.sha256} got ${actual}`);
     }
     if (!decl.crossCheck.pdf) {
       ok = false;

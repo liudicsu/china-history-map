@@ -183,12 +183,8 @@ describe('baselines gate', () => {
   });
 
   it('@m1 normalizes all 度分 variants used by the declarations', () => {
-    expect(extractDMPairs('北纬16。01．5’ 东经112°31．8’')).toEqual([
-      '北纬16°01.5′ 东经112°31.8′',
-    ]);
-    expect(extractDMPairs('北纬15°08.1´ 东经117°50.9´')).toEqual([
-      '北纬15°08.1′ 东经117°50.9′',
-    ]);
+    expect(extractDMPairs('北纬16。01．5’ 东经112°31．8’')).toEqual(['北纬16°01.5′ 东经112°31.8′']);
+    expect(extractDMPairs('北纬15°08.1´ 东经117°50.9´')).toEqual(['北纬15°08.1′ 东经117°50.9′']);
     expect(extractDMPairs("16° 40.5' N                 112° 44.2' E")).toEqual([
       '北纬16°40.5′ 东经112°44.2′',
     ]);

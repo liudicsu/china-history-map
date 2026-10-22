@@ -81,15 +81,11 @@ describe('review coverage gate', () => {
 
   it('@m0 treats zero entities as 100% coverage for --min-coverage 1', () => {
     const root = makeEmptyRoot();
-    const result = spawnSync(
-      process.execPath,
-      [tsxCli, reviewScript, '--min-coverage', '1'],
-      {
-        cwd: repo,
-        env: { ...process.env, VALIDATE_ROOT: root, REVIEW_STRICT: '' },
-        encoding: 'utf8',
-      },
-    );
+    const result = spawnSync(process.execPath, [tsxCli, reviewScript, '--min-coverage', '1'], {
+      cwd: repo,
+      env: { ...process.env, VALIDATE_ROOT: root, REVIEW_STRICT: '' },
+      encoding: 'utf8',
+    });
 
     expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
     expect(`${result.stdout}${result.stderr}`).toContain('0/0 (100.00%)');
@@ -103,15 +99,11 @@ describe('review coverage gate', () => {
   it('@m0 fails when coverage is below --min-coverage', () => {
     const root = makeEmptyRoot();
     writeEntity(root);
-    const result = spawnSync(
-      process.execPath,
-      [tsxCli, reviewScript, '--min-coverage', '1'],
-      {
-        cwd: repo,
-        env: { ...process.env, VALIDATE_ROOT: root, REVIEW_STRICT: '' },
-        encoding: 'utf8',
-      },
-    );
+    const result = spawnSync(process.execPath, [tsxCli, reviewScript, '--min-coverage', '1'], {
+      cwd: repo,
+      env: { ...process.env, VALIDATE_ROOT: root, REVIEW_STRICT: '' },
+      encoding: 'utf8',
+    });
 
     expect(result.status, `${result.stdout}${result.stderr}`).toBe(1);
     expect(`${result.stdout}${result.stderr}`).toContain('--min-coverage');
@@ -121,15 +113,11 @@ describe('review coverage gate', () => {
     const root = makeEmptyRoot();
     writeEntity(root);
     writeReview(root, 'regime:test', 'fail');
-    const result = spawnSync(
-      process.execPath,
-      [tsxCli, reviewScript, '--max-fail', '0'],
-      {
-        cwd: repo,
-        env: { ...process.env, VALIDATE_ROOT: root, REVIEW_STRICT: '' },
-        encoding: 'utf8',
-      },
-    );
+    const result = spawnSync(process.execPath, [tsxCli, reviewScript, '--max-fail', '0'], {
+      cwd: repo,
+      env: { ...process.env, VALIDATE_ROOT: root, REVIEW_STRICT: '' },
+      encoding: 'utf8',
+    });
 
     expect(result.status, `${result.stdout}${result.stderr}`).toBe(1);
     expect(`${result.stdout}${result.stderr}`).toContain('--max-fail');

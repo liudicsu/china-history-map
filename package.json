@@ -12,17 +12,20 @@
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "format:check": "prettier --check .",
     "test": "vitest run --project unit --project gates",
     "data:fetch": "tsx scripts/fetch/index.ts",
     "data:index": "tsx scripts/fetch/wikisource-index.ts",
     "data:build": "tsx scripts/build/index.ts",
     "data:validate": "tsx scripts/validate/index.ts",
     "baselines:verify": "tsx scripts/verify/baselines-online.ts",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run data:validate",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run data:validate",
     "e2e": "playwright test",
     "schema:gen": "tsx scripts/schema-gen.ts",
     "accept:m0": "vitest run --project accept --project gates -t \"@m0\" --passWithNoTests && playwright test --grep @m0 --pass-with-no-tests",
-    "accept:m1": "vitest run --project accept --project gates -t \"@m1\" --passWithNoTests && playwright test --grep @m1 --pass-with-no-tests"
+    "accept:m1:vitest": "vitest run --project accept --project gates -t \"@m1\" --passWithNoTests",
+    "accept:m1:e2e": "playwright test --grep @m1 --pass-with-no-tests",
+    "accept:m1": "npm run accept:m1:vitest && npm run accept:m1:e2e"
   },
   "dependencies": {
     "ajv": "8.20.0",

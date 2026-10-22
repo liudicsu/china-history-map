@@ -58,12 +58,7 @@ function jsonLineColumn(error: unknown, text: string): { line?: number; column?:
   return { line: lines.length, column: (lines.at(-1)?.length ?? 0) + 1 };
 }
 
-function parseIssue(
-  file: string,
-  kind: 'YAML' | 'JSON',
-  error: unknown,
-  text: string,
-): Issue {
+function parseIssue(file: string, kind: 'YAML' | 'JSON', error: unknown, text: string): Issue {
   let line: number | undefined;
   let column: number | undefined;
 
@@ -78,9 +73,7 @@ function parseIssue(
   }
 
   const location =
-    line === undefined
-      ? '$'
-      : `line ${line}${column === undefined ? '' : `, column ${column}`}`;
+    line === undefined ? '$' : `line ${line}${column === undefined ? '' : `, column ${column}`}`;
 
   return {
     level: 'error',
@@ -90,11 +83,7 @@ function parseIssue(
   };
 }
 
-export function parseTextResult(
-  text: string,
-  file = '',
-  extension = '.yaml',
-): ParseResult {
+export function parseTextResult(text: string, file = '', extension = '.yaml'): ParseResult {
   if (extension === '.json' || extension === '.geojson') {
     try {
       return { data: JSON.parse(text) as unknown };
@@ -109,10 +98,7 @@ export function parseTextResult(
   }
 }
 
-export function parseDataFileResult(
-  filePath: string,
-  rootDir: string = ROOT_DIR,
-): ParseResult {
+export function parseDataFileResult(filePath: string, rootDir: string = ROOT_DIR): ParseResult {
   const file = displayPath(filePath, rootDir);
   let text: string;
   try {
@@ -189,9 +175,7 @@ export interface ContentDocumentsResult {
   issues: Issue[];
 }
 
-export function contentDocumentsWithIssues(
-  rootDir: string = ROOT_DIR,
-): ContentDocumentsResult {
+export function contentDocumentsWithIssues(rootDir: string = ROOT_DIR): ContentDocumentsResult {
   const documents: ContentDocument[] = [];
   const issues: Issue[] = [];
 
@@ -221,11 +205,7 @@ export interface LocatedEntity {
   path: string;
 }
 
-export function findContentEntities(
-  value: unknown,
-  file: string,
-  path = '$',
-): LocatedEntity[] {
+export function findContentEntities(value: unknown, file: string, path = '$'): LocatedEntity[] {
   const found: LocatedEntity[] = [];
 
   const visit = (node: unknown, currentPath: string): void => {
@@ -257,9 +237,7 @@ export function collectContentEntitiesWithIssues(
 ): ContentEntitiesResult {
   const { documents, issues } = contentDocumentsWithIssues(rootDir);
   return {
-    entities: documents.flatMap((document) =>
-      findContentEntities(document.data, document.file),
-    ),
+    entities: documents.flatMap((document) => findContentEntities(document.data, document.file)),
     issues,
   };
 }

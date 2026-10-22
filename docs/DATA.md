@@ -5,6 +5,7 @@
 > 本文所有“✅ 实测”均有调研记录；“⚠️ 待核”的数字与许可入库前必须回到原文/原站核对；“⛔”表示不可公开再分发。
 
 ## 目录
+
 0. ID 规则
 1. 数据包与许可分层（含来源总表、ODbL 兼容决定、现代底图与国界）
 2. 实体通用字段（来源、置信度、多说、日期）
@@ -23,27 +24,30 @@
 ---
 
 ## 0. ID 规则（冻结合同）
+
 - `place:cn-<GB/T 2260 六位代码>`（今政区，代码来自 modood/Administrative-divisions-of-China，WTFPL）；`unit:hvd_<n>`（TGAZ 记录）或 `unit:x-<slug>`（自建补充）；`regime:<pinyin-slug>`；`cluster:<slug>`（谱系簇）；其余 `{type}:<pinyin-slug>`。
 - 开工前在 `schema/`（TS 类型 + JSON Schema + 枚举表 + `ids.registry.json`）冻结；改动走 ADR（`docs/adr/`）；CI 检查唯一性与引用完整性。各 agent 只写自己目录，合并时跑全量校验。
 
 ## 1. 数据包与许可分层
+
 代码 MIT。站点整体是**汇编作品**（collection），数据按来源许可**分包发布**，只在**运行时叠加**，不在源数据层合并（OSM 与 CC NC/SA 数据、**任何 NC（含纯 BY-NC）与任何 SA** 均不可合并改编；构建期把一个包的派生值写进另一个包也算合并，见 §1.2“构建期派生值”）。用户已决定接受多许可并存（D6），CBDB 与 OSM 均可使用；兼容规则见 §1.2。
 
-| 数据包（`public/data/<pkg>/`） | 内容 | 主要来源 | 发布许可 |
-|---|---|---|---|
-| `core` | 政权表、手绘疆域 piece、都城/遗址点、专题、课程与测验、色板、关隘、战役、自录史籍数字（户口、漕运、财政）、自绘河道/湖泊/海岸/古运河、**现代底图（国界/省界/南海诸岛/断续线，§1.3）** | 自建（据公版原典）、Natural Earth 5.1.1 含 CHN 视角（PD）、geoBoundaries CHN ADM2 dissolve 的国界与省界（PDDL）、Wikidata（CC0）、Maddison（CC BY 4.0）、REACHES/Ge 2013（NOAA PD）、Bai–Kung、明清府级面板（CC0，仅属性）、Zenodo 疫病/旱涝（CC BY 4.0）、greatwallarchive 子集（CC BY 4.0）、明代驿路驿站/茶马古道（Dataverse CC0 ⚠️见 §13） | **CC BY-NC 4.0** |
-| `admin` | 政区单元版本、谱系、变动事件、治所点、`county_year_segment`、由 ADM2 积木 dissolve 的历史政区面、由政区面 dissolve 的疆域 piece | TGAZ（API 记录 CC BY-NC 4.0；dump 坐标虽标 Dataverse CC0，按 API 从严视同 BY-NC，**只进 admin / econ-nc**，2026-10-22 决定）、CBDB 单机版范围（CC BY-NC-SA 4.0）、geoBoundaries CHN ADM2（ODC-PDDL 1.0，2017，2,391 块） | **CC BY-NC-SA 4.0** |
-| `eras` | 年号/帝王纪年、月表；构建期算出的事件 JDN/公历日期（`event-dates.json`，见 §2） | DDBC 時間規範資料庫（GitHub 副本 CC BY-SA 3.0 Unported；官网下载页 CC BY-SA 2.5 TW）+ 公版史籍年表（自录） | **CC BY-SA 4.0**（2026-10-22 决定：3.0 与 2.5 的改编均可以更高版本 BY-SA 发布，§13 L11 已关闭；独立文件；CBDB NIAN_HAO 只作校验，不并入） |
-| `osm` | OSM 长城墙体、京杭运河/灵渠/通惠河等现代运河线、现代水体（MVP 用于太湖、洪泽湖岸参照）、`wall_osm_map.csv`（OSM way id ↔ 本站 `wall:*` id），及写入同一文件的分期属性（`dynastyGuess`、`builtFrom` 等，只来自本站自录或 CC BY/CC0 来源） | OpenStreetMap（ODbL 1.0；Geofabrik china-latest.osm.pbf + osmium 抽取，不依赖 Overpass）、greatwallarchive（CC BY 4.0，可并入 ODbL） | **ODbL 1.0** + 抽取脚本与日期。**不含 OSM 行政边界**（§1.2 第 5 条） |
-| `econ-sa` | 依赖 BY-SA 来源的价格/工资序列（IISH HPW 派生） | IISH（CC BY-SA 4.0，D 笔记实测）；自录部分随之 BY-SA | **CC BY-SA 4.0** |
-| `econ-nc` | 依赖 NC 来源的统计：CBDB 进士/人物地理、明代乡试举人（CC BY-NC 4.0）、书院（CC BY-NC-SA 4.0）；GPIH 转录序列（许可未声明 ⚠️，门禁类别 `CITATION-ONLY`：只进本包、只发布派生十年/朝代聚合值并附引用；§13 L5 关闭前 release 构建失败） | — | **CC BY-NC-SA 4.0** |
-| `dem` | 同源 DEM 兜底（`dem-cn-z7.pmtiles`、`dem-mvp-z10.pmtiles`，从 Mapterhorn `planet.pmtiles` 截取，只含高程，不与其他数据合并） | Copernicus GLO-30（Copernicus DEM 许可，门禁类别 `COPERNICUS-DEM`）经 Mapterhorn | **沿用 Copernicus DEM 许可 + 署名**（独立包，2026-10-22 决定；不放 core） |
-| 运行时外部 | DEM（Mapterhorn，Copernicus GLO-30 署名；回退 AWS Terrain Tiles） | — | 运行时署名 |
-| **不得公开（`data-private/`）** | CHGIS V6 各层（含时序府面、1911 县面、1820 层）、Hartwell、CHGIS V4 1820 水系、明清府级面板所附 `pref_1820_polygon`、chinawarfare、清代粮价资料库原始记录、CBDB 周更版超单机版部分 | EULA / 未开放 ⛔ | 仅构建期内部 QA（点落区、IoU 校验、坐标核对）；取得书面许可前不得进入 `public/` |
+| 数据包（`public/data/<pkg>/`）  | 内容                                                                                                                                                                                                                                     | 主要来源                                                                                                                                                                                                                                                                                                                                       | 发布许可                                                                                                                                  |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`                          | 政权表、手绘疆域 piece、都城/遗址点、专题、课程与测验、色板、关隘、战役、自录史籍数字（户口、漕运、财政）、自绘河道/湖泊/海岸/古运河、**现代底图（国界/省界/南海诸岛/断续线，§1.3）**                                                    | 自建（据公版原典）、Natural Earth 5.1.1 含 CHN 视角（PD）、geoBoundaries CHN ADM2 dissolve 的国界与省界（PDDL）、Wikidata（CC0）、Maddison（CC BY 4.0）、REACHES/Ge 2013（NOAA PD）、Bai–Kung、明清府级面板（CC0，仅属性）、Zenodo 疫病/旱涝（CC BY 4.0）、greatwallarchive 子集（CC BY 4.0）、明代驿路驿站/茶马古道（Dataverse CC0 ⚠️见 §13） | **CC BY-NC 4.0**                                                                                                                          |
+| `admin`                         | 政区单元版本、谱系、变动事件、治所点、`county_year_segment`、由 ADM2 积木 dissolve 的历史政区面、由政区面 dissolve 的疆域 piece                                                                                                          | TGAZ（API 记录 CC BY-NC 4.0；dump 坐标虽标 Dataverse CC0，按 API 从严视同 BY-NC，**只进 admin / econ-nc**，2026-10-22 决定）、CBDB 单机版范围（CC BY-NC-SA 4.0）、geoBoundaries CHN ADM2（ODC-PDDL 1.0，2017，2,391 块）                                                                                                                       | **CC BY-NC-SA 4.0**                                                                                                                       |
+| `eras`                          | 年号/帝王纪年、月表；构建期算出的事件 JDN/公历日期（`event-dates.json`，见 §2）                                                                                                                                                          | DDBC 時間規範資料庫（GitHub 副本 CC BY-SA 3.0 Unported；官网下载页 CC BY-SA 2.5 TW）+ 公版史籍年表（自录）                                                                                                                                                                                                                                     | **CC BY-SA 4.0**（2026-10-22 决定：3.0 与 2.5 的改编均可以更高版本 BY-SA 发布，§13 L11 已关闭；独立文件；CBDB NIAN_HAO 只作校验，不并入） |
+| `osm`                           | OSM 长城墙体、京杭运河/灵渠/通惠河等现代运河线、现代水体（MVP 用于太湖、洪泽湖岸参照）、`wall_osm_map.csv`（OSM way id ↔ 本站 `wall:*` id），及写入同一文件的分期属性（`dynastyGuess`、`builtFrom` 等，只来自本站自录或 CC BY/CC0 来源） | OpenStreetMap（ODbL 1.0；Geofabrik china-latest.osm.pbf + osmium 抽取，不依赖 Overpass）、greatwallarchive（CC BY 4.0，可并入 ODbL）                                                                                                                                                                                                           | **ODbL 1.0** + 抽取脚本与日期。**不含 OSM 行政边界**（§1.2 第 5 条）                                                                      |
+| `econ-sa`                       | 依赖 BY-SA 来源的价格/工资序列（IISH HPW 派生）                                                                                                                                                                                          | IISH（CC BY-SA 4.0，D 笔记实测）；自录部分随之 BY-SA                                                                                                                                                                                                                                                                                           | **CC BY-SA 4.0**                                                                                                                          |
+| `econ-nc`                       | 依赖 NC 来源的统计：CBDB 进士/人物地理、明代乡试举人（CC BY-NC 4.0）、书院（CC BY-NC-SA 4.0）；GPIH 转录序列（许可未声明 ⚠️，门禁类别 `CITATION-ONLY`：只进本包、只发布派生十年/朝代聚合值并附引用；§13 L5 关闭前 release 构建失败）     | —                                                                                                                                                                                                                                                                                                                                              | **CC BY-NC-SA 4.0**                                                                                                                       |
+| `dem`                           | 同源 DEM 兜底（`dem-cn-z7.pmtiles`、`dem-mvp-z10.pmtiles`，从 Mapterhorn `planet.pmtiles` 截取，只含高程，不与其他数据合并）                                                                                                             | Copernicus GLO-30（Copernicus DEM 许可，门禁类别 `COPERNICUS-DEM`）经 Mapterhorn                                                                                                                                                                                                                                                               | **沿用 Copernicus DEM 许可 + 署名**（独立包，2026-10-22 决定；不放 core）                                                                 |
+| 运行时外部                      | DEM（Mapterhorn，Copernicus GLO-30 署名；回退 AWS Terrain Tiles）                                                                                                                                                                        | —                                                                                                                                                                                                                                                                                                                                              | 运行时署名                                                                                                                                |
+| **不得公开（`data-private/`）** | CHGIS V6 各层（含时序府面、1911 县面、1820 层）、Hartwell、CHGIS V4 1820 水系、明清府级面板所附 `pref_1820_polygon`、chinawarfare、清代粮价资料库原始记录、CBDB 周更版超单机版部分                                                       | EULA / 未开放 ⛔                                                                                                                                                                                                                                                                                                                               | 仅构建期内部 QA（点落区、IoU 校验、坐标核对）；取得书面许可前不得进入 `public/`                                                           |
 
 **许可门禁**（`validate/licenses.ts`，完整矩阵见 §1.2）：每个产物文件记录其来源集合；规则：① **是否允许合并只按 §1.2 兼容矩阵判断**（唯一依据，含下方“第三方来源”各行；例如 TGAZ〔BY-NC〕+ CBDB〔BY-NC-SA〕进 `admin`、整包以 CC BY-NC-SA 4.0 发布是合法的，两个来源仍分别署名并注明改动，M0 门禁测试用它作正例；**任何 NC（含纯 BY-NC、BY-NC-SA）与任何 SA（BY-SA）不进同一个包；ODbL 不与任何 CC NC/SA 内容同包**）；② ODbL 字段只能出现在 `osm` 包；③ `data-private` 来源出现即失败；③′ `CountyYearSegment` 或任何发布产物的依据集合中出现 `chgis-*` 即失败（CHGIS 只作事后比对，§3.3）；④ 维基百科正文、二手汇编整表（梁方仲、彭信威、丘光明等，只可引个别数字并注页码）不得入库；⑤ 每个数字有 `locator`。
 
 **门禁实现（2026-10-22 复审定稿，替换 PR #1 只查 `SOURCES.json` 的做法）**：
+
 1. 包目录内有任何数据文件而缺 `SOURCES.json` → 失败；`LICENSE.md` 首行 SPDX 标识必须等于该包发布许可（`PACKAGE_LICENSE`）。
 2. 扫描包内**所有** JSON/GeoJSON 实体的 `sources[]`（含嵌套 `source`、`parents[].source`、`claims[].sources`），取并集；并集必须 ⊆ `SOURCES.json` 登记的来源，且并集逐条按矩阵检查（不是只查自报清单）。
 3. 每个 `.pmtiles`（及其他二进制产物）必须有同名旁注 `<name>.sources.json`（由构建脚本写出，列该文件的来源集合），门禁同样按矩阵检查；缺旁注即失败。
@@ -52,33 +56,34 @@
 6. **构建隔离**：`scripts/build/` 中写 `core`/`admin` 的模块不得 import `eras`/`osm` 的产物或其构建模块（静态 import 图检查，同在 `licenses.ts`）；`data:build` 的进程环境不提供 `data-private/` 路径（只在 CI 的独立 `qa` job 中挂载），构建脚本 import 图中不得出现 `data-private`。
 
 ### 1.2 许可兼容矩阵与 ODbL 决定（D6，2026-10-22）
+
 **能否把 A 包内容与 B 包内容写进同一个数据文件（= 合并改编）**：
 
-| 合并到 → | core（BY-NC 4.0） | admin（BY-NC-SA 4.0） | eras（BY-SA 4.0） | econ-sa（BY-SA 4.0） | econ-nc（BY-NC-SA 4.0） | osm（ODbL 1.0） |
-|---|---|---|---|---|---|---|
-| PD / CC0 / PDDL / WTFPL 来源 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| CC BY 4.0 来源 | ✅ | ✅ | ✅（以 BY-SA 发布） | ✅ | ✅ | ✅（署名随附） |
-| core 内容 | — | ✅（结果为 BY-NC-SA） | ❌（NC） | ❌ | ✅ | ❌ |
-| admin 内容（TGAZ BY-NC、CBDB BY-NC-SA） | ❌ | — | ❌ | ❌ | ✅ | ❌ |
-| eras 内容（DDBC 派生，BY-SA 4.0） | ❌ | ❌ | — | ✅（同为 BY-SA 4.0） | ❌ | ❌ |
-| osm 内容（ODbL） | ❌ | ❌ | ❌ | ❌ | ❌ | — |
+| 合并到 →                                | core（BY-NC 4.0） | admin（BY-NC-SA 4.0） | eras（BY-SA 4.0）   | econ-sa（BY-SA 4.0） | econ-nc（BY-NC-SA 4.0） | osm（ODbL 1.0） |
+| --------------------------------------- | ----------------- | --------------------- | ------------------- | -------------------- | ----------------------- | --------------- |
+| PD / CC0 / PDDL / WTFPL 来源            | ✅                | ✅                    | ✅                  | ✅                   | ✅                      | ✅              |
+| CC BY 4.0 来源                          | ✅                | ✅                    | ✅（以 BY-SA 发布） | ✅                   | ✅                      | ✅（署名随附）  |
+| core 内容                               | —                 | ✅（结果为 BY-NC-SA） | ❌（NC）            | ❌                   | ✅                      | ❌              |
+| admin 内容（TGAZ BY-NC、CBDB BY-NC-SA） | ❌                | —                     | ❌                  | ❌                   | ✅                      | ❌              |
+| eras 内容（DDBC 派生，BY-SA 4.0）       | ❌                | ❌                    | —                   | ✅（同为 BY-SA 4.0） | ❌                      | ❌              |
+| osm 内容（ODbL）                        | ❌                | ❌                    | ❌                  | ❌                   | ❌                      | —               |
 
 **第三方来源逐行规则**（2026-10-22 决定，补齐上表只列“包内容”而未列第三方 NC/SA 来源的缺口；与 PR #1 `licenses.ts` 的解读一致，其中“TGAZ 按 id 前缀从严”“ND/未知许可一律拒绝”两条比 PR 现状更严，已采纳为规则）。门禁先按**来源 id 前缀**归类（`tgaz*`、`cbdb*`、`ddbc*`、`chgis*`、`osm*`/`openstreetmap*`，不看 license 字符串），其余按 license 字符串归类：
 
-| 来源（门禁类别） | core（BY-NC 4.0） | admin（BY-NC-SA 4.0） | eras（BY-SA 4.0） | econ-sa（BY-SA 4.0） | econ-nc（BY-NC-SA 4.0） | osm（ODbL 1.0） | dem（Copernicus） |
-|---|---|---|---|---|---|---|---|
-| TGAZ（CHGIS 地名志 API 与 dump，`tgaz*`，CC BY-NC 4.0 从严） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| CBDB 单机版快照（`cbdb*`，CC BY-NC-SA 4.0） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| DDBC 時間規範資料庫（`ddbc*`，CC BY-SA 3.0 Unported / 2.5 TW） | ❌ | ❌ | ✅（以 4.0 发布） | ✅（以 4.0 发布） | ❌ | ❌ | ❌ |
-| 其他第三方 CC BY-NC（2.5/3.0/4.0，如 OWTRAD、明代乡试举人） | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| 其他第三方 CC BY-NC-SA（如书院数据） | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| 其他第三方 CC BY-SA 2.5 / 3.0 | ❌ | ❌ | ✅（以 4.0 发布） | ✅（以 4.0 发布） | ❌ | ❌ | ❌ |
-| 其他第三方 CC BY-SA 4.0（如 IISH HPW、邢义田蒙古长城） | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| GPIH（许可未声明，`CITATION-ONLY`：只发布派生十年/朝代聚合值并附引用） | ❌ | ❌ | ❌ | ❌ | ✅（§13 L5 关闭前 release 构建失败） | ❌ | ❌ |
-| Copernicus DEM（GLO-30，经 Mapterhorn，`COPERNICUS-DEM`） | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| OSM（ODbL 1.0，含 `tracedFrom: osm`） | ❌ | ❌ | ❌ | ❌ | ❌ | ✅（独立成包） | ❌ |
-| CHGIS V4/V6 图层（`chgis*`）、其他 `data-private` 来源 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| 含 ND 条款（CC BY-ND、BY-NC-ND）、GPL、未声明或无法识别的许可（GPIH 例外见上行） | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| 来源（门禁类别）                                                                 | core（BY-NC 4.0） | admin（BY-NC-SA 4.0） | eras（BY-SA 4.0） | econ-sa（BY-SA 4.0） | econ-nc（BY-NC-SA 4.0）              | osm（ODbL 1.0） | dem（Copernicus） |
+| -------------------------------------------------------------------------------- | ----------------- | --------------------- | ----------------- | -------------------- | ------------------------------------ | --------------- | ----------------- |
+| TGAZ（CHGIS 地名志 API 与 dump，`tgaz*`，CC BY-NC 4.0 从严）                     | ❌                | ✅                    | ❌                | ❌                   | ✅                                   | ❌              | ❌                |
+| CBDB 单机版快照（`cbdb*`，CC BY-NC-SA 4.0）                                      | ❌                | ✅                    | ❌                | ❌                   | ✅                                   | ❌              | ❌                |
+| DDBC 時間規範資料庫（`ddbc*`，CC BY-SA 3.0 Unported / 2.5 TW）                   | ❌                | ❌                    | ✅（以 4.0 发布） | ✅（以 4.0 发布）    | ❌                                   | ❌              | ❌                |
+| 其他第三方 CC BY-NC（2.5/3.0/4.0，如 OWTRAD、明代乡试举人）                      | ✅                | ✅                    | ❌                | ❌                   | ✅                                   | ❌              | ❌                |
+| 其他第三方 CC BY-NC-SA（如书院数据）                                             | ❌                | ✅                    | ❌                | ❌                   | ✅                                   | ❌              | ❌                |
+| 其他第三方 CC BY-SA 2.5 / 3.0                                                    | ❌                | ❌                    | ✅（以 4.0 发布） | ✅（以 4.0 发布）    | ❌                                   | ❌              | ❌                |
+| 其他第三方 CC BY-SA 4.0（如 IISH HPW、邢义田蒙古长城）                           | ❌                | ❌                    | ✅                | ✅                   | ❌                                   | ❌              | ❌                |
+| GPIH（许可未声明，`CITATION-ONLY`：只发布派生十年/朝代聚合值并附引用）           | ❌                | ❌                    | ❌                | ❌                   | ✅（§13 L5 关闭前 release 构建失败） | ❌              | ❌                |
+| Copernicus DEM（GLO-30，经 Mapterhorn，`COPERNICUS-DEM`）                        | ❌                | ❌                    | ❌                | ❌                   | ❌                                   | ❌              | ✅                |
+| OSM（ODbL 1.0，含 `tracedFrom: osm`）                                            | ❌                | ❌                    | ❌                | ❌                   | ❌                                   | ✅（独立成包）  | ❌                |
+| CHGIS V4/V6 图层（`chgis*`）、其他 `data-private` 来源                           | ❌                | ❌                    | ❌                | ❌                   | ❌                                   | ❌              | ❌                |
+| 含 ND 条款（CC BY-ND、BY-NC-ND）、GPL、未声明或无法识别的许可（GPIH 例外见上行） | ❌                | ❌                    | ❌                | ❌                   | ❌                                   | ❌              | ❌                |
 
 要点：① NC 与 NC-SA 只进 `admin`、`econ-nc`（BY-NC 另可进 `core`）；② BY-SA（2.5/3.0/4.0）只进 `eras` 与 `econ-sa`，两包均以 BY-SA 4.0 发布；③ 因此 **任何 NC（含纯 BY-NC）与任何 SA 永不同包**，`econ-nc` 与 `econ-sa` 各自独立；④ ODbL 自成 `osm` 包，不与任何 CC NC/SA 同包；⑤ ND 不允许改编，不能入任何包；⑥ 门禁对“未知”一律报错，不猜（GPIH 以 `CITATION-ONLY` 显式登记）；⑦ Copernicus DEM 自成 `dem` 包。
 
@@ -87,36 +92,39 @@
 **运行时叠加**（多个包作为独立图层/独立 JSON 同屏显示）始终允许：这是汇编（collection；BY-SA 3.0 §1(a)(b)、§4(b) 与 CC 4.0 同样区分汇编与改编），各包保留自己的许可；地图画面与截图属 ODbL 所称的 **Produced Work**，可使用任意许可，但必须附 OSM 署名。
 
 **构建期派生值 = 合并**（2026-10-22 决定）：构建期把一个包的数据算出的值写进另一个许可的发布文件，按矩阵处理，`eras`/`admin` 的派生值**不得写进 `core`**。具体：
+
 1. **JDN/公历换算**：`core` 只存原始农历纪年（据公版原典自录）与历史纪年整数 `y`；用 DDBC 月表算出的 JDN/公历日期要么在运行时由 `src/lib/era/` 读 `eras` 包计算，要么写进 `eras` 包独立的 `event-dates.json`（以实体 id 为键，运行时连接）。`core` 中出现的 `jdn`/`startJdn`/`endJdn` 只能是人工录入、且 `sources` 中写明非 DDBC 的日期依据（原典日期 + 公版历表），构建脚本不得生成。
 2. **手绘疆域截止年**（原 §4 “由 build/regimes.ts 写入 core 的 vf/vt”）：改为运行时处理——`admin` 包输出 `hand-piece-clip.json`（某年某区已有 dissolve piece 的列表），客户端据此隐藏或裁剪手绘 piece；`core` 手绘 piece 的 `vf/vt` 只按政权兴亡与手绘依据填写。
 3. **预渲染页面**（DESIGN H3 静态摘要页）：年号以独立元素或 `data-*` 属性嵌入，不与 NC 叙事拼成同一段文本；页脚列出 `eras` 署名。
 4. 门禁见上文“门禁实现”第 6 条（import 图检查）。
 
 **ODbL 决定**（复议了 v2 “OSM 只作参考”的结论）：
+
 1. **使用 OSM**，但只用于本站自己画不出、且与中国标准画法无关的**现代实体几何**：长城墙体（≈3,888 km）、现代运河航道（京杭大运河 relation 1112801、灵渠 14416255、通惠河 19773466）、现代水体。这些全部在 `osm` 包，以 ODbL 1.0 发布，附抽取日期与 `scripts/fetch/osm.ts`。
 2. **加到 OSM 几何上的属性**（分期、修筑政权、今存状况）只要与 OSM 几何写在同一文件，就是派生数据库，随之 ODbL。所以这些属性**只能来自**本站自录或 CC0/CC BY 来源；**不得**写入 TGAZ、CBDB、DDBC 派生值（NC/SA 冲突）。
 3. **叙事与引文**（长城段的详情、战役、来源说明）放 `core`，以本站 `wall:*` id 为键；`osm` 包里只放 `wall_osm_map.csv`（OSM way id ↔ `wall:*` id）。两包在客户端按 id 连接，属运行时叠加。
 4. **描摹即派生**：任何参照 OSM 描线得到的几何都归 `osm` 包。`core` 中手绘几何必须在 `SourceRef` 写明描摹底图（只允许 Natural Earth、HydroSHEDS 派生、公版古旧地图、本站 DEM 晕渲），`validate/licenses.ts` 拒绝 `tracedFrom: osm` 出现在非 `osm` 包。
 5. **不使用 OSM 行政边界**（admin_level 2/4/6）：OSM 按实际控制线绘制，在藏南、阿克赛钦等处与标准地图画法冲突（D1）；现代县积木与今政区已有 ADM2（PDDL，源自国家测绘地理信息局 2017）与 modood/民政部名称（§1.3、§3.4），不需要 OSM。这同时避免了“积木为 ODbL → 历史政区面全部 ODbL → 与 TGAZ/CBDB 的 NC 冲突”的问题。
-5′. **同类同区不混源**（OSMF Collective Database Guideline）：同一时期、同一区域的同一类要素（如金界壕墙体）要么全部来自 OSM，要么全部不来自 OSM。OSM 缺失的段如需补画，**补画几何也放进 `osm` 包**（ODbL，与 NC 不冲突），不放 `core`。不同类型要素（墙体线 vs 堡寨点 vs 塘泊水面）可以分属不同包。`validate/licenses.ts` 检查：同一 `period` + 同一 1° 网格内的 `WallSegment.geomRef.pkg` 必须唯一。
+   5′. **同类同区不混源**（OSMF Collective Database Guideline）：同一时期、同一区域的同一类要素（如金界壕墙体）要么全部来自 OSM，要么全部不来自 OSM。OSM 缺失的段如需补画，**补画几何也放进 `osm` 包**（ODbL，与 NC 不冲突），不放 `core`。不同类型要素（墙体线 vs 堡寨点 vs 塘泊水面）可以分属不同包。`validate/licenses.ts` 检查：同一 `period` + 同一 1° 网格内的 `WallSegment.geomRef.pkg` 必须唯一。
 6. **地理编码**：用 OSM 查找坐标或核对位置（不复制其几何与属性）按 OSMF 地理编码指南不构成派生数据库；只在内部 QA 中做，不入发布产物。
-6′. **ODbL 4.6 公开派生库**：“关于数据”页提供 `osm` 包完整下载（`public/data/osm/osm-package.zip`：GeoJSON/PMTiles + `wall_osm_map.csv` + `SOURCES.json`）与抽取脚本 `scripts/fetch/osm.ts`、`scripts/build/walls.ts` 的固定版本链接及 Geofabrik 抽取日期。
+   6′. **ODbL 4.6 公开派生库**：“关于数据”页提供 `osm` 包完整下载（`public/data/osm/osm-package.zip`：GeoJSON/PMTiles + `wall_osm_map.csv` + `SOURCES.json`）与抽取脚本 `scripts/fetch/osm.ts`、`scripts/build/walls.ts` 的固定版本链接及 Geofabrik 抽取日期。
 7. **署名**：地图右下角署名控件按当前可见图层动态列出来源；有 `osm` 图层时显示“© OpenStreetMap contributors（ODbL）”；“关于数据”页逐包列许可与来源（由各包 `SOURCES.json` 生成）。
 
 **CBDB 决定**：CBDB 单机版快照（CC BY-NC-SA 4.0）用于 `admin`（地名、隶属补洞）与 `econ-nc`（进士、人物地理）；超出单机版发布范围的周更内容不用；NIAN_HAO 只作 `eras` 的校验（不合并，BY-SA 与 NC-SA 冲突）。
 
 ### 1.3 现代底图与国界（标准画法，D1）——2026-10-22 实测，复审后修订
+
 **原则：中国国界只取一个源；邻国用中国面裁剪；小岛一律自建。**
 
-| 要素 | 来源与处理 | 实测 / 备注 |
-|---|---|---|
-| 中国陆地国界与省界（**唯一国界源**） | geoBoundaries **CHN ADM2**（PDDL，来源字段为“National Administration of Surveying, Mapping and Geoinformation of China, Revolutionary GIS”，2017，2,391 单元）dissolve 为省、国 | ✅ 台湾（20 个县市单元）、藏南、阿克赛钦、香港、澳门均在内；❌ 简化版缺南海诸岛与钓鱼岛（由下行自建补）。上游条款未核实（§13 L10） |
-| 邻国面 | NE 5.1.1 `ne_10m_admin_0_countries_chn`（PD）**减去**中国面；陆地接边处的缝隙（NE 与 ADM2 边界不重合处，实测藏南方框内约 0.13–0.15 平方度）按“最近邻国面”分配（Voronoi），使中国面与邻国面无缝无叠；**国界线只从中国面边界生成** | 复审实测：Pasighat 一点在 ADM2 属中国、在 NE 属印度 → 以 ADM2 为准 |
-| 岛屿（**全部自建**） | `data-src/basemap/islands.yaml`：点 + 由基点连成的小面。钓鱼岛、黄尾屿、南小岛、赤尾屿：《中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明》（2012-09-10，外交部网站），如钓鱼岛 1 北纬 25°44.1′ 东经 123°27.5′、赤尾屿 北纬 25°55.3′ 东经 124°33.7′；黄岩岛：《中华人民共和国政府关于黄岩岛领海基线的声明》（2024-11-10），15 个基点，如黄岩岛 1 北纬 15°08.1′ 东经 117°50.9′；西沙群岛：1996 年领海基线声明（基点表入库时核对）；永兴岛、曾母暗沙及南沙岛礁：标准名称与坐标以民政部/自然资源部公布的标准地名文件为准，**每个坐标必须附具体文件出处**；找不到出处的标 `verified: false`（界面与文档写“未核实”），**不得凭记忆填写** | NE 的小岛面不再使用（复审实测：钓鱼岛点距 NE 岛面约 5 km、永兴岛约 0.003°，NE 无赤尾屿）；NE 的 `Scarborough Reef` 要素 SOVEREIGNT 实为“Scarborough Reef”，不使用 |
-| 南海断续线 | 9 段取 NE 5.1.1 `ne_10m_admin_0_boundary_lines_maritime_indicator_chn`（PD）；第 10 段（台湾以东）自绘入 `data-src/basemap/dash10.geojson`，`method: 'hand-drawn'`、`reviewed: false` | **M1 只要求第 10 段存在并标未审**；几何在 M-C C.1 对照标准地图签核；`reviewed: false` 时发布构建失败 |
-| 港澳 | 来自 ADM2 | 画特别行政区界线型 |
-| 南海诸岛附图 | 同上数据另起一个 MapLibre 实例（固定范围约 105–125°E、3–25°N） | 触发：视口覆盖中国陆地外包框 ≥ 60%（DESIGN §17 C2） |
-| 线型（国界/未定国界） | 按标准地图样图逐段设置 `kind` | ⚠️ 中印、中不等段线型未核实，需人工在可访问 bzdt.ch.mnr.gov.cn 的环境核对（§13 L9） |
+| 要素                                 | 来源与处理                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 实测 / 备注                                                                                                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 中国陆地国界与省界（**唯一国界源**） | geoBoundaries **CHN ADM2**（PDDL，来源字段为“National Administration of Surveying, Mapping and Geoinformation of China, Revolutionary GIS”，2017，2,391 单元）dissolve 为省、国                                                                                                                                                                                                                                                                                                                                                                                                                                                            | ✅ 台湾（20 个县市单元）、藏南、阿克赛钦、香港、澳门均在内；❌ 简化版缺南海诸岛与钓鱼岛（由下行自建补）。上游条款未核实（§13 L10）                                |
+| 邻国面                               | NE 5.1.1 `ne_10m_admin_0_countries_chn`（PD）**减去**中国面；陆地接边处的缝隙（NE 与 ADM2 边界不重合处，实测藏南方框内约 0.13–0.15 平方度）按“最近邻国面”分配（Voronoi），使中国面与邻国面无缝无叠；**国界线只从中国面边界生成**                                                                                                                                                                                                                                                                                                                                                                                                           | 复审实测：Pasighat 一点在 ADM2 属中国、在 NE 属印度 → 以 ADM2 为准                                                                                                |
+| 岛屿（**全部自建**）                 | `data-src/basemap/islands.yaml`：点 + 由基点连成的小面。钓鱼岛、黄尾屿、南小岛、赤尾屿：《中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明》（2012-09-10，外交部网站），如钓鱼岛 1 北纬 25°44.1′ 东经 123°27.5′、赤尾屿 北纬 25°55.3′ 东经 124°33.7′；黄岩岛：《中华人民共和国政府关于黄岩岛领海基线的声明》（2024-11-10），15 个基点，如黄岩岛 1 北纬 15°08.1′ 东经 117°50.9′；西沙群岛：1996 年领海基线声明（基点表入库时核对）；永兴岛、曾母暗沙及南沙岛礁：标准名称与坐标以民政部/自然资源部公布的标准地名文件为准，**每个坐标必须附具体文件出处**；找不到出处的标 `verified: false`（界面与文档写“未核实”），**不得凭记忆填写** | NE 的小岛面不再使用（复审实测：钓鱼岛点距 NE 岛面约 5 km、永兴岛约 0.003°，NE 无赤尾屿）；NE 的 `Scarborough Reef` 要素 SOVEREIGNT 实为“Scarborough Reef”，不使用 |
+| 南海断续线                           | 9 段取 NE 5.1.1 `ne_10m_admin_0_boundary_lines_maritime_indicator_chn`（PD）；第 10 段（台湾以东）自绘入 `data-src/basemap/dash10.geojson`，`method: 'hand-drawn'`、`reviewed: false`                                                                                                                                                                                                                                                                                                                                                                                                                                                      | **M1 只要求第 10 段存在并标未审**；几何在 M-C C.1 对照标准地图签核；`reviewed: false` 时发布构建失败                                                              |
+| 港澳                                 | 来自 ADM2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 画特别行政区界线型                                                                                                                                                |
+| 南海诸岛附图                         | 同上数据另起一个 MapLibre 实例（固定范围约 105–125°E、3–25°N）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 触发：视口覆盖中国陆地外包框 ≥ 60%（DESIGN §17 C2）                                                                                                               |
+| 线型（国界/未定国界）                | 按标准地图样图逐段设置 `kind`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | ⚠️ 中印、中不等段线型未核实，需人工在可访问 bzdt.ch.mnr.gov.cn 的环境核对（§13 L9）                                                                               |
 
 **基点表**（2026-10-22 决定，M1 开工前完成）：`data-src/basemap/baselines.yaml` 与 `islands.yaml` 分开，**按政府领海基线声明原文逐点转录**：2012 年钓鱼岛及其附属岛屿声明、2024 年黄岩岛声明、1996 年西沙群岛声明（复审记录的点数为钓鱼岛 12、赤尾屿 5、黄岩岛 15、西沙 28，录入时以原文为准复核）。每条附声明标题、外交部 URL、原文页面 sha256 与原文度分写法；不得从地图或记忆取值。来源优先级：领海基线声明 → 民政部/自然资源部标准地名文件；都没有 → `verified: false`。
 
@@ -125,28 +133,30 @@
 构建：`scripts/build/basemap.ts` → `public/data/core/basemap.pmtiles`（图层 `country`、`province`、`sar`、`dash`、`scs_islands`、`coast`）；校验：`scripts/validate/basemap.ts`（DESIGN §17 C2 点位断言）。
 
 ### 1.1 来源总表（实测结论）
-| 领域 | 来源 | 实测 | 许可 | 用法 |
-|---|---|---|---|---|
-| 地名沿革 | TGAZ API `https://chgis.hudci.org/tgaz/`（旧 maps.cga.harvard.edu 已 404；复旦镜像 tgaz.fudan.edu.cn 慢） | CORS `*`；单条 0.3–1 s，一县全链 30–100 请求 → 离线构建 | 记录内 `"license":"CC BY-NC 4.0"` | “查看原始记录”外链 + 增量刷新 |
-| 地名沿革 | TGAZ 2018 MySQL dump（doi:10.7910/DVN/H3OB28） | 82,117 地名 / 83,400 part_of / 10,231 prec_by / 245,042 拼写；SQL→SQLite 9.6 s | Dataverse CC0，按 API 的 CC BY-NC 4.0 从严 | **主构建源** |
-| 地名补充 | CBDB（HF `cbdb/cbdb-sqlite`） | ADDR_CODES 30,160（坐标 15,558，CHGIS_PT_ID 10,998）；ADDR_BELONGS_DATA 37,180；唐 5,513 县，600 年前仅 5 条；含西周封国、春秋战国县邑点 | 单机版（CBDB_BJ_20260602）范围内 CC BY-NC-SA 4.0；超出部分禁止作公开网站数据源 | **锁定历史快照**（如 `history/CBDB_20250520`）+ sha256；补宋金开封府等 |
-| 历史面 | CHGIS V6 时序府面 3,830、1911 县面 1,986、1820 府/省面；Hartwell 741/1080/1200/1290/1391/1900 | 1300 年前府面只覆盖东南（2 CE 现代县仅 28% 落入，955 年 38%；豫陕川滇甘为 0） | EULA ⛔ | 仅内部 QA |
-| 现代县 | geoBoundaries ADM2（2,391，拼音名，PDDL，来源国家测绘地理信息局 2017）/ ADM3（2,864，ODbL）/ OSM admin_level=6（≈2,850，ODbL）/ modood 区划代码（WTFPL） | ADM2 含台湾、藏南、阿克赛钦、港澳（§1.3 实测） | 见左 | 积木 = ADM2；中文名与代码 = modood + 民政部；**ADM3 与 OSM 行政边界均不用**（§1.2 第 5 条） |
-| 纪年 | DDBC（GitHub DILA-edu/Authority-Databases） | t_era 932 / t_emperor 387 / t_dynasty 102 / **t_month 56,327**（朔日 JD、闰月、干支），覆盖前 220 年十月–1912 | CC BY-SA 3.0（COPYING；下载页写 2.5 TW） | 主源 |
-| 纪年校验 | CBDB NIAN_HAO 682 / DYNASTIES 85；Wikidata 年号 981 项（有起始时间仅 306） | 年粒度 | NC-SA / CC0 | 校验、QID 链接 |
-| 不用 | 6tail/lunar-javascript、tyme4ts（MIT，无历史年号，天文外推历法）；CHGIS china_chron（GPL，有错）；aourednik/historical-basemaps（GPL-3.0，1200 年仍标“Liao”）；jiangshan-map（许可链不清）；中研院两千年中西历（无许可，仅人工核对） | — | — | 仅参考/核对 |
-| DEM | Mapterhorn `tiles.mapterhorn.com/{z}/{x}/{y}.webp`（terrarium 512px，CORS `*`，0.11 s）；AWS `s3.amazonaws.com/elevation-tiles-prod/terrarium/`（256px，2017 后不更新；区域化端点 403 勿用） | 中国本部 97–125E/20–43N 抽取：z0–8 100 MB、z0–9 331 MB、z0–10 1.1 GB | Copernicus 署名；代码 BSD-3 | 主源 + 回退 + Pages 同源兜底（全境 z0–7 + MVP 关隘走廊 z8–10，两文件各 < 100 MB；从 Mapterhorn `planet.pmtiles` 用 `pmtiles extract` 截取，https://mapterhorn.com/data-access/ ）；所有源 `maxzoom: 10` |
-| 水系 | Natural Earth 10m rivers（PD，无大运河）；HydroSHEDS v2（CC BY 4.0，请勿整体再分发原格式）；OSM 水系（ODbL）；Zenodo 黄河三角洲岸线 1980–2020（CC BY 4.0）、黄河中下游千年耕地栅格 1000–1999（CC BY 4.0） | **历代黄河/湖泊/海岸线无开放矢量**（CCTS 需账号；地球系统科学数据中心需申请） | 见左 | 手工数字化（航点 + 置信度） |
-| 运河 | OSM relation 1112801 京杭大运河（170 way ≈1,972 km，现代航道）、14416255 灵渠（10.8 km，不完整）、19773466 通惠河；Wikidata 运河 161 项仅 3 项有建造年份 | — | ODbL / CC0 | 现代线作明清段 proxy；古段与年份自建 |
-| 长城 | OSM 墙体 6,172 way ≈3,888 km（官方总长 21,196 km 的 18%），几乎无朝代；greatwallarchive 1,500 点（明 838、金 457、汉 88、战国 86…；CC BY 4.0，源自 2012 资源调查）；邢义田蒙古长城（Zenodo，CC BY-SA 4.0）；Adl3rAi 明长城 GeoJSON（MIT 但来源不明 ⚠️，不入库）；国家文物局认定数据不开放 | — | 见左 | OSM 几何 + greatwallarchive 点 2 km 缓冲赋朝代初值 + 人工复核 |
-| 关隘 | Wikidata（76 名查询 34 命中、25 有坐标；**错误**：昆仑关→青海昆仑山口、大庾岭→西安；函谷/阳平/玉门同名多址） | — | CC0 | 只作 QID 与初值，全部人工核对并拆“时代版本” |
-| 战役 | Wikidata：1912 前带坐标、在中国范围内约 120–160 条；chinawarfare 3,735 条（源自《中国历代战争年表》+ CHGIS 编码，非商业且衍生受限 ⛔）；Dincecco & Wang 面板（许可待查） | — | — | Wikidata + 自核坐标；chinawarfare 仅内部校对 |
-| 驻防 | 明卫 375 条（Dataverse 5RUXK8，beg_yr 1364–1542；页标 CC0 vs README “Academic Use Only (GPL)” ⚠️） | — | ⚠️ | 非商业署名使用并去函确认 |
-| 路网 | 明代驿站 1,000 点 + 驿路 1,043 段 ≈31,960 km（Dataverse SB8ZTM，杨正泰《明代驿站考》+1903 邮政舆图）；茶马古道（VJHPVK）；ORBIS（CC BY 3.0，代码 MIT）；OWTRAD（CC BY-NC 2.5）；Frachetti PastPart（CC BY 4.0）；明清交通网络数据库、天下通衢、严耕望（非开放，仅引用） | — | 见左 | 明代骨干网直接导入；唐宋清手工 |
-| 经济 | Maddison 2023（CC BY 4.0，中国 138 行）；GPIH 中国米价 961–1910 / 工资 1807–1925 / Allen 等 1738–1925（许可未声明 ⚠️）；IISH HPW（CC BY-SA 4.0；C 未连通）；清代粮价资料库（⛔需注册）；正史食货志/地理志（维基文库，公版）；明代乡试举人 27,148 行（CC BY-NC 4.0）；书院 2,957（CC BY-NC-SA 4.0）；HYDE 3.3（CC BY 4.0 ⚠️）；Skinner 大区/ChinaW（许可需联系 ⚠️） | 已结构化：Maddison 中国、《汉书·地理志》103 郡国户口、元海运 1283–1329 逐年 47 点、彭信威→GPIH 十年米价（`/workspace/research/C_data/`） | 见左 | 见 §9 |
-| 环境 | REACHES v3.1（148,133 条，1368–1911，NOAA PD）；Ge 2013 两千年十年温度（PD）；Bai & Kung 2011（前 220–1839，206 个十年，CC0）；明清府级面板 268 府×544 年（CC0）；Zenodo 疫病 4,681 条 + 旱涝等级 1470–1911（CC BY 4.0） | — | 见左 | 见 §10 |
+
+| 领域     | 来源                                                                                                                                                                                                                                                                                                                                                               | 实测                                                                                                                                     | 许可                                                                           | 用法                                                                                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 地名沿革 | TGAZ API `https://chgis.hudci.org/tgaz/`（旧 maps.cga.harvard.edu 已 404；复旦镜像 tgaz.fudan.edu.cn 慢）                                                                                                                                                                                                                                                          | CORS `*`；单条 0.3–1 s，一县全链 30–100 请求 → 离线构建                                                                                  | 记录内 `"license":"CC BY-NC 4.0"`                                              | “查看原始记录”外链 + 增量刷新                                                                                                                                                                           |
+| 地名沿革 | TGAZ 2018 MySQL dump（doi:10.7910/DVN/H3OB28）                                                                                                                                                                                                                                                                                                                     | 82,117 地名 / 83,400 part_of / 10,231 prec_by / 245,042 拼写；SQL→SQLite 9.6 s                                                           | Dataverse CC0，按 API 的 CC BY-NC 4.0 从严                                     | **主构建源**                                                                                                                                                                                            |
+| 地名补充 | CBDB（HF `cbdb/cbdb-sqlite`）                                                                                                                                                                                                                                                                                                                                      | ADDR_CODES 30,160（坐标 15,558，CHGIS_PT_ID 10,998）；ADDR_BELONGS_DATA 37,180；唐 5,513 县，600 年前仅 5 条；含西周封国、春秋战国县邑点 | 单机版（CBDB_BJ_20260602）范围内 CC BY-NC-SA 4.0；超出部分禁止作公开网站数据源 | **锁定历史快照**（如 `history/CBDB_20250520`）+ sha256；补宋金开封府等                                                                                                                                  |
+| 历史面   | CHGIS V6 时序府面 3,830、1911 县面 1,986、1820 府/省面；Hartwell 741/1080/1200/1290/1391/1900                                                                                                                                                                                                                                                                      | 1300 年前府面只覆盖东南（2 CE 现代县仅 28% 落入，955 年 38%；豫陕川滇甘为 0）                                                            | EULA ⛔                                                                        | 仅内部 QA                                                                                                                                                                                               |
+| 现代县   | geoBoundaries ADM2（2,391，拼音名，PDDL，来源国家测绘地理信息局 2017）/ ADM3（2,864，ODbL）/ OSM admin_level=6（≈2,850，ODbL）/ modood 区划代码（WTFPL）                                                                                                                                                                                                           | ADM2 含台湾、藏南、阿克赛钦、港澳（§1.3 实测）                                                                                           | 见左                                                                           | 积木 = ADM2；中文名与代码 = modood + 民政部；**ADM3 与 OSM 行政边界均不用**（§1.2 第 5 条）                                                                                                             |
+| 纪年     | DDBC（GitHub DILA-edu/Authority-Databases）                                                                                                                                                                                                                                                                                                                        | t_era 932 / t_emperor 387 / t_dynasty 102 / **t_month 56,327**（朔日 JD、闰月、干支），覆盖前 220 年十月–1912                            | CC BY-SA 3.0（COPYING；下载页写 2.5 TW）                                       | 主源                                                                                                                                                                                                    |
+| 纪年校验 | CBDB NIAN_HAO 682 / DYNASTIES 85；Wikidata 年号 981 项（有起始时间仅 306）                                                                                                                                                                                                                                                                                         | 年粒度                                                                                                                                   | NC-SA / CC0                                                                    | 校验、QID 链接                                                                                                                                                                                          |
+| 不用     | 6tail/lunar-javascript、tyme4ts（MIT，无历史年号，天文外推历法）；CHGIS china_chron（GPL，有错）；aourednik/historical-basemaps（GPL-3.0，1200 年仍标“Liao”）；jiangshan-map（许可链不清）；中研院两千年中西历（无许可，仅人工核对）                                                                                                                               | —                                                                                                                                        | —                                                                              | 仅参考/核对                                                                                                                                                                                             |
+| DEM      | Mapterhorn `tiles.mapterhorn.com/{z}/{x}/{y}.webp`（terrarium 512px，CORS `*`，0.11 s）；AWS `s3.amazonaws.com/elevation-tiles-prod/terrarium/`（256px，2017 后不更新；区域化端点 403 勿用）                                                                                                                                                                       | 中国本部 97–125E/20–43N 抽取：z0–8 100 MB、z0–9 331 MB、z0–10 1.1 GB                                                                     | Copernicus 署名；代码 BSD-3                                                    | 主源 + 回退 + Pages 同源兜底（全境 z0–7 + MVP 关隘走廊 z8–10，两文件各 < 100 MB；从 Mapterhorn `planet.pmtiles` 用 `pmtiles extract` 截取，https://mapterhorn.com/data-access/ ）；所有源 `maxzoom: 10` |
+| 水系     | Natural Earth 10m rivers（PD，无大运河）；HydroSHEDS v2（CC BY 4.0，请勿整体再分发原格式）；OSM 水系（ODbL）；Zenodo 黄河三角洲岸线 1980–2020（CC BY 4.0）、黄河中下游千年耕地栅格 1000–1999（CC BY 4.0）                                                                                                                                                          | **历代黄河/湖泊/海岸线无开放矢量**（CCTS 需账号；地球系统科学数据中心需申请）                                                            | 见左                                                                           | 手工数字化（航点 + 置信度）                                                                                                                                                                             |
+| 运河     | OSM relation 1112801 京杭大运河（170 way ≈1,972 km，现代航道）、14416255 灵渠（10.8 km，不完整）、19773466 通惠河；Wikidata 运河 161 项仅 3 项有建造年份                                                                                                                                                                                                           | —                                                                                                                                        | ODbL / CC0                                                                     | 现代线作明清段 proxy；古段与年份自建                                                                                                                                                                    |
+| 长城     | OSM 墙体 6,172 way ≈3,888 km（官方总长 21,196 km 的 18%），几乎无朝代；greatwallarchive 1,500 点（明 838、金 457、汉 88、战国 86…；CC BY 4.0，源自 2012 资源调查）；邢义田蒙古长城（Zenodo，CC BY-SA 4.0）；Adl3rAi 明长城 GeoJSON（MIT 但来源不明 ⚠️，不入库）；国家文物局认定数据不开放                                                                          | —                                                                                                                                        | 见左                                                                           | OSM 几何 + greatwallarchive 点 2 km 缓冲赋朝代初值 + 人工复核                                                                                                                                           |
+| 关隘     | Wikidata（76 名查询 34 命中、25 有坐标；**错误**：昆仑关→青海昆仑山口、大庾岭→西安；函谷/阳平/玉门同名多址）                                                                                                                                                                                                                                                       | —                                                                                                                                        | CC0                                                                            | 只作 QID 与初值，全部人工核对并拆“时代版本”                                                                                                                                                             |
+| 战役     | Wikidata：1912 前带坐标、在中国范围内约 120–160 条；chinawarfare 3,735 条（源自《中国历代战争年表》+ CHGIS 编码，非商业且衍生受限 ⛔）；Dincecco & Wang 面板（许可待查）                                                                                                                                                                                           | —                                                                                                                                        | —                                                                              | Wikidata + 自核坐标；chinawarfare 仅内部校对                                                                                                                                                            |
+| 驻防     | 明卫 375 条（Dataverse 5RUXK8，beg_yr 1364–1542；页标 CC0 vs README “Academic Use Only (GPL)” ⚠️）                                                                                                                                                                                                                                                                 | —                                                                                                                                        | ⚠️                                                                             | 非商业署名使用并去函确认                                                                                                                                                                                |
+| 路网     | 明代驿站 1,000 点 + 驿路 1,043 段 ≈31,960 km（Dataverse SB8ZTM，杨正泰《明代驿站考》+1903 邮政舆图）；茶马古道（VJHPVK）；ORBIS（CC BY 3.0，代码 MIT）；OWTRAD（CC BY-NC 2.5）；Frachetti PastPart（CC BY 4.0）；明清交通网络数据库、天下通衢、严耕望（非开放，仅引用）                                                                                            | —                                                                                                                                        | 见左                                                                           | 明代骨干网直接导入；唐宋清手工                                                                                                                                                                          |
+| 经济     | Maddison 2023（CC BY 4.0，中国 138 行）；GPIH 中国米价 961–1910 / 工资 1807–1925 / Allen 等 1738–1925（许可未声明 ⚠️）；IISH HPW（CC BY-SA 4.0；C 未连通）；清代粮价资料库（⛔需注册）；正史食货志/地理志（维基文库，公版）；明代乡试举人 27,148 行（CC BY-NC 4.0）；书院 2,957（CC BY-NC-SA 4.0）；HYDE 3.3（CC BY 4.0 ⚠️）；Skinner 大区/ChinaW（许可需联系 ⚠️） | 已结构化：Maddison 中国、《汉书·地理志》103 郡国户口、元海运 1283–1329 逐年 47 点、彭信威→GPIH 十年米价（`/workspace/research/C_data/`） | 见左                                                                           | 见 §9                                                                                                                                                                                                   |
+| 环境     | REACHES v3.1（148,133 条，1368–1911，NOAA PD）；Ge 2013 两千年十年温度（PD）；Bai & Kung 2011（前 220–1839，206 个十年，CC0）；明清府级面板 268 府×544 年（CC0）；Zenodo 疫病 4,681 条 + 旱涝等级 1470–1911（CC BY 4.0）                                                                                                                                           | —                                                                                                                                        | 见左                                                                           | 见 §10                                                                                                                                                                                                  |
 
 ## 2. 实体通用字段
+
 ```ts
 type Year = number;                 // 历史纪年，无 0 年
 type Confidence = 'high' | 'medium' | 'low' | 'none';   // none = 显式“暂无数据”
@@ -180,14 +190,18 @@ interface HistDate { jdn?: number; y: Year; lunar?: { eraId: string; yearNo: num
 ```
 
 ## 3. 政区单元
+
 ### 3.1 TGAZ / CBDB 实测要点（详见 research/A §1）
+
 - 规范记录字段：`spellings`、`feature_type`、`temporal{begin, begin rule, end, end rule}`、`spatial{lat,lng, present_location[]}`、`historical_context{part of[], subordinate units[], preceded by[]}`、`source note`（HTML 长篇沿革考证，含史源页码——即使结构化上级缺失，叙述性沿革仍在，可抽取后人工核对）。分面搜索 POLYGON 记录的坐标无效；API 不返回多边形。
 - 六城实测（A §1.1.3）：杭州、南京、绍兴上级链 100% 覆盖并可上溯到政权；**缺陷**：开封县 758–1287 无上级（TGAZ 无北宋开封府、金南京开封府；CBDB 有 1053–1119、1140–1234 段）；成都县 1236–1370 无上级；扬州 397–588 无上级；dump 中 2,065/12,752 个县实例无任何 part_of；政权节点切分怪异（东汉×3、明×2、西晋年代错）；秦郡始于 -222 而秦政权记录始于 -221。
 - 同名异地实测：应天府（北宋商丘 1006–1129 / 明南京）、临安府（南宋杭州 / 明清云南建水）、东京（开封 / 辽阳）、越州（绍兴 / 南朝至唐广西浦北）、山阴县（绍兴 / 山西）、广陵县（扬州 / 蔚州河北）。
 - 时间密度：V6 县级治所点全国覆盖（-221: 345，2: 1,142，742: 1,495，1100: 1,252，1911: 1,545）——**点比面完整得多，方案以“点 + 现代县积木”为主**。
 
 ### 3.2 版本模型
+
 一个“单元版本” = 名称、通名、层级、上级、治所在一段时间内都不变；任何一项变化产生新版本，版本间以**变动事件**连接。
+
 ```ts
 interface UnitVersion extends EntityBase {
   type: 'unit';
@@ -215,6 +229,7 @@ interface CountyYearSegment {
 ```
 
 ### 3.3 谱系与逐年归属算法
+
 1. **规范化**：TGAZ 同地多实例（同名不同年代、同坐标）通过 `preceded by` + “坐标 ≤500 m 且时间相接”聚成 `LineageCluster`（泉亭→钱唐→钱塘）；CBDB 经 `CHGIS_PT_ID` 并入，无 PT_ID 的按（繁体名、通名、时间重叠、坐标 ≤5 km）匹配并降级置信度；1820/1911 断面记录去重；建 `preceded by` 反向索引得“去向”；`begin rule/end rule` → `approxStart/approxEnd`；`end=1911` → `censoredEnd`。
 2. **点落区**：治所点 → 现代县（STRtree）；解析 `present_location.text` 与现代县名模糊匹配，不一致标 `needs_review`。
 3. **逐年归属**（每个现代县 m、每年 y）：(a) m 内有活跃治所 → `seat`；(b) 否则按 TGAZ/CBDB 的隶属链与同府兄弟县推断 → `within`（**CHGIS 面不参与任何赋值**：用 CHGIS 决定归属再发布，等于发布 CHGIS 派生数据，违反其 EULA）；(c) 否则同年活跃治所在政权/府约束下的 Voronoi 与 m 求交 → `inferred`；(d) 边疆/非郡县制 → 挂政权/部族 `regime-only`。
@@ -224,6 +239,7 @@ interface CountyYearSegment {
 7. **MVP 顺序**：先跑东南七省（链与面都完整），再处理北方。
 
 ### 3.4 几何：现代县积木（county blocks）
+
 1. **积木 = geoBoundaries CHN ADM2（PDDL，2017，2,391 块）**。理由：PDDL 无 SA，dissolve 出的历史政区面可放入 `admin`（NC-SA）；其来源为国家测绘地理信息局，台湾、藏南、阿克赛钦的处理与标准画法一致（§1.3）。OSM admin_level=6 虽更新、有中文名，但为 ODbL 且按实际控制线绘制，**不用**（§1.2 第 5 条）。积木与今政区名称通过 modood 代码 + 名称建对照表 `place-crosswalk.csv`（对接民政部 2024 年底 2,846 个县级单元名称）。界面注明“今界为 2017 年近似，名称为 2024 年”。
 2. 每个变动年份断点，按 §3.3 归属把积木 dissolve 为历史县面；一块积木被两个历史县瓜分时用两治所 Voronoi 切割（`voronoi-split`）。
 3. 县面 → 州府面 → 一级面 → 政权疆域 piece 逐级 dissolve；海岸线用 Natural Earth 裁剪；Voronoi 不跨政权。
@@ -231,7 +247,9 @@ interface CountyYearSegment {
 5. CHGIS 面**只用于事后比对**：发布产物生成之后，内部计算本站历史面与 CHGIS 面的 IoU，输出 `reports/chgis-compare.html`（不进 `public/`），IoU < 0.6 的单元进人工复核清单；复核只能改 TGAZ/CBDB 依据或补 patch（patch 出处不得为 CHGIS）。若将来取得 CHGIS 书面许可（§13 L1），再另行决定是否直接使用其几何。
 
 ## 4. 政权与疆域
+
 **不再使用 v1 的“年份快照 + 最近有效版本”**（会出现 1683–1758 准噶尔故地画成清、1895–1911 台湾画成清、263–280 仍显示蜀汉、190–220 空档等错误；v1 切片表在 git `4f0f363:docs/DESIGN.md §16.1`，仅作参考）。
+
 ```ts
 interface Regime extends EntityBase { type: 'regime'; start: Year; end: Year; startJdn?: number; endJdn?: number;   // 不满一年的政权必填 JDN（人工录入，sources 写明非 DDBC 的日期依据；不得由构建期查 DDBC 生成，§1.2）；显示区间 [start, max(end, start+1))
   subYear?: boolean;               // start===end 时为 true，地图加“本年内存续约 n 个月”角标（DESIGN §5.3）
@@ -263,44 +281,48 @@ type TerritoryPiece =
 // 记录与几何同包存放：hand-drawn → core/territory-hand.json + core/territory-hand.pmtiles；units-dissolve → admin/territory-units.json + admin/territory-units.pmtiles（记录由 admin 数据派生，必须在 admin）。两层只在运行时叠加，不合并成一个几何；
 // 某年某区一旦有 dissolve piece，手绘 piece 在运行时按 admin/hand-piece-clip.json 隐藏或裁剪（§1.2 构建期派生值第 2 条）；build/regimes.ts 不得读 admin 产物、不得据此改写 core 的 vf/vt
 ```
+
 - **疆域 = 政区面 dissolve ∪ 手绘 piece**：农耕王朝区域由 `CountyYearSegment.regimeId` 自动生成；争夺区/前线人工判读“某现代县某年属某政权”（只记录事实，参考《中国历史地图集》但**不描摹其线条**）；边疆/游牧政权（匈奴、鲜卑、柔然、突厥、回鹘、吐蕃、契丹早期、蒙古）用少量控制点手绘低精度面，渲染为半透明晕渲、无硬边界。
 - **商/西周不画“疆域”**：只画都邑点（Wikidata 实测：殷墟 114.3186,36.1225；郑州商城 113.6831,34.7453；丰镐 108.7136,34.2050；周原 107.8414,34.4900；盘龙城；成周需手填洛阳）、封国点（CBDB `State` 类：西周封国含蔡等分条迁徙）+ 影响范围晕圈，并明示“商周无明确疆界概念”。春秋战国县邑点来自 CBDB `County` 505 条（315 有坐标）。
 - 政权表约 250 条（含先秦诸国、十六国、五代十国及岐/晋/燕/清源/武平、边疆政权、南明、大顺、大西、吴周、明郑）；TGAZ 仅 81 个政权节点，缺商周诸国、匈奴、鲜卑、柔然、突厥、回鹘、吐蕃、南诏、大理、渤海、高昌、于阗、西辽、北元、南明、大顺、大西等，需自建。五代十国起止年（以“建国/称帝/改元”何者为界）写入 `beginEvent`。
 - **必须有疆域版本的年份**：由所有政权 start/end 自动生成，另加调研 A §2.3 的 70 个关键年（必选约 45 个：约前 1300、约前 1046、前 841、前 679、前 403、前 260、前 221、前 195、2、140、262、280、316、376、420、439、560、589、669、742、763、907、923、943、955、979、1038、1127、1142、1219、1234、1279、1368、1582、1644、1683、1759、1820、1911 等），CI 断言覆盖。
 
 ### 4.1 政权收录口径（D4）与 MVP 政权表（907–1279）
+
 **收录口径**：满足任一条即收录为 `regime`：(a) 称帝、称王或建元；(b) 唐后期至五代的**藩镇**：节度使对其辖区（≥ 1 州）实际自治 ≥ 1 年，即使名义上奉某朝正朔（`polity: 'fanzhen'` + `nominalAllegiance`）；(c) **地方割据势力**：实际控制 ≥ 1 州 ≥ 1 年、见于正史或《资治通鉴》《续资治通鉴长编》（`polity: 'warlord'`）；(d) 起事政权：建号或控制 ≥ 1 州（`'rebel'`）。羁縻府州、土司不作独立政权，作为政区类型。周边国家（高丽、大瞿越/大越、日本、喀喇汗等）收录为政权、灰色系、只画其与本区交界附近的示意范围。
 
 **地图表达**：疆域按**实际控制者**着色；有名义归属的，边缘加名义宗主色细描边，图层开关“按实际控制 / 按名义归属”（默认实际控制）。纪年徽章中藩镇显示其所奉年号（`followsEraOf`）。
 
 **MVP 政权表**（`data-src/regimes/907-1279.yaml`）。年份为通行说，起止口径写进 `beginEvent/endEvent`，有分歧的列 `claims`。“核”列：✅ 本次已对照所列出处；◐ 只对照了二手资料，入库前须核原典；⚠️ 未核实。
 
-| 组 | 政权 | 年份 | 出处（入库时须补卷页） | 核 |
-|---|---|---|---|---|
-| 五代 | 后梁、后唐、后晋、后汉、后周 | 907–923、923–936、936–947、947–951、951–960 | 《旧五代史》《新五代史》各本纪 | ◐（复审确认与通行说一致） |
-| 十国 | 吴 | 902/919 起（封吴王 / 杨隆演建国改元，claims）–937 | 《新五代史·吴世家》《十国春秋》 | ◐ |
-| 十国 | 南唐 937–975；吴越 907/923 起（封王 / 建国，claims）–978；楚 907/927 起（claims）–951；南汉 917–971；前蜀 907–925；后蜀 934–965；荆南（南平）924（受封南平王）–963；北汉 951–979 | 同上 | 《新五代史》世家、《十国春秋》 | ◐ |
-| 十国 | 闽 909（封闽王）/933（王延钧称帝）–945；**殷（王延政）943–945，单列** `regime:yin-min` | 943 年二月称帝建元天德；945 年改国号闽、迁福州后不久为南唐所灭 | 《资治通鉴》卷二八三—二八五、《十国春秋·闽》 | ◐ |
-| 藩镇/割据 | 晋（李克用、李存勖）907–923（923 称帝即后唐） | 同左 | 《旧五代史·唐书·武皇纪、庄宗纪》 | ◐ |
-| 藩镇/割据 | 岐（李茂贞）907–924；桀燕（刘守光）911–913；成德（王镕，赵）907–921；义武（王处直）907–921；清海军（刘隐、刘岩）907–917（917 称帝即南汉）；虔州（卢光稠 → 卢延昌 → 黎球 → 李彦图 → 谭全播）907–918（卢光稠 885 起据虔州，918 年十一月吴军破城） | 同左 | 《资治通鉴》卷二六三—二七〇、《九国志》、《十国春秋》卷八 | 虔州 ◐（据检索摘要所引《资治通鉴》卷二七〇、《十国春秋》卷八；原典未逐字核）；其余 ◐ |
-| 藩镇/割据 | 定难军（夏州拓跋/李氏）907–1038（1038 李元昊称帝即西夏）；朔方（韩逊等）按口径逐条判定；归义军（张氏 → 曹氏）907–909、914–1036（曹议金 914 起；1036 前后入西夏，claims）；**西汉金山国 → 西汉敦煌国（张承奉）909 秋–914（五至十月间），单列**；清源军（留从效、陈洪进）949–978；武平军（周行逢等）950–963 | 同左 | 敦煌文书研究（社科院历史所文章，见 GAP_REVIEW_2 S3）；《宋史》 | ◐ |
-| 藩镇/割据 | 静海军（曲氏、杨廷艺、矫公羡）907–939；**吴朝（吴权）939–965；十二使君 965–968**；大瞿越 968–1054、大越 1054 起 | 同左 | 《大越史记全书》（公版）；《宋史·交阯传》 | ⚠️（吴朝、十二使君年份未逐条核对） |
-| 东北 | **渤海** 907–926（926 年正月为契丹所灭）；**东丹** 926–936/952/982（实亡与名亡多说，claims）；**兴辽（大延琳）** 1029 年八月–1030 年八月，年号天庆；**大渤海/大元（高永昌）** 1116 年正月–五月，年号隆基（国号 claims），`subYear`；**东辽（耶律留哥）** 1213 年三月–1233/1269（claims：1233 蒙古取消 / 1269 忽必烈撤藩），年号天统（《元史》作“元统”，官印作“天统”，claims）；后辽（耶律厮不等）1216–1219；**东夏（蒲鲜万奴）** 1215–1233 | 同左 | 《辽史》《金史》《元史·耶律留哥传》；出土官印研究 | ◐（兴辽、大渤海、东辽只对照了检索摘要） |
-| 契丹/辽 | 契丹/辽 907/916（阿保机即位 / 称帝建元，claims）–1125；**北辽（耶律淳、萧德妃）1122–1123**，年号建福、德兴（DDBC 有“北遼”）；**奚（萧干）1123 年正月–八月**，年号天复，`subYear`；西辽 1124/1132（claims）–1218 | 同左 | 《辽史》；DDBC t_dynasty | ◐ |
-| 宋金 | 北宋 960–1127；南宋 1127–1279；金 1115–1234；刘豫齐 1130–1137（年号阜昌）；张邦昌楚 1127 年三月–四月，`subYear`；**吴曦“蜀”1207 年正月–二月（约 41 天）**，`subYear` | 同左 | 《宋史》《金史》；《建炎以来朝野杂记》乙集卷十八 | ◐ |
-| 西北 | 西夏 1038–1227；唃厮啰政权（约 1008/1032–1104，claims）；凉州六谷部（约 990 年代–1015，claims）；甘州回鹘（–1028）；高昌回鹘；喀喇汗；于阗（–1006）；古格（是否收录待定，`confidence: low`） | 同左 | 《宋史·吐蕃传》《宋史·外国传》 | ⚠️ |
-| 云南 | **大长和（郑买嗣）902–928、大天兴（赵善政）928–929、大义宁（杨干贞）929–937**；大理 937–1094；**大中国（高升泰）1094–1096**（年号上治）；大理（后理）1096–1254 | 同左 | 《南诏野史》（维基文库有）、《中国大百科全书》“大理”条 | ◐ |
-| 漠北 | 克烈、乃蛮、塔塔儿、蔑儿乞、汪古等部（`polity: 'tribal-confederation'`，约 1100–1206，`approx`，低精度示意面）；大蒙古国 → 元：**同一政权 `regime:mongol-yuan`**，`selfName` 1206 起“大蒙古国（Yeke Mongγol Ulus）”、1271 起“大元” | 同左 | 《元史》《元朝秘史》；CHC 第 6 卷 | ⚠️（部族起止年为约数） |
-| 西北诸汗（1260 后） | 察合台汗国、窝阔台系（海都）是否在 1260–1279 从 `mongol-yuan` 拆出：**未决**；MVP 暂按“西域部分标 `contested`、列 claims（名义统一 vs 实际独立）”处理 | — | CHC 第 6 卷 | ⚠️ 未核实，需定口径 |
-| 起事 | 王小波—李顺 993–995（李顺建号“大蜀”，年号应运，claims）；**王则 1047 年十一月–1048 年闰正月**（称东平郡王，国号安阳，年号得圣/德圣 claims，约 65–66 日），`subYear` 跨年处理为 1047–1048；侬智高 大历国 1041、大南国 1052（年号启历）；方腊 1120–1121（年号永乐）；钟相—杨幺 1130–1135（钟相称楚王，年号天载） | 同左 | 《续资治通鉴长编》卷一六一—一六二（王则）；《宋史》 | 王则 ◐（已对照《长编》检索文本与《宋史纪事本末》卷三十二；未对照点校本卷页）；其余 ◐ |
-| 周边（灰） | 高丽 918–1392；日本；大瞿越/大越（见上） | 同左 | — | ◐ |
+| 组                  | 政权                                                                                                                                                                                                                                                                                                                                                                                                                                       | 年份                                                           | 出处（入库时须补卷页）                                         | 核                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 五代                | 后梁、后唐、后晋、后汉、后周                                                                                                                                                                                                                                                                                                                                                                                                               | 907–923、923–936、936–947、947–951、951–960                    | 《旧五代史》《新五代史》各本纪                                 | ◐（复审确认与通行说一致）                                                            |
+| 十国                | 吴                                                                                                                                                                                                                                                                                                                                                                                                                                         | 902/919 起（封吴王 / 杨隆演建国改元，claims）–937              | 《新五代史·吴世家》《十国春秋》                                | ◐                                                                                    |
+| 十国                | 南唐 937–975；吴越 907/923 起（封王 / 建国，claims）–978；楚 907/927 起（claims）–951；南汉 917–971；前蜀 907–925；后蜀 934–965；荆南（南平）924（受封南平王）–963；北汉 951–979                                                                                                                                                                                                                                                           | 同上                                                           | 《新五代史》世家、《十国春秋》                                 | ◐                                                                                    |
+| 十国                | 闽 909（封闽王）/933（王延钧称帝）–945；**殷（王延政）943–945，单列** `regime:yin-min`                                                                                                                                                                                                                                                                                                                                                     | 943 年二月称帝建元天德；945 年改国号闽、迁福州后不久为南唐所灭 | 《资治通鉴》卷二八三—二八五、《十国春秋·闽》                   | ◐                                                                                    |
+| 藩镇/割据           | 晋（李克用、李存勖）907–923（923 称帝即后唐）                                                                                                                                                                                                                                                                                                                                                                                              | 同左                                                           | 《旧五代史·唐书·武皇纪、庄宗纪》                               | ◐                                                                                    |
+| 藩镇/割据           | 岐（李茂贞）907–924；桀燕（刘守光）911–913；成德（王镕，赵）907–921；义武（王处直）907–921；清海军（刘隐、刘岩）907–917（917 称帝即南汉）；虔州（卢光稠 → 卢延昌 → 黎球 → 李彦图 → 谭全播）907–918（卢光稠 885 起据虔州，918 年十一月吴军破城）                                                                                                                                                                                            | 同左                                                           | 《资治通鉴》卷二六三—二七〇、《九国志》、《十国春秋》卷八      | 虔州 ◐（据检索摘要所引《资治通鉴》卷二七〇、《十国春秋》卷八；原典未逐字核）；其余 ◐ |
+| 藩镇/割据           | 定难军（夏州拓跋/李氏）907–1038（1038 李元昊称帝即西夏）；朔方（韩逊等）按口径逐条判定；归义军（张氏 → 曹氏）907–909、914–1036（曹议金 914 起；1036 前后入西夏，claims）；**西汉金山国 → 西汉敦煌国（张承奉）909 秋–914（五至十月间），单列**；清源军（留从效、陈洪进）949–978；武平军（周行逢等）950–963                                                                                                                                  | 同左                                                           | 敦煌文书研究（社科院历史所文章，见 GAP_REVIEW_2 S3）；《宋史》 | ◐                                                                                    |
+| 藩镇/割据           | 静海军（曲氏、杨廷艺、矫公羡）907–939；**吴朝（吴权）939–965；十二使君 965–968**；大瞿越 968–1054、大越 1054 起                                                                                                                                                                                                                                                                                                                            | 同左                                                           | 《大越史记全书》（公版）；《宋史·交阯传》                      | ⚠️（吴朝、十二使君年份未逐条核对）                                                   |
+| 东北                | **渤海** 907–926（926 年正月为契丹所灭）；**东丹** 926–936/952/982（实亡与名亡多说，claims）；**兴辽（大延琳）** 1029 年八月–1030 年八月，年号天庆；**大渤海/大元（高永昌）** 1116 年正月–五月，年号隆基（国号 claims），`subYear`；**东辽（耶律留哥）** 1213 年三月–1233/1269（claims：1233 蒙古取消 / 1269 忽必烈撤藩），年号天统（《元史》作“元统”，官印作“天统”，claims）；后辽（耶律厮不等）1216–1219；**东夏（蒲鲜万奴）** 1215–1233 | 同左                                                           | 《辽史》《金史》《元史·耶律留哥传》；出土官印研究              | ◐（兴辽、大渤海、东辽只对照了检索摘要）                                              |
+| 契丹/辽             | 契丹/辽 907/916（阿保机即位 / 称帝建元，claims）–1125；**北辽（耶律淳、萧德妃）1122–1123**，年号建福、德兴（DDBC 有“北遼”）；**奚（萧干）1123 年正月–八月**，年号天复，`subYear`；西辽 1124/1132（claims）–1218                                                                                                                                                                                                                            | 同左                                                           | 《辽史》；DDBC t_dynasty                                       | ◐                                                                                    |
+| 宋金                | 北宋 960–1127；南宋 1127–1279；金 1115–1234；刘豫齐 1130–1137（年号阜昌）；张邦昌楚 1127 年三月–四月，`subYear`；**吴曦“蜀”1207 年正月–二月（约 41 天）**，`subYear`                                                                                                                                                                                                                                                                       | 同左                                                           | 《宋史》《金史》；《建炎以来朝野杂记》乙集卷十八               | ◐                                                                                    |
+| 西北                | 西夏 1038–1227；唃厮啰政权（约 1008/1032–1104，claims）；凉州六谷部（约 990 年代–1015，claims）；甘州回鹘（–1028）；高昌回鹘；喀喇汗；于阗（–1006）；古格（是否收录待定，`confidence: low`）                                                                                                                                                                                                                                               | 同左                                                           | 《宋史·吐蕃传》《宋史·外国传》                                 | ⚠️                                                                                   |
+| 云南                | **大长和（郑买嗣）902–928、大天兴（赵善政）928–929、大义宁（杨干贞）929–937**；大理 937–1094；**大中国（高升泰）1094–1096**（年号上治）；大理（后理）1096–1254                                                                                                                                                                                                                                                                             | 同左                                                           | 《南诏野史》（维基文库有）、《中国大百科全书》“大理”条         | ◐                                                                                    |
+| 漠北                | 克烈、乃蛮、塔塔儿、蔑儿乞、汪古等部（`polity: 'tribal-confederation'`，约 1100–1206，`approx`，低精度示意面）；大蒙古国 → 元：**同一政权 `regime:mongol-yuan`**，`selfName` 1206 起“大蒙古国（Yeke Mongγol Ulus）”、1271 起“大元”                                                                                                                                                                                                         | 同左                                                           | 《元史》《元朝秘史》；CHC 第 6 卷                              | ⚠️（部族起止年为约数）                                                               |
+| 西北诸汗（1260 后） | 察合台汗国、窝阔台系（海都）是否在 1260–1279 从 `mongol-yuan` 拆出：**未决**；MVP 暂按“西域部分标 `contested`、列 claims（名义统一 vs 实际独立）”处理                                                                                                                                                                                                                                                                                      | —                                                              | CHC 第 6 卷                                                    | ⚠️ 未核实，需定口径                                                                  |
+| 起事                | 王小波—李顺 993–995（李顺建号“大蜀”，年号应运，claims）；**王则 1047 年十一月–1048 年闰正月**（称东平郡王，国号安阳，年号得圣/德圣 claims，约 65–66 日），`subYear` 跨年处理为 1047–1048；侬智高 大历国 1041、大南国 1052（年号启历）；方腊 1120–1121（年号永乐）；钟相—杨幺 1130–1135（钟相称楚王，年号天载）                                                                                                                             | 同左                                                           | 《续资治通鉴长编》卷一六一—一六二（王则）；《宋史》            | 王则 ◐（已对照《长编》检索文本与《宋史纪事本末》卷三十二；未对照点校本卷页）；其余 ◐ |
+| 周边（灰）          | 高丽 918–1392；日本；大瞿越/大越（见上）                                                                                                                                                                                                                                                                                                                                                                                                   | 同左                                                           | —                                                              | ◐                                                                                    |
 
 **口径自检**（`validate/regimes.ts`）：① DDBC `t_dynasty` 中凡与 MVP_RANGE 相交的政权必须在表中有对应条目（或在 `data-src/regimes/excluded.yaml` 写明不收理由）；② `start === end` 的政权必须有 `startJdn/endJdn` 且 `subYear: true`；③ 每个政权 ≥ 1 条 `sources`；④ `nominalAllegiance` 区间落在存续期内。
 
 - `validate/territory.ts` 对 907–1279 **逐年**断言硬约束（DESIGN §5.3）；`validate/regimes.ts` 按上文“口径自检”四条断言（`start ≤ end`；`start === end` 仅限 `subYear`）。
 
 ## 5. 纪年
+
 ### 5.1 来源与规则（详见 research/A §3）
+
 - **DDBC 月表为主**（前 220 年十月 → 1912），实测 955 年七方全中（含吴越“显德二年·奉后周正朔”、北汉“乾祐八年”）；220 年“建安二十五年（正月–二月）/延康元年（三月–十月）/黄初元年（十月–十二月）”年中改元带月份。
 - **锚点规则：农历年号年 ↔ 其“正月（非闰）朔日”所在公元年**；无正月者用首月。**不可用“该年第一个月”**：秦—汉初岁首十月（颛顼历），会把秦王政二十七年错配到前 221 年。
 - **DDBC 已知缺陷与覆写表**（`data-src/eras/overrides.yaml`）：缺前 221 年及更早（秦王政二十六年需手补）；缺大顺“永昌”、大西“大顺”（据《明史》《明季北略》等公版原典补，CBDB NIAN_HAO 只作比对，不复制）；前 104 年太初元年与元封七年重复（去重）；西辽延庆起年存疑（1124/1132 多说）；1644 南明行显示“崇祯十七年（福王监国）”，弘光元年 = 1645；DDBC 用庙号（宣统为“恭宗”），UI 显示“宣统帝”等通称。
@@ -311,6 +333,7 @@ type TerritoryPiece =
 - 前 140–前 104 年号 `retroactive: true`（“追记”角标）。不使用汉式年号或无纪年资料的政权显示“某王某年 / 自有纪年 / 无纪年资料”；奉他国正朔用 `followsEraOf`（吴越、荆南、明郑奉永历至 1683、郑成功仍用隆武三年）。
 
 ### 5.2 数据模型
+
 ```ts
 interface Ruler { id: string; regimeId: string; title: string /* 周宣王/唐太宗/秦王政/宣统帝 */; templeName?: string; personalName?: string; reign: [HistDate, HistDate]; ddbcEmperorId?: number; wikidata?: string }
 interface EraSpan {
@@ -329,9 +352,11 @@ interface EraYear {                 // 预计算，约 9,000 行（先秦十二�
 }
 interface MonthRow { eraId: string; yearNo: number; month: number; leap: boolean; firstJdn: number; lastJdn: number; ganzhiDay1?: string }  // 约 5.6 万行，按需加载
 ```
+
 体积：era + era_year JSON gzip ≈ 150–300 KB；月表 gzip ≈ 1.5 MB（懒加载）。
 
 ### 5.3 查询函数规格（`src/lib/era/`）
+
 ```ts
 interface YearLabel {
   y: Year; yLabel: string;                 // '前221年' / '1582年'（设置可切换“公元前221年 / BC 221”）
@@ -346,33 +371,36 @@ parseTraditional(s: string): { y: Year; era: EraRef }[];   // 同名年号多解
 parseYearInput(s: string): { y: Year; candidates?: EraRef[] } | { error: string };  // 接受 1582 / 前221 / -221 / 万历十年 / 后周显德二年 / 共和元年 / 鲁隐公元年 / 秦王政二十六年
 formatYear(y: Year, style?: 'cn'|'bc'): string;
 ```
+
 规则：年中改元返回多条（旧年号“正月–X月”，新年号“Y月–十二月”），`primary` 默认取新年号（可配置）；分裂时期 `primary` 按 policy 与焦点政权；排序：焦点政权 > policy 主政权 > 面积大者。
 
 ### 5.4 必须通过的单元测试（`src/lib/era/era.test.ts` + `tests/fixtures/era-expect.json`，每条附来源）
-| 输入 | 期望 |
-|---|---|
-| `1582` | 含“万历十年”；干支 壬午 |
-| `627` | primary = 贞观元年；不含“武德九年”（其十二月止于 627-01-22） |
-| `626` | 含“武德九年” |
-| `955` | 含 显德二年(后周)、保大十三年(南唐)、广政十八年(后蜀)、乾和十三年(南汉)、乾祐八年(北汉)、应历五年(辽)、显德二年(吴越·奉后周正朔)；干支 乙卯 |
-| `1644` | 含 崇祯十七年、顺治元年、永昌元年(大顺)、大顺元年(大西，十一月起)；南明行为“崇祯十七年（福王监国）”，不出现“弘光元年” |
-| `220` | 含 建安二十五年(正月–二月)、延康元年(三月–十月)、黄初元年(十月–十二月) |
-| `1127` | 含 靖康二年、建炎元年、天会五年、元德九年、正德元年 |
-| `-104` | 不含“元封七年”重复记录；含“太初元年” |
-| `-221` | primary = 秦王政二十六年（注“是岁称始皇帝”）；`yLabel` = 前221年；干支 庚辰；不出现周 |
-| `-220` | 含“始皇帝二十七年” |
-| `-841` | primary = 共和元年；approx = false；干支 庚申 |
-| `-842` | approx = true（周厉王三十六年，约） |
-| `-722` | 周平王四十九年；`includeFeudal` 时含 鲁隐公元年 |
-| `-140` | 汉 建元元年，retroactive = true |
-| `-104`/`-103` | 太初元年/二年，retroactive = false |
-| `1911` | entries[0].label = 宣统三年；ruler 显示“宣统帝” |
-| `parseTraditional('建元元年')` | 多解，至少含 -140（西汉）、315、343、365、479 年对应项（以历史纪年计） |
-| `parseYearInput('万历十年')` / `('贞观三年')` / `('前221')` / `('-221')` | 1582 / 629 / -221 / -221 |
-| `formatYear(-1)`、`formatYear(1)` | “前1年”“1年”相邻，无 0 年 |
-| 天文纪年换算 | `toAstro(-221) = -220`，`fromAstro(-0206) = -207` |
+
+| 输入                                                                     | 期望                                                                                                                                        |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `1582`                                                                   | 含“万历十年”；干支 壬午                                                                                                                     |
+| `627`                                                                    | primary = 贞观元年；不含“武德九年”（其十二月止于 627-01-22）                                                                                |
+| `626`                                                                    | 含“武德九年”                                                                                                                                |
+| `955`                                                                    | 含 显德二年(后周)、保大十三年(南唐)、广政十八年(后蜀)、乾和十三年(南汉)、乾祐八年(北汉)、应历五年(辽)、显德二年(吴越·奉后周正朔)；干支 乙卯 |
+| `1644`                                                                   | 含 崇祯十七年、顺治元年、永昌元年(大顺)、大顺元年(大西，十一月起)；南明行为“崇祯十七年（福王监国）”，不出现“弘光元年”                       |
+| `220`                                                                    | 含 建安二十五年(正月–二月)、延康元年(三月–十月)、黄初元年(十月–十二月)                                                                      |
+| `1127`                                                                   | 含 靖康二年、建炎元年、天会五年、元德九年、正德元年                                                                                         |
+| `-104`                                                                   | 不含“元封七年”重复记录；含“太初元年”                                                                                                        |
+| `-221`                                                                   | primary = 秦王政二十六年（注“是岁称始皇帝”）；`yLabel` = 前221年；干支 庚辰；不出现周                                                       |
+| `-220`                                                                   | 含“始皇帝二十七年”                                                                                                                          |
+| `-841`                                                                   | primary = 共和元年；approx = false；干支 庚申                                                                                               |
+| `-842`                                                                   | approx = true（周厉王三十六年，约）                                                                                                         |
+| `-722`                                                                   | 周平王四十九年；`includeFeudal` 时含 鲁隐公元年                                                                                             |
+| `-140`                                                                   | 汉 建元元年，retroactive = true                                                                                                             |
+| `-104`/`-103`                                                            | 太初元年/二年，retroactive = false                                                                                                          |
+| `1911`                                                                   | entries[0].label = 宣统三年；ruler 显示“宣统帝”                                                                                             |
+| `parseTraditional('建元元年')`                                           | 多解，至少含 -140（西汉）、315、343、365、479 年对应项（以历史纪年计）                                                                      |
+| `parseYearInput('万历十年')` / `('贞观三年')` / `('前221')` / `('-221')` | 1582 / 629 / -221 / -221                                                                                                                    |
+| `formatYear(-1)`、`formatYear(1)`                                        | “前1年”“1年”相邻，无 0 年                                                                                                                   |
+| 天文纪年换算                                                             | `toAstro(-221) = -220`，`fromAstro(-0206) = -207`                                                                                           |
 
 ## 6. 水系、湖泊、海岸线、运河水利（详见 research/B §1–2）
+
 ```ts
 interface WaterPhase extends EntityBase {
   type: 'water'; kind: 'river'|'lake'|'coast'; systemId: string /* 'yellow-river' */; phase: string;
@@ -387,6 +415,7 @@ interface Work extends EntityBase {   // 运河、渠、堰、海塘、栈道、
   events: string[];
 }
 ```
+
 **黄河关键帧**：前 602 以前禹河（low）→ 前 602 宿胥口徙（medium，传统说，claims 并列）→ 11 魏郡元城决、69 王景治河（medium–high）→ 1048 商胡北流、1060 二股河东流（medium）→ 1128 杜充决河南流夺泗入淮（多股，medium）→ 1194 阳武决 → 1494/1495 刘大夏筑太行堤断北流、全河夺淮 → 1495–1855 明清故道（high，今“废黄河”）→ 1855 铜瓦厢北徙夺大清河（high）。**淮河**：1128–1855 失独立入海口；**1851 三河口决、淮河入江**（关键帧，常被忽略）。
 **湖泊**：云梦泽（前 300/200/600/1100，low–medium，claims：谭其骧说）、彭蠡→鄱阳（前 100/600/1100/1600）、洞庭（200/1000/1600/1825/1900；1860/1870/1873 四口分流后萎缩）、太湖水系（1000/1400/1600，“黄浦夺淞”）、巨野泽→梁山泊（前 300/1000/1120/1300）、南四湖（1500/1600/1800）、洪泽湖（1500/1580/1680 泗州城沉没/1855）。
 **海岸线**：长江三角洲（前 200/700/1100/1600/1900；冈身、崇明出水）、苏北（1000 范公堤/1128/1500/1700/1855/1900）、渤海湾（前 600/0/1100/1900，贝壳堤代理）、黄河三角洲（1855/1900，Zenodo 岸线校准终端）、珠江三角洲（1000/1400/1700/1900）。
@@ -394,6 +423,7 @@ interface Work extends EntityBase {   // 运河、渠、堰、海塘、栈道、
 **工作量**：黄河 7 帧 × ~40 航点 + 淮河 3 帧 + 7 湖泊 × 4–5 帧 + 5 岸段 × 5 帧 ≈ 2–3 人周（另加审校）。渲染：high 实线、medium 长虚线、low 点线、schematic 半透明宽带；点击显示航点与依据。
 
 ## 7. 长城、关隘、军事（详见 research/B §3、§4、§6）
+
 ```ts
 interface WallSegment extends EntityBase {
   type: 'wall'; builder: string; builtFrom: Year; builtTo?: Year; period: 'warring-states'|'qin'|'han'|'northern-dynasties'|'sui'|'jin-jiehao'|'ming'|string;
@@ -422,6 +452,7 @@ interface Campaign extends EntityBase {
   outcome?: string;
 }
 ```
+
 - **关隘首批**（坐标已由 Wikidata 取初值，**全部人工核对**）：山海关、九门口、居庸关、八达岭、紫荆关、倒马关（无坐标）、雁门关、宁武关（无）、偏关（无）、娘子关、井陉（无）、黄崖关、喜峰口、古北口（无）、函谷关（拆两版）、潼关、武关、萧关（同名异地）、大散关、阳平关（拆两版）、剑门关、葭萌关（无）、虎牢关、嘉峪关（勿混嘉峪关市）、玉门关（拆两版）、阳关、铁门关、昆仑关（Wikidata 错配，手工约 108.62,23.13）、镇南关、仙霞关、武胜关、梅关/大庾岭（Wikidata 坐标错为西安）、天井关（无）。太行八陉、蜀道（陈仓/褒斜/傥骆/子午/金牛/米仓/荔枝/祁山道）为**线状通道**，手工线要素。自动规则：坐标落在错误省份即告警。
 - **实测剖面**（AWS terrarium z12；**因 DEM 最高用 z10，M4 开工前须用 z10 重测并替换本参照**，重测前验收容差 ±15%）：潼关 北→南 黄河滩 ~370 m → 塬面 ~550 m → 秦岭 1,150 m+；居庸关 西→东 关沟谷底 ~270 m、两侧 600–680 m；剑门关 北→南 山脊 ~1,090 m 断崖、南侧 ~630 m。作为 M4 验收参照。
 - **明九边**：辽东、蓟州、宣府、大同、山西、延绥、宁夏、固原、甘肃 + 昌平、真保（九边十一镇）；层级 镇城 → 路城 → 卫/所城 → 堡 → 关/口 → 敌台/墩台/烽火台；墙体分 人工墙体/山险墙/山险/河险/壕堑；官方：明长城 8,851.8 km（2009），历代合计 21,196.18 km（2012）。
@@ -429,6 +460,7 @@ interface Campaign extends EntityBase {
 - **其他**：唐方镇表（约 50 镇，据《新唐书·方镇表》手工）、汉河西/居延屯田与烽燧（greatwallarchive 汉代点 88）、曹魏屯田、明卫所屯田、唐陇右牧监/宋群牧司/明苑马寺/清牧厂点、视域栅格（30 关城离线 `gdal_viewshed`，每个 50–150 KB）。
 
 ## 8. 路网与路线规划（详见 research/B §7）
+
 ```ts
 interface RouteNode { id: string; name: string; wikidata?: string;
   versions: { from: Year; to: Year; lng: number; lat: number; kind: 'city'|'station'|'pass'|'port'|'ferry'|'lock'|'granary'; polity?: string }[]; dwellH?: number }
@@ -444,6 +476,7 @@ interface RouteEdge {
 // 速度表：分朝代“程限”+出处，单位为当时里/日，经 UnitConv（里制年表 li_to_km）换算；结果一律标“模型估计（平均旅行者）”
 type SpeedRule = { era: [Year, Year]; mode: string; traveler: 'official'|'courier'|'merchant'|'grain-barge'|'army'; load?: 'heavy'|'empty'; li: [number, number]; source: SourceRef };
 ```
+
 - **速度来源**：唐《唐六典》卷三：马日 70 里、步及驴 50 里、车 30 里；重舟溯河 30/江 40/余水 45 里，空舟溯河 40/江 50/余水 60，顺流 河 150/江 100/余水 70（唐里约 0.53–0.56 km，待核）；军队“三十里为一舍”，急行 50–100 里；驿递紧急“日驰三百/五百里”、宋金字牌急脚递日行五百里、清“六百里加急”（courier 单列）；山地用 Tobler `v = 6·exp(−3.5·|tanθ+0.05|)` km/h 以 `climbM/lengthKm` 修正。宋、元、明、清一般旅行程限须补出处，**无出处不得上线**。
 - **宋代速度表**（MVP 路由依赖）：出处**未定**。候选：《庆元条法事类》中的程限条文（维基文库无此书，只能注卷页，不作引文；⚠️ 条文内容未核实）、《宋刑统》所引唐令（维基文库亦无）、《宋会要辑稿》方域、职官门中的递铺与纲运日程。M4 开工前（任务 4.0）确定；确定不了时，路由验收只断言路径与过境点，不断言天数，界面天数显示“暂无可靠程限数据”。
 - **骨干网**：明代驿路驿站（1,000 点 / 1,043 段）直接导入；运河与水路按 §6 `status` 生成边；唐（严耕望考证，仅引用后手工）、宋、清手工补；丝路 OWTRAD（NC）；海路约 40 港口节点 + 季风季节边；茶马古道（CC0）。
@@ -453,7 +486,9 @@ type SpeedRule = { era: [Year, Year]; mode: string; traveler: 'official'|'courie
 **过境规则**（`data-src/routes/border-rules.yaml`）：`{ id, regimes: [A, B], valid: [Year, Year], crossings: nodeId[], modes?, source }`。启用时，`route.worker` 在边两端所属政权（按 `CountyYearSegment.regimeId`）不同且不在 `crossings` 时把该边代价设为 ∞；结果分段表标出过界点与依据。MVP 只录宋辽（澶渊之盟后，雄州白沟驿一线，⚠️ 入库前核对）与宋金（1142–1234，盱眙—泗州，据范成大《揽辔录》等使金行记）两条，均须有出处。
 
 ## 9. 经济（详见 research/C）
+
 ### 9.1 通用观测外壳（所有序列、点值共用）
+
 ```ts
 interface Observation {
   dataset: string; entity?: { type: string; id: string };
@@ -466,20 +501,24 @@ interface Observation {
   confidence: Confidence; redistributable: boolean;
 }
 ```
+
 时间游标规则：年度序列取当年值，缺年显示最近值并标“数据年份”；断面数据（户口）**不插值**；十年/朝代平均在区间内高亮。
 
 ### 9.2 漕运
+
 - 分朝代线路与节点（秦汉关东—三门峡—渭/漕渠—太仓；隋通济/山阳渎/江南河/永济渠 + 含嘉/洛口/回洛/黎阳仓；唐裴耀卿、韦坚、**刘晏分段转运四段四仓**；北宋四河 + 转般仓；南宋总领所；元海运三航线 + 河运；明四水次仓、淮安漕督；清分省正兑/改兑与 1826 海运、1855 断航）。
 - **已核对数据点**（✅）：汉初“岁不过数十万石”、元封“六百万石”、宣帝“四百万斛”；唐开元 734–737 三年 700 万、天宝二年 400 万、刘晏岁 110 万；北宋太平兴国初 400 万、981 年分河 550 万（汴河米 300 万＋菽 100 万…）、995 汴河 580 万、1007 定额 600 万、大中祥符初 700 万；**元海运 1283–1329 逐年 47 点（起运/实到，可算损耗率）**；明宣德分仓、正统初 450 万、成化八年定 400 万（南粮 3,244,400 / 北粮 755,600）、万历三十年仅 138 万余；清顺治二年额 400 万分省。⚠️ 待核：宣德最高 674 万、洛口仓窖数、1904/1905 裁漕督年份。
 - **流向图规格**：宽度 ∝ √(公吨)（避免大值压扁小值），图例同时给原始石数与公吨；颜色按方式；虚线 = 线形示意；粒子速度 ∝ 史载行程天数倒数、密度 ∝ 运量；元海运在途画“漏失粒子”；刘晏四段在节点仓“换装”动画；联动图：京师供粮序列、元海运起运/实到/损耗率、清分省正兑堆叠条。
 
 ### 9.3 人口/户口
+
 - 正史断面：汉元始二年（103 郡国，✅已解析：郡国合计户 12,358,250、口 57,671,372；志末总数 12,233,062 / 59,594,978，两者都显示）、续汉志永和五年、晋太康（只有户）、隋大业五年（只有户）、唐贞观/天宝（新唐书天宝最适合首张盛唐图）、元丰九域志（主/客户；维基文库标题为《元豐九域志 (金陵書局刊本)》与《元豐九域志 (四庫全書本)》，按书名直接查不到）、宋史崇宁（口数偏低，男口说 claims）、元至元（全国户 11,633,281 / 口 53,654,337）、明洪武/弘治/万历、清嘉庆 1820。
 - 开放面板：明清府级（268 府 × 544 年，CC0：1393 约 7,220 万、1600 约 1.87 亿、1820 约 3.74 亿、1880 约 3.49 亿；**只用属性，几何为 CHGIS 派生 ⛔**）；Maddison 全国（1 年 5,960 万 … 1913 年 4.37 亿）；HYDE 网格（模型估计）。
 - 可视化：二级政区分级设色 + 比例符号（圆面积 ∝ 口）；“户均口数”作为数据质量指标（< 2 提示漏报）；南北份额堆叠图（秦岭—淮河：2 → 742 → 1080 → 1290 → 1393 → 1820）；登记口数 vs 估计人口双线。
 - 解析管线：维基文库 `action=raw` → 正则 → 汉字数字转换（注意“千二百”省略“一”）→ 匹配 TGAZ 地名 → 关联单元；礼貌限速与缓存。
 
 ### 9.4 财政与贸易
+
 - 财政：唐天宝岁入结构、天宝八载仓储（含嘉仓 5,833,400 石等，《通典》卷 12）、大历末盐利“居半”；清顺治九年至宣统末各项（地丁、盐课、关税、洋关税 490 万 → 3,617 万；岁入 4,359/4,013/3,714 万两）、赔款（马关 + 赎辽 2.3 亿两；辛丑 4.5 亿两）→ **财政桑基图**（清 8 帧：1652/1682/1766/1791/1812/1842/1881/1908）。宋明岁入只引用二手数字并注明。
 - 盐：唐刘晏十监、十三巡院（点图层 ✅）；宋解池/淮浙/川井、钞盐、入中；明开中法（与九边粮草挂钩）；清盐区（按《清史稿·盐法》给府打标签拼盐区面 ⚠️名单待核）。
 - 铁官/盐官/工官：从《汉书·地理志》卷 28 直接解析点位（P0，低成本）；唐宋铸钱监、滇铜京运流向线。
@@ -487,7 +526,9 @@ interface Observation {
 - **经济重心南移仪表板**：人口份额、漕粮来源份额、税收份额（部分）、进士份额（CBDB 单机版 / 明代举人 NC）。
 
 ### 9.5 物价、货币与“折合今天多少钱”
+
 **方法**（区间 + 方法徽章，绝不输出单一精确数）：
+
 1. 🍚 **米价法**：货币 → 同期同地米量（容量）→ 当代量器换升 → × 容重 0.75–0.85 kg/L → × 今米价。
 2. 🛠 **工资法**：货币 ÷ 同期非熟练工日工资 = 劳动日 → × 今日工资。通常比米价法高 5–15 倍——这是要教给学习者的重点。
 3. 🥈 **白银法**（仅参照）：克银 × 今银价（⚠️随行情）。
@@ -498,15 +539,18 @@ interface Observation {
 **现代锚点**（`data-src/econ/modern-anchors.yaml`，带日期与来源，定期更新）：粳米零售 5.85 元/kg（2026-09，二手来源 ⚠️）→ 计算区间 5.0–6.5 元/kg；非熟练工日工资 175–231 元（国家统计局《2025 年农民工监测调查报告》月均 5,075 元 ÷ 25 日）；人均 GDP 99,665 元（2025）；汇率约 6.68 元/美元（2026-10-22）。
 
 **度量衡表 `UnitConv`**（考古实测常用值，引用丘光明、吴承洛，⚠️入库前逐条核对）：战国—西汉 尺 23.1 cm、升约 200 ml、斤约 250 g、亩 240 方步 ≈ 461 m²；东汉 23.5 cm；魏晋 24.2 cm；北朝后期—隋大尺 29.6–30 cm、大升约 600 ml、大斤约 660 g；唐大尺 29.5–30.6 cm（小尺 24.6）、大升 594–600 ml（斗 = 5.94 L）、斤 661–680 g、亩 ≈ 522 m²；宋尺 31.2 cm、升约 670 ml、两 37.68 g、亩 ≈ 566 m²；元（争议，⚠️）；明营造尺 32 cm、石 100–107.3 L、两 36.9–37.3 g；清石 103.5 L、库平两 37.3 g（漕平 36.65、关平 37.8）；1929 市制。**陷阱**：秦汉“石”兼容量（10 斗）与重量（120 斤 ≈ 30 kg）；唐大小制并行；稻/粟/米折算（《通典》“稻三石折纳糙米一石四斗”“稻谷一斗五升当粟一斗”）。
+
 ```ts
 interface UnitConv { quantity: 'length'|'capacity'|'weight'|'area'; unit: string; era: [Year, Year]; system?: 'big'|'small'|'kuping'|'caoping'|'guanping'; si: { lo: number; hi: number; unit: string }; source: SourceRef }
 interface PricePoint extends Observation { good: 'rice'|'millet'|'wheat'|'silk'|'salt'|'cloth'|string; perUnit: string; currency: '文'|'贯'|'两银'|'钞'|'绢匹'|'克银' ; region?: string }
 interface ExchangeRate { y: Year; region?: string; from: string; to: string; lo: number; hi: number; source: SourceRef }   // 如马德斌 1807 年 979 文/两 → 1822 年 1,203
 interface Currency { id: string; name: string; era: [Year, Year]; regionGeomRef?: string; weightG?: { lo: number; hi: number }; note?: string }  // 贝、布币/刀币/蚁鼻钱/圜钱区、半两、五铢、开元通宝、交子/会子/交钞、中统/至元钞、宝钞、银两、制钱、银元/铜元
 ```
+
 **五个算例（作为 `price.test.ts` 的期望区间，±5%）**：① 唐开元 725 斗米 13 文：1 斗 ≈ 4.5–5.0 kg → **1 文 ≈ 1.7–2.5 元（米价）/ 11–15 元（工资，据庸“日为绢三尺”）**；② 北宋熙宁米价 0.551 克银/升：**1 两银 ≈ 260–380 元**，工资法“数据不足”；③ 明万历 0.638 两/石：**1 两 ≈ 590–930 元**（米价），工资法 ⚠️ 低置信；④ 清 1760：北京（Allen）1 两 ≈ 140–180 元、江南（彭）230–340 元 → 合并 **140–340 元**；工资法 **2,000–2,700 元**；⑤ 1900：米价 **66–230 元**，工资法 **930–1,370 元**。
 
 ## 10. 环境与冲击（详见 research/C §5）
+
 - 温度：Ge 2013（十年，PLS/PC 两套 + 误差带，相对 1851–1950）为主曲线；竺可桢 1972 细虚线作历史参照。
 - REACHES（1368–1911，148,133 条：水 42,628、旱 24,310、饥 22,015、虫 10,492、疫 5,581）→ 按年灾害点图层；1368 年前写明“无系统数据”。
 - 旱涝等级 1470–1911（约 70 站，CC BY 4.0）站点色块；疫病 4,681 条（县×年）；明清府级面板疫病/旱/涝/冲突。
@@ -514,11 +558,13 @@ interface Currency { id: string; name: string; era: [Year, Year]; regionGeomRef?
 - 400 mm 等降水线与农牧交错带画成**不确定带**（示意），黄河决溢逐年序列与蝗灾（Tian 2011）待许可。
 
 ## 11. 地名搜索（详见 research/A §3.7）
+
 - 索引：TGAZ 拼写 245,042 条（繁/简/拼音/异体/满蒙藏维）+ CBDB `c_name_chn/c_alt_names` + 现代县中文名；繁简与异体折叠（钱/錢 折叠；唐/塘 不折叠）。
 - 结果按 `LineageCluster` 分组为卡片：“临安府 · 南宋行在 · 今浙江杭州（1129–1277）” vs “临安府 · 云南 · 今建水（1382–1911）”；搜“金陵/秣陵/建业/建康/江宁/应天/集庆”都落到“南京”组，组内显示名称时间带；搜“余杭”同时提示今余杭区与历代余杭县/余杭郡。
 - 排序：精确名 > 前缀；当前 t 落在区间内优先；CBDB `BIOG_ADDR_DATA` 人物关联数作知名度权重；层级高者优先。
 
 ## 12. 构建流水线、体量与校验
+
 ```
 scripts/
   fetch/      tgaz-dump.ts（Dataverse H3OB28 → SQLite，锁 sha256）、tgaz-api.ts（六城等关键记录增量刷新，≤2 req/s）
@@ -536,33 +582,36 @@ scripts/
               coverage.ts（现代县×年置信度热力图 + 六城黄金测试）、passes.ts（坐标省份告警）、
               basemap.ts（标准画法点位断言）、regimes.ts、size.ts（Pages 体积门禁）、ai-label.ts（`aiGenerated` 与 review 覆盖）
 ```
+
 **体量估算**
-| 产物 | 量级 | 估计（gzip） |
-|---|---|---|
-| 历史政区面 + 积木（PMTiles，版本化） | 县约 2–3 万面版本 | 40–90 MB |
-| 沿革分片 `lineage/<placeId>.json` | 2,391 文件（ADM2 单元），每个 2–6 KB | 合计 8–15 MB（点击时懒加载） |
-| 搜索索引 | 25k 单元 + 60k 拼写 | 2–3 MB（拆分） |
-| 纪年 | era 1.1k、era_year 9k；月表 5.6 万 | 0.3 MB；月表 1.5 MB（懒加载） |
-| 线要素（河渠墙路岸） | 数万段 | 10–30 MB |
-| 路网 | 每切片 < 5,000 边 | 1–3 MB |
-| DEM 同源兜底（Pages） | 全境（73–135°E、3–54°N）z0–7 + MVP 关隘/走廊 15 km 缓冲 z8–10 | 估计各 60–120 MB（按调研 B 中国本部 z0–8 约 100 MB 外推，**未实测**）；`size.ts` 单文件 100 MB 上限 → 超限时按经度拆成多个文件或全境降到 z0–6；**不自建 R2 镜像**（D1） |
+
+| 产物                                 | 量级                                                          | 估计（gzip）                                                                                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 历史政区面 + 积木（PMTiles，版本化） | 县约 2–3 万面版本                                             | 40–90 MB                                                                                                                                                                |
+| 沿革分片 `lineage/<placeId>.json`    | 2,391 文件（ADM2 单元），每个 2–6 KB                          | 合计 8–15 MB（点击时懒加载）                                                                                                                                            |
+| 搜索索引                             | 25k 单元 + 60k 拼写                                           | 2–3 MB（拆分）                                                                                                                                                          |
+| 纪年                                 | era 1.1k、era_year 9k；月表 5.6 万                            | 0.3 MB；月表 1.5 MB（懒加载）                                                                                                                                           |
+| 线要素（河渠墙路岸）                 | 数万段                                                        | 10–30 MB                                                                                                                                                                |
+| 路网                                 | 每切片 < 5,000 边                                             | 1–3 MB                                                                                                                                                                  |
+| DEM 同源兜底（Pages）                | 全境（73–135°E、3–54°N）z0–7 + MVP 关隘/走廊 15 km 缓冲 z8–10 | 估计各 60–120 MB（按调研 B 中国本部 z0–8 约 100 MB 外推，**未实测**）；`size.ts` 单文件 100 MB 上限 → 超限时按经度拆成多个文件或全境降到 z0–6；**不自建 R2 镜像**（D1） |
 
 ## 13. 待办许可函与开放问题
-| # | 对象 | 事项 | 状态 |
-|---|---|---|---|
-| L1 | CHGIS（chgis@fas.harvard.edu，抄送复旦史地所） | 申请在非商业教育网站发布“按现代县聚合的派生沿革 JSON + 简化面”；说明 V4 EULA 对大陆用户需复旦许可 | 待发（**最大许可风险**） |
-| L2 | CBDB | 确认单机版快照版本号与公开网站使用范围 | 待确认 |
-| L3 | Dataverse 明驿路（SB8ZTM）、茶马古道 | 页标 CC0；入库前检查包内是否附 CHGIS EULA（D 笔记曾疑） | 待核 |
-| L4 | 明卫（5RUXK8） | CC0 vs “Academic Use Only (GPL)” 冲突 | 待去函（Szonyi/Wong/Berman） |
-| L5 | GPIH（Lindert）/ IISH（van Zanden） | 原表再分发许可；IISH 连接超时需重试。GPIH 以 `CITATION-ONLY` 进 econ-nc，本条关闭前 release 构建失败 | 待去函 |
-| L6 | 清代粮价资料库（中研院近史所） | 仅发布派生指标的许可 | 待去函 |
-| L7 | Skinner/ChinaW、Hartwell、Dincecco & Wang、Tian 2011 蝗灾、Chen & Kung 玉米 | 许可 | 待去函/待查 |
-| L8 | greatwallarchive | 上游（2012 官方调查）许可链 | 署名并注明来源链 |
-| L9 | 标准地图样图（自然资源部 bzdt） | 逐段核对国界/未定国界线型与第 10 段断续线位置；仅对照，不使用其图片或矢量 | 待人工核对（M-C C.1） |
-| L10 | geoBoundaries CHN ADM2 上游 | API 来源字段为“National Administration of Surveying, Mapping and Geoinformation of China, Revolutionary GIS”，PDDL 为 geoBoundaries 的声明；上游条款未核实 → 保存 API 响应与下载包快照（`data-raw/MANIFEST.json`）作为证据，并去函/查证 | 待核 |
-| L11 | DDBC 许可版本 | GitHub `COPYING.rst`/`README.rst`：CC BY-SA 3.0 Unported；官网下载页：CC BY-SA 2.5 TW。我们取 GitHub 副本（适用 3.0 Unported），两者的改编均可以更高版本 BY-SA 发布 → `eras` 以 **CC BY-SA 4.0** 发布；`eras/LICENSE.md` 与 `SOURCES.json` 写 DDBC 署名、原许可 URI、“已修改”说明（3.0 §3(b)、§4(c)）与 GitHub commit sha；`datasets.json` 中 `ddbc-time` 仍标来源许可 `CC-BY-SA-3.0`。解读未经律师确认 | **已关闭**（2026-10-22） |
-| O4 | 今政区代码与名称来源 | 代码来自 modood（年份以其版本为准），名称取民政部 2024 年底数据；两者年份不一致之处在 `place-crosswalk.csv` 中逐条记录 `codeSource/nameSource/year` | 已定规则 |
-| O5 | 现代价格与汇率锚点 | DATA §9.5 的汇率与米价锚点为二手来源，未核实；M5 前替换为国家统计局等一手来源并写日期 | 待核 |
-| O1 | 合规与托管路线 | 只用境外 GitHub Pages，不送审、不 ICP，标准画法（D1） | **已决** |
-| O2 | 现代县积木 | ADM2（PDDL）；OSM 行政边界不用（§1.2 第 5 条） | **已决** |
-| O3 | 多许可与 OSM/CBDB | 接受并存；兼容矩阵 §1.2 | **已决**（D6） |
+
+| #   | 对象                                                                        | 事项                                                                                                                                                                                                                                                                                                                                                                                                    | 状态                         |
+| --- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| L1  | CHGIS（chgis@fas.harvard.edu，抄送复旦史地所）                              | 申请在非商业教育网站发布“按现代县聚合的派生沿革 JSON + 简化面”；说明 V4 EULA 对大陆用户需复旦许可                                                                                                                                                                                                                                                                                                       | 待发（**最大许可风险**）     |
+| L2  | CBDB                                                                        | 确认单机版快照版本号与公开网站使用范围                                                                                                                                                                                                                                                                                                                                                                  | 待确认                       |
+| L3  | Dataverse 明驿路（SB8ZTM）、茶马古道                                        | 页标 CC0；入库前检查包内是否附 CHGIS EULA（D 笔记曾疑）                                                                                                                                                                                                                                                                                                                                                 | 待核                         |
+| L4  | 明卫（5RUXK8）                                                              | CC0 vs “Academic Use Only (GPL)” 冲突                                                                                                                                                                                                                                                                                                                                                                   | 待去函（Szonyi/Wong/Berman） |
+| L5  | GPIH（Lindert）/ IISH（van Zanden）                                         | 原表再分发许可；IISH 连接超时需重试。GPIH 以 `CITATION-ONLY` 进 econ-nc，本条关闭前 release 构建失败                                                                                                                                                                                                                                                                                                    | 待去函                       |
+| L6  | 清代粮价资料库（中研院近史所）                                              | 仅发布派生指标的许可                                                                                                                                                                                                                                                                                                                                                                                    | 待去函                       |
+| L7  | Skinner/ChinaW、Hartwell、Dincecco & Wang、Tian 2011 蝗灾、Chen & Kung 玉米 | 许可                                                                                                                                                                                                                                                                                                                                                                                                    | 待去函/待查                  |
+| L8  | greatwallarchive                                                            | 上游（2012 官方调查）许可链                                                                                                                                                                                                                                                                                                                                                                             | 署名并注明来源链             |
+| L9  | 标准地图样图（自然资源部 bzdt）                                             | 逐段核对国界/未定国界线型与第 10 段断续线位置；仅对照，不使用其图片或矢量                                                                                                                                                                                                                                                                                                                               | 待人工核对（M-C C.1）        |
+| L10 | geoBoundaries CHN ADM2 上游                                                 | API 来源字段为“National Administration of Surveying, Mapping and Geoinformation of China, Revolutionary GIS”，PDDL 为 geoBoundaries 的声明；上游条款未核实 → 保存 API 响应与下载包快照（`data-raw/MANIFEST.json`）作为证据，并去函/查证                                                                                                                                                                 | 待核                         |
+| L11 | DDBC 许可版本                                                               | GitHub `COPYING.rst`/`README.rst`：CC BY-SA 3.0 Unported；官网下载页：CC BY-SA 2.5 TW。我们取 GitHub 副本（适用 3.0 Unported），两者的改编均可以更高版本 BY-SA 发布 → `eras` 以 **CC BY-SA 4.0** 发布；`eras/LICENSE.md` 与 `SOURCES.json` 写 DDBC 署名、原许可 URI、“已修改”说明（3.0 §3(b)、§4(c)）与 GitHub commit sha；`datasets.json` 中 `ddbc-time` 仍标来源许可 `CC-BY-SA-3.0`。解读未经律师确认 | **已关闭**（2026-10-22）     |
+| O4  | 今政区代码与名称来源                                                        | 代码来自 modood（年份以其版本为准），名称取民政部 2024 年底数据；两者年份不一致之处在 `place-crosswalk.csv` 中逐条记录 `codeSource/nameSource/year`                                                                                                                                                                                                                                                     | 已定规则                     |
+| O5  | 现代价格与汇率锚点                                                          | DATA §9.5 的汇率与米价锚点为二手来源，未核实；M5 前替换为国家统计局等一手来源并写日期                                                                                                                                                                                                                                                                                                                   | 待核                         |
+| O1  | 合规与托管路线                                                              | 只用境外 GitHub Pages，不送审、不 ICP，标准画法（D1）                                                                                                                                                                                                                                                                                                                                                   | **已决**                     |
+| O2  | 现代县积木                                                                  | ADM2（PDDL）；OSM 行政边界不用（§1.2 第 5 条）                                                                                                                                                                                                                                                                                                                                                          | **已决**                     |
+| O3  | 多许可与 OSM/CBDB                                                           | 接受并存；兼容矩阵 §1.2                                                                                                                                                                                                                                                                                                                                                                                 | **已决**（D6）               |

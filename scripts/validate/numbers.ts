@@ -93,9 +93,7 @@ export function checkNumbers(entity: unknown, file = ''): Issue[] {
 
 export function main(): void {
   const { documents, issues } = contentDocumentsWithIssues();
-  issues.push(
-    ...documents.flatMap((document) => checkNumbers(document.data, document.file)),
-  );
+  issues.push(...documents.flatMap((document) => checkNumbers(document.data, document.file)));
   reportIssues('numbers', issues);
 }
 
