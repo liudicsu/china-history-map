@@ -1,0 +1,29 @@
+# deps & build
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+coverage/
+
+# tests
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# data: raw downloads, caches, and non-redistributable sources (never commit)
+data-raw/
+data-private/
+public/data-private/
+
+# env & editors
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+npm-debug.log*
