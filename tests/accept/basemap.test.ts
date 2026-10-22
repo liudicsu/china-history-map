@@ -1,0 +1,149 @@
+/**
+ * @m1 acceptance over the REAL built outputs (CI runs data:fetch && data:build
+ * first): the full basemap gate must pass, and TASKS 1.4's explicit
+ * assertions are mirrored here so a reader sees them.
+ */
+import { spawnSync } from 'node:child_process';
+import { booleanPointInPolygon } from '@turf/turf';
+import type { Feature as GeoJsonFeature, Geometry, Polygon } from 'geojson';
+
+type Feature = GeoJsonFeature<Geometry | null>;
+import { describe, expect, it } from 'vitest';
+import { loadBaselines, missingBasePoints } from '../../scripts/lib/baselines';
+import {
+  checkBasemap,
+  LAND_POINTS,
+  loadBasemapInput,
+  type BasemapInput,
+} from '../../scripts/validate/basemap';
+
+const COUNTS = {
+  'diaoyu-dao': 12,
+  'chiwei-yu': 5,
+  'huangyan-dao': 15,
+  'xisha-qundao': 28,
+} as const;
+
+const GEOBOUNDARIES_LINES = [
+  'geoBoundaries (CC BY 4.0, Runfola et al. 2020)',
+  '原始数据：国家测绘地理信息局 1:400 万基础地理数据',
+] as const;
+
+async function loadBuilt(): Promise<BasemapInput> {
+  const { input, issues } = await loadBasemapInput();
+  expect(issues, issues.map((issue) => `${issue.file}: ${issue.message}`).join('\n')).toEqual([]);
+  return input as BasemapInput;
+}
+
+function prop(feature: Feature, key: string): unknown {
+  return (feature.properties as Record<string, unknown> | undefined)?.[key];
+}
+
+describe('@m1 built basemap', () => {
+  it('@m1 passes the full basemap gate on the real build', async () => {
+    const input = await loadBuilt();
+    const issues = checkBasemap(input);
+    expect(
+      issues,
+      issues.map((issue) => `${issue.file}:${issue.path} ${issue.message}`).join('\n'),
+    ).toEqual([]);
+  });
+
+  it('@m1 places every LAND_POINTS point inside the country (DATA §1.3)', async () => {
+    const input = await loadBuilt();
+    for (const point of LAND_POINTS) {
+      const inside = input.layers.country.features.some((feature) =>
+        booleanPointInPolygon(point.lonLat, feature as unknown as GeoJsonFeature<Polygon>),
+      );
+      expect(inside, `${point.name} [${point.lonLat.join(', ')}] 应在中国面内`).toBe(true);
+    }
+  });
+
+  it('@m1 contains all base points of every baseline island polygon (50 m) with counts 12/5/15/28', async () => {
+    const input = await loadBuilt();
+    const { data: baselines, issues } = loadBaselines();
+    expect(issues).toEqual([]);
+    for (const entry of input.islands) {
+      if (entry.geometry !== 'baseline-polygon') continue;
+      const feature = input.layers.scs_islands.features.find(
+        (candidate) => prop(candidate, 'id') === entry.id,
+      );
+      expect(feature, `${entry.id} 要素应存在`).toBeDefined();
+      const geometry = feature?.geometry;
+      expect(geometry?.type, entry.id).toBe('Polygon');
+      const ring = (geometry as Polygon).coordinates;
+      const group = baselines?.declarations
+        .find((declaration) => declaration.id === entry.baselines?.declaration)
+        ?.groups.find((item) => item.id === entry.baselines?.group);
+      expect(group, entry.id).toBeDefined();
+      expect(
+        missingBasePoints(ring as [number, number][][], group!),
+        `${entry.id} 岛面应含全部基点（50 m）`,
+      ).toEqual([]);
+      expect(group!.points.length, entry.id).toBe(COUNTS[entry.id as keyof typeof COUNTS]);
+    }
+  });
+
+  it('@m1 keeps yongxing-dao and zengmu-ansha as existence-only unverified features', async () => {
+    const input = await loadBuilt();
+    for (const id of ['yongxing-dao', 'zengmu-ansha']) {
+      const entry = input.islands.find((item) => item.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry!.geometry, id).toBe('none');
+      expect(entry!.verified, id).toBe(false);
+      const feature = input.layers.scs_islands.features.find(
+        (candidate) => prop(candidate, 'id') === id,
+      );
+      const props = (feature?.properties ?? {}) as Record<string, unknown>;
+      expect(feature?.geometry, id).toBeNull();
+      expect(props.verified, id).toBe(false);
+      expect(String(props.verifyNote ?? ''), id).not.toBe('');
+    }
+  });
+
+  it('@m1 has 9 NE dash segments plus an unreviewed hand-drawn dash:10', async () => {
+    const input = await loadBuilt();
+    const features = input.layers.dash.features;
+    expect(features, 'dash 应有 10 个要素').toHaveLength(10);
+    const ne = features.filter((feature) => prop(feature, 'source') === 'naturalearth');
+    expect(ne).toHaveLength(9);
+    for (let seq = 1; seq <= 9; seq += 1) {
+      const feature = ne.find((candidate) => prop(candidate, 'id') === `dash:ne-${seq}`);
+      const type = feature?.geometry?.type;
+      expect(type === 'LineString' || type === 'MultiLineString', `dash:ne-${seq}`).toBe(true);
+    }
+    const tenth = features.find((feature) => prop(feature, 'id') === 'dash:10');
+    expect(tenth?.geometry, 'dash:10 geometry').toBeNull();
+    expect(prop(tenth!, 'method')).toBe('hand-drawn');
+    expect(prop(tenth!, 'reviewed')).toBe(false);
+    expect(input.dash10.properties.reviewed).toBe(false);
+  });
+
+  it('@m1 has no neighbour country for Taiwan (TWN)', async () => {
+    const input = await loadBuilt();
+    for (const feature of input.layers.neighbor.features) {
+      expect(prop(feature, 'adm0_a3'), '台湾是中国的一个省').not.toBe('TWN');
+    }
+  });
+
+  it('@m1 carries both geoBoundaries attribution lines in the sidecar', async () => {
+    const input = await loadBuilt();
+    const attribution = (input.sidecar as { attribution: unknown }).attribution;
+    expect(Array.isArray(attribution), 'attribution 应为字符串数组').toBe(true);
+    for (const line of GEOBOUNDARIES_LINES) {
+      expect(attribution, line).toContain(line);
+    }
+  });
+
+  it('@m1 fails the release build while dash10 is unreviewed', () => {
+    const result = spawnSync('npx', ['tsx', 'scripts/build/index.ts', '--only=basemap'], {
+      env: { ...process.env, BUILD_KIND: 'release' },
+      timeout: 120000,
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+    expect(result.status, output).not.toBe(0);
+    expect(output).toContain('dash10.reviewed=false');
+  }, 120000);
+});
