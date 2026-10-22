@@ -10,10 +10,10 @@ on:
       - 'v*'
       - 'preview-*'
 
+# Least privilege: the build job runs third-party code (setup-tools.sh, npm ci, data:fetch),
+# so it only gets contents: read. Pages/OIDC tokens are granted to the deploy job alone.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -22,6 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     timeout-minutes: 90
     steps:
       - name: Checkout
@@ -44,9 +46,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Verify Node >= 22.12
-        run: node -e "const [a,b]=process.versions.node.split('.').map(Number); if (a<22||(a===22&&b<12)) { console.error('Node >= 22.12 required, got '+process.version); process.exit(1) }"
-
       - name: Install system tools
         run: bash scripts/setup-tools.sh
 
@@ -63,6 +62,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify Node satisfies package.json engines
+        run: node -e "const s=require('semver'),r=require('./package.json').engines.node; if(!s.satisfies(process.versions.node,r)){console.error('Node '+process.version+' does not satisfy engines '+r);process.exit(1)} console.log('Node '+process.version+' satisfies '+r)"
 
       - name: Fetch data
         run: npm run data:fetch
@@ -93,6 +95,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -32,4 +32,5 @@ npm-debug.log*
 public/data/**/*.pmtiles
 *.mbtiles
 public/data/core/dem*
-reports/*.html
+reports/*
+!reports/.gitkeep

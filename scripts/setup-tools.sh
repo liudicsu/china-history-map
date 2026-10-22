@@ -3,6 +3,12 @@ set -euo pipefail
 
 TIPPECANOE_VERSION="${TIPPECANOE_VERSION:-2.79.0}"
 PMTILES_VERSION="${PMTILES_VERSION:-1.28.0}"
+# Pinned integrity values. Change them together with the versions above.
+# go-pmtiles publishes no checksums file for v1.28.0; these sha256 values were computed from the
+# release assets on 2026-10-22 (trust-on-first-use) and are verified on every install.
+TIPPECANOE_COMMIT="${TIPPECANOE_COMMIT:-68ab8dcc229f95b8b25877697d5e8d66783af503}"
+PMTILES_SHA256_X86_64="${PMTILES_SHA256_X86_64:-35c33b3881fabf2669f85455bd38e8102d76acd58802d7f310164e2bab1a5e23}"
+PMTILES_SHA256_ARM64="${PMTILES_SHA256_ARM64:-f21c4d61812ddf0c209ad642dd5d8b9744ca9513fdc7d40c09ef91e92f792840}"
 MYSQL2SQLITE_COMMIT="d14d22ad7029cdf4d11825ee3c96922e8fbb0122"
 MYSQL2SQLITE_SHA256="2c8bcdb6bb9f46714dc5dab5177bc84bd939a67331b733a6d3a648b5eb587a70"
 LOCAL_BIN="${HOME}/.local/bin"
@@ -91,6 +97,14 @@ install_tippecanoe() {
 
   git clone --depth 1 --branch "${TIPPECANOE_VERSION}" \
     https://github.com/felt/tippecanoe "${tmp}/tippecanoe"
+  local head
+  head="$(git -C "${tmp}/tippecanoe" rev-parse HEAD)"
+  if [[ "${head}" != "${TIPPECANOE_COMMIT}" ]]; then
+    echo "error: tippecanoe tag ${TIPPECANOE_VERSION} resolved to ${head}, expected ${TIPPECANOE_COMMIT}" >&2
+    rm -rf "${tmp}"
+    exit 1
+  fi
+  echo "tippecanoe: source commit ${head} verified"
   make -C "${tmp}/tippecanoe" -j"$(nproc)"
 
   if ((EUID == 0)); then
@@ -113,13 +127,15 @@ install_pmtiles() {
 
   local machine
   machine="$(uname -m)"
-  local asset
+  local asset expected_sha
   case "${machine}" in
     x86_64 | amd64)
       asset="go-pmtiles_${PMTILES_VERSION}_Linux_x86_64.tar.gz"
+      expected_sha="${PMTILES_SHA256_X86_64}"
       ;;
     aarch64 | arm64)
       asset="go-pmtiles_${PMTILES_VERSION}_Linux_arm64.tar.gz"
+      expected_sha="${PMTILES_SHA256_ARM64}"
       ;;
     *)
       echo "error: unsupported architecture for go-pmtiles: ${machine}" >&2
@@ -134,6 +150,14 @@ install_pmtiles() {
   echo "pmtiles: downloading ${url}"
 
   curl -fsSL "${url}" -o "${tmp}/${asset}"
+  local actual_sha
+  actual_sha="$(sha256sum "${tmp}/${asset}" | awk '{print $1}')"
+  if [[ "${actual_sha}" != "${expected_sha}" ]]; then
+    echo "error: sha256 mismatch for ${asset}: got ${actual_sha}, expected ${expected_sha}" >&2
+    rm -rf "${tmp}"
+    exit 1
+  fi
+  echo "pmtiles: sha256 ${actual_sha} verified"
   tar -xzf "${tmp}/${asset}" -C "${tmp}"
 
   local binary="${tmp}/pmtiles"
