@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "dash:10",
+        "method": "hand-drawn",
+        "reviewed": false,
+        "note": "第 10 段（台湾以东）断续线；几何待 M-C C.1 对照标准地图签核后绘制，M1 只要求要素存在并标未审（DATA §1.3）"
+      }
+    }
+  ]
+}

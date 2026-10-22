@@ -210,6 +210,7 @@ describe('basemap fetchers', () => {
         'rivers',
         'admin_0_countries_chn',
         'boundary_lines_maritime_indicator_chn',
+        'admin_1_states_provinces',
       ].sort(),
     );
   });

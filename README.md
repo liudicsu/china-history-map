@@ -22,6 +22,22 @@
 
 Vite + React + TypeScript + MapLibre GL JS 6.x。矢量数据用 PMTiles，地形用 raster-dem，计算放在 Web Worker 里。纯静态站点，只部署在 GitHub Pages，不需要 API Key，不使用第三方底图。
 
+### 干净检出后先构建数据
+
+干净检出（`git clone` 或 `git clean -xfd`）后必须先构建数据，再跑检查：
+
+```bash
+npm ci
+npm run data:fetch && npm run data:build
+npm run check
+```
+
+- 原因：`npm run check` 含 `data:validate`，其门禁（引文原文、纪元包、底图图层）读取
+  `data-raw/` 下载的原始数据与 `public/data/`、`data-build/` 的构建产物；两者都在
+  `.gitignore` 中、从不入库。
+- `data:fetch` 需要联网；`data:build` 需要 `bash scripts/setup-tools.sh` 安装的
+  固定版本 tippecanoe / pmtiles。
+
 ## 许可
 
 - **代码**：[MIT](LICENSE)。

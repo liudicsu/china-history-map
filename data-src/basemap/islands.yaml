@@ -1,0 +1,35 @@
+# 本站自建岛屿要素（DATA §1.3）。岛面只由 baselines.yaml 的领海基点按原文顺序连成，不得另填坐标。
+# 永兴岛、曾母暗沙不是领海基点，没有可用的官方坐标出处 → verified: false、无坐标，只断言存在（docs/OPEN_ISSUES.md）。
+islands:
+  - id: diaoyu-dao
+    name: '钓鱼岛及其附属岛屿（钓鱼岛、黄尾屿、南小岛、北小岛、南屿、北屿、飞屿）'
+    geometry: baseline-polygon
+    baselines: { declaration: prc-2012-diaoyu-baselines, group: diaoyu }
+    verified: true
+  - id: chiwei-yu
+    name: '赤尾屿'
+    geometry: baseline-polygon
+    baselines: { declaration: prc-2012-diaoyu-baselines, group: chiwei }
+    verified: true
+  - id: huangyan-dao
+    name: '黄岩岛'
+    geometry: baseline-polygon
+    baselines: { declaration: prc-2024-huangyan-baselines, group: huangyan }
+    verified: true
+  - id: xisha-qundao
+    name: '西沙群岛'
+    geometry: baseline-polygon
+    baselines: { declaration: prc-1996-baselines, group: xisha }
+    verified: true
+  - id: yongxing-dao
+    name: '永兴岛'
+    geometry: none
+    feature: yongxing-dao
+    verified: false
+    verifyNote: '未核实：非领海基点，待所有者指定民政部或自然资源部标准地名文件；只断言要素存在，不断言位置'
+  - id: zengmu-ansha
+    name: '曾母暗沙'
+    geometry: none
+    feature: zengmu-ansha
+    verified: false
+    verifyNote: '未核实：非领海基点，待所有者指定民政部或自然资源部标准地名文件；只断言要素存在，不断言位置'

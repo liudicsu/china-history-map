@@ -91,11 +91,11 @@ jobs:
       - name: Check
         run: npm run check
 
-      # Capped at 8 min per attempt with one retry (the install occasionally hangs 20+ min).
+      # First attempt 12 min, retry 8 min (the install occasionally hangs 20+ min).
       - name: Install Playwright browsers
         id: pw-install
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: npx playwright install --with-deps chromium webkit
 
       - name: Install Playwright browsers (retry)

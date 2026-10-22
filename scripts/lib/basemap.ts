@@ -1,0 +1,222 @@
+/**
+ * Shared basemap helpers (DATA §1.3): island definitions, baseline rings and
+ * the hand-drawn tenth dash-line. Used by the basemap build and gate.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { BaselinesFile } from './baselines';
+import { ROOT_DIR, isRecord, parseDataFileResult } from './io';
+
+/** Derived basemap layer directory, relative to ROOT_DIR. */
+export const BASEMAP_BUILD_DIR = join('data-build', 'basemap');
+
+/** Vector layers published in the core basemap package. */
+export const BASEMAP_LAYERS = [
+  'country',
+  'province',
+  'sar',
+  'neighbor',
+  'border',
+  'dash',
+  'scs_islands',
+  'coast',
+] as const;
+
+/** Name of one published basemap layer. */
+export type BasemapLayer = (typeof BASEMAP_LAYERS)[number];
+
+/** Committed island definition file, relative to ROOT_DIR. */
+export const ISLANDS_FILE = join('data-src', 'basemap', 'islands.yaml');
+
+/** Committed tenth dash-line file, relative to ROOT_DIR. */
+export const DASH10_FILE = join('data-src', 'basemap', 'dash10.geojson');
+
+/** Natural Earth admin-0 codes never published as neighbours. */
+export const NEIGHBOR_EXCLUDED_ADM0 = ['CHN', 'HKG', 'MAC', 'SCR'] as const;
+
+/** Clipping bbox for neighbours and coastline: [west, south, east, north]. */
+export const CLIP_BBOX: [number, number, number, number] = [60, -15, 150, 60];
+
+/** Expected number of province features. */
+export const PROVINCE_COUNT = 34;
+
+/** One committed island entry; coordinates come only from baselines.yaml. */
+export interface IslandEntry {
+  id: string;
+  name: string;
+  verified: boolean;
+  geometry: 'baseline-polygon' | 'none';
+  baselines?: { declaration: string; group: string };
+  feature?: string;
+  verifyNote?: string;
+}
+
+/** One dash-line feature; the tenth segment is hand-drawn and may be unreviewed. */
+export interface Dash10Feature {
+  type: 'Feature';
+  geometry: null;
+  properties: {
+    id: 'dash:10';
+    method: 'hand-drawn';
+    reviewed: boolean;
+    note?: string;
+  };
+}
+
+function islandsError(index: number | undefined, message: string): Error {
+  const at = index === undefined ? ISLANDS_FILE : `${ISLANDS_FILE}: islands[${index}]`;
+  return new Error(`${at} ${message}`);
+}
+
+function nonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0;
+}
+
+/** Parse and structurally validate islands.yaml; throws on the first bad entry. */
+export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
+  const result = parseDataFileResult(join(root, ISLANDS_FILE), root);
+  if (result.issue) throw new Error(`${ISLANDS_FILE}: ${result.issue.message}`);
+
+  const data = result.data;
+  if (!isRecord(data) || !Array.isArray(data.islands)) {
+    throw new Error(`${ISLANDS_FILE}: 顶层必须是 { islands: [...] }`);
+  }
+
+  const seen = new Set<string>();
+  return data.islands.map((raw, index) => {
+    if (!isRecord(raw)) throw islandsError(index, '必须是对象');
+
+    for (const key of ['lat', 'lon', 'coordinates']) {
+      if (Object.prototype.hasOwnProperty.call(raw, key)) {
+        throw islandsError(index, `禁止包含 ${key}；坐标只能来自 baselines.yaml`);
+      }
+    }
+
+    const id = raw.id;
+    const name = raw.name;
+    if (!nonEmptyString(id)) throw islandsError(index, '缺少字符串 id');
+    if (!nonEmptyString(name)) throw islandsError(index, '缺少字符串 name');
+    if (seen.has(id)) throw islandsError(index, `id 重复：${id}`);
+    seen.add(id);
+
+    const geometry = raw.geometry;
+    if (geometry !== 'baseline-polygon' && geometry !== 'none') {
+      throw islandsError(index, "geometry 必须为 'baseline-polygon' 或 'none'");
+    }
+
+    const verified = raw.verified;
+    if (typeof verified !== 'boolean') throw islandsError(index, 'verified 必须为布尔值');
+
+    if (geometry === 'baseline-polygon') {
+      const baselines = raw.baselines;
+      if (
+        !isRecord(baselines) ||
+        !nonEmptyString(baselines.declaration) ||
+        !nonEmptyString(baselines.group)
+      ) {
+        throw islandsError(index, 'baseline-polygon 条目须有 baselines.declaration/group 字符串');
+      }
+      if (verified !== true) {
+        throw islandsError(index, 'baseline-polygon 条目须 verified: true');
+      }
+      return {
+        id,
+        name,
+        verified,
+        geometry,
+        baselines: { declaration: baselines.declaration, group: baselines.group },
+      };
+    }
+
+    if (verified !== false) throw islandsError(index, 'none 条目须 verified: false');
+    if (!nonEmptyString(raw.feature)) {
+      throw islandsError(index, 'none 条目须有字符串 feature');
+    }
+    if (!nonEmptyString(raw.verifyNote)) {
+      throw islandsError(index, 'none 条目须有非空 verifyNote');
+    }
+    return {
+      id,
+      name,
+      verified,
+      geometry,
+      feature: raw.feature,
+      verifyNote: raw.verifyNote,
+    };
+  });
+}
+
+/** Closed [lon, lat] ring of an island's baseline group, in seq order. */
+export function islandRing(entry: IslandEntry, baselines: BaselinesFile): [number, number][] {
+  const declarationId = entry.baselines?.declaration;
+  const groupId = entry.baselines?.group;
+  const declaration = baselines.declarations.find((item) => item.id === declarationId);
+  const group = declaration?.groups.find((item) => item.id === groupId);
+  if (!declaration || !group) {
+    throw new Error(
+      `${entry.id}: 找不到基线组 ${declarationId ?? '(缺少)'}/${groupId ?? '(缺少)'}`,
+    );
+  }
+  if (group.closed !== true) {
+    throw new Error(`${entry.id}: 基线组 ${declaration.id}/${group.id} 不是闭合组`);
+  }
+  if (group.points.length < 3) {
+    throw new Error(`${entry.id}: 基线组 ${declaration.id}/${group.id} 少于 3 个基点`);
+  }
+
+  const points = [...group.points]
+    .sort((a, b) => a.seq - b.seq)
+    .map((point) => [point.lon, point.lat] as [number, number]);
+
+  return [...points, points[0]];
+}
+
+/** Parse dash10.geojson and require the single unreviewed hand-drawn feature. */
+export function loadDash10(root: string = ROOT_DIR): Dash10Feature {
+  let data: unknown;
+  try {
+    data = JSON.parse(readFileSync(join(root, DASH10_FILE), 'utf8')) as unknown;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`${DASH10_FILE}: 无法读取或解析：${message}`, { cause: error });
+  }
+
+  if (!isRecord(data) || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+    throw new Error(`${DASH10_FILE}: 必须是 FeatureCollection`);
+  }
+  if (data.features.length !== 1) {
+    throw new Error(`${DASH10_FILE}: 必须恰好包含一个 Feature`);
+  }
+
+  const feature = data.features[0];
+  if (!isRecord(feature) || !isRecord(feature.properties)) {
+    throw new Error(`${DASH10_FILE}: Feature 缺少 properties`);
+  }
+  const properties = feature.properties;
+  if (properties.id !== 'dash:10') {
+    throw new Error(`${DASH10_FILE}: properties.id 必须为 dash:10`);
+  }
+  if (properties.method !== 'hand-drawn') {
+    throw new Error(`${DASH10_FILE}: properties.method 必须为 hand-drawn`);
+  }
+  if (typeof properties.reviewed !== 'boolean') {
+    throw new Error(`${DASH10_FILE}: properties.reviewed 必须为布尔值`);
+  }
+
+  return feature as unknown as Dash10Feature;
+}
+
+/** Throw when a release build includes the unreviewed tenth dash-line. */
+export function assertDash10Releasable(
+  dash10: Dash10Feature,
+  buildKind: 'preview' | 'release',
+): void {
+  if (buildKind === 'release' && dash10.properties.reviewed !== true) {
+    throw new Error('dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）');
+  }
+}
+
+/** Read the build kind from BUILD_KIND; only 'release' selects release. */
+export function buildKindFromEnv(env: NodeJS.ProcessEnv = process.env): 'preview' | 'release' {
+  return env.BUILD_KIND === 'release' ? 'release' : 'preview';
+}

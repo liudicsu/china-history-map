@@ -683,7 +683,7 @@ describe('ci-config gate', () => {
     }
   });
 
-  it('@m1 Playwright browser install has an 8-minute timeout and one automatic retry', () => {
+  it('@m1 Playwright browser install: first attempt 12 minutes, one automatic 8-minute retry', () => {
     const found = new Set<string>();
     for (const name of workflowFiles()) {
       for (const [jobName, job] of Object.entries(jobsOf(readWorkflow(name)))) {
@@ -698,7 +698,7 @@ describe('ci-config gate', () => {
         expect(typeof attempt.id, `${name}#${jobName}`).toBe('string');
         expect(String(attempt.id), `${name}#${jobName}`).not.toBe('');
         expect(attempt['continue-on-error'], `${name}#${jobName}`).toBe(true);
-        expect(attempt['timeout-minutes'], `${name}#${jobName}`).toBe(8);
+        expect(attempt['timeout-minutes'], `${name}#${jobName}`).toBe(12);
         expect(steps.indexOf(retry), `${name}#${jobName}`).toBeGreaterThan(steps.indexOf(attempt));
         expect(retry['timeout-minutes'], `${name}#${jobName}`).toBe(8);
         expect(retry['continue-on-error'], `${name}#${jobName}`).toBeUndefined();
@@ -713,6 +713,30 @@ describe('ci-config gate', () => {
     for (const key of ['ci.yml#test', 'ci.yml#accept', 'pages.yml#build']) {
       expect(found.has(key), key).toBe(true);
     }
+  });
+
+  it('@m1 data job has 20 minutes, test and accept jobs 30 minutes', () => {
+    const jobs = jobsOf(readWorkflow('ci.yml'));
+    expect(jobs.data['timeout-minutes']).toBe(20);
+    expect(jobs.test['timeout-minutes']).toBe(30);
+    expect(jobs.accept['timeout-minutes']).toBe(30);
+  });
+
+  it('@m1 data job uploads the derived basemap layers with public-data', () => {
+    const jobs = jobsOf(readWorkflow('ci.yml'));
+    const steps = Array.isArray(jobs.data?.steps) ? jobs.data.steps.filter(isRecord) : [];
+    const upload = steps.find(
+      (step) =>
+        String(step.uses ?? '').startsWith('actions/upload-artifact') &&
+        isRecord(step.with) &&
+        step.with.name === 'public-data',
+    );
+    expect(upload).toBeDefined();
+    const uploadWith = (upload?.with ?? {}) as Record<string, unknown>;
+    expect(isRecord(uploadWith)).toBe(true);
+    expect(String(uploadWith.path)).toContain('public/data');
+    expect(String(uploadWith.path)).toContain('data-raw/MANIFEST.json');
+    expect(String(uploadWith.path)).toContain('data-build/basemap');
   });
 });
 
