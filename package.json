@@ -17,6 +17,7 @@
     "data:index": "tsx scripts/fetch/wikisource-index.ts",
     "data:build": "tsx scripts/build/index.ts",
     "data:validate": "tsx scripts/validate/index.ts",
+    "baselines:verify": "tsx scripts/verify/baselines-online.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run data:validate",
     "e2e": "playwright test",
     "schema:gen": "tsx scripts/schema-gen.ts",
