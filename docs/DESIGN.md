@@ -354,7 +354,7 @@ interface FilterState {
 ### 5.3 时间语义
 - 全局 `t` 为整数年。数据中改名/改隶等事件可精确到月日，但地图只按年显示：**某年内发生变动 → 该年显示变动后的状态，并在该单元上加“本年有变动”小三角**，详情面板列出变动月日。
 - **不满一年的政权**（张邦昌楚 1127、大渤海 1116、吴曦蜀 1207、北辽德兴 1123 等）：数据存 `startJdn/endJdn`；地图按 `[y, y+1)` 显示，并加“本年内存续约 n 个月”角标与虚线边；其所在年份的“年内变动后状态”规则对它例外（同年先后出现的政权并列显示）。
-- 无数据年份不插值。**硬约束**：任一年 y 地图上出现的每个政权必须满足 `start ≤ y < end`；疆域由政区版本（`vf/vt`）合成，手绘疆域面同样带 `vf/vt` 并在政权兴亡年自动打断；某政权在 y 年存续但缺疆域数据时，显示“缺数据”斜纹 + 其都城点，**绝不借用相邻年份或其他政权的面**（CI 逐年校验，见 TASKS M1）。没有收录政权的地区（如部分年份的漠北、青藏）显示“部族地区（无政权数据）”浅斜纹图层，点开说明原因与出处，不留空白。
+- 无数据年份不插值。**硬约束**：任一年 y 地图上出现的每个政权必须满足 `start ≤ y < max(end, start+1)`（同一条规则覆盖 `start===end` 的 subYear 政权；疆域 piece 同理用 `vf ≤ y < max(vt, vf+1)`）；疆域由政区版本（`vf/vt`）合成，手绘疆域面同样带 `vf/vt` 并在政权兴亡年自动打断；某政权在 y 年存续但缺疆域数据时，显示“缺数据”斜纹 + 其都城点，**绝不借用相邻年份或其他政权的面**（CI 逐年校验，见 TASKS M1）。没有收录政权的地区（如部分年份的漠北、青藏）显示“部族地区（无政权数据）”浅斜纹图层，点开说明原因与出处，不留空白。
 
 ---
 
@@ -641,7 +641,7 @@ chapters:
 | 小体量数据 | JSON（按需懒加载）：实体元数据、谱系、年号表、序列、专题 |
 | 计算 | Web Workers：`lookup.worker`（点→单元/谱系）、`route.worker`（路径）、`diff.worker`（政区差异）、`era.worker`（纪年解析与查询，可主线程） |
 | 图表 | 手写 SVG + d3-scale/d3-shape/d3-array |
-| 构建期 | Node ≥ 22.12 + tsx；tippecanoe（生成 MBTiles）+ `pmtiles convert`；mapshaper；d3-delaunay；sqlite（读 CBDB）；见 DATA.md |
+| 构建期 | Node：`.nvmrc` = `24`（Node 24 维护至 2028-04-30），`engines.node` = `^22.13.0 \|\| ^24.0.0 \|\| >=26.0.0`（依赖实测下限 22.13，vitest 5 不支持 23/25）；`@types/node` 大版本与 `.nvmrc` 一致；构建把 `node -v` 写入 `dist/build-info.json`；Node 24 EOL 前迁移 + tsx；tippecanoe（生成 MBTiles）+ `pmtiles convert`；mapshaper；d3-delaunay；sqlite（读 CBDB）；见 DATA.md |
 | 测试 | Vitest、Playwright、axe-core、Lighthouse CI |
 | 部署 | **仅 GitHub Pages**（D1）：站点与全部 PMTiles 同源（Pages 支持 Range/206）；**PMTiles 不提交进 git**，由 CI 构建（或从 Release 下载缓存——Release 实测无 CORS 头，**绝不在运行时引用**）后随 Pages 产物部署；Pages 站点 ≤ 1 GB（CI 体积门禁 950 MB）、单文件建议 ≤ 100 MB；Service Worker 缓存。合规见 §17 |
 
@@ -762,6 +762,7 @@ Service Worker：预缓存应用壳、年号表、实体分片索引；PMTiles �
 `confidence` 只表达“准不准”；“几说之争”用 `claims[]` 表达。地图可切换“按 A 说/B 说”显示（MVP 至少用于黄河 1048–1128 北流、东流河道与关键战役地点）。
 
 ### 19.4 基础书目（`data-src/bibliography.yaml`，入库时核对版次与页码）
+**版本规则（用户决定，2026-10-22）**：正史一律用**中华书局点校本修订本**；尚无修订本的（如《宋史》，复审时未见出版）用**原点校本**；同一部书的两个本子在 bibliography 中拆成两条（如 `xin-wudaishi-1974`、`xin-wudaishi-2015`）。**每条引用都记录所用版次与页码**。复审记录的修订本出版时间（《旧五代史》《新五代史》2015-08、《辽史》2016-04、《金史》约 2019–2020）未逐一核实，入库时按版权页核对。`quotes.ts` 核对的是维基文库底本，locator 另存 `textBasis: 'wikisource@<revid>'`，与印本卷页分开。
 **甲 · 国际通行参考**
 - Denis Twitchett, Paul Jakov Smith (eds.), *The Cambridge History of China*, Vol. 5 Part 1: *The Sung Dynasty and Its Precursors, 907–1279* (Cambridge UP, 2009)；John W. Chaffee, Denis Twitchett (eds.), Vol. 5 Part 2: *Sung China, 960–1279* (2015)。
 - Herbert Franke, Denis Twitchett (eds.), *The Cambridge History of China*, Vol. 6: *Alien Regimes and Border States, 907–1368* (1994)（书名为原题；本站正文不使用“异族”一类措辞，见 STYLE_GUIDE）。
