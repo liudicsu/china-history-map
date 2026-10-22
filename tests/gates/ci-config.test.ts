@@ -342,4 +342,90 @@ describe('ci-config gate', () => {
       .filter(Boolean);
     expect(tracked).toEqual(['tools/README.md']);
   });
+
+  it('@m1 CI has tools / data / test / accept / qa jobs (round-2 B2)', () => {
+    const ci = readWorkflow('ci.yml');
+    const jobs = jobsOf(ci);
+    expect(Object.keys(jobs).sort()).toEqual(['accept', 'data', 'qa', 'test', 'tools']);
+
+    const toolsKey = "tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}";
+    const toolSteps = collectSteps({ jobs: { tools: jobs.tools } });
+    expect(
+      toolSteps.some(
+        (step) =>
+          String(step.uses ?? '').startsWith('actions/cache@') &&
+          isRecord(step.with) &&
+          step.with.path === '~/.local/bin' &&
+          step.with.key === toolsKey,
+      ),
+    ).toBe(true);
+    expect(isRecord(ci.env) && ci.env.TOOLS_PREFIX).toBe('user');
+
+    const dataRuns = collectSteps({ jobs: { data: jobs.data } }).map((step) => String(step.run ?? ''));
+    const fetch = dataRuns.indexOf('npm run data:fetch');
+    const build = dataRuns.indexOf('npm run data:build');
+    const accept = dataRuns.indexOf('npm run accept:m1');
+    expect(fetch).toBeGreaterThanOrEqual(0);
+    expect(build).toBeGreaterThan(fetch);
+    expect(accept).toBeGreaterThan(build);
+    const dataSteps = collectSteps({ jobs: { data: jobs.data } });
+    expect(
+      dataSteps.some(
+        (step) =>
+          String(step.uses ?? '').startsWith('actions/cache@') &&
+          isRecord(step.with) &&
+          step.with.path === 'data-raw' &&
+          step.with['restore-keys'] === undefined,
+      ),
+    ).toBe(true);
+    expect(
+      dataSteps.some((step) => String(step.uses ?? '').startsWith('actions/upload-artifact@') && isRecord(step.with) && step.with.name === 'public-data'),
+    ).toBe(true);
+    expect(jobs.test.needs).toEqual(['tools', 'data']);
+    expect(
+      collectSteps({ jobs: { test: jobs.test } }).some(
+        (step) => String(step.uses ?? '').startsWith('actions/download-artifact@') && isRecord(step.with) && step.with.name === 'public-data',
+      ),
+    ).toBe(true);
+
+    const acceptRuns = collectSteps({ jobs: { accept: jobs.accept } }).map((step) => String(step.run ?? ''));
+    expect(acceptRuns.some((run) => run.includes('^m([0-9]+)-') && run.includes('milestone:'))).toBe(true);
+    expect(acceptRuns.some((run) => run.includes('npm run "accept:m${{ steps.milestone.outputs.n }}"'))).toBe(true);
+  });
+
+  it('@m1 only the qa job mounts data-private/', () => {
+    for (const name of workflowFiles()) {
+      for (const [jobName, job] of Object.entries(jobsOf(readWorkflow(name)))) {
+        const text = JSON.stringify(job);
+        const mentions = text.includes('data-private') || text.includes('DATA_PRIVATE');
+        expect(mentions, `${name}#${jobName}`).toBe(name === 'ci.yml' && jobName === 'qa');
+      }
+    }
+  });
+
+  it('@m0 install scripts are approved only for pinned better-sqlite3 and esbuild', () => {
+    const pkg = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as Record<string, unknown>;
+    const allow = pkg.allowScripts;
+    expect(isRecord(allow)).toBe(true);
+    if (!isRecord(allow)) return;
+    const approved = Object.entries(allow).filter(([, v]) => v === true).map(([k]) => k);
+    for (const entry of approved) expect(entry, entry).toMatch(/^(better-sqlite3|esbuild)@\d+\.\d+\.\d+$/);
+    expect(approved.some((e) => e.startsWith('better-sqlite3@'))).toBe(true);
+    expect(approved.some((e) => e.startsWith('esbuild@'))).toBe(true);
+
+    // Every installed copy of an approved package must be covered by a pinned entry, so a new
+    // version (e.g. mapshaper's second better-sqlite3) needs explicit re-approval.
+    const lock = JSON.parse(readFileSync(join(repo, 'package-lock.json'), 'utf8')) as {
+      packages: Record<string, { version?: string; hasInstallScript?: boolean }>;
+    };
+    const installed = Object.entries(lock.packages)
+      .filter(([path, meta]) => path !== '' && meta.hasInstallScript)
+      .map(([path, meta]) => `${path.split('node_modules/').pop()}@${meta.version}`);
+    for (const id of installed) {
+      const name = id.slice(0, id.lastIndexOf('@'));
+      if (name === 'better-sqlite3' || name === 'esbuild') expect(approved, id).toContain(id);
+      else expect(allow[name] === true || approved.includes(id), id).toBe(false);
+    }
+  });
 });
+

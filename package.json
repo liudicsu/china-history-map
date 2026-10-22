@@ -14,6 +14,7 @@
     "lint": "eslint .",
     "test": "vitest run --project unit --project gates",
     "data:fetch": "tsx scripts/fetch/index.ts",
+    "data:index": "tsx scripts/fetch/wikisource-index.ts",
     "data:build": "tsx scripts/build/index.ts",
     "data:validate": "tsx scripts/validate/index.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run data:validate",
@@ -65,5 +66,11 @@
     "typescript-eslint": "8.72.0",
     "vite": "8.3.5",
     "vitest": "5.0.5"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.0.3": true,
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.2": true,
+    "msgpackr-extract": false
   }
 }
