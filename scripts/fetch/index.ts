@@ -1,11 +1,20 @@
-export {};
+import { runWikisourceFetch } from './wikisource';
 
 const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
 const only = onlyArg?.slice('--only='.length);
 
-if (only) {
-  console.log(`--only=${only}`);
+async function main(): Promise<void> {
+  if (only) console.log(`--only=${only}`);
+
+  if (only === undefined || only === 'wikisource') {
+    await runWikisourceFetch();
+    return;
+  }
+
+  console.log(`no fetcher named ${only}; available: wikisource`);
 }
 
-console.log('no fetchers/builders registered yet');
-process.exit(0);
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

@@ -3,57 +3,102 @@
   "$ref": "#/definitions/TerritoryPiece",
   "definitions": {
     "TerritoryPiece": {
-      "type": "object",
-      "properties": {
-        "regimeId": {
-          "type": "string"
-        },
-        "vf": {
-          "$ref": "#/definitions/Year"
-        },
-        "vt": {
-          "$ref": "#/definitions/Year"
-        },
-        "source": {
-          "type": "string",
-          "enum": [
-            "units-dissolve",
-            "hand-drawn"
-          ]
-        },
-        "confidence": {
-          "$ref": "#/definitions/Confidence"
-        },
-        "geomRef": {
+      "anyOf": [
+        {
           "type": "object",
           "properties": {
-            "pkg": {
-              "type": "string",
-              "enum": [
-                "admin",
-                "core"
-              ]
+            "regimeId": {
+              "type": "string"
             },
-            "fid": {
-              "type": "number"
+            "vf": {
+              "$ref": "#/definitions/Year"
+            },
+            "vt": {
+              "$ref": "#/definitions/Year"
+            },
+            "source": {
+              "type": "string",
+              "const": "hand-drawn"
+            },
+            "confidence": {
+              "$ref": "#/definitions/Confidence"
+            },
+            "geomRef": {
+              "type": "object",
+              "properties": {
+                "pkg": {
+                  "type": "string",
+                  "const": "core"
+                },
+                "fid": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "pkg",
+                "fid"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
-            "pkg",
-            "fid"
+            "regimeId",
+            "vf",
+            "vt",
+            "source",
+            "confidence",
+            "geomRef"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "regimeId": {
+              "type": "string"
+            },
+            "vf": {
+              "$ref": "#/definitions/Year"
+            },
+            "vt": {
+              "$ref": "#/definitions/Year"
+            },
+            "source": {
+              "type": "string",
+              "const": "units-dissolve"
+            },
+            "confidence": {
+              "$ref": "#/definitions/Confidence"
+            },
+            "geomRef": {
+              "type": "object",
+              "properties": {
+                "pkg": {
+                  "type": "string",
+                  "const": "admin"
+                },
+                "fid": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "pkg",
+                "fid"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "regimeId",
+            "vf",
+            "vt",
+            "source",
+            "confidence",
+            "geomRef"
           ],
           "additionalProperties": false
         }
-      },
-      "required": [
-        "regimeId",
-        "vf",
-        "vt",
-        "source",
-        "confidence",
-        "geomRef"
       ],
-      "additionalProperties": false,
       "description": "A territory polygon/version belonging to a regime."
     },
     "Year": {

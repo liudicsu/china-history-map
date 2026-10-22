@@ -3,7 +3,11 @@ set -euo pipefail
 
 TIPPECANOE_VERSION="${TIPPECANOE_VERSION:-2.79.0}"
 PMTILES_VERSION="${PMTILES_VERSION:-1.28.0}"
+MYSQL2SQLITE_COMMIT="d14d22ad7029cdf4d11825ee3c96922e8fbb0122"
+MYSQL2SQLITE_SHA256="2c8bcdb6bb9f46714dc5dab5177bc84bd939a67331b733a6d3a648b5eb587a70"
 LOCAL_BIN="${HOME}/.local/bin"
+TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools"
+MYSQL2SQLITE_PATH="${TOOLS_DIR}/mysql2sqlite"
 export PATH="${LOCAL_BIN}:${PATH}"
 
 MODE="install"
@@ -16,6 +20,8 @@ usage() {
 默认模式 / Default:
   Install osmium-tool, gdal-bin, sqlite3, jq, unzip, build tools,
   tippecanoe (from felt/tippecanoe) and the go-pmtiles CLI.
+
+  Also downloads mysql2sqlite (dumblob/mysql2sqlite, MIT) to tools/mysql2sqlite.
 
   Environment overrides:
     TIPPECANOE_VERSION  default 2.79.0
@@ -152,6 +158,38 @@ install_pmtiles() {
   rm -rf "${tmp}"
 }
 
+install_mysql2sqlite() {
+  mkdir -p "${TOOLS_DIR}"
+
+  local actual=""
+  if [[ -f "${MYSQL2SQLITE_PATH}" ]]; then
+    actual="$(sha256sum "${MYSQL2SQLITE_PATH}" | awk '{print $1}')"
+    if [[ "${actual}" == "${MYSQL2SQLITE_SHA256}" ]]; then
+      echo "mysql2sqlite: already installed"
+      return 0
+    fi
+    echo "mysql2sqlite: existing file has wrong sha256; replacing"
+  fi
+
+  local url
+  url="https://raw.githubusercontent.com/dumblob/mysql2sqlite/${MYSQL2SQLITE_COMMIT}/mysql2sqlite"
+  local tmp
+  tmp="$(mktemp)"
+  echo "mysql2sqlite: downloading ${url}"
+  curl -fsSL "${url}" -o "${tmp}"
+
+  actual="$(sha256sum "${tmp}" | awk '{print $1}')"
+  if [[ "${actual}" != "${MYSQL2SQLITE_SHA256}" ]]; then
+    rm -f "${tmp}"
+    echo "error: mysql2sqlite sha256 mismatch: expected ${MYSQL2SQLITE_SHA256}, got ${actual}" >&2
+    exit 1
+  fi
+
+  install -m 0755 "${tmp}" "${MYSQL2SQLITE_PATH}"
+  rm -f "${tmp}"
+  echo "mysql2sqlite: installed ${MYSQL2SQLITE_COMMIT:0:8}"
+}
+
 version_of() {
   local name="$1"
   case "${name}" in
@@ -162,12 +200,29 @@ version_of() {
     unzip) { unzip -v 2>&1 || true; } | head -n 1 ;;
     tippecanoe) tippecanoe --version 2>&1 ;;
     pmtiles) pmtiles version ;;
+    awk) { awk -W version 2>&1 || awk --version 2>&1 || command -v awk; } | head -n 1 ;;
     *) echo "unknown" ;;
   esac
 }
 
+check_mysql2sqlite() {
+  if [[ ! -f "${MYSQL2SQLITE_PATH}" ]]; then
+    printf 'mysql2sqlite: MISSING\n'
+    return 1
+  fi
+
+  local actual
+  actual="$(sha256sum "${MYSQL2SQLITE_PATH}" | awk '{print $1}')"
+  if [[ "${actual}" != "${MYSQL2SQLITE_SHA256}" ]]; then
+    printf 'mysql2sqlite: MISMATCH (expected %s, got %s)\n' "${MYSQL2SQLITE_SHA256}" "${actual}"
+    return 1
+  fi
+
+  printf 'mysql2sqlite: %s sha256 ok\n' "${MYSQL2SQLITE_COMMIT:0:8}"
+}
+
 check_tools() {
-  local tools=(osmium ogr2ogr sqlite3 jq unzip tippecanoe pmtiles)
+  local tools=(osmium ogr2ogr sqlite3 jq unzip tippecanoe pmtiles awk)
   local missing=0
   local name
   local output
@@ -181,6 +236,10 @@ check_tools() {
       missing=1
     fi
   done
+
+  if ! check_mysql2sqlite; then
+    missing=1
+  fi
 
   return "${missing}"
 }
@@ -213,4 +272,5 @@ fi
 install_packages
 install_tippecanoe
 install_pmtiles
+install_mysql2sqlite
 check_tools

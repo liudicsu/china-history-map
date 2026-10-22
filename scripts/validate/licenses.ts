@@ -9,7 +9,13 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PACKAGE_ID, type PackageId } from '../../schema/enums';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, isRecord } from '../lib/io';
+import {
+  ROOT_DIR,
+  displayPath,
+  isRecord,
+  parseDataFile,
+  walkFiles,
+} from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
 export type SourceClass =
@@ -87,6 +93,199 @@ function sourceRecords(records: unknown): Record<string, unknown>[] {
   if (Array.isArray(records.sources)) return [records];
   if (Array.isArray(records.files)) return records.files.filter(isRecord);
   return [];
+}
+
+const CHGIS_ID = /^chgis/i;
+
+function isChgisId(value: unknown): value is string {
+  return typeof value === 'string' && CHGIS_ID.test(value);
+}
+
+/**
+ * Rule A: CHGIS may only be used for post-hoc comparison, never as a basis
+ * for a published artifact (DATA §1, §3.3 point 3, §3.4 point 5).
+ */
+export function checkChgisEvidence(
+  _pkg: PackageId,
+  json: unknown,
+  file = '',
+): Issue[] {
+  const issues: Issue[] = [];
+
+  const visit = (node: unknown, path: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${path}[${index}]`));
+      return;
+    }
+    if (!isRecord(node)) return;
+
+    for (const [key, child] of Object.entries(node)) {
+      const childPath = `${path}.${key}`;
+
+      if (key === 'sources' && Array.isArray(child)) {
+        child.forEach((source, index) => {
+          if (!isRecord(source)) return;
+          if (isChgisId(source.id)) {
+            issues.push({
+              level: 'error',
+              file,
+              path: `${childPath}[${index}].id`,
+              message: `发布产物不得以 CHGIS 为依据：${source.id}`,
+            });
+          }
+        });
+      } else if (key === 'source' && isRecord(child) && isChgisId(child.id)) {
+        issues.push({
+          level: 'error',
+          file,
+          path: `${childPath}.id`,
+          message: `发布产物不得以 CHGIS 为依据：${child.id}`,
+        });
+      } else if (key === 'evidence' && Array.isArray(child)) {
+        child.forEach((evidence, index) => {
+          if (!isRecord(evidence)) return;
+          if (isChgisId(evidence.sourceId)) {
+            issues.push({
+              level: 'error',
+              file,
+              path: `${childPath}[${index}].sourceId`,
+              message: `发布产物不得以 CHGIS 为依据：${evidence.sourceId}`,
+            });
+          }
+        });
+      } else if ((key === 'basis' || key === 'basisSources') && Array.isArray(child)) {
+        child.forEach((basis, index) => {
+          if (isChgisId(basis)) {
+            issues.push({
+              level: 'error',
+              file,
+              path: `${childPath}[${index}]`,
+              message: `发布产物不得以 CHGIS 为依据：${basis}`,
+            });
+          }
+        });
+      } else if (key === 'method' && typeof child === 'string' && /chgis/i.test(child)) {
+        issues.push({
+          level: 'error',
+          file,
+          path: childPath,
+          message: `发布产物的 method 不得引用 CHGIS：${child}`,
+        });
+      }
+
+      visit(child, childPath);
+    }
+  };
+
+  visit(json, '$');
+  return issues;
+}
+
+function firstCoordinatePair(value: unknown): [number, number] | null {
+  if (Array.isArray(value)) {
+    if (
+      value.length >= 2 &&
+      typeof value[0] === 'number' &&
+      typeof value[1] === 'number' &&
+      Number.isFinite(value[0]) &&
+      Number.isFinite(value[1])
+    ) {
+      return [value[0], value[1]];
+    }
+    for (const item of value) {
+      const pair = firstCoordinatePair(item);
+      if (pair) return pair;
+    }
+    return null;
+  }
+  if (!isRecord(value)) return null;
+  if (
+    typeof value.lng === 'number' &&
+    typeof value.lat === 'number' &&
+    Number.isFinite(value.lng) &&
+    Number.isFinite(value.lat)
+  ) {
+    return [value.lng, value.lat];
+  }
+  if (
+    typeof value.lon === 'number' &&
+    typeof value.lat === 'number' &&
+    Number.isFinite(value.lon) &&
+    Number.isFinite(value.lat)
+  ) {
+    return [value.lon, value.lat];
+  }
+  if ('coordinates' in value) {
+    const pair = firstCoordinatePair(value.coordinates);
+    if (pair) return pair;
+  }
+  if ('geometry' in value) {
+    const pair = firstCoordinatePair(value.geometry);
+    if (pair) return pair;
+  }
+  return null;
+}
+
+function wallCoordinate(wall: Record<string, unknown>): [number, number] | null {
+  for (const key of ['anchor', 'geometry', 'grid', 'bbox'] as const) {
+    const pair = firstCoordinatePair(wall[key]);
+    if (pair) return pair;
+  }
+  return null;
+}
+
+function wallEntities(value: unknown, path = '$'): { wall: Record<string, unknown>; path: string }[] {
+  const found: { wall: Record<string, unknown>; path: string }[] = [];
+
+  const visit = (node: unknown, currentPath: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${currentPath}[${index}]`));
+      return;
+    }
+    if (!isRecord(node)) return;
+    if (node.type === 'wall') found.push({ wall: node, path: currentPath });
+    for (const [key, child] of Object.entries(node)) {
+      visit(child, `${currentPath}.${key}`);
+    }
+  };
+
+  visit(value, path);
+  return found;
+}
+
+/**
+ * Rule B (DATA §1.2 rule 5′): within one period and one 1° cell a wall type
+ * must not mix OSM-derived and non-OSM geometry.
+ */
+export function checkWallMixing(walls: unknown, file = ''): Issue[] {
+  const groups = new Map<string, { pkgs: Set<string>; paths: string[] }>();
+
+  for (const { wall, path } of wallEntities(walls)) {
+    const period = typeof wall.period === 'string' ? wall.period : '';
+    const coordinate = wallCoordinate(wall);
+    const geomRef = wall.geomRef;
+    const pkg = isRecord(geomRef) && typeof geomRef.pkg === 'string' ? geomRef.pkg : '';
+    if (!period || !coordinate || !pkg) continue;
+
+    const [lng, lat] = coordinate;
+    const key = `${period}|${Math.floor(lng)}|${Math.floor(lat)}`;
+    const group = groups.get(key) ?? { pkgs: new Set<string>(), paths: [] };
+    group.pkgs.add(pkg);
+    group.paths.push(path);
+    groups.set(key, group);
+  }
+
+  const issues: Issue[] = [];
+  for (const [key, group] of groups) {
+    if (group.pkgs.size <= 1) continue;
+    issues.push({
+      level: 'error',
+      file,
+      path: group.paths[0] ?? '$',
+      message: `同一 period + 1° 网格的墙体混用来源：${[...group.pkgs].sort().join(', ')}（${key}）`,
+    });
+  }
+  return issues;
 }
 
 export interface CheckSourcesOptions {
@@ -185,7 +384,10 @@ export function loadAndCheck(pkg: PackageId, filePath: string): Issue[] {
       },
     ];
   }
-  return checkSourcesJson(pkg, parsed, { file: filePath });
+  return [
+    ...checkSourcesJson(pkg, parsed, { file: filePath }),
+    ...checkChgisEvidence(pkg, parsed, filePath),
+  ];
 }
 
 export function main(): void {
@@ -222,6 +424,24 @@ export function main(): void {
           path: '$',
           message: `${name} 包含数据文件但缺少 LICENSE.md`,
         });
+      }
+
+      const jsonFiles = walkFiles(packageDir).filter((filePath) => {
+        const lower = filePath.toLowerCase();
+        if (!lower.endsWith('.json') && !lower.endsWith('.geojson')) return false;
+        return filePath !== sourcesPath;
+      });
+
+      for (const filePath of jsonFiles) {
+        let parsed: unknown;
+        try {
+          parsed = parseDataFile(filePath);
+        } catch {
+          continue;
+        }
+        const file = displayPath(filePath);
+        issues.push(...checkChgisEvidence(pkg, parsed, file));
+        issues.push(...checkWallMixing(parsed, file));
       }
     }
   }

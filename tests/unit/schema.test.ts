@@ -42,6 +42,64 @@ describe('schema', () => {
     expect(isValidId('wall-structure:352101')).toBe(true);
   });
 
+  it('binds TerritoryPiece package to source (review 2)', async () => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    const validate = ajv.compile(await readSchema('TerritoryPiece'));
+
+    const handDrawn = {
+      regimeId: 'regime:northern-song',
+      vf: 960,
+      vt: 1127,
+      source: 'hand-drawn',
+      confidence: 'high',
+      geomRef: { pkg: 'core', fid: 12 },
+    };
+    const dissolved = { ...handDrawn, source: 'units-dissolve', geomRef: { pkg: 'admin', fid: 12 } };
+
+    expect(validate(handDrawn), JSON.stringify(validate.errors)).toBe(true);
+    expect(validate(dissolved), JSON.stringify(validate.errors)).toBe(true);
+    expect(
+      validate({ ...handDrawn, geomRef: { pkg: 'admin', fid: 12 } }),
+      JSON.stringify(validate.errors),
+    ).toBe(false);
+    expect(
+      validate({ ...dissolved, geomRef: { pkg: 'core', fid: 12 } }),
+      JSON.stringify(validate.errors),
+    ).toBe(false);
+  });
+
+  it('accepts sub-year Regime fields and segmented selfName (review 2)', async () => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    const validate = ajv.compile(await readSchema('Regime'));
+
+    const regime = {
+      id: 'regime:wu-xi-shu',
+      type: 'regime',
+      name: '吴曦蜀',
+      confidence: 'medium',
+      sources: [{ id: 'songshi', license: 'PD' }],
+      aiGenerated: true,
+      start: 1207,
+      end: 1207,
+      startJdn: 2159691,
+      endJdn: 2159732,
+      subYear: true,
+      beginEvent: '吴曦称蜀王',
+      endEvent: '吴曦被杀',
+      capitals: [{ settlementId: 'settlement:chengdu', from: 1207, to: 1207 }],
+      labels: { polity: 'rebel', economy: 'agrarian', region: 'sichuan' },
+      colorKey: 'wu-xi-shu',
+      selfName: [
+        { name: '大蒙古国', from: 1206, to: 1271 },
+        { name: '大元', from: 1271, to: 1368 },
+      ],
+    };
+
+    expect(validate(regime), JSON.stringify(validate.errors)).toBe(true);
+    expect(validate({ ...regime, subYear: 'yes' })).toBe(false);
+    expect(validate({ ...regime, selfName: [{ name: '大元' }] })).toBe(false);
+  });
+
   it('compiles every generated JSON Schema', async () => {
     const files = (await readdir(schemaDir))
       .filter((file) => file.endsWith('.schema.json'))

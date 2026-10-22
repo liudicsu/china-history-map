@@ -154,6 +154,17 @@
         "end": {
           "$ref": "#/definitions/Year"
         },
+        "startJdn": {
+          "type": "number",
+          "description": "不满一年的政权必填 JDN；显示区间 [start, max(end, start+1))。"
+        },
+        "endJdn": {
+          "type": "number"
+        },
+        "subYear": {
+          "type": "boolean",
+          "description": "start===end 时为 true（地图加“本年内存续约 n 个月”角标）。"
+        },
         "beginEvent": {
           "type": "string"
         },
@@ -252,7 +263,34 @@
           "type": "string"
         },
         "selfName": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "$ref": "#/definitions/Year"
+                  },
+                  "to": {
+                    "$ref": "#/definitions/Year"
+                  }
+                },
+                "required": [
+                  "name",
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
         },
         "exonyms": {
           "type": "array",

@@ -1,0 +1,9 @@
+narrative: 刘豫齐（宋人称“伪齐”）
+other: 宋人称交趾
+regimes:
+  - id: regime:jiaozhi
+    type: regime
+    name: 大越
+    exonyms:
+      - name: 交趾
+        by: 宋

@@ -226,6 +226,11 @@ export interface Regime extends EntityBase {
   type: 'regime';
   start: Year;
   end: Year;
+  /** 不满一年的政权必填 JDN；显示区间 [start, max(end, start+1))。 */
+  startJdn?: number;
+  endJdn?: number;
+  /** start===end 时为 true（地图加“本年内存续约 n 个月”角标）。 */
+  subYear?: boolean;
   beginEvent: string;
   endEvent: string;
   capitals: { settlementId: string; from: Year; to: Year }[];
@@ -244,7 +249,7 @@ export interface Regime extends EntityBase {
     kind: 'vassal' | 'follows-era' | 'titular';
   }[];
   colorKey: string;
-  selfName?: string;
+  selfName?: string | { name: string; from: Year; to: Year }[];
   exonyms?: { name: string; by: string }[];
   tgazRegimeIds?: string[];
   cbdbDy?: number;
@@ -256,14 +261,23 @@ export interface Regime extends EntityBase {
  *
  * @see docs/DATA.md §4
  */
-export interface TerritoryPiece {
-  regimeId: string;
-  vf: Year;
-  vt: Year;
-  source: 'units-dissolve' | 'hand-drawn';
-  confidence: Confidence;
-  geomRef: { pkg: 'admin' | 'core'; fid: number };
-}
+export type TerritoryPiece =
+  | {
+      regimeId: string;
+      vf: Year;
+      vt: Year;
+      source: 'hand-drawn';
+      confidence: Confidence;
+      geomRef: { pkg: 'core'; fid: number };
+    }
+  | {
+      regimeId: string;
+      vf: Year;
+      vt: Year;
+      source: 'units-dissolve';
+      confidence: Confidence;
+      geomRef: { pkg: 'admin'; fid: number };
+    };
 
 /**
  * A ruler associated with an era span.
@@ -455,6 +469,7 @@ export interface WallSegment extends EntityBase {
     | 'river-barrier'
     | 'beacon-line';
   dynastyGuess?: { regime: string; method: 'gwa-buffer-2km'; reviewed: boolean };
+  /** 同类同区单一来源：同一 period + 同一 1° 网格只能有一个 pkg（DATA §1.2 第 5′ 条）。 */
   geomRef: { pkg: 'osm' | 'core'; fid: number };
 }
 

@@ -22,3 +22,14 @@
 - 消费者可依赖稳定的类型、枚举和 ID 正则；跨包数据可在同一套 ajv 校验下流转。
 - 修改模型需要 ADR、类型改动和重新生成 JSON Schema，成本略高，但可避免静默破坏。
 - 新增实体类型必须同时更新 `DESIGN.md` §3.1 对应的 `EntityType` 枚举与 `ids.registry.json`，并重新生成 Schema。
+
+## Revision (review 2, before freeze)
+
+复审 2 在冻结前补充以下字段与约束，JSON Schema 已由 `npm run schema:gen` 重新生成：
+
+1. `Regime` 增加 `startJdn?` / `endJdn?`：不满一年的政权必填 JDN；显示区间为 `[start, max(end, start+1))`。
+2. `Regime` 增加 `subYear?`：`start === end` 时为 `true`，供地图显示“本年内存续约 n 个月”角标。
+3. `Regime.selfName` 由单一字符串扩展为 `string | { name: string; from: Year; to: Year }[]`，支持同一政权按年份分段的自称（如大蒙古国 → 大元）。
+4. `TerritoryPiece` 改为以 `source` 判别的联合类型，固定包归属：`hand-drawn` → `core`，`units-dissolve` → `admin`；`geomRef.pkg` 不再接受错配。
+5. `WallSegment.geomRef` 注明“同类同区单一来源”：同一 `period` + 同一 1° 网格只能有一个 `pkg`（DATA §1.2 第 5′ 条）。
+6. 枚举中不设 `RegimeCategory`；政权分类使用 `labels.polity` 与 `labels.region`。

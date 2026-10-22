@@ -45,9 +45,55 @@ function isRegexTerm(term: string): boolean {
   return term.length > 2 && term.startsWith('/') && term.endsWith('/');
 }
 
-function lastPathKey(fieldPath: string): string {
-  const match = fieldPath.match(/([^.[\]]+)(?:\[\d+\])?$/);
-  return match ? match[1] : fieldPath;
+function isExemptPath(fieldPath: string): boolean {
+  return fieldPath
+    .split(/[.[\]]+/)
+    .some((segment) => segment === 'quote' || segment === 'exonyms');
+}
+
+interface QuoteSpan {
+  openIndex: number;
+  contentStart: number;
+  contentEnd: number;
+}
+
+const QUOTE_PAIRS = [
+  ['“', '”'],
+  ['「', '」'],
+  ['『', '』'],
+  ['‘', '’'],
+] as const;
+
+function quotedSpans(text: string): QuoteSpan[] {
+  const spans: QuoteSpan[] = [];
+  for (const [open, close] of QUOTE_PAIRS) {
+    let index = text.indexOf(open);
+    while (index !== -1) {
+      const closeIndex = text.indexOf(close, index + open.length);
+      if (closeIndex === -1) break;
+      spans.push({
+        openIndex: index,
+        contentStart: index + open.length,
+        contentEnd: closeIndex,
+      });
+      index = text.indexOf(open, closeIndex + close.length);
+    }
+  }
+  return spans;
+}
+
+function hasAttributionPrefix(prefix: string, quoted: boolean): boolean {
+  if (quoted) return /(?:人称|时称|旧称|史称|称)$/.test(prefix);
+  return /人称$/.test(prefix);
+}
+
+function isAttributionExempt(text: string, match: Match, spans: QuoteSpan[]): boolean {
+  for (const span of spans) {
+    if (match.start >= span.contentStart && match.end <= span.contentEnd) {
+      if (hasAttributionPrefix(text.slice(0, span.openIndex), true)) return true;
+    }
+  }
+  return hasAttributionPrefix(text.slice(0, match.start), false);
 }
 
 function levelRank(level: StyleTerm['level']): number {
@@ -98,13 +144,18 @@ function findMatches(text: string, term: StyleTerm, order: number): Match[] {
 }
 
 export function lintValue(text: string, fieldPath: string, terms: StyleTerm[]): Issue[] {
-  const key = lastPathKey(fieldPath);
-  if (key === 'quote') return [];
+  if (isExemptPath(fieldPath)) return [];
+
+  const keyMatch = fieldPath.match(/([^.[\]]+)(?:\[\d+\])?$/);
+  const key = keyMatch ? keyMatch[1] : fieldPath;
+  const spans = quotedSpans(text);
 
   const matches: Match[] = [];
   for (const [order, term] of terms.entries()) {
     if (term.except?.includes(key)) continue;
-    matches.push(...findMatches(text, term, order));
+    for (const match of findMatches(text, term, order)) {
+      if (!isAttributionExempt(text, match, spans)) matches.push(match);
+    }
   }
   if (matches.length === 0) return [];
 
@@ -134,13 +185,13 @@ export function lintValue(text: string, fieldPath: string, terms: StyleTerm[]): 
 
   return clusters.map((cluster) => {
     const best = cluster.reduce((winner, candidate) => {
+      const levelDifference = levelRank(candidate.term.level) - levelRank(winner.term.level);
+      if (levelDifference !== 0) return levelDifference > 0 ? candidate : winner;
       const winnerLength = winner.end - winner.start;
       const candidateLength = candidate.end - candidate.start;
       if (candidateLength !== winnerLength) {
         return candidateLength > winnerLength ? candidate : winner;
       }
-      const levelDifference = levelRank(candidate.term.level) - levelRank(winner.term.level);
-      if (levelDifference !== 0) return levelDifference > 0 ? candidate : winner;
       return candidate.order < winner.order ? candidate : winner;
     });
 

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "wall:jin-jiehao-1",
+    "type": "wall",
+    "name": "金界壕（东段）",
+    "period": "jin-jiehao",
+    "builder": "金",
+    "builtFrom": 1123,
+    "geomRef": { "pkg": "osm", "fid": 1 },
+    "anchor": [116.2, 40.1],
+    "sources": [{ "id": "osm", "license": "ODbL-1.0" }]
+  },
+  {
+    "id": "wall:jin-jiehao-2",
+    "type": "wall",
+    "name": "金界壕（补绘段）",
+    "period": "jin-jiehao",
+    "builder": "金",
+    "builtFrom": 1123,
+    "geomRef": { "pkg": "core", "fid": 2 },
+    "geometry": { "type": "LineString", "coordinates": [[116.7, 40.6]] },
+    "sources": [{ "id": "hand-drawn", "license": "CC-BY-NC-4.0" }]
+  }
+]

@@ -232,7 +232,8 @@
             "pkg",
             "fid"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "同类同区单一来源：同一 period + 同一 1° 网格只能有一个 pkg（DATA §1.2 第 5′ 条）。"
         }
       },
       "required": [
