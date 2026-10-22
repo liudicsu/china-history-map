@@ -462,7 +462,7 @@ describe('licenses gate', () => {
   });
 
   it('@m0 rejects data-private in any string form', () => {
-    const issues = checkBuildImports(fixture('bad/build-imports/data-private'));
+    const issues = checkBuildImports(fixture('bad/build-imports/private-ref'));
     expect(hasError(issues)).toBe(true);
     expect(issues.some((issue) => issue.message.includes('data-private'))).toBe(true);
   });
