@@ -5,7 +5,8 @@
  * The single source of truth is the licence registry
  * `scripts/validate/datasets.json`: each dataset may carry an `attribution`
  * array of lines that must be shown wherever its data is shown (DATA §1.2
- * 第 7 条“按当前可见图层动态列出来源”; geoBoundaries 双署名见 DATA §13 L10).
+ * 第 7 条“按当前可见图层动态列出来源”; geoBoundaries 单行署名见 DATA §13 L10).
+ * geoBoundaries attribution (verbatim): geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据
  */
 import registry from '../../scripts/validate/datasets.json';
 

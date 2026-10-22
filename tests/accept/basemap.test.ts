@@ -6,8 +6,6 @@
 import { spawnSync } from 'node:child_process';
 import { booleanPointInPolygon } from '@turf/turf';
 import type { Feature as GeoJsonFeature, Geometry, Polygon } from 'geojson';
-
-type Feature = GeoJsonFeature<Geometry | null>;
 import { describe, expect, it } from 'vitest';
 import { loadBaselines, missingBasePoints } from '../../scripts/lib/baselines';
 import {
@@ -16,6 +14,14 @@ import {
   loadBasemapInput,
   type BasemapInput,
 } from '../../scripts/validate/basemap';
+import { PRC_BASELINES_NOTE, FUJIAN_XZQH_NOTE } from '../../scripts/lib/basemap';
+
+type Feature = GeoJsonFeature<Geometry | null>;
+
+interface SidecarSource {
+  id: string;
+  note?: string;
+}
 
 const COUNTS = {
   'diaoyu-dao': 12,
@@ -24,10 +30,8 @@ const COUNTS = {
   'xisha-qundao': 28,
 } as const;
 
-const GEOBOUNDARIES_LINES = [
-  'geoBoundaries (CC BY 4.0, Runfola et al. 2020)',
-  '原始数据：国家测绘地理信息局 1:400 万基础地理数据',
-] as const;
+const GEOBOUNDARIES_LINE =
+  'geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据';
 
 async function loadBuilt(): Promise<BasemapInput> {
   const { input, issues } = await loadBasemapInput();
@@ -126,13 +130,27 @@ describe('@m1 built basemap', () => {
     }
   });
 
-  it('@m1 carries both geoBoundaries attribution lines in the sidecar', async () => {
+  it('@m1 carries the geoBoundaries attribution line in the sidecar', async () => {
     const input = await loadBuilt();
     const attribution = (input.sidecar as { attribution: unknown }).attribution;
     expect(Array.isArray(attribution), 'attribution 应为字符串数组').toBe(true);
-    for (const line of GEOBOUNDARIES_LINES) {
-      expect(attribution, line).toContain(line);
-    }
+    expect(attribution, GEOBOUNDARIES_LINE).toContain(GEOBOUNDARIES_LINE);
+  });
+
+  it('@m1 sidecar prc-baselines source carries PRC_BASELINES_NOTE', async () => {
+    const input = await loadBuilt();
+    const sources = (input.sidecar as { sources: SidecarSource[] }).sources;
+    const prcSource = sources.find((s) => s.id === 'prc-baselines');
+    expect(prcSource, 'prc-baselines source 应存在').toBeDefined();
+    expect(prcSource!.note).toBe(PRC_BASELINES_NOTE);
+  });
+
+  it('@m1 sidecar fujian-mzt-xzqh-2025 source carries FUJIAN_XZQH_NOTE', async () => {
+    const input = await loadBuilt();
+    const sources = (input.sidecar as { sources: SidecarSource[] }).sources;
+    const fujianSource = sources.find((s) => s.id === 'fujian-mzt-xzqh-2025');
+    expect(fujianSource, 'fujian-mzt-xzqh-2025 source 应存在').toBeDefined();
+    expect(fujianSource!.note).toBe(FUJIAN_XZQH_NOTE);
   });
 
   it('@m1 preview validation only warns about the unreviewed dash10', async () => {

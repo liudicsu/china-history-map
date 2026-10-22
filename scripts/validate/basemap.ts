@@ -32,6 +32,9 @@ import {
   ISLANDS_FILE,
   NEIGHBOR_EXCLUDED_ADM0,
   PROVINCE_COUNT,
+  PRC_BASELINES_NOTE,
+  FUJIAN_XZQH_NOTE,
+  GEOBOUNDARIES_ATTRIBUTION,
   buildKindFromEnv,
   dash10Gate,
   loadDash10,
@@ -70,10 +73,7 @@ const CORE_SOURCE_IDS = [
   'prc-baselines',
   'fujian-mzt-xzqh-2025',
 ] as const;
-const REQUIRED_ATTRIBUTION_LINES = [
-  'geoBoundaries (CC BY 4.0, Runfola et al. 2020)',
-  '原始数据：国家测绘地理信息局 1:400 万基础地理数据',
-] as const;
+const REQUIRED_ATTRIBUTION_LINE = GEOBOUNDARIES_ATTRIBUTION;
 const DATA_BUILD_HINT = '；干净检出后请先运行 npm run data:fetch && npm run data:build';
 const PROVINCE_CODE_RE = /^CN-[A-Z]{2}$/;
 /**
@@ -869,6 +869,19 @@ function checkSidecar(sidecar: unknown, dash10: Dash10Feature, fail: Fail): void
     if (missing.length > 0) {
       fail(SIDECAR_FILE, '$.sources', `sidecar sources 缺少 ${missing.join('、')}`);
     }
+    for (const source of sidecar.sources) {
+      if (!isRecord(source) || typeof source.id !== 'string') continue;
+      if (source.id === 'prc-baselines' && source.note !== PRC_BASELINES_NOTE) {
+        fail(SIDECAR_FILE, '$.sources', 'sidecar 来源 prc-baselines 缺少 PD 范围说明（note）');
+      }
+      if (source.id === 'fujian-mzt-xzqh-2025' && source.note !== FUJIAN_XZQH_NOTE) {
+        fail(
+          SIDECAR_FILE,
+          '$.sources',
+          'sidecar 来源 fujian-mzt-xzqh-2025 缺少 PD 范围说明（note）',
+        );
+      }
+    }
   }
   if (typeof sidecar.builtAt !== 'string' || Number.isNaN(Date.parse(sidecar.builtAt))) {
     fail(
@@ -914,10 +927,8 @@ function checkSidecar(sidecar: unknown, dash10: Dash10Feature, fail: Fail): void
         `sidecar attribution 与 mapAttribution(BASEMAP_SOURCE_IDS) 不一致（应为 ${JSON.stringify(expected)}，实际 ${JSON.stringify(lines)}）`,
       );
     }
-    for (const line of REQUIRED_ATTRIBUTION_LINES) {
-      if (!lines.includes(line)) {
-        fail(SIDECAR_FILE, '$.attribution', `attribution 缺少署名行：“${line}”`);
-      }
+    if (!lines.includes(REQUIRED_ATTRIBUTION_LINE)) {
+      fail(SIDECAR_FILE, '$.attribution', `attribution 缺少署名行：“${REQUIRED_ATTRIBUTION_LINE}”`);
     }
   }
 

@@ -12,6 +12,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   BASEMAP_LAYERS,
   ISLANDS_FILE,
+  PRC_BASELINES_NOTE,
+  FUJIAN_XZQH_NOTE,
   type BasemapLayer,
   type IslandEntry,
 } from '../../scripts/lib/basemap';
@@ -380,7 +382,11 @@ function scsIslandFeatures(): Feature[] {
 function sidecarFixture(): Record<string, unknown> {
   return {
     file: 'core/basemap.pmtiles',
-    sources: [...BASEMAP_SOURCE_IDS, 'prc-baselines', 'fujian-mzt-xzqh-2025'].map((id) => ({ id })),
+    sources: [
+      ...BASEMAP_SOURCE_IDS.map((id) => ({ id })),
+      { id: 'prc-baselines', note: PRC_BASELINES_NOTE },
+      { id: 'fujian-mzt-xzqh-2025', note: FUJIAN_XZQH_NOTE },
+    ],
     builtAt: '2026-10-23T00:00:00Z',
     script: 'scripts/build/basemap.ts',
     attribution: mapAttribution(BASEMAP_SOURCE_IDS),
@@ -986,5 +992,32 @@ describe('basemap gate fixtures', () => {
     const output = `${result.stdout}${result.stderr}`;
     expect(result.status, output).toBe(1);
     expect(output).toContain('npm run data:fetch && npm run data:build');
+  });
+
+  it('@m1 rejects a sidecar with missing prc-baselines note', () => {
+    expectMutationError('sidecar 来源 prc-baselines 缺少 PD 范围说明', (input) => {
+      const sidecar = input.sidecar as { sources: { id: string; note?: string }[] };
+      const idx = sidecar.sources.findIndex((s) => s.id === 'prc-baselines');
+      if (idx >= 0) sidecar.sources[idx] = { id: 'prc-baselines' };
+    });
+  });
+
+  it('@m1 rejects a sidecar with wrong fujian-mzt-xzqh-2025 note', () => {
+    expectMutationError('sidecar 来源 fujian-mzt-xzqh-2025 缺少 PD 范围说明', (input) => {
+      const sidecar = input.sidecar as { sources: { id: string; note?: string }[] };
+      const idx = sidecar.sources.findIndex((s) => s.id === 'fujian-mzt-xzqh-2025');
+      if (idx >= 0) sidecar.sources[idx] = { id: 'fujian-mzt-xzqh-2025', note: 'wrong note' };
+    });
+  });
+
+  it('@m1 rejects a sidecar with attribution line containing CC BY 4.0', () => {
+    expectMutationError('attribution 缺少署名行', (input) => {
+      const sidecar = input.sidecar as { attribution: string[] };
+      sidecar.attribution = [
+        'geoBoundaries (CC BY 4.0, Runfola et al. 2020)',
+        '原始数据：国家测绘地理信息局 1:400 万基础地理数据',
+        'Natural Earth（公有领域，v5.1.1）',
+      ];
+    });
   });
 });
