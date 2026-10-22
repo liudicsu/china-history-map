@@ -1,0 +1,9 @@
+version: 1
+allow:
+  - id: duplicate-finding-fake
+    category: same-era-split-by-ruler
+    reason: 合成测试：同一条 finding 写了两遍
+    findings:
+      - { kind: start-from, monthId: 86194, offset: 2 }
+      - { kind: start-from, monthId: 86194, offset: 2 }
+unchecked: []

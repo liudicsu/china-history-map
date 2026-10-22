@@ -1,0 +1,8 @@
+version: 1
+allow:
+  - id: duplicate-rows-fake
+    category: ddbc-duplicate-rows
+    reason: 合成测试：重复行该用相同 eraIds
+    findings:
+      - { kind: overlap, dynasty: 999001, eraIds: [279, 280], days: 29 }
+unchecked: []
