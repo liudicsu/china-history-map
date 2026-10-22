@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/EraYear",
+  "definitions": {
+    "EraYear": {
+      "type": "object",
+      "properties": {
+        "y": {
+          "$ref": "#/definitions/Year"
+        },
+        "eraId": {
+          "type": "string"
+        },
+        "ordinal": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string",
+          "description": "e.g. '万历十年'"
+        },
+        "firstMonth": {
+          "type": "number"
+        },
+        "lastMonth": {
+          "type": "number"
+        },
+        "monthsLabel": {
+          "type": "string",
+          "description": "e.g. '五月–十二月'"
+        },
+        "startJdn": {
+          "type": "number"
+        },
+        "endJdn": {
+          "type": "number"
+        },
+        "primary": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "y",
+        "eraId",
+        "ordinal",
+        "label",
+        "firstMonth",
+        "lastMonth",
+        "startJdn",
+        "endJdn",
+        "primary",
+        "displayOrder"
+      ],
+      "additionalProperties": false,
+      "description": "Precomputed era × year row."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    }
+  }
+}

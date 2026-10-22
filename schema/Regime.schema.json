@@ -1,0 +1,464 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Regime",
+  "definitions": {
+    "Regime": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "regime"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nameTrad": {
+          "type": "string"
+        },
+        "altNames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "alias",
+                  "formal",
+                  "colloquial",
+                  "foreign",
+                  "self"
+                ]
+              },
+              "from": {
+                "$ref": "#/definitions/Year"
+              },
+              "to": {
+                "$ref": "#/definitions/Year"
+              }
+            },
+            "required": [
+              "name",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "validFrom": {
+          "$ref": "#/definitions/Year"
+        },
+        "validTo": {
+          "$ref": "#/definitions/Year"
+        },
+        "approxStart": {
+          "type": "boolean"
+        },
+        "approxEnd": {
+          "type": "boolean"
+        },
+        "censoredEnd": {
+          "type": "boolean",
+          "description": "Data cutoff (e.g. TGAZ 1911), not the actual abolition date."
+        },
+        "present": {
+          "type": "string"
+        },
+        "presentPlaceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "method": {
+          "$ref": "#/definitions/Method"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Claim"
+          },
+          "description": "Multiple parallel claims, DESIGN §19."
+        },
+        "preferredClaimId": {
+          "type": "string"
+        },
+        "aiGenerated": {
+          "type": "boolean",
+          "const": true,
+          "description": "D7: all content is AI-generated; schema enforces the literal true."
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/definitions/ReviewStatus"
+            },
+            "verifier": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "excerptSha256": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sourceId",
+                  "excerptSha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "wikidata": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "start": {
+          "$ref": "#/definitions/Year"
+        },
+        "end": {
+          "$ref": "#/definitions/Year"
+        },
+        "beginEvent": {
+          "type": "string"
+        },
+        "endEvent": {
+          "type": "string"
+        },
+        "capitals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "settlementId": {
+                "type": "string"
+              },
+              "from": {
+                "$ref": "#/definitions/Year"
+              },
+              "to": {
+                "$ref": "#/definitions/Year"
+              }
+            },
+            "required": [
+              "settlementId",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "polity": {
+              "$ref": "#/definitions/Polity"
+            },
+            "economy": {
+              "$ref": "#/definitions/Economy"
+            },
+            "region": {
+              "$ref": "#/definitions/Region"
+            }
+          },
+          "required": [
+            "polity",
+            "economy",
+            "region"
+          ],
+          "additionalProperties": false
+        },
+        "legitimacyTags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "zhengtong-tongjian",
+              "zhengtong-shiji",
+              "concurrent"
+            ]
+          },
+          "description": "Only used for primary-era selection, never for colouring."
+        },
+        "nominalAllegiance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "regimeId": {
+                "type": "string"
+              },
+              "from": {
+                "$ref": "#/definitions/Year"
+              },
+              "to": {
+                "$ref": "#/definitions/Year"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "vassal",
+                  "follows-era",
+                  "titular"
+                ]
+              }
+            },
+            "required": [
+              "regimeId",
+              "from",
+              "to",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Nominal allegiance of fanzhen/local regimes."
+        },
+        "colorKey": {
+          "type": "string"
+        },
+        "selfName": {
+          "type": "string"
+        },
+        "exonyms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "by": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "by"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tgazRegimeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cbdbDy": {
+          "type": "number"
+        },
+        "ddbcDynastyId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "aiGenerated",
+        "beginEvent",
+        "capitals",
+        "colorKey",
+        "confidence",
+        "end",
+        "endEvent",
+        "id",
+        "labels",
+        "name",
+        "sources",
+        "start",
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "A polity, khanate, local regime, fanzhen, rebel regime, etc."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    "Method": {
+      "type": "string",
+      "enum": [
+        "recorded",
+        "estimated",
+        "modern-reconstruction",
+        "algorithmic",
+        "hand-drawn"
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary-compilation",
+            "dataset",
+            "estimate"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX-style license identifier."
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "license"
+      ],
+      "additionalProperties": false,
+      "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "value": {},
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "school": {
+          "$ref": "#/definitions/School"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "field",
+        "value",
+        "sources",
+        "school"
+      ],
+      "additionalProperties": false,
+      "description": "A parallel/contested statement about one field."
+    },
+    "School": {
+      "type": "string",
+      "enum": [
+        "intl-consensus",
+        "cn-mainstream",
+        "cn-official",
+        "alt"
+      ]
+    },
+    "ReviewStatus": {
+      "type": "string",
+      "enum": [
+        "ai-draft",
+        "ai-verified",
+        "owner-spot-checked"
+      ]
+    },
+    "Polity": {
+      "type": "string",
+      "enum": [
+        "dynasty",
+        "feudal-state",
+        "kingdom",
+        "khanate",
+        "tribal-confederation",
+        "local-regime",
+        "fanzhen",
+        "warlord",
+        "rebel",
+        "jimi",
+        "tusi"
+      ]
+    },
+    "Economy": {
+      "type": "string",
+      "enum": [
+        "agrarian",
+        "pastoral",
+        "forest-fishing",
+        "oasis",
+        "plateau"
+      ]
+    },
+    "Region": {
+      "type": "string",
+      "enum": [
+        "zhongyuan",
+        "jiangnan",
+        "lingnan",
+        "sichuan",
+        "mobei",
+        "xiyu",
+        "qingzang",
+        "dongbei",
+        "yungui",
+        "overseas"
+      ]
+    }
+  }
+}

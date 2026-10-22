@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/MonthRow",
+  "definitions": {
+    "MonthRow": {
+      "type": "object",
+      "properties": {
+        "eraId": {
+          "type": "string"
+        },
+        "yearNo": {
+          "type": "number"
+        },
+        "month": {
+          "type": "number"
+        },
+        "leap": {
+          "type": "boolean"
+        },
+        "firstJdn": {
+          "type": "number"
+        },
+        "lastJdn": {
+          "type": "number"
+        },
+        "ganzhiDay1": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eraId",
+        "yearNo",
+        "month",
+        "leap",
+        "firstJdn",
+        "lastJdn"
+      ],
+      "additionalProperties": false,
+      "description": "One month row of an era, loaded on demand."
+    }
+  }
+}

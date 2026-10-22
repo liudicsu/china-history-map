@@ -1,0 +1,642 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Campaign",
+  "definitions": {
+    "Campaign": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "event"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nameTrad": {
+          "type": "string"
+        },
+        "altNames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "alias",
+                  "formal",
+                  "colloquial",
+                  "foreign",
+                  "self"
+                ]
+              },
+              "from": {
+                "$ref": "#/definitions/Year"
+              },
+              "to": {
+                "$ref": "#/definitions/Year"
+              }
+            },
+            "required": [
+              "name",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "validFrom": {
+          "$ref": "#/definitions/Year"
+        },
+        "validTo": {
+          "$ref": "#/definitions/Year"
+        },
+        "approxStart": {
+          "type": "boolean"
+        },
+        "approxEnd": {
+          "type": "boolean"
+        },
+        "censoredEnd": {
+          "type": "boolean",
+          "description": "Data cutoff (e.g. TGAZ 1911), not the actual abolition date."
+        },
+        "present": {
+          "type": "string"
+        },
+        "presentPlaceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "method": {
+          "$ref": "#/definitions/Method"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Claim"
+          },
+          "description": "Multiple parallel claims, DESIGN §19."
+        },
+        "preferredClaimId": {
+          "type": "string"
+        },
+        "aiGenerated": {
+          "type": "boolean",
+          "const": true,
+          "description": "D7: all content is AI-generated; schema enforces the literal true."
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/definitions/ReviewStatus"
+            },
+            "verifier": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "excerptSha256": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sourceId",
+                  "excerptSha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "wikidata": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "battle",
+            "campaign",
+            "siege"
+          ]
+        },
+        "date": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/HistDate"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/HistDate"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "sides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "regime": {
+                "type": "string"
+              },
+              "commander": {
+                "type": "string"
+              },
+              "strength": {
+                "type": "object",
+                "properties": {
+                  "lo": {
+                    "type": "number"
+                  },
+                  "hi": {
+                    "type": "number"
+                  },
+                  "source": {
+                    "$ref": "#/definitions/SourceRef"
+                  }
+                },
+                "required": [
+                  "lo",
+                  "hi",
+                  "source"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "regime"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": {
+                "$ref": "#/definitions/HistDate"
+              },
+              "side": {
+                "type": "number"
+              },
+              "action": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "routeRef": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "geom": {
+                "$ref": "#/definitions/Geometry"
+              },
+              "confidence": {
+                "$ref": "#/definitions/Confidence"
+              },
+              "source": {
+                "$ref": "#/definitions/SourceRef"
+              }
+            },
+            "required": [
+              "t",
+              "side",
+              "action",
+              "confidence",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "logistics": {
+          "type": "object",
+          "properties": {
+            "supplyLine": {
+              "$ref": "#/definitions/LineString"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "note"
+          ],
+          "additionalProperties": false,
+          "description": "Supply line / canal dependency is a first-class concern."
+        },
+        "outcome": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "aiGenerated",
+        "confidence",
+        "date",
+        "id",
+        "kind",
+        "name",
+        "sides",
+        "sources",
+        "steps",
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "A battle, campaign or siege with step-by-step choreography."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    "Method": {
+      "type": "string",
+      "enum": [
+        "recorded",
+        "estimated",
+        "modern-reconstruction",
+        "algorithmic",
+        "hand-drawn"
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary-compilation",
+            "dataset",
+            "estimate"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX-style license identifier."
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "license"
+      ],
+      "additionalProperties": false,
+      "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "value": {},
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "school": {
+          "$ref": "#/definitions/School"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "field",
+        "value",
+        "sources",
+        "school"
+      ],
+      "additionalProperties": false,
+      "description": "A parallel/contested statement about one field."
+    },
+    "School": {
+      "type": "string",
+      "enum": [
+        "intl-consensus",
+        "cn-mainstream",
+        "cn-official",
+        "alt"
+      ]
+    },
+    "ReviewStatus": {
+      "type": "string",
+      "enum": [
+        "ai-draft",
+        "ai-verified",
+        "owner-spot-checked"
+      ]
+    },
+    "HistDate": {
+      "type": "object",
+      "properties": {
+        "jdn": {
+          "type": "number"
+        },
+        "y": {
+          "$ref": "#/definitions/Year"
+        },
+        "lunar": {
+          "type": "object",
+          "properties": {
+            "eraId": {
+              "type": "string"
+            },
+            "yearNo": {
+              "type": "number"
+            },
+            "month": {
+              "type": "number"
+            },
+            "leap": {
+              "type": "boolean"
+            },
+            "day": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "eraId",
+            "yearNo",
+            "month"
+          ],
+          "additionalProperties": false
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "approx"
+          ]
+        }
+      },
+      "required": [
+        "y",
+        "precision"
+      ],
+      "additionalProperties": false,
+      "description": "Event date stored as JDN plus the original lunar date."
+    },
+    "Geometry": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Point"
+        },
+        {
+          "$ref": "#/definitions/MultiPoint"
+        },
+        {
+          "$ref": "#/definitions/LineString"
+        },
+        {
+          "$ref": "#/definitions/MultiLineString"
+        },
+        {
+          "$ref": "#/definitions/Polygon"
+        },
+        {
+          "$ref": "#/definitions/MultiPolygon"
+        },
+        {
+          "$ref": "#/definitions/GeometryCollection"
+        }
+      ]
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "Point"
+        },
+        "coordinates": {
+          "$ref": "#/definitions/Position"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "Position": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Minimal local GeoJSON types.\n\nOnly the shapes needed by the frozen schema are declared here so that no `@types/geojson` dependency is required."
+    },
+    "MultiPoint": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "MultiPoint"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Position"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "LineString": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "LineString"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Position"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "MultiLineString": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "MultiLineString"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Position"
+            }
+          }
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "Polygon": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "Polygon"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Position"
+            }
+          }
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "MultiPolygon": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "MultiPolygon"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Position"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "GeometryCollection": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "GeometryCollection"
+        },
+        "geometries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Geometry"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "geometries"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

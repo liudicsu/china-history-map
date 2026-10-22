@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Ruler",
+  "definitions": {
+    "Ruler": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "regimeId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "description": "周宣王/唐太宗/秦王政/宣统帝"
+        },
+        "templeName": {
+          "type": "string"
+        },
+        "personalName": {
+          "type": "string"
+        },
+        "reign": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HistDate"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "ddbcEmperorId": {
+          "type": "number"
+        },
+        "wikidata": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "regimeId",
+        "title",
+        "reign"
+      ],
+      "additionalProperties": false,
+      "description": "A ruler associated with an era span."
+    },
+    "HistDate": {
+      "type": "object",
+      "properties": {
+        "jdn": {
+          "type": "number"
+        },
+        "y": {
+          "$ref": "#/definitions/Year"
+        },
+        "lunar": {
+          "type": "object",
+          "properties": {
+            "eraId": {
+              "type": "string"
+            },
+            "yearNo": {
+              "type": "number"
+            },
+            "month": {
+              "type": "number"
+            },
+            "leap": {
+              "type": "boolean"
+            },
+            "day": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "eraId",
+            "yearNo",
+            "month"
+          ],
+          "additionalProperties": false
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "approx"
+          ]
+        }
+      },
+      "required": [
+        "y",
+        "precision"
+      ],
+      "additionalProperties": false,
+      "description": "Event date stored as JDN plus the original lunar date."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/CountyYearSegment",
+  "definitions": {
+    "CountyYearSegment": {
+      "type": "object",
+      "properties": {
+        "placeId": {
+          "type": "string"
+        },
+        "vf": {
+          "$ref": "#/definitions/Year"
+        },
+        "vt": {
+          "$ref": "#/definitions/Year"
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "unitId": {
+                "type": "string"
+              },
+              "areaShare": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "unitId",
+              "areaShare"
+            ],
+            "additionalProperties": false
+          },
+          "description": "All attached counties are listed (e.g. 钱塘/仁和, 上元/江宁)."
+        },
+        "relation": {
+          "type": "string",
+          "enum": [
+            "seat",
+            "within",
+            "inferred",
+            "regime-only"
+          ]
+        },
+        "parentChain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "regimeId": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        }
+      },
+      "required": [
+        "placeId",
+        "vf",
+        "vt",
+        "units",
+        "relation",
+        "parentChain",
+        "regimeId",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "description": "Modern county × year attribution segment."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    }
+  }
+}

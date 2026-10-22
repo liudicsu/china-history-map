@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/RouteNode",
+  "definitions": {
+    "RouteNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "wikidata": {
+          "type": "string"
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "$ref": "#/definitions/Year"
+              },
+              "to": {
+                "$ref": "#/definitions/Year"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "city",
+                  "station",
+                  "pass",
+                  "port",
+                  "ferry",
+                  "lock",
+                  "granary"
+                ]
+              },
+              "polity": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "lng",
+              "lat",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "dwellH": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "versions"
+      ],
+      "additionalProperties": false,
+      "description": "A node in the historical route graph."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    }
+  }
+}

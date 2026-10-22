@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Observation",
+  "definitions": {
+    "Observation": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "time": {
+          "type": "object",
+          "properties": {
+            "y": {
+              "$ref": "#/definitions/Year"
+            },
+            "precision": {
+              "type": "string",
+              "enum": [
+                "year",
+                "decade",
+                "reign",
+                "range"
+              ]
+            },
+            "range": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Year"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "y",
+            "precision"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "raw": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "shipped",
+                "arrived",
+                "quota",
+                "registered",
+                "estimate"
+              ]
+            }
+          },
+          "required": [
+            "raw",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "valueMetric": {
+          "type": "object",
+          "properties": {
+            "lo": {
+              "type": "number"
+            },
+            "hi": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "lo",
+            "hi",
+            "unit",
+            "method"
+          ],
+          "additionalProperties": false,
+          "description": "Converted via UnitConv, expressed as an interval."
+        },
+        "definition": {
+          "type": "string",
+          "enum": [
+            "hu",
+            "kou",
+            "ding",
+            "nankou",
+            "zhuhu",
+            "kehu",
+            "registered",
+            "scholar-estimate"
+          ]
+        },
+        "coverage": {
+          "type": "string",
+          "description": "Coverage of the statistic."
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary-compilation",
+                "estimate"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+            },
+            "locator": {
+              "type": "string",
+              "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+            },
+            "quote": {
+              "type": "string",
+              "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+            },
+            "license": {
+              "type": "string",
+              "description": "SPDX-style license identifier."
+            },
+            "version": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "license"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "redistributable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dataset",
+        "time",
+        "value",
+        "source",
+        "confidence",
+        "redistributable"
+      ],
+      "additionalProperties": false,
+      "description": "Shared observation envelope for all series and point values."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    }
+  }
+}

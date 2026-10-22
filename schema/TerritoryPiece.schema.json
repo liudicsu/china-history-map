@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/TerritoryPiece",
+  "definitions": {
+    "TerritoryPiece": {
+      "type": "object",
+      "properties": {
+        "regimeId": {
+          "type": "string"
+        },
+        "vf": {
+          "$ref": "#/definitions/Year"
+        },
+        "vt": {
+          "$ref": "#/definitions/Year"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "units-dissolve",
+            "hand-drawn"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "geomRef": {
+          "type": "object",
+          "properties": {
+            "pkg": {
+              "type": "string",
+              "enum": [
+                "admin",
+                "core"
+              ]
+            },
+            "fid": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "pkg",
+            "fid"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "regimeId",
+        "vf",
+        "vt",
+        "source",
+        "confidence",
+        "geomRef"
+      ],
+      "additionalProperties": false,
+      "description": "A territory polygon/version belonging to a regime."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    }
+  }
+}
