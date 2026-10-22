@@ -15,7 +15,8 @@ import {
   loadEraOverrides,
 } from './eras-overrides';
 import { applyEraClaims, loadEraClaims } from './eras-claims';
-import { checkMonthContinuity, continuityWarnings } from './eras-continuity';
+import { checkMonthContinuity } from './eras-continuity';
+import { loadContinuityAllow, matchContinuityAllowlist } from './eras-continuity-allow';
 
 interface MonthDbRow {
   id: number;
@@ -199,6 +200,14 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     throw new Error('纪年 claims 校验失败');
   }
 
+  const continuityAllow = loadContinuityAllow(rootDir);
+  if (continuityAllow.issues.length > 0) {
+    for (const issue of continuityAllow.issues) {
+      console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('纪年连续性 allowlist 校验失败');
+  }
+
   const db = new Database(sqlitePath, { readonly: true });
   let allMonths: MonthDbRow[];
   let eraDbRows: EraDbRow[];
@@ -303,10 +312,20 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     tables.warnings.push(`DDBC era ${eraId} 缺${missing}，未导入（待 PR3 覆写）`);
   }
   crossCheckAddedEras(overrides, allMonths, eraDb, emperorDb, tables.warnings);
-  // Lead review item 3: DDBC start_from vs first, and month continuity per regime. Warnings only
-  // in PR #8 (full list printed); corrections belong to PR 3 overrides.
+  // Lead review item 3: DDBC start_from vs first, and month continuity per regime. Findings are
+  // errors unless allow-listed in data-src/eras/continuity.yaml; corrections belong to PR 3 overrides.
   const continuity = checkMonthContinuity(dropped.rows.filter((row) => row.status !== 'P'));
-  tables.warnings.push(...continuityWarnings(continuity));
+  const continuityMatch = matchContinuityAllowlist(
+    continuity,
+    continuityAllow.allow,
+    continuityAllow.unchecked,
+  );
+  if (continuityMatch.issues.length > 0) {
+    for (const issue of continuityMatch.issues) {
+      console.error(`ERROR ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('纪年月表连续性检查失败');
+  }
 
   tables.eras.sort((a, b) => a.startJdn - b.startJdn || a.id.localeCompare(b.id));
 
@@ -376,7 +395,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
 
   for (const warning of tables.warnings) console.warn(`WARN ${warning}`);
   console.log(
-    `eras: ${tables.eras.length}, eraYears: ${tables.eraYears.length}, months: ${months.length}, droppedProlepsis: ${tables.droppedProlepsis}, anchorGanzhiMismatch: ${tables.anchorGanzhiMismatch}, overrides: ${dropped.applied + applied.applied}, claims: ${appliedClaims.eraYearClaims.length}, startFromMismatch: ${continuity.startFrom.length} (unchecked ${continuity.startFromUnchecked}), monthGaps: ${continuity.gaps.length}, monthOverlaps: ${continuity.overlaps.length}`,
+    `eras: ${tables.eras.length}, eraYears: ${tables.eraYears.length}, months: ${months.length}, droppedProlepsis: ${tables.droppedProlepsis}, anchorGanzhiMismatch: ${tables.anchorGanzhiMismatch}, overrides: ${dropped.applied + applied.applied}, claims: ${appliedClaims.eraYearClaims.length}, startFromMismatch: ${continuity.startFrom.length} (unchecked ${continuity.startFromUnchecked}), monthGaps: ${continuity.gaps.length}, monthOverlaps: ${continuity.overlaps.length}, allowed: ${continuityMatch.allowed}`,
   );
   console.log(`wrote ${erasDir}`);
 }

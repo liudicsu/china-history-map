@@ -1,0 +1,8 @@
+version: 1
+allow:
+  - id: unknown-category-fake
+    category: no-such-category
+    reason: 合成测试：类别写错
+    findings:
+      - { kind: gap, dynasty: 999001, afterMonthId: 52782, beforeMonthId: 52783, days: 93 }
+unchecked: []

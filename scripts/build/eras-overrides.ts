@@ -142,17 +142,23 @@ function parseCalendarDate(
   return { jdn, year, month, day };
 }
 
-function issue(file: string, index: number, id: string, message: string): Issue {
+function issue(
+  file: string,
+  index: number,
+  id: string,
+  message: string,
+  pathPrefix = 'overrides',
+): Issue {
   const label = id.length > 0 ? id : `#${index + 1}`;
   return {
     level: 'error',
     file,
-    path: `overrides[${index}]`,
+    path: `${pathPrefix}[${index}]`,
     message: `条目 ${label}: ${message}`,
   };
 }
 
-function validateSource(
+export function validateSource(
   value: unknown,
   issues: Issue[],
   file: string,
@@ -160,29 +166,31 @@ function validateSource(
   id: string,
   bibliographyIds: Set<string>,
   prefix: string,
+  pathPrefix = 'overrides',
 ): value is EraOverrideSource {
+  const sourceIssue = (message: string) => issue(file, index, id, message, pathPrefix);
   if (!isRecord(value)) {
-    issues.push(issue(file, index, id, `${prefix} 必须是对象`));
+    issues.push(sourceIssue(`${prefix} 必须是对象`));
     return false;
   }
   let ok = true;
   const sourceId = value.id;
   if (!nonEmpty(sourceId)) {
-    issues.push(issue(file, index, id, `${prefix} 缺少 id`));
+    issues.push(sourceIssue(`${prefix} 缺少 id`));
     ok = false;
   } else if (!bibliographyIds.has(sourceId)) {
-    issues.push(issue(file, index, id, `source id 不在 bibliography：${sourceId}`));
+    issues.push(sourceIssue(`source id 不在 bibliography：${sourceId}`));
     ok = false;
   }
   if (!nonEmpty(value.locator)) {
-    issues.push(issue(file, index, id, `${prefix} 缺少 locator`));
+    issues.push(sourceIssue(`${prefix} 缺少 locator`));
     ok = false;
   }
   if (
     value.textBasis !== undefined &&
     !(typeof value.textBasis === 'string' && /^wikisource@\d+$/.test(value.textBasis))
   ) {
-    issues.push(issue(file, index, id, `${prefix} textBasis 格式错误（应如 wikisource@123）`));
+    issues.push(sourceIssue(`${prefix} textBasis 格式错误（应如 wikisource@123）`));
     ok = false;
   }
   const locatorText = typeof value.locator === 'string' ? value.locator : '';
@@ -192,10 +200,7 @@ function validateSource(
     // Commons File:SSID-12410173 二十史朔閏表.pdf (242 pages). Pin the exact hash.
     if (value.sha1 !== CHEN_YUAN_SHUORUN.sha1) {
       issues.push(
-        issue(
-          file,
-          index,
-          id,
+        sourceIssue(
           `${prefix} sha1 必须是勵耘書屋本《二十史朔閏表》（Commons SSID-12410173）的 ${CHEN_YUAN_SHUORUN.sha1}`,
         ),
       );
@@ -203,14 +208,12 @@ function validateSource(
     }
     const page = typeof value.page === 'number' ? value.page : Number(value.page);
     if (!Number.isInteger(page) || page < 1 || page > CHEN_YUAN_SHUORUN.pages) {
-      issues.push(
-        issue(file, index, id, `${prefix} 朔闰表引文须有 page（1–${CHEN_YUAN_SHUORUN.pages}）`),
-      );
+      issues.push(sourceIssue(`${prefix} 朔闰表引文须有 page（1–${CHEN_YUAN_SHUORUN.pages}）`));
       ok = false;
     }
   }
   if (value.pageVerified !== undefined && typeof value.pageVerified !== 'boolean') {
-    issues.push(issue(file, index, id, `${prefix} pageVerified 必须是布尔值`));
+    issues.push(sourceIssue(`${prefix} pageVerified 必须是布尔值`));
     ok = false;
   }
   const hasTextBasis = nonEmpty(value.textBasis) || /wikisource@\d+/.test(locatorText);
@@ -218,18 +221,11 @@ function validateSource(
     nonEmpty(value.sha1) && (nonEmpty(value.page) || typeof value.page === 'number');
   if (value.pageVerified === false && !hasTextBasis) {
     issues.push(
-      issue(
-        file,
-        index,
-        id,
-        `${prefix} pageVerified:false 的出处必须带 textBasis（wikisource@<revid>）`,
-      ),
+      sourceIssue(`${prefix} pageVerified:false 的出处必须带 textBasis（wikisource@<revid>）`),
     );
     ok = false;
   } else if (!hasTextBasis && !hasShaPage) {
-    issues.push(
-      issue(file, index, id, `${prefix} 缺少 textBasis（wikisource@<revid>）或 sha1+page`),
-    );
+    issues.push(sourceIssue(`${prefix} 缺少 textBasis（wikisource@<revid>）或 sha1+page`));
     ok = false;
   }
   return ok;
