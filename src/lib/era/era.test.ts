@@ -251,6 +251,11 @@ describe('子正/丑正 era years (lead decision 1)', () => {
     ).months;
   });
 
+  it('@m1 卷222 claim keeps 「建丙月」 as written and flags it', () => {
+    const entry = claimsFile.eraYears.find((e) => e.target.ddbcEraId === 671);
+    expect(JSON.stringify(entry)).toContain('疑为建寅月之误，维基文库录文如此');
+  });
+
   it('@m1 claims.yaml covers exactly the 14 cases', () => {
     const targets = claimsFile.eraYears.map((e) => `${e.target.ddbcEraId}/${e.target.yearNo}`);
     expect(targets.sort()).toEqual(ZHENG_SHIFT_CASES.map(([e, o]) => `${e}/${o}`).sort());

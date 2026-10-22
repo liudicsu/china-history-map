@@ -75,11 +75,52 @@ export function checkReadmeLicenses(readme: string, file = 'README.md'): Issue[]
   return issues;
 }
 
+const ATTRIBUTION_ROW = /^\|\s*`([a-z0-9-]+)`\s*\|\s*([^|]+?)\s*\|\s*$/;
+
+/** Package table rows (`| \`eras\` | CC-BY-SA-4.0 |`) of a generated attribution document. */
+export function parseAttributionLicenses(markdown: string): Map<string, string> {
+  const rows = new Map<string, string>();
+  for (const line of markdown.split(/\r?\n/)) {
+    const match = ATTRIBUTION_ROW.exec(line);
+    if (match) rows.set(match[1]!, match[2]!);
+  }
+  return rows;
+}
+
+/**
+ * The generated attribution documents (scripts/build/attribution.ts) must list every package with
+ * its PACKAGE_LICENSE, and README must agree with them (both are checked against schema/enums.ts).
+ */
+export function checkAttributionLicenses(markdown: string, file: string): Issue[] {
+  const issues: Issue[] = [];
+  const rows = parseAttributionLicenses(markdown);
+  for (const pkg of PACKAGE_ID) {
+    const listed = rows.get(pkg);
+    if (listed !== PACKAGE_LICENSE[pkg]) {
+      issues.push({
+        level: 'error',
+        file,
+        path: `\`${pkg}\``,
+        message: `署名文档写 \`${pkg}\` 为 ${listed ?? '（缺失）'}，与 schema/enums.ts 的 ${PACKAGE_LICENSE[pkg]} 不符；请重跑 scripts/build/attribution.ts`,
+      });
+    }
+  }
+  return issues;
+}
+
+export const ATTRIBUTION_DOCS = ['docs/DATA_LICENSES.md', 'public/data/ATTRIBUTION.md'] as const;
+
 export function main(): void {
+  const issues: Issue[] = [];
   const readmePath = join(ROOT_DIR, 'README.md');
-  if (!existsSync(readmePath)) return;
-  const readme = readFileSync(readmePath, 'utf8');
-  reportIssues('readme-licenses', checkReadmeLicenses(readme));
+  if (existsSync(readmePath)) {
+    issues.push(...checkReadmeLicenses(readFileSync(readmePath, 'utf8')));
+  }
+  for (const doc of ATTRIBUTION_DOCS) {
+    const path = join(ROOT_DIR, doc);
+    if (existsSync(path)) issues.push(...checkAttributionLicenses(readFileSync(path, 'utf8'), doc));
+  }
+  reportIssues('readme-licenses', issues);
 }
 
 if (isMain(import.meta.url)) main();

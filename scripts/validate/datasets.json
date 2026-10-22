@@ -21,11 +21,28 @@
   },
   "naturalearth": {
     "license": "PD",
-    "url": "https://www.naturalearthdata.com/"
+    "url": "https://www.naturalearthdata.com/",
+    "version": "5.1.1",
+    "repository": "https://github.com/nvkelso/natural-earth-vector",
+    "commit": "9380cca83db5f9aef52d5e762765100745f84b27",
+    "attribution": ["Natural Earth（公有领域，v5.1.1）"],
+    "fetch": "scripts/fetch/naturalearth.ts"
   },
   "geoboundaries-chn-adm2": {
     "license": "PDDL-1.0",
-    "url": "https://www.geoboundaries.org/"
+    "url": "https://www.geoboundaries.org/",
+    "version": "9469f09592ced973a3448cf66b6100b741b64c0d",
+    "repository": "https://github.com/wmgeolab/geoBoundaries",
+    "commit": "9469f09592ced973a3448cf66b6100b741b64c0d",
+    "boundaryId": "CHN-ADM2-17275852",
+    "attribution": [
+      "geoBoundaries (CC BY 4.0, Runfola et al. 2020)",
+      "原始数据：国家测绘地理信息局 1:400 万基础地理数据"
+    ],
+    "citation": "Runfola D, Anderson A, Baier H, Crittenden M, Dowker E, Fuhrig S, et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLoS ONE 15(4): e0231866. https://doi.org/10.1371/journal.pone.0231866",
+    "archive": "data-src/basemap/upstream/geoboundaries-chn-adm2/ARCHIVE.json",
+    "fetch": "scripts/fetch/geoboundaries.ts",
+    "note": "上游授权存疑（标 PDDL 1.0，实为国家基础地理信息 1:400 万县界，经无 LICENSE 的个人仓库转发），所有者 2026-10-22 决定接受风险，可进入 release 数据；见 DATA §13 L10"
   },
   "modood": {
     "license": "WTFPL",

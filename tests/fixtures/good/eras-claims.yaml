@@ -12,5 +12,5 @@ eraYears:
           - id: zizhi-tongjian
             license: PD
             kind: primary
-            locator: { book: 合成书, page: 合成卷, textBasis: wikisource@123456 }
+            locator: { book: 左传, page: 哀公, textBasis: wikisource@7908334 }
             quote: 合成测试引文

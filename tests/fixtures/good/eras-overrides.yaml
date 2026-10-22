@@ -6,7 +6,7 @@ overrides:
     sources:
       - id: zizhi-tongjian
         locator: 合成测试卷第一页
-        textBasis: wikisource@123456
+        textBasis: wikisource@7908334
     target:
       ddbcEraId: 999999
     set:
@@ -18,7 +18,7 @@ overrides:
     sources:
       - id: zizhi-tongjian
         locator: 合成测试卷第二页
-        textBasis: wikisource@123457
+        textBasis: wikisource@7908334
     target:
       ddbcEraId: 999999
       yearNo: 1
@@ -29,8 +29,8 @@ overrides:
     reason: 合成测试：新增纪年
     sources:
       - id: zizhi-tongjian
-        locator: 合成测试卷第三页
-        textBasis: wikisource@123458
+        locator: 合成测试卷第三
+        textBasis: wikisource@7908334
         pageVerified: false
     era:
       slug: fake-jia-yuan

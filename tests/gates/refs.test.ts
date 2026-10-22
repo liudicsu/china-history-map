@@ -4,6 +4,7 @@ import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import {
   checkBibliographyPageReferences,
+  checkPageVerifiedReferences,
   checkVerifiedBySources,
   classifyVerifiedBy,
   loadBibliographyEntriesWithIssues,
@@ -188,5 +189,151 @@ describe('bibliography verifiedBy strength @m0', () => {
         id,
       ).toEqual([]);
     }
+  });
+});
+
+describe('pageVerified citations @m1', () => {
+  it('accepts a volume-only locator with a pinned Wikisource textBasis', () => {
+    const entity = {
+      id: 'fixture:zuozhuan-citation',
+      type: 'claim',
+      sources: [
+        {
+          id: 'zuozhuan',
+          license: 'PD',
+          locator: '左传·哀公',
+          textBasis: 'wikisource@7908334',
+          pageVerified: false,
+        },
+      ],
+    };
+
+    expect(checkPageVerifiedReferences(entity, 'citation.yaml')).toEqual([]);
+  });
+
+  it('requires textBasis when pageVerified is false', () => {
+    const entity = {
+      sources: [{ id: 'zuozhuan', license: 'PD', locator: '左传·哀公', pageVerified: false }],
+    };
+
+    const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('须给出 textBasis');
+  });
+
+  it('requires textBasis to use the wikisource@<revid> form', () => {
+    const entity = {
+      sources: [
+        {
+          id: 'zuozhuan',
+          license: 'PD',
+          locator: '左传·哀公',
+          textBasis: '7908334',
+          pageVerified: false,
+        },
+      ],
+    };
+
+    const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('须给出 textBasis');
+  });
+
+  it('rejects a print page number when pageVerified is false', () => {
+    const entity = {
+      sources: [
+        {
+          id: 'zuozhuan',
+          license: 'PD',
+          locator: '左传·哀公 頁 12',
+          textBasis: 'wikisource@7908334',
+          pageVerified: false,
+        },
+      ],
+    };
+
+    const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('不应写页码');
+  });
+
+  for (const locator of [
+    '左传·哀公 12页',
+    '左传·哀公 第12页',
+    '左传·哀公 12頁',
+    '左传·哀公 第12頁',
+    '左传·哀公 第十二頁',
+  ]) {
+    it(`rejects the suffix page form 「${locator.split(' ')[1]}」 when pageVerified is false`, () => {
+      const entity = {
+        sources: [
+          {
+            id: 'zuozhuan',
+            license: 'PD',
+            locator,
+            textBasis: 'wikisource@7908334',
+            pageVerified: false,
+          },
+        ],
+      };
+
+      const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+      expect(issues).toHaveLength(1);
+      expect(issues[0]?.message).toContain('不应写页码');
+    });
+  }
+
+  it('does not mistake a volume number for a page (卷十二, 卷012)', () => {
+    for (const locator of ['左传·卷十二', '资治通鉴·卷012']) {
+      const entity = {
+        sources: [
+          {
+            id: 'zuozhuan',
+            license: 'PD',
+            locator,
+            textBasis: 'wikisource@1',
+            pageVerified: false,
+          },
+        ],
+      };
+      expect(checkPageVerifiedReferences(entity, 'citation.yaml')).toEqual([]);
+    }
+  });
+
+  it('rejects a non-boolean pageVerified value', () => {
+    const entity = {
+      sources: [
+        {
+          id: 'zuozhuan',
+          license: 'PD',
+          locator: '左传·哀公',
+          textBasis: 'wikisource@7908334',
+          pageVerified: 'false',
+        },
+      ],
+    };
+
+    const issues = checkPageVerifiedReferences(entity, 'citation.yaml');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('必须是布尔值');
+  });
+
+  it('exempts pageVerified: false citations from the bibliography page rule', async () => {
+    const entries = await readYaml('bad/bibliography.page-without-fields.yaml');
+    const entity = {
+      id: 'regime:fixture',
+      type: 'regime',
+      sources: [
+        {
+          id: 'fixture-book',
+          license: 'PD',
+          locator: 'fixture-book 頁 12',
+          textBasis: 'wikisource@7908334',
+          pageVerified: false,
+        },
+      ],
+    };
+
+    expect(checkBibliographyPageReferences(entity, 'entity.json', entries)).toEqual([]);
   });
 });

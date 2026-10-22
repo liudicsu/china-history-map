@@ -4,7 +4,7 @@ import { isMain } from '../lib/cli';
 import {
   ROOT_DIR,
   displayPath,
-  isDeclarationArchivePath,
+  isArchivePath,
   isRecord,
   parseDataFileResult,
   parseTextResult,
@@ -288,7 +288,7 @@ export function lintFile(filePath: string, terms: StyleTerm[] = loadTerms()): Is
 
 /**
  * Files scanned by style-lint: data-src content (excluding data-src/lint and
- * the byte-pinned declaration archive) plus src/**\/*.tsx.
+ * the byte-pinned archives, ARCHIVE_DIRS) plus src/**\/*.tsx.
  */
 export function styleLintFilePaths(rootDir: string = ROOT_DIR): string[] {
   const dataSrc = join(rootDir, 'data-src');
@@ -297,7 +297,7 @@ export function styleLintFilePaths(rootDir: string = ROOT_DIR): string[] {
 
   const dataFiles = walkFiles(dataSrc).filter((filePath) => {
     if (!dataExtensions.has(extname(filePath).toLowerCase())) return false;
-    if (isDeclarationArchivePath(filePath, rootDir)) return false;
+    if (isArchivePath(filePath, rootDir)) return false;
     return !filePath.startsWith(`${lintDir}/`) && filePath !== lintDir;
   });
   const sourceFiles = walkFiles(join(rootDir, 'src')).filter(
