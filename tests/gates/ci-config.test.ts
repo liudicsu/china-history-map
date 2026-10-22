@@ -377,11 +377,13 @@ describe('ci-config gate', () => {
     );
     const fetch = dataRuns.indexOf('npm run data:fetch');
     const build = dataRuns.indexOf('npm run data:build');
-    const accept = dataRuns.indexOf('npm run accept:m1');
+    const accept = dataRuns.indexOf('npm run accept:m1:vitest');
     expect(fetch).toBeGreaterThanOrEqual(0);
     expect(build).toBeGreaterThan(fetch);
     expect(accept).toBeGreaterThan(build);
     const dataSteps = collectSteps({ jobs: { data: jobs.data } });
+    expect(dataSteps.some((step) => String(step.run ?? '').includes('playwright'))).toBe(false);
+    expect(dataSteps.some((step) => String(step.run ?? '') === 'npm run accept:m1')).toBe(false);
     expect(
       dataSteps.some(
         (step) =>
@@ -418,6 +420,90 @@ describe('ci-config gate', () => {
     expect(
       acceptRuns.some((run) => run.includes('npm run "accept:m${{ steps.milestone.outputs.n }}"')),
     ).toBe(true);
+  });
+
+  it('@m1 accept job runs @m<N> Playwright e2e on cached browsers with the data artifact', () => {
+    const ci = readWorkflow('ci.yml');
+    const jobs = jobsOf(ci);
+    const accept = jobs.accept;
+    expect(accept).toBeDefined();
+    expect(accept.needs).toEqual(['tools', 'data']);
+
+    const steps = collectSteps({ jobs: { accept } });
+    const runIdx = steps.findIndex((step) => {
+      const run = String(step.run ?? '');
+      return (
+        run.includes('npm run "accept:m${{ steps.milestone.outputs.n }}"') &&
+        !String(step.uses ?? '').startsWith('actions/')
+      );
+    });
+    expect(runIdx).toBeGreaterThanOrEqual(0);
+
+    const downloadIdx = steps.findIndex(
+      (step) =>
+        String(step.uses ?? '').startsWith('actions/download-artifact@') &&
+        isRecord(step.with) &&
+        step.with.name === 'public-data',
+    );
+    expect(downloadIdx).toBeGreaterThanOrEqual(0);
+    expect(downloadIdx).toBeLessThan(runIdx);
+
+    const installIdx = steps.findIndex((step) =>
+      String(step.run ?? '').includes('playwright install'),
+    );
+    expect(installIdx).toBeGreaterThanOrEqual(0);
+    expect(installIdx).toBeLessThan(runIdx);
+
+    const cacheIdx = steps.findIndex(
+      (step, index) =>
+        index < installIdx &&
+        String(step.uses ?? '').startsWith('actions/cache@') &&
+        isRecord(step.with) &&
+        step.with.path === '~/.cache/ms-playwright' &&
+        step.with['restore-keys'] === undefined,
+    );
+    expect(cacheIdx).toBeGreaterThanOrEqual(0);
+  });
+
+  it('@m1 accept:m1 splits into a browser-free Vitest part and a Playwright part', () => {
+    const packageJson = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    const scripts = packageJson.scripts;
+    expect(isRecord(scripts)).toBe(true);
+    if (!isRecord(scripts)) return;
+
+    const vitest = String(scripts['accept:m1:vitest']);
+    expect(vitest).toContain('vitest run');
+    expect(vitest).toContain('-t "@m1"');
+    expect(vitest).toContain('--passWithNoTests');
+    expect(vitest).not.toContain('playwright');
+
+    const e2e = String(scripts['accept:m1:e2e']);
+    expect(e2e).toContain('playwright test --grep @m1');
+    expect(e2e).toContain('--pass-with-no-tests');
+
+    expect(scripts['accept:m1']).toBe('npm run accept:m1:vitest && npm run accept:m1:e2e');
+  });
+
+  it('@m0 check runs prettier --check and formatting commits are blame-ignored', () => {
+    const packageJson = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    const scripts = packageJson.scripts;
+    expect(isRecord(scripts)).toBe(true);
+    if (!isRecord(scripts)) return;
+
+    expect(scripts['format:check']).toBe('prettier --check .');
+    expect(String(scripts.check)).toContain('npm run format:check');
+
+    const blame = readFileSync(join(repo, '.git-blame-ignore-revs'), 'utf8').split(/\r?\n/);
+    const revisions = blame.filter((line) => line.trim() !== '' && !line.trim().startsWith('#'));
+    expect(revisions.length).toBeGreaterThan(0);
+    for (const revision of revisions) expect(revision).toMatch(/^[0-9a-f]{40}$/);
+    expect(revisions).toContain('3eb782093f146e60f7c17ce90e5475a596da25fb');
   });
 
   it('@m1 only the qa job mounts data-private/', () => {
