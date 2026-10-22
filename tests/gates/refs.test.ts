@@ -8,6 +8,7 @@ import {
   checkVerifiedBySources,
   classifyVerifiedBy,
   loadBibliographyEntriesWithIssues,
+  loadDatasetLicenses,
   type BibliographyEntry,
 } from '../../scripts/validate/refs';
 
@@ -335,5 +336,13 @@ describe('pageVerified citations @m1', () => {
     };
 
     expect(checkBibliographyPageReferences(entity, 'entity.json', entries)).toEqual([]);
+  });
+});
+
+describe('loadDatasetLicenses', () => {
+  it('throws when the dataset licenses file is missing', () => {
+    expect(() => loadDatasetLicenses('/nonexistent/path/datasets.json')).toThrow(
+      'Dataset licenses file not found: /nonexistent/path/datasets.json',
+    );
   });
 });

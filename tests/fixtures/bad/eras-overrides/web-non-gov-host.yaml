@@ -1,0 +1,16 @@
+version: 1
+overrides:
+  - id: web-non-gov-host
+    op: patch-era
+    reason: 合成测试：网页出处不是政府网站域名
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷二百一十八
+        textBasis: wikisource@7908334
+      - id: npc-1949-guodu-jinian-jueyi
+        locator: https://zh.wikipedia.org/wiki/中华人民共和国
+        accessed: 2026-10-23
+    target:
+      ddbcEraId: 999999
+    set:
+      name: 甲元

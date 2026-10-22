@@ -60,7 +60,42 @@ describe('DDBC start_from vs first', () => {
 
   it('counts rows without any day-1 reference as unchecked', () => {
     const rows = [row({ month: 3, first: 3000, last: 3010, startFrom: 5 })];
-    expect(checkStartFrom(rows)).toEqual({ mismatches: [], unchecked: 1 });
+    expect(checkStartFrom(rows)).toEqual({
+      mismatches: [],
+      unchecked: 1,
+      uncheckedRows: [rows[0]!.monthId],
+    });
+  });
+
+  it('lists the month ids of every unchecked row', () => {
+    const rows = [
+      row({ eraId: 1, month: 3, first: 3000, last: 3010, startFrom: 5 }),
+      row({ eraId: 2, month: 3, first: 3002, last: 3010, startFrom: 5 }),
+    ];
+    const result = checkStartFrom(rows);
+    expect(result.unchecked).toBe(2);
+    expect(result.uncheckedRows).toEqual([rows[0]!.monthId, rows[1]!.monthId]);
+  });
+
+  it('returns uncheckedRows as an empty list when every row has a reference', () => {
+    const rows = [
+      row({ eraId: 1, month: 4, first: 1000, last: 1010 }),
+      row({ eraId: 2, month: 4, first: 1011, last: 1029, startFrom: 12 }),
+    ];
+    const result = checkStartFrom(rows);
+    expect(result.unchecked).toBe(0);
+    expect(result.uncheckedRows).toEqual([]);
+  });
+
+  it('reports startFromUncheckedRows on the full report, sorted ascending', () => {
+    const second = row({ eraId: 1, month: 5, first: 500, last: 520, startFrom: 3 });
+    const first = row({ eraId: 2, month: 5, first: 502, last: 520, startFrom: 3 });
+    const report = checkMonthContinuity([second, first]);
+    expect(report.startFromUnchecked).toBe(2);
+    // Sorted by month id, not by input order.
+    expect(report.startFromUncheckedRows).toEqual(
+      [first.monthId, second.monthId].sort((a, b) => a - b),
+    );
   });
 });
 

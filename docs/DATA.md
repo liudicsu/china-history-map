@@ -340,9 +340,10 @@ type TerritoryPiece =
 - **子正/丑正例外（14 处，lead 决定 2026-10-22）**：王莽行丑正、武周行周正（子正）、唐肃宗元年以建子月为岁首，这几段的正月起于前一儒略年，按上条规则会与 DDBC 年干支相差一年。处理办法是年份取与年干支相合的相邻年，月级 JDN 按实际历法不改；每处在 `data-src/eras/claims.yaml` 有引《资治通鉴》（维基文库锁定 revid、quotes 门禁逐字核对）的 claim，并在 `src/lib/era/era.test.ts` 单独断言：
   - 王莽：天凤三年 = 16，天凤六年 = 19。
   - 武周：载初元年 = 690；天授二年 = 691，天授三年 = 692；长寿二年 = 693，长寿三年 = 694；证圣元年 = 695；天册万岁二年 = 696；万岁通天二年 = 697；圣历元年 = 698，圣历二年 = 699，圣历三年 = 700。
-  - 唐肃宗：去年号后以建子月为岁首的一年（DDBC 第 2 年，壬寅）= 762，建子月始于 761 年 12 月。
-  - 其余年份不受影响。该年显示标签（DDBC 作“肃宗二年”）留待 PR3 依原典复核。
-- **DDBC 已知缺陷与覆写表**（`data-src/eras/overrides.yaml`）：缺前 221 年及更早（秦王政二十六年需手补）；缺大顺“永昌”、大西“大顺”（据《明史》《明季北略》等公版原典补，CBDB NIAN_HAO 只作比对，不复制）；前 104 年太初元年与元封七年重复（去重）；西辽延庆起年存疑（1124/1132 多说）；1644 南明行显示“崇祯十七年（福王监国）”，弘光元年 = 1645；DDBC 用庙号（宣统为“恭宗”），UI 显示“宣统帝”等通称。
+  - 唐肃宗：去年号后以建子月为岁首的一年（壬寅）= 762，建子月始于 761 年 12 月。DDBC 记作第 2 年；PR3 依《新唐书·肃宗纪》「稱元年」用 renumber-year 并入元年，显示标签为“肃宗元年”。
+  - 其余年份不受影响。
+- **`data-src/eras/claims.yaml` 结构**：每条 claim 的 `field` 仅允许 `y` / `start` / `end` / `label`。非 `y` 类 claim 的 `value` 必须为非空字符串，且必须提供 `note` 说明异说。claim 的 `source.id` 可以是书目 id（`bibliography.yaml`）或数据集 id（`scripts/validate/datasets.json`）；若为数据集 id，其 `license` 必须与数据集注册表一致，否则校验失败。
+- **DDBC 已知缺陷与覆写表**（`data-src/eras/overrides.yaml`）：缺前 221 年及更早（秦王政二十六年需手补）；缺大顺“永昌”、大西“大顺”（据《明史》《明季北略》等公版原典补，CBDB NIAN_HAO 只作比对，不复制）；前 104 年元封七年（十月–四月）与太初元年（五月–十二月）并存，按月分段，不去重（元封七年见《汉书·律历志》《史记·历书》，lead 决定）；西辽延庆起年存疑（1124/1132 多说）；1644 南明行显示“崇祯十七年（福王监国）”，弘光元年 = 1645；DDBC 用庙号（宣统为“恭宗”），UI 显示“宣统帝”等通称。覆写按 name-era → drop-months → patch-month → renumber-year → add-months → 建表 → patch-era/add-era → claims 的顺序应用，后执行的操作针对先前操作产生的年份编号。add-months 若目标年无行但上一年有行，可按上一年年干支顺推下一年干支新开年份，且新开年份的月份须在上一年末月之后。
 - **DDBC 转换**：DDBC 提供的是 MySQL dump，用 `mysql2sqlite`（dumblob/mysql2sqlite，awk 脚本，MIT，锁 commit）转 SQLite；`setup-tools.sh --check` 检查 awk 与脚本 sha256。
 - **MVP 年号缺口（复审实测 DDBC 中文表）**：DDBC 有五代、部分十国、两宋、辽、北辽、金、西夏、西辽、蒙古、元；**没有**大理及大长和/大天兴/大义宁/大中国、刘豫齐（阜昌）、东夏（天泰）、大渤海（隆基）、兴辽（天庆）、东辽（天统/元统）、奚（天复）及各起事政权年号。补法：`overrides.yaml` 逐条录入，出处限公版原典（《宋史》《辽史》《金史》《元史》《续资治通鉴长编》《建炎以来系年要录》《南诏野史》《十国春秋》等）或本站自行整理的事实条目；**CBDB 只作比对，不得复制**。殷的“天德”在 DDBC 挂在“閩”下 → 覆写为殷。
 - **奉正朔规则**：楚（南楚）、荆南（南平）在 DDBC 无自有年号 → `followsEraOf` 指向其所奉中原王朝（按年份变化，列 claims）；吴越、清源军、武平军、藩镇同理。无纪年资料的政权显示“无纪年资料”，不编造。
@@ -367,7 +368,7 @@ interface EraYear {                 // 预计算，约 9,000 行（先秦十二�
   firstMonth: number; lastMonth: number; monthsLabel?: string; // '五月–十二月'
   startJdn: number; endJdn: number; primary: boolean; displayOrder: number;
 }
-interface MonthRow { eraId: string; yearNo: number; month: number; leap: boolean; firstJdn: number; lastJdn: number; ganzhiDay1?: string }  // 约 5.6 万行，按需加载
+interface MonthRow { eraId: string; yearNo: number; month: number; leap: boolean; firstJdn: number; lastJdn: number; ganzhiDay1?: string; startFrom?: number }  // 约 5.6 万行，按需加载（月首非初一时为月内日序，如 27 表示该行从二十七日起）
 ```
 
 体积：era + era_year JSON gzip ≈ 150–300 KB；月表 gzip ≈ 1.5 MB（懒加载）。
@@ -402,7 +403,7 @@ formatYear(y: Year, style?: 'cn'|'bc'): string;
 | `1644`                                                                   | 含 崇祯十七年、顺治元年、永昌元年(大顺)、大顺元年(大西，十一月起)；南明行为“崇祯十七年（福王监国）”，不出现“弘光元年”                       |
 | `220`                                                                    | 含 建安二十五年(正月–二月)、延康元年(三月–十月)、黄初元年(十月–十二月)                                                                      |
 | `1127`                                                                   | 含 靖康二年、建炎元年、天会五年、元德九年、正德元年                                                                                         |
-| `-104`                                                                   | 不含“元封七年”重复记录；含“太初元年”                                                                                                        |
+| `-104`                                                                   | 含 元封七年(十月–四月)、太初元年(五月–十二月)，各一条（lead 决定 7：元封七年属实，按月分段）                                                |
 | `-221`                                                                   | primary = 秦王政二十六年（注“是岁称始皇帝”）；`yLabel` = 前221年；干支 庚辰；不出现周                                                       |
 | `-220`                                                                   | 含“始皇帝二十七年”                                                                                                                          |
 | `-841`                                                                   | primary = 共和元年；approx = false；干支 庚申                                                                                               |

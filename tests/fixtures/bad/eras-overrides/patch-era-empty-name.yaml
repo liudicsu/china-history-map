@@ -1,0 +1,11 @@
+version: 1
+overrides:
+  - id: patch-era-empty-name
+    op: patch-era
+    reason: 合成测试：patch-era set.name 为空字符串
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
+    target:
+      ddbcEraId: 1
+    set:
+      name: ''

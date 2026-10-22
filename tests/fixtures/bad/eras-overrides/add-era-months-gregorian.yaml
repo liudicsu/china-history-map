@@ -1,0 +1,39 @@
+version: 1
+overrides:
+  - id: add-era-months-gregorian
+    op: add-era
+    reason: 合成测试：公历 add-era 带 months
+    calendar: gregorian
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第1頁
+        sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a'
+        page: '1'
+    era:
+      slug: fake-months-gregorian
+      regimeId: regime:ddbc-88
+      regimeName: 金
+      rulerName: 甲
+      name: 甲元
+      kind: nianhao
+      confidence: high
+    years:
+      - ordinal: 1
+        y: 1200
+        firstMonth: 1
+        lastMonth: 2
+        firstDay: '1200-01-01'
+        lastDay: '1200-02-28'
+    months:
+      - yearOrdinal: 1
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: '1200-01-01'
+        lastDay: '1200-01-30'
+      - yearOrdinal: 1
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: '1200-01-31'
+        lastDay: '1200-02-28'

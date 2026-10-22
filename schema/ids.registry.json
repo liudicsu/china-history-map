@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "frozen": "2026-10-22",
   "prefixes": {
     "place": "^place:cn-[0-9]{6}$",

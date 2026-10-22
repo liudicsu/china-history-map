@@ -10,7 +10,9 @@
  * 2. Continuity inside one regime (DDBC dynasty): consecutive months must neither leave a gap
  *    nor overlap. Overlaps are grouped per pair of eras so rival claimants print as one line.
  *
- * In PR #8 every finding is a warning; the build prints the full list. Corrections are PR 3.
+ * Any finding must be either fixed (PR 3 overrides, data entries not this script) or allow-listed in
+ * data-src/eras/continuity.yaml (format in scripts/build/eras-continuity-allow.ts); UNLISTED
+ * findings fail the build as errors (see matchContinuityAllowlist).
  */
 import type { EraMonthRow } from './eras-lib';
 
@@ -56,6 +58,8 @@ export interface ContinuityReport {
   startFrom: StartFromMismatch[];
   /** Rows with start_from > 1 that have no day-1 reference row nearby. */
   startFromUnchecked: number;
+  /** Month ids of those rows, ascending; they need an unchecked entry in the allowlist. */
+  startFromUncheckedRows: number[];
   gaps: MonthGap[];
   overlaps: MonthOverlap[];
 }
@@ -69,6 +73,8 @@ function monthKey(row: Pick<EraMonthRow, 'month' | 'leap'>): string {
 export function checkStartFrom(rows: EraMonthRow[]): {
   mismatches: StartFromMismatch[];
   unchecked: number;
+  /** Month ids of the unchecked rows, ascending. */
+  uncheckedRows: number[];
 } {
   const dayOne = new Map<string, EraMonthRow[]>();
   for (const row of rows) {
@@ -80,7 +86,7 @@ export function checkStartFrom(rows: EraMonthRow[]): {
   }
 
   const mismatches: StartFromMismatch[] = [];
-  let unchecked = 0;
+  const uncheckedRows: number[] = [];
   for (const row of rows) {
     if (row.startFrom <= 1) continue;
     const implied = row.first - row.startFrom + 1;
@@ -91,7 +97,7 @@ export function checkStartFrom(rows: EraMonthRow[]): {
     const same = candidates.filter((other) => other.dynastyId === row.dynastyId);
     const pool = same.length > 0 ? same : candidates;
     if (pool.length === 0) {
-      unchecked += 1;
+      uncheckedRows.push(row.monthId);
       continue;
     }
     const reference = pool.reduce((best, other) =>
@@ -119,7 +125,8 @@ export function checkStartFrom(rows: EraMonthRow[]): {
     });
   }
   mismatches.sort((a, b) => a.first - b.first || a.monthId - b.monthId);
-  return { mismatches, unchecked };
+  uncheckedRows.sort((a, b) => a - b);
+  return { mismatches, unchecked: uncheckedRows.length, uncheckedRows };
 }
 
 export function checkRegimeContinuity(rows: EraMonthRow[]): {
@@ -181,12 +188,13 @@ export function checkMonthContinuity(rows: EraMonthRow[]): ContinuityReport {
   return {
     startFrom: startFrom.mismatches,
     startFromUnchecked: startFrom.unchecked,
+    startFromUncheckedRows: startFrom.uncheckedRows,
     gaps: continuity.gaps,
     overlaps: continuity.overlaps,
   };
 }
 
-/** One warning line per finding (full list, DATA §5.1 cross-check; not an error in PR #8). */
+/** One line per finding, in report order (used to quote unmatched findings in error messages). */
 export function continuityWarnings(report: ContinuityReport): string[] {
   const lines: string[] = [];
   for (const item of report.startFrom) {

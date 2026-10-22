@@ -1,0 +1,13 @@
+version: 1
+overrides:
+  - id: only-web-sources
+    op: patch-era
+    reason: 合成测试：覆写只引网页出处，缺少可逐字核对的出处
+    sources:
+      - id: npc-1949-guodu-jinian-jueyi
+        locator: http://www.npc.gov.cn/npc/c2597/c1776/c2797/201905/t20190524_20793.html
+        accessed: 2026-10-23
+    target:
+      ddbcEraId: 999999
+    set:
+      name: 甲元

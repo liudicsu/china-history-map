@@ -5,7 +5,7 @@
  * (`npm run data:fetch -- --only=ddbc-time && npm run data:build -- --only=eras`).
  * Expected values come from tests/fixtures/era-expect.json, where every case cites an
  * original text pinned to a Wikisource revid — never DDBC output (lead decision Q11).
- * Cases that need overrides (PR 3) or the pre-Qin table (M7) are kept as it.todo.
+ * Cases that need overrides (PR3b) or the pre-Qin table (M7) are kept as it.todo.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -14,7 +14,7 @@ import Ajv from 'ajv';
 import { parse as parseYaml } from 'yaml';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createEraIndex, type ErasData } from './index';
-import { jdnToDate } from './calendar';
+import { dateToJdn, jdnToDate } from './calendar';
 import { formatYear, fromAstro, ganzhi, toAstro } from './year';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -29,6 +29,7 @@ interface Expected {
 interface Case {
   id: string;
   y?: number;
+  auto?: boolean;
   parseTraditional?: string;
   parseYearInput?: Record<string, number>;
   expect: {
@@ -127,6 +128,17 @@ describe('era-expect.json sources (Q11)', () => {
       }
     }
   });
+
+  it('@m1 has at least 60 cases', () => {
+    expect(fixture.cases.length).toBeGreaterThanOrEqual(60);
+    expect(fixture.cases.filter((c) => c.auto === true).length).toBeGreaterThanOrEqual(60);
+  });
+});
+
+describe('era-expect.json auto cases', () => {
+  for (const c of fixture.cases.filter((c) => c.auto === true)) {
+    it(`@m1 ${c.id}: ${c.y}`, () => checkYearCase(c.id));
+  }
 });
 
 describe('getYearLabels — DATA §5.4 cases that DDBC alone covers', () => {
@@ -135,29 +147,96 @@ describe('getYearLabels — DATA §5.4 cases that DDBC alone covers', () => {
   it('@m1 627: primary = 贞观元年, 不含 武德九年', () => checkYearCase('y627'));
   it('@m1 955: 后周/南唐/后蜀/南汉/辽 与 吴越（奉后周正朔）; 干支 乙卯', () =>
     checkYearCase('y955'));
-  it.todo('955: 乾祐八年（北汉）— DDBC 作“乾佑”，名称更正待 overrides（PR 3）');
   it('@m1 220: 建安二十五年(正月–二月)、延康元年(三月–十月)、黄初元年(十月–十二月)', () =>
     checkYearCase('y220'));
   it('@m1 1127: 靖康二年、建炎元年、天会五年、正德元年', () => checkYearCase('y1127'));
-  it.todo('1127: 元德九年 — 宋史夏國傳作“元德八年”，原典出处待定（Q11）');
-  it('@m1 -104: 含 太初元年', () => checkYearCase('y-104'));
-  it.todo('-104: 不含 元封七年 — 去重待 overrides（PR 3）');
+  it.todo('1127: 元德九年 — 宋史夏國傳作“元德八年”（已录为 label claim），取舍待 lead（PR3b）');
+  it('@m1 -104: 含 元封七年(十月–四月)、太初元年(五月–十二月)（lead 决定 7）', () =>
+    checkYearCase('y-104'));
   it('@m1 -220: 含 始皇帝二十七年', () => checkYearCase('y-220'));
   it('@m1 1911: entries[0] = 宣统三年, 干支 辛亥', () => checkYearCase('y1911'));
-  it.todo('1911: ruler 显示“宣统帝” — DDBC 用庙号，显示名覆写待 overrides（PR 3）');
+  it.todo('1911: ruler 显示“宣统帝” — DDBC 用庙号，显示名覆写待 PR3b');
   it.todo(
-    '-221: primary = 秦王政二十六年（注“是岁称始皇帝”），yLabel 前221年，干支 庚辰 — 待 overrides（PR 3）',
+    '-221: primary = 秦王政二十六年（注“是岁称始皇帝”），yLabel 前221年，干支 庚辰 — 待 PR3b',
   );
   it.todo(
-    '1644: 崇祯十七年、顺治元年、永昌元年、大顺元年，南明行“崇祯十七年（福王监国）” — 待 overrides（PR 3）',
+    '1644: 崇祯十七年、顺治元年、永昌元年、大顺元年，南明行“崇祯十七年（福王监国）” — 待 PR3b',
   );
-  it.todo(
-    '-140: 建元元年 retroactive = true；-104/-103 retroactive = false — 待 overrides（PR 3）',
-  );
+  it.todo('-140: 建元元年 retroactive = true；-104/-103 retroactive = false — 待 PR3b');
   it.todo('@m7 -841: primary = 共和元年，approx = false，干支 庚申（pre-qin.yaml）');
   it.todo('@m7 -842: approx = true（周厉王三十六年，约）（pre-qin.yaml）');
   it.todo('@m7 -722: 周平王四十九年；includeFeudal 时含 鲁隐公元年（pre-qin.yaml）');
   it.todo('@m7 -1300: 盘庚迁殷，约（pre-qin.yaml）');
+});
+
+describe('1209 金 泰和→大安 按日分界（lead 决定 2）', () => {
+  it('@m1 泰和九年止于大安元年前一日，大安元年起于 1209-03-05（壬戌改元）', () => {
+    const a: ErasData['eraYears'][number] | undefined = data.eraYears.find(
+      (row) => row.eraId === 'era:local-jin-weishaowang-taihe' && row.ordinal === 9,
+    );
+    const b: ErasData['eraYears'][number] | undefined = data.eraYears.find(
+      (row) => row.eraId === 'era:ddbc-558' && row.ordinal === 1,
+    );
+    expect(a).toBeDefined();
+    expect(b).toBeDefined();
+    expect(b!.startJdn).toBe(2162709);
+    expect(a!.endJdn + 1).toBe(b!.startJdn);
+    expect(a!.startJdn).toBe(2162683);
+  });
+});
+
+const JDN_1912_02_18 = 2419451;
+
+describe('民国纪年不依赖月行（lead 复核 5）', () => {
+  let months: MonthRowJson[] = [];
+  beforeAll(() => {
+    months = (
+      JSON.parse(readFileSync(resolve(repo, 'public/data/eras/months.json'), 'utf8')) as {
+        months: MonthRowJson[];
+      }
+    ).months;
+  });
+
+  it('@m1 months.json 没有末行 lastJdn ≥ 1912-02-18 的 JDN（最末行止于 1912-02-12）', () => {
+    expect(dateToJdn(1912, 2, 18)).toBe(JDN_1912_02_18);
+    const bad = months.filter((m) => m.lastJdn >= JDN_1912_02_18);
+    expect(bad, `超界行 ${JSON.stringify(bad.slice(0, 3))}`).toEqual([]);
+  });
+
+  it('@m1 1912-03-01 落在民国元年区间内，该 entry 无 months 字段', () => {
+    const entry = index
+      .getYearLabels(1912)
+      .entries.find((e) => e.label === '民国元年' && e.regime === '民国');
+    if (!entry) throw new Error('getYearLabels(1912) 没有 民国元年 entry');
+    const { startDate, endDate } = entry;
+    if (startDate === undefined || endDate === undefined)
+      throw new Error('entry 缺少起止 ISO 日期');
+    expect(startDate <= '1912-03-01' && '1912-03-01' <= endDate).toBe(true);
+    expect('months' in entry).toBe(false);
+  });
+
+  it('@m1 1930-06-15 落在民国十九年区间内，该 entry 无 months 字段', () => {
+    const entry = index
+      .getYearLabels(1930)
+      .entries.find((e) => e.label === '民国十九年' && e.regime === '民国');
+    if (!entry) throw new Error('getYearLabels(1930) 没有 民国十九年 entry');
+    const { startDate, endDate } = entry;
+    if (startDate === undefined || endDate === undefined)
+      throw new Error('entry 缺少起止 ISO 日期');
+    expect(startDate <= '1930-06-15' && '1930-06-15' <= endDate).toBe(true);
+    expect('months' in entry).toBe(false);
+  });
+
+  it('@m1 民国年区间取自公历（不由月行给出）：months.json 无民国行，eraYears 起/止为公历年首/末', () => {
+    expect(months.filter((m) => m.eraId === 'era:local-minguo')).toEqual([]);
+    for (const y of [1912, 1930]) {
+      const rows = data.eraYears.filter((row) => row.eraId === 'era:local-minguo' && row.y === y);
+      expect(rows, String(y)).toHaveLength(1);
+      expect(rows[0]!.startJdn).toBe(dateToJdn(y, 1, 1));
+      expect(rows[0]!.endJdn).toBe(dateToJdn(y, 12, 31));
+      expect('monthsLabel' in rows[0]!).toBe(false);
+    }
+  });
 });
 
 describe('parsing — DATA §5.4', () => {
@@ -211,7 +290,7 @@ interface ClaimSourceYaml {
 interface ClaimsYaml {
   eraYears: {
     target: { ddbcEraId: number; yearNo: number };
-    claims: { id: string; field: string; value: number; sources: ClaimSourceYaml[] }[];
+    claims: { id: string; field: string; value: number | string; sources: ClaimSourceYaml[] }[];
   }[];
 }
 interface MonthRowJson {
@@ -235,7 +314,7 @@ const ZHENG_SHIFT_CASES: [number, number, number, string][] = [
   [361, 1, 698, '圣历元年'],
   [361, 2, 699, '圣历二年'],
   [361, 3, 700, '圣历三年'],
-  [671, 2, 762, '肃宗二年'],
+  [671, 1, 762, '肃宗元年'],
 ];
 
 describe('子正/丑正 era years (lead decision 1)', () => {
@@ -257,7 +336,9 @@ describe('子正/丑正 era years (lead decision 1)', () => {
   });
 
   it('@m1 claims.yaml covers exactly the 14 cases', () => {
-    const targets = claimsFile.eraYears.map((e) => `${e.target.ddbcEraId}/${e.target.yearNo}`);
+    const targets = claimsFile.eraYears
+      .filter((e) => e.claims.some((c) => c.field === 'y'))
+      .map((e) => `${e.target.ddbcEraId}/${e.target.yearNo}`);
     expect(targets.sort()).toEqual(ZHENG_SHIFT_CASES.map(([e, o]) => `${e}/${o}`).sort());
   });
 

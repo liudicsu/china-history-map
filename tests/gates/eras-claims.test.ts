@@ -8,15 +8,17 @@ import {
 } from '../../scripts/build/eras-claims';
 import type { EraTables } from '../../scripts/build/eras-lib';
 import { loadBibliographyIds } from '../../scripts/build/eras-overrides';
+import { loadDatasetLicenses } from '../../scripts/validate/refs';
 import { parseDataFileResult } from '../../scripts/lib/io';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const bibliographyIds = loadBibliographyIds(repo);
+const datasetLicenses = loadDatasetLicenses();
 
 function validateFixture(relativePath: string) {
   const parsed = parseDataFileResult(resolve(repo, relativePath), repo);
   if (parsed.issue) throw new Error(parsed.issue.message);
-  return validateEraClaimsData(parsed.data, bibliographyIds, relativePath);
+  return validateEraClaimsData(parsed.data, bibliographyIds, datasetLicenses, relativePath);
 }
 
 function validateBad(name: string) {
@@ -74,6 +76,7 @@ describe('@m1 era-year claims', () => {
     const result = validateFixture('tests/fixtures/good/eras-claims.yaml');
     expect(result.issues).toEqual([]);
     expect(result.entries).toHaveLength(1);
+    expect(result.entries[0]?.claims).toHaveLength(4);
   });
 
   it('@m1 rejects duplicate claim ids', () => {
@@ -92,6 +95,12 @@ describe('@m1 era-year claims', () => {
     ).toMatch(/school 非法/);
   });
 
+  it('@m1 rejects a geometry method on a claim', () => {
+    const issues = validateBad('geometry-method.yaml').issues;
+    expect(issues).toHaveLength(1);
+    expect(issues.map((issue) => issue.message).join('\n')).toMatch(/method 非法或缺失/);
+  });
+
   it('@m1 rejects a zero claim value', () => {
     expect(
       validateBad('value-zero.yaml')
@@ -100,12 +109,27 @@ describe('@m1 era-year claims', () => {
     ).toMatch(/value 必须是非零整数/);
   });
 
-  it('@m1 rejects a source id outside the bibliography', () => {
+  it('@m1 rejects a source id outside bibliography and datasets', () => {
     expect(
       validateBad('unknown-bibliography.yaml')
         .issues.map((issue) => issue.message)
         .join('\n'),
-    ).toMatch(/不在 bibliography/);
+    ).toMatch(/不在 bibliography 或 datasets/);
+  });
+
+  it('@m1 rejects a dataset source with mismatched license', () => {
+    const result = validateBad('dataset-license-mismatch.yaml');
+    expect(result.issues.map((i) => i.message).join('\n')).toMatch(/许可与 datasets.json 不符/);
+    expect(result.entries).toHaveLength(0);
+  });
+
+  it('@m1 accepts a dataset id (ddbc-time) as a claim source', () => {
+    const result = validateFixture('tests/fixtures/good/eras-claims.yaml');
+    expect(result.issues).toEqual([]);
+    const startClaim = result.entries[0]!.claims.find((c) => c.field === 'start');
+    const ddbcTimeSource = startClaim?.sources.find((s) => s.id === 'ddbc-time');
+    expect(ddbcTimeSource).toBeDefined();
+    expect(ddbcTimeSource?.license).toBe('CC-BY-SA-3.0');
   });
 
   it('@m1 rejects a quote with a string locator', () => {
@@ -124,7 +148,31 @@ describe('@m1 era-year claims', () => {
     ).toMatch(/sources 不能为空/);
   });
 
-  it('@m1 applies a matching y claim', () => {
+  it('@m1 rejects unknown field', () => {
+    const result = validateBad('field-unknown.yaml');
+    expect(result.issues.map((i) => i.message).join('\n')).toMatch(
+      /field 仅支持 y \/ start \/ end \/ label/,
+    );
+    expect(result.entries).toHaveLength(0);
+  });
+
+  it('@m1 rejects label field with number value', () => {
+    const result = validateBad('label-number.yaml');
+    expect(result.issues.map((i) => i.message).join('\n')).toMatch(
+      /field label 的 value 必须是非空字符串/,
+    );
+    expect(result.entries).toHaveLength(0);
+  });
+
+  it('@m1 rejects start field without note', () => {
+    const result = validateBad('start-no-note.yaml');
+    expect(result.issues.map((i) => i.message).join('\n')).toMatch(
+      /field start 必须写 note 说明异说/,
+    );
+    expect(result.entries).toHaveLength(0);
+  });
+
+  it('@m1 applies all claim fields onto a matching era-year', () => {
     const good = validateFixture('tests/fixtures/good/eras-claims.yaml');
     const result = applyEraClaims(tablesWithYear(762), good.entries);
     expect(result.issues).toEqual([]);
@@ -139,7 +187,28 @@ describe('@m1 era-year claims', () => {
       license: 'PD',
       quote: '合成测试引文',
     });
-    expect([...result.sourceIds]).toEqual(['zizhi-tongjian']);
+    const claims = result.eraYearClaims[0]!.claims;
+    const startClaim = claims.find((c) => c.field === 'start');
+    const endClaim = claims.find((c) => c.field === 'end');
+    const labelClaim = claims.find((c) => c.field === 'label');
+    expect(startClaim).toMatchObject({
+      field: 'start',
+      value: '正月',
+      note: '《通鉴》作正月改元，建构采用《后汉书》三月',
+    });
+    expect(endClaim).toMatchObject({
+      field: 'end',
+      value: '220-12-11（辛未）',
+      note: '《通鉴》作辛未始，建构采用庚午',
+    });
+    expect(labelClaim).toMatchObject({
+      field: 'label',
+      value: '元德八年',
+      note: '《宋史》称1127为元德八年，建构不采用',
+    });
+    const ddbcTimeSource = claims.flatMap((c) => c.sources).find((s) => s.id === 'ddbc-time');
+    expect(ddbcTimeSource?.license).toBe('CC-BY-SA-3.0');
+    expect([...result.sourceIds]).toEqual(['zizhi-tongjian', 'ddbc-time', 'songshi']);
   });
 
   it('@m1 rejects a y claim that disagrees with the built year', () => {

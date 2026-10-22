@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { dateToJdn, jdnToDate } from './calendar';
+import { dateToJdn, formatJdn, jdnToDate } from './calendar';
 import { createEraIndex, type ErasData } from './index';
 import { formatYear, fromAstro, ganzhi, ordinalCn, parseOrdinalCn, toAstro } from './year';
 
@@ -123,5 +123,174 @@ describe('createEraIndex on synthetic data', () => {
     const result = index.parseYearInput('甲元二年');
     expect('candidates' in result ? result.candidates : []).toHaveLength(2);
     expect(index.parseYearInput('未知元年')).toEqual({ error: '无法识别的年份' });
+  });
+});
+
+describe('@m1 era label de-duplication', () => {
+  function mergeData(): ErasData {
+    const firstStart = dateToJdn(200, 1, 1);
+    const firstEnd = dateToJdn(200, 5, 29);
+    const secondStart = dateToJdn(200, 6, 1);
+    const secondEnd = dateToJdn(200, 9, 29);
+    return {
+      version: 1,
+      builtAt: '2000-01-01T00:00:00.000Z',
+      source: { id: 'test', commit: 'test', sha256: 'test' },
+      regimes: [
+        { id: 'regime:merge-jia', name: '甲国', nameTrad: '甲國', ddbcDynastyId: 1 },
+        { id: 'regime:merge-yi', name: '乙国', nameTrad: '乙國', ddbcDynastyId: 2 },
+      ],
+      rulers: [
+        {
+          id: 'ruler:merge-a',
+          regimeId: 'regime:merge-jia',
+          name: 'A',
+          nameTrad: 'A',
+          altNames: [],
+          ddbcEmperorId: 1,
+        },
+        {
+          id: 'ruler:merge-b',
+          regimeId: 'regime:merge-jia',
+          name: 'B',
+          nameTrad: 'B',
+          altNames: [],
+          ddbcEmperorId: 2,
+        },
+      ],
+      eras: [
+        {
+          id: 'era:merge-1',
+          regimeId: 'regime:merge-jia',
+          rulerId: 'ruler:merge-a',
+          kind: 'nianhao',
+          name: '宣和',
+          startJdn: firstStart,
+          endJdn: firstEnd,
+          startYear: 200,
+          startMonth: 2,
+          endYear: 200,
+          endMonth: 5,
+          firstYearNumber: 7,
+          confidence: 'high',
+          sources: [],
+        },
+        {
+          id: 'era:merge-2',
+          regimeId: 'regime:merge-jia',
+          rulerId: 'ruler:merge-b',
+          kind: 'nianhao',
+          name: '宣和',
+          startJdn: secondStart,
+          endJdn: secondEnd,
+          startYear: 200,
+          startMonth: 6,
+          endYear: 200,
+          endMonth: 9,
+          firstYearNumber: 7,
+          confidence: 'high',
+          sources: [],
+        },
+      ],
+      eraNames: {
+        'era:merge-1': { nameTrad: '宣和', altNames: [] },
+        'era:merge-2': { nameTrad: '宣和', altNames: [] },
+      },
+      eraYears: [
+        {
+          y: 200,
+          eraId: 'era:merge-1',
+          ordinal: 7,
+          label: '宣和七年',
+          firstMonth: 2,
+          lastMonth: 5,
+          monthsLabel: '二月–五月',
+          startJdn: firstStart,
+          endJdn: firstEnd,
+          primary: false,
+          displayOrder: 1,
+        },
+        {
+          y: 200,
+          eraId: 'era:merge-2',
+          ordinal: 7,
+          label: '宣和七年',
+          firstMonth: 6,
+          lastMonth: 9,
+          monthsLabel: '六月–九月',
+          startJdn: secondStart,
+          endJdn: secondEnd,
+          primary: true,
+          displayOrder: 1,
+        },
+      ],
+    };
+  }
+
+  it('@m1 merges same-regime entries with the same label', () => {
+    const labels = createEraIndex(mergeData()).getYearLabels(200);
+    expect(labels.entries).toHaveLength(1);
+    expect(labels.entries[0]).toMatchObject({
+      regimeId: 'regime:merge-jia',
+      label: '宣和七年',
+      ruler: 'A、B',
+      months: '二月–九月',
+      startDate: formatJdn(dateToJdn(200, 1, 1)),
+      endDate: formatJdn(dateToJdn(200, 9, 29)),
+      primary: true,
+    });
+  });
+
+  it('@m1 collapses a single-month range instead of repeating it', () => {
+    const data = mergeData();
+    data.eraYears[0]!.monthsLabel = '正月';
+    data.eraYears[1]!.monthsLabel = '正月';
+    const labels = createEraIndex(data).getYearLabels(200);
+    expect(labels.entries).toHaveLength(1);
+    expect(labels.entries[0]?.months).toBe('正月');
+  });
+
+  it('@m1 does not merge the same label across different regimes', () => {
+    const data = mergeData();
+    data.eras[1]!.regimeId = 'regime:merge-yi';
+    const labels = createEraIndex(data).getYearLabels(200);
+    expect(labels.entries).toHaveLength(2);
+  });
+
+  it('@m1 does not merge different labels within one regime', () => {
+    const data = mergeData();
+    data.eras[1]!.name = '靖康';
+    data.eraNames['era:merge-2'] = { nameTrad: '靖康', altNames: [] };
+    data.eraYears[1]!.label = '靖康元年';
+    data.eraYears[1]!.ordinal = 1;
+    const labels = createEraIndex(data).getYearLabels(200);
+    expect(labels.entries).toHaveLength(2);
+    expect(labels.entries.map((entry) => entry.label)).toEqual(['宣和七年', '靖康元年']);
+  });
+
+  it('@m1 keeps months on a single unmerged entry', () => {
+    const data = mergeData();
+    data.eraYears = [data.eraYears[0]!];
+    data.eraYears[0]!.monthsLabel = '正月–十二月';
+    const labels = createEraIndex(data).getYearLabels(200);
+    expect(labels.entries).toHaveLength(1);
+    expect(labels.entries[0]?.months).toBe('正月–十二月');
+  });
+
+  it('@m1 drops months when a merged pair covers 正月–十二月', () => {
+    const data = mergeData();
+    data.eraYears[0]!.monthsLabel = '正月–六月';
+    data.eraYears[1]!.monthsLabel = '七月–十二月';
+    const labels = createEraIndex(data).getYearLabels(200);
+    expect(labels.entries).toHaveLength(1);
+    expect(labels.entries[0]).not.toHaveProperty('months');
+  });
+
+  it('@m1 drops months when one side of a merged pair lacks them', () => {
+    const data = mergeData();
+    delete data.eraYears[1]!.monthsLabel;
+    const labels = createEraIndex(data).getYearLabels(200);
+    expect(labels.entries).toHaveLength(1);
+    expect(labels.entries[0]).not.toHaveProperty('months');
   });
 });

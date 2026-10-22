@@ -22,6 +22,10 @@ export const METHOD = [
 ] as const;
 export type Method = (typeof METHOD)[number];
 
+/** How a claim's value was obtained (ADR 0005). Distinct from geometry METHOD. */
+export const CLAIM_METHOD = ['recorded', 'derived', 'estimated', 'pd-historic-map'] as const;
+export type ClaimMethod = (typeof CLAIM_METHOD)[number];
+
 /** Regime polity label, DATA §4. */
 export const POLITY = [
   'dynasty',

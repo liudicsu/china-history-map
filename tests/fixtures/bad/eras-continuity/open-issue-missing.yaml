@@ -1,0 +1,9 @@
+version: 1
+allow:
+  - id: open-issue-missing-fake
+    category: ddbc-omission-open
+    reason: 合成测试：标题没有登记
+    openIssue: 不存在的标题
+    findings:
+      - { kind: gap, dynasty: 999002, afterMonthId: 60000, beforeMonthId: 60001, days: 10 }
+unchecked: []

@@ -1,0 +1,8 @@
+version: 1
+allow:
+  - id: missing-sources-fake
+    category: no-own-era
+    reason: 合成测试：无从自纪年却无出处
+    findings:
+      - { kind: gap, dynasty: 999001, afterMonthId: 52782, beforeMonthId: 52783, days: 93 }
+unchecked: []
