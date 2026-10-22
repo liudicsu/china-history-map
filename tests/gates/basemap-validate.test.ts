@@ -223,6 +223,7 @@ function islandsFixture(): IslandEntry[] {
     {
       id: 'diaoyu-dao',
       name: '钓鱼岛',
+      province: 'CN-TW',
       geometry: 'baseline-polygon',
       verified: true,
       baselines: { declaration: 'prc-2012-diaoyu-baselines', group: 'diaoyu' },
@@ -230,6 +231,7 @@ function islandsFixture(): IslandEntry[] {
     {
       id: 'chiwei-yu',
       name: '赤尾屿',
+      province: 'CN-TW',
       geometry: 'baseline-polygon',
       verified: true,
       baselines: { declaration: 'prc-2012-diaoyu-baselines', group: 'chiwei' },
@@ -237,6 +239,7 @@ function islandsFixture(): IslandEntry[] {
     {
       id: 'huangyan-dao',
       name: '黄岩岛',
+      province: 'CN-HI',
       geometry: 'baseline-polygon',
       verified: true,
       baselines: { declaration: 'prc-2024-huangyan-baselines', group: 'huangyan' },
@@ -244,6 +247,7 @@ function islandsFixture(): IslandEntry[] {
     {
       id: 'xisha-qundao',
       name: '西沙群岛',
+      province: 'CN-HI',
       geometry: 'baseline-polygon',
       verified: true,
       baselines: { declaration: 'prc-1996-baselines', group: 'xisha' },
@@ -251,6 +255,7 @@ function islandsFixture(): IslandEntry[] {
     {
       id: 'yongxing-dao',
       name: '永兴岛',
+      province: 'CN-HI',
       geometry: 'none',
       feature: 'yongxing-dao',
       verified: false,
@@ -259,6 +264,7 @@ function islandsFixture(): IslandEntry[] {
     {
       id: 'zengmu-ansha',
       name: '曾母暗沙',
+      province: 'CN-HI',
       geometry: 'none',
       feature: 'zengmu-ansha',
       verified: false,
@@ -357,12 +363,21 @@ function baselinesFixture(): BaselinesFile {
 }
 
 function scsIslandFeatures(): Feature[] {
+  const provinceById: Record<string, string> = {
+    'diaoyu-dao': 'CN-TW',
+    'chiwei-yu': 'CN-TW',
+    'huangyan-dao': 'CN-HI',
+    'xisha-qundao': 'CN-HI',
+    'yongxing-dao': 'CN-HI',
+    'zengmu-ansha': 'CN-HI',
+  };
   const polygons = ISLAND_GROUPS.map((island) => {
     const points = groupPoints(island);
     return polygonFeature(
       {
         id: island.id,
         name_zh: island.id,
+        province: provinceById[island.id],
         verified: true,
         declaration: island.declaration,
         group: island.group,
@@ -374,7 +389,13 @@ function scsIslandFeatures(): Feature[] {
   const existenceOnly = ['yongxing-dao', 'zengmu-ansha'].map((id) => ({
     type: 'Feature' as const,
     geometry: null,
-    properties: { id, name_zh: id, verified: false, verifyNote: '未核实：测试用' },
+    properties: {
+      id,
+      name_zh: id,
+      province: provinceById[id],
+      verified: false,
+      verifyNote: '未核实：测试用',
+    },
   }));
   return [...polygons, ...existenceOnly] as Feature[];
 }
@@ -394,6 +415,20 @@ function sidecarFixture(): Record<string, unknown> {
     adm2VariantReason: '测试用理由',
     layers: [...BASEMAP_LAYERS],
     dash10: { method: 'hand-drawn', reviewed: false },
+    gaps: {
+      parts: 1,
+      toNeighbours: { count: 0, areaKm2: 0 },
+      coastalSplit: { count: 0, areaKm2ToChina: 0, areaKm2ToNeighbour: 0 },
+      restored: { count: 0, areaKm2: 0, byProvince: {} },
+      islands: [],
+      dropped: { count: 0, areaM2: 0, maxAreaM2: 0 },
+      holesFilled: {
+        count: 0,
+        areaM2: 0,
+        inland: { count: 0, areaM2: 0, holes: [] },
+        afterRestore: { count: 0, areaM2: 0, holes: [] },
+      },
+    },
   };
 }
 

@@ -42,6 +42,7 @@ function polygonEntry(): Record<string, unknown> {
   return {
     id: 'fixture-polygon',
     name: '测试岛',
+    province: 'CN-TW',
     geometry: 'baseline-polygon',
     baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
     verified: true,
@@ -50,12 +51,26 @@ function polygonEntry(): Record<string, unknown> {
 
 function noneEntry(): Record<string, unknown> {
   return {
-    id: 'fixture-point',
+    id: 'fixture-none',
     name: '测试点',
+    province: 'CN-HI',
     geometry: 'none',
     feature: 'fixture-feature',
     verified: false,
     verifyNote: '未核实：测试用',
+  };
+}
+
+function pointEntry(): Record<string, unknown> {
+  return {
+    id: 'fixture-point',
+    name: '测试代表点',
+    province: 'CN-GD',
+    geometry: 'point',
+    point: [116.824787, 20.695042],
+    pointSource: 'fixture: Natural Earth ne_10m_reefs bbox center',
+    verified: false,
+    verifyNote: '代表点：测试用',
   };
 }
 
@@ -105,6 +120,7 @@ function fixtureBaselines(groups: BaselineGroup[]): BaselinesFile {
 const polygonIsland: IslandEntry = {
   id: 'fixture-polygon',
   name: '测试岛',
+  province: 'CN-TW',
   geometry: 'baseline-polygon',
   verified: true,
   baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
@@ -138,13 +154,15 @@ describe('basemap lib', () => {
       {
         id: 'fixture-polygon',
         name: '测试岛',
+        province: 'CN-TW',
         geometry: 'baseline-polygon',
         verified: true,
         baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
       },
       {
-        id: 'fixture-point',
+        id: 'fixture-none',
         name: '测试点',
+        province: 'CN-HI',
         geometry: 'none',
         verified: false,
         feature: 'fixture-feature',
@@ -264,6 +282,60 @@ describe('basemap lib', () => {
     writeIslandData(root, { islands: [entry] });
 
     expectIslandsError(root, /islands\[0\].*feature/);
+  });
+
+  it('@m1 loadIslands rejects a missing province', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    delete entry.province;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*province/);
+  });
+
+  it('@m1 loadIslands rejects a malformed province', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.province = 'TWN';
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*province/);
+  });
+
+  it('@m1 loadIslands rejects a point entry without pointSource', () => {
+    const root = makeRoot();
+    const entry = pointEntry();
+    delete entry.pointSource;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*pointSource/);
+  });
+
+  it('@m1 loadIslands accepts a valid point entry', () => {
+    const root = makeRoot();
+    writeIslandData(root, { islands: [pointEntry()] });
+
+    expect(loadIslands(root)).toEqual([
+      {
+        id: 'fixture-point',
+        name: '测试代表点',
+        province: 'CN-GD',
+        geometry: 'point',
+        point: [116.824787, 20.695042],
+        pointSource: 'fixture: Natural Earth ne_10m_reefs bbox center',
+        verified: false,
+        verifyNote: '代表点：测试用',
+      },
+    ]);
+  });
+
+  it('@m1 real islands.yaml loads with 7 entries including the dongsha point', () => {
+    const islands = loadIslands();
+    expect(islands).toHaveLength(7);
+    const dongsha = islands.find((entry) => entry.id === 'dongsha-qundao');
+    expect(dongsha?.geometry).toBe('point');
+    expect(dongsha?.province).toBe('CN-GD');
+    expect(dongsha?.point).toEqual([116.824787, 20.695042]);
   });
 
   it.each(['lat', 'lon', 'coordinates'])(

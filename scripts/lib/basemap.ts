@@ -40,15 +40,57 @@ export const CLIP_BBOX: [number, number, number, number] = [60, -15, 150, 60];
 /** Expected number of province features. */
 export const PROVINCE_COUNT = 34;
 
-/** One committed island entry; coordinates come only from baselines.yaml. */
+/**
+ * Approved tolerance for residual land-border gap slivers, in square metres.
+ * Exported for the basemap build and validator so both use the same epsilon.
+ */
+export const GAP_EPSILON_M2 = 1000;
+
+/** Representative points asserted inside the final country/province (contract C3). */
+export const ISLAND_ASSERT_POINTS = [
+  {
+    name: '澎湖马公',
+    lon: 119.58638888888889,
+    lat: 23.565277777777776,
+    province: 'CN-TW',
+    source: 'Wikidata Q701428 (马公市) P625',
+  },
+  {
+    name: '太平岛',
+    lon: 114.36333055555555,
+    lat: 10.3749,
+    province: 'CN-HI',
+    source:
+      'Wikidata Q101096642 (太平岛灯塔) P625, precision 1e-6°; Q701264 own P625 is 106 m off the NE island polygon, so the lighthouse point is used',
+  },
+  {
+    name: '横琴',
+    lon: 113.5101,
+    lat: 22.12,
+    province: 'CN-GD',
+    source: 'Wikidata Q5117990 (横琴岛) P625',
+  },
+  {
+    name: '嵊泗本岛（泗礁山）',
+    lon: 122.45055555556,
+    lat: 30.712222222222,
+    province: 'CN-ZJ',
+    source: 'Wikidata Q429807 (泗礁山) P625; 嵊泗县 Q1334553 属舟山市',
+  },
+] as const;
+
+/** One committed island entry; coordinates come only from baselines.yaml, except point entries. */
 export interface IslandEntry {
   id: string;
   name: string;
+  province: string;
   verified: boolean;
-  geometry: 'baseline-polygon' | 'none';
+  geometry: 'baseline-polygon' | 'none' | 'point';
   baselines?: { declaration: string; group: string };
   feature?: string;
   verifyNote?: string;
+  point?: [number, number];
+  pointSource?: string;
 }
 
 /** One dash-line feature; the tenth segment is hand-drawn and may be unreviewed. */
@@ -99,9 +141,14 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
     if (seen.has(id)) throw islandsError(index, `id 重复：${id}`);
     seen.add(id);
 
+    const province = raw.province;
+    if (!nonEmptyString(province) || !/^CN-[A-Z]{2}$/.test(province)) {
+      throw islandsError(index, 'province 必须为 CN-xx 形式');
+    }
+
     const geometry = raw.geometry;
-    if (geometry !== 'baseline-polygon' && geometry !== 'none') {
-      throw islandsError(index, "geometry 必须为 'baseline-polygon' 或 'none'");
+    if (geometry !== 'baseline-polygon' && geometry !== 'none' && geometry !== 'point') {
+      throw islandsError(index, "geometry 必须为 'baseline-polygon'、'none' 或 'point'");
     }
 
     const verified = raw.verified;
@@ -122,22 +169,49 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
       return {
         id,
         name,
+        province,
         verified,
         geometry,
         baselines: { declaration: baselines.declaration, group: baselines.group },
       };
     }
 
-    if (verified !== false) throw islandsError(index, 'none 条目须 verified: false');
+    if (verified !== false) throw islandsError(index, `${geometry} 条目须 verified: false`);
+    if (!nonEmptyString(raw.verifyNote)) {
+      throw islandsError(index, `${geometry} 条目须有非空 verifyNote`);
+    }
+
+    if (geometry === 'point') {
+      const point = raw.point;
+      if (
+        !Array.isArray(point) ||
+        point.length !== 2 ||
+        !point.every((value) => typeof value === 'number' && Number.isFinite(value))
+      ) {
+        throw islandsError(index, 'point 条目须有有限 [lon, lat] 坐标');
+      }
+      if (!nonEmptyString(raw.pointSource)) {
+        throw islandsError(index, 'point 条目须有非空 pointSource');
+      }
+      return {
+        id,
+        name,
+        province,
+        verified,
+        geometry,
+        verifyNote: raw.verifyNote,
+        point: [point[0] as number, point[1] as number],
+        pointSource: raw.pointSource,
+      };
+    }
+
     if (!nonEmptyString(raw.feature)) {
       throw islandsError(index, 'none 条目须有字符串 feature');
-    }
-    if (!nonEmptyString(raw.verifyNote)) {
-      throw islandsError(index, 'none 条目须有非空 verifyNote');
     }
     return {
       id,
       name,
+      province,
       verified,
       geometry,
       feature: raw.feature,
