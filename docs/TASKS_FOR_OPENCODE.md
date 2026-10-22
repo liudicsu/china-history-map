@@ -3,7 +3,10 @@
 > 依据：[`DESIGN.md`](DESIGN.md)（产品/交互/架构）、[`DATA.md`](DATA.md)（数据/许可/模型）、[`research/`](research/)。
 > 规则：按里程碑顺序执行；每个任务完成后运行 `npm run check`（类型检查 + lint + 单元测试 + 数据校验）；每个里程碑结束时所有“验收”条目必须可由命令或 Playwright 脚本自动验证（标 🤖），少数需人工审阅（标 👁，附截图到 PR）。
 > 分支：每个里程碑一个 PR（`m1-time` 等），合并到 `main` 后由 GitHub Actions 部署 Pages。
-> 不要做：账号系统、1912 年后政区演变、把 `data-private/` 内任何数据写入 `public/`。
+> 不要做：账号系统、1912 年后政区演变、把 `data-private/` 内任何数据写入 `public/`、在 M-C 通过前面向公众推广站点。
+> **开工前置条件**：DESIGN §21 的 Q1（合规路线）、Q8（MVP 纵切片时段）、Q9（许可取舍）已由用户拍板；`schema/` 已冻结（任务 0.6）。
+> **范围策略：先纵切片后横扩**。M1–M5 的数据任务先只在 MVP 时段（建议 907–1279 或 220–589）内做深做透（五个模式 + 1 门课 + 县级沿革 + 3 个关隘 + 1 条路线 + 1 组经济序列），通过 M-C 后再按朝代横向扩展（M7+）。表中“≥ N 个”数量指全量目标；MVP 时取其中落在纵切片时段内的部分。
+> **工作量**：每个里程碑分“工程”与“内容”两部分估算；内容以条目计（县版本数、关隘数、引文数），并写明人工抽检比例（≥ 10%）。
 
 ---
 
@@ -15,7 +18,10 @@
 | 0.3 | GitHub Actions：`check` + `build` + Pages 部署；Lighthouse CI（仅报告） | `.github/workflows/*.yml` |
 | 0.4 | `scripts/validate/licenses.ts`：读取每个 `public/data/<pkg>/SOURCES.json`，检查来源许可与包许可兼容（DATA.md §1 表），检查无 `data-private` 来源 | 门禁 |
 | 0.5 | `LICENSE`（MIT，注明数据另行许可）、`docs/DATA_LICENSES.md`（由 SOURCES.json 生成）、`public/data/ATTRIBUTION.md` | — |
-**验收**：🤖 `npm run check` 通过；🤖 故意在 `public/data/core/SOURCES.json` 加入 `{"id":"chgis-v6","license":"CHGIS-EULA"}` 时 `licenses.ts` 失败；🤖 Pages 部署后首页 200。
+| 0.6 | 冻结 `schema/`：TS 类型、JSON Schema、枚举表、`ids.registry.json`（DATA §0）；`docs/adr/0001-schema.md` | 合同 |
+| 0.7 | 内容门禁脚本：`validate/quotes.ts`（引文逐字匹配公版原典，繁简归一）、`validate/numbers.ts`（数字必有 locator 与 method）、`validate/style-lint.ts`（敏感词/禁用词表，DESIGN §17 C7）、`validate/review.ts`（`review.json` 覆盖率） | 门禁 |
+| 0.8 | 预览部署：`noindex`、“开发预览，非正式出版地图”横幅；PMTiles 不进 git（CI 生成/下载后随 Pages 产物发布）；Playwright 项目含 Chromium + WebKit | — |
+**验收**：🤖 `npm run check` 通过；🤖 构建产物 `index.html` 含 `noindex` 与预览横幅；🤖 故意在 YAML 写入“抵御外族”时 style-lint 失败；🤖 故意写一条原典中不存在的 `quote` 时 quotes.ts 失败；🤖 故意在 `public/data/core/SOURCES.json` 加入 `{"id":"chgis-v6","license":"CHGIS-EULA"}` 时 `licenses.ts` 失败；🤖 Pages 部署后首页 200。
 
 ## M1 时间系统 + 底图 + 政权疆域（约 1 周）
 | # | 任务 |
@@ -24,7 +30,8 @@
 | 1.2 | `data-src/eras/pre-qin.yaml`：前 841–前 221 周王与主要诸侯纪年（据《史记》十二诸侯年表、六国年表，公版）；前 1600–前 841 商、西周王年（夏商周断代工程，`approx: true`） |
 | 1.3 | `src/lib/era/`：`eraLabelsForYear`、`ganzhiOfYear`、`parseYearInput`、`formatYear`（DATA.md §5.2）；`tests/fixtures/era-expect.json` 覆盖 DATA.md §5.3 全部用例 + 每个朝代至少 1 例（≥ 80 例） |
 | 1.4 | 底图：Natural Earth 海岸线/湖泊/河流 + 今省界（自建 PMTiles `base.pmtiles`），宣纸配色（DESIGN §13） |
-| 1.5 | 政权与疆域切片（从 v1 迁移）+ 商、西周、春秋、战国政权与都城/封国点（`data-src/regimes/*.yaml`，置信度字段必填） |
+| 1.5 | 政权（`Regime` 含多维 `labels`，DATA §4）与带 `vf/vt` 的疆域 piece；商、西周、春秋、战国政权与都城/封国点（`data-src/regimes/*.yaml`，置信度、claims 必填处必填）。v1 切片表（git `4f0f363`）只作参考，逐条按 DATA §4 已知错误修正 |
+| 1.5b | `validate/territory.ts`：前 841–1911 逐年（更早每 10 年）断言“出现的政权必存续；存续且有领土的政权必出现或显示缺数据” |
 | 1.6 | `TimelineDock`：朝代色带（非线性刻度，前 1600–前 841 压缩 8%）、并存政权流图、拖柄、播放（关键帧自动停顿）、年份徽章（双纪年 + 并立政权折叠）、年份/年号输入框 |
 | 1.7 | zustand `AppState`（DESIGN §3.2）+ URL 同步（§3.9）；`t` 接受年号字符串 |
 | 1.8 | 「看时期」模式最小版：右侧时期概览（并立政权及其纪年、都城） |
@@ -34,7 +41,9 @@
 - 🤖 E2E：`/?t=955` 徽章含“显德二年”，展开后含“保大十三年”“应历五年”“广政十八年”。
 - 🤖 E2E：`/?t=-1300` 徽章含“约”；`/?t=-841` 不含“约”。
 - 🤖 拖柄 `aria-valuetext` 含公元与年号。
-- 🤖 播放 ×1 时 10 秒内 t 增加 180–220（20 年/秒，含关键帧停顿）。
+- 🤖 播放 ×1（e2e 中关闭关键帧停顿 `?nopause=1`）时 10 秒内 t 增加 180–220。
+- 🤖 `territory.ts` 通过；`/?t=1700` 新疆北部不显示为清、`/?t=1900` 台湾不显示为清（措辞“日本侵占台湾时期”）、`/?t=270` 无蜀汉。
+- 🤖 `/?t=-120` 年号旁有“追记”角标。
 - 👁 截图：-1046、-260、221、955、1582 五个年份疆域。
 
 ## M2 政区单元与「查地方」（约 2 周）—— 核心
@@ -51,7 +60,7 @@
 | 2.9 | 搜索（古今名、繁简、实体类型前缀；结果按名称+时期+今地分组）；今政区树；“锁定地区” |
 | 2.10 | 数据校验：谱系无环；版本区间不重叠于同一 lineage 同一通名；父版本区间覆盖子版本对应区间；每个 unit 有 ≥1 source |
 **验收**（测试地：杭州、南京、开封、扬州、成都、绍兴）：
-- 🤖 `units.test.ts`：`lineage('place:今杭州上城区', level='county')` 名称序列包含按序的 钱唐(-222–13) → 泉亭(14–22) → 钱唐(23–620) → 钱塘(621–1911)；州府序列含 会稽郡、吴郡、杭州、余杭郡、临安府(1129–1277)、杭州路、杭州府。
+- 🤖 `units.test.ts`：`lineage('place:cn-330102', level='county')` 名称序列包含按序的 钱唐(-222–13) → 泉亭(14–22) → 钱唐(23–620) → 钱塘(621–1911)；州府序列含 会稽郡、吴郡、杭州、余杭郡、临安府(1129–1277)、杭州路、杭州府。
 - 🤖 南京：上元县 761 起、江宁县 917 起并存；建业(212)→建邺(282)→建康(313) 序列存在。
 - 🤖 开封：浚仪县 → 祥符县 1009 的 `rename` 事件存在；开封县（-112–446）的治所不在今开封市区（同名异地/治所迁移提示存在）。
 - 🤖 扬州：广陵/江都/江阳 并存期正确；成都：华阳县 1669–1727 缺口被识别为 `merge`/`restore`。
@@ -70,6 +79,7 @@
 | 3.2 | 运河/渠/堰：邗沟、鸿沟、灵渠、郑国渠、都江堰、白渠、通济渠、永济渠、江南河、汴河、济州河、会通河、通惠河、清江浦、中河等（几何：OSM 现存河段 ODbL + 手绘古段） |
 | 3.3 | 专题引擎：YAML → JSON；章节 choreography（camera、show、dim、animate:grow/flow/pulse/morph/march、numbers、charts）；scrollytelling + 播放；“自由探索/回到叙事” |
 | 3.4 | 专题：“大运河两千五百年”“黄河改道与淮河” |
+| 3.4b | 学习层（DESIGN §18）：Lesson/QuizItem schema；五种题型；本地进度/收藏/笔记（IndexedDB）与导入导出；分享图 PNG（含二维码与署名）；第 1 门完整课 + 测验 |
 | 3.5 | 对比模式：卷帘、并排、幽灵、政区差异（`diff.worker`，基于谱系）、差异清单（可导出 CSV）、古今透视镜 |
 **验收**：
 - 🤖 `/?m=story&story=grand-canal&ch=4` 打开后 `t=605`，地图中 `work:tongji-qu` 处于高亮状态。
@@ -78,23 +88,25 @@
 - 🤖 `diff(955,1111, level='county', bbox=开封府)` 结果含 `浚仪县→祥符县 rename`；E2E 打开对比·政区差异后清单计数 > 0 且点击清单项地图飞到对应县。
 - 🤖 卷帘拖柄键盘可操作（←/→ 改变 5%）。
 - 👁 `prefers-reduced-motion` 下专题无飞行动画。
+- 🤖 第 1 门课每章有 ≥ 1 题；`pick-on-map` 题点中目标实体判为正确、偏离 > 判定半径判为错误；刷新后进度保留；导出 JSON 再导入后笔记一致。
+- 🤖 专题所有 `quote` 通过 quotes.ts；所有叙事文本带 `review.status`，未审定显示“AI 辅助撰写 · 未审定”。
 
 ## M4 3D 地形·关隘·长城·军事·路线（约 2–3 周）
 | # | 任务 |
 |---|------|
-| 4.1 | 3D：raster-dem（Mapterhorn 默认 / AWS 备选，可配置）、hillshade、夸张滑杆、自动降级（DESIGN §10）；署名 Copernicus |
+| 4.1 | 3D：raster-dem（Mapterhorn 默认 / AWS 备选 / 自建同源备选，可配置）、hillshade、夸张滑杆、自动降级（DESIGN §10）；署名 Copernicus；境内高程精度处理（DESIGN §17 C4：剖面读数取整 20 m、标“示意”） |
 | 4.2 | `ElevationProfile` 与剖面工具（DEM 采样：terrarium 解码，worker 内取瓦片像素）|
 | 4.3 | 关隘 ≥ 16 个（山海关、居庸关、紫荆关、倒马关、雁门关、娘子关、函谷关、潼关、武关、大散关、剑门关、阳平关、嘉峪关、玉门关、阳关、虎牢关、偏关、宁武关），每个含 cameraPreset、profileLine、whyHere ≥ 2、battles |
 | 4.4 | 长城分期段（OSM ODbL 几何 + 手工分期属性 + research B 来源）：战国各国、秦、汉（含河西、居延烽燧）、北魏/北齐/北周/隋、金界壕、明（九边） |
 | 4.5 | 军事单元（九边重镇、卫所样本、唐藩镇、汉唐都护府）与战役（≥ 60 场，带坐标与年份，≥ 10 场带行军路径） |
-| 4.6 | 路网：断面 汉/唐/宋/元/明/清；`route.worker`（Dijkstra/A* + 坡度代价兜底）；路线表单与结果面板；跨时代比较 |
+| 4.6 | 路网：断面 汉/唐/宋/元/明/清；速度用分朝代程限表（DATA §8，唐据《唐六典》卷三，其他朝代须有出处，无出处不得上线）；结果标“模型估计”；`route.worker`（Dijkstra/A* + 坡度代价兜底）；路线表单与结果面板；跨时代比较 |
 | 4.7 | 专题：“长城”“关中四塞与太行八陉”“蜀道”“安史之乱→藩镇→江淮命脉” |
 **验收**：
 - 🤖 `/?sel=pass:jianmen&p=60&terrain=1` 加载后 `map.getTerrain()` 非空，剖面图最高点与最低点差 ≥ 300 m。
 - 🤖 模拟低端设备（`hardwareConcurrency=2`）时 3D 按钮禁用且显示晕渲。
 - 🤖 `route('开封','杭州',1100,'official')` 返回分段含 `canal` 且总天数区间下限 ∈ [10, 30]；`route(...,1300)` 与 1100 路径不同。
 - 🤖 路线计算 p95 ≤ 300 ms（20 组随机起终点）。
-- 🤖 选中任一长城段 → 面板含 builder、builtFrom、against、remains 字段（无数据显示“未知”）。
+- 🤖 选中任一长城段 → 面板含 builder、builtFrom、context（对峙政权）、remains 字段（无数据显示“未知”）。
 - 👁 剑门关、潼关、居庸关 3D 截图。
 
 ## M5 经济、物价、环境与图表坞（约 2 周）
@@ -126,3 +138,19 @@
 - 🤖 首屏 JS ≤ 400 KB gzip（`vite build` 报告）。
 - 🤖 断网刷新后应用壳与年号可用、3D 自动降级。
 - 🤖 S1–S10 深链接全部可打开且无 console error。
+- 🤖 课堂演示模式 `?present=1`：PageDown 翻章；字号 ≥ 20px。
+- 🤖 每个地图视图都有表格替代视图入口。
+
+## M-C 合规与正式发布门禁（任何面向公众的发布之前；路线取决于 DESIGN §21 Q1/Q2）
+| # | 任务 |
+|---|------|
+| C.1 | 现代底图合规：默认不画国界；中国全图范围带南海诸岛附图、钓鱼岛/赤尾屿可见；maxBounds 南界 ≤ 3.5°N；移除第三方现状标注 |
+| C.2 | 敏感区域（台湾、南海、新疆、西藏、东北）历史疆界审校清单逐切片签核；STYLE_GUIDE 定稿 |
+| C.3 | 按 Q1 选定路线：送审材料准备（与有资质单位合作）/ 境外站点限定 / 仅私有演示；页脚审图号位与 2 年到期提醒 |
+| C.4 | 托管：自有域名；按 Q2 境内备案 + 国内 CDN/OSS 或 DNS 分线路；所有运行时资源同源；R2/OSS 配置 CORS + Range |
+| C.5 | 静态摘要页 + sitemap + OG 图（SEO 与微信分享） |
+| C.6 | 史实抽检：每里程碑随机抽 ≥ 10% 条目人工核对 |
+**验收**：🤖 C.1 CI 断言全部通过；👁 C.2 清单 100% 签核；👁 国内三网拨测首页与首屏数据成功率 ≥ 95%；👁 史实抽检通过率 ≥ 95%；🤖 style-lint 0 命中；👁 微信内置浏览器、iOS Safari、一款国产浏览器真机走通 S1。
+
+## M7+ 横向扩展
+按朝代逐段扩展纵切片之外的数据（每段重复 M2–M5 的数据任务与内容审校），并落地 DESIGN §20 扩展维度（制度时间带、对外关系连线、海防海禁、人口迁徙、晚清条约口岸与割地）。每扩一段都须重新通过 M-C 的 C.2 与 C.6。
