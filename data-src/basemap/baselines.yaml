@@ -19,6 +19,7 @@ declarations:
       url: https://www.un.org/Depts/los/LEGISLATIONANDTREATIES/PDFFILES/CHN_1996_Declaration.pdf
       sha256: ed314b8586b8f5d4d6a62901d4c542ce9ef88aacc6d38a9211ab86a6536f545c
       text: data-src/basemap/declarations/prc-1996-baselines.un.txt
+      pdf: data-src/basemap/declarations/prc-1996-baselines.un.pdf
       method: "pdftotext -layout 提取文字层"
       result: 77/77 点度分一致
     groups:
@@ -667,6 +668,7 @@ declarations:
       sha256: e0425793e60804ba10f414577b4fd768e60ff70bc324d0702dbbb651da88d330
       deposit: "M.Z.N.89.2012.LOS（2012-09-21）"
       text: data-src/basemap/declarations/prc-2012-diaoyu-baselines.un.txt
+      pdf: data-src/basemap/declarations/prc-2012-diaoyu-baselines.un.pdf
       method: "交存件为扫描 PDF（无文字层），text 为人工目视转录"
       result: 17/17 点度分一致
     groups:
@@ -813,6 +815,7 @@ declarations:
       sha256: 766554d74f0210512c470a16934cca373f5fc56dc50d4144cb271d3adfc0bcdf
       deposit: "M.Z.N.165.2024.LOS（2024-12-04）"
       text: data-src/basemap/declarations/prc-2024-huangyan-baselines.un.txt
+      pdf: data-src/basemap/declarations/prc-2024-huangyan-baselines.un.pdf
       method: "交存件为扫描 PDF（无文字层），text 为人工目视转录"
       result: 15/15 点度分一致
     groups:

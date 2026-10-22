@@ -472,4 +472,34 @@ describe('licenses gate', () => {
       hasError(checkBuildImports(fixture('good/build-imports/dynamic-pkg-allow'))),
     ).toBe(false);
   });
+
+  it('@m0 folds concatenated public/data/eras paths', () => {
+    const issues = checkBuildImports(fixture('bad/build-imports/concat-eras'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('eras'))).toBe(true);
+  });
+
+  it('@m0 folds array join paths into public/data/osm', () => {
+    const issues = checkBuildImports(fixture('bad/build-imports/array-join-osm'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('osm'))).toBe(true);
+  });
+
+  it('@m0 folds a const base concatenated with osm', () => {
+    const issues = checkBuildImports(fixture('bad/build-imports/const-concat-osm'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('osm'))).toBe(true);
+  });
+
+  it('@m0 treats a const base concatenated with an unknown package as dynamic', () => {
+    const issues = checkBuildImports(fixture('bad/build-imports/const-concat-dynamic'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('dynamic'))).toBe(true);
+  });
+
+  it('@m0 accepts a const base concatenated with core', () => {
+    expect(hasError(checkBuildImports(fixture('good/build-imports/concat-core')))).toBe(
+      false,
+    );
+  });
 });

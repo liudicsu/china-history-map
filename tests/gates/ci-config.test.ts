@@ -554,3 +554,50 @@ describe('ci-config gate', () => {
   });
 });
 
+
+describe('declaration archive is excluded from every lint/format/scan', () => {
+  const archive = 'data-src/basemap/declarations';
+  const archived = readdirSync(join(repo, archive)).map((name) => join(repo, archive, name));
+
+  it('@m0 the archive holds the pinned HTML snapshots and UN PDFs', () => {
+    expect(archived.some((file) => file.endsWith('.html'))).toBe(true);
+    expect(archived.some((file) => file.endsWith('.un.pdf'))).toBe(true);
+  });
+
+  it('@m0 prettier ignores the archive', async () => {
+    const prettier = await import('prettier');
+    for (const file of archived) {
+      const info = await prettier.getFileInfo(file, {
+        ignorePath: [join(repo, '.prettierignore')],
+      });
+      expect(info.ignored, file).toBe(true);
+    }
+  });
+
+  it('@m0 eslint ignores the archive', async () => {
+    const { ESLint } = await import('eslint');
+    const eslint = new ESLint({ cwd: repo });
+    for (const file of archived) {
+      expect(await eslint.isPathIgnored(file), file).toBe(true);
+    }
+    // A lintable extension inside the archive must be ignored by an explicit entry,
+    // not merely because no config matches .html/.pdf/.txt.
+    expect(await eslint.isPathIgnored(join(repo, archive, 'probe.js'))).toBe(true);
+    expect(await eslint.isPathIgnored(join(repo, 'data-src/basemap/probe.js'))).toBe(false);
+  });
+
+  it('@m0 style-lint and content scanners never list archive files', async () => {
+    const { styleLintFilePaths } = await import('../../scripts/validate/style-lint');
+    const { contentFilePaths, isDeclarationArchivePath } = await import('../../scripts/lib/io');
+    const scanned = [...styleLintFilePaths(repo), ...contentFilePaths(repo)];
+    expect(scanned.length).toBeGreaterThan(0);
+    expect(scanned.filter((file) => isDeclarationArchivePath(file, repo))).toEqual([]);
+    expect(scanned.filter((file) => file.includes(`${archive}/`))).toEqual([]);
+    for (const file of archived) expect(isDeclarationArchivePath(file, repo), file).toBe(true);
+  });
+
+  it('@m0 git stores the archive byte-for-byte (no EOL normalization)', () => {
+    const attributes = readFileSync(join(repo, '.gitattributes'), 'utf8');
+    expect(attributes).toMatch(/^data-src\/basemap\/declarations\/\*\* -text$/m);
+  });
+});

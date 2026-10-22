@@ -25,6 +25,151 @@ export interface BibliographyLoadResult extends IdLoadResult {
   entries: BibliographyEntry[];
 }
 
+export const PUBLISHER_HOSTS = [
+  'cambridge.org',
+  'hup.harvard.edu',
+  'asiacenter.harvard.edu',
+  'yalebooks.yale.edu',
+  'zhbc.com.cn',
+  'fudanpress.com',
+  'fudanpress.com.cn',
+  'sinomaps.com',
+  'press.princeton.edu',
+  'global.oup.com',
+  'brill.com',
+  'sscp.cssn.cn',
+  'ssap.com.cn',
+] as const;
+
+/**
+ * National / state library catalogues and union catalogues. A catalogue
+ * record (title, edition, publisher, year) is accepted like a publisher page.
+ */
+export const LIBRARY_CATALOGUE_HOSTS = [
+  'nlc.cn',
+  'sl.nsw.gov.au',
+  'nla.gov.au',
+  'loc.gov',
+  'worldcat.org',
+  'bl.uk',
+  'ndl.go.jp',
+  'ncl.edu.tw',
+] as const;
+
+/** Academic domains whose catalogue/OPAC hosts count as university OPACs. */
+const ACADEMIC_SUFFIXES = [
+  'edu',
+  'edu.cn',
+  'edu.hk',
+  'edu.tw',
+  'edu.au',
+  'ac.uk',
+  'ac.jp',
+  'ac.kr',
+] as const;
+
+/** Host labels that identify a library catalogue (OPAC) on an academic domain. */
+const OPAC_LABELS = new Set([
+  'catalog',
+  'catalogue',
+  'opac',
+  'library',
+  'lib',
+  'searchworks',
+  'hollis',
+]);
+
+/** University OPAC: an academic domain host with a catalogue/library label, e.g. catalog.princeton.edu. */
+export function isUniversityOpacHost(host: string): boolean {
+  const suffix = ACADEMIC_SUFFIXES.find((s) => host.endsWith(`.${s}`));
+  if (!suffix) return false;
+  const labels = host.slice(0, -(suffix.length + 1)).split('.');
+  // the last label is the institution itself (princeton, cornell, fudan, ...)
+  return labels.slice(0, -1).some((label) => OPAC_LABELS.has(label));
+}
+
+const WEAK_HOSTS = [
+  'douban.com',
+  'wikipedia.org',
+  'baike.baidu.com',
+  'baike.sogou.com',
+  'baike.so.com',
+  'baike.com',
+  'zhihu.com',
+  'jd.com',
+  'dangdang.com',
+  'kongfz.com',
+] as const;
+
+function hostOf(url: string): string | null {
+  try {
+    const withProtocol = /^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : `https://${url}`;
+    const host = new URL(withProtocol).hostname.toLowerCase().replace(/\.$/, '');
+    return host || null;
+  } catch {
+    return null;
+  }
+}
+
+function matchesHost(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
+/**
+ * Classify the strength of a bibliography `verifiedBy` URL.
+ *
+ * strong: a known publisher host, or a library catalogue record — national /
+ * state libraries (NLC, State Library of NSW, NLA, Library of Congress, ...),
+ * WorldCat, or a university OPAC (catalogue host on an academic domain).
+ * weak: encyclopaedias, wikis and bookshops. Anything else is unknown.
+ */
+export function classifyVerifiedBy(url: string): 'strong' | 'weak' | 'unknown' {
+  const host = hostOf(url);
+  if (!host) return 'unknown';
+
+  if (LIBRARY_CATALOGUE_HOSTS.some((domain) => matchesHost(host, domain))) return 'strong';
+  if (isUniversityOpacHost(host)) return 'strong';
+  if (PUBLISHER_HOSTS.some((domain) => matchesHost(host, domain))) return 'strong';
+
+  if (host.includes('amazon.')) return 'weak';
+  if (WEAK_HOSTS.some((domain) => matchesHost(host, domain))) return 'weak';
+
+  return 'unknown';
+}
+
+/**
+ * Warn (never error) about bibliography entries whose verification URL is a
+ * weak or unknown source.
+ */
+export function checkVerifiedBySources(entries: Iterable<BibliographyEntry>): Issue[] {
+  const issues: Issue[] = [];
+  let index = 0;
+
+  for (const entry of entries) {
+    const currentIndex = index;
+    index += 1;
+
+    const verifiedBy = entry.verifiedBy;
+    if (typeof verifiedBy !== 'string' || verifiedBy.trim().length === 0) continue;
+
+    const strength = classifyVerifiedBy(verifiedBy);
+    if (strength === 'strong') continue;
+
+    const host = hostOf(verifiedBy) ?? verifiedBy;
+    issues.push({
+      level: 'warn',
+      file: 'data-src/bibliography.yaml',
+      path: `$[${currentIndex}].verifiedBy`,
+      message:
+        strength === 'weak'
+          ? `书目 ${entry.id} 的 verifiedBy 为弱来源（${host}）；须改用出版社页面、CIP 数据或图书馆书目记录（国家/州立图书馆、WorldCat、大学 OPAC）`
+          : `书目 ${entry.id} 的 verifiedBy（${host}）不是出版社页面、CIP 数据或图书馆书目记录（国家/州立图书馆、WorldCat、大学 OPAC）`,
+    });
+  }
+
+  return issues;
+}
+
 export function loadBibliographyEntriesWithIssues(
   filePath: string = join(ROOT_DIR, 'data-src', 'bibliography.yaml'),
 ): BibliographyLoadResult {
@@ -230,6 +375,7 @@ export function main(): void {
   const { documents, issues } = contentDocumentsWithIssues();
   if (bibliography.issue) issues.push(bibliography.issue);
   if (datasets.issue) issues.push(datasets.issue);
+  issues.push(...checkVerifiedBySources(bibliography.entries));
   issues.push(
     ...documents.flatMap((document) => checkRefs(document.data, document.file, knownIds)),
   );

@@ -42,6 +42,8 @@ export interface BaselineDeclaration {
     url: string;
     sha256: string;
     text?: string;
+    /** Committed copy of the deposited PDF; its sha256 must equal `sha256`. */
+    pdf?: string;
     method?: string;
     result?: string;
     deposit?: string;
@@ -449,6 +451,24 @@ export function checkDeclarationTexts(
     }
     if (typeof crossCheck.sha256 !== 'string' || !HEX64.test(crossCheck.sha256)) {
       err(`${at}.crossCheck.sha256`, '须记录交存文本 sha256（64 位十六进制）');
+    }
+    if (!crossCheck.pdf) {
+      err(
+        `${at}.crossCheck.pdf`,
+        '非 pending 声明须提交交存 PDF 原件（fixture），其 sha256 须等于 crossCheck.sha256',
+      );
+    } else {
+      try {
+        const sha = createHash('sha256').update(readFile(crossCheck.pdf)).digest('hex');
+        if (sha !== crossCheck.sha256) {
+          err(
+            `${at}.crossCheck.pdf`,
+            `交存 PDF sha256 ${sha} 与记录值 ${crossCheck.sha256} 不一致`,
+          );
+        }
+      } catch {
+        err(`${at}.crossCheck.pdf`, `交存 PDF 不存在或无法读取：${crossCheck.pdf}`);
+      }
     }
     if (!crossCheck.text) {
       err(`${at}.crossCheck.text`, '非 pending 声明须提供交存文本（1996、2012、2024 均有）');

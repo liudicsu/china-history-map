@@ -134,7 +134,8 @@
   edition: 修订版
   kind: secondary
   group: 乙
-  verifiedBy: https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9B%BD%E8%A1%8C%E6%94%BF%E5%8C%BA%E5%88%92%E9%80%9A%E5%8F%B2
+  # Princeton 馆藏书目（套书记录）：第2版，复旦大学出版社 2017年9月，分卷目次与各卷 ISBN 均列出
+  verifiedBy: https://catalog.princeton.edu/catalog/99115056813506421
 - id: zhou-xingzheng-song-xixia
   title: 中国行政区划通史·宋西夏卷
   author: 李昌宪
@@ -143,7 +144,8 @@
   edition: 修订版
   kind: secondary
   group: 乙
-  verifiedBy: https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9B%BD%E8%A1%8C%E6%94%BF%E5%8C%BA%E5%88%92%E9%80%9A%E5%8F%B2
+  # Princeton 馆藏书目（套书记录）：第2版，复旦大学出版社 2017年9月，分卷目次与各卷 ISBN 均列出
+  verifiedBy: https://catalog.princeton.edu/catalog/99115056813506421
 - id: zhou-xingzheng-liao-jin
   title: 中国行政区划通史·辽金卷
   author: 余蔚
@@ -152,7 +154,8 @@
   edition: 修订版
   kind: secondary
   group: 乙
-  verifiedBy: https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9B%BD%E8%A1%8C%E6%94%BF%E5%8C%BA%E5%88%92%E9%80%9A%E5%8F%B2
+  # Princeton 馆藏书目（套书记录）：第2版，复旦大学出版社 2017年9月，分卷目次与各卷 ISBN 均列出
+  verifiedBy: https://catalog.princeton.edu/catalog/99115056813506421
 - id: zhou-xingzheng-yuan
   title: 中国行政区划通史·元代卷
   author: 李治安、薛磊
@@ -161,7 +164,8 @@
   edition: 修订版
   kind: secondary
   group: 乙
-  verifiedBy: https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9B%BD%E8%A1%8C%E6%94%BF%E5%8C%BA%E5%88%92%E9%80%9A%E5%8F%B2
+  # Princeton 馆藏书目（套书记录）：第2版，复旦大学出版社 2017年9月，分卷目次与各卷 ISBN 均列出
+  verifiedBy: https://catalog.princeton.edu/catalog/99115056813506421
 - id: wu-songdi-renkou-3
   title: 中国人口史·第三卷 辽宋金元时期
   author: 吴松弟
@@ -252,7 +256,7 @@
   edition: 点校本二十四史修订本
   kind: primary
   group: 丙
-  verifiedBy: https://book.douban.com/series/20606
+  verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=15223
 - id: xin-wudaishi-1974
   title: 新五代史
   author: 欧阳修
@@ -271,7 +275,7 @@
   edition: 点校本二十四史修订本
   kind: primary
   group: 丙
-  verifiedBy: https://book.douban.com/series/20606
+  verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=15222
 - id: songshi
   title: 宋史
   author: 脱脱等
@@ -300,7 +304,7 @@
   edition: 点校本二十四史修订本
   kind: primary
   group: 丙
-  verifiedBy: https://book.douban.com/series/20606
+  verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=402885965450810c01545c1de3a201fd
 - id: jinshi-1975
   title: 金史
   author: 脱脱等
@@ -309,16 +313,18 @@
   edition: 点校本
   kind: primary
   group: 丙
-  verifiedBy: https://zh.wikipedia.org/wiki/%E9%87%91%E5%8F%B2
-- id: jinshi-2019
+  # Cornell 馆藏书目：金史 135卷，中華書局 1975，第1版
+  verifiedBy: https://catalog.library.cornell.edu/catalog/2970560
+- id: jinshi-2020
   title: 金史
   author: 脱脱等
   publisher: 中华书局
-  year: 2019
+  year: 2020
   edition: 点校本二十四史修订本
+  isbn: "9787101142181"
   kind: primary
   group: 丙
-  verifiedBy: https://book.douban.com/series/20606?page=2
+  verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=402885966e259cb1017134b40b1316c6
 - id: yuanshi
   title: 元史
   author: 宋濂等

@@ -92,7 +92,7 @@ describe('review coverage gate', () => {
     );
 
     expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
-    expect(`${result.stdout}${result.stderr}`).toContain('0/0 (100%)');
+    expect(`${result.stdout}${result.stderr}`).toContain('0/0 (100.00%)');
 
     const report = JSON.parse(
       readFileSync(join(root, 'reports', 'review-coverage.json'), 'utf8'),

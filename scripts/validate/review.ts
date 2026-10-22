@@ -21,130 +21,25 @@
  * `public/data/<pkg>/`, because those directories are license packages and a
  * stray data file breaks the licenses gate.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from '../lib/cli';
-import {
-  ROOT_DIR,
-  collectContentEntitiesWithIssues,
-  isRecord,
-  parseDataFileResult,
-  walkFiles,
-} from '../lib/io';
+import { ROOT_DIR, collectContentEntitiesWithIssues } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
+import {
+  buildReviewReport,
+  buildReviewReportForRoot,
+  formatCoverage,
+  loadReviews,
+  reviewCoverage,
+} from '../lib/review-coverage';
 
-export type ReviewVerdict = 'pass' | 'doubt' | 'fail';
-
-export interface ReviewCoverageReport {
-  generatedBy: string;
-  entities: number;
-  reviewed: number;
-  pass: number;
-  doubt: number;
-  fail: number;
-  coverage: number;
-}
-
-interface VerdictRecord {
-  entityId: string;
-  verdict: ReviewVerdict;
-}
-
-function isVerdict(value: unknown): value is ReviewVerdict {
-  return value === 'pass' || value === 'doubt' || value === 'fail';
-}
-
-interface ReviewFileResult {
-  records: VerdictRecord[];
-  issue?: Issue;
-}
-
-function readReviewFile(filePath: string, rootDir: string): ReviewFileResult {
-  const result = parseDataFileResult(filePath, rootDir);
-  if (result.issue) return { records: [], issue: result.issue };
-
-  const parsed = result.data;
-  const entries = Array.isArray(parsed) ? parsed : [parsed];
-  return {
-    records: entries.flatMap((entry) => {
-      if (!isRecord(entry)) return [];
-      if (typeof entry.entityId !== 'string' || !isVerdict(entry.verdict)) return [];
-      return [{ entityId: entry.entityId, verdict: entry.verdict }];
-    }),
-  };
-}
-
-function loadReviews(rootDir: string = ROOT_DIR): { records: VerdictRecord[]; issues: Issue[] } {
-  const reviewDir = join(rootDir, 'review');
-  if (!existsSync(reviewDir)) return { records: [], issues: [] };
-
-  const records: VerdictRecord[] = [];
-  const issues: Issue[] = [];
-  for (const filePath of walkFiles(reviewDir).filter((filePath) =>
-    filePath.toLowerCase().endsWith('.json'),
-  )) {
-    const result = readReviewFile(filePath, rootDir);
-    records.push(...result.records);
-    if (result.issue) issues.push(result.issue);
-  }
-  return { records, issues };
-}
-
-export function reviewCoverage(
-  report: Pick<ReviewCoverageReport, 'entities' | 'reviewed'>,
-): number {
-  return report.entities === 0 ? 1 : report.reviewed / report.entities;
-}
-
-export function buildReviewReport(
-  entityIds: Iterable<string>,
-  records: VerdictRecord[],
-): ReviewCoverageReport {
-  const published = new Set(entityIds);
-  const verdictByEntity = new Map<string, ReviewVerdict>();
-
-  for (const record of records) {
-    if (!published.has(record.entityId)) continue;
-    verdictByEntity.set(record.entityId, record.verdict);
-  }
-
-  let pass = 0;
-  let doubt = 0;
-  let fail = 0;
-  for (const verdict of verdictByEntity.values()) {
-    if (verdict === 'pass') pass += 1;
-    else if (verdict === 'doubt') doubt += 1;
-    else fail += 1;
-  }
-
-  const entities = published.size;
-  const reviewed = verdictByEntity.size;
-  const coverage = Math.round(reviewCoverage({ entities, reviewed }) * 10000) / 100;
-
-  return {
-    generatedBy: 'scripts/validate/review.ts',
-    entities,
-    reviewed,
-    pass,
-    doubt,
-    fail,
-    coverage,
-  };
-}
-
-/**
- * Builds the same deterministic report that `main` writes, for the release
- * build plugin. `rootDir` is explicit so importing this module from
- * vite.config.ts cannot accidentally use the config file's directory.
- */
-export function buildReviewReportForRoot(rootDir: string = ROOT_DIR): ReviewCoverageReport {
-  const { entities } = collectContentEntitiesWithIssues(rootDir);
-  const reviews = loadReviews(rootDir);
-  return buildReviewReport(
-    entities.map(({ entity }) => entity.id as string),
-    reviews.records,
-  );
-}
+export type {
+  ReviewCoverageReport,
+  ReviewVerdict,
+  VerdictRecord,
+} from '../lib/review-coverage';
+export { buildReviewReportForRoot, reviewCoverage };
 
 interface ReviewArgs {
   minCoverage?: number;
@@ -256,21 +151,21 @@ export function main(): void {
     );
   }
 
+  const coverage = reviewCoverage(report);
   console.log(
-    `review coverage: ${report.reviewed}/${report.entities} (${report.coverage}%) ` +
+    `review coverage: ${report.reviewed}/${report.entities} (${formatCoverage(coverage)}) ` +
       `[pass=${report.pass}, doubt=${report.doubt}, fail=${report.fail}]`,
   );
 
   reportIssues('review', issues);
 
-  const coverage = reviewCoverage(report);
   const belowCoverage =
     args.minCoverage !== undefined && coverage < args.minCoverage;
   const tooManyFailures = args.maxFail !== undefined && report.fail > args.maxFail;
 
-  if (belowCoverage) {
+  if (belowCoverage && args.minCoverage !== undefined) {
     console.log(
-      `review: coverage ${report.coverage}% is below --min-coverage ${args.minCoverage}`,
+      `review: coverage ${formatCoverage(coverage)} is below --min-coverage ${formatCoverage(args.minCoverage)}`,
     );
   }
   if (tooManyFailures) {
