@@ -221,6 +221,48 @@ function neighbourCell(row: GapReportRow): string {
   return `${row.nearestNeighbour.adm0_a3} ${row.nearestNeighbour.name_zh}（${row.nearestNeighbour.distanceKm.toFixed(1)}）`;
 }
 
+export interface RestoredIslandRow {
+  rank: number;
+  areaKm2: number;
+  centroid: [number, number];
+  province: string;
+  method: string;
+}
+
+/** Whole-island restored pieces (kind 'island'), largest first. */
+export function restoredIslandReport(restored: FeatureCollection, top = 40): RestoredIslandRow[] {
+  return [...restored.features]
+    .filter((feature) => featureString(feature, 'kind') === 'island')
+    .sort((a, b) => featureAreaKm2(b) - featureAreaKm2(a))
+    .slice(0, top)
+    .map((feature, index) => {
+      const center = centroid(feature).geometry.coordinates;
+      return {
+        rank: index + 1,
+        areaKm2: round(featureAreaKm2(feature), 3),
+        centroid: [round(center[0], 4), round(center[1], 4)] as [number, number],
+        province: featureString(feature, 'province'),
+        method: featureString(feature, 'method'),
+      };
+    });
+}
+
+export function formatIslandReport(rows: RestoredIslandRow[]): string {
+  const lines = [
+    `恢复整岛碎片 ${rows.length} 个（面积降序）：`,
+    '',
+    '| # | 面积 km² | 质心 (lon, lat) | 省份 | 方法 |',
+    '| --- | --- | --- | --- | --- |',
+  ];
+  for (const row of rows) {
+    lines.push(
+      `| ${row.rank} | ${row.areaKm2.toFixed(3)} | ${row.centroid[0]}, ${row.centroid[1]} | ` +
+        `${row.province} | ${row.method} |`,
+    );
+  }
+  return lines.join('\n');
+}
+
 export function formatGapReport(
   rows: GapReportRow[],
   totals: { count: number; areaKm2: number },
@@ -250,7 +292,13 @@ function readCollection(path: string): FeatureCollection {
 }
 
 function main(): void {
-  const files = [GAPS_DROPPED_FILE_NAME, 'province.geojson', 'neighbor.geojson', 'coast.geojson'];
+  const files = [
+    GAPS_DROPPED_FILE_NAME,
+    'gaps-restored.geojson',
+    'province.geojson',
+    'neighbor.geojson',
+    'coast.geojson',
+  ];
   const collections: FeatureCollection[] = [];
 
   for (const file of files) {
@@ -265,7 +313,7 @@ function main(): void {
     collections.push(readCollection(path));
   }
 
-  const [dropped, provinces, neighbours, coast] = collections;
+  const [dropped, restored, provinces, neighbours, coast] = collections;
   const totals = dropped.features.reduce(
     (sum, feature) => ({
       count: sum.count + 1,
@@ -281,6 +329,8 @@ function main(): void {
   );
 
   console.log(formatGapReport(droppedGapReport(dropped, provinces, neighbours, coast), totals));
+  console.log('');
+  console.log(formatIslandReport(restoredIslandReport(restored)));
 }
 
 if (isMain(import.meta.url)) main();

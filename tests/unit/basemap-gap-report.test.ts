@@ -3,6 +3,8 @@ import type { Feature, FeatureCollection, Polygon } from 'geojson';
 import {
   droppedGapReport,
   formatGapReport,
+  formatIslandReport,
+  restoredIslandReport,
   type GapReportRow,
 } from '../../scripts/build/basemap-gap-report';
 
@@ -140,6 +142,42 @@ describe('droppedGapReport', () => {
     );
 
     expect(rows[0].nearestNeighbour?.adm0_a3).toBe('VNM');
+  });
+});
+
+describe('restoredIslandReport', () => {
+  it('keeps only whole-island pieces, largest first, and formats them', () => {
+    const restored = collection([
+      {
+        type: 'Feature',
+        properties: { area_km2: 12.3, province: 'CN-HI', method: 'ne-admin1', kind: 'island' },
+        geometry: square(100, 20, 1),
+      },
+      {
+        type: 'Feature',
+        properties: { area_km2: 200, province: 'CN-GD', method: 'adm2-touch', kind: 'touching' },
+        geometry: square(0, 0, 1),
+      },
+      {
+        type: 'Feature',
+        properties: {
+          area_km2: 45.6,
+          province: 'CN-TW',
+          method: 'baseline-island',
+          kind: 'island',
+        },
+        geometry: square(110, 20, 1),
+      },
+    ]);
+
+    const rows = restoredIslandReport(restored);
+    expect(rows.map((row) => row.province)).toEqual(['CN-TW', 'CN-HI']);
+    expect(rows[0].areaKm2).toBe(45.6);
+
+    const markdown = formatIslandReport(rows);
+    expect(markdown).toContain('| # | 面积 km² | 质心 (lon, lat) | 省份 | 方法 |');
+    expect(markdown).toContain('CN-TW');
+    expect(markdown).toContain('baseline-island');
   });
 });
 

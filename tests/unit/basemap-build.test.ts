@@ -2,15 +2,22 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { LineString } from 'geojson';
+import type { LineString, Polygon } from 'geojson';
+import { area } from '@turf/turf';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assignProvince,
   assignOrphanProvince,
   borderFeatures,
+  countInteriorRings,
+  gapDropDecision,
+  interiorHoleFeatures,
+  islandAdmin1Province,
   runBasemapBuild,
+  splitGapPartBySites,
+  type BoxGeometry,
 } from '../../scripts/build/basemap';
-import { DASH10_FILE } from '../../scripts/lib/basemap';
+import { DASH10_FILE, GAP_EPSILON_M2 } from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
 
 const DASH10_MESSAGE = 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）';
@@ -40,6 +47,22 @@ describe('basemap province assignment', () => {
       name_zh: '澳门特别行政区',
     });
     expect(assignProvince('IND', null, null)).toBeNull();
+  });
+
+  it('maps whole-island NE admin_1 units, rejecting non-China ones', () => {
+    expect(islandAdmin1Province('PGA', '-99-X08~', '南沙群岛')).toEqual({
+      code: 'CN-HI',
+      name_zh: '海南省',
+    });
+    expect(islandAdmin1Province('PGA', '-99-X09~', '南沙群岛')).toEqual({
+      code: 'CN-HI',
+      name_zh: '海南省',
+    });
+    expect(islandAdmin1Province('TWN', 'TW-PEN', '澎湖县')).toEqual({
+      code: 'CN-TW',
+      name_zh: '台湾省',
+    });
+    expect(islandAdmin1Province('JPN', 'JP-47', '沖縄県')).toBeNull();
   });
 
   it('assigns an orphan to the assigned unit with the largest overlap', () => {
@@ -277,5 +300,86 @@ describe('basemap borderFeatures', () => {
     }
     expect(covered.has(edgeKey([2, 0], [2, 2]))).toBe(true);
     expect(covered.has(edgeKey([12, 10], [12, 12]))).toBe(true);
+  });
+});
+
+describe('basemap gap split helpers', () => {
+  const square = (x0: number, y0: number, size: number): Polygon => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [x0, y0],
+        [x0 + size, y0],
+        [x0 + size, y0 + size],
+        [x0, y0 + size],
+        [x0, y0],
+      ],
+    ],
+  });
+  const featureOf = (geometry: BoxGeometry) => ({
+    type: 'Feature' as const,
+    properties: {},
+    geometry,
+  });
+
+  it('splits a square part between two label groups and keeps the full area', async () => {
+    const part = featureOf(square(0, 0, 1));
+    const pieces = await splitGapPartBySites(part, [
+      {
+        label: 'A',
+        positions: [
+          [0.2, 0],
+          [0.2, 0.5],
+          [0.2, 1],
+        ],
+      },
+      {
+        label: 'B',
+        positions: [
+          [0.8, 0],
+          [0.8, 0.5],
+          [0.8, 1],
+        ],
+      },
+    ]);
+    expect(new Set(pieces.map((piece) => piece.label))).toEqual(new Set(['A', 'B']));
+    const pieceArea = pieces.reduce((sum, piece) => sum + area(featureOf(piece.geometry)), 0);
+    expect(pieceArea / area(part)).toBeCloseTo(1, 6);
+  });
+
+  it('returns no pieces when there are no sites', async () => {
+    expect(await splitGapPartBySites(featureOf(square(0, 0, 1)), [])).toEqual([]);
+  });
+
+  it('decides the 1000 m² epsilon on both sides', () => {
+    expect(gapDropDecision(GAP_EPSILON_M2 - 1)).toBe('drop');
+    expect(gapDropDecision(GAP_EPSILON_M2)).toBe('throw');
+    expect(gapDropDecision(GAP_EPSILON_M2 + 1)).toBe('throw');
+  });
+
+  it('extracts inner rings from Polygon and MultiPolygon', () => {
+    const outer = square(0, 0, 4).coordinates[0];
+    const holeOne = square(1, 1, 1).coordinates[0];
+    const holeTwo = square(2, 2, 1).coordinates[0];
+    const polygon: BoxGeometry = {
+      type: 'Polygon',
+      coordinates: [outer, holeOne],
+    };
+    const multiPolygon: BoxGeometry = {
+      type: 'MultiPolygon',
+      coordinates: [
+        [outer, holeOne],
+        [square(10, 10, 4).coordinates[0], holeTwo],
+      ],
+    };
+    expect(countInteriorRings(polygon)).toBe(1);
+    expect(interiorHoleFeatures(polygon).map((hole) => hole.geometry.coordinates)).toEqual([
+      [holeOne],
+    ]);
+    expect(countInteriorRings(multiPolygon)).toBe(2);
+    expect(interiorHoleFeatures(multiPolygon).map((hole) => hole.geometry.coordinates)).toEqual([
+      [holeOne],
+      [holeTwo],
+    ]);
   });
 });

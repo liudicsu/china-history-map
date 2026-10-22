@@ -25,9 +25,14 @@ import {
   area,
   bbox as bboxOf,
   booleanIntersects,
+  booleanPointInPolygon,
   buffer,
+  centroid,
   featureCollection,
   intersect,
+  lineString,
+  point,
+  pointToLineDistance,
   polygonToLine,
   union,
 } from '@turf/turf';
@@ -40,6 +45,7 @@ import type {
   MultiLineString,
   GeometryCollection,
   MultiPolygon,
+  Point,
   Polygon,
   Position,
 } from 'geojson';
@@ -47,6 +53,8 @@ import {
   BASEMAP_BUILD_DIR,
   BASEMAP_LAYERS,
   CLIP_BBOX,
+  GAP_EPSILON_M2,
+  ISLAND_ASSERT_POINTS,
   NEIGHBOR_EXCLUDED_ADM0,
   PROVINCE_COUNT,
   assertDash10Releasable,
@@ -58,7 +66,13 @@ import {
   type BuildKind,
   type IslandEntry,
 } from '../lib/basemap';
-import { GAPS_DROPPED_FILE_NAME, droppedGapReport, formatGapReport } from './basemap-gap-report';
+import {
+  GAPS_DROPPED_FILE_NAME,
+  droppedGapReport,
+  formatGapReport,
+  formatIslandReport,
+  restoredIslandReport,
+} from './basemap-gap-report';
 import { loadBaselines } from '../lib/baselines';
 import type { BaselinesFile } from '../lib/baselines';
 import { isMain } from '../lib/cli';
@@ -77,6 +91,20 @@ const GAP_TOUCH_BUFFER_M = 1;
 const ORPHAN_BUFFER_KM = 1;
 /** Expansion of a seam-gap part bbox for the Voronoi label points, in degrees. */
 const GAP_VORONOI_EXPAND_DEG = 0.5;
+/** Coastline touch test for a gap part, in metres (contract C-I step 4c). */
+const COAST_TOUCH_BUFFER_M = 200;
+/** Province touch test for a restored gap part, in metres. */
+const PROVINCE_TOUCH_BUFFER_M = 100;
+/**
+ * Baseline-island touch test for a whole-island gap part, in kilometres.
+ * Natural Earth 1:10m island geometry is offset up to ~3 km from the
+ * baseline-point polygons: the 钓鱼岛 group piece at 123.6035,25.7406 is
+ * 2.86 km from diaoyu-dao, so a 1 km buffer let it fall through to
+ * nearest-province; 5 km covers that offset.
+ */
+const ISLAND_TOUCH_BUFFER_KM = 5;
+/** Buffer used to pick the ADM2 unit absorbing an inland hole, in metres. */
+const HOLE_FILL_BUFFER_M = 50;
 
 /**
  * Why the PINNED ADM2 geometry is geoBoundaries-CHN-ADM2.geojson (the full
@@ -97,8 +125,8 @@ const FUJIAN_TW_KIN_SOURCE = {
 
 // --- small helpers -------------------------------------------------------------
 
-type BoxFeature<T extends Polygon | MultiPolygon = Polygon | MultiPolygon> = Feature<T>;
-type BoxGeometry = Polygon | MultiPolygon;
+export type BoxFeature<T extends Polygon | MultiPolygon = Polygon | MultiPolygon> = Feature<T>;
+export type BoxGeometry = Polygon | MultiPolygon;
 
 function boxFeature(geometry: BoxGeometry): BoxFeature {
   return { type: 'Feature', properties: {}, geometry };
@@ -172,10 +200,64 @@ function polygonPositions(geometry: BoxGeometry): Position[] {
   return positions;
 }
 
+/** All positions of a line-like geometry, in input order. */
+function linePositions(geometry: Geometry | null): Position[] {
+  if (!geometry) return [];
+  if (geometry.type === 'LineString') return [...geometry.coordinates];
+  if (geometry.type === 'MultiLineString') return geometry.coordinates.flat();
+  if (geometry.type === 'GeometryCollection') {
+    return geometry.geometries.flatMap((child) => linePositions(child));
+  }
+  return [];
+}
+
+/** Every interior ring of a (Multi)Polygon, as a hole polygon feature. */
+export function interiorHoleFeatures(geometry: BoxGeometry): Feature<Polygon>[] {
+  const parts: Position[][][] =
+    geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  const holes: Feature<Polygon>[] = [];
+  for (const polygon of parts) {
+    for (const ring of polygon.slice(1)) {
+      holes.push({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'Polygon', coordinates: [ring] },
+      });
+    }
+  }
+  return holes;
+}
+
+/** Number of interior rings (holes) in a (Multi)Polygon. */
+export function countInteriorRings(geometry: BoxGeometry): number {
+  return interiorHoleFeatures(geometry).length;
+}
+
 /** Intersection overlap area of two (Multi)Polygons (0 when disjoint). */
 function overlappingArea(geometryA: BoxGeometry, geometryB: BoxGeometry): number {
   const piece = intersect(featureCollection([boxFeature(geometryA), boxFeature(geometryB)]));
   return piece ? area(piece) : 0;
+}
+
+/**
+ * Lead decision (2026-10-23): every Natural Earth Spratly admin_1 unit
+ * (`-99-X…` / PGA) belongs to 海南省; every other non-China admin_1 is
+ * rejected instead of being guessed.
+ */
+export const ISLAND_ADMIN1_PROVINCE: Readonly<Record<string, ProvinceAssignment>> = {
+  'PGA|-99-X': { code: 'CN-HI', name_zh: '海南省' },
+};
+
+/** Province of a whole-island gap part from its NE admin_1 attributes; null when not China. */
+export function islandAdmin1Province(
+  adm0_a3: unknown,
+  iso_3166_2: unknown,
+  name_zh: unknown,
+): ProvinceAssignment | null {
+  if (adm0_a3 === 'PGA' && typeof iso_3166_2 === 'string' && iso_3166_2.startsWith('-99-X')) {
+    return ISLAND_ADMIN1_PROVINCE['PGA|-99-X'];
+  }
+  return assignProvince(adm0_a3, iso_3166_2, name_zh);
 }
 
 interface DelaunayVoronoi {
@@ -408,7 +490,12 @@ function assignProvinces(root: string, tmp: string): Feature[] {
 
   const features = units.map((unit) => ({
     type: 'Feature' as const,
-    properties: { code: unit.assignment.code, name_zh: unit.assignment.name_zh, land: 1 },
+    properties: {
+      shapeID: unit.shapeID,
+      code: unit.assignment.code,
+      name_zh: unit.assignment.name_zh,
+      land: 1,
+    },
     geometry: unit.geometry,
   }));
   writeGeoJson(join(tmp, 'adm2-assigned.geojson'), features);
@@ -416,13 +503,112 @@ function assignProvinces(root: string, tmp: string): Feature[] {
   return features;
 }
 
+/** One filled interior hole, reported in the sidecar. */
+export interface FilledHole {
+  centroid: [number, number];
+  areaKm2: number;
+  code: string;
+}
+
+/** Result of one fillInteriorHoles pass. */
+export interface InteriorHoleFillResult {
+  count: number;
+  areaM2: number;
+  holes: FilledHole[];
+}
+
+/**
+ * Fill the interior rings of the dissolved assigned land by appending each
+ * hole to the unit sharing the longest boundary (largest overlap with the
+ * hole buffered by 50 m).
+ */
+function fillInteriorHoles(
+  root: string,
+  assignedPath: string,
+  dissolvedPath: string,
+  label: string,
+  rewind = true,
+): InteriorHoleFillResult {
+  mapshaper(root, [
+    '-i',
+    assignedPath,
+    ...(rewind ? ['-clean', 'rewind'] : []),
+    '-dissolve',
+    'land',
+    '-o',
+    `precision=${PRECISION}`,
+    dissolvedPath,
+  ]);
+
+  const dissolved = readFeatureCollection(dissolvedPath);
+  const holes = dissolved.features.flatMap((feature) =>
+    feature.geometry ? interiorHoleFeatures(requirePolygon(feature.geometry, '国家陆地')) : [],
+  );
+  if (holes.length === 0) return { count: 0, areaM2: 0, holes: [] };
+
+  const assigned = readFeatureCollection(assignedPath);
+  const filled: Feature[] = [];
+  const filledHoles: FilledHole[] = [];
+  let areaM2 = 0;
+  for (const hole of holes) {
+    const framed = buffer(hole, HOLE_FILL_BUFFER_M, { units: 'meters' });
+    let best: Feature | undefined;
+    let bestOverlap = 0;
+    if (framed) {
+      const holeBbox = bboxOf(hole);
+      for (const unit of assigned.features) {
+        if (!unit.geometry || !bboxesIntersect(bboxOf(unit.geometry), holeBbox)) continue;
+        const overlap = overlappingArea(
+          framed.geometry,
+          requirePolygon(unit.geometry, 'ADM2 单元'),
+        );
+        if (overlap > bestOverlap) {
+          bestOverlap = overlap;
+          best = unit;
+        }
+      }
+    }
+    if (!best) throw new Error(`${label}找不到可吸收的 ADM2 单元`);
+    const holeAreaM2 = area(hole);
+    const center = centroid(hole).geometry.coordinates;
+    filledHoles.push({
+      centroid: [Math.round(center[0] * 1e4) / 1e4, Math.round(center[1] * 1e4) / 1e4],
+      areaKm2: Math.round((holeAreaM2 / 1e6) * 1000) / 1000,
+      code: String(featureProp(best, 'code') ?? ''),
+    });
+    filled.push({
+      type: 'Feature',
+      properties: { ...(best.properties ?? {}) },
+      geometry: hole.geometry,
+    });
+    areaM2 += holeAreaM2;
+  }
+
+  writeGeoJson(assignedPath, [...assigned.features, ...filled]);
+  console.log(
+    `basemap: 填充${label} ${holes.length} 个（${areaM2.toFixed(1)} m²），并入相邻 ADM2 单元`,
+  );
+  return { count: holes.length, areaM2, holes: filledHoles };
+}
+
+/** Fill the two inland county-boundary holes found after the ADM2 dissolve. */
+function fillInlandHoles(root: string, tmp: string): InteriorHoleFillResult {
+  return fillInteriorHoles(
+    root,
+    join(tmp, 'adm2-assigned.geojson'),
+    join(tmp, 'china-land-holes.geojson'),
+    '内陆洞',
+    false,
+  );
+}
+
 // --- step 3: islands ------------------------------------------------------------
 
 function islandFeatures(
   islands: readonly IslandEntry[],
   baselines: BaselinesFile,
-): Feature<Polygon | null>[] {
-  const features: Feature<Polygon | null>[] = [];
+): Feature<Polygon | Point | null>[] {
+  const features: Feature<Polygon | Point | null>[] = [];
   for (const entry of islands) {
     if (entry.geometry === 'baseline-polygon') {
       const ring = islandRing(entry, baselines);
@@ -432,6 +618,7 @@ function islandFeatures(
         properties: {
           id: entry.id,
           name_zh: entry.name,
+          province: entry.province,
           verified: true,
           declaration: entry.baselines?.declaration ?? '',
           group: entry.baselines?.group ?? '',
@@ -439,12 +626,29 @@ function islandFeatures(
         },
         geometry: { type: 'Polygon', coordinates: [ring] },
       });
+    } else if (entry.geometry === 'point') {
+      if (!entry.point) {
+        throw new Error(`岛屿 ${entry.id} 的 point 条目缺少坐标`);
+      }
+      features.push({
+        type: 'Feature',
+        properties: {
+          id: entry.id,
+          name_zh: entry.name,
+          province: entry.province,
+          verified: false,
+          verifyNote: entry.verifyNote ?? '',
+          pointSource: entry.pointSource ?? '',
+        },
+        geometry: point(entry.point).geometry,
+      });
     } else {
       features.push({
         type: 'Feature',
         properties: {
           id: entry.id,
           name_zh: entry.name,
+          province: entry.province,
           verified: false,
           verifyNote: entry.verifyNote ?? '',
         },
@@ -493,21 +697,34 @@ function gapPartFeatures(path: string): BoxFeature[] {
   return parts;
 }
 
+export interface GapSiteGroup {
+  label: string;
+  positions: readonly Position[];
+}
+
+/** Pure epsilon decision shared by the empty-split and split-residual paths. */
+export type GapDropDecision = 'drop' | 'throw';
+
+export function gapDropDecision(areaM2: number): GapDropDecision {
+  return areaM2 >= GAP_EPSILON_M2 ? 'throw' : 'drop';
+}
+
 async function splitGapPart(
   delaunay: DelaunayStatic,
   part: BoxFeature,
-  touched: readonly NeighbourFeature[],
-): Promise<{ adm0_a3: string; geometry: BoxGeometry }[]> {
+  groups: readonly GapSiteGroup[],
+): Promise<{ label: string; geometry: BoxGeometry }[]> {
   const expanded = expandedBbox(bboxOf(part.geometry), GAP_VORONOI_EXPAND_DEG);
   const points: number[][] = [];
   const labels: string[] = [];
-  for (const neighbour of touched) {
-    for (const position of polygonPositions(neighbour.feature.geometry)) {
+  for (const group of groups) {
+    for (const position of group.positions) {
       if (!bboxContains(expanded, position)) continue;
       points.push([position[0], position[1]]);
-      labels.push(neighbour.adm0_a3);
+      labels.push(group.label);
     }
   }
+  if (points.length === 0) return [];
   const voronoi = delaunay.from(points).voronoi(expanded);
 
   const cells = new Map<string, BoxGeometry[]>();
@@ -522,8 +739,8 @@ async function splitGapPart(
     cells.set(labels[index], list);
   });
 
-  const pieces: { adm0_a3: string; geometry: BoxGeometry }[] = [];
-  for (const [adm0_a3, cellGeometries] of cells) {
+  const pieces: { label: string; geometry: BoxGeometry }[] = [];
+  for (const [label, cellGeometries] of cells) {
     let cellUnion: Feature<BoxGeometry> | null;
     if (cellGeometries.length === 1) {
       cellUnion = boxFeature(cellGeometries[0]);
@@ -533,9 +750,22 @@ async function splitGapPart(
     if (!cellUnion) continue;
     const piece = intersect(featureCollection([cellUnion, part]));
     if (!piece) continue;
-    pieces.push({ adm0_a3, geometry: piece.geometry });
+    pieces.push({ label, geometry: piece.geometry });
   }
   return pieces;
+}
+
+/** Thin pure wrapper so tests can exercise the split without touching d3 directly. */
+export async function splitGapPartBySites(
+  part: BoxFeature,
+  groups: readonly GapSiteGroup[],
+): Promise<{ label: string; geometry: BoxGeometry }[]> {
+  return splitGapPart(await loadDelaunay(), part, groups);
+}
+
+/** All rings (outer + holes) of a (Multi)Polygon. */
+function polygonRings(geometry: BoxGeometry): Position[][] {
+  return geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat();
 }
 
 function mergeGapPieces(
@@ -554,16 +784,54 @@ function mergeGapPieces(
     const merged = union(
       featureCollection([neighbour.feature, ...pieces.map((piece) => boxFeature(piece))]),
     );
-    const geometry = merged ? merged.geometry : neighbour.feature.geometry;
+    if (!merged) {
+      throw new Error(`邻国 ${neighbour.adm0_a3} 的缝隙片融合失败`);
+    }
     return {
       type: 'Feature' as const,
       properties: { adm0_a3: neighbour.adm0_a3, name_zh: neighbour.name_zh },
-      geometry,
+      geometry: merged.geometry,
     };
   });
 }
 
-async function assignGapParts(root: string, tmp: string, countryPath: string): Promise<GapSummary> {
+export type GapRestoreMethod = 'adm2-touch' | 'baseline-island' | 'ne-admin1' | 'nearest-province';
+export type GapRestoreKind = 'touching' | 'island' | 'coastal-split';
+
+export interface RestoredGapPiece {
+  geometry: BoxGeometry;
+  areaM2: number;
+  province: string;
+  name_zh: string;
+  method: GapRestoreMethod;
+  kind: GapRestoreKind;
+}
+
+export interface GapIslandRecord {
+  centroid: [number, number];
+  areaKm2: number;
+  province: string;
+  method: GapRestoreMethod;
+}
+
+export interface GapSummary {
+  neighbours: NeighbourFeature[];
+  gapParts: number;
+  toNeighbours: { count: number; areaM2: number };
+  coastalSplit: { count: number; areaKm2ToChina: number; areaKm2ToNeighbour: number };
+  restored: { count: number; areaM2: number; byProvince: Record<string, number> };
+  islands: GapIslandRecord[];
+  dropped: { count: number; areaM2: number; maxAreaM2: number; features: Feature[] };
+  restoredPieces: RestoredGapPiece[];
+}
+
+async function assignGapParts(
+  root: string,
+  tmp: string,
+  countryPath: string,
+  provincePath: string,
+  islandPolygons: readonly Feature<Polygon>[],
+): Promise<GapSummary> {
   mapshaper(root, [
     '-i',
     join(root, NE_COUNTRIES_FILE),
@@ -595,17 +863,237 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
     `precision=${PRECISION}`,
     join(tmp, 'gap-parts.geojson'),
   ]);
+  mapshaper(root, [
+    '-i',
+    join(root, NE_COASTLINE_FILE),
+    '-clip',
+    `bbox=${CLIP_BBOX.join(',')}`,
+    '-o',
+    `precision=${PRECISION}`,
+    join(tmp, 'coast-clip.geojson'),
+  ]);
 
   let neighbours = neighbourFeatures(join(tmp, 'neighbors-raw.geojson'));
   const parts = gapPartFeatures(join(tmp, 'gap-parts.geojson'));
+  const coast = readFeatureCollection(join(tmp, 'coast-clip.geojson')).features;
+
+  const provinceItems = readFeatureCollection(provincePath).features.map((feature) => {
+    const geometry = requirePolygon(feature.geometry, '省份多边形');
+    return {
+      code: String(featureProp(feature, 'code') ?? ''),
+      name_zh: String(featureProp(feature, 'name_zh') ?? ''),
+      geometry,
+      bbox: bboxOf(geometry),
+    };
+  });
+  const provinceName = new Map(provinceItems.map((item) => [item.code, item.name_zh]));
+  const islandItems = islandPolygons.map((feature) => ({
+    province: String(featureProp(feature, 'province') ?? ''),
+    geometry: requirePolygon(feature.geometry, '基线岛面'),
+  }));
+  const admin1Items = readFeatureCollection(join(root, NE_ADMIN1_FILE))
+    .features.filter(
+      (feature) =>
+        feature.geometry?.type === 'Polygon' || feature.geometry?.type === 'MultiPolygon',
+    )
+    .map((feature) => ({
+      adm0_a3: featureProp(feature, 'adm0_a3'),
+      iso_3166_2: featureProp(feature, 'iso_3166_2'),
+      name_zh: featureProp(feature, 'name_zh'),
+      geometry: feature.geometry as BoxGeometry,
+      bbox: bboxOf(feature.geometry as BoxGeometry),
+    }));
 
   const piecesByAdm0 = new Map<string, BoxGeometry[]>();
-  const assignedArea = new Map<string, number>();
-  let droppedCount = 0;
-  let droppedArea = 0;
   const dropped: Feature[] = [];
+  const restoredPieces: RestoredGapPiece[] = [];
+  const nameOf = (code: string): string => provinceName.get(code) ?? code;
+
+  const addRestored = (pieces: readonly RestoredGapPiece[]): void => {
+    restoredPieces.push(...pieces);
+  };
+  const addNeighbour = (label: string, geometry: BoxGeometry): void => {
+    const list = piecesByAdm0.get(label) ?? [];
+    list.push(geometry);
+    piecesByAdm0.set(label, list);
+  };
+  const dropEmptySplit = (part: BoxFeature, reason: string): void => {
+    const partArea = area(part);
+    if (gapDropDecision(partArea) === 'throw') {
+      const center = centroid(part).geometry.coordinates;
+      throw new Error(
+        `缝隙碎片无法归属：面积 ${partArea.toFixed(1)} m²，形心 [${center[0].toFixed(4)}, ${center[1].toFixed(4)}]`,
+      );
+    }
+    dropped.push({
+      type: 'Feature',
+      properties: { area_km2: partArea / 1e6, area_m2: partArea, reason },
+      geometry: part.geometry,
+    });
+  };
+  const recordSplitResidual = (part: BoxFeature, pieces: readonly BoxGeometry[]): void => {
+    const residual =
+      area(part) - pieces.reduce((sum, geometry) => sum + area(boxFeature(geometry)), 0);
+    if (residual <= 0) return;
+    if (gapDropDecision(residual) === 'throw') {
+      throw new Error(`缝隙切分残差 ${residual.toFixed(1)} m² 超过容差 ${GAP_EPSILON_M2} m²`);
+    }
+    dropped.push({
+      type: 'Feature',
+      properties: { area_km2: residual / 1e6, area_m2: residual, reason: 'split-residual' },
+      geometry: part.geometry,
+    });
+  };
+
+  /**
+   * Province of a restored piece. Rule 1 wins: touch ADM2 provinces (split by
+   * Voronoi when several). Whole-island rules follow: baseline island polygon,
+   * NE admin_1 (Spratly → 海南), then nearest province.
+   */
+  const restorePart = async (
+    part: BoxFeature,
+    kind: GapRestoreKind,
+  ): Promise<RestoredGapPiece[]> => {
+    const partBbox = bboxOf(part.geometry);
+    const provinceTouch = buffer(part, PROVINCE_TOUCH_BUFFER_M, { units: 'meters' });
+    const touchBbox = provinceTouch ? bboxOf(provinceTouch.geometry) : partBbox;
+    const touchedProvinces = provinceTouch
+      ? provinceItems.filter(
+          (item) =>
+            bboxesIntersect(item.bbox, touchBbox) &&
+            booleanIntersects(provinceTouch, boxFeature(item.geometry)),
+        )
+      : [];
+
+    if (touchedProvinces.length === 1) {
+      const province = touchedProvinces[0].code;
+      return [
+        {
+          geometry: part.geometry,
+          areaM2: area(part),
+          province,
+          name_zh: nameOf(province),
+          method: 'adm2-touch',
+          kind,
+        },
+      ];
+    }
+    if (touchedProvinces.length > 1) {
+      const splits = await splitGapPart(
+        delaunay,
+        part,
+        touchedProvinces.map((item) => ({
+          label: item.code,
+          positions: polygonPositions(item.geometry),
+        })),
+      );
+      if (splits.length > 0) {
+        recordSplitResidual(
+          part,
+          splits.map((piece) => piece.geometry),
+        );
+      }
+      return splits.map((piece) => ({
+        geometry: piece.geometry,
+        areaM2: area(boxFeature(piece.geometry)),
+        province: piece.label,
+        name_zh: nameOf(piece.label),
+        method: 'adm2-touch' as const,
+        kind,
+      }));
+    }
+
+    const fallbackKind: GapRestoreKind = kind === 'touching' ? 'island' : kind;
+    const islandTouch = buffer(part, ISLAND_TOUCH_BUFFER_KM, { units: 'kilometers' });
+    if (islandTouch) {
+      let best: (typeof islandItems)[number] | undefined;
+      let bestOverlap = 0;
+      for (const item of islandItems) {
+        const overlap = overlappingArea(islandTouch.geometry, item.geometry);
+        if (overlap > bestOverlap) {
+          bestOverlap = overlap;
+          best = item;
+        }
+      }
+      if (best) {
+        return [
+          {
+            geometry: part.geometry,
+            areaM2: area(part),
+            province: best.province,
+            name_zh: nameOf(best.province),
+            method: 'baseline-island',
+            kind: fallbackKind,
+          },
+        ];
+      }
+    }
+
+    let bestAdmin1: (typeof admin1Items)[number] | undefined;
+    let bestAdmin1Overlap = 0;
+    for (const item of admin1Items) {
+      if (!bboxesIntersect(item.bbox, partBbox)) continue;
+      const overlap = overlappingArea(part.geometry, item.geometry);
+      if (overlap > bestAdmin1Overlap) {
+        bestAdmin1Overlap = overlap;
+        bestAdmin1 = item;
+      }
+    }
+    if (bestAdmin1) {
+      const assignment = islandAdmin1Province(
+        bestAdmin1.adm0_a3,
+        bestAdmin1.iso_3166_2,
+        bestAdmin1.name_zh,
+      );
+      if (assignment) {
+        return [
+          {
+            geometry: part.geometry,
+            areaM2: area(part),
+            province: assignment.code,
+            name_zh: assignment.name_zh,
+            method: 'ne-admin1',
+            kind: fallbackKind,
+          },
+        ];
+      }
+    }
+
+    const center = centroid(part).geometry.coordinates as [number, number];
+    let nearest: (typeof provinceItems)[number] | undefined;
+    let nearestKm = Number.POSITIVE_INFINITY;
+    for (const item of provinceItems) {
+      for (const ring of polygonRings(item.geometry)) {
+        if (ring.length < 2) continue;
+        const distanceKm = pointToLineDistance(point(center), lineString(ring), {
+          units: 'kilometers',
+        });
+        if (distanceKm < nearestKm) {
+          nearestKm = distanceKm;
+          nearest = item;
+        }
+      }
+    }
+    if (!nearest) throw new Error('缝隙碎片无法归属：找不到最近的省份');
+    console.log(
+      `basemap: 缝隙 ${(area(part) / 1e6).toFixed(2)} km² 无邻国无省可依，归最近省份 ${nearest.code}（${nearestKm.toFixed(1)} km）`,
+    );
+    return [
+      {
+        geometry: part.geometry,
+        areaM2: area(part),
+        province: nearest.code,
+        name_zh: nameOf(nearest.code),
+        method: 'nearest-province',
+        kind: fallbackKind,
+      },
+    ];
+  };
 
   const delaunay = await loadDelaunay();
+  const toNeighbours = { count: 0, areaM2: 0 };
+  const coastalSplit = { count: 0, areaKm2ToChina: 0, areaKm2ToNeighbour: 0 };
+
   for (const part of parts) {
     const bbox = bboxOf(part.geometry);
     const candidates = neighbours.filter((neighbour) => bboxesIntersect(neighbour.bbox, bbox));
@@ -617,40 +1105,91 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
       }
     }
 
-    const partArea = area(part);
     if (touched.length === 0) {
-      droppedCount += 1;
-      droppedArea += partArea;
-      dropped.push({
-        type: 'Feature',
-        properties: { area_km2: partArea / 1e6, reason: 'no-neighbour' },
-        geometry: part.geometry,
+      const restored = await restorePart(part, 'touching');
+      if (restored.length === 0) {
+        dropEmptySplit(part, 'split-empty');
+      } else {
+        addRestored(restored);
+      }
+      continue;
+    }
+
+    const coastBuffered = buffer(part, COAST_TOUCH_BUFFER_M, { units: 'meters' });
+    const touchCoast = coastBuffered
+      ? coast.some(
+          (feature) =>
+            feature.geometry !== null &&
+            bboxesIntersect(bboxOf(feature.geometry), bboxOf(coastBuffered)) &&
+            booleanIntersects(coastBuffered, feature),
+        )
+      : false;
+
+    if (touchCoast) {
+      const groups: GapSiteGroup[] = touched.map((neighbour) => ({
+        label: neighbour.adm0_a3,
+        positions: polygonPositions(neighbour.feature.geometry),
+      }));
+      groups.push({
+        label: 'CHINA',
+        positions: coast.flatMap((feature) => linePositions(feature.geometry)),
       });
-    } else if (touched.length === 1) {
-      const list = piecesByAdm0.get(touched[0].adm0_a3) ?? [];
-      list.push(part.geometry);
-      piecesByAdm0.set(touched[0].adm0_a3, list);
-      assignedArea.set(touched[0].adm0_a3, (assignedArea.get(touched[0].adm0_a3) ?? 0) + partArea);
-    } else {
-      const splits = await splitGapPart(delaunay, part, touched);
+      const splits = await splitGapPart(delaunay, part, groups);
       if (splits.length === 0) {
-        droppedCount += 1;
-        droppedArea += partArea;
-        dropped.push({
-          type: 'Feature',
-          properties: { area_km2: partArea / 1e6, reason: 'split-empty' },
-          geometry: part.geometry,
-        });
+        dropEmptySplit(part, 'split-empty');
         continue;
       }
+      coastalSplit.count += 1;
+      recordSplitResidual(
+        part,
+        splits.map((piece) => piece.geometry),
+      );
       for (const piece of splits) {
-        const list = piecesByAdm0.get(piece.adm0_a3) ?? [];
-        list.push(piece.geometry);
-        piecesByAdm0.set(piece.adm0_a3, list);
-        assignedArea.set(
-          piece.adm0_a3,
-          (assignedArea.get(piece.adm0_a3) ?? 0) + area(boxFeature(piece.geometry)),
-        );
+        if (piece.label === 'CHINA') {
+          const pieceFeature = boxFeature(piece.geometry);
+          const restored = await restorePart(pieceFeature, 'coastal-split');
+          if (restored.length === 0) {
+            dropEmptySplit(pieceFeature, 'split-empty');
+          } else {
+            addRestored(restored);
+            coastalSplit.areaKm2ToChina +=
+              restored.reduce((sum, item) => sum + item.areaM2, 0) / 1e6;
+          }
+        } else {
+          addNeighbour(piece.label, piece.geometry);
+          const pieceArea = area(boxFeature(piece.geometry));
+          toNeighbours.count += 1;
+          toNeighbours.areaM2 += pieceArea;
+          coastalSplit.areaKm2ToNeighbour += pieceArea / 1e6;
+        }
+      }
+    } else if (touched.length === 1) {
+      addNeighbour(touched[0].adm0_a3, part.geometry);
+      const partArea = area(part);
+      toNeighbours.count += 1;
+      toNeighbours.areaM2 += partArea;
+    } else {
+      const splits = await splitGapPart(
+        delaunay,
+        part,
+        touched.map((neighbour) => ({
+          label: neighbour.adm0_a3,
+          positions: polygonPositions(neighbour.feature.geometry),
+        })),
+      );
+      if (splits.length === 0) {
+        dropEmptySplit(part, 'split-empty');
+        continue;
+      }
+      recordSplitResidual(
+        part,
+        splits.map((piece) => piece.geometry),
+      );
+      for (const piece of splits) {
+        addNeighbour(piece.label, piece.geometry);
+        const pieceArea = area(boxFeature(piece.geometry));
+        toNeighbours.count += 1;
+        toNeighbours.areaM2 += pieceArea;
       }
     }
   }
@@ -667,23 +1206,64 @@ async function assignGapParts(root: string, tmp: string, countryPath: string): P
   });
 
   writeGeoJson(join(tmp, 'neighbors-updated.geojson'), updated);
+  writeGeoJson(
+    join(root, BASEMAP_BUILD_DIR, 'gaps-restored.geojson'),
+    restoredPieces.map((piece) => ({
+      type: 'Feature' as const,
+      properties: {
+        area_km2: piece.areaM2 / 1e6,
+        area_m2: piece.areaM2,
+        province: piece.province,
+        method: piece.method,
+        kind: piece.kind,
+      },
+      geometry: piece.geometry,
+    })),
+  );
+
+  const restoredAreaM2 = restoredPieces.reduce((sum, piece) => sum + piece.areaM2, 0);
+  const byProvince: Record<string, number> = {};
+  for (const piece of restoredPieces) {
+    byProvince[piece.province] = (byProvince[piece.province] ?? 0) + piece.areaM2 / 1e6;
+  }
+  for (const code of Object.keys(byProvince)) {
+    byProvince[code] = Math.round(byProvince[code] * 10) / 10;
+  }
+  const islands: GapIslandRecord[] = restoredPieces
+    .filter((piece) => piece.kind === 'island')
+    .map((piece) => {
+      const center = centroid(boxFeature(piece.geometry)).geometry.coordinates;
+      return {
+        centroid: [Math.round(center[0] * 1e4) / 1e4, Math.round(center[1] * 1e4) / 1e4] as [
+          number,
+          number,
+        ],
+        areaKm2: Math.round((piece.areaM2 / 1e6) * 1000) / 1000,
+        province: piece.province,
+        method: piece.method,
+      };
+    })
+    .sort((a, b) => b.areaKm2 - a.areaKm2);
+
+  const droppedAreaM2 = dropped.reduce(
+    (sum, feature) => sum + Number(featureProp(feature, 'area_m2') ?? 0),
+    0,
+  );
+  const maxAreaM2 = dropped.reduce(
+    (max, feature) => Math.max(max, Number(featureProp(feature, 'area_m2') ?? 0)),
+    0,
+  );
+
   return {
     neighbours,
     gapParts: parts.length,
-    droppedCount,
-    droppedArea,
-    assignedArea,
-    dropped,
+    toNeighbours,
+    coastalSplit,
+    restored: { count: restoredPieces.length, areaM2: restoredAreaM2, byProvince },
+    islands,
+    dropped: { count: dropped.length, areaM2: droppedAreaM2, maxAreaM2, features: dropped },
+    restoredPieces,
   };
-}
-
-interface GapSummary {
-  neighbours: NeighbourFeature[];
-  gapParts: number;
-  droppedCount: number;
-  droppedArea: number;
-  assignedArea: Map<string, number>;
-  dropped: Feature[];
 }
 
 // --- step 6: borders -----------------------------------------------------------
@@ -920,6 +1500,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       rmSync(join(buildDir, `${layer}.geojson`), { force: true });
     }
     rmSync(join(buildDir, GAPS_DROPPED_FILE_NAME), { force: true });
+    rmSync(join(buildDir, 'gaps-restored.geojson'), { force: true });
     rmSync(join(coreDir, 'basemap.pmtiles'), { force: true });
     rmSync(join(coreDir, 'basemap.sources.json'), { force: true });
     rmSync(join(coreDir, 'SOURCES.json'), { force: true });
@@ -934,13 +1515,131 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     console.log(`[basemap 0/11] buildKind=${buildKind} 输入存证齐全`);
 
     mkdirSync(tmpDir, { recursive: true });
-    // [1/11] ADM2 × admin_1 join → 省级归属（code/name_zh）
+    // [1/11] ADM2 × admin_1 join → 省级归属（code/name_zh）+ 填内陆洞（lead item 7）
     assignProvinces(root, tmpDir);
+    const holesFilled = fillInlandHoles(root, tmpDir);
 
-    // [2/11] province / sar / china-land 融合
+    // [2/11] 初步 province/land 融合（缝隙省份归属与初步国家面用）
     mapshaper(root, [
       '-i',
       join(tmpDir, 'adm2-assigned.geojson'),
+      '-clean',
+      'rewind',
+      '-dissolve',
+      'code',
+      'copy-fields=name_zh',
+      '-o',
+      `precision=${PRECISION}`,
+      join(tmpDir, 'province-adm2.geojson'),
+    ]);
+    mapshaper(root, [
+      '-i',
+      join(tmpDir, 'adm2-assigned.geojson'),
+      '-clean',
+      'rewind',
+      '-dissolve',
+      'land',
+      '-o',
+      `precision=${PRECISION}`,
+      join(tmpDir, 'china-land.geojson'),
+    ]);
+    console.log('[basemap 2/11] province / 国家陆地初步融合');
+
+    // [3/11] 南海诸岛要素（点、无坐标要素、基线岛面）
+    const islandsFeatures = islandFeatures(islands, baselinesResult.data);
+    writeGeoJson(join(buildDir, 'scs_islands.geojson'), islandsFeatures);
+    const provinceNameByCode = new Map(
+      readFeatureCollection(join(tmpDir, 'province-adm2.geojson')).features.map((feature) => [
+        String(featureProp(feature, 'code') ?? ''),
+        String(featureProp(feature, 'name_zh') ?? ''),
+      ]),
+    );
+    const islandPolygons = islandsFeatures.filter(
+      (feature): feature is Feature<Polygon> => feature.geometry?.type === 'Polygon',
+    );
+    const islandsPolyFeatures: Feature[] = islandPolygons.map((feature) => {
+      const province = String(featureProp(feature, 'province') ?? '');
+      return {
+        type: 'Feature',
+        properties: {
+          code: province,
+          name_zh: provinceNameByCode.get(province) ?? '',
+          land: 1,
+          island: String(featureProp(feature, 'id') ?? ''),
+        },
+        geometry: feature.geometry,
+      };
+    });
+    writeGeoJson(join(tmpDir, 'islands-poly.geojson'), islandsPolyFeatures);
+    writeGeoJson(
+      join(tmpDir, 'islands-poly-merge.geojson'),
+      islandPolygons.map((feature) => ({
+        type: 'Feature' as const,
+        properties: { land: 1 },
+        geometry: feature.geometry,
+      })),
+    );
+    console.log(`[basemap 3/11] scs_islands.geojson ${islandsFeatures.length} 要素`);
+
+    // [4/11] 初步国家面 tmp/country-adm2.geojson（ADM2 陆地 ∪ 基线岛面）
+    mapshaper(root, [
+      join(tmpDir, 'china-land.geojson'),
+      join(tmpDir, 'islands-poly-merge.geojson'),
+      'merge-files',
+      '-clean',
+      'rewind',
+      '-dissolve',
+      'land',
+      '-o',
+      `precision=${PRECISION}`,
+      join(tmpDir, 'country-adm2.geojson'),
+    ]);
+    console.log('[basemap 4/11] 初步国家面 country-adm2.geojson');
+
+    // [5/11] 缝隙：归邻国 / 海岸切分 / 恢复入中国（不再丢弃）→ neighbor.geojson
+    const gapSummary = await assignGapParts(
+      root,
+      tmpDir,
+      join(tmpDir, 'country-adm2.geojson'),
+      join(tmpDir, 'province-adm2.geojson'),
+      islandPolygons,
+    );
+
+    // 恢复碎片与基线岛面并入 ADM2 归属，再最终融合一次
+    const assigned = readFeatureCollection(join(tmpDir, 'adm2-assigned.geojson'));
+    const restoredFeatures: Feature[] = gapSummary.restoredPieces.map((piece) => ({
+      type: 'Feature',
+      properties: {
+        code: piece.province,
+        name_zh: piece.name_zh,
+        land: 1,
+        gap: 'restored',
+      },
+      geometry: piece.geometry,
+    }));
+    writeGeoJson(join(tmpDir, 'adm2-assigned.geojson'), [
+      ...assigned.features,
+      ...restoredFeatures,
+      ...islandsPolyFeatures,
+    ]);
+    // 修复拼合后的回绕，并把仍被围合的内陆水域并入相邻单元。
+    const holesAfterRestore = fillInteriorHoles(
+      root,
+      join(tmpDir, 'adm2-assigned.geojson'),
+      join(tmpDir, 'china-land-final-holes.geojson'),
+      '最终内陆洞',
+    );
+    for (const hole of holesAfterRestore.holes) {
+      console.log(
+        `basemap: 恢复后围合水域 [${hole.centroid[0].toFixed(4)}, ${hole.centroid[1].toFixed(4)}] ${hole.areaKm2.toFixed(3)} km² → ${hole.code}`,
+      );
+    }
+
+    mapshaper(root, [
+      '-i',
+      join(tmpDir, 'adm2-assigned.geojson'),
+      '-clean',
+      'rewind',
       '-dissolve',
       'code',
       'copy-fields=name_zh',
@@ -953,6 +1652,8 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       join(tmpDir, 'adm2-assigned.geojson'),
       '-filter',
       'code == "CN-HK" || code == "CN-MO"',
+      '-clean',
+      'rewind',
       '-dissolve',
       'code',
       'copy-fields=name_zh',
@@ -963,42 +1664,16 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     mapshaper(root, [
       '-i',
       join(tmpDir, 'adm2-assigned.geojson'),
+      '-clean',
+      'rewind',
       '-dissolve',
       'land',
       '-o',
       `precision=${PRECISION}`,
-      join(tmpDir, 'china-land.geojson'),
-    ]);
-    console.log('[basemap 2/11] province / sar / 国家陆地融合');
-
-    // [3/11] 南海诸岛要素
-    const islandsFeatures = islandFeatures(islands, baselinesResult.data);
-    writeGeoJson(join(buildDir, 'scs_islands.geojson'), islandsFeatures);
-    writeGeoJson(
-      join(tmpDir, 'islands-poly.geojson'),
-      islandsFeatures
-        .filter((feature) => feature.geometry !== null)
-        .map((feature) => ({
-          type: 'Feature' as const,
-          properties: { land: 1 },
-          geometry: feature.geometry,
-        })),
-    );
-    console.log(`[basemap 3/11] scs_islands.geojson ${islandsFeatures.length} 要素`);
-
-    // [4/11] country.geojson（国家多边形：陆地 + 南海诸岛融合）
-    mapshaper(root, [
-      join(tmpDir, 'china-land.geojson'),
-      join(tmpDir, 'islands-poly.geojson'),
-      'merge-files',
-      '-dissolve',
-      'land',
-      '-o',
-      `precision=${PRECISION}`,
-      join(tmpDir, 'country-dissolve.geojson'),
+      join(tmpDir, 'china-land-final.geojson'),
     ]);
     const countryGeometry = requirePolygon(
-      readFeatureCollection(join(tmpDir, 'country-dissolve.geojson')).features[0]?.geometry,
+      readFeatureCollection(join(tmpDir, 'china-land-final.geojson')).features[0]?.geometry,
       '国家多边形',
     );
     const countryFeature: BoxFeature = {
@@ -1006,11 +1681,27 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       properties: { id: 'country:china', name_zh: '中国' },
       geometry: countryGeometry,
     };
+    const countryHoles = countInteriorRings(countryGeometry);
+    if (countryHoles > 0) throw new Error(`国家多边形仍有内陆洞：${countryHoles} 个`);
     writeGeoJson(join(buildDir, 'country.geojson'), [countryFeature]);
-    console.log('[basemap 4/11] country.geojson');
 
-    // [5/11] 邻国（缝隙按最近边界归属）→ neighbor.geojson
-    const gapSummary = await assignGapParts(root, tmpDir, join(buildDir, 'country.geojson'));
+    const provinceFinal = readFeatureCollection(join(buildDir, 'province.geojson'));
+    for (const assertPoint of ISLAND_ASSERT_POINTS) {
+      const center = point([assertPoint.lon, assertPoint.lat]);
+      if (!booleanPointInPolygon(center, countryFeature)) {
+        throw new Error(`代表点 ${assertPoint.name} 不在最终国家面内（C3）`);
+      }
+      const provinceFeature = provinceFinal.features.find(
+        (feature) => featureProp(feature, 'code') === assertPoint.province,
+      );
+      const provinceGeometry = provinceFeature
+        ? requirePolygon(provinceFeature.geometry, `省份 ${assertPoint.province}`)
+        : null;
+      if (!provinceGeometry || !booleanPointInPolygon(center, boxFeature(provinceGeometry))) {
+        throw new Error(`代表点 ${assertPoint.name} 不在省份 ${assertPoint.province} 面内（C3）`);
+      }
+    }
+
     mapshaper(root, [
       '-i',
       join(tmpDir, 'neighbors-updated.geojson'),
@@ -1029,18 +1720,30 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         throw new Error('political error: TW 列入邻国层');
       }
     }
-    const assignedKm2 = [...gapSummary.assignedArea.entries()]
+    const restoredByProvince = Object.entries(gapSummary.restored.byProvince)
       .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([adm0_a3, areaM2]) => `${adm0_a3}:${(areaM2 / 1e6).toFixed(1)}km²`)
+      .map(([code, areaKm2]) => `${code}:${areaKm2.toFixed(1)}km²`)
       .join(' ');
     console.log(
-      `[basemap 5/11] neighbors ${neighborsFinal.features.length} 国；` +
-        `缝隙板块 ${gapSummary.gapParts} 个（丢弃 ${gapSummary.droppedCount} 个，` +
-        `${(gapSummary.droppedArea / 1e6).toFixed(1)} km²）；` +
-        `缝隙归属面积 ${assignedKm2}`,
+      `[basemap 5/11] 缝隙 ${gapSummary.gapParts} 片：归邻国 ${gapSummary.toNeighbours.count} 片/` +
+        `${(gapSummary.toNeighbours.areaM2 / 1e6).toFixed(1)} km²；` +
+        `入海岸切分 ${gapSummary.coastalSplit.count} 片（中国 ` +
+        `${gapSummary.coastalSplit.areaKm2ToChina.toFixed(1)} km²，邻国 ` +
+        `${gapSummary.coastalSplit.areaKm2ToNeighbour.toFixed(1)} km²）；` +
+        `恢复入中国 ${(gapSummary.restored.areaM2 / 1e6).toFixed(1)} km²（按省 ${restoredByProvince}）；` +
+        `丢弃 ${gapSummary.dropped.count} 片/${gapSummary.dropped.areaM2.toFixed(1)} m²；` +
+        `填内陆洞 ${holesFilled.count} 个/${holesFilled.areaM2.toFixed(1)} m²；` +
+        `恢复后围合水域 ${holesAfterRestore.count} 个/` +
+        `${(holesAfterRestore.areaM2 / 1e6).toFixed(1)} km²；` +
+        `邻国 ${neighborsFinal.features.length} 国`,
     );
-    const droppedSorted = [...gapSummary.dropped].sort(
-      (a, b) => Number(featureProp(b, 'area_km2') ?? 0) - Number(featureProp(a, 'area_km2') ?? 0),
+    if (gapSummary.dropped.maxAreaM2 >= GAP_EPSILON_M2) {
+      throw new Error(
+        `丢弃缝隙碎片最大面积 ${gapSummary.dropped.maxAreaM2.toFixed(1)} m²，超过容差 ${GAP_EPSILON_M2} m²`,
+      );
+    }
+    const droppedSorted = [...gapSummary.dropped.features].sort(
+      (a, b) => Number(featureProp(b, 'area_m2') ?? 0) - Number(featureProp(a, 'area_m2') ?? 0),
     );
     writeGeoJson(join(buildDir, GAPS_DROPPED_FILE_NAME), droppedSorted);
 
@@ -1153,6 +1856,43 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
           adm2VariantReason: ADM2_VARIANT_REASON,
           layers: [...BASEMAP_LAYERS],
           dash10: { method: dash10.properties.method, reviewed: dash10.properties.reviewed },
+          gaps: {
+            parts: gapSummary.gapParts,
+            toNeighbours: {
+              count: gapSummary.toNeighbours.count,
+              areaKm2: Math.round((gapSummary.toNeighbours.areaM2 / 1e6) * 10) / 10,
+            },
+            coastalSplit: {
+              count: gapSummary.coastalSplit.count,
+              areaKm2ToChina: Math.round(gapSummary.coastalSplit.areaKm2ToChina * 10) / 10,
+              areaKm2ToNeighbour: Math.round(gapSummary.coastalSplit.areaKm2ToNeighbour * 10) / 10,
+            },
+            restored: {
+              count: gapSummary.restored.count,
+              areaKm2: Math.round((gapSummary.restored.areaM2 / 1e6) * 10) / 10,
+              byProvince: gapSummary.restored.byProvince,
+            },
+            islands: gapSummary.islands,
+            dropped: {
+              count: gapSummary.dropped.count,
+              areaM2: gapSummary.dropped.areaM2,
+              maxAreaM2: gapSummary.dropped.maxAreaM2,
+            },
+            holesFilled: {
+              count: holesFilled.count + holesAfterRestore.count,
+              areaM2: holesFilled.areaM2 + holesAfterRestore.areaM2,
+              inland: {
+                count: holesFilled.count,
+                areaM2: holesFilled.areaM2,
+                holes: holesFilled.holes,
+              },
+              afterRestore: {
+                count: holesAfterRestore.count,
+                areaM2: holesAfterRestore.areaM2,
+                holes: holesAfterRestore.holes,
+              },
+            },
+          },
         },
         null,
         2,
@@ -1175,6 +1915,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       }),
       { count: 0, areaKm2: 0 },
     );
+    const restoredFc = readFeatureCollection(join(buildDir, 'gaps-restored.geojson'));
     console.log('[basemap 11/11] 丢弃缝隙碎片前 10（面积降序）');
     console.log(
       formatGapReport(
@@ -1187,6 +1928,9 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         gapTotals,
       ),
     );
+    console.log('');
+    console.log('[basemap 11/11] 恢复整岛碎片前 40（面积降序）');
+    console.log(formatIslandReport(restoredIslandReport(restoredFc)));
   } finally {
     if (existsSync(tmpDir)) rmSync(tmpDir, { recursive: true, force: true });
   }
