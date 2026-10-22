@@ -23,12 +23,9 @@ function validateBad(name: string) {
 }
 
 describe('@m1 eras overrides', () => {
-  it('@m1 ships an overrides file with data, pending only the was backfill from DDBC', () => {
+  it('@m1 ships a valid overrides file with data', () => {
     const result = loadEraOverrides(repo, bibliographyIds);
-    const pending = result.issues.filter(
-      (item) => !/patch-month 缺少 was（DDBC 原值）/.test(item.message),
-    );
-    expect(pending).toEqual([]);
+    expect(result.issues).toEqual([]);
     expect(result.overrides.length).toBeGreaterThan(0);
   });
 

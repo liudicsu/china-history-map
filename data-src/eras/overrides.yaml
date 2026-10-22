@@ -29,6 +29,8 @@ overrides:
         page: 79
     target:
       monthId: 86194
+    was:
+      startFrom: 20
     set:
       startFrom: 22
   - id: shangyuan-760-qianyuan-end
@@ -45,6 +47,8 @@ overrides:
         page: 99
     target:
       monthId: 52559
+    was:
+      lastDay: 0760-06-07
     set:
       lastDay: 0760-06-06
   - id: shangyuan-760-start
@@ -61,6 +65,8 @@ overrides:
         page: 99
     target:
       monthId: 21137
+    was:
+      firstDay: 0760-06-08
     set:
       firstDay: 0760-06-07
   - id: xiantong-873-yizong-end
@@ -77,6 +83,8 @@ overrides:
         quote: 是日，崩于咸寧殿
     target:
       monthId: 22537
+    was:
+      lastDay: 0873-08-14
     set:
       lastDay: 0873-08-15
   - id: xiantong-873-xizong-start
@@ -89,6 +97,8 @@ overrides:
         quote: 二十日，即皇帝位於柩前
     target:
       monthId: 86338
+    was:
+      firstDay: 0873-08-17
     set:
       firstDay: 0873-08-16
   - id: min-926-tiancheng-start
@@ -105,6 +115,9 @@ overrides:
         page: 116
     target:
       monthId: 45352
+    was:
+      firstDay: 0926-06-04
+      startFrom: 20
     set:
       firstDay: 0926-06-11
       startFrom: 28
@@ -149,6 +162,8 @@ overrides:
         quote: 是日，將吏以元瓘遺命，承製以鎮海、鎮東副大使弘佐為節度使
     target:
       monthId: 46688
+    was:
+      startFrom: 23
     set:
       startFrom: 25
   - id: liao-951-muzong-tianlu
@@ -161,6 +176,9 @@ overrides:
         quote: 天祿五年秋九月癸亥，世宗遇害。逆臣察割等伏誅。丁卯，即皇帝位，群臣上尊號曰天順皇帝，改元應歷
     target:
       monthId: 52767
+    was:
+      lastDay: 0951-10-09
+      startFrom: 5
     set:
       lastDay: 0951-10-10
       startFrom: 4
@@ -174,6 +192,8 @@ overrides:
         quote: 丁卯，即皇帝位，群臣上尊號曰天順皇帝，改元應歷
     target:
       monthId: 23996
+    was:
+      firstDay: 0951-10-10
     set:
       firstDay: 0951-10-11
   - id: shaosheng-1094-start
@@ -190,6 +210,9 @@ overrides:
         page: 133
     target:
       monthId: 28321
+    was:
+      firstDay: 1094-04-18
+      lastDay: 1094-04-29
     set:
       firstDay: 1094-04-29
       lastDay: 1094-05-16
@@ -203,6 +226,8 @@ overrides:
         page: 136
     target:
       monthId: 29467
+    was:
+      lastDay: 1123-09-18
     set:
       lastDay: 1123-09-21
   - id: tianhui-1123-tianfu-sep
@@ -240,6 +265,9 @@ overrides:
         page: 136
     target:
       monthId: 29472
+    was:
+      firstDay: 1123-09-22
+      lastDay: 1123-10-07
     set:
       firstDay: 1123-10-07
       lastDay: 1123-10-20
@@ -303,6 +331,8 @@ overrides:
         quote: 丙戌，詔赦天下，改景泰八年為天順元年
     target:
       monthId: 68943
+    was:
+      firstDay: 1457-01-25
     set:
       firstDay: 1457-01-26
   - id: dading-1189-zhangzong
@@ -343,6 +373,8 @@ overrides:
         page: 45
     target:
       monthId: 86014
+    was:
+      lastDay: 0220-11-25
     set:
       lastDay: 0220-12-09
   - id: huangchu-220-start
@@ -359,6 +391,9 @@ overrides:
         page: 45
     target:
       monthId: 5494
+    was:
+      firstDay: 0220-12-11
+      startFrom: 29
     set:
       firstDay: 0220-12-10
       startFrom: 28
@@ -380,6 +415,8 @@ overrides:
         page: 100
     target:
       monthId: 52560
+    was:
+      lastDay: 0761-10-23
     set:
       lastDay: 0761-10-22
   - id: suzong-761-start
@@ -396,6 +433,9 @@ overrides:
         page: 100
     target:
       monthId: 21154
+    was:
+      firstDay: 0761-10-24
+      startFrom: 22
     set:
       firstDay: 0761-10-23
       startFrom: 21
@@ -722,6 +762,8 @@ overrides:
         page: 115
     target:
       monthId: 52709
+    was:
+      lastDay: 0913-02-28
     set:
       lastDay: 0913-03-10
   - id: liao-922-tianzan-start
@@ -734,6 +776,8 @@ overrides:
         quote: 天贊元年春二月庚申，復徇幽、薊地。癸酉，詔改元，赦軍前殊死以下
     target:
       monthId: 23237
+    was:
+      firstDay: 0921-12-13
     set:
       firstDay: 0922-03-23
   - id: houtang-934-yingshun-start
@@ -750,6 +794,9 @@ overrides:
         quote: 改長興五年為應順元年
     target:
       monthId: 23557
+    was:
+      firstDay: 0934-01-18
+      startFrom: 1
     set:
       firstDay: 0934-01-24
       startFrom: 7
@@ -826,6 +873,8 @@ overrides:
         quote: 庚子，禦端門肆赦，改元開興
     target:
       monthId: 34777
+    was:
+      lastDay: 1232-02-22
     set:
       lastDay: 1232-02-10
   - id: jin-1232-kaixing-start
@@ -842,6 +891,9 @@ overrides:
         quote: 庚子，禦端門肆赦，改元開興
     target:
       monthId: 34778
+    was:
+      firstDay: 1232-01-24
+      startFrom: 1
     set:
       firstDay: 1232-02-11
       startFrom: 19
@@ -912,6 +964,9 @@ overrides:
         quote: 甲子，禦端門肆赦，改元天興
     target:
       monthId: 34790
+    was:
+      firstDay: 1232-04-22
+      startFrom: 1
     set:
       firstDay: 1232-05-05
       startFrom: 14
@@ -929,6 +984,8 @@ overrides:
         page: 138
     target:
       monthId: 52904
+    was:
+      lastDay: 1150-01-09
     set:
       lastDay: 1150-01-10
   - id: jin-1213-zhining-end
@@ -941,6 +998,8 @@ overrides:
         page: 145
     target:
       monthId: 52913
+    was:
+      lastDay: 1213-09-10
     set:
       lastDay: 1213-09-15
   - id: jin-1213-zhining-ninth-month

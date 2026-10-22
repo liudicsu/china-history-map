@@ -366,6 +366,16 @@
   group: 丙
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: xu-zizhi-tongjian
+  title: 续资治通鉴
+  author: 毕沅
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准（作者据卷001 录文「畢沅編集」）'
 - id: jianyan-xinian-yaolu
   title: 建炎以来系年要录
   author: 李心传
