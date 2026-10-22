@@ -20,19 +20,9 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import {
-  PACKAGE_ID,
-  PACKAGE_LICENSE,
-  type PackageId,
-} from '../../schema/enums';
+import { PACKAGE_ID, PACKAGE_LICENSE, type PackageId } from '../../schema/enums';
 import { isMain } from '../lib/cli';
-import {
-  ROOT_DIR,
-  displayPath,
-  isRecord,
-  parseDataFileResult,
-  walkFiles,
-} from '../lib/io';
+import { ROOT_DIR, displayPath, isRecord, parseDataFileResult, walkFiles } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
 type CcVersion = `${number}.${number}`;
@@ -56,28 +46,12 @@ export type SourceClass =
   | 'COPERNICUS-DEM'
   | 'UNKNOWN';
 
-const PRIVATE_IDS = new Set([
-  'hartwell',
-  'chinawarfare',
-  'qing-grain-prices',
-  'pref-1820-polygon',
-]);
+const PRIVATE_IDS = new Set(['hartwell', 'chinawarfare', 'qing-grain-prices', 'pref-1820-polygon']);
 
-const BINARY_EXTENSIONS = new Set([
-  '.pmtiles',
-  '.pbf',
-  '.mbtiles',
-  '.bin',
-  '.webp',
-  '.png',
-]);
+const BINARY_EXTENSIONS = new Set(['.pmtiles', '.pbf', '.mbtiles', '.bin', '.webp', '.png']);
 
 function normalize(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[_ ]+/g, '-')
-    .replace(/-+/g, '-')
-    .trim();
+  return value.toLowerCase().replace(/[_ ]+/g, '-').replace(/-+/g, '-').trim();
 }
 
 function hasNoDerivatives(license: string): boolean {
@@ -139,16 +113,10 @@ export function classifyLicense(source: Record<string, unknown>): SourceClass {
   }
   if (normalizedId.startsWith('ddbc')) return 'BY-SA-3.0';
   if (normalizedId.startsWith('gpih')) return 'CITATION-ONLY';
-  if (
-    normalizedId.startsWith('copernicus') ||
-    normalizedId.startsWith('mapterhorn-dem')
-  ) {
+  if (normalizedId.startsWith('copernicus') || normalizedId.startsWith('mapterhorn-dem')) {
     return 'COPERNICUS-DEM';
   }
-  if (
-    normalizedId.startsWith('osm') ||
-    normalizedId.startsWith('openstreetmap')
-  ) {
+  if (normalizedId.startsWith('osm') || normalizedId.startsWith('openstreetmap')) {
     return 'ODbL';
   }
 
@@ -233,10 +201,7 @@ function buildKindOf(options: CheckSourcesOptions): BuildKind | undefined {
 }
 
 function datasetsFile(options: CheckSourcesOptions): string {
-  return (
-    options.datasetsPath ??
-    join(dirname(fileURLToPath(import.meta.url)), 'datasets.json')
-  );
+  return options.datasetsPath ?? join(dirname(fileURLToPath(import.meta.url)), 'datasets.json');
 }
 
 function gpihCleared(options: CheckSourcesOptions): boolean {
@@ -246,8 +211,7 @@ function gpihCleared(options: CheckSourcesOptions): boolean {
   if (!existsSync(path)) return false;
   try {
     const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    const registry =
-      isRecord(parsed) && isRecord(parsed.datasets) ? parsed.datasets : parsed;
+    const registry = isRecord(parsed) && isRecord(parsed.datasets) ? parsed.datasets : parsed;
     if (!isRecord(registry) || !isRecord(registry.gpih)) return false;
     return Boolean(registry.gpih.clearance);
   } catch {
@@ -319,9 +283,7 @@ function checkSourceEntry(
         level: 'error',
         file,
         path,
-        message: license
-          ? `无法识别的许可：${label}`
-          : `未声明许可：${label}`,
+        message: license ? `无法识别的许可：${label}` : `未声明许可：${label}`,
       });
       break;
     default:
@@ -396,11 +358,7 @@ function checkSourceEntry(
   return { issues, sourceClass };
 }
 
-function checkPackageMixing(
-  pkg: PackageId,
-  classes: SourceClass[],
-  file: string,
-): Issue[] {
+function checkPackageMixing(pkg: PackageId, classes: SourceClass[], file: string): Issue[] {
   const issues: Issue[] = [];
   const unique = [...new Set(classes)];
   const ncSources = unique.filter(hasNc);
@@ -452,8 +410,7 @@ export function checkSourcesJson(
   const classes: SourceClass[] = [];
 
   sourceRecords(records).forEach((record, recordIndex) => {
-    const recordFile =
-      typeof record.file === 'string' ? record.file : `${pkg}/SOURCES.json`;
+    const recordFile = typeof record.file === 'string' ? record.file : `${pkg}/SOURCES.json`;
     const file = options.file ?? recordFile;
     const sources = Array.isArray(record.sources) ? record.sources : [];
 
@@ -467,9 +424,7 @@ export function checkSourcesJson(
   });
 
   if (!options.skipPackageRules) {
-    issues.push(
-      ...checkPackageMixing(pkg, classes, options.file ?? `${pkg}/SOURCES.json`),
-    );
+    issues.push(...checkPackageMixing(pkg, classes, options.file ?? `${pkg}/SOURCES.json`));
   }
 
   return issues;
@@ -485,11 +440,7 @@ function isChgisId(value: unknown): value is string {
  * Rule A: CHGIS may only be used for post-hoc comparison, never as a basis
  * for a published artifact (DATA §1, §3.3 point 3, §3.4 point 5).
  */
-export function checkChgisEvidence(
-  _pkg: PackageId,
-  json: unknown,
-  file = '',
-): Issue[] {
+export function checkChgisEvidence(_pkg: PackageId, json: unknown, file = ''): Issue[] {
   const issues: Issue[] = [];
 
   const visit = (node: unknown, path: string): void => {
@@ -614,7 +565,10 @@ function wallCoordinate(wall: Record<string, unknown>): [number, number] | null 
   return null;
 }
 
-function wallEntities(value: unknown, path = '$'): { wall: Record<string, unknown>; path: string }[] {
+function wallEntities(
+  value: unknown,
+  path = '$',
+): { wall: Record<string, unknown>; path: string }[] {
   const found: { wall: Record<string, unknown>; path: string }[] = [];
 
   const visit = (node: unknown, currentPath: string): void => {
@@ -1059,7 +1013,10 @@ function foldText(
     return { text, dynamic };
   }
 
-  if (ts.isBinaryExpression(unwrapped) && unwrapped.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+  if (
+    ts.isBinaryExpression(unwrapped) &&
+    unwrapped.operatorToken.kind === ts.SyntaxKind.PlusToken
+  ) {
     const left = foldText(unwrapped.left, initializers, seen);
     const right = foldText(unwrapped.right, initializers, seen);
     return {
@@ -1098,9 +1055,7 @@ function foldText(
 
     const name = calleeName(callee);
     if (name === 'join' || name === 'resolve') {
-      const parts = unwrapped.arguments.map((argument) =>
-        foldText(argument, initializers, seen),
-      );
+      const parts = unwrapped.arguments.map((argument) => foldText(argument, initializers, seen));
       return {
         text: parts.map((part) => part.text).join('/'),
         dynamic: parts.some((part) => part.dynamic),
@@ -1126,8 +1081,7 @@ function pathReference(text: string, line: number, literal = false): PathReferen
       ? ''
       : (normalized.slice(dataIndex + dataMarker.length).split(/[:\s]/)[0] ?? '');
   const placeholderAfterData = afterData.includes('${}');
-  const packageBase =
-    normalized.endsWith('public/data') || normalized.endsWith('public/data/');
+  const packageBase = normalized.endsWith('public/data') || normalized.endsWith('public/data/');
   return {
     text,
     line,
@@ -1138,10 +1092,7 @@ function pathReference(text: string, line: number, literal = false): PathReferen
 }
 
 function isBinaryPlus(node: ts.Node): node is ts.BinaryExpression {
-  return (
-    ts.isBinaryExpression(node) &&
-    node.operatorToken.kind === ts.SyntaxKind.PlusToken
-  );
+  return ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken;
 }
 
 function isJoinOrResolveCall(node: ts.Node): node is ts.CallExpression {
@@ -1182,21 +1133,14 @@ interface ModuleAnalysis {
 
 function analyzeModule(text: string, file: string): ModuleAnalysis {
   const scriptKind = /\.tsx$/i.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sourceFile = ts.createSourceFile(
-    file,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKind,
-  );
+  const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, scriptKind);
   const literals: string[] = [];
   const imports = new Set<string>();
   const references: PathReference[] = [];
   const initializers = constInitializers(sourceFile);
 
   const addReference = (value: string, node: ts.Node, literal = false): void => {
-    const line =
-      sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+    const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
     references.push(pathReference(value, line, literal));
   };
 
@@ -1384,8 +1328,7 @@ export function checkBuildImports(rootDir: string): Issue[] {
       const writesOsm = writesPackage(current, 'osm', annotations);
       const concreteErasOsm = current.references.some((reference) => reference.erasOrOsm);
       const suspiciousDynamic = current.references.some(
-        (reference) =>
-          reference.dynamicPackage && !hasDynamicPkgAllow(current, reference.line),
+        (reference) => reference.dynamicPackage && !hasDynamicPkgAllow(current, reference.line),
       );
       const referencesErasOsm = concreteErasOsm || suspiciousDynamic;
       const pathIsErasOsm = isErasOrOsmPath(rootDir, currentFile);
@@ -1395,9 +1338,10 @@ export function checkBuildImports(rootDir: string): Issue[] {
         !reported.has(currentFile)
       ) {
         reported.add(currentFile);
-        const detail = concreteErasOsm || writesEras || writesOsm || pathIsErasOsm
-          ? '不得引用 eras/osm 构建模块或产物'
-          : '不得使用动态拼出的 public/data/<pkg> 路径（如确需，加 // licenses-allow-dynamic-pkg: <reason>）';
+        const detail =
+          concreteErasOsm || writesEras || writesOsm || pathIsErasOsm
+            ? '不得引用 eras/osm 构建模块或产物'
+            : '不得使用动态拼出的 public/data/<pkg> 路径（如确需，加 // licenses-allow-dynamic-pkg: <reason>）';
         issues.push({
           level: 'error',
           file: startModule.relativePath,
@@ -1421,13 +1365,16 @@ export function main(): void {
   const issues: Issue[] = [];
 
   if (existsSync(dataDir) && statSync(dataDir).isDirectory()) {
-    const packages = walkFiles(dataDir).length > 0
-      ? [...new Set(
-          walkFiles(dataDir).map((filePath) =>
-            relative(dataDir, filePath).split(sep)[0] ?? '',
-          ),
-        )].filter(Boolean).sort()
-      : [];
+    const packages =
+      walkFiles(dataDir).length > 0
+        ? [
+            ...new Set(
+              walkFiles(dataDir).map((filePath) => relative(dataDir, filePath).split(sep)[0] ?? ''),
+            ),
+          ]
+            .filter(Boolean)
+            .sort()
+        : [];
 
     for (const name of packages) {
       const packageDir = join(dataDir, name);

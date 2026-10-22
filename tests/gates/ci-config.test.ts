@@ -109,7 +109,9 @@ describe('ci-config gate', () => {
     for (const name of others) {
       const text = readFileSync(join(repo, '.github', 'workflows', name), 'utf8');
       const workflow = readWorkflow(name);
-      expect(text, `${name} must not use actions/deploy-pages`).not.toMatch(/actions\/deploy-pages/);
+      expect(text, `${name} must not use actions/deploy-pages`).not.toMatch(
+        /actions\/deploy-pages/,
+      );
       expect(text, `${name} must not grant pages: write`).not.toMatch(/pages\s*:\s*write/);
       expect(grantsPagesWrite(workflow.permissions), name).toBe(false);
       for (const [jobName, job] of Object.entries(jobsOf(workflow))) {
@@ -149,7 +151,9 @@ describe('ci-config gate', () => {
   it('@m0 validates setup-tools.sh on ubuntu-24.04 in CI before npm ci', () => {
     const ci = readWorkflow('ci.yml');
     for (const job of Object.values(jobsOf(ci))) expect(job['runs-on']).toBe('ubuntu-24.04');
-    const runs = collectSteps(ci).map((step) => (typeof step.run === 'string' ? step.run.trim() : ''));
+    const runs = collectSteps(ci).map((step) =>
+      typeof step.run === 'string' ? step.run.trim() : '',
+    );
     const install = runs.findIndex((run) => run === 'bash scripts/setup-tools.sh');
     const check = runs.findIndex((run) => run === 'bash scripts/setup-tools.sh --check');
     const npmCi = runs.findIndex((run) => run === 'npm ci');
@@ -169,9 +173,10 @@ describe('ci-config gate', () => {
   });
 
   it('@m0 pins the gate scripts and Node version', () => {
-    const packageJson = JSON.parse(
-      readFileSync(join(repo, 'package.json'), 'utf8'),
-    ) as Record<string, unknown>;
+    const packageJson = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as Record<
+      string,
+      unknown
+    >;
     const scripts = packageJson.scripts;
     expect(isRecord(scripts)).toBe(true);
     if (!isRecord(scripts)) return;
@@ -227,7 +232,10 @@ describe('ci-config gate', () => {
         name,
       ).toBe(true);
       // No other hard-coded Node version checks.
-      expect(runs.some((run) => /22\.1[23]/.test(run)), name).toBe(false);
+      expect(
+        runs.some((run) => /22\.1[23]/.test(run)),
+        name,
+      ).toBe(false);
     }
   });
 
@@ -330,7 +338,10 @@ describe('ci-config gate', () => {
       }
     }
     for (const action of shared) {
-      expect(majors.get(action)?.size ?? 0, `${action} used with one major version`).toBeLessThanOrEqual(1);
+      expect(
+        majors.get(action)?.size ?? 0,
+        `${action} used with one major version`,
+      ).toBeLessThanOrEqual(1);
     }
     expect(majors.get('actions/deploy-pages')?.size).toBe(1);
   });
@@ -361,7 +372,9 @@ describe('ci-config gate', () => {
     ).toBe(true);
     expect(isRecord(ci.env) && ci.env.TOOLS_PREFIX).toBe('user');
 
-    const dataRuns = collectSteps({ jobs: { data: jobs.data } }).map((step) => String(step.run ?? ''));
+    const dataRuns = collectSteps({ jobs: { data: jobs.data } }).map((step) =>
+      String(step.run ?? ''),
+    );
     const fetch = dataRuns.indexOf('npm run data:fetch');
     const build = dataRuns.indexOf('npm run data:build');
     const accept = dataRuns.indexOf('npm run accept:m1');
@@ -379,18 +392,32 @@ describe('ci-config gate', () => {
       ),
     ).toBe(true);
     expect(
-      dataSteps.some((step) => String(step.uses ?? '').startsWith('actions/upload-artifact@') && isRecord(step.with) && step.with.name === 'public-data'),
+      dataSteps.some(
+        (step) =>
+          String(step.uses ?? '').startsWith('actions/upload-artifact@') &&
+          isRecord(step.with) &&
+          step.with.name === 'public-data',
+      ),
     ).toBe(true);
     expect(jobs.test.needs).toEqual(['tools', 'data']);
     expect(
       collectSteps({ jobs: { test: jobs.test } }).some(
-        (step) => String(step.uses ?? '').startsWith('actions/download-artifact@') && isRecord(step.with) && step.with.name === 'public-data',
+        (step) =>
+          String(step.uses ?? '').startsWith('actions/download-artifact@') &&
+          isRecord(step.with) &&
+          step.with.name === 'public-data',
       ),
     ).toBe(true);
 
-    const acceptRuns = collectSteps({ jobs: { accept: jobs.accept } }).map((step) => String(step.run ?? ''));
-    expect(acceptRuns.some((run) => run.includes('^m([0-9]+)-') && run.includes('milestone:'))).toBe(true);
-    expect(acceptRuns.some((run) => run.includes('npm run "accept:m${{ steps.milestone.outputs.n }}"'))).toBe(true);
+    const acceptRuns = collectSteps({ jobs: { accept: jobs.accept } }).map((step) =>
+      String(step.run ?? ''),
+    );
+    expect(
+      acceptRuns.some((run) => run.includes('^m([0-9]+)-') && run.includes('milestone:')),
+    ).toBe(true);
+    expect(
+      acceptRuns.some((run) => run.includes('npm run "accept:m${{ steps.milestone.outputs.n }}"')),
+    ).toBe(true);
   });
 
   it('@m1 only the qa job mounts data-private/', () => {
@@ -497,9 +524,9 @@ describe('ci-config gate', () => {
     const jobs = jobsOf(ci);
 
     const dataSteps = Array.isArray(jobs.data?.steps) ? jobs.data.steps.filter(isRecord) : [];
-    expect(
-      dataSteps.some((step) => String(step.run ?? '').includes('playwright install')),
-    ).toBe(false);
+    expect(dataSteps.some((step) => String(step.run ?? '').includes('playwright install'))).toBe(
+      false,
+    );
 
     for (const [name, job] of Object.entries(jobs)) {
       const steps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : [];
@@ -529,12 +556,18 @@ describe('ci-config gate', () => {
   });
 
   it('@m0 install scripts are approved only for pinned better-sqlite3 and esbuild', () => {
-    const pkg = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as Record<string, unknown>;
+    const pkg = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as Record<
+      string,
+      unknown
+    >;
     const allow = pkg.allowScripts;
     expect(isRecord(allow)).toBe(true);
     if (!isRecord(allow)) return;
-    const approved = Object.entries(allow).filter(([, v]) => v === true).map(([k]) => k);
-    for (const entry of approved) expect(entry, entry).toMatch(/^(better-sqlite3|esbuild)@\d+\.\d+\.\d+$/);
+    const approved = Object.entries(allow)
+      .filter(([, v]) => v === true)
+      .map(([k]) => k);
+    for (const entry of approved)
+      expect(entry, entry).toMatch(/^(better-sqlite3|esbuild)@\d+\.\d+\.\d+$/);
     expect(approved.some((e) => e.startsWith('better-sqlite3@'))).toBe(true);
     expect(approved.some((e) => e.startsWith('esbuild@'))).toBe(true);
 
@@ -553,7 +586,6 @@ describe('ci-config gate', () => {
     }
   });
 });
-
 
 describe('declaration archive is excluded from every lint/format/scan', () => {
   const archive = 'data-src/basemap/declarations';

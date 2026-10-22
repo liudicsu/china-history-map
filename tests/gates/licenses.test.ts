@@ -1,10 +1,4 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -132,9 +126,9 @@ describe('licenses gate', () => {
   });
 
   it('@m0 accepts TGAZ BY-NC plus CBDB BY-NC-SA in admin', () => {
-    expect(
-      hasError(loadAndCheck('admin', fixture('good/SOURCES.admin-tgaz-cbdb.json'))),
-    ).toBe(false);
+    expect(hasError(loadAndCheck('admin', fixture('good/SOURCES.admin-tgaz-cbdb.json')))).toBe(
+      false,
+    );
   });
 
   it('@m0 rejects TGAZ in core', () => {
@@ -152,15 +146,13 @@ describe('licenses gate', () => {
   });
 
   it('@m0 accepts ddbc-time in econ-sa', () => {
-    expect(
-      hasError(checkSourcesJson('econ-sa', sourceJson('ddbc-time', 'CC-BY-SA-3.0'))),
-    ).toBe(false);
+    expect(hasError(checkSourcesJson('econ-sa', sourceJson('ddbc-time', 'CC-BY-SA-3.0')))).toBe(
+      false,
+    );
   });
 
   it('@m0 rejects ddbc-time in core', () => {
-    expect(hasError(checkSourcesJson('core', sourceJson('ddbc-time', 'CC-BY-SA-3.0')))).toBe(
-      true,
-    );
+    expect(hasError(checkSourcesJson('core', sourceJson('ddbc-time', 'CC-BY-SA-3.0')))).toBe(true);
   });
 
   it('@m0 rejects a tgaz prefix in core even when the license says BY-NC', () => {
@@ -188,10 +180,9 @@ describe('licenses gate', () => {
 
   it('@m0 rejects BY-ND in every package', () => {
     for (const pkg of PACKAGE_ID) {
-      expect(
-        hasError(loadAndCheck(pkg, fixture('bad/SOURCES.by-nd.json'))),
-        `package ${pkg}`,
-      ).toBe(true);
+      expect(hasError(loadAndCheck(pkg, fixture('bad/SOURCES.by-nd.json'))), `package ${pkg}`).toBe(
+        true,
+      );
     }
   });
 
@@ -227,18 +218,14 @@ describe('licenses gate', () => {
   });
 
   it('@m0 accepts a generic CC BY-NC source in core', () => {
-    expect(hasError(checkSourcesJson('core', sourceJson('owtrad', 'CC BY-NC 4.0')))).toBe(
-      false,
-    );
+    expect(hasError(checkSourcesJson('core', sourceJson('owtrad', 'CC BY-NC 4.0')))).toBe(false);
   });
 
   it('@m0 accepts CC BY-SA 4.0 in econ-sa and eras', () => {
     expect(hasError(checkSourcesJson('econ-sa', sourceJson('iish-hpw', 'CC BY-SA 4.0')))).toBe(
       false,
     );
-    expect(hasError(checkSourcesJson('eras', sourceJson('iish-hpw', 'CC BY-SA 4.0')))).toBe(
-      false,
-    );
+    expect(hasError(checkSourcesJson('eras', sourceJson('iish-hpw', 'CC BY-SA 4.0')))).toBe(false);
   });
 
   it('@m0 accepts a ddbc prefix in econ-sa', () => {
@@ -253,16 +240,12 @@ describe('licenses gate', () => {
     expect(classifyLicense({ id: 'x', license: 'CC BY 4.0' })).toBe('BY-4.0');
     expect(classifyLicense({ id: 'tgaz-dump', license: 'CC0' })).toBe('ADMIN');
     expect(classifyLicense({ id: 'gpih', license: 'unknown' })).toBe('CITATION-ONLY');
-    expect(classifyLicense({ id: 'copernicus-glo30', license: 'anything' })).toBe(
-      'COPERNICUS-DEM',
-    );
+    expect(classifyLicense({ id: 'copernicus-glo30', license: 'anything' })).toBe('COPERNICUS-DEM');
   });
 
   it('@m0 accepts DDBC BY-SA 3.0 and CC BY-SA 2.5 TW in eras', () => {
     expect(
-      hasError(
-        checkSourcesJson('eras', readJson('good/SOURCES.eras-ddbc-and-ccbysa25.json')),
-      ),
+      hasError(checkSourcesJson('eras', readJson('good/SOURCES.eras-ddbc-and-ccbysa25.json'))),
     ).toBe(false);
   });
 
@@ -273,9 +256,9 @@ describe('licenses gate', () => {
   });
 
   it('@m0 rejects BY-SA 4.0 in econ-nc', () => {
-    expect(
-      hasError(checkSourcesJson('econ-nc', sourceJson('iish-hpw', 'CC BY-SA 4.0'))),
-    ).toBe(true);
+    expect(hasError(checkSourcesJson('econ-nc', sourceJson('iish-hpw', 'CC BY-SA 4.0')))).toBe(
+      true,
+    );
   });
 
   it('@m0 rejects GPIH in core', () => {
@@ -293,11 +276,10 @@ describe('licenses gate', () => {
   });
 
   it('@m0 rejects GPIH in release mode while L5 is open', () => {
-    const issues = checkSourcesJson(
-      'econ-nc',
-      readJson('good/SOURCES.gpih-econ-nc.json'),
-      { buildKind: 'release', clearance: false },
-    );
+    const issues = checkSourcesJson('econ-nc', readJson('good/SOURCES.gpih-econ-nc.json'), {
+      buildKind: 'release',
+      clearance: false,
+    });
     expect(hasError(issues)).toBe(true);
     expect(issues.some((issue) => issue.message.includes('L5'))).toBe(true);
   });
@@ -314,12 +296,14 @@ describe('licenses gate', () => {
   });
 
   it('@m0 accepts Copernicus DEM in dem', () => {
-    expect(
-      hasError(checkSourcesJson('dem', readJson('good/SOURCES.dem-copernicus.json'))),
-    ).toBe(false);
-    expect(hasError(checkSourcesJson('core', sourceJson('copernicus-glo30', 'LicenseRef-Copernicus-DEM')))).toBe(
-      true,
+    expect(hasError(checkSourcesJson('dem', readJson('good/SOURCES.dem-copernicus.json')))).toBe(
+      false,
     );
+    expect(
+      hasError(
+        checkSourcesJson('core', sourceJson('copernicus-glo30', 'LicenseRef-Copernicus-DEM')),
+      ),
+    ).toBe(true);
   });
 
   it('@m0 accepts the documented LICENSE.md first-line forms', () => {
@@ -376,9 +360,7 @@ describe('licenses gate', () => {
     });
     const issues = checkPackage('core', packageDir);
     expect(hasError(issues)).toBe(true);
-    expect(
-      issues.some((issue) => issue.message.includes('未在 SOURCES.json 登记')),
-    ).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('未在 SOURCES.json 登记'))).toBe(true);
   });
 
   it('@m0 checks nested entity source references at any depth', () => {
@@ -392,9 +374,7 @@ describe('licenses gate', () => {
       }),
     });
     const issues = checkPackage('core', packageDir);
-    expect(
-      issues.some((issue) => issue.message.includes('未在 SOURCES.json 登记')),
-    ).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('未在 SOURCES.json 登记'))).toBe(true);
   });
 
   it('@m0 rejects a .pmtiles without a sidecar', () => {
@@ -468,9 +448,9 @@ describe('licenses gate', () => {
   });
 
   it('@m0 accepts a dynamic package path with an allow comment', () => {
-    expect(
-      hasError(checkBuildImports(fixture('good/build-imports/dynamic-pkg-allow'))),
-    ).toBe(false);
+    expect(hasError(checkBuildImports(fixture('good/build-imports/dynamic-pkg-allow')))).toBe(
+      false,
+    );
   });
 
   it('@m0 folds concatenated public/data/eras paths', () => {
@@ -498,8 +478,6 @@ describe('licenses gate', () => {
   });
 
   it('@m0 accepts a const base concatenated with core', () => {
-    expect(hasError(checkBuildImports(fixture('good/build-imports/concat-core')))).toBe(
-      false,
-    );
+    expect(hasError(checkBuildImports(fixture('good/build-imports/concat-core')))).toBe(false);
   });
 });

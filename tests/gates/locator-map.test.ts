@@ -100,7 +100,9 @@ function makeFakeFetch(calls: string[] = []): FetchImpl {
     if (action === 'parse') {
       // Like MediaWiki: `page` and `oldid` are mutually exclusive (invalidparammix).
       if (target.searchParams.has('page')) {
-        return json({ error: { code: 'invalidparammix', info: 'page and oldid can not be used together' } });
+        return json({
+          error: { code: 'invalidparammix', info: 'page and oldid can not be used together' },
+        });
       }
       const oldid = Number(target.searchParams.get('oldid'));
       const title = Object.entries(REVIDS).find(([, revid]) => revid === oldid)?.[0] ?? null;

@@ -108,15 +108,7 @@ export const ENTITY_TYPE = [
 export type EntityType = (typeof ENTITY_TYPE)[number];
 
 /** Published data packages, DATA §1.2. */
-export const PACKAGE_ID = [
-  'core',
-  'admin',
-  'eras',
-  'osm',
-  'econ-sa',
-  'econ-nc',
-  'dem',
-] as const;
+export const PACKAGE_ID = ['core', 'admin', 'eras', 'osm', 'econ-sa', 'econ-nc', 'dem'] as const;
 export type PackageId = (typeof PACKAGE_ID)[number];
 
 /**

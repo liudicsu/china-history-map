@@ -4,46 +4,46 @@
 
 # —— 甲 · 国际通行参考 ——
 - id: chc-5-1
-  title: "The Cambridge History of China, Volume 5, Part 1: The Sung Dynasty and Its Precursors, 907–1279"
-  author: "Denis Twitchett, Paul Jakov Smith (eds.)"
+  title: 'The Cambridge History of China, Volume 5, Part 1: The Sung Dynasty and Its Precursors, 907–1279'
+  author: 'Denis Twitchett, Paul Jakov Smith (eds.)'
   publisher: Cambridge University Press
   year: 2009
   edition: null
   kind: secondary
   group: 甲
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: chc-5-2
-  title: "The Cambridge History of China, Volume 5, Part 2: Sung China, 960–1279"
-  author: "John W. Chaffee, Denis Twitchett (eds.)"
+  title: 'The Cambridge History of China, Volume 5, Part 2: Sung China, 960–1279'
+  author: 'John W. Chaffee, Denis Twitchett (eds.)'
   publisher: Cambridge University Press
   year: 2015
   edition: null
   kind: secondary
   group: 甲
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: chc-6
-  title: "The Cambridge History of China, Volume 6: Alien Regimes and Border States, 907–1368"
-  author: "Herbert Franke, Denis Twitchett (eds.)"
+  title: 'The Cambridge History of China, Volume 6: Alien Regimes and Border States, 907–1368'
+  author: 'Herbert Franke, Denis Twitchett (eds.)'
   publisher: Cambridge University Press
   year: 1994
   edition: null
   kind: secondary
   group: 甲
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: wilkinson-chinese-history
-  title: "Chinese History: A New Manual"
+  title: 'Chinese History: A New Manual'
   author: Endymion Wilkinson
   publisher: Harvard University Asia Center
   year: 2022
-  edition: "Enlarged sixth edition (Fiftieth Anniversary Edition)"
+  edition: 'Enlarged sixth edition (Fiftieth Anniversary Edition)'
   kind: secondary
   group: 甲
   verifiedBy: https://www.hup.harvard.edu/books/9780674260207
 - id: mote-imperial-china
-  title: "Imperial China 900–1800"
+  title: 'Imperial China 900–1800'
   author: F. W. Mote
   publisher: Harvard University Press
   year: 1999
@@ -51,9 +51,9 @@
   kind: secondary
   group: 甲
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: kuhn-confucian-rule
-  title: "The Age of Confucian Rule: The Song Transformation of China"
+  title: 'The Age of Confucian Rule: The Song Transformation of China'
   author: Dieter Kuhn
   publisher: Belknap Press of Harvard University Press
   year: 2009
@@ -62,7 +62,7 @@
   group: 甲
   verifiedBy: https://collection.sl.nsw.gov.au/record/74VMebgWB2eX
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: mostern-dividing-realm
   title: '"Dividing the Realm in Order to Govern": The Spatial Organization of the Song State (960–1276 CE)'
   author: Ruth Mostern
@@ -73,9 +73,9 @@
   group: 甲
   verifiedBy: https://asiacenter.harvard.edu/publications?page=24
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: zhang-river-plain-state
-  title: "The River, the Plain, and the State: An Environmental Drama in Northern Song China, 1048–1128"
+  title: 'The River, the Plain, and the State: An Environmental Drama in Northern Song China, 1048–1128'
   author: Ling Zhang
   publisher: Cambridge University Press
   year: 2016
@@ -84,9 +84,9 @@
   group: 甲
   verifiedBy: https://www.cambridge.org/core/books/river-the-plain-and-the-state/ED09F46598B7065EAAD46BAE8A3A4C2C
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: mostern-yellow-river
-  title: "The Yellow River: A Natural and Unnatural History"
+  title: 'The Yellow River: A Natural and Unnatural History'
   author: Ruth Mostern
   publisher: Yale University Press
   year: 2021
@@ -95,13 +95,13 @@
   group: 甲
   verifiedBy: https://yalebooks.yale.edu/book/9780300238334/the-yellow-river
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: hartwell-1982
-  title: "Demographic, Political, and Social Transformations of China, 750–1550"
+  title: 'Demographic, Political, and Social Transformations of China, 750–1550'
   author: Robert M. Hartwell
   publisher: Harvard Journal of Asiatic Studies
   year: 1982
-  edition: "42.2"
+  edition: '42.2'
   kind: secondary
   group: 甲
 
@@ -115,7 +115,7 @@
   kind: atlas
   group: 乙
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: tan-atlas-6
   title: 中国历史地图集·第六册
   author: 谭其骧主编
@@ -125,7 +125,7 @@
   kind: atlas
   group: 乙
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: zhou-xingzheng-wudai
   title: 中国行政区划通史·五代十国卷
   author: 李晓杰
@@ -175,7 +175,7 @@
   kind: secondary
   group: 乙
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: qi-xia-song-jingji
   title: 宋代经济史
   author: 漆侠
@@ -185,7 +185,7 @@
   kind: secondary
   group: 乙
   verified: false
-  verifyNote: "待核实：出版者、出版年、版次"
+  verifyNote: '待核实：出版者、出版年、版次'
 - id: zou-yilin-huanghuaihai
   title: 黄淮海平原历史地理
   author: 邹逸麟
@@ -195,7 +195,7 @@
   kind: secondary
   group: 乙
   verified: false
-  verifyNote: "待核实：出版者、出版年、版次"
+  verifyNote: '待核实：出版者、出版年、版次'
 - id: cen-zhongmian-huanghe
   title: 黄河变迁史
   author: 岑仲勉
@@ -205,7 +205,7 @@
   kind: secondary
   group: 乙
   verified: false
-  verifyNote: "待核实：出版者、出版年、版次"
+  verifyNote: '待核实：出版者、出版年、版次'
 - id: shi-nianhai-yunhe
   title: 中国的运河
   author: 史念海
@@ -215,7 +215,7 @@
   kind: secondary
   group: 乙
   verified: false
-  verifyNote: "待核实：出版者、出版年、版次"
+  verifyNote: '待核实：出版者、出版年、版次'
 - id: fang-shiming-jinianbiao
   title: 中国历史纪年表
   author: 方诗铭
@@ -225,7 +225,7 @@
   kind: reference
   group: 乙
   verified: false
-  verifyNote: "待核实：出版者、出版年、版次"
+  verifyNote: '待核实：出版者、出版年、版次'
 - id: zhongguo-dabaike-quanshu-3
   title: 中国大百科全书
   author: null
@@ -235,7 +235,7 @@
   kind: reference
   group: 乙
   verified: false
-  verifyNote: "待核实：编者、出版者、出版年"
+  verifyNote: '待核实：编者、出版者、出版年'
 
 # —— 丙 · 公版原典（引文校验库，取维基文库文本） ——
 - id: jiu-wudaishi-1976
@@ -247,7 +247,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实"
+  verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实'
 - id: jiu-wudaishi-2015
   title: 旧五代史
   author: 薛居正等
@@ -266,7 +266,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实"
+  verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实'
 - id: xin-wudaishi-2015
   title: 新五代史
   author: 欧阳修
@@ -285,7 +285,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实；宋史尚无修订本"
+  verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实；宋史尚无修订本'
 - id: liaoshi-1974
   title: 辽史
   author: 脱脱等
@@ -295,7 +295,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实"
+  verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实'
 - id: liaoshi-2016
   title: 辽史
   author: 脱脱等
@@ -321,7 +321,7 @@
   publisher: 中华书局
   year: 2020
   edition: 点校本二十四史修订本
-  isbn: "9787101142181"
+  isbn: '9787101142181'
   kind: primary
   group: 丙
   verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=402885966e259cb1017134b40b1316c6
@@ -334,7 +334,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实"
+  verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实'
 - id: zizhi-tongjian
   title: 资治通鉴
   author: 司马光
@@ -344,7 +344,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: xu-changbian
   title: 续资治通鉴长编
   author: 李焘
@@ -354,7 +354,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: jianyan-xinian-yaolu
   title: 建炎以来系年要录
   author: 李心传
@@ -364,7 +364,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: taiping-huanyu-ji
   title: 太平寰宇记
   author: 乐史
@@ -374,7 +374,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: yuanfeng-jiuyu-zhi
   title: 元丰九域志
   author: 王存等
@@ -384,7 +384,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: song-huiyao-jigao
   title: 宋会要辑稿
   author: 徐松辑
@@ -394,7 +394,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: shiguo-chunqiu
   title: 十国春秋
   author: 吴任臣
@@ -404,7 +404,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: wujing-zongyao
   title: 武经总要
   author: 曾公亮、丁度
@@ -414,7 +414,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: lanpeilu
   title: 揽辔录
   author: 范成大
@@ -424,7 +424,7 @@
   kind: primary
   group: 丙
   verified: false
-  verifyNote: "待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准"
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 
 # —— 丁 · 1912 年后（P2 阶段）国内权威来源 ——
 - id: mca-xzqh
@@ -436,7 +436,7 @@
   kind: dataset
   group: 丁
   verified: false
-  verifyNote: "待核实：平台数据截止年与版次"
+  verifyNote: '待核实：平台数据截止年与版次'
 - id: mca-xzqh-jianche
   title: 中华人民共和国行政区划简册（历年）
   author: 民政部
@@ -446,7 +446,7 @@
   kind: official
   group: 丁
   verified: false
-  verifyNote: "待核实：出版者、出版年、所用年份版本"
+  verifyNote: '待核实：出版者、出版年、所用年份版本'
 - id: gbt-2260
   title: GB/T 2260《中华人民共和国行政区划代码》（历年版本）
   author: null
@@ -456,7 +456,7 @@
   kind: standard
   group: 丁
   verified: false
-  verifyNote: "待核实：出版者、出版年、所用版本"
+  verifyNote: '待核实：出版者、出版年、所用版本'
 - id: nbs-xzqh
   title: 统计用区划代码
   author: 国家统计局
@@ -466,7 +466,7 @@
   kind: dataset
   group: 丁
   verified: false
-  verifyNote: "待核实：数据截止年与版次"
+  verifyNote: '待核实：数据截止年与版次'
 - id: bzdt
   title: 自然资源部标准地图服务
   author: 自然资源部
@@ -476,7 +476,7 @@
   kind: dataset
   group: 丁
   verified: false
-  verifyNote: "待核实：所用标准地图的出版年与版次"
+  verifyNote: '待核实：所用标准地图的出版年与版次'
 - id: gongkai-ditu-guifan
   title: 公开地图内容表示规范（自然资规〔2023〕2 号）
   author: 自然资源部
@@ -486,7 +486,7 @@
   kind: official
   group: 丁
   verified: false
-  verifyNote: "待核实：版次（文号已给）"
+  verifyNote: '待核实：版次（文号已给）'
 - id: zhonghua-minguo-shi
   title: 中华民国史
   author: 李新（总编）
@@ -496,7 +496,7 @@
   kind: secondary
   group: 丁
   verified: false
-  verifyNote: "待核实：版次"
+  verifyNote: '待核实：版次'
 - id: zhonggong-lishi-1
   title: 中国共产党历史·第一卷
   author: 中共中央党史研究室
@@ -506,7 +506,7 @@
   kind: secondary
   group: 丁
   verified: false
-  verifyNote: "待核实：出版年、版次"
+  verifyNote: '待核实：出版年、版次'
 - id: zhonggong-lishi-2
   title: 中国共产党历史·第二卷
   author: 中共中央党史研究室
@@ -516,7 +516,7 @@
   kind: secondary
   group: 丁
   verified: false
-  verifyNote: "待核实：出版年、版次"
+  verifyNote: '待核实：出版年、版次'
 - id: kangri-zhanzheng-shi
   title: 中国抗日战争史
   author: 军事科学院军事历史研究所
@@ -526,7 +526,7 @@
   kind: secondary
   group: 丁
   verified: false
-  verifyNote: "待核实：出版年、版次"
+  verifyNote: '待核实：出版年、版次'
 - id: zhonghua-renmin-gongheguo-shi-gao
   title: 中华人民共和国史稿
   author: 当代中国研究所
@@ -536,4 +536,4 @@
   kind: secondary
   group: 丁
   verified: false
-  verifyNote: "待核实：出版者、版次"
+  verifyNote: '待核实：出版者、版次'

@@ -760,14 +760,7 @@ export interface Observation {
   /** Converted via UnitConv, expressed as an interval. */
   valueMetric?: { lo: number; hi: number; unit: string; method: string };
   definition?:
-    | 'hu'
-    | 'kou'
-    | 'ding'
-    | 'nankou'
-    | 'zhuhu'
-    | 'kehu'
-    | 'registered'
-    | 'scholar-estimate';
+    'hu' | 'kou' | 'ding' | 'nankou' | 'zhuhu' | 'kehu' | 'registered' | 'scholar-estimate';
   /** Coverage of the statistic. */
   coverage?: string;
   source: SourceRef & { kind: 'primary' | 'secondary-compilation' | 'estimate' };

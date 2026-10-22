@@ -14,7 +14,9 @@ function load(path: string): Record<string, unknown> {
 
 describe('ai-label gate', () => {
   it('@m0 rejects a content entity without aiGenerated', () => {
-    expect(checkAiLabel(load('bad/entity-missing-ai.json')).some((issue) => issue.level === 'error')).toBe(true);
+    expect(
+      checkAiLabel(load('bad/entity-missing-ai.json')).some((issue) => issue.level === 'error'),
+    ).toBe(true);
   });
 
   it('@m0 accepts a content entity with aiGenerated true', () => {

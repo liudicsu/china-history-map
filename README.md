@@ -10,6 +10,7 @@
 - **全部文字内容由 AI 生成**，逐条对照所列出处核对，页面标注“AI 生成”。
 
 > 状态：设计 v2.3 完成（用户决定 D1–D8 与两轮复审已纳入，未决项见 docs/research/GAP_RESOLUTION.md 第三节），待实现。**首个版本（MVP）只做 907–1279**（五代十国 → 宋辽夏金 → 蒙元统一前）；V1 覆盖商至 1911；1912 至今为之后的 P2 阶段。
+>
 > - 实现方从这里开始：[docs/TASKS_FOR_OPENCODE.md 的 Start here](docs/TASKS_FOR_OPENCODE.md#start-here先读这一节)
 > - 产品、交互与架构：[docs/DESIGN.md](docs/DESIGN.md)
 > - 数据来源、许可、模型与流水线：[docs/DATA.md](docs/DATA.md)
@@ -18,9 +19,11 @@
 > - 用语规范：[docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md)
 
 ## 技术栈
+
 Vite + React + TypeScript + MapLibre GL JS 6.x。矢量数据用 PMTiles，地形用 raster-dem，计算放在 Web Worker 里。纯静态站点，只部署在 GitHub Pages，不需要 API Key，不使用第三方底图。
 
 ## 许可
+
 - **代码**：[MIT](LICENSE)。
 - **数据**：站点是多个数据包的汇编，各包分别按其来源许可发布，不在源数据层合并。详见 [docs/DATA.md §1](docs/DATA.md#1-数据包与许可分层)。
   - `core`：CC BY-NC 4.0（含现代底图：geoBoundaries CHN ADM2〔PDDL〕与 Natural Earth 中国视角〔PD〕加工）

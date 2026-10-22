@@ -2,12 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import * as OpenCC from 'opencc-js';
 import { isMain } from '../lib/cli';
-import {
-  ROOT_DIR,
-  contentDocumentsWithIssues,
-  isRecord,
-  parseDataFileResult,
-} from '../lib/io';
+import { ROOT_DIR, contentDocumentsWithIssues, isRecord, parseDataFileResult } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 
 let converter: ((text: string) => string) | undefined;
@@ -45,7 +40,9 @@ const TEXT_BASIS_PATTERN = /^wikisource@\d+$/;
 const SECTION_HEADING_PATTERN = /^.{1,6}[0-9一二三四五六七八九十百]+年$/u;
 
 function isSafeSegment(value: string | undefined): value is string {
-  return typeof value === 'string' && value.length > 0 && !value.includes('/') && !value.includes('..');
+  return (
+    typeof value === 'string' && value.length > 0 && !value.includes('/') && !value.includes('..')
+  );
 }
 
 export function parseLocator(locator: string): QuoteLocation | null {
@@ -200,8 +197,7 @@ function visitQuotes(
   if (!isRecord(node)) return;
 
   if (typeof node.quote === 'string') {
-    const locator =
-      node.locator ?? (typeof node.book === 'string' ? node : undefined);
+    const locator = node.locator ?? (typeof node.book === 'string' ? node : undefined);
     callback(node.quote, locator, file, path);
   }
   for (const [key, child] of Object.entries(node)) {

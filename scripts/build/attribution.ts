@@ -95,7 +95,9 @@ function parseSourcesDocument(value: unknown, context: string): SourcesDocument 
 
   const document: SourcesDocument = {
     file,
-    sources: rawSources.map((entry, index) => parseSourceEntry(entry, `${context}.sources[${index}]`)),
+    sources: rawSources.map((entry, index) =>
+      parseSourceEntry(entry, `${context}.sources[${index}]`),
+    ),
   };
   const builtAt = readString(value, 'builtAt');
   const script = readString(value, 'script');
@@ -169,7 +171,9 @@ function aggregateSources(files: SourcesDocument[]): AggregatedSource[] {
 
   for (const document of files) {
     for (const source of document.sources) {
-      const key = [source.id, source.license, source.url ?? '', source.version ?? ''].join('\u0000');
+      const key = [source.id, source.license, source.url ?? '', source.version ?? ''].join(
+        '\u0000',
+      );
       const existing = aggregated.get(key);
       if (existing) {
         existing.files.add(document.file);
@@ -203,7 +207,10 @@ export function renderAttribution(collected: CollectedAttribution): string {
     '本站是**汇编作品**（collection）：代码以 MIT 许可发布，数据按来源许可分包发布（`public/data/<pkg>/`）。各包保留自己的许可，只在运行时作为独立图层或文件叠加显示，不在源数据层合并改编。详见 `docs/DATA.md` §1 与 §1.2。',
     '',
   );
-  lines.push('> 本文件由 `scripts/build/attribution.ts` 根据各包 `SOURCES.json` 自动生成，请勿手工编辑。', '');
+  lines.push(
+    '> 本文件由 `scripts/build/attribution.ts` 根据各包 `SOURCES.json` 自动生成，请勿手工编辑。',
+    '',
+  );
   lines.push('## 数据包与许可 / Packages and licenses', '');
   lines.push('| 数据包 / Package | 许可 / License |', '| --- | --- |');
 
@@ -258,7 +265,9 @@ export function renderAttribution(collected: CollectedAttribution): string {
     );
 
     for (const source of sources) {
-      const files = uniqueSorted(source.files).map((file) => code(file)).join('<br>');
+      const files = uniqueSorted(source.files)
+        .map((file) => code(file))
+        .join('<br>');
       lines.push(
         `| ${code(source.id)} | ${escapeCell(source.license)} | ${
           source.url ? escapeCell(source.url) : '—'
@@ -345,10 +354,7 @@ export function main(argv: string[] = process.argv.slice(2)): void {
 
   const collected = collectSources(options.root);
   const markdown = renderAttribution(collected);
-  const docsPath = resolveOutput(
-    options.outDocs,
-    join(options.root, 'docs', 'DATA_LICENSES.md'),
-  );
+  const docsPath = resolveOutput(options.outDocs, join(options.root, 'docs', 'DATA_LICENSES.md'));
   const publicPath = resolveOutput(
     options.outPublic,
     join(options.root, 'public', 'data', 'ATTRIBUTION.md'),

@@ -208,7 +208,10 @@ function pointInRing(point: [number, number], ring: [number, number][]): boolean
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
     const [xi, yi] = ring[i];
     const [xj, yj] = ring[j];
-    if (yi > point[1] !== yj > point[1] && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi) {
+    if (
+      yi > point[1] !== yj > point[1] &&
+      point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi
+    ) {
       inside = !inside;
     }
   }
@@ -216,7 +219,11 @@ function pointInRing(point: [number, number], ring: [number, number][]): boolean
 }
 
 /** Approximate distance from a point to a segment (equirectangular, fine at < 1 km). */
-function distanceToSegmentMeters(p: [number, number], a: [number, number], b: [number, number]): number {
+function distanceToSegmentMeters(
+  p: [number, number],
+  a: [number, number],
+  b: [number, number],
+): number {
   const k = Math.cos((p[1] * Math.PI) / 180);
   const ax = (a[0] - p[0]) * k;
   const ay = a[1] - p[1];
@@ -263,11 +270,16 @@ export function missingBasePoints(
   return group.points.filter((p) => !polygonContains(polygon, [p.lon, p.lat], toleranceM));
 }
 
-export function loadBaselines(rootDir: string = ROOT_DIR): { data?: BaselinesFile; issues: Issue[] } {
+export function loadBaselines(rootDir: string = ROOT_DIR): {
+  data?: BaselinesFile;
+  issues: Issue[];
+} {
   const result = parseDataFileResult(join(rootDir, BASELINES_FILE), rootDir);
   if (result.issue) return { issues: [result.issue] };
   if (!isRecord(result.data)) {
-    return { issues: [{ level: 'error', file: BASELINES_FILE, path: '$', message: '基点表必须是对象' }] };
+    return {
+      issues: [{ level: 'error', file: BASELINES_FILE, path: '$', message: '基点表必须是对象' }],
+    };
   }
   return { data: result.data as unknown as BaselinesFile, issues: [] };
 }
@@ -278,7 +290,8 @@ const OFFICIAL_URL = /^https:\/\/www\.(?:mfa|fmprc)\.gov\.cn\//;
 export function checkBaselines(data: BaselinesFile): Issue[] {
   const issues: Issue[] = [];
   const file = BASELINES_FILE.split('\\').join('/');
-  const err = (path: string, message: string) => issues.push({ level: 'error', file, path, message });
+  const err = (path: string, message: string) =>
+    issues.push({ level: 'error', file, path, message });
   const seen = new Set<string>();
 
   if (!Array.isArray(data.declarations)) {
@@ -288,8 +301,10 @@ export function checkBaselines(data: BaselinesFile): Issue[] {
   data.declarations.forEach((decl, di) => {
     const at = `$.declarations[${di}]`;
     if (!decl.title || !decl.date || !decl.id) err(at, '声明须有 id、title、date');
-    if (typeof decl.url !== 'string' || !OFFICIAL_URL.test(decl.url)) err(`${at}.url`, '声明 URL 须为外交部原文页面');
-    if (typeof decl.sha256 !== 'string' || !HEX64.test(decl.sha256)) err(`${at}.sha256`, '须记录原文页面 sha256');
+    if (typeof decl.url !== 'string' || !OFFICIAL_URL.test(decl.url))
+      err(`${at}.url`, '声明 URL 须为外交部原文页面');
+    if (typeof decl.sha256 !== 'string' || !HEX64.test(decl.sha256))
+      err(`${at}.sha256`, '须记录原文页面 sha256');
     const groups = Array.isArray(decl.groups) ? decl.groups : [];
     if (decl.status === 'pending') {
       if (groups.length > 0) err(`${at}.groups`, 'pending 声明不得录入坐标');
@@ -305,8 +320,10 @@ export function checkBaselines(data: BaselinesFile): Issue[] {
       const expected = EXPECTED_POINT_COUNTS[key];
       const points = Array.isArray(group.points) ? group.points : [];
       if (expected === undefined) err(gat, `未知基线组 ${key}`);
-      else if (points.length !== expected) err(gat, `${key} 基点数 ${points.length}，原文为 ${expected}`);
-      if (group.pointCount !== points.length) err(`${gat}.pointCount`, 'pointCount 与 points 数不一致');
+      else if (points.length !== expected)
+        err(gat, `${key} 基点数 ${points.length}，原文为 ${expected}`);
+      if (group.pointCount !== points.length)
+        err(`${gat}.pointCount`, 'pointCount 与 points 数不一致');
       points.forEach((p, pi) => {
         const pat = `${gat}.points[${pi}]`;
         if (p.seq !== pi + 1) err(`${pat}.seq`, `序号应为 ${pi + 1}`);
@@ -314,10 +331,16 @@ export function checkBaselines(data: BaselinesFile): Issue[] {
         const lon = parseDM(p.lonDM);
         if (lat === null || !p.latDM.startsWith('北纬')) err(`${pat}.latDM`, `无法解析 ${p.latDM}`);
         if (lon === null || !p.lonDM.startsWith('东经')) err(`${pat}.lonDM`, `无法解析 ${p.lonDM}`);
-        if (lat !== null && Math.abs(lat - p.lat) > 1e-6) err(`${pat}.lat`, `lat 与原文度分不符（应为 ${lat.toFixed(6)}）`);
-        if (lon !== null && Math.abs(lon - p.lon) > 1e-6) err(`${pat}.lon`, `lon 与原文度分不符（应为 ${lon.toFixed(6)}）`);
+        if (lat !== null && Math.abs(lat - p.lat) > 1e-6)
+          err(`${pat}.lat`, `lat 与原文度分不符（应为 ${lat.toFixed(6)}）`);
+        if (lon !== null && Math.abs(lon - p.lon) > 1e-6)
+          err(`${pat}.lon`, `lon 与原文度分不符（应为 ${lon.toFixed(6)}）`);
         const digits = (s: string) => s.replace(/[．]/g, '.').replace(/[^\d.]/g, '');
-        if (typeof p.raw !== 'string' || !digits(p.raw).includes(digits(p.latDM)) || !digits(p.raw).includes(digits(p.lonDM))) {
+        if (
+          typeof p.raw !== 'string' ||
+          !digits(p.raw).includes(digits(p.latDM)) ||
+          !digits(p.raw).includes(digits(p.lonDM))
+        ) {
           err(`${pat}.raw`, 'raw 原文行须包含该点度分');
         }
       });
@@ -332,7 +355,8 @@ export function checkBaselines(data: BaselinesFile): Issue[] {
     const hasCoords = f.lat !== undefined || f.lon !== undefined;
     if (f.verified !== true) {
       if (hasCoords) err(at, `${f.name} 未核实，不得填坐标`);
-      if (!f.verifyNote?.includes('未核实')) err(`${at}.verifyNote`, 'verified: false 须写明“未核实”');
+      if (!f.verifyNote?.includes('未核实'))
+        err(`${at}.verifyNote`, 'verified: false 须写明“未核实”');
     } else if (!hasCoords || typeof f.source !== 'string' || f.source.length === 0) {
       err(at, `${f.name} verified: true 须有坐标与官方出处`);
     }
@@ -396,7 +420,8 @@ export function checkDeclarationTexts(
 ): Issue[] {
   const issues: Issue[] = [];
   const file = BASELINES_FILE.split('\\').join('/');
-  const err = (path: string, message: string) => issues.push({ level: 'error', file, path, message });
+  const err = (path: string, message: string) =>
+    issues.push({ level: 'error', file, path, message });
 
   if (!Array.isArray(data.declarations)) {
     err('$.declarations', '缺少 declarations');
@@ -437,7 +462,13 @@ export function checkDeclarationTexts(
           err(`${at}.groups[${gi}]`, `快照${problem}`);
           return;
         }
-        comparePairs('快照', `${at}.groups[${gi}]`, expectedPairs(group), extractDMPairs(section), err);
+        comparePairs(
+          '快照',
+          `${at}.groups[${gi}]`,
+          expectedPairs(group),
+          extractDMPairs(section),
+          err,
+        );
       });
     }
 
@@ -499,7 +530,13 @@ export function checkDeclarationTexts(
         err(`${at}.groups[${gi}]`, `交存文本${problem}`);
         return;
       }
-      comparePairs('交存文本', `${at}.groups[${gi}]`, expectedPairs(group), extractDMPairs(section), err);
+      comparePairs(
+        '交存文本',
+        `${at}.groups[${gi}]`,
+        expectedPairs(group),
+        extractDMPairs(section),
+        err,
+      );
     });
   });
 
