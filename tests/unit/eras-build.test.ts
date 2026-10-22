@@ -6,9 +6,14 @@ import { ganzhi, ordinalCn } from '../../src/lib/era/year';
 import { toMonthRows } from '../../scripts/build/eras';
 import {
   applyMonthOverrides,
+  buildAddEraMonthRows,
   eraNameOverrides,
+  loadBibliographyIds,
+  validateEraOverridesFile,
+  type AddEraOverride,
   type EraOverride,
 } from '../../scripts/build/eras-overrides';
+import { checkRegimeContinuity } from '../../scripts/build/eras-continuity';
 import {
   anchorYearForRows,
   buildEraTables,
@@ -47,6 +52,174 @@ function row(partial: Partial<EraMonthRow> = {}): EraMonthRow {
     ...partial,
   };
 }
+
+const bibliographyIds = loadBibliographyIds(ROOT_DIR);
+
+function validateFixture(folder: 'good' | 'bad', name: string) {
+  return validateEraOverridesFile(
+    join(ROOT_DIR, 'tests/fixtures', folder, 'eras-overrides', name),
+    bibliographyIds,
+    ROOT_DIR,
+  );
+}
+
+function fixtureMessages(folder: 'good' | 'bad', name: string): string {
+  return validateFixture(folder, name)
+    .issues.map((issue) => issue.message)
+    .join('\n');
+}
+
+describe('@m1 add-era months', () => {
+  it('@m1 rejects months on a gregorian add-era', () => {
+    expect(fixtureMessages('bad', 'add-era-months-gregorian.yaml')).toMatch(
+      /公历 add-era 不得带 months/,
+    );
+  });
+
+  it('@m1 rejects a month outside its year', () => {
+    expect(fixtureMessages('bad', 'add-era-months-outside-year.yaml')).toMatch(
+      /months\[0\] 超出该年 firstDay\.\.lastDay/,
+    );
+  });
+
+  it('@m1 rejects months that are out of order or not contiguous', () => {
+    expect(fixtureMessages('bad', 'add-era-months-not-contiguous.yaml')).toMatch(
+      /months 未按序或不相接（须前月 lastDay\+1）/,
+    );
+  });
+
+  it('@m1 rejects months that do not exactly cover the year', () => {
+    expect(fixtureMessages('bad', 'add-era-months-not-exact-cover.yaml')).toMatch(
+      /months 须恰好覆盖有月行的年份/,
+    );
+  });
+
+  it('@m1 rejects a month whose length plus startFrom exceeds 30 days', () => {
+    expect(fixtureMessages('bad', 'add-era-months-too-long.yaml')).toMatch(
+      /months\[0\] 日数加 startFrom−1 超过 30/,
+    );
+  });
+
+  it('@m1 rejects unknown keys in a month', () => {
+    expect(fixtureMessages('bad', 'add-era-months-unknown-key.yaml')).toMatch(
+      /months\[0\] 含未知字段：foo/,
+    );
+  });
+
+  it('@m1 requires a 陈垣 citation for add-era months', () => {
+    expect(fixtureMessages('bad', 'add-era-months-no-chen.yaml')).toMatch(
+      /add-era months 须引陈垣朔闰表（sha1\+page）/,
+    );
+  });
+
+  it('@m1 rejects a yearOrdinal that is not in years', () => {
+    expect(fixtureMessages('bad', 'add-era-months-bad-year-ordinal.yaml')).toMatch(
+      /yearOrdinal 不在 years 中/,
+    );
+  });
+
+  it('@m1 builds finished local rows with text id, unique negative eraId and startFrom', () => {
+    const validation = validateFixture('good', 'add-era-months.yaml');
+    expect(validation.issues).toEqual([]);
+    const good = validation.overrides[0]!;
+    if (good.op !== 'add-era') throw new Error('fixture is not add-era');
+    const built = buildAddEraMonthRows([good]);
+    expect(built.issues).toEqual([]);
+    expect(built.rows).toHaveLength(2);
+    expect(built.rows[0]).toMatchObject({
+      monthId: -1000000,
+      eraId: -1000000,
+      eraIdText: 'era:local-fake-jia-months',
+      dynastyId: 88,
+      year: 1,
+      month: 1,
+      startFrom: 2,
+    });
+    expect(built.rows[1]).toMatchObject({ monthId: -1000001, year: 1, month: 2, startFrom: 1 });
+
+    const months = toMonthRows(built.rows);
+    expect(months[0]).toMatchObject({
+      eraId: 'era:local-fake-jia-months',
+      yearNo: 1,
+      month: 1,
+      startFrom: 2,
+    });
+    expect('startFrom' in months[1]!).toBe(false);
+  });
+
+  it('@m1 toMonthRows emits startFrom only when it is not 1', () => {
+    const months = toMonthRows([row({ startFrom: 1 }), row({ monthId: 2, startFrom: 27 })]);
+    expect('startFrom' in months[0]!).toBe(false);
+    expect(months[1]).toMatchObject({ startFrom: 27 });
+  });
+
+  it('@m1 gives two local eras in one dynasty distinct ids so continuity does not merge them', () => {
+    const validation = validateFixture('good', 'add-era-months.yaml');
+    const first = validation.overrides[0]!;
+    if (first.op !== 'add-era') throw new Error('fixture is not add-era');
+    const second: AddEraOverride = {
+      ...first,
+      id: 'add-era-months-good-two',
+      era: { ...first.era, slug: 'fake-jia-months-two' },
+    };
+    const built = buildAddEraMonthRows([first, second]);
+    expect(built.issues).toEqual([]);
+    expect(new Set(built.rows.map((item) => item.eraId)).size).toBe(2);
+    expect(built.rows.filter((item) => item.eraIdText?.endsWith('-two'))[0]?.eraId).toBe(-1000001);
+
+    const { overlaps } = checkRegimeContinuity(built.rows);
+    expect(overlaps.length).toBeGreaterThan(0);
+    for (const overlap of overlaps) expect(overlap.eraIds[0]).not.toBe(overlap.eraIds[1]);
+  });
+});
+
+describe('@m1 M4 patch-month new moon', () => {
+  function applyFixture(folder: 'good' | 'bad', name: string) {
+    const validation = validateFixture(folder, name);
+    expect(validation.issues).toEqual([]);
+    const rows = [
+      row({
+        monthId: 7,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+        startFrom: 1,
+      }),
+    ];
+    return applyMonthOverrides(rows, validation.overrides);
+  }
+
+  it('@m1 rejects a firstDay change without 陈垣', () => {
+    const result = applyFixture('bad', 'patch-month-new-moon-no-chen.yaml');
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /patch-month 改动朔日须引陈垣朔闰表（sha1\+page）：patch-month-new-moon-no-chen/,
+    );
+    expect(result.applied).toBe(0);
+  });
+
+  it('@m1 accepts a firstDay change citing 陈垣', () => {
+    const result = applyFixture('good', 'patch-month-new-moon-with-chen.yaml');
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(result.rows[0]).toMatchObject({ first: dateToJdn(100, 1, 2) });
+  });
+
+  it('@m1 accepts moving firstDay and startFrom together (same implied new moon)', () => {
+    const result = applyFixture('good', 'patch-month-new-moon-split.yaml');
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(result.rows[0]).toMatchObject({ first: dateToJdn(100, 1, 2), startFrom: 2 });
+  });
+});
+
+describe('@m1 continuity sees local add-era rows', () => {
+  it('@m1 a gap between DDBC rows disappears once the local rows fill it', () => {
+    const before = row({ monthId: 1, eraId: 1, month: 1, first: 100, last: 128 });
+    const after = row({ monthId: 2, eraId: 1, month: 3, first: 158, last: 186 });
+    const local = row({ monthId: -1000000, eraId: -1000000, month: 2, first: 129, last: 157 });
+    expect(checkRegimeContinuity([before, after]).gaps).toHaveLength(1);
+    expect(checkRegimeContinuity([before, local, after]).gaps).toEqual([]);
+  });
+});
 
 describe('DDBC era build helpers', () => {
   it('restores 乾 in names and drops prolepsis rows', () => {
@@ -248,7 +421,14 @@ describe('DDBC era build helpers', () => {
         id: 'patch-month',
         op: 'patch-month',
         reason: 'test',
-        sources: [],
+        sources: [
+          {
+            id: 'chen-yuan-shuorunbiao',
+            locator: '勵耘書屋本（Commons SSID-12410173）第1頁',
+            sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a',
+            page: '1',
+          },
+        ],
         target: { monthId: 7 },
         was: {
           firstDay: '0100-01-01',
@@ -290,7 +470,14 @@ describe('DDBC era build helpers', () => {
         id: 'patch-was-match',
         op: 'patch-month',
         reason: 'test',
-        sources: [],
+        sources: [
+          {
+            id: 'chen-yuan-shuorunbiao',
+            locator: '勵耘書屋本（Commons SSID-12410173）第1頁',
+            sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a',
+            page: '1',
+          },
+        ],
         target: { monthId: 7 },
         was: { firstDay: '0100-01-01', lastDay: '0100-01-29', startFrom: 1 },
         set: { firstDay: '0100-02-01', lastDay: '0100-02-28', startFrom: 2 },

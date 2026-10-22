@@ -20,6 +20,7 @@ import {
   type ContinuityAllowUncheckedItem,
 } from '../../scripts/build/eras-continuity-allow';
 import { loadBibliographyIds } from '../../scripts/build/eras-overrides';
+import { MVP_JDN_RANGE } from '../../scripts/validate/regimes';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const bibliographyIds = loadBibliographyIds(repo);
@@ -411,5 +412,118 @@ describe('@m1 eras continuity allowlist', () => {
     };
     const result = validateContinuityAllowData(data, bibliographyIds, new Set());
     expect(messages(result)).toMatch(/sources 必须是数组/);
+  });
+
+  it('@m1 rejects ddbc-months-missing without openIssue', () => {
+    expect(messages(validateBad('ddbc-months-missing-no-open-issue.yaml'))).toMatch(
+      /ddbc-months-missing 需要 openIssue/,
+    );
+  });
+
+  it('@m1 accepts ddbc-months-missing with an openIssue heading', () => {
+    const data = {
+      version: 1,
+      allow: [
+        {
+          id: 'ddbc-months-missing-open-fake',
+          category: 'ddbc-months-missing',
+          reason: '合成测试：月行缺失待补',
+          openIssue: '合成测试缺行',
+          sources: [
+            {
+              id: 'zizhi-tongjian',
+              locator: '合成测试卷第一',
+              textBasis: 'wikisource@7908334',
+            },
+          ],
+          findings: [
+            { kind: 'gap', dynasty: 999003, afterMonthId: 70000, beforeMonthId: 70001, days: 5 },
+          ],
+        },
+      ],
+      unchecked: [],
+    };
+    expect(messages(validateContinuityAllowData(data, bibliographyIds, openIssueHeadings))).toBe(
+      '',
+    );
+  });
+
+  function mvpGapReport(gap: MonthGap): ContinuityReport {
+    return {
+      startFrom: [],
+      startFromUnchecked: 0,
+      startFromUncheckedRows: [],
+      gaps: [gap],
+      overlaps: [],
+    };
+  }
+
+  function gapEntry(
+    id: string,
+    category: ContinuityAllowEntry['category'],
+    gap: MonthGap,
+  ): ContinuityAllowEntry {
+    return {
+      id,
+      category,
+      reason: '合成测试：MVP 月表缺口',
+      sources: [],
+      findings: [
+        {
+          kind: 'gap',
+          dynasty: gap.dynastyId,
+          afterMonthId: gap.afterMonthId,
+          beforeMonthId: gap.beforeMonthId,
+          days: gap.days,
+        },
+      ],
+    };
+  }
+
+  it('@m1 rejects an MVP-range gap allowlisted under a category other than no-own-era', () => {
+    const gap: MonthGap = {
+      dynastyId: 999001,
+      afterMonthId: 1,
+      beforeMonthId: 2,
+      from: MVP_JDN_RANGE[0],
+      to: MVP_JDN_RANGE[0] + 5,
+      days: 6,
+    };
+    const entry = gapEntry('mvp-gap-fake', 'ddbc-months-missing', gap);
+    const result = matchContinuityAllowlist(mvpGapReport(gap), [entry], []);
+    expect(messages(result)).toMatch(
+      /MVP 范围内的月表缺口不得列入白名单（须补月行）：mvp-gap-fake/,
+    );
+    expect(result.allowed).toBe(0);
+  });
+
+  it('@m1 allows an MVP-range gap only under no-own-era', () => {
+    const gap: MonthGap = {
+      dynastyId: 999001,
+      afterMonthId: 3,
+      beforeMonthId: 4,
+      from: MVP_JDN_RANGE[0],
+      to: MVP_JDN_RANGE[0] + 5,
+      days: 6,
+    };
+    const entry = gapEntry('mvp-gap-no-own-era-fake', 'no-own-era', gap);
+    const result = matchContinuityAllowlist(mvpGapReport(gap), [entry], []);
+    expect(result.issues).toEqual([]);
+    expect(result.allowed).toBe(1);
+  });
+
+  it('@m1 allows a gap outside the MVP range under ddbc-months-missing', () => {
+    const gap: MonthGap = {
+      dynastyId: 999001,
+      afterMonthId: 5,
+      beforeMonthId: 6,
+      from: 1,
+      to: 5,
+      days: 5,
+    };
+    const entry = gapEntry('outside-mvp-gap-fake', 'ddbc-months-missing', gap);
+    const result = matchContinuityAllowlist(mvpGapReport(gap), [entry], []);
+    expect(result.issues).toEqual([]);
+    expect(result.allowed).toBe(1);
   });
 });

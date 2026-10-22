@@ -1,0 +1,17 @@
+version: 1
+overrides:
+  - id: patch-month-new-moon-split
+    op: patch-month
+    reason: 合成测试：仅按日拆分，朔日不变，无须引陈垣
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第二
+        textBasis: wikisource@7908334
+    target:
+      monthId: 7
+    was:
+      firstDay: '0100-01-01'
+      startFrom: 1
+    set:
+      firstDay: '0100-01-02'
+      startFrom: 2

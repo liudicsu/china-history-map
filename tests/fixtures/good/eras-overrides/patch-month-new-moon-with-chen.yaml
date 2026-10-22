@@ -1,0 +1,16 @@
+version: 1
+overrides:
+  - id: patch-month-new-moon-with-chen
+    op: patch-month
+    reason: 合成测试：改动朔日并引陈垣
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第1頁
+        sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a'
+        page: '1'
+    target:
+      monthId: 7
+    was:
+      firstDay: '0100-01-01'
+    set:
+      firstDay: '0100-01-02'

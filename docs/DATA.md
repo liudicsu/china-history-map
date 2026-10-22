@@ -368,7 +368,7 @@ interface EraYear {                 // 预计算，约 9,000 行（先秦十二�
   firstMonth: number; lastMonth: number; monthsLabel?: string; // '五月–十二月'
   startJdn: number; endJdn: number; primary: boolean; displayOrder: number;
 }
-interface MonthRow { eraId: string; yearNo: number; month: number; leap: boolean; firstJdn: number; lastJdn: number; ganzhiDay1?: string }  // 约 5.6 万行，按需加载
+interface MonthRow { eraId: string; yearNo: number; month: number; leap: boolean; firstJdn: number; lastJdn: number; ganzhiDay1?: string; startFrom?: number }  // 约 5.6 万行，按需加载（月首非初一时为月内日序，如 27 表示该行从二十七日起）
 ```
 
 体积：era + era_year JSON gzip ≈ 150–300 KB；月表 gzip ≈ 1.5 MB（懒加载）。

@@ -9,6 +9,8 @@ export { ordinalCn };
 export interface EraMonthRow {
   monthId: number;
   eraId: number;
+  /** Full era id string for rows that do not follow the `era:ddbc-<n>` convention (local add-era). */
+  eraIdText?: string;
   eraName: string;
   eraAltNames?: string[];
   emperorId: number;

@@ -13,6 +13,7 @@ import {
   applyDropMonths,
   applyEraOverrides,
   applyMonthOverrides,
+  buildAddEraMonthRows,
   eraNameOverrides,
   loadEraOverrides,
   validateEraNameOverrides,
@@ -189,12 +190,13 @@ export function toMonthRows(rows: EraMonthRow[]): MonthRow[] {
   return rows
     .filter((row) => row.status !== 'P')
     .map((row) => ({
-      eraId: `era:ddbc-${row.eraId}`,
+      eraId: row.eraIdText ?? `era:ddbc-${row.eraId}`,
       yearNo: row.year,
       month: row.month,
       leap: row.leap,
       firstJdn: row.first,
       lastJdn: row.last,
+      ...(row.startFrom !== 1 ? { startFrom: row.startFrom } : {}),
     }));
 }
 
@@ -342,10 +344,19 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     }
     throw new Error('纪年覆写应用失败');
   }
-  const finalAllRows = monthOverrides.rows;
-  const finalRows = finalAllRows.filter((row) => !unimportedEras.has(row.eraId));
+  const localMonthsResult = buildAddEraMonthRows(overrides);
+  if (localMonthsResult.issues.length > 0) {
+    for (const issue of localMonthsResult.issues) {
+      console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('纪年覆写应用失败');
+  }
+  const localMonthsRows = localMonthsResult.rows;
 
-  const tables = buildEraTables(finalRows);
+  const ddbcRows = monthOverrides.rows.filter((row) => !unimportedEras.has(row.eraId));
+  const finalAllRows = [...monthOverrides.rows, ...localMonthsRows];
+
+  const tables = buildEraTables(ddbcRows);
   const applied = applyEraOverrides(tables, overrides);
   if (applied.issues.length > 0) {
     for (const issue of applied.issues) {
@@ -374,7 +385,11 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   crossCheckAddedEras(overrides, allMonths, eraDb, emperorDb, tables.warnings);
   // Lead review item 3: DDBC start_from vs first, and month continuity per regime. Findings are
   // errors unless allow-listed in data-src/eras/continuity.yaml; corrections belong to PR 3 overrides.
-  const continuity = checkMonthContinuity(finalRows.filter((row) => row.status !== 'P'));
+  const continuityRows = [
+    ...ddbcRows.filter((row) => row.status !== 'P'),
+    ...localMonthsRows.filter((row) => row.dynastyId > 0),
+  ];
+  const continuity = checkMonthContinuity(continuityRows);
   const continuityMatch = matchContinuityAllowlist(
     continuity,
     continuityAllow.allow,

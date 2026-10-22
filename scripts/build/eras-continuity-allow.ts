@@ -12,6 +12,7 @@ import { type ContinuityReport, continuityWarnings } from './eras-continuity';
 import { type EraOverrideSource, loadBibliographyIds, validateSource } from './eras-overrides';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from '../lib/io';
 import type { Issue } from '../lib/issues';
+import { MVP_JDN_RANGE } from '../validate/regimes';
 
 export const CONTINUITY_ALLOW_PATH = 'data-src/eras/continuity.yaml';
 export const OPEN_ISSUES_PATH = 'docs/OPEN_ISSUES.md';
@@ -24,6 +25,7 @@ export const CONTINUITY_CATEGORIES = [
   'ddbc-duplicate-rows',
   'calendar-differs',
   'ddbc-omission-open',
+  'ddbc-months-missing',
 ] as const;
 export type ContinuityCategory = (typeof CONTINUITY_CATEGORIES)[number];
 
@@ -37,6 +39,7 @@ const CATEGORY_KINDS: Record<ContinuityCategory, readonly ContinuityFindingKind[
   'ddbc-duplicate-rows': ['overlap'],
   'calendar-differs': ['start-from'],
   'ddbc-omission-open': ['start-from', 'gap', 'overlap'],
+  'ddbc-months-missing': ['gap'],
 };
 
 const FINDING_FIELDS: Record<ContinuityFindingKind, readonly string[]> = {
@@ -50,6 +53,7 @@ const CATEGORY_SOURCES_REQUIRED = new Set<ContinuityCategory>([
   'nominal-suzerain-era',
   'no-own-era',
   'calendar-differs',
+  'ddbc-months-missing',
 ]);
 
 export interface ContinuityAllowFinding {
@@ -286,11 +290,9 @@ export function validateContinuityAllowData(
       issues.push(entryIssue(file, `${basePath}.reason`, id, '缺少 reason'));
 
     const openIssue = raw.openIssue;
-    if (category === 'ddbc-omission-open') {
+    if (category === 'ddbc-omission-open' || category === 'ddbc-months-missing') {
       if (!nonEmpty(openIssue)) {
-        issues.push(
-          entryIssue(file, `${basePath}.openIssue`, id, 'ddbc-omission-open 需要 openIssue'),
-        );
+        issues.push(entryIssue(file, `${basePath}.openIssue`, id, `${category} 需要 openIssue`));
       } else {
         anyOmissionOpen = true;
         if (openIssueHeadings.size > 0 && !openIssueHeadings.has(openIssue)) {
@@ -306,7 +308,12 @@ export function validateContinuityAllowData(
       }
     } else if (openIssue !== undefined) {
       issues.push(
-        entryIssue(file, `${basePath}.openIssue`, id, '只有 ddbc-omission-open 类别可设 openIssue'),
+        entryIssue(
+          file,
+          `${basePath}.openIssue`,
+          id,
+          '只有 ddbc-omission-open/ddbc-months-missing 类别可设 openIssue',
+        ),
       );
     }
 
@@ -573,6 +580,18 @@ export function matchContinuityAllowlist(
         file,
         path: 'allow',
         message: `days 数值不符：${findingLabel(ref.finding)} 实为 ${gap.days} 日：${line}`,
+      });
+      return;
+    }
+    // MVP 范围内（907-01-01 .. 1280-01-01，儒略历）的月表缺口不得列入白名单（须补月行），
+    // 唯一例外是 category 为 no-own-era 的条目。
+    const intersectsMvp = gap.to >= MVP_JDN_RANGE[0] && gap.from < MVP_JDN_RANGE[1];
+    if (intersectsMvp && ref.entry.category !== 'no-own-era') {
+      issues.push({
+        level: 'error',
+        file,
+        path: `allow.${ref.entry.id}`,
+        message: `MVP 范围内的月表缺口不得列入白名单（须补月行）：${ref.entry.id}`,
       });
       return;
     }
