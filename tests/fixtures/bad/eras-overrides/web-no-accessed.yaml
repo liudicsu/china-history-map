@@ -1,0 +1,15 @@
+version: 1
+overrides:
+  - id: web-no-accessed
+    op: patch-era
+    reason: 合成测试：网页出处缺 accessed
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷二百一十八
+        textBasis: wikisource@7908334
+      - id: npc-1949-guodu-jinian-jueyi
+        locator: http://www.npc.gov.cn/npc/c2597/c1776/c2797/201905/t20190524_20793.html
+    target:
+      ddbcEraId: 999999
+    set:
+      name: 甲元

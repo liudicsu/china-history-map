@@ -4,6 +4,13 @@
 # DDBC 只作比对，CBDB 不得复制。条目格式与校验规则见 scripts/build/eras-overrides.ts
 # （op: patch-era / drop-months / add-era / patch-month / renumber-year / add-months / name-era）。
 # 新增纪年 id 一律为 era:local-<slug>，发布后永不更改。
+#
+# 1912 年后（丁组）条目可引用国内权威网页出处，形如：
+#   - id: npc-1949-guodu-jinian-jueyi        # 须在 bibliography 且属丁组
+#     locator: http://www.npc.gov.cn/...    # 域名限 gov.cn / *.gov.cn
+#     accessed: 2026-10-23                  # 必填，YYYY-MM-DD
+# 网页出处无法逐字核对，不得带 quote/textBasis/sha1/page；且每条覆写至少还需一条
+# 可逐字核对的出处（维基文库 textBasis 或陈垣 sha1+page）。
 version: 1
 overrides:
   - id: yongding-559-wendi-startfrom

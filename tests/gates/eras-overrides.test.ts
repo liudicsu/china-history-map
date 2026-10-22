@@ -5,6 +5,7 @@ import type { EraTables } from '../../scripts/build/eras-lib';
 import {
   applyEraOverrides,
   CHEN_YUAN_SHUORUN,
+  loadBibliographyGroups,
   loadBibliographyIds,
   loadEraOverrides,
   validateEraNameOverrides,
@@ -438,5 +439,97 @@ describe('@m1 eras overrides', () => {
       name: '民国',
       nameTrad: '民國',
     });
+  });
+});
+
+describe('@m1 eras overrides web sources (丁组)', () => {
+  const webTestIds = new Set([
+    'zizhi-tongjian',
+    'npc-1949-guodu-jinian-jueyi',
+    'npc-non-ding-group',
+  ]);
+  const webTestGroups = new Map([
+    ['zizhi-tongjian', '丙'],
+    ['npc-1949-guodu-jinian-jueyi', '丁'],
+    ['npc-non-ding-group', '乙'],
+  ]);
+  const validateWebFixture = (relativePath: string) =>
+    validateEraOverridesFile(resolve(repo, relativePath), webTestIds, repo, webTestGroups);
+  const webMessages = (name: string) =>
+    validateWebFixture(`tests/fixtures/bad/eras-overrides/${name}`)
+      .issues.map((issue) => issue.message)
+      .join('\n');
+
+  it('@m1 loads bibliography groups from the real bibliography', () => {
+    const groups = loadBibliographyGroups(repo);
+    expect(groups.get('mca-xzqh')).toBe('丁');
+    expect(groups.get('gongkai-ditu-guifan')).toBe('丁');
+    expect(groups.get('zizhi-tongjian')).toBe('丙');
+  });
+
+  it('@m1 accepts a wikisource source plus a gov.cn web source in group 丁', () => {
+    const result = validateWebFixture('tests/fixtures/good/eras-overrides/web-source.yaml');
+    expect(result.issues).toEqual([]);
+    expect(result.overrides).toHaveLength(1);
+    expect([...result.sourceIds]).toContain('npc-1949-guodu-jinian-jueyi');
+  });
+
+  it('@m1 rejects a web source without accessed', () => {
+    expect(webMessages('web-no-accessed.yaml')).toMatch(/网页出处需要 accessed（YYYY-MM-DD）/);
+  });
+
+  it('@m1 rejects a web source with an invalid accessed date', () => {
+    expect(webMessages('web-bad-accessed.yaml')).toMatch(/accessed 不是有效日期（YYYY-MM-DD）/);
+  });
+
+  it('@m1 rejects a web source whose accessed is not a string', () => {
+    expect(webMessages('web-accessed-number.yaml')).toMatch(/accessed 必须是 YYYY-MM-DD 字符串/);
+  });
+
+  it('@m1 rejects a web source that is not on a gov.cn host', () => {
+    expect(webMessages('web-non-gov-host.yaml')).toMatch(/网页出处必须是政府网站域名（gov.cn）/);
+  });
+
+  const noVerbatimFields =
+    /网页出处不能带 quote\/textBasis\/sha1\/page\/pageVerified（无法逐字核对）/;
+
+  it('@m1 rejects a web source that carries a quote', () => {
+    expect(webMessages('web-with-quote.yaml')).toMatch(noVerbatimFields);
+  });
+
+  it('@m1 rejects a web source that carries textBasis', () => {
+    expect(webMessages('web-with-textbasis.yaml')).toMatch(noVerbatimFields);
+  });
+
+  it('@m1 rejects a web source that carries pageVerified', () => {
+    expect(webMessages('web-with-pageverified.yaml')).toMatch(noVerbatimFields);
+  });
+
+  it('@m1 treats an uppercase-scheme locator as a web source', () => {
+    const text = webMessages('web-uppercase-scheme.yaml');
+    expect(text).toMatch(/网页出处必须是政府网站域名（gov.cn）/);
+    expect(text).toMatch(noVerbatimFields);
+  });
+
+  it('@m1 rejects a web source whose bibliography group is not 丁', () => {
+    expect(webMessages('web-wrong-group.yaml')).toMatch(
+      /网页出处只限书目丁组（1912 年后国内权威来源）/,
+    );
+  });
+
+  it('@m1 rejects accessed on a wikisource source', () => {
+    expect(webMessages('accessed-on-wikisource.yaml')).toMatch(/accessed 只用于网页出处/);
+  });
+
+  it('@m1 rejects an override whose only sources are web sources', () => {
+    const result = validateWebFixture('tests/fixtures/bad/eras-overrides/only-web-sources.yaml');
+    expect(result.issues.map((issue) => issue.message)).toEqual([
+      '条目 only-web-sources: 至少需要一条可逐字核对的出处（维基文库或陈垣）',
+    ]);
+  });
+
+  it('@m1 passes the group map from loadEraOverrides', () => {
+    const result = loadEraOverrides(repo, bibliographyIds, loadBibliographyGroups(repo));
+    expect(result.issues).toEqual([]);
   });
 });
