@@ -95,6 +95,12 @@ function monthsEnd(months: string): string {
   return index === -1 ? months : months.slice(index + 1);
 }
 
+function dedupeMonthsRange(months: string): string {
+  const start = monthsStart(months);
+  const end = monthsEnd(months);
+  return start === end ? start : months;
+}
+
 interface MergedRange {
   startJdn: number;
   endJdn: number;
@@ -155,7 +161,9 @@ function mergeEntries(
     entry.startDate = formatJdn(range.startJdn);
     entry.endDate = formatJdn(range.endJdn);
     if (range.firstMonths !== undefined && range.lastMonths !== undefined) {
-      const months = `${monthsStart(range.firstMonths)}–${monthsEnd(range.lastMonths)}`;
+      const months = dedupeMonthsRange(
+        `${monthsStart(range.firstMonths)}–${monthsEnd(range.lastMonths)}`,
+      );
       if (months === '正月–十二月') delete entry.months;
       else entry.months = months;
     } else {

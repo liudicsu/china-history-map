@@ -158,6 +158,14 @@ export function anchorYearForRows(rows: EraMonthRow[]): AnchorResult {
   return { year: base, mismatch: true, usedGanzhiFallback: true };
 }
 
+function dedupeMonthsRange(label: string): string {
+  const index = label.lastIndexOf('–');
+  if (index === -1) return label;
+  const start = label.slice(0, label.indexOf('–'));
+  const end = label.slice(index + 1);
+  return start === end ? start : label;
+}
+
 export function monthsLabelForRows(rows: EraMonthRow[]): string | undefined {
   const sorted = [...rows].sort(byFirst);
   const first = sorted[0];
@@ -191,6 +199,7 @@ export function recomputeEraYearLabels(eraYears: EraYear[], eras: EraSpan[]): vo
     const era = byId.get(eraYear.eraId);
     if (!era) continue;
     eraYear.label = eraLabel(era.name, eraYear.ordinal);
+    if (eraYear.monthsLabel) eraYear.monthsLabel = dedupeMonthsRange(eraYear.monthsLabel);
   }
 }
 

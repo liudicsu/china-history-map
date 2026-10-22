@@ -241,6 +241,15 @@ describe('@m1 era label de-duplication', () => {
     });
   });
 
+  it('@m1 collapses a single-month range instead of repeating it', () => {
+    const data = mergeData();
+    data.eraYears[0]!.monthsLabel = '正月';
+    data.eraYears[1]!.monthsLabel = '正月';
+    const labels = createEraIndex(data).getYearLabels(200);
+    expect(labels.entries).toHaveLength(1);
+    expect(labels.entries[0]?.months).toBe('正月');
+  });
+
   it('@m1 does not merge the same label across different regimes', () => {
     const data = mergeData();
     data.eras[1]!.regimeId = 'regime:merge-yi';

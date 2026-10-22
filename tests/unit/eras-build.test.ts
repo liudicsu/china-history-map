@@ -68,6 +68,10 @@ describe('DDBC era build helpers', () => {
     ];
     expect(monthsLabelForRows(partial)).toBe('正月–二月');
 
+    const single = [row({ month: 1, first: dateToJdn(100, 1, 1), last: dateToJdn(100, 1, 29) })];
+    expect(monthsLabelForRows(single)).toBe('正月–正月');
+    expect(buildEraTables(single).eraYears[0]?.monthsLabel).toBe('正月');
+
     const leap = [
       row({
         month: 10,
@@ -313,6 +317,60 @@ describe('DDBC era build helpers', () => {
     expect(buildEraTables(result.rows).eraYears).toHaveLength(1);
   });
 
+  it('@m1 applies patch-month, then renumber-year, then add-months in order', () => {
+    const rows = [
+      row({
+        monthId: 1,
+        eraId: 5,
+        year: 1,
+        month: 1,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-before-renumber',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 1 },
+        set: { yearNo: 2 },
+      },
+      {
+        id: 'renumber-patched-year',
+        op: 'renumber-year',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5, yearNo: 2 },
+        set: { yearNo: 3 },
+      },
+      {
+        id: 'add-to-renumbered-year',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 3,
+            month: 2,
+            monthNameTrad: '二',
+            firstDay: '0100-02-01',
+            lastDay: '0100-02-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.rows.map((item) => [item.year, item.month])).toEqual([
+      [3, 1],
+      [3, 2],
+    ]);
+    expect(result.rows[1]?.ganzhi).toBe(ganzhi(100));
+  });
+
   it('@m1 inserts add-months rows with negative ids and copied fields', () => {
     const rows = [
       row({
@@ -479,6 +537,31 @@ describe('DDBC era build helpers', () => {
     const result = applyMonthOverrides([row({ eraId: 1 })], overrides);
     expect(result.rows).toHaveLength(1);
     expect(result.issues[0]?.message).toMatch(/找不到 era 5 的现有月行/);
+  });
+
+  it('@m1 reports add-months when the target era-year has no rows', () => {
+    const overrides: EraOverride[] = [
+      {
+        id: 'add-months-missing-year',
+        op: 'add-months',
+        reason: 'test',
+        sources: [],
+        target: { ddbcEraId: 5 },
+        months: [
+          {
+            yearNo: 2,
+            month: 3,
+            monthNameTrad: '三',
+            firstDay: '0100-03-01',
+            lastDay: '0100-03-29',
+          },
+        ],
+      },
+    ];
+    const result = applyMonthOverrides([row({ eraId: 5, year: 1 })], overrides);
+    expect(result.rows).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(/需该年已有行以取年干支/);
   });
 
   it('@m1 keeps a name-skipped era row in the months output', () => {
