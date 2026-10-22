@@ -703,7 +703,11 @@ describe('ci-config gate', () => {
         expect(retry['timeout-minutes'], `${name}#${jobName}`).toBe(8);
         expect(retry['continue-on-error'], `${name}#${jobName}`).toBeUndefined();
         expect(String(retry.if), `${name}#${jobName}`).toContain(`steps.${attempt.id}.outcome`);
-        expect(String(retry.run).trim(), `${name}#${jobName}`).toBe(String(attempt.run).trim());
+        // The retry re-runs the same command after killing the timed-out attempt's apt-get,
+        // which otherwise keeps holding /var/lib/apt/lists/lock.
+        const retryRun = String(retry.run).trim().split('\n');
+        expect(retryRun.at(-1)?.trim(), `${name}#${jobName}`).toBe(String(attempt.run).trim());
+        expect(String(retry.run), `${name}#${jobName}`).toContain('pkill -KILL -x apt-get');
       }
     }
     for (const key of ['ci.yml#test', 'ci.yml#accept', 'pages.yml#build']) {

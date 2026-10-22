@@ -213,7 +213,13 @@ jobs:
       - name: Install Playwright browsers (retry)
         if: steps.pw-install.outcome != 'success'
         timeout-minutes: 8
-        run: npx playwright install --with-deps chromium webkit
+        # A timed-out attempt can leave its root apt-get running and holding the apt lists lock
+        # (seen on this PR's first CI run), so clear it before retrying.
+        run: |
+          sudo pkill -KILL -x apt-get || true
+          sudo pkill -KILL -f /usr/lib/apt/methods/ || true
+          sudo dpkg --configure -a || true
+          npx playwright install --with-deps chromium webkit
 
       - name: Check
         run: npm run check
@@ -347,7 +353,13 @@ jobs:
       - name: Install Playwright browsers (retry)
         if: steps.milestone.outputs.n != '' && steps.pw-install.outcome != 'success'
         timeout-minutes: 8
-        run: npx playwright install --with-deps chromium webkit
+        # A timed-out attempt can leave its root apt-get running and holding the apt lists lock
+        # (seen on this PR's first CI run), so clear it before retrying.
+        run: |
+          sudo pkill -KILL -x apt-get || true
+          sudo pkill -KILL -f /usr/lib/apt/methods/ || true
+          sudo dpkg --configure -a || true
+          npx playwright install --with-deps chromium webkit
 
       - name: Accept milestone
         if: steps.milestone.outputs.n != ''
