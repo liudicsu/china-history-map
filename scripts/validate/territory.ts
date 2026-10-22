@@ -52,7 +52,12 @@ export function yearRuns(years: number[]): [number, number][] {
   return runs;
 }
 
-export function territoryCoverageLevel(pieceCount: number, missingCount: number): IssueLevel {
+export function territoryCoverageLevel(
+  pieceCount: number,
+  missingCount: number,
+  strict = false,
+): IssueLevel {
+  if (strict) return 'error';
   return pieceCount === 0 && missingCount === 0 ? 'warn' : 'error';
 }
 
@@ -94,6 +99,7 @@ export function geometryKey(piece: PieceRecord): string | undefined {
 export function checkTerritory(
   input: TerritoryInput,
   range: readonly [number, number] = MVP_RANGE,
+  options: { strictCoverage?: boolean } = {},
 ): Issue[] {
   const [lo, hi] = range;
   const span = Math.max(hi - lo, 0);
@@ -122,6 +128,22 @@ export function checkTerritory(
         file: located.file,
         path: located.path,
         message: '疆域 piece 字段不完整：需要 id/regimeId/vf/vt',
+      });
+      continue;
+    }
+    const geomRef = props.geomRef;
+    const hasGeomRef =
+      isRecord(geomRef) &&
+      typeof geomRef.pkg === 'string' &&
+      geomRef.pkg.length > 0 &&
+      isInt(geomRef.fid);
+    const geometry = located.value.geometry;
+    if (!hasGeomRef && (!isRecord(geometry) || typeof geometry.type !== 'string')) {
+      issues.push({
+        level: 'error',
+        file: located.file,
+        path: located.path,
+        message: `piece ${id}：缺少几何（geometry 为空）；暂无几何请改用 territory/missing.yaml`,
       });
       continue;
     }
@@ -212,7 +234,8 @@ export function checkTerritory(
     }
   }
 
-  const level = territoryCoverageLevel(input.pieces.length, input.missing.length);
+  const strict = options.strictCoverage === true;
+  const level = territoryCoverageLevel(input.pieces.length, input.missing.length, strict);
   let uncoveredRegimes = 0;
   for (const [id, life] of lives) {
     const aliveFrom = Math.max(life.start, lo);
@@ -235,6 +258,15 @@ export function checkTerritory(
         message: `政权 ${id} 在 ${y1}–${y2} 年存续，但既没有疆域 piece，也没有在 territory/missing.yaml 标 missing`,
       });
     }
+  }
+  if (strict && input.pieces.length === 0 && input.missing.length === 0) {
+    issues.push({
+      level: 'error',
+      file: MISSING_FILE,
+      path: '$',
+      message:
+        '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1279 覆盖检查以 ERROR 模式通过',
+    });
   }
   if (level === 'warn' && uncoveredRegimes > 0) {
     issues.push({
@@ -290,7 +322,10 @@ export function checkTerritory(
   return issues;
 }
 
-export function validateTerritory(rootDir: string = ROOT_DIR): Issue[] {
+export function validateTerritory(
+  rootDir: string = ROOT_DIR,
+  options: { strictCoverage?: boolean } = {},
+): Issue[] {
   const regimes = loadRegimes(rootDir);
   const pieces = loadTerritoryPieces(rootDir);
   const missing = loadMissingMarks(rootDir);
@@ -298,11 +333,15 @@ export function validateTerritory(rootDir: string = ROOT_DIR): Issue[] {
     ...regimes.issues,
     ...pieces.issues,
     ...missing.issues,
-    ...checkTerritory({
-      regimes: regimes.items,
-      pieces: pieces.items,
-      missing: missing.items,
-    }),
+    ...checkTerritory(
+      {
+        regimes: regimes.items,
+        pieces: pieces.items,
+        missing: missing.items,
+      },
+      undefined,
+      options,
+    ),
   ];
 }
 

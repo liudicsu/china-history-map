@@ -1,32 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { stringify } from 'yaml';
-import { describe, expect, it } from 'vitest';
-import { validateTerritory } from '../../scripts/validate/territory';
+import { describe, it } from 'vitest';
 
 describe('@m1 territory acceptance', () => {
-  it('@m1 territory.ts passes for every year 907–1279 on repo data', () => {
-    const errors = validateTerritory().filter((issue) => issue.level === 'error');
-    expect(errors).toEqual([]);
-  });
-
-  it('@m1 territory.ts passes while the territory layer is still empty', () => {
-    const root = mkdtempSync(join(tmpdir(), 'china-history-map-territory-accept-'));
-    try {
-      mkdirSync(join(root, 'data-src', 'regimes'), { recursive: true });
-      writeFileSync(
-        join(root, 'data-src', 'regimes', 'regimes.yaml'),
-        stringify([{ id: 'regime:temp', type: 'regime', name: '临时政权', start: 907, end: 1125 }]),
-        'utf8',
-      );
-      const issues = validateTerritory(root);
-      expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
-      expect(issues.filter((issue) => issue.level === 'warn')).toHaveLength(2);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
+  // 当 PR10 落地疆域数据后，此 todo 变为真实断言：expect(validateTerritory(undefined, { strictCoverage: true }).filter(e => e.level === 'error')).toEqual([])
+  it.todo(
+    '@m1 疆域层非空，validateTerritory(ROOT_DIR, { strictCoverage: true }) 无 error：907–1279 逐年覆盖以 ERROR 模式通过（PR10）',
+  );
 
   it.todo('@m1 t=920 有晋、岐（PR8）');
   it.todo('@m1 t=944 有殷与闽两个政权（PR8）');

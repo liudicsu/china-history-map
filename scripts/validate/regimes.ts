@@ -8,9 +8,11 @@ import { reportIssues, type Issue, type IssueLevel } from '../lib/issues';
 import {
   EXCLUDED_FILE,
   loadExcluded,
+  loadPending,
   loadRegimes,
   type ExcludedDynasty,
   type Located,
+  type PendingDynasty,
 } from '../lib/regimes';
 
 export interface DdbcDynasty {
@@ -122,23 +124,13 @@ export function checkDdbcInclusion(
   regimes: Located<Record<string, unknown>>[],
   excluded: Located<ExcludedDynasty>[],
   dynasties: DdbcDynasty[] | null,
+  pending: Located<PendingDynasty>[] = [],
 ): Issue[] {
-  if (dynasties === null) {
-    return [
-      {
-        level: 'warn',
-        file: 'data-raw/ddbc/time.sqlite',
-        path: '$',
-        message:
-          '缺少 data-raw/ddbc/time.sqlite，跳过 DDBC t_dynasty 收录检查（先运行 npm run data:fetch -- --only=ddbc-time）',
-      },
-    ];
-  }
-
   const issues: Issue[] = [];
-  const level = ddbcInclusionLevel(regimes.length);
   const known = new Map<string, DdbcDynasty>();
-  for (const dynasty of dynasties) known.set(String(dynasty.id), dynasty);
+  if (dynasties !== null) {
+    for (const dynasty of dynasties) known.set(String(dynasty.id), dynasty);
+  }
 
   const included = new Map<string, string>();
   for (const regime of regimes) {
@@ -148,7 +140,7 @@ export function checkDdbcInclusion(
     const regimeId = String(regime.value.id);
     if (!included.has(id)) included.set(id, regimeId);
 
-    if (!known.has(id)) {
+    if (dynasties !== null && !known.has(id)) {
       issues.push({
         level: 'error',
         file: regime.file,
@@ -159,11 +151,75 @@ export function checkDdbcInclusion(
   }
 
   const excludedIds = new Set(excluded.map((entry) => entry.value.ddbcDynastyId));
+  const pendingIds = new Set<string>();
+
+  for (const entry of pending) {
+    const id = entry.value.ddbcDynastyId;
+    pendingIds.add(id);
+    let reported = false;
+
+    if (excludedIds.has(id)) {
+      issues.push({
+        level: 'error',
+        file: entry.file,
+        path: entry.path,
+        message: `DDBC t_dynasty ${id} 同时列在 pending.yaml 与 excluded.yaml`,
+      });
+      reported = true;
+    }
+
+    if (included.has(id)) {
+      issues.push({
+        level: 'error',
+        file: entry.file,
+        path: entry.path,
+        message: `DDBC t_dynasty ${id} 已被政权 ${included.get(id)} 收录，应从 pending.yaml 删除`,
+      });
+      reported = true;
+    }
+
+    if (dynasties !== null) {
+      const dynasty = known.get(id);
+      const inRange =
+        dynasty !== undefined &&
+        dynasty.firstJdn < MVP_JDN_RANGE[1] &&
+        dynasty.lastJdn >= MVP_JDN_RANGE[0];
+
+      if (!inRange) {
+        issues.push({
+          level: 'error',
+          file: entry.file,
+          path: entry.path,
+          message: `pending.yaml 的 ddbcDynastyId ${id} 不是与 MVP_RANGE 相交的 DDBC 政权`,
+        });
+      } else if (!reported) {
+        issues.push({
+          level: 'warn',
+          file: entry.file,
+          path: entry.path,
+          message: `DDBC t_dynasty ${id}「${dynasty.name}」暂缓收录（pending.yaml：${entry.value.reason}；计划 ${entry.value.plannedPr}）`,
+        });
+      }
+    }
+  }
+
+  if (dynasties === null) {
+    issues.unshift({
+      level: 'warn',
+      file: 'data-raw/ddbc/time.sqlite',
+      path: '$',
+      message:
+        '缺少 data-raw/ddbc/time.sqlite，跳过 DDBC t_dynasty 收录检查（先运行 npm run data:fetch -- --only=ddbc-time）',
+    });
+    return issues;
+  }
+
+  const level = ddbcInclusionLevel(regimes.length);
 
   let uncovered = 0;
   for (const dynasty of dynastiesInMvpRange(dynasties)) {
     const id = String(dynasty.id);
-    if (included.has(id) || excludedIds.has(id)) continue;
+    if (included.has(id) || excludedIds.has(id) || pendingIds.has(id)) continue;
     uncovered += 1;
     issues.push({
       level,
@@ -178,7 +234,7 @@ export function checkDdbcInclusion(
       level: 'warn',
       file: EXCLUDED_FILE,
       path: '$',
-      message: `政权表为空：${uncovered} 个与 MVP_RANGE 相交的 DDBC 政权待收录（PR8/PR9 录入政权后此项为 ERROR）`,
+      message: `政权表为空：${uncovered} 个与 MVP_RANGE 相交的 DDBC 政权待收录（PR8/PR9 录入政权后此项为 ERROR；暂缓的写入 pending.yaml）`,
     });
   }
 
@@ -217,6 +273,24 @@ export function checkDdbcInclusion(
   return issues;
 }
 
+export function pendingBlocksBuild(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.BUILD_KIND === 'release' || env.BUILD_KIND === 'preview';
+}
+
+export function checkPendingForBuild(
+  pending: Located<PendingDynasty>[],
+  env: NodeJS.ProcessEnv = process.env,
+): Issue[] {
+  if (!pendingBlocksBuild(env) || pending.length === 0) return [];
+
+  return pending.map((entry) => ({
+    level: 'error',
+    file: entry.file,
+    path: entry.path,
+    message: `BUILD_KIND=${env.BUILD_KIND} 构建要求 pending.yaml 为空：DDBC t_dynasty ${entry.value.ddbcDynastyId} 仍暂缓收录（计划 ${entry.value.plannedPr}）`,
+  }));
+}
+
 export function checkRegime(
   regime: Located<Record<string, unknown>>,
   knownRegimeIds: Set<string>,
@@ -240,21 +314,28 @@ export function checkRegime(
   if (!startOk) add('.start', 'start 必须是整数');
   if (!endOk) add('.end', 'end 必须是整数');
 
+  if (entity.startJdn !== undefined && !integer(entity.startJdn)) {
+    add('.startJdn', 'startJdn 必须是整数');
+  }
+  if (entity.endJdn !== undefined && !integer(entity.endJdn)) {
+    add('.endJdn', 'endJdn 必须是整数');
+  }
+
   if (startOk && endOk) {
     if (start > end) add('.start', `start ${start} 大于 end ${end}`);
 
     if (start === end) {
-      if (!integer(entity.startJdn)) add('.startJdn', 'start===end 时 startJdn 必须是整数');
-      if (!integer(entity.endJdn)) add('.endJdn', 'start===end 时 endJdn 必须是整数');
+      if (entity.startJdn === undefined) {
+        add('.startJdn', 'start===end 时必须给出 startJdn');
+      }
+      if (entity.endJdn === undefined) {
+        add('.endJdn', 'start===end 时必须给出 endJdn');
+      }
       if (entity.subYear !== true) add('.subYear', 'start===end 时 subYear 必须为 true');
     }
   }
 
-  if (
-    typeof entity.startJdn === 'number' &&
-    typeof entity.endJdn === 'number' &&
-    entity.startJdn > entity.endJdn
-  ) {
+  if (integer(entity.startJdn) && integer(entity.endJdn) && entity.startJdn > entity.endJdn) {
     add('.startJdn', `startJdn ${entity.startJdn} 大于 endJdn ${entity.endJdn}`);
   }
 
@@ -274,6 +355,10 @@ export function checkRegime(
 
   if (!Array.isArray(entity.sources) || entity.sources.length < 1) {
     add('.sources', '至少需要 1 条 sources');
+  }
+
+  if (entity.nominalAllegiance !== undefined && !Array.isArray(entity.nominalAllegiance)) {
+    add('.nominalAllegiance', 'nominalAllegiance 必须是数组');
   }
 
   const allegiances = entity.nominalAllegiance;
@@ -331,11 +416,13 @@ export function checkRegime(
 
 export function validateRegimes(
   rootDir: string = ROOT_DIR,
-  options: { dynasties?: DdbcDynasty[] | null } = {},
+  options: { dynasties?: DdbcDynasty[] | null; env?: NodeJS.ProcessEnv } = {},
 ): Issue[] {
   const regimes = loadRegimes(rootDir);
   const excluded = loadExcluded(rootDir);
-  const issues: Issue[] = [...regimes.issues, ...excluded.issues];
+  const pending = loadPending(rootDir);
+  const issues: Issue[] = [...regimes.issues, ...excluded.issues, ...pending.issues];
+  const pendingBuildIssues = checkPendingForBuild(pending.items, options.env ?? process.env);
 
   const knownRegimeIds = new Set(
     regimes.items.map((item) => item.value.id).filter((id): id is string => typeof id === 'string'),
@@ -359,12 +446,14 @@ export function validateRegimes(
           path: '$',
           message: `读取 DDBC t_dynasty 失败：${error instanceof Error ? error.message : String(error)}`,
         });
+        issues.push(...pendingBuildIssues);
         return issues;
       }
     }
   }
 
-  issues.push(...checkDdbcInclusion(regimes.items, excluded.items, dynasties));
+  issues.push(...checkDdbcInclusion(regimes.items, excluded.items, dynasties, pending.items));
+  issues.push(...pendingBuildIssues);
   return issues;
 }
 

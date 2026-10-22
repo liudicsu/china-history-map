@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -7,10 +7,19 @@ import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MVP_RANGE } from '../../src/config';
-import { loadRegimes, type ExcludedDynasty, type Located } from '../../scripts/lib/regimes';
+import {
+  PENDING_FILE,
+  REGIMES_DIR,
+  loadPending,
+  loadRegimes,
+  type ExcludedDynasty,
+  type Located,
+  type PendingDynasty,
+} from '../../scripts/lib/regimes';
 import {
   calendarYearJdnRange,
   checkDdbcInclusion,
+  checkPendingForBuild,
   checkRegime,
   ddbcInclusionLevel,
   ddbcSqlitePath,
@@ -18,6 +27,7 @@ import {
   gregorianCalendarJdn,
   julianCalendarJdn,
   MVP_JDN_RANGE,
+  pendingBlocksBuild,
   readDdbcDynasties,
   validateRegimes,
   type DdbcDynasty,
@@ -70,11 +80,29 @@ function excludedEntry(id: string): Located<ExcludedDynasty> {
   return located({ ddbcDynastyId: id, name: `夹具${id}`, reason: '夹具不收理由' });
 }
 
+function pendingEntry(
+  id: string,
+  reason = '夹具暂缓理由',
+  plannedPr = 'PR9',
+  path = '$[0]',
+): Located<PendingDynasty> {
+  return located({ ddbcDynastyId: id, reason, plannedPr }, PENDING_FILE, path);
+}
+
+function writeRootFile(root: string, relativePath: string, content: string): void {
+  const target = join(root, relativePath);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, content);
+}
+
 function fakeDynasty(id: string, firstJdn: number, lastJdn: number): DdbcDynasty {
   return { id, name: `夹具${id}`, firstJdn, lastJdn };
 }
 
 const RANGE_START = MVP_JDN_RANGE[0];
+const ddbcSqlitePresent = existsSync(ddbcSqlitePath());
+// CI data job sets REQUIRE_DDBC_SQLITE=1 (ci.yml); there a missing sqlite must FAIL, not skip.
+const ddbcSqliteRequired = Boolean(process.env.CI) && process.env.REQUIRE_DDBC_SQLITE === '1';
 
 afterEach(() => {
   while (tempDirs.length > 0) {
@@ -137,15 +165,16 @@ describe('@m1 regimes gate', () => {
 
   it('@m1 rejects a same-year regime without JDNs', () => {
     const messages = fixtureMessages('same-year-no-jdn.yaml');
-    expect(messages).toMatch(/startJdn 必须是整数/);
-    expect(messages).toMatch(/endJdn 必须是整数/);
+    expect(messages).toMatch(/start===end 时必须给出 startJdn/);
+    expect(messages).toMatch(/start===end 时必须给出 endJdn/);
     expect(messages).not.toMatch(/subYear 必须为 true/);
   });
 
   it('@m1 rejects a same-year regime without subYear', () => {
     const messages = fixtureMessages('same-year-no-subyear.yaml');
     expect(messages).toMatch(/subYear 必须为 true/);
-    expect(messages).not.toMatch(/startJdn 必须是整数/);
+    expect(messages).not.toMatch(/必须给出 startJdn/);
+    expect(messages).not.toMatch(/必须给出 endJdn/);
   });
 
   it('@m1 rejects a regime without sources', () => {
@@ -196,6 +225,63 @@ describe('@m1 regimes gate', () => {
     const messages = fixtureMessages('jdn-outside-year.yaml');
     expect(messages).toMatch(/endJdn 2086674 不在 1000 年内（JDN 2086308–2086673）/);
     expect(messages).not.toMatch(/startJdn 2086500 不在 1000 年内/);
+  });
+
+  it('@m1 rejects a non-integer startJdn on a multi-year regime', () => {
+    const regime: Located<Record<string, unknown>> = {
+      value: {
+        id: 'regime:fixture-fractional-start-jdn',
+        type: 'regime',
+        start: 907,
+        end: 910,
+        startJdn: 2052400.5,
+        sources: [{ id: 'fixture-source', license: 'CC0-1.0', locator: '夹具' }],
+      },
+      file: 'data-src/regimes/907-1279.yaml',
+      path: '$[0]',
+    };
+
+    const issues = checkRegime(regime, new Set());
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toMatch(/startJdn 必须是整数/);
+  });
+
+  it('@m1 rejects a non-integer endJdn on a multi-year regime', () => {
+    const regime: Located<Record<string, unknown>> = {
+      value: {
+        id: 'regime:fixture-string-end-jdn',
+        type: 'regime',
+        start: 907,
+        end: 910,
+        endJdn: '2052600',
+        sources: [{ id: 'fixture-source', license: 'CC0-1.0', locator: '夹具' }],
+      },
+      file: 'data-src/regimes/907-1279.yaml',
+      path: '$[0]',
+    };
+
+    const issues = checkRegime(regime, new Set());
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toMatch(/endJdn 必须是整数/);
+  });
+
+  it('@m1 rejects a non-array nominalAllegiance', () => {
+    const regime: Located<Record<string, unknown>> = {
+      value: {
+        id: 'regime:fixture-non-array-allegiance',
+        type: 'regime',
+        start: 907,
+        end: 910,
+        nominalAllegiance: 'fixture',
+        sources: [{ id: 'fixture-source', license: 'CC0-1.0', locator: '夹具' }],
+      },
+      file: 'data-src/regimes/907-1279.yaml',
+      path: '$[0]',
+    };
+
+    const issues = checkRegime(regime, new Set());
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toMatch(/nominalAllegiance 必须是数组/);
   });
 
   it('@m1 uses warn level while the regime table is empty', () => {
@@ -317,6 +403,157 @@ describe('@m1 regimes gate', () => {
     ).toBe(true);
   });
 
+  it('@m1 warns only for a pending in-range dynasty when regimes exist', () => {
+    const dynasties = [fakeDynasty('9001', RANGE_START, RANGE_START + 10)];
+    const pending = [pendingEntry('9001')];
+
+    const issues = checkDdbcInclusion(
+      [locatedRegime('regime:fixture-alpha')],
+      [],
+      dynasties,
+      pending,
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'warn',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: 'DDBC t_dynasty 9001「夹具9001」暂缓收录（pending.yaml：夹具暂缓理由；计划 PR9）',
+      },
+    ]);
+
+    const withoutPending = checkDdbcInclusion(
+      [locatedRegime('regime:fixture-alpha')],
+      [],
+      dynasties,
+    );
+    expect(withoutPending).toHaveLength(1);
+    expect(withoutPending[0]).toMatchObject({ level: 'error' });
+    expect(withoutPending[0].message).toMatch(/DDBC t_dynasty 9001/);
+  });
+
+  it('@m1 errors when the same id is pending and excluded', () => {
+    const issues = checkDdbcInclusion(
+      [],
+      [excludedEntry('9001')],
+      [fakeDynasty('9001', RANGE_START, RANGE_START + 10)],
+      [pendingEntry('9001')],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: 'DDBC t_dynasty 9001 同时列在 pending.yaml 与 excluded.yaml',
+      },
+    ]);
+  });
+
+  it('@m1 errors when a pending dynasty is already included by a regime', () => {
+    const issues = checkDdbcInclusion(
+      [locatedRegime('regime:fixture-alpha', '9001')],
+      [],
+      [fakeDynasty('9001', RANGE_START, RANGE_START + 10)],
+      [pendingEntry('9001')],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: 'DDBC t_dynasty 9001 已被政权 regime:fixture-alpha 收录，应从 pending.yaml 删除',
+      },
+    ]);
+  });
+
+  it('@m1 errors when a pending id is not a DDBC dynasty', () => {
+    const issues = checkDdbcInclusion([], [], [], [pendingEntry('9001')]);
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: 'pending.yaml 的 ddbcDynastyId 9001 不是与 MVP_RANGE 相交的 DDBC 政权',
+      },
+    ]);
+  });
+
+  it('@m1 errors when a pending id is outside MVP_RANGE', () => {
+    const issues = checkDdbcInclusion(
+      [],
+      [],
+      [fakeDynasty('9001', RANGE_START - 100, RANGE_START - 1)],
+      [pendingEntry('9001')],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: 'pending.yaml 的 ddbcDynastyId 9001 不是与 MVP_RANGE 相交的 DDBC 政权',
+      },
+    ]);
+  });
+
+  it('@m1 still checks pending conflicts and skips unknown ids without the sqlite', () => {
+    const issues = checkDdbcInclusion(
+      [locatedRegime('regime:fixture-alpha', '9002')],
+      [excludedEntry('9001')],
+      null,
+      [
+        pendingEntry('9001', '夹具暂缓理由', 'PR9', '$[0]'),
+        pendingEntry('9002', '夹具暂缓理由二', 'PR10', '$[1]'),
+        pendingEntry('9003', '夹具暂缓理由三', 'PR11', '$[2]'),
+      ],
+    );
+
+    const messages = issues.map((issue) => issue.message);
+    expect(messages).toContain('DDBC t_dynasty 9001 同时列在 pending.yaml 与 excluded.yaml');
+    expect(messages).toContain(
+      'DDBC t_dynasty 9002 已被政权 regime:fixture-alpha 收录，应从 pending.yaml 删除',
+    );
+    expect(messages.join('\n')).not.toMatch(/9003/);
+    expect(issues.filter((issue) => issue.level === 'error')).toHaveLength(2);
+    expect(issues.filter((issue) => issue.level === 'warn')).toHaveLength(1);
+  });
+
+  it('@m1 blocks only release and preview builds on pending entries', () => {
+    expect(pendingBlocksBuild({})).toBe(false);
+    expect(pendingBlocksBuild({ BUILD_KIND: 'preview' })).toBe(true);
+    expect(pendingBlocksBuild({ BUILD_KIND: 'release' })).toBe(true);
+    expect(pendingBlocksBuild({ BUILD_KIND: 'ci' })).toBe(false);
+
+    expect(checkPendingForBuild([], { BUILD_KIND: 'release' })).toEqual([]);
+
+    const pending = [pendingEntry('9001'), pendingEntry('9002', '夹具暂缓理由二', 'PR10', '$[1]')];
+    const release = checkPendingForBuild(pending, { BUILD_KIND: 'release' });
+    expect(release).toHaveLength(2);
+    expect(release[0]).toEqual({
+      level: 'error',
+      file: PENDING_FILE,
+      path: '$[0]',
+      message:
+        'BUILD_KIND=release 构建要求 pending.yaml 为空：DDBC t_dynasty 9001 仍暂缓收录（计划 PR9）',
+    });
+    expect(release[1].message).toContain('9002');
+
+    const preview = checkPendingForBuild([pendingEntry('9001')], { BUILD_KIND: 'preview' });
+    expect(preview).toHaveLength(1);
+    expect(preview[0].message).toContain('BUILD_KIND=preview');
+    expect(checkPendingForBuild(pending, {})).toEqual([]);
+  });
+
+  it('@m1 repository pending.yaml is empty', () => {
+    const pending = loadPending(repo);
+    expect(pending.issues).toEqual([]);
+    expect(pending.items).toEqual([]);
+  });
+
   it('@m1 returns exactly one skip warning when the sqlite is absent', () => {
     const issues = checkDdbcInclusion([locatedRegime('regime:fixture-alpha')], [], null);
 
@@ -385,22 +622,37 @@ describe('@m1 regimes gate', () => {
   it('@m1 finds no errors in the current repository', () => {
     const issues = validateRegimes();
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
-
-    const sqlitePath = ddbcSqlitePath();
-    if (!existsSync(sqlitePath)) return;
-
-    const dynasties = readDdbcDynasties(sqlitePath);
-    const inRange = dynastiesInMvpRange(dynasties);
-    expect(inRange.length).toBeGreaterThanOrEqual(1);
-
-    const regimes = loadRegimes();
-    if (regimes.items.length === 0) {
-      const uncovered = issues.filter(
-        (issue) => issue.level === 'warn' && issue.message.startsWith('DDBC t_dynasty '),
-      );
-      expect(uncovered).toHaveLength(inRange.length);
-    }
   });
+
+  it.skipIf(!ddbcSqlitePresent && !ddbcSqliteRequired)(
+    '@m1 DDBC sqlite: every in-range dynasty is reported on the current repository',
+    () => {
+      expect(
+        existsSync(ddbcSqlitePath()),
+        'REQUIRE_DDBC_SQLITE=1 但缺少 data-raw/ddbc/time.sqlite（data:fetch 未拉取 ddbc-time？）',
+      ).toBe(true);
+
+      const issues = validateRegimes();
+      const sqlitePath = ddbcSqlitePath();
+      const dynasties = readDdbcDynasties(sqlitePath);
+      const inRange = dynastiesInMvpRange(dynasties);
+      expect(inRange.length).toBeGreaterThanOrEqual(1);
+
+      const regimes = loadRegimes();
+      if (regimes.items.length === 0) {
+        const pendingInRange = loadPending().items.filter((entry) =>
+          inRange.some((dynasty) => String(dynasty.id) === String(entry.value.ddbcDynastyId)),
+        ).length;
+        const uncovered = issues.filter(
+          (issue) =>
+            issue.level === 'warn' &&
+            issue.message.startsWith('DDBC t_dynasty ') &&
+            !issue.message.includes('暂缓收录'),
+        );
+        expect(uncovered).toHaveLength(inRange.length - pendingInRange);
+      }
+    },
+  );
 
   it('@m1 CLI fails on a bad fixture and passes on the good fixture', () => {
     const badRoot = makeTempRoot(resolve(badDir, 'start-after-end.yaml'));
@@ -420,5 +672,48 @@ describe('@m1 regimes gate', () => {
     });
     expect(good.status).toBe(0);
     expect(good.stdout).toContain('regimes: 0 error(s)');
+  });
+
+  it('@m1 CLI rejects a non-empty pending.yaml in release builds', () => {
+    const root = makeTempRoot();
+    writeRootFile(
+      root,
+      join(REGIMES_DIR, 'cli.yaml'),
+      [
+        '- id: regime:fixture-cli',
+        '  type: regime',
+        '  name: 夹具 CLI',
+        '  start: 950',
+        '  end: 980',
+        '  sources:',
+        '    - id: fixture-source',
+        '      license: CC0-1.0',
+        '      locator: 夹具',
+        '',
+      ].join('\n'),
+    );
+    writeRootFile(
+      root,
+      PENDING_FILE,
+      ['- ddbcDynastyId: "9001"', '  reason: 夹具暂缓理由', '  plannedPr: PR9', ''].join('\n'),
+    );
+
+    const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: root };
+    delete env.BUILD_KIND;
+    const without = spawnSync(process.execPath, [tsxCli, 'scripts/validate/regimes.ts'], {
+      cwd: repo,
+      env,
+      encoding: 'utf8',
+    });
+    expect(without.status).toBe(0);
+    expect(without.stdout).not.toContain('构建要求 pending.yaml 为空');
+
+    const release = spawnSync(process.execPath, [tsxCli, 'scripts/validate/regimes.ts'], {
+      cwd: repo,
+      env: { ...env, BUILD_KIND: 'release' },
+      encoding: 'utf8',
+    });
+    expect(release.status).toBe(1);
+    expect(release.stdout).toContain('构建要求 pending.yaml 为空');
   });
 });

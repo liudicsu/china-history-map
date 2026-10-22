@@ -5,12 +5,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   EXCLUDED_FILE,
   MISSING_FILE,
+  PENDING_FILE,
   REGIMES_DIR,
   TERRITORY_DIR,
   aliveIn,
   displayEnd,
   loadExcluded,
   loadMissingMarks,
+  loadPending,
   loadRegimes,
   loadTerritoryPieces,
 } from '../../scripts/lib/regimes';
@@ -350,6 +352,175 @@ describe('@m1 regimes lib', () => {
     });
   });
 
+  it('@m1 loads pending entries and converts numeric dynasty ids', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      PENDING_FILE,
+      [
+        '- ddbcDynastyId: 9001',
+        '  reason: 夹具暂缓理由',
+        '  plannedPr: PR9',
+        '- ddbcDynastyId: "9002"',
+        '  reason: 夹具暂缓理由二',
+        "  plannedPr: '#12'",
+        '',
+      ].join('\n'),
+    );
+
+    const result = loadPending(root);
+
+    expect(result.issues).toEqual([]);
+    expect(result.items).toHaveLength(2);
+    expect(result.items[0]).toEqual({
+      value: { ddbcDynastyId: '9001', reason: '夹具暂缓理由', plannedPr: 'PR9' },
+      file: PENDING_FILE,
+      path: '$[0]',
+    });
+    expect(result.items[1]).toEqual({
+      value: { ddbcDynastyId: '9002', reason: '夹具暂缓理由二', plannedPr: '#12' },
+      file: PENDING_FILE,
+      path: '$[1]',
+    });
+  });
+
+  it('@m1 rejects a pending entry without reason', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      PENDING_FILE,
+      ['- ddbcDynastyId: "9001"', '  plannedPr: PR9', ''].join('\n'),
+    );
+
+    const result = loadPending(root);
+
+    expect(result.items).toEqual([]);
+    expect(result.issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0].reason',
+        message: 'reason 必须是非空字符串',
+      },
+    ]);
+  });
+
+  it('@m1 rejects a pending entry without plannedPr', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      PENDING_FILE,
+      ['- ddbcDynastyId: "9001"', '  reason: 夹具暂缓理由', ''].join('\n'),
+    );
+
+    const result = loadPending(root);
+
+    expect(result.items).toEqual([]);
+    expect(result.issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0].plannedPr',
+        message: 'plannedPr 必须是非空字符串',
+      },
+    ]);
+  });
+
+  it('@m1 rejects unknown keys in a pending entry', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      PENDING_FILE,
+      [
+        '- ddbcDynastyId: "9001"',
+        '  reason: 夹具暂缓理由',
+        '  plannedPr: PR9',
+        '  extra: 夹具多余字段',
+        '',
+      ].join('\n'),
+    );
+
+    const result = loadPending(root);
+
+    expect(result.items).toEqual([]);
+    expect(result.issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0].extra',
+        message: '未知字段：extra',
+      },
+    ]);
+  });
+
+  it('@m1 rejects duplicate pending dynasty ids', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      PENDING_FILE,
+      [
+        '- ddbcDynastyId: "9001"',
+        '  reason: 夹具暂缓理由',
+        '  plannedPr: PR9',
+        '- ddbcDynastyId: "9001"',
+        '  reason: 夹具暂缓理由二',
+        '  plannedPr: PR10',
+        '',
+      ].join('\n'),
+    );
+
+    const result = loadPending(root);
+
+    expect(result.items).toHaveLength(2);
+    expect(result.issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[1].ddbcDynastyId',
+        message: 'DDBC 政权 id 重复：9001',
+      },
+    ]);
+  });
+
+  it('@m1 ignores pending.yaml when loading regimes', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      join(REGIMES_DIR, 'fixture.yaml'),
+      [
+        '- id: regime:fixture-alpha',
+        '  type: regime',
+        '  name: 夹具甲',
+        '  start: 907',
+        '  end: 923',
+        '  sources:',
+        '    - id: fixture-source',
+        '      license: CC0-1.0',
+        '',
+      ].join('\n'),
+    );
+    writeFixture(
+      root,
+      PENDING_FILE,
+      [
+        '- id: regime:fixture-pending',
+        '  type: regime',
+        '  name: 夹具暂缓',
+        '  start: 923',
+        '  end: 960',
+        '  sources:',
+        '    - id: fixture-source',
+        '      license: CC0-1.0',
+        '',
+      ].join('\n'),
+    );
+
+    const result = loadRegimes(root);
+
+    expect(result.issues).toEqual([]);
+    expect(result.items.map((item) => item.value.id)).toEqual(['regime:fixture-alpha']);
+  });
+
   it('@m1 rejects non-list excluded and missing files', () => {
     const root = tempRoot();
     writeFixture(root, EXCLUDED_FILE, 'foo: bar\n');
@@ -404,6 +575,7 @@ describe('@m1 regimes lib', () => {
     expect(loadRegimes(root)).toEqual({ items: [], issues: [] });
     expect(loadTerritoryPieces(root)).toEqual({ items: [], issues: [] });
     expect(loadExcluded(root)).toEqual({ items: [], issues: [] });
+    expect(loadPending(root)).toEqual({ items: [], issues: [] });
     expect(loadMissingMarks(root)).toEqual({ items: [], issues: [] });
   });
 });

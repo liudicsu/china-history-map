@@ -123,22 +123,6 @@ describe('@m1 territory gate', () => {
       /piece piece:fixture-borrow 在 960–960 年显示，但政权 regime:a 的存续区间为 \[951, 960\)（借用相邻年份）/,
     );
 
-    const uncovered = checkTerritory({
-      regimes: [regime('regime:a', 951, 960)],
-      pieces: [],
-      missing: [],
-    });
-    expect(uncovered).toHaveLength(2);
-    expect(uncovered.every((issue) => issue.level === 'warn')).toBe(true);
-    expect(uncovered[0]?.message).toMatch(
-      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
-    );
-    expect(uncovered[1]?.message).toBe(
-      '疆域层为空（没有 piece，也没有 missing 标记）：1 个政权的存续年份暂无疆域记录（PR10 起为 ERROR）',
-    );
-    expect(uncovered[1]?.file).toBe(MISSING_FILE);
-    expect(uncovered[1]?.path).toBe('$');
-
     const singleYear = checkTerritory({
       regimes: [regime('regime:a', 951, 960)],
       pieces: [piece('piece:borrowed', 'regime:a', 920, 921)],
@@ -181,6 +165,39 @@ describe('@m1 territory gate', () => {
     expect(reversed[0]?.message).toMatch(/vf 不能大于 vt/);
   });
 
+  it('@m1 errors on a piece with null geometry and does not count it as coverage', () => {
+    const nullGeometryPiece = piece('piece:fixture-null-geometry', 'regime:a', 907, 910);
+    nullGeometryPiece.value.geometry = null;
+
+    const issues = checkTerritory(
+      {
+        regimes: [regime('regime:a', 907, 910)],
+        pieces: [nullGeometryPiece],
+        missing: [],
+      },
+      undefined,
+      { strictCoverage: true },
+    );
+
+    expect(
+      issues.some(
+        (issue) =>
+          issue.level === 'error' &&
+          issue.message ===
+            'piece piece:fixture-null-geometry：缺少几何（geometry 为空）；暂无几何请改用 territory/missing.yaml',
+      ),
+    ).toBe(true);
+    expect(
+      issues.some(
+        (issue) =>
+          issue.level === 'error' &&
+          /政权 regime:a 在 907–909 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/.test(
+            issue.message,
+          ),
+      ),
+    ).toBe(true);
+  });
+
   it('@m1 piece and missing mark in the same year warn once per contiguous run', () => {
     const input: TerritoryInput = {
       regimes: [regime('regime:a', 907, 960)],
@@ -194,34 +211,55 @@ describe('@m1 territory gate', () => {
     ]);
   });
 
-  it('@m1 territoryCoverageLevel is warn only while the territory layer is empty', () => {
-    expect(territoryCoverageLevel(0, 0)).toBe('warn');
-    expect(territoryCoverageLevel(1, 0)).toBe('error');
-    expect(territoryCoverageLevel(0, 1)).toBe('error');
-    expect(territoryCoverageLevel(1, 1)).toBe('error');
+  it('@m1 territoryCoverageLevel strict mode always returns error', () => {
+    expect(territoryCoverageLevel(0, 0, true)).toBe('error');
+    expect(territoryCoverageLevel(1, 0, true)).toBe('error');
+    expect(territoryCoverageLevel(0, 1, true)).toBe('error');
+    expect(territoryCoverageLevel(1, 1, true)).toBe('error');
   });
 
-  it('@m1 empty territory layer only warns for regimes without coverage', () => {
-    const issues = checkTerritory({
-      regimes: [regime('regime:a', 951, 960), regime('regime:b', 1000, 1010)],
-      pieces: [],
-      missing: [],
-    });
-    expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
-    expect(issues.map((issue) => issue.level)).toEqual(['warn', 'warn', 'warn']);
-    expect(issues[0]?.message).toMatch(
-      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+  it('@m1 strict coverage with an empty layer and one regime yields only errors', () => {
+    const issues = checkTerritory(
+      { regimes: [regime('regime:a', 907, 1125)], pieces: [], missing: [] },
+      undefined,
+      { strictCoverage: true },
     );
-    expect(issues[1]?.message).toMatch(
-      /政权 regime:b 在 1000–1009 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
-    );
-    expect(issues[2]).toEqual({
-      level: 'warn',
-      file: MISSING_FILE,
-      path: '$',
-      message:
-        '疆域层为空（没有 piece，也没有 missing 标记）：2 个政权的存续年份暂无疆域记录（PR10 起为 ERROR）',
+    expect(issues).toHaveLength(2);
+    expect(issues.every((issue) => issue.level === 'error')).toBe(true);
+    expect(
+      issues.some(
+        (issue) =>
+          issue.message ===
+          '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1279 覆盖检查以 ERROR 模式通过',
+      ),
+    ).toBe(true);
+    expect(
+      issues.some((issue) =>
+        issue.message.match(
+          /政权 regime:a 在 907–1124 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+        ),
+      ),
+    ).toBe(true);
+    expect(issues.some((issue) => issue.level === 'warn')).toBe(false);
+  });
+
+  it('@m1 strict coverage with an empty layer and zero regimes yields exactly the layer-empty error', () => {
+    const issues = checkTerritory({ regimes: [], pieces: [], missing: [] }, undefined, {
+      strictCoverage: true,
     });
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: MISSING_FILE,
+        path: '$',
+        message:
+          '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1279 覆盖检查以 ERROR 模式通过',
+      },
+    ]);
+  });
+
+  it('@m1 strict coverage on the good fixture full produces zero issues', () => {
+    expect(validateTerritory(goodRoot, { strictCoverage: true })).toEqual([]);
   });
 
   it('@m1 one unrelated missing mark keeps uncovered regimes errors', () => {
@@ -235,30 +273,6 @@ describe('@m1 territory gate', () => {
     expect(issues[0]?.message).toMatch(
       /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
-  });
-
-  it('@m1 CLI exits 0 on a temp root with an empty territory layer', () => {
-    const root = mkdtempSync(join(tmpdir(), 'china-history-map-territory-empty-'));
-    try {
-      mkdirSync(join(root, 'data-src', 'regimes'), { recursive: true });
-      writeFileSync(
-        join(root, 'data-src', 'regimes', 'regimes.yaml'),
-        stringify([{ id: 'regime:temp', type: 'regime', name: '临时', start: 907, end: 1125 }]),
-        'utf8',
-      );
-      const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
-        cwd: repo,
-        env: { ...process.env, VALIDATE_ROOT: root },
-        encoding: 'utf8',
-        maxBuffer: 32 * 1024 * 1024,
-      });
-      const output = `${result.stdout}${result.stderr}`;
-      expect(result.status, output).toBe(0);
-      expect(output).toContain('疆域层为空（没有 piece，也没有 missing 标记）：1 个政权的存续年份');
-      expect(output).toContain('territory: 0 error(s), 2 warning(s)');
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
   });
 
   it('@m1 good fixture full produces zero issues', () => {
@@ -318,10 +332,6 @@ describe('@m1 territory gate', () => {
     });
   }
 
-  it('@m1 repo data has no territory errors today (empty data)', () => {
-    expect(validateTerritory().filter((issue) => issue.level === 'error')).toEqual([]);
-  });
-
   it('@m1 CLI exits 1 and prints ERROR on a bad fixture root', () => {
     const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
       cwd: repo,
@@ -345,5 +355,85 @@ describe('@m1 territory gate', () => {
     const output = `${result.stdout}${result.stderr}`;
     expect(result.status, output).toBe(0);
     expect(output).toContain('territory: 0 error(s), 0 warning(s)');
+  });
+});
+
+// accept:m1 must require a non-empty layer (strictCoverage), so these WARN-period tests
+// are excluded from it by having no @m1 tag; they still run under npm run check.
+describe('territory gate: empty-layer WARN period (check only, intentionally untagged)', () => {
+  it('territoryCoverageLevel is warn only while the territory layer is empty', () => {
+    expect(territoryCoverageLevel(0, 0)).toBe('warn');
+    expect(territoryCoverageLevel(1, 0)).toBe('error');
+    expect(territoryCoverageLevel(0, 1)).toBe('error');
+    expect(territoryCoverageLevel(1, 1)).toBe('error');
+  });
+
+  it('observes empty-layer warn semantics for a regime with no pieces', () => {
+    const uncovered = checkTerritory({
+      regimes: [regime('regime:a', 951, 960)],
+      pieces: [],
+      missing: [],
+    });
+    expect(uncovered).toHaveLength(2);
+    expect(uncovered.every((issue) => issue.level === 'warn')).toBe(true);
+    expect(uncovered[0]?.message).toMatch(
+      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+    );
+    expect(uncovered[1]?.message).toBe(
+      '疆域层为空（没有 piece，也没有 missing 标记）：1 个政权的存续年份暂无疆域记录（PR10 起为 ERROR）',
+    );
+    expect(uncovered[1]?.file).toBe(MISSING_FILE);
+    expect(uncovered[1]?.path).toBe('$');
+  });
+
+  it('empty territory layer only warns for regimes without coverage', () => {
+    const issues = checkTerritory({
+      regimes: [regime('regime:a', 951, 960), regime('regime:b', 1000, 1010)],
+      pieces: [],
+      missing: [],
+    });
+    expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
+    expect(issues.map((issue) => issue.level)).toEqual(['warn', 'warn', 'warn']);
+    expect(issues[0]?.message).toMatch(
+      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+    );
+    expect(issues[1]?.message).toMatch(
+      /政权 regime:b 在 1000–1009 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+    );
+    expect(issues[2]).toEqual({
+      level: 'warn',
+      file: MISSING_FILE,
+      path: '$',
+      message:
+        '疆域层为空（没有 piece，也没有 missing 标记）：2 个政权的存续年份暂无疆域记录（PR10 起为 ERROR）',
+    });
+  });
+
+  it('CLI exits 0 on a temp root with an empty territory layer', () => {
+    const root = mkdtempSync(join(tmpdir(), 'china-history-map-territory-empty-'));
+    try {
+      mkdirSync(join(root, 'data-src', 'regimes'), { recursive: true });
+      writeFileSync(
+        join(root, 'data-src', 'regimes', 'regimes.yaml'),
+        stringify([{ id: 'regime:temp', type: 'regime', name: '临时', start: 907, end: 1125 }]),
+        'utf8',
+      );
+      const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
+        cwd: repo,
+        env: { ...process.env, VALIDATE_ROOT: root },
+        encoding: 'utf8',
+        maxBuffer: 32 * 1024 * 1024,
+      });
+      const output = `${result.stdout}${result.stderr}`;
+      expect(result.status, output).toBe(0);
+      expect(output).toContain('疆域层为空（没有 piece，也没有 missing 标记）：1 个政权的存续年份');
+      expect(output).toContain('territory: 0 error(s), 2 warning(s)');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('repo data has no territory errors today (empty data)', () => {
+    expect(validateTerritory().filter((issue) => issue.level === 'error')).toEqual([]);
   });
 });
