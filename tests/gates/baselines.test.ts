@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -138,6 +139,47 @@ describe('baselines gate', () => {
         : readFileSync(join(ROOT_DIR, path)),
     );
     expect(issues.some((i) => i.message.includes('快照 sha256'))).toBe(true);
+  });
+
+  it('@m1 commits every UN deposit PDF and pins it to crossCheck.sha256', () => {
+    const data = load();
+    for (const decl of data.declarations) {
+      if (decl.status === 'pending') continue;
+      const pdf = decl.crossCheck?.pdf;
+      expect(pdf, decl.id).toMatch(/^data-src\/basemap\/declarations\/.+\.un\.pdf$/);
+      const bytes = readFileSync(join(ROOT_DIR, pdf!));
+      expect(bytes.subarray(0, 5).toString('latin1'), decl.id).toBe('%PDF-');
+      expect(createHash('sha256').update(bytes).digest('hex'), decl.id).toBe(
+        decl.crossCheck!.sha256,
+      );
+    }
+  });
+
+  it('@m1 rejects a UN deposit PDF whose bytes no longer match the recorded sha256', () => {
+    const data = load();
+    const decl = data.declarations.find((d) => d.id === 'prc-2024-huangyan-baselines')!;
+    const pdf = decl.crossCheck!.pdf!;
+    const issues = checkDeclarationTexts(data, ROOT_DIR, (path) =>
+      path === pdf ? Buffer.from('%PDF-1.4 changed') : readFileSync(join(ROOT_DIR, path)),
+    );
+    expect(issues.some((i) => i.message.includes('交存 PDF sha256'))).toBe(true);
+  });
+
+  it('@m1 rejects a non-pending declaration without a committed UN deposit PDF', () => {
+    const data = clone(load());
+    delete data.declarations[1].crossCheck!.pdf;
+    const issues = checkDeclarationTexts(data);
+    expect(issues.some((i) => i.path.endsWith('.crossCheck.pdf'))).toBe(true);
+  });
+
+  it('@m1 hand transcriptions record the independent visual + tesseract re-check', () => {
+    for (const name of ['prc-2012-diaoyu-baselines', 'prc-2024-huangyan-baselines']) {
+      const text = readFileSync(
+        join(ROOT_DIR, 'data-src/basemap/declarations', `${name}.un.txt`),
+        'utf8',
+      );
+      expect(text, name).toContain('# 2026-10-22 独立逐行看图复核 + tesseract 交叉，0 处不符');
+    }
   });
 
   it('@m1 normalizes all 度分 variants used by the declarations', () => {

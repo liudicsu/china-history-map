@@ -8,6 +8,8 @@
  * and never runs as part of `npm run check`.
  */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   SECTION_MARKERS,
   extractDMPairs,
@@ -17,6 +19,7 @@ import {
   type BaselineGroup,
 } from '../lib/baselines';
 import { isMain } from '../lib/cli';
+import { ROOT_DIR } from '../lib/io';
 import { reportIssues } from '../lib/issues';
 
 const USER_AGENT =
@@ -130,6 +133,23 @@ async function verifyDeclaration(decl: BaselineDeclaration): Promise<boolean> {
       console.log(
         `CHANGED ${decl.id} un expected ${decl.crossCheck.sha256} got ${actual}`,
       );
+    }
+    if (!decl.crossCheck.pdf) {
+      ok = false;
+      console.log(`FAILED ${decl.id} un-pdf missing crossCheck.pdf`);
+    } else {
+      try {
+        const fixture = sha256(readFileSync(join(ROOT_DIR, decl.crossCheck.pdf)));
+        if (fixture === actual) {
+          console.log(`ok ${decl.id} un-pdf fixture matches live ${fixture}`);
+        } else {
+          ok = false;
+          console.log(`CHANGED ${decl.id} un-pdf fixture ${fixture} live ${actual}`);
+        }
+      } catch (error) {
+        ok = false;
+        console.log(`FAILED ${decl.id} un-pdf ${errorMessage(error)}`);
+      }
     }
   } catch (error) {
     ok = false;

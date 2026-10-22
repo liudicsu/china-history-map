@@ -4,6 +4,7 @@ import { isMain } from '../lib/cli';
 import {
   ROOT_DIR,
   displayPath,
+  isDeclarationArchivePath,
   isRecord,
   parseDataFileResult,
   parseTextResult,
@@ -283,24 +284,32 @@ export function lintFile(filePath: string, terms: StyleTerm[] = loadTerms()): Is
   return lintEntries(collectStringEntries(result.data), filePath, terms);
 }
 
-export function main(): void {
-  const termsResult = loadTermsWithIssues();
-  const terms = termsResult.terms;
-  const issues: Issue[] = termsResult.issue ? [termsResult.issue] : [];
-  const dataSrc = join(ROOT_DIR, 'data-src');
+/**
+ * Files scanned by style-lint: data-src content (excluding data-src/lint and
+ * the byte-pinned declaration archive) plus src/**\/*.tsx.
+ */
+export function styleLintFilePaths(rootDir: string = ROOT_DIR): string[] {
+  const dataSrc = join(rootDir, 'data-src');
   const lintDir = join(dataSrc, 'lint');
   const dataExtensions = new Set(['.yaml', '.yml', '.json', '.geojson', '.md']);
 
   const dataFiles = walkFiles(dataSrc).filter((filePath) => {
     if (!dataExtensions.has(extname(filePath).toLowerCase())) return false;
+    if (isDeclarationArchivePath(filePath, rootDir)) return false;
     return !filePath.startsWith(`${lintDir}/`) && filePath !== lintDir;
   });
-  const sourceFiles = walkFiles(join(ROOT_DIR, 'src')).filter(
+  const sourceFiles = walkFiles(join(rootDir, 'src')).filter(
     (filePath) => extname(filePath).toLowerCase() === '.tsx',
   );
+  return [...dataFiles, ...sourceFiles];
+}
 
+export function main(): void {
+  const termsResult = loadTermsWithIssues();
+  const terms = termsResult.terms;
+  const issues: Issue[] = termsResult.issue ? [termsResult.issue] : [];
   issues.push(
-    ...[...dataFiles, ...sourceFiles].flatMap((filePath) =>
+    ...styleLintFilePaths().flatMap((filePath) =>
       lintFile(filePath, terms).map((issue) => ({
         ...issue,
         file: displayPath(filePath),

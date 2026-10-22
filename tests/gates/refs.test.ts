@@ -89,9 +89,48 @@ describe('bibliography verifiedBy strength @m0', () => {
     expect(classifyVerifiedBy('https://baike.baidu.com/item/宋史')).toBe('weak');
     expect(classifyVerifiedBy('https://opac.nlc.cn/F?func=find-b')).toBe('strong');
     expect(classifyVerifiedBy('https://www.cambridge.org/core/books/x')).toBe('strong');
-    expect(classifyVerifiedBy('https://collection.sl.nsw.gov.au/record/1')).toBe(
-      'unknown',
-    );
+    expect(classifyVerifiedBy('https://example.com/books/1')).toBe('unknown');
+  });
+
+  it('accepts national, state, union and university library catalogue records', () => {
+    for (const url of [
+      'https://collection.sl.nsw.gov.au/record/74VMebgWB2eX',
+      'https://catalogue.nla.gov.au/catalog/1',
+      'https://search.worldcat.org/title/1021213185',
+      'https://www.worldcat.org/oclc/1021213185',
+      'https://lccn.loc.gov/2008042348',
+      'https://catalog.loc.gov/vwebv/search?searchArg=1',
+      'https://catalog.princeton.edu/catalog/99115056813506421',
+      'https://catalog.library.cornell.edu/catalog/2970560',
+      'https://searchworks.stanford.edu/view/1',
+      'https://hollis.harvard.edu/primo-explore/fulldisplay?docid=1',
+      'https://opac.lib.fudan.edu.cn/record/1',
+      'https://library.ox.ac.uk/record/1',
+    ]) {
+      expect(classifyVerifiedBy(url), url).toBe('strong');
+    }
+  });
+
+  it('does not treat arbitrary university or "library" hosts as catalogues', () => {
+    for (const url of [
+      'https://www.princeton.edu/news/1',
+      'https://yugong.fudan.edu.cn/info/1091/9741.htm',
+      'https://library.example.com/book/1',
+      'https://catalog.example.org/book/1',
+      'https://lib.edu/record/1',
+      'https://worldcat.org.example.com/title/1',
+    ]) {
+      expect(classifyVerifiedBy(url), url).toBe('unknown');
+    }
+  });
+
+  it('does not warn about a library catalogue verifiedBy entry', () => {
+    expect(
+      checkVerifiedBySources([
+        { id: 'kuhn', verifiedBy: 'https://collection.sl.nsw.gov.au/record/74VMebgWB2eX' },
+        { id: 'opac', verifiedBy: 'https://catalog.princeton.edu/catalog/1' },
+      ]),
+    ).toEqual([]);
   });
 
   it('warns about a weak verifiedBy entry', () => {
@@ -108,17 +147,46 @@ describe('bibliography verifiedBy strength @m0', () => {
 
   it('warns about an unknown verifiedBy entry', () => {
     const issues = checkVerifiedBySources([
-      { id: 'fixture-book', verifiedBy: 'https://collection.sl.nsw.gov.au/record/1' },
+      { id: 'fixture-book', verifiedBy: 'https://example.com/books/1' },
     ]);
     expect(issues).toHaveLength(1);
     expect(issues[0]?.level).toBe('warn');
     expect(issues[0]?.message).toContain('不是出版社页面');
   });
 
+  it('records the revised 金史 as jinshi-2020 (2020, ISBN 9787101142181, Zhonghua page)', () => {
+    const { entries } = loadBibliographyEntriesWithIssues();
+    expect(entries.some((entry) => entry.id === 'jinshi-2019')).toBe(false);
+    const jinshi = entries.find((entry) => entry.id === 'jinshi-2020');
+    expect(jinshi?.year).toBe(2020);
+    expect(jinshi?.isbn).toBe('9787101142181');
+    expect(jinshi?.verifiedBy).toBe(
+      'http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=402885966e259cb1017134b40b1316c6',
+    );
+  });
+
   it('never errors on the real bibliography (warnings leave the exit status alone)', () => {
     const { entries } = loadBibliographyEntriesWithIssues();
     const issues = checkVerifiedBySources(entries);
     expect(issues.some((issue) => issue.level === 'error')).toBe(false);
-    expect(issues.length).toBeGreaterThan(0);
+    // Entries resolved via publisher or library catalogue records no longer warn.
+    for (const id of [
+      'kuhn-confucian-rule',
+      'zhou-xingzheng-wudai',
+      'zhou-xingzheng-song-xixia',
+      'zhou-xingzheng-liao-jin',
+      'zhou-xingzheng-yuan',
+      'jinshi-1975',
+      'jinshi-2020',
+    ]) {
+      expect(
+        entries.some((entry) => entry.id === id),
+        id,
+      ).toBe(true);
+      expect(
+        issues.filter((issue) => issue.message.includes(`书目 ${id} `)),
+        id,
+      ).toEqual([]);
+    }
   });
 });

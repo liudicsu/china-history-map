@@ -12,6 +12,8 @@ export default tseslint.config(
       'data-raw',
       'data-private',
       'public/data',
+      // byte-pinned official declarations (HTML snapshots, UN PDFs); never lint
+      'data-src/basemap/declarations',
       'playwright-report',
       'test-results',
     ],

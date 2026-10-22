@@ -140,6 +140,17 @@ export function parseDataFile(filePath: string): unknown {
   return result.data;
 }
 
+/**
+ * Archived official declarations (raw HTML snapshots, UN deposit PDFs and
+ * their transcriptions). These are byte-pinned by sha256, so no linter,
+ * formatter or content scanner may read or rewrite them.
+ */
+export const DECLARATION_ARCHIVE_DIR = 'data-src/basemap/declarations';
+
+export function isDeclarationArchivePath(filePath: string, rootDir: string = ROOT_DIR): boolean {
+  return isWithin(resolve(rootDir, filePath), resolve(rootDir, DECLARATION_ARCHIVE_DIR));
+}
+
 function isWithin(filePath: string, parent: string): boolean {
   return filePath === parent || filePath.startsWith(`${parent}${sep}`);
 }
@@ -153,6 +164,7 @@ export function contentFilePaths(rootDir: string = ROOT_DIR): string[] {
   const sourceFiles = walkFiles(dataSrc).filter((filePath) => {
     if (!dataExtensions.has(extname(filePath).toLowerCase())) return false;
     if (isWithin(filePath, lintDir)) return false;
+    if (isDeclarationArchivePath(filePath, rootDir)) return false;
     return filePath !== bibliography;
   });
 

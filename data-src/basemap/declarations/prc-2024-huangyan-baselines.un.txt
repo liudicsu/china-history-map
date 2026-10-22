@@ -2,6 +2,7 @@
 # 原件为扫描 PDF（无文字层）：https://www.un.org/depts/los/LEGISLATIONANDTREATIES/PDFFILES/DEPOSIT/ChnMzn165StatementCH.pdf
 # 原件 sha256：766554d74f0210512c470a16934cca373f5fc56dc50d4144cb271d3adfc0bcdf（2026-10-22 抓取）
 # 只转录基点表各行（含闭合回到首点的第 16 行），未作任何改动；度分写法统一为“北纬DD°MM.M′ 东经DDD°MM.M′”。
+# 2026-10-22 独立逐行看图复核 + tesseract 交叉，0 处不符
 黄岩岛的领海基线为下列各相邻基点之间的直线连线：
 1. 黄岩岛1 北纬15°08.1′ 东经117°50.9′
 2. 黄岩岛2 北纬15°07.4′ 东经117°50.8′
