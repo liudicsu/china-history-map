@@ -425,6 +425,7 @@ function sidecarFixture(): Record<string, unknown> {
     layers: [...BASEMAP_LAYERS],
     dash10: { method: 'hand-drawn', reviewed: false },
     gaps: {
+      method: '测试用缝隙计算方法',
       parts: 1,
       toNeighbours: { count: 0, areaKm2: 0 },
       coastalSplit: { count: 0, areaKm2ToChina: 0, areaKm2ToNeighbour: 0 },
@@ -1190,6 +1191,12 @@ describe('basemap gate fixtures', () => {
   it('@m1 rejects a sidecar without the gaps summary', () => {
     expectMutationError('sidecar gaps 须为对象', (input) => {
       delete (input.sidecar as { gaps?: unknown }).gaps;
+    });
+  });
+
+  it('@m1 rejects a sidecar whose gaps.method is deleted', () => {
+    expectMutationError('gaps.method 须为非空字符串', (input) => {
+      delete (input.sidecar as { gaps: { method?: unknown } }).gaps.method;
     });
   });
 

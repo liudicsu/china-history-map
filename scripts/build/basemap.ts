@@ -1868,6 +1868,8 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
           layers: [...BASEMAP_LAYERS],
           dash10: { method: dash10.properties.method, reviewed: dash10.properties.reviewed },
           gaps: {
+            method:
+              'NE countries_chn（CHN/HKG/MAC/SCR）裁剪后减去 ADM2 陆地∪基线岛面得到缝隙块；接触邻国者归邻国（多国时 Voronoi 切分），沿海且接邻国者 Voronoi 切分，其余按 ADM2 省接触→基线岛→NE admin_1→最近省份归省；切分残片 < 1000 m² 丢弃；国家面内洞两轮填充（面积用 turf area 计算）',
             parts: gapSummary.gapParts,
             toNeighbours: {
               count: gapSummary.toNeighbours.count,

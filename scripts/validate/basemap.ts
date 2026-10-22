@@ -1051,6 +1051,9 @@ function checkGapSummary(sidecar: unknown, provinces: PolygonFeature[], fail: Fa
     fail(SIDECAR_FILE, '$.gaps', `sidecar gaps 须为对象，实际 ${JSON.stringify(gaps ?? null)}`);
     return;
   }
+  if (typeof gaps.method !== 'string' || gaps.method.trim() === '') {
+    fail(SIDECAR_FILE, '$.gaps.method', 'gaps.method 须为非空字符串');
+  }
   const codes = new Set(provinces.map((province) => String(propsOf(province).code ?? '')));
   checkGapNumberFields(fail, gaps);
 
