@@ -39,6 +39,12 @@ const CATEGORY_KINDS: Record<ContinuityCategory, readonly ContinuityFindingKind[
   'ddbc-omission-open': ['start-from', 'gap', 'overlap'],
 };
 
+const FINDING_FIELDS: Record<ContinuityFindingKind, readonly string[]> = {
+  'start-from': ['kind', 'monthId', 'offset'],
+  gap: ['kind', 'dynasty', 'afterMonthId', 'beforeMonthId', 'days'],
+  overlap: ['kind', 'dynasty', 'eraIds', 'days'],
+};
+
 const CATEGORY_SOURCES_REQUIRED = new Set<ContinuityCategory>([
   'rival-claimants',
   'nominal-suzerain-era',
@@ -109,6 +115,10 @@ function nonZeroInteger(value: unknown): value is number {
   return integer(value) && value !== 0;
 }
 
+function positiveInteger(value: unknown): value is number {
+  return integer(value) && value > 0;
+}
+
 function findingKey(
   finding: Pick<
     ContinuityAllowFinding,
@@ -146,6 +156,11 @@ function validateFinding(
     issues.push(entryIssue(file, path, id, `finding kind 非法：${String(kind)}`));
     return null;
   }
+  const unknownKeys = Object.keys(raw).filter((key) => !FINDING_FIELDS[kind].includes(key));
+  if (unknownKeys.length > 0) {
+    issues.push(entryIssue(file, path, id, `finding 含未知字段：${unknownKeys.join('、')}`));
+    return null;
+  }
   const finding: ContinuityAllowFinding = { kind };
   if (kind === 'start-from') {
     if (!integer(raw.monthId)) {
@@ -176,6 +191,12 @@ function validateFinding(
           finding[key] = raw[key];
         }
       }
+      if (ok && finding.afterMonthId === finding.beforeMonthId) {
+        issues.push(
+          entryIssue(file, `${path}.beforeMonthId`, id, 'afterMonthId 与 beforeMonthId 不能相同'),
+        );
+        ok = false;
+      }
     } else if (
       Array.isArray(raw.eraIds) &&
       raw.eraIds.length === 2 &&
@@ -188,8 +209,8 @@ function validateFinding(
       issues.push(entryIssue(file, `${path}.eraIds`, id, 'eraIds 必须是两个升序整数'));
       ok = false;
     }
-    if (!nonZeroInteger(raw.days)) {
-      issues.push(entryIssue(file, `${path}.days`, id, 'days 必须是非零整数'));
+    if (!positiveInteger(raw.days)) {
+      issues.push(entryIssue(file, `${path}.days`, id, 'days 必须是正整数'));
       ok = false;
     } else {
       finding.days = raw.days;
@@ -233,6 +254,7 @@ export function validateContinuityAllowData(
 
   const seenIds = new Set<string>();
   const seenFindings = new Set<string>();
+  let anyOmissionOpen = false;
 
   data.allow.forEach((raw, index) => {
     const basePath = `allow[${index}]`;
@@ -269,15 +291,18 @@ export function validateContinuityAllowData(
         issues.push(
           entryIssue(file, `${basePath}.openIssue`, id, 'ddbc-omission-open 需要 openIssue'),
         );
-      } else if (!openIssueHeadings.has(openIssue)) {
-        issues.push(
-          entryIssue(
-            file,
-            `${basePath}.openIssue`,
-            id,
-            `openIssue 不是 ${OPEN_ISSUES_PATH} 的标题：${openIssue}`,
-          ),
-        );
+      } else {
+        anyOmissionOpen = true;
+        if (openIssueHeadings.size > 0 && !openIssueHeadings.has(openIssue)) {
+          issues.push(
+            entryIssue(
+              file,
+              `${basePath}.openIssue`,
+              id,
+              `openIssue 不是 ${OPEN_ISSUES_PATH} 的标题：${openIssue}`,
+            ),
+          );
+        }
       }
     } else if (openIssue !== undefined) {
       issues.push(
@@ -367,6 +392,15 @@ export function validateContinuityAllowData(
     if (Array.isArray(sources)) entry.sources = sources as EraOverrideSource[];
     allow.push(entry);
   });
+
+  if (anyOmissionOpen && openIssueHeadings.size === 0) {
+    issues.push({
+      level: 'error',
+      file,
+      path: '$.allow',
+      message: `${OPEN_ISSUES_PATH} 缺失或无标题，无法校验 ddbc-omission-open 条目`,
+    });
+  }
 
   const seenMonthIds = new Set<number>();
   uncheckedRaw.forEach((raw, index) => {

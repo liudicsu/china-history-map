@@ -1,0 +1,8 @@
+version: 1
+allow:
+  - id: finding-unknown-key-fake
+    category: same-era-split-by-ruler
+    reason: 合成测试：finding 写了未知字段
+    findings:
+      - { kind: start-from, monthId: 86194, offset: 2, note: 合成 }
+unchecked: []

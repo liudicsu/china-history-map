@@ -175,6 +175,32 @@ describe('@m1 eras continuity allowlist', () => {
     expect(messages(validateBad('unchecked-empty-conclusion.yaml'))).toMatch(/缺少 conclusion/);
   });
 
+  it('@m1 rejects a finding with keys unknown to its kind', () => {
+    expect(messages(validateBad('finding-unknown-key.yaml'))).toMatch(/finding 含未知字段/);
+  });
+
+  it('@m1 rejects a gap finding whose two month ids are equal', () => {
+    expect(messages(validateBad('gap-equal-month-ids.yaml'))).toMatch(
+      /afterMonthId 与 beforeMonthId 不能相同/,
+    );
+  });
+
+  it('@m1 reports missing OPEN_ISSUES.md headings once for ddbc-omission-open entries', () => {
+    const result = validateContinuityAllowFile(
+      resolve(badDir, 'omission-open-no-open-issues.yaml'),
+      bibliographyIds,
+      new Set(),
+      repo,
+    );
+    expect(messages(result)).toMatch(/docs\/OPEN_ISSUES\.md 缺失或无标题/);
+    expect(result.issues.filter((issue) => issue.message.includes('缺失或无标题'))).toHaveLength(1);
+    expect(messages(result)).not.toMatch(/openIssue 不是/);
+  });
+
+  it('@m1 rejects a gap finding whose days is not a positive integer', () => {
+    expect(messages(validateBad('days-not-positive.yaml'))).toMatch(/days 必须是正整数/);
+  });
+
   it('@m1 accepts a fully covered report without issues', () => {
     const result = matchContinuityAllowlist(fullReport, goodAllow, goodUnchecked);
     expect(result.issues).toEqual([]);
