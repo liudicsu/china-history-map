@@ -363,39 +363,39 @@ describe('@m1 territory gate', () => {
   });
 });
 
+const makeRoot = (regime?: Record<string, unknown>, missing?: unknown[]): string => {
+  const root = mkdtempSync(join(tmpdir(), 'china-history-map-territory-build-'));
+  mkdirSync(join(root, 'data-src', 'regimes'), { recursive: true });
+  if (regime) {
+    writeFileSync(join(root, 'data-src', 'regimes', 'regimes.yaml'), stringify([regime]), 'utf8');
+  }
+  if (missing) {
+    mkdirSync(join(root, 'data-src', 'regimes', 'territory'), { recursive: true });
+    writeFileSync(
+      join(root, 'data-src', 'regimes', 'territory', 'missing.yaml'),
+      stringify(missing),
+      'utf8',
+    );
+  }
+  return root;
+};
+
+const runCli = (root: string, buildKind?: string) => {
+  const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: root };
+  delete env.BUILD_KIND;
+  if (buildKind !== undefined) env.BUILD_KIND = buildKind;
+  const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
+    cwd: repo,
+    env,
+    encoding: 'utf8',
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  return { result, output: `${result.stdout}${result.stderr}` };
+};
+
+const tempRegime = { id: 'regime:temp', type: 'regime', name: '临时', start: 907, end: 923 };
+
 describe('@m1 territory gate: release/preview builds force strictCoverage', () => {
-  const makeRoot = (regime?: Record<string, unknown>, missing?: unknown[]): string => {
-    const root = mkdtempSync(join(tmpdir(), 'china-history-map-territory-build-'));
-    mkdirSync(join(root, 'data-src', 'regimes'), { recursive: true });
-    if (regime) {
-      writeFileSync(join(root, 'data-src', 'regimes', 'regimes.yaml'), stringify([regime]), 'utf8');
-    }
-    if (missing) {
-      mkdirSync(join(root, 'data-src', 'regimes', 'territory'), { recursive: true });
-      writeFileSync(
-        join(root, 'data-src', 'regimes', 'territory', 'missing.yaml'),
-        stringify(missing),
-        'utf8',
-      );
-    }
-    return root;
-  };
-
-  const runCli = (root: string, buildKind?: string) => {
-    const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: root };
-    delete env.BUILD_KIND;
-    if (buildKind !== undefined) env.BUILD_KIND = buildKind;
-    const result = spawnSync(process.execPath, [tsxCli, territoryScript], {
-      cwd: repo,
-      env,
-      encoding: 'utf8',
-      maxBuffer: 32 * 1024 * 1024,
-    });
-    return { result, output: `${result.stdout}${result.stderr}` };
-  };
-
-  const tempRegime = { id: 'regime:temp', type: 'regime', name: '临时', start: 907, end: 923 };
-
   it('@m1 release/preview fail on one regime with an empty territory layer', () => {
     const root = makeRoot(tempRegime);
     try {
@@ -408,21 +408,6 @@ describe('@m1 territory gate: release/preview builds force strictCoverage', () =
         expect(output).toContain('ERROR');
         expect(output).toMatch(/政权 regime:temp 在 907–922 年存续/);
       }
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it('dev and ci builds keep the WARN period (untagged: passes on an empty layer) for one regime with an empty layer', () => {
-    const root = makeRoot(tempRegime);
-    try {
-      const dev = runCli(root);
-      expect(dev.result.status, dev.output).toBe(0);
-      expect(dev.output).toContain('territory: 0 error(s), 2 warning(s)');
-
-      const ci = runCli(root, 'ci');
-      expect(ci.result.status, ci.output).toBe(0);
-      expect(ci.output).toContain('territory: 0 error(s), 2 warning(s)');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -457,8 +442,25 @@ describe('@m1 territory gate: release/preview builds force strictCoverage', () =
     expect(territoryStrictForBuild({ BUILD_KIND: 'ci' })).toBe(false);
     expect(territoryStrictForBuild({ BUILD_KIND: 'Release' })).toBe(false);
   });
+});
 
-  it('@m1 validateTerritory ignores process.env.BUILD_KIND without options.env', () => {
+describe('territory gate: dev builds keep the empty-layer WARN period (check only, intentionally untagged)', () => {
+  it('dev and ci builds keep the WARN period for one regime with an empty layer', () => {
+    const root = makeRoot(tempRegime);
+    try {
+      const dev = runCli(root);
+      expect(dev.result.status, dev.output).toBe(0);
+      expect(dev.output).toContain('territory: 0 error(s), 2 warning(s)');
+
+      const ci = runCli(root, 'ci');
+      expect(ci.result.status, ci.output).toBe(0);
+      expect(ci.output).toContain('territory: 0 error(s), 2 warning(s)');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('validateTerritory ignores process.env.BUILD_KIND without options.env', () => {
     const root = makeRoot(tempRegime);
     const original = process.env.BUILD_KIND;
     try {
