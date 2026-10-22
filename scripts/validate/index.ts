@@ -17,12 +17,17 @@ if (validators.length === 0) {
   process.exit(0);
 }
 
+let failed = false;
+
 for (const file of validators) {
   const result = spawnSync(process.execPath, [tsxCli, join(here, file)], {
+    env: process.env,
     stdio: 'inherit',
   });
 
-  if (result.status !== 0) {
-    process.exit(result.status ?? 1);
-  }
+  const ok = result.status === 0 && !result.error;
+  console.log(`${file.replace(/\.ts$/, '')}: ${ok ? 'ok' : 'FAILED'}`);
+  if (!ok) failed = true;
 }
+
+if (failed) process.exit(1);

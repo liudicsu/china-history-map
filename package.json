@@ -12,7 +12,7 @@
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run --project unit",
+    "test": "vitest run --project unit --project gates",
     "data:fetch": "tsx scripts/fetch/index.ts",
     "data:build": "tsx scripts/build/index.ts",
     "data:validate": "tsx scripts/validate/index.ts",

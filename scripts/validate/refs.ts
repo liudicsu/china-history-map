@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, contentDocuments, isRecord } from '../lib/io';
@@ -21,7 +22,7 @@ export function loadBibliographyIds(
 }
 
 export function loadDatasetIds(
-  filePath: string = join(ROOT_DIR, 'scripts', 'validate', 'datasets.json'),
+  filePath: string = join(dirname(fileURLToPath(import.meta.url)), 'datasets.json'),
 ): string[] {
   if (!existsSync(filePath)) return [];
   const parsed = JSON.parse(readFileSync(filePath, 'utf8')) as unknown;

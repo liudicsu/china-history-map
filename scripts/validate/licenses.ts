@@ -19,16 +19,17 @@ export type SourceClass =
   | 'BY-SA-4.0'
   | 'BY-NC'
   | 'BY-NC-SA'
+  | 'ADMIN'
   | 'ODbL'
   | 'PRIVATE'
   | 'UNKNOWN';
 
 const ALLOWED_CLASSES: Record<PackageId, SourceClass[]> = {
   core: ['PD', 'BY', 'BY-NC'],
-  admin: ['PD', 'BY', 'BY-NC', 'BY-NC-SA'],
+  admin: ['PD', 'BY', 'BY-NC', 'BY-NC-SA', 'ADMIN'],
   eras: ['PD', 'BY', 'BY-SA-3.0'],
   'econ-sa': ['PD', 'BY', 'BY-SA-3.0', 'BY-SA-4.0'],
-  'econ-nc': ['PD', 'BY', 'BY-NC', 'BY-NC-SA'],
+  'econ-nc': ['PD', 'BY', 'BY-NC', 'BY-NC-SA', 'ADMIN'],
   osm: ['PD', 'BY', 'ODbL'],
 };
 
@@ -60,8 +61,8 @@ export function classifyLicense(source: Record<string, unknown>): SourceClass {
 
   if (isPrivateSource(id, license)) return 'PRIVATE';
 
-  if (normalizedId === 'tgaz' || normalizedId === 'tgaz-api') return 'BY-NC';
-  if (normalizedId === 'cbdb') return 'BY-NC-SA';
+  if (normalizedId === 'tgaz' || normalizedId === 'tgaz-api') return 'ADMIN';
+  if (normalizedId === 'cbdb') return 'ADMIN';
   if (normalizedId === 'ddbc-time') return 'BY-SA-3.0';
 
   if (

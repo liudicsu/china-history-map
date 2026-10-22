@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     projects: [
       {
+        extends: true,
         test: {
           name: 'unit',
           include: ['tests/unit/**/*.test.ts', 'src/**/*.test.ts'],
@@ -17,6 +18,16 @@ export default defineConfig({
         },
       },
       {
+        extends: true,
+        test: {
+          name: 'gates',
+          include: ['tests/gates/**/*.test.ts'],
+          environment: 'node',
+          testTimeout: 300_000,
+        },
+      },
+      {
+        extends: true,
         test: {
           name: 'accept',
           include: ['tests/accept/**/*.test.ts', 'tests/gates/**/*.test.ts'],

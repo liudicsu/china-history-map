@@ -3,7 +3,9 @@ import { basename, dirname, extname, join, relative, resolve, sep } from 'node:p
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 
-export const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+export const ROOT_DIR = process.env.VALIDATE_ROOT
+  ? resolve(process.env.VALIDATE_ROOT)
+  : resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
