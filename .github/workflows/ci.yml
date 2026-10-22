@@ -8,13 +8,17 @@ name: CI
 #   data   – data:fetch → data:build → accept:m1 on a cached data-raw/; uploads public/data as an artifact
 #   test   – check, build and e2e on top of the data artifact; uploads reports/ and dist/
 #   accept – npm run accept:m<N>, N from the branch name m<N>-* or a PR label m<N> / milestone:m<N>
-#   qa     – the ONLY job that may mount data-private/ (CHGIS comparison; exports unit ids only)
+#   qa     – main/workflow_dispatch only, gated by the `data-private` environment (required reviewers);
+#            the ONLY job that may mount data-private/ (CHGIS comparison; exports unit ids only)
+#
+# apt installs use retries/timeouts and (when APT_ARCHIVES_DIR is set) an exact-key archive cache.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,6 +26,8 @@ permissions:
 env:
   # setup-tools.sh installs tippecanoe/pmtiles here (even with sudo) so actions/cache can keep them.
   TOOLS_PREFIX: user
+  # apt archives cached by every job that runs setup-tools.sh (exact key, no restore-keys).
+  APT_ARCHIVES_DIR: /home/runner/.cache/apt-archives
 
 jobs:
   tools:
@@ -37,7 +43,16 @@ jobs:
           path: ~/.local/bin
           key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
 
-      # Validates the system-tool installer on Ubuntu 24.04 (TASKS 0.4 / Start here 10 ③).
+      - name: Configure apt retries and timeouts
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::ftp::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
+
+      - name: Cache apt packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+
       - name: Install system tools
         run: bash scripts/setup-tools.sh
 
@@ -64,6 +79,16 @@ jobs:
           path: ~/.local/bin
           key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
           fail-on-cache-miss: true
+
+      - name: Configure apt retries and timeouts
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::ftp::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
+
+      - name: Cache apt packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
 
       - name: Install system tools
         run: bash scripts/setup-tools.sh
@@ -92,9 +117,6 @@ jobs:
 
       - name: Build data
         run: npm run data:build
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium webkit
 
       - name: Accept M1
         run: npm run accept:m1
@@ -130,6 +152,16 @@ jobs:
           key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
           fail-on-cache-miss: true
 
+      - name: Configure apt retries and timeouts
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::ftp::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
+
+      - name: Cache apt packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+
       - name: Install system tools
         run: bash scripts/setup-tools.sh
 
@@ -157,6 +189,12 @@ jobs:
         with:
           name: public-data
           path: .
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ hashFiles('package-lock.json') }}
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit
@@ -237,6 +275,18 @@ jobs:
           key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
           fail-on-cache-miss: true
 
+      - name: Configure apt retries and timeouts
+        if: steps.milestone.outputs.n != ''
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::ftp::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
+
+      - name: Cache apt packages
+        if: steps.milestone.outputs.n != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+
       - name: Install system tools
         if: steps.milestone.outputs.n != ''
         run: bash scripts/setup-tools.sh
@@ -256,6 +306,13 @@ jobs:
         if: steps.milestone.outputs.n != ''
         run: npm run data:fetch -- --only=wikisource
 
+      - name: Cache Playwright browsers
+        if: steps.milestone.outputs.n != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright browsers
         if: steps.milestone.outputs.n != ''
         run: npx playwright install --with-deps chromium webkit
@@ -268,10 +325,12 @@ jobs:
     needs: tools
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Never on pull_request: only main pushes or an explicit manual run, gated by the
+    # `data-private` environment (required reviewers) so the secret is never exposed to PRs.
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    environment: data-private
     # The only job that may mount data-private/ (CHGIS, licence forbids redistribution).
     # Its output is limited to unit ids (reports/chgis-compare-ids.json); geometry never leaves the job.
-    env:
-      DATA_PRIVATE_URL: ${{ secrets.DATA_PRIVATE_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -287,6 +346,8 @@ jobs:
 
       - name: Mount data-private
         id: mount
+        env:
+          DATA_PRIVATE_URL: ${{ secrets.DATA_PRIVATE_URL }}
         run: |
           if [[ -z "${DATA_PRIVATE_URL}" ]]; then
             echo "::notice::DATA_PRIVATE_URL secret not configured (forks / first PRs); skipping CHGIS comparison"

@@ -50,6 +50,8 @@ usage() {
     GDAL_MAJOR_MINOR    override the platform pin, e.g. 3.10
     OSMIUM_MAJOR_MINOR  override the platform pin, e.g. 1.18
     OS_RELEASE_FILE     default /etc/os-release (tests point this at a fixture)
+    APT_ARCHIVES_DIR    optional apt archive cache (e.g. /home/runner/.cache/apt-archives);
+                        tries an offline install first, then falls back to update + install
 
 --check   打印各工具版本；缺一个或版本不符（tippecanoe/pmtiles 严格相等，gdal/osmium major.minor）
           则以非 0 退出。平台从 /etc/os-release 的 ID + VERSION_ID 识别（ubuntu 24.04 / debian 13）；
@@ -114,6 +116,12 @@ install_packages() {
     curl
   )
   local missing=()
+  local APT_OPTS=(
+    -o Acquire::Retries=3
+    -o Acquire::http::Timeout=20
+    -o Acquire::https::Timeout=20
+    -o Acquire::ftp::Timeout=20
+  )
 
   if ! command -v apt-get >/dev/null 2>&1; then
     echo "error: apt-get not found; this script supports Debian/Ubuntu." >&2
@@ -137,9 +145,31 @@ install_packages() {
     exit 1
   fi
 
+  if [[ -n "${APT_ARCHIVES_DIR:-}" ]]; then
+    mkdir -p "${APT_ARCHIVES_DIR}/partial"
+    APT_OPTS+=(-o "Dir::Cache::Archives=${APT_ARCHIVES_DIR}")
+    # The runner image's package lists are stale, so install the cached .deb files directly
+    # (no apt-get update, no download) and then confirm every wanted package is present.
+    local debs=("${APT_ARCHIVES_DIR}"/*.deb)
+    if [[ -e "${debs[0]}" ]]; then
+      echo "apt packages: trying offline install of ${#debs[@]} cached .deb files from ${APT_ARCHIVES_DIR}"
+      if "${SUDO[@]}" apt-get "${APT_OPTS[@]}" install -y --no-download "${debs[@]}" &&
+        dpkg -s "${missing[@]}" >/dev/null 2>&1; then
+        "${SUDO[@]}" chown -R "$(id -u):$(id -g)" "${APT_ARCHIVES_DIR}"
+        echo "apt packages: installed offline from cache"
+        return 0
+      fi
+      echo "apt packages: offline install failed; falling back to apt-get update + install"
+    fi
+  fi
+
   echo "apt packages: installing ${missing[*]}"
-  "${SUDO[@]}" apt-get update
-  "${SUDO[@]}" apt-get install -y "${missing[@]}"
+  "${SUDO[@]}" apt-get "${APT_OPTS[@]}" update
+  "${SUDO[@]}" apt-get "${APT_OPTS[@]}" install -y "${missing[@]}"
+
+  if [[ -n "${APT_ARCHIVES_DIR:-}" ]]; then
+    "${SUDO[@]}" chown -R "$(id -u):$(id -g)" "${APT_ARCHIVES_DIR}"
+  fi
 }
 
 install_tippecanoe() {
