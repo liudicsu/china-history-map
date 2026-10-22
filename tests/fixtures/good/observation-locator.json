@@ -1,0 +1,15 @@
+{
+  "id": "series:maddison-test",
+  "type": "series",
+  "dataset": "maddison-test",
+  "time": { "y": 1000, "precision": "year" },
+  "value": { "raw": 120, "unit": "shi" },
+  "method": "recorded",
+  "source": {
+    "id": "maddison-2023",
+    "license": "CC-BY-4.0",
+    "locator": "Maddison 2023, China row, y=1000"
+  },
+  "confidence": "high",
+  "redistributable": true
+}

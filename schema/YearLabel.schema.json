@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/YearLabel",
+  "definitions": {
+    "YearLabel": {
+      "type": "object",
+      "properties": {
+        "y": {
+          "$ref": "#/definitions/Year"
+        },
+        "yLabel": {
+          "type": "string",
+          "description": "'前221年' / '1582年'"
+        },
+        "ganzhi": {
+          "type": "string"
+        },
+        "approx": {
+          "type": "boolean",
+          "description": "true when y < -841."
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "regimeId": {
+                "type": "string"
+              },
+              "regime": {
+                "type": "string"
+              },
+              "ruler": {
+                "type": "string"
+              },
+              "era": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ordinal": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              },
+              "months": {
+                "type": "string"
+              },
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "followsEraOf": {
+                "type": "string"
+              },
+              "retroactive": {
+                "type": "boolean"
+              },
+              "confidence": {
+                "$ref": "#/definitions/Confidence"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "regimeId",
+              "regime",
+              "era",
+              "ordinal",
+              "label",
+              "primary",
+              "confidence",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "y",
+        "yLabel",
+        "ganzhi",
+        "approx",
+        "entries"
+      ],
+      "additionalProperties": false,
+      "description": "Result of getYearLabels for one year."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    }
+  }
+}

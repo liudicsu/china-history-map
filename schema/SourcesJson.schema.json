@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/SourcesJson",
+  "definitions": {
+    "SourcesJson": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SourcesRecord"
+      },
+      "description": "A package's SOURCES.json file."
+    },
+    "SourcesRecord": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "tracedFrom": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "license"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "builtAt": {
+          "type": "string"
+        },
+        "script": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "sources",
+        "builtAt",
+        "script"
+      ],
+      "additionalProperties": false,
+      "description": "Record shape for each package's SOURCES.json."
+    }
+  }
+}

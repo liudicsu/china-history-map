@@ -1,0 +1,8 @@
+{
+  "parse": {
+    "title": "測試書/卷一",
+    "pageid": 12345,
+    "revid": 123,
+    "text": "<div class=\"mw-parser-output\"><h2>卷一</h2><span class=\"mw-editsection\"><span class=\"mw-editsection-bracket\">[</span><a href=\"/w/index.php?title=測試書/卷一&amp;action=edit\">編輯</a><span class=\"mw-editsection-bracket\">]</span></span><p>第一段&amp;內容。</p><p>第二段<br/>換行。</p><sup class=\"reference\" id=\"cite_ref-1\"><a href=\"#cite_note-1\">[1]</a></sup><ol class=\"references\"><li id=\"cite_note-1\">註腳不應保留</li></ol></div>"
+  }
+}

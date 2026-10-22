@@ -1,0 +1,80 @@
+{
+  "tgaz": {
+    "license": "CC-BY-NC-4.0",
+    "url": "https://chgis.hudci.org/tgaz/"
+  },
+  "tgaz-api": {
+    "license": "CC-BY-NC-4.0",
+    "url": "https://chgis.hudci.org/tgaz/placename/json/"
+  },
+  "cbdb": {
+    "license": "CC-BY-NC-SA-4.0",
+    "url": "https://projects.iq.harvard.edu/cbdb"
+  },
+  "ddbc-time": {
+    "license": "CC-BY-SA-3.0",
+    "url": "https://github.com/DILA-edu/Authority-Databases"
+  },
+  "osm": {
+    "license": "ODbL-1.0",
+    "url": "https://www.openstreetmap.org/copyright"
+  },
+  "naturalearth": {
+    "license": "PD",
+    "url": "https://www.naturalearthdata.com/"
+  },
+  "geoboundaries-chn-adm2": {
+    "license": "PDDL-1.0",
+    "url": "https://www.geoboundaries.org/"
+  },
+  "modood": {
+    "license": "WTFPL",
+    "url": "https://github.com/modood/Administrative-divisions-of-China"
+  },
+  "wikidata": {
+    "license": "CC0-1.0",
+    "url": "https://www.wikidata.org/"
+  },
+  "maddison-2023": {
+    "license": "CC-BY-4.0",
+    "url": "https://www.rug.nl/ggdc/historicaldevelopment/maddison/"
+  },
+  "greatwallarchive": {
+    "license": "CC-BY-4.0",
+    "url": "https://www.greatwallarchive.com/"
+  },
+  "ge-2013": {
+    "license": "PD",
+    "url": "https://www.ncei.noaa.gov/"
+  },
+  "bai-kung-2011": {
+    "license": "CC0-1.0",
+    "url": "https://doi.org/10.1007/s11459-011-0133-5"
+  },
+  "reaches": {
+    "license": "PD",
+    "url": "https://www.ncei.noaa.gov/"
+  },
+  "gpih": {
+    "license": "unknown",
+    "url": "https://www.gpih.ucdavis.edu/",
+    "clearance": null,
+    "note": "CITATION-ONLY；DATA §13 L5 关闭前 release 构建失败"
+  },
+  "iish-hpw": {
+    "license": "CC-BY-SA-4.0",
+    "url": "https://www.iisg.nl/hpw/"
+  },
+  "mapterhorn": {
+    "license": "LicenseRef-Copernicus-DEM",
+    "url": "https://tiles.mapterhorn.com/"
+  },
+  "copernicus-glo30": {
+    "license": "LicenseRef-Copernicus-DEM",
+    "url": "https://www.copernicus.eu/en/access-data/copernicus-services/catalogue"
+  },
+  "hydrosheds": {
+    "license": "CC-BY-4.0",
+    "url": "https://www.hydrosheds.org/"
+  }
+}

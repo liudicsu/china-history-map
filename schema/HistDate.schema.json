@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/HistDate",
+  "definitions": {
+    "HistDate": {
+      "type": "object",
+      "properties": {
+        "jdn": {
+          "type": "number",
+          "description": "Julian day number. In `core` this may only be entered by hand, backed by a date source that is not DDBC (original text + a public-domain calendar table); build scripts must never generate it (§1.2)."
+        },
+        "y": {
+          "$ref": "#/definitions/Year"
+        },
+        "lunar": {
+          "type": "object",
+          "properties": {
+            "eraId": {
+              "type": "string"
+            },
+            "yearNo": {
+              "type": "number"
+            },
+            "month": {
+              "type": "number"
+            },
+            "leap": {
+              "type": "boolean"
+            },
+            "day": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "eraId",
+            "yearNo",
+            "month"
+          ],
+          "additionalProperties": false
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "approx"
+          ]
+        }
+      },
+      "required": [
+        "y",
+        "precision"
+      ],
+      "additionalProperties": false,
+      "description": "Event date stored as JDN plus the original lunar date."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    }
+  }
+}

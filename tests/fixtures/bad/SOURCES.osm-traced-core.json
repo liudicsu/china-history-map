@@ -1,0 +1,10 @@
+[
+  {
+    "file": "x.json",
+    "sources": [
+      { "id": "naturalearth", "license": "PD", "tracedFrom": "osm" }
+    ],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]

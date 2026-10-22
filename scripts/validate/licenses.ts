@@ -1,0 +1,1182 @@
+/**
+ * Package license gate, DATA §1 / §1.2.
+ *
+ * - data-private sources are forbidden in every published package;
+ * - ODbL sources and `tracedFrom: 'osm'` may only appear in the `osm` package;
+ * - source license classes must be compatible with the target package matrix;
+ * - each package's LICENSE.md first line must carry the package SPDX id;
+ * - every JSON/GeoJSON entity source and every binary sidecar is checked;
+ * - build modules that write core/admin must not import eras/osm builders.
+ *
+ * Accepted LICENSE.md first-line forms (DATA §1 “门禁实现” 1):
+ *
+ *   CC-BY-NC-4.0
+ *   SPDX-License-Identifier: CC-BY-NC-4.0
+ *   # CC-BY-NC-4.0 舆图千年…
+ *
+ * The first token on the line that looks like an SPDX identifier is used.
+ */
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  PACKAGE_ID,
+  PACKAGE_LICENSE,
+  type PackageId,
+} from '../../schema/enums';
+import { isMain } from '../lib/cli';
+import {
+  ROOT_DIR,
+  displayPath,
+  isRecord,
+  parseDataFileResult,
+  walkFiles,
+} from '../lib/io';
+import { reportIssues, type Issue } from '../lib/issues';
+
+type CcVersion = `${number}.${number}`;
+
+export type SourceClass =
+  | 'PD'
+  | 'BY'
+  | `BY-${CcVersion}`
+  | 'BY-SA'
+  | `BY-SA-${CcVersion}`
+  | 'BY-NC'
+  | `BY-NC-${CcVersion}`
+  | 'BY-NC-SA'
+  | `BY-NC-SA-${CcVersion}`
+  | 'ADMIN'
+  | 'ODbL'
+  | 'PRIVATE'
+  | 'FORBIDDEN'
+  | 'GPL'
+  | 'CITATION-ONLY'
+  | 'COPERNICUS-DEM'
+  | 'UNKNOWN';
+
+const PRIVATE_IDS = new Set([
+  'hartwell',
+  'chinawarfare',
+  'qing-grain-prices',
+  'pref-1820-polygon',
+]);
+
+const BINARY_EXTENSIONS = new Set([
+  '.pmtiles',
+  '.pbf',
+  '.mbtiles',
+  '.bin',
+  '.webp',
+  '.png',
+]);
+
+function normalize(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[_ ]+/g, '-')
+    .replace(/-+/g, '-')
+    .trim();
+}
+
+function hasNoDerivatives(license: string): boolean {
+  return /(^|-)(?:nd|noderivatives)(?=-|$)/.test(license);
+}
+
+function isAcademicUseOnly(license: string): boolean {
+  return /academic[\s()_[\]-]*use[\s()_[\]-]*only/i.test(license);
+}
+
+function isEulaOrProprietary(license: string): boolean {
+  return /eula|proprietary|private/.test(license);
+}
+
+function hasNc(sourceClass: SourceClass): boolean {
+  return /^BY-NC(?:-|$)/.test(sourceClass);
+}
+
+function hasSaOnly(sourceClass: SourceClass): boolean {
+  return /^BY-SA(?:-|$)/.test(sourceClass);
+}
+
+function hasNcSa(sourceClass: SourceClass): boolean {
+  return /^BY-NC-SA(?:-|$)/.test(sourceClass);
+}
+
+function hasSa(sourceClass: SourceClass): boolean {
+  return hasSaOnly(sourceClass) || hasNcSa(sourceClass);
+}
+
+function isCc(sourceClass: SourceClass): boolean {
+  return /^BY(?:-|$)/.test(sourceClass);
+}
+
+function withVersion(family: string, version: string | undefined): SourceClass {
+  return (version ? `${family}-${version}` : family) as SourceClass;
+}
+
+/**
+ * Classify a source by id prefix first, then by license family/version.
+ *
+ * Id prefixes are authoritative (DATA §1.2 third-party table): a `cbdb*`
+ * source is BY-NC-SA even when its license string says CC0, and a `ddbc*`
+ * source is BY-SA 3.0.
+ */
+export function classifyLicense(source: Record<string, unknown>): SourceClass {
+  const id = typeof source.id === 'string' ? source.id : '';
+  const license = typeof source.license === 'string' ? source.license : '';
+  const normalizedId = normalize(id);
+  const normalizedLicense = normalize(license);
+  const compactLicense = normalizedLicense.replace(/[()]/g, '');
+
+  if (normalizedId.startsWith('chgis') || PRIVATE_IDS.has(normalizedId)) {
+    return 'PRIVATE';
+  }
+
+  if (normalizedId.startsWith('tgaz') || normalizedId.startsWith('cbdb')) {
+    return 'ADMIN';
+  }
+  if (normalizedId.startsWith('ddbc')) return 'BY-SA-3.0';
+  if (normalizedId.startsWith('gpih')) return 'CITATION-ONLY';
+  if (
+    normalizedId.startsWith('copernicus') ||
+    normalizedId.startsWith('mapterhorn-dem')
+  ) {
+    return 'COPERNICUS-DEM';
+  }
+  if (
+    normalizedId.startsWith('osm') ||
+    normalizedId.startsWith('openstreetmap')
+  ) {
+    return 'ODbL';
+  }
+
+  if (normalizedLicense.length === 0) return 'UNKNOWN';
+
+  // Check the non-CC restrictions before the CC family parser so that
+  // “Academic Use Only (GPL)” is reported as an academic restriction.
+  if (isAcademicUseOnly(license) || isEulaOrProprietary(normalizedLicense)) {
+    return 'PRIVATE';
+  }
+  if (hasNoDerivatives(normalizedLicense)) return 'FORBIDDEN';
+  if (/(^|[-_\s])[al]?gpl([-_\s0-9.]|$)/i.test(compactLicense)) return 'GPL';
+  if (/licenseref-copernicus-dem|copernicus-dem/.test(normalizedLicense)) {
+    return 'COPERNICUS-DEM';
+  }
+  if (/odbl|openstreetmap/.test(normalizedLicense)) return 'ODbL';
+  if (/cc0|pddl|wtfpl|public-?domain|(^|-)pd(-|$)/.test(normalizedLicense)) {
+    return 'PD';
+  }
+
+  if (/(^|-)cc(-|$)/.test(normalizedLicense) || /(^|-)by(-|$)/.test(normalizedLicense)) {
+    const version = /(\d+\.\d+)/.exec(normalizedLicense)?.[1];
+    const nc = /(^|-)nc(-|$)/.test(normalizedLicense);
+    const sa = /(^|-)sa(-|$)/.test(normalizedLicense);
+
+    if (nc && sa) return withVersion('BY-NC-SA', version);
+    if (nc) return withVersion('BY-NC', version);
+    if (sa) return withVersion('BY-SA', version);
+    return withVersion('BY', version);
+  }
+
+  return 'UNKNOWN';
+}
+
+function isAllowedClass(pkg: PackageId, sourceClass: SourceClass): boolean {
+  switch (pkg) {
+    case 'core':
+      // BY-NC is allowed, but BY-NC-SA (an SA source) is not.
+      return sourceClass === 'PD' || (isCc(sourceClass) && !hasSa(sourceClass));
+    case 'admin':
+      // BY-NC-SA is the package license; a separate BY-SA source is not.
+      return (
+        sourceClass === 'PD' ||
+        sourceClass === 'ADMIN' ||
+        (isCc(sourceClass) && !hasSaOnly(sourceClass))
+      );
+    case 'eras':
+    case 'econ-sa':
+      return sourceClass === 'PD' || (isCc(sourceClass) && !hasNc(sourceClass));
+    case 'econ-nc':
+      return (
+        sourceClass === 'PD' ||
+        sourceClass === 'ADMIN' ||
+        sourceClass === 'CITATION-ONLY' ||
+        (isCc(sourceClass) && !hasSaOnly(sourceClass))
+      );
+    case 'osm':
+      return (
+        sourceClass === 'PD' ||
+        sourceClass === 'ODbL' ||
+        (isCc(sourceClass) && !hasNc(sourceClass) && !hasSa(sourceClass))
+      );
+    case 'dem':
+      return sourceClass === 'COPERNICUS-DEM';
+  }
+}
+
+export type BuildKind = 'preview' | 'release';
+
+export interface CheckSourcesOptions {
+  file?: string;
+  buildKind?: BuildKind;
+  /** Override the datasets.json `gpih.clearance` value. */
+  clearance?: boolean;
+  datasetsPath?: string;
+  /** Internal: package-level mixing is checked once in `checkPackage`. */
+  skipPackageRules?: boolean;
+}
+
+function buildKindOf(options: CheckSourcesOptions): BuildKind | undefined {
+  return options.buildKind ?? (process.env.BUILD_KIND as BuildKind | undefined);
+}
+
+function datasetsFile(options: CheckSourcesOptions): string {
+  return (
+    options.datasetsPath ??
+    join(dirname(fileURLToPath(import.meta.url)), 'datasets.json')
+  );
+}
+
+function gpihCleared(options: CheckSourcesOptions): boolean {
+  if (options.clearance !== undefined) return options.clearance;
+
+  const path = datasetsFile(options);
+  if (!existsSync(path)) return false;
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
+    const registry =
+      isRecord(parsed) && isRecord(parsed.datasets) ? parsed.datasets : parsed;
+    if (!isRecord(registry) || !isRecord(registry.gpih)) return false;
+    return Boolean(registry.gpih.clearance);
+  } catch {
+    return false;
+  }
+}
+
+interface SourceCheckResult {
+  issues: Issue[];
+  sourceClass: SourceClass;
+}
+
+function checkSourceEntry(
+  pkg: PackageId,
+  source: Record<string, unknown>,
+  file: string,
+  path: string,
+  options: CheckSourcesOptions,
+): SourceCheckResult {
+  const issues: Issue[] = [];
+  const id = typeof source.id === 'string' ? source.id : '';
+  const license = typeof source.license === 'string' ? source.license : '';
+  const sourceClass = classifyLicense(source);
+  const label = id || license || '(无 id/license)';
+
+  switch (sourceClass) {
+    case 'PRIVATE':
+      if (isAcademicUseOnly(license)) {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `Academic Use Only 不允许进入数据包：${label}`,
+        });
+      } else if (isEulaOrProprietary(normalize(license))) {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `EULA 或专有许可不允许进入数据包：${label}`,
+        });
+      } else {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `禁止公开的来源（CHGIS/data-private）：${label}`,
+        });
+      }
+      break;
+    case 'FORBIDDEN':
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `ND 许可不允许改编：${label}`,
+      });
+      break;
+    case 'GPL':
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `GPL/LGPL/AGPL 许可不允许进入数据包：${label}`,
+      });
+      break;
+    case 'UNKNOWN':
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: license
+          ? `无法识别的许可：${label}`
+          : `未声明许可：${label}`,
+      });
+      break;
+    default:
+      break;
+  }
+
+  if (sourceClass === 'ODbL' && pkg !== 'osm') {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `ODbL 来源只允许出现在 osm 包：${label}`,
+    });
+  }
+
+  if (sourceClass === 'COPERNICUS-DEM' && pkg !== 'dem') {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `Copernicus DEM 来源只允许出现在 dem 包：${label}`,
+    });
+  }
+
+  if (sourceClass === 'CITATION-ONLY' && pkg !== 'econ-nc') {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `CITATION-ONLY 来源只允许出现在 econ-nc 包：${label}`,
+    });
+  }
+
+  if (
+    sourceClass === 'CITATION-ONLY' &&
+    buildKindOf(options) === 'release' &&
+    !gpihCleared(options)
+  ) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `GPIH 在 DATA §13 L5 关闭前不得用于 release 构建（datasets.json gpih.clearance 未关闭）：${label}`,
+    });
+  }
+
+  if (
+    !['PRIVATE', 'FORBIDDEN', 'GPL', 'UNKNOWN'].includes(sourceClass) &&
+    !isAllowedClass(pkg, sourceClass)
+  ) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `来源类别 ${sourceClass} 与 ${pkg} 包许可不兼容：${label}`,
+    });
+  }
+
+  if (
+    typeof source.tracedFrom === 'string' &&
+    normalize(source.tracedFrom) === 'osm' &&
+    pkg !== 'osm'
+  ) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `tracedFrom: osm 只允许出现在 osm 包：${label}`,
+    });
+  }
+
+  return { issues, sourceClass };
+}
+
+function checkPackageMixing(
+  pkg: PackageId,
+  classes: SourceClass[],
+  file: string,
+): Issue[] {
+  const issues: Issue[] = [];
+  const unique = [...new Set(classes)];
+  const ncSources = unique.filter(hasNc);
+  const saSources = unique.filter(hasSaOnly);
+  const ccNcOrSa = unique.filter((sourceClass) => hasNc(sourceClass) || hasSa(sourceClass));
+  const hasOdbl = unique.includes('ODbL');
+
+  if (ncSources.length > 0 && saSources.length > 0) {
+    issues.push({
+      level: 'error',
+      file,
+      path: '$',
+      message: `同一 ${pkg} 包内不得混用 NC 与 SA 来源：${[...ncSources, ...saSources].join(', ')}`,
+    });
+  }
+
+  if (hasOdbl && ccNcOrSa.length > 0) {
+    issues.push({
+      level: 'error',
+      file,
+      path: '$',
+      message: `ODbL 不得与任何 CC NC/SA 来源同包：${ccNcOrSa.join(', ')}`,
+    });
+  }
+
+  return issues;
+}
+
+function sourceRecords(records: unknown): Record<string, unknown>[] {
+  if (Array.isArray(records)) return records.filter(isRecord);
+  if (!isRecord(records)) return [];
+  if (Array.isArray(records.sources)) return [records];
+  if (Array.isArray(records.files)) return records.files.filter(isRecord);
+  return [];
+}
+
+function recordSources(records: unknown): Record<string, unknown>[] {
+  return sourceRecords(records).flatMap((record) =>
+    Array.isArray(record.sources) ? record.sources.filter(isRecord) : [],
+  );
+}
+
+export function checkSourcesJson(
+  pkg: PackageId,
+  records: unknown,
+  options: CheckSourcesOptions = {},
+): Issue[] {
+  const issues: Issue[] = [];
+  const classes: SourceClass[] = [];
+
+  sourceRecords(records).forEach((record, recordIndex) => {
+    const recordFile =
+      typeof record.file === 'string' ? record.file : `${pkg}/SOURCES.json`;
+    const file = options.file ?? recordFile;
+    const sources = Array.isArray(record.sources) ? record.sources : [];
+
+    sources.forEach((source, sourceIndex) => {
+      if (!isRecord(source)) return;
+      const path = `$[${recordIndex}].sources[${sourceIndex}]`;
+      const result = checkSourceEntry(pkg, source, file, path, options);
+      issues.push(...result.issues);
+      classes.push(result.sourceClass);
+    });
+  });
+
+  if (!options.skipPackageRules) {
+    issues.push(
+      ...checkPackageMixing(pkg, classes, options.file ?? `${pkg}/SOURCES.json`),
+    );
+  }
+
+  return issues;
+}
+
+const CHGIS_ID = /^chgis/i;
+
+function isChgisId(value: unknown): value is string {
+  return typeof value === 'string' && CHGIS_ID.test(value);
+}
+
+/**
+ * Rule A: CHGIS may only be used for post-hoc comparison, never as a basis
+ * for a published artifact (DATA §1, §3.3 point 3, §3.4 point 5).
+ */
+export function checkChgisEvidence(
+  _pkg: PackageId,
+  json: unknown,
+  file = '',
+): Issue[] {
+  const issues: Issue[] = [];
+
+  const visit = (node: unknown, path: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${path}[${index}]`));
+      return;
+    }
+    if (!isRecord(node)) return;
+
+    for (const [key, child] of Object.entries(node)) {
+      const childPath = `${path}.${key}`;
+
+      if (key === 'sources' && Array.isArray(child)) {
+        child.forEach((source, index) => {
+          if (!isRecord(source)) return;
+          if (isChgisId(source.id)) {
+            issues.push({
+              level: 'error',
+              file,
+              path: `${childPath}[${index}].id`,
+              message: `发布产物不得以 CHGIS 为依据：${source.id}`,
+            });
+          }
+        });
+      } else if (key === 'source' && isRecord(child) && isChgisId(child.id)) {
+        issues.push({
+          level: 'error',
+          file,
+          path: `${childPath}.id`,
+          message: `发布产物不得以 CHGIS 为依据：${child.id}`,
+        });
+      } else if (key === 'evidence' && Array.isArray(child)) {
+        child.forEach((evidence, index) => {
+          if (!isRecord(evidence)) return;
+          if (isChgisId(evidence.sourceId)) {
+            issues.push({
+              level: 'error',
+              file,
+              path: `${childPath}[${index}].sourceId`,
+              message: `发布产物不得以 CHGIS 为依据：${evidence.sourceId}`,
+            });
+          }
+        });
+      } else if ((key === 'basis' || key === 'basisSources') && Array.isArray(child)) {
+        child.forEach((basis, index) => {
+          if (isChgisId(basis)) {
+            issues.push({
+              level: 'error',
+              file,
+              path: `${childPath}[${index}]`,
+              message: `发布产物不得以 CHGIS 为依据：${basis}`,
+            });
+          }
+        });
+      } else if (key === 'method' && typeof child === 'string' && /chgis/i.test(child)) {
+        issues.push({
+          level: 'error',
+          file,
+          path: childPath,
+          message: `发布产物的 method 不得引用 CHGIS：${child}`,
+        });
+      }
+
+      visit(child, childPath);
+    }
+  };
+
+  visit(json, '$');
+  return issues;
+}
+
+function firstCoordinatePair(value: unknown): [number, number] | null {
+  if (Array.isArray(value)) {
+    if (
+      value.length >= 2 &&
+      typeof value[0] === 'number' &&
+      typeof value[1] === 'number' &&
+      Number.isFinite(value[0]) &&
+      Number.isFinite(value[1])
+    ) {
+      return [value[0], value[1]];
+    }
+    for (const item of value) {
+      const pair = firstCoordinatePair(item);
+      if (pair) return pair;
+    }
+    return null;
+  }
+  if (!isRecord(value)) return null;
+  if (
+    typeof value.lng === 'number' &&
+    typeof value.lat === 'number' &&
+    Number.isFinite(value.lng) &&
+    Number.isFinite(value.lat)
+  ) {
+    return [value.lng, value.lat];
+  }
+  if (
+    typeof value.lon === 'number' &&
+    typeof value.lat === 'number' &&
+    Number.isFinite(value.lon) &&
+    Number.isFinite(value.lat)
+  ) {
+    return [value.lon, value.lat];
+  }
+  if ('coordinates' in value) {
+    const pair = firstCoordinatePair(value.coordinates);
+    if (pair) return pair;
+  }
+  if ('geometry' in value) {
+    const pair = firstCoordinatePair(value.geometry);
+    if (pair) return pair;
+  }
+  return null;
+}
+
+function wallCoordinate(wall: Record<string, unknown>): [number, number] | null {
+  for (const key of ['anchor', 'geometry', 'grid', 'bbox'] as const) {
+    const pair = firstCoordinatePair(wall[key]);
+    if (pair) return pair;
+  }
+  return null;
+}
+
+function wallEntities(value: unknown, path = '$'): { wall: Record<string, unknown>; path: string }[] {
+  const found: { wall: Record<string, unknown>; path: string }[] = [];
+
+  const visit = (node: unknown, currentPath: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${currentPath}[${index}]`));
+      return;
+    }
+    if (!isRecord(node)) return;
+    if (node.type === 'wall') found.push({ wall: node, path: currentPath });
+    for (const [key, child] of Object.entries(node)) {
+      visit(child, `${currentPath}.${key}`);
+    }
+  };
+
+  visit(value, path);
+  return found;
+}
+
+/**
+ * Rule B (DATA §1.2 rule 5′): within one period and one 1° cell a wall type
+ * must not mix OSM-derived and non-OSM geometry.
+ */
+export function checkWallMixing(walls: unknown, file = ''): Issue[] {
+  const groups = new Map<string, { pkgs: Set<string>; paths: string[] }>();
+
+  for (const { wall, path } of wallEntities(walls)) {
+    const period = typeof wall.period === 'string' ? wall.period : '';
+    const coordinate = wallCoordinate(wall);
+    const geomRef = wall.geomRef;
+    const pkg = isRecord(geomRef) && typeof geomRef.pkg === 'string' ? geomRef.pkg : '';
+    if (!period || !coordinate || !pkg) continue;
+
+    const [lng, lat] = coordinate;
+    const key = `${period}|${Math.floor(lng)}|${Math.floor(lat)}`;
+    const group = groups.get(key) ?? { pkgs: new Set<string>(), paths: [] };
+    group.pkgs.add(pkg);
+    group.paths.push(path);
+    groups.set(key, group);
+  }
+
+  const issues: Issue[] = [];
+  for (const [key, group] of groups) {
+    if (group.pkgs.size <= 1) continue;
+    issues.push({
+      level: 'error',
+      file,
+      path: group.paths[0] ?? '$',
+      message: `同一 period + 1° 网格的墙体混用来源：${[...group.pkgs].sort().join(', ')}（${key}）`,
+    });
+  }
+  return issues;
+}
+
+interface LocatedSource {
+  source: Record<string, unknown>;
+  path: string;
+}
+
+function collectEntitySources(value: unknown, path = '$'): LocatedSource[] {
+  const found: LocatedSource[] = [];
+
+  const visit = (node: unknown, currentPath: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${currentPath}[${index}]`));
+      return;
+    }
+    if (!isRecord(node)) return;
+
+    for (const [key, child] of Object.entries(node)) {
+      const childPath = `${currentPath}.${key}`;
+
+      if (key === 'sources' && Array.isArray(child)) {
+        child.forEach((source, index) => {
+          if (isRecord(source)) {
+            found.push({ source, path: `${childPath}[${index}]` });
+          }
+        });
+      } else if (key === 'source' && isRecord(child)) {
+        found.push({ source: child, path: childPath });
+      }
+
+      visit(child, childPath);
+    }
+  };
+
+  visit(value, path);
+  return found;
+}
+
+function extractSpdx(firstLine: string): string | null {
+  const trimmed = firstLine.trim();
+  if (!trimmed) return null;
+
+  const explicit = /^SPDX-License-Identifier:\s*(\S+)/i.exec(trimmed);
+  if (explicit?.[1]) return explicit[1].replace(/["'`]+$/g, '');
+
+  const withoutHeading = trimmed.replace(/^#+\s*/, '');
+  for (const rawToken of withoutHeading.split(/[\s,;]+/)) {
+    const token = rawToken.replace(/^[()[\],;:'"`]+|[()[\],;:'"`。]+$/g, '');
+    if (
+      /^(?:LicenseRef-[A-Za-z0-9.-]+|(?:CC|ODbL|PDDL|CC0|MIT|GPL|LGPL|AGPL|Apache|BSD|MPL|ISC)-[A-Za-z0-9.+-]+)$/i.test(
+        token,
+      )
+    ) {
+      return token;
+    }
+  }
+
+  return null;
+}
+
+function checkLicenseFile(pkg: PackageId, licensePath: string, file: string): Issue[] {
+  const text = readFileSync(licensePath, 'utf8');
+  const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  const spdx = extractSpdx(firstLine);
+  const expected = PACKAGE_LICENSE[pkg];
+
+  if (!spdx) {
+    return [
+      {
+        level: 'error',
+        file,
+        path: 'LICENSE.md:1',
+        message: `LICENSE.md 首行缺少 SPDX 标识，应为 ${expected}`,
+      },
+    ];
+  }
+
+  if (spdx.toLowerCase() !== expected.toLowerCase()) {
+    return [
+      {
+        level: 'error',
+        file,
+        path: 'LICENSE.md:1',
+        message: `LICENSE.md 首行 SPDX 标识 ${spdx} 与 ${pkg} 包许可 ${expected} 不符`,
+      },
+    ];
+  }
+
+  return [];
+}
+
+function isDataFile(filePath: string): boolean {
+  const name = basename(filePath);
+  if (name === '.gitkeep' || name === 'LICENSE.md' || name === 'SOURCES.json') {
+    return false;
+  }
+  return !name.endsWith('.sources.json');
+}
+
+function sidecarCandidates(filePath: string): string[] {
+  const extension = extname(filePath);
+  return [
+    `${filePath}.sources.json`,
+    extension
+      ? `${filePath.slice(0, filePath.length - extension.length)}.sources.json`
+      : `${filePath}.sources.json`,
+  ];
+}
+
+function findSidecar(filePath: string): string | null {
+  for (const candidate of sidecarCandidates(filePath)) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+export type CheckPackageOptions = CheckSourcesOptions;
+
+export function checkPackage(
+  pkg: PackageId,
+  packageDir: string,
+  options: CheckPackageOptions = {},
+): Issue[] {
+  const issues: Issue[] = [];
+  const allFiles = walkFiles(packageDir);
+  const dataFiles = allFiles.filter(isDataFile);
+  const packageFile = displayPath(packageDir);
+
+  const licensePath = join(packageDir, 'LICENSE.md');
+  if (dataFiles.length > 0 && !existsSync(licensePath)) {
+    issues.push({
+      level: 'error',
+      file: packageFile,
+      path: '$',
+      message: `${pkg} 包含数据文件但缺少 LICENSE.md`,
+    });
+  } else if (existsSync(licensePath)) {
+    issues.push(...checkLicenseFile(pkg, licensePath, packageFile));
+  }
+
+  const sourcesPath = join(packageDir, 'SOURCES.json');
+  const registered = new Map<string, Record<string, unknown>>();
+  const allClasses: SourceClass[] = [];
+
+  if (!existsSync(sourcesPath)) {
+    if (dataFiles.length > 0) {
+      issues.push({
+        level: 'error',
+        file: packageFile,
+        path: '$',
+        message: `${pkg} 包含数据文件但缺少 SOURCES.json`,
+      });
+    }
+  } else {
+    const result = parseDataFileResult(sourcesPath);
+    if (result.issue) {
+      issues.push(result.issue);
+    } else {
+      issues.push(
+        ...checkSourcesJson(pkg, result.data, {
+          ...options,
+          file: displayPath(sourcesPath),
+          skipPackageRules: true,
+        }),
+      );
+
+      for (const source of recordSources(result.data)) {
+        const id = typeof source.id === 'string' ? source.id : '';
+        if (id && !registered.has(id)) registered.set(id, source);
+        allClasses.push(classifyLicense(source));
+      }
+    }
+  }
+
+  const jsonFiles = allFiles.filter((filePath) => {
+    const lower = filePath.toLowerCase();
+    if (!lower.endsWith('.json') && !lower.endsWith('.geojson')) return false;
+    if (filePath === sourcesPath) return false;
+    return !basename(filePath).endsWith('.sources.json');
+  });
+
+  for (const filePath of jsonFiles) {
+    const result = parseDataFileResult(filePath);
+    if (result.issue) {
+      issues.push(result.issue);
+      continue;
+    }
+    const file = displayPath(filePath);
+    issues.push(...checkChgisEvidence(pkg, result.data, file));
+    issues.push(...checkWallMixing(result.data, file));
+
+    const union = new Map<string, LocatedSource>();
+    for (const located of collectEntitySources(result.data)) {
+      const id = typeof located.source.id === 'string' ? located.source.id : '';
+      if (!id) {
+        issues.push({
+          level: 'error',
+          file,
+          path: located.path,
+          message: '来源缺少 id',
+        });
+        continue;
+      }
+      const existing = union.get(id);
+      if (!existing || (!existing.source.license && located.source.license)) {
+        union.set(id, located);
+      }
+    }
+
+    for (const [id, located] of union) {
+      const registeredSource = registered.get(id);
+      if (!registeredSource) {
+        issues.push({
+          level: 'error',
+          file,
+          path: located.path,
+          message: `实体来源未在 SOURCES.json 登记：${id}`,
+        });
+      }
+
+      const effective = registeredSource
+        ? { ...registeredSource, ...located.source }
+        : located.source;
+      const resultSource = checkSourceEntry(pkg, effective, file, located.path, options);
+      issues.push(...resultSource.issues);
+      allClasses.push(resultSource.sourceClass);
+    }
+  }
+
+  for (const filePath of allFiles) {
+    const extension = extname(filePath).toLowerCase();
+    if (!BINARY_EXTENSIONS.has(extension)) continue;
+
+    const sidecar = findSidecar(filePath);
+    if (!sidecar) {
+      issues.push({
+        level: 'error',
+        file: displayPath(filePath),
+        path: '$',
+        message: `二进制产物缺少旁注文件 <name>.sources.json：${displayPath(filePath)}`,
+      });
+      continue;
+    }
+
+    const result = parseDataFileResult(sidecar);
+    if (result.issue) {
+      issues.push(result.issue);
+      continue;
+    }
+    if (!isRecord(result.data) || !Array.isArray(result.data.sources)) {
+      issues.push({
+        level: 'error',
+        file: displayPath(sidecar),
+        path: '$',
+        message: '旁注文件格式应为 { file, sources: [...], builtAt, script }',
+      });
+      continue;
+    }
+
+    issues.push(
+      ...checkSourcesJson(pkg, result.data, {
+        ...options,
+        file: displayPath(sidecar),
+        skipPackageRules: true,
+      }),
+    );
+    issues.push(...checkChgisEvidence(pkg, result.data, displayPath(sidecar)));
+
+    for (const source of recordSources(result.data)) {
+      allClasses.push(classifyLicense(source));
+    }
+  }
+
+  issues.push(...checkPackageMixing(pkg, allClasses, packageFile));
+  return issues;
+}
+
+export function loadAndCheck(
+  pkg: PackageId,
+  filePath: string,
+  options: CheckSourcesOptions = {},
+): Issue[] {
+  const result = parseDataFileResult(filePath);
+  if (result.issue) return [{ ...result.issue, file: filePath }];
+  return [
+    ...checkSourcesJson(pkg, result.data, { ...options, file: filePath }),
+    ...checkChgisEvidence(pkg, result.data, filePath),
+  ];
+}
+
+const SCRIPT_EXTENSION = /\.(?:ts|tsx|mts|cts)$/i;
+
+interface BuildModule {
+  file: string;
+  relativePath: string;
+  text: string;
+  literals: string[];
+  imports: string[];
+}
+
+function extractStringLiterals(text: string): string[] {
+  const literals: string[] = [];
+  const pattern = /(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    literals.push(match[2] ?? '');
+  }
+  return literals;
+}
+
+function extractImportSpecifiers(text: string): string[] {
+  const specifiers = new Set<string>();
+  const patterns = [
+    /\bimport\s+(?:[^'"`;]*?\s+from\s+)?['"]([^'"]+)['"]/g,
+    /\bexport\s+[^'"`;]*?\s+from\s+['"]([^'"]+)['"]/g,
+    /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
+    /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
+    /\bfrom\s*['"]([^'"]+)['"]/g,
+  ];
+
+  for (const pattern of patterns) {
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match[1]) specifiers.add(match[1]);
+    }
+  }
+
+  return [...specifiers];
+}
+
+function annotationPackages(text: string): Set<string> {
+  const packages = new Set<string>();
+  const pattern = /@writes\s+([^\n*]+)/gi;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    for (const token of (match[1] ?? '').split(/[,\s|]+/)) {
+      if (token) packages.add(token.toLowerCase());
+    }
+  }
+  return packages;
+}
+
+function writesPackage(module: BuildModule, pkg: string, annotations: Set<string>): boolean {
+  return (
+    annotations.has(pkg) ||
+    module.literals.some((literal) => literal.includes(`public/data/${pkg}`))
+  );
+}
+
+function isErasOrOsmPath(rootDir: string, filePath: string): boolean {
+  const relativePath = relative(rootDir, filePath).split(sep).join('/').toLowerCase();
+  const segments = relativePath.split('/');
+  const first = segments[0] ?? '';
+  const base = (segments.at(-1) ?? '').replace(SCRIPT_EXTENSION, '');
+  return (
+    first.startsWith('eras') ||
+    first.startsWith('osm') ||
+    base.startsWith('eras') ||
+    base.startsWith('osm')
+  );
+}
+
+function resolveImport(
+  fromFile: string,
+  specifier: string,
+  modules: Map<string, BuildModule>,
+): string | undefined {
+  if (!specifier.startsWith('.')) return undefined;
+
+  const base = resolve(dirname(fromFile), specifier);
+  const candidates = [base];
+
+  if (/\.[cm]?[jt]sx?$/.test(base)) {
+    for (const extension of ['.ts', '.tsx', '.mts', '.cts']) {
+      candidates.push(base.replace(/\.[cm]?[jt]sx?$/, extension));
+    }
+  } else {
+    for (const extension of ['.ts', '.tsx', '.mts', '.cts']) {
+      candidates.push(`${base}${extension}`);
+    }
+    for (const extension of ['.ts', '.tsx', '.mts', '.cts']) {
+      candidates.push(join(base, `index${extension}`));
+    }
+  }
+
+  for (const candidate of candidates) {
+    const resolved = resolve(candidate);
+    if (modules.has(resolved)) return resolved;
+  }
+  return undefined;
+}
+
+/**
+ * Static build import-graph isolation (DATA §1.2, §1 “门禁实现” 6).
+ * `rootDir` is the `scripts/build` directory.
+ */
+export function checkBuildImports(rootDir: string): Issue[] {
+  if (!existsSync(rootDir) || !statSync(rootDir).isDirectory()) return [];
+
+  const modules = new Map<string, BuildModule>();
+  for (const file of walkFiles(rootDir)) {
+    if (!SCRIPT_EXTENSION.test(file)) continue;
+    const text = readFileSync(file, 'utf8');
+    const resolved = resolve(file);
+    modules.set(resolved, {
+      file: resolved,
+      relativePath: relative(rootDir, resolved).split(sep).join('/'),
+      text,
+      literals: extractStringLiterals(text),
+      imports: extractImportSpecifiers(text),
+    });
+  }
+
+  const issues: Issue[] = [];
+  const annotationsByFile = new Map<string, Set<string>>();
+  for (const [file, module] of modules) {
+    annotationsByFile.set(file, annotationPackages(module.text));
+  }
+
+  for (const module of modules.values()) {
+    if (module.literals.some((literal) => literal.includes('data-private'))) {
+      issues.push({
+        level: 'error',
+        file: module.relativePath,
+        path: '$',
+        message: '构建模块不得引用 data-private',
+      });
+    }
+  }
+
+  for (const [startFile, startModule] of modules) {
+    const startAnnotations = annotationsByFile.get(startFile) ?? new Set<string>();
+    const writesCore = writesPackage(startModule, 'core', startAnnotations);
+    const writesAdmin = writesPackage(startModule, 'admin', startAnnotations);
+    if (!writesCore && !writesAdmin) continue;
+
+    const targetPackage = writesCore ? 'core' : 'admin';
+    const queue = [startFile];
+    const visited = new Set<string>();
+    const reported = new Set<string>();
+
+    while (queue.length > 0) {
+      const currentFile = queue.shift();
+      if (!currentFile || visited.has(currentFile)) continue;
+      visited.add(currentFile);
+
+      const current = modules.get(currentFile);
+      if (!current) continue;
+      const annotations = annotationsByFile.get(currentFile) ?? new Set<string>();
+      const writesEras = writesPackage(current, 'eras', annotations);
+      const writesOsm = writesPackage(current, 'osm', annotations);
+      const referencesErasOsm = current.literals.some(
+        (literal) =>
+          literal.includes('public/data/eras') || literal.includes('public/data/osm'),
+      );
+      const pathIsErasOsm = isErasOrOsmPath(rootDir, currentFile);
+
+      if (
+        (writesEras || writesOsm || pathIsErasOsm || referencesErasOsm) &&
+        !reported.has(currentFile)
+      ) {
+        reported.add(currentFile);
+        issues.push({
+          level: 'error',
+          file: startModule.relativePath,
+          path: '$',
+          message: `写 ${targetPackage} 的构建模块不得引用 eras/osm 构建模块或产物：${current.relativePath}`,
+        });
+      }
+
+      for (const specifier of current.imports) {
+        const target = resolveImport(currentFile, specifier, modules);
+        if (target && !visited.has(target)) queue.push(target);
+      }
+    }
+  }
+
+  return issues;
+}
+
+export function main(): void {
+  const dataDir = join(ROOT_DIR, 'public', 'data');
+  const issues: Issue[] = [];
+
+  if (existsSync(dataDir) && statSync(dataDir).isDirectory()) {
+    const packages = walkFiles(dataDir).length > 0
+      ? [...new Set(
+          walkFiles(dataDir).map((filePath) =>
+            relative(dataDir, filePath).split(sep)[0] ?? '',
+          ),
+        )].filter(Boolean).sort()
+      : [];
+
+    for (const name of packages) {
+      const packageDir = join(dataDir, name);
+      if (!statSync(packageDir).isDirectory()) continue;
+      if (!(PACKAGE_ID as readonly string[]).includes(name)) {
+        issues.push({
+          level: 'error',
+          file: packageDir,
+          path: '$',
+          message: `未知数据包目录：${name}`,
+        });
+        continue;
+      }
+
+      issues.push(...checkPackage(name as PackageId, packageDir));
+    }
+  }
+
+  issues.push(...checkBuildImports(join(ROOT_DIR, 'scripts', 'build')));
+  reportIssues('licenses', issues);
+}
+
+if (isMain(import.meta.url)) main();

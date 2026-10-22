@@ -1,0 +1,11 @@
+[
+  {
+    "file": "x.json",
+    "sources": [
+      { "id": "ddbc-time", "license": "CC-BY-SA-3.0" },
+      { "id": "historical-atlas", "license": "CC BY-SA 2.5 TW" }
+    ],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]

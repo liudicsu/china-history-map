@@ -1,0 +1,243 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/PricePoint",
+  "definitions": {
+    "PricePoint": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "time": {
+          "type": "object",
+          "properties": {
+            "y": {
+              "$ref": "#/definitions/Year"
+            },
+            "precision": {
+              "type": "string",
+              "enum": [
+                "year",
+                "decade",
+                "reign",
+                "range"
+              ]
+            },
+            "range": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Year"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "y",
+            "precision"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "raw": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "shipped",
+                "arrived",
+                "quota",
+                "registered",
+                "estimate"
+              ]
+            }
+          },
+          "required": [
+            "raw",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "valueMetric": {
+          "type": "object",
+          "properties": {
+            "lo": {
+              "type": "number"
+            },
+            "hi": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "lo",
+            "hi",
+            "unit",
+            "method"
+          ],
+          "additionalProperties": false,
+          "description": "Converted via UnitConv, expressed as an interval."
+        },
+        "definition": {
+          "type": "string",
+          "enum": [
+            "hu",
+            "kou",
+            "ding",
+            "nankou",
+            "zhuhu",
+            "kehu",
+            "registered",
+            "scholar-estimate"
+          ]
+        },
+        "coverage": {
+          "type": "string",
+          "description": "Coverage of the statistic."
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary-compilation",
+                "estimate"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+            },
+            "locator": {
+              "type": "string",
+              "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+            },
+            "quote": {
+              "type": "string",
+              "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+            },
+            "license": {
+              "type": "string",
+              "description": "SPDX-style license identifier."
+            },
+            "version": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            },
+            "tracedFrom": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TracedFrom"
+                },
+                {
+                  "type": "string",
+                  "const": "osm"
+                }
+              ],
+              "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "license"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "redistributable": {
+          "type": "boolean"
+        },
+        "good": {
+          "type": "string"
+        },
+        "perUnit": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "文",
+            "贯",
+            "两银",
+            "钞",
+            "绢匹",
+            "克银"
+          ]
+        },
+        "region": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "confidence",
+        "currency",
+        "dataset",
+        "good",
+        "perUnit",
+        "redistributable",
+        "source",
+        "time",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "A price observation for one good."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Currency",
+  "definitions": {
+    "Currency": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "era": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Year"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "regionGeomRef": {
+          "type": "string"
+        },
+        "weightG": {
+          "type": "object",
+          "properties": {
+            "lo": {
+              "type": "number"
+            },
+            "hi": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "lo",
+            "hi"
+          ],
+          "additionalProperties": false
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "era"
+      ],
+      "additionalProperties": false,
+      "description": "A currency in circulation."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    }
+  }
+}

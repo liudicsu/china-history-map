@@ -1,0 +1,376 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/WaterPhase",
+  "definitions": {
+    "WaterPhase": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "water"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nameTrad": {
+          "type": "string"
+        },
+        "altNames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "alias",
+                  "formal",
+                  "colloquial",
+                  "foreign",
+                  "self"
+                ]
+              },
+              "from": {
+                "$ref": "#/definitions/Year"
+              },
+              "to": {
+                "$ref": "#/definitions/Year"
+              }
+            },
+            "required": [
+              "name",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "validFrom": {
+          "$ref": "#/definitions/Year"
+        },
+        "validTo": {
+          "$ref": "#/definitions/Year"
+        },
+        "approxStart": {
+          "type": "boolean"
+        },
+        "approxEnd": {
+          "type": "boolean"
+        },
+        "censoredEnd": {
+          "type": "boolean",
+          "description": "Data cutoff (e.g. TGAZ 1911), not the actual abolition date."
+        },
+        "present": {
+          "type": "string"
+        },
+        "presentPlaceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Claim"
+          },
+          "description": "Multiple parallel claims, DESIGN §19."
+        },
+        "preferredClaimId": {
+          "type": "string"
+        },
+        "aiGenerated": {
+          "type": "boolean",
+          "const": true,
+          "description": "D7: all content is AI-generated; schema enforces the literal true."
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/definitions/ReviewStatus"
+            },
+            "verifier": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "excerptSha256": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sourceId",
+                  "excerptSha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "wikidata": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "river",
+            "lake",
+            "coast"
+          ]
+        },
+        "systemId": {
+          "type": "string",
+          "description": "Stable system id, e.g. 'yellow-river'."
+        },
+        "phase": {
+          "type": "string"
+        },
+        "vf": {
+          "$ref": "#/definitions/Year"
+        },
+        "vt": {
+          "$ref": "#/definitions/Year"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "waypoints",
+            "traced-from-raster",
+            "modern-proxy"
+          ]
+        },
+        "waypoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "confidence": {
+                "$ref": "#/definitions/Confidence"
+              },
+              "source": {
+                "$ref": "#/definitions/SourceRef"
+              }
+            },
+            "required": [
+              "name",
+              "lng",
+              "lat",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Waypoints for review, each with provenance."
+        },
+        "geomRef": {
+          "type": "object",
+          "properties": {
+            "pkg": {
+              "type": "string",
+              "enum": [
+                "core",
+                "osm"
+              ]
+            },
+            "fid": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "pkg",
+            "fid"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "aiGenerated",
+        "confidence",
+        "geomRef",
+        "id",
+        "kind",
+        "method",
+        "name",
+        "phase",
+        "sources",
+        "systemId",
+        "type",
+        "vf",
+        "vt",
+        "waypoints"
+      ],
+      "additionalProperties": false,
+      "description": "A dated phase of a river, lake or coastline."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary-compilation",
+            "dataset",
+            "estimate"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX-style license identifier."
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "tracedFrom": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TracedFrom"
+            },
+            {
+              "type": "string",
+              "const": "osm"
+            }
+          ],
+          "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
+        }
+      },
+      "required": [
+        "id",
+        "license"
+      ],
+      "additionalProperties": false,
+      "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "value": {},
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "school": {
+          "$ref": "#/definitions/School"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "field",
+        "value",
+        "sources",
+        "school"
+      ],
+      "additionalProperties": false,
+      "description": "A parallel/contested statement about one field."
+    },
+    "School": {
+      "type": "string",
+      "enum": [
+        "intl-consensus",
+        "cn-mainstream",
+        "cn-official",
+        "alt"
+      ]
+    },
+    "ReviewStatus": {
+      "type": "string",
+      "enum": [
+        "ai-draft",
+        "ai-verified",
+        "owner-spot-checked"
+      ]
+    }
+  }
+}

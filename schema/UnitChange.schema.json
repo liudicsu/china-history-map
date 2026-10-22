@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/UnitChange",
+  "definitions": {
+    "UnitChange": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "date": {
+          "$ref": "#/definitions/HistDate"
+        },
+        "kind": {
+          "$ref": "#/definitions/UnitChangeKind"
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string",
+          "description": "≤ 60 characters, e.g. “避唐国号改唐为塘”."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "kind",
+        "from",
+        "to",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "description": "An event connecting unit versions."
+    },
+    "HistDate": {
+      "type": "object",
+      "properties": {
+        "jdn": {
+          "type": "number",
+          "description": "Julian day number. In `core` this may only be entered by hand, backed by a date source that is not DDBC (original text + a public-domain calendar table); build scripts must never generate it (§1.2)."
+        },
+        "y": {
+          "$ref": "#/definitions/Year"
+        },
+        "lunar": {
+          "type": "object",
+          "properties": {
+            "eraId": {
+              "type": "string"
+            },
+            "yearNo": {
+              "type": "number"
+            },
+            "month": {
+              "type": "number"
+            },
+            "leap": {
+              "type": "boolean"
+            },
+            "day": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "eraId",
+            "yearNo",
+            "month"
+          ],
+          "additionalProperties": false
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "approx"
+          ]
+        }
+      },
+      "required": [
+        "y",
+        "precision"
+      ],
+      "additionalProperties": false,
+      "description": "Event date stored as JDN plus the original lunar date."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "UnitChangeKind": {
+      "type": "string",
+      "enum": [
+        "create",
+        "rename",
+        "reparent",
+        "split",
+        "merge",
+        "abolish",
+        "restore",
+        "relocate-seat",
+        "upgrade",
+        "downgrade",
+        "regime-change"
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary-compilation",
+            "dataset",
+            "estimate"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX-style license identifier."
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "tracedFrom": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TracedFrom"
+            },
+            {
+              "type": "string",
+              "const": "osm"
+            }
+          ],
+          "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
+        }
+      },
+      "required": [
+        "id",
+        "license"
+      ],
+      "additionalProperties": false,
+      "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+    }
+  }
+}

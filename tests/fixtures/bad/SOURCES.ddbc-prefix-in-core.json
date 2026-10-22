@@ -1,0 +1,8 @@
+[
+  {
+    "file": "x.json",
+    "sources": [{ "id": "ddbc-authority", "license": "CC BY 4.0" }],
+    "builtAt": "2026-10-22",
+    "script": "t"
+  }
+]

@@ -1,0 +1,348 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/TerritoryPiece",
+  "definitions": {
+    "TerritoryPiece": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/HandDrawnTerritoryPiece"
+        },
+        {
+          "$ref": "#/definitions/UnitsDissolveTerritoryPiece"
+        }
+      ],
+      "description": "A territory polygon/version belonging to a regime."
+    },
+    "HandDrawnTerritoryPiece": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "territory-piece"
+        },
+        "regimeId": {
+          "type": "string"
+        },
+        "vf": {
+          "$ref": "#/definitions/Year"
+        },
+        "vt": {
+          "$ref": "#/definitions/Year"
+        },
+        "startJdn": {
+          "type": "number",
+          "description": "不满一年的政权/片段；人工录入并附非 DDBC 日期依据，构建脚本不得生成 （§1.2 构建期派生值）。"
+        },
+        "endJdn": {
+          "type": "number"
+        },
+        "subYear": {
+          "type": "boolean",
+          "description": "vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。"
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "method": {
+          "type": "string",
+          "const": "hand-drawn"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          },
+          "description": "Participates in the licenses and refs gates."
+        },
+        "aiGenerated": {
+          "type": "boolean",
+          "const": true
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/definitions/ReviewStatus"
+            },
+            "verifier": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "excerptSha256": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sourceId",
+                  "excerptSha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "string",
+          "const": "hand-drawn"
+        },
+        "geomRef": {
+          "type": "object",
+          "properties": {
+            "pkg": {
+              "type": "string",
+              "const": "core"
+            },
+            "fid": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "pkg",
+            "fid"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "aiGenerated",
+        "confidence",
+        "geomRef",
+        "id",
+        "method",
+        "regimeId",
+        "source",
+        "sources",
+        "type",
+        "vf",
+        "vt"
+      ],
+      "additionalProperties": false,
+      "description": "A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be one of the four allowed basemaps (enforced by validate/schema.ts)."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary-compilation",
+            "dataset",
+            "estimate"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX-style license identifier."
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "tracedFrom": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TracedFrom"
+            },
+            {
+              "type": "string",
+              "const": "osm"
+            }
+          ],
+          "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
+        }
+      },
+      "required": [
+        "id",
+        "license"
+      ],
+      "additionalProperties": false,
+      "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+    },
+    "ReviewStatus": {
+      "type": "string",
+      "enum": [
+        "ai-draft",
+        "ai-verified",
+        "owner-spot-checked"
+      ]
+    },
+    "UnitsDissolveTerritoryPiece": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "territory-piece"
+        },
+        "regimeId": {
+          "type": "string"
+        },
+        "vf": {
+          "$ref": "#/definitions/Year"
+        },
+        "vt": {
+          "$ref": "#/definitions/Year"
+        },
+        "startJdn": {
+          "type": "number",
+          "description": "不满一年的政权/片段；人工录入并附非 DDBC 日期依据，构建脚本不得生成 （§1.2 构建期派生值）。"
+        },
+        "endJdn": {
+          "type": "number"
+        },
+        "subYear": {
+          "type": "boolean",
+          "description": "vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。"
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "method": {
+          "type": "string",
+          "const": "algorithmic"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          },
+          "description": "Participates in the licenses and refs gates."
+        },
+        "aiGenerated": {
+          "type": "boolean",
+          "const": true
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/definitions/ReviewStatus"
+            },
+            "verifier": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "excerptSha256": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sourceId",
+                  "excerptSha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "string",
+          "const": "units-dissolve"
+        },
+        "geomRef": {
+          "type": "object",
+          "properties": {
+            "pkg": {
+              "type": "string",
+              "const": "admin"
+            },
+            "fid": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "pkg",
+            "fid"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "aiGenerated",
+        "confidence",
+        "geomRef",
+        "id",
+        "method",
+        "regimeId",
+        "source",
+        "sources",
+        "type",
+        "vf",
+        "vt"
+      ],
+      "additionalProperties": false,
+      "description": "A piece dissolved from administrative units, stored in `admin`."
+    }
+  }
+}

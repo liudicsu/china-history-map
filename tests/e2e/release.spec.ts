@@ -1,0 +1,25 @@
+import { expect, test } from '@playwright/test';
+
+// Round-2 A6: release-build smoke test. Runs only in the `release-chromium` project, whose
+// webServer serves a BUILD_KIND=release build from dist-release/ on port 4174.
+const AI_NOTICE_TEXT = '本站文字内容由 AI 生成，已按所列出处核对，仍可能有误。';
+
+test('@m0 release build has no noindex or preview banner but keeps AI labels', async ({ page }) => {
+  const consoleErrors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+
+  await page.goto('./');
+
+  await expect(page.getByTestId('ai-notice')).toHaveText(AI_NOTICE_TEXT);
+  await expect(page.getByTestId('preview-banner')).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.locator('meta[name="ai-generated"]')).toHaveAttribute('content', 'true');
+
+  const info = await page.request.get('./build-info.json');
+  expect(info.ok()).toBe(true);
+  expect(((await info.json()) as { buildKind: string }).buildKind).toBe('release');
+
+  expect(consoleErrors).toEqual([]);
+});

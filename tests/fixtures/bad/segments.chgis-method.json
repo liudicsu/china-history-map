@@ -1,0 +1,14 @@
+[
+  {
+    "placeId": "place:cn-330102",
+    "vf": 907,
+    "vt": 978,
+    "units": [{ "unitId": "unit:hvd_1", "areaShare": 1 }],
+    "relation": "seat",
+    "parentChain": ["unit:hvd_1", "regime:wuyue"],
+    "regimeId": "regime:wuyue",
+    "confidence": "low",
+    "method": "chgis-overlay",
+    "sources": [{ "id": "chgis-v6", "license": "CHGIS-EULA", "locator": "V6/county" }]
+  }
+]

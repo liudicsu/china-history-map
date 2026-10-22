@@ -1,0 +1,184 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/RouteEdge",
+  "definitions": {
+    "RouteEdge": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "road",
+            "post",
+            "river-down",
+            "river-up",
+            "canal",
+            "sea",
+            "portage",
+            "ferry",
+            "mountain-trail",
+            "offroad"
+          ]
+        },
+        "valid": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Year"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Multiple validity intervals, e.g. [[1289,1391],[1411,1855]]."
+        },
+        "lengthKm": {
+          "type": "number"
+        },
+        "climbM": {
+          "type": "number"
+        },
+        "geomRef": {
+          "type": "string"
+        },
+        "season": {
+          "type": "object",
+          "properties": {
+            "closedMonths": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "slowMonths": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "cost": {
+          "type": "object",
+          "properties": {
+            "grainPerTKm": {
+              "type": "number"
+            },
+            "toll": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "a",
+        "b",
+        "mode",
+        "valid",
+        "lengthKm",
+        "confidence",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "description": "An edge in the historical route graph."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary-compilation",
+            "dataset",
+            "estimate"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX-style license identifier."
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "tracedFrom": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TracedFrom"
+            },
+            {
+              "type": "string",
+              "const": "osm"
+            }
+          ],
+          "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
+        }
+      },
+      "required": [
+        "id",
+        "license"
+      ],
+      "additionalProperties": false,
+      "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+    }
+  }
+}

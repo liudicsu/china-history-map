@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/EraSpan",
+  "definitions": {
+    "EraSpan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "regimeId": {
+          "type": "string"
+        },
+        "rulerId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "nianhao",
+            "regnal",
+            "gonghe",
+            "pre-qin-regnal"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "'贞观' / '秦王政' / '共和'"
+        },
+        "startJdn": {
+          "type": "number",
+          "description": "Aggregated from the DDBC month table; computed for pre-Qin."
+        },
+        "endJdn": {
+          "type": "number"
+        },
+        "startYear": {
+          "$ref": "#/definitions/Year"
+        },
+        "startMonth": {
+          "type": "number"
+        },
+        "startLeap": {
+          "type": "boolean"
+        },
+        "endYear": {
+          "$ref": "#/definitions/Year"
+        },
+        "endMonth": {
+          "type": "number"
+        },
+        "firstYearNumber": {
+          "type": "number"
+        },
+        "approx": {
+          "type": "boolean"
+        },
+        "retroactive": {
+          "type": "boolean"
+        },
+        "followsEraOf": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "note": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "regimeId",
+        "rulerId",
+        "kind",
+        "name",
+        "startJdn",
+        "endJdn",
+        "startYear",
+        "endYear",
+        "firstYearNumber",
+        "confidence",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "description": "One era (nianhao, regnal era, gonghe, pre-Qin regnal)."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary-compilation",
+            "dataset",
+            "estimate"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX-style license identifier."
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "tracedFrom": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TracedFrom"
+            },
+            {
+              "type": "string",
+              "const": "osm"
+            }
+          ],
+          "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
+        }
+      },
+      "required": [
+        "id",
+        "license"
+      ],
+      "additionalProperties": false,
+      "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+    }
+  }
+}

@@ -1,0 +1,448 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Pass",
+  "definitions": {
+    "Pass": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "pass"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nameTrad": {
+          "type": "string"
+        },
+        "altNames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "alias",
+                  "formal",
+                  "colloquial",
+                  "foreign",
+                  "self"
+                ]
+              },
+              "from": {
+                "$ref": "#/definitions/Year"
+              },
+              "to": {
+                "$ref": "#/definitions/Year"
+              }
+            },
+            "required": [
+              "name",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "validFrom": {
+          "$ref": "#/definitions/Year"
+        },
+        "validTo": {
+          "$ref": "#/definitions/Year"
+        },
+        "approxStart": {
+          "type": "boolean"
+        },
+        "approxEnd": {
+          "type": "boolean"
+        },
+        "censoredEnd": {
+          "type": "boolean",
+          "description": "Data cutoff (e.g. TGAZ 1911), not the actual abolition date."
+        },
+        "present": {
+          "type": "string"
+        },
+        "presentPlaceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "$ref": "#/definitions/Confidence"
+        },
+        "method": {
+          "$ref": "#/definitions/Method"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Claim"
+          },
+          "description": "Multiple parallel claims, DESIGN §19."
+        },
+        "preferredClaimId": {
+          "type": "string"
+        },
+        "aiGenerated": {
+          "type": "boolean",
+          "const": true,
+          "description": "D7: all content is AI-generated; schema enforces the literal true."
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/definitions/ReviewStatus"
+            },
+            "verifier": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "excerptSha256": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sourceId",
+                  "excerptSha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "wikidata": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "xing",
+            "ford",
+            "fort",
+            "corridor"
+          ]
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "$ref": "#/definitions/Year"
+              },
+              "to": {
+                "$ref": "#/definitions/Year"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "lng",
+              "lat"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Split versions when the pass moved (函谷/阳平/玉门)."
+        },
+        "cameraPreset": {
+          "type": "object",
+          "properties": {
+            "center": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "zoom": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "bearing": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "center",
+            "zoom",
+            "pitch",
+            "bearing"
+          ],
+          "additionalProperties": false
+        },
+        "profileLine": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "whyHere": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "height-diff",
+                  "corridor-width",
+                  "only-route",
+                  "river-crossing"
+                ]
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "at",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "battles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "aiGenerated",
+        "annotations",
+        "battles",
+        "cameraPreset",
+        "confidence",
+        "id",
+        "kind",
+        "name",
+        "profileLine",
+        "sources",
+        "type",
+        "versions",
+        "whyHere"
+      ],
+      "additionalProperties": false,
+      "description": "A mountain pass, defile, ford, fort or corridor."
+    },
+    "Year": {
+      "type": "number",
+      "description": "Historical year, integer, no year zero."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    "Method": {
+      "type": "string",
+      "enum": [
+        "recorded",
+        "estimated",
+        "modern-reconstruction",
+        "algorithmic",
+        "hand-drawn"
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable source id, e.g. 'tgaz', 'cbdb', 'ddbc-time', 'osm', 'hanshu-dili'."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Record id / book, volume, page / URL. Required for numbers and quotations."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Verbatim quotation, ≤ 200 characters, findable in the public-domain original."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary-compilation",
+            "dataset",
+            "estimate"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX-style license identifier."
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "tracedFrom": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TracedFrom"
+            },
+            {
+              "type": "string",
+              "const": "osm"
+            }
+          ],
+          "description": "Basemap the geometry was traced from; only valid for hand-drawn pieces."
+        }
+      },
+      "required": [
+        "id",
+        "license"
+      ],
+      "additionalProperties": false,
+      "description": "A bibliographic or dataset reference attached to an entity or claim."
+    },
+    "TracedFrom": {
+      "type": "string",
+      "enum": [
+        "naturalearth",
+        "hydrosheds",
+        "pd-historic-map",
+        "dem-hillshade"
+      ],
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "value": {},
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "school": {
+          "$ref": "#/definitions/School"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "field",
+        "value",
+        "sources",
+        "school"
+      ],
+      "additionalProperties": false,
+      "description": "A parallel/contested statement about one field."
+    },
+    "School": {
+      "type": "string",
+      "enum": [
+        "intl-consensus",
+        "cn-mainstream",
+        "cn-official",
+        "alt"
+      ]
+    },
+    "ReviewStatus": {
+      "type": "string",
+      "enum": [
+        "ai-draft",
+        "ai-verified",
+        "owner-spot-checked"
+      ]
+    }
+  }
+}
