@@ -6335,6 +6335,112 @@
           "bibliographyId": "xu-zizhi-tongjian"
         }
       ]
+    },
+    {
+      "id": "xixia-1127-zhengde",
+      "y": 1127,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "正德元年",
+            "regime": "西夏"
+          }
+        ]
+      },
+      "derivation": "宋史夏国传下：丁未岁乾顺改元正德，即建炎元年（1127）",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷486",
+          "textBasis": "wikisource@2325721",
+          "quote": "歲丁未，乾順改元正德，時建炎元年也",
+          "bibliographyId": "songshi"
+        }
+      ]
+    },
+    {
+      "id": "xixia-1140-daqing",
+      "y": 1140,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "大庆元年",
+            "regime": "西夏"
+          }
+        ]
+      },
+      "derivation": "宋史夏国传下：绍兴九年六月仁孝即位，「十年，夏改元大庆」，即绍兴十年（1140）",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷486",
+          "textBasis": "wikisource@2325721",
+          "quote": "紹興九年六月，崇宗殂，即位",
+          "bibliographyId": "songshi"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷486",
+          "textBasis": "wikisource@2325721",
+          "quote": "十年，夏改元大慶",
+          "bibliographyId": "songshi"
+        }
+      ]
+    },
+    {
+      "id": "xixia-1144-renqing",
+      "y": 1144,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "人庆元年",
+            "regime": "西夏"
+          }
+        ]
+      },
+      "derivation": "宋史夏国传下：大庆元年为绍兴十年（1140），仁宗在位「改元大庆四年，人庆五年」，故人庆元年为 1144。同传叙事作「十三年，夏改元人庆」（1143），与年数合计不合，以年数合计为准，叙事一条记为史料分歧",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷486",
+          "textBasis": "wikisource@2325721",
+          "quote": "十年，夏改元大慶",
+          "bibliographyId": "songshi"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷486",
+          "textBasis": "wikisource@2325721",
+          "quote": "改元大慶四年，人慶五年",
+          "bibliographyId": "songshi"
+        }
+      ]
+    },
+    {
+      "id": "xixia-1211-guangding",
+      "y": 1211,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "光定元年",
+            "regime": "西夏"
+          }
+        ]
+      },
+      "derivation": "宋史夏国传下：遵顼嘉定四年（1211）七月三日立，改元光定",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷486",
+          "textBasis": "wikisource@2325721",
+          "quote": "嘉定四年七月三日立，時年四十九，改元光定",
+          "bibliographyId": "songshi"
+        }
+      ]
     }
   ]
 }
