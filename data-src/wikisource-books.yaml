@@ -52,6 +52,9 @@
     - name: 卷486
       wikisourceTitle: 宋史/卷486
       revid: 2325721
+    - name: 卷018
+      wikisourceTitle: 宋史/卷018
+      revid: 7908324
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -62,6 +65,12 @@
     - name: 卷6
       wikisourceTitle: 遼史/卷6
       revid: 2673692
+    - name: 卷2
+      wikisourceTitle: 遼史/卷2
+      revid: 2325084
+    - name: 卷30
+      wikisourceTitle: 遼史/卷30
+      revid: 8737798
 
 - title: 金史
   wikisourceTitle: 金史
@@ -69,6 +78,30 @@
     - name: 卷1
       wikisourceTitle: 金史/卷1
       revid: 2432749
+    - name: 卷3
+      wikisourceTitle: 金史/卷3
+      revid: 2432693
+    - name: 卷5
+      wikisourceTitle: 金史/卷5
+      revid: 8738104
+    - name: 卷6
+      wikisourceTitle: 金史/卷6
+      revid: 2432736
+    - name: 卷9
+      wikisourceTitle: 金史/卷9
+      revid: 2432723
+    - name: 卷12
+      wikisourceTitle: 金史/卷12
+      revid: 2432653
+    - name: 卷13
+      wikisourceTitle: 金史/卷13
+      revid: 2432650
+    - name: 卷14
+      wikisourceTitle: 金史/卷14
+      revid: 2432741
+    - name: 卷17
+      wikisourceTitle: 金史/卷17
+      revid: 2432675
 
 - title: 新五代史
   wikisourceTitle: 新五代史
@@ -157,6 +190,66 @@
     - name: 卷292
       wikisourceTitle: 資治通鑑/卷292
       revid: 1769707
+    - name: 卷090
+      wikisourceTitle: 資治通鑑/卷090
+      revid: 803144
+    - name: 卷104
+      wikisourceTitle: 資治通鑑/卷104
+      revid: 1332670
+    - name: 卷106
+      wikisourceTitle: 資治通鑑/卷106
+      revid: 2510497
+    - name: 卷109
+      wikisourceTitle: 資治通鑑/卷109
+      revid: 1497681
+    - name: 卷111
+      wikisourceTitle: 資治通鑑/卷111
+      revid: 1753376
+    - name: 卷112
+      wikisourceTitle: 資治通鑑/卷112
+      revid: 617576
+    - name: 卷113
+      wikisourceTitle: 資治通鑑/卷113
+      revid: 1472394
+    - name: 卷115
+      wikisourceTitle: 資治通鑑/卷115
+      revid: 803164
+    - name: 卷123
+      wikisourceTitle: 資治通鑑/卷123
+      revid: 617587
+    - name: 卷127
+      wikisourceTitle: 資治通鑑/卷127
+      revid: 803172
+    - name: 卷144
+      wikisourceTitle: 資治通鑑/卷144
+      revid: 803184
+    - name: 卷154
+      wikisourceTitle: 資治通鑑/卷154
+      revid: 1120403
+    - name: 卷155
+      wikisourceTitle: 資治通鑑/卷155
+      revid: 1120641
+    - name: 卷164
+      wikisourceTitle: 資治通鑑/卷164
+      revid: 2310031
+    - name: 卷172
+      wikisourceTitle: 資治通鑑/卷172
+      revid: 1502703
+    - name: 卷208
+      wikisourceTitle: 資治通鑑/卷208
+      revid: 1502908
+    - name: 卷268
+      wikisourceTitle: 資治通鑑/卷268
+      revid: 2307909
+    - name: 卷282
+      wikisourceTitle: 資治通鑑/卷282
+      revid: 2303983
+    - name: 卷283
+      wikisourceTitle: 資治通鑑/卷283
+      revid: 810796
+    - name: 卷280
+      wikisourceTitle: 資治通鑑/卷280
+      revid: 1769088
 
 - title: 后汉书
   wikisourceTitle: 後漢書
@@ -164,6 +257,9 @@
     - name: 卷9
       wikisourceTitle: 後漢書/卷9
       revid: 2676946
+    - name: 卷5
+      wikisourceTitle: 後漢書/卷5
+      revid: 2457367
 
 - title: 旧五代史
   wikisourceTitle: 舊五代史
@@ -171,6 +267,18 @@
     - name: 卷137
       wikisourceTitle: 舊五代史/卷137
       revid: 2692158
+    - name: 卷36
+      wikisourceTitle: 舊五代史/卷36
+      revid: 512868
+    - name: 卷45
+      wikisourceTitle: 舊五代史/卷45
+      revid: 1567689
+    - name: 卷8
+      wikisourceTitle: 舊五代史/卷8
+      revid: 8721551
+    - name: 卷46
+      wikisourceTitle: 舊五代史/卷46
+      revid: 1554445
 
 - title: 续资治通鉴
   wikisourceTitle: 續資治通鑑
@@ -192,3 +300,68 @@
     - name: 卷212
       wikisourceTitle: 清史稿/卷212
       revid: 2692362
+
+- title: 三国志
+  wikisourceTitle: 三國志
+  pages:
+    - name: 卷02
+      wikisourceTitle: 三國志/卷02
+      revid: 7913642
+
+- title: 陈书
+  wikisourceTitle: 陳書
+  pages:
+    - name: 卷3
+      wikisourceTitle: 陳書/卷3
+      revid: 2361318
+
+- title: 旧唐书
+  wikisourceTitle: 舊唐書
+  pages:
+    - name: 卷10
+      wikisourceTitle: 舊唐書/卷10
+      revid: 2317162
+    - name: 卷19上
+      wikisourceTitle: 舊唐書/卷19上
+      revid: 2317146
+    - name: 卷19下
+      wikisourceTitle: 舊唐書/卷19下
+      revid: 2402061
+
+- title: 新唐书
+  wikisourceTitle: 新唐書
+  pages:
+    - name: 卷006
+      wikisourceTitle: 新唐書/卷006
+      revid: 2017071
+
+- title: 元史
+  wikisourceTitle: 元史
+  pages:
+    - name: 卷030
+      wikisourceTitle: 元史/卷030
+      revid: 1814184
+    - name: 卷032
+      wikisourceTitle: 元史/卷032
+      revid: 1814429
+
+- title: 明史
+  wikisourceTitle: 明史
+  pages:
+    - name: 卷12
+      wikisourceTitle: 明史/卷12
+      revid: 2594665
+
+- title: 临时大总统改历改元通电
+  wikisourceTitle: 臨時大總統改曆改元通電
+  pages:
+    - name: 全文
+      wikisourceTitle: 臨時大總統改曆改元通電
+      revid: 2419718
+
+- title: 四个决议案
+  wikisourceTitle: 四個決議案
+  pages:
+    - name: 全文
+      wikisourceTitle: 四個決議案
+      revid: 7906928

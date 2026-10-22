@@ -429,6 +429,2693 @@
           "bibliographyId": "zizhi-tongjian"
         }
       ]
+    },
+    {
+      "id": "tj--140",
+      "y": -140,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建元元年"
+        ],
+        "ganzhi": "辛丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷017",
+          "textBasis": "wikisource@1511464",
+          "quote": "建元元年（辛丑，公元前一四零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--139",
+      "y": -139,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建元二年"
+        ],
+        "ganzhi": "壬寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷017",
+          "textBasis": "wikisource@1511464",
+          "quote": "建元二年（壬寅，公元前一三九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--138",
+      "y": -138,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建元三年"
+        ],
+        "ganzhi": "癸卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷017",
+          "textBasis": "wikisource@1511464",
+          "quote": "建元三年（癸卯，公元前一三八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--137",
+      "y": -137,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建元四年"
+        ],
+        "ganzhi": "甲辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷017",
+          "textBasis": "wikisource@1511464",
+          "quote": "建元四年（甲辰，公元前一三七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--136",
+      "y": -136,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建元五年"
+        ],
+        "ganzhi": "乙巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷017",
+          "textBasis": "wikisource@1511464",
+          "quote": "建元五年（乙巳，公元前一三六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--135",
+      "y": -135,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建元六年"
+        ],
+        "ganzhi": "丙午"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷017",
+          "textBasis": "wikisource@1511464",
+          "quote": "建元六年（丙午，公元前一三五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--134",
+      "y": -134,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元光元年"
+        ],
+        "ganzhi": "丁未"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷017",
+          "textBasis": "wikisource@1511464",
+          "quote": "元光元年（丁未，公元前一三四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--109",
+      "y": -109,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元封二年"
+        ],
+        "ganzhi": "壬申"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "元封二年（壬申，公元前一零九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--108",
+      "y": -108,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元封三年"
+        ],
+        "ganzhi": "癸酉"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "元封三年（癸酉，公元前一零八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--107",
+      "y": -107,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元封四年"
+        ],
+        "ganzhi": "甲戌"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "元封四年（甲戌，公元前一零七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--106",
+      "y": -106,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元封五年"
+        ],
+        "ganzhi": "乙亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "元封五年（乙亥，公元前一零六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--105",
+      "y": -105,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元封六年"
+        ],
+        "ganzhi": "丙子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "元封六年（丙子，公元前一零五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--104",
+      "y": -104,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太初元年"
+        ],
+        "ganzhi": "丁丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "太初元年（丁丑，公元前一零四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--103",
+      "y": -103,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太初二年"
+        ],
+        "ganzhi": "戊寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "太初二年（戊寅，公元前一零三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--102",
+      "y": -102,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太初三年"
+        ],
+        "ganzhi": "己卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "太初三年（己卯，公元前一零二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--101",
+      "y": -101,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太初四年"
+        ],
+        "ganzhi": "庚辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "太初四年（庚辰，公元前一零一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--100",
+      "y": -100,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天汉元年"
+        ],
+        "ganzhi": "辛巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "天漢元年（辛巳，公元前一零零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj--99",
+      "y": -99,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天汉二年"
+        ],
+        "ganzhi": "壬午"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷021",
+          "textBasis": "wikisource@1511468",
+          "quote": "天漢二年（壬午，公元前九九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-3",
+      "y": 3,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元始三年"
+        ],
+        "ganzhi": "癸亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷036",
+          "textBasis": "wikisource@2592050",
+          "quote": "平皇帝下元始三年（癸亥，公元三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-4",
+      "y": 4,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元始四年"
+        ],
+        "ganzhi": "甲子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷036",
+          "textBasis": "wikisource@2592050",
+          "quote": "平皇帝下元始四年（甲子，公元四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-5",
+      "y": 5,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元始五年"
+        ],
+        "ganzhi": "乙丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷036",
+          "textBasis": "wikisource@2592050",
+          "quote": "平皇帝下元始五年（乙丑，公元五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-6",
+      "y": 6,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "居摄元年"
+        ],
+        "ganzhi": "丙寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷036",
+          "textBasis": "wikisource@2592050",
+          "quote": "王莽上居攝元年（丙寅，公元六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-7",
+      "y": 7,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "居摄二年"
+        ],
+        "ganzhi": "丁卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷036",
+          "textBasis": "wikisource@2592050",
+          "quote": "王莽上居攝二年（丁卯，公元七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-8",
+      "y": 8,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "初始元年"
+        ],
+        "ganzhi": "戊辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷036",
+          "textBasis": "wikisource@2592050",
+          "quote": "王莽上初始元年（戊辰，公元八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-15",
+      "y": 15,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天凤二年"
+        ],
+        "ganzhi": "乙亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷038",
+          "textBasis": "wikisource@2381099",
+          "quote": "王莽下天鳳二年（乙亥，公元一五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-16",
+      "y": 16,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天凤三年"
+        ],
+        "ganzhi": "丙子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷038",
+          "textBasis": "wikisource@2381099",
+          "quote": "王莽下天鳳三年（丙子，公元一六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-17",
+      "y": 17,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天凤四年"
+        ],
+        "ganzhi": "丁丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷038",
+          "textBasis": "wikisource@2381099",
+          "quote": "王莽下天鳳四年（丁丑，公元一七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-18",
+      "y": 18,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天凤五年"
+        ],
+        "ganzhi": "戊寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷038",
+          "textBasis": "wikisource@2381099",
+          "quote": "王莽下天鳳五年（戊寅，公元一八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-19",
+      "y": 19,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天凤六年"
+        ],
+        "ganzhi": "己卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷038",
+          "textBasis": "wikisource@2381099",
+          "quote": "王莽下天鳳六年（己卯，公元一九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-20",
+      "y": 20,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "地皇元年"
+        ],
+        "ganzhi": "庚辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷038",
+          "textBasis": "wikisource@2381099",
+          "quote": "王莽下地皇元年（庚辰，公元二零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-21",
+      "y": 21,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "地皇二年"
+        ],
+        "ganzhi": "辛巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷038",
+          "textBasis": "wikisource@2381099",
+          "quote": "王莽下地皇二年（辛巳，公元二一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-22",
+      "y": 22,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "地皇三年"
+        ],
+        "ganzhi": "壬午"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷038",
+          "textBasis": "wikisource@2381099",
+          "quote": "王莽下地皇三年（壬午，公元二二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-314",
+      "y": 314,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建兴二年"
+        ],
+        "ganzhi": "甲戌"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷089",
+          "textBasis": "wikisource@7904751",
+          "quote": "愍皇帝下建興二年（甲戌，公元三一四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-315",
+      "y": 315,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建兴三年"
+        ],
+        "ganzhi": "乙亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷089",
+          "textBasis": "wikisource@7904751",
+          "quote": "愍皇帝下建興三年（乙亥，公元三一五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-316",
+      "y": 316,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建兴四年"
+        ],
+        "ganzhi": "丙子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷089",
+          "textBasis": "wikisource@7904751",
+          "quote": "愍皇帝下建興四年（丙子，公元三一六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-317",
+      "y": 317,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建武元年"
+        ],
+        "ganzhi": "丁丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷090",
+          "textBasis": "wikisource@803144",
+          "quote": "元皇帝上建武元年（丁丑，公元三一七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-318",
+      "y": 318,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太兴元年"
+        ],
+        "ganzhi": "戊寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷090",
+          "textBasis": "wikisource@803144",
+          "quote": "元皇帝上太興元年（戊寅，公元三一八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-342",
+      "y": 342,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "咸康八年"
+        ],
+        "ganzhi": "壬寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷097",
+          "textBasis": "wikisource@2617598",
+          "quote": "成皇帝下鹹康八年（壬寅，公元三四二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-343",
+      "y": 343,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建元元年"
+        ],
+        "ganzhi": "癸卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷097",
+          "textBasis": "wikisource@2617598",
+          "quote": "康皇帝下建元元年（癸卯，公元三四三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-344",
+      "y": 344,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "建元二年"
+        ],
+        "ganzhi": "甲辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷097",
+          "textBasis": "wikisource@2617598",
+          "quote": "康皇帝下建元二年（甲辰，公元三四四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-345",
+      "y": 345,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "永和元年"
+        ],
+        "ganzhi": "乙巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷097",
+          "textBasis": "wikisource@2617598",
+          "quote": "穆皇帝下永和元年（乙巳，公元三四五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-346",
+      "y": 346,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "永和二年"
+        ],
+        "ganzhi": "丙午"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷097",
+          "textBasis": "wikisource@2617598",
+          "quote": "穆皇帝下永和二年（丙午，公元三四六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-347",
+      "y": 347,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "永和三年"
+        ],
+        "ganzhi": "丁未"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷097",
+          "textBasis": "wikisource@2617598",
+          "quote": "穆皇帝下永和三年（丁未，公元三四七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-360",
+      "y": 360,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "升平四年"
+        ],
+        "ganzhi": "庚申"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下升平四年（庚申，公元三六零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-361",
+      "y": 361,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "升平五年"
+        ],
+        "ganzhi": "辛酉"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下升平五年（辛酉，公元三六一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-362",
+      "y": 362,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "隆和元年"
+        ],
+        "ganzhi": "壬戌"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下隆和元年（壬戌，公元三六二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-363",
+      "y": 363,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "兴宁元年"
+        ],
+        "ganzhi": "癸亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下興寧元年（癸亥，公元三六三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-364",
+      "y": 364,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "兴宁二年"
+        ],
+        "ganzhi": "甲子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下興寧二年（甲子，公元三六四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-365",
+      "y": 365,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "兴宁三年"
+        ],
+        "ganzhi": "乙丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下興寧三年（乙丑，公元三六五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-366",
+      "y": 366,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太和元年"
+        ],
+        "ganzhi": "丙寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下太和元年（丙寅，公元三六六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-367",
+      "y": 367,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太和二年"
+        ],
+        "ganzhi": "丁卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下太和二年（丁卯，公元三六七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-368",
+      "y": 368,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太和三年"
+        ],
+        "ganzhi": "戊辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷101",
+          "textBasis": "wikisource@2024978",
+          "quote": "穆皇帝下太和三年（戊辰，公元三六八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-376",
+      "y": 376,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太元元年"
+        ],
+        "ganzhi": "丙子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷104",
+          "textBasis": "wikisource@1332670",
+          "quote": "皇帝上之中太元元年（丙子，公元三七六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-377",
+      "y": 377,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太元二年"
+        ],
+        "ganzhi": "丁丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷104",
+          "textBasis": "wikisource@1332670",
+          "quote": "皇帝上之中太元二年（丁丑，公元三七七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-378",
+      "y": 378,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太元三年"
+        ],
+        "ganzhi": "戊寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷104",
+          "textBasis": "wikisource@1332670",
+          "quote": "皇帝上之中太元三年（戊寅，公元三七八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-379",
+      "y": 379,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太元四年"
+        ],
+        "ganzhi": "己卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷104",
+          "textBasis": "wikisource@1332670",
+          "quote": "皇帝上之中太元四年（己卯，公元三七九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-380",
+      "y": 380,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太元五年"
+        ],
+        "ganzhi": "庚辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷104",
+          "textBasis": "wikisource@1332670",
+          "quote": "皇帝上之中太元五年（庚辰，公元三八零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-381",
+      "y": 381,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太元六年"
+        ],
+        "ganzhi": "辛巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷104",
+          "textBasis": "wikisource@1332670",
+          "quote": "皇帝上之中太元六年（辛巳，公元三八一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-382",
+      "y": 382,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太元七年"
+        ],
+        "ganzhi": "壬午"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷104",
+          "textBasis": "wikisource@1332670",
+          "quote": "皇帝上之中太元七年（壬午，公元三八二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-385",
+      "y": 385,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太元十年"
+        ],
+        "ganzhi": "乙酉"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷106",
+          "textBasis": "wikisource@2510497",
+          "quote": "皇帝中之上太元十年（乙酉，公元三八五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-399",
+      "y": 399,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "隆安三年"
+        ],
+        "ganzhi": "己亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷111",
+          "textBasis": "wikisource@1753376",
+          "quote": "安皇帝丙隆安三年（己亥，公元三九九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-400",
+      "y": 400,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "隆安四年"
+        ],
+        "ganzhi": "庚子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷111",
+          "textBasis": "wikisource@1753376",
+          "quote": "安皇帝丙隆安四年（庚子，公元四零零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-401",
+      "y": 401,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "隆安五年"
+        ],
+        "ganzhi": "辛丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷112",
+          "textBasis": "wikisource@617576",
+          "quote": "安皇帝丁隆安五年（辛丑，公元四零一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-402",
+      "y": 402,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元兴元年"
+        ],
+        "ganzhi": "壬寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷112",
+          "textBasis": "wikisource@617576",
+          "quote": "安皇帝丁元興元年（壬寅，公元四零二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-403",
+      "y": 403,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元兴二年"
+        ],
+        "ganzhi": "癸卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷113",
+          "textBasis": "wikisource@1472394",
+          "quote": "安皇帝戊元興二年（癸卯，公元四零三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-404",
+      "y": 404,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元兴三年"
+        ],
+        "ganzhi": "甲辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷113",
+          "textBasis": "wikisource@1472394",
+          "quote": "安皇帝戊元興三年（甲辰，公元四零四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-409",
+      "y": 409,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "义熙五年"
+        ],
+        "ganzhi": "己酉"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷115",
+          "textBasis": "wikisource@803164",
+          "quote": "安皇帝庚義熙五年（己酉，公元四零九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-410",
+      "y": 410,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "义熙六年"
+        ],
+        "ganzhi": "庚戌"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷115",
+          "textBasis": "wikisource@803164",
+          "quote": "安皇帝庚義熙六年（庚戌，公元四一零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-436",
+      "y": 436,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元嘉十三年"
+        ],
+        "ganzhi": "丙子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷123",
+          "textBasis": "wikisource@617587",
+          "quote": "帝中之上元嘉十三年（丙子，公元四三六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-437",
+      "y": 437,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元嘉十四年"
+        ],
+        "ganzhi": "丁丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷123",
+          "textBasis": "wikisource@617587",
+          "quote": "帝中之上元嘉十四年（丁丑，公元四三七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-438",
+      "y": 438,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元嘉十五年"
+        ],
+        "ganzhi": "戊寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷123",
+          "textBasis": "wikisource@617587",
+          "quote": "帝中之上元嘉十五年（戊寅，公元四三八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-439",
+      "y": 439,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元嘉十六年"
+        ],
+        "ganzhi": "己卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷123",
+          "textBasis": "wikisource@617587",
+          "quote": "帝中之上元嘉十六年（己卯，公元四三九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-440",
+      "y": 440,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元嘉十七年"
+        ],
+        "ganzhi": "庚辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷123",
+          "textBasis": "wikisource@617587",
+          "quote": "帝中之上元嘉十七年（庚辰，公元四四零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-441",
+      "y": 441,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元嘉十八年"
+        ],
+        "ganzhi": "辛巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷123",
+          "textBasis": "wikisource@617587",
+          "quote": "帝中之上元嘉十八年（辛巳，公元四四一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-453",
+      "y": 453,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "元嘉三十年"
+        ],
+        "ganzhi": "癸巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷127",
+          "textBasis": "wikisource@803172",
+          "quote": "帝下之下元嘉三十年（癸巳，公元四五三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-501",
+      "y": 501,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "中兴元年"
+        ],
+        "ganzhi": "辛巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷144",
+          "textBasis": "wikisource@803184",
+          "quote": "和皇帝中興元年（辛巳，公元五零一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-530",
+      "y": 530,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "中大通二年"
+        ],
+        "ganzhi": "庚戌"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷154",
+          "textBasis": "wikisource@1120403",
+          "quote": "皇帝十中大通二年（庚戌，公元五三零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-531",
+      "y": 531,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "中大通三年"
+        ],
+        "ganzhi": "辛亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷155",
+          "textBasis": "wikisource@1120641",
+          "quote": "帝十一中大通三年（辛亥，公元五三一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-532",
+      "y": 532,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "中大通四年"
+        ],
+        "ganzhi": "壬子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷155",
+          "textBasis": "wikisource@1120641",
+          "quote": "帝十一中大通四年（壬子，公元五三二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-551",
+      "y": 551,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "大宝二年"
+        ],
+        "ganzhi": "辛未"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷164",
+          "textBasis": "wikisource@2310031",
+          "quote": "文皇帝下大寶二年（辛未，公元五五一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-552",
+      "y": 552,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "承圣元年"
+        ],
+        "ganzhi": "壬申"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷164",
+          "textBasis": "wikisource@2310031",
+          "quote": "元皇帝上承聖元年（壬申，公元五五二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-575",
+      "y": 575,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太建七年"
+        ],
+        "ganzhi": "乙未"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷172",
+          "textBasis": "wikisource@1502703",
+          "quote": "帝中之上太建七年（乙未，公元五七五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-576",
+      "y": 576,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "太建八年"
+        ],
+        "ganzhi": "丙申"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷172",
+          "textBasis": "wikisource@1502703",
+          "quote": "帝中之上太建八年（丙申，公元五七六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-626",
+      "y": 626,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "武德九年"
+        ],
+        "ganzhi": "丙戌"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷192",
+          "textBasis": "wikisource@2510432",
+          "quote": "帝下之下武德九年（丙戌，公元六二六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-627",
+      "y": 627,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "贞观元年"
+        ],
+        "ganzhi": "丁亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷192",
+          "textBasis": "wikisource@2510432",
+          "quote": "帝上之上貞觀元年（丁亥，公元六二七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-628",
+      "y": 628,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "贞观二年"
+        ],
+        "ganzhi": "戊子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷192",
+          "textBasis": "wikisource@2510432",
+          "quote": "帝上之上貞觀二年（戊子，公元六二八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-630",
+      "y": 630,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "贞观四年"
+        ],
+        "ganzhi": "庚寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷193",
+          "textBasis": "wikisource@2293559",
+          "quote": "帝上之中貞觀四年（庚寅，公元六三零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-631",
+      "y": 631,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "贞观五年"
+        ],
+        "ganzhi": "辛卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷193",
+          "textBasis": "wikisource@2293559",
+          "quote": "帝上之中貞觀五年（辛卯，公元六三一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-687",
+      "y": 687,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "垂拱三年"
+        ],
+        "ganzhi": "丁亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷204",
+          "textBasis": "wikisource@1553956",
+          "quote": "后上之下垂拱三年（丁亥，公元六八七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-688",
+      "y": 688,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "垂拱四年"
+        ],
+        "ganzhi": "戊子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷204",
+          "textBasis": "wikisource@1553956",
+          "quote": "后上之下垂拱四年（戊子，公元六八八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-689",
+      "y": 689,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "永昌元年"
+        ],
+        "ganzhi": "己丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷204",
+          "textBasis": "wikisource@1553956",
+          "quote": "后上之下永昌元年（己丑，公元六八九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-690",
+      "y": 690,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天授元年"
+        ],
+        "ganzhi": "庚寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷204",
+          "textBasis": "wikisource@1553956",
+          "quote": "后上之下天授元年（庚寅，公元六九零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-691",
+      "y": 691,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天授二年"
+        ],
+        "ganzhi": "辛卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷204",
+          "textBasis": "wikisource@1553956",
+          "quote": "后上之下天授二年（辛卯，公元六九一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-692",
+      "y": 692,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "长寿元年"
+        ],
+        "ganzhi": "壬辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷205",
+          "textBasis": "wikisource@1502886",
+          "quote": "后中之上長壽元年（壬辰，公元六九二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-693",
+      "y": 693,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "长寿二年"
+        ],
+        "ganzhi": "癸巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷205",
+          "textBasis": "wikisource@1502886",
+          "quote": "后中之上長壽二年（癸巳，公元六九三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-694",
+      "y": 694,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "延载元年"
+        ],
+        "ganzhi": "甲午"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷205",
+          "textBasis": "wikisource@1502886",
+          "quote": "后中之上延載元年（甲午，公元六九四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-695",
+      "y": 695,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天册万岁元年"
+        ],
+        "ganzhi": "乙未"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷205",
+          "textBasis": "wikisource@1502886",
+          "quote": "之上天冊萬歲元年（乙未，公元六九五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-696",
+      "y": 696,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "万岁通天元年"
+        ],
+        "ganzhi": "丙申"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷205",
+          "textBasis": "wikisource@1502886",
+          "quote": "之上萬歲通天元年（丙申，公元六九六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-697",
+      "y": 697,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "神功元年"
+        ],
+        "ganzhi": "丁酉"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷206",
+          "textBasis": "wikisource@1554189",
+          "quote": "后中之下神功元年（丁酉，公元六九七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-698",
+      "y": 698,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "圣历元年"
+        ],
+        "ganzhi": "戊戌"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷206",
+          "textBasis": "wikisource@1554189",
+          "quote": "后中之下聖歷元年（戊戌，公元六九八年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-699",
+      "y": 699,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "圣历二年"
+        ],
+        "ganzhi": "己亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷206",
+          "textBasis": "wikisource@1554189",
+          "quote": "后中之下聖歷二年（己亥，公元六九九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-700",
+      "y": 700,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "久视元年"
+        ],
+        "ganzhi": "庚子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷206",
+          "textBasis": "wikisource@1554189",
+          "quote": "后中之下久視元年（庚子，公元七零零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-705",
+      "y": 705,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "神龙元年"
+        ],
+        "ganzhi": "乙巳"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷208",
+          "textBasis": "wikisource@1502908",
+          "quote": "孝皇帝中神龍元年（乙巳，公元七零五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-706",
+      "y": 706,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "神龙二年"
+        ],
+        "ganzhi": "丙午"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷208",
+          "textBasis": "wikisource@1502908",
+          "quote": "孝皇帝中神龍二年（丙午，公元七零六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-707",
+      "y": 707,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "景龙元年"
+        ],
+        "ganzhi": "丁未"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷208",
+          "textBasis": "wikisource@1502908",
+          "quote": "孝皇帝中景龍元年（丁未，公元七零七年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-761",
+      "y": 761,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "上元二年"
+        ],
+        "ganzhi": "辛丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷222",
+          "textBasis": "wikisource@982271",
+          "quote": "皇帝下之下上元二年（辛丑，公元七六一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-762",
+      "y": 762,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "宝应元年"
+        ],
+        "ganzhi": "壬寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷222",
+          "textBasis": "wikisource@982271",
+          "quote": "帝下之下寶應元年（壬寅，公元七六二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-763",
+      "y": 763,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "广德元年"
+        ],
+        "ganzhi": "癸卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷222",
+          "textBasis": "wikisource@982271",
+          "quote": "帝下之下廣德元年（癸卯，公元七六三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-911",
+      "y": 911,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "乾化元年"
+        ],
+        "ganzhi": "辛未"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷268",
+          "textBasis": "wikisource@2307909",
+          "quote": "孝皇帝下乾化元年（辛未，公元九一一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-912",
+      "y": 912,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "乾化二年"
+        ],
+        "ganzhi": "壬申"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷268",
+          "textBasis": "wikisource@2307909",
+          "quote": "孝皇帝下乾化二年（壬申，公元九一二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-913",
+      "y": 913,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "乾化三年"
+        ],
+        "ganzhi": "癸酉"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷268",
+          "textBasis": "wikisource@2307909",
+          "quote": "孝皇帝下乾化三年（癸酉，公元九一三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-936",
+      "y": 936,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天福元年"
+        ],
+        "ganzhi": "丙申"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷280",
+          "textBasis": "wikisource@1769088",
+          "quote": "帝上之上天福元年（丙申，公元九三六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-939",
+      "y": 939,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天福四年"
+        ],
+        "ganzhi": "己亥"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷282",
+          "textBasis": "wikisource@2303983",
+          "quote": "孝皇帝中天福四年（己亥，公元九三九年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-940",
+      "y": 940,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天福五年"
+        ],
+        "ganzhi": "庚子"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷282",
+          "textBasis": "wikisource@2303983",
+          "quote": "孝皇帝中天福五年（庚子，公元九四零年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-941",
+      "y": 941,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天福六年"
+        ],
+        "ganzhi": "辛丑"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷282",
+          "textBasis": "wikisource@2303983",
+          "quote": "孝皇帝中天福六年（辛丑，公元九四一年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-942",
+      "y": 942,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天福七年"
+        ],
+        "ganzhi": "壬寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷283",
+          "textBasis": "wikisource@810796",
+          "quote": "孝皇帝下天福七年（壬寅，公元九四二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-943",
+      "y": 943,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "天福八年"
+        ],
+        "ganzhi": "癸卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷283",
+          "textBasis": "wikisource@810796",
+          "quote": "孝皇帝下天福八年（癸卯，公元九四三年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-944",
+      "y": 944,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "开运元年"
+        ],
+        "ganzhi": "甲辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷283",
+          "textBasis": "wikisource@810796",
+          "quote": "孝皇帝下開運元年（甲辰，公元九四四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-954",
+      "y": 954,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "显德元年"
+        ],
+        "ganzhi": "甲寅"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷292",
+          "textBasis": "wikisource@1769707",
+          "quote": "孝皇帝下顯德元年（甲寅，公元九五四年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-955",
+      "y": 955,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "显德二年"
+        ],
+        "ganzhi": "乙卯"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷292",
+          "textBasis": "wikisource@1769707",
+          "quote": "孝皇帝下顯德二年（乙卯，公元九五五年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "tj-956",
+      "y": 956,
+      "auto": true,
+      "expect": {
+        "includes": [
+          "显德三年"
+        ],
+        "ganzhi": "丙辰"
+      },
+      "derivation": "资治通鉴年标题括注给出该年年号年次、干支与公元年（中华书局点校本括注，维基文库录文）；标签为年号年次的简体形式",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷292",
+          "textBasis": "wikisource@1769707",
+          "quote": "孝皇帝下顯德三年（丙辰，公元九五六年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "pr3-762-suzong",
+      "y": 762,
+      "expect": {
+        "includes": [
+          "肃宗元年",
+          "宝应元年"
+        ]
+      },
+      "derivation": "新唐书肃宗纪：上元二年九月去年号，称元年，以建子月为岁首；元年建巳月改元宝应（PR3 renumber-year 把 DDBC 第 2 年并入元年）",
+      "sources": [
+        {
+          "work": "新唐書",
+          "wikisourceTitle": "新唐書/卷006",
+          "textBasis": "wikisource@2017071",
+          "quote": "去「上元」號，稱元年，以十一月為歲首",
+          "bibliographyId": "xin-tangshu"
+        },
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷222",
+          "textBasis": "wikisource@982271",
+          "quote": "寶應元年（壬寅，公元七六二年）",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ],
+      "auto": true
+    },
+    {
+      "id": "pr3-955-beihan",
+      "y": 955,
+      "expect": {
+        "includes": [
+          {
+            "label": "乾祐八年",
+            "regime": "北汉"
+          }
+        ],
+        "excludes": [
+          "乾佑八年"
+        ]
+      },
+      "derivation": "新五代史东汉世家：北汉沿用乾祐至九年，次年改天会（PR3 patch-era 更正 DDBC“乾佑”）",
+      "sources": [
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷71",
+          "textBasis": "wikisource@1674776",
+          "quote": "至乾祐九年服除，改十年為天會元年",
+          "bibliographyId": "xin-wudaishi-1974"
+        }
+      ],
+      "auto": true
+    },
+    {
+      "id": "pr3-1150-tiande",
+      "y": 1149,
+      "expect": {
+        "includes": [
+          "皇统九年",
+          "天德元年"
+        ]
+      },
+      "derivation": "金史海陵纪：皇统九年十二月己未改皇统九年为天德元年，二号同属己巳年",
+      "sources": [
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷5",
+          "textBasis": "wikisource@8738104",
+          "quote": "己未，大赦。改皇統九年爲天德元年",
+          "bibliographyId": "jinshi-1975"
+        }
+      ],
+      "auto": true
+    },
+    {
+      "id": "pr3-1213-zhenyou",
+      "y": 1213,
+      "expect": {
+        "includes": [
+          "至宁元年",
+          "贞祐元年"
+        ]
+      },
+      "derivation": "金史宣宗纪：至宁元年九月壬子改元贞祐（PR3 补至宁九月上半月行）",
+      "sources": [
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷14",
+          "textBasis": "wikisource@2432741",
+          "quote": "壬子，改元貞祐，大赦",
+          "bibliographyId": "jinshi-1975"
+        }
+      ],
+      "auto": true
+    },
+    {
+      "id": "pr3-1457-tianshun",
+      "y": 1457,
+      "expect": {
+        "includes": [
+          "景泰八年",
+          "天顺元年"
+        ],
+        "primary": "天顺元年"
+      },
+      "derivation": "明史英宗后纪：景泰八年正月丙戌改元天顺",
+      "sources": [
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷12",
+          "textBasis": "wikisource@2594665",
+          "quote": "丙戌，詔赦天下，改景泰八年為天順元年",
+          "bibliographyId": "mingshi"
+        }
+      ],
+      "auto": true
+    },
+    {
+      "id": "pr3-220-yankang",
+      "y": 220,
+      "expect": {
+        "includes": [
+          "延康元年",
+          "黄初元年"
+        ]
+      },
+      "derivation": "后汉书献帝纪：建安二十五年三月改元延康；三国志文帝纪：辛未受禅（黄初）",
+      "sources": [
+        {
+          "work": "後漢書",
+          "wikisourceTitle": "後漢書/卷9",
+          "textBasis": "wikisource@2676946",
+          "quote": "三月，改元延康",
+          "bibliographyId": "houhanshu"
+        },
+        {
+          "work": "三國志",
+          "wikisourceTitle": "三國志/卷02",
+          "textBasis": "wikisource@7913642",
+          "quote": "辛未，魏王登壇受禪",
+          "bibliographyId": "sanguozhi"
+        }
+      ],
+      "auto": true
     }
   ]
 }

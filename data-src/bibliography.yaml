@@ -237,6 +237,17 @@
   verified: false
   verifyNote: '待核实：编者、出版者、出版年'
 
+- id: chen-yuan-shuorunbiao
+  title: 二十史朔闰表
+  author: 陈垣
+  publisher: 励耘书屋
+  year: null
+  edition: 励耘书屋本（Wikimedia Commons 扫描 SSID-12410173）
+  kind: secondary
+  group: 乙
+  verified: false
+  verifyNote: '待核实：励耘书屋本刊行年份（Commons 文件页未载出版项）；引用以扫描 PDF sha1 与页码为准'
+
 # —— 丙 · 公版原典（引文校验库，取维基文库文本） ——
 - id: jiu-wudaishi-1976
   title: 旧五代史
@@ -425,6 +436,97 @@
   group: 丙
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+
+- id: houhanshu
+  title: 后汉书
+  author: 范晔
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: sanguozhi
+  title: 三国志
+  author: 陈寿
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: chenshu
+  title: 陈书
+  author: 姚思廉
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: jiu-tangshu
+  title: 旧唐书
+  author: 刘昫等
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: xin-tangshu
+  title: 新唐书
+  author: 欧阳修、宋祁
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: yuanshi-wikisource
+  title: 元史
+  author: 宋濂等
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: mingshi
+  title: 明史
+  author: 张廷玉等
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: linshi-dazongtong-gaili-tongdian
+  title: 临时大总统改历改元通电（1912 年 1 月 2 日）
+  author: 孙文
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: official
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本（题注出自《国父全集》）的版次；引文以 textBasis 为准'
+- id: zhengxie-sige-jueyi-1949
+  title: 中国人民政治协商会议第一届全体会议四个决议案（1949 年 9 月 27 日）
+  author: 中国人民政治协商会议第一届全体会议
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: official
+  group: 丙
+  verified: false
+  verifyNote: '待核实：维基文库底本为《中央人民政府法令汇编（一九四九——一九五〇）》第 15 页扫描；引文以 textBasis 为准'
 
 # —— 丁 · 1912 年后（P2 阶段）国内权威来源 ——
 - id: mca-xzqh

@@ -1,7 +1,7 @@
 # 纪年月表连续性豁免表（lead 决定；SCAN 规则见 scripts/build/eras-continuity-allow.ts）。
 # DDBC 月表的每一处发现（start_from 与 first 矛盾、同一 DDBC 王朝内缺口/重叠）都必须：
 # 要么由 data-src/eras/overrides.yaml 的数据覆写修正，要么在本表 allow 中登记并注明中文原因，
-# 否则构建报 ERROR 失败。为此处机制，本表暂为空模板，真实条目由数据 PR 录入。
+# 否则构建报 ERROR 失败。本表条目由 M1 PR3 录入；来源对象格式同 overrides.yaml。
 # 格式：
 # allow:
 #   - id: kebab-case-id            # 唯一，^[a-z0-9]+(-[a-z0-9]+)*$
@@ -19,5 +19,721 @@
 #     sources: [ ... ]             # 可选
 # 未登记的发现会使 npm run data:build 失败（ERROR）；已在表中但扫描不到的条目视为已失效同样报错。
 version: 1
-allow: []
-unchecked: []
+allow:
+  - id: xiyan-386-rivals
+    category: rival-claimants
+    reason: 西燕 386 年慕容冲被杀后段随、慕容顗、慕容瑶、慕容忠相继或并立改元，DDBC 各记一行，月份重叠属实。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷106
+        textBasis: wikisource@2510497
+        quote: 立衝將段隨為燕王，改元昌平
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷106
+        textBasis: wikisource@2510497
+        quote: 立宜都王子顗為燕王，改元建明
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷106
+        textBasis: wikisource@2510497
+        quote: 恆立西燕主沖之子瑤為帝，改元建平
+    findings:
+      - kind: overlap
+        dynasty: 17
+        eraIds:
+          - 279
+          - 280
+        days: 29
+      - kind: overlap
+        dynasty: 17
+        eraIds:
+          - 281
+          - 282
+        days: 30
+      - kind: overlap
+        dynasty: 17
+        eraIds:
+          - 281
+          - 283
+        days: 30
+  - id: houyan-397-rivals
+    category: rival-claimants
+    reason: 后燕 397 年慕容宝出奔后，慕容详在中山称帝改元建始，赵王慕容麟改元延平，与慕容宝永康并行。延平改元一句本卷未见，暂只引建始。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷109
+        textBasis: wikisource@1497681
+        quote: 乃即皇帝位，改元建始
+    findings:
+      - kind: overlap
+        dynasty: 48
+        eraIds:
+          - 270
+          - 271
+        days: 43
+      - kind: overlap
+        dynasty: 48
+        eraIds:
+          - 270
+          - 272
+        days: 159
+  - id: liusong-453-taichu
+    category: rival-claimants
+    reason: 刘宋 453 年刘劭弑文帝改元太初，武陵王骏即位后仍称元嘉三十年，两号并行。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷127
+        textBasis: wikisource@803172
+        quote: 元兇克珍，可大赦，改元太初
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷127
+        textBasis: wikisource@803172
+        quote: 乙巳，王即皇帝位，大赦
+    findings:
+      - kind: overlap
+        dynasty: 57
+        eraIds:
+          - 112
+          - 678
+        days: 1
+      - kind: overlap
+        dynasty: 57
+        eraIds:
+          - 678
+          - 1269
+        days: 72
+  - id: nanqi-501-zhongxing
+    category: rival-claimants
+    reason: 南齐 501 年南康王（和帝）在江陵即位改元中兴，建康东昏侯仍行永元。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷144
+        textBasis: wikisource@803184
+        quote: 乙巳，南康王即皇帝位於江陵，改元，大赦
+    findings:
+      - kind: overlap
+        dynasty: 58
+        eraIds:
+          - 127
+          - 128
+        days: 262
+  - id: nanliang-552-wuling
+    category: rival-claimants
+    reason: 武陵王萧纪 552 年在蜀称帝改元天正，与元帝承圣并行。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷164
+        textBasis: wikisource@2310031
+        quote: 乙巳，即皇帝位，改元天正，立子圓照為皇太子
+    findings:
+      - kind: overlap
+        dynasty: 59
+        eraIds:
+          - 138
+          - 1278
+        days: 236
+  - id: beiwei-530-jianming
+    category: rival-claimants
+    reason: 北魏 530 年尔朱兆等推长广王晔改元建明，与孝庄帝永安并行。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷154
+        textBasis: wikisource@1120403
+        quote: 長廣王曄即皇帝位，大赦，改元建明
+    findings:
+      - kind: overlap
+        dynasty: 61
+        eraIds:
+          - 182
+          - 183
+        days: 53
+  - id: beiwei-531-zhongxing
+    category: rival-claimants
+    reason: 北魏 531 年高欢立安定王朗于信都改元中兴，与节闵帝普泰并行。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷155
+        textBasis: wikisource@1120641
+        quote: 朗即位於信都城西，改元中興
+    findings:
+      - kind: overlap
+        dynasty: 61
+        eraIds:
+          - 184
+          - 185
+        days: 219
+  - id: beiqi-577-dechang
+    category: rival-claimants
+    reason: 北齐 577 年后主改元隆化后出奔，安德王延宗在晋阳称帝改元德昌，两号并行。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷172
+        textBasis: wikisource@1502703
+        quote: 齊主復大赦，改元隆化
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷172
+        textBasis: wikisource@1502703
+        quote: 大赦，改元德昌
+    findings:
+      - kind: overlap
+        dynasty: 64
+        eraIds:
+          - 203
+          - 204
+        days: 4
+  - id: dongjin-402-daheng
+    category: rival-claimants
+    reason: 东晋 402 年桓玄入建康改元大亨，DDBC 同时保留元兴月行。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷112
+        textBasis: wikisource@617576
+        quote: 大赦，改元大亨
+    findings:
+      - kind: overlap
+        dynasty: 40
+        eraIds:
+          - 103
+          - 105
+        days: 296
+  - id: houliang-913-fengli
+    category: rival-claimants
+    reason: 后梁 913 年朱友珪（凤历）被杀，均王即位复称乾化三年；DDBC 两号月行重叠。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷268
+        textBasis: wikisource@2307909
+        quote: 乃即帝位於大梁，復稱乾化三年
+    findings:
+      - kind: overlap
+        dynasty: 69
+        eraIds:
+          - 407
+          - 408
+        days: 10
+  - id: min-943-yin
+    category: rival-claimants
+    reason: 闽 943 年王延政在建州称帝，国号殷，改元天德，与福州王曦永隆并行。殷单列政权见 PR3b。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷283
+        textBasis: wikisource@810796
+        quote: 閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德
+    findings:
+      - kind: overlap
+        dynasty: 79
+        eraIds:
+          - 451
+          - 452
+        days: 361
+  - id: wuyue-936-tianfu
+    category: rival-claimants
+    reason: 936 年后晋改长兴七年（后唐清泰三年）为天福元年，后唐清泰同时尚存；吴越奉中原正朔，DDBC 两号月行重叠。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷280
+        textBasis: wikisource@1769088
+        quote: 己亥，制改長興七年為天福元年
+    findings:
+      - kind: overlap
+        dynasty: 76
+        eraIds:
+          - 752
+          - 753
+        days: 43
+  - id: jin-1161-dading
+    category: rival-claimants
+    reason: 金 1161 年世宗在辽阳即位改元大定，海陵王正隆仍在行用。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷5
+        textBasis: wikisource@8738104
+        quote: 東京留守曹國公烏祿即位于遼陽，改元大定
+      - id: jinshi-1975
+        locator: 金史·卷6
+        textBasis: wikisource@2432736
+        quote: 丁未，大赦，改元大定
+    findings:
+      - kind: overlap
+        dynasty: 88
+        eraIds:
+          - 553
+          - 554
+        days: 49
+  - id: yuan-1328-tianshun
+    category: rival-claimants
+    reason: 元 1328 年上都倒剌沙立天顺帝改元天顺，大都文宗即位改元天历，两都并立。
+    sources:
+      - id: yuanshi-wikisource
+        locator: 元史·卷030
+        textBasis: wikisource@1814184
+        quote: 九月，倒剌沙立皇太子為皇帝，改元天順
+      - id: yuanshi-wikisource
+        locator: 元史·卷032
+        textBasis: wikisource@1814429
+        quote: 其以致和元年為天曆元年
+    findings:
+      - kind: overlap
+        dynasty: 89
+        eraIds:
+          - 625
+          - 627
+        days: 29
+  - id: qianliang-jianxing
+    category: nominal-suzerain-era
+    reason: 前凉对外奉晋建兴、升平年号，DDBC 另录其自用年号，二者月行重叠属实。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷090
+        textBasis: wikisource@803144
+        quote: 寔不用江東年號，猶稱建興
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷101
+        textBasis: wikisource@2024978
+        quote: 始改建興四十九年，奉升平年號
+    findings:
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 233
+          - 778
+        days: 1270
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 234
+          - 779
+        days: 1417
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 235
+          - 779
+        days: 13
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 235
+          - 780
+        days: 8020
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 236
+          - 780
+        days: 22
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 236
+          - 781
+        days: 2741
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 236
+          - 782
+        days: 42
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 239
+          - 783
+        days: 591
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 240
+          - 783
+        days: 29
+      - kind: overlap
+        dynasty: 44
+        eraIds:
+          - 240
+          - 784
+        days: 4752
+  - id: ddbc-duplicate-rows
+    category: ddbc-duplicate-rows
+    reason: DDBC 同一年号月行重复录入（西燕中兴、南汉白龙、闽天德、后蜀明德），不影响换算结果。
+    findings:
+      - kind: overlap
+        dynasty: 17
+        eraIds:
+          - 284
+          - 284
+        days: 88
+      - kind: overlap
+        dynasty: 78
+        eraIds:
+          - 436
+          - 436
+        days: 827
+      - kind: overlap
+        dynasty: 79
+        eraIds:
+          - 452
+          - 452
+        days: 945
+      - kind: overlap
+        dynasty: 81
+        eraIds:
+          - 453
+          - 453
+        days: 89
+  - id: beizhou-557-split
+    category: same-era-split-by-ruler
+    reason: 北周孝闵帝被废、明帝即位，同为无年号纪年，DDBC 分两行留一日空隙。
+    findings:
+      - kind: gap
+        dynasty: 65
+        afterMonthId: 86276
+        beforeMonthId: 18009
+        days: 1
+  - id: yuan-1332-zhishun
+    category: same-era-split-by-ruler
+    reason: 元文宗崩至宁宗即位、宁宗崩至顺帝即位期间仍行至顺年号，DDBC 只有 P 行，正式月行按君主拆开。
+    findings:
+      - kind: gap
+        dynasty: 89
+        afterMonthId: 52022
+        beforeMonthId: 52026
+        days: 50
+      - kind: gap
+        dynasty: 89
+        afterMonthId: 52027
+        beforeMonthId: 52037
+        days: 216
+  - id: jin-1189-dading
+    category: same-era-split-by-ruler
+    reason: 金世宗大定二十九年正月崩，章宗续用大定至年末；本 PR 以 add-era 补章宗大定二十九年，月行仍归世宗行。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷9
+        textBasis: wikisource@2432723
+        quote: 大定二十九年正月
+    findings:
+      - kind: gap
+        dynasty: 88
+        afterMonthId: 52909
+        beforeMonthId: 32683
+        days: 383
+  - id: jin-1208-taihe
+    category: same-era-split-by-ruler
+    reason: 金章宗泰和八年十一月崩，卫绍王续用泰和至大安改元；本 PR 以 add-era 补卫绍王泰和，月行仍归章宗行。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷13
+        textBasis: wikisource@2432650
+        quote: 大安元年
+    findings:
+      - kind: gap
+        dynasty: 88
+        afterMonthId: 33649
+        beforeMonthId: 33662
+        days: 66
+  - id: xihan-xin-9-23
+    category: no-own-era
+    reason: 王莽代汉建新，西汉年号中断，至更始帝方复汉号；新朝另列 DDBC 王朝 32。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷036
+        textBasis: wikisource@2592050
+        quote: 定有天下之號曰新
+    findings:
+      - kind: gap
+        dynasty: 31
+        afterMonthId: 85975
+        beforeMonthId: 3026
+        days: 5168
+  - id: qianliang-376-386
+    category: no-own-era
+    reason: 前凉 376 年降前秦而亡，至 386 年张大豫起兵改元凤凰之前无年号。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷104
+        textBasis: wikisource@1332670
+        quote: 天錫素車白馬，面縛輿櫬，降於軍門
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷106
+        textBasis: wikisource@2510497
+        quote: 改元鳳凰
+    findings:
+      - kind: gap
+        dynasty: 44
+        afterMonthId: 11520
+        beforeMonthId: 50412
+        days: 3455
+  - id: xiqin-400-409
+    category: no-own-era
+    reason: 西秦乞伏乾归 400 年降后秦，至 409 年复称秦王改元更始，其间无年号。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷111
+        textBasis: wikisource@1753376
+        quote: 乾歸南奔枹罕，遂降於秦
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷115
+        textBasis: wikisource@803164
+        quote: 乞伏乾歸復即秦王位，大赦，改元更始
+    findings:
+      - kind: gap
+        dynasty: 49
+        afterMonthId: 48874
+        beforeMonthId: 48424
+        days: 3248
+  - id: nanliang-404-408
+    category: no-own-era
+    reason: 南凉秃发傉檀 404 年畏后秦而去年号，至 408 年复改元嘉平。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷113
+        textBasis: wikisource@1472394
+        quote: 南涼王辱檀畏秦之強，乃去年號
+    findings:
+      - kind: gap
+        dynasty: 51
+        afterMonthId: 12951
+        beforeMonthId: 13208
+        days: 1713
+  - id: beiliang-439-443
+    category: no-own-era
+    reason: 北凉 439 年亡于北魏，沮渠无讳西奔，至 443 年于高昌改元承平前无年号。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷123
+        textBasis: wikisource@617587
+        quote: 無諱、宜得收遺民奔晉昌
+    findings:
+      - kind: gap
+        dynasty: 54
+        afterMonthId: 14811
+        beforeMonthId: 47799
+        days: 1210
+  - id: tang-zhou-690-705
+    category: no-own-era
+    reason: 武则天 690 年以唐为周，唐年号中断，705 年复国号唐；周年号另列 DDBC 王朝。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷204
+        textBasis: wikisource@1553956
+        quote: 赦天下，以唐為周，改元
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷208
+        textBasis: wikisource@1502908
+        quote: 甲寅，復國號曰唐
+    findings:
+      - kind: gap
+        dynasty: 67
+        afterMonthId: 20277
+        beforeMonthId: 20454
+        days: 5242
+  - id: beiliao-1123
+    category: no-own-era
+    reason: 北辽德妃德兴年号止于 1123 年二月，梁王雅里五月即位改元神历，其间无年号。
+    sources:
+      - id: liaoshi-1974
+        locator: 辽史·卷30
+        textBasis: wikisource@8737798
+        quote: 改建福為德興元年
+      - id: liaoshi-1974
+        locator: 辽史·卷30
+        textBasis: wikisource@8737798
+        quote: 雅里遂即位，改元神曆
+    findings:
+      - kind: gap
+        dynasty: 11
+        afterMonthId: 52782
+        beforeMonthId: 52783
+        days: 93
+  - id: open-han-nanbei
+    category: ddbc-omission-open
+    reason: DDBC 月表在改元、易主处缺行或重行，原因（录入遗漏、跨年号月首尾、史料歧异）尚未逐条核实，见 OPEN_ISSUES。
+    openIssue: 纪年：DDBC 秦汉至南北朝月表缺口与重叠待核
+    findings:
+      - kind: gap
+        dynasty: 14
+        afterMonthId: 8178
+        beforeMonthId: 8183
+        days: 30
+      - kind: gap
+        dynasty: 17
+        afterMonthId: 50493
+        beforeMonthId: 50500
+        days: 177
+      - kind: gap
+        dynasty: 17
+        afterMonthId: 50521
+        beforeMonthId: 50525
+        days: 89
+      - kind: gap
+        dynasty: 32
+        afterMonthId: 2977
+        beforeMonthId: 2979
+        days: 26
+      - kind: gap
+        dynasty: 39
+        afterMonthId: 86043
+        beforeMonthId: 8110
+        days: 84
+      - kind: gap
+        dynasty: 42
+        afterMonthId: 7792
+        beforeMonthId: 7795
+        days: 29
+      - kind: gap
+        dynasty: 42
+        afterMonthId: 8025
+        beforeMonthId: 8030
+        days: 29
+      - kind: gap
+        dynasty: 42
+        afterMonthId: 9377
+        beforeMonthId: 9386
+        days: 29
+      - kind: gap
+        dynasty: 44
+        afterMonthId: 49541
+        beforeMonthId: 49543
+        days: 1
+      - kind: gap
+        dynasty: 44
+        afterMonthId: 49638
+        beforeMonthId: 49643
+        days: 118
+      - kind: gap
+        dynasty: 45
+        afterMonthId: 49288
+        beforeMonthId: 49290
+        days: 14
+      - kind: gap
+        dynasty: 48
+        afterMonthId: 49187
+        beforeMonthId: 49059
+        days: 85
+      - kind: gap
+        dynasty: 48
+        afterMonthId: 49095
+        beforeMonthId: 49098
+        days: 33
+      - kind: gap
+        dynasty: 49
+        afterMonthId: 48460
+        beforeMonthId: 48463
+        days: 59
+      - kind: gap
+        dynasty: 58
+        afterMonthId: 86107
+        beforeMonthId: 16171
+        days: 4
+      - kind: gap
+        dynasty: 59
+        afterMonthId: 86308
+        beforeMonthId: 17784
+        days: 3
+      - kind: gap
+        dynasty: 59
+        afterMonthId: 17793
+        beforeMonthId: 17808
+        days: 136
+      - kind: gap
+        dynasty: 59
+        afterMonthId: 17811
+        beforeMonthId: 86179
+        days: 10
+      - kind: gap
+        dynasty: 59
+        afterMonthId: 17907
+        beforeMonthId: 17922
+        days: 143
+      - kind: overlap
+        dynasty: 42
+        eraIds:
+          - 217
+          - 218
+        days: 29
+      - kind: overlap
+        dynasty: 50
+        eraIds:
+          - 292
+          - 293
+        days: 29
+      - kind: overlap
+        dynasty: 50
+        eraIds:
+          - 293
+          - 295
+        days: 29
+      - kind: overlap
+        dynasty: 51
+        eraIds:
+          - 298
+          - 299
+        days: 30
+      - kind: overlap
+        dynasty: 54
+        eraIds:
+          - 306
+          - 307
+        days: 30
+      - kind: overlap
+        dynasty: 55
+        eraIds:
+          - 319
+          - 320
+        days: 30
+      - kind: overlap
+        dynasty: 59
+        eraIds:
+          - 140
+          - 1277
+        days: 21
+  - id: open-yuan-nanming-xixia
+    category: ddbc-omission-open
+    reason: DDBC 月表在改元处缺行，原因尚未逐条核实，见 OPEN_ISSUES。
+    openIssue: 纪年：DDBC 元、南明、西夏月表缺口待核
+    findings:
+      - kind: gap
+        dynasty: 13
+        afterMonthId: 40430
+        beforeMonthId: 40433
+        days: 29
+      - kind: gap
+        dynasty: 89
+        afterMonthId: 36596
+        beforeMonthId: 51957
+        days: 55
+      - kind: gap
+        dynasty: 90
+        afterMonthId: 26301
+        beforeMonthId: 26306
+        days: 29
+      - kind: gap
+        dynasty: 90
+        afterMonthId: 28036
+        beforeMonthId: 28041
+        days: 30
+      - kind: gap
+        dynasty: 90
+        afterMonthId: 33473
+        beforeMonthId: 33481
+        days: 29
+      - kind: gap
+        dynasty: 90
+        afterMonthId: 33811
+        beforeMonthId: 33820
+        days: 30
+unchecked:
+  - monthId: 2979
+    conclusion: start_from 27 推得地皇元年正月朔为 20-01-14，恰为前行天凤六年十二月末日（20-01-13）次日，自洽；正月前 26 日只有 P 行，缺口另见 allow。
+  - monthId: 21161
+    conclusion: 宝应元年四月即建巳月，朔庚戌（762-04-29，前行肃宗元年建巳月行同此朔）；start_from 15 推得朔 762-04-29，与原文一致。
+    sources:
+      - id: jiu-tangshu
+        locator: 旧唐书·卷10
+        textBasis: wikisource@2317162
+        quote: 建巳月庚戌朔
+  - monthId: 51957
+    conclusion: start_from 27 推得致和元年二月朔 1328-03-12，与前行泰定四年十二月朔 1328-01-13 相隔 59 日两月，自洽；正月、二月前段只有 P 行，缺口另见 allow。
+  - monthId: 52026
+    conclusion: start_from 4 推得至顺三年十月朔 1332-10-20，与前行八月朔 1332-08-22 相隔 59 日两月，自洽；其间只有 P 行，缺口另见 allow。
+  - monthId: 85904
+    conclusion: start_from 22 推得朔 1908-10-25，与前行光绪三十四年十月朔（1908-10-25）一致，实为十月二十二日起之行；DDBC 把此行月份记为十二月，属录入错误，patch-month 现不能改月份，记入 OPEN_ISSUES 待 PR3b。
