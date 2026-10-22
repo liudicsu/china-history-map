@@ -27,3 +27,9 @@ public/data-private/
 !.vscode/extensions.json
 *.log
 npm-debug.log*
+
+# built data artifacts
+public/data/**/*.pmtiles
+*.mbtiles
+public/data/core/dem*
+reports/
