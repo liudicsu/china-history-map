@@ -52,6 +52,10 @@ export function yearRuns(years: number[]): [number, number][] {
   return runs;
 }
 
+export function territoryStrictForBuild(env: NodeJS.ProcessEnv): boolean {
+  return env.BUILD_KIND === 'release' || env.BUILD_KIND === 'preview';
+}
+
 export function territoryCoverageLevel(
   pieceCount: number,
   missingCount: number,
@@ -99,7 +103,11 @@ export function geometryKey(piece: PieceRecord): string | undefined {
 export function checkTerritory(
   input: TerritoryInput,
   range: readonly [number, number] = MVP_RANGE,
-  options: { strictCoverage?: boolean } = {},
+  options: {
+    strictCoverage?: boolean;
+    requireNonEmptyLayer?: boolean;
+    buildKind?: string;
+  } = {},
 ): Issue[] {
   const [lo, hi] = range;
   const span = Math.max(hi - lo, 0);
@@ -235,6 +243,7 @@ export function checkTerritory(
   }
 
   const strict = options.strictCoverage === true;
+  const requireNonEmptyLayer = options.requireNonEmptyLayer ?? strict;
   const level = territoryCoverageLevel(input.pieces.length, input.missing.length, strict);
   let uncoveredRegimes = 0;
   for (const [id, life] of lives) {
@@ -259,13 +268,16 @@ export function checkTerritory(
       });
     }
   }
-  if (strict && input.pieces.length === 0 && input.missing.length === 0) {
+  if (requireNonEmptyLayer && input.pieces.length === 0 && input.missing.length === 0) {
+    // release/preview 构建在政权表非空时必须阻断空疆域层；政权表为空时仍可构建。
+    const message = options.buildKind
+      ? `BUILD_KIND=${options.buildKind} 构建要求疆域层非空：已有 ${input.regimes.length} 个政权，但没有任何疆域 piece 或 missing 标记（907–1279 覆盖检查在 release/preview 构建中为 ERROR）`
+      : '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1279 覆盖检查以 ERROR 模式通过';
     issues.push({
       level: 'error',
       file: MISSING_FILE,
       path: '$',
-      message:
-        '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1279 覆盖检查以 ERROR 模式通过',
+      message,
     });
   }
   if (level === 'warn' && uncoveredRegimes > 0) {
@@ -324,8 +336,9 @@ export function checkTerritory(
 
 export function validateTerritory(
   rootDir: string = ROOT_DIR,
-  options: { strictCoverage?: boolean } = {},
+  options: { strictCoverage?: boolean; env?: NodeJS.ProcessEnv } = {},
 ): Issue[] {
+  const buildStrict = options.env ? territoryStrictForBuild(options.env) : false;
   const regimes = loadRegimes(rootDir);
   const pieces = loadTerritoryPieces(rootDir);
   const missing = loadMissingMarks(rootDir);
@@ -340,13 +353,18 @@ export function validateTerritory(
         missing: missing.items,
       },
       undefined,
-      options,
+      {
+        strictCoverage: options.strictCoverage === true || buildStrict,
+        requireNonEmptyLayer:
+          options.strictCoverage === true || (buildStrict && regimes.items.length > 0),
+        buildKind: buildStrict && options.env ? options.env.BUILD_KIND : undefined,
+      },
     ),
   ];
 }
 
 export function main(): void {
-  reportIssues('territory', validateTerritory());
+  reportIssues('territory', validateTerritory(ROOT_DIR, { env: process.env }));
 }
 
 if (isMain(import.meta.url)) main();
