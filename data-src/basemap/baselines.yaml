@@ -1,8 +1,10 @@
 # 领海基点表（B3）。只转录政府领海基线声明原文中的基点坐标，逐点与原文核对；不得凭记忆补录。
 # 坐标原文为“度°分.分的十分位′”（WGS-84 未在声明中注明，原文无基准说明）；lat/lon 为由原文换算的十进制度，保留 6 位小数，仅供绘图。
 # 每条声明记录原文 URL、抓取日期与抓取时页面原始 HTML 的 sha256（页面模板会变，sha256 只证明抓取时内容，不是内容指纹）。
-# 生成方式：抓取原文页面，按行解析，再与联合国 DOALOS 交存文本逐点比对（1996 年声明 77 点全部一致）。
-# 本文件不收录：2024-11-10 黄岩岛声明（所有者指示本 PR 只录 1996、2012 两份声明，见 declarations 中的 pending 记录）；
+# snapshot：抓取时的原始 HTML 原样入库（data-src/basemap/declarations/，-text 防止换行转换），sha256 与上面一致；
+#   门禁（scripts/validate/baselines.ts）离线比对：快照 sha256 = 记录值，快照中按原文顺序抽出的度分序列 = 本表各组度分（闭合组多一个回到首点的末行）。
+# crossCheck：联合国 DOALOS 交存文本（URL + 原件 sha256），text 为其文字（1996 年为 PDF 文字层，2012、2024 年为扫描件的人工目视转录），门禁同样逐点比对。
+# 联网复核（不在 npm run check 中）：npm run baselines:verify 重新抓取原文与交存件并比对 sha256。
 # 永兴岛、曾母暗沙（均非声明基点）列在 features 中，verified: false，M1 只断言要素存在、不断言位置。
 
 declarations:
@@ -12,9 +14,12 @@ declarations:
     url: https://www.mfa.gov.cn/ziliao_674904/tytj_674911/tyfg_674913/200904/t20090409_9866755.shtml
     retrieved: 2026-10-22
     sha256: d690248fef3efcd881fd13ca81f4eff7f688e82035203d90fc7984e9ae7260a8
+    snapshot: data-src/basemap/declarations/prc-1996-baselines.html
     crossCheck:
       url: https://www.un.org/Depts/los/LEGISLATIONANDTREATIES/PDFFILES/CHN_1996_Declaration.pdf
       sha256: ed314b8586b8f5d4d6a62901d4c542ce9ef88aacc6d38a9211ab86a6536f545c
+      text: data-src/basemap/declarations/prc-1996-baselines.un.txt
+      method: "pdftotext -layout 提取文字层"
       result: 77/77 点度分一致
     groups:
       - id: mainland
@@ -656,6 +661,14 @@ declarations:
     url: https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhsmgb/201209/t20120910_320427.shtml
     retrieved: 2026-10-22
     sha256: 72f24d85b3c7f2bbad03e92f48acc91da86939ca6e26650905e52be8534f7663
+    snapshot: data-src/basemap/declarations/prc-2012-diaoyu-baselines.html
+    crossCheck:
+      url: https://www.un.org/depts/los/LEGISLATIONANDTREATIES/PDFFILES/DEPOSIT/chn_mzn89_2012_c.pdf
+      sha256: e0425793e60804ba10f414577b4fd768e60ff70bc324d0702dbbb651da88d330
+      deposit: "M.Z.N.89.2012.LOS（2012-09-21）"
+      text: data-src/basemap/declarations/prc-2012-diaoyu-baselines.un.txt
+      method: "交存件为扫描 PDF（无文字层），text 为人工目视转录"
+      result: 17/17 点度分一致
     groups:
       - id: diaoyu
         name: "钓鱼岛、黄尾屿、南小岛、北小岛、南屿、北屿、飞屿"
@@ -794,9 +807,126 @@ declarations:
     url: https://www.mfa.gov.cn/ziliao_674904/1179_674909/202411/t20241110_11524120.shtml
     retrieved: 2026-10-22
     sha256: 60b3512aab8da6abd8fa7458d55a480b596951b72f3f2689827d8b288bbf0857
-    status: pending
-    pendingNote: "原文已取得（15 个基点，末点回到黄岩岛1）；所有者本轮指示只录 1996、2012 两份声明，坐标待所有者确认后再转录"
-    groups: []
+    snapshot: data-src/basemap/declarations/prc-2024-huangyan-baselines.html
+    crossCheck:
+      url: https://www.un.org/depts/los/LEGISLATIONANDTREATIES/PDFFILES/DEPOSIT/ChnMzn165StatementCH.pdf
+      sha256: 766554d74f0210512c470a16934cca373f5fc56dc50d4144cb271d3adfc0bcdf
+      deposit: "M.Z.N.165.2024.LOS（2024-12-04）"
+      text: data-src/basemap/declarations/prc-2024-huangyan-baselines.un.txt
+      method: "交存件为扫描 PDF（无文字层），text 为人工目视转录"
+      result: 15/15 点度分一致
+    groups:
+      - id: huangyan
+        name: "黄岩岛"
+        pointCount: 15
+        closed: true
+        notes: "原文第 16 行回到 1. 黄岩岛1，闭合"
+        points:
+          - seq: 1
+            name: "黄岩岛1"
+            latDM: "北纬15°08.1′"
+            lonDM: "东经117°50.9′"
+            lat: 15.135
+            lon: 117.848333
+            raw: "1. 黄岩岛1 北纬15°08.1´ 东经117°50.9´"
+          - seq: 2
+            name: "黄岩岛2"
+            latDM: "北纬15°07.4′"
+            lonDM: "东经117°50.8′"
+            lat: 15.123333
+            lon: 117.846667
+            raw: "2. 黄岩岛2 北纬15°07.4´ 东经117°50.8´"
+          - seq: 3
+            name: "黄岩岛3"
+            latDM: "北纬15°07.0′"
+            lonDM: "东经117°50.6′"
+            lat: 15.116667
+            lon: 117.843333
+            raw: "3. 黄岩岛3 北纬15°07.0´ 东经117°50.6´"
+          - seq: 4
+            name: "黄岩岛4"
+            latDM: "北纬15°06.6′"
+            lonDM: "东经117°50.2′"
+            lat: 15.11
+            lon: 117.836667
+            raw: "4. 黄岩岛4 北纬15°06.6´ 东经117°50.2´"
+          - seq: 5
+            name: "黄岩岛5"
+            latDM: "北纬15°06.1′"
+            lonDM: "东经117°49.5′"
+            lat: 15.101667
+            lon: 117.825
+            raw: "5. 黄岩岛5 北纬15°06.1´ 东经117°49.5´"
+          - seq: 6
+            name: "黄岩岛6"
+            latDM: "北纬15°06.3′"
+            lonDM: "东经117°44.2′"
+            lat: 15.105
+            lon: 117.736667
+            raw: "6. 黄岩岛6 北纬15°06.3´ 东经117°44.2´"
+          - seq: 7
+            name: "黄岩岛7"
+            latDM: "北纬15°07.3′"
+            lonDM: "东经117°43.1′"
+            lat: 15.121667
+            lon: 117.718333
+            raw: "7. 黄岩岛7 北纬15°07.3´ 东经117°43.1´"
+          - seq: 8
+            name: "黄岩岛8"
+            latDM: "北纬15°12.7′"
+            lonDM: "东经117°42.6′"
+            lat: 15.211667
+            lon: 117.71
+            raw: "8. 黄岩岛8 北纬15°12.7´ 东经117°42.6´"
+          - seq: 9
+            name: "黄岩岛9"
+            latDM: "北纬15°13.1′"
+            lonDM: "东经117°42.8′"
+            lat: 15.218333
+            lon: 117.713333
+            raw: "9. 黄岩岛9 北纬15°13.1´ 东经117°42.8´"
+          - seq: 10
+            name: "黄岩岛10"
+            latDM: "北纬15°13.4′"
+            lonDM: "东经117°43.3′"
+            lat: 15.223333
+            lon: 117.721667
+            raw: "10. 黄岩岛10 北纬15°13.4´ 东经117°43.3´"
+          - seq: 11
+            name: "黄岩岛11"
+            latDM: "北纬15°13.5′"
+            lonDM: "东经117°43.9′"
+            lat: 15.225
+            lon: 117.731667
+            raw: "11. 黄岩岛11 北纬15°13.5´ 东经117°43.9´"
+          - seq: 12
+            name: "黄岩岛12"
+            latDM: "北纬15°13.5′"
+            lonDM: "东经117°44.4′"
+            lat: 15.225
+            lon: 117.74
+            raw: "12. 黄岩岛12 北纬15°13.5´ 东经117°44.4´"
+          - seq: 13
+            name: "黄岩岛13"
+            latDM: "北纬15°09.6′"
+            lonDM: "东经117°49.7′"
+            lat: 15.16
+            lon: 117.828333
+            raw: "13. 黄岩岛13 北纬15°09.6´ 东经117°49.7´"
+          - seq: 14
+            name: "黄岩岛14"
+            latDM: "北纬15°09.0′"
+            lonDM: "东经117°50.4′"
+            lat: 15.15
+            lon: 117.84
+            raw: "14. 黄岩岛14 北纬15°09.0´ 东经117°50.4´"
+          - seq: 15
+            name: "黄岩岛15"
+            latDM: "北纬15°08.5′"
+            lonDM: "东经117°50.8′"
+            lat: 15.141667
+            lon: 117.846667
+            raw: "15. 黄岩岛15 北纬15°08.5´ 东经117°50.8´"
 
 features:
   - id: yongxing-dao
