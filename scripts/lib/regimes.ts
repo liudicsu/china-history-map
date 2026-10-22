@@ -147,9 +147,19 @@ export function loadTerritoryPieces(rootDir: string = ROOT_DIR): LoadResult<Piec
     const file = displayPath(filePath, rootDir);
     const located: Located<PieceRecord>[] = [];
 
-    if (extension === '.geojson' && isRecord(result.data) && Array.isArray(result.data.features)) {
-      result.data.features.forEach((feature, index) => {
-        if (!isRecord(feature) || !isRecord(feature.properties)) return;
+    const data = result.data;
+
+    if (isRecord(data) && data.type === 'FeatureCollection' && Array.isArray(data.features)) {
+      data.features.forEach((feature, index) => {
+        if (!isRecord(feature) || !isRecord(feature.properties)) {
+          issues.push({
+            level: 'error',
+            file,
+            path: `$.features[${index}]`,
+            message: 'feature 缺少 properties',
+          });
+          return;
+        }
         const props = feature.properties;
         if (props.type !== 'territory-piece') return;
         located.push({
@@ -157,6 +167,13 @@ export function loadTerritoryPieces(rootDir: string = ROOT_DIR): LoadResult<Piec
           file,
           path: `$.features[${index}].properties`,
         });
+      });
+    } else if (extension === '.geojson') {
+      issues.push({
+        level: 'error',
+        file,
+        path: '$',
+        message: `${file} 不是 GeoJSON FeatureCollection`,
       });
     } else {
       for (const found of findContentEntities(result.data, file)) {

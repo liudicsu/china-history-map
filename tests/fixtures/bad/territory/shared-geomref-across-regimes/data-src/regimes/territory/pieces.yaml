@@ -1,0 +1,32 @@
+- id: piece:fixture-aa
+  type: territory-piece
+  regimeId: regime:fixture-alpha
+  vf: 907
+  vt: 960
+  confidence: low
+  method: hand-drawn
+  source: hand-drawn
+  sources:
+    - id: fixture-source
+      license: CC0-1.0
+      tracedFrom: naturalearth
+  aiGenerated: true
+  geomRef:
+    pkg: core
+    fid: 1
+- id: piece:fixture-bb
+  type: territory-piece
+  regimeId: regime:fixture-beta
+  vf: 950
+  vt: 960
+  confidence: low
+  method: hand-drawn
+  source: hand-drawn
+  sources:
+    - id: fixture-source
+      license: CC0-1.0
+      tracedFrom: naturalearth
+  aiGenerated: true
+  geomRef:
+    pkg: core
+    fid: 1

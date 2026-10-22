@@ -1,0 +1,20 @@
+- id: regime:fixture-alpha
+  type: regime
+  name: 夹具甲
+  start: 1127
+  end: 1127
+  beginEvent: 夹具起兵（虚构）
+  endEvent: 夹具灭亡（虚构）
+  capitals: []
+  labels:
+    polity: dynasty
+    economy: agrarian
+    region: zhongyuan
+  colorKey: alpha
+  confidence: low
+  sources:
+    - id: fixture-source
+      license: CC0-1.0
+      locator: 夹具
+  aiGenerated: true
+  subYear: true

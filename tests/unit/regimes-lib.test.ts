@@ -154,6 +154,86 @@ describe('@m1 regimes lib', () => {
     expect(result.items[1].path).toBe('$[0]');
   });
 
+  it('@m1 treats a .json FeatureCollection as GeoJSON and keeps geometry', () => {
+    const root = tempRoot();
+    const geometry = {
+      type: 'Point',
+      coordinates: [0, 0],
+    };
+    writeFixture(
+      root,
+      join(TERRITORY_DIR, 'pieces.json'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {
+              id: 'piece:fixture-json',
+              type: 'territory-piece',
+              regimeId: 'regime:fixture-alpha',
+            },
+            geometry,
+          },
+        ],
+      }),
+    );
+
+    const result = loadTerritoryPieces(root);
+
+    expect(result.issues).toEqual([]);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].value.props.id).toBe('piece:fixture-json');
+    expect(result.items[0].value.geometry).toEqual(geometry);
+    expect(result.items[0].file).toBe('data-src/regimes/territory/pieces.json');
+    expect(result.items[0].path).toBe('$.features[0].properties');
+  });
+
+  it('@m1 rejects a .geojson that is not a FeatureCollection', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      join(TERRITORY_DIR, 'bad.geojson'),
+      JSON.stringify({ type: 'Feature', properties: {} }),
+    );
+
+    const result = loadTerritoryPieces(root);
+
+    expect(result.items).toEqual([]);
+    expect(result.issues).toEqual([
+      {
+        level: 'error',
+        file: 'data-src/regimes/territory/bad.geojson',
+        path: '$',
+        message: 'data-src/regimes/territory/bad.geojson 不是 GeoJSON FeatureCollection',
+      },
+    ]);
+  });
+
+  it('@m1 reports a feature without properties', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      join(TERRITORY_DIR, 'noprops.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] } }],
+      }),
+    );
+
+    const result = loadTerritoryPieces(root);
+
+    expect(result.items).toEqual([]);
+    expect(result.issues).toEqual([
+      {
+        level: 'error',
+        file: 'data-src/regimes/territory/noprops.geojson',
+        path: '$.features[0]',
+        message: 'feature 缺少 properties',
+      },
+    ]);
+  });
+
   it('@m1 reports duplicate regime ids and keeps both items', () => {
     const root = tempRoot();
     writeFixture(
