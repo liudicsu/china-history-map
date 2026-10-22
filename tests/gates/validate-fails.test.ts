@@ -42,9 +42,12 @@ function writeEntity(root: string, entity: Record<string, unknown>): void {
 }
 
 function runValidate(root: string) {
+  // pages.yml runs check with BUILD_KIND=release/preview; these fixtures test the dev-build gates.
+  const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: root };
+  delete env.BUILD_KIND;
   return spawnSync(process.execPath, [tsxCli, validateScript], {
     cwd: repo,
-    env: { ...process.env, VALIDATE_ROOT: root },
+    env,
     encoding: 'utf8',
     maxBuffer: 32 * 1024 * 1024,
   });
