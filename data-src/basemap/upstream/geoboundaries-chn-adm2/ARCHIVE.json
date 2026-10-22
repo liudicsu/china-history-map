@@ -1,0 +1,64 @@
+{
+  "dataset": "geoboundaries-chn-adm2",
+  "purpose": "DATA §13 L10 上游权属证据存档：geoBoundaries API 元数据、发布包内 metaData 与 CITATION、licenseSource/licenseDetail 博客快照。按字节存档，不得格式化或改写。",
+  "repository": "https://github.com/wmgeolab/geoBoundaries",
+  "commit": "9469f09592ced973a3448cf66b6100b741b64c0d",
+  "commitDate": "2023-12-13T04:03:07Z",
+  "release": "gbOpen CHN ADM2（boundaryID CHN-ADM2-17275852）",
+  "files": [
+    {
+      "file": "geoBoundaries-CHN-ADM2-metaData.json",
+      "kind": "lfs-pinned",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/CHN/ADM2/geoBoundaries-CHN-ADM2-metaData.json",
+      "sha256": "7f609da61c856d022a9bf83b35fb271d78ebb5855ad2c1cdff337e51acdec58a",
+      "bytes": 1101,
+      "retrievedAt": "2026-10-22T14:53:00Z",
+      "note": "Git LFS 对象，oid 即 sha256；与 9469f09 提交中的 LFS 指针一致"
+    },
+    {
+      "file": "geoBoundaries-CHN-ADM2-metaData.txt",
+      "kind": "lfs-pinned",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/CHN/ADM2/geoBoundaries-CHN-ADM2-metaData.txt",
+      "sha256": "993958d6d7bb2f1c57a0a156d295c5f4363cf9f374383626102812fedee4f29f",
+      "bytes": 1267,
+      "retrievedAt": "2026-10-22T14:53:00Z",
+      "note": "Git LFS 对象，oid 即 sha256；与 9469f09 提交中的 LFS 指针一致"
+    },
+    {
+      "file": "CITATION-AND-USE-geoBoundaries.txt",
+      "kind": "lfs-pinned",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/CHN/ADM2/CITATION-AND-USE-geoBoundaries.txt",
+      "sha256": "f6ea7572bea6036c4cdcacf8c0ca7bf09098d4e600d19546d7432533e9a290d5",
+      "bytes": 4316,
+      "retrievedAt": "2026-10-22T14:53:00Z",
+      "note": "Git LFS 对象，oid 即 sha256；与 9469f09 提交中的 LFS 指针一致"
+    },
+    {
+      "file": "api-gbOpen-CHN-ADM2.json",
+      "kind": "api-snapshot",
+      "url": "https://www.geoboundaries.org/api/current/gbOpen/CHN/ADM2/",
+      "sha256": "55d7a710b5b27b40fa9d57cdae3855f6fda1aaab38c6d5adf6f88148f24589b3",
+      "bytes": 1975,
+      "retrievedAt": "2026-10-22T14:55:06Z",
+      "note": "HTTP Last-Modified: Sat, 24 Feb 2024 10:31:00 GMT；gjDownloadURL 指向 9469f09"
+    },
+    {
+      "file": "blog-2014-01-18-china-prefecture-shapefile.html",
+      "kind": "web-snapshot",
+      "url": "https://revolutionarygis.wordpress.com/2014/01/18/china-prefecture-shapefile-and-china-province-shapefile/",
+      "sha256": "2b0e1e5a333863dd3aae631ae871037f4c63f15d06b7a7c4e6f59cb4f4fbf789",
+      "bytes": 120270,
+      "retrievedAt": "2026-10-22T14:55:00Z",
+      "note": "geoBoundaries 元数据 licenseSource 所指页面（PDDL 依据，原文针对省级/地级 shapefile）"
+    },
+    {
+      "file": "blog-2017-04-11-china-shapefile-data.html",
+      "kind": "web-snapshot",
+      "url": "https://revolutionarygis.wordpress.com/2017/04/11/china-shapefile-data/",
+      "sha256": "c624dd96af6fba0d0a4971ef92413e5da213118b38f982adecd75dfb9c8efd63",
+      "bytes": 119988,
+      "retrievedAt": "2026-10-22T14:55:00Z",
+      "note": "geoBoundaries 元数据 licenseDetail 所指页面（链接 justinelliotmeyers/-1_400-，「国家基础地理信息系统1_400万数据」）"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { runGeoBoundariesFetch } from './geoboundaries';
+import { runNaturalEarthFetch } from './naturalearth';
 import { runWikisourceFetch } from './wikisource';
 import { runWikisourceIndex } from './wikisource-index';
 
@@ -7,7 +9,14 @@ const only = onlyArg?.slice('--only='.length);
 async function main(): Promise<void> {
   if (only) console.log(`--only=${only}`);
 
-  if (only === undefined || only === 'wikisource') {
+  if (only === undefined) {
+    await runWikisourceFetch();
+    await runNaturalEarthFetch();
+    await runGeoBoundariesFetch();
+    return;
+  }
+
+  if (only === 'wikisource') {
     await runWikisourceFetch();
     return;
   }
@@ -17,7 +26,19 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log(`no fetcher named ${only}; available: wikisource, wikisource-index`);
+  if (only === 'naturalearth') {
+    await runNaturalEarthFetch();
+    return;
+  }
+
+  if (only === 'geoboundaries') {
+    await runGeoBoundariesFetch();
+    return;
+  }
+
+  console.log(
+    `no fetcher named ${only}; available: wikisource, wikisource-index, naturalearth, geoboundaries`,
+  );
 }
 
 main().catch((error: unknown) => {

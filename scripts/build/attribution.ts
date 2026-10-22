@@ -1,6 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { PACKAGE_ID, PACKAGE_LICENSE } from '../../schema/enums';
+import {
+  DATASETS,
+  datasetAttribution,
+  mapAttribution,
+  type DatasetRegistry,
+} from '../../src/lib/attribution';
 
 export interface SourceEntry {
   id: string;
@@ -28,14 +35,8 @@ export interface CollectedAttribution {
   packages: PackageAttribution[];
 }
 
-const PACKAGE_DEFINITIONS = [
-  { name: 'core', license: 'CC-BY-NC-4.0' },
-  { name: 'admin', license: 'CC-BY-NC-SA-4.0' },
-  { name: 'eras', license: 'CC-BY-SA-3.0' },
-  { name: 'osm', license: 'ODbL-1.0' },
-  { name: 'econ-sa', license: 'CC-BY-SA-4.0' },
-  { name: 'econ-nc', license: 'CC-BY-NC-SA-4.0' },
-] as const;
+// Package licences come from the single source of truth (schema/enums.ts, DATA §1.2).
+const PACKAGE_DEFINITIONS = PACKAGE_ID.map((name) => ({ name, license: PACKAGE_LICENSE[name] }));
 
 const PACKAGE_LICENSES = new Map<string, string>(
   PACKAGE_DEFINITIONS.map((definition) => [definition.name, definition.license]),
@@ -199,7 +200,10 @@ function aggregateSources(files: SourcesDocument[]): AggregatedSource[] {
   });
 }
 
-export function renderAttribution(collected: CollectedAttribution): string {
+export function renderAttribution(
+  collected: CollectedAttribution,
+  datasets: DatasetRegistry = DATASETS,
+): string {
   const lines: string[] = [];
 
   lines.push('# 数据许可与署名 / Data Licenses and Attribution', '');
@@ -218,6 +222,25 @@ export function renderAttribution(collected: CollectedAttribution): string {
     lines.push(`| ${code(pkg.name)} | ${escapeCell(pkg.license)} |`);
   }
   lines.push('');
+
+  const attributed = Object.keys(datasets)
+    .sort(compareStrings)
+    .filter((id) => datasetAttribution(id, datasets).length > 0);
+  if (attributed.length > 0) {
+    lines.push('## 必须显示的署名 / Required attribution', '');
+    lines.push(
+      '以下数据集只要在地图或页面上显示，就必须同时显示其全部署名行（地图右下角署名控件按可见图层取用，`src/lib/attribution.ts`；来源登记 `scripts/validate/datasets.json`）。',
+      '',
+    );
+    for (const id of attributed) {
+      lines.push(
+        `- ${code(id)}：${datasetAttribution(id, datasets)
+          .map((line) => escapeCell(line))
+          .join('；')}`,
+      );
+    }
+    lines.push('');
+  }
 
   const hasOsmData = collected.packages.some((pkg) => pkg.name === 'osm' && pkg.hasSources);
   if (hasOsmData) {
@@ -275,6 +298,14 @@ export function renderAttribution(collected: CollectedAttribution): string {
       );
     }
     lines.push('');
+
+    const credits = mapAttribution(
+      sources.map((source) => source.id),
+      datasets,
+    );
+    if (credits.length > 0) {
+      lines.push(`署名 / Attribution：${credits.map((line) => escapeCell(line)).join('；')}`, '');
+    }
   }
 
   return `${lines.join('\n').trimEnd()}\n`;

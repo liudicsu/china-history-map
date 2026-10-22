@@ -14,6 +14,8 @@ export default tseslint.config(
       'public/data',
       // byte-pinned official declarations (HTML snapshots, UN PDFs); never lint
       'data-src/basemap/declarations',
+      // byte-pinned upstream licence evidence (DATA §13 L10); never lint
+      'data-src/basemap/upstream',
       'playwright-report',
       'test-results',
     ],
