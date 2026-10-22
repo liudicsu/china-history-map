@@ -26,8 +26,13 @@ function makeRoot(): string {
   roots.push(root);
 
   mkdirSync(join(root, 'data-src', 'lint'), { recursive: true });
+  mkdirSync(join(root, 'data-src', 'basemap'), { recursive: true });
   copyFileSync(join(repo, 'data-src', 'lint', 'terms.yaml'), join(root, 'data-src', 'lint', 'terms.yaml'));
   copyFileSync(join(repo, 'data-src', 'bibliography.yaml'), join(root, 'data-src', 'bibliography.yaml'));
+  copyFileSync(
+    join(repo, 'data-src', 'basemap', 'baselines.yaml'),
+    join(root, 'data-src', 'basemap', 'baselines.yaml'),
+  );
   return root;
 }
 

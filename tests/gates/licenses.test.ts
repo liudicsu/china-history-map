@@ -442,4 +442,34 @@ describe('licenses gate', () => {
   it('@m0 accepts a core build module that does not import eras/osm', () => {
     expect(hasError(checkBuildImports(fixture('good/build-imports')))).toBe(false);
   });
+
+  it('@m0 rejects a core build module reading an eras path string', () => {
+    const issues = checkBuildImports(fixture('bad/build-imports/read-eras'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('eras'))).toBe(true);
+  });
+
+  it('@m0 rejects a core build module using a dynamic public/data/<pkg> template', () => {
+    const issues = checkBuildImports(fixture('bad/build-imports/dynamic-pkg'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('dynamic'))).toBe(true);
+  });
+
+  it('@m0 rejects a core build module joining path segments into public/data/osm', () => {
+    const issues = checkBuildImports(fixture('bad/build-imports/join-osm'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('osm'))).toBe(true);
+  });
+
+  it('@m0 rejects data-private in any string form', () => {
+    const issues = checkBuildImports(fixture('bad/build-imports/data-private'));
+    expect(hasError(issues)).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('data-private'))).toBe(true);
+  });
+
+  it('@m0 accepts a dynamic package path with an allow comment', () => {
+    expect(
+      hasError(checkBuildImports(fixture('good/build-imports/dynamic-pkg-allow'))),
+    ).toBe(false);
+  });
 });

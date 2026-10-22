@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { buildReviewReportForRoot } from './scripts/validate/review';
 
 const AI_META = '<meta name="ai-generated" content="true" />';
 const ROBOTS_META = '<meta name="robots" content="noindex" />';
@@ -34,8 +35,14 @@ function resolveCommit(): string {
   }
 }
 
-/** Writes dist/build-info.json: { node, commit, buildKind } (round-2 A1). */
-function buildInfo(buildKind: 'preview' | 'release'): Plugin {
+/**
+ * Writes dist/build-info.json: { node, commit, buildKind } (round-2 A1).
+ *
+ * Release builds also emit dist/review-summary.json from the same exported
+ * report builder as scripts/validate/review.ts. The summary is never written
+ * into public/data/core, because that directory is a license package.
+ */
+function buildInfo(buildKind: 'preview' | 'release', projectRoot: string): Plugin {
   return {
     name: 'china-history-map:build-info',
     apply: 'build',
@@ -46,16 +53,26 @@ function buildInfo(buildKind: 'preview' | 'release'): Plugin {
         fileName: 'build-info.json',
         source: `${JSON.stringify(info, null, 2)}\n`,
       });
+
+      if (buildKind === 'release') {
+        const report = buildReviewReportForRoot(projectRoot);
+        this.emitFile({
+          type: 'asset',
+          fileName: 'review-summary.json',
+          source: `${JSON.stringify(report, null, 2)}\n`,
+        });
+      }
     },
   };
 }
 
 export default defineConfig(() => {
   const buildKind = process.env.BUILD_KIND === 'release' ? 'release' : 'preview';
+  const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
   return {
     base: '/china-history-map/',
-    plugins: [react(), previewGate(buildKind), buildInfo(buildKind)],
+    plugins: [react(), previewGate(buildKind), buildInfo(buildKind, projectRoot)],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

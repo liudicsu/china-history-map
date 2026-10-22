@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -79,5 +79,16 @@ describe('@m0 preview build gate', () => {
     expect(previewInfo?.commit).toMatch(/^([0-9a-f]{40}|unknown)$/);
     expect(previewInfo?.buildKind).toBe('preview');
     expect(releaseInfo?.buildKind).toBe('release');
+  });
+
+  it('@m0 release build emits review-summary.json but preview does not', () => {
+    const summaryPath = join(tmpRoot, 'release', 'review-summary.json');
+    expect(existsSync(summaryPath)).toBe(true);
+    expect(existsSync(join(tmpRoot, 'preview', 'review-summary.json'))).toBe(false);
+
+    const summary = JSON.parse(readFileSync(summaryPath, 'utf8')) as Record<string, unknown>;
+    expect(summary.generatedBy).toBe('scripts/validate/review.ts');
+    expect(typeof summary.entities).toBe('number');
+    expect(typeof summary.coverage).toBe('number');
   });
 });
