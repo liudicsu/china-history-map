@@ -1,0 +1,111 @@
+# 用语黑名单，依据 docs/STYLE_GUIDE.md（§1–§5）。
+# term 为字面量或以 / 包裹的 JS 正则（无 flags）；except 列出豁免字段，quote 中的原典原文照录但须注明出处。
+# level: error 阻断 CI；warn 只报告。
+
+# —— STYLE_GUIDE §5 词表（原样复制） ——
+- term: 外族
+  level: error
+  suggest: 具体政权名或族称
+  except: [quote]
+- term: '/蒙族|维族/'
+  level: error
+  suggest: 蒙古族、维吾尔族
+  except: [quote]
+- term: 日治
+  level: error
+  suggest: 日本侵占台湾时期
+  except: [quote]
+- term: 荷治
+  level: error
+  suggest: 荷兰侵占台湾时期
+  except: [quote]
+- term: '/抵御(外族|蛮夷|胡)/'
+  level: error
+  suggest: 中原王朝与草原政权的战争
+  except: [quote]
+- term: foreign-in-china
+  level: error
+  suggest: 多维标签（DATA §4）
+- term: 伪齐
+  level: warn
+  suggest: 刘豫齐（宋人称“伪齐”）
+  except: [quote]
+
+# —— STYLE_GUIDE §1 政权与民族 ——
+- term: 异族
+  level: error
+  suggest: 具体政权名或族称
+  except: [quote]
+- term: 蛮夷
+  level: error
+  suggest: 具体政权名或族称
+  except: [quote]
+- term: 胡虏
+  level: error
+  suggest: 具体政权名或族称
+  except: [quote]
+- term: '/(外族|蛮夷|胡虏)(入侵|入寇)/'
+  level: error
+  suggest: 中原王朝与草原政权的战争 / 对峙 / 和战
+  except: [quote]
+- term: 少数民族政权
+  level: warn
+  suggest: 直接用政权名；需要分类时用多维标签（DATA §4）
+  except: [quote]
+- term: 征服王朝
+  level: warn
+  suggest: 不作分类用语；介绍学术史时加引号并注出处
+  except: [quote]
+- term: 渗透王朝
+  level: warn
+  suggest: 不作分类用语；介绍学术史时加引号并注出处
+  except: [quote]
+- term: 汉化
+  level: warn
+  suggest: 吸收汉地制度 / 采用汉制
+  except: [quote]
+- term: '/藏族人/'
+  level: error
+  suggest: 藏族
+  except: [quote]
+- term: '/\bagainst\b/'
+  level: error
+  suggest: context（对峙政权）
+- term: 伪楚
+  level: warn
+  suggest: 张邦昌楚（宋人称“伪楚”）
+  except: [quote]
+- term: 交趾
+  level: warn
+  suggest: 968–1054 大瞿越、1054 起大越（宋人称“交趾”）
+  except: [quote]
+
+# —— STYLE_GUIDE §2 领土与主权 ——
+- term: 殖民地
+  level: warn
+  suggest: 受殖民统治（回归前）
+  except: [quote]
+- term: 台湾国
+  level: error
+  suggest: 台湾是中国的一个省
+  except: [quote]
+- term: '/台湾.{0,2}国家/'
+  level: error
+  suggest: 台湾是中国的一个省
+  except: [quote]
+
+# —— STYLE_GUIDE §3 史实表达 ——
+- term: 僭伪
+  level: warn
+  suggest: 并立政权一律并列显示，不作正统判断
+  except: [quote]
+
+# —— STYLE_GUIDE §4 AI 生成标识 ——
+- term: 人工撰写
+  level: error
+  suggest: AI 生成
+  except: [quote]
+- term: 专家审定
+  level: error
+  suggest: AI 生成（仅项目所有者抽检后可写“人工抽检通过”）
+  except: [quote]
