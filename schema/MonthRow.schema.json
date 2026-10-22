@@ -25,6 +25,10 @@
         },
         "ganzhiDay1": {
           "type": "string"
+        },
+        "startFrom": {
+          "type": "number",
+          "description": "月首非初一时为月内日序，如 27 表示该行从二十七日起。"
         }
       },
       "required": [

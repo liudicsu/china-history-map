@@ -1,0 +1,6 @@
+version: 1
+eras:
+  - ddbcEraId: 798
+    reason: "   "
+  - ddbcEraId: 798
+    reason: 合成测试

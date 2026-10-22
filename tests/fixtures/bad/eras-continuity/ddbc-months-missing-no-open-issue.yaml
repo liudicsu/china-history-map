@@ -1,0 +1,12 @@
+version: 1
+allow:
+  - id: ddbc-months-missing-no-open-issue
+    category: ddbc-months-missing
+    reason: 合成测试：月行缺失待补但未写 openIssue
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第一
+        textBasis: wikisource@7908334
+    findings:
+      - { kind: gap, dynasty: 999003, afterMonthId: 70000, beforeMonthId: 70001, days: 5 }
+unchecked: []

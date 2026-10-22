@@ -1,0 +1,10 @@
+version: 1
+overrides:
+  - id: add-months-empty
+    op: add-months
+    reason: 合成测试：add-months 空 months
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
+    target:
+      ddbcEraId: 1
+    months: []

@@ -7,6 +7,7 @@
 
 import type { Geometry, LineString } from './geojson';
 import type {
+  ClaimMethod,
   Confidence,
   Economy,
   EntityType,
@@ -21,6 +22,7 @@ import type {
 } from './enums';
 
 export type {
+  ClaimMethod,
   Confidence,
   Economy,
   EntityType,
@@ -135,6 +137,8 @@ export interface Claim {
   value: unknown;
   sources: SourceRef[];
   school: School;
+  /** How the value was obtained; required by the numbers gate for numeric values (ADR 0005). */
+  method?: ClaimMethod;
   note?: string;
 }
 
@@ -483,6 +487,8 @@ export interface MonthRow {
   firstJdn: number;
   lastJdn: number;
   ganzhiDay1?: string;
+  /** 月首非初一时为月内日序，如 27 表示该行从二十七日起。 */
+  startFrom?: number;
 }
 
 /**

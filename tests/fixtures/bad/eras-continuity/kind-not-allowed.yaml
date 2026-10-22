@@ -1,0 +1,12 @@
+version: 1
+allow:
+  - id: kind-not-allowed-fake
+    category: rival-claimants
+    reason: 合成测试：类别不接受 gap
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第五
+        textBasis: wikisource@7908334
+    findings:
+      - { kind: gap, dynasty: 999001, afterMonthId: 52782, beforeMonthId: 52783, days: 93 }
+unchecked: []

@@ -1,0 +1,67 @@
+version: 1
+allow:
+  - id: rival-claimants-fake
+    category: rival-claimants
+    reason: 合成测试：两说并立
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第一
+        textBasis: wikisource@7908334
+    findings:
+      - { kind: overlap, dynasty: 999001, eraIds: [279, 280], days: 29 }
+  - id: nominal-suzerain-fake
+    category: nominal-suzerain-era
+    reason: 合成测试：宗主国年号名义纪年
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第二
+        textBasis: wikisource@7908334
+    findings:
+      - { kind: overlap, dynasty: 999001, eraIds: [281, 282], days: 15 }
+  - id: no-own-era-fake
+    category: no-own-era
+    reason: 合成测试：该主无从自纪年
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第三
+        textBasis: wikisource@7908334
+    findings:
+      - { kind: gap, dynasty: 999001, afterMonthId: 52782, beforeMonthId: 52783, days: 93 }
+  - id: same-era-split-fake
+    category: same-era-split-by-ruler
+    reason: 合成测试：同一纪年被不同君主拆用
+    findings:
+      - { kind: start-from, monthId: 86194, offset: 2 }
+  - id: ddbc-duplicate-rows-fake
+    category: ddbc-duplicate-rows
+    reason: 合成测试：DDBC 重复行
+    findings:
+      - { kind: overlap, dynasty: 999001, eraIds: [279, 279], days: 29 }
+  - id: calendar-differs-fake
+    category: calendar-differs
+    reason: 合成测试：所据历法不同
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第四
+        textBasis: wikisource@7908334
+    findings:
+      - { kind: start-from, monthId: 86195, offset: -1 }
+  - id: ddbc-omission-open-fake
+    category: ddbc-omission-open
+    reason: 合成测试：DDBC 缺行待查
+    openIssue: 合成测试缺行
+    findings:
+      - { kind: gap, dynasty: 999002, afterMonthId: 60000, beforeMonthId: 60001, days: 10 }
+  - id: ddbc-months-missing-fake
+    category: ddbc-months-missing
+    reason: 合成测试：月行缺失、待补
+    openIssue: 合成测试缺行
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第五
+        textBasis: wikisource@7908334
+    findings:
+      - { kind: gap, dynasty: 999003, afterMonthId: 70000, beforeMonthId: 70001, days: 5 }
+unchecked:
+  - monthId: 900001
+    conclusion: 合成测试结论：该行无可参照的日一行，暂不比对（合成）。

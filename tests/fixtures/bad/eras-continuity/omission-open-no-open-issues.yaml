@@ -1,0 +1,15 @@
+version: 1
+allow:
+  - id: omission-open-no-open-issues-one-fake
+    category: ddbc-omission-open
+    reason: 合成测试：OPEN_ISSUES.md 缺失或无标题
+    openIssue: 合成测试缺行
+    findings:
+      - { kind: gap, dynasty: 999003, afterMonthId: 1, beforeMonthId: 2, days: 5 }
+  - id: omission-open-no-open-issues-two-fake
+    category: ddbc-omission-open
+    reason: 合成测试：OPEN_ISSUES.md 缺失或无标题（第二条）
+    openIssue: 合成测试缺行二
+    findings:
+      - { kind: gap, dynasty: 999004, afterMonthId: 2, beforeMonthId: 3, days: 6 }
+unchecked: []

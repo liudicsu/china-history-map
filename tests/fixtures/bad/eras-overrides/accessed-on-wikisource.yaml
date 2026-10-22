@@ -1,0 +1,14 @@
+version: 1
+overrides:
+  - id: accessed-on-wikisource
+    op: patch-era
+    reason: 合成测试：非网页出处不得带 accessed
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷二百一十八
+        textBasis: wikisource@7908334
+        accessed: 2026-10-23
+    target:
+      ddbcEraId: 999999
+    set:
+      name: 甲元

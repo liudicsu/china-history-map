@@ -1,0 +1,8 @@
+version: 1
+allow:
+  - id: empty-reason-fake
+    category: same-era-split-by-ruler
+    reason: ''
+    findings:
+      - { kind: start-from, monthId: 86194, offset: 2 }
+unchecked: []

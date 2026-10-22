@@ -2,7 +2,1290 @@
 # 只登记 DDBC 的缺口与更正，出处限公版原典（卷次 + textBasis: wikisource@<revid>），
 # 日期依据为陈垣《二十史朔闰表》勵耘書屋本（Commons SSID-12410173，记 sha1 与页码）；
 # DDBC 只作比对，CBDB 不得复制。条目格式与校验规则见 scripts/build/eras-overrides.ts
-# （op: patch-era / drop-months / add-era）。数据由后续 PR 录入。
+# （op: patch-era / drop-months / add-era / patch-month / renumber-year / add-months / name-era）。
+# patch-month 必须带 was 字段，登记被修正的 DDBC 原值：键与 set 完全一致（缺一多一均为错误），值必须与 set 不同；
+# 应用时逐一与 DDBC 目标行的现值核对（firstDay/lastDay 按儒略日比较），不符即报错并跳过该条目。
 # 新增纪年 id 一律为 era:local-<slug>，发布后永不更改。
+#
+# 1912 年后（丁组）条目可引用国内权威网页出处，形如：
+#   - id: npc-1949-guodu-jinian-jueyi        # 须在 bibliography 且属丁组
+#     locator: http://www.npc.gov.cn/...    # 域名限 gov.cn / *.gov.cn
+#     accessed: 2026-10-23                  # 必填，YYYY-MM-DD
+# 网页出处无法逐字核对，不得带 quote/textBasis/sha1/page；且每条覆写至少还需一条
+# 可逐字核对的出处（维基文库 textBasis 或陈垣 sha1+page）。
 version: 1
-overrides: []
+overrides:
+  - id: yongding-559-wendi-startfrom
+    op: patch-month
+    reason: 陈文帝承用永定三年：高祖六月丙午崩，DDBC 自次日起记文帝，六月朔为 559-07-20，故 559-08-10 为六月二十二日，DDBC 误记 startFrom 20。
+    sources:
+      - id: chenshu
+        locator: 陈书·卷3
+        textBasis: wikisource@2361318
+        quote: 永定三年六月丙午，高祖崩
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第79頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 79
+    target:
+      monthId: 86194
+    was:
+      startFrom: 20
+    set:
+      startFrom: 22
+  - id: shangyuan-760-qianyuan-end
+    op: patch-month
+    reason: 乾元三年闰四月己卯（760-06-07）改元上元：乾元月行止于前一日。
+    sources:
+      - id: jiu-tangshu
+        locator: 旧唐书·卷10
+        textBasis: wikisource@2317162
+        quote: 己卯，以星文變異，上御明鳳門，大赦天下，改乾元為上元
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第99頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 99
+    target:
+      monthId: 52559
+    was:
+      lastDay: 0760-06-07
+    set:
+      lastDay: 0760-06-06
+  - id: shangyuan-760-start
+    op: patch-month
+    reason: 上元元年起于闰四月己卯（760-06-07），闰四月朔 760-05-20，即闰四月十九日；DDBC 记 760-06-08。
+    sources:
+      - id: jiu-tangshu
+        locator: 旧唐书·卷10
+        textBasis: wikisource@2317162
+        quote: 己卯，以星文變異，上御明鳳門，大赦天下，改乾元為上元
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第99頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 99
+    target:
+      monthId: 21137
+    was:
+      firstDay: 0760-06-08
+    set:
+      firstDay: 0760-06-07
+  - id: xiantong-873-yizong-end
+    op: patch-month
+    reason: 咸通十四年七月癸亥朔，辛巳（873-08-15，十九日）懿宗崩：懿宗月行延至崩日。
+    sources:
+      - id: jiu-tangshu
+        locator: 旧唐书·卷19上
+        textBasis: wikisource@2317146
+        quote: 七月癸亥朔
+      - id: jiu-tangshu
+        locator: 旧唐书·卷19上
+        textBasis: wikisource@2317146
+        quote: 是日，崩于咸寧殿
+    target:
+      monthId: 22537
+    was:
+      lastDay: 0873-08-14
+    set:
+      lastDay: 0873-08-15
+  - id: xiantong-873-xizong-start
+    op: patch-month
+    reason: 僖宗七月二十日（壬午，873-08-16）即位于柩前，DDBC 记 873-08-17 而 startFrom 20，二者差一日。
+    sources:
+      - id: jiu-tangshu
+        locator: 旧唐书·卷19下
+        textBasis: wikisource@2402061
+        quote: 二十日，即皇帝位於柩前
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第111頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 111
+    target:
+      monthId: 86338
+    was:
+      firstDay: 0873-08-17
+    set:
+      firstDay: 0873-08-16
+  - id: min-926-tiancheng-start
+    op: patch-month
+    reason: 后唐明宗天成元年四月甲寅（926-06-11，四月二十八日）改元；闽奉中原正朔，DDBC 把闽天成起点记为 926-06-04、startFrom 20，与后唐不符。
+    sources:
+      - id: jiu-wudaishi-1976
+        locator: 旧五代史·卷36
+        textBasis: wikisource@512868
+        quote: 製改同光四年為天成元年
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第116頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 116
+    target:
+      monthId: 45352
+    was:
+      firstDay: 0926-06-04
+      startFrom: 20
+    set:
+      firstDay: 0926-06-11
+      startFrom: 28
+  - id: min-926-tongguang-months
+    op: add-months
+    reason: 闽同光四年三月、四月（至天成改元前一日）DDBC 仅有 P 状态行，补正式月行。月朔同后唐月表。
+    sources:
+      - id: jiu-wudaishi-1976
+        locator: 旧五代史·卷36
+        textBasis: wikisource@512868
+        quote: 製改同光四年為天成元年
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第116頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 116
+    target:
+      ddbcEraId: 739
+    months:
+      - yearNo: 4
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 0926-04-15
+        lastDay: 0926-05-14
+      - yearNo: 4
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 0926-05-15
+        lastDay: 0926-06-10
+  - id: wuyue-941-hongzuo-startfrom
+    op: patch-month
+    reason: 吴越文穆王元瓘八月辛亥卒，壬子（941-09-18）弘佐承制；八月朔 941-08-25，壬子为八月二十五日，DDBC 记 startFrom 23。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷282
+        textBasis: wikisource@2303983
+        quote: 辛亥，元瓘卒
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷282
+        textBasis: wikisource@2303983
+        quote: 是日，將吏以元瓘遺命，承製以鎮海、鎮東副大使弘佐為節度使
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第118頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 118
+    target:
+      monthId: 46688
+    was:
+      startFrom: 23
+    set:
+      startFrom: 25
+  - id: liao-951-muzong-tianlu
+    op: patch-month
+    reason: 辽天禄五年九月癸亥世宗遇害，丁卯（951-10-11）穆宗即位改元应历；九月朔 951-10-04。穆宗天禄月行应为 951-10-07（初四）至 10-10。
+    sources:
+      - id: liaoshi-1974
+        locator: 辽史·卷6
+        textBasis: wikisource@2673692
+        quote: 天祿五年秋九月癸亥，世宗遇害。逆臣察割等伏誅。丁卯，即皇帝位，群臣上尊號曰天順皇帝，改元應歷
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第119頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 119
+    target:
+      monthId: 52767
+    was:
+      lastDay: 0951-10-09
+      startFrom: 5
+    set:
+      lastDay: 0951-10-10
+      startFrom: 4
+  - id: liao-951-yingli-start
+    op: patch-month
+    reason: 应历元年起于九月丁卯（951-10-11，九月初八）。
+    sources:
+      - id: liaoshi-1974
+        locator: 辽史·卷6
+        textBasis: wikisource@2673692
+        quote: 丁卯，即皇帝位，群臣上尊號曰天順皇帝，改元應歷
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第119頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 119
+    target:
+      monthId: 23996
+    was:
+      firstDay: 0951-10-10
+    set:
+      firstDay: 0951-10-11
+  - id: shaosheng-1094-start
+    op: patch-month
+    reason: 元祐九年四月癸丑（1094-04-29）改元绍圣（lead 决定）；四月朔依陈垣为壬寅（1094-04-18），癸丑为四月十二日。《宋史》作「四月乙巳朔」，与陈垣不合，从陈垣，宋史说录为 claim（claims.yaml era 491 第 1 年）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷018
+        textBasis: wikisource@7908324
+        quote: 癸丑，改元。白虹貫日
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第133頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 133
+    target:
+      monthId: 28321
+    was:
+      firstDay: 1094-04-18
+      lastDay: 1094-04-29
+    set:
+      firstDay: 1094-04-29
+      lastDay: 1094-05-16
+  - id: tianhui-1123-tianfu-aug
+    op: patch-month
+    reason: 金天辅七年八月朔 1123-08-23，九月朔 1123-09-22（陈垣），八月应止于 09-21；DDBC 止于 09-18，留下 3 日空档。
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    target:
+      monthId: 29467
+    was:
+      lastDay: 1123-09-18
+    set:
+      lastDay: 1123-09-21
+  - id: tianhui-1123-tianfu-sep
+    op: add-months
+    reason: 天会改元在九月丙寅（1123-10-07，九月十六日，lead 决定）：九月初一至十五日仍为天辅七年。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷3
+        textBasis: wikisource@2432693
+        quote: 丙寅，大赦中外。改天輔七年爲天會元年
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    target:
+      ddbcEraId: 546
+    months:
+      - yearNo: 7
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1123-09-22
+        lastDay: 1123-10-06
+  - id: tianhui-1123-start
+    op: patch-month
+    reason: 天会元年起于九月丙寅（1123-10-07），九月止于 10-20（十月朔 10-21）。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷3
+        textBasis: wikisource@2432693
+        quote: 丙寅，大赦中外。改天輔七年爲天會元年
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    target:
+      monthId: 29472
+    was:
+      firstDay: 1123-09-22
+      lastDay: 1123-10-07
+    set:
+      firstDay: 1123-10-07
+      lastDay: 1123-10-20
+  - id: taihe-1208-weishaowang
+    op: add-era
+    reason: 章宗泰和八年十一月丙辰（1208-12-29）崩，卫绍王即位于柩前；《金史·卫绍王纪》「大安元年正月辛丑……壬戌，改元，大赦」「二月乙丑朔」，改元在正月壬戌（1209-03-05），为金历正月二十七日（陈垣：金大安元年正月丙申朔，1209-02-07；宋历正月乙未朔）。故正月丙申至辛酉（1209-02-07 至 03-04）仍用泰和，按日与大安元年分界，不整月重叠。DDBC 大安元年正月行 startFrom 27 与此相合。“泰和九年”这一称呼为本表按序数所记，原典只记“大安元年正月”。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷12
+        textBasis: wikisource@2432653
+        quote: 乙卯，上不豫。丙辰，崩于福安殿
+      - id: jinshi-1975
+        locator: 金史·卷13
+        textBasis: wikisource@2432650
+        quote: 即皇帝位於柩前
+      - id: jinshi-1975
+        locator: 金史·卷13
+        textBasis: wikisource@2432650
+        quote: 壬戌，改元，大赦
+      - id: jinshi-1975
+        locator: 金史·卷13
+        textBasis: wikisource@2432650
+        quote: 二月乙丑朔
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第144頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 144
+    era:
+      slug: jin-weishaowang-taihe
+      regimeId: regime:ddbc-88
+      regimeName: 金
+      rulerName: 衛紹王
+      name: 泰和
+      kind: nianhao
+      confidence: medium
+      note: 章宗崩后、大安改元前卫绍王沿用泰和年号
+    years:
+      - ordinal: 8
+        y: 1208
+        firstMonth: 11
+        lastMonth: 12
+        firstDay: 1208-12-29
+        lastDay: 1209-02-06
+      - ordinal: 9
+        y: 1209
+        firstMonth: 1
+        lastMonth: 1
+        firstDay: 1209-02-07
+        lastDay: 1209-03-04
+    months:
+      - yearOrdinal: 8
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1208-12-29
+        lastDay: 1209-01-07
+        startFrom: 20
+      - yearOrdinal: 8
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1209-01-08
+        lastDay: 1209-02-06
+      - yearOrdinal: 9
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1209-02-07
+        lastDay: 1209-03-04
+  - id: jingtai-1457-zhengyue-shuo
+    op: patch-month
+    reason: 景泰八年正月朔，陈垣作丙寅（1457-01-26），DDBC 作乙丑（01-25），与景泰七年十二月重叠一日。依陈垣改正后，天顺改元日正月丙戌（02-15）为正月二十一日，与 DDBC 天顺行 startFrom 21 相合。
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第169頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 169
+      - id: mingshi
+        locator: 明史·卷12
+        textBasis: wikisource@2594665
+        quote: 丙戌，詔赦天下，改景泰八年為天順元年
+    target:
+      monthId: 68943
+    was:
+      firstDay: 1457-01-25
+    set:
+      firstDay: 1457-01-26
+  - id: dading-1189-zhangzong
+    op: add-era
+    reason: 世宗大定二十九年正月癸巳（1189-01-20）崩，章宗即位于柩前，次年改元明昌；DDBC 缺章宗所用大定二十九年（1189-01-20 至 1190-02-06）。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷9
+        textBasis: wikisource@2432723
+        quote: 二十九年春正月癸巳，世宗崩，即皇帝位於柩前
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第142頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 142
+    era:
+      slug: jin-zhangzong-dading
+      regimeId: regime:ddbc-88
+      regimeName: 金
+      rulerName: 章宗
+      name: 大定
+      kind: nianhao
+      confidence: high
+      note: 世宗崩后章宗沿用大定二十九年
+    years:
+      - ordinal: 29
+        y: 1189
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1189-01-20
+        lastDay: 1190-02-06
+    months:
+      - yearOrdinal: 29
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1189-01-20
+        lastDay: 1189-02-16
+        startFrom: 2
+      - yearOrdinal: 29
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1189-02-17
+        lastDay: 1189-03-18
+      - yearOrdinal: 29
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1189-03-19
+        lastDay: 1189-04-17
+      - yearOrdinal: 29
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1189-04-18
+        lastDay: 1189-05-16
+      - yearOrdinal: 29
+        month: 5
+        leap: false
+        monthNameTrad: 五
+        firstDay: 1189-05-17
+        lastDay: 1189-06-15
+      - yearOrdinal: 29
+        month: 5
+        leap: true
+        monthNameTrad: 閏五
+        firstDay: 1189-06-16
+        lastDay: 1189-07-14
+      - yearOrdinal: 29
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1189-07-15
+        lastDay: 1189-08-13
+      - yearOrdinal: 29
+        month: 7
+        leap: false
+        monthNameTrad: 七
+        firstDay: 1189-08-14
+        lastDay: 1189-09-11
+      - yearOrdinal: 29
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1189-09-12
+        lastDay: 1189-10-11
+      - yearOrdinal: 29
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1189-10-12
+        lastDay: 1189-11-09
+      - yearOrdinal: 29
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1189-11-10
+        lastDay: 1189-12-09
+      - yearOrdinal: 29
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1189-12-10
+        lastDay: 1190-01-07
+      - yearOrdinal: 29
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1190-01-08
+        lastDay: 1190-02-06
+  - id: huangchu-220-yankang-end
+    op: patch-month
+    reason: 黄初改元在十月庚午（220-12-10，lead 决定，依《三国志》）；献帝逊位后至庚午前仍称延康。DDBC 延康十月止于 220-11-25，留下 15 日空档。
+    sources:
+      - id: sanguozhi
+        locator: 三国志·卷02
+        textBasis: wikisource@7913642
+        quote: 庚午，王升壇即阼，百官陪位。事訖，降壇，視燎成禮而反。改延康爲黃初，大赦
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第45頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 45
+    target:
+      monthId: 86014
+    was:
+      lastDay: 0220-11-25
+    set:
+      lastDay: 0220-12-09
+  - id: huangchu-220-start
+    op: patch-month
+    reason: 黄初元年起于十月庚午（220-12-10）；十月朔 220-11-13，庚午为十月二十八日。《献帝传》作辛未，列为 claim。
+    sources:
+      - id: sanguozhi
+        locator: 三国志·卷02
+        textBasis: wikisource@7913642
+        quote: 庚午，王升壇即阼，百官陪位。事訖，降壇，視燎成禮而反。改延康爲黃初，大赦
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第45頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 45
+    target:
+      monthId: 5494
+    was:
+      firstDay: 0220-12-11
+      startFrom: 29
+    set:
+      firstDay: 0220-12-10
+      startFrom: 28
+  - id: shangyuan-761-end
+    op: patch-month
+    reason: 上元二年九月壬寅（761-10-23）去上元号、称元年（lead 决定，依陈垣）；上元九月行止于 10-22。DDBC 以癸卯为界，列为 claim。
+    sources:
+      - id: xin-tangshu
+        locator: 新唐书·卷006
+        textBasis: wikisource@2017071
+        quote: 去「上元」號，稱元年，以十一月為歲首
+      - id: jiu-tangshu
+        locator: 旧唐书·卷10
+        textBasis: wikisource@2317162
+        quote: 九月壬午朔
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第100頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 100
+    target:
+      monthId: 52560
+    was:
+      lastDay: 0761-10-23
+    set:
+      lastDay: 0761-10-22
+  - id: suzong-761-start
+    op: patch-month
+    reason: 去上元号自九月壬寅（761-10-23，九月二十一日）起。
+    sources:
+      - id: xin-tangshu
+        locator: 新唐书·卷006
+        textBasis: wikisource@2017071
+        quote: 九月壬寅，大赦
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第100頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 100
+    target:
+      monthId: 21154
+    was:
+      firstDay: 0761-10-24
+      startFrom: 22
+    set:
+      firstDay: 0761-10-23
+      startFrom: 21
+  - id: suzong-yuannian
+    op: renumber-year
+    reason: 肃宗去年号后“稱元年，以十一月為歲首”：建子月（761-12-02）起仍称元年，不是二年（lead review 第 6 条）。
+    sources:
+      - id: xin-tangshu
+        locator: 新唐书·卷006
+        textBasis: wikisource@2017071
+        quote: 去「上元」號，稱元年，以十一月為歲首
+      - id: xin-tangshu
+        locator: 新唐书·卷006
+        textBasis: wikisource@2017071
+        quote: 元年建子月癸巳
+    target:
+      ddbcEraId: 671
+      yearNo: 2
+    set:
+      yearNo: 1
+  - id: minguo-drop-lunar
+    op: drop-months
+    reason: 民国纪元用阳历，自 1912-01-01 起（lead review 第 7 条）；DDBC 以农历月行记民国元年十一月、十二月，删去，改由下条公历纪年提供。
+    sources:
+      - id: linshi-dazongtong-gaili-tongdian
+        locator: 临时大总统改历改元通电·全文
+        textBasis: wikisource@2419718
+        quote: 中華民國改用陽曆，以黃帝紀元四千六百九年十一月十三日，為中華民國元年元旦
+    target:
+      ddbcEraId: 669
+      yearNo: 1
+  - id: minguo-gregorian
+    op: add-era
+    calendar: gregorian
+    reason: 中华民国纪年，公历，自 1912-01-01 起。本表在中国大陆时间线上记至 1949-09-30（lead 决定 4）：1949 年 9 月 27 日政协决议中华人民共和国纪年采用公元，10 月 1 日中央人民政府成立。决议未写生效日，止于 9-30 是推定（中央人民政府成立前一日），故 confidence 记 low，见 OPEN_ISSUES。台湾地区续用民国纪年不在范围内。
+    sources:
+      - id: linshi-dazongtong-gaili-tongdian
+        locator: 临时大总统改历改元通电·全文
+        textBasis: wikisource@2419718
+        quote: 中華民國改用陽曆，以黃帝紀元四千六百九年十一月十三日，為中華民國元年元旦
+      - id: zhengxie-sige-jueyi-1949
+        locator: 四个决议案·全文
+        textBasis: wikisource@7906928
+        quote: 中華人民共和國的紀年採用公元
+      - id: zhongyang-renmin-zhengfu-gonggao-1949
+        locator: 中华人民共和国中央人民政府公告·全文
+        textBasis: wikisource@2573561
+        quote: 中華人民共和國中央人民政府委員會於本日在首都就職
+      - id: cppcc-1949-renmin-ribao-0928
+        locator: http://www.cppcc.gov.cn/2011/09/21/ARTI1316572513289861.shtml
+        accessed: 2026-10-23
+      - id: cppcc-1949-dashiji
+        locator: http://www.cppcc.gov.cn/zxww/2017/12/25/ARTI1514166497981494.shtml
+        accessed: 2026-10-23
+    era:
+      slug: minguo
+      regimeId: regime:ddbc-93
+      regimeName: 民國
+      rulerName: 民國紀元
+      name: 民國
+      kind: regnal
+      confidence: low
+      note: 公历纪年
+    years:
+      - ordinal: 1
+        y: 1912
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1912-01-01
+        lastDay: 1912-12-31
+      - ordinal: 2
+        y: 1913
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1913-01-01
+        lastDay: 1913-12-31
+      - ordinal: 3
+        y: 1914
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1914-01-01
+        lastDay: 1914-12-31
+      - ordinal: 4
+        y: 1915
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1915-01-01
+        lastDay: 1915-12-31
+      - ordinal: 5
+        y: 1916
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1916-01-01
+        lastDay: 1916-12-31
+      - ordinal: 6
+        y: 1917
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1917-01-01
+        lastDay: 1917-12-31
+      - ordinal: 7
+        y: 1918
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1918-01-01
+        lastDay: 1918-12-31
+      - ordinal: 8
+        y: 1919
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1919-01-01
+        lastDay: 1919-12-31
+      - ordinal: 9
+        y: 1920
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1920-01-01
+        lastDay: 1920-12-31
+      - ordinal: 10
+        y: 1921
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1921-01-01
+        lastDay: 1921-12-31
+      - ordinal: 11
+        y: 1922
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1922-01-01
+        lastDay: 1922-12-31
+      - ordinal: 12
+        y: 1923
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1923-01-01
+        lastDay: 1923-12-31
+      - ordinal: 13
+        y: 1924
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1924-01-01
+        lastDay: 1924-12-31
+      - ordinal: 14
+        y: 1925
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1925-01-01
+        lastDay: 1925-12-31
+      - ordinal: 15
+        y: 1926
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1926-01-01
+        lastDay: 1926-12-31
+      - ordinal: 16
+        y: 1927
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1927-01-01
+        lastDay: 1927-12-31
+      - ordinal: 17
+        y: 1928
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1928-01-01
+        lastDay: 1928-12-31
+      - ordinal: 18
+        y: 1929
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1929-01-01
+        lastDay: 1929-12-31
+      - ordinal: 19
+        y: 1930
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1930-01-01
+        lastDay: 1930-12-31
+      - ordinal: 20
+        y: 1931
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1931-01-01
+        lastDay: 1931-12-31
+      - ordinal: 21
+        y: 1932
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1932-01-01
+        lastDay: 1932-12-31
+      - ordinal: 22
+        y: 1933
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1933-01-01
+        lastDay: 1933-12-31
+      - ordinal: 23
+        y: 1934
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1934-01-01
+        lastDay: 1934-12-31
+      - ordinal: 24
+        y: 1935
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1935-01-01
+        lastDay: 1935-12-31
+      - ordinal: 25
+        y: 1936
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1936-01-01
+        lastDay: 1936-12-31
+      - ordinal: 26
+        y: 1937
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1937-01-01
+        lastDay: 1937-12-31
+      - ordinal: 27
+        y: 1938
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1938-01-01
+        lastDay: 1938-12-31
+      - ordinal: 28
+        y: 1939
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1939-01-01
+        lastDay: 1939-12-31
+      - ordinal: 29
+        y: 1940
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1940-01-01
+        lastDay: 1940-12-31
+      - ordinal: 30
+        y: 1941
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1941-01-01
+        lastDay: 1941-12-31
+      - ordinal: 31
+        y: 1942
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1942-01-01
+        lastDay: 1942-12-31
+      - ordinal: 32
+        y: 1943
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1943-01-01
+        lastDay: 1943-12-31
+      - ordinal: 33
+        y: 1944
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1944-01-01
+        lastDay: 1944-12-31
+      - ordinal: 34
+        y: 1945
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1945-01-01
+        lastDay: 1945-12-31
+      - ordinal: 35
+        y: 1946
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1946-01-01
+        lastDay: 1946-12-31
+      - ordinal: 36
+        y: 1947
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1947-01-01
+        lastDay: 1947-12-31
+      - ordinal: 37
+        y: 1948
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1948-01-01
+        lastDay: 1948-12-31
+      - ordinal: 38
+        y: 1949
+        firstMonth: 1
+        lastMonth: 9
+        firstDay: 1949-01-01
+        lastDay: 1949-09-30
+  - id: beihan-qianyou-name
+    op: patch-era
+    reason: 北汉沿用后汉“乾祐”（祐字从示），DDBC 误作“乾佑”（lead 决定第 6 条）。
+    sources:
+      - id: xin-wudaishi-1974
+        locator: 新五代史·卷71
+        textBasis: wikisource@1674776
+        quote: 至乾祐九年服除，改十年為天會元年
+    target:
+      ddbcEraId: 461
+    set:
+      name: 乾祐
+  - id: donghan-125-beixianghou
+    op: name-era
+    reason: DDBC 延光四年三月至十月一段（era 1231）缺帝王名：安帝崩后阎太后立北乡侯懿，十月薨，顺帝即位。
+    sources:
+      - id: houhanshu
+        locator: 后汉书·卷5
+        textBasis: wikisource@2457367
+        quote: 立章帝孫濟北惠王壽子北鄉侯懿
+    target:
+      ddbcEraId: 1231
+    set:
+      rulerName: 北鄉侯
+  - id: liao-913-zhengyue
+    op: patch-month
+    reason: 辽太祖七年正月朔甲辰（913-02-09），二月朔甲戌（913-03-11）；DDBC 正月止于 02-28，留下 10 日空档。
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第115頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 115
+    target:
+      monthId: 52709
+    was:
+      lastDay: 0913-02-28
+    set:
+      lastDay: 0913-03-10
+  - id: liao-922-tianzan-start
+    op: patch-month
+    reason: 天赞元年二月癸酉（922-03-23）诏改元；二月朔 922-03-02，癸酉为二月二十二日（DDBC startFrom 22 不误），DDBC 误把起日记为 921-12-13。
+    sources:
+      - id: liaoshi-1974
+        locator: 辽史·卷2
+        textBasis: wikisource@2325084
+        quote: 天贊元年春二月庚申，復徇幽、薊地。癸酉，詔改元，赦軍前殊死以下
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第116頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 116
+    target:
+      monthId: 23237
+    was:
+      firstDay: 0921-12-13
+    set:
+      firstDay: 0922-03-23
+  - id: houtang-934-yingshun-start
+    op: patch-month
+    reason: 长兴五年正月壬申朔，戊寅（934-01-24，初七）改元应顺；DDBC 应顺正月自朔日起，与长兴五年正月重叠 6 日。
+    sources:
+      - id: jiu-wudaishi-1976
+        locator: 旧五代史·卷45
+        textBasis: wikisource@1567689
+        quote: 應順元年春正月壬申朔
+      - id: jiu-wudaishi-1976
+        locator: 旧五代史·卷45
+        textBasis: wikisource@1567689
+        quote: 改長興五年為應順元年
+    target:
+      monthId: 23557
+    was:
+      firstDay: 0934-01-18
+      startFrom: 1
+    set:
+      firstDay: 0934-01-24
+      startFrom: 7
+  - id: wuyue-934-yingshun-apr
+    op: add-months
+    reason: 后唐四月乙酉（934-05-31）改应顺元年为清泰元年；吴越奉后唐正朔，四月初一至十五日仍为应顺元年，DDBC 只有 P 状态行。
+    sources:
+      - id: jiu-wudaishi-1976
+        locator: 旧五代史·卷46
+        textBasis: wikisource@1554445
+        quote: 乙酉，帝服袞冕禦明堂殿，文武百僚朝服就位，宣製改應順元年為清泰元年
+    target:
+      ddbcEraId: 751
+    months:
+      - yearNo: 1
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 0934-05-16
+        lastDay: 0934-05-30
+  - id: min-915-qianhua-nov
+    op: add-months
+    reason: 后梁十一月乙丑（915-12-17）改乾化五年为贞明元年；闽奉梁正朔，十一月初一至初八仍为乾化五年，DDBC 只有 P 状态行。
+    sources:
+      - id: jiu-wudaishi-1976
+        locator: 旧五代史·卷8
+        textBasis: wikisource@8721551
+        quote: 十一月乙丑，改乾化五年為貞明元年
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第115頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 115
+    target:
+      ddbcEraId: 735
+    months:
+      - yearNo: 5
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 0915-12-09
+        lastDay: 0915-12-16
+  - id: min-939-tongwen-leap7
+    op: add-months
+    reason: 闽康宗闰七月辛巳夜被攻，延羲继位改元永隆（DDBC 记闰七月十三日壬午起）；闰七月初一至十二日仍为通文四年，DDBC 缺此 12 日。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷282
+        textBasis: wikisource@2303983
+        quote: 辛巳夜，重遇入直，帥二都兵焚長春宮以攻閩主
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷282
+        textBasis: wikisource@2303983
+        quote: 延羲自稱威武節度使、閩國王，更名曦，改元永隆
+    target:
+      ddbcEraId: 450
+    months:
+      - yearNo: 4
+        month: 7
+        leap: true
+        monthNameTrad: 閏七
+        firstDay: 0939-08-18
+        lastDay: 0939-08-29
+  - id: jin-1232-zhengda-end
+    op: patch-month
+    reason: 正大九年正月庚子（1232-02-11）改元开兴；正大正月行止于前一日。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷17
+        textBasis: wikisource@2432675
+        quote: 天興元年，是年本正大九年，正月改元開興，四月又改元天興
+      - id: jinshi-1975
+        locator: 金史·卷17
+        textBasis: wikisource@2432675
+        quote: 庚子，禦端門肆赦，改元開興
+    target:
+      monthId: 34777
+    was:
+      lastDay: 1232-02-22
+    set:
+      lastDay: 1232-02-10
+  - id: jin-1232-kaixing-start
+    op: patch-month
+    reason: 开兴元年起于正月庚子（1232-02-11）；正月壬午朔，庚子为正月十九日。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷17
+        textBasis: wikisource@2432675
+        quote: 春正月壬午朔
+      - id: jinshi-1975
+        locator: 金史·卷17
+        textBasis: wikisource@2432675
+        quote: 庚子，禦端門肆赦，改元開興
+    target:
+      monthId: 34778
+    was:
+      firstDay: 1232-01-24
+      startFrom: 1
+    set:
+      firstDay: 1232-02-11
+      startFrom: 19
+  - id: jin-1232-zhengda-drop-y9
+    op: drop-months
+    reason: 正大九年正月已改元开兴，DDBC 仍把正大九年二月至十二月与开兴、天兴并列，删去重复行。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷17
+        textBasis: wikisource@2432675
+        quote: 天興元年，是年本正大九年，正月改元開興，四月又改元天興
+    target:
+      ddbcEraId: 564
+      yearNo: 9
+      months:
+        - month: 2
+        - month: 3
+        - month: 4
+        - month: 5
+        - month: 6
+        - month: 7
+        - month: 8
+        - month: 9
+        - month: 10
+        - month: 11
+        - month: 12
+        - month: 9
+          leap: true
+  - id: jin-1232-zhengda-drop-y10
+    op: drop-months
+    reason: DDBC 所记“正大十年”（1233）实为天兴二年，删去重复行。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷17
+        textBasis: wikisource@2432675
+        quote: 天興元年，是年本正大九年，正月改元開興，四月又改元天興
+    target:
+      ddbcEraId: 564
+      yearNo: 10
+  - id: jin-1232-kaixing-apr
+    op: add-months
+    reason: 四月甲子（1232-05-05，四月十四日）改元天兴；四月初一至十三日仍为开兴元年。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷17
+        textBasis: wikisource@2432675
+        quote: 甲子，禦端門肆赦，改元天興
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第147頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 147
+    target:
+      ddbcEraId: 565
+    months:
+      - yearNo: 1
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1232-04-22
+        lastDay: 1232-05-04
+  - id: jin-1232-tianxing-start
+    op: patch-month
+    reason: 天兴元年起于四月甲子（1232-05-05）。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷17
+        textBasis: wikisource@2432675
+        quote: 甲子，禦端門肆赦，改元天興
+    target:
+      monthId: 34790
+    was:
+      firstDay: 1232-04-22
+      startFrom: 1
+    set:
+      firstDay: 1232-05-05
+      startFrom: 14
+  - id: jin-1150-huangtong-end
+    op: patch-month
+    reason: 金皇统九年十二月丁巳夜海陵王弑熙宗，己未（1150-01-11）改皇统九年为天德元年：戊午（1150-01-10）仍行皇统，DDBC 皇统月行止于 01-09，缺一日。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷5
+        textBasis: wikisource@8738104
+        quote: 己未，大赦。改皇統九年爲天德元年
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第138頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 138
+    target:
+      monthId: 52904
+    was:
+      lastDay: 1150-01-09
+    set:
+      lastDay: 1150-01-10
+  - id: jin-1213-zhining-end
+    op: patch-month
+    reason: 金至宁元年八月朔己巳（1213-08-18），九月朔戊戌（1213-09-16）；八月月行应至 09-15，DDBC 止于 09-10。
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第145頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 145
+    target:
+      monthId: 52913
+    was:
+      lastDay: 1213-09-10
+    set:
+      lastDay: 1213-09-15
+  - id: jin-1213-zhining-ninth-month
+    op: add-months
+    reason: 至宁元年九月壬子（1213-09-30）改元贞祐，九月朔至改元前一日（09-16..09-29）仍行至宁，DDBC 缺此段月行。
+    sources:
+      - id: jinshi-1975
+        locator: 金史·卷14
+        textBasis: wikisource@2432741
+        quote: 壬子，改元貞祐，大赦
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第145頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 145
+    target:
+      ddbcEraId: 560
+    months:
+      - yearNo: 1
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1213-09-16
+        lastDay: 1213-09-29
+  - id: beihan-qianyou-name-shizu
+    op: patch-era
+    reason: 北汉世祖沿用后汉“乾祐”（祐字从示），DDBC 误作“乾佑”（lead 决定第 6 条；与 era 461 同）。
+    sources:
+      - id: xin-wudaishi-1974
+        locator: 新五代史·卷71
+        textBasis: wikisource@1674776
+        quote: 至乾祐九年服除，改十年為天會元年
+    target:
+      ddbcEraId: 460
+    set:
+      name: 乾祐
+  - id: xixia-qianyou-name
+    op: patch-era
+    reason: 西夏仁宗年号“乾祐”（祐字从示），DDBC 误作“乾佑”。出处《宋史·外国二·夏国下》（卷486，维基文库 revid 2325721）「四年，夏改元乾祐」；lead 已确认（PR #12 决定第 8 条）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷486
+        textBasis: wikisource@2325721
+        quote: 四年，夏改元乾祐
+    target:
+      ddbcEraId: 601
+    set:
+      name: 乾祐
+  - id: xixia-1038-tianshou-split
+    op: add-months
+    reason: >-
+      西夏宝元元年（1038）十月 DDBC 无行。《宋史·夏国传上》元昊表称「十月十一日郊壇備禮」即皇帝位、年号天授礼法延祚；陈垣表十月甲子朔（1038-10-31），十一日为 11-10。
+      十月初一至初十（10-31..11-09）仍为大庆三年，十一日起为天授礼法延祚元年（startFrom 11）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂以十月十一日郊壇備禮
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 國稱大夏，年號天授禮法延祚
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第127頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 127
+    target:
+      ddbcEraId: 579
+    months:
+      - yearNo: 3
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1038-10-31
+        lastDay: 1038-11-09
+  - id: xixia-1038-tianshou-start
+    op: add-months
+    reason: 同上，天授礼法延祚元年十月自十一日（1038-11-10）起，至月终（十一月癸巳朔 11-29 前一日）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂以十月十一日郊壇備禮
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第127頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 127
+    target:
+      ddbcEraId: 580
+    months:
+      - yearNo: 1
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1038-11-10
+        lastDay: 1038-11-28
+        startFrom: 11
+  - id: xixia-1086-qichang-july
+    op: add-months
+    reason: >-
+      西夏 1086 年七月 DDBC 无行。《宋史·夏国传下》秉常七月乙丑（初十，1086-08-21）殂，乾顺立；天仪治平改元之日未见，DDBC 天仪治平自八月起。
+      七月按旧号记为天安礼定元年七月（陈垣表七月丙辰朔 08-12，八月丙戌朔 09-11）；改元日待核，见 OPEN_ISSUES。
+    sources:
+      - id: songshi
+        locator: 宋史·卷486
+        textBasis: wikisource@2325721
+        quote: 秋七月乙丑，秉常殂
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第132頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 132
+    target:
+      ddbcEraId: 589
+    months:
+      - yearNo: 1
+        month: 7
+        leap: false
+        monthNameTrad: 七
+        firstDay: 1086-08-12
+        lastDay: 1086-09-10
+  - id: xixia-1206-tianqing-zhengyue
+    op: add-months
+    reason: >-
+      西夏 1206 年正月 DDBC 无行。《宋史·夏国传下》纯佑开禧二年正月二十日废，安全自立；DDBC 应天自二月起。正月按旧号记为天庆十三年正月
+      （陈垣表正月癸未朔 02-10，二月壬子朔 03-11）；改元日待核，见 OPEN_ISSUES。同传又称安全「明年改元應天」（1207），与 DDBC 应天元年 = 1206 不合，未改。
+    sources:
+      - id: songshi
+        locator: 宋史·卷486
+        textBasis: wikisource@2325721
+        quote: 開禧二年正月二十日廢
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第144頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 144
+    target:
+      ddbcEraId: 602
+    months:
+      - yearNo: 13
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1206-02-10
+        lastDay: 1206-03-10
+  - id: xixia-1211-huangjian-july
+    op: add-months
+    reason: >-
+      西夏 1211 年七月 DDBC 无行。《宋史·夏国传下》遵顼嘉定四年七月三日立、改元光定，改元之日未见；DDBC 光定自八月起。
+      七月按旧号记为皇建二年七月（陈垣表七月庚戌朔 08-10，八月庚辰朔 09-09）；改元日待核，见 OPEN_ISSUES。
+    sources:
+      - id: songshi
+        locator: 宋史·卷486
+        textBasis: wikisource@2325721
+        quote: 嘉定四年七月三日立，時年四十九，改元光定
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第145頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 145
+    target:
+      ddbcEraId: 604
+    months:
+      - yearNo: 2
+        month: 7
+        leap: false
+        monthNameTrad: 七
+        firstDay: 1211-08-10
+        lastDay: 1211-09-08
