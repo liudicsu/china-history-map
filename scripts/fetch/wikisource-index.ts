@@ -8,8 +8,9 @@
  *
  * Network access is isolated behind an injectable fetch implementation so the
  * gates can run against fake MediaWiki responses. Requests are serialized with
- * at least 300 ms between calls, send `maxlag=5` and are retried three times
- * with exponential backoff.
+ * at least 300 ms between calls and send `maxlag=5`. The retry policy is shared
+ * with `wikisource.ts`: Retry-After is honoured and capped at 120 s, up to five
+ * attempts are made, and only 429/503/network/maxlag responses are retried.
  *
  * @see docs/TASKS_FOR_OPENCODE.md §2.11
  * @see docs/DATA.md §4
@@ -21,12 +22,11 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import type { WikisourceLocator } from '../../schema/types';
+import { fetchWithRetry } from './http-retry';
 import type { FetchImpl, WikisourceBook, WikisourcePage } from './wikisource';
 
 const API_URL = 'https://zh.wikisource.org/w/api.php';
-const USER_AGENT = 'china-history-map/0.1 (https://github.com/liudicsu/china-history-map)';
 const MIN_DELAY_MS = 300;
-const MAX_ATTEMPTS = 4;
 const REVISION_BATCH_SIZE = 50;
 const MAX_CONTINUATIONS = 10_000;
 
@@ -41,6 +41,8 @@ export interface WikisourceIndexOptions {
   booksPath?: string;
   outPath?: string;
   minDelayMs?: number;
+  random?: () => number;
+  now?: () => number;
   /** List every subpage and take the latest revision (pre-M3 full freeze). */
   all?: boolean;
 }
@@ -78,12 +80,16 @@ class MediaWikiClient {
   private readonly fetchImpl: FetchImpl;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly minDelayMs: number;
+  private readonly random: () => number;
+  private readonly now: () => number;
   private requests = 0;
 
   constructor(options: WikisourceIndexOptions = {}) {
     this.fetchImpl = options.fetchImpl ?? (fetch as FetchImpl);
     this.sleep = options.sleep ?? defaultSleep;
     this.minDelayMs = options.minDelayMs ?? MIN_DELAY_MS;
+    this.random = options.random ?? Math.random;
+    this.now = options.now ?? Date.now;
   }
 
   private url(params: Record<string, string | number>): string {
@@ -99,39 +105,39 @@ class MediaWikiClient {
 
   async request(params: Record<string, string | number>): Promise<Record<string, unknown>> {
     const target = this.url(params);
-    let lastError: unknown;
+    if (this.requests > 0) await this.sleep(this.minDelayMs);
+    this.requests += 1;
 
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      if (this.requests > 0) await this.sleep(this.minDelayMs);
-      this.requests += 1;
+    const response = await fetchWithRetry(target, {
+      fetchImpl: this.fetchImpl,
+      sleep: this.sleep,
+      random: this.random,
+      now: this.now,
+      label: 'wikisource-index: MediaWiki',
+      retryableBody: async (candidate) => {
+        try {
+          const payload = (await candidate.json()) as unknown;
+          if (isRecord(payload) && isRecord(payload.error)) {
+            const code = typeof payload.error.code === 'string' ? payload.error.code : 'error';
+            if (code === 'maxlag' || code === 'ratelimited') {
+              return `MediaWiki API error ${code}`;
+            }
+          }
+        } catch {
+          return null;
+        }
+        return null;
+      },
+    });
 
-      try {
-        const response = await this.fetchImpl(target, {
-          headers: {
-            'User-Agent': USER_AGENT,
-            Accept: 'application/json',
-          },
-        });
-        if (!response.ok) {
-          throw new Error(`MediaWiki returned HTTP ${response.status}`);
-        }
-        const payload = (await response.json()) as unknown;
-        if (!isRecord(payload)) throw new Error('MediaWiki returned a non-object payload');
-        if (isRecord(payload.error)) {
-          const code = typeof payload.error.code === 'string' ? payload.error.code : 'error';
-          const info = typeof payload.error.info === 'string' ? payload.error.info : '';
-          throw new Error(`MediaWiki API error ${code}: ${info}`.trim());
-        }
-        return payload;
-      } catch (error) {
-        lastError = error;
-        if (attempt + 1 < MAX_ATTEMPTS) {
-          await this.sleep(this.minDelayMs * 2 ** attempt);
-        }
-      }
+    const payload = (await response.json()) as unknown;
+    if (!isRecord(payload)) throw new Error('MediaWiki returned a non-object payload');
+    if (isRecord(payload.error)) {
+      const code = typeof payload.error.code === 'string' ? payload.error.code : 'error';
+      const info = typeof payload.error.info === 'string' ? payload.error.info : '';
+      throw new Error(`MediaWiki API error ${code}: ${info}`.trim());
     }
-
-    throw lastError instanceof Error ? lastError : new Error(String(lastError));
+    return payload;
   }
 }
 

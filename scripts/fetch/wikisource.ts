@@ -21,14 +21,16 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { fetchWithRetry } from './http-retry';
+import type { FetchImpl } from './http-retry';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 
+export { retryDelayMs } from './http-retry';
+export type { FetchImpl } from './http-retry';
+
 const API_URL = 'https://zh.wikisource.org/w/api.php';
-const USER_AGENT = 'china-history-map/0.1 (https://github.com/liudicsu/china-history-map)';
 const THROTTLE_MS = 1000;
-const MAX_ATTEMPTS = 5;
-const MAX_RETRY_DELAY_MS = 120_000;
 
 export interface WikisourcePage {
   name: string;
@@ -43,8 +45,6 @@ export interface WikisourceBook {
   revid?: number | null;
   noText?: boolean;
 }
-
-export type FetchImpl = (url: string, init?: RequestInit) => Promise<Response>;
 
 export interface FetchBookOptions {
   fetchImpl?: FetchImpl;
@@ -269,117 +269,6 @@ function defaultSleep(ms: number): Promise<void> {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 }
 
-function capDelay(ms: number): { ms: number; capped: boolean } {
-  if (ms > MAX_RETRY_DELAY_MS) return { ms: MAX_RETRY_DELAY_MS, capped: true };
-  return { ms, capped: false };
-}
-
-function exponentialDelay(attempt: number, random: () => number): { ms: number; capped: boolean } {
-  const base = 2000 * 2 ** (attempt - 1);
-  const delay = base + Math.floor(random() * base);
-  return capDelay(Math.max(THROTTLE_MS, delay));
-}
-
-function retryDelayInfo(
-  response: Response,
-  attempt: number,
-  random: () => number,
-  now: () => number,
-): { ms: number; capped: boolean } {
-  const header = response.headers.get('retry-after');
-  if (header !== null) {
-    const value = header.trim();
-    if (/^\d+$/.test(value)) {
-      return capDelay(Math.max(THROTTLE_MS, Number.parseInt(value, 10) * 1000));
-    }
-    const date =
-      /^[A-Za-z]{3},? .*\d{2}:\d{2}:\d{2}( GMT)?$/.test(value) && Number.isFinite(Date.parse(value))
-        ? Date.parse(value)
-        : Number.NaN;
-    if (Number.isFinite(date)) {
-      return capDelay(Math.max(THROTTLE_MS, date - now()));
-    }
-  }
-  return exponentialDelay(attempt, random);
-}
-
-/** Compute the delay before retrying a response that carried `attempt` failures. */
-export function retryDelayMs(
-  response: Response,
-  attempt: number,
-  random: () => number,
-  now: () => number,
-): number {
-  return retryDelayInfo(response, attempt, random, now).ms;
-}
-
-async function fetchWithRetry(
-  url: string,
-  page: WikisourcePage,
-  fetchImpl: FetchImpl,
-  sleep: (ms: number) => Promise<void>,
-  random: () => number,
-  now: () => number,
-): Promise<Response> {
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-    let response: Response;
-    try {
-      response = await fetchImpl(url, {
-        headers: {
-          'User-Agent': USER_AGENT,
-          Accept: 'application/json',
-        },
-      });
-    } catch (error) {
-      if (!(error instanceof TypeError)) throw error;
-      if (attempt === MAX_ATTEMPTS) {
-        throw new Error(
-          `wikisource: ${page.wikisourceTitle}: network error after ${MAX_ATTEMPTS} attempts: ${
-            error.message
-          }`,
-          { cause: error },
-        );
-      }
-      const { ms, capped } = exponentialDelay(attempt, random);
-      if (capped) {
-        console.warn(`wikisource: retry delay capped at ${MAX_RETRY_DELAY_MS} ms`);
-      }
-      console.warn(
-        `wikisource: ${page.wikisourceTitle} network error, retry ${attempt}/${
-          MAX_ATTEMPTS - 1
-        } in ${ms} ms`,
-      );
-      await sleep(ms);
-      continue;
-    }
-
-    if (response.ok) return response;
-
-    if (response.status !== 429 && response.status !== 503) {
-      throw new Error(`wikisource: ${page.wikisourceTitle} returned HTTP ${response.status}`);
-    }
-
-    if (attempt === MAX_ATTEMPTS) {
-      throw new Error(
-        `wikisource: ${page.wikisourceTitle} returned HTTP ${response.status} after ${MAX_ATTEMPTS} attempts`,
-      );
-    }
-
-    const { ms, capped } = retryDelayInfo(response, attempt, random, now);
-    if (capped) {
-      console.warn(`wikisource: retry delay capped at ${MAX_RETRY_DELAY_MS} ms`);
-    }
-    console.warn(
-      `wikisource: ${page.wikisourceTitle} HTTP ${response.status}, retry ${attempt}/${
-        MAX_ATTEMPTS - 1
-      } in ${ms} ms`,
-    );
-    await sleep(ms);
-  }
-
-  throw new Error(`wikisource: ${page.wikisourceTitle}: exhausted retries`);
-}
-
 function upsertManifestEntry(manifest: Manifest, entry: ManifestEntry): void {
   const existing = manifest.entries.findIndex(
     (candidate) => candidate.name === 'wikisource' && candidate.path === entry.path,
@@ -461,7 +350,13 @@ export async function fetchBook(
     requests += 1;
 
     const url = apiUrl(page.revid);
-    const response = await fetchWithRetry(url, page, fetchImpl, sleep, random, now);
+    const response = await fetchWithRetry(url, {
+      fetchImpl,
+      sleep,
+      random,
+      now,
+      label: `wikisource: ${page.wikisourceTitle}`,
+    });
 
     const payload = (await response.json()) as ParseResponse;
     if (payload.error) {

@@ -572,3 +572,100 @@ describe('wikisource locator map @m1', () => {
     expect(issues[0]?.message).toContain('无此节标题');
   });
 });
+
+const retryWorkDirs: string[] = [];
+
+async function retryTempDir(): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), 'locator-map-retry-'));
+  retryWorkDirs.push(dir);
+  return dir;
+}
+
+afterEach(async () => {
+  await Promise.all(
+    retryWorkDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })),
+  );
+});
+
+describe('wikisource index retries @m0', () => {
+  async function indexWith(
+    fetchImpl: FetchImpl,
+    sleep: (ms: number) => Promise<void> = async () => {},
+  ) {
+    const dir = await retryTempDir();
+    return runWikisourceIndex({
+      books: pinnedBooks(),
+      booksPath: join(dir, 'books.yaml'),
+      outPath: join(dir, 'locators.yaml'),
+      fetchImpl,
+      sleep,
+    });
+  }
+
+  function leadingResponses(
+    base: FetchImpl,
+    count: number,
+    response: () => Response,
+  ): { fetchImpl: FetchImpl; calls: () => number } {
+    let calls = 0;
+    const fetchImpl: FetchImpl = async (url, init) => {
+      calls += 1;
+      if (calls <= count) return response();
+      return base(url, init);
+    };
+    return { fetchImpl, calls: () => calls };
+  }
+
+  it('retries two 429 responses before succeeding', async () => {
+    const normalCalls: string[] = [];
+    const normal = await indexWith(makeFakeFetch(normalCalls));
+
+    const retryCalls: string[] = [];
+    const wrapped = leadingResponses(
+      makeFakeFetch(retryCalls),
+      2,
+      () => new Response('', { status: 429 }),
+    );
+    const retried = await indexWith(wrapped.fetchImpl);
+
+    expect(retried.locators).toEqual(normal.locators);
+    expect(wrapped.calls()).toBe(normalCalls.length + 2);
+  });
+
+  it('rejects after five 429 responses', async () => {
+    let calls = 0;
+    const fetchImpl: FetchImpl = async () => {
+      calls += 1;
+      return new Response('', { status: 429 });
+    };
+
+    await expect(indexWith(fetchImpl)).rejects.toThrow(/HTTP 429 after 5 attempts/);
+    expect(calls).toBe(5);
+  });
+
+  it('honours Retry-After on a MediaWiki request', async () => {
+    const sleeps: number[] = [];
+    const wrapped = leadingResponses(
+      makeFakeFetch(),
+      1,
+      () => new Response('', { status: 429, headers: { 'Retry-After': '7' } }),
+    );
+
+    await indexWith(wrapped.fetchImpl, async (ms) => {
+      sleeps.push(ms);
+    });
+
+    expect(sleeps).toContain(7000);
+  });
+
+  it('retries a maxlag body once and then succeeds', async () => {
+    const wrapped = leadingResponses(makeFakeFetch(), 1, () =>
+      json({ error: { code: 'maxlag', info: 'lag' } }),
+    );
+
+    const result = await indexWith(wrapped.fetchImpl);
+
+    expect(result.locators).toHaveLength(3);
+    expect(wrapped.calls()).toBe(3);
+  });
+});
