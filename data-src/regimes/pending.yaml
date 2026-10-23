@@ -1,6 +1,10 @@
 # DDBC t_dynasty 中与 MVP_RANGE 相交、但暂缓到后续 PR 收录的政权，须写明理由与计划 PR（DATA §4.1 ①）。
-# 每条字段：ddbcDynastyId（字符串或数字）、reason、plannedPr。以下仅为格式示例（'0000' 并非真实 DDBC id）：
+# 每条须且只能给出 ddbcDynastyId（字符串或数字）或 regimeId 之一；无 DDBC 对应的政权用 regimeId。
+# 每条字段：ddbcDynastyId 或 regimeId、reason、plannedPr。以下仅为格式示例（'0000' 并非真实 DDBC id，regime 亦然）：
 # - ddbcDynastyId: '0000'
+#   reason: 夹具暂缓理由
+#   plannedPr: PR9
+# - regimeId: regime:fixture
 #   reason: 夹具暂缓理由
 #   plannedPr: PR9
 # 本表必须在 accept:m1 / 任何 Pages 构建前清空（release 与 preview 构建遇到非空 pending.yaml 会报错）。
@@ -12,4 +16,115 @@
   plannedPr: PR9
 - ddbcDynastyId: '122'
   reason: 蒙古属 DATA §4.1 批次 2
+  plannedPr: PR9
+- regimeId: regime:jinghai
+  reason: 静海军属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:ngo
+  reason: 吴朝（吴权）属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:twelve-warlords
+  reason: 十二使君属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:dai-viet
+  reason: 大瞿越/大越属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:xingliao
+  reason: 兴辽（大延琳）属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:dabohai
+  reason: 大渤海（高永昌）属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:eastern-liao
+  reason: 东辽（耶律留哥）属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:later-liao
+  reason: 后辽（耶律厮不）属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:eastern-xia
+  reason: 东夏（蒲鲜万奴）属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:liu-qi
+  reason: 刘豫齐属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:zhang-chu
+  reason: 张邦昌楚属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:wu-xi-shu
+  reason: 吴曦蜀属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:gusiluo
+  reason: 唃厮啰属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:liugu
+  reason: 凉州六谷部属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:ganzhou-uyghur
+  reason: 甘州回鹘属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:gaochang-uyghur
+  reason: 高昌回鹘属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:karakhanid
+  reason: 喀喇汗属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:khotan
+  reason: 于阗属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:guge
+  reason: 古格属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:dachanghe
+  reason: 大长和属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:datianxing
+  reason: 大天兴属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:dayining
+  reason: 大义宁属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:dali
+  reason: 大理属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:dazhongguo
+  reason: 大中国（高升泰）属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:later-dali
+  reason: 大理（后理）属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:kereit
+  reason: 克烈属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:naiman
+  reason: 乃蛮属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:tatar
+  reason: 塔塔儿属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:merkit
+  reason: 蔑儿乞属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:ongud
+  reason: 汪古属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:wang-xiaobo-li-shun
+  reason: 王小波—李顺属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:wang-ze
+  reason: 王则属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:nong-zhigao
+  reason: 侬智高属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:fang-la
+  reason: 方腊属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:zhong-xiang
+  reason: 钟相—杨幺属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:goryeo
+  reason: 高丽属 DATA §4.1 批次 2（DDBC 无此政权）
+  plannedPr: PR9
+- regimeId: regime:japan
+  reason: 日本属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9

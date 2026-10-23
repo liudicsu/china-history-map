@@ -85,6 +85,12 @@
     - name: 卷492
       wikisourceTitle: 宋史/卷492
       revid: 2292230
+    - name: 卷003
+      wikisourceTitle: 宋史/卷003
+      revid: 2285055
+    - name: 卷472
+      wikisourceTitle: 宋史/卷472
+      revid: 2004306
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -697,3 +703,12 @@
     - name: 卷25
       wikisourceTitle: 陔餘叢考/25
       revid: 2344597
+- title: 三朝北盟会编
+  wikisourceTitle: 三朝北盟會編
+  pages:
+    - name: 卷018
+      wikisourceTitle: 三朝北盟會編/卷018
+      revid: 2269265
+    - name: 卷019
+      wikisourceTitle: 三朝北盟會編/卷019
+      revid: 1759787

@@ -10,14 +10,17 @@ import { MVP_RANGE } from '../../src/config';
 import {
   PENDING_FILE,
   REGIMES_DIR,
+  loadDataTable,
   loadPending,
   loadRegimes,
+  type DataTableEntry,
   type ExcludedDynasty,
   type Located,
   type PendingDynasty,
 } from '../../scripts/lib/regimes';
 import {
   calendarYearJdnRange,
+  checkDataTableInclusion,
   checkDdbcInclusion,
   checkPendingForBuild,
   checkRegime,
@@ -715,5 +718,333 @@ describe('@m1 regimes gate', () => {
     });
     expect(release.status).toBe(1);
     expect(release.stdout).toContain('构建要求 pending.yaml 为空');
+  });
+});
+
+describe('@m1 regimes fanzhen nominalAllegiance rule', () => {
+  const FANZHEN_MESSAGE =
+    '藩镇（polity: fanzhen）必须填写 nominalAllegiance（名义所奉政权及起止年）';
+
+  function regimeFixture(
+    id: string,
+    polity: string | undefined,
+    nominalAllegiance?: unknown,
+  ): Located<Record<string, unknown>> {
+    const labels: Record<string, unknown> = { economy: 'agrarian', region: 'zhongyuan' };
+    if (polity !== undefined) labels.polity = polity;
+    const value: Record<string, unknown> = {
+      id,
+      type: 'regime',
+      start: 907,
+      end: 910,
+      labels,
+      sources: [{ id: 'fixture-source', license: 'CC0-1.0', locator: '夹具' }],
+    };
+    if (nominalAllegiance !== undefined) value.nominalAllegiance = nominalAllegiance;
+    return { value, file: 'data-src/regimes/907-1279.yaml', path: '$[0]' };
+  }
+
+  function messagesOf(regime: Located<Record<string, unknown>>): string {
+    return checkRegime(regime, new Set(['regime:fixture-alpha']))
+      .map((issue) => issue.message)
+      .join('\n');
+  }
+
+  it('@m1 rejects a fanzhen regime without nominalAllegiance', () => {
+    const regime = regimeFixture('regime:fixture-fanzhen-no-allegiance', 'fanzhen');
+    const issues = checkRegime(regime, new Set(['regime:fixture-alpha']));
+
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({
+      level: 'error',
+      path: '$[0].nominalAllegiance',
+    });
+    expect(issues[0].message).toContain(FANZHEN_MESSAGE);
+    expect(messagesOf(regime)).toContain(FANZHEN_MESSAGE);
+  });
+
+  it('@m1 rejects a fanzhen regime with an empty nominalAllegiance', () => {
+    const regime = regimeFixture('regime:fixture-fanzhen-empty-allegiance', 'fanzhen', []);
+    const issues = checkRegime(regime, new Set(['regime:fixture-alpha']));
+
+    expect(issues).toHaveLength(1);
+    expect(issues[0].message).toContain(FANZHEN_MESSAGE);
+  });
+
+  it('@m1 accepts a fanzhen regime with a valid nominalAllegiance', () => {
+    const regime = regimeFixture('regime:fixture-fanzhen-with-allegiance', 'fanzhen', [
+      { regimeId: 'regime:fixture-alpha', from: 907, to: 910, kind: 'vassal' },
+    ]);
+
+    expect(checkRegime(regime, new Set(['regime:fixture-alpha']))).toEqual([]);
+  });
+
+  it('@m1 accepts a kingdom regime without nominalAllegiance', () => {
+    const regime = regimeFixture('regime:fixture-kingdom-no-allegiance', 'kingdom');
+
+    expect(checkRegime(regime, new Set(['regime:fixture-alpha']))).toEqual([]);
+  });
+});
+
+describe('@m1 regimes DATA §4.1 table inclusion', () => {
+  const DATA_TABLE = 'data-src/regimes/data-table.yaml';
+
+  function tableEntry(
+    regimeId: string,
+    name = '夹具政权',
+    ddbcDynastyId?: string,
+  ): Located<DataTableEntry> {
+    const value: DataTableEntry = { regimeId, name, group: '夹具组' };
+    if (ddbcDynastyId !== undefined) value.ddbcDynastyId = ddbcDynastyId;
+    return located(value, DATA_TABLE, '$[0]');
+  }
+
+  function excludedRegimeEntry(regimeId: string): Located<ExcludedDynasty> {
+    return located(
+      { regimeId, name: `夹具${regimeId}`, reason: '夹具不收理由' },
+      'data-src/regimes/excluded.yaml',
+      '$[0]',
+    );
+  }
+
+  function pendingRegimeEntry(
+    regimeId: string,
+    reason = '夹具暂缓理由',
+    plannedPr = 'PR9',
+    path = '$[0]',
+  ): Located<PendingDynasty> {
+    return located({ regimeId, reason, plannedPr }, PENDING_FILE, path);
+  }
+
+  it('@m1 errors on a table entry that is neither included nor excluded nor pending', () => {
+    const issues = checkDataTableInclusion(
+      [],
+      [tableEntry('regime:fixture-missing', '夹具缺项')],
+      [],
+      [],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: DATA_TABLE,
+        path: '$[0]',
+        message:
+          'DATA §4.1 表中的 regime:fixture-missing（夹具缺项）未收录，也未列入 excluded.yaml 或 pending.yaml',
+      },
+    ]);
+  });
+
+  it('@m1 accepts a table entry that is already an existing regime', () => {
+    expect(
+      checkDataTableInclusion(
+        [locatedRegime('regime:fixture-alpha')],
+        [tableEntry('regime:fixture-alpha')],
+        [],
+        [],
+      ),
+    ).toEqual([]);
+  });
+
+  it('@m1 warns only for a pending regimeId that is in the table', () => {
+    const issues = checkDataTableInclusion(
+      [],
+      [tableEntry('regime:fixture-alpha')],
+      [],
+      [pendingRegimeEntry('regime:fixture-alpha')],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'warn',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: '政权 regime:fixture-alpha 暂缓收录（pending.yaml：夹具暂缓理由；计划 PR9）',
+      },
+    ]);
+  });
+
+  it('@m1 errors when a pending regimeId is already an existing regime', () => {
+    const issues = checkDataTableInclusion(
+      [locatedRegime('regime:fixture-alpha')],
+      [tableEntry('regime:fixture-alpha')],
+      [],
+      [pendingRegimeEntry('regime:fixture-alpha')],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: '政权 regime:fixture-alpha 已被政权表收录，应从 pending.yaml 删除',
+      },
+    ]);
+  });
+
+  it('@m1 errors when a pending regimeId is not in the table', () => {
+    const issues = checkDataTableInclusion(
+      [],
+      [],
+      [],
+      [pendingRegimeEntry('regime:fixture-missing')],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: 'pending.yaml 的 regimeId regime:fixture-missing 不在 DATA §4.1 表中',
+      },
+    ]);
+  });
+
+  it('@m1 errors when a regimeId is both pending and excluded', () => {
+    const issues = checkDataTableInclusion(
+      [],
+      [tableEntry('regime:fixture-alpha')],
+      [excludedRegimeEntry('regime:fixture-alpha')],
+      [pendingRegimeEntry('regime:fixture-alpha')],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: PENDING_FILE,
+        path: '$[0]',
+        message: '政权 regime:fixture-alpha 同时列在 pending.yaml 与 excluded.yaml',
+      },
+    ]);
+  });
+
+  it('@m1 accepts the ddbc-pending route for a table entry', () => {
+    expect(
+      checkDataTableInclusion(
+        [],
+        [tableEntry('regime:fixture-alpha', '夹具政权', '9001')],
+        [],
+        [pendingEntry('9001')],
+      ),
+    ).toEqual([]);
+  });
+
+  it('@m1 loader rejects pending entries with both or neither id field', () => {
+    const root = makeTempRoot();
+    writeRootFile(
+      root,
+      PENDING_FILE,
+      [
+        '- ddbcDynastyId: "9001"',
+        '  regimeId: regime:fixture-alpha',
+        '  reason: 夹具暂缓理由',
+        '  plannedPr: PR9',
+        '',
+      ].join('\n'),
+    );
+
+    const both = loadPending(root);
+    expect(both.items).toEqual([]);
+    expect(both.issues).toHaveLength(1);
+    expect(both.issues[0]).toMatchObject({
+      level: 'error',
+      file: PENDING_FILE,
+      path: '$[0]',
+    });
+    expect(both.issues[0].message).toMatch(/不能同时包含 ddbcDynastyId 与 regimeId/);
+
+    writeRootFile(
+      root,
+      PENDING_FILE,
+      ['- reason: 夹具暂缓理由', '  plannedPr: PR9', ''].join('\n'),
+    );
+
+    const neither = loadPending(root);
+    expect(neither.items).toEqual([]);
+    expect(neither.issues).toHaveLength(1);
+    expect(neither.issues[0]).toMatchObject({
+      level: 'error',
+      file: PENDING_FILE,
+      path: '$[0]',
+    });
+    expect(neither.issues[0].message).toMatch(/必须包含 ddbcDynastyId 或 regimeId 之一/);
+  });
+
+  it('@m1 loads data-table entries with optional ddbcDynastyId', () => {
+    const root = makeTempRoot();
+    writeRootFile(
+      root,
+      DATA_TABLE,
+      [
+        '- regimeId: regime:fixture-alpha',
+        '  name: 夹具甲',
+        '  group: 夹具组',
+        '- regimeId: regime:fixture-beta',
+        '  name: 夹具乙',
+        '  group: 夹具组',
+        '  ddbcDynastyId: "9002"',
+        '',
+      ].join('\n'),
+    );
+
+    const result = loadDataTable(root);
+
+    expect(result.issues).toEqual([]);
+    expect(result.items.map((item) => item.value)).toEqual([
+      { regimeId: 'regime:fixture-alpha', name: '夹具甲', group: '夹具组' },
+      {
+        regimeId: 'regime:fixture-beta',
+        name: '夹具乙',
+        group: '夹具组',
+        ddbcDynastyId: '9002',
+      },
+    ]);
+  });
+
+  it('@m1 accepts a table entry covered by excluded.yaml regimeId', () => {
+    expect(
+      checkDataTableInclusion(
+        [],
+        [tableEntry('regime:fixture-alpha')],
+        [excludedRegimeEntry('regime:fixture-alpha')],
+        [],
+      ),
+    ).toEqual([]);
+  });
+
+  it('@m1 errors on an excluded regimeId that is not in the table', () => {
+    const issues = checkDataTableInclusion(
+      [],
+      [],
+      [excludedRegimeEntry('regime:fixture-missing')],
+      [],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: 'data-src/regimes/excluded.yaml',
+        path: '$[0]',
+        message: 'excluded.yaml 的 regimeId regime:fixture-missing 不在 DATA §4.1 表中',
+      },
+    ]);
+  });
+
+  it('@m1 errors on an excluded regimeId that already exists as a regime', () => {
+    const issues = checkDataTableInclusion(
+      [locatedRegime('regime:fixture-alpha')],
+      [tableEntry('regime:fixture-alpha')],
+      [excludedRegimeEntry('regime:fixture-alpha')],
+      [],
+    );
+
+    expect(issues).toEqual([
+      {
+        level: 'error',
+        file: 'data-src/regimes/excluded.yaml',
+        path: '$[0]',
+        message: '政权 regime:fixture-alpha 既被政权表收录，又列在 excluded.yaml',
+      },
+    ]);
   });
 });

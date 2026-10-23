@@ -317,10 +317,11 @@ type TerritoryPiece =
 
 **口径自检**（`validate/regimes.ts`，2026-10-23 与门禁同步）：
 
-- ① DDBC `t_dynasty` 中凡与 MVP_RANGE 相交的政权（经 `data-raw/ddbc/time.sqlite` 的 emperor→era→month 求 JDN 跨度；MVP_RANGE 按儒略历 907-01-01 至 1280-01-01，JDN 2052340–2188578）必须三选一：被某政权的 `ddbcDynastyId` 收录；或在 `data-src/regimes/excluded.yaml` 写明**永不收录**的理由（`{ddbcDynastyId, name, reason}`）；或在 `data-src/regimes/pending.yaml` 登记**暂缓收录**（`{ddbcDynastyId, reason, plannedPr}`，plannedPr 为计划收录它的 PR）。另报 ERROR：excluded 或 pending 中的 id 不是 DDBC 政权；同一 id 同时在 pending 与 excluded；pending 中的 id 已被政权收录（应删除）；pending 中的 id 不与 MVP_RANGE 相交；政权的 `ddbcDynastyId` 不在 DDBC 中；同一 id 既被收录又列入 excluded。excluded 中的 id 不与 MVP_RANGE 相交只报 WARN。
+- ① DDBC `t_dynasty` 中凡与 MVP_RANGE 相交的政权（经 `data-raw/ddbc/time.sqlite` 的 emperor→era→month 求 JDN 跨度；MVP_RANGE 按儒略历 907-01-01 至 1280-01-01，JDN 2052340–2188578）必须三选一：被某政权的 `ddbcDynastyId` 收录；或在 `data-src/regimes/excluded.yaml` 写明**永不收录**的理由（`{ddbcDynastyId, name, reason}`）；或在 `data-src/regimes/pending.yaml` 登记**暂缓收录**（`{ddbcDynastyId, reason, plannedPr}`，plannedPr 为计划收录它的 PR）。excluded / pending 每条须且只能给出 `ddbcDynastyId` 或 `regimeId` 之一：DDBC 政权用 `ddbcDynastyId`，DDBC 无对应的政权用 `regimeId`。另报 ERROR：excluded 或 pending 中的 ddbcDynastyId 不是 DDBC 政权；同一 id 同时在 pending 与 excluded；pending 中的 id 已被政权收录（应删除）；pending 中的 id 不与 MVP_RANGE 相交；政权的 `ddbcDynastyId` 不在 DDBC 中；同一 id 既被收录又列入 excluded。excluded 中的 id 不与 MVP_RANGE 相交只报 WARN。
 - ② `start === end` ⇒ 必须有整数 `startJdn/endJdn` 且 `subYear: true`。此约束是**单向**的：`subYear: true` 的政权允许 `start ≠ end`（不满一年但跨公历年，如王则 1047 年十一月–1048 年闰正月，记作 1047–1048、`subYear: true`）。另要求 `start ≤ end`、`startJdn ≤ endJdn`，且给出的 `startJdn` 落在 `start` 年、`endJdn` 落在 `end` 年的公历年内（1582 年前按儒略历，之后按格里历）；给出的 startJdn/endJdn 必须是整数。
 - ③ 每个政权 ≥ 1 条 `sources`。
-- ④ nominalAllegiance 若出现必须是数组；`nominalAllegiance` 每段 `from ≤ to` 且落在存续期 `[start, end]` 内，`regimeId` 必须存在且不指向自身。
+- ④ nominalAllegiance 若出现必须是数组；`nominalAllegiance` 每段 `from ≤ to` 且落在存续期 `[start, end]` 内，`regimeId` 必须存在且不指向自身。**`labels.polity === 'fanzhen'` 的政权必须提供非空 `nominalAllegiance`（ERROR）**。
+- ⑤ `data-src/regimes/data-table.yaml` 逐条列出 DATA §4.1 MVP 政权表（`{regimeId, name, group, ddbcDynastyId?}`，`regimeId` 不得重复）。每条必须四选一：已有同名 `regime`；按 `regimeId` 列入 excluded.yaml；按 `regimeId` 列入 pending.yaml；或有 `ddbcDynastyId` 且该 id 按 `ddbcDynastyId` 列入 pending.yaml。否则报 ERROR（`DATA §4.1 表中的 regime:x（名称）未收录，也未列入 excluded.yaml 或 pending.yaml`）。另报 ERROR：pending 中的 `regimeId` 已被政权收录（应从 pending.yaml 删除）；pending 或 excluded 中的 `regimeId` 不在表中；同一 `regimeId` 同时在 pending 与 excluded；excluded 中的 `regimeId` 已被政权收录。有效的 pending `regimeId` 条目只报 WARN（注明计划 PR）。文件不存在时跳过此项检查。
 
 **WARN 期规则**：
 
