@@ -347,10 +347,6 @@ describe('@m1 territory gate', () => {
       'capital-not-registered',
       /都城 capital:fixture-capital 未登记在政权 regime:fixture-alpha\.capitals/,
     ],
-    [
-      'capital-registered-no-record',
-      /政权 regime:fixture-alpha\.capitals 中 settlement:fixture-capital（907–920）无坐标记录（capitals\.yaml）/,
-    ],
     ['capital-bad-coords', /都城 capital:fixture-capital 的经纬度超出范围/],
     ['capital-unknown-key', /都城记录含未知字段 foo/],
     ['tribal-bad-tracedfrom', /部族地区 tribal:fixture-area 缺少允许的 tracedFrom/],
@@ -376,6 +372,18 @@ describe('@m1 territory gate', () => {
       );
     });
   }
+
+  it('@m1 bad fixture capital-registered-no-record warns instead of erroring', () => {
+    const pattern =
+      /政权 regime:fixture-alpha\.capitals 中 settlement:fixture-capital（907–920）无坐标记录（capitals\.yaml）——暂不出都城点/;
+    const issues = validateTerritory(badRoot('capital-registered-no-record'));
+    const matching = issues.filter((issue) => pattern.test(issue.message));
+    expect(matching).toHaveLength(1);
+    expect(matching[0]?.level).toBe('warn');
+    expect(
+      issues.filter((issue) => issue.level === 'error' && pattern.test(issue.message)),
+    ).toEqual([]);
+  });
 
   it('@m1 rejects traditional-character Tan atlas references and tan-atlas-* source ids', () => {
     const capitalWithSources = (sources: Record<string, unknown>[]): Located<CapitalPoint> => ({

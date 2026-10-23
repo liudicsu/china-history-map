@@ -457,10 +457,10 @@ export function checkTerritory(
         });
         if (matched) continue;
         issues.push({
-          level: 'error',
+          level: 'warn',
           file: located.file,
           path: located.path,
-          message: `政权 ${regime.id}.capitals 中 ${String(entry.settlementId)}（${String(entry.from)}–${String(entry.to)}）无坐标记录（capitals.yaml）`,
+          message: `政权 ${regime.id}.capitals 中 ${String(entry.settlementId)}（${String(entry.from)}–${String(entry.to)}）无坐标记录（capitals.yaml）——暂不出都城点`,
         });
       }
     }
