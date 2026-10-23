@@ -253,6 +253,20 @@ describe('wikisource @m0', () => {
     expect(books.find((book) => book.title === '宋刑统')?.noText).toBe(true);
   });
 
+  it('every pinned page in data-src/wikisource-books.yaml carries a sha256', async () => {
+    const books = await loadBooks();
+    let pinnedPages = 0;
+    for (const book of books) {
+      if (book.noText) continue;
+      for (const page of book.pages) {
+        if (page.revid === null || page.revid === undefined) continue;
+        pinnedPages += 1;
+        expect(page.sha256, `${book.title}/${page.name}`).toMatch(/^[0-9a-f]{64}$/);
+      }
+    }
+    expect(pinnedPages).toBeGreaterThan(100);
+  });
+
   it('retries HTTP 429 and honours Retry-After', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     const body = await fixtureBody(123);
@@ -555,16 +569,36 @@ describe('wikisource @m0', () => {
     const filePath = join(workDir, 'wikisource', '测试书', '卷一.txt');
     await expect(stat(filePath)).rejects.toThrow();
 
-    let entries: unknown[];
+    const manifestPath = join(workDir, 'MANIFEST.json');
+    let manifestExists = true;
     try {
-      const manifest = JSON.parse(await readFile(join(workDir, 'MANIFEST.json'), 'utf8')) as {
-        entries: unknown[];
-      };
-      entries = manifest.entries;
+      await stat(manifestPath);
     } catch {
-      entries = [];
+      manifestExists = false;
     }
-    expect(entries).toHaveLength(0);
+    if (manifestExists) {
+      const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as {
+        entries: { path?: string; file?: string }[];
+      };
+      for (const entry of manifest.entries) {
+        expect(entry.path ?? '').not.toContain('卷一.txt');
+        expect(entry.file ?? '').not.toContain('卷一.txt');
+      }
+    }
+
+    const cacheIndexPath = join(workDir, 'wikisource', '.cache-index.json');
+    let cacheExists = true;
+    try {
+      await stat(cacheIndexPath);
+    } catch {
+      cacheExists = false;
+    }
+    if (cacheExists) {
+      const cacheIndex = JSON.parse(await readFile(cacheIndexPath, 'utf8')) as {
+        entries?: Record<string, unknown>;
+      };
+      expect(Object.keys(cacheIndex.entries ?? {})).not.toContain('测试书/卷一.txt');
+    }
   });
 
   it('rejects a cache hit whose pinned sha differs without fetching again', async () => {

@@ -216,8 +216,9 @@ describe('http-retry @m0', () => {
       fetchImpl,
       sleep,
       label: 'test: thing',
-      retryableBody: async () => {
+      retryableBody: async (candidate) => {
         bodyCalls += 1;
+        await candidate.text();
         return bodyCalls <= 2 ? 'retryable body' : null;
       },
     });
@@ -237,13 +238,51 @@ describe('http-retry @m0', () => {
       fetchImpl: always,
       sleep,
       label: 'test: thing',
-      retryableBody: async () => 'retryable body',
+      retryableBody: async (candidate) => {
+        await candidate.text();
+        return 'retryable body';
+      },
     });
     rejecting.catch(() => {});
     await vi.runAllTimersAsync();
 
     await expect(rejecting).rejects.toThrow(/after 5 attempts/);
     expect(alwaysCalls).toBe(5);
+  });
+
+  it('drains the original body when a retryable body is detected', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    const responses: Response[] = [];
+    const fetchImpl: FetchImpl = async () => {
+      calls += 1;
+      if (calls === 1) {
+        const response = new Response('{"error":{"code":"maxlag"}}');
+        responses.push(response);
+        return response;
+      }
+      return new Response('{"ok":true}', { status: 200 });
+    };
+    let bodyCalls = 0;
+
+    const promise = fetchWithRetry('https://example.test/api', {
+      fetchImpl,
+      sleep,
+      label: 'test: thing',
+      retryableBody: async (candidate) => {
+        bodyCalls += 1;
+        const payload = (await candidate.json()) as { error?: { code?: string } };
+        return payload.error?.code === 'maxlag' ? 'maxlag' : null;
+      },
+    });
+    await vi.runAllTimersAsync();
+    const response = await promise;
+
+    expect(calls).toBe(2);
+    expect(bodyCalls).toBe(2);
+    const original = responses[0]!;
+    expect(original.body === null || original.body.locked || original.bodyUsed).toBe(true);
+    expect(await response.text()).toBe('{"ok":true}');
   });
 
   it('computes a 4 s exponential delay for a null response on attempt 2', () => {
@@ -379,7 +418,32 @@ describe('http-retry @m0', () => {
     clock += 250;
     await throttle.wait();
     expect(sleeps).toEqual([1000, 750]);
-    expect(sleeps.every((ms) => ms >= 0)).toBe(true);
     expect(clock).toBe(2000);
+  });
+
+  it('serialises concurrent throttle waits', async () => {
+    let clock = 0;
+    const sleeps: number[] = [];
+    const starts: number[] = [];
+    const throttle = createThrottle(
+      1000,
+      () => clock,
+      async (ms) => {
+        sleeps.push(ms);
+        clock += ms;
+      },
+    );
+
+    await Promise.all([
+      throttle.wait().then(() => {
+        starts.push(clock);
+      }),
+      throttle.wait().then(() => {
+        starts.push(clock);
+      }),
+    ]);
+
+    expect(starts).toHaveLength(2);
+    expect(starts[1]! - starts[0]!).toBeGreaterThanOrEqual(1000);
   });
 });

@@ -24,13 +24,18 @@ export function createThrottle(
   sleep: (ms: number) => Promise<void>,
 ): RequestThrottle {
   let last: number | null = null;
+  let chain = Promise.resolve();
   return {
-    async wait(): Promise<void> {
-      if (last !== null) {
-        const delay = last + minGapMs - now();
-        if (delay > 0) await sleep(delay);
-      }
-      last = now();
+    wait(): Promise<void> {
+      const run = chain.then(async () => {
+        if (last !== null) {
+          const delay = last + minGapMs - now();
+          if (delay > 0) await sleep(delay);
+        }
+        last = now();
+      });
+      chain = run.catch(() => {});
+      return run;
     },
   };
 }
@@ -158,7 +163,7 @@ export async function fetchWithRetry(url: string, options: RetryOptions): Promis
         const clone = current.clone();
         const reason = await retryableBody(clone);
         if (reason !== null) {
-          await Promise.allSettled([discardBody(current), discardBody(clone)]);
+          await discardBody(current);
           if (attempt === MAX_ATTEMPTS) {
             throw new Error(`${label}: ${reason} after ${MAX_ATTEMPTS} attempts`);
           }

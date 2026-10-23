@@ -131,7 +131,9 @@ function parseArgs(argv: string[]): CliOptions {
     if (arg === '--fresh') options.fresh = true;
     else if (arg === '--books') {
       const value = argv[index + 1];
-      if (value === undefined) throw new Error('--books requires a path');
+      if (value === undefined || value.startsWith('--')) {
+        throw new Error('--books requires a path');
+      }
       options.booksPath = resolve(value);
       index += 1;
     } else if (arg.startsWith('--books=')) {
