@@ -320,6 +320,8 @@ regimes:
     lifespanFrom: pr9
     start: 907
     end: 1006
+  # 古格：lead 决定 2026-10-23 收录（PR #18，分支 m1-regimes-data-b 提交 8c102b1，confidence: low，约 950–1630，起年近似）。
+  # 本表无古格纪年，存续期门禁用不到，暂不录起讫；待按 #16 重同步快照时一并照抄。
   - id: regime:guge
     name: 古格
   - id: regime:dachanghe

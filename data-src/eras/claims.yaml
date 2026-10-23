@@ -421,7 +421,7 @@ eraYears:
     claims:
       - id: era-local-xi-tianfu-1-end-liaoshi-29
         field: end
-        value: 五月（约 1123-06-24 五月晦）
+        value: 五月辛酉（儒略 1123-06-04，JDN 2131388；同 PR #16 claim xi-end-may）
         school: alt
         method: recorded
         note: '《辽史·天祚皇帝纪三》（卷29）把“回離保為眾所殺”系于保大三年五月辛酉条后（辛酉是天祚帝渡河止于金肃军北之日，非回离保死日）；本表从 PR #16 政权表，止于八月晦（1123-09-21，八月十五日峯山之败后为部下所杀，合卷114“偽立凡八月”）。lead 决定 2026-10-23，PR #15 第 1 条。'
@@ -478,12 +478,12 @@ eraYears:
 
   - target: { eraId: 'era:local-dazhongguo-shangzhi', yearNo: 1 }
     claims:
-      - id: era-local-dazhongguo-shangzhi-1-start-huwei
+      - id: era-local-dazhongguo-shangzhi-1-start-wangyun
         field: start
-        value: 1095（受禅明年改元；上治元年 = 1095）
+        value: 1094（受禅当年改元；上治元年 = 1094，行至 1095）
         school: alt
         method: recorded
-        note: '胡蔚本“明年，改元上治”，上治元年 = 1095；方诗铭《中国历史纪年表》、李崇智《中国历代年号考》第 135 页、段玉明《大理国史》、李家瑞《用文物补正南诏及大理国的纪年》，《历史研究》1958 年第 7 期亦作 1095。本表主值从王云《南诏大理国年号考》（《白族研究百年》第 1 册）、黄德荣等《通海大理国火葬墓纪年碑研究》（《大理民族文化研究论丛》第 5 辑）作 1094（lead 决定 2026-10-23，PR #15 第 4 条）。'
+        note: '王云《南诏大理国年号考》（《白族研究百年》第 1 册）、黄德荣等《通海大理国火葬墓纪年碑研究》（《大理民族文化研究论丛》第 5 辑）作 1094–1095。本表主值从胡蔚本“明年，改元上治”，作 1095，方诗铭、李崇智（《中国历代年号考》第 135 页）、段玉明、李家瑞同（lead 决定 2026-10-23）。'
         sources:
           - id: nanzhao-yeshi-hu
             license: PD
@@ -505,3 +505,18 @@ eraYears:
             kind: primary
             locator: { book: 南诏野史, page: 胡蔚本, textBasis: wikisource@2520324 }
             quote: 明年，改元天授。
+
+  - target: { ddbcEraId: 715, yearNo: 1 }
+    claims:
+      - id: era-ddbc-715-1-label-xindeyong
+        field: label
+        value: 【元封】元年（后来追记，当时未以年号纪年）
+        school: alt
+        method: recorded
+        note: '辛德勇《建元与改元：西汉新莽年号研究》（中华书局 2013），上篇“重谈中国古代以年号纪年的启用时间”第 100–101 页（页码转引自维基百科“元封”条注释，未见原书），及书末《改订西汉新莽历史纪年表》说明三“太初以前建元至元封诸汉武帝年号，均出自后来追加而并未用于当时纪年”。本表主值从《汉书·武帝纪》元封元年诏，元封 retroactive: false（lead 决定 2026-10-23）。'
+        sources:
+          - id: shiji
+            license: PD
+            kind: primary
+            locator: { book: 史记, page: 卷028, textBasis: wikisource@8738543 }
+            quote: 有司言寶鼎出為元鼎，以今年為元封元年
