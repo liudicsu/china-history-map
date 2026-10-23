@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from '../lib/io';
 import type { Issue } from '../lib/issues';
@@ -7,6 +7,7 @@ import type { EraTables } from './eras-lib';
 import type { EraOverride } from './eras-overrides';
 
 export const REGIME_IDS_PATH = 'data-src/eras/regime-ids.yaml';
+const OPEN_ISSUES_PATH = 'docs/OPEN_ISSUES.md';
 const OVERRIDES_PATH = 'data-src/eras/overrides.yaml';
 const REGIME_ID_PATTERN = /^regime:[a-z0-9]+(-[a-z0-9]+)*$/;
 const DDBC_REGIME_ID_PATTERN = /^regime:ddbc-(\d+)$/;
@@ -26,10 +27,29 @@ export interface RegimeIdIndex {
   byDdbc: Map<number, string>;
   /** ids referenced by eras with no #16 counterpart */
   noCounterpart: Map<string, { name: string; reason: string }>;
+  /** ids whose regime is known by name but not yet in the regimes table */
+  pending: Map<string, { name: string; openIssue: string; reason: string }>;
 }
 
 function emptyIndex(): RegimeIdIndex {
-  return { known: new Map(), byDdbc: new Map(), noCounterpart: new Map() };
+  return {
+    known: new Map(),
+    byDdbc: new Map(),
+    noCounterpart: new Map(),
+    pending: new Map(),
+  };
+}
+
+function loadOpenIssueHeadings(rootDir: string): Set<string> {
+  const path = join(rootDir, OPEN_ISSUES_PATH);
+  if (!existsSync(path)) return new Set();
+  const headings = new Set<string>();
+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const text = line.trimStart();
+    if (!text.startsWith('#')) continue;
+    headings.add(text.replace(/^#+/, '').trim());
+  }
+  return headings;
 }
 
 function snapshotIssue(file: string, path: string, message: string): Issue {
@@ -67,6 +87,14 @@ export function validateRegimeIdSnapshot(
       const idOk = typeof id === 'string' && REGIME_ID_PATTERN.test(id);
       if (!idOk) {
         issues.push(snapshotIssue(file, `${path}.id`, `id 格式错误：${String(id)}`));
+      } else if (id.startsWith('regime:pending-')) {
+        issues.push(
+          snapshotIssue(
+            file,
+            `${path}.id`,
+            `regime:pending- 前缀只能用于 pendingAttribution：${id}`,
+          ),
+        );
       }
 
       const name = typeof raw.name === 'string' ? raw.name : '';
@@ -217,6 +245,14 @@ export function validateRegimeIdSnapshot(
           issues.push(
             snapshotIssue(file, `${path}.id`, `noCounterpart 不能使用 DDBC 政权 id：${id}`),
           );
+        } else if (id.startsWith('regime:pending-')) {
+          issues.push(
+            snapshotIssue(
+              file,
+              `${path}.id`,
+              `regime:pending- 前缀只能用于 pendingAttribution：${id}`,
+            ),
+          );
         }
 
         const name = typeof raw.name === 'string' ? raw.name : '';
@@ -244,7 +280,80 @@ export function validateRegimeIdSnapshot(
     }
   }
 
+  if (data.pendingAttribution !== undefined) {
+    if (!Array.isArray(data.pendingAttribution)) {
+      issues.push(snapshotIssue(file, '$.pendingAttribution', 'pendingAttribution 必须是数组'));
+    } else {
+      data.pendingAttribution.forEach((raw, entryIndex) => {
+        const path = `$.pendingAttribution[${entryIndex}]`;
+        if (!isRecord(raw)) {
+          issues.push(snapshotIssue(file, path, 'pendingAttribution 条目必须是对象'));
+          return;
+        }
+
+        const id = raw.id;
+        const formatOk = typeof id === 'string' && REGIME_ID_PATTERN.test(id);
+        let idOk = formatOk;
+        if (!formatOk) {
+          issues.push(snapshotIssue(file, `${path}.id`, `id 格式错误：${String(id)}`));
+        } else if (!id.startsWith('regime:pending-')) {
+          issues.push(
+            snapshotIssue(file, `${path}.id`, `待归属政权 id 必须以 regime:pending- 开头：${id}`),
+          );
+          idOk = false;
+        }
+
+        const name = typeof raw.name === 'string' ? raw.name : '';
+        if (name.trim().length === 0) {
+          issues.push(snapshotIssue(file, `${path}.name`, 'name 不能为空'));
+        }
+
+        const openIssue = typeof raw.openIssue === 'string' ? raw.openIssue : '';
+        if (openIssue.trim().length === 0) {
+          issues.push(snapshotIssue(file, `${path}.openIssue`, 'openIssue 不能为空'));
+        }
+
+        const reason = typeof raw.reason === 'string' ? raw.reason : '';
+        if (reason.trim().length === 0) {
+          issues.push(snapshotIssue(file, `${path}.reason`, 'reason 不能为空'));
+        }
+
+        if (!idOk || typeof id !== 'string') return;
+
+        if (seenIds.has(id)) {
+          issues.push(snapshotIssue(file, `${path}.id`, `id 重复：${id}`));
+          return;
+        }
+        seenIds.add(id);
+
+        if (!index.pending.has(id)) {
+          index.pending.set(id, { name, openIssue, reason });
+        }
+      });
+    }
+  }
+
   return { index, issues };
+}
+
+export function validatePendingAttributionOpenIssues(
+  index: RegimeIdIndex,
+  headings: Set<string>,
+  file = REGIME_IDS_PATH,
+): Issue[] {
+  const issues: Issue[] = [];
+  for (const [id, entry] of index.pending) {
+    if (!headings.has(entry.openIssue)) {
+      issues.push(
+        snapshotIssue(
+          file,
+          `$.pendingAttribution.${id}.openIssue`,
+          `openIssue 不是 ${OPEN_ISSUES_PATH} 的标题：${entry.openIssue}`,
+        ),
+      );
+    }
+  }
+  return issues;
 }
 
 export function loadRegimeIdIndex(rootDir: string = ROOT_DIR): {
@@ -262,7 +371,15 @@ export function loadRegimeIdIndex(rootDir: string = ROOT_DIR): {
 
   const result = parseDataFileResult(path, rootDir);
   if (result.issue) return { index: emptyIndex(), issues: [result.issue] };
-  return validateRegimeIdSnapshot(result.data, file);
+  const validation = validateRegimeIdSnapshot(result.data, file);
+  validation.issues.push(
+    ...validatePendingAttributionOpenIssues(validation.index, loadOpenIssueHeadings(rootDir), file),
+  );
+  return validation;
+}
+
+export function isPendingRegimeId(regimeId: string, index: RegimeIdIndex): boolean {
+  return index.pending.has(regimeId);
 }
 
 export function checkRegimeRef(regimeId: string, index: RegimeIdIndex): string | undefined {
@@ -275,7 +392,8 @@ export function checkRegimeRef(regimeId: string, index: RegimeIdIndex): string |
     return undefined;
   }
 
-  if (index.known.has(regimeId) || index.noCounterpart.has(regimeId)) return undefined;
+  if (index.known.has(regimeId) || index.noCounterpart.has(regimeId) || index.pending.has(regimeId))
+    return undefined;
   return `政权 id ${regimeId} 不在政权表（data-src/eras/regime-ids.yaml，PR #16 快照）中`;
 }
 

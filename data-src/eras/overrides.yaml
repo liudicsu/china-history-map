@@ -4213,3 +4213,252 @@ overrides:
         monthNameTrad: 七
         firstDay: 1211-08-10
         lastDay: 1211-09-08
+  - id: yuan-1368-zhizheng-end-dadu
+    op: patch-month
+    reason: 至正二十八年（洪武元年，1368）八月己巳朔（儒略历 1368-09-13，JDN 2220976；DDBC t_month 52485 与陈垣第160页同），庚午（初二，1368-09-14，JDN 2220977）徐达入元都，元亡（lead 决定 2026-10-23：此后的至正归北元，不挂 regime:mongol-yuan）。本条把元至正二十八年八月行截至八月初一；初二起见 `northern-yuan-1368-zhizheng`。
+    sources:
+      - id: mingshi
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第160頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 160
+    target:
+      monthId: 52485
+    was:
+      lastDay: 1368-10-11
+    set:
+      lastDay: 1368-09-13
+  - id: yuan-1368-zhizheng-drop-after-dadu
+    op: drop-months
+    reason: 至正二十八年九月至十二月在徐达入元都（八月庚午）之后，属北元，从元至正（era 633）删去，改记于 `northern-yuan-1368-zhizheng`（lead 决定 2026-10-23）。
+    sources:
+      - id: mingshi
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+    target:
+      ddbcEraId: 633
+      yearNo: 28
+      months:
+        - month: 9
+        - month: 10
+        - month: 11
+        - month: 12
+  - id: yuan-1368-zhizheng-drop-northern-yuan
+    op: drop-months
+    reason: 至正二十九年在徐达入元都（1368 年八月庚午）之后，属北元，从元至正（era 633）整年删去，改记于 `northern-yuan-1368-zhizheng`（lead 决定 2026-10-23）。
+    sources:
+      - id: mingshi
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+    target:
+      ddbcEraId: 633
+      yearNo: 29
+  - id: yuan-1369-zhizheng-drop-northern-yuan
+    op: drop-months
+    reason: 至正三十年在徐达入元都（1368 年八月庚午）之后，属北元，从元至正（era 633）整年删去，改记于 `northern-yuan-1368-zhizheng`（lead 决定 2026-10-23）。
+    sources:
+      - id: mingshi
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+    target:
+      ddbcEraId: 633
+      yearNo: 30
+  - id: northern-yuan-1368-zhizheng
+    op: add-era
+    reason: 洪武元年（至正二十八年，1368）八月庚午（初二，儒略历 1368-09-14，JDN 2220977）徐达入元都（《明史》卷2），元亡；顺帝北走，仍用至正，至正三十年四月丙戌殂于应昌（《元史》卷47）。lead 决定（2026-10-23）：此后的至正归北元，不挂 regime:mongol-yuan；北元在 MVP_RANGE 907–1279 之外，政权表尚无北元，暂记为待归属政权 regime:pending-northern-yuan（见 regime-ids.yaml pendingAttribution 与 OPEN_ISSUES RG-24）。月行照 DDBC 至正（era 633）t_month 52485–52505 的起讫，逐月与陈垣第160页核对（1368 年八月己巳朔 9 月 13 日，1369 年正月丙申朔 2 月 7 日，1370 年四月己未朔 4 月 26 日，均儒略历）；止于 DDBC 至正末行 1370-05-23。
+    sources:
+      - id: mingshi
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+      - id: yuanshi-wikisource
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 又一年，四月丙戌，帝因痢疾殂於應昌
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第160頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 160
+    era:
+      slug: northern-yuan-zhizheng
+      regimeId: regime:pending-northern-yuan
+      regimeName: 北元
+      rulerName: 顺帝
+      name: 至正
+      kind: nianhao
+      confidence: high
+      followsEraOf: era:ddbc-633
+      note: 徐达入元都（1368 年八月庚午）后的至正年份，归属北元待政权表补入（RG-24）。
+    years:
+      - ordinal: 28
+        y: 1368
+        firstMonth: 8
+        lastMonth: 12
+        firstDay: 1368-09-14
+        lastDay: 1369-02-06
+      - ordinal: 29
+        y: 1369
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1369-02-07
+        lastDay: 1370-01-27
+      - ordinal: 30
+        y: 1370
+        firstMonth: 1
+        lastMonth: 4
+        firstDay: 1370-01-28
+        lastDay: 1370-05-23
+    months:
+      - yearOrdinal: 28
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1368-09-14
+        lastDay: 1368-10-11
+        startFrom: 2
+      - yearOrdinal: 28
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1368-10-12
+        lastDay: 1368-11-10
+      - yearOrdinal: 28
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1368-11-11
+        lastDay: 1368-12-10
+      - yearOrdinal: 28
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1368-12-11
+        lastDay: 1369-01-08
+      - yearOrdinal: 28
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1369-01-09
+        lastDay: 1369-02-06
+      - yearOrdinal: 29
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1369-02-07
+        lastDay: 1369-03-08
+      - yearOrdinal: 29
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1369-03-09
+        lastDay: 1369-04-06
+      - yearOrdinal: 29
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1369-04-07
+        lastDay: 1369-05-06
+      - yearOrdinal: 29
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1369-05-07
+        lastDay: 1369-06-04
+      - yearOrdinal: 29
+        month: 5
+        leap: false
+        monthNameTrad: 五
+        firstDay: 1369-06-05
+        lastDay: 1369-07-03
+      - yearOrdinal: 29
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1369-07-04
+        lastDay: 1369-08-02
+      - yearOrdinal: 29
+        month: 7
+        leap: false
+        monthNameTrad: 七
+        firstDay: 1369-08-03
+        lastDay: 1369-09-01
+      - yearOrdinal: 29
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1369-09-02
+        lastDay: 1369-09-30
+      - yearOrdinal: 29
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1369-10-01
+        lastDay: 1369-10-30
+      - yearOrdinal: 29
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1369-10-31
+        lastDay: 1369-11-29
+      - yearOrdinal: 29
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1369-11-30
+        lastDay: 1369-12-29
+      - yearOrdinal: 29
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1369-12-30
+        lastDay: 1370-01-27
+      - yearOrdinal: 30
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1370-01-28
+        lastDay: 1370-02-25
+      - yearOrdinal: 30
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1370-02-26
+        lastDay: 1370-03-27
+      - yearOrdinal: 30
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1370-03-28
+        lastDay: 1370-04-25
+      - yearOrdinal: 30
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1370-04-26
+        lastDay: 1370-05-23

@@ -17,12 +17,14 @@ import {
 import {
   checkRegimeRef,
   ddbcDynastyOf,
+  isPendingRegimeId,
   loadRegimeIdIndex,
   type RegimeIdIndex,
   regimeIdForDynasty,
   validateBuiltRegimeIds,
   validateEraLifespans,
   validateOverrideRegimeRefs,
+  validatePendingAttributionOpenIssues,
   validateRegimeIdSnapshot,
 } from '../../scripts/build/eras-regime-ids';
 import { buildEraTables, monthName, type EraMonthRow } from '../../scripts/build/eras-lib';
@@ -692,5 +694,173 @@ describe('@m1 eras regime ids', () => {
     );
     expect(messages).toHaveLength(1);
     expect(messages[0]).toMatch(/早于政权 regime:jingnan 起始 924/);
+  });
+
+  it('@m1 accepts a valid pendingAttribution entry', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [],
+      pendingAttribution: [
+        {
+          id: 'regime:pending-test',
+          name: '北元',
+          openIssue: 'RG-24 北元政权待 1279–1911 阶段补入政权表',
+          reason: '测试',
+        },
+      ],
+    });
+    expect(result.issues).toEqual([]);
+    expect(result.index.pending.get('regime:pending-test')).toEqual({
+      name: '北元',
+      openIssue: 'RG-24 北元政权待 1279–1911 阶段补入政权表',
+      reason: '测试',
+    });
+    expect(checkRegimeRef('regime:pending-test', result.index)).toBeUndefined();
+    expect(isPendingRegimeId('regime:pending-test', result.index)).toBe(true);
+  });
+
+  it('@m1 rejects a pending id without the regime:pending- prefix', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [],
+      pendingAttribution: [
+        {
+          id: 'regime:test-pending',
+          name: '北元',
+          openIssue: 'RG-24 北元政权待 1279–1911 阶段补入政权表',
+          reason: '测试',
+        },
+      ],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /待归属政权 id 必须以 regime:pending- 开头/,
+    );
+  });
+
+  it('@m1 rejects a pending entry without an openIssue', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [],
+      pendingAttribution: [{ id: 'regime:pending-noissue', name: '北元', reason: '测试' }],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(/openIssue 不能为空/);
+  });
+
+  it('@m1 rejects a pending entry without a reason', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [],
+      pendingAttribution: [
+        {
+          id: 'regime:pending-noreason',
+          name: '北元',
+          openIssue: 'RG-24 北元政权待 1279–1911 阶段补入政权表',
+        },
+      ],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(/reason 不能为空/);
+  });
+
+  it('@m1 rejects a pending id duplicated with a regimes entry', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [{ id: 'regime:pending-dup', name: '北元' }],
+      pendingAttribution: [
+        {
+          id: 'regime:pending-dup',
+          name: '北元',
+          openIssue: 'RG-24 北元政权待 1279–1911 阶段补入政权表',
+          reason: '测试',
+        },
+      ],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(/id 重复/);
+  });
+
+  it('@m1 rejects a regime:pending- id used inside regimes', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [{ id: 'regime:pending-x', name: '北元' }],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /regime:pending- 前缀只能用于 pendingAttribution：regime:pending-x/,
+    );
+  });
+
+  it('@m1 rejects a non-array pendingAttribution', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [],
+      pendingAttribution: {},
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /pendingAttribution 必须是数组/,
+    );
+  });
+
+  it('@m1 validates pendingAttribution openIssue headings', () => {
+    const { index } = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [],
+      pendingAttribution: [
+        {
+          id: 'regime:pending-heading',
+          name: '北元',
+          openIssue: 'RG-24 北元政权待 1279–1911 阶段补入政权表',
+          reason: '测试',
+        },
+      ],
+    });
+    expect(
+      validatePendingAttributionOpenIssues(
+        index,
+        new Set(['RG-24 北元政权待 1279–1911 阶段补入政权表']),
+      ),
+    ).toEqual([]);
+    const missing = validatePendingAttributionOpenIssues(index, new Set(['其他标题']));
+    expect(missing).toHaveLength(1);
+    expect(missing[0]?.message).toContain(
+      'openIssue 不是 docs/OPEN_ISSUES.md 的标题：RG-24 北元政权待 1279–1911 阶段补入政权表',
+    );
+  });
+
+  it('@m1 loads the real pendingAttribution and mongol-yuan lifespan', () => {
+    const { index, issues } = loadRegimeIdIndex();
+    expect(issues).toEqual([]);
+    expect(index.pending.has('regime:pending-northern-yuan')).toBe(true);
+    expect(index.known.get('regime:mongol-yuan')?.lifespan).toMatchObject({
+      start: 1271,
+      end: 1368,
+    });
+  });
+
+  it('@m1 rejects eras after the real mongol-yuan end but accepts pending northern yuan', () => {
+    const { index } = loadRegimeIdIndex();
+    const ddbcEra = lifespanEra({
+      id: 'era:ddbc-633',
+      name: '至正',
+      regimeId: 'regime:mongol-yuan',
+      startYear: 1341,
+      endYear: 1370,
+      startJdn: 2210876,
+      endJdn: 2221593,
+    });
+    const ddbcMessages = validateEraLifespans([ddbcEra], index);
+    expect(ddbcMessages.join('\n')).toContain('晚于政权 regime:mongol-yuan 终止 1368');
+
+    const localEra = lifespanEra({
+      id: 'era:local-northern-yuan-zhizheng',
+      name: '至正',
+      regimeId: 'regime:mongol-yuan',
+      startYear: 1369,
+      endYear: 1370,
+    });
+    expect(validateEraLifespans([localEra], index).join('\n')).toContain(
+      '晚于政权 regime:mongol-yuan 终止 1368',
+    );
+
+    const pendingEra = { ...localEra, regimeId: 'regime:pending-northern-yuan' };
+    expect(validateEraLifespans([pendingEra], index)).toEqual([]);
+    expect(checkRegimeRef(pendingEra.regimeId, index)).toBeUndefined();
   });
 });

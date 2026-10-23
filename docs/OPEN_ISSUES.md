@@ -434,3 +434,21 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 阻塞：无（存续期门禁暂不检查元）。
 - 现状：按 main 3df8afb 重同步 `data-src/eras/regime-ids.yaml` 后，政权表 `regime:mongol-yuan` 为 1206–1368（顺帝北奔，此后北元另计），而 DDBC dynasty 89 的至正（era:ddbc-633）作 1341–1370，存续期门禁报「晚于政权 regime:mongol-yuan 终止 1368」。此前快照也没有录元的起讫，所以快照中元暂不录 start/end，其余政权都照抄政权表。
 - 建议：lead 决定 1368 年以后的至正年份如何处理（例如截至 1368 年闰七月、另立北元政权 id 承接，或政权表另行标注），并补冻结来源；定后在快照中补录元的起讫。
+- 关闭（PR #15，追加，lead 决定 2026-10-23）：政权表元止年仍为 1368，快照把 `regime:mongol-yuan` 写作 1271–1368（起年取至元八年建国号大元；DDBC dynasty 89 自至元八年十一月起）。至正二十八年（洪武元年）八月庚午徐达入元都，换算为儒略历 1368-09-14（JDN 2220977）：八月己巳朔为 1368-09-13，DDBC t_month 52485 与陈垣《二十史朔闰表》第160页同；出处《明史》卷2（wikisource@2594615）「八月己巳，以應天為南京，開封為北京。庚午，徐達入元都」，《元史》卷47「八月庚（申）〔午〕，大明兵入京城，國亡」。元至正（era:ddbc-633）截至八月初一（overrides `yuan-1368-zhizheng-end-dadu`、`yuan-1368-zhizheng-drop-after-dadu`、`yuan-1369-zhizheng-drop-northern-yuan`、`yuan-1370-zhizheng-drop-northern-yuan`）；八月初二至至正三十年四月另立 `era:local-northern-yuan-zhizheng`（override `northern-yuan-1368-zhizheng`），挂待归属政权 `regime:pending-northern-yuan`（regime-ids.yaml `pendingAttribution`，不是 allow），见 RG-24。存续期门禁对元恢复检查。
+
+### RG-24 北元政权待 1279–1911 阶段补入政权表
+
+- 阻塞：无（北元在 MVP_RANGE 907–1279 之外）。
+- 现状：徐达入元都（1368-09-14，儒略历）以后的至正年份（至正二十八年八月初二至三十年四月，止于 DDBC 至正末行 1370-05-23）属北元。政权表（PR #16）元止于 1368，没有北元条目。这些纪年暂挂待归属政权 `regime:pending-northern-yuan`（`data-src/eras/regime-ids.yaml` 的 `pendingAttribution`，必须以 `regime:pending-` 开头并指向本条），没有存续期，也不走 allow 豁免。
+- 建议：1279–1911 阶段在政权表补入北元（起讫、来源），之后把 override `northern-yuan-1368-zhizheng` 的 regimeId 改为正式 id，删去 pendingAttribution 条目；北元其余年号届时依冻结原典另行补录。
+
+### 政权 id：刘豫齐定为 regime:liu-qi
+
+- 阻塞：无。
+- 现状：lead 最终决定（2026-10-23）刘豫齐的政权 id 为 `regime:liu-qi`，与 PR #16 政权表一致。全仓库已统一，旧 id 已从快照注释中删去；`tests/gates/retired-regime-ids.test.ts` 防止旧 id 再出现（本文件历史行除外）。
+- 建议：关闭。
+
+### RG-23 跟进：喀喇汗二手研究页码
+
+- 现状：魏良弢《喀喇汗王朝史稿》、Bosworth《The New Islamic Dynasties》在书目中仍为 `verified: false`，引用不写页码（locator 注「页码待核」），lead 决定维持（2026-10-23）。
+- 建议：见原书后补页码并改为已核。
