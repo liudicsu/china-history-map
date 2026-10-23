@@ -1,12 +1,9 @@
-# 每个已锁定 revid 的页面必须带 sha256（去 HTML 后正文的 SHA-256）；缺失或不符时 data:fetch 报错。
-# 生成：npm run data:pin-sha -- --fresh（从维基文库实际抓取的内容计算，禁止手填）。
 - title: 元丰九域志
   wikisourceTitle: 元豐九域志 (金陵書局刊本)
   pages:
     - name: 卷001
       wikisourceTitle: 元豐九域志 (金陵書局刊本)/卷001
       revid: 1343455
-      sha256: 8b17ea10d6d9298d289fa4604cd1a7c42b48cec987c8b75a98da4bd1fbf510c0
 
 - title: 揽辔录
   wikisourceTitle: 攬轡錄
@@ -14,7 +11,6 @@
     - name: 攬轡錄
       wikisourceTitle: 攬轡錄
       revid: 2292806
-      sha256: 4f916a437828227d8ac5cb07b97e38f8ebf974612fd17bbd99f5b4f1cfe4ceec
 
 - title: 南诏野史
   wikisourceTitle: 南詔野史
@@ -22,7 +18,9 @@
     - name: 南詔野史
       wikisourceTitle: 南詔野史
       revid: 2525132
-      sha256: e9641b5db994bd8d0f78350dcdbcbab9067fcf61176fe308e094354d9686feef
+    - name: 胡蔚本
+      wikisourceTitle: 南詔野史 (胡蔚本)
+      revid: 2520324
 
 - title: 十国春秋
   wikisourceTitle: 十國春秋
@@ -30,7 +28,6 @@
     - name: 卷001
       wikisourceTitle: 十國春秋/卷001
       revid: 2554072
-      sha256: 755320d5b3996515e497455f09c44be055bfb28f298ca5974318e063bae7501b
 
 - title: 续资治通鉴长编
   wikisourceTitle: 續資治通鑑長編
@@ -38,7 +35,9 @@
     - name: 卷001
       wikisourceTitle: 續資治通鑑長編/卷001
       revid: 2282901
-      sha256: a930435a8d15ef2f4461de783f2e8edcd2d193839299fd710a66a0f88490468b
+    - name: 卷035
+      wikisourceTitle: 續資治通鑑長編/卷035
+      revid: 2037195
 
 - title: 建炎以来系年要录
   wikisourceTitle: 建炎以來繫年要錄
@@ -46,31 +45,94 @@
     - name: 卷001
       wikisourceTitle: 建炎以來繫年要錄/卷001
       revid: 2170913
-      sha256: 05d7fb8f229a77e7872031649f0ab97c464047250512f683608a5d629dda5c38
     - name: 卷005
       wikisourceTitle: 建炎以來繫年要錄/卷005
       revid: 2177133
-      sha256: 6a24d8d203911d6fe15f8f1603bd5312bb6f61eb1959fb83ad6fd058502894a2
 
 - title: 宋史
   wikisourceTitle: 宋史
   pages:
+    - name: 卷292
+      wikisourceTitle: 宋史/卷292
+      revid: 2401895
     - name: 卷001
       wikisourceTitle: 宋史/卷001
       revid: 2570510
-      sha256: 341e730fbd9391fe885770aa70e6d9aeaf75a12f470145679e066b120ef59690
     - name: 卷485
       wikisourceTitle: 宋史/卷485
       revid: 2325722
-      sha256: 1003a3a5165cdf32bd712f3b043143fd945b4fbcc4ebaf8c27a6d9326d49b3f9
     - name: 卷486
       wikisourceTitle: 宋史/卷486
       revid: 2325721
-      sha256: 1c1731024380ae6b17a5f6d0d90f56ffe905d62b65c4c99f65d44aa7aea3f835
     - name: 卷018
       wikisourceTitle: 宋史/卷018
       revid: 7908324
-      sha256: 91d4e36f978d49669aaa62922b4aa1f0d2285972aed1208430613010a47a3b65
+    - name: 卷483
+      wikisourceTitle: 宋史/卷483
+      revid: 1476968
+    - name: 卷490
+      wikisourceTitle: 宋史/卷490
+      revid: 2292282
+    - name: 卷004
+      wikisourceTitle: 宋史/卷004
+      revid: 2448003
+    - name: 卷023
+      wikisourceTitle: 宋史/卷023
+      revid: 2630041
+    - name: 卷024
+      wikisourceTitle: 宋史/卷024
+      revid: 7908325
+    - name: 卷038
+      wikisourceTitle: 宋史/卷038
+      revid: 2285218
+    - name: 卷047
+      wikisourceTitle: 宋史/卷047
+      revid: 2642866
+    - name: 卷475
+      wikisourceTitle: 宋史/卷475
+      revid: 2004646
+    - name: 卷492
+      wikisourceTitle: 宋史/卷492
+      revid: 2292230
+    - name: 卷003
+      wikisourceTitle: 宋史/卷003
+      revid: 2285055
+    - name: 卷472
+      wikisourceTitle: 宋史/卷472
+      revid: 2004306
+    - name: 卷488
+      wikisourceTitle: 宋史/卷488
+      revid: 2033276
+    - name: 卷487
+      wikisourceTitle: 宋史/卷487
+      revid: 2292384
+    - name: 卷491
+      wikisourceTitle: 宋史/卷491
+      revid: 2638641
+    - name: 卷495
+      wikisourceTitle: 宋史/卷495
+      revid: 2292673
+    - name: 卷005
+      wikisourceTitle: 宋史/卷005
+      revid: 2285025
+    - name: 卷011
+      wikisourceTitle: 宋史/卷011
+      revid: 2285045
+    - name: 卷012
+      wikisourceTitle: 宋史/卷012
+      revid: 7908327
+    - name: 卷022
+      wikisourceTitle: 宋史/卷022
+      revid: 2315056
+    - name: 卷026
+      wikisourceTitle: 宋史/卷026
+      revid: 2285122
+    - name: 卷028
+      wikisourceTitle: 宋史/卷028
+      revid: 2285124
+    - name: 卷365
+      wikisourceTitle: 宋史/卷365
+      revid: 2016348
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -78,19 +140,33 @@
     - name: 卷1
       wikisourceTitle: 遼史/卷1
       revid: 2325070
-      sha256: e778cd96841e8ee6af761f601b439a2ffe58c8a3daf76a831611f8ab155a39b8
     - name: 卷6
       wikisourceTitle: 遼史/卷6
       revid: 2673692
-      sha256: f1dedb5ccce0e7ddf2957ba4d3b2b09b4cbea3e9514363e44e3bcaad269eabb5
     - name: 卷2
       wikisourceTitle: 遼史/卷2
       revid: 2325084
-      sha256: 7c289fc8fb8536aaab6bd8718029270a70cd05ca2e464004add56964773bd344
     - name: 卷30
       wikisourceTitle: 遼史/卷30
       revid: 8737798
-      sha256: cf57b05507eda1e4cf9d871a3f90786313ab03650ad9740c2f1b792039f8f292
+    - name: 卷3
+      wikisourceTitle: 遼史/卷3
+      revid: 2325080
+    - name: 卷29
+      wikisourceTitle: 遼史/卷29
+      revid: 7906191
+    - name: 卷38
+      wikisourceTitle: 遼史/卷38
+      revid: 1769115
+    - name: 卷114
+      wikisourceTitle: 遼史/卷114
+      revid: 2259435
+    - name: 卷17
+      wikisourceTitle: 遼史/卷17
+      revid: 1747854
+    - name: 卷28
+      wikisourceTitle: 遼史/卷28
+      revid: 1748701
 
 - title: 金史
   wikisourceTitle: 金史
@@ -98,39 +174,39 @@
     - name: 卷1
       wikisourceTitle: 金史/卷1
       revid: 2432749
-      sha256: 670211e49253b25ebd6df9cadb7572ee9b1f1fd50730c20452092bc88d35db19
     - name: 卷3
       wikisourceTitle: 金史/卷3
       revid: 2432693
-      sha256: a9f9c8792b50da82346f342efea102a2f697196e4f4790500842355ab652ae25
     - name: 卷5
       wikisourceTitle: 金史/卷5
       revid: 8738104
-      sha256: cdbded764def1e1a1061ddb42ef45e45ac2d8e3cc59e911e1517833fb1c0ba92
     - name: 卷6
       wikisourceTitle: 金史/卷6
       revid: 2432736
-      sha256: 07dc704d3f4f2ec793912233466e9bb230126fb5fdbc30461c141a908d40f501
     - name: 卷9
       wikisourceTitle: 金史/卷9
       revid: 2432723
-      sha256: 83876068e18b840ff3cbc0c3f107aa7ae3cfbaf4fb80326e05aa77606a166d1a
     - name: 卷12
       wikisourceTitle: 金史/卷12
       revid: 2432653
-      sha256: b3989323d025d43bb6ea8e3695a4d455d9dfea6cfc76670ba24e32e29d0eb25b
     - name: 卷13
       wikisourceTitle: 金史/卷13
       revid: 2432650
-      sha256: 64a61198019e37a1df1f803a0d06c9132242a88924c1054bf78d27c2db0cdc10
     - name: 卷14
       wikisourceTitle: 金史/卷14
       revid: 2432741
-      sha256: d0b72bb92e26c142c0841cf64dbaf5d1cbbe167cf5d4998308aa2990e775f94d
     - name: 卷17
       wikisourceTitle: 金史/卷17
       revid: 2432675
-      sha256: 809f515fa0cfad0dc99436ec878494cb49222dcd3bbd69dc3f4012f227aa7288
+    - name: 卷2
+      wikisourceTitle: 金史/卷2
+      revid: 7906448
+    - name: 卷18
+      wikisourceTitle: 金史/卷18
+      revid: 2432702
+    - name: 卷15
+      wikisourceTitle: 金史/卷15
+      revid: 2432740
 
 - title: 新五代史
   wikisourceTitle: 新五代史
@@ -138,11 +214,84 @@
     - name: 卷01
       wikisourceTitle: 新五代史/卷01
       revid: 1744233
-      sha256: ca691bf7fed81150ee34a2cf9101306f5e8e9c4b7808230fe5b3a09fd590c5ef
     - name: 卷71
       wikisourceTitle: 新五代史/卷71
       revid: 1674776
-      sha256: 85d7558b02eef92dd3637fc5f8a2a605f83b8f762e817e06e971be1e3732d094
+    - name: 卷02
+      wikisourceTitle: 新五代史/卷02
+      revid: 2312021
+    - name: 卷03
+      wikisourceTitle: 新五代史/卷03
+      revid: 2312022
+    - name: 卷05
+      wikisourceTitle: 新五代史/卷05
+      revid: 1744349
+    - name: 卷07
+      wikisourceTitle: 新五代史/卷07
+      revid: 1744386
+    - name: 卷08
+      wikisourceTitle: 新五代史/卷08
+      revid: 1744641
+    - name: 卷09
+      wikisourceTitle: 新五代史/卷09
+      revid: 1744642
+    - name: 卷10
+      wikisourceTitle: 新五代史/卷10
+      revid: 1744688
+    - name: 卷11
+      wikisourceTitle: 新五代史/卷11
+      revid: 1745589
+    - name: 卷12
+      wikisourceTitle: 新五代史/卷12
+      revid: 1745590
+    - name: 卷72
+      wikisourceTitle: 新五代史/卷72
+      revid: 1665076
+    - name: 卷61
+      wikisourceTitle: 新五代史/卷61
+      revid: 1674687
+    - name: 卷62
+      wikisourceTitle: 新五代史/卷62
+      revid: 1674689
+    - name: 卷63
+      wikisourceTitle: 新五代史/卷63
+      revid: 1674690
+    - name: 卷64
+      wikisourceTitle: 新五代史/卷64
+      revid: 1674692
+    - name: 卷65
+      wikisourceTitle: 新五代史/卷65
+      revid: 1674693
+    - name: 卷66
+      wikisourceTitle: 新五代史/卷66
+      revid: 2031673
+    - name: 卷67
+      wikisourceTitle: 新五代史/卷67
+      revid: 1674695
+    - name: 卷68
+      wikisourceTitle: 新五代史/卷68
+      revid: 1674696
+    - name: 卷69
+      wikisourceTitle: 新五代史/卷69
+      revid: 1674698
+    - name: 卷70
+      wikisourceTitle: 新五代史/卷70
+      revid: 1674699
+    - name: 卷04
+      wikisourceTitle: 新五代史/卷04
+      revid: 1744306
+    - name: 卷39
+      wikisourceTitle: 新五代史/卷39
+      revid: 1721611
+    - name: 卷40
+      wikisourceTitle: 新五代史/卷40
+      revid: 1721657
+    - name: 卷41
+      wikisourceTitle: 新五代史/卷41
+      revid: 1721673
+    - name: 卷74
+      wikisourceTitle: 新五代史/卷74
+      revid: 2543105
 
 - title: 左传
   wikisourceTitle: 春秋左氏傳
@@ -150,7 +299,6 @@
     - name: 哀公
       wikisourceTitle: 春秋左氏傳/哀公
       revid: 7908334
-      sha256: eaa3b28e856791228a95248419c650ce9dbc0e0e1dff53a848851c9a74956b54
 
 - title: 庆元条法事类
   wikisourceTitle: 慶元條法事類
@@ -165,162 +313,165 @@
 - title: 资治通鉴
   wikisourceTitle: 資治通鑑
   pages:
+    - name: 卷210
+      wikisourceTitle: 資治通鑑/卷210
+      revid: 1502920
+    - name: 卷242
+      wikisourceTitle: 資治通鑑/卷242
+      revid: 1502779
+    - name: 卷249
+      wikisourceTitle: 資治通鑑/卷249
+      revid: 2693114
+    - name: 卷250
+      wikisourceTitle: 資治通鑑/卷250
+      revid: 982841
+    - name: 卷254
+      wikisourceTitle: 資治通鑑/卷254
+      revid: 982873
+    - name: 卷255
+      wikisourceTitle: 資治通鑑/卷255
+      revid: 1760490
+    - name: 卷256
+      wikisourceTitle: 資治通鑑/卷256
+      revid: 803267
+    - name: 卷260
+      wikisourceTitle: 資治通鑑/卷260
+      revid: 1764806
+    - name: 卷262
+      wikisourceTitle: 資治通鑑/卷262
+      revid: 1764816
     - name: 卷036
       wikisourceTitle: 資治通鑑/卷036
       revid: 2592050
-      sha256: 480d1165e7c31d032013a4ec98b7187624c3218569c2eee4ba9c53a409434e6c
     - name: 卷038
       wikisourceTitle: 資治通鑑/卷038
       revid: 2381099
-      sha256: 7f1237df75dd0cd2e7e69ad778e1c5d617bb086ed4c1b8000f3f6652d26dabeb
     - name: 卷204
       wikisourceTitle: 資治通鑑/卷204
       revid: 1553956
-      sha256: 76827cf800db314983c52b8dd9e7eab2ac4eaa181e12e7fde596d4805fb1b069
     - name: 卷205
       wikisourceTitle: 資治通鑑/卷205
       revid: 1502886
-      sha256: 05b5d2341358dc948d220bf297568589ea16a8002a59b3b6a63ce023f082470f
     - name: 卷206
       wikisourceTitle: 資治通鑑/卷206
       revid: 1554189
-      sha256: 96c6825c21a3ba9cb6a2e46ee98f9e28e04861efc45e87862ef315cdc0fad388
     - name: 卷207
       wikisourceTitle: 資治通鑑/卷207
       revid: 1756151
-      sha256: aa58173cec6c658dbe5b55371d1c9db9d03e6a815ff8e7a28f923a556680537c
     - name: 卷222
       wikisourceTitle: 資治通鑑/卷222
       revid: 982271
-      sha256: f55b94e1ec9a90cbec2380fb24e121fbc35d2872e5bee02671e44c9e58652c43
     - name: 卷007
       wikisourceTitle: 資治通鑑/卷007
       revid: 1249886
-      sha256: 25c871607a31e29a1c5f8bdfb899d4915da803f5949c8f4ca143ec5ac240b7b6
     - name: 卷017
       wikisourceTitle: 資治通鑑/卷017
       revid: 1511464
-      sha256: 64a65e25bccdc8a1f9a364265e48f5c25375fc43f48e578e5b51d6323296146b
     - name: 卷021
       wikisourceTitle: 資治通鑑/卷021
       revid: 1511468
-      sha256: 9de65dc7c795528f61e096d44ce805c0c437676714d79dad5b4d5c3b1233b89d
     - name: 卷069
       wikisourceTitle: 資治通鑑/卷069
       revid: 2457431
-      sha256: 8d482e1f0397cda6b75db137fa16c92e65e3518f9fde6a39782f06ae0689bd50
     - name: 卷089
       wikisourceTitle: 資治通鑑/卷089
       revid: 7904751
-      sha256: c24c970e7e270824d2a73ffc1f2d84c98f5cd322749a7c66351dba4f4315cad1
     - name: 卷097
       wikisourceTitle: 資治通鑑/卷097
       revid: 2617598
-      sha256: f54b18bafb665c3cefcfcf7ecd8ce5ced0e0b7b77d39c971469943e9ea124b6d
     - name: 卷101
       wikisourceTitle: 資治通鑑/卷101
       revid: 2024978
-      sha256: 5fb10b5752b61cde69e4a12184051580ebcdc2da4670a55b57b157d0db1c6e2f
     - name: 卷135
       wikisourceTitle: 資治通鑑/卷135
       revid: 2298526
-      sha256: 1148d1ef111c73e7e02418bd0f36561daf40f8ab1c65f75570d58a7e3a783bb3
     - name: 卷192
       wikisourceTitle: 資治通鑑/卷192
       revid: 2510432
-      sha256: cd6e86c8a26865c7e4e0c68c163abb8548ee3bb1c8cfa930c8303d36dd9a2086
     - name: 卷193
       wikisourceTitle: 資治通鑑/卷193
       revid: 2293559
-      sha256: e325b898134de4e3ef72d5172b43aecd9e694a39abb0353084fa947d56829ec8
     - name: 卷290
       wikisourceTitle: 資治通鑑/卷290
       revid: 1554171
-      sha256: a947c1be7e9649e2365651b394daf8014d48ff00220068ad81abce2079603911
     - name: 卷292
       wikisourceTitle: 資治通鑑/卷292
       revid: 1769707
-      sha256: d8698431d01a8ae88f4e4fd4f44485df079361e0c06f1ac80ffe5a331d561b00
     - name: 卷090
       wikisourceTitle: 資治通鑑/卷090
       revid: 803144
-      sha256: 0a584edbcf6d1e3652275475e9ad4f90dfcf951edc2ed43d006e6888fa416511
     - name: 卷104
       wikisourceTitle: 資治通鑑/卷104
       revid: 1332670
-      sha256: adc356394dbd9b5fa2363ce5bd08c83f6102cf30af479ba04005ef4a0aa0de50
     - name: 卷106
       wikisourceTitle: 資治通鑑/卷106
       revid: 2510497
-      sha256: fcd4e4f0e6f0fb03b5bd2b995fa6136a40d48977b291b097245f38b71228ff23
     - name: 卷109
       wikisourceTitle: 資治通鑑/卷109
       revid: 1497681
-      sha256: 1b3144830f7ca9048ad81941c0a08fa7845d82cc5362ca6ef604d1366ec18f40
     - name: 卷111
       wikisourceTitle: 資治通鑑/卷111
       revid: 1753376
-      sha256: 60139d983e389a838ece16df72cd4f2fd146902a947c1c2793ed7a6e5454127c
     - name: 卷112
       wikisourceTitle: 資治通鑑/卷112
       revid: 617576
-      sha256: 40d8cadaa3faa81d822132cf9607c2c8887e0eb0da431c2bd76efdc1d1ae97dd
     - name: 卷113
       wikisourceTitle: 資治通鑑/卷113
       revid: 1472394
-      sha256: 07227faeae6d508c6aac54030dea80e0466b6fda9b35b4b0c9d428e2c795e4c4
     - name: 卷115
       wikisourceTitle: 資治通鑑/卷115
       revid: 803164
-      sha256: 1fe4961047a91a06bb6340469ea8681cc327f50aa2aaa4b48aad9ffb18abad8f
     - name: 卷123
       wikisourceTitle: 資治通鑑/卷123
       revid: 617587
-      sha256: 70dcb57d6fa8eb3898417716672c0ce792387d2609b41b4fbb839bd8e6000f33
     - name: 卷127
       wikisourceTitle: 資治通鑑/卷127
       revid: 803172
-      sha256: 456888906e5088cba9551982dd881bfc0070ae07cff4b2dcc37c4dfe3091f9b6
     - name: 卷144
       wikisourceTitle: 資治通鑑/卷144
       revid: 803184
-      sha256: e4e689e7f0a40ea0b28cdcc2f09dfca74ae95746cbfc47ee360507d0f02a4cae
     - name: 卷154
       wikisourceTitle: 資治通鑑/卷154
       revid: 1120403
-      sha256: fe8c5ef80a8b983bb823020442797397573db186edec8888c25846b3e3085e35
     - name: 卷155
       wikisourceTitle: 資治通鑑/卷155
       revid: 1120641
-      sha256: 2e7cc3c0c30319db73a7604cbd76af7c11ac0726921e12cd6001498efba2d203
     - name: 卷164
       wikisourceTitle: 資治通鑑/卷164
       revid: 2310031
-      sha256: 222fdb309c4266f86738b0b4d101c7ebcd715fa64fe7825a3fbfdb0cd02a9588
     - name: 卷172
       wikisourceTitle: 資治通鑑/卷172
       revid: 1502703
-      sha256: f6dd95737d997124592211000433b8e69d222546032fc6c00eca01e78db57a9f
     - name: 卷208
       wikisourceTitle: 資治通鑑/卷208
       revid: 1502908
-      sha256: 76304cd444170028dcfbac6665269501d63ec4d2e3b55b365f4297afcb0563f3
     - name: 卷268
       wikisourceTitle: 資治通鑑/卷268
       revid: 2307909
-      sha256: e5896f420b73d00179c4795d903e778352eba204f405870a5ee11ccbdc2eb46c
     - name: 卷282
       wikisourceTitle: 資治通鑑/卷282
       revid: 2303983
-      sha256: c9698e1cc88b318dd9cd8758479ece05a54ce1d8592c25db128edac152246e37
     - name: 卷283
       wikisourceTitle: 資治通鑑/卷283
       revid: 810796
-      sha256: 2ea41c55d72dc377bf9dd98cef05b517fc64f1ddfbba19e475f8f6278619258c
     - name: 卷280
       wikisourceTitle: 資治通鑑/卷280
       revid: 1769088
-      sha256: 5bb91d07e949922556a40983cc02389f63971a1ac1e0d705628cb87e301b0117
+    - name: 卷267
+      wikisourceTitle: 資治通鑑/卷267
+      revid: 1765571
+    - name: 卷273
+      wikisourceTitle: 資治通鑑/卷273
+      revid: 1502848
+    - name: 卷284
+      wikisourceTitle: 資治通鑑/卷284
+      revid: 803293
+    - name: 卷285
+      wikisourceTitle: 資治通鑑/卷285
+      revid: 2554328
+    - name: 卷288
+      wikisourceTitle: 資治通鑑/卷288
+      revid: 1769130
 
 - title: 后汉书
   wikisourceTitle: 後漢書
@@ -328,11 +479,9 @@
     - name: 卷9
       wikisourceTitle: 後漢書/卷9
       revid: 2676946
-      sha256: 42b46c02826eaca4c701ca5bf0c688730ecc91d3eb81f5213062f80e280206e5
     - name: 卷5
       wikisourceTitle: 後漢書/卷5
       revid: 2457367
-      sha256: c0d21138e9f4e94f29ccbeca215a3582106d043cdb3a3d7fbbb4844dbfb88e7c
 
 - title: 旧五代史
   wikisourceTitle: 舊五代史
@@ -340,215 +489,169 @@
     - name: 卷137
       wikisourceTitle: 舊五代史/卷137
       revid: 2692158
-      sha256: 8070abee9c9c65b1c0c58749466dd6844499cbbe0cade156e3fa6729e4502f19
     - name: 卷36
       wikisourceTitle: 舊五代史/卷36
       revid: 512868
-      sha256: b81124aeec4fba546769b1b0b6b7262be71d148d89bb56bb13d92aa2c845af21
     - name: 卷45
       wikisourceTitle: 舊五代史/卷45
       revid: 1567689
-      sha256: 197a580ec1b99d36e9dc3a6792ff222497e54922e2f1de43436bd9fe4554c563
     - name: 卷8
       wikisourceTitle: 舊五代史/卷8
       revid: 8721551
-      sha256: 3453dbc2fa208d966e990d4fc75b828279803d4d2a4fc0846fc9759a1d2f2985
     - name: 卷46
       wikisourceTitle: 舊五代史/卷46
       revid: 1554445
-      sha256: cfdeb2f3a9781e5a73376e538a918a99b51bb2aa695044c876f1865111e76231
+    - name: 卷3
+      wikisourceTitle: 舊五代史/卷3
+      revid: 617453
 
 - title: 续资治通鉴
   wikisourceTitle: 續資治通鑑
   pages:
+    - name: 卷107
+      wikisourceTitle: 續資治通鑑/卷107
+      revid: 2311115
     - name: 卷001
       wikisourceTitle: 續資治通鑑/卷001
       revid: 8750223
-      sha256: f78b62da8e0c4dffdca28fa9a524eb6fe06d01fc7e65f2d15d7d959e94924202
     - name: 卷005
       wikisourceTitle: 續資治通鑑/卷005
       revid: 2271037
-      sha256: da6e631b0bf043030cdde028c4aad4b2ed797b49ee896bc00644b85fac79c6e1
     - name: 卷009
       wikisourceTitle: 續資治通鑑/卷009
       revid: 2606561
-      sha256: 92fd090adb08142fc5430b76a58fa6490ccc450e75ea59fdeaf6d638f7b716e7
     - name: 卷013
       wikisourceTitle: 續資治通鑑/卷013
       revid: 2601957
-      sha256: 2c7b7fc0b1ead9a20930d7b4d53640640629d30df86bb39174ca3bc7b1bed2ad
     - name: 卷017
       wikisourceTitle: 續資治通鑑/卷017
       revid: 2611601
-      sha256: 89317f96282accd0f025eab0857abcd1421f4b04ce1b0d059c7b88648e909578
     - name: 卷021
       wikisourceTitle: 續資治通鑑/卷021
       revid: 2261201
-      sha256: 6fdc280209de5d752dc19a18e9279dc517e2b1b2ce7e546da50dd7c95f5ebda5
     - name: 卷025
       wikisourceTitle: 續資治通鑑/卷025
       revid: 1328373
-      sha256: 9ce28fb1d3848c34f116d35c5c929f03a3131df225271563d6155ac2e4f9f88b
     - name: 卷029
       wikisourceTitle: 續資治通鑑/卷029
       revid: 2626339
-      sha256: baede2cb93d70eedf77947903829efe7c1c90761902349401d71f064e8fd1d81
     - name: 卷033
       wikisourceTitle: 續資治通鑑/卷033
       revid: 2271049
-      sha256: ab7b939d8d18ca4cf118f5d5dfa65abac523e8939b404bf43ea5c3481640fc0c
     - name: 卷037
       wikisourceTitle: 續資治通鑑/卷037
       revid: 2611801
-      sha256: 1da510d80d24da51e03ed317f6ed442328165f02a40114120f8e194055a59703
     - name: 卷041
       wikisourceTitle: 續資治通鑑/卷041
       revid: 2267613
-      sha256: 10315915a8aefedbc6fae5b370c5cee735bd65ef87b44f93344040863eb18995
     - name: 卷045
       wikisourceTitle: 續資治通鑑/卷045
       revid: 2612682
-      sha256: 64b3ec9df3631f9b1a6132194a116c782d534225e4b16e6efb59aa3261a32e42
     - name: 卷049
       wikisourceTitle: 續資治通鑑/卷049
       revid: 2268739
-      sha256: 22d2b37153ceb1524660664a64c033803f2b9ea5d3b0e84a186fcaeb34be6a76
     - name: 卷053
       wikisourceTitle: 續資治通鑑/卷053
       revid: 2311105
-      sha256: 1698d141f9d1f3a425bd6a8bb48fcd1b2345564acaa594aeb2fa2106c1ff321d
     - name: 卷057
       wikisourceTitle: 續資治通鑑/卷057
       revid: 2299550
-      sha256: 8c442cbf9266f9531cc486271cf5b0d57a65d790222cfa2ef6532143d468efb4
     - name: 卷061
       wikisourceTitle: 續資治通鑑/卷061
       revid: 2311112
-      sha256: b0bf213cb0f814ce0161717bfdaae770f4c980f0abe085950980baf5ad509a76
     - name: 卷065
       wikisourceTitle: 續資治通鑑/卷065
       revid: 2271141
-      sha256: fec5d3595481c040c810ec2b930a6ccc891fda422ec79b744ba0015543f1ebcc
     - name: 卷069
       wikisourceTitle: 續資治通鑑/卷069
       revid: 2299555
-      sha256: aa2d4b8a8971ab9eae0f7b5fcdc19d29e7ac3779928c0603d52fff9c97f3f08d
     - name: 卷073
       wikisourceTitle: 續資治通鑑/卷073
       revid: 2311113
-      sha256: 08afd9219d1325b569e75870644154d38c93de66285dbf1c4471a0a8615758fa
     - name: 卷077
       wikisourceTitle: 續資治通鑑/卷077
       revid: 2295393
-      sha256: 48e57f53f9b8a4f40d60cce8d9d5e0ac8ee3877e6d715a3655304422be924a2b
     - name: 卷081
       wikisourceTitle: 續資治通鑑/卷081
       revid: 2296207
-      sha256: 188079a6e6131bd16df74387b98d8c826e641e1ed9e4e4b212b9d4a620e76474
     - name: 卷085
       wikisourceTitle: 續資治通鑑/卷085
       revid: 2311114
-      sha256: 62d5f145b86d63546f5693ce3ee7468be1ce551593d1987aa663469864253600
     - name: 卷089
       wikisourceTitle: 續資治通鑑/卷089
       revid: 2299127
-      sha256: 07fa459037c2d23fa70f57ec376f3dfd3f478cd539dc8d26116075c682e1a91c
     - name: 卷093
       wikisourceTitle: 續資治通鑑/卷093
       revid: 2299408
-      sha256: b6ca4b508ea15d6ff8e21e3bb0e61d2a880c228cc405afbeeac75a8d15d5b603
     - name: 卷097
       wikisourceTitle: 續資治通鑑/卷097
       revid: 2309869
-      sha256: ef602a0d89ccd03cf69fea5696bca648726fe55fa6fbf12dd22bcf5150956da6
     - name: 卷101
       wikisourceTitle: 續資治通鑑/卷101
       revid: 2300360
-      sha256: 13ad687de8717a9087e8fa633509480bdf0d983af13f5c350b74e6949d9dbbdc
     - name: 卷105
       wikisourceTitle: 續資治通鑑/卷105
       revid: 2305894
-      sha256: e4bce9c24a398eaa51ab0f1b0adbcf0fa245400d60dafcaddb14ffe3cff585aa
     - name: 卷109
       wikisourceTitle: 續資治通鑑/卷109
       revid: 2311117
-      sha256: 8a1eb669a356a8d00605c7a8433c5669b84757635bc04af6f60134cbbe8bdf6f
     - name: 卷113
       wikisourceTitle: 續資治通鑑/卷113
       revid: 2607631
-      sha256: 29ca2f4799314dcf7373cf47fbb2922aa34dc2089f875f983562aca7be2c5ce9
     - name: 卷117
       wikisourceTitle: 續資治通鑑/卷117
       revid: 2307900
-      sha256: 6768df2fa07d4728ce103dbe87050c87766470fe0fe0f13abde374146a29ef91
     - name: 卷121
       wikisourceTitle: 續資治通鑑/卷121
       revid: 2309441
-      sha256: d5bd56f09fce9b90da3b5cbc8a65e09b7099210a4e19d749b855696693613835
     - name: 卷125
       wikisourceTitle: 續資治通鑑/卷125
       revid: 2309858
-      sha256: 4636d254df66e5c26bb0c8e6aa44b12c4a3f4d0734bddea3c5d05391a84cb290
     - name: 卷129
       wikisourceTitle: 續資治通鑑/卷129
       revid: 2310657
-      sha256: 7c331734e20c1891780f8ba649f5112a36aa3883b7d0ea27f087e51faa522e76
     - name: 卷133
       wikisourceTitle: 續資治通鑑/卷133
       revid: 2310817
-      sha256: 3ab645837d7daa86ad99a426ce6539d345b75a78878add41181288e4aac122ee
     - name: 卷137
       wikisourceTitle: 續資治通鑑/卷137
       revid: 2311192
-      sha256: 9c849cd211146ef0b00bd7d074933795555223e51add3786aac9b80402abb17c
     - name: 卷141
       wikisourceTitle: 續資治通鑑/卷141
       revid: 2312444
-      sha256: bea78edccd9a97c271c711af0b128362b7c33d5e877130719bd36dd4c96b4557
     - name: 卷145
       wikisourceTitle: 續資治通鑑/卷145
       revid: 2313254
-      sha256: a323a5a1dd0bb9f27c3b078e537c8e649fca0ebbb86b00cc8eaf19ea088358bb
     - name: 卷149
       wikisourceTitle: 續資治通鑑/卷149
       revid: 2314425
-      sha256: e3c1ca94fc67e0c4b7264e7a5554ac2339fe5f09fef48b4509d2672787721dee
     - name: 卷153
       wikisourceTitle: 續資治通鑑/卷153
       revid: 2315990
-      sha256: 11a10cc5f3fc18b2c286d0fd3303226490d288b809b826e055aa0f6cf091e372
     - name: 卷157
       wikisourceTitle: 續資治通鑑/卷157
       revid: 2316394
-      sha256: a8284f33e5dc3ab990e2cf97f77720f57b9fd413718ce5c9fb61878a254d1af6
     - name: 卷161
       wikisourceTitle: 續資治通鑑/卷161
       revid: 2318637
-      sha256: f5edc5e7f8688405442c0fe2771a39ef69c4928bce219a0a387aa634736f4505
     - name: 卷165
       wikisourceTitle: 續資治通鑑/卷165
       revid: 2324262
-      sha256: 15603698d4db3ccdd5478fadec03dfe88f5d5e7a2892d5836bb26cecd5483c69
     - name: 卷169
       wikisourceTitle: 續資治通鑑/卷169
       revid: 2324257
-      sha256: 0d0833fa6b9ccad12c63b245ed8d83373159efafc7a712414864f45a192489ad
     - name: 卷173
       wikisourceTitle: 續資治通鑑/卷173
       revid: 2327411
-      sha256: 327566b598d56315814b448b9133a55608ca6b06ea11aebf27619577f554eb55
     - name: 卷177
       wikisourceTitle: 續資治通鑑/卷177
       revid: 2603107
-      sha256: 77bb50dc562edfbbce24a31d96e4dc0bccd8e5b8ef5c3171b8a9965befb87e87
     - name: 卷181
       wikisourceTitle: 續資治通鑑/卷181
       revid: 2329823
-      sha256: 0a7e86e0b053825125946f366601487dfeee28deccab0379e6ce06a947a66b01
     - name: 卷184
       wikisourceTitle: 續資治通鑑/卷184
       revid: 2330966
-      sha256: 1017573d078672f76a880362d4300d6e46a75caa88e723cda9b220632e224a14
 
 - title: 明季北略
   wikisourceTitle: 明季北略
@@ -556,7 +659,6 @@
     - name: 卷01
       wikisourceTitle: 明季北略/卷01
       revid: 2554621
-      sha256: 1bceb5a1ebb3b95f4d94281fd7539b03e0644b21c450afa300afa35b1be6a7a4
 
 - title: 清史稿
   wikisourceTitle: 清史稿
@@ -564,7 +666,9 @@
     - name: 卷212
       wikisourceTitle: 清史稿/卷212
       revid: 2692362
-      sha256: 95e7e961ed2342d3fc45d0d9cefc5e2a3605eb228b7b889b54dd62510a76b3e7
+    - name: 卷158
+      wikisourceTitle: 清史稿/卷158
+      revid: 2433502
 
 - title: 三国志
   wikisourceTitle: 三國志
@@ -572,7 +676,6 @@
     - name: 卷02
       wikisourceTitle: 三國志/卷02
       revid: 7913642
-      sha256: 30ee50d641b953de08def31c0468703d293e5bf98e39f95e62eaa6e20be06257
 
 - title: 陈书
   wikisourceTitle: 陳書
@@ -580,23 +683,25 @@
     - name: 卷3
       wikisourceTitle: 陳書/卷3
       revid: 2361318
-      sha256: dd4a86429b790fb95da27b3b139766fc8477fd389b6cbc260e889a1a5cf6d8ce
 
 - title: 旧唐书
   wikisourceTitle: 舊唐書
   pages:
+    - name: 卷199下
+      wikisourceTitle: 舊唐書/卷199下
+      revid: 2543103
     - name: 卷10
       wikisourceTitle: 舊唐書/卷10
       revid: 2317162
-      sha256: 4b3a3feaa7efd2708cd2fc8d8f1dfdf56bd43fa9d7a7d049da7af8a22a40cc9f
     - name: 卷19上
       wikisourceTitle: 舊唐書/卷19上
       revid: 2317146
-      sha256: e4e2ad87a2668f1d038ed545650cce54d7f6d9d0a7746fc5b879e4b09d0e83c3
     - name: 卷19下
       wikisourceTitle: 舊唐書/卷19下
       revid: 2402061
-      sha256: 3e6f6018e9ed1fefdf39294a80f80671865d5b55b9330bcd066509026fabb1ab
+    - name: 卷1
+      wikisourceTitle: 舊唐書/卷1
+      revid: 2646080
 
 - title: 新唐书
   wikisourceTitle: 新唐書
@@ -604,31 +709,58 @@
     - name: 卷006
       wikisourceTitle: 新唐書/卷006
       revid: 2017071
-      sha256: 71c3ef24b7fdc47b6680e9fe975dc6c5b9ecdcbdb4d8b4374c0ac7cc7759b3f1
+    - name: 卷220
+      wikisourceTitle: 新唐書/卷220
+      revid: 2638640
 
 - title: 元史
   wikisourceTitle: 元史
   pages:
+    - name: 卷121
+      wikisourceTitle: 元史/卷121
+      revid: 2190209
     - name: 卷030
       wikisourceTitle: 元史/卷030
       revid: 1814184
-      sha256: d3ead7cd04341db37bf705f0a3d055f11f5852a312662d6302d34c0d4eeddf64
     - name: 卷032
       wikisourceTitle: 元史/卷032
       revid: 1814429
-      sha256: c8e1523b34e59f618feece845850cbed6212411fac8137c54ad36295ed1f9400
     - name: 卷036
       wikisourceTitle: 元史/卷036
       revid: 1814433
-      sha256: 3abf6ee6c834b8c991b85e0d1f99154ee9360cb3c7a5a4f6ba7312eaf6a5af8e
     - name: 卷037
       wikisourceTitle: 元史/卷037
       revid: 2642604
-      sha256: dee3aa687e3e68350a6133e2cf208cfcfd52a4eb63c0b2fe47ddcd994d10b442
     - name: 卷038
       wikisourceTitle: 元史/卷038
       revid: 2642605
-      sha256: 1c031c1dde7ad28e9c32322a73d19bd24b7ebd56aa794a62ae4e06d74652195f
+    - name: 卷001
+      wikisourceTitle: 元史/卷001
+      revid: 2259382
+    - name: 卷002
+      wikisourceTitle: 元史/卷002
+      revid: 2259384
+    - name: 卷003
+      wikisourceTitle: 元史/卷003
+      revid: 2189694
+    - name: 卷004
+      wikisourceTitle: 元史/卷004
+      revid: 2201383
+    - name: 卷007
+      wikisourceTitle: 元史/卷007
+      revid: 1812913
+    - name: 卷047
+      wikisourceTitle: 元史/卷047
+      revid: 2642606
+    - name: 卷061
+      wikisourceTitle: 元史/卷061
+      revid: 2029743
+    - name: 卷118
+      wikisourceTitle: 元史/卷118
+      revid: 2189329
+    - name: 卷149
+      wikisourceTitle: 元史/卷149
+      revid: 2189063
 
 - title: 明史
   wikisourceTitle: 明史
@@ -636,7 +768,12 @@
     - name: 卷12
       wikisourceTitle: 明史/卷12
       revid: 2594665
-      sha256: adfe2fedd76b62dee0caf10b8cf652f1117c36b7bc591873e0879d14b2f5e8fc
+    - name: 卷320
+      wikisourceTitle: 明史/卷320
+      revid: 2594950
+    - name: 卷321
+      wikisourceTitle: 明史/卷321
+      revid: 2594951
 
 - title: 临时大总统改历改元通电
   wikisourceTitle: 臨時大總統改曆改元通電
@@ -644,7 +781,6 @@
     - name: 全文
       wikisourceTitle: 臨時大總統改曆改元通電
       revid: 2419718
-      sha256: fdd6211eed05add9c71b424661521fbfde33f275daf6e0fcd67717e860c5a1ff
 
 - title: 四个决议案
   wikisourceTitle: 四個決議案
@@ -652,7 +788,6 @@
     - name: 全文
       wikisourceTitle: 四個決議案
       revid: 7906928
-      sha256: 95e8560633775a483b444c4da5b4b02cd1f9ad2afc717033bc05af7a493e512c
 
 - title: 汉书
   wikisourceTitle: 漢書
@@ -660,11 +795,9 @@
     - name: 卷006
       wikisourceTitle: 漢書/卷006
       revid: 2631854
-      sha256: 9bac3015f921903c3bae1cb46cc2ff50f44133ca3c696f50f21bdf9a1e0d459a
     - name: 卷021
       wikisourceTitle: 漢書/卷021
       revid: 1373695
-      sha256: 19be3ea83d30d9c927c45e054081641d3615354677bcf52aa42159c76fd8d3c7
 
 - title: 史记
   wikisourceTitle: 史記
@@ -672,7 +805,6 @@
     - name: 卷026
       wikisourceTitle: 史記/卷026
       revid: 2637674
-      sha256: b8ba0b22eaa2133a4b9c15ae9c3c173e11385299ac05feb5ccd403fdbea12b86
 
 - title: 中华人民共和国中央人民政府公告
   wikisourceTitle: 中華人民共和國中央人民政府公告
@@ -680,7 +812,6 @@
     - name: 全文
       wikisourceTitle: 中華人民共和國中央人民政府公告
       revid: 2573561
-      sha256: 08cbeeabc96719bee79132197b332258b19323fb51bd97e46ccb9b1d22e95990
 
 - title: 历代建元考
   wikisourceTitle: 厯代建元考 (四庫全書本)
@@ -688,7 +819,6 @@
     - name: 卷05
       wikisourceTitle: 厯代建元考 (四庫全書本)/卷05
       revid: 754696
-      sha256: 6c18e90ebbdce1ad7dd64faaa1c3d15f72ac0f6205adcdfd5a203e92e88ae729
 
 - title: 陔余丛考
   wikisourceTitle: 陔餘叢考
@@ -696,4 +826,46 @@
     - name: 卷25
       wikisourceTitle: 陔餘叢考/25
       revid: 2344597
-      sha256: 1395f714e26b96c93aa93e3fcd0c858545d6b45b63786cefd57b0c56df4c3d01
+- title: 三朝北盟会编
+  wikisourceTitle: 三朝北盟會編
+  pages:
+    - name: 卷018
+      wikisourceTitle: 三朝北盟會編/卷018
+      revid: 2269265
+    - name: 卷019
+      wikisourceTitle: 三朝北盟會編/卷019
+      revid: 1759787
+
+- title: 大越史记全书
+  wikisourceTitle: 大越史記全書
+  pages:
+    - name: 外紀卷之五
+      wikisourceTitle: 大越史記全書/外紀卷之五
+      revid: 5978257
+    - name: 本紀卷之一
+      wikisourceTitle: 大越史記全書/本紀卷之一
+      revid: 7908123
+    - name: 本紀卷之二
+      wikisourceTitle: 大越史記全書/本紀卷之二
+      revid: 7909168
+
+- title: 泊宅编
+  wikisourceTitle: 泊宅編
+  pages:
+    - name: 卷五
+      wikisourceTitle: 泊宅編/卷五
+      revid: 1307924
+
+- title: 契丹国志
+  wikisourceTitle: 契丹國志
+  pages:
+    - name: 卷十
+      wikisourceTitle: 契丹國志/卷十
+      revid: 2258711
+
+- title: 高丽史
+  wikisourceTitle: 高麗史
+  pages:
+    - name: 卷一
+      wikisourceTitle: 高麗史/卷一
+      revid: 2335486

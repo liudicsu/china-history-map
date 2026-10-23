@@ -1,6 +1,12 @@
 # DDBC t_dynasty 中与 MVP_RANGE 相交、但本表有意不收录的政权，须写明理由（DATA §4.1 ①）。
-# 每条字段：ddbcDynastyId（字符串）、name、reason。以下仅为格式示例（'0000' 并非真实 DDBC id）：
+# 每条须且只能给出 ddbcDynastyId（字符串）或 regimeId 之一；无 DDBC 对应的政权用 regimeId。
+# 每条字段：ddbcDynastyId 或 regimeId、name、reason。以下仅为格式示例（'0000' 并非真实 DDBC id，regime 亦然）：
 # - ddbcDynastyId: '0000'
 #   name: 夹具名
 #   reason: 夹具理由
-[]
+# - regimeId: regime:fixture
+#   name: 夹具名
+#   reason: 夹具理由
+- ddbcDynastyId: '122'
+  name: 蒙古
+  reason: DDBC 将 1206–1271 的“蒙古”单列为一个 t_dynasty；本表依 DATA §4.1 将大蒙古国与元合为同一政权 regime:mongol-yuan（ddbcDynastyId 89，selfName 分段），故不另立条目
