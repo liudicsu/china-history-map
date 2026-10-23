@@ -1844,6 +1844,1488 @@ overrides:
       firstY: 1213
       lastY: 1215
       firstDay: '1213-03-24'
+  - id: dachanghe-anguo
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大长和鄭買嗣：天复二年十二月即位，明年（903）建元安国；开平四年（910）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '於唐昭宗壬戌天復二年十二月卽位，年四十二歲，國號大長和，仍都大理。明年，建元安國。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '開平四年八月，買嗣卒'
+    era:
+      slug: dachanghe-anguo
+      regimeId: regime:local-dachanghe
+      regimeName: 大长和
+      rulerName: 鄭買嗣
+      name: 安国
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天复二年十二月即位，明年（903）建元安国；开平四年（910）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 903
+      lastY: 910
+  - id: dachanghe-shiyuan
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大长和鄭仁旻：仁旻开平四年即位，明年（911）改元始元，其后又改天瑞、景星、安和、贞佑、初历，起年未详，912 年起以“郑仁旻 N 年”记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年，改元始元，又改元天瑞、景星、安和、貞佑、初歷。'
+    era:
+      slug: dachanghe-shiyuan
+      regimeId: regime:local-dachanghe
+      regimeName: 大长和
+      rulerName: 鄭仁旻
+      name: 始元
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 仁旻开平四年即位，明年（911）改元始元，其后又改天瑞、景星、安和、贞佑、初历，起年未详，912 年起以“郑仁旻 N 年”记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 911
+      lastY: 911
+  - id: dachanghe-renmin
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大长和鄭仁旻：年号天瑞、景星、安和、贞佑、初历起年未详，以在位年记（踰年起算，始元元年=元年）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年，改元始元，又改元天瑞、景星、安和、貞佑、初歷。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明宗丙戌天成元年八月，仁旻餌金丹，躁怒，常殺人，遂暴卒'
+    era:
+      slug: dachanghe-renmin
+      regimeId: regime:local-dachanghe
+      regimeName: 大长和
+      rulerName: 鄭仁旻
+      name: 郑仁旻
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 年号天瑞、景星、安和、贞佑、初历起年未详，以在位年记（踰年起算，始元元年=元年）。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 912
+      lastY: 926
+      firstOrdinal: 2
+  - id: dachanghe-tianying
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大长和鄭隆亶：天成元年即位，明年（927）改元天应；天成三年（928）被弑。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '隆亶，後唐明宗丙戌天成元年卽位，年十二歲，明年，改元天應。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明宗戊子天成三年，東川節度使楊干貞入朝，弑隆亶而立趙善政'
+    era:
+      slug: dachanghe-tianying
+      regimeId: regime:local-dachanghe
+      regimeName: 大长和
+      rulerName: 鄭隆亶
+      name: 天应
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天成元年即位，明年（927）改元天应；天成三年（928）被弑。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 927
+      lastY: 928
+  - id: datianxing-zunsheng
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大天兴趙善政：原文“後唐明宗戊子天聖三年”，戊子年即天成三年（928）；在位十月，天成四年（929）被废。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '為東川節度使楊干貞所立。改國號曰大天興國，建元尊聖。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '善政在位僅十月。'
+    era:
+      slug: datianxing-zunsheng
+      regimeId: regime:local-datianxing
+      regimeName: 大天兴
+      rulerName: 趙善政
+      name: 尊圣
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 原文“後唐明宗戊子天聖三年”，戊子年即天成三年（928）；在位十月，天成四年（929）被废。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 928
+      lastY: 929
+  - id: dayining-xingsheng
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大义宁楊干貞：天成四年（929）建元兴圣，后改元大命，起年未详，930 年起以“杨干贞 N 年”记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。'
+    era:
+      slug: dayining-xingsheng
+      regimeId: regime:local-dayining
+      regimeName: 大义宁
+      rulerName: 楊干貞
+      name: 兴圣
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天成四年（929）建元兴圣，后改元大命，起年未详，930 年起以“杨干贞 N 年”记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 929
+      lastY: 929
+  - id: dayining-yangganzhen
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大义宁楊干貞：大命起年未详，以在位年记；天福二年（937）段思平即位，干贞出奔。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '建元興聖，又改元大命。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思平卽位，時天福丁酉二年也'
+    era:
+      slug: dayining-yangganzhen
+      regimeId: regime:local-dayining
+      regimeName: 大义宁
+      rulerName: 楊干貞
+      name: 杨干贞
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 大命起年未详，以在位年记；天福二年（937）段思平即位，干贞出奔。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 930
+      lastY: 937
+      firstOrdinal: 2
+  - id: dali-wende
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思平：天福二年（937）即位建元文德；开运元年（944）崩。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思平卽位，時天福丁酉二年也，年四十四歲。建號大理國，建元文德，仍都大理。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '後晉出帝甲辰開運元年帝崩'
+    era:
+      slug: dali-wende
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段思平
+      name: 文德
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天福二年（937）即位建元文德；开运元年（944）崩。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 937
+      lastY: 944
+  - id: dali-wenjing
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思英：开运二年（945）改元文经，同年被废。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思英，後晉出帝甲辰開運元年卽位，明年，為出帝開運二年，改元文經。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '在位一年，叔思良立。'
+    era:
+      slug: dali-wenjing
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段思英
+      name: 文经
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 开运二年（945）改元文经，同年被废。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 945
+      lastY: 945
+  - id: dali-zhizhi
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思良：开运二年即位，明年（946）改元至治；广顺二年（952）崩。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思良，後晉出帝乙巳開運二年卽位，明年，改元至治。後周太祖壬子廣順二年，帝崩'
+    era:
+      slug: dali-zhizhi
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段思良
+      name: 至治
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 开运二年即位，明年（946）改元至治；广顺二年（952）崩。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 946
+      lastY: 952
+  - id: dali-mingde
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思聰：953 年改元明德，后改广德，起年未详，954 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思聰，後周太祖壬子廣順二年卽位，明年改元明德，又改元廣德。'
+    era:
+      slug: dali-mingde
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段思聰
+      name: 明德
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 953 年改元明德，后改广德，起年未详，954 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 953
+      lastY: 953
+  - id: dali-sicong
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思聰：广德起年未详，以在位年记；开宝二年（969）卒（原文干支“乙巳”与开宝二年己巳不合，从年号年数）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年改元明德，又改元廣德。宋太祖乙巳開寶二年，思聰卒'
+    era:
+      slug: dali-sicong
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段思聰
+      name: 段思聪
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 广德起年未详，以在位年记；开宝二年（969）卒（原文干支“乙巳”与开宝二年己巳不合，从年号年数）。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 954
+      lastY: 969
+      firstOrdinal: 2
+  - id: dali-mingzheng
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素順：开宝二年即位，明年（970）改元明政；雍熙二年（985）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素順，宋太祖乙巳開寶二年卽位。明年，改元明政。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '太宗乙酉雍煕二年，素順卒'
+    era:
+      slug: dali-mingzheng
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段素順
+      name: 明政
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 开宝二年即位，明年（970）改元明政；雍熙二年（985）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 970
+      lastY: 985
+  - id: dali-guangming
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素英：986 年改元广明，其后又改明应、明圣、明统、明治，起年未详，987 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素英，宋太祖乙酉雍煕二年卽位。明年，改元廣明，又改元明應、明聖、明統、明治。'
+    era:
+      slug: dali-guangming
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段素英
+      name: 广明
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 986 年改元广明，其后又改明应、明圣、明统、明治，起年未详，987 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 986
+      lastY: 986
+  - id: dali-suying
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素英：明应等年号起年未详，以在位年记；大中祥符二年（1009）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元明應、明聖、明統、明治。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '眞宗己酉大中祥符二年，素英卒'
+    era:
+      slug: dali-suying
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段素英
+      name: 段素英
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 明应等年号起年未详，以在位年记；大中祥符二年（1009）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 987
+      lastY: 1009
+      firstOrdinal: 2
+  - id: dali-qiming
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素廉：大中祥符二年即位，明年（1010）改元启明；乾兴元年（1022）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素廉，宋眞宗己酉祥符二年卽位，明年改元啓明。眞宗壬戌乾興元年素廉卒'
+    era:
+      slug: dali-qiming
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段素廉
+      name: 启明
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 大中祥符二年即位，明年（1010）改元启明；乾兴元年（1022）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1010
+      lastY: 1022
+  - id: dali-mingtong
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素隆：乾兴元年即位，明年（1023）改元明通；天圣四年（1026）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素隆，宋眞宗壬戌乾興元年卽位，明年改元明通。仁宗丙寅天聖四年素隆禪位為僧'
+    era:
+      slug: dali-mingtong
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段素隆
+      name: 明通
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 乾兴元年即位，明年（1023）改元明通；天圣四年（1026）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1023
+      lastY: 1026
+  - id: dali-zhengzhi
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素眞：天圣四年即位，明年（1027）改元正治；庆历元年（1041）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素眞，宋仁宗丙寅天聖四年卽位，明年改元正治。仁宗辛巳慶曆元年素眞禪位為僧'
+    era:
+      slug: dali-zhengzhi
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段素眞
+      name: 正治
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天圣四年即位，明年（1027）改元正治；庆历元年（1041）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1027
+      lastY: 1041
+  - id: dali-shengming
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素興：1042 年改元圣明，后改天明，起年未详，1043 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素興，宋仁宗辛巳慶曆元年卽位，明年改元聖明，又改元天明。'
+    era:
+      slug: dali-shengming
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段素興
+      name: 圣明
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1042 年改元圣明，后改天明，起年未详，1043 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1042
+      lastY: 1042
+  - id: dali-suxing
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素興：天明起年未详，以在位年记；庆历四年（1044）被废。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年改元聖明，又改元天明。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '仁宗甲申慶曆四年，素興在位，荒淫日甚，國人廢之'
+    era:
+      slug: dali-suxing
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段素興
+      name: 段素兴
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 天明起年未详，以在位年记；庆历四年（1044）被废。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1043
+      lastY: 1044
+      firstOrdinal: 2
+  - id: dali-baoan
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思廉：1045 年改元保安，其后又改正安、正德、保德，起年未详，1046 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思廉，宋仁宗甲申慶曆四年卽位。明年，改元保安，又改元正安、正德、保德。'
+    era:
+      slug: dali-baoan
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段思廉
+      name: 保安
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1045 年改元保安，其后又改正安、正德、保德，起年未详，1046 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1045
+      lastY: 1045
+  - id: dali-silian
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思廉：正安等年号起年未详，以在位年记；熙宁八年（1075）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元正安、正德、保德。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '神宗乙卯熈甯八年，思廉禪位為僧'
+    era:
+      slug: dali-silian
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段思廉
+      name: 段思廉
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 正安等年号起年未详，以在位年记；熙宁八年（1075）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1046
+      lastY: 1075
+      firstOrdinal: 2
+  - id: dali-shangde
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段廉義：熙宁九年（1076）改元上德。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '廉義，宋神宗乙卯熈甯八年卽位。明年，改元上德。'
+    era:
+      slug: dali-shangde
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段廉義
+      name: 上德
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 熙宁九年（1076）改元上德。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1076
+      lastY: 1076
+  - id: dali-guangan
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段廉義：熙宁十年（1077）改元广安；元丰三年（1080）被杨义贞所杀（义贞篡位四月，未录）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '熈寧十年，又改元廣安'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '神宗庚申元豐三年，楊義貞殺廉義而自立。'
+    era:
+      slug: dali-guangan
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段廉義
+      name: 广安
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 熙宁十年（1077）改元广安；元丰三年（1080）被杨义贞所杀（义贞篡位四月，未录）。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1077
+      lastY: 1080
+  - id: dali-shangming
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段壽輝：元丰三年即位，明年（1081）改元上明，同年禅位于正明。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '壽輝，宋神宗庚申元豊三年卽位。明年，改元上明'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '計輝在位一年。'
+    era:
+      slug: dali-shangming
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段壽輝
+      name: 上明
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 元丰三年即位，明年（1081）改元上明，同年禅位于正明。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1081
+      lastY: 1081
+  - id: dali-baoding
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段正明：1082 年改元保定，后改建安、天佑，起年未详，1083 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '正明，宋神宗辛酉元豊四年卽位。明年，改元保定。又改元建安、天佑。'
+    era:
+      slug: dali-baoding
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段正明
+      name: 保定
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1082 年改元保定，后改建安、天佑，起年未详，1083 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1082
+      lastY: 1082
+  - id: dali-zhengming
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段正明：建安、天佑起年未详，以在位年记；绍圣元年（1094）禅位于高昇泰。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元建安、天佑。宋哲宗甲戌紹聖元年，明在位十三年'
+    era:
+      slug: dali-zhengming
+      regimeId: regime:local-dali
+      regimeName: 大理
+      rulerName: 段正明
+      name: 段正明
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 建安、天佑起年未详，以在位年记；绍圣元年（1094）禅位于高昇泰。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1083
+      lastY: 1094
+      firstOrdinal: 2
+  - id: dazhongguo-shangzhi
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大中国高昇泰：绍圣元年（1094）受禅，明年（1095）改元上治；绍圣三年（1096）卒，还位段氏。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '哲宗丙子紹聖三年，昇泰在位二年，寢疾。'
+    era:
+      slug: dazhongguo-shangzhi
+      regimeId: regime:local-dazhongguo
+      regimeName: 大中国
+      rulerName: 高昇泰
+      name: 上治
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 绍圣元年（1094）受禅，明年（1095）改元上治；绍圣三年（1096）卒，还位段氏。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1095
+      lastY: 1096
+  - id: houli-tianshou
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段正淳：1097 年改元天授，后改开明、天政、文安，起年未详，1098 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年，改元天授。又改元開明，天政，文安'
+    era:
+      slug: houli-tianshou
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段正淳
+      name: 天授
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1097 年改元天授，后改开明、天政、文安，起年未详，1098 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1097
+      lastY: 1097
+  - id: houli-zhengchun
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段正淳：开明等年号起年未详，以在位年记；大观二年（1108）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元開明，天政，文安'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '徽宗戊子大觀二年，正湻禪位為僧'
+    era:
+      slug: houli-zhengchun
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段正淳
+      name: 段正淳
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 开明等年号起年未详，以在位年记；大观二年（1108）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1098
+      lastY: 1108
+      firstOrdinal: 2
+  - id: houli-rixin
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段和譽：1109 年改元日新，后改文治、永嘉、保天、广运，起年未详，1110 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '和誉，宋徽宗戊子大觀二年卽位。明年，改元日新。又改元文治、永嘉、保天、广運。'
+    era:
+      slug: houli-rixin
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段和譽
+      name: 日新
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1109 年改元日新，后改文治、永嘉、保天、广运，起年未详，1110 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1109
+      lastY: 1109
+  - id: houli-heyu
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段和譽：文治等年号起年未详，以在位年记；绍兴十七年（1147）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元文治、永嘉、保天、广運。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '高宗丁卯紹興十七年，王老，因諸子內爭外叛、遂禪位為僧'
+    era:
+      slug: houli-heyu
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段和譽
+      name: 段和誉
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 文治等年号起年未详，以在位年记；绍兴十七年（1147）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1110
+      lastY: 1147
+      firstOrdinal: 2
+  - id: houli-yongzhen
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段正興：1148 年改元永贞，后改大宝、龙兴、盛明、建德，起年未详，1149 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '正興，南宋高宗丁卯紹興十七年卽位。明年，改元永貞，又改元大寶、龍興、盛明、建德。'
+    era:
+      slug: houli-yongzhen
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段正興
+      name: 永贞
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1148 年改元永贞，后改大宝、龙兴、盛明、建德，起年未详，1149 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1148
+      lastY: 1148
+  - id: houli-zhengxing
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段正興：大宝等年号起年未详，以在位年记；乾道八年（1172）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元大寶、龍興、盛明、建德。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '孝宗壬辰乾道八年四月，重霧，十六日方開。正興禪位為僧'
+    era:
+      slug: houli-zhengxing
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段正興
+      name: 段正兴
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 大宝等年号起年未详，以在位年记；乾道八年（1172）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1149
+      lastY: 1172
+      firstOrdinal: 2
+  - id: houli-lizhen
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智興：1173 年改元利贞，后改盛德、嘉会、元亨、安定，起年未详，1174 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '智興，南宋孝宗壬辰乾道八年卽位，明年，改元利貞。又改元盛德、嘉會、元亨、安定。'
+    era:
+      slug: houli-lizhen
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段智興
+      name: 利贞
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1173 年改元利贞，后改盛德、嘉会、元亨、安定，起年未详，1174 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1173
+      lastY: 1173
+  - id: houli-zhixing
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智興：盛德等年号起年未详，以在位年记；庆元六年（1200）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元盛德、嘉會、元亨、安定。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '甯宗庚申慶元六年，智興卒'
+    era:
+      slug: houli-zhixing
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段智興
+      name: 段智兴
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 盛德等年号起年未详，以在位年记；庆元六年（1200）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1174
+      lastY: 1200
+      firstOrdinal: 2
+  - id: houli-fengli
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智廉：1201 年改元凤历，后改元寿，起年未详，1202 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '智廉，南宋甯宗庚申慶元六年卽位。明年，改元鳳曆。又改元元壽。'
+    era:
+      slug: houli-fengli
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段智廉
+      name: 凤历
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1201 年改元凤历，后改元寿，起年未详，1202 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1201
+      lastY: 1201
+  - id: houli-zhilian
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智廉：元寿起年未详，以在位年记；开禧元年（1205）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元元壽。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '甯宗乙丑開禧元年，智廉卒'
+    era:
+      slug: houli-zhilian
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段智廉
+      name: 段智廉
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 元寿起年未详，以在位年记；开禧元年（1205）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1202
+      lastY: 1205
+      firstOrdinal: 2
+  - id: houli-tiankai
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智祥：1206 年改元天开，后改天辅、仁寿，起年未详，1207 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '智祥，南宋甯宗乙丑開禧元年卽位。明年，改元天開。又改元天輔、仁壽。'
+    era:
+      slug: houli-tiankai
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段智祥
+      name: 天开
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1206 年改元天开，后改天辅、仁寿，起年未详，1207 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1206
+      lastY: 1206
+  - id: houli-zhixiang
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智祥：天辅、仁寿起年未详，以在位年记；嘉熙二年（1238）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元天輔、仁壽。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '智祥禪位為僧，在位三十三年。'
+    era:
+      slug: houli-zhixiang
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段智祥
+      name: 段智祥
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 天辅、仁寿起年未详，以在位年记；嘉熙二年（1238）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1207
+      lastY: 1238
+      firstOrdinal: 2
+  - id: houli-daolong
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段祥興：嘉熙二年即位，明年（1239）改元道隆；淳祐十一年（1251）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '祥興，南宋理宗戊戌嘉〈（禧）〉〔熙〕二年卽位。明年，改元道隆。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '理宗辛亥湻祐十一年，為蒙古憲宗蒙哥之元年，祥興卒'
+    era:
+      slug: houli-daolong
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段祥興
+      name: 道隆
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 嘉熙二年即位，明年（1239）改元道隆；淳祐十一年（1251）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1239
+      lastY: 1251
+  - id: houli-lizheng
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段興智：1252 年改元利正，后改兴正、天定，起年未详，1253 年以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '興智，南宋理宗辛亥湻佑十一年卽位。明年，改元利正。又改元興正、天定。'
+    era:
+      slug: houli-lizheng
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段興智
+      name: 利正
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1252 年改元利正，后改兴正、天定，起年未详，1253 年以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1252
+      lastY: 1252
+  - id: houli-xingzhi
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段興智：兴正、天定起年未详，以在位年记；宝祐元年（1253）兀良合台拔鄯阐获兴智，后理亡。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元興正、天定。'
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年，南宋理宗癸丑寶祐元年，為蒙古憲宗之三年，忽必烈班師。大將兀良合台拔鄯闡，獲興智以獻'
+    era:
+      slug: houli-xingzhi
+      regimeId: regime:local-houli
+      regimeName: 后理
+      rulerName: 段興智
+      name: 段兴智
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 兴正、天定起年未详，以在位年记；宝祐元年（1253）兀良合台拔鄯阐获兴智，后理亡。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:ddbc-67,
+          regime:ddbc-69,
+          regime:ddbc-70,
+          regime:ddbc-71,
+          regime:ddbc-72,
+          regime:ddbc-73,
+          regime:ddbc-85,
+          regime:ddbc-86,
+        ]
+      firstY: 1253
+      lastY: 1253
+      firstOrdinal: 2
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。
