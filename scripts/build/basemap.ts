@@ -77,6 +77,7 @@ import {
 } from './basemap-gap-report';
 import { loadBaselines } from '../lib/baselines';
 import type { BaselinesFile } from '../lib/baselines';
+import { countInteriorHoles, makeValid, validityError } from '../lib/basemap-valid';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { containsTaiwanCountryName, toSimplifiedZh } from '../lib/zh';
@@ -108,6 +109,11 @@ const PROVINCE_TOUCH_BUFFER_M = 100;
 const ISLAND_TOUCH_BUFFER_KM = 5;
 /** Buffer used to pick the ADM2 unit absorbing an inland hole, in metres. */
 const HOLE_FILL_BUFFER_M = 50;
+
+const VALIDITY_METHOD =
+  'jsts 2.7.1 IsValidOp 校验；无效面 buffer(0) 修复（面积变化 ≤ max(1000 m², 1e-6)）；修复后国家面内环为被中国陆地围合的水域，按接触省份并入（跨省沿省界 Voronoi 切分）';
+
+type ValidityLayer = 'country' | 'province' | 'sar' | 'neighbor' | 'scs_islands';
 
 /**
  * Why the PINNED ADM2 geometry is geoBoundaries-CHN-ADM2.geojson (the full
@@ -511,8 +517,10 @@ export interface FilledHole {
   centroid: [number, number];
   areaKm2: number;
   code: string;
-  /** Sorted unique province codes of every unit whose overlap with the framed hole is > 0. */
+  /** Sorted distinct province codes of every unit whose overlap with the framed hole is > 0. */
   touchingCodes: string[];
+  /** Split holes only: per-province piece totals, sorted by code, rounded to 0.001 km². */
+  pieces?: { code: string; areaKm2: number }[];
 }
 
 /** Result of one fillInteriorHoles pass. */
@@ -522,21 +530,116 @@ export interface InteriorHoleFillResult {
   holes: FilledHole[];
 }
 
+/** One touching unit (or province) used as a Voronoi site group for a hole split. */
+export interface HoleSplitUnit {
+  label: string;
+  code: string;
+  geometry: BoxGeometry;
+}
+
+export interface HoleSplitPiece {
+  label: string;
+  code: string;
+  geometry: BoxGeometry;
+}
+
+function roundedCentroid(geometry: BoxGeometry): [number, number] {
+  const center = centroid(geometry).geometry.coordinates;
+  return [Math.round(center[0] * 1e4) / 1e4, Math.round(center[1] * 1e4) / 1e4];
+}
+
+function roundKm2(areaM2: number): number {
+  return Math.round((areaM2 / 1e6) * 1000) / 1000;
+}
+
+function pieceTotalsByCode(
+  pieces: readonly { code: string; geometry: BoxGeometry }[],
+): { code: string; areaM2: number }[] {
+  const byCode = new Map<string, number>();
+  for (const piece of pieces) {
+    byCode.set(piece.code, (byCode.get(piece.code) ?? 0) + area(boxFeature(piece.geometry)));
+  }
+  return [...byCode]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([code, areaM2]) => ({ code, areaM2 }));
+}
+
+function summarizePieces(
+  pieces: readonly { code: string; geometry: BoxGeometry }[],
+): { code: string; areaKm2: number }[] {
+  return pieceTotalsByCode(pieces).map(({ code, areaM2 }) => ({
+    code,
+    areaKm2: roundKm2(areaM2),
+  }));
+}
+
+function largestPieceCode(pieces: readonly { code: string; geometry: BoxGeometry }[]): string {
+  const [largest] = [...pieceTotalsByCode(pieces)].sort(
+    (a, b) => b.areaM2 - a.areaM2 || a.code.localeCompare(b.code),
+  );
+  if (!largest) throw new Error('切分洞没有任何 piece');
+  return largest.code;
+}
+
+function assertSplitArea(
+  pieces: readonly { geometry: BoxGeometry }[],
+  holeAreaM2: number,
+  label: string,
+  centroidRounded: [number, number],
+): void {
+  const piecesAreaM2 = pieces.reduce((sum, piece) => sum + area(boxFeature(piece.geometry)), 0);
+  if (Math.abs(piecesAreaM2 - holeAreaM2) > Math.max(1000, holeAreaM2 * 0.001)) {
+    throw new Error(
+      `${label}跨省洞 [${centroidRounded.join(', ')}] 切分总面积 ${piecesAreaM2.toFixed(1)} m² 不等于洞面积 ${holeAreaM2.toFixed(1)} m²（容差 max(1000 m², 0.1%)）`,
+    );
+  }
+}
+
+async function splitHoleWithBBox(
+  hole: BoxGeometry,
+  units: readonly HoleSplitUnit[],
+  siteBbox: BBox,
+): Promise<HoleSplitPiece[]> {
+  const groups: GapSiteGroup[] = units.map((unit) => ({
+    label: unit.label,
+    positions: polygonPositions(unit.geometry).filter((position) =>
+      bboxContains(siteBbox, position),
+    ),
+  }));
+  const pieces = await splitGapPart(await loadDelaunay(), boxFeature(hole), groups);
+  const codeByLabel = new Map(units.map((unit) => [unit.label, unit.code]));
+  return pieces.map((piece) => {
+    const code = codeByLabel.get(piece.label);
+    if (code === undefined) {
+      throw new Error(`切分片标签 ${piece.label} 没有对应单元`);
+    }
+    return { label: piece.label, code, geometry: piece.geometry };
+  });
+}
+
+/** Pure split helper for tests: one Voronoi group per unit, expanded hole bbox. */
+export async function splitHoleByUnits(
+  hole: BoxGeometry,
+  units: readonly HoleSplitUnit[],
+): Promise<HoleSplitPiece[]> {
+  return splitHoleWithBBox(hole, units, expandedBbox(bboxOf(hole), GAP_VORONOI_EXPAND_DEG));
+}
+
 /**
  * Fill the interior rings of the dissolved assigned land by appending each
  * hole to the unit sharing the longest boundary (largest overlap with the
- * hole buffered by 50 m). Guard (lead decision #1): while scanning, collect
- * the province codes of every unit touching the framed hole; a hole touching
- * units of more than one province fails loudly instead of being silently
- * handed to one province (no automatic ADM2-line split exists yet).
+ * hole buffered by 50 m). A hole touching units of more than one province is
+ * split along the ADM2 lines: one Voronoi group per touching unit, whose label
+ * positions are the unit's ring vertices inside the framed hole's bbox. A hole
+ * touching units of a single province keeps the whole-hole → best-unit path.
  */
-function fillInteriorHoles(
+async function fillInteriorHoles(
   root: string,
   assignedPath: string,
   dissolvedPath: string,
   label: string,
   rewind = true,
-): InteriorHoleFillResult {
+): Promise<InteriorHoleFillResult> {
   mapshaper(root, [
     '-i',
     assignedPath,
@@ -562,38 +665,70 @@ function fillInteriorHoles(
     const framed = buffer(hole, HOLE_FILL_BUFFER_M, { units: 'meters' });
     let best: Feature | undefined;
     let bestOverlap = 0;
-    const touching = new Set<string>();
+    const touchingUnitIndexes = new Map<number, string>();
     if (framed) {
       const holeBbox = bboxOf(hole);
-      for (const unit of assigned.features) {
-        if (!unit.geometry || !bboxesIntersect(bboxOf(unit.geometry), holeBbox)) continue;
+      assigned.features.forEach((unit, unitIndex) => {
+        if (!unit.geometry || !bboxesIntersect(bboxOf(unit.geometry), holeBbox)) return;
+        const code = featureProp(unit, 'code');
+        if (typeof code !== 'string' || code === '') {
+          throw new Error(`${label}ADM2 单元 #${unitIndex} 缺少 code（数据缺陷）`);
+        }
         const overlap = overlappingArea(
           framed.geometry,
           requirePolygon(unit.geometry, 'ADM2 单元'),
         );
-        if (overlap > 0) touching.add(String(featureProp(unit, 'code') ?? ''));
+        if (overlap > 0) touchingUnitIndexes.set(unitIndex, code);
         if (overlap > bestOverlap) {
           bestOverlap = overlap;
           best = unit;
         }
-      }
+      });
     }
     if (!best) throw new Error(`${label}找不到可吸收的 ADM2 单元`);
-    const touchingCodes = [...touching].sort();
+    const touchingCodes = [...new Set(touchingUnitIndexes.values())].sort();
     const holeAreaM2 = area(hole);
-    const center = centroid(hole).geometry.coordinates;
-    const rounded: [number, number] = [
-      Math.round(center[0] * 1e4) / 1e4,
-      Math.round(center[1] * 1e4) / 1e4,
-    ];
-    if (touchingCodes.length !== 1) {
-      throw new Error(
-        `${label}跨省：洞 [${rounded[0]}, ${rounded[1]}] 接触 ${touchingCodes.join('、')}，须沿 ADM2 线切分（负责人决定 #1）`,
+    const rounded = roundedCentroid(hole.geometry);
+    if (touchingCodes.length > 1) {
+      const framedBbox = framed ? bboxOf(framed.geometry) : bboxOf(hole.geometry);
+      const units: HoleSplitUnit[] = [...touchingUnitIndexes].map(([unitIndex, code]) => ({
+        label: String(unitIndex),
+        code,
+        geometry: requirePolygon(assigned.features[unitIndex].geometry, 'ADM2 单元'),
+      }));
+      const pieces = await splitHoleWithBBox(hole.geometry, units, framedBbox);
+      if (pieces.length === 0) {
+        throw new Error(`${label}跨省洞 [${rounded.join(', ')}] 无法切分（无 Voronoi 点）`);
+      }
+      assertSplitArea(pieces, holeAreaM2, label, rounded);
+      for (const piece of pieces) {
+        const unit = assigned.features[Number(piece.label)];
+        filled.push({
+          type: 'Feature',
+          properties: { ...(unit.properties ?? {}) },
+          geometry: piece.geometry,
+        });
+      }
+      areaM2 += holeAreaM2;
+      const piecesSummary = summarizePieces(pieces);
+      const code = largestPieceCode(pieces);
+      filledHoles.push({
+        centroid: rounded,
+        areaKm2: roundKm2(holeAreaM2),
+        code,
+        touchingCodes,
+        pieces: piecesSummary,
+      });
+      console.log(
+        `${label}跨省洞 [${rounded[0]}, ${rounded[1]}] ${roundKm2(holeAreaM2).toFixed(3)} km² 沿 ADM2 线切分：${piecesSummary
+          .map((piece) => `${piece.code} ${piece.areaKm2.toFixed(3)} km²`)
+          .join('、')}`,
       );
+      continue;
     }
     filledHoles.push({
       centroid: rounded,
-      areaKm2: Math.round((holeAreaM2 / 1e6) * 1000) / 1000,
+      areaKm2: roundKm2(holeAreaM2),
       code: String(featureProp(best, 'code') ?? ''),
       touchingCodes,
     });
@@ -613,7 +748,7 @@ function fillInteriorHoles(
 }
 
 /** Fill the two inland county-boundary holes found after the ADM2 dissolve. */
-function fillInlandHoles(root: string, tmp: string): InteriorHoleFillResult {
+async function fillInlandHoles(root: string, tmp: string): Promise<InteriorHoleFillResult> {
   return fillInteriorHoles(
     root,
     join(tmp, 'adm2-assigned.geojson'),
@@ -621,6 +756,302 @@ function fillInlandHoles(root: string, tmp: string): InteriorHoleFillResult {
     '内陆洞',
     false,
   );
+}
+
+// --- final validity pass (SPEC-V2 §2) ------------------------------------------
+
+export interface RepairedPolygon {
+  layer: string;
+  id: string;
+  message: string;
+  coordinate: [number, number];
+}
+
+export interface CountryHolesFilled {
+  count: number;
+  areaKm2: number;
+  holes: FilledHole[];
+}
+
+export interface FinalizeLayersInput {
+  country: BoxFeature;
+  province: Feature[];
+  sar: Feature[];
+  neighbor: Feature[];
+  scsIslands: Feature[];
+}
+
+export interface FinalizeLayersResult {
+  country: BoxFeature;
+  province: Feature[];
+  sar: Feature[];
+  neighbor: Feature[];
+  scsIslands: Feature[];
+  repaired: RepairedPolygon[];
+  countryHolesFilled: CountryHolesFilled;
+  countryHolesAfter: number;
+}
+
+function isPolygonGeometry(geometry: Feature['geometry']): geometry is BoxGeometry {
+  return geometry !== null && (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon');
+}
+
+/** 要素在 sidecar/断言中的 id：code ?? id ?? adm0_a3，再退到序列下标。 */
+function featureLayerId(feature: Feature, index: number): string {
+  for (const key of ['code', 'id', 'adm0_a3'] as const) {
+    const value = featureProp(feature, key);
+    if (typeof value === 'string' && value !== '') return value;
+  }
+  return `#${index}`;
+}
+
+function repairPolygonFeatures(
+  features: readonly Feature[],
+  layer: ValidityLayer,
+  repaired: RepairedPolygon[],
+): Feature[] {
+  return features.map((feature, index) => {
+    if (!feature.geometry || !isPolygonGeometry(feature.geometry)) return feature;
+    const problem = validityError(feature.geometry);
+    if (!problem) return feature;
+    const id = featureLayerId(feature, index);
+    repaired.push({
+      layer,
+      id,
+      message: problem.message,
+      coordinate: [
+        Math.round(problem.coordinate[0] * 1e4) / 1e4,
+        Math.round(problem.coordinate[1] * 1e4) / 1e4,
+      ],
+    });
+    return {
+      ...feature,
+      geometry: makeValid(feature.geometry, `${layer} ${id}`),
+    };
+  });
+}
+
+function withoutInteriorRings(geometry: BoxGeometry): BoxGeometry {
+  if (geometry.type === 'Polygon') {
+    return { type: 'Polygon', coordinates: [geometry.coordinates[0]] };
+  }
+  return {
+    type: 'MultiPolygon',
+    coordinates: geometry.coordinates.map((part) => [part[0]]),
+  };
+}
+
+function codeOfFeature(feature: Feature, label: string): string {
+  const code = featureProp(feature, 'code');
+  if (typeof code !== 'string' || code === '') {
+    throw new Error(`${label}缺少 code（数据缺陷）`);
+  }
+  return code;
+}
+
+function unionIntoFeature(feature: Feature, geometry: BoxGeometry, label: string): Feature {
+  const current = requirePolygon(feature.geometry, label);
+  const merged = union(featureCollection([boxFeature(current), boxFeature(geometry)]));
+  if (!merged) throw new Error(`${label}并入围合水域失败`);
+  return {
+    ...feature,
+    geometry: makeValid(requirePolygon(merged.geometry, label), label),
+  };
+}
+
+/**
+ * Pure final validity core: makeValid all five polygon layers, then fill the
+ * interior rings that only appear on the made-valid country (a self-touching
+ * outer ring hides a real hole). Exported so unit tests can exercise it
+ * without touching the build directory.
+ */
+export async function finalizeValidityFeatures(
+  input: FinalizeLayersInput,
+): Promise<FinalizeLayersResult> {
+  const repaired: RepairedPolygon[] = [];
+  let countryGeometry = input.country.geometry;
+  const countryProblem = validityError(countryGeometry);
+  if (countryProblem) {
+    const id = featureLayerId(input.country, 0);
+    repaired.push({
+      layer: 'country',
+      id,
+      message: countryProblem.message,
+      coordinate: [
+        Math.round(countryProblem.coordinate[0] * 1e4) / 1e4,
+        Math.round(countryProblem.coordinate[1] * 1e4) / 1e4,
+      ],
+    });
+    countryGeometry = makeValid(countryGeometry, `country ${id}`);
+  }
+
+  const province = repairPolygonFeatures(input.province, 'province', repaired);
+  const sar = repairPolygonFeatures(input.sar, 'sar', repaired);
+  const neighbor = repairPolygonFeatures(input.neighbor, 'neighbor', repaired);
+  const scsIslands = repairPolygonFeatures(input.scsIslands, 'scs_islands', repaired);
+
+  const holes = interiorHoleFeatures(countryGeometry);
+  const filledHoles: FilledHole[] = [];
+  let filledAreaM2 = 0;
+  for (const hole of holes) {
+    const framed = buffer(hole, HOLE_FILL_BUFFER_M, { units: 'meters' });
+    const touching = framed
+      ? province.filter(
+          (feature) =>
+            feature.geometry !== null &&
+            isPolygonGeometry(feature.geometry) &&
+            booleanIntersects(framed, feature),
+        )
+      : [];
+    const touchingCodes = [
+      ...new Set(touching.map((feature) => codeOfFeature(feature, '省份'))),
+    ].sort();
+    if (touchingCodes.length === 0) {
+      const center = roundedCentroid(hole.geometry);
+      throw new Error(`国家面内环 [${center.join(', ')}] 不接触任何省份`);
+    }
+
+    const holeAreaM2 = area(hole);
+    const rounded = roundedCentroid(hole.geometry);
+    let code: string;
+    let allocations: { code: string; geometry: BoxGeometry }[];
+    let piecesSummary: { code: string; areaKm2: number }[] | undefined;
+    if (touchingCodes.length === 1) {
+      code = touchingCodes[0];
+      allocations = [{ code, geometry: hole.geometry }];
+    } else {
+      const siteBbox = expandedBbox(bboxOf(hole.geometry), GAP_VORONOI_EXPAND_DEG);
+      const units: HoleSplitUnit[] = touching.map((feature) => {
+        const unitCode = codeOfFeature(feature, '省份');
+        return {
+          label: unitCode,
+          code: unitCode,
+          geometry: requirePolygon(feature.geometry, `省份 ${unitCode}`),
+        };
+      });
+      const pieces = await splitHoleWithBBox(hole.geometry, units, siteBbox);
+      if (pieces.length === 0) {
+        throw new Error(`国家面内环 [${rounded.join(', ')}] 无法切分（无 Voronoi 点）`);
+      }
+      assertSplitArea(pieces, holeAreaM2, '最终内陆洞', rounded);
+      allocations = pieces.map((piece) => ({ code: piece.code, geometry: piece.geometry }));
+      piecesSummary = summarizePieces(pieces);
+      code = largestPieceCode(pieces);
+    }
+
+    for (const allocation of allocations) {
+      const provinceIndex = province.findIndex(
+        (feature) => featureProp(feature, 'code') === allocation.code,
+      );
+      if (provinceIndex < 0) {
+        throw new Error(`国家面内环分配的省份 ${allocation.code} 不在 province 层`);
+      }
+      province[provinceIndex] = unionIntoFeature(
+        province[provinceIndex],
+        allocation.geometry,
+        `province ${allocation.code}`,
+      );
+
+      const sarIndex = sar.findIndex((feature) => featureProp(feature, 'code') === allocation.code);
+      if (sarIndex >= 0) {
+        sar[sarIndex] = unionIntoFeature(
+          sar[sarIndex],
+          allocation.geometry,
+          `sar ${allocation.code}`,
+        );
+      }
+    }
+
+    filledHoles.push({
+      centroid: rounded,
+      areaKm2: roundKm2(holeAreaM2),
+      code,
+      touchingCodes,
+      ...(piecesSummary ? { pieces: piecesSummary } : {}),
+    });
+    filledAreaM2 += holeAreaM2;
+  }
+
+  const finalCountryGeometry = withoutInteriorRings(countryGeometry);
+  return {
+    country: { ...input.country, geometry: finalCountryGeometry },
+    province,
+    sar,
+    neighbor,
+    scsIslands,
+    repaired,
+    countryHolesFilled: {
+      count: filledHoles.length,
+      areaKm2: roundKm2(filledAreaM2),
+      holes: filledHoles,
+    },
+    countryHolesAfter: countInteriorHoles(finalCountryGeometry),
+  };
+}
+
+function assertLayerFeaturesValid(features: readonly Feature[], layer: ValidityLayer): void {
+  features.forEach((feature, index) => {
+    if (!feature.geometry || !isPolygonGeometry(feature.geometry)) return;
+    const problem = validityError(feature.geometry);
+    if (!problem) return;
+    const coordinate = problem.coordinate.map((value) => Math.round(value * 1e4) / 1e4);
+    throw new Error(
+      `${layer} ${featureLayerId(feature, index)} 无效面：${problem.message} 于 [${coordinate.join(', ')}]`,
+    );
+  });
+}
+
+/** Rewrite the five final layer files, fill made-valid country holes, assert. */
+export async function finalizeValidity(buildDir: string): Promise<FinalizeLayersResult> {
+  const countryCollection = readFeatureCollection(join(buildDir, 'country.geojson'));
+  const countrySource = countryCollection.features[0];
+  if (!countrySource) throw new Error('country.geojson 缺少国家要素');
+  const result = await finalizeValidityFeatures({
+    country: {
+      type: 'Feature',
+      properties: countrySource.properties ?? {},
+      geometry: requirePolygon(countrySource.geometry, '国家多边形'),
+    },
+    province: readFeatureCollection(join(buildDir, 'province.geojson')).features,
+    sar: readFeatureCollection(join(buildDir, 'sar.geojson')).features,
+    neighbor: readFeatureCollection(join(buildDir, 'neighbor.geojson')).features,
+    scsIslands: readFeatureCollection(join(buildDir, 'scs_islands.geojson')).features,
+  });
+
+  writeGeoJson(join(buildDir, 'country.geojson'), [result.country]);
+  writeGeoJson(join(buildDir, 'province.geojson'), result.province);
+  writeGeoJson(join(buildDir, 'sar.geojson'), result.sar);
+  writeGeoJson(join(buildDir, 'neighbor.geojson'), result.neighbor);
+  writeGeoJson(join(buildDir, 'scs_islands.geojson'), result.scsIslands);
+
+  assertLayerFeaturesValid([result.country], 'country');
+  assertLayerFeaturesValid(result.province, 'province');
+  assertLayerFeaturesValid(result.sar, 'sar');
+  assertLayerFeaturesValid(result.neighbor, 'neighbor');
+  assertLayerFeaturesValid(result.scsIslands, 'scs_islands');
+  if (result.countryHolesAfter !== 0) {
+    throw new Error(`国家多边形修复后仍有内陆洞：${result.countryHolesAfter} 个`);
+  }
+  const provinceAreaM2 = result.province.reduce(
+    (sum, feature) => sum + (feature.geometry ? area(feature) : 0),
+    0,
+  );
+  const areaDiffM2 = Math.abs(area(result.country) - provinceAreaM2);
+  if (areaDiffM2 > 1e6) {
+    throw new Error(
+      `国家面积与省份面积之和相差 ${(areaDiffM2 / 1e6).toFixed(3)} km²（容差 1 km²）`,
+    );
+  }
+
+  for (const hole of result.countryHolesFilled.holes) {
+    const split = hole.pieces
+      ? `（${hole.pieces.map((piece) => `${piece.code} ${piece.areaKm2.toFixed(3)} km²`).join('、')}）`
+      : '';
+    console.log(
+      `basemap: 国家面内环围合水域 [${hole.centroid[0].toFixed(4)}, ${hole.centroid[1].toFixed(4)}] ${hole.areaKm2.toFixed(3)} km² → ${hole.code}${split}`,
+    );
+  }
+  return result;
 }
 
 // --- step 3: islands ------------------------------------------------------------
@@ -1539,7 +1970,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     mkdirSync(tmpDir, { recursive: true });
     // [1/11] ADM2 × admin_1 join → 省级归属（code/name_zh）+ 填内陆洞（lead item 7）
     assignProvinces(root, tmpDir);
-    const holesFilled = fillInlandHoles(root, tmpDir);
+    const holesFilled = await fillInlandHoles(root, tmpDir);
 
     // [2/11] 初步 province/land 融合（缝隙省份归属与初步国家面用）
     mapshaper(root, [
@@ -1645,7 +2076,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       ...islandsPolyFeatures,
     ]);
     // 修复拼合后的回绕，并把仍被围合的内陆水域并入相邻单元。
-    const holesAfterRestore = fillInteriorHoles(
+    const holesAfterRestore = await fillInteriorHoles(
       root,
       join(tmpDir, 'adm2-assigned.geojson'),
       join(tmpDir, 'china-land-final-holes.geojson'),
@@ -1703,14 +2134,30 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       properties: { id: 'country:china', name_zh: '中国' },
       geometry: countryGeometry,
     };
-    const countryHoles = countInteriorRings(countryGeometry);
-    if (countryHoles > 0) throw new Error(`国家多边形仍有内陆洞：${countryHoles} 个`);
     writeGeoJson(join(buildDir, 'country.geojson'), [countryFeature]);
 
+    // 邻国层必须在 finalize 之前落盘（finalize 会 makeValid 并重写五个最终图层）。
+    mapshaper(root, [
+      '-i',
+      join(tmpDir, 'neighbors-updated.geojson'),
+      '-erase',
+      join(buildDir, 'country.geojson'),
+      '-o',
+      `precision=${PRECISION}`,
+      join(buildDir, 'neighbor.geojson'),
+    ]);
+
+    // 所有最终图层写盘后：make_valid、补hidden国家内环、isValid/面积门。
+    const validity = await finalizeValidity(buildDir);
+
+    const countryFinal = readFeatureCollection(join(buildDir, 'country.geojson')).features[0];
+    const countryFinalFeature = countryFinal
+      ? boxFeature(requirePolygon(countryFinal.geometry, '国家多边形'))
+      : null;
     const provinceFinal = readFeatureCollection(join(buildDir, 'province.geojson'));
     for (const assertPoint of ISLAND_ASSERT_POINTS) {
       const center = point([assertPoint.lon, assertPoint.lat]);
-      if (!booleanPointInPolygon(center, countryFeature)) {
+      if (!countryFinalFeature || !booleanPointInPolygon(center, countryFinalFeature)) {
         throw new Error(`代表点 ${assertPoint.name} 不在最终国家面内（C3）`);
       }
       const provinceFeature = provinceFinal.features.find(
@@ -1724,15 +2171,6 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       }
     }
 
-    mapshaper(root, [
-      '-i',
-      join(tmpDir, 'neighbors-updated.geojson'),
-      '-erase',
-      join(buildDir, 'country.geojson'),
-      '-o',
-      `precision=${PRECISION}`,
-      join(buildDir, 'neighbor.geojson'),
-    ]);
     const neighborsFinal = readFeatureCollection(join(buildDir, 'neighbor.geojson'));
     for (const feature of neighborsFinal.features) {
       const properties = feature.properties as Record<string, unknown> | null;
@@ -1885,9 +2323,15 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
           adm2VariantReason: ADM2_VARIANT_REASON,
           layers: [...BASEMAP_LAYERS],
           dash10: { method: dash10.properties.method, reviewed: dash10.properties.reviewed },
+          validity: {
+            method: VALIDITY_METHOD,
+            repaired: validity.repaired,
+            countryHolesFilled: validity.countryHolesFilled,
+            countryHolesAfter: validity.countryHolesAfter,
+          },
           gaps: {
             method:
-              'NE countries_chn（CHN/HKG/MAC/SCR）裁剪后减去 ADM2 陆地∪基线岛面得到缝隙块；接触邻国者归邻国（多国时 Voronoi 切分），沿海且接邻国者 Voronoi 切分，其余按 ADM2 省接触→基线岛→NE admin_1→最近省份归省；切分残片 < 1000 m² 丢弃；国家面内洞两轮填充（面积用 turf area 计算）',
+              'NE countries_chn（CHN/HKG/MAC/SCR）裁剪后减去 ADM2 陆地∪基线岛面得到缝隙块；接触邻国者归邻国（多国时 Voronoi 切分），沿海且接邻国者 Voronoi 切分，其余按 ADM2 省接触→基线岛→NE admin_1→最近省份归省；切分残片 < 1000 m² 丢弃；国家面内洞填充（面积用 turf area 计算）',
             parts: gapSummary.gapParts,
             toNeighbours: {
               count: gapSummary.toNeighbours.count,

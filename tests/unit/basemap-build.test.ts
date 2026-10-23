@@ -3,18 +3,20 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { LineString, Polygon } from 'geojson';
-import { area } from '@turf/turf';
+import { area, centroid } from '@turf/turf';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assignProvince,
   assignOrphanProvince,
   borderFeatures,
   countInteriorRings,
+  finalizeValidityFeatures,
   gapDropDecision,
   interiorHoleFeatures,
   islandAdmin1Province,
   runBasemapBuild,
   splitGapPartBySites,
+  splitHoleByUnits,
   type BoxGeometry,
 } from '../../scripts/build/basemap';
 import { DASH10_FILE, GAP_EPSILON_M2 } from '../../scripts/lib/basemap';
@@ -381,5 +383,98 @@ describe('basemap gap split helpers', () => {
       [holeOne],
       [holeTwo],
     ]);
+  });
+});
+
+describe('basemap cross-province hole split and final validity core', () => {
+  const square = (x0: number, y0: number, size: number): Polygon => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [x0, y0],
+        [x0 + size, y0],
+        [x0 + size, y0 + size],
+        [x0, y0 + size],
+        [x0, y0],
+      ],
+    ],
+  });
+  const featureOf = (geometry: BoxGeometry, properties: Record<string, unknown> = {}) => ({
+    type: 'Feature' as const,
+    properties,
+    geometry,
+  });
+  /** 自相触外环：隐藏一格 [1,1]–[2,2] 的水域。 */
+  const selfTouchingRing = (): [number, number][] => [
+    [0, 0],
+    [4, 0],
+    [4, 4],
+    [0, 4],
+    [0, 0],
+    [1, 1],
+    [1, 2],
+    [2, 2],
+    [2, 1],
+    [1, 1],
+    [0, 0],
+  ];
+
+  it('splits a hole between two province units, one piece per side and full area', async () => {
+    const hole = square(0, 0, 1);
+    const pieces = await splitHoleByUnits(hole, [
+      { label: 'CN-FJ', code: 'CN-FJ', geometry: square(0.1, 0, 0.2) },
+      { label: 'CN-ZJ', code: 'CN-ZJ', geometry: square(0.7, 0, 0.2) },
+    ]);
+    expect(pieces.map((piece) => piece.code).sort()).toEqual(['CN-FJ', 'CN-ZJ']);
+    const pieceArea = pieces.reduce((sum, piece) => sum + area(featureOf(piece.geometry)), 0);
+    expect(pieceArea / area(featureOf(hole))).toBeCloseTo(1, 6);
+    const fj = pieces.find((piece) => piece.code === 'CN-FJ')!;
+    const zj = pieces.find((piece) => piece.code === 'CN-ZJ')!;
+    expect(centroid(featureOf(fj.geometry)).geometry.coordinates[0]).toBeLessThan(0.5);
+    expect(centroid(featureOf(zj.geometry)).geometry.coordinates[0]).toBeGreaterThan(0.5);
+  });
+
+  it('finalizeValidityFeatures fills a hidden country hole into country and province', async () => {
+    const country = featureOf(
+      { type: 'Polygon', coordinates: [selfTouchingRing()] },
+      {
+        id: 'country:china',
+      },
+    );
+    const province = featureOf(
+      {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [4, 0],
+            [4, 4],
+            [0, 4],
+            [0, 0],
+          ],
+          [
+            [1, 1],
+            [1, 2],
+            [2, 2],
+            [2, 1],
+            [1, 1],
+          ],
+        ],
+      },
+      { code: 'CN-FJ' },
+    );
+    const result = await finalizeValidityFeatures({
+      country,
+      province: [province],
+      sar: [],
+      neighbor: [],
+      scsIslands: [],
+    });
+    expect(countInteriorRings(result.country.geometry)).toBe(0);
+    expect(countInteriorRings(result.province[0].geometry as BoxGeometry)).toBe(0);
+    expect(area(result.province[0]) / area(result.country)).toBeCloseTo(1, 6);
+    expect(result.countryHolesFilled.count).toBe(1);
+    expect(result.countryHolesFilled.holes[0].code).toBe('CN-FJ');
+    expect(result.countryHolesAfter).toBe(0);
   });
 });
