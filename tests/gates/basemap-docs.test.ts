@@ -34,7 +34,7 @@ const SIDECAR = {
         holes: [INLAND_HOLE],
       },
       afterRestore: {
-        count: 2,
+        count: 3,
         areaM2: 58403000,
         holes: [AFTER_RESTORE_SD, AFTER_RESTORE_ZJ, TINY_HOLE],
       },
@@ -149,10 +149,15 @@ describe('@m1 basemap-docs gate', () => {
       '(122.1623,36.9922) 8.373 km² → CN-ZJ',
     );
     const issues = checkBasemapDocNumbers(doc, SIDECAR);
-    expect(issues).toHaveLength(1);
-    expect(issues[0].message).toContain(
-      'BM-6 洞 (122.1623, 36.9922) 8.373 km² → CN-ZJ 在 sidecar 洞清单',
-    );
+    expect(issues.every((issue) => issue.level === 'error')).toBe(true);
+    expect(
+      issues.some(
+        (issue) =>
+          issue.message ===
+          `BM-6 洞 (122.1623, 36.9922) 8.373 km² → CN-ZJ 在 sidecar 洞清单（gaps.holesFilled.inland/afterRestore 与 validity.countryHolesFilled）中不存在`,
+      ),
+    ).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('缺少 sidecar 洞'))).toBe(true);
   });
 
   it('@m1 accepts a hole tuple without a province code', () => {
@@ -251,5 +256,73 @@ describe('@m1 basemap-docs gate', () => {
       validity: { countryHolesFilled: { holes: [AFTER_RESTORE_SD, AFTER_RESTORE_ZJ] } },
     };
     expect(checkBasemapDocNumbers(makeDoc(), sidecar)).toEqual([]);
+  });
+
+  it('@m1 accepts 1.1-areaM2 docs only by decimal-safe rounding (1.15 → 1.2)', () => {
+    const sidecar = {
+      ...SIDECAR,
+      gaps: { ...SIDECAR.gaps, dropped: { count: 3, areaM2: 1.15, maxAreaM2: 60.2 } },
+    };
+    const doc = makeDoc().replace('丢弃 3 片 123.5 m²', '丢弃 3 片 1.2 m²');
+    expect(checkBasemapDocNumbers(doc, sidecar)).toEqual([]);
+  });
+
+  it('@m1 uses the raw hole.areaKm2 for the listable threshold (0.0009 off, 0.001 on)', () => {
+    const withTiny = (areaKm2: number) => {
+      const tiny = { ...TINY_HOLE, areaKm2 };
+      return {
+        ...SIDECAR,
+        gaps: {
+          ...SIDECAR.gaps,
+          holesFilled: {
+            ...SIDECAR.gaps.holesFilled,
+            afterRestore: {
+              count: 3,
+              areaM2: 58403000,
+              holes: [AFTER_RESTORE_SD, AFTER_RESTORE_ZJ, tiny],
+            },
+          },
+        },
+      };
+    };
+    // 0.0009 km² 的洞（raw < 0.001）不列出也不该报错。
+    expect(checkBasemapDocNumbers(makeDoc(), withTiny(0.0009))).toEqual([]);
+    // 0.001 km² 的洞必须逐条列出，缺失就是 ERROR。
+    const issues = checkBasemapDocNumbers(makeDoc(), withTiny(0.001));
+    expect(issues).toHaveLength(1);
+    expect(issues[0].message).toContain('缺少 sidecar 洞');
+    expect(issues[0].message).toContain('(100.1, 30.2) 0.001 km²');
+  });
+
+  it('@m1 errors on a malformed province code after → instead of matching code-less', () => {
+    for (const bad of ['cn-zj', 'CN-S', 'CN-SDZ']) {
+      const doc = makeDoc().replace('8.373 km² → CN-SD', `8.373 km² → ${bad}`);
+      const issues = checkBasemapDocNumbers(doc, SIDECAR);
+      expect(issues, `bad code ${bad}`).toHaveLength(1);
+      expect(issues[0].level, `bad code ${bad}`).toBe('error');
+      expect(issues[0].message, `bad code ${bad}`).toContain(`省码 ${bad}`);
+      expect(issues[0].message, `bad code ${bad}`).toContain('CN-XX');
+    }
+  });
+
+  it('@m1 consumes doc tuples one-to-one against sidecar holes', () => {
+    const sidecar = {
+      ...SIDECAR,
+      gaps: {
+        ...SIDECAR.gaps,
+        holesFilled: {
+          ...SIDECAR.gaps.holesFilled,
+          afterRestore: {
+            count: 4,
+            areaM2: 58403000,
+            holes: [AFTER_RESTORE_SD, AFTER_RESTORE_SD, AFTER_RESTORE_ZJ, TINY_HOLE],
+          },
+        },
+      },
+    };
+    const issues = checkBasemapDocNumbers(makeDoc(), sidecar);
+    expect(issues).toHaveLength(1);
+    expect(issues[0].message).toContain('BM-6 缺少 sidecar 洞');
+    expect(issues[0].message).toContain('(122.1623, 36.9922) 8.373 km² → CN-SD');
   });
 });

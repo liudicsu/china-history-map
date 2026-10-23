@@ -16,7 +16,10 @@ const SIDECAR_FILE = 'public/data/core/basemap.sources.json';
 const DATA_BUILD_HINT = '；干净检出后请先运行 npm run data:fetch && npm run data:build';
 const NEXT_HEADING_RE = /^### /;
 /** BM-6 的洞元组：`(113.1747,35.3402) 0.749 km² → CN-SD`（省码可省略）。 */
-const HOLE_TUPLE_SOURCE = '\\((-?[\\d.]+),\\s*(-?[\\d.]+)\\) ([\\d.]+) km²(?: → (CN-[A-Z]{2}))?';
+const HOLE_TUPLE_SOURCE =
+  '\\((-?[\\d.]+),\\s*(-?[\\d.]+)\\) ([\\d.]+) km²(?:\\s*→\\s*([^\\s，。；、（(]{1,12}))?';
+/** 文档元组里 “→” 后的省码必须形如 CN-XX（两位大写），否则报 ERROR。 */
+const HOLE_CODE_RE = /^CN-[A-Z]{2}$/;
 /** sidecar 洞面积 ≥ 0.001 km² 才必须逐条列进文档；更小的洞允许只作汇总。 */
 const LISTABLE_HOLE_KM2 = 0.001;
 
@@ -48,16 +51,23 @@ function readNumber(holder: unknown, key: string, at: string): SidecarNumber {
   return { value: typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined, at };
 }
 
+/** 保留 n 位小数的十进制安全舍入：先做 epsilon 修正，避免 1.15*10=11.499… 这类
+ * 浮点陷阱把本应进位的值舍成 1.1（round1 等都走这里）。 */
+function roundTo(value: number, digits: number): number {
+  const scale = 10 ** digits;
+  return Math.round((value + Number.EPSILON * Math.abs(value)) * scale) / scale;
+}
+
 function round1(value: number): number {
-  return Math.round(value * 10) / 10;
+  return roundTo(value, 1);
 }
 
 function round4(value: number): number {
-  return Math.round(value * 1e4) / 1e4;
+  return roundTo(value, 4);
 }
 
 function round3(value: number): number {
-  return Math.round(value * 1000) / 1000;
+  return roundTo(value, 3);
 }
 
 function describeHole(hole: { lon: number; lat: number; areaKm2: number; code?: string }): string {
@@ -217,13 +227,50 @@ export function checkBasemapDocNumbers(openIssuesMd: string, sidecar: unknown): 
   }
 
   const sidecarHoles = collectSidecarHoles(sidecar);
-  const docHoles = [...section.matchAll(new RegExp(HOLE_TUPLE_SOURCE, 'g'))].map((match) => ({
-    lon: Number(match[1]),
-    lat: Number(match[2]),
-    areaKm2: Number(match[3]),
-    code: match[4],
-    index: match.index,
-  }));
+  const docHoles: Array<{
+    lon: number;
+    lat: number;
+    areaKm2: number;
+    code?: string;
+    index: number;
+  }> = [];
+  for (const match of [...section.matchAll(new RegExp(HOLE_TUPLE_SOURCE, 'g'))]) {
+    const codeGroup = typeof match[4] === 'string' ? match[4] : undefined;
+    const docHole: {
+      lon: number;
+      lat: number;
+      areaKm2: number;
+      code?: string;
+      index: number;
+    } = {
+      lon: Number(match[1]),
+      lat: Number(match[2]),
+      areaKm2: Number(match[3]),
+      code: codeGroup,
+      index: match.index,
+    };
+    if (codeGroup !== undefined && !HOLE_CODE_RE.test(codeGroup)) {
+      fail(
+        pathOf(match.index),
+        `BM-6 洞 ${describeHole(docHole)} 省码 ${codeGroup} 不是合法的两位省码（应为 CN-XX）`,
+      );
+      docHole.code = undefined;
+    }
+    docHoles.push(docHole);
+  }
+  /** 一对一消耗：每个文档元组最多满足一个 sidecar 洞，多余的 sidecar 洞即缺失。 */
+  const consumed = new Set<number>();
+  const missingHoles: SidecarHole[] = [];
+  for (const hole of sidecarHoles) {
+    const consumedDocIndex = docHoles.findIndex(
+      (docHole, j) => !consumed.has(j) && holesMatch(hole, docHole),
+    );
+    if (consumedDocIndex >= 0) {
+      consumed.add(consumedDocIndex);
+      continue;
+    }
+    if (hole.areaKm2 >= LISTABLE_HOLE_KM2) missingHoles.push(hole);
+  }
   for (const docHole of docHoles) {
     if (sidecarHoles.some((hole) => holesMatch(hole, docHole))) continue;
     fail(
@@ -231,16 +278,6 @@ export function checkBasemapDocNumbers(openIssuesMd: string, sidecar: unknown): 
       `BM-6 洞 ${describeHole(docHole)} 在 sidecar 洞清单（gaps.holesFilled.inland/afterRestore 与 validity.countryHolesFilled）中不存在`,
     );
   }
-  const missingHoles = sidecarHoles.filter(
-    (hole) =>
-      round3(hole.areaKm2) >= LISTABLE_HOLE_KM2 &&
-      !docHoles.some(
-        (docHole) =>
-          round4(hole.lon) === round4(docHole.lon) &&
-          round4(hole.lat) === round4(docHole.lat) &&
-          round3(hole.areaKm2) === round3(docHole.areaKm2),
-      ),
-  );
   if (missingHoles.length > 0) {
     fail(
       headingPath,
@@ -333,11 +370,14 @@ export async function main(): Promise<void> {
   }
   const docPath = resolve(rootDir, OPEN_ISSUES_FILE);
   if (!existsSync(docPath)) {
-    if (process.env.VALIDATE_ROOT) {
-      reportIssues('basemap-docs', []);
-      return;
-    }
-    reportIssues('basemap-docs', checkBasemapDocNumbers('', parsed.data));
+    reportIssues('basemap-docs', [
+      {
+        level: 'error',
+        file: OPEN_ISSUES_FILE,
+        path: '$',
+        message: `缺少 ${OPEN_ISSUES_FILE}`,
+      },
+    ]);
     return;
   }
   const openIssuesMd = readFileSync(docPath, 'utf8');
