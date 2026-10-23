@@ -6,6 +6,11 @@
 #   ① 构建时把 DDBC t_dynasty 中被某政权 ddbcDynastyId 收录的朝代改用该政权 id（不再输出 regime:ddbc-<n>）；
 #   ② 门禁：overrides.yaml 与构建结果引用的政权 id 必须在 regimes 中，或在 noCounterpart 中，
 #      或为未被任何政权收录的 DDBC 朝代 regime:ddbc-<n>（ADR 0004 ①）。
+#   ③ 存续期门禁：条目的 lifespanFrom/start/end/startJdn/endJdn 照抄政权表起讫——lifespanFrom: pr16 取自上述 PR #16 提交的
+#      data-src/regimes/907-1279.yaml；lifespanFrom: pr9 取自 PR #9（分支 m1-regimes-data-b）提交 229d881 的 data-src/regimes/*.yaml
+#      （第二批政权，如西夏、刘豫齐；大理、大中国取自 PR #9 提交 b2123be）。无起讫的条目不检查。
+#      后理（regime:later-dali）暂不录起讫：PR #9 b2123be 作 1096–1253，与 DATA §4.1 及 lead 决定（1254 擒段兴智）冲突，待 PR #9 对齐。纪年不得早于 start、不得晚于 end（lead 决定 2026-10-23）。
+#   注：lead 指定刘豫齐 id 为 regime:qi-liuyu，但 PR #16/PR #9 均作 regime:liu-qi，按“以 PR #16 为准、不新造 id”保留 liu-qi，待 lead 确认。
 # TODO(#16 合并后)：删除本快照，改读 data-src/regimes/*.yaml 与 data-src/regimes/data-table.yaml。
 version: 1
 source:
@@ -325,8 +330,14 @@ regimes:
     name: 大义宁
   - id: regime:dali
     name: 大理
+    lifespanFrom: pr9
+    start: 937
+    end: 1094
   - id: regime:dazhongguo
     name: 大中国（高升泰）
+    lifespanFrom: pr9
+    start: 1094
+    end: 1096
   - id: regime:later-dali
     name: 大理（后理）
   - id: regime:kereit

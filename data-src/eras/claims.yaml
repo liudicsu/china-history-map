@@ -431,3 +431,77 @@ eraYears:
             kind: primary
             locator: { book: 辽史, page: 卷29, textBasis: wikisource@7906191 }
             quote: 辛酉，渡河，止于金肅軍北。回離保為眾所殺。
+  - target: { eraId: 'era:local-dongxia-tiantai', yearNo: 9 }
+    claims:
+      - id: era-local-dongxia-tiantai-9-end-tiantai-18
+        field: end
+        value: 天泰不止于九年，行至十八年（1232）以后（据“天泰十八年”印）
+        school: alt
+        method: recorded
+        note: '民国十三年《宁安县志》载 1919 年宁安“古城后”出土“天泰十八年”款官印（原印已佚），旧说据此以天泰行十九年、东夏无他号（张绍维、李莲《东夏年号的研究》，《史学集刊》1983 年第 3 期，页码待核实）。张、李据大同年款官印认为“十四年”“十八年”或为“四年”“八年”之误释，主张天泰九年后改元大同；王慎荣、赵鸣岐《东夏史》第五章（天津古籍出版社 1990，页码待核实）对此有商榷。本表从 lead 决定（2026-10-23，PR #15 第 5 条）：天泰 1215—1223、大同 1224—1233，此说列为 claim。'
+        sources:
+          - id: jinshi-wikisource
+            license: PD
+            kind: primary
+            locator: { book: 金史, page: 卷14, textBasis: wikisource@2432741 }
+            quote: 遼東賊蒲鮮萬奴僭號，改元天泰。
+
+  - target: { eraId: 'era:local-dali-baoding', yearNo: 1 }
+    claims:
+      - id: era-local-dali-baoding-1-label-huwei
+        field: label
+        value: 保定元年
+        school: alt
+        method: recorded
+        note: '《南诏野史》（胡蔚本）、倪辂本、《滇史》作“保定”；本表主值从李家瑞《用文物补正南诏及大理国的纪年》，《历史研究》1958 年第 7 期第 65–66 页（以“保定”为谥号误作年号，“立”“定”形近），作“保立”，杨慎《滇载记》同（未冻结）。lead 决定 2026-10-23，PR #15 第 4 条。'
+        sources:
+          - id: nanzhao-yeshi-hu
+            license: PD
+            kind: primary
+            locator: { book: 南诏野史, page: 胡蔚本, textBasis: wikisource@2520324 }
+            quote: 正明，宋神宗辛酉元豊四年卽位。明年，改元保定。
+
+  - target: { eraId: 'era:local-dali-qiming', yearNo: 1 }
+    claims:
+      - id: era-local-dali-qiming-1-label-huwei
+        field: label
+        value: 启明元年
+        school: alt
+        method: recorded
+        note: '《南诏野史》（胡蔚本）、《滇史》作“启明”；本表主值从李家瑞《用文物补正南诏及大理国的纪年》，《历史研究》1958 年第 7 期据凤仪《董氏石刻家谱》“明启帝”定为“明启”，方诗铭、李崇智、段玉明、王云诸表同。lead 决定 2026-10-23，PR #15 第 4 条。'
+        sources:
+          - id: nanzhao-yeshi-hu
+            license: PD
+            kind: primary
+            locator: { book: 南诏野史, page: 胡蔚本, textBasis: wikisource@2520324 }
+            quote: 祥符二年卽位，明年改元啓明。
+
+  - target: { eraId: 'era:local-dazhongguo-shangzhi', yearNo: 1 }
+    claims:
+      - id: era-local-dazhongguo-shangzhi-1-start-huwei
+        field: start
+        value: 1095（受禅明年改元；上治元年 = 1095）
+        school: alt
+        method: recorded
+        note: '胡蔚本“明年，改元上治”，上治元年 = 1095；方诗铭《中国历史纪年表》、李崇智《中国历代年号考》第 135 页、段玉明《大理国史》、李家瑞《用文物补正南诏及大理国的纪年》，《历史研究》1958 年第 7 期亦作 1095。本表主值从王云《南诏大理国年号考》（《白族研究百年》第 1 册）、黄德荣等《通海大理国火葬墓纪年碑研究》（《大理民族文化研究论丛》第 5 辑）作 1094（lead 决定 2026-10-23，PR #15 第 4 条）。'
+        sources:
+          - id: nanzhao-yeshi-hu
+            license: PD
+            kind: primary
+            locator: { book: 南诏野史, page: 胡蔚本, textBasis: wikisource@2520324 }
+            quote: 改國號曰大中國。明年，改元上治。
+
+  - target: { eraId: 'era:local-houli-tianshou', yearNo: 1 }
+    claims:
+      - id: era-local-houli-tianshou-1-start-huwei
+        field: start
+        value: 1097（复国明年改元；天授元年 = 1097）
+        school: alt
+        method: recorded
+        note: '胡蔚本“復得國……明年，改元天授”，天授元年 = 1097；倪辂本、《云南备征志》、《滇史》均作绍圣三年（1096）即位改元，方诗铭、李崇智、段玉明、李家瑞、王云、黄德荣诸表作 1096，本表从之（lead 决定 2026-10-23，PR #15 第 4 条）。'
+        sources:
+          - id: nanzhao-yeshi-hu
+            license: PD
+            kind: primary
+            locator: { book: 南诏野史, page: 胡蔚本, textBasis: wikisource@2520324 }
+            quote: 明年，改元天授。

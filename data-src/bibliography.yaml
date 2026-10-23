@@ -268,6 +268,56 @@
   group: 乙
   verifiedBy: https://xianxiao.ssap.com.cn/book/11316.html
 
+- id: wang-shenrong-dongxia-shi
+  title: 东夏史
+  author: 王慎荣、赵鸣岐
+  publisher: 天津古籍出版社（北方民族丛书）
+  year: 1990
+  edition: '1990 年 10 月，ISBN 978-7-80504-150-6'
+  kind: secondary
+  group: 乙
+  verifiedBy: https://book.douban.com/subject/4305013/
+
+- id: zhang-shaowei-dongxia-nianhao
+  title: 东夏年号的研究
+  author: 张绍维、李莲
+  publisher: 《史学集刊》
+  year: 1983
+  edition: '1983 年第 3 期'
+  kind: secondary
+  group: 乙
+  verifiedBy: https://www.qikanchina.com/thesis/detail/92977
+- id: li-jiarui-dali-jinian
+  title: 用文物补正南诏及大理国的纪年
+  author: 李家瑞
+  publisher: 《历史研究》
+  year: 1958
+  edition: '1958 年第 7 期'
+  kind: secondary
+  group: 乙
+  verified: false
+  verifyNote: '待核实：卷期据 CNKI 编号 LSYJ195807005 检索结果；保立、明启考见第 63–66 页、年表见第 70–74 页，页码转引自维基百科注释，未见原文'
+- id: huang-derong-tonghai-beike
+  title: 通海大理国火葬墓纪年碑研究
+  author: 黄德荣、吴华、王建昌
+  publisher: 《大理民族文化研究论丛》
+  year: null
+  edition: '第 5 辑'
+  kind: secondary
+  group: 乙
+  verified: false
+  verifyNote: '待核实：出版年（检索结果作 2011 或 2012）与页码（维基百科注作第 87–100 页）未见原书；《斤囡墓碑》“建安九年……辛未岁”录文转引自此及维基百科“建安 (大理)”条'
+- id: li-bo-tonghai-beike
+  title: 通海博物馆藏大理国火葬墓纪年碑浅析
+  author: 李波
+  publisher: 《文物鉴定与鉴赏》
+  year: 2016
+  edition: '2016 年第 6 期'
+  kind: secondary
+  group: 乙
+  verified: false
+  verifyNote: '待核实：页码（维基百科注作第 53–59 页）未见原文'
+
 # —— 丙 · 公版原典（引文校验库，取维基文库文本） ——
 - id: jiu-wudaishi-1976
   title: 旧五代史

@@ -1456,7 +1456,7 @@ overrides:
       lastDay: '1138-01-01'
   - id: dongxia-tiantai
     op: add-era
-    reason: 金贞祐三年（1215）冬十月蒲鲜万奴僭号于辽东，改元天泰（《金史·宣宗纪上》系于十月丙戌朔条后、十一月丙辰朔前，日未详）；蒙古太宗五年（1233）九月擒万奴。起讫均只到月：起于金十月朔（陈垣第145页：十月朔儒略历 10 月 24 日），止于九月晦（陈垣第147页：九月朔 10 月 5 日，十月朔 11 月 4 日）。年界依金历。
+    reason: 金贞祐三年（1215）冬十月蒲鲜万奴僭号于辽东，改元天泰（《金史·宣宗纪上》系于十月丙戌朔条后、十一月丙辰朔前，日未详），起于金十月朔（陈垣第145页：十月朔儒略历 10 月 24 日）。lead 决定（2026-10-23，PR #15 第 5 条）：天泰行至 1223 年（天泰九年），1224 年起改元大同（见下条 `dongxia-datong`），依据出土东夏官印年款（张绍维、李莲《东夏年号的研究》，《史学集刊》1983 年第 3 期；王慎荣、赵鸣岐《东夏史》第五章“东夏的年号”，天津古籍出版社 1990，页码待核实）。改元月日史书失载，按年界（金历）分段，近似。“天泰十八年”印（《宁安县志》载 1919 年出土，原印已佚）为异说，见 claims。年界依金历。
     sources:
       - id: jinshi-wikisource
         locator: 金史·卷14
@@ -1483,12 +1483,38 @@ overrides:
       kind: nianhao
       confidence: low
       approx: true
-      note: 起讫只知月份，首尾按整月计；国号《金史》未载，《新元史》作“大真”，通称东夏。
+      note: 起日只知月份，按整月计；止于天泰九年（1223）年终，改元大同的月日史书失载。国号《金史》未载，《新元史》作“大真”，通称东夏。
     yearsAuto:
       calendarRegime: regime:jin
       firstY: 1215
-      lastY: 1233
+      lastY: 1223
       firstDay: '1215-10-24'
+  - id: dongxia-datong
+    op: add-era
+    reason: 东夏“大同”年号史书失载，见于出土东夏官印年款（如“大同七年七月”礼部造“勾当公事之印”）；张绍维、李莲《东夏年号的研究》（《史学集刊》1983 年第 3 期）据官印考定天泰九年后改元大同、行至万奴被擒，天泰九年加大同十年合东夏十九年国祚；王慎荣、赵鸣岐《东夏史》第五章“东夏的年号·二 大同纪元”（天津古籍出版社 1990，页码待核实）对改元时间另有商榷。lead 决定（2026-10-23，PR #15 第 5 条）：从官印与张、李说，大同 1224—1233。改元月日未详，按 1224 年金历年首起（近似）；蒙古太宗五年（1233）九月擒万奴，止于九月晦（陈垣第147页：九月朔儒略历 10 月 5 日，十月朔 11 月 4 日）。年界依金历。
+    sources:
+      - id: yuanshi-wikisource
+        locator: 元史·卷002
+        textBasis: wikisource@2259384
+        quote: 九月，擒萬奴。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第147頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 147
+    era:
+      slug: dongxia-datong
+      regimeId: regime:eastern-xia
+      regimeName: 东夏
+      rulerName: 蒲鮮萬奴
+      name: 大同
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 年号见出土官印，史书失载；改元月日未详，起按 1224 年年首，止按 1233 年九月晦。见 OPEN_ISSUES。
+    yearsAuto:
+      calendarRegime: regime:jin
+      firstY: 1224
+      lastY: 1233
       lastDay: '1233-11-03'
   - id: xingliao-tianqing
     op: add-era
@@ -2451,7 +2477,7 @@ overrides:
       firstOrdinal: 2
   - id: dali-qiming
     op: add-era
-    reason: 《南诏野史》（胡蔚本）大理段素廉：大中祥符二年即位，明年（1010）改元启明；乾兴元年（1022）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    reason: 大理段素廉年号，主值作“明启”（lead 决定 2026-10-23，PR #15 第 4 条）：李家瑞《用文物补正南诏及大理国的纪年》（《历史研究》1958 年第 7 期）据凤仪《董氏石刻家谱》“明启帝”定为明启，方诗铭、李崇智、段玉明、王云等年表同；《南诏野史》（胡蔚本）作“启明”，列为 claim。起讫依胡蔚本：大中祥符二年即位，明年（1010）改元，乾兴元年（1022）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
     sources:
       - id: nanzhao-yeshi-hu
         locator: 南诏野史·胡蔚本
@@ -2462,11 +2488,11 @@ overrides:
       regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素廉
-      name: 启明
+      name: 明启
       kind: nianhao
       confidence: low
       approx: true
-      note: 大中祥符二年即位，明年（1010）改元启明；乾兴元年（1022）卒。
+      note: 主值“明启”（李家瑞 1958、方诗铭等）；胡蔚本作“启明”，见 claims。1010 年改元，1022 年卒。
     yearsAuto:
       calendarRegime:
         [
@@ -2789,7 +2815,7 @@ overrides:
       lastY: 1081
   - id: dali-baoding
     op: add-era
-    reason: 《南诏野史》（胡蔚本）大理段正明：1082 年改元保定，后改建安、天佑，起年未详，1083 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    reason: 大理段正明首个年号，主值作“保立”（lead 决定 2026-10-23，PR #15 第 4 条）：李家瑞《用文物补正南诏及大理国的纪年》（《历史研究》1958 年第 7 期）第 65–66 页以“保定”为谥号误作年号，杨慎《滇载记》亦作保立；《南诏野史》（胡蔚本）作“保定”，列为 claim。胡蔚本：元丰四年（1081）即位，明年（1082）改元；1083 年改建安（见 dali-jianan）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
     sources:
       - id: nanzhao-yeshi-hu
         locator: 南诏野史·胡蔚本
@@ -2800,11 +2826,11 @@ overrides:
       regimeId: regime:dali
       regimeName: 大理
       rulerName: 段正明
-      name: 保定
+      name: 保立
       kind: nianhao
       confidence: low
       approx: true
-      note: 1082 年改元保定，后改建安、天佑，起年未详，1083 年起以在位年记。
+      note: 主值“保立”（李家瑞 1958）；胡蔚本作“保定”，见 claims。1082 年改元，1083 年改建安。
     yearsAuto:
       calendarRegime:
         [
@@ -2819,24 +2845,24 @@ overrides:
         ]
       firstY: 1082
       lastY: 1082
-  - id: dali-zhengming
+  - id: dali-jianan
     op: add-era
-    reason: 《南诏野史》（胡蔚本）大理段正明：建安、天佑起年未详，以在位年记；绍圣元年（1094）禅位于高昇泰。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    reason: 大理段正明第二个年号建安，1083–1091（lead 决定 2026-10-23，PR #15 第 4 条）：胡蔚本只列“又改元建安、天佑”，不载起年；起年据通海白塔心出土《斤囡墓碑》“建安九年……辛未岁”（辛未 = 1091，逆推建安元年 = 1083 癸亥），录文见《大理丛书·金石篇》，转引自黄德荣、吴华、王建昌《通海大理国火葬墓纪年碑研究》（《大理民族文化研究论丛》第 5 辑）、李波《通海博物馆藏大理国火葬墓纪年碑浅析》（《文物鉴定与鉴赏》2016 年第 6 期），未见拓本；诸葛元声《滇史》亦作“癸亥改元建安，辛未改元天佑”（未冻结）。1091 年与天祐元年同年并列。年界依中原王朝历（唐、五代、两宋），只到年，approx。
     sources:
       - id: nanzhao-yeshi-hu
         locator: 南诏野史·胡蔚本
         textBasis: wikisource@2520324
-        quote: '又改元建安、天佑。宋哲宗甲戌紹聖元年，明在位十三年'
+        quote: '正明，宋神宗辛酉元豊四年卽位。明年，改元保定。又改元建安、天佑。'
     era:
-      slug: dali-zhengming
+      slug: dali-jianan
       regimeId: regime:dali
       regimeName: 大理
       rulerName: 段正明
-      name: 段正明
-      kind: regnal
+      name: 建安
+      kind: nianhao
       confidence: low
       approx: true
-      note: 建安、天佑起年未详，以在位年记；绍圣元年（1094）禅位于高昇泰。
+      note: 建安元年 1083，至少行至九年辛未（1091，《斤囡墓碑》）；1091 年改元天祐。
     yearsAuto:
       calendarRegime:
         [
@@ -2850,11 +2876,42 @@ overrides:
           regime:southern-song,
         ]
       firstY: 1083
+      lastY: 1091
+  - id: dali-tianyou
+    op: add-era
+    reason: 大理段正明第三个年号天祐，1091–1094（lead 决定 2026-10-23，PR #15 第 4 条）：起年据《斤囡墓碑》建安九年辛未（1091）与《滇史》“辛未改元天佑”、《白古通记浅述》“元祐六年改元天祐，四年禅位”（均未冻结，转引同 dali-jianan）；绍圣元年（1094）禅位于高昇泰见胡蔚本。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元建安、天佑。宋哲宗甲戌紹聖元年，明在位十三年'
+    era:
+      slug: dali-tianyou
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段正明
+      name: 天祐
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天祐元年 1091（与建安九年同年），四年（1094）禅位于高昇泰。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1091
       lastY: 1094
-      firstOrdinal: 2
   - id: dazhongguo-shangzhi
     op: add-era
-    reason: 《南诏野史》（胡蔚本）大中国高昇泰：绍圣元年（1094）受禅，明年（1095）改元上治；绍圣三年（1096）卒，还位段氏。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    reason: 大中国高昇泰年号上治，主值起于受禅当年 1094（lead 决定 2026-10-23，PR #15 第 4 条；王云《南诏大理国年号考》、黄德荣等《通海大理国火葬墓纪年碑研究》作 1094–1095）；《南诏野史》（胡蔚本）“明年，改元上治”作 1095，方诗铭、李崇智、段玉明、李家瑞亦作 1095，列为 claim。绍圣三年（1096）卒，还位段氏。年界依中原王朝历（唐、五代、两宋），只到年，approx。
     sources:
       - id: nanzhao-yeshi-hu
         locator: 南诏野史·胡蔚本
@@ -2873,7 +2930,7 @@ overrides:
       kind: nianhao
       confidence: low
       approx: true
-      note: 绍圣元年（1094）受禅，明年（1095）改元上治；绍圣三年（1096）卒，还位段氏。
+      note: 主值 1094 受禅即改元上治，行至 1095；胡蔚本作明年（1095）改元，见 claims。1096 年还位段氏。
     yearsAuto:
       calendarRegime:
         [
@@ -2886,11 +2943,11 @@ overrides:
           regime:northern-song,
           regime:southern-song,
         ]
-      firstY: 1095
-      lastY: 1096
+      firstY: 1094
+      lastY: 1095
   - id: houli-tianshou
     op: add-era
-    reason: 《南诏野史》（胡蔚本）后理段正淳：1097 年改元天授，后改开明、天政、文安，起年未详，1098 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    reason: 后理段正淳首个年号天授，主值起于复国当年 1096（lead 决定 2026-10-23，PR #15 第 4 条；方诗铭、李崇智、段玉明、李家瑞、王云、黄德荣诸表同）；《南诏野史》（胡蔚本）“明年，改元天授”作 1097，列为 claim。其后改开明、天政、文安，起年未详，1097 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
     sources:
       - id: nanzhao-yeshi-hu
         locator: 南诏野史·胡蔚本
@@ -2909,7 +2966,7 @@ overrides:
       kind: nianhao
       confidence: low
       approx: true
-      note: 1097 年改元天授，后改开明、天政、文安，起年未详，1098 年起以在位年记。
+      note: 主值 1096 改元天授；胡蔚本作明年（1097），见 claims。后改开明、天政、文安，起年未详，1097 年起以在位年记。
     yearsAuto:
       calendarRegime:
         [
@@ -2922,8 +2979,8 @@ overrides:
           regime:northern-song,
           regime:southern-song,
         ]
-      firstY: 1097
-      lastY: 1097
+      firstY: 1096
+      lastY: 1096
   - id: houli-zhengchun
     op: add-era
     reason: 《南诏野史》（胡蔚本）后理段正淳：开明等年号起年未详，以在位年记；大观二年（1108）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
@@ -2958,7 +3015,7 @@ overrides:
           regime:northern-song,
           regime:southern-song,
         ]
-      firstY: 1098
+      firstY: 1097
       lastY: 1108
       firstOrdinal: 2
   - id: houli-rixin
@@ -3376,7 +3433,7 @@ overrides:
       lastY: 1252
   - id: houli-xingzhi
     op: add-era
-    reason: 《南诏野史》（胡蔚本）后理段興智：兴正、天定起年未详，以在位年记；宝祐元年（1253）兀良合台拔鄯阐获兴智，后理亡。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    reason: 后理段兴智：兴正、天定起年未详，以在位年记；宝祐元年（1253）兀良合台拔鄯阐，胡蔚本系获兴智于是年；本表从 DATA §4.1 与 lead 决定（2026-10-23，PR #15 第 4 条）止于 1254：《元史·兀良合台传》（卷121）甲寅（1254）秋分兵取善阐，“至昆泽，擒其国王段兴智”。年界依中原王朝历（唐、五代、两宋），只到年，approx。
     sources:
       - id: nanzhao-yeshi-hu
         locator: 南诏野史·胡蔚本
@@ -3386,6 +3443,14 @@ overrides:
         locator: 南诏野史·胡蔚本
         textBasis: wikisource@2520324
         quote: '明年，南宋理宗癸丑寶祐元年，為蒙古憲宗之三年，忽必烈班師。大將兀良合台拔鄯闡，獲興智以獻'
+      - id: yuanshi-wikisource
+        locator: 元史·卷121
+        textBasis: wikisource@2190209
+        quote: '甲寅秋，復分兵取附都善闡'
+      - id: yuanshi-wikisource
+        locator: 元史·卷121
+        textBasis: wikisource@2190209
+        quote: '至昆澤，擒其國王段'
     era:
       slug: houli-xingzhi
       regimeId: regime:later-dali
@@ -3395,7 +3460,7 @@ overrides:
       kind: regnal
       confidence: low
       approx: true
-      note: 兴正、天定起年未详，以在位年记；宝祐元年（1253）兀良合台拔鄯阐获兴智，后理亡。
+      note: 兴正、天定起年未详，以在位年记；甲寅（1254）兀良合台擒兴智于昆泽，后理亡。
     yearsAuto:
       calendarRegime:
         [
@@ -3409,7 +3474,7 @@ overrides:
           regime:southern-song,
         ]
       firstY: 1253
-      lastY: 1253
+      lastY: 1254
       firstOrdinal: 2
   - id: qin-221-wangzheng-26
     op: add-era

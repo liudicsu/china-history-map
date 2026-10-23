@@ -6720,22 +6720,23 @@
       ]
     },
     {
-      "id": "dongxia-1233-tiantai-end",
+      "id": "dongxia-1233-datong-end",
       "y": 1233,
       "auto": true,
       "expect": {
         "includes": [
           {
-            "label": "天泰十九年",
+            "label": "大同十年",
             "regime": "东夏",
             "months": "正月–九月"
           }
         ],
         "excludes": [
-          "天泰二十年"
+          "天泰十九年",
+          "大同十一年"
         ]
       },
-      "derivation": "天泰元年=1215，1233 为天泰十九年；元史卷2 太宗五年九月擒万奴",
+      "derivation": "大同元年=1224（出土官印年款，张绍维、李莲《东夏年号的研究》，史学集刊 1983 年第 3 期；lead 决定 2026-10-23），1233 为大同十年；元史卷2 太宗五年九月擒万奴",
       "sources": [
         {
           "work": "元史",
@@ -6743,7 +6744,26 @@
           "textBasis": "wikisource@2259384",
           "quote": "九月，擒萬奴。",
           "bibliographyId": "yuanshi-wikisource"
-        },
+        }
+      ]
+    },
+    {
+      "id": "dongxia-1224-datong-start",
+      "y": 1224,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "大同元年",
+            "regime": "东夏"
+          }
+        ],
+        "excludes": [
+          "天泰十年"
+        ]
+      },
+      "derivation": "天泰元年=1215，天泰行九年至 1223；1224 起为大同元年（出土官印年款，张绍维、李莲《东夏年号的研究》，史学集刊 1983 年第 3 期；“天泰十八年”印为 claim；lead 决定 2026-10-23）",
+      "sources": [
         {
           "work": "金史",
           "wikisourceTitle": "金史/卷14",
@@ -7308,31 +7328,144 @@
       ]
     },
     {
-      "id": "dazhongguo-1095-shangzhi",
-      "y": 1095,
+      "id": "dazhongguo-1094-shangzhi",
+      "y": 1094,
       "auto": true,
       "expect": {
         "includes": [
           {
             "label": "上治元年",
             "regime": "大中国"
+          },
+          {
+            "label": "天祐四年",
+            "regime": "大理"
           }
         ]
       },
-      "derivation": "绍圣元年高昇泰受禅，明年改元上治",
+      "derivation": "绍圣元年高昇泰受禅即改元上治（王云、黄德荣等作 1094；胡蔚本“明年”作 1095 为 claim；lead 决定 2026-10-23，PR #15 第 4 条）；同年段正明天祐四年禅位",
       "sources": [
         {
           "work": "南诏野史",
           "wikisourceTitle": "南诏野史/胡蔚本",
           "textBasis": "wikisource@2520324",
-          "quote": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
+          "quote": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。",
           "bibliographyId": "nanzhao-yeshi-hu"
         }
       ]
     },
     {
-      "id": "houli-1097-tianshou",
-      "y": 1097,
+      "id": "dazhongguo-1095-shangzhi-2",
+      "y": 1095,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "上治二年",
+            "regime": "大中国"
+          }
+        ],
+        "excludes": [
+          "上治三年",
+          "天授元年"
+        ]
+      },
+      "derivation": "上治元年 = 1094，1095 为二年；1096 段正淳复国改元天授（lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "哲宗丙子紹聖三年，昇泰在位二年，寢疾。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dali-1015-mingqi",
+      "y": 1015,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "明启六年",
+            "regime": "大理"
+          }
+        ],
+        "excludes": [
+          "启明六年"
+        ]
+      },
+      "derivation": "段素廉 1010 改元；年号名主值从李家瑞《用文物补正南诏及大理国的纪年》（《历史研究》1958 年第 7 期）作“明启”，胡蔚本“启明”为 claim（lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "素廉，宋眞宗己酉祥符二年卽位，明年改元啓明。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dali-1082-baoli",
+      "y": 1082,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "保立元年",
+            "regime": "大理"
+          }
+        ],
+        "excludes": [
+          "保定元年"
+        ]
+      },
+      "derivation": "段正明 1081 即位，明年改元；年号名主值从李家瑞（《历史研究》1958 年第 7 期第 65–66 页）作“保立”，胡蔚本“保定”为 claim（lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "正明，宋神宗辛酉元豊四年卽位。明年，改元保定。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dali-1091-jianan-tianyou",
+      "y": 1091,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "建安九年",
+            "regime": "大理"
+          },
+          {
+            "label": "天祐元年",
+            "regime": "大理"
+          }
+        ],
+        "excludes": [
+          "段正明十年"
+        ]
+      },
+      "derivation": "《斤囡墓碑》“建安九年……辛未岁”（辛未 = 1091，转引自黄德荣等《通海大理国火葬墓纪年碑研究》）定建安元年 = 1083；同年改元天祐（lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "又改元建安、天佑。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "houli-1096-tianshou",
+      "y": 1096,
       "auto": true,
       "expect": {
         "includes": [
@@ -7346,13 +7479,39 @@
           "上治三年"
         ]
       },
-      "derivation": "绍圣三年段正淳复国号后理，明年改元天授",
+      "derivation": "绍圣三年段正淳复国号后理，当年改元天授（方诗铭、李崇智、段玉明、李家瑞等；胡蔚本“明年”作 1097 为 claim；lead 决定 2026-10-23，PR #15 第 4 条）",
       "sources": [
         {
           "work": "南诏野史",
           "wikisourceTitle": "南诏野史/胡蔚本",
           "textBasis": "wikisource@2520324",
           "quote": "段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "houli-1097-zhengchun-2",
+      "y": 1097,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "段正淳二年",
+            "regime": "后理"
+          }
+        ],
+        "excludes": [
+          "天授元年"
+        ]
+      },
+      "derivation": "天授元年 = 1096；其后开明、天政、文安起年未详，1097 起以在位年记（踰年起算，1097 为二年）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "又改元開明，天政，文安",
           "bibliographyId": "nanzhao-yeshi-hu"
         }
       ]
@@ -7377,6 +7536,29 @@
           "textBasis": "wikisource@2520324",
           "quote": "高宗丁卯紹興十七年，王老，因諸子內爭外叛、遂禪位為僧，在位三十九年。",
           "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "houli-1254-end",
+      "y": 1254,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "段兴智三年",
+            "regime": "后理"
+          }
+        ]
+      },
+      "derivation": "甲寅（1254）秋兀良合台取善阐，至昆泽擒段兴智，后理亡（DATA §4.1；lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "元史",
+          "wikisourceTitle": "元史/卷121",
+          "textBasis": "wikisource@2190209",
+          "quote": "至昆澤，擒其國王段",
+          "bibliographyId": "yuanshi-wikisource"
         }
       ]
     },
