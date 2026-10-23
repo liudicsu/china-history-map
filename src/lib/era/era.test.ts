@@ -5,7 +5,7 @@
  * (`npm run data:fetch -- --only=ddbc-time && npm run data:build -- --only=eras`).
  * Expected values come from tests/fixtures/era-expect.json, where every case cites an
  * original text pinned to a Wikisource revid — never DDBC output (lead decision Q11).
- * Cases that need overrides (PR3b) or the pre-Qin table (M7) are kept as it.todo.
+ * Only the 1127 元德 lead decision and the pre-Qin table (M7) remain as it.todo.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -198,15 +198,21 @@ describe('getYearLabels — DATA §5.4 cases that DDBC alone covers', () => {
   it('@m1 -104: 含 元封七年(十月–四月)、太初元年(五月–十二月)（lead 决定 7）', () =>
     checkYearCase('y-104'));
   it('@m1 -220: 含 始皇帝二十七年', () => checkYearCase('y-220'));
-  it('@m1 1911: entries[0] = 宣统三年, 干支 辛亥', () => checkYearCase('y1911'));
-  it.todo('1911: ruler 显示“宣统帝” — DDBC 用庙号，显示名覆写待 PR3b');
-  it.todo(
-    '-221: primary = 秦王政二十六年（注“是岁称始皇帝”），yLabel 前221年，干支 庚辰 — 待 PR3b',
-  );
-  it.todo(
-    '1644: 崇祯十七年、顺治元年、永昌元年、大顺元年，南明行“崇祯十七年（福王监国）” — 待 PR3b',
-  );
-  it.todo('-140: 建元元年 retroactive = true；-104/-103 retroactive = false — 待 PR3b');
+  it('@m1 1911: entries[0] = 宣统三年, 干支 辛亥; ruler = 宣统帝（DDBC 庙号覆写）', () =>
+    checkYearCase('y1911'));
+  it('@m1 -221: primary = 秦王政二十六年, 干支 庚辰', () => {
+    checkYearCase('y-221');
+    expect(formatYear(-221)).toBe('前221年');
+  });
+  it('@m1 1644: 崇祯十七年、顺治元年、永昌元年、大顺元年，南明行“崇祯十七年（福王监国）”；1645: 含 弘光元年', () => {
+    checkYearCase('y1644');
+    checkYearCase('y1645-hongguang');
+  });
+  it('@m1 -140: 建元元年 retroactive = true；-104: 元封七年 retroactive = true、太初元年 retroactive = false；-103: 太初二年 retroactive = false', () => {
+    checkYearCase('y-140-retroactive');
+    checkYearCase('y-104');
+    checkYearCase('y-103-retroactive');
+  });
   it.todo('@m7 -841: primary = 共和元年，approx = false，干支 庚申（pre-qin.yaml）');
   it.todo('@m7 -842: approx = true（周厉王三十六年，约）（pre-qin.yaml）');
   it.todo('@m7 -722: 周平王四十九年；includeFeudal 时含 鲁隐公元年（pre-qin.yaml）');
