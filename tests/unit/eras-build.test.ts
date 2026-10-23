@@ -222,6 +222,108 @@ describe('@m1 M4 patch-month new moon', () => {
   });
 });
 
+describe('@m1 patch-month month/leap fields', () => {
+  it('@m1 applies a patch-month changing month 12 to 10 and rewrites the month label', () => {
+    const rows = [
+      row({
+        monthId: 9,
+        month: 12,
+        first: dateToJdn(100, 1, 1),
+        last: dateToJdn(100, 1, 29),
+      }),
+    ];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-month-month-post',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 9 },
+        was: { month: 12 },
+        set: { month: 10 },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(result.rows[0]).toMatchObject({ month: 10, leap: false, monthNameTrad: '十' });
+  });
+
+  it('@m1 rewrites the month label with 閏 when the patch turns the month into a leap month', () => {
+    const rows = [row({ monthId: 9, month: 10 })];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-month-leap-post',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 9 },
+        was: { leap: false },
+        set: { leap: true },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(result.rows[0]).toMatchObject({ month: 10, leap: true, monthNameTrad: '閏十' });
+  });
+
+  it('@m1 skips a patch-month whose was month mismatches DDBC', () => {
+    const rows = [row({ monthId: 9, month: 12 })];
+    const overrides: EraOverride[] = [
+      {
+        id: 'patch-was-month-mismatch',
+        op: 'patch-month',
+        reason: 'test',
+        sources: [],
+        target: { monthId: 9 },
+        was: { month: 10 },
+        set: { month: 10 },
+      },
+    ];
+    const result = applyMonthOverrides(rows, overrides);
+    expect(result.issues).toHaveLength(1);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(
+      /patch-month month 的 was（10）与 DDBC 原值（12）不符/,
+    );
+    expect(result.rows[0]).toMatchObject({ month: 12, monthNameTrad: '十二' });
+  });
+
+  it('@m1 rejects a patch-month set.month outside 1–12', () => {
+    expect(fixtureMessages('bad', 'patch-month-month-13.yaml')).toMatch(
+      /patch-month month 须为 1–12 的整数/,
+    );
+  });
+
+  it('@m1 rejects a patch-month set.leap that is not a boolean', () => {
+    expect(fixtureMessages('bad', 'patch-month-month-leap-yes.yaml')).toMatch(
+      /patch-month leap 须为布尔值/,
+    );
+  });
+
+  it('@m1 rejects a patch-month was.month outside 1–12', () => {
+    expect(fixtureMessages('bad', 'patch-month-month-was-type.yaml')).toMatch(
+      /patch-month was month 须为 1–12 的整数/,
+    );
+  });
+
+  it('@m1 rejects a patch-month was.leap that is not a boolean', () => {
+    expect(fixtureMessages('bad', 'patch-month-month-was-leap-type.yaml')).toMatch(
+      /patch-month was leap 须为布尔值/,
+    );
+  });
+
+  it('@m1 applies the patch-month month/leap good fixture end to end', () => {
+    const validation = validateFixture('good', 'patch-month-month-leap.yaml');
+    expect(validation.issues).toEqual([]);
+    const result = applyMonthOverrides([row({ monthId: 7, month: 12 })], validation.overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(result.rows[0]).toMatchObject({ month: 10, leap: true, monthNameTrad: '閏十' });
+  });
+});
+
 describe('@m1 continuity sees local add-era rows', () => {
   it('@m1 a gap between DDBC rows disappears once the local rows fill it', () => {
     const before = row({ monthId: 1, eraId: 1, month: 1, first: 100, last: 128 });

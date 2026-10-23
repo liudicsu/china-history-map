@@ -1,0 +1,15 @@
+version: 1
+overrides:
+  - id: patch-month-month-13
+    op: patch-month
+    reason: 合成测试：month 超出 1–12
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第一页
+        textBasis: wikisource@7908334
+    target:
+      monthId: 7
+    was:
+      month: 12
+    set:
+      month: 13

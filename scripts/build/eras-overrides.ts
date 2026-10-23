@@ -28,7 +28,7 @@ export const CHEN_YUAN_SHUORUN = {
 const CHEN_YUAN_LOCATOR = /SSID-12410173|勵耘書屋本|励耘书屋本|朔閏表|朔闰表/u;
 const BIBLIOGRAPHY_PATH = 'data-src/bibliography.yaml';
 const CONFIDENCE = new Set<Confidence>(['high', 'medium', 'low', 'none']);
-const PATCH_MONTH_KEYS = ['firstDay', 'lastDay', 'startFrom', 'yearNo'] as const;
+const PATCH_MONTH_KEYS = ['firstDay', 'lastDay', 'startFrom', 'yearNo', 'month', 'leap'] as const;
 const STEMS = '甲乙丙丁戊己庚辛壬癸';
 const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -132,12 +132,16 @@ export interface PatchMonthOverride extends OverrideBase {
     lastDay?: string;
     startFrom?: number;
     yearNo?: number;
+    month?: number;
+    leap?: boolean;
   };
   set: {
     firstDay?: string;
     lastDay?: string;
     startFrom?: number;
     yearNo?: number;
+    month?: number;
+    leap?: boolean;
   };
 }
 
@@ -585,6 +589,12 @@ export function validateEraOverridesData(
         if (set.yearNo !== undefined && (!integer(set.yearNo) || set.yearNo === 0)) {
           issues.push(issue(file, index, id, 'patch-month yearNo 必须是非零整数'));
         }
+        if (set.month !== undefined && (!integer(set.month) || set.month < 1 || set.month > 12)) {
+          issues.push(issue(file, index, id, 'patch-month month 须为 1–12 的整数'));
+        }
+        if (set.leap !== undefined && typeof set.leap !== 'boolean') {
+          issues.push(issue(file, index, id, 'patch-month leap 须为布尔值'));
+        }
         const first = isDateText(set.firstDay) ? parseCalendarDate(set.firstDay) : null;
         const last = isDateText(set.lastDay) ? parseCalendarDate(set.lastDay) : null;
         if (first && last && first.jdn > last.jdn) {
@@ -619,9 +629,17 @@ export function validateEraOverridesData(
             if (!integer(wasValue) || wasValue < 1) {
               issues.push(issue(file, index, id, 'patch-month was startFrom 必须是 ≥1 的整数'));
             }
-          } else {
+          } else if (key === 'yearNo') {
             if (!integer(wasValue) || wasValue === 0) {
               issues.push(issue(file, index, id, 'patch-month was yearNo 必须是非零整数'));
+            }
+          } else if (key === 'month') {
+            if (!integer(wasValue) || wasValue < 1 || wasValue > 12) {
+              issues.push(issue(file, index, id, 'patch-month was month 须为 1–12 的整数'));
+            }
+          } else {
+            if (typeof wasValue !== 'boolean') {
+              issues.push(issue(file, index, id, 'patch-month was leap 须为布尔值'));
             }
           }
           if (set[key] === undefined) continue;
@@ -1262,6 +1280,30 @@ export function applyMonthOverrides(
             ),
           );
         }
+      } else if (key === 'month') {
+        if (wasValue !== row.month) {
+          wasMismatched = true;
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `patch-month ${key} 的 was（${String(wasValue)}）与 DDBC 原值（${String(row.month)}）不符`,
+            ),
+          );
+        }
+      } else if (key === 'leap') {
+        if (wasValue !== row.leap) {
+          wasMismatched = true;
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `patch-month ${key} 的 was（${String(wasValue)}）与 DDBC 原值（${String(row.leap)}）不符`,
+            ),
+          );
+        }
       } else {
         const actual = key === 'startFrom' ? row.startFrom : row.year;
         if (wasValue !== actual) {
@@ -1321,6 +1363,11 @@ export function applyMonthOverrides(
     }
 
     const newStartFrom = override.set.startFrom ?? row.startFrom;
+    const newMonth = override.set.month ?? row.month;
+    const newLeap = override.set.leap ?? row.leap;
+    const monthOrLeapChanged =
+      (override.set.month !== undefined && newMonth !== row.month) ||
+      (override.set.leap !== undefined && newLeap !== row.leap);
     const impliedNewMoonBefore = row.first - row.startFrom + 1;
     const impliedNewMoonAfter = firstJdn - newStartFrom + 1;
     if (impliedNewMoonBefore !== impliedNewMoonAfter) {
@@ -1345,6 +1392,11 @@ export function applyMonthOverrides(
             last: lastJdn,
             startFrom: newStartFrom,
             year: override.set.yearNo ?? item.year,
+            month: newMonth,
+            leap: newLeap,
+            monthNameTrad: monthOrLeapChanged
+              ? monthName(newMonth, newLeap).replace(/^闰/, '閏').replace(/月$/, '')
+              : item.monthNameTrad,
           }
         : item,
     );
