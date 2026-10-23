@@ -424,6 +424,13 @@ function sidecarFixture(): Record<string, unknown> {
     adm2VariantReason: '测试用理由',
     layers: [...BASEMAP_LAYERS],
     dash10: { method: 'hand-drawn', reviewed: false },
+    validity: {
+      method:
+        'jsts 2.7.1 IsValidOp 校验；无效面 buffer(0) 修复（面积变化 ≤ max(1000 m², 1e-6)）；修复后国家面内环为被中国陆地围合的水域，按接触省份并入（跨省沿省界 Voronoi 切分）',
+      repaired: [],
+      countryHolesFilled: { count: 0, areaKm2: 0, holes: [] },
+      countryHolesAfter: 0,
+    },
     gaps: {
       method: '测试用缝隙计算方法',
       parts: 1,
@@ -1284,8 +1291,8 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m1 rejects a filled hole whose touchingCodes name two provinces', () => {
-    expectMutationError('touchingCodes', (input) => {
+  it('@m1 rejects a cross-province filled hole without split pieces', () => {
+    expectMutationError('pieces 须为非空数组', (input) => {
       const sidecar = input.sidecar as {
         gaps: {
           holesFilled: {
@@ -1464,6 +1471,102 @@ describe('basemap gate fixtures', () => {
   it('@m1 rejects a dongsha Point drifting from the islands.yaml point', () => {
     expectMutationError('Point 坐标', (input) => {
       scsFeature(input, 'dongsha-qundao').geometry = { type: 'Point', coordinates: [0, 0] };
+    });
+  });
+
+  /** 自相触环：外环在一个顶点自触，内藏一格水域（makeValid 后成为内环）。 */
+  function selfTouchingRing(): [number, number][] {
+    return [
+      [0, 0],
+      [4, 0],
+      [4, 4],
+      [0, 4],
+      [0, 0],
+      [1, 1],
+      [1, 2],
+      [2, 2],
+      [2, 1],
+      [1, 1],
+      [0, 0],
+    ];
+  }
+
+  function setSplitHole(input: BasemapInput, hole: Record<string, unknown>): void {
+    const sidecar = input.sidecar as {
+      gaps: {
+        holesFilled: {
+          count: number;
+          areaM2: number;
+          inland: { count: number; areaM2: number; holes: unknown[] };
+        };
+      };
+    };
+    sidecar.gaps.holesFilled.inland = {
+      count: 1,
+      areaM2: 5000,
+      holes: [hole],
+    };
+    sidecar.gaps.holesFilled.count = 1;
+    sidecar.gaps.holesFilled.areaM2 = 5000;
+  }
+
+  it('@m1 rejects a province feature carrying a self-touching ring', () => {
+    expectMutationError('无效面：Self-intersection', (input) => {
+      const feature = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-AH',
+      );
+      (feature!.geometry as Polygon).coordinates = [selfTouchingRing()];
+    });
+  });
+
+  it('@m1 rejects the country feature carrying a self-touching ring', () => {
+    expectMutationError('无效面：Self-intersection', (input) => {
+      (input.layers.country.features[0].geometry as Polygon).coordinates = [selfTouchingRing()];
+    });
+  });
+
+  it('@m1 rejects a country whose self-touching ring hides an inner hole', () => {
+    expectMutationError('make_valid 后内陆洞', (input) => {
+      (input.layers.country.features[0].geometry as Polygon).coordinates = [selfTouchingRing()];
+    });
+  });
+
+  it('@m1 rejects split pieces that do not sum to the hole area', () => {
+    expectMutationError('pieces 面积之和', (input) => {
+      setSplitHole(input, {
+        centroid: [110, 20],
+        areaKm2: 5,
+        code: 'CN-FJ',
+        touchingCodes: ['CN-FJ', 'CN-ZJ'],
+        pieces: [
+          { code: 'CN-FJ', areaKm2: 3 },
+          { code: 'CN-ZJ', areaKm2: 1 },
+        ],
+      });
+    });
+  });
+
+  it('@m1 rejects a single-code hole that still carries pieces', () => {
+    expectMutationError('pieces 须缺席', (input) => {
+      setSplitHole(input, {
+        centroid: [110, 20],
+        areaKm2: 5,
+        code: 'CN-FJ',
+        touchingCodes: ['CN-FJ'],
+        pieces: [{ code: 'CN-FJ', areaKm2: 5 }],
+      });
+    });
+  });
+
+  it('@m1 rejects a sidecar without the validity section', () => {
+    expectMutationError('sidecar validity 须为对象', (input) => {
+      delete (input.sidecar as { validity?: unknown }).validity;
+    });
+  });
+
+  it('@m1 rejects a sidecar validity.countryHolesAfter that is not 0', () => {
+    expectMutationError('validity.countryHolesAfter 须为 0', (input) => {
+      (input.sidecar as { validity: { countryHolesAfter: number } }).validity.countryHolesAfter = 1;
     });
   });
 });
