@@ -1815,7 +1815,7 @@ function checkCoastLayer(layers: Record<BasemapLayer, MapCollection>, fail: Fail
 }
 
 /**
- * 展示层 land 门（lead decision 2026-10-23）：
+ * 展示层 land 门（PR #17 复审）：
  * 1. land 非空且每要素为 (Multi)Polygon；
  * 2. 每块 ≥ 1 km² 的基线岛面（scs_islands 的 Polygon 要素）被 land 覆盖的
  *    面积比例 ≤ 5%——基线围成的海域不得作为陆地填色。面积 < 1 km² 的基线面

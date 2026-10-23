@@ -4,8 +4,13 @@
  * assertions are mirrored here so a reader sees them.
  */
 import { spawnSync } from 'node:child_process';
-import { area, booleanPointInPolygon, intersect, pointOnFeature } from '@turf/turf';
-import { featureCollection } from '@turf/turf';
+import {
+  area,
+  booleanPointInPolygon,
+  featureCollection,
+  intersect,
+  pointOnFeature,
+} from '@turf/turf';
 import type { Feature as GeoJsonFeature, Geometry, Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import { loadBaselines, missingBasePoints } from '../../scripts/lib/baselines';
