@@ -14,12 +14,14 @@ export const REGIMES_DIR = 'data-src/regimes';
 export const TERRITORY_DIR = 'data-src/regimes/territory';
 export const EXCLUDED_FILE = 'data-src/regimes/excluded.yaml';
 export const PENDING_FILE = 'data-src/regimes/pending.yaml';
+export const DATA_TABLE_FILE = 'data-src/regimes/data-table.yaml';
 export const MISSING_FILE = 'data-src/regimes/territory/missing.yaml';
 
 const REGIME_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);
 const TERRITORY_EXTENSIONS = new Set(['.geojson', '.json', '.yaml', '.yml']);
-const EXCLUDED_KEYS = new Set(['ddbcDynastyId', 'name', 'reason']);
-const PENDING_KEYS = new Set(['ddbcDynastyId', 'reason', 'plannedPr']);
+const EXCLUDED_KEYS = new Set(['ddbcDynastyId', 'regimeId', 'name', 'reason']);
+const PENDING_KEYS = new Set(['ddbcDynastyId', 'regimeId', 'reason', 'plannedPr']);
+const DATA_TABLE_KEYS = new Set(['regimeId', 'name', 'group', 'ddbcDynastyId']);
 const MISSING_KEYS = new Set(['regimeId', 'from', 'to', 'note']);
 
 export function displayEnd(start: number, end: number): number {
@@ -47,15 +49,24 @@ export interface PieceRecord {
 }
 
 export interface ExcludedDynasty {
-  ddbcDynastyId: string;
+  ddbcDynastyId?: string;
+  regimeId?: string;
   name: string;
   reason: string;
 }
 
 export interface PendingDynasty {
-  ddbcDynastyId: string;
+  ddbcDynastyId?: string;
+  regimeId?: string;
   reason: string;
   plannedPr: string;
+}
+
+export interface DataTableEntry {
+  regimeId: string;
+  name: string;
+  group: string;
+  ddbcDynastyId?: string;
 }
 
 export interface MissingMark {
@@ -101,6 +112,7 @@ export function loadRegimes(rootDir: string = ROOT_DIR): LoadResult<Record<strin
   const territoryDir = join(rootDir, TERRITORY_DIR);
   const excludedPath = join(rootDir, EXCLUDED_FILE);
   const pendingPath = join(rootDir, PENDING_FILE);
+  const dataTablePath = join(rootDir, DATA_TABLE_FILE);
   const seen = new Set<string>();
 
   for (const filePath of walkFiles(join(rootDir, REGIMES_DIR))) {
@@ -108,7 +120,8 @@ export function loadRegimes(rootDir: string = ROOT_DIR): LoadResult<Record<strin
     if (
       isWithinDir(filePath, territoryDir) ||
       filePath === excludedPath ||
-      filePath === pendingPath
+      filePath === pendingPath ||
+      filePath === dataTablePath
     )
       continue;
 
@@ -250,7 +263,8 @@ function loadListFile(rootDir: string, relativePath: string): ListFile {
 export function loadExcluded(rootDir: string = ROOT_DIR): LoadResult<ExcludedDynasty> {
   const { file, items, issues } = loadListFile(rootDir, EXCLUDED_FILE);
   const located: Located<ExcludedDynasty>[] = [];
-  const seen = new Set<string>();
+  const seenDdbc = new Set<string>();
+  const seenRegime = new Set<string>();
 
   (items ?? []).forEach((raw, index) => {
     if (!isRecord(raw)) {
@@ -259,15 +273,45 @@ export function loadExcluded(rootDir: string = ROOT_DIR): LoadResult<ExcludedDyn
     }
 
     let ok = true;
-    let ddbcDynastyId = '';
-    const rawId = raw.ddbcDynastyId;
-    if (typeof rawId === 'number' && Number.isFinite(rawId)) {
-      ddbcDynastyId = String(rawId);
-    } else if (nonEmptyString(rawId)) {
-      ddbcDynastyId = rawId;
-    } else {
-      issues.push(fieldIssue(file, index, 'ddbcDynastyId', 'ddbcDynastyId 必须是非空字符串或数字'));
+    let ddbcDynastyId: string | undefined;
+    let regimeId: string | undefined;
+    const hasDdbc = raw.ddbcDynastyId !== undefined && raw.ddbcDynastyId !== null;
+    const hasRegime = raw.regimeId !== undefined && raw.regimeId !== null;
+
+    if (hasDdbc === hasRegime) {
+      issues.push(
+        elementIssue(
+          file,
+          index,
+          hasDdbc
+            ? '条目不能同时包含 ddbcDynastyId 与 regimeId'
+            : '条目必须包含 ddbcDynastyId 或 regimeId 之一',
+        ),
+      );
       ok = false;
+    }
+
+    if (hasDdbc) {
+      const rawId = raw.ddbcDynastyId;
+      if (typeof rawId === 'number' && Number.isFinite(rawId)) {
+        ddbcDynastyId = String(rawId);
+      } else if (nonEmptyString(rawId)) {
+        ddbcDynastyId = rawId;
+      } else {
+        issues.push(
+          fieldIssue(file, index, 'ddbcDynastyId', 'ddbcDynastyId 必须是非空字符串或数字'),
+        );
+        ok = false;
+      }
+    }
+
+    if (hasRegime) {
+      if (nonEmptyString(raw.regimeId)) {
+        regimeId = raw.regimeId;
+      } else {
+        issues.push(fieldIssue(file, index, 'regimeId', 'regimeId 必须是非空字符串'));
+        ok = false;
+      }
     }
 
     if (!nonEmptyString(raw.name)) {
@@ -287,21 +331,32 @@ export function loadExcluded(rootDir: string = ROOT_DIR): LoadResult<ExcludedDyn
 
     if (!ok) return;
 
-    if (seen.has(ddbcDynastyId)) {
-      issues.push(fieldIssue(file, index, 'ddbcDynastyId', `DDBC 政权 id 重复：${ddbcDynastyId}`));
-    } else {
-      seen.add(ddbcDynastyId);
+    if (ddbcDynastyId !== undefined) {
+      if (seenDdbc.has(ddbcDynastyId)) {
+        issues.push(
+          fieldIssue(file, index, 'ddbcDynastyId', `DDBC 政权 id 重复：${ddbcDynastyId}`),
+        );
+      } else {
+        seenDdbc.add(ddbcDynastyId);
+      }
     }
 
-    located.push({
-      value: {
-        ddbcDynastyId,
-        name: raw.name as string,
-        reason: raw.reason as string,
-      },
-      file,
-      path: `$[${index}]`,
-    });
+    if (regimeId !== undefined) {
+      if (seenRegime.has(regimeId)) {
+        issues.push(fieldIssue(file, index, 'regimeId', `regimeId 重复：${regimeId}`));
+      } else {
+        seenRegime.add(regimeId);
+      }
+    }
+
+    const value: ExcludedDynasty = {
+      name: raw.name as string,
+      reason: raw.reason as string,
+    };
+    if (ddbcDynastyId !== undefined) value.ddbcDynastyId = ddbcDynastyId;
+    if (regimeId !== undefined) value.regimeId = regimeId;
+
+    located.push({ value, file, path: `$[${index}]` });
   });
 
   return { items: located, issues };
@@ -310,7 +365,8 @@ export function loadExcluded(rootDir: string = ROOT_DIR): LoadResult<ExcludedDyn
 export function loadPending(rootDir: string = ROOT_DIR): LoadResult<PendingDynasty> {
   const { file, items, issues } = loadListFile(rootDir, PENDING_FILE);
   const located: Located<PendingDynasty>[] = [];
-  const seen = new Set<string>();
+  const seenDdbc = new Set<string>();
+  const seenRegime = new Set<string>();
 
   (items ?? []).forEach((raw, index) => {
     if (!isRecord(raw)) {
@@ -319,15 +375,45 @@ export function loadPending(rootDir: string = ROOT_DIR): LoadResult<PendingDynas
     }
 
     let ok = true;
-    let ddbcDynastyId = '';
-    const rawId = raw.ddbcDynastyId;
-    if (typeof rawId === 'number' && Number.isFinite(rawId)) {
-      ddbcDynastyId = String(rawId);
-    } else if (nonEmptyString(rawId)) {
-      ddbcDynastyId = rawId;
-    } else {
-      issues.push(fieldIssue(file, index, 'ddbcDynastyId', 'ddbcDynastyId 必须是非空字符串或数字'));
+    let ddbcDynastyId: string | undefined;
+    let regimeId: string | undefined;
+    const hasDdbc = raw.ddbcDynastyId !== undefined && raw.ddbcDynastyId !== null;
+    const hasRegime = raw.regimeId !== undefined && raw.regimeId !== null;
+
+    if (hasDdbc === hasRegime) {
+      issues.push(
+        elementIssue(
+          file,
+          index,
+          hasDdbc
+            ? '条目不能同时包含 ddbcDynastyId 与 regimeId'
+            : '条目必须包含 ddbcDynastyId 或 regimeId 之一',
+        ),
+      );
       ok = false;
+    }
+
+    if (hasDdbc) {
+      const rawId = raw.ddbcDynastyId;
+      if (typeof rawId === 'number' && Number.isFinite(rawId)) {
+        ddbcDynastyId = String(rawId);
+      } else if (nonEmptyString(rawId)) {
+        ddbcDynastyId = rawId;
+      } else {
+        issues.push(
+          fieldIssue(file, index, 'ddbcDynastyId', 'ddbcDynastyId 必须是非空字符串或数字'),
+        );
+        ok = false;
+      }
+    }
+
+    if (hasRegime) {
+      if (nonEmptyString(raw.regimeId)) {
+        regimeId = raw.regimeId;
+      } else {
+        issues.push(fieldIssue(file, index, 'regimeId', 'regimeId 必须是非空字符串'));
+        ok = false;
+      }
     }
 
     if (!nonEmptyString(raw.reason)) {
@@ -347,21 +433,100 @@ export function loadPending(rootDir: string = ROOT_DIR): LoadResult<PendingDynas
 
     if (!ok) return;
 
-    if (seen.has(ddbcDynastyId)) {
-      issues.push(fieldIssue(file, index, 'ddbcDynastyId', `DDBC 政权 id 重复：${ddbcDynastyId}`));
-    } else {
-      seen.add(ddbcDynastyId);
+    if (ddbcDynastyId !== undefined) {
+      if (seenDdbc.has(ddbcDynastyId)) {
+        issues.push(
+          fieldIssue(file, index, 'ddbcDynastyId', `DDBC 政权 id 重复：${ddbcDynastyId}`),
+        );
+      } else {
+        seenDdbc.add(ddbcDynastyId);
+      }
     }
 
-    located.push({
-      value: {
-        ddbcDynastyId,
-        reason: raw.reason as string,
-        plannedPr: raw.plannedPr as string,
-      },
-      file,
-      path: `$[${index}]`,
-    });
+    if (regimeId !== undefined) {
+      if (seenRegime.has(regimeId)) {
+        issues.push(fieldIssue(file, index, 'regimeId', `regimeId 重复：${regimeId}`));
+      } else {
+        seenRegime.add(regimeId);
+      }
+    }
+
+    const value: PendingDynasty = {
+      reason: raw.reason as string,
+      plannedPr: raw.plannedPr as string,
+    };
+    if (ddbcDynastyId !== undefined) value.ddbcDynastyId = ddbcDynastyId;
+    if (regimeId !== undefined) value.regimeId = regimeId;
+
+    located.push({ value, file, path: `$[${index}]` });
+  });
+
+  return { items: located, issues };
+}
+
+export function loadDataTable(rootDir: string = ROOT_DIR): LoadResult<DataTableEntry> {
+  const { file, items, issues } = loadListFile(rootDir, DATA_TABLE_FILE);
+  const located: Located<DataTableEntry>[] = [];
+  const seen = new Set<string>();
+
+  (items ?? []).forEach((raw, index) => {
+    if (!isRecord(raw)) {
+      issues.push(elementIssue(file, index, '条目必须是对象'));
+      return;
+    }
+
+    let ok = true;
+    if (!nonEmptyString(raw.regimeId)) {
+      issues.push(fieldIssue(file, index, 'regimeId', 'regimeId 必须是非空字符串'));
+      ok = false;
+    }
+    if (!nonEmptyString(raw.name)) {
+      issues.push(fieldIssue(file, index, 'name', 'name 必须是非空字符串'));
+      ok = false;
+    }
+    if (!nonEmptyString(raw.group)) {
+      issues.push(fieldIssue(file, index, 'group', 'group 必须是非空字符串'));
+      ok = false;
+    }
+
+    let ddbcDynastyId: string | undefined;
+    if (raw.ddbcDynastyId !== undefined && raw.ddbcDynastyId !== null) {
+      const rawId = raw.ddbcDynastyId;
+      if (typeof rawId === 'number' && Number.isFinite(rawId)) {
+        ddbcDynastyId = String(rawId);
+      } else if (nonEmptyString(rawId)) {
+        ddbcDynastyId = rawId;
+      } else {
+        issues.push(
+          fieldIssue(file, index, 'ddbcDynastyId', 'ddbcDynastyId 必须是非空字符串或数字'),
+        );
+        ok = false;
+      }
+    }
+
+    for (const key of Object.keys(raw)) {
+      if (DATA_TABLE_KEYS.has(key)) continue;
+      issues.push(fieldIssue(file, index, key, `未知字段：${key}`));
+      ok = false;
+    }
+
+    if (!ok) return;
+
+    const regimeId = raw.regimeId as string;
+    if (seen.has(regimeId)) {
+      issues.push(fieldIssue(file, index, 'regimeId', `regimeId 重复：${regimeId}`));
+    } else {
+      seen.add(regimeId);
+    }
+
+    const value: DataTableEntry = {
+      regimeId,
+      name: raw.name as string,
+      group: raw.group as string,
+    };
+    if (ddbcDynastyId !== undefined) value.ddbcDynastyId = ddbcDynastyId;
+
+    located.push({ value, file, path: `$[${index}]` });
   });
 
   return { items: located, issues };
