@@ -1,4 +1,5 @@
 import type { StyleSpecification } from 'maplibre-gl';
+import { BASELINE_SOURCE_LAYERS } from './style';
 
 /** DEM 允许清单（DESIGN §17 H1）。 */
 export const DEM_ALLOWLIST = [
@@ -112,6 +113,41 @@ export function checkStyleSources(style: StyleSpecification, appOrigin: string):
       }
     } else {
       checkSameOriginAsset(style.sprite, appOrigin, 'sprite', errors);
+    }
+  }
+
+  return errors;
+}
+
+function isVectorSource(style: StyleSpecification, sourceId: string | undefined): boolean {
+  if (!sourceId) return false;
+  const source = style.sources?.[sourceId] as { type?: unknown } | undefined;
+  return source?.type === 'vector';
+}
+
+/**
+ * 检查 fill / fill-extrusion 图层是否把基线来源图层当作陆地填充。
+ * 返回中文错误信息，不抛异常。
+ */
+export function checkStyleFills(style: StyleSpecification): string[] {
+  const errors: string[] = [];
+  const baselineSourceLayers = new Set<string>(BASELINE_SOURCE_LAYERS);
+
+  for (const layer of style.layers ?? []) {
+    if (layer.type !== 'fill' && layer.type !== 'fill-extrusion') continue;
+
+    const sourceLayer = layer['source-layer'];
+    if (typeof sourceLayer === 'string') {
+      if (baselineSourceLayers.has(sourceLayer)) {
+        errors.push(
+          `图层 "${layer.id}" 不得以 fill 填充基线来源图层 ${sourceLayer}（领海基线不是陆地）`,
+        );
+      }
+      continue;
+    }
+
+    if (isVectorSource(style, layer.source)) {
+      errors.push(`图层 "${layer.id}" 为 vector fill 却未声明 source-layer`);
     }
   }
 

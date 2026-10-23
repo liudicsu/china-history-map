@@ -6,8 +6,8 @@ import { ScsInset } from './ScsInset';
 import { basemapStyle, visibleDatasetIds } from './style';
 import { parseViewParams } from './url';
 import { shouldShowScsInset, viewportBounds } from './viewport';
+import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import './maplibre-setup';
 import './map.css';
 
 type MapViewState = {
@@ -27,10 +27,11 @@ export function MapView() {
   }));
   const initialViewRef = useRef(view);
 
-  const style = useMemo(
-    () => basemapStyle(new URL(import.meta.env.BASE_URL, window.location.origin).href),
-    [],
-  );
+  const style = useMemo(() => {
+    const built = basemapStyle(new URL(import.meta.env.BASE_URL, window.location.origin).href);
+    sharePmtilesArchives(built);
+    return built;
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -57,6 +58,7 @@ export function MapView() {
     if (!container) return;
 
     let map: maplibregl.Map | null = null;
+    let stopPresent: (() => void) | undefined;
     const { center, zoom } = initialViewRef.current;
     try {
       map = new maplibregl.Map({
@@ -68,6 +70,8 @@ export function MapView() {
         dragRotate: false,
         pitchWithRotate: false,
       });
+      stopPresent = presentFinalFrame(map);
+      exposeMapForTests('main', map);
       mapRef.current = map;
 
       map.on('move', () => {
@@ -89,6 +93,8 @@ export function MapView() {
     }
 
     return () => {
+      stopPresent?.();
+      exposeMapForTests('main', null);
       map?.remove();
       mapRef.current = null;
     };

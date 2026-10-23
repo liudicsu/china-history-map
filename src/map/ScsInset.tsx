@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Map as MapLibreMap, type MapOptions } from 'maplibre-gl';
 import { SCS_INSET_BOUNDS } from './viewport';
+import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import './maplibre-setup';
 import './map.css';
 
 type ScsInsetStyle = Extract<MapOptions['style'], object>;
@@ -16,7 +16,9 @@ export function ScsInset({ style, visible }: { style: ScsInsetStyle; visible: bo
     const figure = figureRef.current;
     const container = containerRef.current;
     if (!figure || !container) return;
+    let stopPresent: (() => void) | undefined;
     try {
+      sharePmtilesArchives(style);
       const map = new MapLibreMap({
         container,
         style,
@@ -24,6 +26,8 @@ export function ScsInset({ style, visible }: { style: ScsInsetStyle; visible: bo
         interactive: false,
         attributionControl: false,
       });
+      stopPresent = presentFinalFrame(map);
+      exposeMapForTests('inset', map);
       map.on('error', (event) => {
         figure.dataset.mapError = String(event.error?.message ?? 'error');
       });
@@ -32,6 +36,8 @@ export function ScsInset({ style, visible }: { style: ScsInsetStyle; visible: bo
       figure.dataset.state = 'no-webgl';
     }
     return () => {
+      stopPresent?.();
+      exposeMapForTests('inset', null);
       mapRef.current?.remove();
       mapRef.current = null;
     };

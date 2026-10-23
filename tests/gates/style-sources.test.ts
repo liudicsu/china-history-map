@@ -1,16 +1,17 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { StyleSpecification } from 'maplibre-gl';
+import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { describe, expect, it } from 'vitest';
 import {
+  BASELINE_SOURCE_LAYERS,
   BASEMAP_PMTILES_PATH,
   basemapStyle,
   layerDatasets,
   PALETTE,
   visibleDatasetIds,
 } from '../../src/map/style';
-import { checkStyleSources, DEM_ALLOWLIST } from '../../src/map/style-sources';
+import { checkStyleFills, checkStyleSources, DEM_ALLOWLIST } from '../../src/map/style-sources';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const datasets = JSON.parse(
@@ -253,13 +254,12 @@ describe('@m1 basemap style metadata', () => {
   it('@m1 maps each layer to the corrected DATA §1.3 datasets', () => {
     const expected: Record<string, string[]> = {
       'neighbor-fill': ['naturalearth'],
-      'country-fill': ['geoboundaries-chn-adm2', 'naturalearth', 'prc-baselines'],
-      'province-line': ['geoboundaries-chn-adm2', 'naturalearth'],
+      'country-fill': ['geoboundaries-chn-adm2', 'naturalearth'],
+      'province-line': ['geoboundaries-chn-adm2', 'naturalearth', 'prc-baselines'],
       'sar-line': ['geoboundaries-chn-adm2'],
       'border-line': ['geoboundaries-chn-adm2', 'naturalearth'],
       'coast-line': ['naturalearth'],
       'dash-line': ['naturalearth'],
-      'scs-islands-fill': ['prc-baselines'],
     };
     for (const [id, ids] of Object.entries(expected)) {
       const layer = style.layers.find((candidate) => candidate.id === id);
@@ -284,10 +284,87 @@ describe('@m1 basemap style metadata', () => {
       'border-line',
       'coast-line',
       'dash-line',
-      'scs-islands-fill',
     ]);
     expect(PALETTE.land).toBe('#F4EEDF');
     expect(PALETTE.sea).toBe('#E3DED0');
+  });
+});
+
+describe('style fill gate', () => {
+  const style = basemapStyle(BASE_HREF);
+
+  function appendLayer(base: StyleSpecification, layer: LayerSpecification): StyleSpecification {
+    return { ...base, layers: [...base.layers, layer] };
+  }
+
+  it('accepts the standard basemap style', () => {
+    expect(checkStyleFills(basemapStyle(BASE_HREF))).toEqual([]);
+  });
+
+  it('does not reference scs_islands and fills country from land', () => {
+    expect(
+      style.layers.some(
+        (layer) => 'source-layer' in layer && layer['source-layer'] === 'scs_islands',
+      ),
+    ).toBe(false);
+    const countryFill = style.layers.find((layer) => layer.id === 'country-fill');
+    expect(
+      countryFill && 'source-layer' in countryFill ? countryFill['source-layer'] : undefined,
+    ).toBe('land');
+  });
+
+  for (const sourceLayer of BASELINE_SOURCE_LAYERS) {
+    it(`rejects a fill on ${sourceLayer}`, () => {
+      const filled = appendLayer(style, {
+        id: 'x',
+        type: 'fill',
+        source: 'basemap',
+        'source-layer': sourceLayer,
+        paint: {},
+      });
+      const errors = checkStyleFills(filled);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toContain('x');
+      expect(errors[0]).toContain(sourceLayer);
+    });
+  }
+
+  it('rejects a fill-extrusion on scs_islands', () => {
+    const extruded = appendLayer(style, {
+      id: 'x',
+      type: 'fill-extrusion',
+      source: 'basemap',
+      'source-layer': 'scs_islands',
+      paint: {},
+    });
+    const errors = checkStyleFills(extruded);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('x');
+    expect(errors[0]).toContain('scs_islands');
+  });
+
+  it('rejects a vector fill without source-layer', () => {
+    const unfilled = appendLayer(style, {
+      id: 'x',
+      type: 'fill',
+      source: 'basemap',
+      paint: {},
+    });
+    const errors = checkStyleFills(unfilled);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('x');
+    expect(errors[0]).toContain('source-layer');
+  });
+
+  it('allows a line on scs_islands', () => {
+    const outlined = appendLayer(style, {
+      id: 'x',
+      type: 'line',
+      source: 'basemap',
+      'source-layer': 'scs_islands',
+      paint: {},
+    });
+    expect(checkStyleFills(outlined)).toEqual([]);
   });
 });
 

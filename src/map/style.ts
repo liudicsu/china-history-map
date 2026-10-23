@@ -15,14 +15,19 @@ export const PALETTE = {
 /** 底图包路径，相对应用 base。 */
 export const BASEMAP_PMTILES_PATH = 'data/core/basemap.pmtiles';
 
-// DATA §1.3：country 面含 ADM2 dissolve、NE 补齐的缺口（马祖/烈屿/乌丘）及基线岛面。
-const DATASETS_COUNTRY = ['geoboundaries-chn-adm2', 'naturalearth', 'prc-baselines'];
-// 省界与国界均由中国面（ADM2）生成，缺口按 NE 补齐。
-const DATASETS_PROVINCE = ['geoboundaries-chn-adm2', 'naturalearth'];
+// DATA §1.3：land 面为 ADM2 dissolve 与 NE 补齐的缺口（马祖/烈屿/乌丘），不含基线面。
+const DATASETS_LAND = ['geoboundaries-chn-adm2', 'naturalearth'];
+// 省界由中国面（ADM2）、NE 补齐的缺口与基线面（prc-baselines）生成。
+const DATASETS_PROVINCE = ['geoboundaries-chn-adm2', 'naturalearth', 'prc-baselines'];
 const DATASETS_BORDER = ['geoboundaries-chn-adm2', 'naturalearth'];
 const DATASETS_SAR = ['geoboundaries-chn-adm2'];
 const DATASETS_NATURAL_EARTH = ['naturalearth'];
-const DATASETS_PRC_BASELINES = ['prc-baselines'];
+
+/**
+ * 这些瓦片图层含基线多边形（领海基线不是陆地），
+ * 因此任何 fill / fill-extrusion 图层都不得使用它们。
+ */
+export const BASELINE_SOURCE_LAYERS = ['scs_islands', 'country', 'province'] as const;
 
 function layerDatasetsMetadata(datasets: string[]): Record<string, string[]> {
   return { 'chm:datasets': datasets };
@@ -49,9 +54,9 @@ export function basemapStyle(baseHref: string): StyleSpecification {
       id: 'country-fill',
       type: 'fill',
       source: 'basemap',
-      'source-layer': 'country',
+      'source-layer': 'land',
       paint: { 'fill-color': PALETTE.land },
-      metadata: layerDatasetsMetadata(DATASETS_COUNTRY),
+      metadata: layerDatasetsMetadata(DATASETS_LAND),
     },
     {
       id: 'province-line',
@@ -91,16 +96,11 @@ export function basemapStyle(baseHref: string): StyleSpecification {
       source: 'basemap',
       'source-layer': 'dash',
       paint: { 'line-color': PALETTE.ink, 'line-width': 1.2 },
-      // 9 段来自 NE；第 10 段来自 data-src/basemap/dash10.geojson（手绘，reviewed:false）。
+      // dash 图层只有 Natural Earth 的 9 段；第 10 段 data-src/basemap/dash10.geojson
+      // 目前 geometry 为 null（method: hand-drawn、reviewed: false，未绘制、未签核，
+      // OPEN_ISSUES BM-3），BUILD_KIND=release 的 data:build / data:validate 因此失败
+      // （有意为之），preview 只告警。
       metadata: layerDatasetsMetadata(DATASETS_NATURAL_EARTH),
-    },
-    {
-      id: 'scs-islands-fill',
-      type: 'fill',
-      source: 'basemap',
-      'source-layer': 'scs_islands',
-      paint: { 'fill-color': PALETTE.land },
-      metadata: layerDatasetsMetadata(DATASETS_PRC_BASELINES),
     },
   ];
 
