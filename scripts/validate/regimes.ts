@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
-import { MVP_RANGE } from '../../src/config';
+import { COVERAGE_END_YEAR, MVP_RANGE } from '../../src/config';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, displayPath, isRecord } from '../lib/io';
 import { reportIssues, type Issue, type IssueLevel } from '../lib/issues';
@@ -465,6 +465,34 @@ export function checkRegime(
   }
   if (entity.endJdn !== undefined && !integer(entity.endJdn)) {
     add('.endJdn', 'endJdn 必须是整数');
+  }
+
+  const endBeyondCoverage = entity.endBeyondCoverage;
+  if (endBeyondCoverage !== undefined && typeof endBeyondCoverage !== 'boolean') {
+    add('.endBeyondCoverage', 'endBeyondCoverage 必须是布尔值');
+  }
+  if (endBeyondCoverage === true) {
+    if (endOk && end !== COVERAGE_END_YEAR) {
+      add('.end', `endBeyondCoverage 为 true 时 end 必须等于 ${COVERAGE_END_YEAR}，当前为 ${end}`);
+    }
+    if (entity.endJdn !== undefined) {
+      add('.endBeyondCoverage', 'endBeyondCoverage 为 true 时不得同时给出 endJdn');
+    }
+    if (entity.approxEnd === true) {
+      add('.endBeyondCoverage', 'endBeyondCoverage 为 true 时不得同时设置 approxEnd');
+    }
+    if (entity.censoredEnd === true) {
+      add(
+        '.endBeyondCoverage',
+        'endBeyondCoverage 为 true 时不得同时设置 censoredEnd（只用 endBeyondCoverage）',
+      );
+    }
+  }
+  if (endOk && end > COVERAGE_END_YEAR) {
+    add(
+      '.end',
+      `end ${end} 超出 v1 覆盖上限 ${COVERAGE_END_YEAR}；仍存续的政权 end 取 ${COVERAGE_END_YEAR} 并标 endBeyondCoverage: true`,
+    );
   }
 
   if (startOk && endOk) {

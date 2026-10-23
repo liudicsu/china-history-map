@@ -253,6 +253,7 @@ interface CountyYearSegment {
 ```ts
 interface Regime extends EntityBase { type: 'regime'; start: Year; end: Year; startJdn?: number; endJdn?: number;   // 不满一年的政权必填 JDN（人工录入，sources 写明非 DDBC 的日期依据；不得由构建期查 DDBC 生成，§1.2）；显示区间 [start, max(end, start+1))
   subYear?: boolean;               // start===end 时为 true，地图加“本年内存续约 n 个月”角标（DESIGN §5.3）
+  endBeyondCoverage?: boolean;      // 在 v1 覆盖上限 1911 之后仍存续：end 取 1911，不得同时给 endJdn/approxEnd/censoredEnd；其余政权 end 一律记实际终年
   beginEvent: string; endEvent: string;
   capitals: { settlementId: string; from: Year; to: Year }[];
   labels: { polity: 'dynasty'|'feudal-state'|'kingdom'|'khanate'|'tribal-confederation'|'local-regime'|'fanzhen'|'warlord'|'rebel'|'jimi'|'tusi';
