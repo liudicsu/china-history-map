@@ -33,6 +33,20 @@ overrides:
       startFrom: 20
     set:
       startFrom: 22
+  - id: xuantong-1908-month-fix
+    op: patch-month
+    reason: DDBC t_month 85904（光绪三十四年宣统帝第一行，1908-11-15..11-23）start_from 22，推得朔 1908-10-25，即十月朔，此行实为十月二十二日至二十九日；DDBC 把月份记为十二月，属录入错误。陈垣第214页：1908 年十月朔格里历 10 月 25 日，十一月朔 11 月 24 日。
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第214頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 214
+    target:
+      monthId: 85904
+    was:
+      month: 12
+    set:
+      month: 10
   - id: shangyuan-760-qianyuan-end
     op: patch-month
     reason: 乾元三年闰四月己卯（760-06-07）改元上元：乾元月行止于前一日。

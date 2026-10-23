@@ -702,5 +702,3 @@ unchecked:
         quote: 建巳月庚戌朔
   - monthId: 51957
     conclusion: start_from 27 推得致和元年二月朔 1328-03-12，与前行泰定四年十二月朔 1328-01-13 相隔 59 日两月，自洽；正月、二月前段只有 P 行，缺口另见 allow。
-  - monthId: 85904
-    conclusion: start_from 22 推得朔 1908-10-25，与前行光绪三十四年十月朔（1908-10-25）一致，实为十月二十二日起之行；DDBC 把此行月份记为十二月，属录入错误，patch-month 现不能改月份，记入 OPEN_ISSUES 待 PR3b。
