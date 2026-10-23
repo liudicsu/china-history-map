@@ -419,36 +419,6 @@ allow:
         afterMonthId: 86276
         beforeMonthId: 18009
         days: 1
-  - id: yuan-1332-zhishun
-    category: ddbc-months-missing
-    reason: >-
-      元文宗至顺三年八月己酉崩，宁宗十月庚子即位、十一月壬辰崩，顺帝至顺四年六月己巳即位；其间仍行至顺年号。
-      DDBC 这两段只有 P 行，正式月行缺失（1332-10 前后 50 日、1333-03 前后 216 日），在 MVP 范围外，待 PR3b 依陈垣表补月行。
-    openIssue: 纪年：元至顺三年、四年月行缺失待补
-    sources:
-      - id: yuanshi-wikisource
-        locator: 元史·卷037
-        textBasis: wikisource@2642604
-        quote: 至順三年八月己酉，文宗崩于上都
-      - id: yuanshi-wikisource
-        locator: 元史·卷037
-        textBasis: wikisource@2642604
-        quote: 壬辰，帝崩，年七歲
-      - id: yuanshi-wikisource
-        locator: 元史·卷038
-        textBasis: wikisource@2642605
-        quote: 四年六月己巳，帝即位于上都
-    findings:
-      - kind: gap
-        dynasty: 89
-        afterMonthId: 52022
-        beforeMonthId: 52026
-        days: 50
-      - kind: gap
-        dynasty: 89
-        afterMonthId: 52027
-        beforeMonthId: 52037
-        days: 216
   - id: xihan-xin-9-23
     category: no-own-era
     reason: 王莽代汉建新，西汉年号中断，至更始帝方复汉号；新朝另列 DDBC 王朝 32。
@@ -732,7 +702,5 @@ unchecked:
         quote: 建巳月庚戌朔
   - monthId: 51957
     conclusion: start_from 27 推得致和元年二月朔 1328-03-12，与前行泰定四年十二月朔 1328-01-13 相隔 59 日两月，自洽；正月、二月前段只有 P 行，缺口另见 allow。
-  - monthId: 52026
-    conclusion: start_from 4 推得至顺三年十月朔 1332-10-20，与前行八月朔 1332-08-22 相隔 59 日两月，自洽；其间只有 P 行，缺口另见 allow。
   - monthId: 85904
     conclusion: start_from 22 推得朔 1908-10-25，与前行光绪三十四年十月朔（1908-10-25）一致，实为十月二十二日起之行；DDBC 把此行月份记为十二月，属录入错误，patch-month 现不能改月份，记入 OPEN_ISSUES 待 PR3b。

@@ -968,6 +968,118 @@ overrides:
       ddbcEraId: 714
     set:
       retroactive: false
+  - id: yuan-1332-zhishun-interregnum-a
+    op: add-months
+    reason: 文宗至顺三年八月己酉（八月十二日）崩，宁宗十月庚子（十月初四）即位；其间八月十三日至十月初三仍行至顺。DDBC 仅有 P 行（era 629），按陈垣表补正式月行，归入 DDBC 置 P 行的宁宗至顺（era 629）。月朔：八月戊戌 1332-08-22、九月戊辰 09-21、十月丁酉 10-20（儒略历）。
+    sources:
+      - id: yuanshi-wikisource
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 至順三年八月己酉，文宗崩于上都
+      - id: yuanshi-wikisource
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 十月庚子，帝即位于大明殿
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第157頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 157
+    target:
+      ddbcEraId: 629
+    months:
+      - yearNo: 3
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1332-09-03
+        lastDay: 1332-09-20
+        startFrom: 13
+      - yearNo: 3
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1332-09-21
+        lastDay: 1332-10-19
+      - yearNo: 3
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1332-10-20
+        lastDay: 1332-10-22
+  - id: yuan-1332-zhishun-interregnum-b
+    op: add-months
+    reason: 宁宗至顺三年十一月壬辰（十一月二十六日）崩，顺帝至顺四年六月己巳（六月初八）即位；其间仍行至顺。DDBC 仅有 P 行（era 630），按陈垣表补正式月行，归入 DDBC 置 P 行的顺帝至顺（era 630）。至顺四年闰三月甲午朔 1333-04-15（儒略历）。
+    sources:
+      - id: yuanshi-wikisource
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 壬辰，帝崩，年七歲
+      - id: yuanshi-wikisource
+        locator: 元史·卷038
+        textBasis: wikisource@2642605
+        quote: 四年六月己巳，帝即位于上都
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第157頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 157
+    target:
+      ddbcEraId: 630
+    months:
+      - yearNo: 3
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1332-12-15
+        lastDay: 1332-12-17
+        startFrom: 27
+      - yearNo: 3
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1332-12-18
+        lastDay: 1333-01-16
+      - yearNo: 4
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1333-01-17
+        lastDay: 1333-02-14
+      - yearNo: 4
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1333-02-15
+        lastDay: 1333-03-16
+      - yearNo: 4
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1333-03-17
+        lastDay: 1333-04-14
+      - yearNo: 4
+        month: 3
+        leap: true
+        monthNameTrad: 閏三
+        firstDay: 1333-04-15
+        lastDay: 1333-05-13
+      - yearNo: 4
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1333-05-14
+        lastDay: 1333-06-12
+      - yearNo: 4
+        month: 5
+        leap: false
+        monthNameTrad: 五
+        firstDay: 1333-06-13
+        lastDay: 1333-07-11
+      - yearNo: 4
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1333-07-12
+        lastDay: 1333-07-18
   - id: xuantong-rulername
     op: patch-era
     reason: DDBC 以庙号“恭宗”称宣统帝（era 668），本站按 DATA §5.1 显示通称“宣统帝”；《清史稿》本纪题“宣統皇帝本紀”。
