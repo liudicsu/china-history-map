@@ -19,7 +19,7 @@ const BASEMAP_PMTILES = resolve(here, '../../public/data/core/basemap.pmtiles');
 const TAIWAN_CODE = 'CN-TW';
 const HAINAN_CODE = 'CN-HI';
 const SICHUAN_CODE = 'CN-SC';
-const TILE_Z = 3;
+const TIBET_CODE = 'CN-XZ';
 
 type MapName = 'main' | 'inset';
 type Expectation = 'land' | 'not-sea';
@@ -75,6 +75,7 @@ interface SampleData {
   taiwan: [number, number];
   hainan: [number, number];
   sichuan: [number, number];
+  tibet: [number, number];
   dashes: DashSample[];
 }
 
@@ -152,6 +153,7 @@ function loadSampleData(): SampleData {
     taiwan: provincePoint(province, TAIWAN_CODE),
     hainan: provincePoint(province, HAINAN_CODE),
     sichuan: provincePoint(province, SICHUAN_CODE),
+    tibet: provincePoint(province, TIBET_CODE),
     dashes: dashMidpoints(dash.features),
   };
   return sampleDataCache;
@@ -351,12 +353,12 @@ function insetDashPoints(data: SampleData): PageSamplePoint[] {
   }));
 }
 
-async function findTaiwanTileByteRange(taiwan: [number, number]): Promise<TileByteRange> {
-  const [lng, lat] = taiwan;
-  const x = Math.floor(((lng + 180) / 360) * 2 ** TILE_Z);
+async function findTileByteRange(lngLat: [number, number], z: number): Promise<TileByteRange> {
+  const [lng, lat] = lngLat;
+  const x = Math.floor(((lng + 180) / 360) * 2 ** z);
   const latRad = (lat * Math.PI) / 180;
   const y = Math.floor(
-    ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * 2 ** TILE_Z,
+    ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * 2 ** z,
   );
   const archive = readFileSync(BASEMAP_PMTILES);
   const source: Source = {
@@ -369,7 +371,7 @@ async function findTaiwanTileByteRange(taiwan: [number, number]): Promise<TileBy
   };
   const pmtiles = new PMTiles(source);
   const header = await pmtiles.getHeader();
-  const tileId = zxyToTileId(TILE_Z, x, y);
+  const tileId = zxyToTileId(z, x, y);
   const rootDir = await pmtiles.cache.getDirectory(
     source,
     header.rootDirectoryOffset,
@@ -387,7 +389,7 @@ async function findTaiwanTileByteRange(taiwan: [number, number]): Promise<TileBy
     entry = findTile(leafDir, tileId);
   }
   if (!entry || entry.runLength === 0 || entry.length === 0) {
-    throw new Error(`No basemap tile for 台湾 at z${TILE_Z}/${x}/${y}`);
+    throw new Error(`No basemap tile for ${lngLat.join(',')} at z${z}/${x}/${y}`);
   }
   return { offset: header.tileDataOffset + entry.offset, length: entry.length };
 }
@@ -426,18 +428,21 @@ test('@m1 main map and inset render land and dash pixels', async ({ page, isMobi
 
 test('@m1 render check fails when one basemap tile is empty', async ({ page, isMobile }) => {
   const data = loadSampleData();
-  const tile = await findTaiwanTileByteRange(data.taiwan);
+  // Tile zoom = floor of the view zoom (2.8 mobile / 3.5 desktop): z2 mobile, z3 desktop.
+  const tileZ = isMobile ? 2 : 3;
+  const tile = await findTileByteRange(data.sichuan, tileZ);
   let emptied = 0;
   await page.route('**/data/core/basemap.pmtiles', async (route) => {
     if (!rangeOverlaps(route.request().headers()['range'], tile)) {
       await route.continue();
       return;
     }
-    // Do NOT abort the request: MapLibre treats a failed z3 tile as "errored" and
-    // falls back to its already loaded parent (measured 2/3/1), so 台湾 still
-    // renders land at lower zoom and the negative test cannot fail. Fulfilling the
-    // range with an empty gzip vector tile keeps 3/6/3 "loaded" but empty, so the
-    // whole 90-135°E/0-41°N square renders as sea (the WebKit symptom under test).
+    // Do NOT abort the request: MapLibre treats a failed z3 desktop / z2 mobile
+    // tile as "errored" and falls back to its already loaded parent, so the
+    // province still renders land at lower zoom and the negative test cannot fail.
+    // Fulfilling the range with an empty gzip vector tile keeps the tile "loaded"
+    // but empty, so the whole 90-135°E/0-41°N square renders as sea (the WebKit
+    // symptom under test).
     const response = await route.fetch();
     const body = gzipSync(Buffer.alloc(0));
     emptied += 1;
@@ -457,7 +462,7 @@ test('@m1 render check fails when one basemap tile is empty', async ({ page, isM
 
   const points: PageSamplePoint[] = [
     { label: 'main 四川 land', map: 'main', lngLat: data.sichuan, expect: 'land' },
-    { label: 'inset 台湾 land', map: 'inset', lngLat: data.taiwan, expect: 'land' },
+    { label: 'main 西藏 land', map: 'main', lngLat: data.tibet, expect: 'land' },
   ];
 
   let last: SampleResult[] = [];
@@ -474,10 +479,10 @@ test('@m1 render check fails when one basemap tile is empty', async ({ page, isM
 
   const sichuan = last.find((result) => result.label === 'main 四川 land');
   expect(sichuan?.skipped, 'main 四川 land must be checked').toBe(false);
-  expect(sichuan?.ok, 'main 四川 land must fail when the z3 tile is empty').toBe(false);
-  const insetTaiwan = last.find((result) => result.label === 'inset 台湾 land');
-  expect(insetTaiwan?.skipped, 'inset 台湾 land must be checked').toBe(false);
-  expect(insetTaiwan?.ok, 'inset 台湾 land must still render').toBe(true);
+  expect(sichuan?.ok, `main 四川 land must fail when the z${tileZ} tile is empty`).toBe(false);
+  const tibet = last.find((result) => result.label === 'main 西藏 land');
+  expect(tibet?.skipped, 'main 西藏 land must be checked').toBe(false);
+  expect(tibet?.ok, 'main 西藏 land must still render').toBe(true);
   expect(emptied).toBeGreaterThanOrEqual(1);
 });
 
