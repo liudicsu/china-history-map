@@ -38,11 +38,17 @@ export interface EraTables {
   droppedProlepsis: number;
   anchorGanzhiMismatch: number;
   warnings: string[];
+  errors?: string[];
+  /** DDBC dynasty ids that actually contributed rows, before snapshot metadata fills gaps. */
+  presentDdbcDynastyIds?: Map<string, number[]>;
 }
 
 export interface BuildEraTablesOptions {
   simplify?: (nameTrad: string) => string;
   regimeIdForDynasty?: (dynastyId: number) => string;
+  regimeMeta?: (
+    regimeId: string,
+  ) => { selfName?: EraRegime['selfName']; ddbcDynastyIds?: number[] } | undefined;
 }
 
 export interface AnchorResult {
@@ -308,12 +314,16 @@ export function buildEraTables(
   const regimeIdForDynasty =
     options.regimeIdForDynasty ?? ((dynastyId: number) => `regime:ddbc-${dynastyId}`);
 
-  const regimes = new Map<number, EraRegime>();
+  const regimes = new Map<string, EraRegime>();
+  const regimeDynastyIds = new Map<string, number[]>();
+  const dynastyNames = new Map<number, string>();
   const rulers = new Map<number, EraRuler>();
   const eraAltNames = new Map<number, Set<string>>();
   const emperorAltNames = new Map<number, Set<string>>();
   const groups = new Map<number, EraMonthRow[]>();
   const warnings: string[] = [];
+  const errors: string[] = [];
+  const presentDdbcDynastyIds = new Map<string, number[]>();
 
   for (const row of rows) {
     const group = groups.get(row.eraId) ?? [];
@@ -322,10 +332,14 @@ export function buildEraTables(
 
     const nameTrad = row.dynastyName;
     const name = simplify(nameTrad);
-    const regime = regimes.get(row.dynastyId);
-    if (!regime) {
-      regimes.set(row.dynastyId, {
-        id: regimeIdForDynasty(row.dynastyId),
+    const regimeId = regimeIdForDynasty(row.dynastyId);
+    if (!dynastyNames.has(row.dynastyId)) dynastyNames.set(row.dynastyId, nameTrad);
+    const dynastyIds = regimeDynastyIds.get(regimeId) ?? [];
+    if (!dynastyIds.includes(row.dynastyId)) dynastyIds.push(row.dynastyId);
+    regimeDynastyIds.set(regimeId, dynastyIds);
+    if (!regimes.has(regimeId)) {
+      regimes.set(regimeId, {
+        id: regimeId,
         name,
         nameTrad,
         ddbcDynastyId: row.dynastyId,
@@ -361,6 +375,31 @@ export function buildEraTables(
   for (const [emperorId, altNames] of emperorAltNames) {
     const ruler = rulers.get(emperorId);
     if (ruler) ruler.altNames = [...altNames];
+  }
+
+  for (const [regimeId, regime] of regimes) {
+    const meta = options.regimeMeta?.(regimeId);
+    const snapshotIds = meta?.ddbcDynastyIds;
+    const presentIds = regimeDynastyIds.get(regimeId) ?? [];
+    presentDdbcDynastyIds.set(regimeId, [...presentIds]);
+    const dynastyIds = snapshotIds ?? presentIds;
+    if (dynastyIds.length > 1) regime.ddbcDynastyIds = [...dynastyIds];
+    if (snapshotIds !== undefined && snapshotIds.length > 0) {
+      // The snapshot order defines the primary dynasty, regardless of which era/dynasty row is
+      // encountered first while folding several DDBC dynasties into one regime.
+      const primary = snapshotIds[0]!;
+      const primaryNameTrad = dynastyNames.get(primary);
+      if (primaryNameTrad !== undefined) {
+        regime.ddbcDynastyId = primary;
+        regime.nameTrad = primaryNameTrad;
+        regime.name = simplify(primaryNameTrad);
+      } else {
+        errors.push(
+          `政权 ${regimeId} 的主 DDBC 政权 ${primary} 在构建结果中无月行（当前名称 ${regime.nameTrad}）`,
+        );
+      }
+    }
+    if (meta?.selfName !== undefined) regime.selfName = meta.selfName;
   }
 
   const eras: EraSpan[] = [];
@@ -466,5 +505,7 @@ export function buildEraTables(
     droppedProlepsis: dropped,
     anchorGanzhiMismatch,
     warnings,
+    errors,
+    presentDdbcDynastyIds,
   };
 }

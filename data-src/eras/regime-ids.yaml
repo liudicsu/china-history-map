@@ -4,13 +4,12 @@
 #   data-src/regimes/data-table.yaml（DATA §4.1 表全部 regimeId，含 pending 中暂缓收录者，取 id、name）的并集，逐字照抄，未增删。
 #   2026-10-23 按 lead 指示自 main 重同步（此前快照取自 PR #16 f4399579 与 PR #9 229d881/b2123be）。
 # 用途（scripts/build/eras-regime-ids.ts）：
-#   ① 构建时把 DDBC t_dynasty 中被某政权 ddbcDynastyId 收录的朝代改用该政权 id（不再输出 regime:ddbc-<n>）；
+#   ① 构建时把 DDBC t_dynasty 中被某政权 ddbcDynastyId(s) 收录的朝代改用该政权 id（不再输出 regime:ddbc-<n>）；
 #   ② 门禁：overrides.yaml 与构建结果引用的政权 id 必须在 regimes 中，或在 noCounterpart 中，
 #      或为未被任何政权收录的 DDBC 朝代 regime:ddbc-<n>（ADR 0004 ①）。
 #   ③ 存续期门禁：条目的 start/end/startJdn/endJdn 照抄上述 main 提交的政权表起讫（lifespanFrom: pr16 表示取自已并入 main 的
 #      PR #16 政权表）。后理（regime:later-dali）1096–1254（1254 擒段兴智，lead 决定）。古格（regime:guge）政权表作 confidence: low、
 #      约 950–1630（起年为占位近似）；本表无古格纪年，门禁实际用不到。纪年不得早于 start、不得晚于 end（lead 决定 2026-10-23）。
-#   注：刘豫齐的政权 id 为 regime:liu-qi（lead 最终决定 2026-10-23，与 PR #16 一致）。
 # TODO：删除本快照，改由 eras-regime-ids.ts 直接读 data-src/regimes/*.yaml 与 data-src/regimes/data-table.yaml。
 version: 1
 source:
@@ -414,13 +413,15 @@ regimes:
     end: 1204
   - id: regime:mongol-yuan
     name: 大蒙古国/元
-    ddbcDynastyId: 89
-    # 元：政权表作 1206–1368（顺帝 1368 年闰七月北奔，此后北元另计）。lead 决定（2026-10-23）：快照写作 1271–1368，
-    # 起年取至元八年（1271）建国号大元（DDBC dynasty 89 自至元八年十一月起；1206–1271 的“蒙古”为 DDBC dynasty 122，不并入本条），
-    # 止年仍为 1368。至正二十八年八月庚午（洪武元年八月庚午，儒略历 1368-09-14）徐达入元都以后的至正年份归北元，
-    # 见下文 pendingAttribution 与 OPEN_ISSUES RG-24，不挂本政权。
+    # 照抄政权表 data-src/regimes/907-1279.yaml（main 3df8afb）start/end；表无 startJdn/endJdn，门禁按年。
+    # ddbcDynastyIds：89（DDBC「元」）与 122（DDBC「蒙古」）。excluded.yaml 将 122 并入本条；selfName 分段见下。
+    # 至正二十八年八月庚午（儒略 1368-09-14）入元都后的至正年份归北元，见 pendingAttribution / RG-24。
+    ddbcDynastyIds: [89, 122]
+    selfName:
+      - { name: 大蒙古国, from: 1206, to: 1271 }
+      - { name: 大元, from: 1271, to: 1368 }
     lifespanFrom: pr16
-    start: 1271
+    start: 1206
     end: 1368
   - id: regime:wang-xiaobo-li-shun
     name: 王小波—李顺（大蜀）

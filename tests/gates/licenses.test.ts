@@ -623,17 +623,30 @@ describe('licenses gate', () => {
     expect(issues[0]?.path).toContain('claims[0].sources[0]');
   });
 
-  it('@m1 ignores data-src source entries without a license key', () => {
+  it('@m1 rejects data-src source entries without a license key', () => {
     const root = makeDataSrcRoot({
       'eras/overrides.yaml': [
         '- id: regime:x',
         '  sources:',
-        '    - id: songshi',
-        '      quote: 某段原文',
+        '    - id: zizhi-tongjian',
+        '      locator: x',
         '',
       ].join('\n'),
     });
-    expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
+    const issues = checkDataSrcSourceLicenses(root);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toMatch(/缺少 license/);
+  });
+
+  it('@m1 rejects data-src source entries without a license key in JSON too', () => {
+    const root = makeDataSrcRoot({
+      'eras/overrides.json': JSON.stringify([
+        { id: 'regime:x', sources: [{ id: 'zizhi-tongjian', locator: 'x' }] },
+      ]),
+    });
+    const issues = checkDataSrcSourceLicenses(root);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toMatch(/缺少 license/);
   });
 
   it('@m1 reports no data-src source licence issues in the repository', () => {

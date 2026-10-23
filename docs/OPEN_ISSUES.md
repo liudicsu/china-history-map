@@ -442,6 +442,10 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 现状：徐达入元都（1368-09-14，儒略历）以后的至正年份（至正二十八年八月初二至三十年四月，止于 DDBC 至正末行 1370-05-23）属北元。政权表（PR #16）元止于 1368，没有北元条目。这些纪年暂挂待归属政权 `regime:pending-northern-yuan`（`data-src/eras/regime-ids.yaml` 的 `pendingAttribution`，必须以 `regime:pending-` 开头并指向本条），没有存续期，也不走 allow 豁免。
 - 建议：1279–1911 阶段在政权表补入北元（起讫、来源），之后把 override `northern-yuan-1368-zhizheng` 的 regimeId 改为正式 id，删去 pendingAttribution 条目；北元其余年号届时依冻结原典另行补录。
 
+### 政权映射：DDBC 122 蒙古并入 regime:mongol-yuan
+
+- 关闭（PR #15，追加，lead 决定 2026-10-23）：`data-src/regimes/excluded.yaml` 已写明 DDBC dynasty 122（蒙古，1206–1271）不另立，并入 `regime:mongol-yuan`。快照 `regime-ids.yaml` 对该条使用 `ddbcDynastyIds: [89, 122]`；构建输出禁止再出现 `regime:ddbc-122`。至元（era:ddbc-616）合并 DDBC era 1508（1264–1271），alias `era:ddbc-1508`→`era:ddbc-616`；国号分段用 selfName（大蒙古国 1206–1271、大元 1271–1368）。政权表无 mongol-yuan 的 startJdn/endJdn，快照只照抄 start/end（1206–1368），存续期门禁按年。
+
 ### 政权 id：刘豫齐定为 regime:liu-qi
 
 - 阻塞：无。
@@ -452,3 +456,9 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 
 - 现状：魏良弢《喀喇汗王朝史稿》、Bosworth《The New Islamic Dynasties》在书目中仍为 `verified: false`，引用不写页码（locator 注「页码待核」），lead 决定维持（2026-10-23）。
 - 建议：见原书后补页码并改为已核。
+
+### 许可证字段：data-src 来源逐条补 license
+
+- 现状（PR #15，追加，2026-10-23）：`scripts/validate/licenses.ts` 改为不依赖 schema，data-src 来源缺 `license` 键即报错。overrides/continuity 共 360 条来源补了 license：古籍按仓库已有先例或维基文库页面许可模板记 PD；`cppcc-1949-dashiji`、`cppcc-1949-renmin-ribao-0928` 不含引文，记 `LicenseRef-citation-only`。
+- 待办：《南明史稿》（钱海岳，1968 年卒）维基文库模板为 `{{Not-PD-US-old|1968|2006}}`，即中国已入公有领域、美国未必。仓库书目已记为公版，本次按书目记 PD；美国版权状态是否影响发布，待 lead 确认。
+- 更正：上文「纪年：元至正晚于政权表止年 1368」关闭说明中「快照把 `regime:mongol-yuan` 写作 1271–1368」一句作废；按 lead 决定（2026-10-23），快照照抄政权表为 1206–1368，DDBC 122（蒙古）并入，见「政权映射：DDBC 122 蒙古并入 regime:mongol-yuan」。

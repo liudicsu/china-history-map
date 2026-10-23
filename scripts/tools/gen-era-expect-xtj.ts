@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as OpenCC from 'opencc-js';
 import { parse as parseYaml } from 'yaml';
-import { createEraIndex, type ErasData } from '../../src/lib/era';
+import { createEraIndex, selfNameAt, type EraRegime, type ErasData } from '../../src/lib/era';
 import { parseOrdinalCn } from '../../src/lib/era/year';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
@@ -370,30 +370,46 @@ interface WikisourceBook {
   pages: WikisourcePage[];
 }
 
-interface EraLookup {
+export interface EraLookup {
   names: Set<string>;
   eras: ErasData['eras'];
-  regimes: Map<string, string>;
+  regimes: Map<string, EraRegime>;
 }
 
-function loadEraLookup(data: ErasData): EraLookup {
+export function loadEraLookup(data: ErasData): EraLookup {
   const names = new Set<string>();
   for (const era of data.eras) names.add(simplify(era.name));
-  const regimes = new Map<string, string>();
-  for (const regime of data.regimes) regimes.set(regime.id, regime.name);
+  const regimes = new Map<string, EraRegime>();
+  for (const regime of data.regimes) regimes.set(regime.id, regime);
   return { names, eras: data.eras, regimes };
 }
 
-function resolveRegime(prefix: string, eraName: string, lookup: EraLookup): string {
+function regimeNames(regime: EraRegime): string[] {
+  return [
+    regime.name,
+    regime.nameTrad,
+    ...(regime.selfName ?? []).map((segment) => segment.name),
+  ].map(simplify);
+}
+
+export function resolveRegime(
+  prefix: string,
+  eraName: string,
+  year: number,
+  lookup: EraLookup,
+): string {
+  const wanted = simplify(prefix);
   for (const era of lookup.eras) {
     if (simplify(era.name) !== eraName) continue;
-    const name = lookup.regimes.get(era.regimeId);
-    if (!name) continue;
-    if (prefix === '宋') {
-      if (name === '北宋' || name === '南宋') return name;
-    } else if (name === prefix) {
-      return name;
-    }
+    const regime = lookup.regimes.get(era.regimeId);
+    if (!regime) continue;
+    const names = regimeNames(regime);
+    const matched =
+      wanted === '宋'
+        ? names.some((name) => name === '宋' || name === '北宋' || name === '南宋')
+        : names.includes(wanted);
+    if (!matched) continue;
+    return selfNameAt(regime, year) ?? regime.name;
   }
   return prefix;
 }
@@ -529,7 +545,7 @@ export function buildVolumeCases(
   context: VolumeContext,
   entries: readonly VolumeHeading[],
   yStart: number,
-  regimeResolver: (prefix: string, era: string) => string,
+  regimeResolver: (prefix: string, era: string, year: number) => string,
   issues: readonly TextIssue[] = TEXT_ISSUES,
 ): VolumeResult {
   const years = assignYears(
@@ -582,7 +598,7 @@ export function buildVolumeCases(
       }
       includes.push({
         label,
-        regime: regimeResolver(annotation.regime, annotation.era),
+        regime: regimeResolver(annotation.regime, annotation.era, y),
       });
     }
 
@@ -704,7 +720,7 @@ function main(): void {
         quote: headingLines[position] as string,
       })),
       yStart,
-      (prefix, era) => resolveRegime(prefix, era, lookup),
+      (prefix, era, year) => resolveRegime(prefix, era, year, lookup),
     );
     for (const issue of volume.appliedIssues) appliedIssues.add(issue);
     if (openingCheck?.status === 'mismatch') {

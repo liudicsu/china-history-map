@@ -15,14 +15,17 @@ import {
   loadEraOverrides,
 } from '../../scripts/build/eras-overrides';
 import {
+  applyRegimeSnapshotMeta,
   checkRegimeRef,
   ddbcDynastyOf,
   isPendingRegimeId,
+  loadExcludedDdbcDynastyIds,
   loadRegimeIdIndex,
   type RegimeIdIndex,
   regimeIdForDynasty,
   validateBuiltRegimeIds,
   validateEraLifespans,
+  validateExcludedDynastyIds,
   validateOverrideRegimeRefs,
   validatePendingAttributionOpenIssues,
   validateRegimeIdSnapshot,
@@ -200,6 +203,16 @@ describe('@m1 eras regime ids', () => {
     expect(index.known.has('regime:xi')).toBe(true);
     expect(index.byDdbc.get(67)).toBe('regime:tang');
     expect(index.byDdbc.get(88)).toBe('regime:jin');
+    expect(index.byDdbc.get(89)).toBe('regime:mongol-yuan');
+    expect(index.byDdbc.get(122)).toBe('regime:mongol-yuan');
+    expect(index.known.get('regime:mongol-yuan')).toMatchObject({
+      ddbcDynastyId: 89,
+      ddbcDynastyIds: [89, 122],
+      selfName: [
+        { name: '大蒙古国', from: 1206, to: 1271 },
+        { name: '大元', from: 1271, to: 1368 },
+      ],
+    });
   });
 
   it('@m1 loads the real overrides with no issues and every regime ref passes', () => {
@@ -326,6 +339,188 @@ describe('@m1 eras regime ids', () => {
       ],
     });
     expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(/ddbcDynastyId 重复/);
+  });
+
+  it('@m1 maps every ddbcDynastyIds id and keeps the first id for backward compat', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [{ id: 'regime:test-multi-ddbc', name: '蒙古', ddbcDynastyIds: [89, 122] }],
+    });
+    expect(result.issues).toEqual([]);
+    expect(result.index.known.get('regime:test-multi-ddbc')).toEqual({
+      name: '蒙古',
+      ddbcDynastyId: 89,
+      ddbcDynastyIds: [89, 122],
+    });
+    expect(regimeIdForDynasty(89, result.index)).toBe('regime:test-multi-ddbc');
+    expect(regimeIdForDynasty(122, result.index)).toBe('regime:test-multi-ddbc');
+  });
+
+  it('@m1 keeps the first snapshot dynasty as primary when the second is encountered first', () => {
+    const snapshot = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [{ id: 'regime:test-merged', name: '大蒙古国/元', ddbcDynastyIds: [89, 122] }],
+    });
+    expect(snapshot.issues).toEqual([]);
+
+    const rows = [
+      row({ eraId: 1, emperorId: 1, dynastyId: 122, dynastyName: '蒙古' }),
+      row({ eraId: 2, emperorId: 2, dynastyId: 89, dynastyName: '元' }),
+    ];
+    const built = buildEraTables(rows, {
+      regimeIdForDynasty: (dynastyId) =>
+        dynastyId === 89 || dynastyId === 122 ? 'regime:test-merged' : `regime:ddbc-${dynastyId}`,
+      regimeMeta: (id) => {
+        const known = snapshot.index.known.get(id);
+        return {
+          ...(known?.selfName ? { selfName: known.selfName } : {}),
+          ...(known?.ddbcDynastyIds ? { ddbcDynastyIds: known.ddbcDynastyIds } : {}),
+        };
+      },
+    });
+    applyRegimeSnapshotMeta(built, snapshot.index);
+
+    expect(built.regimes.find((regime) => regime.id === 'regime:test-merged')).toMatchObject({
+      name: '大蒙古国/元',
+      nameTrad: '元',
+      ddbcDynastyId: 89,
+      ddbcDynastyIds: [89, 122],
+    });
+  });
+
+  it('@m1 reports a snapshot primary ddbc dynasty with no rows instead of keeping a non-primary nameTrad', () => {
+    const snapshot = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [{ id: 'regime:test-merged', name: '大蒙古国/元', ddbcDynastyIds: [89, 122] }],
+    });
+    expect(snapshot.issues).toEqual([]);
+
+    const rows = [row({ eraId: 1, emperorId: 1, dynastyId: 122, dynastyName: '蒙古' })];
+    const built = buildEraTables(rows, {
+      regimeIdForDynasty: (dynastyId) =>
+        dynastyId === 89 || dynastyId === 122 ? 'regime:test-merged' : `regime:ddbc-${dynastyId}`,
+      regimeMeta: (id) => {
+        const known = snapshot.index.known.get(id);
+        return {
+          ...(known?.selfName ? { selfName: known.selfName } : {}),
+          ...(known?.ddbcDynastyIds ? { ddbcDynastyIds: known.ddbcDynastyIds } : {}),
+        };
+      },
+    });
+    expect(built.errors?.join('\n')).toMatch(/regime:test-merged/);
+    expect(built.errors?.join('\n')).toMatch(/DDBC 政权 89/);
+    expect(built.regimes.find((regime) => regime.id === 'regime:test-merged')?.nameTrad).toBe(
+      '蒙古',
+    );
+
+    applyRegimeSnapshotMeta(built, snapshot.index);
+    expect(built.errors).toHaveLength(1);
+  });
+
+  it('@m1 rejects ddbcDynastyId together with ddbcDynastyIds', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [
+        { id: 'regime:test-both-ddbc', name: '蒙古', ddbcDynastyId: 89, ddbcDynastyIds: [89, 122] },
+      ],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /不能同时给出 ddbcDynastyId 与 ddbcDynastyIds/,
+    );
+  });
+
+  it('@m1 rejects an empty or non-positive ddbcDynastyIds array', () => {
+    for (const ddbcDynastyIds of [[], [0], [-1], [1.5], ['89']]) {
+      const result = validateRegimeIdSnapshot({
+        version: 1,
+        regimes: [{ id: 'regime:test-bad-ddbc-ids', name: '蒙古', ddbcDynastyIds }],
+      });
+      expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+        /ddbcDynastyIds 必须是非空正整数数组/,
+      );
+    }
+  });
+
+  it('@m1 validates and stores a selfName segment array', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [
+        {
+          id: 'regime:test-self-name',
+          name: '大蒙古国/元',
+          selfName: [
+            { name: '大蒙古国', from: 1206, to: 1271 },
+            { name: '大元', from: 1271, to: 1368 },
+          ],
+        },
+      ],
+    });
+    expect(result.issues).toEqual([]);
+    expect(result.index.known.get('regime:test-self-name')?.selfName).toEqual([
+      { name: '大蒙古国', from: 1206, to: 1271 },
+      { name: '大元', from: 1271, to: 1368 },
+    ]);
+  });
+
+  it('@m1 rejects malformed selfName segments', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [
+        {
+          id: 'regime:test-bad-self-name',
+          name: '蒙古',
+          selfName: [
+            { name: '', from: 1206, to: 1271 },
+            { name: '大元', from: 1271.5, to: 1368 },
+            { name: '大元', from: 1400, to: 1300 },
+          ],
+        },
+      ],
+    });
+    const text = result.issues.map((issue) => issue.message).join('\n');
+    expect(text).toMatch(/selfName\.name 不能为空/);
+    expect(text).toMatch(/selfName\.from 必须是整数/);
+    expect(text).toMatch(/selfName\.from 不能晚于 to/);
+  });
+
+  it('@m1 validates excluded dynasty ids against built tables', () => {
+    const { index } = loadRegimeIdIndex(ROOT_DIR);
+    const messages = validateExcludedDynastyIds(
+      {
+        regimes: [eraRegime('regime:ddbc-122', 122)],
+        rulers: [eraRuler('regime:ddbc-122')],
+        eras: [eraSpan('regime:ddbc-122')],
+      },
+      loadExcludedDdbcDynastyIds(ROOT_DIR).ids,
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain(
+      '构建结果仍含已并入的 DDBC 政权 regime:ddbc-122（见 data-src/regimes/excluded.yaml）',
+    );
+    expect(
+      validateExcludedDynastyIds(
+        {
+          regimes: [eraRegime('regime:mongol-yuan', 89)],
+          rulers: [eraRuler('regime:mongol-yuan')],
+          eras: [eraSpan('regime:mongol-yuan', 'era:ddbc-616')],
+        },
+        loadExcludedDdbcDynastyIds(ROOT_DIR).ids,
+      ),
+    ).toEqual([]);
+    expect(index.byDdbc.get(122)).toBe('regime:mongol-yuan');
+  });
+
+  it('@m1 reports an error issue when the excluded dynasty list is missing', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'excluded-'));
+    try {
+      const { ids, issues } = loadExcludedDdbcDynastyIds(dir);
+      expect(ids.size).toBe(0);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]?.level).toBe('error');
+      expect(issues[0]?.message).toBe('缺少 data-src/regimes/excluded.yaml');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('@m1 reports a snapshot id that does not match the required format', () => {
@@ -829,7 +1024,7 @@ describe('@m1 eras regime ids', () => {
     expect(issues).toEqual([]);
     expect(index.pending.has('regime:pending-northern-yuan')).toBe(true);
     expect(index.known.get('regime:mongol-yuan')?.lifespan).toMatchObject({
-      start: 1271,
+      start: 1206,
       end: 1368,
     });
   });

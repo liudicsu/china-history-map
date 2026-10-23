@@ -185,6 +185,12 @@ export interface NameEraOverride extends OverrideBase {
   set: { name?: string; rulerName?: string };
 }
 
+export interface MergeEraOverride extends OverrideBase {
+  op: 'merge-era';
+  target: { ddbcEraId: number };
+  into: { ddbcEraId: number };
+}
+
 export interface FollowErasOverride extends OverrideBase {
   op: 'follow-eras';
   regime: { id: string; name: string };
@@ -204,6 +210,7 @@ export type EraOverride =
   | RenumberYearOverride
   | AddMonthsOverride
   | NameEraOverride
+  | MergeEraOverride
   | FollowErasOverride;
 
 export interface OverrideValidationResult {
@@ -223,6 +230,13 @@ export interface MonthOverridesResult {
   rows: EraMonthRow[];
   applied: number;
   issues: Issue[];
+}
+
+export interface MergeErasResult {
+  rows: EraMonthRow[];
+  applied: number;
+  issues: Issue[];
+  aliases: Map<string, string>;
 }
 
 export interface EraNameOverrides {
@@ -518,6 +532,7 @@ export function validateEraOverridesData(
       op !== 'renumber-year' &&
       op !== 'add-months' &&
       op !== 'name-era' &&
+      op !== 'merge-era' &&
       op !== 'follow-eras'
     ) {
       issues.push(issue(file, index, id, `未知 op：${String(op)}`));
@@ -750,6 +765,25 @@ export function validateEraOverridesData(
         }
       }
       overrides.push(raw as unknown as NameEraOverride);
+      return;
+    }
+
+    if (op === 'merge-era') {
+      const target = raw.target;
+      const into = raw.into;
+      const targetOk =
+        isRecord(target) && integer(target.ddbcEraId) && (target.ddbcEraId as number) > 0;
+      const intoOk = isRecord(into) && integer(into.ddbcEraId) && (into.ddbcEraId as number) > 0;
+      if (!targetOk) {
+        issues.push(issue(file, index, id, 'merge-era 缺少 target.ddbcEraId'));
+      }
+      if (!intoOk) {
+        issues.push(issue(file, index, id, 'merge-era 缺少 into.ddbcEraId'));
+      }
+      if (targetOk && intoOk && (target.ddbcEraId as number) === (into.ddbcEraId as number)) {
+        issues.push(issue(file, index, id, 'merge-era target 与 into 不能相同'));
+      }
+      overrides.push(raw as unknown as MergeEraOverride);
       return;
     }
 
@@ -1317,6 +1351,48 @@ export function applyDropMonths(
   });
 
   return { rows: current, applied, warnings, issues };
+}
+
+export function remapMergeEraRows(rows: EraMonthRow[], overrides: EraOverride[]): EraMonthRow[] {
+  let current = rows;
+  for (const override of overrides) {
+    if (override.op !== 'merge-era') continue;
+    const target = override.target.ddbcEraId;
+    const into = override.into.ddbcEraId;
+    current = current.map((row) => (row.eraId === target ? { ...row, eraId: into } : row));
+  }
+  return current;
+}
+
+export function applyMergeEras(
+  rows: EraMonthRow[],
+  overrides: EraOverride[],
+  file = OVERRIDES_PATH,
+): MergeErasResult {
+  let current = rows;
+  const issues: Issue[] = [];
+  const aliases = new Map<string, string>();
+  let applied = 0;
+
+  overrides.forEach((override, index) => {
+    if (override.op !== 'merge-era') return;
+    const target = override.target.ddbcEraId;
+    const into = override.into.ddbcEraId;
+    let matched = 0;
+    current = current.map((row) => {
+      if (row.eraId !== target) return row;
+      matched += 1;
+      return { ...row, eraId: into };
+    });
+    if (matched === 0) {
+      issues.push(issue(file, index, override.id, `找不到目标 era 月行：${target}`));
+      return;
+    }
+    aliases.set(`era:ddbc-${target}`, `era:ddbc-${into}`);
+    applied += 1;
+  });
+
+  return { rows: current, applied, issues, aliases };
 }
 
 export function applyMonthOverrides(

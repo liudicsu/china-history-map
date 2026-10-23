@@ -461,13 +461,22 @@ export function checkDataSrcSourceLicenses(rootDir: string = ROOT_DIR): Issue[] 
     if (Array.isArray(node.sources)) {
       node.sources.forEach((element, index) => {
         if (!isRecord(element)) return;
-        if (!Object.prototype.hasOwnProperty.call(element, 'license')) return;
 
         const id = typeof element.id === 'string' ? element.id : '';
+        const elementPath = `${path}.sources[${index}]`;
+        if (!Object.prototype.hasOwnProperty.call(element, 'license')) {
+          issues.push({
+            level: 'error',
+            file,
+            path: elementPath,
+            message: `data-src 来源缺少 license 字段（${id || '(无 id)'}）`,
+          });
+          return;
+        }
+
         const license = typeof element.license === 'string' ? element.license : '';
         const label = id || license || '(无 id/license)';
         const sourceClass = classifyLicense({ id, license });
-        const elementPath = `${path}.sources[${index}]`;
 
         if (sourceClass === 'UNKNOWN') {
           issues.push({

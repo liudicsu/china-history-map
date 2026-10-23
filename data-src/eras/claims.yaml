@@ -446,9 +446,9 @@ eraYears:
             locator: { book: 金史, page: 卷14, textBasis: wikisource@2432741 }
             quote: 遼東賊蒲鮮萬奴僭號，改元天泰。
 
-  - target: { eraId: 'era:local-dali-baoding', yearNo: 1 }
+  - target: { eraId: 'era:local-dali-baoli', yearNo: 1 }
     claims:
-      - id: era-local-dali-baoding-1-label-huwei
+      - id: era-local-dali-baoli-1-label-huwei
         field: label
         value: 保定元年
         school: alt
@@ -461,9 +461,9 @@ eraYears:
             locator: { book: 南诏野史, page: 胡蔚本, textBasis: wikisource@2520324 }
             quote: 正明，宋神宗辛酉元豊四年卽位。明年，改元保定。
 
-  - target: { eraId: 'era:local-dali-qiming', yearNo: 1 }
+  - target: { eraId: 'era:local-dali-mingqi', yearNo: 1 }
     claims:
-      - id: era-local-dali-qiming-1-label-huwei
+      - id: era-local-dali-mingqi-1-label-huwei
         field: label
         value: 启明元年
         school: alt

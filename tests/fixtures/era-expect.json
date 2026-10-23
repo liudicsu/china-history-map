@@ -6260,7 +6260,7 @@
           "德祐元年",
           {
             "label": "至元十二年",
-            "regime": "元"
+            "regime": "大元"
           }
         ],
         "ganzhi": "乙亥"
@@ -7767,12 +7767,12 @@
         "includes": [
           {
             "label": "泰定五年",
-            "regime": "元",
+            "regime": "大元",
             "months": "正月–二月"
           },
           {
             "label": "致和元年",
-            "regime": "元",
+            "regime": "大元",
             "months": "二月–八月"
           }
         ]

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from '../lib/io';
 import type { Issue } from '../lib/issues';
+import { EXCLUDED_FILE, loadExcluded } from '../lib/regimes';
 import type { EraSpan } from '../../schema/types';
 import type { EraTables } from './eras-lib';
 import type { EraOverride } from './eras-overrides';
@@ -20,9 +21,23 @@ export interface RegimeLifespan {
   endJdn?: number;
 }
 
+export interface RegimeSelfName {
+  name: string;
+  from: number;
+  to: number;
+}
+
+export interface RegimeIdKnownEntry {
+  name: string;
+  ddbcDynastyId?: number;
+  ddbcDynastyIds?: number[];
+  lifespan?: RegimeLifespan;
+  selfName?: RegimeSelfName[];
+}
+
 export interface RegimeIdIndex {
   /** #16 regime id -> entry */
-  known: Map<string, { name: string; ddbcDynastyId?: number; lifespan?: RegimeLifespan }>;
+  known: Map<string, RegimeIdKnownEntry>;
   /** DDBC t_dynasty id -> #16 regime id */
   byDdbc: Map<number, string>;
   /** ids referenced by eras with no #16 counterpart */
@@ -102,8 +117,16 @@ export function validateRegimeIdSnapshot(
         issues.push(snapshotIssue(file, `${path}.name`, 'name 不能为空'));
       }
 
-      let ddbcDynastyId: number | undefined;
-      if (raw.ddbcDynastyId !== undefined) {
+      let ddbcDynastyIds: number[] | undefined;
+      if (raw.ddbcDynastyId !== undefined && raw.ddbcDynastyIds !== undefined) {
+        issues.push(
+          snapshotIssue(
+            file,
+            `${path}.ddbcDynastyIds`,
+            '不能同时给出 ddbcDynastyId 与 ddbcDynastyIds',
+          ),
+        );
+      } else if (raw.ddbcDynastyId !== undefined) {
         if (
           typeof raw.ddbcDynastyId !== 'number' ||
           !Number.isInteger(raw.ddbcDynastyId) ||
@@ -111,7 +134,60 @@ export function validateRegimeIdSnapshot(
         ) {
           issues.push(snapshotIssue(file, `${path}.ddbcDynastyId`, 'ddbcDynastyId 必须是正整数'));
         } else {
-          ddbcDynastyId = raw.ddbcDynastyId;
+          ddbcDynastyIds = [raw.ddbcDynastyId];
+        }
+      } else if (raw.ddbcDynastyIds !== undefined) {
+        if (
+          !Array.isArray(raw.ddbcDynastyIds) ||
+          raw.ddbcDynastyIds.length === 0 ||
+          !raw.ddbcDynastyIds.every(
+            (id) => typeof id === 'number' && Number.isInteger(id) && id > 0,
+          )
+        ) {
+          issues.push(
+            snapshotIssue(file, `${path}.ddbcDynastyIds`, 'ddbcDynastyIds 必须是非空正整数数组'),
+          );
+        } else {
+          ddbcDynastyIds = raw.ddbcDynastyIds;
+        }
+      }
+
+      let selfName: RegimeSelfName[] | undefined;
+      if (raw.selfName !== undefined) {
+        if (!Array.isArray(raw.selfName) || raw.selfName.length === 0) {
+          issues.push(snapshotIssue(file, `${path}.selfName`, 'selfName 必须是非空数组'));
+        } else {
+          const segments: RegimeSelfName[] = [];
+          raw.selfName.forEach((segment, segmentIndex) => {
+            const segmentPath = `${path}.selfName[${segmentIndex}]`;
+            if (!isRecord(segment)) {
+              issues.push(snapshotIssue(file, segmentPath, 'selfName 条目必须是对象'));
+              return;
+            }
+            const segmentName = typeof segment.name === 'string' ? segment.name : '';
+            if (segmentName.trim().length === 0) {
+              issues.push(snapshotIssue(file, `${segmentPath}.name`, 'selfName.name 不能为空'));
+            }
+            const fromOk = typeof segment.from === 'number' && Number.isInteger(segment.from);
+            const toOk = typeof segment.to === 'number' && Number.isInteger(segment.to);
+            if (!fromOk) {
+              issues.push(snapshotIssue(file, `${segmentPath}.from`, 'selfName.from 必须是整数'));
+            }
+            if (!toOk) {
+              issues.push(snapshotIssue(file, `${segmentPath}.to`, 'selfName.to 必须是整数'));
+            }
+            if (fromOk && toOk && (segment.from as number) > (segment.to as number)) {
+              issues.push(snapshotIssue(file, segmentPath, 'selfName.from 不能晚于 to'));
+            }
+            if (segmentName.trim().length > 0 && fromOk && toOk) {
+              segments.push({
+                name: segmentName,
+                from: segment.from as number,
+                to: segment.to as number,
+              });
+            }
+          });
+          if (segments.length === raw.selfName.length) selfName = segments;
         }
       }
 
@@ -201,26 +277,31 @@ export function validateRegimeIdSnapshot(
       seenIds.add(id);
 
       if (!index.known.has(id)) {
-        const entry: { name: string; ddbcDynastyId?: number; lifespan?: RegimeLifespan } = {
-          name,
-        };
-        if (ddbcDynastyId !== undefined) entry.ddbcDynastyId = ddbcDynastyId;
+        const entry: RegimeIdKnownEntry = { name };
+        if (ddbcDynastyIds !== undefined) {
+          entry.ddbcDynastyId = ddbcDynastyIds[0];
+          if (ddbcDynastyIds.length > 1) entry.ddbcDynastyIds = [...ddbcDynastyIds];
+        }
         if (lifespan !== undefined) entry.lifespan = lifespan;
+        if (selfName !== undefined) entry.selfName = selfName;
         index.known.set(id, entry);
       }
 
-      if (ddbcDynastyId !== undefined) {
-        const existing = index.byDdbc.get(ddbcDynastyId);
-        if (existing !== undefined) {
-          issues.push(
-            snapshotIssue(
-              file,
-              `${path}.ddbcDynastyId`,
-              `ddbcDynastyId 重复：${ddbcDynastyId}（${existing} 与 ${id}）`,
-            ),
-          );
-        } else {
-          index.byDdbc.set(ddbcDynastyId, id);
+      if (ddbcDynastyIds !== undefined) {
+        const field = raw.ddbcDynastyIds !== undefined ? 'ddbcDynastyIds' : 'ddbcDynastyId';
+        for (const dynastyId of ddbcDynastyIds) {
+          const existing = index.byDdbc.get(dynastyId);
+          if (existing !== undefined) {
+            issues.push(
+              snapshotIssue(
+                file,
+                `${path}.${field}`,
+                `ddbcDynastyId 重复：${dynastyId}（${existing} 与 ${id}）`,
+              ),
+            );
+          } else {
+            index.byDdbc.set(dynastyId, id);
+          }
         }
       }
     });
@@ -469,6 +550,78 @@ export function validateBuiltRegimeIds(
   for (const era of tables.eras) check('era', era.id, era.regimeId);
 
   return [...messages];
+}
+
+export function loadExcludedDdbcDynastyIds(rootDir: string = ROOT_DIR): {
+  ids: Set<number>;
+  issues: Issue[];
+} {
+  const ids = new Set<number>();
+  const path = join(rootDir, EXCLUDED_FILE);
+  const file = displayPath(path, rootDir);
+  if (!existsSync(path)) {
+    return {
+      ids,
+      issues: [snapshotIssue(file, '$', `缺少 ${EXCLUDED_FILE}`)],
+    };
+  }
+
+  const excluded = loadExcluded(rootDir);
+  for (const { value } of excluded.items) {
+    if (value.ddbcDynastyId === undefined) continue;
+    const id = Number(value.ddbcDynastyId);
+    if (Number.isInteger(id) && id > 0) ids.add(id);
+  }
+  return { ids, issues: excluded.issues };
+}
+
+export function validateExcludedDynastyIds(
+  tables: Pick<EraTables, 'regimes' | 'rulers' | 'eras'>,
+  excludedDdbcIds: Set<number>,
+): string[] {
+  const messages = new Set<string>();
+  const check = (regimeId: string): void => {
+    const match = DDBC_REGIME_ID_PATTERN.exec(regimeId);
+    if (!match) return;
+    const ddbcId = Number(match[1]);
+    if (!excludedDdbcIds.has(ddbcId)) return;
+    messages.add(
+      `构建结果仍含已并入的 DDBC 政权 regime:ddbc-${ddbcId}（见 data-src/regimes/excluded.yaml）`,
+    );
+  };
+
+  for (const regime of tables.regimes) check(regime.id);
+  for (const ruler of tables.rulers) {
+    check(ruler.id);
+    check(ruler.regimeId);
+  }
+  for (const era of tables.eras) {
+    check(era.id);
+    check(era.regimeId);
+  }
+
+  return [...messages];
+}
+
+export function applyRegimeSnapshotMeta(tables: EraTables, index: RegimeIdIndex): void {
+  for (const [id, known] of index.known) {
+    if (known.selfName === undefined && known.ddbcDynastyIds === undefined) continue;
+    const regime = tables.regimes.find((item) => item.id === id);
+    if (!regime) continue;
+    regime.name = known.name;
+    if (known.selfName !== undefined) regime.selfName = known.selfName;
+    if (known.ddbcDynastyIds !== undefined) {
+      const primary = known.ddbcDynastyIds[0]!;
+      const present = tables.presentDdbcDynastyIds?.get(id);
+      if (present !== undefined && !present.includes(primary)) {
+        const message = `政权 ${id} 的主 DDBC 政权 ${primary} 在构建结果中无月行（当前名称 ${regime.nameTrad}）`;
+        const errors = (tables.errors ??= []);
+        if (!errors.includes(message)) errors.push(message);
+      }
+      regime.ddbcDynastyIds = known.ddbcDynastyIds;
+      if (known.ddbcDynastyId !== undefined) regime.ddbcDynastyId = known.ddbcDynastyId;
+    }
+  }
 }
 
 export function validateEraLifespans(

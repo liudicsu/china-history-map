@@ -12,20 +12,25 @@ import {
   type EraOverride,
   applyDropMonths,
   applyEraOverrides,
+  applyMergeEras,
   applyMonthOverrides,
   buildAddEraMonthRows,
   eraNameOverrides,
   loadEraOverrides,
+  remapMergeEraRows,
   validateEraNameOverrides,
   OVERRIDES_PATH,
 } from './eras-overrides';
 import { applyEraClaims, loadEraClaims } from './eras-claims';
 import {
+  applyRegimeSnapshotMeta,
   ddbcDynastyOf,
+  loadExcludedDdbcDynastyIds,
   loadRegimeIdIndex,
   regimeIdForDynasty,
   validateBuiltRegimeIds,
   validateEraLifespans,
+  validateExcludedDynastyIds,
 } from './eras-regime-ids';
 import { checkMonthContinuity } from './eras-continuity';
 import { loadContinuityAllow, matchContinuityAllowlist } from './eras-continuity-allow';
@@ -208,6 +213,13 @@ export function toMonthRows(rows: EraMonthRow[]): MonthRow[] {
     }));
 }
 
+export function filterUnimportedEras(
+  rows: EraMonthRow[],
+  unimportedEras: ReadonlySet<number>,
+): EraMonthRow[] {
+  return rows.filter((row) => !unimportedEras.has(row.eraId));
+}
+
 export function runErasBuild(options: ErasBuildOptions = {}): void {
   const rootDir = options.rootDir ?? ROOT_DIR;
   const sqlitePath = join(rootDir, 'data-raw', 'ddbc', 'time.sqlite');
@@ -361,6 +373,16 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     }
     throw new Error('纪年覆写应用失败');
   }
+  const mergedEras = applyMergeEras(
+    filterUnimportedEras(monthOverrides.rows, unimportedEras),
+    overrides,
+  );
+  if (mergedEras.issues.length > 0) {
+    for (const issue of mergedEras.issues) {
+      console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('纪年覆写应用失败');
+  }
   const localMonthsResult = buildAddEraMonthRows(overrides, OVERRIDES_PATH, (id) =>
     ddbcDynastyOf(id, regimeIndex),
   );
@@ -372,12 +394,26 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   }
   const localMonthsRows = localMonthsResult.rows;
 
-  const ddbcRows = monthOverrides.rows.filter((row) => !unimportedEras.has(row.eraId));
-  const finalAllRows = [...monthOverrides.rows, ...localMonthsRows];
+  const ddbcRows = mergedEras.rows;
+  // months.json keeps rows of unimported eras; only the table build is filtered. Merged source
+  // eras are still remapped to their canonical id here.
+  const finalAllRows = [...remapMergeEraRows(monthOverrides.rows, overrides), ...localMonthsRows];
 
   const tables = buildEraTables(ddbcRows, {
     regimeIdForDynasty: (n) => regimeIdForDynasty(n, regimeIndex),
+    regimeMeta: (id) => {
+      const known = regimeIndex.known.get(id);
+      return {
+        ...(known?.selfName ? { selfName: known.selfName } : {}),
+        ...(known?.ddbcDynastyIds ? { ddbcDynastyIds: known.ddbcDynastyIds } : {}),
+      };
+    },
   });
+  applyRegimeSnapshotMeta(tables, regimeIndex);
+  if (tables.errors !== undefined && tables.errors.length > 0) {
+    for (const message of tables.errors) console.error(`ERROR ${message}`);
+    throw new Error('纪年政权主 DDBC 政权无月行');
+  }
   const applied = applyEraOverrides(tables, overrides, OVERRIDES_PATH, finalAllRows);
   if (applied.issues.length > 0) {
     for (const issue of applied.issues) {
@@ -404,6 +440,26 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   if (lifespanErrors.length > 0) {
     for (const message of lifespanErrors) console.error(message);
     throw new Error('纪年超出政权存续期');
+  }
+
+  const excludedResult = loadExcludedDdbcDynastyIds(rootDir);
+  for (const issue of excludedResult.issues) {
+    console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+  }
+  if (excludedResult.issues.some((issue) => issue.level === 'error')) {
+    throw new Error('政权排除清单无效');
+  }
+  const excludedErrors = validateExcludedDynastyIds(tables, excludedResult.ids);
+  if (excludedErrors.length > 0) {
+    for (const message of excludedErrors) console.error(message);
+    throw new Error('纪年仍引用已并入的 DDBC 政权');
+  }
+
+  for (const [from, to] of mergedEras.aliases) {
+    if (tables.eras.some((era) => era.id === from)) {
+      console.error(`merge-era 目标 era 仍存在：${from}（应并入 ${to}）`);
+      throw new Error('纪年 merge-era 未生效');
+    }
   }
 
   tables.warnings.push(...dropped.warnings);
@@ -453,6 +509,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     eraNames: tables.eraNames,
     eraYears: tables.eraYears,
     eraYearClaims: appliedClaims.eraYearClaims,
+    eraAliases: Object.fromEntries(mergedEras.aliases),
   };
 
   writeFileSync(join(erasDir, 'eras.json'), JSON.stringify(erasJson));
@@ -461,7 +518,13 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
 
   const usedSourceIds = new Set(applied.sourceIds);
   for (const id of appliedClaims.sourceIds) usedSourceIds.add(id);
-  const directOps = new Set(['patch-month', 'renumber-year', 'add-months', 'name-era']);
+  const directOps = new Set([
+    'patch-month',
+    'renumber-year',
+    'add-months',
+    'name-era',
+    'merge-era',
+  ]);
   for (const override of overrides) {
     if (override.op === 'drop-months') {
       if (dropped.applied === 0) continue;
@@ -496,7 +559,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
 
   for (const warning of tables.warnings) console.warn(`WARN ${warning}`);
   console.log(
-    `eras: ${tables.eras.length}, eraYears: ${tables.eraYears.length}, months: ${months.length}, droppedProlepsis: ${tables.droppedProlepsis}, anchorGanzhiMismatch: ${tables.anchorGanzhiMismatch}, overrides: ${dropped.applied + monthOverrides.applied + applied.applied + appliedNameEras}, claims: ${appliedClaims.eraYearClaims.length}, startFromMismatch: ${continuity.startFrom.length} (unchecked ${continuity.startFromUnchecked}), monthGaps: ${continuity.gaps.length}, monthOverlaps: ${continuity.overlaps.length}, allowed: ${continuityMatch.allowed}, knownNotImported: ${notImportedMatch.known}`,
+    `eras: ${tables.eras.length}, eraYears: ${tables.eraYears.length}, months: ${months.length}, droppedProlepsis: ${tables.droppedProlepsis}, anchorGanzhiMismatch: ${tables.anchorGanzhiMismatch}, overrides: ${dropped.applied + monthOverrides.applied + mergedEras.applied + applied.applied + appliedNameEras}, claims: ${appliedClaims.eraYearClaims.length}, startFromMismatch: ${continuity.startFrom.length} (unchecked ${continuity.startFromUnchecked}), monthGaps: ${continuity.gaps.length}, monthOverlaps: ${continuity.overlaps.length}, allowed: ${continuityMatch.allowed}, knownNotImported: ${notImportedMatch.known}`,
   );
   console.log(`wrote ${erasDir}`);
 }

@@ -105,7 +105,9 @@ function checkYearCase(id: string): void {
 
 describe('built eras package', () => {
   it('@m1 imports all 923 DDBC eras, as public/data/eras/LICENSE.md states', () => {
-    expect(data.eras.filter((era) => era.id.startsWith('era:ddbc-'))).toHaveLength(923);
+    const ddbcEras = data.eras.filter((era) => era.id.startsWith('era:ddbc-')).length;
+    const mergedAliases = Object.keys(data.eraAliases ?? {}).length;
+    expect(ddbcEras + mergedAliases).toBe(923);
     expect(readFileSync(resolve(repo, 'public/data/eras/LICENSE.md'), 'utf8')).toContain(
       '全部 923 个年号',
     );
