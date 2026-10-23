@@ -17,6 +17,7 @@ import {
   eraNameOverrides,
   loadEraOverrides,
   validateEraNameOverrides,
+  OVERRIDES_PATH,
 } from './eras-overrides';
 import { applyEraClaims, loadEraClaims } from './eras-claims';
 import { checkMonthContinuity } from './eras-continuity';
@@ -357,7 +358,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   const finalAllRows = [...monthOverrides.rows, ...localMonthsRows];
 
   const tables = buildEraTables(ddbcRows);
-  const applied = applyEraOverrides(tables, overrides);
+  const applied = applyEraOverrides(tables, overrides, OVERRIDES_PATH, finalAllRows);
   if (applied.issues.length > 0) {
     for (const issue of applied.issues) {
       console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
