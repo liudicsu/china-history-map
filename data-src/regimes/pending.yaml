@@ -8,15 +8,3 @@
 #   reason: 夹具暂缓理由
 #   plannedPr: PR9
 # 本表必须在 accept:m1 / 任何 Pages 构建前清空（release 与 preview 构建遇到非空 pending.yaml 会报错）。
-- regimeId: regime:karakhanid
-  reason: 喀喇汗属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:guge
-  reason: 古格属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:goryeo
-  reason: 高丽属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:japan
-  reason: 日本属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9

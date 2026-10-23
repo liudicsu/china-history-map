@@ -3242,3 +3242,132 @@
       textBasis: wikisource@2285124
       pageVerified: false
       quote: "丁巳，湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平，得戶二萬七千，悉遣歸業。"
+
+# —— 批次 2（PR9）：周边政权（高丽、日本、喀喇汗） ——
+- id: regime:goryeo
+  type: regime
+  name: 高丽
+  confidence: medium
+  aiGenerated: true
+  start: 918
+  end: 1392
+  beginEvent: "戊寅年（918）夏六月丙辰，王建即位于布政殿，国号高丽，改元天授；王居开州蜀莫郡，曰开成府（宋史·高丽传）"
+  endEvent: "洪武二十五年（1392），李成桂废王瑶自立，请更国号，明太祖命仍古号曰朝鲜；王氏传国至是绝"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: overseas }
+  colorKey: goryeo
+  sources:
+    - id: goryeosa
+      license: PD
+      kind: primary
+      locator: 高丽史·卷一
+      textBasis: wikisource@2335486
+      pageVerified: false
+      quote: "卽位于布政殿，國號高麗，改元天授。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷487
+      textBasis: wikisource@2292384
+      pageVerified: false
+      quote: "王居開州蜀莫郡，曰開成府。"
+    - id: mingshi
+      license: PD
+      kind: primary
+      locator: 明史·卷320
+      textBasis: wikisource@2594950
+      pageVerified: false
+      quote: "王氏自五代傳國數百年，至是絕。"
+    - id: mingshi
+      license: PD
+      kind: primary
+      locator: 明史·卷320
+      textBasis: wikisource@2594950
+      pageVerified: false
+      quote: "帝命仍古號曰朝鮮。"
+
+- id: regime:japan
+  type: regime
+  name: 日本
+  confidence: low
+  aiGenerated: true
+  start: 670
+  end: 1279
+  approxStart: true
+  approxEnd: true
+  altNames:
+    - { name: 倭, kind: alias }
+  beginEvent: "咸亨元年（670），倭遣使贺平高丽；其后稍习夏音，恶倭名，更号日本（新唐书叙于咸亨元年条下，改号确年未详）；都城冻结原典无明文（宋史·日本传仅记畿内山城等五州），见 OPEN_ISSUES"
+  endEvent: "本表下限：MVP 范围止于 1279 年，此后日本存续不在本表范围（非政权终结）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: overseas }
+  colorKey: japan
+  sources:
+    - id: xin-tangshu
+      license: PD
+      kind: primary
+      locator: 新唐书·卷220
+      textBasis: wikisource@2638640
+      pageVerified: false
+      quote: "咸亨元年，遣使賀平高麗。"
+    - id: xin-tangshu
+      license: PD
+      kind: primary
+      locator: 新唐书·卷220
+      textBasis: wikisource@2638640
+      pageVerified: false
+      quote: "後稍習夏音，惡倭名，更號日本。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷491
+      textBasis: wikisource@2638641
+      pageVerified: false
+      quote: "畿內有山城、大和、河內、和泉、攝津凡五州，共統五十三郡。"
+
+- id: regime:karakhanid
+  type: regime
+  name: 喀喇汗
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 1124
+  approxStart: true
+  approxEnd: true
+  altNames:
+    - { name: 黑韩, kind: foreign }
+    - { name: 黑汗, kind: foreign }
+  beginEvent: "回鹘西奔后族种散处，“新复州有黑韩王”（宋史·于阗传；“黑韩盖可汗之讹”）；907 年前已立国（本表自 MVP 起点 907 起，始年冻结原典无载）；大中祥符二年（1009）其国黑韩王遣使来贡。黑韩王与喀喇汗的比定及都城均待考，见 OPEN_ISSUES"
+  endEvent: "冻结原典所见最后记载：耶律大石西征至寻思干，“回回国王来降”（辽史·天祚纪附，叙于甲辰〔1124〕大石即位前）；此后作为西辽属部及其实际亡年，冻结原典无载，见 OPEN_ISSUES"
+  capitals: []
+  labels: { polity: khanate, economy: oasis, region: xiyu }
+  colorKey: karakhanid
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: "羅撒溫言其王乞賜此號也，于闐謂金翅烏為「𥒖鱗」，「黑韓」蓋可汗之訛也。"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷30
+      textBasis: wikisource@8737798
+      pageVerified: false
+      quote: "駐軍尋思干凡九十日，回回國王來降，貢方物。"
