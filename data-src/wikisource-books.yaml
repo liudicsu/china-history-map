@@ -67,6 +67,21 @@
     - name: 卷004
       wikisourceTitle: 宋史/卷004
       revid: 2448003
+    - name: 卷023
+      wikisourceTitle: 宋史/卷023
+      revid: 2630041
+    - name: 卷024
+      wikisourceTitle: 宋史/卷024
+      revid: 7908325
+    - name: 卷038
+      wikisourceTitle: 宋史/卷038
+      revid: 2285218
+    - name: 卷047
+      wikisourceTitle: 宋史/卷047
+      revid: 2642866
+    - name: 卷475
+      wikisourceTitle: 宋史/卷475
+      revid: 2004646
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -126,6 +141,12 @@
     - name: 卷17
       wikisourceTitle: 金史/卷17
       revid: 2432675
+    - name: 卷2
+      wikisourceTitle: 金史/卷2
+      revid: 7906448
+    - name: 卷18
+      wikisourceTitle: 金史/卷18
+      revid: 2432702
 
 - title: 新五代史
   wikisourceTitle: 新五代史

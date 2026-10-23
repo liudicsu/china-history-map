@@ -1325,3 +1325,314 @@
       kind: secondary-compilation
       locator: 勵耘書屋本（Commons SSID-12410173）第136頁（宋宣和五年/遼保大三年：正月乙卯朔、五月癸丑朔）
       version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a
+
+# —— 批次 2（PR9）：宋、金、西辽及宋金间短命政权 ——
+- id: regime:northern-song
+  type: regime
+  name: 北宋
+  confidence: medium
+  aiGenerated: true
+  start: 960
+  end: 1127
+  altNames:
+    - { name: 宋, kind: formal }
+  beginEvent: '建隆元年（960）正月，赵匡胤受周禅即皇帝位，改元，定有天下之号曰宋'
+  endEvent: '靖康二年（1127）四月庚申朔，金人以钦宗及皇后、皇太子北归（三月丁酉金立张邦昌）'
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  legitimacyTags: [zhengtong-tongjian]
+  colorKey: northern-song
+  ddbcDynastyId: '85'
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷001
+      textBasis: wikisource@2570510
+      pageVerified: false
+      quote: '改元，定有天下之號曰宋。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷023
+      textBasis: wikisource@2630041
+      pageVerified: false
+      quote: '金人以帝及皇后、皇太子北歸。'
+
+- id: regime:southern-song
+  type: regime
+  name: 南宋
+  confidence: medium
+  aiGenerated: true
+  start: 1127
+  end: 1279
+  altNames:
+    - { name: 宋, kind: formal }
+  beginEvent: '建炎元年（1127）五月庚寅朔，康王赵构即皇帝位于应天府，改元建炎'
+  endEvent: '祥兴二年（1279）崖山之战，陆秀夫负帝昺投海，宋亡'
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: jiangnan }
+  legitimacyTags: [zhengtong-tongjian]
+  colorKey: southern-song
+  ddbcDynastyId: '86'
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷024
+      textBasis: wikisource@7908325
+      pageVerified: false
+      quote: '五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷047
+      textBasis: wikisource@2642866
+      pageVerified: false
+      quote: '乃負昺投海中'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷047
+      textBasis: wikisource@2642866
+      pageVerified: false
+      quote: '宋遂亡。'
+
+- id: regime:jin
+  type: regime
+  name: 金
+  confidence: medium
+  aiGenerated: true
+  start: 1115
+  end: 1234
+  altNames:
+    - { name: 大金, kind: formal }
+  beginEvent: '收国元年（1115）正月壬申朔，完颜阿骨打即皇帝位，国号大金，改元收国'
+  endEvent: '天兴三年（1234）正月，蔡州城破，哀宗自缢，末帝承麟为乱兵所害，金亡'
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: dongbei }
+  colorKey: jin
+  ddbcDynastyId: '88'
+  sources:
+    - id: jinshi-1975
+      license: PD
+      kind: primary
+      locator: 金史·卷2
+      textBasis: wikisource@7906448
+      pageVerified: false
+      quote: '于是國號大金，改元收國。'
+    - id: jinshi-1975
+      license: PD
+      kind: primary
+      locator: 金史·卷18
+      textBasis: wikisource@2432702
+      pageVerified: false
+      quote: '帝自縊于幽蘭軒。'
+    - id: jinshi-1975
+      license: PD
+      kind: primary
+      locator: 金史·卷18
+      textBasis: wikisource@2432702
+      pageVerified: false
+      quote: '末帝為亂兵所害，金亡。'
+
+- id: regime:western-liao
+  type: regime
+  name: 西辽
+  confidence: low
+  aiGenerated: true
+  start: 1124
+  end: 1218
+  altNames:
+    - { name: 哈剌契丹, kind: foreign }
+  beginEvent: '保大四年（1124）耶律大石杀萧乙薛、坡里括，自立为王，率众西走（《辽史》作甲辰岁二月即帝位；称帝年 1124/1132 多说，claims）'
+  endEvent: '天禧末，乃蛮王屈出律擒直鲁古而据其位，直鲁古死，辽绝（DATA §4.1 取 1218，原典无年份，见 OPEN_ISSUES）'
+  capitals: []
+  labels: { polity: dynasty, economy: pastoral, region: xiyu }
+  colorKey: western-liao
+  ddbcDynastyId: '15'
+  sources:
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷30
+      textBasis: wikisource@8737798
+      pageVerified: false
+      quote: '遂殺蕭乙薛、坡里括，自立為王，率鐵騎二百宵遁。'
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷30
+      textBasis: wikisource@8737798
+      pageVerified: false
+      quote: '以甲辰歲二月五日即位，年三十八，號葛兒罕。'
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷30
+      textBasis: wikisource@8737798
+      pageVerified: false
+      quote: '直魯古死，遼絕。'
+  claims:
+    - id: western-liao-start-1132
+      field: start
+      value: 1132
+      school: alt
+      method: derived
+      note: 'DDBC 与通行说以延庆元年为 1132（DATA §5.1 列为存疑）；《辽史》卷三十作甲辰岁（1124）即位，两说并存，见 OPEN_ISSUES'
+      sources:
+        - id: liaoshi-1974
+          license: PD
+          kind: primary
+          locator: 辽史·卷30
+          textBasis: wikisource@8737798
+          pageVerified: false
+          quote: '復上漢尊號曰天祐皇帝，改元延慶。'
+
+- id: regime:liu-qi
+  type: regime
+  name: 齐（刘豫）
+  confidence: medium
+  aiGenerated: true
+  start: 1130
+  end: 1137
+  altNames:
+    - { name: 大齐, kind: formal }
+    - { name: 伪齐, kind: colloquial }
+  beginEvent: '建炎四年（1130）九月戊申，刘豫受金册即伪位于大名，国号大齐，奉金正朔；十一月改明年元阜昌'
+  endEvent: '绍兴七年（1137）十一月丙午，金废刘豫为蜀王'
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: zhongyuan }
+  nominalAllegiance:
+    - { regimeId: regime:jin, from: 1130, to: 1137, kind: vassal }
+  colorKey: liu-qi
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷475
+      textBasis: wikisource@2004646
+      pageVerified: false
+      quote: '九月戊申，豫即偽位，赦境內，奉金正朔，稱天會八年。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷475
+      textBasis: wikisource@2004646
+      pageVerified: false
+      quote: '十一月，改明年元阜昌。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷475
+      textBasis: wikisource@2004646
+      pageVerified: false
+      quote: '十一月丙午，廢豫爲蜀王。'
+
+- id: regime:zhang-chu
+  type: regime
+  name: 楚（张邦昌）
+  confidence: medium
+  aiGenerated: true
+  start: 1127
+  end: 1127
+  startJdn: 2132804
+  endJdn: 2132835
+  subYear: true
+  altNames:
+    - { name: 大楚, kind: formal }
+    - { name: 伪楚, kind: colloquial }
+  beginEvent: '靖康二年三月丁酉（儒略 1127-04-20），金人立张邦昌为帝，国号大楚'
+  endEvent: '同年四月戊辰（儒略 1127-05-21）是夕，邦昌上元祐皇后尊号、请垂帘听政，退处资善堂（《宋史》卷二四；李纲疏称“异姓建邦四十余日”，见 claims）'
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: zhongyuan }
+  nominalAllegiance:
+    - { regimeId: regime:jin, from: 1127, to: 1127, kind: vassal }
+  colorKey: zhang-chu
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷023
+      textBasis: wikisource@2630041
+      pageVerified: false
+      quote: '丁酉，金人立張邦昌為楚帝。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷475
+      textBasis: wikisource@2004646
+      pageVerified: false
+      quote: '邦昌北向拜舞受冊，即偽位，僭號大楚，擬都金陵。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷024
+      textBasis: wikisource@7908325
+      pageVerified: false
+      quote: '皇后垂簾聽政。'
+    - id: chen-yuan-shuorunbiao
+      license: PD
+      kind: secondary-compilation
+      locator: 勵耘書屋本（Commons SSID-12410173）第136頁（宋靖康二年：三月辛卯朔、四月庚申朔）
+      version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a
+  claims:
+    - id: zhang-chu-duration
+      field: end
+      value: 1127
+      school: alt
+      method: recorded
+      note: '李纲上书称“异姓建邦四十余日”，较三月丁酉至四月戊辰（32 日）为长，或计至五月康王即位；本表 endJdn 取垂帘日'
+      sources:
+        - id: songshi
+          license: PD
+          kind: primary
+          locator: 宋史·卷475
+          textBasis: wikisource@2004646
+          pageVerified: false
+          quote: '異姓建邦四十餘日'
+
+- id: regime:wu-xi-shu
+  type: regime
+  name: 蜀（吴曦）
+  confidence: medium
+  aiGenerated: true
+  start: 1207
+  end: 1207
+  startJdn: 2161961
+  endJdn: 2162002
+  subYear: true
+  beginEvent: '开禧三年正月甲午（儒略 1207-02-16），吴曦僭蜀王位于兴州，称是月为元年'
+  endEvent: '同年二月乙亥（儒略 1207-03-29），安丙、李好义、杨巨源等共诛吴曦，四川平（约 41 日）'
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: sichuan }
+  nominalAllegiance:
+    - { regimeId: regime:jin, from: 1207, to: 1207, kind: vassal }
+  colorKey: wu-xi-shu
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷038
+      textBasis: wikisource@2285218
+      pageVerified: false
+      quote: '甲午，吳曦僭位於興州。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷475
+      textBasis: wikisource@2004646
+      pageVerified: false
+      quote: '曦乘黃屋左纛，僭王位於興州，即治所爲行宮，稱是月爲元年。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷038
+      textBasis: wikisource@2285218
+      pageVerified: false
+      quote: '楊巨源等共誅吳曦，傳首詣行在'
+    - id: chen-yuan-shuorunbiao
+      license: PD
+      kind: secondary-compilation
+      locator: 勵耘書屋本（Commons SSID-12410173）第144頁（宋開禧三年：正月丁丑朔、二月丁未朔）
+      version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a
