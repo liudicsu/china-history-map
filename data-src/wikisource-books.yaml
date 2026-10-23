@@ -58,6 +58,15 @@
     - name: 卷018
       wikisourceTitle: 宋史/卷018
       revid: 7908324
+    - name: 卷483
+      wikisourceTitle: 宋史/卷483
+      revid: 1476968
+    - name: 卷490
+      wikisourceTitle: 宋史/卷490
+      revid: 2292282
+    - name: 卷004
+      wikisourceTitle: 宋史/卷004
+      revid: 2448003
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -74,6 +83,18 @@
     - name: 卷30
       wikisourceTitle: 遼史/卷30
       revid: 8737798
+    - name: 卷3
+      wikisourceTitle: 遼史/卷3
+      revid: 2325080
+    - name: 卷29
+      wikisourceTitle: 遼史/卷29
+      revid: 7906191
+    - name: 卷38
+      wikisourceTitle: 遼史/卷38
+      revid: 1769115
+    - name: 卷114
+      wikisourceTitle: 遼史/卷114
+      revid: 2259435
 
 - title: 金史
   wikisourceTitle: 金史
@@ -175,6 +196,21 @@
     - name: 卷70
       wikisourceTitle: 新五代史/卷70
       revid: 1674699
+    - name: 卷04
+      wikisourceTitle: 新五代史/卷04
+      revid: 1744306
+    - name: 卷39
+      wikisourceTitle: 新五代史/卷39
+      revid: 1721611
+    - name: 卷40
+      wikisourceTitle: 新五代史/卷40
+      revid: 1721657
+    - name: 卷41
+      wikisourceTitle: 新五代史/卷41
+      revid: 1721673
+    - name: 卷74
+      wikisourceTitle: 新五代史/卷74
+      revid: 2543105
 
 - title: 左传
   wikisourceTitle: 春秋左氏傳
@@ -325,6 +361,9 @@
     - name: 卷285
       wikisourceTitle: 資治通鑑/卷285
       revid: 2554328
+    - name: 卷288
+      wikisourceTitle: 資治通鑑/卷288
+      revid: 1769130
 
 - title: 后汉书
   wikisourceTitle: 後漢書

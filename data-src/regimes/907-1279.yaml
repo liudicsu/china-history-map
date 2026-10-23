@@ -680,3 +680,648 @@
       textBasis: wikisource@1674696
       pageVerified: false
       quote: "延政乃以建州建國稱殷，改元天德。"
+
+# —— 五代时期割据政权与藩镇（批次 1） ——
+- id: regime:jin-hedong
+  type: regime
+  name: 晋
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 923
+  altNames:
+    - { name: 河东, kind: alias }
+  beginEvent: "天祐四年（907）梁灭唐，晋王李克用不奉梁正朔，复称天祐四年（晋王封于唐乾宁二年，本表自 907 起录）"
+  endEvent: "天祐二十年（923）四月己巳，晋王李存勖即皇帝位，国号唐（转为后唐）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: zhongyuan }
+  colorKey: jin-hedong
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷04
+      textBasis: wikisource@1744306
+      pageVerified: false
+      quote: "是歲，梁滅唐，克用復稱天祐四年。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷05
+      textBasis: wikisource@1744349
+      pageVerified: false
+      quote: "夏四月己巳，皇帝即位，大赦，改元，國號唐。"
+
+- id: regime:qi-fengxiang
+  type: regime
+  name: 岐
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 924
+  altNames:
+    - { name: 凤翔, kind: alias }
+  beginEvent: "开平元年（907）梁太祖即位，李茂贞不称帝，但称岐王，开府置官属（岐王封于唐末，本表自 907 起录）"
+  endEvent: "同光二年（924）李茂贞卒（此前已上表称臣于后唐，改封秦王）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: zhongyuan }
+  colorKey: qi-fengxiang
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷40
+      textBasis: wikisource@1721657
+      pageVerified: false
+      quote: "及梁太祖即位，諸侯之彊者皆相次稱帝，獨茂貞不能，但稱岐王，開府置官屬"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷40
+      textBasis: wikisource@1721657
+      pageVerified: false
+      quote: "同光二年，以疾卒，年六十九，謚曰忠敬。"
+
+- id: regime:jie-yan
+  type: regime
+  name: 桀燕
+  confidence: medium
+  aiGenerated: true
+  start: 911
+  end: 913
+  altNames:
+    - { name: 燕, kind: alias }
+  beginEvent: "乾化元年（911）八月，刘守光自号大燕皇帝，改元应天"
+  endEvent: "天祐十年（913）十月，晋军攻破幽州（守光次年被杀）"
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  colorKey: jie-yan
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷39
+      textBasis: wikisource@1721611
+      pageVerified: false
+      quote: "守光遂以梁乾化元年八月，自號大燕皇帝，改元曰應天"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷05
+      textBasis: wikisource@1744349
+      pageVerified: false
+      quote: "十年十月，劉守光請降，王如幽州，守光背約不降，攻破之。"
+
+- id: regime:chengde
+  type: regime
+  name: 成德
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 921
+  altNames:
+    - { name: 赵, kind: alias }
+  beginEvent: "开平元年（907）梁太祖即位，封成德军节度使王镕赵王（王氏世镇成德，本表自 907 起录）"
+  endEvent: "天祐十八年（921），张文礼弑王镕，灭王氏"
+  capitals: []
+  labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
+  colorKey: chengde
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷39
+      textBasis: wikisource@1721611
+      pageVerified: false
+      quote: "太祖即位，封鎔趙王。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷05
+      textBasis: wikisource@1744349
+      pageVerified: false
+      quote: "趙將張文禮弒其君鎔，文禮來請命。"
+
+- id: regime:yiwu
+  type: regime
+  name: 义武
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 921
+  altNames:
+    - { name: 北平, kind: alias }
+  beginEvent: "王处直据定州为义武军留后（光化三年），本表自 907 起录"
+  endEvent: "天祐十八年（921），王处直叛附契丹，其子王都幽处直，以定州附晋"
+  capitals: []
+  labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
+  colorKey: yiwu
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷39
+      textBasis: wikisource@1721611
+      pageVerified: false
+      quote: "兵返入城逐郜，郜出奔晉，亂兵推處直為留後。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷05
+      textBasis: wikisource@1744349
+      pageVerified: false
+      quote: "王處直叛附于契丹，其子都幽處直以來附。"
+
+- id: regime:qinghai
+  type: regime
+  name: 清海军
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 917
+  beginEvent: "刘隐为清海军留后、节度使（唐末），本表自 907 起录"
+  endEvent: "贞明三年（917），刘龑即皇帝位，国号大越（转为南汉）"
+  capitals: []
+  labels: { polity: fanzhen, economy: agrarian, region: lingnan }
+  colorKey: qinghai
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: "彥若卒，軍中推隱為留後。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: "乾化元年，進封隱南海王。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。"
+
+- id: regime:qianzhou
+  type: regime
+  name: 虔州
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 918
+  beginEvent: "卢光稠据虔、韶二州（唐末），梁初请命于京师；本表自 907 起录"
+  endEvent: "天祐十五年（918），吴将刘信攻破虔州，执谭全播以归，虔州入吴"
+  capitals: []
+  labels: { polity: warlord, economy: agrarian, region: jiangnan }
+  colorKey: qianzhou
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷41
+      textBasis: wikisource@1721673
+      pageVerified: false
+      quote: "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷61
+      textBasis: wikisource@1674687
+      pageVerified: false
+      quote: "劉信克虔州，執譚全播以歸。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷41
+      textBasis: wikisource@1721673
+      pageVerified: false
+      quote: "當盧氏時，劉龑已取韶州，及全播被執，虔州遂入于吳。"
+
+- id: regime:shuofang
+  type: regime
+  name: 朔方
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 929
+  altNames:
+    - { name: 灵武, kind: alias }
+  beginEvent: "韩逊唐末据灵、盐，唐即以为节度使（本表自 907 起录；开平三年始见于史）"
+  endEvent: "天成四年（929）韩洙卒后，其将李宾作乱，韩澄请帅于朝，明宗以康福代之，自此命吏相代（年份依上下文推定）"
+  capitals: []
+  labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
+  colorKey: shuofang
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷40
+      textBasis: wikisource@1721657
+      pageVerified: false
+      quote: "梁開平三年，封朔方節度使韓遜為潁川王，始見於史。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷40
+      textBasis: wikisource@1721657
+      pageVerified: false
+      quote: "天成四年，洙卒，即以洙子澄為朔方軍留後。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷40
+      textBasis: wikisource@1721657
+      pageVerified: false
+      quote: "其將李賓作亂，澄乃上章請帥於朝，明宗以康福為朔方河西節度使以代澄，由是命吏而相代矣。"
+
+# —— 西北、东南藩镇（批次 1） ——
+- id: regime:dingnan
+  type: regime
+  name: 定难军
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 1038
+  altNames:
+    - { name: 夏州, kind: alias }
+  beginEvent: "拓跋（李）氏世袭定难军节度使（唐末起），本表自 907 起录"
+  endEvent: "宝元元年（1038），李元昊筑坛受册，即皇帝位，国称大夏（转为西夏，PR9）"
+  capitals: []
+  labels: { polity: fanzhen, economy: pastoral, region: zhongyuan }
+  colorKey: dingnan
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷485
+      textBasis: wikisource@2325722
+      pageVerified: false
+      quote: "思恭卒，弟思諫代為定難軍節度使。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷485
+      textBasis: wikisource@2325722
+      pageVerified: false
+      quote: "塞門砦、赤城路三道並入，遂築壇受冊，即皇帝位，時年三十。"
+
+- id: regime:guiyi-zhang
+  type: regime
+  name: 归义军（张氏）
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 909
+  beginEvent: "张氏世袭归义军节度（张义潮唐大中归唐起），本表自 907 起录"
+  endEvent: "开平中张奉（张承奉）自号金山白衣天子（909 秋建西汉金山国，年份依 DATA §4.1 敦煌文书研究口径，原典待核）"
+  capitals: []
+  labels: { polity: fanzhen, economy: oasis, region: xiyu }
+  colorKey: guiyi
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: "以州歸順，詔建沙州為歸義軍，以義潮為節度使，領河沙甘肅伊西等州觀察、營田處置使。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷74
+      textBasis: wikisource@2543105
+      pageVerified: false
+      quote: "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。"
+
+- id: regime:jinshan
+  type: regime
+  name: 西汉金山国
+  confidence: low
+  aiGenerated: true
+  start: 909
+  end: 914
+  altNames:
+    - { name: 西汉敦煌国, kind: formal }
+  beginEvent: "梁开平中，沙州张奉（张承奉）自号金山白衣天子（909 秋，依 DATA §4.1 敦煌文书研究口径）"
+  endEvent: "914 年曹议金代张氏为帅，复归义军号（依 DATA §4.1；正史只言“至朱梁时，张氏之后绝”）"
+  capitals: []
+  labels: { polity: kingdom, economy: oasis, region: xiyu }
+  colorKey: jinshan
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷74
+      textBasis: wikisource@2543105
+      pageVerified: false
+      quote: "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: "至朱梁時，張氏之後絕，州人推長史曹義金為帥。"
+
+- id: regime:guiyi
+  type: regime
+  name: 归义军（曹氏）
+  confidence: low
+  aiGenerated: true
+  start: 914
+  end: 1036
+  beginEvent: "曹议金（义金）代张氏为沙州帅（914，依 DATA §4.1），后唐庄宗拜归义军节度使"
+  endEvent: "1036 年前后沙州入西夏（依 DATA §4.1，原典待核，见 OPEN_ISSUES）"
+  capitals: []
+  labels: { polity: fanzhen, economy: oasis, region: xiyu }
+  colorKey: guiyi
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: "至朱梁時，張氏之後絕，州人推長史曹義金為帥。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷74
+      textBasis: wikisource@2543105
+      pageVerified: false
+      quote: "至唐莊宗時，回鶻來朝，沙州留後曹義金亦遣使附回鶻以來，莊宗拜義金為歸義軍節度使、瓜沙等州觀察處置等使。"
+
+- id: regime:qingyuan
+  type: regime
+  name: 清源军
+  confidence: medium
+  aiGenerated: true
+  start: 949
+  end: 978
+  altNames:
+    - { name: 平海军, kind: formal, from: 964, to: 978 }
+  beginEvent: "乾祐二年（949）十二月，南唐置清源军于泉州，以留从效为节度使（该月跨儒略 949–950 年，按纪年年份取 949）"
+  endEvent: "太平兴国三年（978）四月己卯，陈洪进献漳、泉二州于宋"
+  capitals: []
+  labels: { polity: fanzhen, economy: agrarian, region: jiangnan }
+  colorKey: qingyuan
+  sources:
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷288
+      textBasis: wikisource@1769130
+      pageVerified: false
+      quote: "唐主不能制，置清源軍於泉州，以從效為節度使。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷483
+      textBasis: wikisource@1476968
+      pageVerified: false
+      quote: "乾德二年，製改清源軍為平海軍，授洪進節度、泉漳等州觀察使、檢校太傅，賜號推誠順化功臣，鑄印賜之。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷004
+      textBasis: wikisource@2448003
+      pageVerified: false
+      quote: "己卯，陳洪進獻漳、泉二州，凡得縣十四、戶十五萬一千九百七十八、兵萬八千七百二十七。"
+
+- id: regime:wuping
+  type: regime
+  name: 武平军
+  confidence: low
+  aiGenerated: true
+  start: 951
+  end: 963
+  beginEvent: "广顺初（951）南唐灭楚，王进逵、周行逢据朗州，后周世宗授行逢武平军节度，尽有湖南（DATA §4.1 作 950，原典未见，见 PR 说明）"
+  endEvent: "乾德元年（963）三月，宋师克复朗州，湖南平"
+  capitals: []
+  labels: { polity: fanzhen, economy: agrarian, region: jiangnan }
+  colorKey: wuping
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷483
+      textBasis: wikisource@1476968
+      pageVerified: false
+      quote: "至周廣順初，兄弟爭國，求援於江南李景，景遣大將邊鎬率兵赴之，因下長沙"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷483
+      textBasis: wikisource@1476968
+      pageVerified: false
+      quote: "世宗乃授行逢郎州大都督、武平軍節度、製置武安靜江等州軍事兼侍中，盡有湖南之地。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷001
+      textBasis: wikisource@2570510
+      pageVerified: false
+      quote: "戊寅，慕容延釗破三江口，下岳州，克復朗州，湖南平。"
+
+# —— 东北与契丹/辽 ——
+- id: regime:bohai
+  type: regime
+  name: 渤海
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 926
+  beginEvent: "渤海国（唐时已立国），本表自 907 起录"
+  endEvent: "天显元年（926）正月，契丹围忽汗城，大諲譔出降"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: dongbei }
+  colorKey: bohai
+  sources:
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷2
+      textBasis: wikisource@2325084
+      pageVerified: false
+      quote: "辛未，諲譔素服，稿索牽羊，率僚屬三百餘人出降。"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷38
+      textBasis: wikisource@1769115
+      pageVerified: false
+      quote: "太祖建國，攻渤海，撥忽汗城，俘其王大諲譔，以爲東丹王國，立太子圖欲爲人皇王以主之。"
+
+- id: regime:dongdan
+  type: regime
+  name: 东丹
+  confidence: low
+  aiGenerated: true
+  start: 926
+  end: 936
+  beginEvent: "天显元年（926）二月丙午，契丹改渤海国为东丹，册皇太子倍为人皇王以主之"
+  endEvent: "终年诸说（936/952/982，实亡与名亡）原典待核；暂取 DATA §4.1 首说 936，见 OPEN_ISSUES"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: dongbei }
+  colorKey: dongdan
+  sources:
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷2
+      textBasis: wikisource@2325084
+      pageVerified: false
+      quote: "丙午，改渤海國為東丹，忽汗城為天福。冊皇太子倍為人皇王以主之。"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷3
+      textBasis: wikisource@2325080
+      pageVerified: false
+      quote: "十一月戊寅，東丹奏人皇王浮海適唐。"
+
+- id: regime:khitan-liao
+  type: regime
+  name: 契丹-辽
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 1125
+  altNames:
+    - { name: 契丹, kind: alias }
+    - { name: 辽, kind: formal }
+  beginEvent: "太祖元年（907）正月庚寅，阿保机燔柴告天，即皇帝位"
+  endEvent: "保大五年（1125）二月，天祚帝于应州新城东为金人完颜娄室等所获"
+  capitals: []
+  labels: { polity: dynasty, economy: pastoral, region: dongbei }
+  colorKey: khitan-liao
+  ddbcDynastyId: '87'
+  sources:
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷1
+      textBasis: wikisource@2325070
+      pageVerified: false
+      quote: "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位。"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷30
+      textBasis: wikisource@8737798
+      pageVerified: false
+      quote: "二月，至應州新城東六十里，為金人完顏婁室等所獲。"
+  claims:
+    - id: khitan-liao-start-916
+      field: start
+      value: 916
+      school: alt
+      method: recorded
+      note: "神册元年（916）二月丙申，群臣上尊号，建元神册，为称帝建元之始"
+      sources:
+        - id: liaoshi-1974
+          license: PD
+          kind: primary
+          locator: 辽史·卷1
+          textBasis: wikisource@2325070
+          pageVerified: false
+          quote: "大赦，建元神冊。"
+
+- id: regime:northern-liao
+  type: regime
+  name: 北辽
+  confidence: medium
+  aiGenerated: true
+  start: 1122
+  end: 1123
+  beginEvent: "保大二年（1122），耶律淳于燕京即位，号天锡皇帝，改元建福"
+  endEvent: "保大二年十二月（儒略 1122-12-31 至 1123-01-28 间），金主抚定南京，北辽亡（萧德妃已于十一月出古北口）"
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  colorKey: northern-liao
+  ddbcDynastyId: '11'
+  sources:
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷30
+      textBasis: wikisource@8737798
+      pageVerified: false
+      quote: "百官上號天錫皇帝，改保大二年為建福元年，大赦。"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷30
+      textBasis: wikisource@8737798
+      pageVerified: false
+      quote: "遺命遙立秦王定以存社稷，德妃為皇太后，稱制，改建福為德興元年"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷29
+      textBasis: wikisource@7906191
+      pageVerified: false
+      quote: "十二月，知金主撫定南京，上遂由掃"
+  claims:
+    - id: northern-liao-end-1122
+      field: end
+      value: 1122
+      school: alt
+      method: derived
+      note: "保大二年十一月（儒略 1122-12）萧德妃出古北口、趋天德军，燕京政权实已瓦解"
+      sources:
+        - id: liaoshi-1974
+          license: PD
+          kind: primary
+          locator: 辽史·卷29
+          textBasis: wikisource@7906191
+          pageVerified: false
+          quote: "德妃出古北口，趨天德軍。"
+
+- id: regime:xi
+  type: regime
+  name: 奚
+  confidence: medium
+  aiGenerated: true
+  start: 1123
+  end: 1123
+  startJdn: 2131264
+  endJdn: 2131388
+  subYear: true
+  beginEvent: "保大三年（1123）正月丁巳（儒略 1123-01-31），奚王回离保（萧干）僭号，称天复元年"
+  endEvent: "保大三年五月辛酉（儒略 1123-06-04），回离保为众所杀（《辽史》卷二九；DATA §4.1 作八月、卷一一四作“伪立凡八月”，见 PR 说明）"
+  capitals: []
+  labels: { polity: dynasty, economy: pastoral, region: dongbei }
+  colorKey: xi
+  sources:
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷29
+      textBasis: wikisource@7906191
+      pageVerified: false
+      quote: "三年春正月丁巳，奚王回離保僭號，稱天復元年，命都統馬哥討之。"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷29
+      textBasis: wikisource@7906191
+      pageVerified: false
+      quote: "回離保為眾所殺。"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷114
+      textBasis: wikisource@2259435
+      pageVerified: false
+      quote: "是年，金兵由居庸關入，回離保知北院，即箭笴山自立，號奚國皇帝，改元天復"
+    - id: chen-yuan-shuorunbiao
+      license: PD
+      kind: secondary-compilation
+      locator: 勵耘書屋本（Commons SSID-12410173）第136頁（宋宣和五年/遼保大三年：正月乙卯朔、五月癸丑朔）
+      version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a

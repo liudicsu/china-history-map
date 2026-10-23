@@ -4,12 +4,6 @@
 #   reason: 夹具暂缓理由
 #   plannedPr: PR9
 # 本表必须在 accept:m1 / 任何 Pages 构建前清空（release 与 preview 构建遇到非空 pending.yaml 会报错）。
-- ddbcDynastyId: '11'
-  reason: 北遼属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
-- ddbcDynastyId: '87'
-  reason: 遼属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
 - ddbcDynastyId: '15'
   reason: 西遼属 DATA §4.1 批次 2
   plannedPr: PR9
