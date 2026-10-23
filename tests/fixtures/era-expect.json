@@ -6887,6 +6887,114 @@
           "bibliographyId": "liaoshi-wikisource"
         }
       ]
+    },
+    {
+      "id": "dashu-994-yingyun",
+      "y": 994,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "应运元年",
+            "regime": "大蜀",
+            "months": "正月–五月"
+          },
+          {
+            "label": "淳化五年",
+            "regime": "北宋"
+          }
+        ],
+        "excludes": [
+          "应运二年"
+        ]
+      },
+      "derivation": "长编卷35 淳化五年李顺入据成都改元应运；宋史卷5 五月丁巳获李顺",
+      "sources": [
+        {
+          "work": "续资治通鉴长编",
+          "wikisourceTitle": "續資治通鑑長編/卷035",
+          "textBasis": "wikisource@2037195",
+          "quote": "李順入據成都，僭號大蜀王，改元曰應運",
+          "bibliographyId": "xu-changbian"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷005",
+          "textBasis": "wikisource@2285025",
+          "quote": "五月丁巳，西川行營破賊十萬眾，斬首三萬級，復成都，獲賊李順。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "fangla-1121-yongle",
+      "y": 1121,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "永乐二年",
+            "regime": "方腊",
+            "months": "正月–四月"
+          },
+          {
+            "label": "宣和三年",
+            "regime": "北宋"
+          }
+        ]
+      },
+      "derivation": "宋史卷468 宣和二年十月建元永乐，1121 为永乐二年；宋史卷22 四月庚寅擒方腊",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷468",
+          "textBasis": "wikisource@1500672",
+          "quote": "宣和二年十月，起為亂，自號聖公，建元永樂",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷022",
+          "textBasis": "wikisource@2315056",
+          "quote": "庚寅，忠州防禦使辛興宗擒方臘於青溪。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "nongzhigao-1052-qili",
+      "y": 1052,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "启历元年",
+            "regime": "侬智高",
+            "months": "五月–十二月"
+          },
+          {
+            "label": "皇祐四年",
+            "regime": "北宋"
+          }
+        ]
+      },
+      "derivation": "宋史卷12 皇祐四年五月乙巳朔智高陷邕州；卷495 陷邕州后僭号改年启历",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷495",
+          "textBasis": "wikisource@2292673",
+          "quote": "於是智高僭號仁惠皇帝，改年啟曆，赦境內。",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷012",
+          "textBasis": "wikisource@7908327",
+          "quote": "五月乙巳朔，智高陷邕州",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
     }
   ]
 }

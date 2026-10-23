@@ -1593,6 +1593,118 @@ overrides:
       lastY: 1123
       firstDay: '1123-01-31'
       lastDay: '1123-06-24'
+  - id: dashu-yingyun
+    op: add-era
+    reason: 宋淳化五年（994）正月己巳李顺陷成都（《宋史·太宗纪二》），《续资治通鉴长编》卷35 记其入据成都后僭号大蜀王、改元应运（未记日，按入据之日起）；五月丁巳宋军复成都、获李顺。陈垣第123页：正月朔儒略历 2 月 14 日（己巳为 3 月 1 日），五月朔 6 月 12 日（丁巳为 6 月 17 日）。年界依北宋历。
+    sources:
+      - id: xu-changbian
+        locator: 续资治通鉴长编·卷035
+        textBasis: wikisource@2037195
+        quote: 李順入據成都，僭號大蜀王，改元曰應運
+      - id: songshi-wikisource
+        locator: 宋史·卷005
+        textBasis: wikisource@2285025
+        quote: 己巳，李順陷成都，知府郭載奔梓州，順入據之
+      - id: songshi-wikisource
+        locator: 宋史·卷005
+        textBasis: wikisource@2285025
+        quote: 五月丁巳，西川行營破賊十萬眾，斬首三萬級，復成都，獲賊李順。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第123頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 123
+    era:
+      slug: dashu-yingyun
+      regimeId: regime:local-dashu
+      regimeName: 大蜀
+      rulerName: 李順
+      name: 应运
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起日按陷成都之日（正月己巳），僭号改元之日原文未记。
+    yearsAuto:
+      calendarRegime: regime:ddbc-85
+      firstY: 994
+      lastY: 994
+      firstDay: '0994-03-01'
+      lastDay: '0994-06-17'
+  - id: fangla-yongle
+    op: add-era
+    reason: 宋宣和二年（1120）十月方腊起于青溪，自号圣公，建元永乐（《宋史·方腊传》，未记日；本纪十月戊辰朔条记“青溪妖賊方臘反”），按十月朔起；宣和三年四月庚寅辛兴宗擒方腊于青溪。陈垣第136页：1121 年四月朔儒略历 4 月 19 日（庚寅为 5 月 14 日）。年界依北宋历。
+    sources:
+      - id: songshi-wikisource
+        locator: 宋史·卷468
+        textBasis: wikisource@1500672
+        quote: 宣和二年十月，起為亂，自號聖公，建元永樂
+      - id: songshi-wikisource
+        locator: 宋史·卷022
+        textBasis: wikisource@2315056
+        quote: 冬十月戊辰朔，日有食之。以河東節度使梁師成為太尉。建德軍青溪妖賊方臘反
+      - id: songshi-wikisource
+        locator: 宋史·卷022
+        textBasis: wikisource@2315056
+        quote: 庚寅，忠州防禦使辛興宗擒方臘於青溪。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第135頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 135
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    era:
+      slug: fangla-yongle
+      regimeId: regime:local-fangla
+      regimeName: 方腊
+      rulerName: 方臘
+      name: 永乐
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起事政权无国号，以首领名为政权名；起日按十月朔。
+    yearsAuto:
+      calendarRegime: regime:ddbc-85
+      firstY: 1120
+      lastY: 1121
+      firstDay: '1120-10-24'
+      lastDay: '1121-05-14'
+  - id: nongzhigao-qili
+    op: add-era
+    reason: 宋皇祐四年（1052）五月乙巳朔侬智高陷邕州（《宋史·仁宗纪四》），《宋史·广源州蛮传》记其陷邕州后僭号仁惠皇帝、改年启历（未记日，按五月朔起）；皇祐五年正月戊午狄青败智高于邕州，智高遁去，按此日止。五月乙巳朔、五年正月壬寅朔均见本纪，陈垣第129页同。年界依北宋历。
+    sources:
+      - id: songshi-wikisource
+        locator: 宋史·卷495
+        textBasis: wikisource@2292673
+        quote: 於是智高僭號仁惠皇帝，改年啟曆，赦境內。
+      - id: songshi-wikisource
+        locator: 宋史·卷012
+        textBasis: wikisource@7908327
+        quote: 五月乙巳朔，智高陷邕州
+      - id: songshi-wikisource
+        locator: 宋史·卷012
+        textBasis: wikisource@7908327
+        quote: 戊午，狄青敗智高於邕州，斬首五千余級，智高遁去。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第129頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 129
+    era:
+      slug: nongzhigao-qili
+      regimeId: regime:local-nongzhigao
+      regimeName: 侬智高
+      rulerName: 儂智高
+      name: 启历
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 此前“南天國、改年景瑞”年份未明，见 OPEN_ISSUES；止日按狄青败智高之日，智高奔大理后不再计。
+    yearsAuto:
+      calendarRegime: regime:ddbc-85
+      firstY: 1052
+      lastY: 1053
+      firstDay: '1052-05-31'
+      lastDay: '1053-02-08'
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。
