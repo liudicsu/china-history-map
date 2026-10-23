@@ -1,0 +1,577 @@
+# 都城点（PR10，M1）。非实体列表（无 type 字段），由 scripts/lib/regimes.ts loadCapitals 读取，
+# scripts/validate/territory.ts C1–C7 校验，并须与 907-1279.yaml 各政权 capitals 一一对应。
+# 来源规则（不凭记忆填坐标）：
+#   A. Wikidata 政权条目 P36（首都）+ 首都条目 P625；均按 revision 锁定（locator Qxxx#Pyyy，version=revision）。
+#      多条 P36 时只取带 P580/P582 限定的；多条且无限定的整体跳过（记入 OPEN_ISSUES）。
+#   B. 维基文库冻结版本史籍原文（quote 可在 data-raw/wikisource 逐字找到）给出年代，
+#      坐标取名称/别名/P1448 旧名与原文地名一致的 Wikidata 条目 P625。
+# 全部 confidence: low：坐标为今地（城市/县）坐标，非当时城址实测；M2 由 admin 治所点替换。
+# 由 dd ll 的执行代理按上述规则整理（数据录入，非模型生成）；见 PR 说明。
+- id: capital:chengde-zhenzhou
+  regimeId: regime:chengde
+  settlementId: settlement:zhending
+  name: 镇州（真定）
+  from: 883
+  to: 921
+  lng: 114.56507
+  lat: 38.14602
+  confidence: low
+  note: 王氏世为镇州将、成德军节度使（新五代史·卷39）；镇州即真定（旧五代史·卷45“真定尹、充镇州节度使”）；坐标取 Wikidata Q197678（正定县，P1448 旧名“真定县”至 1721 年）P625，今县城坐标
+  sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷39
+      textBasis: wikisource@1721611
+      pageVerified: false
+      quote: 自昇以上三世，常為鎮州騎將，自景崇以上四世五人，皆為成德軍節度使
+    - id: jiu-wudaishi-1976
+      kind: primary
+      license: PD
+      locator: 旧五代史·卷45
+      textBasis: wikisource@1567689
+      pageVerified: false
+      quote: 其真定尹、充鎮州節度使
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q197678#P625
+      version: revision 2526608496
+- id: capital:chu-ma-changsha
+  regimeId: regime:chu-ma
+  settlementId: settlement:changsha
+  name: 长沙市
+  from: 907
+  to: 951
+  lng: 112.97087
+  lat: 28.19874
+  confidence: low
+  note: Wikidata Q1192347（马楚）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q174091（长沙市）P625，中国湖南省省会，地级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1192347#P36
+      version: revision 2515896624
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q174091#P625
+      version: revision 2535689527
+- id: capital:dali-dali
+  regimeId: regime:dali
+  settlementId: settlement:dali
+  name: 大理市
+  from: 937
+  to: 1094
+  lng: 100.30028
+  lat: 25.68111
+  confidence: low
+  note: Wikidata Q26472（大理国）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q855228（大理市）P625，中国云南省大理州下辖的县级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q26472#P36
+      version: revision 2537624704
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q855228#P625
+      version: revision 2526614980
+- id: capital:former-shu-chengdu
+  regimeId: regime:former-shu
+  settlementId: settlement:chengdu
+  name: 成都市
+  from: 907
+  to: 925
+  lng: 104.06333
+  lat: 30.66
+  confidence: low
+  note: Wikidata Q571453（前蜀）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q30002（成都市）P625，中国四川省省会——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q571453#P36
+      version: revision 2515873441
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q30002#P625
+      version: revision 2559906829
+- id: capital:goryeo-ganghwa
+  regimeId: regime:goryeo
+  settlementId: settlement:ganghwa
+  name: 江華島
+  from: 1232
+  to: 1270
+  lng: 126.44
+  lat: 37.71
+  confidence: low
+  note: Wikidata Q28208（高丽）P36 首都 Q494786，限定 P580=1232、P582=1270；坐标取 Q494786（江華島）P625，Island of Republic of Korea——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q28208#P36
+      version: revision 2534260890
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q494786#P625
+      version: revision 2515870336
+- id: capital:jin-huining
+  regimeId: regime:jin
+  settlementId: settlement:huining
+  name: 會寧府
+  from: 1115
+  to: 1153
+  lng: 126.974
+  lat: 45.501
+  confidence: low
+  note: Wikidata Q5066（金朝）P36 首都 Q877229，限定 P580=1115、P582=1153；坐标取 Q877229（會寧府）P625，金朝行政區劃——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q5066#P36
+      version: revision 2549001005
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q877229#P625
+      version: revision 2516713952
+- id: capital:jin-kaifeng-fu
+  regimeId: regime:jin
+  settlementId: settlement:kaifeng-fu
+  name: 開封府
+  from: 1214
+  to: 1232
+  lng: 114.34717
+  lat: 34.78989
+  confidence: low
+  note: Wikidata Q5066（金朝）P36 首都 Q11065738，限定 P580=1214、P582=1232；坐标取 Q11065738（開封府）P625，中國歷史地名——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q5066#P36
+      version: revision 2549001005
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q11065738#P625
+      version: revision 2460133463
+- id: capital:jin-zhongdu
+  regimeId: regime:jin
+  settlementId: settlement:zhongdu
+  name: 金中都
+  from: 1153
+  to: 1214
+  lng: 116.33333
+  lat: 39.86667
+  confidence: low
+  note: Wikidata Q5066（金朝）P36 首都 Q4515514，限定 P580=1153、P582=1214；坐标取 Q4515514（金中都）P625，金朝都城，今北京——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q5066#P36
+      version: revision 2549001005
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q4515514#P625
+      version: revision 2516929857
+- id: capital:jingnan-jiangling
+  regimeId: regime:jingnan
+  settlementId: settlement:jiangling
+  name: 江陵县
+  from: 924
+  to: 963
+  lng: 112.41094
+  lat: 30.03414
+  confidence: low
+  note: Wikidata Q1325075（荆南）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q1363632（江陵县）P625，county——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1325075#P36
+      version: revision 2515901492
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1363632#P625
+      version: revision 2526582203
+- id: capital:khitan-liao-lindong
+  regimeId: regime:khitan-liao
+  settlementId: settlement:lindong
+  name: 林东镇
+  from: 918
+  to: 938
+  lng: 119.35664
+  lat: 43.95736
+  confidence: low
+  note: Wikidata Q4958（辽朝）P36 首都 Q11105411，限定 P580=918、P582=938；坐标取 Q11105411（林东镇）P625，中国内蒙古自治区赤峰市巴林左旗下辖镇——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q4958#P36
+      version: revision 2515825490
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q11105411#P625
+      version: revision 2523428849
+- id: capital:later-dali-dali
+  regimeId: regime:later-dali
+  settlementId: settlement:dali
+  name: 大理市
+  from: 1096
+  to: 1254
+  lng: 100.30028
+  lat: 25.68111
+  confidence: low
+  note: Wikidata Q26472（大理国）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q855228（大理市）P625，中国云南省大理州下辖的县级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q26472#P36
+      version: revision 2537624704
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q855228#P625
+      version: revision 2526614980
+- id: capital:later-jin-bianzhou
+  regimeId: regime:later-jin
+  settlementId: settlement:kaifeng
+  name: 汴州（东京）
+  from: 938
+  to: 947
+  lng: 114.345
+  lat: 34.795
+  confidence: low
+  note: 天福三年（938）冬十月升汴州为东京（新五代史·卷08，同卷载 936 年改元天福）；938 年前未登记。坐标取 Wikidata Q208471（开封市，别名“汴州”）P625，今地坐标
+  sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷08
+      textBasis: wikisource@1744641
+      pageVerified: false
+      quote: 庚辰，升汴州為東京，以洛陽為西京
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q208471#P625
+      version: revision 2559880703
+- id: capital:later-liang-bianzhou
+  regimeId: regime:later-liang
+  settlementId: settlement:kaifeng
+  name: 汴州（开封府）
+  from: 907
+  to: 907
+  lng: 114.345
+  lat: 34.795
+  confidence: low
+  note: 开平元年（907）升汴州为开封府、建为东都（新五代史·卷02）；只登记原文直接记载的 907 年，此后迁洛等变动待补。坐标取 Wikidata Q208471（开封市，别名“汴州”）P625，今地坐标
+  sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷02
+      textBasis: wikisource@2312021
+      pageVerified: false
+      quote: 升汴州為開封府，建為東都
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q208471#P625
+      version: revision 2559880703
+- id: capital:later-zhou-kaifeng
+  regimeId: regime:later-zhou
+  settlementId: settlement:kaifeng
+  name: 開封市
+  from: 951
+  to: 960
+  lng: 114.345
+  lat: 34.795
+  confidence: low
+  note: Wikidata Q1154556（後周）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q208471（開封市）P625，中國河南省的地級市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1154556#P36
+      version: revision 2559625904
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q208471#P625
+      version: revision 2559880703
+- id: capital:northern-han-taiyuan
+  regimeId: regime:northern-han
+  settlementId: settlement:taiyuan
+  name: 太原市
+  from: 951
+  to: 979
+  lng: 112.54245
+  lat: 37.87326
+  confidence: low
+  note: Wikidata Q1141471（北汉）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q72778（太原市）P625，中国山西省省會，地級市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1141471#P36
+      version: revision 2556379658
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q72778#P625
+      version: revision 2526614020
+- id: capital:northern-song-bianliang
+  regimeId: regime:northern-song
+  settlementId: settlement:bianliang
+  name: 汴梁
+  from: 960
+  to: 1127
+  lng: 114.34028
+  lat: 34.79361
+  confidence: low
+  note: Wikidata Q319460（北宋）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q7223839（汴梁）P625，北宋首都東京開封府，今開封市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q319460#P36
+      version: revision 2475395677
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q7223839#P625
+      version: revision 2556939013
+- id: capital:southern-han-guangzhou
+  regimeId: regime:southern-han
+  settlementId: settlement:guangzhou
+  name: 广州市
+  from: 917
+  to: 971
+  lng: 113.26
+  lat: 23.13
+  confidence: low
+  note: Wikidata Q1198071（南漢）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q16572（广州市）P625，广东省的省会——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1198071#P36
+      version: revision 2515897495
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q16572#P625
+      version: revision 2541717043
+- id: capital:southern-song-jiankang
+  regimeId: regime:southern-song
+  settlementId: settlement:jiankang
+  name: 建康府
+  from: 1129
+  to: 1138
+  lng: 118.76667
+  lat: 32.05
+  confidence: low
+  note: Wikidata Q1147043（南宋）P36 首都 Q16510372，限定 P580=1129、P582=1138；坐标取 Q16510372（建康府）P625，南宋时期行政区划——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1147043#P36
+      version: revision 2497960895
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q16510372#P625
+      version: revision 1952540223
+- id: capital:southern-song-linan
+  regimeId: regime:southern-song
+  settlementId: settlement:linan
+  name: 临安府
+  from: 1138
+  to: 1276
+  lng: 120.16667
+  lat: 30.26667
+  confidence: low
+  note: Wikidata Q1147043（南宋）P36 首都 Q15936775，限定 P580=1138、P582=1276；坐标取 Q15936775（临安府）P625，南宋行在——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1147043#P36
+      version: revision 2497960895
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q15936775#P625
+      version: revision 2332636624
+- id: capital:southern-tang-nanjing
+  regimeId: regime:southern-tang
+  settlementId: settlement:nanjing
+  name: 南京市
+  from: 937
+  to: 975
+  lng: 118.77889
+  lat: 32.06083
+  confidence: low
+  note: Wikidata Q1326742（南唐）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q16666（南京市）P625，中国江苏省省会，副省级城市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1326742#P36
+      version: revision 2515901568
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q16666#P625
+      version: revision 2554212987
+- id: capital:western-liao-balasagun
+  regimeId: regime:western-liao
+  settlementId: settlement:balasagun
+  name: 八剌沙衮
+  from: 1124
+  to: 1218
+  lng: 75.24842
+  lat: 42.74759
+  confidence: low
+  note: Wikidata Q862304（西辽）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q1764282（八剌沙衮）P625，ancient Sogdian city in modern-day Kyrgyzstan——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q862304#P36
+      version: revision 2557991893
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1764282#P625
+      version: revision 2558851341
+- id: capital:western-xia-yinchuan
+  regimeId: regime:western-xia
+  settlementId: settlement:yinchuan
+  name: 銀川市
+  from: 1038
+  to: 1227
+  lng: 106.225
+  lat: 38.485
+  confidence: low
+  note: Wikidata Q7427（西夏）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q211243（銀川市）P625，中國寧夏回族自治區首府——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q7427#P36
+      version: revision 2515826683
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q211243#P625
+      version: revision 2536451355
+- id: capital:wu-yang-nanjing
+  regimeId: regime:wu-yang
+  settlementId: settlement:nanjing
+  name: 南京市
+  from: 933
+  to: 937
+  lng: 118.77889
+  lat: 32.06083
+  confidence: low
+  note: Wikidata Q1323195（杨吴）P36 首都 Q16666，限定 P580=933、P582=937；坐标取 Q16666（南京市）P625，中国江苏省省会，副省级城市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1323195#P36
+      version: revision 2558663415
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q16666#P625
+      version: revision 2554212987
+- id: capital:wu-yang-yangzhou
+  regimeId: regime:wu-yang
+  settlementId: settlement:yangzhou
+  name: 扬州市
+  from: 902
+  to: 933
+  lng: 119.43625
+  lat: 32.39117
+  confidence: low
+  note: Wikidata Q1323195（杨吴）P36 首都 Q57906，限定 P580=902、P582=933；坐标取 Q57906（扬州市）P625，中国江苏省的地级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1323195#P36
+      version: revision 2558663415
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q57906#P625
+      version: revision 2559903587
+- id: capital:wuyue-hangzhou
+  regimeId: regime:wuyue
+  settlementId: settlement:hangzhou
+  name: 杭州市
+  from: 907
+  to: 978
+  lng: 120.1675
+  lat: 30.25
+  confidence: low
+  note: Wikidata Q1193822（吳越國）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q4970（杭州市）P625，亞洲城市，中華人民共和國浙江省省會——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  sources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1193822#P36
+      version: revision 2529426541
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q4970#P625
+      version: revision 2552031403
+- id: capital:yiwu-dingzhou
+  regimeId: regime:yiwu
+  settlementId: settlement:dingzhou
+  name: 定州
+  from: 900
+  to: 929
+  lng: 114.98448
+  lat: 38.51577
+  confidence: low
+  note: 光化三年（900）梁攻定州、王郜遣王处直拒之；后唐以王都为义武军节度使（新五代史·卷39）。坐标取 Wikidata Q645183（定州市，别名“定州”）P625，今地坐标
+  sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷39
+      textBasis: wikisource@1721611
+      pageVerified: false
+      quote: 光化三年，梁兵攻定州
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷39
+      textBasis: wikisource@1721611
+      pageVerified: false
+      quote: 追奔過定州，與都相得懽甚，以其子繼岌娶都女，以都為義武軍節度使
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q645183#P625
+      version: revision 2526613175

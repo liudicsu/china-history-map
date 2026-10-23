@@ -51,7 +51,10 @@
   end: 923
   beginEvent: 开平元年（907）四月甲子，朱晃即皇帝位；戊辰改元，国号梁
   endEvent: 龙德三年（923）十月戊寅，末帝死，梁亡（唐兵入汴）
-  capitals: []
+  capitals:
+    - settlementId: settlement:kaifeng
+      from: 907
+      to: 907
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
   legitimacyTags: [zhengtong-tongjian]
   colorKey: later-liang
@@ -126,7 +129,10 @@
   end: 947
   beginEvent: 天福元年（936）十一月丁酉，石敬瑭由契丹册立，即皇帝位，国号晋
   endEvent: 开运三年十二月壬申（儒略历 947 年 1 月 10 日）张彦泽入京师，契丹灭晋；开运四年（947）正月丁亥朔契丹主德光入汴，封出帝负义侯
-  capitals: []
+  capitals:
+    - settlementId: settlement:kaifeng
+      from: 938
+      to: 947
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
   legitimacyTags: [zhengtong-tongjian]
   colorKey: later-jin
@@ -215,7 +221,10 @@
   end: 960
   beginEvent: 广顺元年（951）正月丁卯，郭威即皇帝位，改元，国号周
   endEvent: 显德七年（960）正月甲辰，恭帝逊位，宋兴
-  capitals: []
+  capitals:
+    - settlementId: settlement:kaifeng
+      from: 951
+      to: 960
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
   legitimacyTags: [zhengtong-tongjian]
   colorKey: later-zhou
@@ -246,7 +255,13 @@
   end: 937
   beginEvent: '天复二年（902），唐昭宗在岐，遣使拜杨行密东面诸道行营都统，封吴王'
   endEvent: '天祚三年（937）十月，杨溥传位于徐知诰（李昪），国号齐，改元昇元'
-  capitals: []
+  capitals:
+    - settlementId: settlement:yangzhou
+      from: 902
+      to: 933
+    - settlementId: settlement:nanjing
+      from: 933
+      to: 937
   labels: { polity: kingdom, economy: agrarian, region: jiangnan }
   colorKey: wu-yang
   ddbcDynastyId: '74'
@@ -297,7 +312,10 @@
   end: 975
   beginEvent: '昇元元年（937）十月，杨溥传位于李昪，国号齐，改元昇元；后改国号曰唐'
   endEvent: '开宝八年（975）十一月乙未（儒略 976-01-01），曹彬克昇州，俘国主李煜，江南平（《宋史》卷三）；按年号纪年取 975'
-  capitals: []
+  capitals:
+    - settlementId: settlement:nanjing
+      from: 937
+      to: 975
   labels: { polity: dynasty, economy: agrarian, region: jiangnan }
   colorKey: southern-tang
   ddbcDynastyId: '82'
@@ -362,7 +380,10 @@
   end: 978
   beginEvent: '开平元年（907），梁太祖即位，封钱镠吴越王'
   endEvent: '太平兴国三年（978），钱俶举族归于宋京师，国除'
-  capitals: []
+  capitals:
+    - settlementId: settlement:hangzhou
+      from: 907
+      to: 978
   labels: { polity: kingdom, economy: agrarian, region: jiangnan }
   colorKey: wuyue
   ddbcDynastyId: '76'
@@ -406,7 +427,10 @@
   end: 951
   beginEvent: '开平元年（907），梁太祖即位，封马殷楚王'
   endEvent: '广顺元年（951），南唐遣边镐入楚，尽迁马氏之族于金陵'
-  capitals: []
+  capitals:
+    - settlementId: settlement:changsha
+      from: 907
+      to: 951
   labels: { polity: kingdom, economy: agrarian, region: jiangnan }
   colorKey: chu-ma
   ddbcDynastyId: '77'
@@ -457,7 +481,10 @@
   end: 971
   beginEvent: '贞明三年（917），刘龑即皇帝位，国号大越，改元乾亨；次年改国号汉'
   endEvent: '开宝四年（971）二月，宋师度马迳，刘鋹遣使奉表降'
-  capitals: []
+  capitals:
+    - settlementId: settlement:guangzhou
+      from: 917
+      to: 971
   labels: { polity: dynasty, economy: agrarian, region: lingnan }
   colorKey: southern-han
   ddbcDynastyId: '78'
@@ -486,7 +513,10 @@
   end: 925
   beginEvent: '天复七年（907）九月己亥，王建即皇帝位'
   endEvent: '同光三年（925），后唐伐蜀，王衍出降，蜀灭'
-  capitals: []
+  capitals:
+    - settlementId: settlement:chengdu
+      from: 907
+      to: 925
   labels: { polity: dynasty, economy: agrarian, region: sichuan }
   colorKey: former-shu
   ddbcDynastyId: '75'
@@ -553,7 +583,10 @@
     - { name: 南平, kind: alias }
   beginEvent: '同光二年（924）三月，后唐封高季兴南平王（《通鉴》）'
   endEvent: '乾德元年（963），荆南入宋，国除'
-  capitals: []
+  capitals:
+    - settlementId: settlement:jiangling
+      from: 924
+      to: 963
   labels: { polity: kingdom, economy: agrarian, region: jiangnan }
   colorKey: jingnan
   ddbcDynastyId: '80'
@@ -613,7 +646,10 @@
     - { name: 东汉, kind: alias }
   beginEvent: '广顺元年（951）正月戊寅，刘旻即皇帝位于太原'
   endEvent: '太平兴国四年（979），宋太宗征太原，刘继元降，北汉亡'
-  capitals: []
+  capitals:
+    - settlementId: settlement:taiyuan
+      from: 951
+      to: 979
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
   colorKey: northern-han
   ddbcDynastyId: '83'
@@ -893,7 +929,10 @@
     - { name: 赵, kind: alias }
   beginEvent: '中和三年（癸卯，883），成德军中立王景崇之子节度副使王镕知留后事；开平元年（907）梁太祖即位，封王镕赵王（王氏自长庆元年〔821〕王庭凑起世镇成德，见 claims）'
   endEvent: '天祐十八年（921），张文礼弑王镕，灭王氏'
-  capitals: []
+  capitals:
+    - settlementId: settlement:zhending
+      from: 883
+      to: 921
   labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
   nominalAllegiance:
     - { regimeId: regime:later-liang, from: 907, to: 910, kind: vassal }
@@ -948,7 +987,10 @@
     - { name: 北平, kind: alias }
   beginEvent: '光化三年（庚申，900），王郜弃城奔晋阳，军中推王处直为义武军留后'
   endEvent: '天成四年（929）二月，后唐王晏球破定州，王都与家属自焚死，王氏绝于中山（天祐十八年〔921〕王都幽王处直、自掌定州，见 claims）'
-  capitals: []
+  capitals:
+    - settlementId: settlement:dingzhou
+      from: 900
+      to: 929
   labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
   nominalAllegiance:
     - { regimeId: regime:later-liang, from: 907, to: 910, kind: vassal }
@@ -1573,7 +1615,10 @@
     - { name: 辽, kind: formal }
   beginEvent: '太祖元年（907）正月庚寅，阿保机燔柴告天，即皇帝位'
   endEvent: '保大五年（1125）二月，天祚帝于应州新城东为金人完颜娄室等所获'
-  capitals: []
+  capitals:
+    - settlementId: settlement:lindong
+      from: 918
+      to: 938
   labels: { polity: dynasty, economy: pastoral, region: dongbei }
   colorKey: khitan-liao
   ddbcDynastyId: '87'
@@ -1779,7 +1824,10 @@
     - { name: 宋, kind: formal }
   beginEvent: '建隆元年（960）正月，赵匡胤受周禅即皇帝位，改元，定有天下之号曰宋'
   endEvent: '靖康二年（1127）四月庚申朔，金人以钦宗及皇后、皇太子北归（三月丁酉金立张邦昌）'
-  capitals: []
+  capitals:
+    - settlementId: settlement:bianliang
+      from: 960
+      to: 1127
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
   legitimacyTags: [zhengtong-tongjian]
   colorKey: northern-song
@@ -1811,7 +1859,13 @@
     - { name: 宋, kind: formal }
   beginEvent: '建炎元年（1127）五月庚寅朔，康王赵构即皇帝位于应天府，改元建炎'
   endEvent: '祥兴二年（1279）崖山之战，陆秀夫负帝昺投海，宋亡'
-  capitals: []
+  capitals:
+    - settlementId: settlement:jiankang
+      from: 1129
+      to: 1138
+    - settlementId: settlement:linan
+      from: 1138
+      to: 1276
   labels: { polity: dynasty, economy: agrarian, region: jiangnan }
   legitimacyTags: [zhengtong-tongjian]
   colorKey: southern-song
@@ -1850,7 +1904,16 @@
     - { name: 大金, kind: formal }
   beginEvent: '收国元年（1115）正月壬申朔，完颜阿骨打即皇帝位，国号大金，改元收国'
   endEvent: '天兴三年（1234）正月，蔡州城破，哀宗自缢，末帝承麟为乱兵所害，金亡'
-  capitals: []
+  capitals:
+    - settlementId: settlement:huining
+      from: 1115
+      to: 1153
+    - settlementId: settlement:zhongdu
+      from: 1153
+      to: 1214
+    - settlementId: settlement:kaifeng-fu
+      from: 1214
+      to: 1232
   labels: { polity: dynasty, economy: agrarian, region: dongbei }
   colorKey: jin
   ddbcDynastyId: '88'
@@ -1888,7 +1951,10 @@
     - { name: 哈剌契丹, kind: foreign }
   beginEvent: '保大四年（1124）耶律大石杀萧乙薛、坡里括，自立为王，率众西走（《辽史》作甲辰岁二月即帝位；称帝年 1124/1132 多说，claims）'
   endEvent: '天禧末，乃蛮王屈出律擒直鲁古而据其位，直鲁古死，辽绝（DATA §4.1 取 1218，原典无年份，见 OPEN_ISSUES）'
-  capitals: []
+  capitals:
+    - settlementId: settlement:balasagun
+      from: 1124
+      to: 1218
   labels: { polity: dynasty, economy: pastoral, region: xiyu }
   colorKey: western-liao
   ddbcDynastyId: '15'
@@ -2097,7 +2163,10 @@
     - { name: 大夏, kind: formal }
   beginEvent: '宝元元年（1038）十月十一日，李元昊郊坛备礼称帝，国称大夏，年号天授礼法延祚（承定难军 regime:dingnan）'
   endEvent: '宝义二年（1227）六月，蒙古围中兴府，夏主李晛降，夏亡'
-  capitals: []
+  capitals:
+    - settlementId: settlement:yinchuan
+      from: 1038
+      to: 1227
   labels: { polity: dynasty, economy: pastoral, region: zhongyuan }
   colorKey: western-xia
   ddbcDynastyId: '90'
@@ -2753,7 +2822,10 @@
     - { name: 大理国, kind: formal }
   beginEvent: '天福二年（丁酉，937），通海节度使段思平起兵讨杨干贞，得位，建大理国，都大理'
   endEvent: '绍圣元年（甲戌，1094），段正明禅位于鄯阐侯高升泰，“段氏中绝”（regime:dazhongguo）'
-  capitals: []
+  capitals:
+    - settlementId: settlement:dali
+      from: 937
+      to: 1094
   labels: { polity: kingdom, economy: agrarian, region: yungui }
   colorKey: dali
   sources:
@@ -2812,7 +2884,10 @@
     - { name: 大理国, kind: formal }
   beginEvent: '绍圣三年（丙子，1096），段正淳复得国即位，号后理国，高泰明为相国'
   endEvent: '宝祐二年（甲寅，1254）秋，元军分兵取附都善阐，至昆泽擒大理国王段兴智，后理亡（宝祐元年〔癸丑，1253〕十二月忽必烈军薄大理城、“大理平”，见 claims）'
-  capitals: []
+  capitals:
+    - settlementId: settlement:dali
+      from: 1096
+      to: 1254
   labels: { polity: kingdom, economy: agrarian, region: yungui }
   colorKey: later-dali
   sources:
@@ -3623,7 +3698,10 @@
   end: 1392
   beginEvent: '戊寅年（918）夏六月丙辰，王建即位于布政殿，国号高丽，改元天授；王居开州蜀莫郡，曰开成府（宋史·高丽传）'
   endEvent: '洪武二十五年（1392），李成桂废王瑶自立，请更国号，明太祖命仍古号曰朝鲜；王氏传国至是绝'
-  capitals: []
+  capitals:
+    - settlementId: settlement:ganghwa
+      from: 1232
+      to: 1270
   labels: { polity: kingdom, economy: agrarian, region: overseas }
   colorKey: goryeo
   sources:
