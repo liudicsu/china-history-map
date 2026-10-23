@@ -1454,6 +1454,42 @@ overrides:
       firstY: 1131
       lastY: 1137
       lastDay: '1138-01-01'
+  - id: dongxia-tiantai
+    op: add-era
+    reason: 金贞祐三年（1215）冬十月蒲鲜万奴僭号于辽东，改元天泰（《金史·宣宗纪上》系于十月丙戌朔条后、十一月丙辰朔前，日未详）；蒙古太宗五年（1233）九月擒万奴。起讫均只到月：起于金十月朔（陈垣第145页：十月朔儒略历 10 月 24 日），止于九月晦（陈垣第147页：九月朔 10 月 5 日，十月朔 11 月 4 日）。年界依金历。
+    sources:
+      - id: jinshi-wikisource
+        locator: 金史·卷14
+        textBasis: wikisource@2432741
+        quote: 遼東賊蒲鮮萬奴僭號，改元天泰。
+      - id: yuanshi-wikisource
+        locator: 元史·卷002
+        textBasis: wikisource@2259384
+        quote: 九月，擒萬奴。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第145頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 145
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第147頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 147
+    era:
+      slug: dongxia-tiantai
+      regimeId: regime:local-dongxia
+      regimeName: 东夏
+      rulerName: 蒲鮮萬奴
+      name: 天泰
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起讫只知月份，首尾按整月计；国号《金史》未载，《新元史》作“大真”，通称东夏。
+    yearsAuto:
+      calendarRegime: regime:ddbc-88
+      firstY: 1215
+      lastY: 1233
+      firstDay: '1215-10-24'
+      lastDay: '1233-11-03'
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。

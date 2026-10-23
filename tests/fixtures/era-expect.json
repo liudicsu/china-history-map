@@ -6684,6 +6684,69 @@
           "bibliographyId": "songshi-wikisource"
         }
       ]
+    },
+    {
+      "id": "dongxia-1215-tiantai-start",
+      "y": 1215,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天泰元年",
+            "regime": "东夏",
+            "months": "十月–十二月",
+            "ruler": "蒲鲜万奴"
+          },
+          {
+            "label": "贞祐三年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "金史卷14 贞祐三年冬十月条下记万奴僭号改元天泰，日未详，按十月朔起",
+      "sources": [
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷14",
+          "textBasis": "wikisource@2432741",
+          "quote": "遼東賊蒲鮮萬奴僭號，改元天泰。",
+          "bibliographyId": "jinshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dongxia-1233-tiantai-end",
+      "y": 1233,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天泰十九年",
+            "regime": "东夏",
+            "months": "正月–九月"
+          }
+        ],
+        "excludes": [
+          "天泰二十年"
+        ]
+      },
+      "derivation": "天泰元年=1215，1233 为天泰十九年；元史卷2 太宗五年九月擒万奴",
+      "sources": [
+        {
+          "work": "元史",
+          "wikisourceTitle": "元史/卷002",
+          "textBasis": "wikisource@2259384",
+          "quote": "九月，擒萬奴。",
+          "bibliographyId": "yuanshi-wikisource"
+        },
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷14",
+          "textBasis": "wikisource@2432741",
+          "quote": "遼東賊蒲鮮萬奴僭號，改元天泰。",
+          "bibliographyId": "jinshi-wikisource"
+        }
+      ]
     }
   ]
 }
