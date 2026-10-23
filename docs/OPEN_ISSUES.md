@@ -10,6 +10,20 @@
 - 现状：新、汉赵、西燕、西晋、成汉、前凉、前燕、后燕、西秦、后凉、南凉、北凉、胡夏、南齐、南梁等处，DDBC 在改元或易主前后缺月行或两年号月行重叠（详见 continuity.yaml `open-han-nanbei` 的 findings）。原因（录入遗漏、改元当月首尾、史料歧异）尚未逐条依原典与陈垣《二十史朔闰表》核实。
 - 建议：逐条查《资治通鉴》对应卷与陈垣表，能定的改为 overrides，定不了的保留并写明。
 
+## 纪年：DDBC 元、南明、西夏月表缺口待核
+
+- 阻塞：无（构建按 allow 放行）。
+- 现状：元泰定五年/致和元年正月至二月、南明弘光至隆武之间，DDBC 只有 P 行或无行。（西夏四处缺月已在 MVP 范围内补行，见下条。）
+- 建议：同上，依原典与陈垣表核实后改为 overrides。
+- 关闭（PR #15，追加）：元泰定五年正月至二月前段已补正式月行（overrides `yuan-1328-taiding-5`，元史卷030、陈垣第156页，提交 fbc9d64）；南明弘光至隆武之间已补齐并按日分界（1645 年六月、闰六月归弘光，隆武起于 1645-08-21，overrides `nanming-1645-*`，南明史稿卷1/2、明史卷118，提交 bcc9820）；西夏四处缺月此前已补。continuity.yaml 的 `open-yuan-nanming-xixia` 白名单已删（bcc9820），构建不再需要放行。
+
+## 纪年：DDBC t_month 85904 月份误记为十二月
+
+- 阻塞：无。
+- 现状：光绪三十四年恭宗（宣统帝）第一行 1908-11-15..11-23，start_from 22 与十月朔（1908-10-25）一致，实为十月；DDBC 记 month 12。现有 patch-month 不能改月份字段。
+- 建议：PR3b 给 patch-month 加 month 字段（或用 drop-months + add-months 按 monthId 精确操作），依陈垣表改正。
+- 关闭（PR #15，追加）：patch-month 已支持 month 字段（提交 8ba44ff），overrides `xuantong-1908-month-fix` 依陈垣第214页把 t_month 85904 改为十月（提交 7c487d7，data-src/eras/overrides.yaml），continuity 里对应的 unchecked 条目也在同一提交删去。
+
 ## 纪年：民国纪年在中国大陆止于 1949-09-30 无明文
 
 - 阻塞：无（v1 止于 1911，民国纪年不在 v1 显示范围）。
@@ -27,6 +41,13 @@
 - 阻塞：无。
 - 现状：DDBC 在西夏 1086 年七月（秉常殂、乾顺立）、1206 年正月（纯佑废、安全立）、1211 年七月（遵顼立）三处无月行。已依陈垣《二十史朔闰表》补月行（overrides `xixia-1086-qichang-july`、`xixia-1206-tianqing-zhengyue`、`xixia-1211-huangjian-july`），因《宋史·夏国传》未记改元之日，暂按旧号记至月终。另《宋史·夏国传下》叙事称安全「明年改元應天」、仁孝绍兴十三年改元人庆、十七年改元天盛、乾道四年改元乾祐，与同传各帝年号年数合计及 DDBC 不合，未据改。（1038 年十月已据「十月十一日郊壇備禮」按日分界。）
 - 建议：查《西夏书事》、西夏文献或出土纪年材料，找到改元日后改为按日分界。
+
+## 纪年：元至顺三年、四年月行缺失待补
+
+- 阻塞：无（构建按 allow 放行；在 MVP 范围 907–1279 之外）。
+- 现状：文宗至顺三年八月己酉崩、宁宗十月庚子即位十一月壬辰崩、顺帝至顺四年六月己巳即位（《元史》卷37、卷38），其间仍用至顺年号。DDBC 只有 P 行，正式月行缺两段（continuity `yuan-1332-zhishun`，类别 `ddbc-months-missing`）。
+- 建议：PR3b 依陈垣《二十史朔闰表》用 add-months 或 add-era months 补月行，并删去该 allow 条目。
+- 关闭（PR #15，追加）：已依陈垣第157页、《元史》卷37/38 补两段空位月行（overrides `yuan-1332-zhishun-interregnum-a`、`yuan-1332-zhishun-interregnum-b`，提交 d359575）；continuity 的 `yuan-1332-zhishun` allow 条目已删。
 
 ## 纪年：楚、南平奉正朔的缺段与帝王分界
 
