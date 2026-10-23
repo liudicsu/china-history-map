@@ -2372,3 +2372,208 @@
       textBasis: wikisource@2594951
       pageVerified: false
       quote: "僭國號大虞，年號元聖"
+
+# —— 批次 2（PR9）：云南 ——
+- id: regime:dachanghe
+  type: regime
+  name: 大长和（郑买嗣）
+  confidence: medium
+  aiGenerated: true
+  start: 902
+  end: 928
+  beginEvent: "天复二年（壬戌，902）十二月，郑买嗣篡南诏蒙氏即位，国号大长和，仍都大理；明年建元安国（同书按语作起天复三年，见 claims）"
+  endEvent: "天成三年（戊子，928），东川节度使杨干贞弑郑隆亶，立赵善政（regime:datianxing）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: yungui }
+  colorKey: dachanghe
+  sources:
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "於唐昭宗壬戌天復二年十二月卽位，年四十二歲，國號大長和，仍都大理。"
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "明宗戊子天成三年，東川節度使楊干貞入朝，弑隆亶而立趙善政，計亶在位二年。"
+  claims:
+    - id: dachanghe-start-903
+      field: start
+      value: 903
+      school: alt
+      method: recorded
+      note: "《南诏野史》按语以篡位起于癸亥天复三年（903）、讫戊子天成三年，“传三世，共二十六年”；本表 start 取即位之壬戌（902）十二月"
+      sources:
+        - id: nanzhao-yeshi
+          license: PD
+          kind: primary
+          locator: 南诏野史·胡蔚本
+          textBasis: wikisource@2520324
+          pageVerified: false
+          quote: "按：鄭氏大長和國，自買嗣簒位，起唐昭宗癸亥天復三年，訖後唐明宗戊子天成三年，傳三世，共二十六年。"
+
+- id: regime:datianxing
+  type: regime
+  name: 大天兴（赵善政）
+  confidence: medium
+  aiGenerated: true
+  start: 928
+  end: 929
+  altNames:
+    - { name: 兴源国, kind: alias }
+  beginEvent: "天成三年（戊子，928），赵善政为杨干贞所立，改国号大天兴，建元尊圣（原文“天圣三年”当为“天成三年”之讹）"
+  endEvent: "天成四年（己丑，929），杨干贞废善政自立，善政在位仅十月"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: yungui }
+  colorKey: datianxing
+  sources:
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "改國號曰大天興國，建元尊聖。"
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "善政在位僅十月。"
+
+- id: regime:dayining
+  type: regime
+  name: 大义宁（杨干贞）
+  confidence: medium
+  aiGenerated: true
+  start: 929
+  end: 937
+  beginEvent: "天成四年（己丑，929），杨干贞夺赵善政之位，改国号大义宁，建元兴圣"
+  endEvent: "天福二年（丁酉，937），通海节度使段思平起兵讨之，干贞出奔，思平得位（regime:dali）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: yungui }
+  colorKey: dayining
+  sources:
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。"
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "詔兵敗，干貞出奔。思平遂得位，尋赦其罪，廢為僧。計貞在位八年。"
+
+- id: regime:dali
+  type: regime
+  name: 大理（段氏）
+  confidence: medium
+  aiGenerated: true
+  start: 937
+  end: 1094
+  altNames:
+    - { name: 大理国, kind: formal }
+  beginEvent: "天福二年（丁酉，937），通海节度使段思平起兵讨杨干贞，得位，建大理国，都大理"
+  endEvent: "绍圣元年（甲戌，1094），段正明禅位于鄯阐侯高升泰，“段氏中绝”（regime:dazhongguo）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: yungui }
+  colorKey: dali
+  sources:
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "按：段氏大理國，自思平建立，後晉高祖丁酉天福二年，訖宋哲宗甲戌紹聖元年，傳十四世，共一百五十八年。"
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "群臣請立鄯闡侯高昇泰為君，正明遂禪位於僧，而段氏中絕矣。"
+
+- id: regime:dazhongguo
+  type: regime
+  name: 大中国（高升泰）
+  confidence: medium
+  aiGenerated: true
+  start: 1094
+  end: 1096
+  beginEvent: "绍圣元年（甲戌，1094），高升泰受段正明之禅即位，改国号大中国；明年改元上治"
+  endEvent: "绍圣三年（丙子，1096），高升泰卒，遗命还位段氏，其子高泰明立段正淳（regime:later-dali）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: yungui }
+  colorKey: dazhongguo
+  sources:
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。"
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "及卒，其子高泰明遵遺命，還位正明之弟正湻。段氏復興，號後理國。"
+
+- id: regime:later-dali
+  type: regime
+  name: 大理（后理）
+  confidence: medium
+  aiGenerated: true
+  start: 1096
+  end: 1253
+  altNames:
+    - { name: 后理国, kind: formal }
+    - { name: 大理国, kind: formal }
+  beginEvent: "绍圣三年（丙子，1096），段正淳复得国即位，号后理国，高泰明为相国"
+  endEvent: "宝祐元年（癸丑，1253）十二月丙辰，忽必烈军薄大理城，大理平（DATA 表作 1254，即擒段兴智之年；冻结原典未见擒段兴智纪年，见 OPEN_ISSUES）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: yungui }
+  colorKey: later-dali
+  sources:
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。"
+    - id: nanzhao-yeshi
+      license: PD
+      kind: primary
+      locator: 南诏野史·胡蔚本
+      textBasis: wikisource@2520324
+      pageVerified: false
+      quote: "按：段氏後理國，自段正湻復國，起宋哲宗丙子紹聖三年，訖南宋理宗癸丑〈（實）〉［寶］應元年，傳八世，共一百五十七年。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷004
+      textBasis: wikisource@2201383
+      pageVerified: false
+      quote: "十二月丙辰，軍薄大理城。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷003
+      textBasis: wikisource@2189694
+      pageVerified: false
+      quote: "冬十二月，大理平。"

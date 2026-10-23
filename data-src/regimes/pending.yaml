@@ -35,24 +35,6 @@
 - regimeId: regime:guge
   reason: 古格属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9
-- regimeId: regime:dachanghe
-  reason: 大长和属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:datianxing
-  reason: 大天兴属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:dayining
-  reason: 大义宁属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:dali
-  reason: 大理属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:dazhongguo
-  reason: 大中国（高升泰）属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:later-dali
-  reason: 大理（后理）属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
 - regimeId: regime:kereit
   reason: 克烈属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9
