@@ -72,9 +72,8 @@ p {
 
 .app-main {
   flex: 1;
-  display: grid;
-  place-items: center;
-  padding: 48px 24px;
+  display: flex;
+  padding: 0;
   color: var(--ink-muted);
   font-size: 1rem;
   line-height: 1.8;
