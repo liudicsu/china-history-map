@@ -6441,6 +6441,41 @@
           "bibliographyId": "songshi"
         }
       ]
+    },
+    {
+      "id": "yin-944-tiande",
+      "y": 944,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天德二年",
+            "regime": "殷"
+          },
+          {
+            "label": "永隆六年",
+            "regime": "闽",
+            "months": "正月–二月"
+          }
+        ]
+      },
+      "derivation": "资治通鉴卷283：天福八年（943）王延政称帝于建州，国号大殷，改元天德，故 944 为天德二年；卷282：王曦改元永隆（939），944 为永隆六年，同年三月曦被杀",
+      "sources": [
+        {
+          "work": "资治通鉴",
+          "wikisourceTitle": "資治通鑑/卷283",
+          "textBasis": "wikisource@810796",
+          "quote": "閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "资治通鉴",
+          "wikisourceTitle": "資治通鑑/卷282",
+          "textBasis": "wikisource@2303983",
+          "quote": "延羲自稱威武節度使、閩國王，更名曦，改元永隆，赦系囚，頒賚中外。",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
     }
   ]
 }

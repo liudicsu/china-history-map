@@ -1080,6 +1080,24 @@ overrides:
         monthNameTrad: 六
         firstDay: 1333-07-12
         lastDay: 1333-07-18
+  - id: yin-943-tiande-regime
+    op: patch-era
+    reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷283
+        textBasis: wikisource@810796
+        quote: 閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷284
+        textBasis: wikisource@803293
+        quote: 閩之故臣共迎殷主延政，請歸福州，改國號曰閩。
+    target:
+      ddbcEraId: 452
+    set:
+      regimeId: regime:local-yin
+      regimeName: 殷
+      note: 《资治通鉴》作“大殷”。开运二年（945）正月改国号为闽，天德年号沿用。
   - id: xuantong-rulername
     op: patch-era
     reason: DDBC 以庙号“恭宗”称宣统帝（era 668），本站按 DATA §5.1 显示通称“宣统帝”；《清史稿》本纪题“宣統皇帝本紀”。
