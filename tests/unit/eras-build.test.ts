@@ -454,6 +454,192 @@ describe('@m1 add-era yearsAuto', () => {
       /公历 add-era 不得带 yearsAuto/,
     );
   });
+
+  it('@m1 accepts calendarRegime as array: y1 from A, y2 union of A+B, y3,y4 from B', () => {
+    const tablesA: EraTables = {
+      regimes: [{ id: 'regime:A', name: 'A', nameTrad: 'A', ddbcDynastyId: 1 }],
+      rulers: [],
+      eras: [
+        {
+          id: 'era:ddbc-A',
+          regimeId: 'regime:A',
+          rulerId: 'ruler:A',
+          kind: 'nianhao',
+          name: 'A元',
+          startJdn: dateToJdn(1, 1, 1),
+          endJdn: dateToJdn(2, 6, 30),
+          startYear: 1,
+          endYear: 2,
+          firstYearNumber: 1,
+          confidence: 'high',
+          sources: [],
+        },
+      ],
+      eraYears: [
+        {
+          y: 1,
+          eraId: 'era:ddbc-A',
+          ordinal: 1,
+          label: '',
+          firstMonth: 1,
+          lastMonth: 12,
+          startJdn: dateToJdn(1, 1, 1),
+          endJdn: dateToJdn(1, 12, 31),
+          primary: false,
+          displayOrder: 1,
+        },
+        {
+          y: 2,
+          eraId: 'era:ddbc-A',
+          ordinal: 2,
+          label: '',
+          firstMonth: 1,
+          lastMonth: 6,
+          startJdn: dateToJdn(2, 1, 1),
+          endJdn: dateToJdn(2, 6, 30),
+          primary: true,
+          displayOrder: 1,
+        },
+      ],
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+    const tablesB: EraTables = {
+      regimes: [{ id: 'regime:B', name: 'B', nameTrad: 'B', ddbcDynastyId: 2 }],
+      rulers: [],
+      eras: [
+        {
+          id: 'era:ddbc-B',
+          regimeId: 'regime:B',
+          rulerId: 'ruler:B',
+          kind: 'nianhao',
+          name: 'B元',
+          startJdn: dateToJdn(2, 7, 1),
+          endJdn: dateToJdn(4, 12, 31),
+          startYear: 2,
+          endYear: 4,
+          firstYearNumber: 1,
+          confidence: 'high',
+          sources: [],
+        },
+      ],
+      eraYears: [
+        {
+          y: 2,
+          eraId: 'era:ddbc-B',
+          ordinal: 1,
+          label: '',
+          firstMonth: 7,
+          lastMonth: 12,
+          startJdn: dateToJdn(2, 7, 1),
+          endJdn: dateToJdn(2, 12, 31),
+          primary: false,
+          displayOrder: 1,
+        },
+        {
+          y: 3,
+          eraId: 'era:ddbc-B',
+          ordinal: 2,
+          label: '',
+          firstMonth: 1,
+          lastMonth: 12,
+          startJdn: dateToJdn(3, 1, 1),
+          endJdn: dateToJdn(3, 12, 31),
+          primary: false,
+          displayOrder: 1,
+        },
+        {
+          y: 4,
+          eraId: 'era:ddbc-B',
+          ordinal: 3,
+          label: '',
+          firstMonth: 1,
+          lastMonth: 12,
+          startJdn: dateToJdn(4, 1, 1),
+          endJdn: dateToJdn(4, 12, 31),
+          primary: true,
+          displayOrder: 1,
+        },
+      ],
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+    const tables: EraTables = {
+      ...tablesA,
+      eras: [...tablesA.eras, ...tablesB.eras],
+      eraYears: [...tablesA.eraYears, ...tablesB.eraYears],
+    };
+    const monthRows: EraMonthRow[] = [];
+    for (const y of [1, 2, 3, 4]) {
+      for (let month = 1; month <= 12; month += 1) {
+        const first = dateToJdn(y, month, 1);
+        const nextFirst = month === 12 ? dateToJdn(y + 1, 1, 1) : dateToJdn(y, month + 1, 1);
+        monthRows.push(
+          row({
+            eraId: y <= 2 ? 1 : 2,
+            dynastyId: y <= 2 ? 1 : 2,
+            year: y,
+            month,
+            first,
+            last: nextFirst - 1,
+          }),
+        );
+      }
+    }
+    const base = goodYearsAuto();
+    const override = {
+      ...base,
+      id: 'add-era-years-auto-array',
+      era: { ...base.era, slug: 'fake-jia-years-auto-array' },
+      yearsAuto: {
+        calendarRegime: ['regime:A', 'regime:B'],
+        firstY: 1,
+        lastY: 4,
+      },
+    };
+    const result = applyEraOverrides(tables, [override], undefined, monthRows);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    const eraYears = tables.eraYears.filter(
+      (eraYear) => eraYear.eraId === 'era:local-fake-jia-years-auto-array',
+    );
+    expect(
+      eraYears.map((eraYear) => [
+        eraYear.y,
+        eraYear.ordinal,
+        eraYear.firstMonth,
+        eraYear.lastMonth,
+      ]),
+    ).toEqual([
+      [1, 1, 1, 12],
+      [2, 2, 1, 12],
+      [3, 3, 1, 12],
+      [4, 4, 1, 12],
+    ]);
+    // y1 from regime:A; y2 bounds are the union of A's and B's y2 bounds; y3,y4 from regime:B
+    expect(eraYears[0]!.startJdn).toBe(dateToJdn(1, 1, 1));
+    expect(eraYears[0]!.endJdn).toBe(dateToJdn(1, 12, 31));
+    expect(eraYears[1]!.startJdn).toBe(dateToJdn(2, 1, 1));
+    expect(eraYears[1]!.endJdn).toBe(dateToJdn(2, 12, 31));
+    expect(eraYears[2]!.startJdn).toBe(dateToJdn(3, 1, 1));
+    expect(eraYears[3]!.endJdn).toBe(dateToJdn(4, 12, 31));
+  });
+
+  it('@m1 rejects empty calendarRegime array', () => {
+    expect(fixtureMessages('bad', 'add-era-years-auto-calendar-empty.yaml')).toMatch(
+      /add-era yearsAuto calendarRegime 须为字符串或非空字符串数组/,
+    );
+  });
+
+  it('@m1 rejects calendarRegime array with non-string element', () => {
+    expect(fixtureMessages('bad', 'add-era-years-auto-calendar-nonstring.yaml')).toMatch(
+      /add-era yearsAuto calendarRegime 须为字符串或非空字符串数组/,
+    );
+  });
 });
 
 describe('@m1 M4 patch-month new moon', () => {

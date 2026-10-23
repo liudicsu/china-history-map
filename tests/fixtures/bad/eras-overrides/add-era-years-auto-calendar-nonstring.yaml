@@ -1,0 +1,19 @@
+version: 1
+overrides:
+  - id: add-era-years-auto-calendar-nonstring
+    op: add-era
+    reason: 测试：calendarRegime 数组包含非字符串
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
+    era:
+      slug: fake-jia-years-auto-calendar-nonstring
+      regimeId: regime:fake-jia
+      regimeName: 甲国
+      rulerName: 甲祖
+      name: 甲元
+      kind: nianhao
+      confidence: low
+    yearsAuto:
+      calendarRegime: ['regime:A', 1]
+      firstY: 1130
+      lastY: 1132
