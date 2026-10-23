@@ -1,0 +1,30 @@
+.scs-inset {
+  margin: 0;
+  position: absolute;
+  right: 8px;
+  bottom: 40px;
+  width: 160px;
+  height: 200px;
+  border: 1px solid #3a3226;
+  background: #e3ded0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scs-inset figcaption {
+  margin: 0;
+  padding: 2px 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #3a3226;
+  background: #f4eedf;
+  border-bottom: 1px solid #3a3226;
+}
+
+.scs-inset-map {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+}
