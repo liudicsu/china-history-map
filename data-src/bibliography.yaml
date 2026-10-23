@@ -537,6 +537,16 @@
   group: 丙
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: qingshigao
+  title: 清史稿
+  author: 赵尔巽等
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: linshi-dazongtong-gaili-tongdian
   title: 临时大总统改历改元通电（1912 年 1 月 2 日）
   author: 孙文

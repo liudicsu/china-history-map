@@ -860,6 +860,18 @@ overrides:
       ddbcEraId: 461
     set:
       name: 乾祐
+  - id: xuantong-rulername
+    op: patch-era
+    reason: DDBC 以庙号“恭宗”称宣统帝（era 668），本站按 DATA §5.1 显示通称“宣统帝”；《清史稿》本纪题“宣統皇帝本紀”。
+    sources:
+      - id: qingshigao
+        locator: 清史稿·卷25
+        textBasis: wikisource@2692357
+        quote: 宣統皇帝名溥儀
+    target:
+      ddbcEraId: 668
+    set:
+      rulerName: 宣統帝
   - id: donghan-125-beixianghou
     op: name-era
     reason: DDBC 延光四年三月至十月一段（era 1231）缺帝王名：安帝崩后阎太后立北乡侯懿，十月薨，顺帝即位。
