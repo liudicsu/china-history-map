@@ -9,8 +9,8 @@ const REQUIRED_ATTRIBUTION = GEOBOUNDARIES_ATTRIBUTION;
 
 /**
  * Files to check for attribution consistency.
- * DATA.md is excluded because its tables put several sources on one line (false positives)
- * and its L10 row is owned by the lead (doc conflict recorded in the PR).
+ * DATA.md is included; its tables put several sources on one line, so DATA.md uses a clause-scoped
+ * CC BY check (see the DATA.md branch below).
  */
 export const ATTRIBUTION_FILES = [
   'README.md',
@@ -19,7 +19,10 @@ export const ATTRIBUTION_FILES = [
   'scripts/validate/datasets.json',
   'public/data/ATTRIBUTION.md',
   'docs/DATA_LICENSES.md',
+  'docs/DATA.md',
 ] as const;
+
+const CC_BY_INLINE = /CC\s*[-\s]?BY(?!\s*[-\s]\s*(?:NC|SA|ND)\b)/i;
 
 export function checkAttributionConsistency(files: Record<string, string>): Issue[] {
   const issues: Issue[] = [];
@@ -31,15 +34,51 @@ export function checkAttributionConsistency(files: Record<string, string>): Issu
       const lineNum = i + 1;
 
       const lowerLine = line.toLowerCase();
-      if (
+      if (filePath === 'docs/DATA.md') {
+        for (const clause of line.split(/[|、]/)) {
+          if (
+            clause.toLowerCase().includes('geoboundaries') &&
+            CC_BY_INLINE.test(clause)
+          ) {
+            issues.push({
+              level: 'error',
+              file: filePath,
+              path: `line ${lineNum}`,
+              message: '同一子句出现 geoBoundaries 与 CC BY',
+            });
+          }
+        }
+      } else if (
         lowerLine.includes('geoboundaries') &&
-        /CC\s*[-\s]?BY(?!\s*[-\s]\s*(?:NC|SA|ND)\b)/i.test(line)
+        CC_BY_INLINE.test(line)
       ) {
         issues.push({
           level: 'error',
           file: filePath,
           path: `line ${lineNum}`,
           message: '同一行出现 geoBoundaries 与 CC BY',
+        });
+      }
+    }
+
+    if (filePath === 'docs/DATA.md') {
+      const l10Index = lines.findIndex((line) => line.startsWith('| L10 '));
+      if (l10Index === -1) {
+        issues.push({
+          level: 'error',
+          file: filePath,
+          path: '$',
+          message: 'DATA.md 缺少 §13 L10 行',
+        });
+      } else if (
+        !lines[l10Index].includes('PDDL-1.0') ||
+        !lines[l10Index].includes(REQUIRED_ATTRIBUTION)
+      ) {
+        issues.push({
+          level: 'error',
+          file: filePath,
+          path: `line ${l10Index + 1}`,
+          message: 'DATA.md §13 L10 须写 PDDL-1.0 与确切署名行',
         });
       }
     }
