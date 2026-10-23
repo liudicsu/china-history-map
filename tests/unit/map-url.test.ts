@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_VIEW, parseViewParams } from '../../src/map/url';
+import {
+  DEFAULT_VIEW,
+  DEFAULT_YEAR,
+  parseViewParams,
+  parseYearParam,
+  YEAR_RANGE,
+} from '../../src/map/url';
 
 describe('@m1 parseViewParams', () => {
   it('parses a fractional zoom and centre', () => {
@@ -44,5 +50,31 @@ describe('@m1 parseViewParams', () => {
   it('clamps z to 0..22', () => {
     expect(parseViewParams('?z=99&c=105,35').zoom).toBe(22);
     expect(parseViewParams('?z=-4&c=105,35').zoom).toBe(0);
+  });
+});
+
+describe('@m1 parseYearParam', () => {
+  it('defaults to 907 and covers 907..1279', () => {
+    expect(DEFAULT_YEAR).toBe(907);
+    expect(YEAR_RANGE).toEqual([907, 1279]);
+  });
+
+  it('parses a plain year', () => {
+    expect(parseYearParam('?t=1127')).toBe(1127);
+  });
+
+  it('falls back to the default year when t is missing', () => {
+    expect(parseYearParam('')).toBe(907);
+    expect(parseYearParam('?z=3.5&c=105,35')).toBe(907);
+  });
+
+  it('falls back to the default year for a non-integer t', () => {
+    expect(parseYearParam('?t=abc')).toBe(907);
+    expect(parseYearParam('?t=1127.5')).toBe(907);
+  });
+
+  it('clamps t to 907..1279', () => {
+    expect(parseYearParam('?t=100')).toBe(907);
+    expect(parseYearParam('?t=2000')).toBe(1279);
   });
 });

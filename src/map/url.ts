@@ -1,3 +1,5 @@
+import { MVP_RANGE } from '@/config';
+
 export type ViewParams = { center: [number, number]; zoom: number };
 
 export const DEFAULT_VIEW: ViewParams = {
@@ -31,6 +33,18 @@ function parseCenter(raw: string | null): [number, number] {
     return [DEFAULT_VIEW.center[0], DEFAULT_VIEW.center[1]];
   }
   return [lon, lat];
+}
+
+export const DEFAULT_YEAR = 907;
+// inclusive, = MVP_RANGE[0]..MVP_RANGE[1]-1 (derived from MVP_RANGE in '@/config')
+export const YEAR_RANGE: readonly [number, number] = [MVP_RANGE[0], MVP_RANGE[1] - 1];
+
+export function parseYearParam(search: string): number {
+  const raw = new URLSearchParams(search).get('t');
+  const value = raw?.trim() ?? '';
+  if (!/^-?\d+$/.test(value)) return DEFAULT_YEAR;
+  const parsed = Number(value);
+  return Math.min(YEAR_RANGE[1], Math.max(YEAR_RANGE[0], parsed));
 }
 
 // Default chosen so that the TASKS M1 inset case is the landing view; PR11 will

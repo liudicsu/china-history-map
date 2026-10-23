@@ -1,0 +1,282 @@
+import type {
+  FilterSpecification,
+  LayerSpecification,
+  Map as MapLibreMap,
+  StyleSpecification,
+  VectorSourceSpecification,
+} from 'maplibre-gl';
+import { PALETTE } from './style';
+
+export const TERRITORY_SOURCE_ID = 'territory';
+export const TERRITORY_PMTILES_PATH = 'data/core/territory-hand.pmtiles';
+export const TERRITORY_INDEX_PATH = 'data/core/territory-hand.json';
+export const TERRITORY_LAYER_IDS = [
+  'territory-piece-fill',
+  'territory-piece-line',
+  'territory-tribal-fill',
+  'territory-missing-hatch',
+  'territory-missing-ring',
+  'territory-capital',
+] as const;
+export const HATCH_MISSING_IMAGE = 'chm-hatch-missing';
+export const HATCH_TRIBAL_IMAGE = 'chm-hatch-tribal';
+
+const PIECE_LAYER_IDS: readonly string[] = ['territory-piece-fill', 'territory-piece-line'];
+
+export function yearFilter(t: number): FilterSpecification {
+  return [
+    'all',
+    ['<=', ['get', 'y0'], t],
+    ['>', ['get', 'y1'], t],
+  ] as unknown as FilterSpecification;
+}
+
+export function pieceFilter(
+  t: number,
+  hiddenPieceIds: readonly string[] = [],
+): FilterSpecification {
+  const parts: unknown[] = [
+    ['<=', ['get', 'y0'], t],
+    ['>', ['get', 'y1'], t],
+  ];
+  if (hiddenPieceIds.length > 0) {
+    parts.push(['!', ['in', ['get', 'id'], ['literal', [...hiddenPieceIds]]]]);
+  }
+  return ['all', ...parts] as unknown as FilterSpecification;
+}
+
+export function territorySource(baseHref: string): VectorSourceSpecification {
+  return {
+    type: 'vector',
+    url: `pmtiles://${new URL(TERRITORY_PMTILES_PATH, baseHref).href}`,
+  };
+}
+
+function datasets(datasetsIds: string[]): Record<string, string[]> {
+  return { 'chm:datasets': datasetsIds };
+}
+
+const DATASETS_NONE: string[] = [];
+const DATASETS_WIKIDATA: string[] = ['wikidata'];
+
+export function territoryLayers(
+  t: number,
+  hiddenPieceIds: readonly string[] = [],
+): LayerSpecification[] {
+  const layers: unknown[] = [
+    {
+      id: 'territory-piece-fill',
+      type: 'fill',
+      source: TERRITORY_SOURCE_ID,
+      'source-layer': 'piece',
+      filter: pieceFilter(t, hiddenPieceIds),
+      paint: { 'fill-color': PALETTE.ink, 'fill-opacity': 0.12 },
+      metadata: datasets(DATASETS_NONE),
+    },
+    {
+      id: 'territory-piece-line',
+      type: 'line',
+      source: TERRITORY_SOURCE_ID,
+      'source-layer': 'piece',
+      filter: pieceFilter(t, hiddenPieceIds),
+      paint: { 'line-color': PALETTE.ink, 'line-width': 1.2 },
+      metadata: datasets(DATASETS_NONE),
+    },
+    {
+      id: 'territory-tribal-fill',
+      type: 'fill',
+      source: TERRITORY_SOURCE_ID,
+      'source-layer': 'tribal',
+      filter: yearFilter(t),
+      paint: {
+        'fill-pattern': HATCH_TRIBAL_IMAGE,
+        'fill-opacity': 0.6,
+      },
+      metadata: datasets(DATASETS_NONE),
+    },
+    {
+      id: 'territory-missing-hatch',
+      type: 'symbol',
+      source: TERRITORY_SOURCE_ID,
+      'source-layer': 'missing',
+      filter: yearFilter(t),
+      layout: {
+        'icon-image': HATCH_MISSING_IMAGE,
+        'icon-size': 1,
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+      metadata: datasets(DATASETS_WIKIDATA),
+    },
+    {
+      id: 'territory-missing-ring',
+      type: 'circle',
+      source: TERRITORY_SOURCE_ID,
+      'source-layer': 'missing',
+      filter: yearFilter(t),
+      paint: {
+        'circle-radius': 7,
+        'circle-color': 'rgba(0,0,0,0)',
+        'circle-stroke-width': ['case', ['boolean', ['feature-state', 'nominal'], false], 2.5, 1],
+        'circle-stroke-color': [
+          'case',
+          ['boolean', ['feature-state', 'nominal'], false],
+          PALETTE.select,
+          PALETTE.ink,
+        ],
+        'circle-stroke-opacity': 0.9,
+      },
+      metadata: datasets(DATASETS_WIKIDATA),
+    },
+    {
+      id: 'territory-capital',
+      type: 'circle',
+      source: TERRITORY_SOURCE_ID,
+      'source-layer': 'capital',
+      filter: yearFilter(t),
+      paint: {
+        'circle-radius': 2.5,
+        'circle-color': PALETTE.ink,
+        'circle-stroke-width': 1,
+        'circle-stroke-color': PALETTE.land,
+      },
+      metadata: datasets(DATASETS_WIKIDATA),
+    },
+  ];
+  return layers as LayerSpecification[];
+}
+
+export function withTerritory(
+  style: StyleSpecification,
+  baseHref: string,
+  t: number,
+  hiddenPieceIds: readonly string[] = [],
+): StyleSpecification {
+  return {
+    ...style,
+    sources: { ...style.sources, [TERRITORY_SOURCE_ID]: territorySource(baseHref) },
+    layers: [...style.layers, ...territoryLayers(t, hiddenPieceIds)],
+  };
+}
+
+export function setTerritoryYear(
+  map: Pick<MapLibreMap, 'setFilter' | 'getLayer'>,
+  t: number,
+  hiddenPieceIds: readonly string[] = [],
+): void {
+  for (const id of TERRITORY_LAYER_IDS) {
+    if (!map.getLayer(id)) continue;
+    const isPiece = PIECE_LAYER_IDS.includes(id);
+    map.setFilter(id, isPiece ? pieceFilter(t, hiddenPieceIds) : yearFilter(t));
+  }
+}
+
+const INK_R = 58;
+const INK_G = 50;
+const INK_B = 38;
+const ALPHA_MISSING = 200;
+const ALPHA_TRIBAL = 140;
+
+export function hatchImage(
+  kind: 'missing' | 'tribal',
+  size?: number,
+): { width: number; height: number; data: Uint8Array } {
+  const side = size ?? (kind === 'missing' ? 16 : 8);
+  const data = new Uint8Array(side * side * 4);
+  const center = (side - 1) / 2;
+  for (let y = 0; y < side; y += 1) {
+    for (let x = 0; x < side; x += 1) {
+      let on: boolean;
+      if (kind === 'missing') {
+        const diagonal = (x + y) % 4 === 0;
+        const disc = Math.hypot(x - center, y - center) <= side / 2;
+        on = diagonal && disc;
+      } else {
+        on = (((x - y) % 4) + 4) % 4 === 0;
+      }
+      if (!on) continue;
+      const offset = (y * side + x) * 4;
+      data[offset] = INK_R;
+      data[offset + 1] = INK_G;
+      data[offset + 2] = INK_B;
+      data[offset + 3] = kind === 'missing' ? ALPHA_MISSING : ALPHA_TRIBAL;
+    }
+  }
+  return { width: side, height: side, data };
+}
+
+export function subYearMonths(startJdn: number, endJdn: number): number {
+  return Math.max(1, Math.round((endJdn - startJdn + 1) / 29.53));
+}
+
+export interface TerritoryIndex {
+  schema: string;
+  range: [number, number];
+  pieces: { id: string; regimeId: string; vf: number; vt: number }[];
+  missing: { regimeId: string; from: number; to: number; note?: string; fids: number[] }[];
+  capitals: { id: string; regimeId: string; name: string; from: number; to: number }[];
+  tribal: { id: string; name: string; from: number; to: number }[];
+  regimes: {
+    id: string;
+    name: string;
+    start: number;
+    end: number;
+    subYear?: boolean;
+    startJdn?: number;
+    endJdn?: number;
+  }[];
+}
+
+export function aliveInYear(start: number, end: number, t: number): boolean {
+  return t >= start && t < Math.max(end, start + 1);
+}
+
+export function subYearBadges(
+  index: TerritoryIndex,
+  t: number,
+): { regimeId: string; label: string }[] {
+  const badges: { regimeId: string; label: string; startJdn: number }[] = [];
+  for (const regime of index.regimes) {
+    if (regime.subYear !== true) continue;
+    if (typeof regime.startJdn !== 'number' || typeof regime.endJdn !== 'number') continue;
+    if (!aliveInYear(regime.start, regime.end, t)) continue;
+    const months = subYearMonths(regime.startJdn, regime.endJdn);
+    badges.push({
+      regimeId: regime.id,
+      label: `${regime.name} · 本年内存续约 ${months} 个月`,
+      startJdn: regime.startJdn,
+    });
+  }
+  return badges
+    .sort((a, b) => a.startJdn - b.startJdn)
+    .map(({ regimeId, label }) => ({
+      regimeId,
+      label,
+    }));
+}
+
+export function missingRegimeIds(index: TerritoryIndex, t: number): string[] {
+  const ids: string[] = [];
+  for (const mark of index.missing) {
+    if (!aliveInYear(mark.from, mark.to, t)) continue;
+    if (!ids.includes(mark.regimeId)) ids.push(mark.regimeId);
+  }
+  return ids;
+}
+
+export async function loadTerritoryIndex(
+  baseHref: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<TerritoryIndex | null> {
+  try {
+    const response = await fetchImpl(new URL(TERRITORY_INDEX_PATH, baseHref).href);
+    if (!response.ok) return null;
+    const raw = (await response.json()) as unknown;
+    if (typeof raw !== 'object' || raw === null) return null;
+    const index = raw as TerritoryIndex;
+    if (index.schema !== 'territory-hand/1') return null;
+    return index;
+  } catch {
+    return null;
+  }
+}
