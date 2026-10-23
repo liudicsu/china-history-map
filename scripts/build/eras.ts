@@ -93,7 +93,7 @@ function crossCheckAddedEras(
   for (const override of overrides) {
     if (override.op !== 'add-era' || override.crossCheckDynasty === undefined) continue;
     const added = override as AddEraOverride;
-    for (const year of added.years) {
+    for (const year of added.years ?? []) {
       const firstJdn = dateTextToJdn(year.firstDay);
       const lastJdn = dateTextToJdn(year.lastDay);
       if (firstJdn === null || lastJdn === null) continue;
@@ -357,7 +357,7 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   const finalAllRows = [...monthOverrides.rows, ...localMonthsRows];
 
   const tables = buildEraTables(ddbcRows);
-  const applied = applyEraOverrides(tables, overrides);
+  const applied = applyEraOverrides(tables, overrides, undefined, finalAllRows);
   if (applied.issues.length > 0) {
     for (const issue of applied.issues) {
       console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
