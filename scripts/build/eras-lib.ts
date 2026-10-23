@@ -190,6 +190,26 @@ function eraLabel(name: string, ordinal: number): string {
   return `${name}${ordinalCn(ordinal)}年`;
 }
 
+const eraYearLabelSuffixes = new WeakMap<EraYear, string>();
+
+export function setEraYearLabelSuffix(eraYear: EraYear, suffix: string): void {
+  eraYearLabelSuffixes.set(eraYear, suffix);
+}
+
+function trailingLabelSuffix(label: string): string | undefined {
+  if (!label.endsWith('）')) return undefined;
+  let depth = 0;
+  for (let index = label.length - 1; index >= 0; index -= 1) {
+    const char = label[index];
+    if (char === '）') depth += 1;
+    else if (char === '（') {
+      depth -= 1;
+      if (depth === 0) return label.slice(index + 1, -1);
+    }
+  }
+  return undefined;
+}
+
 function numericRegimeId(regimeId: string): number {
   const match = /^regime:ddbc-(\d+)$/.exec(regimeId);
   return match ? Number(match[1]) : 0;
@@ -200,7 +220,11 @@ export function recomputeEraYearLabels(eraYears: EraYear[], eras: EraSpan[]): vo
   for (const eraYear of eraYears) {
     const era = byId.get(eraYear.eraId);
     if (!era) continue;
-    eraYear.label = eraLabel(era.name, eraYear.ordinal);
+    const suffix = eraYearLabelSuffixes.get(eraYear) ?? trailingLabelSuffix(eraYear.label);
+    eraYear.label =
+      suffix === undefined
+        ? eraLabel(era.name, eraYear.ordinal)
+        : `${eraLabel(era.name, eraYear.ordinal)}（${suffix}）`;
     if (eraYear.monthsLabel) eraYear.monthsLabel = dedupeMonthsRange(eraYear.monthsLabel);
   }
 }
