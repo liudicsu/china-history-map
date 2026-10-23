@@ -260,6 +260,32 @@ describe('ci-config gate', () => {
     expect(checkIdx).toBeGreaterThan(fetchIdx);
   });
 
+  it('@m0 every Wikisource/data-raw cache key hashes data-src/wikisource-books.yaml', () => {
+    const keyPattern = /hashFiles\([^)]*'data-src\/wikisource-books\.yaml'/;
+    const cacheSteps: { workflow: string; name: string; with: Record<string, unknown> }[] = [];
+    for (const workflow of workflowFiles()) {
+      for (const step of collectSteps(readWorkflow(workflow))) {
+        if (!String(step.uses ?? '').startsWith('actions/cache')) continue;
+        if (!isRecord(step.with)) continue;
+        if (typeof step.with.path !== 'string' || !step.with.path.startsWith('data-raw')) continue;
+        cacheSteps.push({
+          workflow,
+          name: String(step.name ?? step.uses ?? ''),
+          with: step.with,
+        });
+      }
+    }
+    expect(
+      cacheSteps.length,
+      'data-raw cache steps across ci.yml+pages.yml',
+    ).toBeGreaterThanOrEqual(3);
+    for (const { workflow, name, with: cacheWith } of cacheSteps) {
+      const label = `${workflow}#${name}`;
+      expect(String(cacheWith.key ?? ''), label).toMatch(keyPattern);
+      expect(cacheWith['restore-keys'], label).toBeUndefined();
+    }
+  });
+
   it('@m0 no workflow sets QUOTES_ALLOW_MISSING', () => {
     for (const name of workflowFiles()) {
       const text = readFileSync(join(repo, '.github', 'workflows', name), 'utf8');

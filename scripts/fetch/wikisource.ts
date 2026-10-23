@@ -6,6 +6,17 @@
  * revision ids plus SHA-256 hashes in data-raw/MANIFEST.json. Pages without a
  * pinned revid are skipped; the fetcher never asks for the latest revision.
  *
+ * A `.cache-index.json` file inside the output directory remembers the revid,
+ * hash and fetch time for every page, so unchanged pages are reused without a
+ * request even when only the output directory was restored from CI cache.
+ * Every pinned page must carry the SHA-256 of its stripped text. Missing or
+ * invalid sha256 is detected for ALL books before any request under the
+ * default policy; regenerate with
+ * `npm run data:pin-sha -- --fresh` after changing revids or stripHtml.
+ * HTTP 429/503 responses and network failures are retried with Retry-After or
+ * exponential-backoff delays (up to five attempts per page); other statuses
+ * fail immediately.
+ *
  * @see docs/TASKS_FOR_OPENCODE.md §0.11
  * @see docs/DATA.md §4
  */
@@ -14,17 +25,23 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { createThrottle, fetchWithRetry } from './http-retry';
+import type { FetchImpl, RequestThrottle } from './http-retry';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 
+export { retryDelayMs } from './http-retry';
+export type { FetchImpl } from './http-retry';
+
 const API_URL = 'https://zh.wikisource.org/w/api.php';
-const USER_AGENT = 'china-history-map/0.1 (https://github.com/liudicsu/china-history-map)';
 const THROTTLE_MS = 1000;
+const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 
 export interface WikisourcePage {
   name: string;
   wikisourceTitle: string;
   revid: number | null;
+  sha256?: string;
 }
 
 export interface WikisourceBook {
@@ -35,17 +52,30 @@ export interface WikisourceBook {
   noText?: boolean;
 }
 
-export type FetchImpl = (url: string, init?: RequestInit) => Promise<Response>;
-
 export interface FetchBookOptions {
   fetchImpl?: FetchImpl;
   outDir?: string;
   manifestPath?: string;
   sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
+  random?: () => number;
+  throttle?: RequestThrottle;
+  shaPolicy?: 'require' | 'record';
+}
+
+export interface RunWikisourceFetchOptions extends FetchBookOptions {
+  books?: WikisourceBook[];
 }
 
 export interface FetchBookResult {
   written: {
+    title: string;
+    page: string;
+    revid: number;
+    sha256: string;
+    path: string;
+  }[];
+  cached: {
     title: string;
     page: string;
     revid: number;
@@ -67,6 +97,18 @@ interface ManifestEntry {
 interface Manifest {
   entries: ManifestEntry[];
   [key: string]: unknown;
+}
+
+interface CacheIndexEntry {
+  revid: number;
+  sha256: string;
+  fetchedAt: string;
+  url: string;
+}
+
+interface CacheIndex {
+  version: 1;
+  entries: Record<string, CacheIndexEntry>;
 }
 
 interface ParseResponse {
@@ -194,6 +236,37 @@ async function writeManifest(path: string, manifest: Manifest): Promise<void> {
   await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 }
 
+async function readCacheIndex(path: string): Promise<CacheIndex> {
+  const empty = (): CacheIndex => ({ version: 1, entries: {} });
+  try {
+    const parsed = JSON.parse(await readFile(path, 'utf8')) as unknown;
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      (parsed as { version?: unknown }).version === 1 &&
+      typeof (parsed as { entries?: unknown }).entries === 'object' &&
+      (parsed as { entries?: unknown }).entries !== null
+    ) {
+      return parsed as CacheIndex;
+    }
+    console.warn(`wikisource: ignoring invalid cache index ${path}`);
+    return empty();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return empty();
+    console.warn(
+      `wikisource: cannot read cache index ${path}: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+    return empty();
+  }
+}
+
+async function writeCacheIndex(path: string, index: CacheIndex): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
+}
+
 function apiUrl(revid: number): string {
   const url = new URL(API_URL);
   url.searchParams.set('action', 'parse');
@@ -208,6 +281,14 @@ function defaultSleep(ms: number): Promise<void> {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 }
 
+function upsertManifestEntry(manifest: Manifest, entry: ManifestEntry): void {
+  const existing = manifest.entries.findIndex(
+    (candidate) => candidate.name === 'wikisource' && candidate.path === entry.path,
+  );
+  if (existing >= 0) manifest.entries[existing] = entry;
+  else manifest.entries.push(entry);
+}
+
 export async function fetchBook(
   book: WikisourceBook,
   options: FetchBookOptions = {},
@@ -216,7 +297,11 @@ export async function fetchBook(
   const manifestPath = options.manifestPath ?? resolve(ROOT_DIR, 'data-raw/MANIFEST.json');
   const fetchImpl = options.fetchImpl ?? (fetch as FetchImpl);
   const sleep = options.sleep ?? defaultSleep;
-  const result: FetchBookResult = { written: [], skipped: [] };
+  const now = options.now ?? Date.now;
+  const random = options.random ?? Math.random;
+  const throttle = options.throttle ?? createThrottle(THROTTLE_MS, now, sleep);
+  const shaPolicy = options.shaPolicy ?? 'require';
+  const result: FetchBookResult = { written: [], cached: [], skipped: [] };
 
   if (book.noText) {
     console.log(`wikisource: skip ${book.title}: noText: true`);
@@ -224,7 +309,8 @@ export async function fetchBook(
   }
 
   const manifest = await readManifest(manifestPath);
-  let requests = 0;
+  const cacheIndexPath = join(outDir, '.cache-index.json');
+  const cacheIndex = await readCacheIndex(cacheIndexPath);
 
   for (const page of book.pages) {
     if (page.revid === null || page.revid === undefined) {
@@ -235,20 +321,65 @@ export async function fetchBook(
       continue;
     }
 
-    if (requests > 0) await sleep(THROTTLE_MS);
-    requests += 1;
+    const pinnedSha = page.sha256;
+    if (shaPolicy === 'require' && !(pinnedSha && SHA256_PATTERN.test(pinnedSha))) {
+      throw new Error(
+        `wikisource: ${book.title}/${page.name}: missing or invalid sha256 in data-src/wikisource-books.yaml (run npm run data:pin-sha)`,
+      );
+    }
+
+    const filePath = join(outDir, safeSegment(book.title), `${safeSegment(page.name)}.txt`);
+    const cacheKey = relative(outDir, filePath).split(sep).join('/');
+    const manifestPathValue = relative(dirname(manifestPath), filePath).split(sep).join('/');
+    const cachedEntry = cacheIndex.entries[cacheKey];
+
+    if (cachedEntry && cachedEntry.revid === page.revid) {
+      let cachedText: string | null = null;
+      try {
+        cachedText = await readFile(filePath, 'utf8');
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      }
+
+      if (cachedText !== null) {
+        const cachedDigest = sha256(cachedText);
+        if (cachedDigest === cachedEntry.sha256) {
+          if (shaPolicy === 'require' && cachedDigest !== pinnedSha) {
+            throw new Error(
+              `wikisource: ${book.title}/${page.name}: cached text sha256 ${cachedDigest} does not match pinned ${pinnedSha}`,
+            );
+          }
+          console.log(`wikisource: cache hit ${book.title}/${page.name} @${page.revid}`);
+          upsertManifestEntry(manifest, {
+            name: 'wikisource',
+            url: cachedEntry.url,
+            revid: page.revid,
+            sha256: cachedEntry.sha256,
+            fetchedAt: cachedEntry.fetchedAt,
+            path: manifestPathValue,
+          });
+          result.cached.push({
+            title: book.title,
+            page: page.name,
+            revid: page.revid,
+            sha256: cachedEntry.sha256,
+            path: manifestPathValue,
+          });
+          continue;
+        }
+        console.warn(`wikisource: cache hash mismatch for ${book.title}/${page.name}, refetching`);
+      }
+    }
 
     const url = apiUrl(page.revid);
-    const response = await fetchImpl(url, {
-      headers: {
-        'User-Agent': USER_AGENT,
-        Accept: 'application/json',
-      },
+    const response = await fetchWithRetry(url, {
+      fetchImpl,
+      sleep,
+      random,
+      now,
+      label: `wikisource: ${page.wikisourceTitle}`,
+      beforeAttempt: () => throttle.wait(),
     });
-
-    if (!response.ok) {
-      throw new Error(`wikisource: ${page.wikisourceTitle} returned HTTP ${response.status}`);
-    }
 
     const payload = (await response.json()) as ParseResponse;
     if (payload.error) {
@@ -263,25 +394,33 @@ export async function fetchBook(
     }
 
     const text = stripHtml(payload.parse.text);
-    const filePath = join(outDir, safeSegment(book.title), `${safeSegment(page.name)}.txt`);
+    const digest = sha256(text);
+    if (shaPolicy === 'require' && digest !== pinnedSha) {
+      throw new Error(
+        `wikisource: ${book.title}/${page.name}: fetched text sha256 ${digest} does not match pinned ${pinnedSha} (revid ${page.revid})`,
+      );
+    }
+
     await mkdir(dirname(filePath), { recursive: true });
     await writeFile(filePath, text, 'utf8');
 
-    const digest = sha256(text);
-    const manifestPathValue = relative(dirname(manifestPath), filePath).split(sep).join('/');
-    const entry: ManifestEntry = {
+    const fetchedAt = new Date().toISOString();
+    cacheIndex.entries[cacheKey] = {
+      revid: page.revid,
+      sha256: digest,
+      fetchedAt,
+      url,
+    };
+    await writeCacheIndex(cacheIndexPath, cacheIndex);
+
+    upsertManifestEntry(manifest, {
       name: 'wikisource',
       url,
       revid: page.revid,
       sha256: digest,
-      fetchedAt: new Date().toISOString(),
+      fetchedAt,
       path: manifestPathValue,
-    };
-    const existing = manifest.entries.findIndex(
-      (candidate) => candidate.name === 'wikisource' && candidate.path === entry.path,
-    );
-    if (existing >= 0) manifest.entries[existing] = entry;
-    else manifest.entries.push(entry);
+    });
 
     result.written.push({
       title: book.title,
@@ -292,6 +431,7 @@ export async function fetchBook(
     });
   }
 
+  await writeCacheIndex(cacheIndexPath, cacheIndex);
   await writeManifest(manifestPath, manifest);
   return result;
 }
@@ -312,11 +452,42 @@ export async function loadBooks(
   return books as WikisourceBook[];
 }
 
-export async function runWikisourceFetch(options: FetchBookOptions = {}): Promise<void> {
-  const books = await loadBooks();
+export function findMissingPinnedShas(books: WikisourceBook[]): string[] {
+  const missing: string[] = [];
   for (const book of books) {
-    await fetchBook(book, options);
+    if (book.noText) continue;
+    for (const page of book.pages) {
+      if (page.revid === null || page.revid === undefined) continue;
+      if (typeof page.sha256 !== 'string' || !SHA256_PATTERN.test(page.sha256)) {
+        missing.push(`${book.title}/${page.name}`);
+      }
+    }
   }
+  return missing;
+}
+
+export async function runWikisourceFetch(
+  options: RunWikisourceFetchOptions = {},
+): Promise<FetchBookResult[]> {
+  const books = options.books ?? (await loadBooks());
+  if ((options.shaPolicy ?? 'require') === 'require') {
+    const missing = findMissingPinnedShas(books);
+    if (missing.length > 0) {
+      throw new Error(
+        `wikisource: ${missing.length} pinned page(s) missing or invalid sha256 in data-src/wikisource-books.yaml (run npm run data:pin-sha -- --fresh): ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ', …' : ''}`,
+      );
+    }
+  }
+  const bookOptions: FetchBookOptions & { books?: WikisourceBook[] } = { ...options };
+  delete bookOptions.books;
+  const throttle =
+    bookOptions.throttle ??
+    createThrottle(THROTTLE_MS, bookOptions.now ?? Date.now, bookOptions.sleep ?? defaultSleep);
+  const results: FetchBookResult[] = [];
+  for (const book of books) {
+    results.push(await fetchBook(book, { ...bookOptions, throttle }));
+  }
+  return results;
 }
 
 if (isMain(import.meta.url)) {
