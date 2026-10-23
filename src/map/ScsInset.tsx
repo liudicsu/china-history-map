@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Map as MapLibreMap, type MapOptions } from 'maplibre-gl';
 import { SCS_INSET_BOUNDS } from './viewport';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import './maplibre-setup';
 import './map.css';
 
 type ScsInsetStyle = Extract<MapOptions['style'], object>;
