@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import { Protocol } from 'pmtiles';
 import { mapAttribution } from '@/lib/attribution';
 import { MapAttribution } from './MapAttribution';
 import { ScsInset } from './ScsInset';
@@ -8,17 +7,8 @@ import { basemapStyle, visibleDatasetIds } from './style';
 import { parseViewParams } from './url';
 import { shouldShowScsInset, viewportBounds } from './viewport';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import './maplibre-setup';
 import './map.css';
-
-let pmtilesProtocolRegistered = false;
-
-function registerPmtilesProtocol() {
-  if (pmtilesProtocolRegistered) return;
-  pmtilesProtocolRegistered = true;
-  maplibregl.addProtocol('pmtiles', new Protocol().tile);
-}
-
-registerPmtilesProtocol();
 
 type MapViewState = {
   center: [number, number];
@@ -110,8 +100,10 @@ export function MapView() {
   return (
     <section className="map-view" data-testid="map-view" aria-label="地图">
       <div ref={containerRef} className="map-canvas" data-testid="map-canvas" />
-      <ScsInset style={style} visible={insetVisible} />
-      <MapAttribution lines={mapAttribution(visibleDatasetIds(style, zoom))} />
+      <div className="map-corner">
+        <ScsInset style={style} visible={insetVisible} />
+        <MapAttribution lines={mapAttribution(visibleDatasetIds(style, zoom))} />
+      </div>
     </section>
   );
 }
