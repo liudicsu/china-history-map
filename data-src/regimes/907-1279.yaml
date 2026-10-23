@@ -1083,8 +1083,31 @@
     - { regimeId: regime:later-jin, from: 936, to: 947, kind: vassal }
     - { regimeId: regime:later-han, from: 947, to: 951, kind: vassal }
     - { regimeId: regime:later-zhou, from: 951, to: 960, kind: vassal }
+    - { regimeId: regime:northern-song, from: 960, to: 982, kind: vassal }
+    - { regimeId: regime:northern-song, from: 1004, to: 1038, kind: vassal }
   colorKey: dingnan
   sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷485
+      textBasis: wikisource@2325722
+      pageVerified: false
+      quote: "建隆初，獻馬三百匹"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷485
+      textBasis: wikisource@2325722
+      pageVerified: false
+      quote: "繼捧立，以太平興國七年率族人入朝。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷485
+      textBasis: wikisource@2325722
+      pageVerified: false
+      quote: "德明遣牙將王旻奉表歸順"
     - id: songshi
       license: PD
       kind: primary
@@ -1220,8 +1243,16 @@
     - { regimeId: regime:later-jin, from: 936, to: 947, kind: vassal }
     - { regimeId: regime:later-han, from: 947, to: 951, kind: vassal }
     - { regimeId: regime:later-zhou, from: 951, to: 960, kind: vassal }
+    - { regimeId: regime:northern-song, from: 960, to: 1036, kind: vassal }
   colorKey: guiyi
   sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷001
+      textBasis: wikisource@2570510
+      pageVerified: false
+      quote: "沙州節度使曹元忠、瓜州團練使曹延繼等遣使獻玉鞍勒馬。"
     - id: songshi
       license: PD
       kind: primary
@@ -1266,8 +1297,30 @@
   labels: { polity: fanzhen, economy: agrarian, region: jiangnan }
   nominalAllegiance:
     - { regimeId: regime:southern-tang, from: 949, to: 962, kind: vassal }
+    - { regimeId: regime:northern-song, from: 962, to: 978, kind: vassal }
   colorKey: qingyuan
   sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷483
+      textBasis: wikisource@1476968
+      pageVerified: false
+      quote: "宋初，從效遂上表稱藩，貢奉不絕。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷483
+      textBasis: wikisource@1476968
+      pageVerified: false
+      quote: "洪進大懼，遣衙將魏仁濟間道奉表"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷483
+      textBasis: wikisource@1476968
+      pageVerified: false
+      quote: "乾德二年，製改清源軍為平海軍，授洪進節度、泉漳等州觀察使"
     - id: zizhi-tongjian
       license: PD
       kind: primary
@@ -1303,8 +1356,16 @@
   labels: { polity: fanzhen, economy: agrarian, region: jiangnan }
   nominalAllegiance:
     - { regimeId: regime:later-zhou, from: 952, to: 960, kind: vassal }
+    - { regimeId: regime:northern-song, from: 960, to: 963, kind: vassal }
   colorKey: wuping
   sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷483
+      textBasis: wikisource@1476968
+      pageVerified: false
+      quote: "宋初，加兼中書令。"
     - id: zizhi-tongjian
       license: PD
       kind: primary
