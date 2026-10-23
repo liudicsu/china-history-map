@@ -367,25 +367,26 @@ export function validateEraLifespans(
     if (!lifespan) continue;
 
     const label = `era ${era.id}（${era.name}，${era.startYear}–${era.endYear}）`;
+    const src = lifespan.from === 'pr9' ? 'PR #9 政权表' : 'PR #16 政权表';
 
     if (lifespan.startJdn !== undefined) {
       if (era.startJdn < lifespan.startJdn) {
         messages.push(
-          `${label}早于政权 ${era.regimeId} 起始 ${lifespan.start}（PR #16 政权表） JDN ${era.startJdn} < ${lifespan.startJdn}`,
+          `${label}早于政权 ${era.regimeId} 起始 ${lifespan.start}（${src}） JDN ${era.startJdn} < ${lifespan.startJdn}`,
         );
       }
     } else if (era.startYear < lifespan.start) {
-      messages.push(`${label}早于政权 ${era.regimeId} 起始 ${lifespan.start}（PR #16 政权表）`);
+      messages.push(`${label}早于政权 ${era.regimeId} 起始 ${lifespan.start}（${src}）`);
     }
 
     if (lifespan.endJdn !== undefined) {
       if (era.endJdn > lifespan.endJdn) {
         messages.push(
-          `${label}晚于政权 ${era.regimeId} 终止 ${lifespan.end}（PR #16 政权表） JDN ${era.endJdn} > ${lifespan.endJdn}`,
+          `${label}晚于政权 ${era.regimeId} 终止 ${lifespan.end}（${src}） JDN ${era.endJdn} > ${lifespan.endJdn}`,
         );
       }
     } else if (era.endYear > lifespan.end) {
-      messages.push(`${label}晚于政权 ${era.regimeId} 终止 ${lifespan.end}（PR #16 政权表）`);
+      messages.push(`${label}晚于政权 ${era.regimeId} 终止 ${lifespan.end}（${src}）`);
     }
   }
 

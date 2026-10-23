@@ -615,6 +615,16 @@ describe('@m1 eras regime ids', () => {
     expect(messages[0]).toMatch(/晚于政权 regime:test-lifespan 终止/);
   });
 
+  it('@m1 names PR #9 in the message for a pr9 regime lifespan', () => {
+    const messages = validateEraLifespans(
+      [lifespanEra({ startYear: 937, endYear: 1095 })],
+      lifespanIndex({ lifespanFrom: 'pr9', start: 937, end: 1094 }),
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain('晚于政权');
+    expect(messages[0]).toContain('PR #9 政权表');
+  });
+
   it('@m1 rejects an era whose startJdn is before the regime lifespan startJdn', () => {
     const messages = validateEraLifespans(
       [lifespanEra({ startJdn: 999 })],
