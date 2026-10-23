@@ -14,18 +14,6 @@
 - ddbcDynastyId: '122'
   reason: 蒙古属 DATA §4.1 批次 2
   plannedPr: PR9
-- regimeId: regime:jinghai
-  reason: 静海军属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:ngo
-  reason: 吴朝（吴权）属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:twelve-warlords
-  reason: 十二使君属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:dai-viet
-  reason: 大瞿越/大越属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
 - regimeId: regime:xingliao
   reason: 兴辽（大延琳）属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9

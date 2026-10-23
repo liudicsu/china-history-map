@@ -2133,3 +2133,242 @@
       textBasis: wikisource@2292282
       pageVerified: false
       quote: '大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。'
+
+# —— 批次 2（PR9）：交州/越南 ——
+- id: regime:jinghai
+  type: regime
+  name: 静海军（曲氏、杨廷艺、矫公羡）
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 938
+  approxEnd: true
+  beginEvent: "天祐四年（丁卯，907），交州人曲颢据州治（交州），称节度使；贞明五年（919）曲承美求节钺于梁，梁授之"
+  endEvent: "天福三年（戊戌，938）冬十二月，吴权自爱州举兵攻矫公羡，诛公羡，破南汉弘操于白藤江，自立为王，都螺城；次年（939）称王（DATA 表作 939，见 claims）"
+  capitals: []
+  labels: { polity: fanzhen, economy: agrarian, region: lingnan }
+  nominalAllegiance:
+    - { regimeId: regime:later-liang, from: 919, to: 923, kind: vassal }
+    - { regimeId: regime:southern-han, from: 923, to: 938, kind: vassal }
+  colorKey: jinghai
+  sources:
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "交州人曲顥據州治，稱節度使，志在相圖。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "曲承美遣使求節鉞於梁。梁授之。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷488
+      textBasis: wikisource@2033276
+      pageVerified: false
+      quote: "梁貞明中，土豪曲承美專有其地，送款於末帝，因授承美節鉞。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "於是廷藝自稱節度使，領州事。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "春三月，廷藝牙将矯公羡〈綱目作皎〉殺廷藝而代之。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "至是誅矯公羡，自立為王，都螺城。"
+  claims:
+    - id: jinghai-end-939
+      field: end
+      value: 939
+      school: alt
+      method: recorded
+      note: "DATA §4.1 表作 907–939：吴权于己亥（939）春始称王；《全书》“右南北分争，自丁卯，至戊戌，凡三十二年”，本表 end 取戊戌（938）"
+      sources:
+        - id: dayue-shiji-quanshu
+          license: PD
+          kind: primary
+          locator: 大越史记全书·外紀卷之五
+          textBasis: wikisource@5978257
+          pageVerified: false
+          quote: "王始稱王，立楊氏為后，置百官，制朝儀，定服色。"
+
+- id: regime:ngo
+  type: regime
+  name: 吴朝（吴权）
+  confidence: medium
+  aiGenerated: true
+  start: 939
+  end: 965
+  beginEvent: "天福四年（己亥，939）春，吴权始称王，都螺城，置百官、制朝仪（含杨三哥篡位 945–950，不另列）"
+  endEvent: "乾德三年（乙丑，965），南晋王吴昌文攻太平、唐阮二村，中伏弩薨；次年（丙寅，966）“南吴亡”（见 claims）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: lingnan }
+  nominalAllegiance:
+    - { regimeId: regime:southern-han, from: 954, to: 965, kind: vassal }
+  colorKey: ngo
+  sources:
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "王始稱王，立楊氏為后，置百官，制朝儀，定服色。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "至是誅矯公羡，自立為王，都螺城。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "王既黜三哥，即王位，稱南晉。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "鋹以王為靜海軍節度使兼都護。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "王帥師攻太平、唐阮二村。纔入境，止船上戰，為伏弩所中，薨。"
+  claims:
+    - id: ngo-end-966
+      field: end
+      value: 966
+      school: alt
+      method: recorded
+      note: "《全书》系“南吴亡”于丙寅（966）；吴使君昌炽仍据平桥，至丁卯（967）“吴氏亡”"
+      sources:
+        - id: dayue-shiji-quanshu
+          license: PD
+          kind: primary
+          locator: 大越史记全书·外紀卷之五
+          textBasis: wikisource@5978257
+          pageVerified: false
+          quote: "南吳亡。羣䧺竟起，各據郡邑自守。"
+
+- id: regime:twelve-warlords
+  type: regime
+  name: 十二使君
+  confidence: low
+  aiGenerated: true
+  start: 965
+  end: 968
+  approxStart: true
+  beginEvent: "乾德三年（965）南晋王吴昌文战殁，管内十二州大乱；丙寅（966）南吴亡，群雄各据郡邑自守，号十二使君"
+  endEvent: "开宝元年（戊辰，968），丁部领尽平十二使君，即帝位，建国号大瞿越（regime:dai-viet）"
+  capitals: []
+  labels: { polity: warlord, economy: agrarian, region: lingnan }
+  colorKey: twelve-warlords
+  sources:
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "南吳亡。羣䧺竟起，各據郡邑自守。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "時海内無主，十二使君爭長，莫能相統。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷488
+      textBasis: wikisource@2033276
+      pageVerified: false
+      quote: "乾德初，昌文死，其參謀吳處玶、峯州刺史矯知護、武寧州刺史楊暉、牙將杜景碩等爭立，管內一十二州大亂。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·本紀卷之一
+      textBasis: wikisource@7908123
+      pageVerified: false
+      quote: "王一舉平之，遂自立爲帝。"
+
+- id: regime:dai-viet
+  type: regime
+  name: 大瞿越/大越
+  confidence: medium
+  aiGenerated: true
+  start: 968
+  end: 1400
+  approxEnd: true
+  altNames:
+    - { name: 大瞿越, kind: self }
+    - { name: 大越, kind: self }
+    - { name: 交阯, kind: foreign }
+  beginEvent: "开宝元年（戊辰，968），丁部领即帝位，建国号大瞿越，徙京邑华闾洞；龙瑞太平元年（1054）改国号大越（丁、前黎、李、陈诸朝相继，不另列）"
+  endEvent: "建文二年（1400）前后，黎季犛（胡一元）杀陈氏宗族自立，僭国号大虞（《明史·安南传》系于建文元年后；本表 end 取 1400，近似，见 OPEN_ISSUES）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: lingnan }
+  colorKey: dai-viet
+  sources:
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·本紀卷之一
+      textBasis: wikisource@7908123
+      pageVerified: false
+      quote: "帝即位，建國號大瞿越，徙京邑華閭洞，肇新都，築城鑿池，起宫殿，制朝儀。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷488
+      textBasis: wikisource@2033276
+      pageVerified: false
+      quote: "乃推部領為交州帥，號曰大勝王，署其子璉為節度使。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·本紀卷之二
+      textBasis: wikisource@7909168
+      pageVerified: false
+      quote: "建國號曰大越。"
+    - id: mingshi
+      license: PD
+      kind: primary
+      locator: 明史·卷321
+      textBasis: wikisource@2594951
+      pageVerified: false
+      quote: "大殺陳氏宗族而自立，更姓名為胡一元"
+    - id: mingshi
+      license: PD
+      kind: primary
+      locator: 明史·卷321
+      textBasis: wikisource@2594951
+      pageVerified: false
+      quote: "僭國號大虞，年號元聖"
