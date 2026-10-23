@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ROOT_DIR } from '../../scripts/lib/io';
-import { aliveIn, loadRegimes } from '../../scripts/lib/regimes';
+import {
+  aliveIn,
+  loadCapitals,
+  loadMissingMarks,
+  loadRegimes,
+  loadTerritoryPieces,
+} from '../../scripts/lib/regimes';
+import { validateTerritory } from '../../scripts/validate/territory';
 
 function aliveIds(year: number): Set<string> {
   const { items, issues } = loadRegimes(ROOT_DIR);
@@ -18,10 +25,48 @@ function aliveIds(year: number): Set<string> {
 }
 
 describe('@m1 territory acceptance', () => {
-  // 当 PR10 落地疆域数据后，此 todo 变为真实断言：expect(validateTerritory(undefined, { strictCoverage: true }).filter(e => e.level === 'error')).toEqual([])
-  it.todo(
-    '@m1 疆域层非空，validateTerritory(ROOT_DIR, { strictCoverage: true }) 无 error：907–1279 逐年覆盖以 ERROR 模式通过（PR10）',
-  );
+  it('@m1 疆域层非空，validateTerritory(ROOT_DIR, { strictCoverage: true }) 无 error：907–1279 逐年覆盖以 ERROR 模式通过（PR10）', () => {
+    const pieces = loadTerritoryPieces(ROOT_DIR).items.length;
+    const marks = loadMissingMarks(ROOT_DIR).items.length;
+    expect(pieces + marks).toBeGreaterThan(0);
+    expect(
+      validateTerritory(ROOT_DIR, { strictCoverage: true }).filter((i) => i.level === 'error'),
+    ).toEqual([]);
+  });
+
+  it('@m1 920 年成德、义武有疆域 piece 或 missing 占位（PR12 依赖）', () => {
+    const pieces = loadTerritoryPieces(ROOT_DIR).items;
+    const marks = loadMissingMarks(ROOT_DIR).items;
+    for (const regimeId of ['regime:chengde', 'regime:yiwu']) {
+      const pieceAlive = pieces.some(({ value }) => {
+        const { regimeId: id, vf, vt } = value.props;
+        return (
+          id === regimeId &&
+          typeof vf === 'number' &&
+          typeof vt === 'number' &&
+          aliveIn(vf, vt, 920)
+        );
+      });
+      const markAlive = marks.some(
+        ({ value }) => value.regimeId === regimeId && aliveIn(value.from, value.to, 920),
+      );
+      expect(pieceAlive || markAlive).toBe(true);
+    }
+  });
+
+  it('@m1 都城点均有可核对出处且与 regime.capitals 一致', () => {
+    const capitalErrors = validateTerritory(ROOT_DIR).filter(
+      (i) => i.level === 'error' && i.message.includes('都城'),
+    );
+    expect(capitalErrors).toEqual([]);
+    for (const item of loadCapitals(ROOT_DIR).items) {
+      expect(
+        item.value.sources.some(
+          (source) => typeof source.locator === 'string' && source.locator.trim().length > 0,
+        ),
+      ).toBe(true);
+    }
+  });
 
   it('@m1 t=920 有晋、岐（PR8）', () => {
     const ids = aliveIds(920);

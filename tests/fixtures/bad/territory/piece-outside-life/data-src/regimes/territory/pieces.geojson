@@ -16,7 +16,8 @@
           {
             "id": "fixture-source",
             "license": "CC0-1.0",
-            "tracedFrom": "naturalearth"
+            "tracedFrom": "naturalearth",
+            "locator": "fixture#1"
           }
         ],
         "aiGenerated": true

@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { MISSING_FILE, type Located } from '../../scripts/lib/regimes';
+import { MISSING_FILE, type CapitalPoint, type Located } from '../../scripts/lib/regimes';
 import {
   checkTerritory,
   geometryKey,
@@ -332,6 +332,102 @@ describe('@m1 territory gate', () => {
       expect(issues[0]?.file.endsWith(expectedFile)).toBe(true);
     });
   }
+
+  const newBadCases: [string, RegExp][] = [
+    [
+      'capital-unknown-regime',
+      /都城 capital:fixture-capital 指向不存在的政权 regime:fixture-nonexistent/,
+    ],
+    [
+      'capital-outside-life',
+      /都城 capital:fixture-capital 的 from–to 超出政权 regime:fixture-alpha 存续区间/,
+    ],
+    ['capital-no-locator', /都城 capital:fixture-capital 缺少可核对出处（sources 需含 locator）/],
+    [
+      'capital-not-registered',
+      /都城 capital:fixture-capital 未登记在政权 regime:fixture-alpha\.capitals/,
+    ],
+    [
+      'capital-registered-no-record',
+      /政权 regime:fixture-alpha\.capitals 中 settlement:fixture-capital（907–920）无坐标记录（capitals\.yaml）/,
+    ],
+    ['capital-bad-coords', /都城 capital:fixture-capital 的经纬度超出范围/],
+    ['capital-unknown-key', /都城记录含未知字段 foo/],
+    ['tribal-bad-tracedfrom', /部族地区 tribal:fixture-area 缺少允许的 tracedFrom/],
+    ['tribal-null-geometry', /部族地区 tribal:fixture-area 缺少有效几何/],
+    [
+      'hand-piece-no-tracedfrom',
+      /手绘 piece piece:fixture-alpha-1 缺少允许的 tracedFrom 或出处 locator/,
+    ],
+    [
+      'hand-piece-pd-confidence',
+      /手绘 piece piece:fixture-alpha-1 使用 pd-historic-map 时 confidence 必须为 low/,
+    ],
+    ['banned-tan-atlas', /禁止引用谭图（有版权）/],
+  ];
+
+  for (const [name, pattern] of newBadCases) {
+    it(`@m1 bad fixture ${name} reports the specific rule error`, () => {
+      const issues = validateTerritory(badRoot(name));
+      expect(issues.some((issue) => issue.level === 'error' && pattern.test(issue.message))).toBe(
+        true,
+      );
+    });
+  }
+
+  const boundaryCapital = (regimeId: string, from: number, to: number): Located<CapitalPoint> => ({
+    value: {
+      id: 'capital:fixture-boundary',
+      regimeId,
+      settlementId: 'settlement:fixture-boundary',
+      name: '夹具边界都城',
+      from,
+      to,
+      lng: 100,
+      lat: 30,
+      confidence: 'low',
+      sources: [{ id: 'fixture', license: 'CC0-1.0', locator: 'fixture#1' }],
+    },
+    file: 'data-src/regimes/territory/capitals.yaml',
+    path: '$[0]',
+  });
+
+  const boundaryRegime = (from: number, to: number): Located<Record<string, unknown>> => ({
+    value: {
+      id: 'regime:fixture-boundary',
+      type: 'regime',
+      start: 951,
+      end: 960,
+      capitals: [{ settlementId: 'settlement:fixture-boundary', from, to }],
+    },
+    file: 'regimes.yaml',
+    path: '$[0]',
+  });
+
+  it('@m1 capital display interval must stay inside the regime half-open interval', () => {
+    const outside = checkTerritory({
+      regimes: [boundaryRegime(960, 960)],
+      pieces: [],
+      missing: [mark('regime:fixture-boundary', 951, 960)],
+      capitals: [boundaryCapital('regime:fixture-boundary', 960, 960)],
+    });
+    const outsideErrors = outside.filter((issue) => issue.level === 'error');
+    expect(
+      outsideErrors.some(
+        (issue) =>
+          issue.message ===
+          '都城 capital:fixture-boundary 的 from–to 超出政权 regime:fixture-boundary 存续区间',
+      ),
+    ).toBe(true);
+
+    const inside = checkTerritory({
+      regimes: [boundaryRegime(951, 951)],
+      pieces: [],
+      missing: [mark('regime:fixture-boundary', 951, 960)],
+      capitals: [boundaryCapital('regime:fixture-boundary', 951, 951)],
+    });
+    expect(inside.filter((issue) => issue.level === 'error')).toEqual([]);
+  });
 
   it('@m1 CLI exits 1 and prints ERROR on a bad fixture root', () => {
     const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: badRoot('piece-outside-life') };

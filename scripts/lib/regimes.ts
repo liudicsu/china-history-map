@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { extname, join, sep } from 'node:path';
+import { basename, extname, join, sep } from 'node:path';
 import {
   ROOT_DIR,
   displayPath,
@@ -16,6 +16,16 @@ export const EXCLUDED_FILE = 'data-src/regimes/excluded.yaml';
 export const PENDING_FILE = 'data-src/regimes/pending.yaml';
 export const DATA_TABLE_FILE = 'data-src/regimes/data-table.yaml';
 export const MISSING_FILE = 'data-src/regimes/territory/missing.yaml';
+export const CAPITALS_FILE = 'data-src/regimes/territory/capitals.yaml';
+export const TRIBAL_FILE = 'data-src/regimes/tribal-areas.geojson';
+
+export const CONFIDENCE_LEVELS = ['high', 'medium', 'low'] as const;
+export const ALLOWED_TRACED_FROM = [
+  'naturalearth',
+  'hydrosheds',
+  'pd-historic-map',
+  'dem-hillshade',
+] as const;
 
 const REGIME_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);
 const TERRITORY_EXTENSIONS = new Set(['.geojson', '.json', '.yaml', '.yml']);
@@ -23,6 +33,19 @@ const EXCLUDED_KEYS = new Set(['ddbcDynastyId', 'regimeId', 'name', 'reason']);
 const PENDING_KEYS = new Set(['ddbcDynastyId', 'regimeId', 'reason', 'plannedPr']);
 const DATA_TABLE_KEYS = new Set(['regimeId', 'name', 'group', 'ddbcDynastyId']);
 const MISSING_KEYS = new Set(['regimeId', 'from', 'to', 'note']);
+const CAPITAL_KEYS = new Set([
+  'id',
+  'regimeId',
+  'settlementId',
+  'name',
+  'from',
+  'to',
+  'lng',
+  'lat',
+  'confidence',
+  'note',
+  'sources',
+]);
 
 export function displayEnd(start: number, end: number): number {
   return Math.max(end, start + 1);
@@ -76,6 +99,25 @@ export interface MissingMark {
   note?: string;
 }
 
+export interface CapitalPoint {
+  id: string;
+  regimeId: string;
+  settlementId: string;
+  name: string;
+  from: number;
+  to: number;
+  lng: number;
+  lat: number;
+  confidence: string;
+  note?: string;
+  sources: Record<string, unknown>[];
+}
+
+export interface TribalRecord {
+  props: Record<string, unknown>;
+  geometry?: unknown;
+}
+
 function isWithinDir(filePath: string, dir: string): boolean {
   return filePath === dir || filePath.startsWith(`${dir}${sep}`);
 }
@@ -86,6 +128,10 @@ function nonEmptyString(value: unknown): value is string {
 
 function integer(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value);
+}
+
+function finiteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
 }
 
 function fieldIssue(file: string, index: number, field: string, message: string): Issue {
@@ -158,12 +204,14 @@ export function loadTerritoryPieces(rootDir: string = ROOT_DIR): LoadResult<Piec
   const items: Located<PieceRecord>[] = [];
   const issues: Issue[] = [];
   const missingPath = join(rootDir, MISSING_FILE);
+  const capitalsName = basename(CAPITALS_FILE);
   const seen = new Set<string>();
 
   for (const filePath of walkFiles(join(rootDir, TERRITORY_DIR))) {
     const extension = extname(filePath).toLowerCase();
     if (!TERRITORY_EXTENSIONS.has(extension)) continue;
     if (filePath === missingPath) continue;
+    if (basename(filePath) === capitalsName) continue;
 
     const result = parseDataFileResult(filePath, rootDir);
     if (result.issue) {
@@ -583,4 +631,138 @@ export function loadMissingMarks(rootDir: string = ROOT_DIR): LoadResult<Missing
   });
 
   return { items: located, issues };
+}
+
+export function loadCapitals(rootDir: string = ROOT_DIR): LoadResult<CapitalPoint> {
+  const { file, items, issues } = loadListFile(rootDir, CAPITALS_FILE);
+  const located: Located<CapitalPoint>[] = [];
+
+  (items ?? []).forEach((raw, index) => {
+    if (!isRecord(raw)) {
+      issues.push(elementIssue(file, index, '条目必须是对象'));
+      return;
+    }
+
+    let ok = true;
+    if (!nonEmptyString(raw.id)) {
+      issues.push(fieldIssue(file, index, 'id', 'id 必须是非空字符串'));
+      ok = false;
+    }
+    if (!nonEmptyString(raw.regimeId)) {
+      issues.push(fieldIssue(file, index, 'regimeId', 'regimeId 必须是非空字符串'));
+      ok = false;
+    }
+    if (!nonEmptyString(raw.settlementId)) {
+      issues.push(fieldIssue(file, index, 'settlementId', 'settlementId 必须是非空字符串'));
+      ok = false;
+    }
+    if (!nonEmptyString(raw.name)) {
+      issues.push(fieldIssue(file, index, 'name', 'name 必须是非空字符串'));
+      ok = false;
+    }
+    if (!integer(raw.from)) {
+      issues.push(fieldIssue(file, index, 'from', 'from 必须是整数'));
+      ok = false;
+    }
+    if (!integer(raw.to)) {
+      issues.push(fieldIssue(file, index, 'to', 'to 必须是整数'));
+      ok = false;
+    }
+    if (!finiteNumber(raw.lng)) {
+      issues.push(fieldIssue(file, index, 'lng', 'lng 必须是有限数字'));
+      ok = false;
+    }
+    if (!finiteNumber(raw.lat)) {
+      issues.push(fieldIssue(file, index, 'lat', 'lat 必须是有限数字'));
+      ok = false;
+    }
+    if (typeof raw.confidence !== 'string') {
+      issues.push(fieldIssue(file, index, 'confidence', 'confidence 必须是字符串'));
+      ok = false;
+    }
+    if (raw.note !== undefined && typeof raw.note !== 'string') {
+      issues.push(fieldIssue(file, index, 'note', 'note 必须是字符串'));
+      ok = false;
+    }
+    if (!Array.isArray(raw.sources) || !raw.sources.every(isRecord)) {
+      issues.push(fieldIssue(file, index, 'sources', 'sources 必须是对象数组'));
+      ok = false;
+    }
+
+    for (const key of Object.keys(raw)) {
+      if (CAPITAL_KEYS.has(key)) continue;
+      issues.push(fieldIssue(file, index, key, `都城记录含未知字段 ${key}`));
+      ok = false;
+    }
+
+    if (!ok) return;
+
+    const value: CapitalPoint = {
+      id: raw.id as string,
+      regimeId: raw.regimeId as string,
+      settlementId: raw.settlementId as string,
+      name: raw.name as string,
+      from: raw.from as number,
+      to: raw.to as number,
+      lng: raw.lng as number,
+      lat: raw.lat as number,
+      confidence: raw.confidence as string,
+      sources: raw.sources as Record<string, unknown>[],
+    };
+    if (typeof raw.note === 'string') value.note = raw.note;
+
+    located.push({ value, file, path: `$[${index}]` });
+  });
+
+  return { items: located, issues };
+}
+
+export function loadTribalAreas(rootDir: string = ROOT_DIR): LoadResult<TribalRecord> {
+  const items: Located<TribalRecord>[] = [];
+  const issues: Issue[] = [];
+  const filePath = join(rootDir, TRIBAL_FILE);
+  if (!existsSync(filePath)) return { items, issues };
+
+  const result = parseDataFileResult(filePath, rootDir);
+  if (result.issue) return { items, issues: [result.issue] };
+
+  const file = displayPath(filePath, rootDir);
+  const data = result.data;
+  if (!isRecord(data) || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+    issues.push({
+      level: 'error',
+      file,
+      path: '$',
+      message: `${file} 不是 GeoJSON FeatureCollection`,
+    });
+    return { items, issues };
+  }
+
+  data.features.forEach((feature, index) => {
+    if (!isRecord(feature) || feature.type !== 'Feature') {
+      issues.push({
+        level: 'error',
+        file,
+        path: `$.features[${index}]`,
+        message: 'feature 必须是 type: Feature',
+      });
+      return;
+    }
+    if (!isRecord(feature.properties)) {
+      issues.push({
+        level: 'error',
+        file,
+        path: `$.features[${index}]`,
+        message: 'feature 缺少 properties',
+      });
+      return;
+    }
+    items.push({
+      value: { props: feature.properties, geometry: feature.geometry },
+      file,
+      path: `$.features[${index}]`,
+    });
+  });
+
+  return { items, issues };
 }

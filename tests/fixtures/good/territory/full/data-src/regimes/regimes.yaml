@@ -5,7 +5,10 @@
   end: 960
   beginEvent: 夹具起兵（虚构）
   endEvent: 夹具灭亡（虚构）
-  capitals: []
+  capitals:
+    - settlementId: settlement:fixture-capital
+      from: 907
+      to: 920
   labels:
     polity: dynasty
     economy: agrarian
