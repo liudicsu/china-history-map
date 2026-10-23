@@ -130,7 +130,7 @@
 
 **断言规则**（`scripts/validate/basemap.ts`）：陆地点（台北、达旺 91.86/27.59、阿克赛钦 79.5/35.3）须在中国面内；**岛屿断言不再“yaml 与自己比”**：`islands.yaml` 的每个岛面必须包含 `baselines.yaml` 中属于它的全部基点（容差 50 m），且各声明的基点数与原文一致；永兴岛、曾母暗沙等无基线声明的点，只有 `verified: true`（附出处）时才断言位置，否则只断言“要素存在并标未核实”；中国面 ∩ 邻国面面积 = 0；陆地接边缝隙 = 0。
 
-构建：`scripts/build/basemap.ts` → `public/data/core/basemap.pmtiles`（图层 `country`、`province`、`sar`、`dash`、`scs_islands`、`coast`）；校验：`scripts/validate/basemap.ts`（DESIGN §17 C2 点位断言）。
+构建：`scripts/build/basemap.ts` → `public/data/core/basemap.pmtiles`（图层 `country`、`land`、`province`、`sar`、`dash`、`scs_islands`、`coast`）；校验：`scripts/validate/basemap.ts`（DESIGN §17 C2 点位断言）。展示层 `land` = 国家面去掉领海基线围成的海域（只含 ADM2 陆地与 NE 岛屿/缝隙面），仅供陆地填色；`country`/`province` 仍含基线岛面以满足 C3 代表点门；基线不得作为陆地填色。
 
 ### 1.1 来源总表（实测结论）
 

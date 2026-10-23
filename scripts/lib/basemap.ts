@@ -13,6 +13,7 @@ export const BASEMAP_BUILD_DIR = join('data-build', 'basemap');
 /** Vector layers published in the core basemap package. */
 export const BASEMAP_LAYERS = [
   'country',
+  'land',
   'province',
   'sar',
   'neighbor',

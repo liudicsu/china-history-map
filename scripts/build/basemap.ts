@@ -123,7 +123,7 @@ const HOLE_FILL_BUFFER_M = 50;
 const VALIDITY_METHOD =
   'jsts 2.7.1 IsValidOp 校验；无效面 buffer(0) 修复（面积变化 ≤ max(1000 m², 1e-6)）；修复后国家面内环为被中国陆地围合的水域，按接触省份并入（跨省沿省界 Voronoi 切分）';
 
-type ValidityLayer = 'country' | 'province' | 'sar' | 'neighbor' | 'scs_islands';
+type ValidityLayer = 'country' | 'land' | 'province' | 'sar' | 'neighbor' | 'scs_islands';
 
 /**
  * Why the PINNED ADM2 geometry is geoBoundaries-CHN-ADM2.geojson (the full
@@ -1067,6 +1067,91 @@ export async function finalizeValidity(buildDir: string): Promise<FinalizeLayers
     );
   }
   return result;
+}
+
+// --- display layer land ---------------------------------------------------------
+
+/**
+ * 展示图层 land（DATA §1.3，lead decision 2026-10-23）：country/province 仍含
+ * 基线岛面以满足 C3 代表点门，但领海基线围成的海域不得作为陆地填色，故另建
+ * 独立展示层 land = ADM2 陆地 ∪ NE 岛屿/缝隙面，即最终 country 面减去基线
+ * 岛面中海的部分。仅供陆地填色；sidecar 不新增字段（layers 随 BASEMAP_LAYERS）。
+ */
+async function buildLandLayer(
+  root: string,
+  buildDir: string,
+  tmp: string,
+): Promise<{ landKm2: number; baselineSeaKm2: number }> {
+  // adm2-assigned.geojson 由 fillInteriorHoles 以 JSON 读/写重写，逐要素
+  // properties 原样保留：基线岛面（islandsPolyFeatures）带着 `island`，恢复的
+  // 缝隙/NE minor islands 无 island 字段，因此 `-filter '!island'` 恰好剔除基线岛面。
+  const landNonbaselinePath = join(tmp, 'land-nonbaseline.geojson');
+  mapshaper(root, [
+    '-i',
+    join(tmp, 'adm2-assigned.geojson'),
+    '-filter',
+    '!island',
+    '-clean',
+    'rewind',
+    '-dissolve',
+    'land',
+    '-o',
+    `precision=${PRECISION}`,
+    landNonbaselinePath,
+  ]);
+
+  // 基线岛面中不属于真实陆地的海域：基线面 − ADM2 陆地。
+  const baselineOnlyPath = join(tmp, 'baseline-only.geojson');
+  mapshaper(root, [
+    '-i',
+    join(tmp, 'islands-poly-merge.geojson'),
+    '-erase',
+    landNonbaselinePath,
+    '-o',
+    `precision=${PRECISION}`,
+    baselineOnlyPath,
+  ]);
+  let baselineSeaKm2 = 0;
+  for (const feature of readFeatureCollection(baselineOnlyPath).features) {
+    if (!feature.geometry) continue;
+    baselineSeaKm2 += area(boxFeature(requirePolygon(feature.geometry, 'baseline-only'))) / 1e6;
+  }
+
+  // land = 最终 country 面减去基线海域（继承 finalizeValidity 的补洞结果）。
+  const erasedPath = join(tmp, 'land-erase.geojson');
+  mapshaper(root, [
+    '-i',
+    join(buildDir, 'country.geojson'),
+    '-erase',
+    baselineOnlyPath,
+    '-clean',
+    'rewind',
+    '-o',
+    `precision=${PRECISION}`,
+    erasedPath,
+  ]);
+  const erasures = readFeatureCollection(erasedPath).features.filter((feature) => feature.geometry);
+  if (erasures.length === 0) {
+    throw new Error('land 为空：国家面减去基线海域后没有陆地');
+  }
+  const geometries = erasures.map((feature) => requirePolygon(feature.geometry, 'land 要素'));
+  const mergedGeometry =
+    geometries.length === 1
+      ? geometries[0]
+      : (() => {
+          const merged = union(featureCollection(geometries.map(boxFeature)));
+          if (!merged) throw new Error('land 融合失败');
+          return requirePolygon(merged.geometry, 'land 融合');
+        })();
+  const geometry = makeValid(mergedGeometry, 'land');
+  const feature: BoxFeature = {
+    type: 'Feature',
+    properties: { id: 'land:china', name_zh: '中国陆地' },
+    geometry,
+  };
+  assertLayerFeaturesValid([feature], 'land');
+  writeGeoJson(join(buildDir, 'land.geojson'), [feature]);
+  return { landKm2: area(boxFeature(geometry)) / 1e6, baselineSeaKm2 };
 }
 
 // --- step 3: islands ------------------------------------------------------------
@@ -2375,6 +2460,13 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       (a, b) => Number(featureProp(b, 'area_m2') ?? 0) - Number(featureProp(a, 'area_m2') ?? 0),
     );
     writeGeoJson(join(buildDir, GAPS_DROPPED_FILE_NAME), droppedSorted);
+
+    // 展示层 land：country/province 保留基线岛面供 C3 代表点门，但基线围成的
+    // 海域不得作为陆地填色；land.geojson 随 BASEMAP_LAYERS 进入 tippecanoe。
+    const landStats = await buildLandLayer(root, buildDir, tmpDir);
+    console.log(
+      `[basemap 7/11] land ${landStats.landKm2.toFixed(1)} km²（剔除领海基线海域 ${landStats.baselineSeaKm2.toFixed(1)} km²）`,
+    );
 
     // [6/11] 边界线（country 边界与邻国顶点重合的连续段）
     const borders = borderFeatures(
