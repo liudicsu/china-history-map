@@ -105,7 +105,7 @@ export interface AddEraMonth {
 
 /** Derive era years from another regime's calendar (eraYears give the year boundaries). */
 export interface AddEraYearsAuto {
-  calendarRegime: string;
+  calendarRegime: string | string[];
   firstY: number;
   lastY: number;
   firstOrdinal?: number;
@@ -1090,9 +1090,30 @@ export function validateEraOverridesData(
       if (!yearsAuto) {
         issues.push(issue(file, index, id, 'add-era yearsAuto 必须是对象'));
       } else {
-        if (!nonEmpty(yearsAuto.calendarRegime)) {
+        const calRegime = yearsAuto.calendarRegime;
+        if (Array.isArray(calRegime)) {
+          if (calRegime.length === 0) {
+            issues.push(
+              issue(file, index, id, 'add-era yearsAuto calendarRegime 须为字符串或非空字符串数组'),
+            );
+          } else {
+            for (const regime of calRegime) {
+              if (!nonEmpty(regime) || !/^regime:[a-z0-9-]+$/.test(regime)) {
+                issues.push(
+                  issue(
+                    file,
+                    index,
+                    id,
+                    'add-era yearsAuto calendarRegime 须为字符串或非空字符串数组',
+                  ),
+                );
+                break;
+              }
+            }
+          }
+        } else if (!nonEmpty(calRegime)) {
           issues.push(issue(file, index, id, 'add-era yearsAuto 缺少 calendarRegime'));
-        } else if (!/^regime:[a-z0-9-]+$/.test(String(yearsAuto.calendarRegime))) {
+        } else if (!/^regime:[a-z0-9-]+$/.test(String(calRegime))) {
           issues.push(
             issue(
               file,
@@ -1744,7 +1765,10 @@ function ensureRuler(
  * Year boundaries come from `tables.eraYears` of the era whose `regimeId` equals
  * `calendarRegime` (min startJdn / max endJdn per y). The first/last year may be
  * clipped to `firstDay`/`lastDay`; the clip's month (and leap flag) is taken from
- * the calendar regime's month row containing that date, which requires `monthRows`.
+ * a calendar regime's month row containing that date, which requires `monthRows`.
+ * If `calendarRegime` is an array, the bounds of each year y are the UNION of the
+ * bounds of all listed regimes that have eraYears for y (min startJdn / max endJdn);
+ * the clip month row is looked up in any of the listed regimes (list order preferred).
  */
 function expandYearsAuto(
   auto: NonNullable<AddEraOverride['yearsAuto']>,
@@ -1782,10 +1806,14 @@ function expandYearsAuto(
     return fail(`add-era yearsAuto lastDay 不是有效日期：${auto.lastDay}`);
   }
 
+  const calendarRegimes = Array.isArray(auto.calendarRegime)
+    ? auto.calendarRegime
+    : [auto.calendarRegime];
+
   const boundsByY = new Map<number, { startJdn: number; endJdn: number }>();
   for (const eraYear of tables.eraYears) {
     const era = eras.get(eraYear.eraId);
-    if (!era || era.regimeId !== auto.calendarRegime) continue;
+    if (!era || !calendarRegimes.includes(era.regimeId)) continue;
     const current = boundsByY.get(eraYear.y);
     if (!current) {
       boundsByY.set(eraYear.y, { startJdn: eraYear.startJdn, endJdn: eraYear.endJdn });
@@ -1794,11 +1822,17 @@ function expandYearsAuto(
       current.endJdn = Math.max(current.endJdn, eraYear.endJdn);
     }
   }
-  const monthOf = (jdn: number): EraMonthRow | undefined =>
-    monthRows?.find((row) => {
-      const era = eras.get(row.eraIdText ?? `era:ddbc-${row.eraId}`);
-      return era?.regimeId === auto.calendarRegime && row.first <= jdn && jdn <= row.last;
-    });
+
+  const monthOf = (jdn: number): EraMonthRow | undefined => {
+    for (const regime of calendarRegimes) {
+      const month = monthRows?.find((row) => {
+        const era = eras.get(monthRowEraId(row));
+        return era?.regimeId === regime && row.first <= jdn && jdn <= row.last;
+      });
+      if (month) return month;
+    }
+    return undefined;
+  };
 
   const expanded: AddEraYear[] = [];
   let ordinalIndex = 0;
