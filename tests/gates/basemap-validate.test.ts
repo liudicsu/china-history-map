@@ -204,6 +204,18 @@ function neighborFeature(ring: [number, number][]): Feature {
   return polygonFeature({ adm0_a3: 'MNG', name_zh: '蒙古' }, ring);
 }
 
+function landFeature(): Feature {
+  // land = 夹具 country 减去四块基线岛面（洞），含全部 LAND_POINTS 且不含基线海域。
+  const holes = ISLAND_GROUPS.map((island) =>
+    ringOf(circlePoints(island.center, 0.3, island.count)),
+  );
+  return {
+    type: 'Feature',
+    properties: { id: 'land:china', name_zh: '中国陆地' },
+    geometry: { type: 'Polygon', coordinates: [ringOf(countryRing()), ...holes] } as Polygon,
+  };
+}
+
 function dashFeatures(): Feature[] {
   const ne = Array.from({ length: 9 }, (_, index) =>
     lineFeature(
@@ -502,6 +514,7 @@ function scsFeature(input: BasemapInput, id: string): Feature {
 function makeValidInput(): BasemapInput {
   const layers: Record<BasemapLayer, FeatureCollection> = {
     country: collection([countryFeature()]),
+    land: collection([landFeature()]),
     province: collection(provinceFeatures()),
     sar: collection([
       polygonFeature({ code: 'CN-HK', name_zh: '香港' }, [
@@ -1043,6 +1056,42 @@ describe('basemap gate fixtures', () => {
   it('@m1 rejects an empty coast layer', () => {
     expectMutationError('coast 无要素', (input) => {
       input.layers.coast.features = [];
+    });
+  });
+
+  it('@m1 rejects land covering the 西沙 baseline sea area', () => {
+    expectMutationError('land 覆盖基线岛面 xisha-qundao', (input) => {
+      (input.layers.land.features[0].geometry as Polygon).coordinates = [ringOf(countryRing())];
+    });
+  });
+
+  it('@m1 rejects land missing the land point 台北', () => {
+    expectMutationError('land 缺少陆地点 台北', (input) => {
+      (input.layers.land.features[0].geometry as Polygon).coordinates.push(
+        ringOf([
+          [121.3, 24.9],
+          [121.9, 24.9],
+          [121.9, 25.3],
+          [121.3, 25.3],
+        ]),
+      );
+    });
+  });
+
+  it('@m1 rejects a land feature that is not a polygon', () => {
+    expectMutationError('land 要素几何须为 (Multi)Polygon', (input) => {
+      input.layers.land.features.push(
+        lineFeature({}, [
+          [110, 30],
+          [112, 31],
+        ]) as Feature,
+      );
+    });
+  });
+
+  it('@m1 rejects an empty land layer', () => {
+    expectMutationError('land 无要素', (input) => {
+      input.layers.land.features = [];
     });
   });
 

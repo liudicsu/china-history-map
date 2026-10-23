@@ -1814,6 +1814,80 @@ function checkCoastLayer(layers: Record<BasemapLayer, MapCollection>, fail: Fail
   });
 }
 
+/**
+ * 展示层 land 门（lead decision 2026-10-23）：
+ * 1. land 非空且每要素为 (Multi)Polygon；
+ * 2. 每块 ≥ 1 km² 的基线岛面（scs_islands 的 Polygon 要素）被 land 覆盖的
+ *    面积比例 ≤ 5%——基线围成的海域不得作为陆地填色。面积 < 1 km² 的基线面
+ *    不考察比例（赤尾屿基线面 ≈ 0.2 km²，钓鱼岛附近的真实 NE 岛片合计
+ *    ≈ 0.23 km²，岛内陆地占比本就接近 100%；交叠面积恒 ≤ 基线面面积，此
+ *    档无检查意义）；
+ * 3. LAND_POINTS 每个点必须落在 land 内；
+ * 4. area(land) < area(country)（country/province 含基线岛面，land 不含）。
+ * 问题超过 20 处时只列前 20 处并给一条汇总（与其他门一致）。
+ */
+function checkLandLayer(input: BasemapInput, fail: Fail): void {
+  const file = layerFile('land');
+  const features = input.layers.land.features;
+  if (features.length === 0) {
+    fail(file, '$', 'land 无要素：陆地填色层不能为空');
+    return;
+  }
+  const geometryErrors = features
+    .map((feature, index) => ({ index, type: feature.geometry?.type }))
+    .filter(({ type }) => type !== 'Polygon' && type !== 'MultiPolygon')
+    .slice(0, 20);
+  geometryErrors.forEach(({ index, type }) => {
+    fail(
+      file,
+      `$.features[${index}]`,
+      `land 要素几何须为 (Multi)Polygon，实际 ${JSON.stringify(type)}`,
+    );
+  });
+  if (geometryErrors.length > 0) return;
+
+  const problems: string[] = [];
+  const landFeatures = polygonFeatures(input.layers.land);
+  const baselines = input.layers.scs_islands.features.filter(
+    (feature): feature is PolygonFeature => feature.geometry?.type === 'Polygon',
+  );
+  baselines.forEach((baseline, index) => {
+    const baselineArea = area(baseline);
+    if (baselineArea / 1e6 < 1) return;
+    let sharedM2 = 0;
+    for (const land of landFeatures) {
+      const shared = intersect(polygonCollection([land, baseline]));
+      if (shared) sharedM2 += area(shared);
+    }
+    const pct = (sharedM2 / baselineArea) * 100;
+    if (pct <= 5) return;
+    const id = `${propsOf(baseline).id ?? `#${index}`}`;
+    problems.push(
+      `land 覆盖基线岛面 ${id} 的 ${pct.toFixed(1)}%（> 5%）：领海基线围成的海域不得作为陆地填色`,
+    );
+  });
+  for (const landPoint of LAND_POINTS) {
+    const inside = landFeatures.some((land) => booleanPointInPolygon(landPoint.lonLat, land));
+    if (!inside) {
+      problems.push(
+        `land 缺少陆地点 ${landPoint.name}（[${landPoint.lonLat.join(', ')}]；来源：${landPoint.source}）`,
+      );
+    }
+  }
+  const landKm2 = landFeatures.reduce((sum, land) => sum + area(land), 0) / 1e6;
+  const countryKm2 =
+    polygonFeatures(input.layers.country).reduce((sum, country) => sum + area(country), 0) / 1e6;
+  if (!(landKm2 < countryKm2)) {
+    problems.push(
+      `land 面积 ${landKm2.toFixed(1)} km² 不小于 country 面积 ${countryKm2.toFixed(1)} km²：land 不得包含领海基线围成的海域`,
+    );
+  }
+  for (const message of problems.slice(0, 20)) fail(file, '$', message);
+  if (problems.length > 20) {
+    fail(file, '$', `land 共 ${problems.length} 处问题，仅列出前 20 处`);
+  }
+}
+
 function checkPmtilesLayers(pmtilesLayerNames: string[] | undefined, fail: Fail): void {
   if (!pmtilesLayerNames) return;
   const missing = BASEMAP_LAYERS.filter((layer) => !pmtilesLayerNames.includes(layer));
@@ -1840,6 +1914,7 @@ export function checkBasemap(
 
   checkLandPoints(input.layers, country, fail);
   checkPolygonValidity(input.layers, fail);
+  checkLandLayer(input, fail);
   checkProvinceLayer(input.layers, fail);
   checkSarLayer(input.layers, fail);
   checkNoTaiwanCountry(input.layers, fail);

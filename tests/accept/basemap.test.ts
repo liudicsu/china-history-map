@@ -4,7 +4,8 @@
  * assertions are mirrored here so a reader sees them.
  */
 import { spawnSync } from 'node:child_process';
-import { booleanPointInPolygon } from '@turf/turf';
+import { area, booleanPointInPolygon, intersect, pointOnFeature } from '@turf/turf';
+import { featureCollection } from '@turf/turf';
 import type { Feature as GeoJsonFeature, Geometry, Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import { loadBaselines, missingBasePoints } from '../../scripts/lib/baselines';
@@ -247,6 +248,50 @@ describe('@m1 built basemap', () => {
           booleanPointInPolygon(lonLat, feature as GeoJsonFeature<Polygon>),
       );
       expect(inProvince, `${assertPoint.name} 应在省面 ${assertPoint.province} 内`).toBe(true);
+    }
+  });
+
+  it('@m1 land layer excludes baseline polygons and keeps LAND_POINTS', async () => {
+    const input = await loadBuilt();
+    const landFeatures = input.layers.land.features.filter(
+      (feature): feature is GeoJsonFeature<Polygon> =>
+        feature.geometry?.type === 'Polygon' || feature.geometry?.type === 'MultiPolygon',
+    );
+    expect(landFeatures, 'land 应至少 1 个 (Multi)Polygon 要素').toHaveLength(1);
+    const baselines = input.layers.scs_islands.features.filter(
+      (feature) => feature.geometry?.type === 'Polygon',
+    );
+    for (const id of ['xisha-qundao', 'diaoyu-dao', 'huangyan-dao']) {
+      const baseline = baselines.find(
+        (candidate) => (candidate.properties as Record<string, unknown> | null)?.id === id,
+      );
+      expect(baseline, `${id} 基线面应存在`).toBeDefined();
+      const baselineFeature = baseline as GeoJsonFeature<Polygon>;
+      let shared = 0;
+      for (const land of landFeatures) {
+        const piece = intersect(featureCollection([land, baselineFeature]));
+        if (piece) shared += area(piece);
+      }
+      expect(shared / area(baselineFeature), `${id} 被 land 覆盖比例应 ≤ 5%`).toBeLessThanOrEqual(
+        0.05,
+      );
+    }
+    // 西沙基线 pointOnFeature：在 country 内（C3 保留基线岛面的原因），但
+    // 不得在 land 内（基线海域不作陆地填色）。
+    const xisha = baselines.find(
+      (candidate) =>
+        (candidate.properties as Record<string, unknown> | null)?.id === 'xisha-qundao',
+    ) as GeoJsonFeature<Polygon>;
+    const probe = pointOnFeature(xisha).geometry.coordinates as [number, number];
+    const inLand = landFeatures.some((land) => booleanPointInPolygon(probe, land));
+    expect(inLand, `西沙基线 pointOnFeature [${probe.join(', ')}] 不得在 land 内`).toBe(false);
+    const inCountry = input.layers.country.features.some((feature) =>
+      booleanPointInPolygon(probe, feature as GeoJsonFeature<Polygon>),
+    );
+    expect(inCountry, `西沙基线 pointOnFeature [${probe.join(', ')}] 应在 country 内`).toBe(true);
+    for (const point of LAND_POINTS) {
+      const inside = landFeatures.some((land) => booleanPointInPolygon(point.lonLat, land));
+      expect(inside, `${point.name} [${point.lonLat.join(', ')}] 应在 land 内`).toBe(true);
     }
   });
 });
