@@ -39,9 +39,7 @@ describe('@m1 territory acceptance', () => {
   it('@m1 t=960 无后周（PR8；北宋由 PR9 补）', () => {
     const { items, issues } = loadRegimes(ROOT_DIR);
     expect(issues).toEqual([]);
-    expect(
-      items.some((item) => item.value.id === 'regime:later-zhou')
-    ).toBe(true);
+    expect(items.some((item) => item.value.id === 'regime:later-zhou')).toBe(true);
     expect(aliveIds(960).has('regime:later-zhou')).toBe(false);
   });
   it.todo('@m1 t=1095 有大中国、无大理（PR9）');
