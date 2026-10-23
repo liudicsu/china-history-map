@@ -15,6 +15,15 @@ function makeValidFiles(): Record<string, string> {
   const requiredAttribution = GEOBOUNDARIES_ATTRIBUTION;
   const prcNote = PRC_BASELINES_NOTE;
   const fujianNote = FUJIAN_XZQH_NOTE;
+  const dataMd = [
+    '# DATA',
+    '',
+    '| core | 自建、geoBoundaries CHN ADM2（PDDL）、Maddison（CC BY 4.0） |',
+    '',
+    '## §13',
+    '',
+    `| L10 | geoBoundaries CHN ADM2 上游 | 许可按 PDDL-1.0 处理；署名为单行“${requiredAttribution}”（负责人 2026-10-23 决定），README 与地图 attribution 都显示 |`,
+  ].join('\n');
 
   return {
     'README.md': `# 项目\n\n${requiredAttribution}\n`,
@@ -29,6 +38,7 @@ function makeValidFiles(): Record<string, string> {
     }),
     'public/data/ATTRIBUTION.md': `# 署名\n\n- geoboundaries-chn-adm2：${requiredAttribution}\n`,
     'docs/DATA_LICENSES.md': `# 许可\n\n- geoboundaries-chn-adm2：${requiredAttribution}\n`,
+    'docs/DATA.md': dataMd,
   };
 }
 
@@ -213,6 +223,92 @@ describe('attribution-consistency gate', () => {
     files['scripts/validate/datasets.json'] = '{ invalid json }';
     const issues = checkAttributionConsistency(files);
     expect(issues.some((i) => i.message.includes('datasets.json 不是合法 JSON'))).toBe(true);
+  });
+
+  it('DATA.md multi-source row with geoBoundaries and CC BY in separate clauses is accepted', () => {
+    const files = makeValidFiles();
+    files['docs/DATA.md'] =
+      `| L10 | geoBoundaries CHN ADM2 上游 | 许可按 PDDL-1.0 处理；署名为单行“${GEOBOUNDARIES_ATTRIBUTION}”（负责人 2026-10-23 决定） |\n` +
+      '| core | 自建、geoBoundaries CHN ADM2（PDDL）、Maddison（CC BY 4.0） |\n';
+    const issues = checkAttributionConsistency(files);
+    expect(issues).toEqual([]);
+  });
+
+  it('rejects old DATA.md L10 text with CC BY attribution', () => {
+    const files = makeValidFiles();
+    files['docs/DATA.md'] =
+      `| L10 | geoBoundaries CHN ADM2 上游 | ` +
+      `署名同时写 geoBoundaries（CC BY 4.0，Runfola et al. 2020）与“原始数据：国家测绘地理信息局 1:400 万基础地理数据” |\n` +
+      `${GEOBOUNDARIES_ATTRIBUTION}\n`;
+    const issues = checkAttributionConsistency(files);
+    expect(issues.some((i) => i.message.includes('同一子句出现 geoBoundaries 与 CC BY'))).toBe(
+      true,
+    );
+  });
+
+  it('rejects geoBoundaries with CC BY 3.0 IGO in a DATA.md clause', () => {
+    const files = makeValidFiles();
+    files['docs/DATA.md'] =
+      `| L10 | geoBoundaries CHN ADM2 上游 | 许可按 PDDL-1.0 处理；署名为单行“${GEOBOUNDARIES_ATTRIBUTION}”（负责人 2026-10-23 决定） |\n` +
+      'srep: geoBoundaries（CC BY 3.0 IGO）\n';
+    const issues = checkAttributionConsistency(files);
+    expect(issues.some((i) => i.message.includes('同一子句出现 geoBoundaries 与 CC BY'))).toBe(
+      true,
+    );
+  });
+
+  it('rejects DATA.md row where licence lands in next comma clause', () => {
+    const files = makeValidFiles();
+    files['docs/DATA.md'] =
+      `| L10 | geoBoundaries CHN ADM2 上游 | 许可按 PDDL-1.0 处理；署名为单行“${GEOBOUNDARIES_ATTRIBUTION}”（负责人 2026-10-23 决定） |\n` +
+      '| x | geoBoundaries 数据，许可 CC BY 4.0 |\n';
+    const issues = checkAttributionConsistency(files);
+    expect(issues.some((i) => i.message.includes('同一子句出现 geoBoundaries 与 CC BY'))).toBe(
+      true,
+    );
+  });
+
+  it('rejects DATA.md row with semicolon before CC-BY-4.0 without clause split', () => {
+    const files = makeValidFiles();
+    files['docs/DATA.md'] =
+      `| L10 | geoBoundaries CHN ADM2 上游 | 许可按 PDDL-1.0 处理；署名为单行“${GEOBOUNDARIES_ATTRIBUTION}”（负责人 2026-10-23 决定） |\n` +
+      '| x | geoBoundaries CHN ADM2；CC-BY-4.0 |\n';
+    const issues = checkAttributionConsistency(files);
+    expect(issues.some((i) => i.message.includes('同一子句出现 geoBoundaries 与 CC BY'))).toBe(
+      true,
+    );
+  });
+
+  it('accepts DATA.md row with sources separated by 、 (splitter only splits on | and 、)', () => {
+    const files = makeValidFiles();
+    files['docs/DATA.md'] =
+      `| L10 | geoBoundaries CHN ADM2 上游 | 许可按 PDDL-1.0 处理；署名为单行“${GEOBOUNDARIES_ATTRIBUTION}”（负责人 2026-10-23 决定） |\n` +
+      '| x | 自建、geoBoundaries CHN ADM2（PDDL）、Maddison（CC BY 4.0） |\n';
+    const issues = checkAttributionConsistency(files);
+    expect(issues).toEqual([]);
+  });
+
+  it('rejects DATA.md L10 row without PDDL-1.0', () => {
+    const files = makeValidFiles();
+    files['docs/DATA.md'] =
+      `| L10 | geoBoundaries CHN ADM2 上游 | 署名为“${GEOBOUNDARIES_ATTRIBUTION}” |\n`;
+    const issues = checkAttributionConsistency(files);
+    expect(
+      issues.some((i) => i.message.includes('DATA.md §13 L10 须写 PDDL-1.0 与确切署名行')),
+    ).toBe(true);
+    expect(issues.some((i) => i.path === 'line 1')).toBe(true);
+  });
+
+  it('rejects DATA.md without an L10 row', () => {
+    const files = makeValidFiles();
+    files['docs/DATA.md'] = `# DATA\n\n${GEOBOUNDARIES_ATTRIBUTION}\n`;
+    const issues = checkAttributionConsistency(files);
+    expect(issues.some((i) => i.message === 'DATA.md 缺少 §13 L10 行')).toBe(true);
+    expect(issues.some((i) => i.path === '$')).toBe(true);
+  });
+
+  it('ATTRIBUTION_FILES includes docs/DATA.md', () => {
+    expect(ATTRIBUTION_FILES).toContain('docs/DATA.md');
   });
 
   it('readAttributionFiles returns missing files as empty strings when VALIDATE_ROOT not set', () => {
