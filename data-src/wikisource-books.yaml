@@ -441,6 +441,9 @@
     - name: 卷212
       wikisourceTitle: 清史稿/卷212
       revid: 2692362
+    - name: 卷25
+      wikisourceTitle: 清史稿/卷25
+      revid: 2692357
 
 - title: 三国志
   wikisourceTitle: 三國志
@@ -556,10 +559,3 @@
     - name: 卷25
       wikisourceTitle: 陔餘叢考/25
       revid: 2344597
-
-- title: 清史稿
-  wikisourceTitle: 清史稿
-  pages:
-    - name: 卷25
-      wikisourceTitle: 清史稿/卷25
-      revid: 2692357
