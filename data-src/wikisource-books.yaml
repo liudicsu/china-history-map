@@ -18,6 +18,9 @@
     - name: 南詔野史
       wikisourceTitle: 南詔野史
       revid: 2525132
+    - name: 胡蔚本
+      wikisourceTitle: 南詔野史 (胡蔚本)
+      revid: 2520324
 
 - title: 十国春秋
   wikisourceTitle: 十國春秋
@@ -32,6 +35,9 @@
     - name: 卷001
       wikisourceTitle: 續資治通鑑長編/卷001
       revid: 2282901
+    - name: 卷035
+      wikisourceTitle: 續資治通鑑長編/卷035
+      revid: 2037195
 
 - title: 建炎以来系年要录
   wikisourceTitle: 建炎以來繫年要錄
@@ -46,6 +52,9 @@
 - title: 宋史
   wikisourceTitle: 宋史
   pages:
+    - name: 卷292
+      wikisourceTitle: 宋史/卷292
+      revid: 2401895
     - name: 卷001
       wikisourceTitle: 宋史/卷001
       revid: 2570510
@@ -58,6 +67,72 @@
     - name: 卷018
       wikisourceTitle: 宋史/卷018
       revid: 7908324
+    - name: 卷483
+      wikisourceTitle: 宋史/卷483
+      revid: 1476968
+    - name: 卷490
+      wikisourceTitle: 宋史/卷490
+      revid: 2292282
+    - name: 卷004
+      wikisourceTitle: 宋史/卷004
+      revid: 2448003
+    - name: 卷023
+      wikisourceTitle: 宋史/卷023
+      revid: 2630041
+    - name: 卷024
+      wikisourceTitle: 宋史/卷024
+      revid: 7908325
+    - name: 卷038
+      wikisourceTitle: 宋史/卷038
+      revid: 2285218
+    - name: 卷047
+      wikisourceTitle: 宋史/卷047
+      revid: 2642866
+    - name: 卷475
+      wikisourceTitle: 宋史/卷475
+      revid: 2004646
+    - name: 卷492
+      wikisourceTitle: 宋史/卷492
+      revid: 2292230
+    - name: 卷003
+      wikisourceTitle: 宋史/卷003
+      revid: 2285055
+    - name: 卷472
+      wikisourceTitle: 宋史/卷472
+      revid: 2004306
+    - name: 卷488
+      wikisourceTitle: 宋史/卷488
+      revid: 2033276
+    - name: 卷487
+      wikisourceTitle: 宋史/卷487
+      revid: 2292384
+    - name: 卷491
+      wikisourceTitle: 宋史/卷491
+      revid: 2638641
+    - name: 卷495
+      wikisourceTitle: 宋史/卷495
+      revid: 2292673
+    - name: 卷005
+      wikisourceTitle: 宋史/卷005
+      revid: 2285025
+    - name: 卷011
+      wikisourceTitle: 宋史/卷011
+      revid: 2285045
+    - name: 卷012
+      wikisourceTitle: 宋史/卷012
+      revid: 7908327
+    - name: 卷022
+      wikisourceTitle: 宋史/卷022
+      revid: 2315056
+    - name: 卷026
+      wikisourceTitle: 宋史/卷026
+      revid: 2285122
+    - name: 卷028
+      wikisourceTitle: 宋史/卷028
+      revid: 2285124
+    - name: 卷365
+      wikisourceTitle: 宋史/卷365
+      revid: 2016348
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -74,6 +149,24 @@
     - name: 卷30
       wikisourceTitle: 遼史/卷30
       revid: 8737798
+    - name: 卷3
+      wikisourceTitle: 遼史/卷3
+      revid: 2325080
+    - name: 卷29
+      wikisourceTitle: 遼史/卷29
+      revid: 7906191
+    - name: 卷38
+      wikisourceTitle: 遼史/卷38
+      revid: 1769115
+    - name: 卷114
+      wikisourceTitle: 遼史/卷114
+      revid: 2259435
+    - name: 卷17
+      wikisourceTitle: 遼史/卷17
+      revid: 1747854
+    - name: 卷28
+      wikisourceTitle: 遼史/卷28
+      revid: 1748701
 
 - title: 金史
   wikisourceTitle: 金史
@@ -105,6 +198,15 @@
     - name: 卷17
       wikisourceTitle: 金史/卷17
       revid: 2432675
+    - name: 卷2
+      wikisourceTitle: 金史/卷2
+      revid: 7906448
+    - name: 卷18
+      wikisourceTitle: 金史/卷18
+      revid: 2432702
+    - name: 卷15
+      wikisourceTitle: 金史/卷15
+      revid: 2432740
 
 - title: 新五代史
   wikisourceTitle: 新五代史
@@ -115,6 +217,81 @@
     - name: 卷71
       wikisourceTitle: 新五代史/卷71
       revid: 1674776
+    - name: 卷02
+      wikisourceTitle: 新五代史/卷02
+      revid: 2312021
+    - name: 卷03
+      wikisourceTitle: 新五代史/卷03
+      revid: 2312022
+    - name: 卷05
+      wikisourceTitle: 新五代史/卷05
+      revid: 1744349
+    - name: 卷07
+      wikisourceTitle: 新五代史/卷07
+      revid: 1744386
+    - name: 卷08
+      wikisourceTitle: 新五代史/卷08
+      revid: 1744641
+    - name: 卷09
+      wikisourceTitle: 新五代史/卷09
+      revid: 1744642
+    - name: 卷10
+      wikisourceTitle: 新五代史/卷10
+      revid: 1744688
+    - name: 卷11
+      wikisourceTitle: 新五代史/卷11
+      revid: 1745589
+    - name: 卷12
+      wikisourceTitle: 新五代史/卷12
+      revid: 1745590
+    - name: 卷72
+      wikisourceTitle: 新五代史/卷72
+      revid: 1665076
+    - name: 卷61
+      wikisourceTitle: 新五代史/卷61
+      revid: 1674687
+    - name: 卷62
+      wikisourceTitle: 新五代史/卷62
+      revid: 1674689
+    - name: 卷63
+      wikisourceTitle: 新五代史/卷63
+      revid: 1674690
+    - name: 卷64
+      wikisourceTitle: 新五代史/卷64
+      revid: 1674692
+    - name: 卷65
+      wikisourceTitle: 新五代史/卷65
+      revid: 1674693
+    - name: 卷66
+      wikisourceTitle: 新五代史/卷66
+      revid: 2031673
+    - name: 卷67
+      wikisourceTitle: 新五代史/卷67
+      revid: 1674695
+    - name: 卷68
+      wikisourceTitle: 新五代史/卷68
+      revid: 1674696
+    - name: 卷69
+      wikisourceTitle: 新五代史/卷69
+      revid: 1674698
+    - name: 卷70
+      wikisourceTitle: 新五代史/卷70
+      revid: 1674699
+    - name: 卷04
+      wikisourceTitle: 新五代史/卷04
+      revid: 1744306
+    - name: 卷39
+      wikisourceTitle: 新五代史/卷39
+      revid: 1721611
+    - name: 卷40
+      wikisourceTitle: 新五代史/卷40
+      revid: 1721657
+    - name: 卷41
+      wikisourceTitle: 新五代史/卷41
+      revid: 1721673
+    - name: 卷74
+      wikisourceTitle: 新五代史/卷74
+      revid: 2543105
 
 - title: 左传
   wikisourceTitle: 春秋左氏傳
@@ -136,6 +313,33 @@
 - title: 资治通鉴
   wikisourceTitle: 資治通鑑
   pages:
+    - name: 卷210
+      wikisourceTitle: 資治通鑑/卷210
+      revid: 1502920
+    - name: 卷242
+      wikisourceTitle: 資治通鑑/卷242
+      revid: 1502779
+    - name: 卷249
+      wikisourceTitle: 資治通鑑/卷249
+      revid: 2693114
+    - name: 卷250
+      wikisourceTitle: 資治通鑑/卷250
+      revid: 982841
+    - name: 卷254
+      wikisourceTitle: 資治通鑑/卷254
+      revid: 982873
+    - name: 卷255
+      wikisourceTitle: 資治通鑑/卷255
+      revid: 1760490
+    - name: 卷256
+      wikisourceTitle: 資治通鑑/卷256
+      revid: 803267
+    - name: 卷260
+      wikisourceTitle: 資治通鑑/卷260
+      revid: 1764806
+    - name: 卷262
+      wikisourceTitle: 資治通鑑/卷262
+      revid: 1764816
     - name: 卷036
       wikisourceTitle: 資治通鑑/卷036
       revid: 2592050
@@ -253,6 +457,21 @@
     - name: 卷280
       wikisourceTitle: 資治通鑑/卷280
       revid: 1769088
+    - name: 卷267
+      wikisourceTitle: 資治通鑑/卷267
+      revid: 1765571
+    - name: 卷273
+      wikisourceTitle: 資治通鑑/卷273
+      revid: 1502848
+    - name: 卷284
+      wikisourceTitle: 資治通鑑/卷284
+      revid: 803293
+    - name: 卷285
+      wikisourceTitle: 資治通鑑/卷285
+      revid: 2554328
+    - name: 卷288
+      wikisourceTitle: 資治通鑑/卷288
+      revid: 1769130
 
 - title: 后汉书
   wikisourceTitle: 後漢書
@@ -282,10 +501,16 @@
     - name: 卷46
       wikisourceTitle: 舊五代史/卷46
       revid: 1554445
+    - name: 卷3
+      wikisourceTitle: 舊五代史/卷3
+      revid: 617453
 
 - title: 续资治通鉴
   wikisourceTitle: 續資治通鑑
   pages:
+    - name: 卷107
+      wikisourceTitle: 續資治通鑑/卷107
+      revid: 2311115
     - name: 卷001
       wikisourceTitle: 續資治通鑑/卷001
       revid: 8750223
@@ -441,6 +666,9 @@
     - name: 卷212
       wikisourceTitle: 清史稿/卷212
       revid: 2692362
+    - name: 卷158
+      wikisourceTitle: 清史稿/卷158
+      revid: 2433502
 
 - title: 三国志
   wikisourceTitle: 三國志
@@ -459,6 +687,9 @@
 - title: 旧唐书
   wikisourceTitle: 舊唐書
   pages:
+    - name: 卷199下
+      wikisourceTitle: 舊唐書/卷199下
+      revid: 2543103
     - name: 卷10
       wikisourceTitle: 舊唐書/卷10
       revid: 2317162
@@ -468,6 +699,9 @@
     - name: 卷19下
       wikisourceTitle: 舊唐書/卷19下
       revid: 2402061
+    - name: 卷1
+      wikisourceTitle: 舊唐書/卷1
+      revid: 2646080
 
 - title: 新唐书
   wikisourceTitle: 新唐書
@@ -475,10 +709,16 @@
     - name: 卷006
       wikisourceTitle: 新唐書/卷006
       revid: 2017071
+    - name: 卷220
+      wikisourceTitle: 新唐書/卷220
+      revid: 2638640
 
 - title: 元史
   wikisourceTitle: 元史
   pages:
+    - name: 卷121
+      wikisourceTitle: 元史/卷121
+      revid: 2190209
     - name: 卷030
       wikisourceTitle: 元史/卷030
       revid: 1814184
@@ -494,6 +734,33 @@
     - name: 卷038
       wikisourceTitle: 元史/卷038
       revid: 2642605
+    - name: 卷001
+      wikisourceTitle: 元史/卷001
+      revid: 2259382
+    - name: 卷002
+      wikisourceTitle: 元史/卷002
+      revid: 2259384
+    - name: 卷003
+      wikisourceTitle: 元史/卷003
+      revid: 2189694
+    - name: 卷004
+      wikisourceTitle: 元史/卷004
+      revid: 2201383
+    - name: 卷007
+      wikisourceTitle: 元史/卷007
+      revid: 1812913
+    - name: 卷047
+      wikisourceTitle: 元史/卷047
+      revid: 2642606
+    - name: 卷061
+      wikisourceTitle: 元史/卷061
+      revid: 2029743
+    - name: 卷118
+      wikisourceTitle: 元史/卷118
+      revid: 2189329
+    - name: 卷149
+      wikisourceTitle: 元史/卷149
+      revid: 2189063
 
 - title: 明史
   wikisourceTitle: 明史
@@ -501,6 +768,12 @@
     - name: 卷12
       wikisourceTitle: 明史/卷12
       revid: 2594665
+    - name: 卷320
+      wikisourceTitle: 明史/卷320
+      revid: 2594950
+    - name: 卷321
+      wikisourceTitle: 明史/卷321
+      revid: 2594951
 
 - title: 临时大总统改历改元通电
   wikisourceTitle: 臨時大總統改曆改元通電
@@ -553,3 +826,46 @@
     - name: 卷25
       wikisourceTitle: 陔餘叢考/25
       revid: 2344597
+- title: 三朝北盟会编
+  wikisourceTitle: 三朝北盟會編
+  pages:
+    - name: 卷018
+      wikisourceTitle: 三朝北盟會編/卷018
+      revid: 2269265
+    - name: 卷019
+      wikisourceTitle: 三朝北盟會編/卷019
+      revid: 1759787
+
+- title: 大越史记全书
+  wikisourceTitle: 大越史記全書
+  pages:
+    - name: 外紀卷之五
+      wikisourceTitle: 大越史記全書/外紀卷之五
+      revid: 5978257
+    - name: 本紀卷之一
+      wikisourceTitle: 大越史記全書/本紀卷之一
+      revid: 7908123
+    - name: 本紀卷之二
+      wikisourceTitle: 大越史記全書/本紀卷之二
+      revid: 7909168
+
+- title: 泊宅编
+  wikisourceTitle: 泊宅編
+  pages:
+    - name: 卷五
+      wikisourceTitle: 泊宅編/卷五
+      revid: 1307924
+
+- title: 契丹国志
+  wikisourceTitle: 契丹國志
+  pages:
+    - name: 卷十
+      wikisourceTitle: 契丹國志/卷十
+      revid: 2258711
+
+- title: 高丽史
+  wikisourceTitle: 高麗史
+  pages:
+    - name: 卷一
+      wikisourceTitle: 高麗史/卷一
+      revid: 2335486
