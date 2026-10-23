@@ -290,15 +290,17 @@
         "includes": [
           {
             "label": "元封七年",
-            "months": "十月–四月"
+            "months": "十月–四月",
+            "retroactive": true
           },
           {
             "label": "太初元年",
-            "months": "五月–十二月"
+            "months": "五月–十二月",
+            "retroactive": false
           }
         ]
       },
-      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）。lead 决定 7：元封七年属实，按月分段保留。《汉书·律历志》称此年为「元封七年」，《史记·历书》诏「其更以七年為太初元年」；《汉书·武帝纪》「夏五月，正曆，以正月為歲首」，故五月起为太初元年、十月至四月为元封七年。原文分歧：《汉书·武帝纪》以「太初元年冬十月」起记全年（追书），不立元封七年，《资治通鉴》亦自元封六年径接太初元年；《史记·历书》改元诏系于十一月甲子朔旦冬至之后，与五月正历不同月。本表从 DDBC 及武帝纪五月正历分段",
+      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）。lead 决定 7：元封七年属实，按月分段保留。《汉书·律历志》称此年为「元封七年」，《史记·历书》诏「其更以七年為太初元年」；《汉书·武帝纪》「夏五月，正曆，以正月為歲首」，故五月起为太初元年、十月至四月为元封七年。原文分歧：《汉书·武帝纪》以「太初元年冬十月」起记全年（追书），不立元封七年，《资治通鉴》亦自元封六年径接太初元年；《史记·历书》改元诏系于十一月甲子朔旦冬至之后，与五月正历不同月。本表从 DDBC 及武帝纪五月正历分段。retroactive：元封以前诸年号为元封元年追命（史记封禅书），太初为当年改元诏所定（史记历书），非追命",
       "sources": [
         {
           "work": "資治通鑑",
@@ -369,21 +371,27 @@
       "expect": {
         "first": "宣统三年",
         "ganzhi": "辛亥",
-        "todo": [
+        "includes": [
           {
-            "field": "ruler",
-            "value": "宣统帝",
-            "reason": "DDBC 用庙号“恭宗”，显示名覆写属 overrides（PR 3）"
+            "label": "宣统三年",
+            "ruler": "宣统帝"
           }
         ]
       },
-      "derivation": "清史稿表以“宣統三年辛亥”立行；ganzhi(1911)=辛亥，宣统年间唯一辛亥年",
+      "derivation": "清史稿表以“宣統三年辛亥”立行；ganzhi(1911)=辛亥，宣统年间唯一辛亥年；清史稿本纪题“宣統皇帝本紀”，显示通称宣统帝（DATA §5.1，overrides xuantong-rulername）",
       "sources": [
         {
           "work": "清史稿",
           "wikisourceTitle": "清史稿/卷212",
           "textBasis": "wikisource@2692362",
           "quote": "宣統三年辛亥"
+        },
+        {
+          "work": "清史稿",
+          "wikisourceTitle": "清史稿/卷25",
+          "textBasis": "wikisource@2692357",
+          "quote": "宣統皇帝名溥儀",
+          "bibliographyId": "qingshigao"
         }
       ]
     },
@@ -7332,6 +7340,85 @@
           "textBasis": "wikisource@2520324",
           "quote": "高宗丁卯紹興十七年，王老，因諸子內爭外叛、遂禪位為僧，在位三十九年。",
           "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "y-221",
+      "y": -221,
+      "expect": {
+        "includes": [
+          {
+            "label": "秦王政二十六年",
+            "regime": "秦",
+            "ruler": "秦王政"
+          }
+        ],
+        "primary": "秦王政二十六年",
+        "ganzhi": "庚辰",
+        "excludes": [
+          "始皇帝二十七年"
+        ]
+      },
+      "derivation": "资治通鉴年标题“始皇帝二十六年（庚辰，西元前二二一年）”；DATA §纪年：秦王政二十六年=前221，是岁称始皇帝（史记秦始皇本纪“朕為始皇帝”），DDBC 缺此年，overrides qin-221-wangzheng-26 手补",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷007",
+          "textBasis": "wikisource@1249886",
+          "quote": "始皇帝二十六年（庚辰，西元前二二一年）",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "史記",
+          "wikisourceTitle": "史記/卷006",
+          "textBasis": "wikisource@7907969",
+          "quote": "朕為始皇帝",
+          "bibliographyId": "shiji"
+        }
+      ]
+    },
+    {
+      "id": "y-140-retroactive",
+      "y": -140,
+      "expect": {
+        "includes": [
+          {
+            "label": "建元元年",
+            "retroactive": true
+          }
+        ]
+      },
+      "derivation": "史记封禅书：元封元年有司议以天瑞命元，一元曰建，追称建元（DATA §5.1 前140—前104 retroactive）",
+      "sources": [
+        {
+          "work": "史記",
+          "wikisourceTitle": "史記/卷028",
+          "textBasis": "wikisource@8738543",
+          "quote": "一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云",
+          "bibliographyId": "shiji"
+        }
+      ]
+    },
+    {
+      "id": "y-103-retroactive",
+      "y": -103,
+      "expect": {
+        "includes": [
+          {
+            "label": "太初二年",
+            "retroactive": false
+          }
+        ]
+      },
+      "derivation": "史记历书改元诏“其更以七年為太初元年”，太初为当时所定年号，非追命",
+      "sources": [
+        {
+          "work": "史記",
+          "wikisourceTitle": "史記/卷026",
+          "textBasis": "wikisource@2637674",
+          "quote": "其更以七年為太初元年",
+          "bibliographyId": "shiji"
         }
       ]
     }

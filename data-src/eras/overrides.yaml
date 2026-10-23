@@ -3326,6 +3326,35 @@ overrides:
       firstY: 1253
       lastY: 1253
       firstOrdinal: 2
+  - id: qin-221-wangzheng-26
+    op: add-era
+    reason: DDBC 秦表起于始皇帝二十七年十月（-0220-11-18），缺秦王政二十六年（前 221 年，庚辰），DATA §纪年要求手补。止日取二十七年十月朔前一日（JDN 1641024）；首日按十二个月上推（同 DDBC 二十七、二十八年 354/355 日），十月朔未经陈垣核（陈垣表始于汉），且是年是否置后九月未详，故 approx。
+    sources:
+      - id: shiji
+        locator: 史记·卷006
+        textBasis: wikisource@7907969
+        quote: 二十六年，齊王建與其相后勝發兵守其西界，不通秦。
+      - id: shiji
+        locator: 史记·卷006
+        textBasis: wikisource@7907969
+        quote: 朕為始皇帝
+    era:
+      slug: qin-wangzheng
+      regimeId: regime:ddbc-28
+      regimeName: 秦
+      rulerName: 秦王政
+      name: 秦王政
+      kind: regnal
+      confidence: medium
+      approx: true
+      note: 是岁称始皇帝。
+    years:
+      - ordinal: 26
+        y: -221
+        firstMonth: 10
+        lastMonth: 9
+        firstDay: -0221-11-29
+        lastDay: -0220-11-17
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。
