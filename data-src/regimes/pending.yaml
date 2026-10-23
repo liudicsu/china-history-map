@@ -11,9 +11,6 @@
 - ddbcDynastyId: '89'
   reason: 元属 DATA §4.1 批次 2
   plannedPr: PR9
-- ddbcDynastyId: '90'
-  reason: 西夏属 DATA §4.1 批次 2
-  plannedPr: PR9
 - ddbcDynastyId: '122'
   reason: 蒙古属 DATA §4.1 批次 2
   plannedPr: PR9
@@ -44,32 +41,8 @@
 - regimeId: regime:eastern-xia
   reason: 东夏（蒲鲜万奴）属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9
-- regimeId: regime:liu-qi
-  reason: 刘豫齐属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:zhang-chu
-  reason: 张邦昌楚属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:wu-xi-shu
-  reason: 吴曦蜀属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:gusiluo
-  reason: 唃厮啰属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:liugu
-  reason: 凉州六谷部属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:ganzhou-uyghur
-  reason: 甘州回鹘属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:gaochang-uyghur
-  reason: 高昌回鹘属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
 - regimeId: regime:karakhanid
   reason: 喀喇汗属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:khotan
-  reason: 于阗属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9
 - regimeId: regime:guge
   reason: 古格属 DATA §4.1 批次 2（DDBC 无此政权）
