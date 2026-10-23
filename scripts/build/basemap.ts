@@ -23,6 +23,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { removeSourcesRecords, upsertSourcesRecords } from '../lib/sources-json';
 import {
   area,
   bbox as bboxOf,
@@ -2639,7 +2640,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     rmSync(join(buildDir, 'gaps-restored.geojson'), { force: true });
     rmSync(join(coreDir, 'basemap.pmtiles'), { force: true });
     rmSync(join(coreDir, 'basemap.sources.json'), { force: true });
-    rmSync(join(coreDir, 'SOURCES.json'), { force: true });
+    removeSourcesRecords(join(coreDir, 'SOURCES.json'), ['core/basemap.pmtiles']);
 
     const islands = loadIslands(root);
     const baselinesResult = loadBaselines(root);
@@ -3137,7 +3138,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         2,
       )}\n`,
     );
-    writeFileSync(join(coreDir, 'SOURCES.json'), `${JSON.stringify([record], null, 2)}\n`);
+    upsertSourcesRecords(join(coreDir, 'SOURCES.json'), [record]);
     console.log('[basemap 10/11] basemap.sources.json + SOURCES.json');
 
     // [11/11] 每层概要 +清理

@@ -20,3 +20,9 @@ https://creativecommons.org/licenses/by-nc/4.0/
 
 - geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据
 - Natural Earth（公有领域，v5.1.1）
+
+## 疆域层（`territory-hand.pmtiles` / `territory-hand.json`，PR10）
+
+- 由 `scripts/build/regimes.ts` 从 `data-src/regimes/` 手绘 piece、缺数据标记、都城点与部族地区构建；只读 core 来源，不读 admin（`admin/hand-piece-clip.json` 仅在客户端运行时合成）。
+- 都城点坐标：Wikidata（CC0 1.0）条目 P625，按 revision 锁定；年代依据为公有领域史籍原文（维基文库冻结版本）。
+- 手绘 piece 只允许描自 Natural Earth、HydroSHEDS、公有领域古地图（杨守敬《历代舆地图》观海堂刻本，经 Wikimedia Commons）与 DEM 晕渲；不描任何有版权的地图。
