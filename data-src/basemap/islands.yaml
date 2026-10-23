@@ -1,5 +1,6 @@
-# 本站自建岛屿要素（DATA §1.3）。坐标只来自 baselines.yaml；唯一例外是 geometry: point
-# 条目，须以 pointSource 写明 Natural Earth 推导出处（负责人 2026-10-23 决定：东沙代表点）。
+# 本站自建岛屿要素（DATA §1.3）。坐标只来自 baselines.yaml 或 Natural Earth 5.1.1
+# 推导的代表点（point + pointSource），禁止凭记忆填写。pointKind 标明代表点来源
+# 类型（ne-land 为 NE 陆地面、ne-reef 为 NE 礁线）。
 # 永兴岛、曾母暗沙不是领海基点，没有可用的官方坐标出处 → verified: false、无坐标，只断言存在（docs/OPEN_ISSUES.md）。
 islands:
   - id: diaoyu-dao
@@ -7,24 +8,36 @@ islands:
     province: CN-TW
     geometry: baseline-polygon
     baselines: { declaration: prc-2012-diaoyu-baselines, group: diaoyu }
+    point: [123.528412, 25.765712]
+    pointKind: ne-land
+    pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 1440 号要素（3.524 km²，与 ne_10m_admin_0_countries_chn 的 CHN 岛面同形）的 turf pointOnFeature；该岛面距 ISLAND_ASSERT_POINTS 中钓鱼岛 Wikidata P625 点约 4.0 km（NE 概化位移），是基线组 diaoyu 内最大的 NE 岛面'
     verified: true
   - id: chiwei-yu
     name: '赤尾屿'
     province: CN-TW
     geometry: baseline-polygon
     baselines: { declaration: prc-2012-diaoyu-baselines, group: chiwei }
+    point: [124.567068, 25.89643]
+    pointKind: ne-land
+    pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 1446 号要素（0.082 km²）的 turf pointOnFeature；该岛面是距 ISLAND_ASSERT_POINTS 中赤尾屿 Wikidata P625 点最近的 NE 陆地（约 2.8 km，NE 概化位移），在 chiwei 基线面之外'
     verified: true
   - id: huangyan-dao
     name: '黄岩岛'
     province: CN-HI
     geometry: baseline-polygon
     baselines: { declaration: prc-2024-huangyan-baselines, group: huangyan }
+    point: [117.753774, 15.152226]
+    pointKind: ne-land
+    pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 886 号要素（0.098 km²，与 ne_10m_admin_0_countries_chn 的 SCR“Scarborough Reef”/NAME_ZH 黄岩岛 面同形）的 turf pointOnFeature'
     verified: true
   - id: xisha-qundao
     name: '西沙群岛'
     province: CN-HI
     geometry: baseline-polygon
     baselines: { declaration: prc-1996-baselines, group: xisha }
+    point: [112.331594, 16.831326]
+    pointKind: ne-land
+    pointSource: 'Natural Earth 5.1.1 ne_10m_admin_0_countries_chn 第 9 号要素（CHN）第 62 个部件（0.983 km²，永兴岛；距永兴岛 Wikidata P625 点 279 m）的 turf pointOnFeature'
     verified: true
   - id: yongxing-dao
     name: '永兴岛'
@@ -44,7 +57,17 @@ islands:
     name: '东沙群岛（代表点）'
     province: CN-GD
     geometry: point
+    pointKind: ne-reef
     point: [116.824787, 20.695042]
     pointSource: 'Natural Earth 5.1.1 ne_10m_reefs 第 113 号要素（无名环礁线，bbox 116.74319,20.602438,116.906384,20.787646）的外包框中心；NE 无东沙岛陆地面，按位置判读为东沙环礁，待所有者核对（OPEN_ISSUES BM-8）'
     verified: false
     verifyNote: '代表点：NE 5.1.1 无东沙岛陆地面，取 ne_10m_reefs 环礁线外包框中心；只断言要素存在与所属省份，不断言岛形'
+  - id: nansha-qundao
+    name: '南沙群岛'
+    province: CN-HI
+    geometry: point
+    pointKind: ne-land
+    point: [114.363007, 10.373216]
+    pointSource: 'Natural Earth 5.1.1 ne_10m_admin_0_countries_chn 第 9 号要素（CHN）第 54 个部件（0.745 km²，含太平岛 Wikidata P625 点 114.36333055555555/10.3749）的 turf pointOnFeature'
+    verified: false
+    verifyNote: '未核实：南沙群岛无领海基线公告，代表点取 NE 太平岛岛面；待官方地名/坐标出处（docs/OPEN_ISSUES.md）'

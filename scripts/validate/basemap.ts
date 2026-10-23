@@ -134,6 +134,8 @@ const PROVINCE_CODES = new Set<string>([
 ]);
 const GAP_BUFFER_KM = 0.001;
 const BASE_POINT_TOLERANCE_M = 50;
+const GAPS_RESTORED_FILE = `${BASEMAP_BUILD_DIR}/gaps-restored.geojson`;
+const GAPS_RESTORED_MAX_REPORTED = 20;
 /** 自由文本字段（note/verifyNote）是叙述性引注，不参与国名扫描。 */
 const FREE_TEXT_KEYS = new Set(['note', 'verifyNote']);
 
@@ -145,6 +147,7 @@ const ISLAND_IDS = [
   'yongxing-dao',
   'zengmu-ansha',
   'dongsha-qundao',
+  'nansha-qundao',
 ] as const;
 
 type MapFeature = GeoJsonFeature<Geometry | null>;
@@ -186,6 +189,12 @@ export const LAND_POINTS: readonly LandPoint[] = [
   },
   { name: '达旺', lonLat: [91.86, 27.59], source: 'docs/DATA.md §1.3' },
   { name: '阿克赛钦', lonLat: [79.5, 35.3], source: 'docs/DATA.md §1.3' },
+  {
+    name: '普陀山',
+    lonLat: [122.385, 30.009722222222],
+    source: 'Wikidata Q716232 (普陀山) P625, revid 2555316230',
+    province: 'CN-ZJ',
+  },
 ];
 
 /** 互斥省对：金门属福建、台北属台湾省，两点不得落在对岸省面内（DATA §1.3）。 */
@@ -226,6 +235,21 @@ function polygonFeatures(fc: MapCollection): PolygonFeature[] {
     const type = feature.geometry?.type;
     return type === 'Polygon' || type === 'MultiPolygon';
   });
+}
+
+/** Point 要素的有限 [lon, lat] 坐标；非 Point 或坐标畸形时返回 undefined。 */
+function pointLonLat(feature: MapFeature): [number, number] | undefined {
+  const geometry = feature.geometry;
+  if (geometry?.type !== 'Point') return undefined;
+  const coords = geometry.coordinates as unknown;
+  if (
+    !Array.isArray(coords) ||
+    coords.length !== 2 ||
+    !coords.every((value) => typeof value === 'number' && Number.isFinite(value))
+  ) {
+    return undefined;
+  }
+  return [coords[0] as number, coords[1] as number];
 }
 
 /** 1e-7° 容差下的顶点相等（坐标舍入噪声以内）。 */
@@ -794,7 +818,7 @@ function checkProvinceCoverage(
  * 代表点门（CONTRACT C3，wikidata P625）：每个代表点都必须落在国家多边形内，
  * 且落在其归属省面内。
  */
-function checkIslandPoints(
+function checkIslandAssertPoints(
   layers: Record<BasemapLayer, MapCollection>,
   country: PolygonFeature | undefined,
   fail: Fail,
@@ -826,6 +850,101 @@ function checkIslandPoints(
         `代表点 ${assertPoint.name} 不在 ${assertPoint.province} 内（实际 ${actual}）`,
       );
     }
+  }
+}
+
+/**
+ * 岛屿可渲染门（D2）：
+ * 1. 对每个 geometry !== 'none' 的 islands.yaml 条目，island_point 层须有且仅有
+ *    一个同 id 的 Point 要素且坐标与 entry.point 每维相差 ≤ 1e-6°；否则其代表点
+ *    须落在 land 内（由陆地渲染）；两者皆无则岛屿不可渲染。
+ * 2. island_point 层自身：每个要素须为 Point；id 须属于 islands.yaml 中带 point
+ *    的条目且不得重复；Point 坐标须与 yaml 一致（1e-6°），每个不一致要素各报一条。
+ */
+function checkIslandPoints(input: BasemapInput, fail: Fail): void {
+  const file = layerFile('island_point');
+  const features = input.layers.island_point.features;
+  const entriesWithPoint = new Map<string, IslandEntry>();
+  for (const entry of input.islands) {
+    if (entry.point) entriesWithPoint.set(entry.id, entry);
+  }
+
+  const seen = new Set<string>();
+  features.forEach((feature, index) => {
+    const at = `$.features[${index}]`;
+    if (feature.geometry?.type !== 'Point') {
+      fail(
+        file,
+        at,
+        `island_point 要素须为 Point，实际 ${JSON.stringify(feature.geometry?.type ?? null)}`,
+      );
+    }
+    const id = propsOf(feature).id;
+    if (typeof id !== 'string') {
+      fail(file, `${at}.id`, `island_point 要素 id 须为字符串，实际 ${JSON.stringify(id ?? null)}`);
+      return;
+    }
+    if (seen.has(id)) {
+      fail(file, `${at}.id`, `island_point 要素 id 重复：${id}`);
+    }
+    seen.add(id);
+    const entry = entriesWithPoint.get(id);
+    if (!entry) {
+      fail(file, `${at}.id`, `island_point 要素 id ${id} 不是 islands.yaml 中带 point 的条目`);
+      return;
+    }
+    if (feature.geometry?.type !== 'Point') return;
+    const coords = pointLonLat(feature);
+    if (!coords) {
+      fail(
+        file,
+        `${at}.geometry.coordinates`,
+        `island_point 要素 ${id} 的坐标须为有限 [lon, lat]，实际 ${JSON.stringify(feature.geometry.coordinates ?? null)}`,
+      );
+      return;
+    }
+    const expected = entry.point;
+    if (
+      expected &&
+      (Math.abs(coords[0] - expected[0]) > POINT_COORD_TOLERANCE_DEG ||
+        Math.abs(coords[1] - expected[1]) > POINT_COORD_TOLERANCE_DEG)
+    ) {
+      fail(
+        file,
+        `${at}.geometry.coordinates`,
+        `island_point 要素 ${id} 坐标 [${coords.join(', ')}] 须与 islands.yaml point [${expected.join(', ')}] 一致（容差 ${POINT_COORD_TOLERANCE_DEG}°）`,
+      );
+    }
+  });
+
+  const landFeatures = polygonFeatures(input.layers.land);
+  for (const entry of input.islands) {
+    if (entry.geometry === 'none') continue;
+    const expected = entry.point;
+    if (!expected) {
+      fail(file, '$', `岛屿 ${entry.id}（${entry.name}）缺少代表点，无法判断是否可渲染`);
+      continue;
+    }
+    const matches = features.filter(
+      (feature) => propsOf(feature).id === entry.id && feature.geometry?.type === 'Point',
+    );
+    if (matches.length === 1) {
+      const coords = pointLonLat(matches[0]);
+      if (
+        coords &&
+        Math.abs(coords[0] - expected[0]) <= POINT_COORD_TOLERANCE_DEG &&
+        Math.abs(coords[1] - expected[1]) <= POINT_COORD_TOLERANCE_DEG
+      ) {
+        continue;
+      }
+    }
+    const coveredByLand = landFeatures.some((land) => booleanPointInPolygon(expected, land));
+    if (coveredByLand) continue;
+    fail(
+      file,
+      '$',
+      `岛屿 ${entry.id}（${entry.name}）既无 island_point 要素也无 land 覆盖其代表点：岛屿须可渲染`,
+    );
   }
 }
 
@@ -1812,6 +1931,92 @@ function checkCoastLayer(layers: Record<BasemapLayer, MapCollection>, fail: Fail
   });
 }
 
+/**
+ * 展示层 land 门（PR #17 复审）：
+ * 1. land 非空且每要素为 (Multi)Polygon；
+ * 2. 每块 ≥ 1 km² 的基线岛面（scs_islands 的 Polygon 要素）被 land 覆盖的
+ *    面积比例 ≤ 5%——基线围成的海域不得作为陆地填色。面积 < 1 km² 的基线面
+ *    不考察比例（赤尾屿基线面 ≈ 0.2 km²，钓鱼岛附近的真实 NE 岛片合计
+ *    ≈ 0.23 km²，岛内陆地占比本就接近 100%；交叠面积恒 ≤ 基线面面积，此
+ *    档无检查意义）；
+ * 3. LAND_POINTS 每个点必须落在 land 内；
+ * 4. area(land) < area(country)（country/province 含基线岛面，land 不含）；
+ * 5. islands.yaml 中每个 pointKind === 'ne-land' 的代表点必须落在 land 内
+ *    （NE 岛屿陆地已并入 land，代表点不得只在基线岛面内）。
+ * 问题超过 20 处时只列前 20 处并给一条汇总（与其他门一致）。
+ */
+function checkLandLayer(input: BasemapInput, fail: Fail): void {
+  const file = layerFile('land');
+  const features = input.layers.land.features;
+  if (features.length === 0) {
+    fail(file, '$', 'land 无要素：陆地填色层不能为空');
+    return;
+  }
+  const geometryErrors = features
+    .map((feature, index) => ({ index, type: feature.geometry?.type }))
+    .filter(({ type }) => type !== 'Polygon' && type !== 'MultiPolygon')
+    .slice(0, 20);
+  geometryErrors.forEach(({ index, type }) => {
+    fail(
+      file,
+      `$.features[${index}]`,
+      `land 要素几何须为 (Multi)Polygon，实际 ${JSON.stringify(type)}`,
+    );
+  });
+  if (geometryErrors.length > 0) return;
+
+  const problems: string[] = [];
+  const landFeatures = polygonFeatures(input.layers.land);
+  const baselines = input.layers.scs_islands.features.filter(
+    (feature): feature is PolygonFeature => feature.geometry?.type === 'Polygon',
+  );
+  baselines.forEach((baseline, index) => {
+    const baselineArea = area(baseline);
+    if (baselineArea / 1e6 < 1) return;
+    let sharedM2 = 0;
+    for (const land of landFeatures) {
+      const shared = intersect(polygonCollection([land, baseline]));
+      if (shared) sharedM2 += area(shared);
+    }
+    const pct = (sharedM2 / baselineArea) * 100;
+    if (pct <= 5) return;
+    const id = `${propsOf(baseline).id ?? `#${index}`}`;
+    problems.push(
+      `land 覆盖基线岛面 ${id} 的 ${pct.toFixed(1)}%（> 5%）：领海基线围成的海域不得作为陆地填色`,
+    );
+  });
+  for (const landPoint of LAND_POINTS) {
+    const inside = landFeatures.some((land) => booleanPointInPolygon(landPoint.lonLat, land));
+    if (!inside) {
+      problems.push(
+        `land 缺少陆地点 ${landPoint.name}（[${landPoint.lonLat.join(', ')}]；来源：${landPoint.source}）`,
+      );
+    }
+  }
+  for (const entry of input.islands) {
+    if (entry.pointKind !== 'ne-land' || !entry.point) continue;
+    const lonLat = entry.point;
+    const inside = landFeatures.some((land) => booleanPointInPolygon(lonLat, land));
+    if (!inside) {
+      problems.push(
+        `land 缺少岛屿代表点 ${entry.id}（[${lonLat.join(', ')}]；来源：${entry.pointSource ?? '(无)'}）`,
+      );
+    }
+  }
+  const landKm2 = landFeatures.reduce((sum, land) => sum + area(land), 0) / 1e6;
+  const countryKm2 =
+    polygonFeatures(input.layers.country).reduce((sum, country) => sum + area(country), 0) / 1e6;
+  if (!(landKm2 < countryKm2)) {
+    problems.push(
+      `land 面积 ${landKm2.toFixed(1)} km² 不小于 country 面积 ${countryKm2.toFixed(1)} km²：land 不得包含领海基线围成的海域`,
+    );
+  }
+  for (const message of problems.slice(0, 20)) fail(file, '$', message);
+  if (problems.length > 20) {
+    fail(file, '$', `land 共 ${problems.length} 处问题，仅列出前 20 处`);
+  }
+}
+
 function checkPmtilesLayers(pmtilesLayerNames: string[] | undefined, fail: Fail): void {
   if (!pmtilesLayerNames) return;
   const missing = BASEMAP_LAYERS.filter((layer) => !pmtilesLayerNames.includes(layer));
@@ -1838,6 +2043,7 @@ export function checkBasemap(
 
   checkLandPoints(input.layers, country, fail);
   checkPolygonValidity(input.layers, fail);
+  checkLandLayer(input, fail);
   checkProvinceLayer(input.layers, fail);
   checkSarLayer(input.layers, fail);
   checkNoTaiwanCountry(input.layers, fail);
@@ -1847,7 +2053,8 @@ export function checkBasemap(
   checkIslandExistenceOnly(input, fail);
   checkIslandFeatureProvinces(input, fail);
   checkIslandProvinces(input, fail);
-  checkIslandPoints(input.layers, country, fail);
+  checkIslandAssertPoints(input.layers, country, fail);
+  checkIslandPoints(input, fail);
   checkNearAssertPoints(input.layers, fail);
 
   if (country) {
@@ -1886,6 +2093,65 @@ export function checkBasemap(
 
 function missingFileIssue(file: string): Issue {
   return { level: 'error', file, path: '$', message: `缺少 ${file}${DATA_BUILD_HINT}` };
+}
+
+export function checkGapsRestored(root: string = ROOT_DIR): Issue[] {
+  const filePath = join(root, GAPS_RESTORED_FILE);
+  if (!existsSync(filePath)) return [];
+  const parsed = parseDataFileResult(filePath, root);
+  if (parsed.issue) return [parsed.issue];
+  if (!isFeatureCollection(parsed.data)) {
+    return [
+      {
+        level: 'error',
+        file: GAPS_RESTORED_FILE,
+        path: '$',
+        message: `${GAPS_RESTORED_FILE} 必须是 GeoJSON FeatureCollection`,
+      },
+    ];
+  }
+  const invalid: Issue[] = [];
+  parsed.data.features.forEach((feature, index) => {
+    const type = feature.geometry?.type ?? null;
+    if (type !== 'Polygon' && type !== 'MultiPolygon') {
+      invalid.push({
+        level: 'error',
+        file: GAPS_RESTORED_FILE,
+        path: `$.features[${index}]`,
+        message: `gaps-restored.geojson 第 ${index + 1} 个要素几何类型必须是 Polygon/MultiPolygon（实际 ${type}）`,
+      });
+      return;
+    }
+    let problem: ReturnType<typeof validityError>;
+    try {
+      problem = validityError(feature.geometry as ValidPolygonGeometry);
+    } catch (error) {
+      invalid.push({
+        level: 'error',
+        file: GAPS_RESTORED_FILE,
+        path: `$.features[${index}]`,
+        message: `gaps-restored.geojson 第 ${index + 1} 个要素无法校验：${errorMessage(error)}`,
+      });
+      return;
+    }
+    if (!problem) return;
+    invalid.push({
+      level: 'error',
+      file: GAPS_RESTORED_FILE,
+      path: `$.features[${index}]`,
+      message: `gaps-restored.geojson 第 ${index + 1} 个要素无效：${problem.message}`,
+    });
+  });
+  if (invalid.length <= GAPS_RESTORED_MAX_REPORTED) return invalid;
+  return [
+    ...invalid.slice(0, GAPS_RESTORED_MAX_REPORTED),
+    {
+      level: 'error',
+      file: GAPS_RESTORED_FILE,
+      path: '$',
+      message: `gaps-restored.geojson 无效要素共 ${invalid.length} 个，仅列出前 ${GAPS_RESTORED_MAX_REPORTED} 个`,
+    },
+  ];
 }
 
 function readDataFile(root: string, file: string): { data?: unknown; issue?: Issue } {
@@ -2000,13 +2266,17 @@ export function shouldSkip(root: string = ROOT_DIR, env: NodeJS.ProcessEnv = pro
 }
 
 export async function main(): Promise<void> {
+  const gapsIssues = checkGapsRestored();
   if (shouldSkip()) {
     console.log(`basemap: 无底图源（缺少 ${ISLANDS_FILE}），跳过`);
-    reportIssues('basemap', []);
+    reportIssues('basemap', gapsIssues);
     return;
   }
   const { input, issues } = await loadBasemapInput();
-  reportIssues('basemap', input ? checkBasemap(input, { buildKind: buildKindFromEnv() }) : issues);
+  reportIssues('basemap', [
+    ...(input ? checkBasemap(input, { buildKind: buildKindFromEnv() }) : issues),
+    ...gapsIssues,
+  ]);
 }
 
 if (isMain(import.meta.url)) void main();
