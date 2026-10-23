@@ -217,7 +217,7 @@ describe('basemap fetchers', () => {
     expect(NE_FILES).toHaveLength(7);
   });
 
-  it('@m2 pins ne_10m_minor_islands by sha256, bytes and git blob sha', () => {
+  it('@m1 pins ne_10m_minor_islands by sha256, bytes and git blob sha', () => {
     const minor = NE_FILES.find((file) => file.file === 'ne_10m_minor_islands.geojson');
     expect(minor).toBeDefined();
     expect(minor?.layer).toBe('minor_islands');

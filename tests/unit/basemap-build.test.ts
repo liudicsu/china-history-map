@@ -104,7 +104,7 @@ describe('basemap province assignment', () => {
   });
 });
 
-describe('basemap minor island selection (@m2)', () => {
+describe('basemap minor island selection (@m1)', () => {
   const squarePart = (west: number, south: number, east: number, north: number): Polygon => ({
     type: 'Polygon',
     coordinates: [

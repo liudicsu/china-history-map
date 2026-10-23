@@ -1201,7 +1201,7 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m2 rejects the Fujian polygon relabelled as CN-TW (马祖 anchors)', () => {
+  it('@m1 rejects the Fujian polygon relabelled as CN-TW (马祖 anchors)', () => {
     expectMutationError('代表点 南竿 不在 CN-FJ 内（实际 CN-TW）', (input) => {
       const fujian = input.layers.province.features.find(
         (candidate) => candidate.properties?.code === 'CN-FJ',
@@ -1210,7 +1210,7 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m2 rejects a minor island entry whose code is not CN-FJ', () => {
+  it('@m1 rejects a minor island entry whose code is not CN-FJ', () => {
     expectMutationError('code 须为 CN-FJ', (input) => {
       const minorIslands = (input.sidecar as { minorIslands: { islands: { code: string }[] } })
         .minorIslands;
@@ -1218,7 +1218,7 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m2 rejects a missing 东引岛 anchor in the sidecar list', () => {
+  it('@m1 rejects a missing 东引岛 anchor in the sidecar list', () => {
     expectMutationError('缺少锚点 东引岛', (input) => {
       const minorIslands = (
         input.sidecar as {
@@ -1229,7 +1229,7 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m2 rejects 乌丘 when its containing province face is CN-TW', () => {
+  it('@m1 rejects 乌丘 when its containing province face is CN-TW', () => {
     expectMutationError('就近代表点 乌丘（大坵屿） 最近省面为 CN-TW', (input) => {
       const fujian = input.layers.province.features.find(
         (candidate) => candidate.properties?.code === 'CN-FJ',
@@ -1262,7 +1262,7 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m2 rejects a sidecar minorIslands missing entirely', () => {
+  it('@m1 rejects a sidecar minorIslands missing entirely', () => {
     expectMutationError('sidecar minorIslands 须为对象', (input) => {
       delete (input.sidecar as Record<string, unknown>).minorIslands;
     });
