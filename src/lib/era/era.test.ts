@@ -5,7 +5,7 @@
  * (`npm run data:fetch -- --only=ddbc-time && npm run data:build -- --only=eras`).
  * Expected values come from tests/fixtures/era-expect.json, where every case cites an
  * original text pinned to a Wikisource revid — never DDBC output (lead decision Q11).
- * Only the 1127 元德 lead decision and the pre-Qin table (M7) remain as it.todo.
+ * Only the pre-Qin table (M7) remains as it.todo; 1127 元德九年 is tested (lead decision 2026-10-23).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
