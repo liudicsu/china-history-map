@@ -103,6 +103,16 @@ export interface AddEraMonth {
   startFrom?: number;
 }
 
+/** Derive era years from another regime's calendar (eraYears give the year boundaries). */
+export interface AddEraYearsAuto {
+  calendarRegime: string;
+  firstY: number;
+  lastY: number;
+  firstOrdinal?: number;
+  firstDay?: string;
+  lastDay?: string;
+}
+
 export interface AddEraOverride extends OverrideBase {
   op: 'add-era';
   era: {
@@ -118,7 +128,8 @@ export interface AddEraOverride extends OverrideBase {
     retroactive?: boolean;
     approx?: boolean;
   };
-  years: AddEraYear[];
+  years?: AddEraYear[];
+  yearsAuto?: AddEraYearsAuto;
   crossCheckDynasty?: number;
   calendar?: 'gregorian';
   months?: AddEraMonth[];
@@ -849,9 +860,20 @@ export function validateEraOverridesData(
     }
     const gregorian = raw.calendar === 'gregorian';
 
-    if (!Array.isArray(raw.years) || raw.years.length === 0) {
-      issues.push(issue(file, index, id, 'add-era 至少需要一个 years 条目'));
-    } else {
+    const yearsPresent = raw.years !== undefined;
+    const yearsAutoPresent = raw.yearsAuto !== undefined;
+    if (yearsPresent === yearsAutoPresent) {
+      issues.push(issue(file, index, id, 'add-era 须且只能有 years 或 yearsAuto 之一'));
+    }
+    const yearsAuto = isRecord(raw.yearsAuto) ? raw.yearsAuto : null;
+    if (gregorian && yearsAutoPresent) {
+      issues.push(issue(file, index, id, '公历 add-era 不得带 yearsAuto'));
+    }
+    if (yearsAutoPresent && raw.months !== undefined) {
+      issues.push(issue(file, index, id, 'add-era yearsAuto 不得带 months'));
+    }
+
+    if (Array.isArray(raw.years) && raw.years.length > 0) {
       const yearOrdinals = new Set<number>();
       raw.years.forEach((year, yearIndex) => {
         if (!isRecord(year)) {
@@ -1064,6 +1086,50 @@ export function validateEraOverridesData(
           }
         }
       }
+    } else if (yearsAutoPresent) {
+      if (!yearsAuto) {
+        issues.push(issue(file, index, id, 'add-era yearsAuto 必须是对象'));
+      } else {
+        if (!nonEmpty(yearsAuto.calendarRegime)) {
+          issues.push(issue(file, index, id, 'add-era yearsAuto 缺少 calendarRegime'));
+        } else if (!/^regime:[a-z0-9-]+$/.test(String(yearsAuto.calendarRegime))) {
+          issues.push(
+            issue(
+              file,
+              index,
+              id,
+              'add-era yearsAuto calendarRegime 必须形如 regime:<小写字母、数字、连字符>',
+            ),
+          );
+        }
+        for (const key of ['firstY', 'lastY'] as const) {
+          if (!integer(yearsAuto[key]) || yearsAuto[key] === 0) {
+            issues.push(issue(file, index, id, `add-era yearsAuto ${key} 必须是非零整数`));
+          }
+        }
+        if (
+          integer(yearsAuto.firstY) &&
+          integer(yearsAuto.lastY) &&
+          yearsAuto.firstY > yearsAuto.lastY
+        ) {
+          issues.push(issue(file, index, id, 'add-era yearsAuto firstY 晚于 lastY'));
+        }
+        if (
+          yearsAuto.firstOrdinal !== undefined &&
+          (!integer(yearsAuto.firstOrdinal) || yearsAuto.firstOrdinal <= 0)
+        ) {
+          issues.push(issue(file, index, id, 'add-era yearsAuto firstOrdinal 必须是正整数'));
+        }
+        for (const key of ['firstDay', 'lastDay'] as const) {
+          const value = yearsAuto[key];
+          if (value === undefined) continue;
+          if (!isDateText(value) || !parseCalendarDate(value)) {
+            issues.push(issue(file, index, id, `add-era yearsAuto ${key} 不是有效日期`));
+          }
+        }
+      }
+    } else if (yearsPresent) {
+      issues.push(issue(file, index, id, 'add-era 至少需要一个 years 条目'));
     }
     if (raw.crossCheckDynasty !== undefined && !integer(raw.crossCheckDynasty)) {
       issues.push(issue(file, index, id, 'crossCheckDynasty 必须是整数'));
@@ -1539,7 +1605,7 @@ export function buildAddEraMonthRows(
     if (override.op !== 'add-era' || !override.months || override.months.length === 0) return;
     const eraIdText = `era:local-${override.era.slug}`;
     const eraId = -(1_000_000 + overrideIndex);
-    const yearByOrdinal = new Map(override.years.map((year) => [year.ordinal, year]));
+    const yearByOrdinal = new Map((override.years ?? []).map((year) => [year.ordinal, year]));
     const monthDynasty = (() => {
       const match = /^regime:ddbc-(\d+)$/.exec(override.era.regimeId);
       return match ? Number(match[1]) : 0;
@@ -1670,6 +1736,124 @@ function ensureRuler(
   };
   tables.rulers.push(created);
   return created;
+}
+
+/**
+ * Expand `yearsAuto` into the same `AddEraYear[]` shape as explicit `years`.
+ *
+ * Year boundaries come from `tables.eraYears` of the era whose `regimeId` equals
+ * `calendarRegime` (min startJdn / max endJdn per y). The first/last year may be
+ * clipped to `firstDay`/`lastDay`; the clip's month (and leap flag) is taken from
+ * the calendar regime's month row containing that date, which requires `monthRows`.
+ */
+function expandYearsAuto(
+  auto: NonNullable<AddEraOverride['yearsAuto']>,
+  tables: EraTables,
+  eras: Map<string, EraSpan>,
+  monthRows: EraMonthRow[] | undefined,
+  file: string,
+  index: number,
+  id: string,
+  issues: Issue[],
+): AddEraYear[] | null {
+  const fail = (message: string): null => {
+    issues.push(issue(file, index, id, message));
+    return null;
+  };
+  if (!integer(auto.firstY) || auto.firstY === 0) {
+    return fail('add-era yearsAuto firstY 必须是非零整数');
+  }
+  if (!integer(auto.lastY) || auto.lastY === 0) {
+    return fail('add-era yearsAuto lastY 必须是非零整数');
+  }
+  if (auto.firstY > auto.lastY) {
+    return fail('add-era yearsAuto firstY 晚于 lastY');
+  }
+  const firstOrdinal = auto.firstOrdinal ?? 1;
+  if (!integer(firstOrdinal) || firstOrdinal <= 0) {
+    return fail('add-era yearsAuto firstOrdinal 必须是正整数');
+  }
+  const firstClip = auto.firstDay !== undefined ? parseCalendarDate(auto.firstDay) : null;
+  if (auto.firstDay !== undefined && !firstClip) {
+    return fail(`add-era yearsAuto firstDay 不是有效日期：${auto.firstDay}`);
+  }
+  const lastClip = auto.lastDay !== undefined ? parseCalendarDate(auto.lastDay) : null;
+  if (auto.lastDay !== undefined && !lastClip) {
+    return fail(`add-era yearsAuto lastDay 不是有效日期：${auto.lastDay}`);
+  }
+
+  const boundsByY = new Map<number, { startJdn: number; endJdn: number }>();
+  for (const eraYear of tables.eraYears) {
+    const era = eras.get(eraYear.eraId);
+    if (!era || era.regimeId !== auto.calendarRegime) continue;
+    const current = boundsByY.get(eraYear.y);
+    if (!current) {
+      boundsByY.set(eraYear.y, { startJdn: eraYear.startJdn, endJdn: eraYear.endJdn });
+    } else {
+      current.startJdn = Math.min(current.startJdn, eraYear.startJdn);
+      current.endJdn = Math.max(current.endJdn, eraYear.endJdn);
+    }
+  }
+  const monthOf = (jdn: number): EraMonthRow | undefined =>
+    monthRows?.find((row) => {
+      const era = eras.get(row.eraIdText ?? `era:ddbc-${row.eraId}`);
+      return era?.regimeId === auto.calendarRegime && row.first <= jdn && jdn <= row.last;
+    });
+
+  const expanded: AddEraYear[] = [];
+  let ordinalIndex = 0;
+  for (let y = auto.firstY; y <= auto.lastY; y += 1) {
+    if (y === 0) continue;
+    const bounds = boundsByY.get(y);
+    if (!bounds) {
+      return fail(`yearsAuto 的 calendarRegime 在 ${y} 年无年份`);
+    }
+    let startJdn = bounds.startJdn;
+    let endJdn = bounds.endJdn;
+    let firstMonth = 1;
+    let lastMonth = 12;
+    let firstLeap: boolean | undefined;
+    let lastLeap: boolean | undefined;
+    if (y === auto.firstY && firstClip) {
+      if (firstClip.jdn < bounds.startJdn || firstClip.jdn > bounds.endJdn) {
+        return fail(`add-era yearsAuto firstDay 超出 firstY（${y}）年范围`);
+      }
+      const month = monthOf(firstClip.jdn);
+      if (!month) {
+        return fail(`add-era yearsAuto 裁剪日期 ${auto.firstDay} 不在 calendarRegime 的月表中`);
+      }
+      startJdn = firstClip.jdn;
+      firstMonth = month.month;
+      if (month.leap) firstLeap = true;
+    }
+    if (y === auto.lastY && lastClip) {
+      if (lastClip.jdn < bounds.startJdn || lastClip.jdn > bounds.endJdn) {
+        return fail(`add-era yearsAuto lastDay 超出 lastY（${y}）年范围`);
+      }
+      const month = monthOf(lastClip.jdn);
+      if (!month) {
+        return fail(`add-era yearsAuto 裁剪日期 ${auto.lastDay} 不在 calendarRegime 的月表中`);
+      }
+      endJdn = lastClip.jdn;
+      lastMonth = month.month;
+      if (month.leap) lastLeap = true;
+    }
+    expanded.push({
+      ordinal: firstOrdinal + ordinalIndex,
+      y,
+      firstMonth,
+      lastMonth,
+      ...(firstLeap ? { firstLeap } : {}),
+      ...(lastLeap ? { lastLeap } : {}),
+      firstDay: formatJdn(startJdn),
+      lastDay: formatJdn(endJdn),
+    });
+    ordinalIndex += 1;
+  }
+  if (expanded.length === 0) {
+    return fail('add-era yearsAuto 未产生任何年份');
+  }
+  return expanded;
 }
 
 function monthRowEraId(row: EraMonthRow): string {
@@ -1826,7 +2010,21 @@ export function applyEraOverrides(
       override.era.rulerName,
     );
 
-    const years = override.years
+    const sourceYears = override.yearsAuto
+      ? expandYearsAuto(
+          override.yearsAuto,
+          tables,
+          eras,
+          monthRows,
+          file,
+          index,
+          override.id,
+          issues,
+        )
+      : (override.years ?? []);
+    if (sourceYears === null) return;
+
+    const years = sourceYears
       .map((year) => {
         const first = parseCalendarDate(year.firstDay);
         const last = parseCalendarDate(year.lastDay);

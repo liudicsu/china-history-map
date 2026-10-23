@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { dateToJdn } from '../../src/lib/era/calendar';
 import { ROOT_DIR } from '../../scripts/lib/io';
 import { ganzhi, ordinalCn } from '../../src/lib/era/year';
-import type { EraSpan } from '../../schema/types';
 import { toMonthRows } from '../../scripts/build/eras';
 import {
   applyEraOverrides,
@@ -30,6 +29,7 @@ import {
 } from '../../scripts/build/eras-lib';
 import { usedSourceEntries } from '../../scripts/build/eras';
 import { loadDatasetLicenses } from '../../scripts/validate/refs';
+import type { EraSpan, EraYear } from '../../schema/types';
 
 function row(partial: Partial<EraMonthRow> = {}): EraMonthRow {
   const month = partial.month ?? 1;
@@ -181,6 +181,278 @@ describe('@m1 add-era months', () => {
     const { overlaps } = checkRegimeContinuity(built.rows);
     expect(overlaps.length).toBeGreaterThan(0);
     for (const overlap of overlaps) expect(overlap.eraIds[0]).not.toBe(overlap.eraIds[1]);
+  });
+});
+
+describe('@m1 add-era yearsAuto', () => {
+  const AUTO_ERA_ID = 'era:local-fake-jia-years-auto';
+
+  function yearsAutoTables(years: number[] = [1130, 1131, 1132]): EraTables {
+    const first = years[0]!;
+    const last = years.at(-1)!;
+    const eras: EraSpan[] = [
+      {
+        id: 'era:ddbc-1',
+        regimeId: 'regime:ddbc-1',
+        rulerId: 'ruler:ddbc-1',
+        kind: 'nianhao',
+        name: '北元',
+        startJdn: dateToJdn(first, 1, 1),
+        endJdn: dateToJdn(last, 12, 31),
+        startYear: first,
+        endYear: last,
+        firstYearNumber: 1,
+        confidence: 'high',
+        sources: [],
+      },
+    ];
+    const eraYears: EraYear[] = years.map((y, index) => ({
+      y,
+      eraId: 'era:ddbc-1',
+      ordinal: index + 1,
+      label: '',
+      firstMonth: 1,
+      lastMonth: 12,
+      startJdn: dateToJdn(y, 1, 1),
+      endJdn: dateToJdn(y, 12, 31),
+      primary: index === years.length - 1,
+      displayOrder: 1,
+    }));
+    return {
+      regimes: [{ id: 'regime:ddbc-1', name: '北', nameTrad: '北', ddbcDynastyId: 1 }],
+      rulers: [],
+      eras,
+      eraYears,
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+  }
+
+  function calendarMonthRows(years: number[] = [1130, 1131, 1132]): EraMonthRow[] {
+    const rows: EraMonthRow[] = [];
+    for (const y of years) {
+      for (let month = 1; month <= 12; month += 1) {
+        const first = dateToJdn(y, month, 1);
+        const nextFirst = month === 12 ? dateToJdn(y + 1, 1, 1) : dateToJdn(y, month + 1, 1);
+        rows.push(row({ eraId: 1, dynastyId: 1, year: y, month, first, last: nextFirst - 1 }));
+      }
+    }
+    return rows;
+  }
+
+  function goodYearsAuto(): AddEraOverride {
+    const validation = validateFixture('good', 'add-era-years-auto.yaml');
+    expect(validation.issues).toEqual([]);
+    const override = validation.overrides[0]!;
+    if (override.op !== 'add-era') throw new Error('fixture is not add-era');
+    return override;
+  }
+
+  function withYearsAuto(patch: Partial<NonNullable<AddEraOverride['yearsAuto']>>): AddEraOverride {
+    const base = goodYearsAuto();
+    return { ...base, yearsAuto: { ...base.yearsAuto!, ...patch } };
+  }
+
+  it('@m1 validates the good fixture with calendarRegime and a year range', () => {
+    const override = goodYearsAuto();
+    expect(override.years).toBeUndefined();
+    expect(override.yearsAuto).toMatchObject({
+      calendarRegime: 'regime:ddbc-1',
+      firstY: 1130,
+      lastY: 1132,
+    });
+  });
+
+  it('@m1 expands yearsAuto into one full era-year per calendar year', () => {
+    const tables = yearsAutoTables();
+    const result = applyEraOverrides(tables, [goodYearsAuto()], undefined, calendarMonthRows());
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(tables.eras.find((era) => era.id === AUTO_ERA_ID)).toMatchObject({
+      startYear: 1130,
+      startMonth: 1,
+      endYear: 1132,
+      endMonth: 12,
+      firstYearNumber: 1,
+      startJdn: dateToJdn(1130, 1, 1),
+      endJdn: dateToJdn(1132, 12, 31),
+    });
+    const eraYears = tables.eraYears.filter((eraYear) => eraYear.eraId === AUTO_ERA_ID);
+    expect(
+      eraYears.map((eraYear) => [
+        eraYear.y,
+        eraYear.ordinal,
+        eraYear.firstMonth,
+        eraYear.lastMonth,
+        eraYear.startJdn,
+        eraYear.endJdn,
+        eraYear.monthsLabel,
+      ]),
+    ).toEqual([
+      [1130, 1, 1, 12, dateToJdn(1130, 1, 1), dateToJdn(1130, 12, 31), undefined],
+      [1131, 2, 1, 12, dateToJdn(1131, 1, 1), dateToJdn(1131, 12, 31), undefined],
+      [1132, 3, 1, 12, dateToJdn(1132, 1, 1), dateToJdn(1132, 12, 31), undefined],
+    ]);
+  });
+
+  it('@m1 clips the first/last year to firstDay/lastDay with month labels', () => {
+    const tables = yearsAutoTables();
+    const clipped = withYearsAuto({ firstDay: '1130-10-04', lastDay: '1132-02-05' });
+    const result = applyEraOverrides(tables, [clipped], undefined, calendarMonthRows());
+    expect(result.issues).toEqual([]);
+    expect(tables.eras.find((era) => era.id === AUTO_ERA_ID)).toMatchObject({
+      startYear: 1130,
+      startMonth: 10,
+      endYear: 1132,
+      endMonth: 2,
+      startJdn: dateToJdn(1130, 10, 4),
+      endJdn: dateToJdn(1132, 2, 5),
+    });
+    const eraYears = tables.eraYears.filter((eraYear) => eraYear.eraId === AUTO_ERA_ID);
+    expect(eraYears[0]).toMatchObject({
+      y: 1130,
+      ordinal: 1,
+      firstMonth: 10,
+      lastMonth: 12,
+      startJdn: dateToJdn(1130, 10, 4),
+      endJdn: dateToJdn(1130, 12, 31),
+      monthsLabel: '十月–十二月',
+    });
+    expect(eraYears[1]?.monthsLabel).toBeUndefined();
+    expect(eraYears[2]).toMatchObject({
+      y: 1132,
+      ordinal: 3,
+      firstMonth: 1,
+      lastMonth: 2,
+      startJdn: dateToJdn(1132, 1, 1),
+      endJdn: dateToJdn(1132, 2, 5),
+      monthsLabel: '正月–二月',
+    });
+  });
+
+  it('@m1 takes firstOrdinal and skips year 0', () => {
+    const tables = yearsAutoTables([-1, 1, 2]);
+    const override = withYearsAuto({ firstY: -1, lastY: 2, firstOrdinal: 5 });
+    const result = applyEraOverrides(tables, [override], undefined, calendarMonthRows([-1, 1, 2]));
+    expect(result.issues).toEqual([]);
+    const eraYears = tables.eraYears.filter((eraYear) => eraYear.eraId === AUTO_ERA_ID);
+    expect(eraYears.map((eraYear) => [eraYear.y, eraYear.ordinal])).toEqual([
+      [-1, 5],
+      [1, 6],
+      [2, 7],
+    ]);
+    expect(tables.eras.find((era) => era.id === AUTO_ERA_ID)?.firstYearNumber).toBe(5);
+  });
+
+  it('@m1 reports a calendarRegime year that has no eraYears', () => {
+    const tables = yearsAutoTables();
+    const result = applyEraOverrides(
+      tables,
+      [withYearsAuto({ lastY: 1133 })],
+      undefined,
+      calendarMonthRows(),
+    );
+    expect(result.applied).toBe(0);
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /yearsAuto 的 calendarRegime 在 1133 年无年份/,
+    );
+    expect(tables.eras.find((era) => era.id === AUTO_ERA_ID)).toBeUndefined();
+  });
+
+  it('@m1 reports an unknown calendarRegime', () => {
+    const tables = yearsAutoTables();
+    const result = applyEraOverrides(
+      tables,
+      [withYearsAuto({ calendarRegime: 'regime:ddbc-99' })],
+      undefined,
+      calendarMonthRows(),
+    );
+    expect(result.issues[0]?.message).toMatch(/yearsAuto 的 calendarRegime 在 1130 年无年份/);
+  });
+
+  it('@m1 reports firstDay outside the first year', () => {
+    const tables = yearsAutoTables();
+    const result = applyEraOverrides(
+      tables,
+      [withYearsAuto({ firstDay: '1129-12-31' })],
+      undefined,
+      calendarMonthRows(),
+    );
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(
+      /add-era yearsAuto firstDay 超出 firstY（1130）年范围/,
+    );
+  });
+
+  it('@m1 reports lastDay outside the last year', () => {
+    const tables = yearsAutoTables();
+    const result = applyEraOverrides(
+      tables,
+      [withYearsAuto({ lastDay: '1133-01-01' })],
+      undefined,
+      calendarMonthRows(),
+    );
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(/add-era yearsAuto lastDay 超出 lastY（1132）年范围/);
+  });
+
+  it('@m1 requires monthRows to resolve a clipped month', () => {
+    const tables = yearsAutoTables();
+    const result = applyEraOverrides(tables, [withYearsAuto({ firstDay: '1130-10-04' })]);
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(
+      /add-era yearsAuto 裁剪日期 1130-10-04 不在 calendarRegime 的月表中/,
+    );
+  });
+
+  it('@m1 reports firstY later than lastY at apply time', () => {
+    const tables = yearsAutoTables();
+    const result = applyEraOverrides(
+      tables,
+      [withYearsAuto({ firstY: 1132, lastY: 1130 })],
+      undefined,
+      calendarMonthRows(),
+    );
+    expect(result.applied).toBe(0);
+    expect(result.issues[0]?.message).toMatch(/add-era yearsAuto firstY 晚于 lastY/);
+  });
+
+  it('@m1 rejects add-era with neither years nor yearsAuto', () => {
+    expect(fixtureMessages('bad', 'add-era-years-auto-missing.yaml')).toMatch(
+      /add-era 须且只能有 years 或 yearsAuto 之一/,
+    );
+  });
+
+  it('@m1 rejects add-era with both years and yearsAuto', () => {
+    expect(fixtureMessages('bad', 'add-era-years-auto-both.yaml')).toMatch(
+      /add-era 须且只能有 years 或 yearsAuto 之一/,
+    );
+  });
+
+  it('@m1 rejects yearsAuto with firstY later than lastY', () => {
+    expect(fixtureMessages('bad', 'add-era-years-auto-order.yaml')).toMatch(
+      /add-era yearsAuto firstY 晚于 lastY/,
+    );
+  });
+
+  it('@m1 rejects yearsAuto with a non-positive firstOrdinal', () => {
+    expect(fixtureMessages('bad', 'add-era-years-auto-ordinal.yaml')).toMatch(
+      /add-era yearsAuto firstOrdinal 必须是正整数/,
+    );
+  });
+
+  it('@m1 rejects yearsAuto together with months', () => {
+    expect(fixtureMessages('bad', 'add-era-years-auto-months.yaml')).toMatch(
+      /add-era yearsAuto 不得带 months/,
+    );
+  });
+
+  it('@m1 rejects gregorian add-era with yearsAuto', () => {
+    expect(fixtureMessages('bad', 'add-era-years-auto-gregorian.yaml')).toMatch(
+      /公历 add-era 不得带 yearsAuto/,
+    );
   });
 });
 

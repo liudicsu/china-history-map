@@ -1,0 +1,26 @@
+version: 1
+overrides:
+  - id: add-era-years-auto-both
+    op: add-era
+    reason: 合成测试：years 与 yearsAuto 同时出现
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
+    era:
+      slug: fake-jia-years-auto-both
+      regimeId: regime:fake-jia
+      regimeName: 甲国
+      rulerName: 甲祖
+      name: 甲元
+      kind: nianhao
+      confidence: low
+    years:
+      - ordinal: 1
+        y: 1130
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: '1130-01-01'
+        lastDay: '1130-12-31'
+    yearsAuto:
+      calendarRegime: regime:ddbc-1
+      firstY: 1130
+      lastY: 1132

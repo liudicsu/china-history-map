@@ -94,7 +94,7 @@ function crossCheckAddedEras(
   for (const override of overrides) {
     if (override.op !== 'add-era' || override.crossCheckDynasty === undefined) continue;
     const added = override as AddEraOverride;
-    for (const year of added.years) {
+    for (const year of added.years ?? []) {
       const firstJdn = dateTextToJdn(year.firstDay);
       const lastJdn = dateTextToJdn(year.lastDay);
       if (firstJdn === null || lastJdn === null) continue;
