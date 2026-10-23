@@ -25,6 +25,9 @@ interface Expected {
   regime?: string;
   months?: string;
   followsEraOf?: boolean;
+  ruler?: string;
+  retroactive?: boolean;
+  approx?: boolean;
 }
 interface Case {
   id: string;
@@ -78,7 +81,12 @@ function checkYearCase(id: string): void {
         entry.label === w.label &&
         (w.regime === undefined || entry.regime === w.regime) &&
         (w.months === undefined || entry.months === w.months) &&
-        (w.followsEraOf === undefined || Boolean(entry.followsEraOf) === w.followsEraOf),
+        (w.followsEraOf === undefined || Boolean(entry.followsEraOf) === w.followsEraOf) &&
+        (w.ruler === undefined || entry.ruler === w.ruler) &&
+        (w.retroactive === undefined || entry.retroactive === w.retroactive) &&
+        // approx 不在 entries 上：era.approx 未由 entryFor 导出，这里只能用年级的
+        // labels.approx（y < -841，schema/types.ts YearLabel）匹配。
+        (w.approx === undefined || labels.approx === w.approx),
     );
     expect(
       hit,
@@ -119,6 +127,25 @@ describe('built eras package', () => {
   });
 });
 
+const MVP_GAP_REGIMES = [
+  '殷',
+  '楚',
+  '南平',
+  '大长和',
+  '大天兴',
+  '大义宁',
+  '大理',
+  '大中国',
+  '后理',
+  '齐',
+  '东夏',
+  '大渤海',
+  '兴辽',
+  '东辽',
+  '奚',
+  '北辽',
+];
+
 describe('era-expect.json sources (Q11)', () => {
   it('@m1 every case cites at least one original text pinned to a Wikisource revid', () => {
     for (const c of fixture.cases) {
@@ -133,6 +160,23 @@ describe('era-expect.json sources (Q11)', () => {
     expect(fixture.cases.length).toBeGreaterThanOrEqual(60);
     expect(fixture.cases.filter((c) => c.auto === true).length).toBeGreaterThanOrEqual(60);
   });
+
+  // 数据落地前会 FAIL；CI 平时代码不设 ERA_MVP_STRICT，走 skipIf 保持绿色。
+  it.skipIf(process.env.ERA_MVP_STRICT !== '1')(
+    '@m1 has at least one auto case per MVP gap regime',
+    () => {
+      for (const regime of MVP_GAP_REGIMES) {
+        const covered = fixture.cases.some(
+          (c) =>
+            c.auto === true &&
+            (c.expect.includes ?? []).some(
+              (include) => typeof include !== 'string' && include.regime === regime,
+            ),
+        );
+        expect(covered, regime).toBe(true);
+      }
+    },
+  );
 });
 
 describe('era-expect.json auto cases', () => {
