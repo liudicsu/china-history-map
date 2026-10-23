@@ -1705,6 +1705,96 @@ overrides:
       lastY: 1053
       firstDay: '1052-05-31'
       lastDay: '1053-02-08'
+  - id: dashun-1644-yongchang
+    op: add-era
+    reason: 崇祯十七年正月庚寅朔李自成称王于西安，国号大顺，改元永昌（《明史·流贼传》）。本轮只录 1644 年（永昌元年）；1645 年后是否仍行永昌年号见 OPEN_ISSUES。陈垣第188页：1644 年正月朔儒略历（格里历）2 月 8 日。年界依清历（DDBC 明历止于三月）。
+    sources:
+      - id: mingshi
+        locator: 明史·卷309
+        textBasis: wikisource@2651593
+        quote: 十七年正月庚寅朔，自成稱王于西安，僭國號曰大順，改元永昌，改名自晟。
+      - id: mingshi
+        locator: 明史·卷24
+        textBasis: wikisource@2594640
+        quote: 十七年春正月庚寅朔
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    era:
+      slug: dashun-yongchang
+      regimeId: regime:local-dashun
+      regimeName: 大顺
+      rulerName: 李自成
+      name: 永昌
+      kind: nianhao
+      confidence: medium
+      note: 只录永昌元年（1644）。
+    yearsAuto:
+      calendarRegime: regime:ddbc-92
+      firstY: 1644
+      lastY: 1644
+      firstDay: '1644-02-08'
+  - id: daxi-1644-dashun
+    op: add-era
+    reason: 张献忠陷成都后僭号大西国王，改元大顺，冬十一月庚寅即伪位（《明史·流贼传》）。陈垣第188页：1644 年十一月朔 11 月 29 日（庚寅为 12 月 4 日）。本轮只录 1644 年；1645 年后见 OPEN_ISSUES。年界依清历。
+    sources:
+      - id: mingshi
+        locator: 明史·卷309
+        textBasis: wikisource@2651593
+        quote: 獻忠遂僭號大西國王，改元大順，冬十一月庚寅，即偽位
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    era:
+      slug: daxi-dashun
+      regimeId: regime:local-daxi
+      regimeName: 大西
+      rulerName: 張獻忠
+      name: 大顺
+      kind: nianhao
+      confidence: medium
+      note: 起日按即伪位之日；只录大顺元年（1644）。
+    yearsAuto:
+      calendarRegime: regime:ddbc-92
+      firstY: 1644
+      lastY: 1644
+      firstDay: '1644-12-04'
+  - id: nanming-1644-fuwang-jianguo
+    op: add-era
+    reason: 崇祯十七年五月庚寅福王由崧称监国于南京，壬寅自立，次年改元弘光（弘光元年=1645）。南明行 1644 年显示“崇祯十七年（福王监国）”，沿用崇祯年号（followsEraOf 崇祯）。陈垣第188页：五月朔 6 月 5 日（庚寅为 6 月 7 日），1645 年正月朔 1 月 28 日。
+    sources:
+      - id: mingshi
+        locator: 明史·卷120
+        textBasis: wikisource@2595107
+        quote: 五月庚寅，稱監國。
+      - id: mingshi
+        locator: 明史·卷120
+        textBasis: wikisource@2595107
+        quote: 壬寅自立於南京，偽號弘光。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    era:
+      slug: nanming-chongzhen-fuwang
+      regimeId: regime:ddbc-13
+      regimeName: 南明
+      rulerName: 福王
+      name: 崇祯
+      kind: nianhao
+      confidence: high
+      followsEraOf: era:ddbc-650
+      note: 福王监国至弘光改元前沿用崇祯十七年。
+    years:
+      - ordinal: 17
+        y: 1644
+        firstMonth: 5
+        lastMonth: 12
+        firstDay: 1644-06-07
+        lastDay: 1645-01-27
+        labelSuffix: 福王监国
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。

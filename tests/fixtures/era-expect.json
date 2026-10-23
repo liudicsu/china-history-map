@@ -6995,6 +6995,90 @@
           "bibliographyId": "songshi-wikisource"
         }
       ]
+    },
+    {
+      "id": "y1644",
+      "y": 1644,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "崇祯十七年",
+            "regime": "明",
+            "months": "正月–三月"
+          },
+          {
+            "label": "顺治元年",
+            "regime": "清"
+          },
+          {
+            "label": "永昌元年",
+            "regime": "大顺"
+          },
+          {
+            "label": "大顺元年",
+            "regime": "大西",
+            "months": "十一月–十二月"
+          },
+          {
+            "label": "崇祯十七年（福王监国）",
+            "regime": "南明",
+            "months": "五月–十二月",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "明史卷309 十七年正月庚寅朔李自成改元永昌、张献忠十一月庚寅即伪位改元大顺；明史卷120 五月庚寅福王称监国，次年改元弘光",
+      "sources": [
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷309",
+          "textBasis": "wikisource@2651593",
+          "quote": "十七年正月庚寅朔，自成稱王于西安，僭國號曰大順，改元永昌，改名自晟。",
+          "bibliographyId": "mingshi"
+        },
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷309",
+          "textBasis": "wikisource@2651593",
+          "quote": "獻忠遂僭號大西國王，改元大順，冬十一月庚寅，即偽位",
+          "bibliographyId": "mingshi"
+        },
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷120",
+          "textBasis": "wikisource@2595107",
+          "quote": "五月庚寅，稱監國。",
+          "bibliographyId": "mingshi"
+        }
+      ]
+    },
+    {
+      "id": "y1645-hongguang",
+      "y": 1645,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "弘光元年",
+            "regime": "南明"
+          }
+        ],
+        "excludes": [
+          "永昌二年",
+          "崇祯十八年"
+        ]
+      },
+      "derivation": "福王壬寅自立，伪号弘光，弘光元年=1645；永昌只录 1644",
+      "sources": [
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷120",
+          "textBasis": "wikisource@2595107",
+          "quote": "壬寅自立於南京，偽號弘光。",
+          "bibliographyId": "mingshi"
+        }
+      ]
     }
   ]
 }
