@@ -16,6 +16,7 @@ import {
   setEraYearLabelSuffix,
   toSimplified,
 } from './eras-lib';
+import { ddbcDynastyOf, loadRegimeIdIndex, validateOverrideRegimeRefs } from './eras-regime-ids';
 
 export const OVERRIDES_PATH = 'data-src/eras/overrides.yaml';
 
@@ -759,8 +760,24 @@ export function validateEraOverridesData(
       } else {
         if (!nonEmpty(regime.id)) {
           issues.push(issue(file, index, id, 'follow-eras 缺少 regime.id'));
-        } else if (!regime.id.startsWith('regime:local-')) {
-          issues.push(issue(file, index, id, 'follow-eras 的 regime.id 必须以 regime:local- 开头'));
+        } else if (!/^regime:[a-z0-9]+(-[a-z0-9]+)*$/.test(regime.id)) {
+          issues.push(
+            issue(
+              file,
+              index,
+              id,
+              'follow-eras 的 regime.id 必须形如 regime:<小写字母、数字、连字符>',
+            ),
+          );
+        } else if (/^regime:ddbc-/.test(regime.id)) {
+          issues.push(
+            issue(
+              file,
+              index,
+              id,
+              'follow-eras 的 regime.id 不能是 DDBC 政权 id（regime:ddbc-*），须用 PR #16 政权 id',
+            ),
+          );
         }
         if (!nonEmpty(regime.name)) {
           issues.push(issue(file, index, id, 'follow-eras 缺少 regime.name'));
@@ -1221,12 +1238,19 @@ export function loadEraOverrides(
   if (result.issue) {
     return { overrides: [], issues: [result.issue], sourceIds: new Set() };
   }
-  return validateEraOverridesData(
+  const file = displayPath(path, rootDir);
+  const validated = validateEraOverridesData(
     result.data,
     bibliographyIds,
-    displayPath(path, rootDir),
+    file,
     bibliographyGroups,
   );
+  const regimeIds = loadRegimeIdIndex(rootDir);
+  validated.issues.push(
+    ...regimeIds.issues,
+    ...validateOverrideRegimeRefs(validated.overrides, regimeIds.index, file),
+  );
+  return validated;
 }
 
 export function validateEraOverridesFile(
@@ -1647,7 +1671,10 @@ export interface AddEraMonthsResult {
   rows: EraMonthRow[];
   /** Stable synthetic negative month ids for the continuity allowlist. */
   monthIds: Map<string, number>;
-  /** DDBC dynasty the local era's month rows belong to (regimeId regime:ddbc-N → N). */
+  /**
+   * DDBC dynasty the local era's month rows belong to, resolved from the regime id by
+   * `dynastyOf` (default: regime:ddbc-N → N).
+   */
   dynastyByEraId: Map<string, number>;
   issues: Issue[];
 }
@@ -1668,6 +1695,7 @@ export interface AddEraMonthsResult {
 export function buildAddEraMonthRows(
   overrides: EraOverride[],
   file = OVERRIDES_PATH,
+  dynastyOf: (regimeId: string) => number = (regimeId) => ddbcDynastyOf(regimeId),
 ): AddEraMonthsResult {
   const rows: EraMonthRow[] = [];
   const monthIds = new Map<string, number>();
@@ -1679,10 +1707,7 @@ export function buildAddEraMonthRows(
     const eraIdText = `era:local-${override.era.slug}`;
     const eraId = -(1_000_000 + overrideIndex);
     const yearByOrdinal = new Map((override.years ?? []).map((year) => [year.ordinal, year]));
-    const monthDynasty = (() => {
-      const match = /^regime:ddbc-(\d+)$/.exec(override.era.regimeId);
-      return match ? Number(match[1]) : 0;
-    })();
+    const monthDynasty = dynastyOf(override.era.regimeId);
     if (monthDynasty > 0) dynastyByEraId.set(eraIdText, monthDynasty);
 
     override.months.forEach((month, monthIndex) => {
@@ -2413,7 +2438,10 @@ export function applyEraOverrides(
   });
 
   recomputeEraYearLabels(tables.eraYears, tables.eras);
-  recomputeFollows(tables.eras);
+  const ddbcOrder = new Map<string, number>(
+    tables.regimes.map((regime): [string, number] => [regime.id, regime.ddbcDynastyId ?? 0]),
+  );
+  recomputeFollows(tables.eras, ddbcOrder);
   for (const [eraId, follows] of explicitFollows) {
     const era = eras.get(eraId);
     if (era) era.followsEraOf = follows;

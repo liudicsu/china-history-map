@@ -20,6 +20,12 @@ import {
   OVERRIDES_PATH,
 } from './eras-overrides';
 import { applyEraClaims, loadEraClaims } from './eras-claims';
+import {
+  ddbcDynastyOf,
+  loadRegimeIdIndex,
+  regimeIdForDynasty,
+  validateBuiltRegimeIds,
+} from './eras-regime-ids';
 import { checkMonthContinuity } from './eras-continuity';
 import { loadContinuityAllow, matchContinuityAllowlist } from './eras-continuity-allow';
 import { loadNotImported, matchNotImported } from './eras-not-imported';
@@ -210,6 +216,15 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     );
   }
 
+  const regimeIdsResult = loadRegimeIdIndex(rootDir);
+  if (regimeIdsResult.issues.length > 0) {
+    for (const issue of regimeIdsResult.issues) {
+      console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
+    }
+    throw new Error('政权 id 快照无效');
+  }
+  const regimeIndex = regimeIdsResult.index;
+
   const overridesResult = loadEraOverrides(rootDir);
   if (overridesResult.issues.length > 0) {
     for (const issue of overridesResult.issues) {
@@ -345,7 +360,9 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
     }
     throw new Error('纪年覆写应用失败');
   }
-  const localMonthsResult = buildAddEraMonthRows(overrides);
+  const localMonthsResult = buildAddEraMonthRows(overrides, OVERRIDES_PATH, (id) =>
+    ddbcDynastyOf(id, regimeIndex),
+  );
   if (localMonthsResult.issues.length > 0) {
     for (const issue of localMonthsResult.issues) {
       console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
@@ -357,7 +374,9 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   const ddbcRows = monthOverrides.rows.filter((row) => !unimportedEras.has(row.eraId));
   const finalAllRows = [...monthOverrides.rows, ...localMonthsRows];
 
-  const tables = buildEraTables(ddbcRows);
+  const tables = buildEraTables(ddbcRows, {
+    regimeIdForDynasty: (n) => regimeIdForDynasty(n, regimeIndex),
+  });
   const applied = applyEraOverrides(tables, overrides, OVERRIDES_PATH, finalAllRows);
   if (applied.issues.length > 0) {
     for (const issue of applied.issues) {
@@ -372,6 +391,12 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
       console.error(`${issue.level.toUpperCase()} ${issue.file}:${issue.path}: ${issue.message}`);
     }
     throw new Error('纪年 claims 应用失败');
+  }
+
+  const regimeIdErrors = validateBuiltRegimeIds(tables, regimeIndex);
+  if (regimeIdErrors.length > 0) {
+    for (const message of regimeIdErrors) console.error(message);
+    throw new Error('纪年政权 id 与政权表不符');
   }
 
   tables.warnings.push(...dropped.warnings);

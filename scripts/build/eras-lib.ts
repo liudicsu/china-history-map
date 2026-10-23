@@ -42,6 +42,7 @@ export interface EraTables {
 
 export interface BuildEraTablesOptions {
   simplify?: (nameTrad: string) => string;
+  regimeIdForDynasty?: (dynastyId: number) => string;
 }
 
 export interface AnchorResult {
@@ -210,7 +211,9 @@ function trailingLabelSuffix(label: string): string | undefined {
   return undefined;
 }
 
-function numericRegimeId(regimeId: string): number {
+function regimeOrder(regimeId: string, ddbcOrder?: Map<string, number>): number {
+  const ordered = ddbcOrder?.get(regimeId);
+  if (ordered !== undefined) return ordered;
   const match = /^regime:ddbc-(\d+)$/.exec(regimeId);
   return match ? Number(match[1]) : 0;
 }
@@ -254,7 +257,7 @@ function spansOverlap(a: EraSpan, b: EraSpan): boolean {
   return a.startJdn <= b.endJdn && b.startJdn <= a.endJdn;
 }
 
-export function recomputeFollows(eras: EraSpan[]): void {
+export function recomputeFollows(eras: EraSpan[], ddbcOrder?: Map<string, number>): void {
   for (const era of eras) delete era.followsEraOf;
 
   const groups = new Map<string, EraSpan[]>();
@@ -268,7 +271,7 @@ export function recomputeFollows(eras: EraSpan[]): void {
     const sorted = [...group].sort(
       (a, b) =>
         a.startJdn - b.startJdn ||
-        numericRegimeId(a.regimeId) - numericRegimeId(b.regimeId) ||
+        regimeOrder(a.regimeId, ddbcOrder) - regimeOrder(b.regimeId, ddbcOrder) ||
         a.id.localeCompare(b.id),
     );
     const origin = sorted[0];
@@ -287,7 +290,7 @@ export function recomputeFollows(eras: EraSpan[]): void {
         .sort(
           (a, b) =>
             a.startJdn - b.startJdn ||
-            numericRegimeId(a.regimeId) - numericRegimeId(b.regimeId) ||
+            regimeOrder(a.regimeId, ddbcOrder) - regimeOrder(b.regimeId, ddbcOrder) ||
             a.id.localeCompare(b.id),
         );
       const followerOf = candidates[0];
@@ -302,6 +305,8 @@ export function buildEraTables(
 ): EraTables {
   const { rows, dropped } = dropProlepsis(allRows);
   const simplify = simplifyFactory(options);
+  const regimeIdForDynasty =
+    options.regimeIdForDynasty ?? ((dynastyId: number) => `regime:ddbc-${dynastyId}`);
 
   const regimes = new Map<number, EraRegime>();
   const rulers = new Map<number, EraRuler>();
@@ -320,7 +325,7 @@ export function buildEraTables(
     const regime = regimes.get(row.dynastyId);
     if (!regime) {
       regimes.set(row.dynastyId, {
-        id: `regime:ddbc-${row.dynastyId}`,
+        id: regimeIdForDynasty(row.dynastyId),
         name,
         nameTrad,
         ddbcDynastyId: row.dynastyId,
@@ -332,7 +337,7 @@ export function buildEraTables(
     if (!ruler) {
       rulers.set(row.emperorId, {
         id: `ruler:ddbc-${row.emperorId}`,
-        regimeId: `regime:ddbc-${row.dynastyId}`,
+        regimeId: regimeIdForDynasty(row.dynastyId),
         name: emperorName,
         nameTrad: row.emperorName,
         altNames: [],
@@ -371,7 +376,7 @@ export function buildEraTables(
     const kind = first.eraName === '（無年號）' ? 'regnal' : 'nianhao';
     const eraNameTrad = first.eraName;
     const name = kind === 'regnal' ? simplify(first.emperorName) : simplify(eraNameTrad);
-    const regimeId = `regime:ddbc-${first.dynastyId}`;
+    const regimeId = regimeIdForDynasty(first.dynastyId);
     const rulerId = `ruler:ddbc-${first.emperorId}`;
     const id = `era:ddbc-${eraId}`;
 
@@ -446,7 +451,10 @@ export function buildEraTables(
   }
 
   recomputeEraYearLabels(eraYears, eras);
-  recomputeFollows(eras);
+  const ddbcOrder = new Map<string, number>(
+    [...regimes.values()].map((regime): [string, number] => [regime.id, regime.ddbcDynastyId ?? 0]),
+  );
+  recomputeFollows(eras, ddbcOrder);
   recomputePrimary(eraYears, eras);
 
   return {
