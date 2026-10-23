@@ -1948,6 +1948,13 @@
       locator: 宋史·卷038
       textBasis: wikisource@2285218
       pageVerified: false
+      quote: "金人封吳曦爲蜀王。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷038
+      textBasis: wikisource@2285218
+      pageVerified: false
       quote: '甲午，吳曦僭位於興州。'
     - id: songshi
       license: PD
@@ -2204,7 +2211,7 @@
   start: 907
   end: 938
   approxEnd: true
-  beginEvent: "天祐四年（丁卯，907），交州人曲颢据州治（交州），称节度使；贞明五年（919）曲承美求节钺于梁，梁授之"
+  beginEvent: "天祐四年（丁卯，907），交州人曲颢据州治（交州），称节度使；贞明五年（919）曲承美求节钺于梁，梁授之；龙德三年（癸未，923）秋七月，南汉遣李克正攻交州，擒承美，以李进代之（此后名义属南汉）"
   endEvent: "天福三年（戊戌，938）冬十二月，吴权自爱州举兵攻矫公羡，诛公羡，破南汉弘操于白藤江，自立为王，都螺城；次年（939）称王（DATA 表作 939，见 claims）"
   capitals: []
   labels: { polity: fanzhen, economy: agrarian, region: lingnan }
@@ -2213,6 +2220,13 @@
     - { regimeId: regime:southern-han, from: 923, to: 938, kind: vassal }
   colorKey: jinghai
   sources:
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。"
     - id: dayue-shiji-quanshu
       license: PD
       kind: primary
@@ -2278,7 +2292,7 @@
   aiGenerated: true
   start: 939
   end: 965
-  beginEvent: "天福四年（己亥，939）春，吴权始称王，都螺城，置百官、制朝仪（含杨三哥篡位 945–950，不另列）"
+  beginEvent: "天福四年（己亥，939）春，吴权始称王，都螺城，置百官、制朝仪（含杨三哥篡位：乙巳 945 篡位，庚戌 950 为吴昌文所袭；辛亥 951 南晋王即位，不另列）"
   endEvent: "乾德三年（乙丑，965），南晋王吴昌文攻太平、唐阮二村，中伏弩薨；次年（丙寅，966）“南吴亡”（见 claims）"
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: lingnan }
@@ -2286,6 +2300,20 @@
     - { regimeId: regime:southern-han, from: 954, to: 965, kind: vassal }
   colorKey: ngo
   sources:
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "乙巳〈楊三哥元年，晋開運二年〉。初，前吳王病革，遣命三哥輔其子。王薨，三哥篡位。"
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·外紀卷之五
+      textBasis: wikisource@5978257
+      pageVerified: false
+      quote: "甲寅四年〈周世宗柴榮顯德元年〉。天策王薨。王復位，遣使請命於南漢主劉鋹。"
     - id: dayue-shiji-quanshu
       license: PD
       kind: primary
@@ -2398,6 +2426,13 @@
   labels: { polity: kingdom, economy: agrarian, region: lingnan }
   colorKey: dai-viet
   sources:
+    - id: dayue-shiji-quanshu
+      license: PD
+      kind: primary
+      locator: 大越史记全书·本紀卷之二
+      textBasis: wikisource@7909168
+      pageVerified: false
+      quote: "太子即位于柩前，改元龍瑞太平元年。"
     - id: dayue-shiji-quanshu
       license: PD
       kind: primary
