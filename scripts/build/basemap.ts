@@ -10,12 +10,14 @@
  * tippecanoe simplifies per zoom anyway. Recorded in the sidecar as
  * `adm2Variant`/`adm2VariantReason`.
  *
- * 金门县 is part of 泉州市/福建省, but its Natural Earth admin_1 unit is coded
- * TW-KIN, so the ADM2 unit carrying that code is assigned to CN-FJ. Source
- * (also a sidecar sources entry): { id: 'fujian-mzt-xzqh-2025',
+ * 金门县（含烈屿/小金门与乌丘）与马祖列岛（连江县）行政上属福建省，但其
+ * Natural Earth admin_1 单元编码为 TW-KIN（乌丘/马祖在 NE 5.1.1 里根本没有要
+ * 素），故 assignProvince 把 TW-KIN/TW-LIE 一律归入 CN-FJ；缺失的小岛面取
+ * NE 5.1.1 ne_10m_minor_islands 中含 Wikidata P625 锚点（或 1000 m 内最近）的
+ * 岛面并入 CN-FJ。来源 (also a sidecar sources entry): { id: 'fujian-mzt-xzqh-2025',
  * license: 'PD', kind: 'primary',
  * url: 'https://mzt.fujian.gov.cn/gk/zcfg/gfxwj/202507/t20250718_6968735.htm',
- * locator: '福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527',
+ * locator: '福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527；福州市：连江县 350122（含马祖乡 350122206）',
  * retrieved: '2026-10-23' }.
  */
 import { execFileSync } from 'node:child_process';
@@ -55,6 +57,8 @@ import {
   CLIP_BBOX,
   GAP_EPSILON_M2,
   ISLAND_ASSERT_POINTS,
+  FUJIAN_MINOR_ISLAND_ANCHORS,
+  MINOR_ISLAND_ANCHOR_MAX_M,
   NEIGHBOR_EXCLUDED_ADM0,
   PROVINCE_COUNT,
   PRC_BASELINES_NOTE,
@@ -67,6 +71,7 @@ import {
   type Dash10Feature,
   type BuildKind,
   type IslandEntry,
+  type MinorIslandAnchor,
 } from '../lib/basemap';
 import {
   GAPS_DROPPED_FILE_NAME,
@@ -128,7 +133,8 @@ const FUJIAN_TW_KIN_SOURCE = {
   license: 'PD',
   kind: 'primary',
   url: 'https://mzt.fujian.gov.cn/gk/zcfg/gfxwj/202507/t20250718_6968735.htm',
-  locator: '福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527',
+  locator:
+    '福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527；福州市：连江县 350122（含马祖乡 350122206）',
   retrieved: '2026-10-23',
 };
 
@@ -303,6 +309,7 @@ const NE_COUNTRIES_FILE = join(NE_DIR, 'ne_10m_admin_0_countries_chn.geojson');
 const NE_DASH_FILE = join(NE_DIR, 'ne_10m_admin_0_boundary_lines_maritime_indicator_chn.geojson');
 const NE_ADMIN1_FILE = join(NE_DIR, 'ne_10m_admin_1_states_provinces.geojson');
 const NE_COASTLINE_FILE = join(NE_DIR, 'ne_10m_coastline.geojson');
+const NE_MINOR_ISLANDS_FILE = join(NE_DIR, 'ne_10m_minor_islands.geojson');
 
 function assertInputs(root: string): void {
   const required = [
@@ -311,6 +318,7 @@ function assertInputs(root: string): void {
     NE_DASH_FILE,
     NE_ADMIN1_FILE,
     NE_COASTLINE_FILE,
+    NE_MINOR_ISLANDS_FILE,
   ];
   for (const file of required) {
     if (!existsSync(join(root, file))) {
@@ -338,8 +346,10 @@ export interface SharedBorderProposal {
 /**
  * Province of one ADM2 unit from its joined Natural Earth admin_1 attributes;
  * null marks an orphan needing the shared-border assignment. TW-KIN (金门县)
- * is the only TW-coded unit belonging politically to a mainland province,
- * 福建省 (see FUJIAN_TW_KIN_SOURCE).
+ * and TW-LIE (马祖/连江) belong politically to mainland province 福建省
+ * (see FUJIAN_TW_KIN_SOURCE). NE 5.1.1 has no TW-LIE feature at all; the
+ * mapping still encodes the lead decision (2026-10-23) so a future NE
+ * upgrade cannot put 马祖 in CN-TW.
  */
 export function assignProvince(
   adm0_a3: unknown,
@@ -356,7 +366,7 @@ export function assignProvince(
     return { code: iso_3166_2, name_zh };
   }
   if (adm0_a3 === 'TWN') {
-    return iso_3166_2 === 'TW-KIN'
+    return iso_3166_2 === 'TW-KIN' || iso_3166_2 === 'TW-LIE'
       ? { code: 'CN-FJ', name_zh: '福建省' }
       : { code: 'CN-TW', name_zh: '台湾省' };
   }
@@ -1109,6 +1119,141 @@ function islandFeatures(
     }
   }
   return features;
+}
+
+// --- step 5: minor islands (金门/马祖/乌丘) -------------------------------------
+
+/**
+ * One NE minor-island part borrowed for a 金门/马祖/乌丘 anchor, as reported in
+ * the sidecar `minorIslands.islands` list.
+ */
+export interface MinorIslandSummary {
+  anchor: string;
+  wikidata: string;
+  county: string;
+  code: string;
+  inside: boolean;
+  distanceM: number;
+  areaKm2: number;
+}
+
+/** Selected CN-FJ minor-island features plus their per-anchor summaries. */
+export interface MinorIslandSelection {
+  features: Feature<Polygon>[];
+  summaries: MinorIslandSummary[];
+}
+
+function polygonPartsOf(geometry: Geometry | null): Polygon[] {
+  if (geometry?.type === 'Polygon') return [geometry];
+  if (geometry?.type === 'MultiPolygon') {
+    return geometry.coordinates.map((coordinates) => ({ type: 'Polygon' as const, coordinates }));
+  }
+  return [];
+}
+
+/**
+ * Select the `ne_10m_minor_islands` parts standing in for the 金门（烈屿）/
+ * 马祖列岛/乌丘 anchors (FUJIAN_MINOR_ISLAND_ANCHORS): the part containing the
+ * anchor, else the nearest part whose outer ring is within
+ * MINOR_ISLAND_ANCHOR_MAX_M (boundary distance, turf pointToLineDistance).
+ * A part chosen by two anchors is emitted once. Every selected part must be
+ * new land: overlapping the current ADM2-assigned land by more than
+ * GAP_EPSILON_M2 throws. Each part becomes a CN-FJ land feature with
+ * `gap: 'minor-island'`, reaching province and country through the existing
+ * dissolve.
+ */
+export function selectMinorIslandParts(
+  collection: FeatureCollection,
+  anchors: readonly MinorIslandAnchor[] = FUJIAN_MINOR_ISLAND_ANCHORS,
+  land: readonly BoxFeature[] = [],
+): MinorIslandSelection {
+  const parts: Polygon[] = [];
+  for (const feature of collection.features) {
+    parts.push(...polygonPartsOf(feature.geometry));
+  }
+
+  const used = new Set<number>();
+  const features: Feature<Polygon>[] = [];
+  const summaries: MinorIslandSummary[] = [];
+
+  for (const anchor of anchors) {
+    const anchorPoint = point([anchor.lon, anchor.lat]);
+    let insideIndex = -1;
+    let nearestIndex = -1;
+    let nearestDistanceM = Number.POSITIVE_INFINITY;
+    parts.forEach((part, index) => {
+      if (insideIndex === -1 && booleanPointInPolygon(anchorPoint, part)) {
+        insideIndex = index;
+      }
+      const outer = part.coordinates[0];
+      const distance = pointToLineDistance(anchorPoint, lineString(outer), { units: 'meters' });
+      if (distance < nearestDistanceM) {
+        nearestDistanceM = distance;
+        nearestIndex = index;
+      }
+    });
+
+    let chosen: number;
+    let inside: boolean;
+    let distanceM: number;
+    if (insideIndex >= 0) {
+      chosen = insideIndex;
+      inside = true;
+      distanceM = 0;
+    } else if (nearestIndex >= 0 && nearestDistanceM <= MINOR_ISLAND_ANCHOR_MAX_M) {
+      chosen = nearestIndex;
+      inside = false;
+      distanceM = Math.round(nearestDistanceM);
+    } else {
+      throw new Error(
+        `${anchor.name}（${anchor.wikidata}）：ne_10m_minor_islands 中没有岛面包含该锚点，` +
+          `${MINOR_ISLAND_ANCHOR_MAX_M} m 内最近的岛面边界距离 ` +
+          `${Number.isFinite(nearestDistanceM) ? `${Math.round(nearestDistanceM)} m` : '不存在'}`,
+      );
+    }
+
+    const part = parts[chosen];
+    if (!used.has(chosen)) {
+      used.add(chosen);
+      const partFeature: Feature<Polygon> = {
+        type: 'Feature',
+        properties: {},
+        geometry: part,
+      };
+      for (const landFeature of land) {
+        const shared = intersect(featureCollection([partFeature, landFeature]));
+        const overlapM2 = shared ? area(shared) : 0;
+        if (overlapM2 > GAP_EPSILON_M2) {
+          throw new Error(
+            `${anchor.name} 选中的 minor_islands 岛面与已归属陆地交叠 ${overlapM2.toFixed(1)} m²` +
+              `（> ${GAP_EPSILON_M2} m²；这些岛面必须是新陆地）`,
+          );
+        }
+      }
+      features.push({
+        type: 'Feature',
+        properties: {
+          code: anchor.province,
+          name_zh: '福建省',
+          land: 1,
+          gap: 'minor-island',
+        },
+        geometry: part,
+      });
+    }
+
+    summaries.push({
+      anchor: anchor.name,
+      wikidata: anchor.wikidata,
+      county: anchor.county,
+      code: anchor.province,
+      inside,
+      distanceM,
+      areaKm2: Math.round((area(part) / 1e6) * 1000) / 1000,
+    });
+  }
+
+  return { features, summaries };
 }
 
 // --- step 5: neighbours ------------------------------------------------------
@@ -2070,10 +2215,23 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       },
       geometry: piece.geometry,
     }));
+    // 金门（烈屿）/马祖列岛/乌丘：NE minor_islands 岛面并入 CN-FJ（新陆地）。
+    const minorIslandSelection = selectMinorIslandParts(
+      readFeatureCollection(join(root, NE_MINOR_ISLANDS_FILE)),
+      FUJIAN_MINOR_ISLAND_ANCHORS,
+      assigned.features.map((feature) => boxFeature(requirePolygon(feature.geometry, 'ADM2 陆地'))),
+    );
+    for (const summary of minorIslandSelection.summaries) {
+      console.log(
+        `basemap: minor_islands ${summary.anchor}（${summary.wikidata}）→ ${summary.code}/${summary.county}` +
+          ` ${summary.inside ? '锚点在岛面内' : `就近 ${summary.distanceM} m`} ${summary.areaKm2.toFixed(3)} km²`,
+      );
+    }
     writeGeoJson(join(tmpDir, 'adm2-assigned.geojson'), [
       ...assigned.features,
       ...restoredFeatures,
       ...islandsPolyFeatures,
+      ...minorIslandSelection.features,
     ]);
     // 修复拼合后的回绕，并把仍被围合的内陆水域并入相邻单元。
     const holesAfterRestore = await fillInteriorHoles(
@@ -2295,6 +2453,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         ...(adm2Entry?.sha256 ? { sha256: adm2Entry.sha256 } : {}),
       },
       { id: 'naturalearth', license: 'PD', version: NE_VERSION },
+      { id: 'naturalearth-minor-islands', license: 'PD', version: NE_VERSION },
       {
         id: 'prc-baselines',
         license: 'PD',
@@ -2367,6 +2526,18 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
                 holes: holesAfterRestore.holes,
               },
             },
+          },
+          minorIslands: {
+            method:
+              'NE 5.1.1 ne_10m_minor_islands 中含 Wikidata P625 锚点（或 1000 m 内最近）的岛面，整体归 CN-FJ（连江县/金门县）',
+            count: minorIslandSelection.summaries.length,
+            areaKm2:
+              Math.round(
+                (minorIslandSelection.features.reduce((sum, feature) => sum + area(feature), 0) /
+                  1e6) *
+                  1000,
+              ) / 1000,
+            islands: minorIslandSelection.summaries,
           },
         },
         null,

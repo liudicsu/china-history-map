@@ -14,6 +14,7 @@ import {
   ISLANDS_FILE,
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
+  FUJIAN_MINOR_ISLAND_ANCHORS,
   type BasemapLayer,
   type IslandEntry,
 } from '../../scripts/lib/basemap';
@@ -111,9 +112,11 @@ function countryFeature(): Feature {
 }
 
 function provinceFeatures(): Feature[] {
-  // 34 个瓦片精确铺满国家矩形 [70,140]×[10,55]（同纬同行共享边界），因此
+  // 34 个省面精确铺满国家矩形 [70,140]×[10,55]（同纬同行共享边界），因此
   // Σ area(province) 严格等于 area(country)（勾稽门 ≤ 1 km²）；有坐标断言的
-  // 省份放在相应点所在的瓦片里：C3 代表点、LAND_POINTS（台北/金门）与基线岛面。
+  // 省份放在相应点所在的瓦片里：C3 代表点、LAND_POINTS（台北/金门）、就近
+  // 断言（乌丘）与基线岛面。CN-FJ/CN-TW 是 L 形单多边形（省码不得重复）：
+  // 马祖/金门/乌丘属 CN-FJ，澎湖/台北/钓鱼岛/赤尾屿/兰屿/绿岛属 CN-TW。
   const tiles: [string, number, number, number, number][] = [
     // lat 35–55
     ['CN-XZ', 70, 35, 78, 55],
@@ -138,20 +141,18 @@ function provinceFeatures(): Feature[] {
     ['CN-JS', 100, 10, 111, 21],
     ['CN-HI', 111, 10, 119, 21],
     ['CN-SD', 119, 10, 140, 21],
-    // lat 21–23
+    // lat 21–23（119.4°E 以东属 CN-TW：兰屿、绿岛在此）
     ['CN-MO', 70, 21, 70.2, 23],
     ['CN-HK', 70.2, 21, 71.2, 23],
     ['CN-AH', 71.2, 21, 88.2, 23],
     ['CN-JX', 88.2, 21, 104, 23],
     ['CN-GD', 104, 21, 116, 23],
-    ['CN-LN', 116, 21, 140, 23],
-    // lat 23–27
+    ['CN-LN', 116, 21, 119.4, 23],
+    // lat 23–27（105–126°E 由 CN-FJ/CN-TW 的 L 形铺满）
     ['CN-BJ', 70, 23, 84, 27],
     ['CN-CQ', 84, 23, 98, 27],
     ['CN-HA', 98, 23, 102, 27],
     ['CN-TJ', 102, 23, 105, 27],
-    ['CN-FJ', 105, 23, 119, 27],
-    ['CN-TW', 119, 23, 126, 27],
     ['CN-XJ', 126, 23, 133, 27],
     ['CN-SH', 133, 23, 140, 27],
   ];
@@ -161,7 +162,7 @@ function provinceFeatures(): Feature[] {
     'CN-HK': '香港特别行政区',
     'CN-MO': '澳门特别行政区',
   };
-  return tiles.map(([code, west, south, east, north], index) =>
+  const features = tiles.map(([code, west, south, east, north], index) =>
     polygonFeature({ code, name_zh: named[code] ?? `省${index}` }, [
       [west, south],
       [east, south],
@@ -169,6 +170,33 @@ function provinceFeatures(): Feature[] {
       [west, north],
     ]),
   );
+  // CN-FJ L 形：lat 23–24.5 取 105–119.4（金门/烈屿），lat 24.5–27 取 105–121
+  // （乌丘、南竿、北竿、东引、东莒、西莒）。
+  features.push(
+    polygonFeature({ code: 'CN-FJ', name_zh: '福建省' }, [
+      [105, 23],
+      [119.4, 23],
+      [119.4, 24.5],
+      [121, 24.5],
+      [121, 27],
+      [105, 27],
+    ]),
+  );
+  // CN-TW L 形：lat 21–23 取 119.4–140（兰屿/绿岛），lat 23–24.5 取 119.4–126
+  // （澎湖马公），lat 24.5–27 取 121–126（台北、钓鱼岛、赤尾屿）。
+  features.push(
+    polygonFeature({ code: 'CN-TW', name_zh: '台湾省' }, [
+      [119.4, 21],
+      [140, 21],
+      [140, 23],
+      [126, 23],
+      [126, 27],
+      [121, 27],
+      [121, 24.5],
+      [119.4, 24.5],
+    ]),
+  );
+  return features;
 }
 
 function neighborFeature(ring: [number, number][]): Feature {
@@ -445,6 +473,21 @@ function sidecarFixture(): Record<string, unknown> {
         inland: { count: 0, areaM2: 0, holes: [] },
         afterRestore: { count: 0, areaM2: 0, holes: [] },
       },
+    },
+    minorIslands: {
+      method:
+        'NE 5.1.1 ne_10m_minor_islands 中含 Wikidata P625 锚点（或 1000 m 内最近）的岛面，整体归 CN-FJ（连江县/金门县）',
+      count: FUJIAN_MINOR_ISLAND_ANCHORS.length,
+      areaKm2: 46.233,
+      islands: FUJIAN_MINOR_ISLAND_ANCHORS.map((anchor, index) => ({
+        anchor: anchor.name,
+        wikidata: anchor.wikidata,
+        county: anchor.county,
+        code: 'CN-FJ',
+        inside: index < 6,
+        distanceM: index < 6 ? 0 : 709,
+        areaKm2: 1,
+      })),
     },
   };
 }
@@ -1162,6 +1205,73 @@ describe('basemap gate fixtures', () => {
           [105, 27],
         ]),
       ];
+    });
+  });
+
+  it('@m1 rejects the Fujian polygon relabelled as CN-TW (马祖 anchors)', () => {
+    expectMutationError('代表点 南竿 不在 CN-FJ 内（实际 CN-TW）', (input) => {
+      const fujian = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-FJ',
+      );
+      (fujian!.properties as { code: string }).code = 'CN-TW';
+    });
+  });
+
+  it('@m1 rejects a minor island entry whose code is not CN-FJ', () => {
+    expectMutationError('code 须为 CN-FJ', (input) => {
+      const minorIslands = (input.sidecar as { minorIslands: { islands: { code: string }[] } })
+        .minorIslands;
+      minorIslands.islands[0].code = 'CN-TW';
+    });
+  });
+
+  it('@m1 rejects a missing 东引岛 anchor in the sidecar list', () => {
+    expectMutationError('缺少锚点 东引岛', (input) => {
+      const minorIslands = (
+        input.sidecar as {
+          minorIslands: { islands: { anchor: string }[] };
+        }
+      ).minorIslands;
+      minorIslands.islands = minorIslands.islands.filter((entry) => entry.anchor !== '东引岛');
+    });
+  });
+
+  it('@m1 rejects 乌丘 when its containing province face is CN-TW', () => {
+    expectMutationError('就近代表点 乌丘（大坵屿） 最近省面为 CN-TW', (input) => {
+      const fujian = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-FJ',
+      );
+      (fujian!.geometry as Polygon).coordinates = [
+        ringOf([
+          [105, 23],
+          [119.4, 23],
+          [119.4, 24.5],
+          [119.2, 24.5],
+          [119.2, 27],
+          [105, 27],
+        ]),
+      ];
+      const taiwan = input.layers.province.features.find(
+        (candidate) => candidate.properties?.code === 'CN-TW',
+      );
+      (taiwan!.geometry as Polygon).coordinates = [
+        ringOf([
+          [119.4, 21],
+          [140, 21],
+          [140, 23],
+          [126, 23],
+          [126, 27],
+          [119.2, 27],
+          [119.2, 24.5],
+          [119.4, 24.5],
+        ]),
+      ];
+    });
+  });
+
+  it('@m1 rejects a sidecar minorIslands missing entirely', () => {
+    expectMutationError('sidecar minorIslands 须为对象', (input) => {
+      delete (input.sidecar as Record<string, unknown>).minorIslands;
     });
   });
 
