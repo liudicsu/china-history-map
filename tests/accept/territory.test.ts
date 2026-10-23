@@ -55,10 +55,10 @@ describe('@m1 territory acceptance', () => {
   });
 
   it('@m1 都城点均有可核对出处且与 regime.capitals 一致', () => {
-    const capitalErrors = validateTerritory(ROOT_DIR).filter(
-      (i) => i.level === 'error' && i.message.includes('都城'),
-    );
+    const issues = validateTerritory(ROOT_DIR);
+    const capitalErrors = issues.filter((i) => i.level === 'error' && i.message.includes('都城'));
     expect(capitalErrors).toEqual([]);
+    expect(issues.filter((i) => i.message.includes('无坐标记录'))).toEqual([]);
     for (const item of loadCapitals(ROOT_DIR).items) {
       expect(
         item.value.sources.some(

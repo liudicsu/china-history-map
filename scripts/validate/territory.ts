@@ -146,6 +146,7 @@ export function checkTerritory(
   options: {
     strictCoverage?: boolean;
     requireNonEmptyLayer?: boolean;
+    strictCapitals?: boolean;
     buildKind?: string;
   } = {},
 ): Issue[] {
@@ -457,7 +458,7 @@ export function checkTerritory(
         });
         if (matched) continue;
         issues.push({
-          level: 'warn',
+          level: options.strictCapitals ? 'error' : 'warn',
           file: located.file,
           path: located.path,
           message: `政权 ${regime.id}.capitals 中 ${String(entry.settlementId)}（${String(entry.from)}–${String(entry.to)}）无坐标记录（capitals.yaml）——暂不出都城点`,
@@ -693,6 +694,7 @@ export function validateTerritory(
         strictCoverage: options.strictCoverage === true || buildStrict,
         requireNonEmptyLayer:
           options.strictCoverage === true || (buildStrict && regimes.items.length > 0),
+        strictCapitals: buildStrict,
         buildKind: buildStrict && options.env ? options.env.BUILD_KIND : undefined,
       },
     ),

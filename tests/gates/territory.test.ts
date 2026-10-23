@@ -385,6 +385,19 @@ describe('@m1 territory gate', () => {
     ).toEqual([]);
   });
 
+  it('@m1 release/preview builds treat capital-registered-no-record as an error', () => {
+    const pattern =
+      /政权 regime:fixture-alpha\.capitals 中 settlement:fixture-capital（907–920）无坐标记录（capitals\.yaml）——暂不出都城点/;
+    for (const buildKind of ['release', 'preview']) {
+      const issues = validateTerritory(badRoot('capital-registered-no-record'), {
+        env: { BUILD_KIND: buildKind },
+      });
+      const matching = issues.filter((issue) => pattern.test(issue.message));
+      expect(matching).toHaveLength(1);
+      expect(matching[0]?.level).toBe('error');
+    }
+  });
+
   it('@m1 rejects traditional-character Tan atlas references and tan-atlas-* source ids', () => {
     const capitalWithSources = (sources: Record<string, unknown>[]): Located<CapitalPoint> => ({
       value: {
