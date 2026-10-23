@@ -82,7 +82,12 @@ import {
 } from './basemap-gap-report';
 import { loadBaselines } from '../lib/baselines';
 import type { BaselinesFile } from '../lib/baselines';
-import { countInteriorHoles, makeValid, validityError } from '../lib/basemap-valid';
+import {
+  countInteriorHoles,
+  dropNearDuplicateVertices,
+  makeValid,
+  validityError,
+} from '../lib/basemap-valid';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { containsTaiwanCountryName, toSimplifiedZh } from '../lib/zh';
@@ -1815,7 +1820,10 @@ async function assignGapParts(
         method: piece.method,
         kind: piece.kind,
       },
-      geometry: makeValid(piece.geometry, `gaps-restored #${index} ${piece.province}`),
+      geometry: makeValid(
+        dropNearDuplicateVertices(piece.geometry),
+        `gaps-restored #${index} ${piece.province}`,
+      ),
     })),
   );
 

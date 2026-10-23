@@ -105,6 +105,73 @@ export function makeValid(geometry: ValidPolygonGeometry, label: string): ValidP
   return result;
 }
 
+/** True when both positions have identical coordinates. */
+function samePoint(a: Position, b: Position): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+/** True when both position lists are element-wise identical. */
+function samePositions(a: Position[], b: Position[]): boolean {
+  return a.length === b.length && a.every((point, index) => samePoint(point, b[index]));
+}
+
+/** True when a and b are within tolerance in degrees on both axes. */
+function nearWithinTolerance(a: Position, b: Position, toleranceDeg: number): boolean {
+  return Math.abs(a[0] - b[0]) <= toleranceDeg && Math.abs(a[1] - b[1]) <= toleranceDeg;
+}
+
+/**
+ * Drops vertices whose offset from the previously kept vertex is within
+ * `toleranceDeg` degrees on both axes (a near-duplicate pair ~1e-7° apart makes
+ * a micro self-intersection that collapses jsts buffer(0)), then re-closes the
+ * ring exactly: the last kept vertex within tolerance of the first is replaced
+ * by an exact copy of it, otherwise a copy of the first is appended. A ring
+ * that would end up with fewer than 4 positions is returned unchanged.
+ */
+function ringWithoutNearDuplicateVertices(ring: Position[], toleranceDeg: number): Position[] {
+  if (ring.length === 0) return ring;
+  const first = ring[0];
+  const kept: Position[] = [first];
+  for (let i = 1; i < ring.length; i += 1) {
+    const candidate = ring[i];
+    if (nearWithinTolerance(candidate, kept[kept.length - 1], toleranceDeg)) continue;
+    kept.push(candidate);
+  }
+  const last = kept[kept.length - 1];
+  if (nearWithinTolerance(last, first, toleranceDeg)) {
+    kept[kept.length - 1] = [first[0], first[1]];
+  } else {
+    kept.push([first[0], first[1]]);
+  }
+  return kept.length < 4 ? ring : kept;
+}
+
+/**
+ * Drops near-duplicate vertices (both |dx| and |dy| from the previously kept
+ * vertex <= `toleranceDeg`) in every ring of a (Multi)Polygon and re-closes
+ * each ring exactly against the first vertex; rings that would collapse below
+ * 4 positions are kept with their original positions. Pure function, the input
+ * is not mutated; a geometry without any change is returned as the same object.
+ */
+export function dropNearDuplicateVertices(
+  geometry: ValidPolygonGeometry,
+  toleranceDeg = 1e-6,
+): ValidPolygonGeometry {
+  const parts = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  let changed = false;
+  const nextParts = parts.map((rings) =>
+    rings.map((ring) => {
+      const cleaned = ringWithoutNearDuplicateVertices(ring, toleranceDeg);
+      if (!samePositions(cleaned, ring)) changed = true;
+      return cleaned;
+    }),
+  );
+  if (!changed) return geometry;
+  return geometry.type === 'Polygon'
+    ? { type: 'Polygon', coordinates: nextParts[0] }
+    : { type: 'MultiPolygon', coordinates: nextParts };
+}
+
 /** Number of interior rings (holes) of a (Multi)Polygon. */
 export function countInteriorHoles(geometry: ValidPolygonGeometry): number {
   const parts = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
