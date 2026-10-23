@@ -331,6 +331,13 @@
   heading: 信陽軍
   sectionIndex: 44
 - book: 元史
+  chapter: 卷001
+  wikisourceTitle: 元史/卷001
+  page: 卷001
+  revid: 2259382
+  heading: 校勘記
+  sectionIndex: 1
+- book: 元史
   chapter: 卷030
   wikisourceTitle: 元史/卷030
   page: 卷030
@@ -1107,6 +1114,48 @@
   revid: 2292282
   heading: 拂菻
   sectionIndex: 9
+- book: 宋史
+  chapter: 卷492
+  wikisourceTitle: 宋史/卷492
+  page: 卷492
+  revid: 2292230
+  heading: 吐蕃
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷492
+  wikisourceTitle: 宋史/卷492
+  page: 卷492
+  revid: 2292230
+  heading: 唃廝囉
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷492
+  wikisourceTitle: 宋史/卷492
+  page: 卷492
+  revid: 2292230
+  heading: 董氊
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷492
+  wikisourceTitle: 宋史/卷492
+  page: 卷492
+  revid: 2292230
+  heading: 阿里骨
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷492
+  wikisourceTitle: 宋史/卷492
+  page: 卷492
+  revid: 2292230
+  heading: 瞎征
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷492
+  wikisourceTitle: 宋史/卷492
+  page: 卷492
+  revid: 2292230
+  heading: 趙思忠
+  sectionIndex: 6
 - book: 左传
   chapter: 哀公
   wikisourceTitle: 春秋左氏傳/哀公

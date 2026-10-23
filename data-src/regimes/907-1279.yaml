@@ -1636,3 +1636,229 @@
       kind: secondary-compilation
       locator: 勵耘書屋本（Commons SSID-12410173）第144頁（宋開禧三年：正月丁丑朔、二月丁未朔）
       version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a
+
+# —— 批次 2（PR9）：西北 ——
+- id: regime:western-xia
+  type: regime
+  name: 西夏
+  confidence: medium
+  aiGenerated: true
+  start: 1038
+  end: 1227
+  altNames:
+    - { name: 大夏, kind: formal }
+  beginEvent: '宝元元年（1038）十月十一日，李元昊郊坛备礼称帝，国称大夏，年号天授礼法延祚（承定难军 regime:dingnan）'
+  endEvent: '宝义二年（1227）六月，蒙古围中兴府，夏主李晛降，夏亡'
+  capitals: []
+  labels: { polity: dynasty, economy: pastoral, region: zhongyuan }
+  colorKey: western-xia
+  ddbcDynastyId: '90'
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷485
+      textBasis: wikisource@2325722
+      pageVerified: false
+      quote: '國稱大夏，年號天授禮法延祚。'
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: '是月，夏主李晛降。'
+
+- id: regime:gusiluo
+  type: regime
+  name: 唃厮啰政权
+  confidence: low
+  aiGenerated: true
+  start: 1032
+  end: 1104
+  beginEvent: '明道初（1032），宋授唃厮啰宁远大将军；唃厮啰杀温逋奇，徙居青唐（DATA 通行说约 1008/1032 起，claims）'
+  endEvent: '崇宁三年（1104），宋将王厚复湟、鄯二州，唃厮啰后裔政权亡'
+  capitals: []
+  labels: { polity: kingdom, economy: pastoral, region: qingzang }
+  colorKey: gusiluo
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷492
+      textBasis: wikisource@2292230
+      pageVerified: false
+      quote: '明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷492
+      textBasis: wikisource@2292230
+      pageVerified: false
+      quote: '廝囉集兵殺逋奇，徙居青唐。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷492
+      textBasis: wikisource@2292230
+      pageVerified: false
+      quote: '三年，王厚復湟、鄯。'
+  claims:
+    - id: gusiluo-start-1015
+      field: start
+      value: 1015
+      school: alt
+      method: recorded
+      note: '大中祥符八年（1015）唃厮啰已“立文法，聚众数十万”；DATA 另列约 1008 年（河州羌迎立）之说，本卷无明确年份'
+      sources:
+        - id: songshi
+          license: PD
+          kind: primary
+          locator: 宋史·卷492
+          textBasis: wikisource@2292230
+          pageVerified: false
+          quote: '其年，廝囉立文法，聚眾數十萬'
+
+- id: regime:liugu
+  type: regime
+  name: 凉州六谷部
+  confidence: low
+  aiGenerated: true
+  start: 994
+  end: 1015
+  approxStart: true
+  approxEnd: true
+  beginEvent: '淳化五年（994），折平族首领率六谷诸族入贡，为《宋史·吐蕃传》首见“六谷”之名；咸平四年（1001）潘罗支为西凉府六谷都首领'
+  endEvent: '约 1015 年凉州为甘州回鹘所据（DATA 通行说；《宋史》卷四九二无明文，所见最后入贡为大中祥符五年廝铎督遣子来贡，见 OPEN_ISSUES）'
+  capitals: []
+  labels: { polity: tribal-confederation, economy: pastoral, region: xiyu }
+  colorKey: liugu
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷492
+      textBasis: wikisource@2292230
+      pageVerified: false
+      quote: '率六谷諸族馬千餘匹來貢'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷492
+      textBasis: wikisource@2292230
+      pageVerified: false
+      quote: '西涼府六谷都首領潘羅支願戮力討繼遷'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷492
+      textBasis: wikisource@2292230
+      pageVerified: false
+      quote: '五年，又遣其子來貢。'
+
+- id: regime:ganzhou-uyghur
+  type: regime
+  name: 甘州回鹘
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 1028
+  approxStart: true
+  beginEvent: '唐末回鹘西迁后据甘州，907 年前已立国（本表自 MVP 起点 907 起）；五代、宋初屡遣使朝贡'
+  endEvent: '天圣六年（1028），赵德明遣子元昊攻甘州，拔之'
+  capitals: []
+  labels: { polity: khanate, economy: pastoral, region: xiyu }
+  colorKey: ganzhou-uyghur
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: '居甘、沙、西州，無復昔時之盛矣。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: '五年，甘、沙州回鶻可汗夜落紇密禮遏遣使裴溢的等四人'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷485
+      textBasis: wikisource@2325722
+      pageVerified: false
+      quote: '天聖六年，德明遣子元昊攻甘州，拔之。'
+
+- id: regime:gaochang-uyghur
+  type: regime
+  name: 高昌回鹘
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 1209
+  approxStart: true
+  altNames:
+    - { name: 西州回鹘, kind: alias }
+    - { name: 畏兀儿, kind: foreign }
+  beginEvent: '唐末回鹘西迁后据西州（高昌），907 年前已立国（本表自 MVP 起点 907 起）；太平兴国六年（981）其王称西州外生师子王阿厮兰汉'
+  endEvent: '己巳年（1209）春，畏吾儿国归附成吉思汗（此后为大蒙古国属部，亦都护世系延续，不再单列）'
+  capitals: []
+  labels: { polity: khanate, economy: oasis, region: xiyu }
+  colorKey: gaochang-uyghur
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: '乃復為國。語訛亦云「高敞」，然其地頗有回鶻，故亦謂之回鶻。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: '其王始稱「西州外生師子王阿廝蘭漢」'
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: '四年己巳春，畏吾兒國來歸。'
+
+- id: regime:khotan
+  type: regime
+  name: 于阗
+  confidence: low
+  aiGenerated: true
+  start: 907
+  end: 1006
+  approxStart: true
+  approxEnd: true
+  altNames:
+    - { name: 大宝于阗国, kind: formal }
+  beginEvent: '于阗李氏王朝 907 年前已立国（本表自 MVP 起点 907 起）；后晋天福中李圣天自称唐之宗属，受册为大宝于阗国王'
+  endEvent: '约 1006 年为喀喇汗王朝所并（通行说；《宋史》卷四九〇于大中祥符二年〔1009〕起称“其国黑韩王”来贡，黑韩即可汗，见 OPEN_ISSUES）'
+  capitals: []
+  labels: { polity: kingdom, economy: oasis, region: xiyu }
+  colorKey: khotan
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: '其王李聖天自稱唐之宗屬，遣使來貢。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷490
+      textBasis: wikisource@2292282
+      pageVerified: false
+      quote: '大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。'
