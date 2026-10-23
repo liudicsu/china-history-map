@@ -163,6 +163,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 阻塞：无。
 - 现状：overrides `dabohai-longji` 从《辽史·天祚皇帝纪二》（卷28）“僭號，稱隆基元年”，《金史·卷71》亦作“改元隆基”；《契丹国志》卷10 作“稱大渤海皇帝，改元應順”，国号或作“大元”。起讫只到月（1116 年正月至五月，approx）；《契丹国志》记正月朔夜杀萧保先、初五入东京，可把起日收窄到日。《契丹国志》《金史·卷71》本轮均未冻结，“应顺”未录为 claim。
 - 建议：冻结《契丹国志》卷10 与《金史·卷71》，补“应顺”claim，并据正月初五等日期改起日。
+
 ## 政权（M1 PR8，907–1279 批次 1）
 
 ### RG-1 批次 1 政权 capitals 暂为空
@@ -388,3 +389,27 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 金山国：删除与主值 909 重复的 claim jinshan-start-909；原「905/906」拆成 jinshan-start-905 和 jinshan-start-906 两条 claim。
   - 《大越史记全书》954 年条作「南漢主劉鋹」：引文从原文不改。吴朝 beginEvent 加注当年南汉主实为刘晟，依据《新五代史》卷65 乾和十二年条「交州吳昌濬遣使稱臣，求節鉞」「弟昌濬立，始稱臣於晟」。
 - 建议：关闭 RG-14 和 RG-9。
+
+### RG-21 关闭：新增 LicenseRef-citation-only 许可类
+
+- 阻塞：无。
+- 现状：
+  - `scripts/validate/licenses.ts` 把 `LicenseRef-citation-only` 识别为独立的 `LICENSEREF-CITATION-ONLY` 类，与 GPIH 的 `CITATION-ONLY` 分开（`gpih` id 前缀仍优先判为 `CITATION-ONLY`，只许 econ-nc）。新类允许出现在所有数据包；带 `quote` 的此类来源报错。
+  - licenses 门禁新增 data-src 检查：扫描 `data-src/` 下所有 `sources` 数组中带 `license` 字段的来源，许可无法识别、未声明，或属 PRIVATE/FORBIDDEN/GPL 的报错，此类来源带 quote 也报错。负例测试：`LicenseRef-made-up` 被拒。
+  - `docs/DATA_LICENSES.md`（由 `scripts/build/attribution.ts` 生成）新增「仅引事实的二手著作」一节说明此类。
+- 建议：关闭 RG-21。
+
+### RG-23 关闭：喀喇汗止年补二手研究出处
+
+- 阻塞：无。
+- 现状：喀喇汗主值 1212 与 claim karakhanid-end-1211 均补两条 `LicenseRef-citation-only` 来源（只引书名、章节，不录原文，`verified: false`，页码未核，不填页码）：
+  - 魏良弢《喀喇汗王朝史稿》，新疆人民出版社，1986（CiNii BA56081383），书目 id `wei-liangtao-karakhanid`。
+  - C. E. Bosworth, _The New Islamic Dynasties_, Edinburgh University Press, 1996（ISBN 074860684X，OBNB GB96Z0707），locator 为章名「Chapter Ten. The Eastern Persian Lands, Transoxania and Khwarazm before the Seljuqs」，书目 id `bosworth-new-islamic-dynasties`。
+  - 两年份仍无冻结原典；`confidence: low`、`approxEnd` 不变。
+- 建议：关闭 RG-23；页码待见原书后补。
+
+## 纪年：元至正晚于政权表止年 1368
+
+- 阻塞：无（存续期门禁暂不检查元）。
+- 现状：按 main 3df8afb 重同步 `data-src/eras/regime-ids.yaml` 后，政权表 `regime:mongol-yuan` 为 1206–1368（顺帝北奔，此后北元另计），而 DDBC dynasty 89 的至正（era:ddbc-633）作 1341–1370，存续期门禁报「晚于政权 regime:mongol-yuan 终止 1368」。此前快照也没有录元的起讫，所以快照中元暂不录 start/end，其余政权都照抄政权表。
+- 建议：lead 决定 1368 年以后的至正年份如何处理（例如截至 1368 年闰七月、另立北元政权 id 承接，或政权表另行标注），并补冻结来源；定后在快照中补录元的起讫。

@@ -6,6 +6,7 @@ import { PACKAGE_ID, type PackageId } from '../../schema/enums';
 import {
   checkBuildImports,
   checkChgisEvidence,
+  checkDataSrcSourceLicenses,
   checkPackage,
   checkSourcesJson,
   checkWallMixing,
@@ -64,6 +65,17 @@ function coreSources(ids: string[] = []): string {
       script: 'tests',
     },
   ]);
+}
+
+function makeDataSrcRoot(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), 'china-history-map-licenses-datasrc-'));
+  roots.push(root);
+  for (const [name, content] of Object.entries(files)) {
+    const target = join(root, 'data-src', name);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content, 'utf8');
+  }
+  return root;
 }
 
 afterEach(() => {
@@ -479,5 +491,152 @@ describe('licenses gate', () => {
 
   it('@m0 accepts a const base concatenated with core', () => {
     expect(hasError(checkBuildImports(fixture('good/build-imports/concat-core')))).toBe(false);
+  });
+
+  it('@m1 classifies LicenseRef-citation-only distinctly from GPIH', () => {
+    expect(classifyLicense({ id: 'huangbo-x', license: 'LicenseRef-citation-only' })).toBe(
+      'LICENSEREF-CITATION-ONLY',
+    );
+    expect(classifyLicense({ id: 'gpih', license: 'LicenseRef-citation-only' })).toBe(
+      'CITATION-ONLY',
+    );
+    expect(classifyLicense({ id: 'x', license: 'LicenseRef-something-else' })).toBe('UNKNOWN');
+  });
+
+  it('@m1 allows LicenseRef-citation-only sources in every package', () => {
+    for (const pkg of PACKAGE_ID) {
+      expect(
+        hasError(checkSourcesJson(pkg, sourceJson('huangbo-x', 'LicenseRef-citation-only'))),
+        `package ${pkg}`,
+      ).toBe(false);
+    }
+  });
+
+  it('@m1 rejects quote text on a LicenseRef-citation-only source', () => {
+    const issues = checkSourcesJson('core', {
+      sources: [{ id: 'huangbo-x', license: 'LicenseRef-citation-only', quote: '某段原文' }],
+    });
+    expect(issues.some((issue) => issue.message.includes('quote'))).toBe(true);
+  });
+
+  it('@m1 accepts LicenseRef-citation-only entries in data-src', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: a',
+        '      license: LicenseRef-citation-only',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
+        '',
+      ].join('\n'),
+    });
+    expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
+  });
+
+  it('@m1 rejects a private data-src source even with a permissive licence', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: chgis-v6',
+        '      license: CC-BY-4.0',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
+        '',
+      ].join('\n'),
+    });
+    const issues = checkDataSrcSourceLicenses(root);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('PRIVATE');
+  });
+
+  it('@m1 rejects empty and null data-src licences as undeclared', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: empty-license',
+        '      license: ""',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
+        '    - id: null-license',
+        '      license: null',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
+        '',
+      ].join('\n'),
+    });
+    const issues = checkDataSrcSourceLicenses(root);
+    expect(issues).toHaveLength(2);
+    expect(issues.every((issue) => issue.message.includes('未声明许可'))).toBe(true);
+  });
+
+  it('@m1 lets the gpih id prefix override in data-src', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: gpih-prices',
+        '      license: LicenseRef-citation-only',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
+        '',
+      ].join('\n'),
+    });
+    expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
+  });
+
+  it('@m1 rejects an unrecognised licence in data-src', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: a',
+        '      license: LicenseRef-made-up',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
+        '',
+      ].join('\n'),
+    });
+    const issues = checkDataSrcSourceLicenses(root);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('LicenseRef-made-up');
+  });
+
+  it('@m1 rejects a quote on a nested data-src claim source', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  claims:',
+        '    - id: c',
+        '      sources:',
+        '        - id: b',
+        '          license: LicenseRef-citation-only',
+        '          quote: 原文',
+        '',
+      ].join('\n'),
+    });
+    const issues = checkDataSrcSourceLicenses(root);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain('quote');
+    expect(issues[0]?.path).toContain('claims[0].sources[0]');
+  });
+
+  it('@m1 ignores data-src source entries without a license key', () => {
+    const root = makeDataSrcRoot({
+      'eras/overrides.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: songshi',
+        '      quote: 某段原文',
+        '',
+      ].join('\n'),
+    });
+    expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
+  });
+
+  it('@m1 reports no data-src source licence issues in the repository', () => {
+    expect(checkDataSrcSourceLicenses()).toHaveLength(0);
   });
 });
