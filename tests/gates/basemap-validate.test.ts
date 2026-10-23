@@ -3,7 +3,7 @@
  * each mutation of a valid fixture must produce an error naming the failure.
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +26,7 @@ import {
 import { BASEMAP_SOURCE_IDS, mapAttribution } from '../../src/lib/attribution';
 import {
   checkBasemap,
+  checkGapsRestored,
   loadBasemapInput,
   shouldSkip,
   type BasemapInput,
@@ -1678,5 +1679,82 @@ describe('basemap gate fixtures', () => {
     expectMutationError('validity.countryHolesAfter 须为 0', (input) => {
       (input.sidecar as { validity: { countryHolesAfter: number } }).validity.countryHolesAfter = 1;
     });
+  });
+});
+
+describe('basemap gaps-restored gate', () => {
+  const gapsFile = 'data-build/basemap/gaps-restored.geojson';
+
+  function writeGapsRestored(root: string, features: Feature[]): void {
+    const filePath = join(root, gapsFile);
+    mkdirSync(dirname(filePath), { recursive: true });
+    writeFileSync(filePath, `${JSON.stringify({ type: 'FeatureCollection', features })}\n`);
+  }
+
+  function piece(ring: [number, number][]): Feature {
+    return polygonFeature(
+      { area_km2: 1, area_m2: 1e6, province: 'CN-FJ', method: 'adm2-touch', kind: 'touching' },
+      ring,
+    );
+  }
+
+  const bowTie: [number, number][] = [
+    [0, 0],
+    [4, 0],
+    [0, 4],
+    [4, 4],
+  ];
+  const square: [number, number][] = [
+    [10, 10],
+    [11, 10],
+    [11, 11],
+    [10, 11],
+  ];
+
+  it('@m1 reports an error for a self-intersecting (bow-tie) feature', () => {
+    const root = makeRoot();
+    writeGapsRestored(root, [piece(bowTie)]);
+    const issues = checkGapsRestored(root);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({
+      level: 'error',
+      file: gapsFile,
+      path: '$.features[0]',
+    });
+    expect(issues[0].message).toContain('gaps-restored.geojson 第 1 个要素无效：');
+    expect(issues[0].message).toContain('Self-intersection');
+  });
+
+  it('@m1 reports nothing when every gaps-restored feature is valid', () => {
+    const root = makeRoot();
+    writeGapsRestored(root, [piece(square), piece(square)]);
+    expect(checkGapsRestored(root)).toEqual([]);
+  });
+
+  it('@m1 reports nothing when gaps-restored.geojson is absent', () => {
+    expect(checkGapsRestored(makeRoot())).toEqual([]);
+  });
+
+  it('@m1 lists at most 20 invalid features and then a summary line', () => {
+    const root = makeRoot();
+    writeGapsRestored(
+      root,
+      Array.from({ length: 21 }, () => piece(bowTie)),
+    );
+    const issues = checkGapsRestored(root);
+    expect(issues).toHaveLength(21);
+    expect(issues[0].message).toContain('第 1 个要素无效：');
+    expect(issues[19].message).toContain('第 20 个要素无效：');
+    expect(issues[20].message).toBe('gaps-restored.geojson 无效要素共 21 个，仅列出前 20 个');
+  });
+
+  it('@m1 gate fails with the gaps-restored error on an otherwise source-less root', () => {
+    const root = makeRoot();
+    writeGapsRestored(root, [piece(bowTie)]);
+    const result = runBasemapGate(root);
+    const output = `${result.stdout}${result.stderr}`;
+    expect(result.status, output).toBe(1);
+    expect(output).toContain('ERROR data-build/basemap/gaps-restored.geojson:$.features[0]');
+    expect(output).toContain('gaps-restored.geojson 第 1 个要素无效：');
   });
 });

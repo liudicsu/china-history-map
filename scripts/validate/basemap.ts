@@ -134,6 +134,8 @@ const PROVINCE_CODES = new Set<string>([
 ]);
 const GAP_BUFFER_KM = 0.001;
 const BASE_POINT_TOLERANCE_M = 50;
+const GAPS_RESTORED_FILE = `${BASEMAP_BUILD_DIR}/gaps-restored.geojson`;
+const GAPS_RESTORED_MAX_REPORTED = 20;
 /** 自由文本字段（note/verifyNote）是叙述性引注，不参与国名扫描。 */
 const FREE_TEXT_KEYS = new Set(['note', 'verifyNote']);
 
@@ -1888,6 +1890,44 @@ function missingFileIssue(file: string): Issue {
   return { level: 'error', file, path: '$', message: `缺少 ${file}${DATA_BUILD_HINT}` };
 }
 
+export function checkGapsRestored(root: string = ROOT_DIR): Issue[] {
+  const filePath = join(root, GAPS_RESTORED_FILE);
+  if (!existsSync(filePath)) return [];
+  const parsed = parseDataFileResult(filePath, root);
+  if (parsed.issue) return [parsed.issue];
+  if (!isFeatureCollection(parsed.data)) {
+    return [
+      {
+        level: 'error',
+        file: GAPS_RESTORED_FILE,
+        path: '$',
+        message: `${GAPS_RESTORED_FILE} 必须是 GeoJSON FeatureCollection`,
+      },
+    ];
+  }
+  const invalid: Issue[] = [];
+  parsed.data.features.forEach((feature, index) => {
+    const problem = validityError(feature.geometry as ValidPolygonGeometry);
+    if (!problem) return;
+    invalid.push({
+      level: 'error',
+      file: GAPS_RESTORED_FILE,
+      path: `$.features[${index}]`,
+      message: `gaps-restored.geojson 第 ${index + 1} 个要素无效：${problem.message}`,
+    });
+  });
+  if (invalid.length <= GAPS_RESTORED_MAX_REPORTED) return invalid;
+  return [
+    ...invalid.slice(0, GAPS_RESTORED_MAX_REPORTED),
+    {
+      level: 'error',
+      file: GAPS_RESTORED_FILE,
+      path: '$',
+      message: `gaps-restored.geojson 无效要素共 ${invalid.length} 个，仅列出前 ${GAPS_RESTORED_MAX_REPORTED} 个`,
+    },
+  ];
+}
+
 function readDataFile(root: string, file: string): { data?: unknown; issue?: Issue } {
   const filePath = join(root, file);
   if (!existsSync(filePath)) return { issue: missingFileIssue(file) };
@@ -2000,13 +2040,17 @@ export function shouldSkip(root: string = ROOT_DIR, env: NodeJS.ProcessEnv = pro
 }
 
 export async function main(): Promise<void> {
+  const gapsIssues = checkGapsRestored();
   if (shouldSkip()) {
     console.log(`basemap: 无底图源（缺少 ${ISLANDS_FILE}），跳过`);
-    reportIssues('basemap', []);
+    reportIssues('basemap', gapsIssues);
     return;
   }
   const { input, issues } = await loadBasemapInput();
-  reportIssues('basemap', input ? checkBasemap(input, { buildKind: buildKindFromEnv() }) : issues);
+  reportIssues('basemap', [
+    ...(input ? checkBasemap(input, { buildKind: buildKindFromEnv() }) : issues),
+    ...gapsIssues,
+  ]);
 }
 
 if (isMain(import.meta.url)) void main();
