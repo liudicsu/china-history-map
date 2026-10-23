@@ -1080,6 +1080,328 @@ overrides:
         monthNameTrad: 六
         firstDay: 1333-07-12
         lastDay: 1333-07-18
+  - id: chu-mayin-houliang
+    op: follow-eras
+    reason: 楚无自有年号，马殷受梁封楚王，奉后梁正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。
+    regime: { id: 'regime:local-chu', name: 楚 }
+    rulerName: 馬殷
+    follows: { ddbcEraIds: [405, 406, 808, 408, 409, 410] }
+    from: '0907-06-05'
+    to: '0923-11-18'
+    confidence: medium
+  - id: chu-mayin-houtang
+    op: follow-eras
+    reason: 后唐灭梁后楚奉后唐正朔；马殷卒于长兴元年，月日原文未载，暂以长兴元年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 長興元年，殷卒，年七十九
+    regime: { id: 'regime:local-chu', name: 楚 }
+    rulerName: 馬殷
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0923-11-19'
+    to: '0931-01-21'
+    confidence: low
+    note: 马殷卒于长兴元年，月日未详，帝王分界按年末。
+  - id: chu-maxisheng-houtang
+    op: follow-eras
+    reason: 马希声嗣位，奉后唐正朔；卒于长兴三年，月日未详，暂以年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 長興三年，希聲卒，追封衡陽王。
+    regime: { id: 'regime:local-chu', name: 楚 }
+    rulerName: 馬希聲
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0931-01-22'
+    to: '0933-01-28'
+    confidence: low
+    note: 嗣位与卒年月日未详，帝王分界按年末。
+  - id: chu-maxifan-houtang
+    op: follow-eras
+    reason: 马希范嗣位，奉后唐正朔，至后唐亡。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 長興三年，希聲卒，追封衡陽王。
+    regime: { id: 'regime:local-chu', name: 楚 }
+    rulerName: 馬希範
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0933-01-29'
+    to: '0937-01-11'
+    confidence: low
+    note: 嗣位月日未详，帝王分界按年末。
+  - id: chu-maxifan-houjin
+    op: follow-eras
+    reason: 楚奉后晋正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 開運四年，希範卒，年四十九，謚曰文昭。
+    regime: { id: 'regime:local-chu', name: 楚 }
+    rulerName: 馬希範
+    follows: { ddbcEraIds: [416, 417, 418] }
+    from: '0937-01-12'
+    to: '0947-01-11'
+    confidence: medium
+  - id: chu-maxifan-houhan
+    op: follow-eras
+    reason: 后汉立，楚奉后汉正朔；马希范卒于开运四年（即后汉天福十二年），月日未详，暂以年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 開運四年，希範卒，年四十九，謚曰文昭。
+    regime: { id: 'regime:local-chu', name: 楚 }
+    rulerName: 馬希範
+    follows: { ddbcEraIds: [419, 420, 421] }
+    from: '0947-03-10'
+    to: '0948-02-12'
+    confidence: low
+    note: 开运四年正月至二月间中原无后汉年号，此段不生成；帝王分界按年末。
+  - id: chu-maxiguang-houhan
+    op: follow-eras
+    reason: 马希广嗣位，奉后汉正朔。乾祐三年马希萼自立，月日未详，此段暂延至乾祐三年末；广顺元年（951）马希萼臣于南唐，不生成，记入 OPEN_ISSUES。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 乾祐三年，希萼自立。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 希廣立。
+    regime: { id: 'regime:local-chu', name: 楚 }
+    rulerName: 馬希廣
+    follows: { ddbcEraIds: [419, 420, 421] }
+    from: '0948-02-13'
+    to: '0951-01-01'
+    confidence: low
+    note: 乾祐三年马希萼自立，月日未详。
+  - id: nanping-gaojixing-houliang
+    op: follow-eras
+    reason: 荆南（南平）无自有年号，高季兴为后梁荆南节度使，奉后梁正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 開平元年，拜季興節度使。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高季興
+    follows: { ddbcEraIds: [405, 406, 808, 408, 409, 410] }
+    from: '0907-06-05'
+    to: '0923-11-18'
+    confidence: medium
+  - id: nanping-gaojixing-houtang
+    op: follow-eras
+    reason: 高季兴奉后唐正朔；其后以三州臣吴（年月原文未明，约天成三年），臣吴一段不生成，暂以天成二年末为界，记入 OPEN_ISSUES。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 季興遂以荊、歸、峽三州臣于吳，吳冊季興秦王。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高季興
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0923-11-19'
+    to: '0928-01-25'
+    confidence: low
+    note: 臣吴起讫年月未详。
+  - id: nanping-gaocongmei-houtang
+    op: follow-eras
+    reason: 长兴元年正月后唐拜高从诲节度使，南平复奉后唐正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 長興元年正月，拜從誨節度使，追封季興楚王，謚曰武信。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高從誨
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0930-02-02'
+    to: '0937-01-11'
+    confidence: medium
+    note: 长兴元年正月具体日未详，按天成五年正月朔起。
+  - id: nanping-gaocongmei-houjin
+    op: follow-eras
+    reason: 南平奉后晋正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 長興元年正月，拜從誨節度使，追封季興楚王，謚曰武信。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高從誨
+    follows: { ddbcEraIds: [416, 417, 418] }
+    from: '0937-01-12'
+    to: '0947-01-11'
+    confidence: medium
+  - id: nanping-gaocongmei-houhan
+    op: follow-eras
+    reason: 南平奉后汉正朔；高从诲卒于乾祐元年十月，日未详，帝王分界暂以年末。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 乾祐元年十月卒，年五十八，贈尚書令，謚曰文獻。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高從誨
+    follows: { ddbcEraIds: [419, 420, 421] }
+    from: '0947-03-10'
+    to: '0949-01-31'
+    confidence: low
+    note: 帝王分界按年末。
+  - id: nanping-gaobaorong-houhan
+    op: follow-eras
+    reason: 高保融嗣位，奉后汉正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 乾祐元年十月卒，年五十八，贈尚書令，謚曰文獻。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高保融
+    follows: { ddbcEraIds: [419, 420, 421] }
+    from: '0949-02-01'
+    to: '0951-01-01'
+    confidence: low
+    note: 嗣位在乾祐元年十月后，帝王分界按年末。
+  - id: nanping-gaobaorong-houzhou
+    op: follow-eras
+    reason: 南平奉后周正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 建隆元年，以疾卒，年四十一，贈太尉，謚曰貞懿。弟保勗立。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高保融
+    follows: { ddbcEraIds: [422, 814, 423, 424] }
+    from: '0951-02-13'
+    to: '0960-02-03'
+    confidence: medium
+  - id: nanping-gaobaorong-beisong
+    op: follow-eras
+    reason: 宋兴，南平奉宋正朔；高保融卒于建隆元年，月日未详，暂以年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 建隆元年，以疾卒，年四十一，贈太尉，謚曰貞懿。弟保勗立。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高保融
+    follows: { ddbcEraIds: [465, 466] }
+    from: '0960-02-04'
+    to: '0961-01-19'
+    confidence: low
+    note: 帝王分界按年末。
+  - id: nanping-gaobaoxu-beisong
+    op: follow-eras
+    reason: 高保勗嗣位，奉宋正朔；卒于建隆三年十一月，日未详，暂以年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 十一月，保勗卒，年三十九，贈侍中。保融之子繼冲立。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高保勗
+    follows: { ddbcEraIds: [465, 466] }
+    from: '0961-01-20'
+    to: '0963-01-27'
+    confidence: low
+    note: 帝王分界按年末。
+  - id: nanping-gaojichong-beisong
+    op: follow-eras
+    reason: 高继冲嗣位；建隆四年纳牌印降宋，月日原文未载，暂以建隆四年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 繼冲亟歸，見旌旗甲馬，布列衢巷，大懼，即詣延釗納牌印，太祖優詔復命繼冲為節度使。
+    regime: { id: 'regime:local-nanping', name: 南平 }
+    rulerName: 高繼沖
+    follows: { ddbcEraIds: [465, 466] }
+    from: '0963-01-28'
+    to: '0963-12-03'
+    confidence: low
+    note: 纳土月日未详，按建隆四年末。
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。

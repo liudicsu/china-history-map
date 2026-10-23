@@ -6476,6 +6476,116 @@
           "bibliographyId": "zizhi-tongjian"
         }
       ]
+    },
+    {
+      "id": "chu-910-follow-liang",
+      "y": 910,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "开平四年",
+            "regime": "楚",
+            "followsEraOf": true
+          },
+          {
+            "label": "开平四年",
+            "regime": "南平",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "新五代史卷69：自吳稱帝，南漢、閩、楚皆奉梁正朔；卷66 梁太祖封马殷楚王；卷69 开平元年拜高季兴节度使。楚、荆南无自有年号，910 行后梁开平四年",
+      "sources": [
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷69",
+          "textBasis": "wikisource@1674698",
+          "quote": "自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷66",
+          "textBasis": "wikisource@2031673",
+          "quote": "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷69",
+          "textBasis": "wikisource@1674698",
+          "quote": "開平元年，拜季興節度使。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "nanping-955-follow-zhou",
+      "y": 955,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "显德二年",
+            "regime": "南平",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "新五代史卷71：吳越、荊、楚常行中國年號；卷69 高保融至建隆元年卒，955 在位，行后周显德二年",
+      "sources": [
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷71",
+          "textBasis": "wikisource@1674776",
+          "quote": "吳越、荊、楚，常行中國年號。",
+          "bibliographyId": "xin-wudaishi-1974"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷69",
+          "textBasis": "wikisource@1674698",
+          "quote": "建隆元年，以疾卒，年四十一，贈太尉，謚曰貞懿。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "chu-948-follow-han",
+      "y": 948,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "乾祐元年",
+            "regime": "楚",
+            "followsEraOf": true
+          },
+          {
+            "label": "乾祐元年",
+            "regime": "南平",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "新五代史卷66：开运四年希范卒，希广立，乾祐三年希萼自立，948 楚在希广治下，奉后汉乾祐；卷69 高从诲乾祐元年十月卒，南平亦行乾祐",
+      "sources": [
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷66",
+          "textBasis": "wikisource@2031673",
+          "quote": "開運四年，希範卒，年四十九，謚曰文昭。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷69",
+          "textBasis": "wikisource@1674698",
+          "quote": "乾祐元年十月卒，年五十八，贈尚書令，謚曰文獻。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        }
+      ]
     }
   ]
 }
