@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchBook,
+  findMissingPinnedShas,
   loadBooks,
   retryDelayMs,
   runWikisourceFetch,
@@ -96,6 +97,27 @@ beforeEach(() => {
     pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123, sha256: fixtureSha }],
   };
 });
+
+function booksWithMissingPin(): WikisourceBook[] {
+  return [
+    {
+      title: '书一',
+      wikisourceTitle: '書一',
+      pages: [
+        { name: '卷一', wikisourceTitle: '書一/卷一', revid: 123, sha256: fixtureSha },
+        { name: '卷二', wikisourceTitle: '書一/卷二', revid: 124, sha256: fixtureSha },
+      ],
+    },
+    {
+      title: '书二',
+      wikisourceTitle: '書二',
+      pages: [
+        { name: '卷一', wikisourceTitle: '書二/卷一', revid: 125, sha256: fixtureSha },
+        { name: '卷二', wikisourceTitle: '書二/卷二', revid: 126 },
+      ],
+    },
+  ];
+}
 
 describe('wikisource @m0', () => {
   it('fetches a pinned revision, strips HTML and upserts MANIFEST', async () => {
@@ -694,5 +716,81 @@ describe('wikisource @m0', () => {
 
     const second = applyPinnedShas(result.text, shas);
     expect(second.text.match(/每个已锁定 revid/g)).toHaveLength(1);
+  });
+
+  it('pre-checks sha256 across all books before any request', async () => {
+    let calls = 0;
+    const fetchImpl: FetchImpl = async () => {
+      calls += 1;
+      return fixtureResponse(123);
+    };
+    const outDir = join(workDir, 'wikisource');
+
+    await expect(
+      runWikisourceFetch({
+        books: booksWithMissingPin(),
+        fetchImpl,
+        outDir,
+        manifestPath: join(workDir, 'MANIFEST.json'),
+      }),
+    ).rejects.toThrow(/1 pinned page\(s\) missing or invalid sha256.*书二\/卷二/);
+
+    expect(calls).toBe(0);
+    await expect(stat(join(outDir, '.cache-index.json'))).rejects.toThrow();
+    await expect(stat(join(outDir, '书一', '卷一.txt'))).rejects.toThrow();
+  });
+
+  it('findMissingPinnedShas ignores noText books and unpinned pages and flags invalid shas', () => {
+    const books: WikisourceBook[] = [
+      {
+        title: '无文本',
+        wikisourceTitle: '無文本',
+        noText: true,
+        pages: [{ name: '卷一', wikisourceTitle: '無文本/卷一', revid: 1 }],
+      },
+      {
+        title: '书',
+        wikisourceTitle: '書',
+        pages: [
+          { name: '未锁', wikisourceTitle: '書/未锁', revid: null },
+          { name: '坏', wikisourceTitle: '書/坏', revid: 2, sha256: 'ABC' },
+          { name: '大写', wikisourceTitle: '書/大写', revid: 3, sha256: 'A'.repeat(64) },
+          { name: '好', wikisourceTitle: '書/好', revid: 4, sha256: 'a'.repeat(64) },
+        ],
+      },
+    ];
+
+    expect(findMissingPinnedShas(books)).toEqual(['书/坏', '书/大写']);
+  });
+
+  it('record policy skips the pre-check', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    let calls = 0;
+    const fetchImpl: FetchImpl = async (url) => {
+      calls += 1;
+      const revid = Number(new URL(url).searchParams.get('oldid'));
+      return fixtureResponse(revid);
+    };
+
+    const promise = runWikisourceFetch({
+      books: booksWithMissingPin(),
+      fetchImpl,
+      outDir: join(workDir, 'wikisource'),
+      manifestPath: join(workDir, 'MANIFEST.json'),
+      shaPolicy: 'record',
+    });
+    promise.catch(() => {});
+    let settled = false;
+    promise.finally(() => {
+      settled = true;
+    });
+    for (let index = 0; index < 1000 && !settled; index += 1) {
+      await vi.runAllTimersAsync();
+      await new Promise<void>((resolveDelay) => nativeSetTimeout(resolveDelay, 1));
+    }
+    expect(settled).toBe(true);
+    await promise;
+
+    expect(calls).toBe(4);
   });
 });

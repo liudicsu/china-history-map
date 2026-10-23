@@ -9,8 +9,9 @@
  * A `.cache-index.json` file inside the output directory remembers the revid,
  * hash and fetch time for every page, so unchanged pages are reused without a
  * request even when only the output directory was restored from CI cache.
- * Every pinned page must carry the SHA-256 of its stripped text. Missing
- * sha256 is an error by design; regenerate with
+ * Every pinned page must carry the SHA-256 of its stripped text. Missing or
+ * invalid sha256 is detected for ALL books before any request under the
+ * default policy; regenerate with
  * `npm run data:pin-sha -- --fresh` after changing revids or stripHtml.
  * HTTP 429/503 responses and network failures are retried with Retry-After or
  * exponential-backoff delays (up to five attempts per page); other statuses
@@ -34,6 +35,7 @@ export type { FetchImpl } from './http-retry';
 
 const API_URL = 'https://zh.wikisource.org/w/api.php';
 const THROTTLE_MS = 1000;
+const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 
 export interface WikisourcePage {
   name: string;
@@ -320,7 +322,7 @@ export async function fetchBook(
     }
 
     const pinnedSha = page.sha256;
-    if (shaPolicy === 'require' && !(pinnedSha && /^[0-9a-f]{64}$/.test(pinnedSha))) {
+    if (shaPolicy === 'require' && !(pinnedSha && SHA256_PATTERN.test(pinnedSha))) {
       throw new Error(
         `wikisource: ${book.title}/${page.name}: missing or invalid sha256 in data-src/wikisource-books.yaml (run npm run data:pin-sha)`,
       );
@@ -450,10 +452,32 @@ export async function loadBooks(
   return books as WikisourceBook[];
 }
 
+export function findMissingPinnedShas(books: WikisourceBook[]): string[] {
+  const missing: string[] = [];
+  for (const book of books) {
+    if (book.noText) continue;
+    for (const page of book.pages) {
+      if (page.revid === null || page.revid === undefined) continue;
+      if (typeof page.sha256 !== 'string' || !SHA256_PATTERN.test(page.sha256)) {
+        missing.push(`${book.title}/${page.name}`);
+      }
+    }
+  }
+  return missing;
+}
+
 export async function runWikisourceFetch(
   options: RunWikisourceFetchOptions = {},
 ): Promise<FetchBookResult[]> {
   const books = options.books ?? (await loadBooks());
+  if ((options.shaPolicy ?? 'require') === 'require') {
+    const missing = findMissingPinnedShas(books);
+    if (missing.length > 0) {
+      throw new Error(
+        `wikisource: ${missing.length} pinned page(s) missing or invalid sha256 in data-src/wikisource-books.yaml (run npm run data:pin-sha -- --fresh): ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ', …' : ''}`,
+      );
+    }
+  }
   const bookOptions: FetchBookOptions & { books?: WikisourceBook[] } = { ...options };
   delete bookOptions.books;
   const throttle =
