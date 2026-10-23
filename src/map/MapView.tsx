@@ -94,10 +94,11 @@ export function MapView() {
       exposeMapForTests('main', map);
       mapRef.current = map;
 
-      map.on('styleimagemissing', (event) => {
+      const activeMap = map;
+      activeMap.on('styleimagemissing', (event) => {
         if (event.id !== HATCH_MISSING_IMAGE && event.id !== HATCH_TRIBAL_IMAGE) return;
-        if (mapRef.current?.hasImage(event.id)) return;
-        mapRef.current?.addImage(
+        if (activeMap.hasImage(event.id)) return;
+        activeMap.addImage(
           event.id,
           hatchImage(event.id === HATCH_MISSING_IMAGE ? 'missing' : 'tribal'),
         );
@@ -141,9 +142,12 @@ export function MapView() {
       if (hidden.length === 0) return;
       const current = mapRef.current;
       if (!current) return;
-      const apply = () => setTerritoryYear(current, year, hidden);
+      const apply = () => {
+        if (cancelled) return;
+        setTerritoryYear(current, year, hidden);
+      };
       if (current.isStyleLoaded()) apply();
-      else current.once('load', () => apply());
+      else current.once('load', apply);
     })();
     return () => {
       cancelled = true;

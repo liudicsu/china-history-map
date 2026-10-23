@@ -22,35 +22,35 @@ test('@m1 territory layers are wired into the main map', async ({ page }) => {
 
   await loadView(page, './?t=920');
 
-  await expect
-    .poll(
-      () => {
-        const main = window.__chmMaps?.main;
-        if (!main) return [];
-        const style = main.getStyle();
-        const ids: string[] = style.layers.map((layer) => layer.id);
-        return [...TERRITORY_LAYER_IDS].every((id) => ids.includes(id))
-          ? [...TERRITORY_LAYER_IDS]
-          : ids.filter((id) => (TERRITORY_LAYER_IDS as readonly string[]).includes(id));
-      },
-      { timeout: 15_000 },
-    )
-    .toEqual([...TERRITORY_LAYER_IDS]);
+  // window.__chmMaps 只在浏览器里存在，断言必须经 page.waitForFunction / page.evaluate。
+  await page.waitForFunction(
+    (layerIds: string[]) => {
+      const main = window.__chmMaps?.main;
+      if (!main || !main.loaded() || !main.isStyleLoaded()) return false;
+      const style = main.getStyle();
+      if (!style) return false;
+      const ids = style.layers.map((layer) => layer.id);
+      return layerIds.every((id) => ids.includes(id));
+    },
+    [...TERRITORY_LAYER_IDS],
+    { timeout: 15_000 },
+  );
 
   await expect
     .poll(
-      () => {
-        const main = window.__chmMaps?.main;
-        if (!main) return 0;
-        try {
-          return (
-            main.querySourceFeatures('territory', { sourceLayer: 'capital' }).length +
-            main.querySourceFeatures('territory', { sourceLayer: 'missing' }).length
-          );
-        } catch {
-          return 0;
-        }
-      },
+      async () =>
+        page.evaluate(() => {
+          const main = window.__chmMaps?.main;
+          if (!main || !main.loaded() || !main.isStyleLoaded()) return 0;
+          try {
+            return (
+              main.querySourceFeatures('territory', { sourceLayer: 'capital' }).length +
+              main.querySourceFeatures('territory', { sourceLayer: 'missing' }).length
+            );
+          } catch {
+            return 0;
+          }
+        }),
       { timeout: 15_000 },
     )
     .toBeGreaterThan(0);
@@ -69,6 +69,8 @@ test('@m1 subYear badge shows 本年内存续约 n 个月', async ({ page }) => 
   await expect(page.getByTestId('subyear-badges')).toContainText('本年内存续约 1 个月');
 
   await loadView(page, './?t=960');
+  // 角标在 index 加载前同样不存在；先等图例出现（index 已加载）再断言没有角标。
+  await expect(page.getByTestId('territory-legend')).toBeVisible();
   await expect(page.getByTestId('subyear-badges')).toHaveCount(0);
 
   expect(consoleErrors).toEqual([]);
