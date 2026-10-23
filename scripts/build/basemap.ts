@@ -1806,7 +1806,7 @@ async function assignGapParts(
   writeGeoJson(join(tmp, 'neighbors-updated.geojson'), updated);
   writeGeoJson(
     join(root, BASEMAP_BUILD_DIR, 'gaps-restored.geojson'),
-    restoredPieces.map((piece) => ({
+    restoredPieces.map((piece, index) => ({
       type: 'Feature' as const,
       properties: {
         area_km2: piece.areaM2 / 1e6,
@@ -1815,7 +1815,7 @@ async function assignGapParts(
         method: piece.method,
         kind: piece.kind,
       },
-      geometry: piece.geometry,
+      geometry: makeValid(piece.geometry, `gaps-restored #${index} ${piece.province}`),
     })),
   );
 
