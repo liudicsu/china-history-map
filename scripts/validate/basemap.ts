@@ -1029,6 +1029,19 @@ function checkGapHolesBranch(
         `holes[${index}].code 须为 CN-xx 省码，实际 ${JSON.stringify(code ?? null)}`,
       );
     }
+    const touchingCodes = hole.touchingCodes;
+    if (
+      !Array.isArray(touchingCodes) ||
+      touchingCodes.length !== 1 ||
+      !touchingCodes.every((value) => typeof value === 'string') ||
+      touchingCodes[0] !== code
+    ) {
+      fail(
+        SIDECAR_FILE,
+        `${holeAt}.touchingCodes`,
+        `holes[${index}].touchingCodes 须为仅含本洞 code 的单元素字符串数组（跨省洞须沿 ADM2 线切分，负责人决定 #1），实际 ${JSON.stringify(touchingCodes ?? null)}`,
+      );
+    }
   });
   if (count >= 0 && holeList.length !== count) {
     fail(
