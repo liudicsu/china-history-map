@@ -290,18 +290,18 @@ describe('@m1 basemap style metadata', () => {
   });
 });
 
-describe('style fill gate', () => {
+describe('@m1 style fill gate', () => {
   const style = basemapStyle(BASE_HREF);
 
   function appendLayer(base: StyleSpecification, layer: LayerSpecification): StyleSpecification {
     return { ...base, layers: [...base.layers, layer] };
   }
 
-  it('accepts the standard basemap style', () => {
+  it('@m1 accepts the standard basemap style', () => {
     expect(checkStyleFills(basemapStyle(BASE_HREF))).toEqual([]);
   });
 
-  it('does not reference scs_islands and fills country from land', () => {
+  it('@m1 does not reference scs_islands and fills country from land', () => {
     expect(
       style.layers.some(
         (layer) => 'source-layer' in layer && layer['source-layer'] === 'scs_islands',
@@ -314,7 +314,7 @@ describe('style fill gate', () => {
   });
 
   for (const sourceLayer of BASELINE_SOURCE_LAYERS) {
-    it(`rejects a fill on ${sourceLayer}`, () => {
+    it(`@m1 rejects a fill on ${sourceLayer}`, () => {
       const filled = appendLayer(style, {
         id: 'x',
         type: 'fill',
@@ -329,7 +329,7 @@ describe('style fill gate', () => {
     });
   }
 
-  it('rejects a fill-extrusion on scs_islands', () => {
+  it('@m1 rejects a fill-extrusion on scs_islands', () => {
     const extruded = appendLayer(style, {
       id: 'x',
       type: 'fill-extrusion',
@@ -343,7 +343,7 @@ describe('style fill gate', () => {
     expect(errors[0]).toContain('scs_islands');
   });
 
-  it('rejects a vector fill without source-layer', () => {
+  it('@m1 rejects a vector fill without source-layer', () => {
     const unfilled = appendLayer(style, {
       id: 'x',
       type: 'fill',
@@ -356,7 +356,7 @@ describe('style fill gate', () => {
     expect(errors[0]).toContain('source-layer');
   });
 
-  it('allows a line on scs_islands', () => {
+  it('@m1 allows a line on scs_islands', () => {
     const outlined = appendLayer(style, {
       id: 'x',
       type: 'line',
