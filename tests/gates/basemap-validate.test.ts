@@ -1731,6 +1731,44 @@ describe('basemap gaps-restored gate', () => {
     expect(checkGapsRestored(root)).toEqual([]);
   });
 
+  it('@m1 reports an error for a feature with null geometry', () => {
+    const root = makeRoot();
+    writeGapsRestored(root, [{ type: 'Feature', properties: {}, geometry: null }]);
+    const issues = checkGapsRestored(root);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({
+      level: 'error',
+      file: gapsFile,
+      path: '$.features[0]',
+      message: 'gaps-restored.geojson 第 1 个要素几何类型必须是 Polygon/MultiPolygon（实际 null）',
+    });
+  });
+
+  it('@m1 reports an error for a Point feature', () => {
+    const root = makeRoot();
+    writeGapsRestored(root, [
+      {
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'Point', coordinates: [110, 30] },
+      },
+    ]);
+    const issues = checkGapsRestored(root);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({
+      level: 'error',
+      file: gapsFile,
+      path: '$.features[0]',
+      message: 'gaps-restored.geojson 第 1 个要素几何类型必须是 Polygon/MultiPolygon（实际 Point）',
+    });
+  });
+
+  it('@m1 reports nothing for an empty FeatureCollection', () => {
+    const root = makeRoot();
+    writeGapsRestored(root, []);
+    expect(checkGapsRestored(root)).toEqual([]);
+  });
+
   it('@m1 reports nothing when gaps-restored.geojson is absent', () => {
     expect(checkGapsRestored(makeRoot())).toEqual([]);
   });

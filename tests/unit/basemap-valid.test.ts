@@ -208,6 +208,72 @@ describe('dropNearDuplicateVertices', () => {
     ]);
   });
 
+  it('cleans a hole ring with a 1e-7° near-duplicate pair while the exterior stays unchanged', () => {
+    const exterior: [number, number][] = [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [0, 10],
+      [0, 0],
+    ];
+    const hole: [number, number][] = [
+      [2, 2],
+      [4, 2],
+      [4.0000001, 2],
+      [4, 4],
+      [2, 4],
+      [2, 2],
+    ];
+    const geometry = { type: 'Polygon' as const, coordinates: [exterior, hole] };
+    const result = dropNearDuplicateVertices(geometry);
+    expect(result.coordinates[0]).toEqual(exterior);
+    expect(result.coordinates[1]).toEqual([
+      [2, 2],
+      [4, 2],
+      [4, 4],
+      [2, 4],
+      [2, 2],
+    ]);
+    expect(countInteriorHoles(result)).toBe(1);
+    expect(validityError(result)).toBeNull();
+  });
+
+  it('preserves the z coordinate when closing a ring with 3D positions', () => {
+    const open = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [0, 0, 5],
+          [2, 0, 6],
+          [1, 2, 7],
+        ],
+      ],
+    };
+    expect(dropNearDuplicateVertices(open).coordinates[0]).toEqual([
+      [0, 0, 5],
+      [2, 0, 6],
+      [1, 2, 7],
+      [0, 0, 5],
+    ]);
+    const nearClosed = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [0, 0, 5],
+          [2, 0, 6],
+          [2, 2, 7],
+          [0, 0.0000001, 99],
+        ],
+      ],
+    };
+    expect(dropNearDuplicateVertices(nearClosed).coordinates[0]).toEqual([
+      [0, 0, 5],
+      [2, 0, 6],
+      [2, 2, 7],
+      [0, 0, 5],
+    ]);
+  });
+
   it('returns a ring unchanged when it would collapse below 4 positions', () => {
     const tinyRing: [number, number][] = [
       [0, 0],
