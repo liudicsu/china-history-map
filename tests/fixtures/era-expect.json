@@ -7079,6 +7079,60 @@
           "bibliographyId": "mingshi"
         }
       ]
+    },
+    {
+      "id": "dongliao-1213-yuantong",
+      "y": 1213,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "元统元年",
+            "regime": "东辽",
+            "months": "三月–十二月"
+          },
+          {
+            "label": "崇庆二年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "新元史卷134 太祖八年三月部众推留哥为辽王，建元元统",
+      "sources": [
+        {
+          "work": "新元史",
+          "wikisourceTitle": "新元史/卷134",
+          "textBasis": "wikisource@1375368",
+          "quote": "其部衆遂推留哥爲遼王，建元元統，都廣寧",
+          "bibliographyId": "xin-yuanshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dongliao-1215-end",
+      "y": 1215,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "元统三年",
+            "regime": "东辽"
+          }
+        ],
+        "excludes": [
+          "元统四年"
+        ]
+      },
+      "derivation": "元统元年=1213；元史卷149 乙亥（1215）留哥破东京后北觐，按 1215 止",
+      "sources": [
+        {
+          "work": "元史",
+          "wikisourceTitle": "元史/卷149",
+          "textBasis": "wikisource@2189063",
+          "quote": "乙亥，留哥破東京",
+          "bibliographyId": "yuanshi-wikisource"
+        }
+      ]
     }
   ]
 }

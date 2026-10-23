@@ -1795,6 +1795,41 @@ overrides:
         firstDay: 1644-06-07
         lastDay: 1645-01-27
         labelSuffix: 福王监国
+  - id: dongliao-yuantong
+    op: add-era
+    reason: 蒙古太祖八年（1213）三月耶律留哥部众推为辽王，建元元统，都广宁（《新元史·耶律留哥传》；《元史·耶律留哥传》只作“國號遼”，不记年号）。乙亥岁（1215）留哥破东京后北觐、辞帝号，按 1215 年止（月日未详，记至年终，approx）。陈垣第145页：1213 年三月朔儒略历 3 月 24 日。年界依金历。lead 计划以“天统”为主、“元统”为 claim，但本轮已冻结的公版原典中未见“天统”，故以“元统”为主，“天统”见 OPEN_ISSUES。
+    sources:
+      - id: xin-yuanshi-wikisource
+        locator: 新元史·卷134
+        textBasis: wikisource@1375368
+        quote: 其部衆遂推留哥爲遼王，建元元統，都廣寧
+      - id: xin-yuanshi-wikisource
+        locator: 新元史·卷134
+        textBasis: wikisource@1375368
+        quote: 時太祖八年三月也。
+      - id: yuanshi-wikisource
+        locator: 元史·卷149
+        textBasis: wikisource@2189063
+        quote: 乙亥，留哥破東京
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第145頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 145
+    era:
+      slug: dongliao-yuantong
+      regimeId: regime:local-dongliao
+      regimeName: 东辽
+      rulerName: 耶律留哥
+      name: 元统
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 止年按乙亥岁留哥北觐，月日未详；“天统”一说未见公版原典，见 OPEN_ISSUES。
+    yearsAuto:
+      calendarRegime: regime:ddbc-88
+      firstY: 1213
+      lastY: 1215
+      firstDay: '1213-03-24'
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。
