@@ -1284,6 +1284,83 @@ describe('basemap gate fixtures', () => {
     });
   });
 
+  it('@m1 rejects a filled hole whose touchingCodes name two provinces', () => {
+    expectMutationError('touchingCodes', (input) => {
+      const sidecar = input.sidecar as {
+        gaps: {
+          holesFilled: {
+            count: number;
+            areaM2: number;
+            inland: { count: number; areaM2: number; holes: unknown[] };
+          };
+        };
+      };
+      sidecar.gaps.holesFilled.inland = {
+        count: 1,
+        areaM2: 5000,
+        holes: [
+          {
+            centroid: [110, 20],
+            areaKm2: 5,
+            code: 'CN-FJ',
+            touchingCodes: ['CN-FJ', 'CN-ZJ'],
+          },
+        ],
+      };
+      sidecar.gaps.holesFilled.count = 1;
+      sidecar.gaps.holesFilled.areaM2 = 5000;
+    });
+  });
+
+  it('@m1 rejects a filled hole whose touchingCodes disagree with its code', () => {
+    expectMutationError('touchingCodes', (input) => {
+      const sidecar = input.sidecar as {
+        gaps: {
+          holesFilled: {
+            count: number;
+            areaM2: number;
+            inland: { count: number; areaM2: number; holes: unknown[] };
+          };
+        };
+      };
+      sidecar.gaps.holesFilled.inland = {
+        count: 1,
+        areaM2: 5000,
+        holes: [
+          {
+            centroid: [110, 20],
+            areaKm2: 5,
+            code: 'CN-FJ',
+            touchingCodes: ['CN-ZJ'],
+          },
+        ],
+      };
+      sidecar.gaps.holesFilled.count = 1;
+      sidecar.gaps.holesFilled.areaM2 = 5000;
+    });
+  });
+
+  it('@m1 rejects a filled hole missing touchingCodes', () => {
+    expectMutationError('touchingCodes', (input) => {
+      const sidecar = input.sidecar as {
+        gaps: {
+          holesFilled: {
+            count: number;
+            areaM2: number;
+            inland: { count: number; areaM2: number; holes: unknown[] };
+          };
+        };
+      };
+      sidecar.gaps.holesFilled.inland = {
+        count: 1,
+        areaM2: 5000,
+        holes: [{ centroid: [110, 20], areaKm2: 5, code: 'CN-FJ' }],
+      };
+      sidecar.gaps.holesFilled.count = 1;
+      sidecar.gaps.holesFilled.areaM2 = 5000;
+    });
+  });
+
   it('@m1 rejects a gap island centroid that is not a [lon, lat] pair', () => {
     expectMutationError('gaps.islands[0].centroid 须为 [lon, lat]', (input) => {
       (input.sidecar as { gaps: { islands: unknown[] } }).gaps.islands = [

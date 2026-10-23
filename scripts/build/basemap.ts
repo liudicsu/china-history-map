@@ -511,6 +511,8 @@ export interface FilledHole {
   centroid: [number, number];
   areaKm2: number;
   code: string;
+  /** Sorted unique province codes of every unit whose overlap with the framed hole is > 0. */
+  touchingCodes: string[];
 }
 
 /** Result of one fillInteriorHoles pass. */
@@ -523,7 +525,10 @@ export interface InteriorHoleFillResult {
 /**
  * Fill the interior rings of the dissolved assigned land by appending each
  * hole to the unit sharing the longest boundary (largest overlap with the
- * hole buffered by 50 m).
+ * hole buffered by 50 m). Guard (lead decision #1): while scanning, collect
+ * the province codes of every unit touching the framed hole; a hole touching
+ * units of more than one province fails loudly instead of being silently
+ * handed to one province (no automatic ADM2-line split exists yet).
  */
 function fillInteriorHoles(
   root: string,
@@ -557,6 +562,7 @@ function fillInteriorHoles(
     const framed = buffer(hole, HOLE_FILL_BUFFER_M, { units: 'meters' });
     let best: Feature | undefined;
     let bestOverlap = 0;
+    const touching = new Set<string>();
     if (framed) {
       const holeBbox = bboxOf(hole);
       for (const unit of assigned.features) {
@@ -565,6 +571,7 @@ function fillInteriorHoles(
           framed.geometry,
           requirePolygon(unit.geometry, 'ADM2 单元'),
         );
+        if (overlap > 0) touching.add(String(featureProp(unit, 'code') ?? ''));
         if (overlap > bestOverlap) {
           bestOverlap = overlap;
           best = unit;
@@ -572,12 +579,23 @@ function fillInteriorHoles(
       }
     }
     if (!best) throw new Error(`${label}找不到可吸收的 ADM2 单元`);
+    const touchingCodes = [...touching].sort();
     const holeAreaM2 = area(hole);
     const center = centroid(hole).geometry.coordinates;
+    const rounded: [number, number] = [
+      Math.round(center[0] * 1e4) / 1e4,
+      Math.round(center[1] * 1e4) / 1e4,
+    ];
+    if (touchingCodes.length !== 1) {
+      throw new Error(
+        `${label}跨省：洞 [${rounded[0]}, ${rounded[1]}] 接触 ${touchingCodes.join('、')}，须沿 ADM2 线切分（负责人决定 #1）`,
+      );
+    }
     filledHoles.push({
-      centroid: [Math.round(center[0] * 1e4) / 1e4, Math.round(center[1] * 1e4) / 1e4],
+      centroid: rounded,
       areaKm2: Math.round((holeAreaM2 / 1e6) * 1000) / 1000,
       code: String(featureProp(best, 'code') ?? ''),
+      touchingCodes,
     });
     filled.push({
       type: 'Feature',
