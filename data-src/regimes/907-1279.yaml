@@ -1274,7 +1274,7 @@
       value: 905
       school: alt
       method: derived
-      note: '敦煌文书研究一说张承奉于 905/906 年已建金山国；原典只言“梁开平中”'
+      note: '敦煌文书研究一说张承奉于 905 年已建金山国；原典只言“梁开平中”'
       sources:
         - id: xin-wudaishi-1974
           license: PD
@@ -1283,12 +1283,12 @@
           textBasis: wikisource@2543105
           pageVerified: false
           quote: '沙州，梁開平中有節度使張奉，自號「金山白衣天子」。'
-    - id: jinshan-start-909
+    - id: jinshan-start-906
       field: start
-      value: 909
+      value: 906
       school: alt
       method: derived
-      note: '敦煌文书研究通行说 909 年秋建国（本表主值）'
+      note: '敦煌文书研究一说张承奉于 906 年建金山国；原典只言“梁开平中”'
       sources:
         - id: xin-wudaishi-1974
           license: PD
@@ -2434,7 +2434,7 @@
   aiGenerated: true
   start: 939
   end: 965
-  beginEvent: '天福四年（己亥，939）春，吴权始称王，都螺城，置百官、制朝仪（含杨三哥篡位：乙巳 945 篡位，庚戌 950 为吴昌文所袭；辛亥 951 南晋王即位，不另列）'
+  beginEvent: '天福四年（己亥，939）春，吴权始称王，都螺城，置百官、制朝仪（含杨三哥篡位：乙巳 945 篡位，庚戌 950 为吴昌文所袭；辛亥 951 南晋王即位，不另列）。甲寅（954）请命南汉：《全书》原文作“南漢主劉鋹”，当年南汉主实为刘晟（新五代史·南汉世家乾和十二年条：交州吴昌濬“始稱臣於晟”），引文从原文不改'
   endEvent: '乾德三年（乙丑，965），南晋王吴昌文攻太平、唐阮二村，中伏弩薨；次年（丙寅，966）“南吴亡”（见 claims）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: lingnan }
@@ -2491,6 +2491,20 @@
       textBasis: wikisource@5978257
       pageVerified: false
       quote: '王帥師攻太平、唐阮二村。纔入境，止船上戰，為伏弩所中，薨。'
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: '交州吳昌濬遣使稱臣，求節鉞。'
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: '弟昌濬立，始稱臣於晟。'
   claims:
     - id: ngo-end-966
       field: end
@@ -2962,9 +2976,10 @@
   confidence: low
   aiGenerated: true
   start: 1213
-  end: 1269
+  end: 1230
+  approxEnd: true
   beginEvent: '癸酉（1213）三月（《太祖纪》系春），耶律留哥自立为辽王，国号辽，改元元统（DATA 另记官印作“天统”，冻结原典未见，见 OPEN_ISSUES）'
-  endEvent: '至元六年（己巳，1269），朝廷并广宁于东京，留哥曾孙古乃去职，耶律氏世袭广宁至此终（庚寅〔1230〕薛阇移镇广宁、行广宁路都元帅府事，辽王国并入大蒙古国路政，见 claims）'
+  endEvent: '庚寅（1230），留哥子薛阇奉命东征，收其父遗民，移镇广宁府，行广宁路都元帅府事，辽王国并入大蒙古国路政（至元六年〔1269〕并广宁于东京、耶律氏去职，见 claims）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: dongbei }
   colorKey: eastern-liao
@@ -2989,14 +3004,14 @@
       locator: 元史·卷149
       textBasis: wikisource@2189063
       pageVerified: false
-      quote: '至元六年，朝廷併廣寧于東京，去職'
+      quote: '庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事。'
   claims:
-    - id: eastern-liao-end-1230
+    - id: eastern-liao-end-1269
       field: end
-      value: 1230
+      value: 1269
       school: alt
       method: recorded
-      note: '以薛阇移镇广宁、行广宁路都元帅府事（庚寅，1230），辽王国并入大蒙古国路政为终'
+      note: '以至元六年（己巳，1269）朝廷并广宁于东京、留哥曾孙古乃去职为耶律氏世袭之终'
       sources:
         - id: yuanshi
           license: PD
@@ -3004,7 +3019,7 @@
           locator: 元史·卷149
           textBasis: wikisource@2189063
           pageVerified: false
-          quote: '庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事。'
+          quote: '至元六年，朝廷併廣寧于東京，去職'
 
 - id: regime:later-liao
   type: regime
@@ -3396,7 +3411,9 @@
   startJdn: 2103825
   endJdn: 2103888
   subYear: true
-  beginEvent: '庆历七年（1047）十一月戊戌（儒略 1047-12-17），贝州宣毅卒王则据城反（DATA 另记称东平郡王、国号安阳、年号得圣，冻结原典未见，见 OPEN_ISSUES）'
+  altNames:
+    - { name: 安阳, kind: formal }
+  beginEvent: '庆历七年（1047）十一月戊戌（儒略 1047-12-17），贝州宣毅卒王则据城反，僭号东平郡王，建国曰安阳，改年曰得圣（宋史·明镐传）'
   endEvent: '庆历八年（1048）闰正月辛丑（儒略 1048-02-18），贝州平（约 63 日）；王则旋磔于都市'
   capitals: []
   labels: { polity: rebel, economy: agrarian, region: zhongyuan }
@@ -3428,6 +3445,20 @@
       kind: secondary-compilation
       locator: 勵耘書屋本（Commons SSID-12410173）第128頁（宋慶曆七年十一月辛未朔、八年閏正月庚子朔）
       version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷292
+      textBasis: wikisource@2401895
+      pageVerified: false
+      quote: '則僣號東平郡王，以張巒為宰相，卜吉為樞密使，建國曰安陽。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷292
+      textBasis: wikisource@2401895
+      pageVerified: false
+      quote: '改年曰得聖，以十二月為正月。'
 
 - id: regime:nong-zhigao
   type: regime
@@ -3489,7 +3520,7 @@
   aiGenerated: true
   start: 1120
   end: 1121
-  beginEvent: '宣和二年（1120）冬十月，建德军青溪方腊起事，陷建德、歙、杭、婺、衢、处诸州（DATA 另记年号永乐，冻结原典未见，见 OPEN_ISSUES）'
+  beginEvent: '宣和二年（1120）冬十月，建德军青溪方腊起事，自号圣公，改元永乐（泊宅编卷五），陷建德、歙、杭、婺、衢、处诸州'
   endEvent: '宣和三年（1121）四月庚寅，辛兴宗擒方腊于青溪；八月丙辰伏诛'
   capitals: []
   labels: { polity: rebel, economy: agrarian, region: jiangnan }
@@ -3523,6 +3554,13 @@
       textBasis: wikisource@2315056
       pageVerified: false
       quote: '丙辰，方臘伏誅。'
+    - id: bozhai-bian
+      license: PD
+      kind: primary
+      locator: 泊宅编·卷五
+      textBasis: wikisource@1307924
+      pageVerified: false
+      quote: '臘自號「聖公」，改元永樂'
 
 - id: regime:zhong-xiang
   type: regime
@@ -3533,7 +3571,7 @@
   end: 1135
   altNames:
     - { name: 楚, kind: formal }
-  beginEvent: '建炎四年（1130）二月，鼎州民钟相作乱，自称楚王（DATA 另记年号天载，冻结原典未见，见 OPEN_ISSUES）；钟相死后杨幺（杨太）据洞庭湖'
+  beginEvent: '建炎四年（1130）二月，鼎州民钟相作乱，自称楚王，改元天载（续资治通鉴卷一〇七）；钟相死后杨幺（杨太）据洞庭湖'
   endEvent: '绍兴五年（1135）六月，岳飞急攻湖贼水砦，杨太赴水死；丁巳，黄诚斩杨太首降，湖湘悉平'
   capitals: []
   labels: { polity: rebel, economy: agrarian, region: jiangnan }
@@ -3567,6 +3605,13 @@
       textBasis: wikisource@2285124
       pageVerified: false
       quote: '丁巳，湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平，得戶二萬七千，悉遣歸業。'
+    - id: xu-zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 续资治通鉴·卷107
+      textBasis: wikisource@2311115
+      pageVerified: false
+      quote: '相遂稱楚王，改元天載'
 
 # —— 批次 2（PR9）：周边政权（高丽、日本、喀喇汗） ——
 - id: regime:goryeo
@@ -3663,14 +3708,14 @@
   confidence: low
   aiGenerated: true
   start: 907
-  end: 1124
+  end: 1212
   approxStart: true
   approxEnd: true
   altNames:
     - { name: 黑韩, kind: foreign }
     - { name: 黑汗, kind: foreign }
   beginEvent: '回鹘西奔后族种散处，“新复州有黑韩王”（宋史·于阗传；“黑韩盖可汗之讹”）；907 年前已立国（始年冻结原典无载，start 暂取 907 并标近似，见 OPEN_ISSUES）；大中祥符二年（1009）其国黑韩王遣使来贡。黑韩王与喀喇汗的比定及都城均待考，见 OPEN_ISSUES'
-  endEvent: '冻结原典所见最后记载：耶律大石西征至寻思干，“回回国王来降”（辽史·天祚纪附，叙于甲辰〔1124〕大石即位前）；此后作为西辽属部及其实际亡年，冻结原典无载，见 OPEN_ISSUES'
+  endEvent: '约 1212 年西喀喇汗为花剌子模所灭（通行说，lead 定；冻结原典无载，见 OPEN_ISSUES）；东喀喇汗约 1211 年亡于屈出律，见 claims。冻结原典所见最后记载为耶律大石西征至寻思干“回回国王来降”（辽史·天祚纪附，叙于甲辰〔1124〕前）'
   capitals: []
   labels: { polity: khanate, economy: oasis, region: xiyu }
   colorKey: karakhanid
@@ -3703,3 +3748,11 @@
       textBasis: wikisource@8737798
       pageVerified: false
       quote: '駐軍尋思干凡九十日，回回國王來降，貢方物。'
+  claims:
+    - id: karakhanid-end-1211
+      field: end
+      value: 1211
+      school: alt
+      method: recorded
+      note: '以东喀喇汗亡于屈出律（约 1211）为终；通行说，冻结原典无载，见 OPEN_ISSUES'
+      sources: []

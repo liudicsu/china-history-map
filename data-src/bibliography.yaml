@@ -784,6 +784,16 @@
   group: 丙
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: bozhai-bian
+  title: 泊宅编
+  author: 方勺
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: qidan-guozhi
   title: 契丹国志
   author: 叶隆礼

@@ -52,6 +52,9 @@
 - title: 宋史
   wikisourceTitle: 宋史
   pages:
+    - name: 卷292
+      wikisourceTitle: 宋史/卷292
+      revid: 2401895
     - name: 卷001
       wikisourceTitle: 宋史/卷001
       revid: 2570510
@@ -505,6 +508,9 @@
 - title: 续资治通鉴
   wikisourceTitle: 續資治通鑑
   pages:
+    - name: 卷107
+      wikisourceTitle: 續資治通鑑/卷107
+      revid: 2311115
     - name: 卷001
       wikisourceTitle: 續資治通鑑/卷001
       revid: 8750223
@@ -842,6 +848,13 @@
     - name: 本紀卷之二
       wikisourceTitle: 大越史記全書/本紀卷之二
       revid: 7909168
+
+- title: 泊宅编
+  wikisourceTitle: 泊宅編
+  pages:
+    - name: 卷五
+      wikisourceTitle: 泊宅編/卷五
+      revid: 1307924
 
 - title: 契丹国志
   wikisourceTitle: 契丹國志
