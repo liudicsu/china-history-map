@@ -292,7 +292,10 @@ function retryDelayInfo(
     if (/^\d+$/.test(value)) {
       return capDelay(Math.max(THROTTLE_MS, Number.parseInt(value, 10) * 1000));
     }
-    const date = Date.parse(value);
+    const date =
+      /^[A-Za-z]{3},? .*\d{2}:\d{2}:\d{2}( GMT)?$/.test(value) && Number.isFinite(Date.parse(value))
+        ? Date.parse(value)
+        : Number.NaN;
     if (Number.isFinite(date)) {
       return capDelay(Math.max(THROTTLE_MS, date - now()));
     }

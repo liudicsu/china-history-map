@@ -415,6 +415,23 @@ describe('wikisource @m0', () => {
         () => 0,
       ),
     ).toBe(12000);
+
+    expect(
+      retryDelayMs(
+        new Response('', { status: 503, headers: { 'Retry-After': '1.5' } }),
+        1,
+        () => 0,
+        () => 0,
+      ),
+    ).toBe(2000);
+    expect(
+      retryDelayMs(
+        new Response('', { status: 503, headers: { 'Retry-After': 'soon' } }),
+        2,
+        () => 0,
+        () => 0,
+      ),
+    ).toBe(4000);
   });
 
   it('does not retry HTTP 404', async () => {
