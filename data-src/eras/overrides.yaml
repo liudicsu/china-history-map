@@ -1663,14 +1663,56 @@ overrides:
       lastY: 994
       firstDay: '0994-03-01'
       lastDay: '0994-06-17'
+  - id: wangze-desheng
+    op: add-era
+    reason: 宋庆历七年（1047）十一月戊戌，贝州宣毅卒王则据城反（《宋史·仁宗纪三》），僭号东平郡王，建国曰安阳，“改年曰得聖，以十二月為正月”（《宋史·明镐传》，未记改元日，按起事日起）；庆历八年闰正月辛丑贝州平，按此日止（约 63 日）。只设得圣元年一年：其以宋十二月为正月，宋历庆历七年十二月至八年闰正月均在得圣元年内，月名依宋历标注，王则自定月序未详。止日后王则被擒。宋十一月辛未朔、闰正月庚子朔见 DDBC 月表（JDN 2103798、2103887），起止 JDN 2103825–2103888 同 PR #18 政权表 regime:wang-ze。年界依北宋历。
+    sources:
+      - id: songshi-wikisource
+        locator: 宋史·卷292
+        textBasis: wikisource@2401895
+        quote: 改年曰得聖，以十二月為正月。
+      - id: songshi-wikisource
+        locator: 宋史·卷292
+        textBasis: wikisource@2401895
+        quote: 則僣號東平郡王，以張巒為宰相，卜吉為樞密使，建國曰安陽。
+      - id: songshi-wikisource
+        locator: 宋史·卷011
+        textBasis: wikisource@2285045
+        quote: 戊戌，冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反。
+      - id: songshi-wikisource
+        locator: 宋史·卷011
+        textBasis: wikisource@2285045
+        quote: 閏月辛丑，貝州平。
+    era:
+      slug: wangze-desheng
+      regimeId: regime:wang-ze
+      regimeName: 王则
+      rulerName: 王則
+      name: 得圣
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起事政权国号安阳，以首领名为政权名；以宋十二月为正月，只设元年一年，月名依宋历。
+    years:
+      - ordinal: 1
+        y: 1047
+        firstMonth: 11
+        lastMonth: 1
+        lastLeap: true
+        firstDay: '1047-12-17'
+        lastDay: '1048-02-18'
   - id: fangla-yongle
     op: add-era
-    reason: 宋宣和二年（1120）十月方腊起于青溪，自号圣公，建元永乐（《宋史·方腊传》，未记日；本纪十月戊辰朔条记“青溪妖賊方臘反”），按十月朔起；宣和三年四月庚寅辛兴宗擒方腊于青溪。陈垣第136页：1121 年四月朔儒略历 4 月 19 日（庚寅为 5 月 14 日）。年界依北宋历。
+    reason: 宋宣和二年（1120）十月方腊起于青溪，自号圣公，建元永乐（《宋史·方腊传》；《泊宅编》卷五作“改元永樂”；均未记日；本纪十月戊辰朔条记“青溪妖賊方臘反”），按十月朔起；宣和三年四月庚寅辛兴宗擒方腊于青溪。陈垣第136页：1121 年四月朔儒略历 4 月 19 日（庚寅为 5 月 14 日）。年界依北宋历。
     sources:
       - id: songshi-wikisource
         locator: 宋史·卷468
         textBasis: wikisource@1500672
         quote: 宣和二年十月，起為亂，自號聖公，建元永樂
+      - id: bozhai-bian
+        locator: 泊宅编·卷五
+        textBasis: wikisource@1307924
+        quote: 臘自號「聖公」，改元永樂
       - id: songshi-wikisource
         locator: 宋史·卷022
         textBasis: wikisource@2315056
@@ -1703,6 +1745,37 @@ overrides:
       lastY: 1121
       firstDay: '1120-10-24'
       lastDay: '1121-05-14'
+  - id: zhongxiang-tianzai
+    op: add-era
+    reason: 宋建炎四年（1130）二月甲午，“鼎州民鐘相作亂，自稱楚王”（《宋史·高宗纪三》）；《续资治通鉴》卷107 同条记“相遂稱楚王，改元天載”（未记日，按二月甲午起；甲午即三月癸卯朔前九日，三月朔 JDN 2133890 见 DDBC 月表）。止年未详：同年《宋史》卷026 已称“鐘相餘黨楊華”，其后杨太（杨幺）据洞庭至绍兴五年（1135，《宋史》卷028，见 PR #18 政权表），钟相何时败死、余党是否仍用天载，冻结原典无载，故只录 1130 一年、止于是年末，见 OPEN_ISSUES。年界依南宋历。
+    sources:
+      - id: xu-zizhi-tongjian
+        locator: 续资治通鉴·卷107
+        textBasis: wikisource@2311115
+        quote: 相遂稱楚王，改元天載
+      - id: songshi-wikisource
+        locator: 宋史·卷026
+        textBasis: wikisource@2285122
+        quote: 甲午，知蔡州程昌寓棄城南歸。鼎州民鐘相作亂，自稱楚王。
+      - id: songshi-wikisource
+        locator: 宋史·卷026
+        textBasis: wikisource@2285122
+        quote: 戊寅，鐘相餘黨楊華舉兵圍桃源縣。
+    era:
+      slug: zhongxiang-tianzai
+      regimeId: regime:zhong-xiang
+      regimeName: 钟相—杨幺
+      rulerName: 鐘相
+      name: 天载
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 国号楚；起日按宋史二月甲午，止年未详，只录 1130 年。
+    yearsAuto:
+      calendarRegime: regime:southern-song
+      firstY: 1130
+      lastY: 1130
+      firstDay: '1130-04-01'
   - id: nongzhigao-qili
     op: add-era
     reason: 宋皇祐四年（1052）五月乙巳朔侬智高陷邕州（《宋史·仁宗纪四》），《宋史·广源州蛮传》记其陷邕州后僭号仁惠皇帝、改年启历（未记日，按五月朔起）；皇祐五年正月戊午狄青败智高于邕州，智高遁去，按此日止。五月乙巳朔、五年正月壬寅朔均见本纪，陈垣第129页同。年界依北宋历。

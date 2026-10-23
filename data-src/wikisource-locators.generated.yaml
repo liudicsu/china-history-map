@@ -1969,6 +1969,69 @@
   heading: 紀讚
   sectionIndex: 14
 - book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 慶曆元年
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 慶曆二年
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 慶曆三年
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 慶曆四年
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 慶曆五年
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 慶曆六年
+  sectionIndex: 6
+- book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 慶曆七年
+  sectionIndex: 7
+- book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 慶曆八年
+  sectionIndex: 8
+- book: 宋史
+  chapter: 卷011
+  wikisourceTitle: 宋史/卷011
+  page: 卷011
+  revid: 2285045
+  heading: 皇祐元年
+  sectionIndex: 9
+- book: 宋史
   chapter: 卷012
   wikisourceTitle: 宋史/卷012
   page: 卷012
@@ -2227,6 +2290,104 @@
   revid: 2315056
   heading: 紀讚
   sectionIndex: 14
+- book: 宋史
+  chapter: 卷026
+  wikisourceTitle: 宋史/卷026
+  page: 卷026
+  revid: 2285122
+  heading: 建炎四年
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷026
+  wikisourceTitle: 宋史/卷026
+  page: 卷026
+  revid: 2285122
+  heading: 紹興元年
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 李諮
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 程戡
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 夏侯嶠
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 盛度
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 丁度
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 張觀
+  sectionIndex: 6
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 鄭戩
+  sectionIndex: 7
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 明鎬
+  sectionIndex: 8
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: <span>〈</span>附<span>〉</span>　王則
+  sectionIndex: 9
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 王堯臣
+  sectionIndex: 10
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 孫抃
+  sectionIndex: 11
+- book: 宋史
+  chapter: 卷292
+  wikisourceTitle: 宋史/卷292
+  page: 卷292
+  revid: 2401895
+  heading: 田況
+  sectionIndex: 12
 - book: 宋史
   chapter: 卷468
   wikisourceTitle: 宋史/卷468
@@ -4145,6 +4306,13 @@
   revid: 1373695
   heading: null
   sectionIndex: 0
+- book: 泊宅编
+  chapter: 卷五
+  wikisourceTitle: 泊宅編/卷五
+  page: 卷五
+  revid: 1307924
+  heading: null
+  sectionIndex: 0
 - book: 清史稿
   chapter: 卷212
   wikisourceTitle: 清史稿/卷212
@@ -4592,6 +4760,13 @@
   page: 卷105
   revid: 2305894
   heading: 高宗受命中興全功至德聖神武文昭仁憲孝皇帝<span><span>建炎三年</span></span><span>〈</span>（金天會七年）<span>〉</span>
+  sectionIndex: 1
+- book: 续资治通鉴
+  chapter: 卷107
+  wikisourceTitle: 續資治通鑑/卷107
+  page: 卷107
+  revid: 2311115
+  heading: 高宗受命中興全功至德聖神武文昭仁憲孝皇帝<span><span>建炎四年</span></span><span>〈</span>（金天會八年）<span>〉</span><sup><span>[</span>1<span>]</span></sup>
   sectionIndex: 1
 - book: 续资治通鉴
   chapter: 卷109

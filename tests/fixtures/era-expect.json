@@ -6959,6 +6959,51 @@
       ]
     },
     {
+      "id": "wangze-1047-desheng",
+      "y": 1047,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "得圣元年",
+            "regime": "王则",
+            "months": "十一月–闰正月"
+          },
+          {
+            "label": "庆历七年",
+            "regime": "北宋"
+          }
+        ],
+        "excludes": [
+          "得圣二年"
+        ]
+      },
+      "derivation": "宋史卷11 庆历七年十一月戊戌王则据贝州反；卷292 明镐传“改年曰得聖，以十二月為正月”；八年闰正月辛丑贝州平。以宋十二月为正月，全程只一年，月名依宋历（lead 决定 2026-10-23，PR #15）",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷292",
+          "textBasis": "wikisource@2401895",
+          "quote": "改年曰得聖，以十二月為正月。",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷011",
+          "textBasis": "wikisource@2285045",
+          "quote": "貝州宣毅卒王則據城反。",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷011",
+          "textBasis": "wikisource@2285045",
+          "quote": "閏月辛丑，貝州平。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
       "id": "fangla-1121-yongle",
       "y": 1121,
       "auto": true,
@@ -6990,6 +7035,68 @@
           "textBasis": "wikisource@2315056",
           "quote": "庚寅，忠州防禦使辛興宗擒方臘於青溪。",
           "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "泊宅编",
+          "wikisourceTitle": "泊宅編/卷五",
+          "textBasis": "wikisource@1307924",
+          "quote": "臘自號「聖公」，改元永樂",
+          "bibliographyId": "bozhai-bian"
+        }
+      ]
+    },
+    {
+      "id": "zhongxiang-1130-tianzai",
+      "y": 1130,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天载元年",
+            "regime": "钟相—杨幺",
+            "months": "二月–十二月"
+          },
+          {
+            "label": "建炎四年",
+            "regime": "南宋"
+          }
+        ]
+      },
+      "derivation": "宋史卷26 建炎四年二月甲午“鼎州民鐘相作亂，自稱楚王”；续资治通鉴卷107“相遂稱楚王，改元天載”；止年未详，只录 1130（lead 决定 2026-10-23，PR #15）",
+      "sources": [
+        {
+          "work": "续资治通鉴",
+          "wikisourceTitle": "續資治通鑑/卷107",
+          "textBasis": "wikisource@2311115",
+          "quote": "相遂稱楚王，改元天載",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷026",
+          "textBasis": "wikisource@2285122",
+          "quote": "鼎州民鐘相作亂，自稱楚王。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "zhongxiang-1131-no-tianzai-2",
+      "y": 1131,
+      "auto": true,
+      "expect": {
+        "excludes": [
+          "天载二年"
+        ]
+      },
+      "derivation": "天载止年未详，原典不载钟相余党续用天载，1131 不生成天载二年（见 OPEN_ISSUES）",
+      "sources": [
+        {
+          "work": "续资治通鉴",
+          "wikisourceTitle": "續資治通鑑/卷107",
+          "textBasis": "wikisource@2311115",
+          "quote": "相遂稱楚王，改元天載",
+          "bibliographyId": "xu-zizhi-tongjian"
         }
       ]
     },
