@@ -441,8 +441,9 @@ test('@m1 render check fails when one basemap tile is empty', async ({ page, isM
     // tile as "errored" and falls back to its already loaded parent, so the
     // province still renders land at lower zoom and the negative test cannot fail.
     // Fulfilling the range with an empty gzip vector tile keeps the tile "loaded"
-    // but empty, so the whole 90-135°E/0-41°N square renders as sea (the WebKit
-    // symptom under test).
+    // but empty. On desktop (z3) the tile 3/6/3 covers 90-135°E/0-41°N; on mobile
+    // (z2) the tile 2/3/1 covers 90-180°E/0-66.5°N. That entire square renders as
+    // sea (the WebKit symptom under test).
     const response = await route.fetch();
     const body = gzipSync(Buffer.alloc(0));
     emptied += 1;
