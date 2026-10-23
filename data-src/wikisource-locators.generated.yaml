@@ -331,6 +331,27 @@
   heading: 信陽軍
   sectionIndex: 44
 - book: 元史
+  chapter: 卷002
+  wikisourceTitle: 元史/卷002
+  page: 卷002
+  revid: 2259384
+  heading: 太宗
+  sectionIndex: 1
+- book: 元史
+  chapter: 卷002
+  wikisourceTitle: 元史/卷002
+  page: 卷002
+  revid: 2259384
+  heading: 定宗
+  sectionIndex: 2
+- book: 元史
+  chapter: 卷002
+  wikisourceTitle: 元史/卷002
+  page: 卷002
+  revid: 2259384
+  heading: 校勘記
+  sectionIndex: 3
+- book: 元史
   chapter: 卷030
   wikisourceTitle: 元史/卷030
   page: 卷030
@@ -400,6 +421,62 @@
   revid: 2642605
   heading: 校勘記
   sectionIndex: 5
+- book: 元史
+  chapter: 卷149
+  wikisourceTitle: 元史/卷149
+  page: 卷149
+  revid: 2189063
+  heading: 耶律留哥
+  sectionIndex: 1
+- book: 元史
+  chapter: 卷149
+  wikisourceTitle: 元史/卷149
+  page: 卷149
+  revid: 2189063
+  heading: 劉伯林<span>〈</span>〔黑馬　元振　元禮〕<span>〉</span><sup><span>[</span>4<span>]</span></sup>
+  sectionIndex: 2
+- book: 元史
+  chapter: 卷149
+  wikisourceTitle: 元史/卷149
+  page: 卷149
+  revid: 2189063
+  heading: 郭寶玉<span>〈</span>〔德海　侃〕<span>〉</span><sup><span>[</span>8<span>]</span></sup>
+  sectionIndex: 3
+- book: 元史
+  chapter: 卷149
+  wikisourceTitle: 元史/卷149
+  page: 卷149
+  revid: 2189063
+  heading: 石天應
+  sectionIndex: 4
+- book: 元史
+  chapter: 卷149
+  wikisourceTitle: 元史/卷149
+  page: 卷149
+  revid: 2189063
+  heading: 移剌揑兒<span>〈</span>〔買奴　元臣〕<span>〉</span><sup><span>[</span>22<span>]</span></sup>
+  sectionIndex: 5
+- book: 元史
+  chapter: 卷149
+  wikisourceTitle: 元史/卷149
+  page: 卷149
+  revid: 2189063
+  heading: 耶律禿花<span>〈</span>禿滿答兒　忙古帶<span>〉</span>
+  sectionIndex: 6
+- book: 元史
+  chapter: 卷149
+  wikisourceTitle: 元史/卷149
+  page: 卷149
+  revid: 2189063
+  heading: 王珣<span>〈</span>子榮祖<span>〉</span>
+  sectionIndex: 7
+- book: 元史
+  chapter: 卷149
+  wikisourceTitle: 元史/卷149
+  page: 卷149
+  revid: 2189063
+  heading: 校勘記
+  sectionIndex: 8
 - book: 十国春秋
   chapter: 卷001
   wikisourceTitle: 十國春秋/卷001
@@ -408,12 +485,964 @@
   heading: null
   sectionIndex: 0
 - book: 南诏野史
-  chapter: 南詔野史
-  wikisourceTitle: 南詔野史
-  page: 南詔野史
-  revid: 2525132
-  heading: null
-  sectionIndex: 0
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔之稱
+  sectionIndex: 1
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 六詔考<span>〈</span>六詔之地，東西四千里，南北二千九百里。<span>〉</span>
+  sectionIndex: 2
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔分野
+  sectionIndex: 3
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔歷代稱名不同
+  sectionIndex: 4
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔歷代據土總綱
+  sectionIndex: 5
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔稱謂官制
+  sectionIndex: 6
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔三十七蠻部
+  sectionIndex: 7
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔歷代
+  sectionIndex: 8
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 鄯闡國
+  sectionIndex: 9
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 白崖國
+  sectionIndex: 10
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 昆彌國<span>〈</span>一名拜國。<span>〉</span>
+  sectionIndex: 11
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 滇國
+  sectionIndex: 12
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 白子國
+  sectionIndex: 13
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 建甯國
+  sectionIndex: 14
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔大蒙國　　傳十三世
+  sectionIndex: 15
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 細奴<span>〈</span>一作農。<span>〉</span>邏<span>〈</span>一作羅。<span>〉</span>　偽諡高祖奇嘉王
+  sectionIndex: 16
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 羅盛炎<span>〈</span>又名邏晟。<span>〉</span>　　偽諡世宗興宗王
+  sectionIndex: 17
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 盛邏皮<span>〈</span>石刻作誠樂魁<span>〉</span>　封臺登郡王　偽諡太宗威成王
+  sectionIndex: 18
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 皮邏<span>〈</span>一作羅<span>〉</span>閣<span>〈</span>石刻作歸義王魁樂覺<span>〉</span>封雲南王。
+  sectionIndex: 19
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 閣羅鳳<span>〈</span>一作覺樂鳳。按：『德化碑』云：「家居閣羅鳳」，則是取地名以為名也。<span>〉</span>襲封雲南王，偽諡神武王。<span>〈</span>始建元。<span>〉</span>
+  sectionIndex: 20
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 異牟尋<span>〈</span>改國號曰大理國。<span>〉</span>封雲南王，又封南詔王　偽贈廩孝桓王
+  sectionIndex: 21
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 尋閣<span>〈</span>一作覺<span>〉</span>勸<span>〈</span>又名新覺勸。<span>〉</span>　襲封南詔王　偽諡孝惠王
+  sectionIndex: 22
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 勸龍晨　　襲封南詔王　　　偽諡幽王
+  sectionIndex: 23
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 勸利<span>〈</span>一作勸利晟<span>〉</span>　　襲封南詔王　　偽諡靖王
+  sectionIndex: 24
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 豐佑<span>〈</span>石刻作勸豐佑<span>〉</span>　　册封滇王　　偽諡昭成王
+  sectionIndex: 25
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 世隆<span>〈</span>『唐書』作酋龍。<span>〉</span>　　偽諡景莊皇帝<span>〈</span>僭稱帝始此，以後鄭、趙、楊、段、高五姓之國咸效之。<span>〉</span>
+  sectionIndex: 26
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 隆舜<span>〈</span>一名法<span>〉</span>　改國號曰大封民國　偽諡宣武帝
+  sectionIndex: 27
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 舜化貞　　　　　偽諡孝哀帝
+  sectionIndex: 28
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 大長和國　　傳三世
+  sectionIndex: 29
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 鄭買嗣<span>〈</span>又名。<span>〉</span>　　　偽諡聖明文武威德桓皇帝
+  sectionIndex: 30
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 仁旻　　　偽諡肅文太上皇帝
+  sectionIndex: 31
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 隆亶　　偽諡恭惠帝
+  sectionIndex: 32
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 大天興國<span>〈</span>一作興源國。<span>〉</span>　　一世
+  sectionIndex: 33
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 趙善政　　　偽諡悼康帝
+  sectionIndex: 34
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 大義甯國　　一世
+  sectionIndex: 35
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 楊干貞　　　偽諡肅恭帝
+  sectionIndex: 36
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 大理國　　　傳十四世
+  sectionIndex: 37
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 太祖聖神文武皇帝
+  sectionIndex: 38
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 文經皇帝
+  sectionIndex: 39
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 聖慈文武皇帝　　太祖之弟
+  sectionIndex: 40
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 思聰　　偽諡至道廣慈皇帝
+  sectionIndex: 41
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 素順
+  sectionIndex: 42
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 素英　　　　偽諡昭明皇帝
+  sectionIndex: 43
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 素廉　　　　偽諡宣肅皇帝
+  sectionIndex: 44
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 素隆　　　　偽諡秉義皇帝
+  sectionIndex: 45
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 素眞　　　　偽諡聖德皇帝
+  sectionIndex: 46
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 素興　　　　偽諡天明皇帝
+  sectionIndex: 47
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 思廉　　太祖元孫　　偽諡興宗孝德皇帝
+  sectionIndex: 48
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 廉義　　　偽諡上德皇帝
+  sectionIndex: 49
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 壽輝　　　偽諡上明皇帝
+  sectionIndex: 50
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 正明　　思廉之孫　　偽諡保定皇帝
+  sectionIndex: 51
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 大中國
+  sectionIndex: 52
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 高昇泰　　偽諡富有聖德表正皇帝
+  sectionIndex: 53
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 後理國　　傳八世
+  sectionIndex: 54
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段正湻　大理國正明之弟　偽諡中宗文安皇帝
+  sectionIndex: 55
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 和譽<span>〈</span>又名正嚴<span>〉</span>　封雲南節度使大理國王，僞諡憲宗宣仁皇帝
+  sectionIndex: 56
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 正興<span>〈</span>又名易長<span>〉</span>　　偽諡景宗正康皇帝
+  sectionIndex: 57
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 智興　　　偽諡宣宗功極皇帝
+  sectionIndex: 58
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 智廉　　　偽諡享天皇帝
+  sectionIndex: 59
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 智祥　　　偽諡神宗皇帝
+  sectionIndex: 60
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 祥興　　　偽諡孝義皇帝
+  sectionIndex: 61
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 興智　　　贈天定賢王
+  sectionIndex: 62
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段氏總管<span>〈</span>除天定賢王段興智受封總管七年外<span>〉</span>起段信苴日<span>〈</span>卽段實<span>〉</span>訖段世，共襲十二世。
+  sectionIndex: 63
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段實<span>〈</span>一名信苴日。<span>〉</span>
+  sectionIndex: 64
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段忠　實之弟
+  sectionIndex: 65
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段慶<span>〈</span>卽阿慶。<span>〉</span>實之子
+  sectionIndex: 66
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段正　慶之弟
+  sectionIndex: 67
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段隆　慶之子
+  sectionIndex: 68
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段俊　隆之子
+  sectionIndex: 69
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段義　俊之族弟
+  sectionIndex: 70
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段光　隆之子
+  sectionIndex: 71
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段功　光之弟
+  sectionIndex: 72
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段寶　功之子
+  sectionIndex: 73
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段明　寶之子
+  sectionIndex: 74
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 段世　寶之弟，明之叔
+  sectionIndex: 75
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔歷代名宦
+  sectionIndex: 76
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔歷代鄉賢附元朝進士
+  sectionIndex: 77
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 南詔各種蠻夷<span>〈</span>六十條。<span>〉</span>
+  sectionIndex: 78
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 白民
+  sectionIndex: 79
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 蒲人
+  sectionIndex: 80
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 僰人
+  sectionIndex: 81
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 猓玀
+  sectionIndex: 82
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 白猓玀
+  sectionIndex: 83
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 黑猓玀
+  sectionIndex: 84
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 乾猓玀
+  sectionIndex: 85
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 海猓玀
+  sectionIndex: 86
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 妙猓玀
+  sectionIndex: 87
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 葛猓玀
+  sectionIndex: 88
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 阿者猓玀
+  sectionIndex: 89
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 阿烏猓玀
+  sectionIndex: 90
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 魯屋猓玀
+  sectionIndex: 91
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 撒米猓玀
+  sectionIndex: 92
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 老牾猓玀
+  sectionIndex: 93
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 猓黑
+  sectionIndex: 94
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 普特
+  sectionIndex: 95
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 地羊鬼
+  sectionIndex: 96
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 窩泥
+  sectionIndex: 97
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 阿昌
+  sectionIndex: 98
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 阿成
+  sectionIndex: 99
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 比苴
+  sectionIndex: 100
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 黑舗
+  sectionIndex: 101
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 黑乾夷
+  sectionIndex: 102
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 山蘇
+  sectionIndex: 103
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 車蘇
+  sectionIndex: 104
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 喇雞
+  sectionIndex: 105
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 喇五
+  sectionIndex: 106
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 獛喇
+  sectionIndex: 107
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 哈喇
+  sectionIndex: 108
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 戞喇
+  sectionIndex: 109
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 卡喇
+  sectionIndex: 110
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 卡隋
+  sectionIndex: 111
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 卡瓦
+  sectionIndex: 112
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 西番
+  sectionIndex: 113
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 古宗
+  sectionIndex: 114
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 苦蔥
+  sectionIndex: 115
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 摩
+  sectionIndex: 116
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 力
+  sectionIndex: 117
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 遮
+  sectionIndex: 118
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 羯子
+  sectionIndex: 119
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 拇雞
+  sectionIndex: 120
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 摩察
+  sectionIndex: 121
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 嫚且
+  sectionIndex: 122
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 土人
+  sectionIndex: 123
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 儂人
+  sectionIndex: 124
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 沙人
+  sectionIndex: 125
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 人
+  sectionIndex: 126
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 狆人
+  sectionIndex: 127
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 怒人
+  sectionIndex: 128
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 人
+  sectionIndex: 129
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 野人
+  sectionIndex: 130
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 老撾
+  sectionIndex: 131
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 列密
+  sectionIndex: 132
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 喇嘛
+  sectionIndex: 133
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 苗子
+  sectionIndex: 134
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 土獠
+  sectionIndex: 135
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 交人
+  sectionIndex: 136
+- book: 南诏野史
+  chapter: 南詔野史 (胡蔚本)
+  wikisourceTitle: 南詔野史 (胡蔚本)
+  page: 南詔野史 (胡蔚本)
+  revid: 2520324
+  heading: 緬人
+  sectionIndex: 137
 - book: 历代建元考
   chapter: 卷05
   wikisourceTitle: 厯代建元考 (四庫全書本)/卷05
@@ -421,6 +1450,20 @@
   revid: 754696
   heading: null
   sectionIndex: 0
+- book: 史记
+  chapter: 卷006
+  wikisourceTitle: 史記/卷006
+  page: 卷006
+  revid: 7907969
+  heading: 始皇帝
+  sectionIndex: 1
+- book: 史记
+  chapter: 卷006
+  wikisourceTitle: 史記/卷006
+  page: 卷006
+  revid: 7907969
+  heading: 太史公曰
+  sectionIndex: 2
 - book: 史记
   chapter: 卷026
   wikisourceTitle: 史記/卷026
@@ -604,6 +1647,209 @@
   heading: 乾德二年
   sectionIndex: 6
 - book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 雍熙二年
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 雍熙三年
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 雍熙四年
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 端拱元年
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 端拱二年
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 淳化元年
+  sectionIndex: 6
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 淳化二年
+  sectionIndex: 7
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 淳化三年
+  sectionIndex: 8
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 淳化四年
+  sectionIndex: 9
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 淳化五年
+  sectionIndex: 10
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 至道元年
+  sectionIndex: 11
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 至道二年
+  sectionIndex: 12
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 至道三年
+  sectionIndex: 13
+- book: 宋史
+  chapter: 卷005
+  wikisourceTitle: 宋史/卷005
+  page: 卷005
+  revid: 2285025
+  heading: 紀讚
+  sectionIndex: 14
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 皇祐二年
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 皇祐三年
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 皇祐四年
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 皇祐五年
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 至和元年
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 至和二年
+  sectionIndex: 6
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 嘉祐元年
+  sectionIndex: 7
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 嘉祐二年
+  sectionIndex: 8
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 嘉祐三年
+  sectionIndex: 9
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 嘉祐四年
+  sectionIndex: 10
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 嘉祐五年
+  sectionIndex: 11
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 嘉祐六年
+  sectionIndex: 12
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 嘉祐七年
+  sectionIndex: 13
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 嘉祐八年
+  sectionIndex: 14
+- book: 宋史
+  chapter: 卷012
+  wikisourceTitle: 宋史/卷012
+  page: 卷012
+  revid: 7908327
+  heading: 紀讚
+  sectionIndex: 15
+- book: 宋史
   chapter: 卷018
   wikisourceTitle: 宋史/卷018
   page: 卷018
@@ -660,6 +1906,251 @@
   heading: 紀讚
   sectionIndex: 8
 - book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 宣和元年
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 宣和二年
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 宣和三年
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 宣和四年
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 宣和五年
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 宣和六年
+  sectionIndex: 6
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 宣和七年
+  sectionIndex: 7
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 靖康元年
+  sectionIndex: 8
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 靖康二年
+  sectionIndex: 9
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 紹興五年
+  sectionIndex: 10
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 紹興七年
+  sectionIndex: 11
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 紹興十二年
+  sectionIndex: 12
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 紹興十三年
+  sectionIndex: 13
+- book: 宋史
+  chapter: 卷022
+  wikisourceTitle: 宋史/卷022
+  page: 卷022
+  revid: 2315056
+  heading: 紀讚
+  sectionIndex: 14
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 李祥
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 陳衍
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 馮世寧
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 李繼和
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 高居簡
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 程昉
+  sectionIndex: 6
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 蘇利涉
+  sectionIndex: 7
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 雷允恭
+  sectionIndex: 8
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 閻文應
+  sectionIndex: 9
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 任守忠
+  sectionIndex: 10
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 童貫
+  sectionIndex: 11
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 方臘
+  sectionIndex: 12
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 梁師成
+  sectionIndex: 13
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 楊戩
+  sectionIndex: 14
+- book: 宋史
+  chapter: 卷468
+  wikisourceTitle: 宋史/卷468
+  page: 卷468
+  revid: 1500672
+  heading: 李彥
+  sectionIndex: 15
+- book: 宋史
+  chapter: 卷475
+  wikisourceTitle: 宋史/卷475
+  page: 卷475
+  revid: 2004646
+  heading: 張邦昌
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷475
+  wikisourceTitle: 宋史/卷475
+  page: 卷475
+  revid: 2004646
+  heading: 劉豫
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷475
+  wikisourceTitle: 宋史/卷475
+  page: 卷475
+  revid: 2004646
+  heading: 苗傅
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷475
+  wikisourceTitle: 宋史/卷475
+  page: 卷475
+  revid: 2004646
+  heading: 劉正彥 <span>〈</span>附<span>〉</span>
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷475
+  wikisourceTitle: 宋史/卷475
+  page: 卷475
+  revid: 2004646
+  heading: 杜充
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷475
+  wikisourceTitle: 宋史/卷475
+  page: 卷475
+  revid: 2004646
+  heading: 吳曦
+  sectionIndex: 6
+- book: 宋史
   chapter: 卷485
   wikisourceTitle: 宋史/卷485
   page: 卷485
@@ -673,6 +2164,41 @@
   revid: 2325721
   heading: 校勘記
   sectionIndex: 1
+- book: 宋史
+  chapter: 卷495
+  wikisourceTitle: 宋史/卷495
+  page: 卷495
+  revid: 2292673
+  heading: 撫水州
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷495
+  wikisourceTitle: 宋史/卷495
+  page: 卷495
+  revid: 2292673
+  heading: 廣源州
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷495
+  wikisourceTitle: 宋史/卷495
+  page: 卷495
+  revid: 2292673
+  heading: 黎洞
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷495
+  wikisourceTitle: 宋史/卷495
+  page: 卷495
+  revid: 2292673
+  heading: 環州
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷495
+  wikisourceTitle: 宋史/卷495
+  page: 卷495
+  revid: 2292673
+  heading: 校勘記
+  sectionIndex: 5
 - book: 左传
   chapter: 哀公
   wikisourceTitle: 春秋左氏傳/哀公
@@ -1374,6 +2900,55 @@
   heading: null
   sectionIndex: 0
 - book: 新五代史
+  chapter: 卷66
+  wikisourceTitle: 新五代史/卷66
+  page: 卷66
+  revid: 2031673
+  heading: 馬殷<span>〈</span>子希聲　希範　希廣<span>〉</span>
+  sectionIndex: 1
+- book: 新五代史
+  chapter: 卷66
+  wikisourceTitle: 新五代史/卷66
+  page: 卷66
+  revid: 2031673
+  heading: <span>〈</span>子<span>〉</span> 希聲
+  sectionIndex: 2
+- book: 新五代史
+  chapter: 卷66
+  wikisourceTitle: 新五代史/卷66
+  page: 卷66
+  revid: 2031673
+  heading: <span>〈</span>子<span>〉</span> 希範
+  sectionIndex: 3
+- book: 新五代史
+  chapter: 卷66
+  wikisourceTitle: 新五代史/卷66
+  page: 卷66
+  revid: 2031673
+  heading: <span>〈</span>子<span>〉</span> 希廣
+  sectionIndex: 4
+- book: 新五代史
+  chapter: 卷66
+  wikisourceTitle: 新五代史/卷66
+  page: 卷66
+  revid: 2031673
+  heading: 劉言
+  sectionIndex: 5
+- book: 新五代史
+  chapter: 卷66
+  wikisourceTitle: 新五代史/卷66
+  page: 卷66
+  revid: 2031673
+  heading: 周行逢<span>〈</span>子保權<span>〉</span>
+  sectionIndex: 6
+- book: 新五代史
+  chapter: 卷69
+  wikisourceTitle: 新五代史/卷69
+  page: 卷69
+  revid: 1674698
+  heading: 高季興<span>〈</span>子從誨　從誨子保融　保勗　保融子繼冲<span>〉</span>
+  sectionIndex: 1
+- book: 新五代史
   chapter: 卷71
   wikisourceTitle: 新五代史/卷71
   page: 卷71
@@ -1821,6 +3396,293 @@
   revid: 2594665
   heading: 校勘記
   sectionIndex: 10
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 世宗八子
+  sectionIndex: 1
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 哀沖太子
+  sectionIndex: 2
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 莊敬太子
+  sectionIndex: 3
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 景王
+  sectionIndex: 4
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 潁王
+  sectionIndex: 5
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 戚王
+  sectionIndex: 6
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 薊王
+  sectionIndex: 7
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 均王
+  sectionIndex: 8
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 穆宗四子
+  sectionIndex: 9
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 憲懷太子
+  sectionIndex: 10
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 靖王
+  sectionIndex: 11
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 潞王
+  sectionIndex: 12
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 神宗八子
+  sectionIndex: 13
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 邠王
+  sectionIndex: 14
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 福王
+  sectionIndex: 15
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 沅王
+  sectionIndex: 16
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 瑞王
+  sectionIndex: 17
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 惠王
+  sectionIndex: 18
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 桂王
+  sectionIndex: 19
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 永王
+  sectionIndex: 20
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 光宗七子
+  sectionIndex: 21
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 熹宗三子
+  sectionIndex: 22
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 莊烈帝七子
+  sectionIndex: 23
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 太子慈烺
+  sectionIndex: 24
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 懷王
+  sectionIndex: 25
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 定王
+  sectionIndex: 26
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 永王
+  sectionIndex: 27
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 悼靈王
+  sectionIndex: 28
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 二王
+  sectionIndex: 29
+- book: 明史
+  chapter: 卷120
+  wikisourceTitle: 明史/卷120
+  page: 卷120
+  revid: 2595107
+  heading: 【贊】
+  sectionIndex: 30
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: <span><span>崇禎十一年</span></span>
+  sectionIndex: 1
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: <span><span>崇禎十二年</span></span>
+  sectionIndex: 2
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: <span><span>崇禎十三年</span></span>
+  sectionIndex: 3
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: <span><span>崇禎十四年</span></span>
+  sectionIndex: 4
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: <span><span>崇禎十五年</span></span>
+  sectionIndex: 5
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: <span><span>崇禎十六年</span></span>
+  sectionIndex: 6
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: <span><span>崇禎十七年</span></span>
+  sectionIndex: 7
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: 贊
+  sectionIndex: 8
+- book: 明史
+  chapter: 卷24
+  wikisourceTitle: 明史/卷24
+  page: 卷24
+  revid: 2594640
+  heading: 校勘記
+  sectionIndex: 9
+- book: 明史
+  chapter: 卷309
+  wikisourceTitle: 明史/卷309
+  page: 卷309
+  revid: 2651593
+  heading: 李自成
+  sectionIndex: 1
+- book: 明史
+  chapter: 卷309
+  wikisourceTitle: 明史/卷309
+  page: 卷309
+  revid: 2651593
+  heading: 張獻忠
+  sectionIndex: 2
 - book: 明季北略
   chapter: 卷01
   wikisourceTitle: 明季北略/卷01
@@ -2715,6 +4577,13 @@
   wikisourceTitle: 續資治通鑑長編/卷001
   page: 卷001
   revid: 2282901
+  heading: 校勘記
+  sectionIndex: 1
+- book: 续资治通鉴长编
+  chapter: 卷035
+  wikisourceTitle: 續資治通鑑長編/卷035
+  page: 卷035
+  revid: 2037195
   heading: 校勘記
   sectionIndex: 1
 - book: 资治通鉴
@@ -3775,6 +5644,27 @@
   heading: 校勘記
   sectionIndex: 18
 - book: 辽史
+  chapter: 卷114
+  wikisourceTitle: 遼史/卷114
+  page: 卷114
+  revid: 2259435
+  heading: null
+  sectionIndex: 0
+- book: 辽史
+  chapter: 卷17
+  wikisourceTitle: 遼史/卷17
+  page: 卷17
+  revid: 1747854
+  heading: 聖宗 八
+  sectionIndex: 1
+- book: 辽史
+  chapter: 卷17
+  wikisourceTitle: 遼史/卷17
+  page: 卷17
+  revid: 1747854
+  heading: 赞
+  sectionIndex: 2
+- book: 辽史
   chapter: 卷2
   wikisourceTitle: 遼史/卷2
   page: 卷2
@@ -3851,6 +5741,34 @@
   revid: 2325084
   heading: 校勘記
   sectionIndex: 11
+- book: 辽史
+  chapter: 卷28
+  wikisourceTitle: 遼史/卷28
+  page: 卷28
+  revid: 1748701
+  heading: 天祚 二
+  sectionIndex: 1
+- book: 辽史
+  chapter: 卷28
+  wikisourceTitle: 遼史/卷28
+  page: 卷28
+  revid: 1748701
+  heading: 校勘記
+  sectionIndex: 2
+- book: 辽史
+  chapter: 卷29
+  wikisourceTitle: 遼史/卷29
+  page: 卷29
+  revid: 7906191
+  heading: 天祚 三
+  sectionIndex: 1
+- book: 辽史
+  chapter: 卷29
+  wikisourceTitle: 遼史/卷29
+  page: 卷29
+  revid: 7906191
+  heading: 校勘記
+  sectionIndex: 2
 - book: 辽史
   chapter: 卷30
   wikisourceTitle: 遼史/卷30
@@ -4020,10 +5938,24 @@
   heading: null
   sectionIndex: 0
 - book: 金史
+  chapter: 卷2
+  wikisourceTitle: 金史/卷2
+  page: 卷2
+  revid: 7906448
+  heading: null
+  sectionIndex: 0
+- book: 金史
   chapter: 卷3
   wikisourceTitle: 金史/卷3
   page: 卷3
   revid: 2432693
+  heading: null
+  sectionIndex: 0
+- book: 金史
+  chapter: 卷4
+  wikisourceTitle: 金史/卷4
+  page: 卷4
+  revid: 2432655
   heading: null
   sectionIndex: 0
 - book: 金史
@@ -4040,6 +5972,69 @@
   revid: 2432736
   heading: null
   sectionIndex: 0
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 石顯
+  sectionIndex: 1
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 桓赧 弟散達
+  sectionIndex: 2
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 烏春
+  sectionIndex: 3
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 溫敦蒲刺(附)
+  sectionIndex: 4
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 臘醅 弟麻產
+  sectionIndex: 5
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 鈍恩
+  sectionIndex: 6
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 留可
+  sectionIndex: 7
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 阿疏
+  sectionIndex: 8
+- book: 金史
+  chapter: 卷67
+  wikisourceTitle: 金史/卷67
+  page: 卷67
+  revid: 1485434
+  heading: 奚王回離保
+  sectionIndex: 9
 - book: 金史
   chapter: 卷9
   wikisourceTitle: 金史/卷9

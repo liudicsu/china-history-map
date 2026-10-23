@@ -15,9 +15,9 @@
 - title: 南诏野史
   wikisourceTitle: 南詔野史
   pages:
-    - name: 南詔野史
-      wikisourceTitle: 南詔野史
-      revid: 2525132
+    - name: 胡蔚本
+      wikisourceTitle: 南詔野史 (胡蔚本)
+      revid: 2520324
 
 - title: 十国春秋
   wikisourceTitle: 十國春秋
@@ -32,6 +32,9 @@
     - name: 卷001
       wikisourceTitle: 續資治通鑑長編/卷001
       revid: 2282901
+    - name: 卷035
+      wikisourceTitle: 續資治通鑑長編/卷035
+      revid: 2037195
 
 - title: 建炎以来系年要录
   wikisourceTitle: 建炎以來繫年要錄
@@ -58,6 +61,24 @@
     - name: 卷018
       wikisourceTitle: 宋史/卷018
       revid: 7908324
+    - name: 卷005
+      wikisourceTitle: 宋史/卷005
+      revid: 2285025
+    - name: 卷012
+      wikisourceTitle: 宋史/卷012
+      revid: 7908327
+    - name: 卷022
+      wikisourceTitle: 宋史/卷022
+      revid: 2315056
+    - name: 卷468
+      wikisourceTitle: 宋史/卷468
+      revid: 1500672
+    - name: 卷475
+      wikisourceTitle: 宋史/卷475
+      revid: 2004646
+    - name: 卷495
+      wikisourceTitle: 宋史/卷495
+      revid: 2292673
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -74,6 +95,18 @@
     - name: 卷30
       wikisourceTitle: 遼史/卷30
       revid: 8737798
+    - name: 卷17
+      wikisourceTitle: 遼史/卷17
+      revid: 1747854
+    - name: 卷28
+      wikisourceTitle: 遼史/卷28
+      revid: 1748701
+    - name: 卷29
+      wikisourceTitle: 遼史/卷29
+      revid: 7906191
+    - name: 卷114
+      wikisourceTitle: 遼史/卷114
+      revid: 2259435
 
 - title: 金史
   wikisourceTitle: 金史
@@ -105,6 +138,15 @@
     - name: 卷17
       wikisourceTitle: 金史/卷17
       revid: 2432675
+    - name: 卷2
+      wikisourceTitle: 金史/卷2
+      revid: 7906448
+    - name: 卷4
+      wikisourceTitle: 金史/卷4
+      revid: 2432655
+    - name: 卷67
+      wikisourceTitle: 金史/卷67
+      revid: 1485434
 
 - title: 新五代史
   wikisourceTitle: 新五代史
@@ -115,6 +157,12 @@
     - name: 卷71
       wikisourceTitle: 新五代史/卷71
       revid: 1674776
+    - name: 卷66
+      wikisourceTitle: 新五代史/卷66
+      revid: 2031673
+    - name: 卷69
+      wikisourceTitle: 新五代史/卷69
+      revid: 1674698
 
 - title: 左传
   wikisourceTitle: 春秋左氏傳
@@ -500,6 +548,12 @@
     - name: 卷038
       wikisourceTitle: 元史/卷038
       revid: 2642605
+    - name: 卷002
+      wikisourceTitle: 元史/卷002
+      revid: 2259384
+    - name: 卷149
+      wikisourceTitle: 元史/卷149
+      revid: 2189063
 
 - title: 明史
   wikisourceTitle: 明史
@@ -507,6 +561,15 @@
     - name: 卷12
       wikisourceTitle: 明史/卷12
       revid: 2594665
+    - name: 卷24
+      wikisourceTitle: 明史/卷24
+      revid: 2594640
+    - name: 卷120
+      wikisourceTitle: 明史/卷120
+      revid: 2595107
+    - name: 卷309
+      wikisourceTitle: 明史/卷309
+      revid: 2651593
 
 - title: 临时大总统改历改元通电
   wikisourceTitle: 臨時大總統改曆改元通電
@@ -541,6 +604,9 @@
     - name: 卷028
       wikisourceTitle: 史記/卷028
       revid: 8738543
+    - name: 卷006
+      wikisourceTitle: 史記/卷006
+      revid: 7907969
 
 - title: 中华人民共和国中央人民政府公告
   wikisourceTitle: 中華人民共和國中央人民政府公告
