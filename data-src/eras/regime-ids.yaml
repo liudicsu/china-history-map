@@ -1,0 +1,210 @@
+# 政权 id 快照（lead 决定 2026-10-23：全仓库每个政权只有一个 id，以 PR #16 的政权 id 为准）。
+# 来源：PR #16（分支 m1-regimes-data-a）提交 f4399579e0033d0b61503202a56af6298836569b 的
+#   data-src/regimes/907-1279.yaml（已收录政权的 id、name、ddbcDynastyId）与
+#   data-src/regimes/data-table.yaml（DATA §4.1 表全部 regimeId，含 pending 中暂缓收录者）的并集，逐字照抄，未增删。
+# 用途（scripts/build/eras-regime-ids.ts）：
+#   ① 构建时把 DDBC t_dynasty 中被某政权 ddbcDynastyId 收录的朝代改用该政权 id（不再输出 regime:ddbc-<n>）；
+#   ② 门禁：overrides.yaml 与构建结果引用的政权 id 必须在 regimes 中，或在 noCounterpart 中，
+#      或为未被任何政权收录的 DDBC 朝代 regime:ddbc-<n>（ADR 0004 ①）。
+# TODO(#16 合并后)：删除本快照，改读 data-src/regimes/*.yaml 与 data-src/regimes/data-table.yaml。
+version: 1
+source:
+  pr: 16
+  branch: m1-regimes-data-a
+  commit: f4399579e0033d0b61503202a56af6298836569b
+  files:
+    - data-src/regimes/907-1279.yaml
+    - data-src/regimes/data-table.yaml
+regimes:
+  - id: regime:tang
+    name: 唐
+    ddbcDynastyId: 67
+  - id: regime:later-liang
+    name: 后梁
+    ddbcDynastyId: 69
+  - id: regime:later-tang
+    name: 后唐
+    ddbcDynastyId: 70
+  - id: regime:later-jin
+    name: 后晋
+    ddbcDynastyId: 71
+  - id: regime:later-han
+    name: 后汉
+    ddbcDynastyId: 72
+  - id: regime:later-zhou
+    name: 后周
+    ddbcDynastyId: 73
+  - id: regime:wu-yang
+    name: 吴
+    ddbcDynastyId: 74
+  - id: regime:southern-tang
+    name: 南唐
+    ddbcDynastyId: 82
+  - id: regime:wuyue
+    name: 吴越
+    ddbcDynastyId: 76
+  - id: regime:chu-ma
+    name: 楚
+    ddbcDynastyId: 77
+  - id: regime:southern-han
+    name: 南汉
+    ddbcDynastyId: 78
+  - id: regime:former-shu
+    name: 前蜀
+    ddbcDynastyId: 75
+  - id: regime:later-shu
+    name: 后蜀
+    ddbcDynastyId: 81
+  - id: regime:jingnan
+    name: 荆南
+    ddbcDynastyId: 80
+  - id: regime:northern-han
+    name: 北汉
+    ddbcDynastyId: 83
+  - id: regime:min
+    name: 闽
+    ddbcDynastyId: 79
+  - id: regime:yin-min
+    name: 殷
+  - id: regime:jin-hedong
+    name: 晋
+  - id: regime:qi-fengxiang
+    name: 岐
+  - id: regime:lulong
+    name: 卢龙（刘氏）
+  - id: regime:jie-yan
+    name: 桀燕
+  - id: regime:chengde
+    name: 成德
+  - id: regime:yiwu
+    name: 义武
+  - id: regime:qinghai
+    name: 清海军
+  - id: regime:qianzhou
+    name: 虔州
+  - id: regime:shuofang
+    name: 朔方
+  - id: regime:dingnan
+    name: 定难军
+  - id: regime:guiyi-zhang
+    name: 归义军（张氏）
+  - id: regime:jinshan
+    name: 西汉金山国
+  - id: regime:guiyi
+    name: 归义军（曹氏）
+  - id: regime:qingyuan
+    name: 清源军
+  - id: regime:wuping
+    name: 武平军
+  - id: regime:bohai
+    name: 渤海
+  - id: regime:dongdan
+    name: 东丹
+  - id: regime:khitan-liao
+    name: 契丹-辽
+    ddbcDynastyId: 87
+  - id: regime:northern-liao
+    name: 北辽
+    ddbcDynastyId: 11
+  - id: regime:xi
+    name: 奚
+  - id: regime:jinghai
+    name: 静海军
+  - id: regime:ngo
+    name: 吴朝（吴权）
+  - id: regime:twelve-warlords
+    name: 十二使君
+  - id: regime:dai-viet
+    name: 大瞿越/大越
+  - id: regime:xingliao
+    name: 兴辽（大延琳）
+  - id: regime:dabohai
+    name: 大渤海（高永昌）
+  - id: regime:eastern-liao
+    name: 东辽（耶律留哥）
+  - id: regime:later-liao
+    name: 后辽（耶律厮不）
+  - id: regime:eastern-xia
+    name: 东夏（蒲鲜万奴）
+  - id: regime:western-liao
+    name: 西辽
+    ddbcDynastyId: 15
+  - id: regime:northern-song
+    name: 北宋
+    ddbcDynastyId: 85
+  - id: regime:southern-song
+    name: 南宋
+    ddbcDynastyId: 86
+  - id: regime:jin
+    name: 金
+    ddbcDynastyId: 88
+  - id: regime:liu-qi
+    name: 刘豫齐
+  - id: regime:zhang-chu
+    name: 张邦昌楚
+  - id: regime:wu-xi-shu
+    name: 吴曦蜀
+  - id: regime:western-xia
+    name: 西夏
+    ddbcDynastyId: 90
+  - id: regime:gusiluo
+    name: 唃厮啰
+  - id: regime:liugu
+    name: 凉州六谷部
+  - id: regime:ganzhou-uyghur
+    name: 甘州回鹘
+  - id: regime:gaochang-uyghur
+    name: 高昌回鹘
+  - id: regime:karakhanid
+    name: 喀喇汗
+  - id: regime:khotan
+    name: 于阗
+  - id: regime:guge
+    name: 古格
+  - id: regime:dachanghe
+    name: 大长和
+  - id: regime:datianxing
+    name: 大天兴
+  - id: regime:dayining
+    name: 大义宁
+  - id: regime:dali
+    name: 大理
+  - id: regime:dazhongguo
+    name: 大中国（高升泰）
+  - id: regime:later-dali
+    name: 大理（后理）
+  - id: regime:kereit
+    name: 克烈
+  - id: regime:naiman
+    name: 乃蛮
+  - id: regime:tatar
+    name: 塔塔儿
+  - id: regime:merkit
+    name: 蔑儿乞
+  - id: regime:ongud
+    name: 汪古
+  - id: regime:mongol-yuan
+    name: 大蒙古国/元
+    ddbcDynastyId: 89
+  - id: regime:wang-xiaobo-li-shun
+    name: 王小波—李顺
+  - id: regime:wang-ze
+    name: 王则
+  - id: regime:nong-zhigao
+    name: 侬智高
+  - id: regime:fang-la
+    name: 方腊
+  - id: regime:zhong-xiang
+    name: 钟相—杨幺
+  - id: regime:goryeo
+    name: 高丽
+  - id: regime:japan
+    name: 日本
+# eras 引用、但 PR #16 无对应政权的 id（不在 MVP 范围；不臆造新 id，沿用原 id，待 lead 定夺）。
+noCounterpart:
+  - id: regime:local-dashun
+    name: 大顺
+    reason: 李自成大顺（1644），在 MVP_RANGE 907–1279 之外，PR #16 政权表无此政权
+  - id: regime:local-daxi
+    name: 大西
+    reason: 张献忠大西（1644），在 MVP_RANGE 907–1279 之外，PR #16 政权表无此政权
