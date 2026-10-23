@@ -30,6 +30,10 @@ public/data-private/
 npm-debug.log*
 
 # built data artifacts
+public/data/core/SOURCES.json
+public/data/core/*.sources.json
+# derived basemap layers (scripts/build/basemap.ts → scripts/validate/basemap.ts; CI artifact only)
+data-build/
 public/data/eras/*.json
 public/data/**/*.pmtiles
 *.mbtiles

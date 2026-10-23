@@ -7,12 +7,12 @@ import { collectSources, renderAttribution } from '../../scripts/build/attributi
 import { styleLintFilePaths } from '../../scripts/validate/style-lint';
 import { UPSTREAM_ARCHIVE_DIR, contentFilePaths, isArchivePath } from '../../scripts/lib/io';
 import { BASEMAP_SOURCE_IDS, datasetAttribution, mapAttribution } from '../../src/lib/attribution';
+import { GEOBOUNDARIES_ATTRIBUTION } from '../../scripts/lib/basemap';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-// DATA §13 L10: both lines, verbatim, wherever geoBoundaries data is shown.
-const GB_CREDIT = 'geoBoundaries (CC BY 4.0, Runfola et al. 2020)';
-const NASG_CREDIT = '原始数据：国家测绘地理信息局 1:400 万基础地理数据';
+// DATA §13 L10: single line, verbatim, wherever geoBoundaries data is shown.
+const GB_CREDIT = GEOBOUNDARIES_ATTRIBUTION;
 
 const temporaryRoots: string[] = [];
 afterEach(() => {
@@ -20,24 +20,22 @@ afterEach(() => {
 });
 
 describe('geoBoundaries / Natural Earth attribution (DATA §13 L10)', () => {
-  it('@m1 the licence registry carries both geoBoundaries attribution lines', () => {
-    expect(datasetAttribution('geoboundaries-chn-adm2')).toEqual([GB_CREDIT, NASG_CREDIT]);
+  it('@m1 the licence registry carries the geoBoundaries attribution line', () => {
+    expect(datasetAttribution('geoboundaries-chn-adm2')).toEqual([GB_CREDIT]);
     expect(datasetAttribution('naturalearth').join('')).toMatch(/Natural Earth/);
   });
 
-  it('@m1 the map attribution for the basemap sources shows both lines and Natural Earth', () => {
+  it('@m1 the map attribution for the basemap sources shows the single line and Natural Earth', () => {
     const lines = mapAttribution(BASEMAP_SOURCE_IDS);
     expect(lines).toContain(GB_CREDIT);
-    expect(lines).toContain(NASG_CREDIT);
     expect(lines.some((line) => line.includes('Natural Earth'))).toBe(true);
     // de-duplicated, unknown ids ignored
     expect(mapAttribution(['geoboundaries-chn-adm2', 'geoboundaries-chn-adm2', 'nope'])).toEqual([
       GB_CREDIT,
-      NASG_CREDIT,
     ]);
   });
 
-  it('@m1 the attribution generator lists both lines, also per package that uses geoBoundaries', () => {
+  it('@m1 the attribution generator lists the single line, also per package that uses geoBoundaries', () => {
     const root = mkdtempSync(join(tmpdir(), 'chm-basemap-attribution-'));
     temporaryRoots.push(root);
     const core = join(root, 'public', 'data', 'core');
@@ -54,22 +52,23 @@ describe('geoBoundaries / Natural Earth attribution (DATA §13 L10)', () => {
     const markdown = renderAttribution(collectSources(root));
     const coreSection = markdown.slice(markdown.indexOf('## `core`'));
     expect(coreSection).toContain(GB_CREDIT);
-    expect(coreSection).toContain(NASG_CREDIT);
 
     const empty = mkdtempSync(join(tmpdir(), 'chm-basemap-attribution-'));
     temporaryRoots.push(empty);
     const required = renderAttribution(collectSources(empty));
     expect(required).toContain('Required attribution');
     expect(required).toContain(GB_CREDIT);
-    expect(required).toContain(NASG_CREDIT);
   });
 
-  it('@m1 README, docs/DATA_LICENSES.md and public/data/ATTRIBUTION.md show both lines', () => {
+  it('@m1 README, docs/DATA_LICENSES.md and public/data/ATTRIBUTION.md show the single attribution line', () => {
     for (const file of ['README.md', 'docs/DATA_LICENSES.md', 'public/data/ATTRIBUTION.md']) {
       const text = readFileSync(join(repo, file), 'utf8');
       expect(text, file).toContain(GB_CREDIT);
-      expect(text, file).toContain(NASG_CREDIT);
     }
+  });
+
+  it('@m1 GEOBOUNDARIES_ATTRIBUTION equals datasetAttribution geoboundaries-chn-adm2 first line', () => {
+    expect(GEOBOUNDARIES_ATTRIBUTION).toBe(datasetAttribution('geoboundaries-chn-adm2')[0]);
   });
 });
 

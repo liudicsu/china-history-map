@@ -1,0 +1,470 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { stringify } from 'yaml';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { loadBaselines, type BaselineGroup, type BaselinesFile } from '../../scripts/lib/baselines';
+import {
+  assertDash10Releasable,
+  buildKindFromEnv,
+  DASH10_FILE,
+  dash10Gate,
+  ISLANDS_FILE,
+  islandRing,
+  loadDash10,
+  loadIslands,
+  type Dash10Feature,
+  type IslandEntry,
+} from '../../scripts/lib/basemap';
+import { ROOT_DIR } from '../../scripts/lib/io';
+
+const roots: string[] = [];
+
+function makeRoot(): string {
+  const root = mkdtempSync(join(tmpdir(), 'basemap-lib-'));
+  roots.push(root);
+  return root;
+}
+
+function writeIslandData(root: string, data: unknown): void {
+  const file = join(root, ISLANDS_FILE);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, typeof data === 'string' ? data : stringify(data), 'utf8');
+}
+
+function writeDash10(root: string, data: unknown): void {
+  const file = join(root, DASH10_FILE);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(data), 'utf8');
+}
+
+function polygonEntry(): Record<string, unknown> {
+  return {
+    id: 'fixture-polygon',
+    name: '测试岛',
+    province: 'CN-TW',
+    geometry: 'baseline-polygon',
+    baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
+    verified: true,
+  };
+}
+
+function noneEntry(): Record<string, unknown> {
+  return {
+    id: 'fixture-none',
+    name: '测试点',
+    province: 'CN-HI',
+    geometry: 'none',
+    feature: 'fixture-feature',
+    verified: false,
+    verifyNote: '未核实：测试用',
+  };
+}
+
+function pointEntry(): Record<string, unknown> {
+  return {
+    id: 'fixture-point',
+    name: '测试代表点',
+    province: 'CN-GD',
+    geometry: 'point',
+    point: [116.824787, 20.695042],
+    pointSource: 'fixture: Natural Earth ne_10m_reefs bbox center',
+    verified: false,
+    verifyNote: '代表点：测试用',
+  };
+}
+
+function expectIslandsError(root: string, pattern: RegExp): void {
+  expect(() => loadIslands(root)).toThrow(/islands\.yaml/);
+  expect(() => loadIslands(root)).toThrow(pattern);
+}
+
+function basePoint(seq: number, lon: number, lat: number) {
+  return {
+    seq,
+    name: `p${seq}`,
+    latDM: '北纬0°00.0′',
+    lonDM: '东经0°00.0′',
+    lat,
+    lon,
+    raw: '',
+  };
+}
+
+function fixtureGroup(closed: boolean): BaselineGroup {
+  return {
+    id: 'fixture-group',
+    name: '测试组',
+    pointCount: 3,
+    closed,
+    points: [basePoint(3, 3, 3), basePoint(1, 1, 1), basePoint(2, 2, 2)],
+  };
+}
+
+function fixtureBaselines(groups: BaselineGroup[]): BaselinesFile {
+  return {
+    declarations: [
+      {
+        id: 'fixture-declaration',
+        title: '测试声明',
+        date: '2026-10-23',
+        url: 'https://example.test/',
+        sha256: '0'.repeat(64),
+        groups,
+      },
+    ],
+    features: [],
+  };
+}
+
+const polygonIsland: IslandEntry = {
+  id: 'fixture-polygon',
+  name: '测试岛',
+  province: 'CN-TW',
+  geometry: 'baseline-polygon',
+  verified: true,
+  baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
+};
+
+function dash10Fixture(properties: Record<string, unknown>): unknown {
+  return {
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', geometry: null, properties }],
+  };
+}
+
+function dash10Feature(reviewed: boolean): Dash10Feature {
+  return {
+    type: 'Feature',
+    geometry: null,
+    properties: { id: 'dash:10', method: 'hand-drawn', reviewed },
+  };
+}
+
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+describe('basemap lib', () => {
+  it('@m1 loadIslands accepts a valid file', () => {
+    const root = makeRoot();
+    writeIslandData(root, { islands: [polygonEntry(), noneEntry()] });
+
+    expect(loadIslands(root)).toEqual([
+      {
+        id: 'fixture-polygon',
+        name: '测试岛',
+        province: 'CN-TW',
+        geometry: 'baseline-polygon',
+        verified: true,
+        baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
+      },
+      {
+        id: 'fixture-none',
+        name: '测试点',
+        province: 'CN-HI',
+        geometry: 'none',
+        verified: false,
+        feature: 'fixture-feature',
+        verifyNote: '未核实：测试用',
+      },
+    ]);
+  });
+
+  it('@m1 loadIslands rejects a top level without islands array', () => {
+    const root = makeRoot();
+    writeIslandData(root, { islands: {} });
+
+    expectIslandsError(root, /顶层必须是/);
+  });
+
+  it('@m1 loadIslands rejects an entry without a string id', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    delete entry.id;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*字符串 id/);
+  });
+
+  it('@m1 loadIslands rejects an entry without a string name', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    delete entry.name;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*字符串 name/);
+  });
+
+  it('@m1 loadIslands rejects a duplicate id', () => {
+    const root = makeRoot();
+    writeIslandData(root, { islands: [polygonEntry(), polygonEntry()] });
+
+    expectIslandsError(root, /islands\[1\].*id 重复/);
+  });
+
+  it('@m1 loadIslands rejects an invalid geometry', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.geometry = 'circle';
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*geometry/);
+  });
+
+  it('@m1 loadIslands rejects a non-boolean verified', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.verified = 'true';
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*verified/);
+  });
+
+  it('@m1 loadIslands rejects a baseline-polygon entry without baselines', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    delete entry.baselines;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*baselines\.declaration\/group/);
+  });
+
+  it('@m1 loadIslands rejects a baseline-polygon entry without a declaration string', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.baselines = { group: 'fixture-group' };
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*baselines\.declaration\/group/);
+  });
+
+  it('@m1 loadIslands rejects a baseline-polygon entry without a group string', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.baselines = { declaration: 'fixture-declaration' };
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*baselines\.declaration\/group/);
+  });
+
+  it('@m1 loadIslands rejects an unverified baseline-polygon entry', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.verified = false;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*verified: true/);
+  });
+
+  it('@m1 loadIslands rejects a none entry marked verified', () => {
+    const root = makeRoot();
+    const entry = noneEntry();
+    entry.verified = true;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*verified: false/);
+  });
+
+  it('@m1 loadIslands rejects a none entry without a verifyNote', () => {
+    const root = makeRoot();
+    const entry = noneEntry();
+    delete entry.verifyNote;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*verifyNote/);
+  });
+
+  it('@m1 loadIslands rejects a none entry without a feature string', () => {
+    const root = makeRoot();
+    const entry = noneEntry();
+    delete entry.feature;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*feature/);
+  });
+
+  it('@m1 loadIslands rejects a missing province', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    delete entry.province;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*province/);
+  });
+
+  it('@m1 loadIslands rejects a malformed province', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.province = 'TWN';
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*province/);
+  });
+
+  it('@m1 loadIslands rejects a point entry without pointSource', () => {
+    const root = makeRoot();
+    const entry = pointEntry();
+    delete entry.pointSource;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*pointSource/);
+  });
+
+  it('@m1 loadIslands accepts a valid point entry', () => {
+    const root = makeRoot();
+    writeIslandData(root, { islands: [pointEntry()] });
+
+    expect(loadIslands(root)).toEqual([
+      {
+        id: 'fixture-point',
+        name: '测试代表点',
+        province: 'CN-GD',
+        geometry: 'point',
+        point: [116.824787, 20.695042],
+        pointSource: 'fixture: Natural Earth ne_10m_reefs bbox center',
+        verified: false,
+        verifyNote: '代表点：测试用',
+      },
+    ]);
+  });
+
+  it('@m1 real islands.yaml loads with 7 entries including the dongsha point', () => {
+    const islands = loadIslands();
+    expect(islands).toHaveLength(7);
+    const dongsha = islands.find((entry) => entry.id === 'dongsha-qundao');
+    expect(dongsha?.geometry).toBe('point');
+    expect(dongsha?.province).toBe('CN-GD');
+    expect(dongsha?.point).toEqual([116.824787, 20.695042]);
+  });
+
+  it.each(['lat', 'lon', 'coordinates'])(
+    '@m1 loadIslands rejects coordinates in an entry (%s)',
+    (key) => {
+      const root = makeRoot();
+      const entry = polygonEntry();
+      entry[key] = 123;
+      writeIslandData(root, { islands: [entry] });
+
+      expectIslandsError(root, new RegExp(`islands\\[0\\].*${key}`));
+    },
+  );
+
+  it('@m1 islandRing returns a closed ring in seq order', () => {
+    expect(islandRing(polygonIsland, fixtureBaselines([fixtureGroup(true)]))).toEqual([
+      [1, 1],
+      [2, 2],
+      [3, 3],
+      [1, 1],
+    ]);
+  });
+
+  it('@m1 islandRing throws for an open group', () => {
+    expect(() => islandRing(polygonIsland, fixtureBaselines([fixtureGroup(false)]))).toThrow(
+      /不是闭合组/,
+    );
+  });
+
+  it('@m1 islandRing throws for a missing group', () => {
+    expect(() => islandRing(polygonIsland, fixtureBaselines([]))).toThrow(/找不到基线组/);
+  });
+
+  it('@m1 loadDash10 rejects a feature without reviewed', () => {
+    const root = makeRoot();
+    writeDash10(root, dash10Fixture({ id: 'dash:10', method: 'hand-drawn' }));
+
+    expect(() => loadDash10(root)).toThrow(/reviewed/);
+  });
+
+  it('@m1 loadDash10 accepts the real repo file', () => {
+    const dash10 = loadDash10(ROOT_DIR);
+
+    expect(dash10.properties.id).toBe('dash:10');
+    expect(dash10.properties.method).toBe('hand-drawn');
+    expect(typeof dash10.properties.reviewed).toBe('boolean');
+  });
+
+  it('@m1 assertDash10Releasable throws for an unreviewed release build', () => {
+    expect(() => assertDash10Releasable(dash10Feature(false), 'release')).toThrow(
+      'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）',
+    );
+  });
+
+  it('@m1 assertDash10Releasable accepts a reviewed release build', () => {
+    expect(() => assertDash10Releasable(dash10Feature(true), 'release')).not.toThrow();
+  });
+
+  it('@m1 dash10Gate classifies every buildKind × reviewed combination', () => {
+    const release = {
+      level: 'error' as const,
+      message: 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）',
+    };
+    const preview = {
+      level: 'warn' as const,
+      message:
+        'dash10.reviewed=false：preview 构建仅警告（第 10 段断续线未签核，v* release 构建会失败，DATA §1.3）',
+    };
+    expect(dash10Gate(dash10Feature(true), 'release')).toBeNull();
+    expect(dash10Gate(dash10Feature(true), 'preview')).toBeNull();
+    expect(dash10Gate(dash10Feature(true), 'dev')).toBeNull();
+    expect(dash10Gate(dash10Feature(false), 'dev')).toBeNull();
+    expect(dash10Gate(dash10Feature(false), 'release')).toEqual(release);
+    expect(dash10Gate(dash10Feature(false), 'preview')).toEqual(preview);
+  });
+
+  it('@m1 assertDash10Releasable warns (exit 0) on an unreviewed preview build', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(() => assertDash10Releasable(dash10Feature(false), 'preview')).not.toThrow();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('dash10.reviewed=false：preview 构建仅警告'),
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('@m1 assertDash10Releasable prints nothing about dash10 on a dev build', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(() => assertDash10Releasable(dash10Feature(false), 'dev')).not.toThrow();
+      expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('dash10'));
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('@m1 buildKindFromEnv maps BUILD_KIND to release/preview, else dev', () => {
+    expect(buildKindFromEnv({ BUILD_KIND: 'release' })).toBe('release');
+    expect(buildKindFromEnv({ BUILD_KIND: 'preview' })).toBe('preview');
+    expect(buildKindFromEnv({})).toBe('dev');
+    expect(buildKindFromEnv({ BUILD_KIND: 'production' })).toBe('dev');
+  });
+
+  it('@m1 the real islands produce all four baseline rings', () => {
+    const islands = loadIslands();
+    const { data: baselines, issues } = loadBaselines();
+    expect(issues).toEqual([]);
+    if (!baselines) throw new Error('baselines.yaml 无法解析');
+
+    const polygonEntries = islands.filter((entry) => entry.geometry === 'baseline-polygon');
+    expect(polygonEntries).toHaveLength(4);
+
+    const expected: Record<string, number> = {
+      'diaoyu-dao': 12,
+      'chiwei-yu': 5,
+      'huangyan-dao': 15,
+      'xisha-qundao': 28,
+    };
+
+    for (const entry of polygonEntries) {
+      const ring = islandRing(entry, baselines);
+      const distinct = new Set(ring.map(([lon, lat]) => `${lon},${lat}`));
+      const count = expected[entry.id];
+      expect(count, entry.id).toBeDefined();
+      expect(distinct.size, entry.id).toBe(count);
+      expect(ring.length, entry.id).toBe((count ?? 0) + 1);
+      expect(ring.at(-1), entry.id).toEqual(ring[0]);
+    }
+  });
+});

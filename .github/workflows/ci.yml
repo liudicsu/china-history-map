@@ -16,7 +16,7 @@ name: CI
 # apt installs use retries/timeouts and (when APT_ARCHIVES_DIR is set) an exact-key archive cache.
 #
 # Every job sets timeout-minutes (~2-3x its normal green duration plus the Playwright retry
-# budget). The Playwright browser install is capped at 8 min per attempt and retried once
+# budget). The Playwright browser install gets 12 min for the first attempt and an 8 min retry
 # (`pw-install` attempt with continue-on-error + a retry step guarded by its outcome).
 on:
   pull_request:
@@ -68,7 +68,7 @@ jobs:
   data:
     needs: tools
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -134,16 +134,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: public-data
+          # data-build/basemap holds the derived basemap layer GeoJSON that
+          # scripts/validate/basemap.ts checks in the test job (gitignored, never committed).
           path: |
             public/data
             data-raw/MANIFEST.json
+            data-build/basemap
           if-no-files-found: warn
           retention-days: 7
 
   test:
     needs: [tools, data]
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -205,12 +208,13 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-24.04-${{ hashFiles('package-lock.json') }}
 
-      # `playwright install --with-deps` occasionally hangs (apt / CDN) for 20+ min: cap each
-      # attempt at 8 min and retry once. The browser cache above is reused by both attempts.
+      # `playwright install --with-deps` occasionally hangs (apt / CDN) for 20+ min: give the
+      # first attempt 12 min and retry once with an 8 min cap. The browser cache above is reused
+      # by both attempts.
       - name: Install Playwright browsers
         id: pw-install
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: npx playwright install --with-deps chromium webkit
 
       - name: Install Playwright browsers (retry)
@@ -262,7 +266,7 @@ jobs:
   accept:
     needs: [tools, data]
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Resolve milestone
         id: milestone
@@ -345,12 +349,12 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-24.04-${{ hashFiles('package-lock.json') }}
 
-      # Same 8-min cap + one retry as in the test job.
+      # Same 12-min first attempt + one 8-min retry as in the test job.
       - name: Install Playwright browsers
         id: pw-install
         if: steps.milestone.outputs.n != ''
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: npx playwright install --with-deps chromium webkit
 
       - name: Install Playwright browsers (retry)

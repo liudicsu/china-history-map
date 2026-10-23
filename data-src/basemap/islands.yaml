@@ -1,0 +1,50 @@
+# 本站自建岛屿要素（DATA §1.3）。坐标只来自 baselines.yaml；唯一例外是 geometry: point
+# 条目，须以 pointSource 写明 Natural Earth 推导出处（负责人 2026-10-23 决定：东沙代表点）。
+# 永兴岛、曾母暗沙不是领海基点，没有可用的官方坐标出处 → verified: false、无坐标，只断言存在（docs/OPEN_ISSUES.md）。
+islands:
+  - id: diaoyu-dao
+    name: '钓鱼岛及其附属岛屿（钓鱼岛、黄尾屿、南小岛、北小岛、南屿、北屿、飞屿）'
+    province: CN-TW
+    geometry: baseline-polygon
+    baselines: { declaration: prc-2012-diaoyu-baselines, group: diaoyu }
+    verified: true
+  - id: chiwei-yu
+    name: '赤尾屿'
+    province: CN-TW
+    geometry: baseline-polygon
+    baselines: { declaration: prc-2012-diaoyu-baselines, group: chiwei }
+    verified: true
+  - id: huangyan-dao
+    name: '黄岩岛'
+    province: CN-HI
+    geometry: baseline-polygon
+    baselines: { declaration: prc-2024-huangyan-baselines, group: huangyan }
+    verified: true
+  - id: xisha-qundao
+    name: '西沙群岛'
+    province: CN-HI
+    geometry: baseline-polygon
+    baselines: { declaration: prc-1996-baselines, group: xisha }
+    verified: true
+  - id: yongxing-dao
+    name: '永兴岛'
+    province: CN-HI
+    geometry: none
+    feature: yongxing-dao
+    verified: false
+    verifyNote: '未核实：非领海基点，待所有者指定民政部或自然资源部标准地名文件；只断言要素存在，不断言位置'
+  - id: zengmu-ansha
+    name: '曾母暗沙'
+    province: CN-HI
+    geometry: none
+    feature: zengmu-ansha
+    verified: false
+    verifyNote: '未核实：非领海基点，待所有者指定民政部或自然资源部标准地名文件；只断言要素存在，不断言位置'
+  - id: dongsha-qundao
+    name: '东沙群岛（代表点）'
+    province: CN-GD
+    geometry: point
+    point: [116.824787, 20.695042]
+    pointSource: 'Natural Earth 5.1.1 ne_10m_reefs 第 113 号要素（无名环礁线，bbox 116.74319,20.602438,116.906384,20.787646）的外包框中心；NE 无东沙岛陆地面，按位置判读为东沙环礁，待所有者核对（OPEN_ISSUES BM-8）'
+    verified: false
+    verifyNote: '代表点：NE 5.1.1 无东沙岛陆地面，取 ne_10m_reefs 环礁线外包框中心；只断言要素存在与所属省份，不断言岛形'

@@ -1,5 +1,7 @@
 # 未决问题（OPEN_ISSUES）
 
+记录尚无可靠出处、需要所有者决定或人工核对的数据问题。每条写明：编号、现状、为何未决、需要什么、影响范围、关联文件。解决后删除条目并在提交说明中注明出处。
+
 格式：标题、阻塞的任务、现状、建议。纪年部分的标题被 `data-src/eras/continuity.yaml` 的 `openIssue` 引用，改标题须同步改该表。
 
 ## 纪年：DDBC 秦汉至南北朝月表缺口与重叠待核
@@ -43,3 +45,59 @@
 - 阻塞：无（构建按 allow 放行；在 MVP 范围 907–1279 之外）。
 - 现状：文宗至顺三年八月己酉崩、宁宗十月庚子即位十一月壬辰崩、顺帝至顺四年六月己巳即位（《元史》卷37、卷38），其间仍用至顺年号。DDBC 只有 P 行，正式月行缺两段（continuity `yuan-1332-zhishun`，类别 `ddbc-months-missing`）。
 - 建议：PR3b 依陈垣《二十史朔闰表》用 add-months 或 add-era months 补月行，并删去该 allow 条目。
+
+## 底图（M1 PR5，DATA §1.3）
+
+### BM-1 永兴岛无坐标（未核实）
+
+永兴岛：无坐标，`verified: false`。不是领海基点，基线声明中没有它；DATA §1.3 要求坐标取自民政部/自然资源部标准地名文件并附具体出处，尚未找到可引用的文件。需要：所有者指定文件（标题、URL、条目原文）。在此之前 `data-src/basemap/islands.yaml` 只登记要素存在，`scripts/validate/basemap.ts` 只断言“存在且标未核实”，不断言位置；底图上不绘制该点。关联：`data-src/basemap/baselines.yaml` features、`islands.yaml`。
+
+### BM-2 曾母暗沙无坐标（未核实）
+
+曾母暗沙：同 BM-1。
+
+### BM-3 第 10 段断续线未绘制、未签核
+
+第 10 段断续线（台湾以东）：`data-src/basemap/dash10.geojson` 只有一个 `geometry: null` 的要素，`method: hand-drawn`、`reviewed: false`；几何须在 M-C C.1 对照标准地图样图（bzdt.ch.mnr.gov.cn）绘制并签核。reviewed: false 时 BUILD_KIND=release（v* 标签）的 npm run data:build 与 data:validate 失败（有意为之）；BUILD_KIND=preview（preview-* 标签）只报 WARN、退出码 0；未设 BUILD_KIND 的普通/开发构建不检查此项。
+
+### BM-4 国界线型未逐段核对
+
+国界/未定国界线型：`border` 图层每段 `lineTypeVerified: false`；中印、中不等段线型需人工在可访问标准地图服务的环境逐段核对（DATA §13 L9）。
+
+### BM-5 其余南海岛礁无岛面
+
+南沙群岛其余岛礁、中沙群岛：本 PR 只有基线声明覆盖的钓鱼岛及其附属岛屿、赤尾屿、黄岩岛、西沙群岛有岛面；其余岛礁同样需要官方标准地名文件出处后才能入库（DESIGN §17 C2 列出东沙、中沙、南沙）。东沙群岛现有代表点（见 BM-8）。
+
+### BM-6 ADM2 源数据的国界内孔与缝隙碎片（不再丢弃缝隙碎片）
+
+geoBoundaries 全量 ADM2 合并后的中国面原有 2 个县界缝内孔：(113.1747,35.3402) 0.749 km² 同时接触 CN-HA 与 CN-SX，沿 ADM2 线 Voronoi 切分（CN-HA 0.655 km²、CN-SX 0.094 km²）；(113.3617,35.2894) 0.742 km² → CN-HA。中国面与 Natural Earth 邻国面之间的缝隙碎片：本地构建数 1272 片；归邻国 386 片 29940.9 km²；接触海岸且接触邻国的 2 片（鸭绿江口、北仑河口）按"海岸线点 vs 邻国边界点"Voronoi 切分：中国 195.3 km²、邻国 224.3 km²；恢复入中国合计 15909.7 km²（908 片，按接触的省份并入；整岛碎片按基线岛面 → NE admin_1 → 最近省份归属，逐岛清单见 sidecar gaps.islands 与 `npm run basemap:gaps`）；丢弃 10 片 758.5 m²（均为单片 < 1000 m² 的切分残片，最大 435.1 m²，见 sidecar gaps.dropped）。恢复碎片与 ADM2 海岸围合出的水域 3 处，负责人 2026-10-23 同意并入陆地，均只接触一省：(122.1623,36.9922) 8.373 km² → CN-SD（荣成市与文登市之间）；(120.2691,30.2599) 50.030 km² → CN-ZJ（杭州钱塘江段）；(120.2789,27.2570) 18.792 km² → CN-FJ（福鼎市）；记录于 sidecar gaps.holesFilled.afterRestore。另外，国家面与 14 个省面、2 个特区面原为无效面（环自相交），jsts buffer(0) 修复后国家面露出 9 个被自接触环隐藏的内环，按同一规则并入接触省份（均只接触一省）：(118.0428,24.5407) 24.848 km² → CN-FJ（厦门岛与集美之间）；(119.0593,25.1570) 1.192 km² → CN-FJ（湄洲湾）；其余 7 个均小于 0.001 km²（CN-LN、CN-SD、CN-FJ、CN-GD、CN-HI 各 1 个，CN-GX 2 个，坐标见 sidecar validity.countryHolesFilled）。门禁 scripts/validate/basemap-docs.ts 校验本段数字与 sidecar 一致。已决（负责人 2026-10-23）。关联 scripts/build/basemap.ts assignGapParts / fillInteriorHoles / finalizeValidity.
+
+### BM-7 藏南东段、加勒万河谷、楚玛尔一带国界走向待人工核对
+
+本 PR 未重绘该段国界；任何 v* 发布前所有者需对照《标准地图》(bzdt.ch.mnr.gov.cn) 核对。下表列出关键点（Wikidata P625，检索日期 2026-10-23）与当前构建底图中的状态：
+
+| 地点                  | Wikidata  | 坐标                 | 当前状态                     |
+| --------------------- | --------- | -------------------- | ---------------------------- |
+| Tezu 德祖             | Q13221    | (96.16667, 27.91667) | 国家面外（NE 邻国 IND 面内） |
+| Roing 罗营            | Q2483845  | (95.84278, 28.14278) | 国家面外（IND）              |
+| Namsai 南赛           | Q2484068  | (95.87135, 27.66894) | 国家面外（IND）              |
+| Changlang 长朗        | Q888774   | (95.71, 27.12)       | 国家面外（IND）              |
+| Khonsa 孔萨           | Q2231406  | (95.57, 27.02)       | 国家面外（IND）              |
+| Galwan River 加勒万河 | Q13507935 | (78.2129, 34.7697)   | 国家面外（IND）              |
+| Galwan River 加勒万河 | Q13507935 | (78.1657, 34.7494)   | 国家面外（IND）              |
+| Galwan River 加勒万河 | Q13507935 | (78.7558, 34.725)    | 国家面内                     |
+| Chumar 楚玛尔         | Q16499643 | (78.59543, 32.66931) | 国家面外（IND）              |
+
+注：该段边界沿用 geoBoundaries ADM2（`lineTypeVerified: false`，见 BM-4）。
+
+### BM-8 东沙群岛只有代表点
+
+NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（省份 CN-GD，geometry: point，verified: false）使用 ne_10m_reefs 要素 #113（未命名礁 LineString，bbox 116.74319,20.602438,116.906384,20.787646）的包络中心 (116.824787, 20.695042) 作为代表点，按位置识别为东沙环礁。非 OSM 数据。需要：所有者核对并提供标准地名文件出处后换为岛面。
+
+### BM-9 马祖、金门（含烈屿、乌丘）的省级归属与岛形（已决）
+
+已决（lead）：金门县（含烈屿/小金门与乌丘）与马祖列岛（连江县）归 CN-FJ 福建省。出处：福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527；福州市：连江县 350122（含马祖乡 350122206）。NE 5.1.1 admin_1 把金门编码为 TW-KIN（马祖 TW-LIE、乌丘均无要素），构建时 assignProvince 把 TW-KIN/TW-LIE 映射为 CN-FJ；缺失岛面取 NE `ne_10m_minor_islands` 中含 Wikidata P625 锚点（或 1000 m 内最近）的岛面并入 CN-FJ（sidecar `minorIslands`，门：`checkMinorIslands`/`checkNearAssertPoints`）。此前本条称“底图将 NE admin_1 TW-LIE（连江/马祖）映射为 CN-TW”有误：NE 5.1.1 admin_1 并无 TW-LIE 要素，马祖、烈屿、乌丘在 NE admin_0/admin_1 与 geoBoundaries CHN ADM2 中都没有陆地面，原构建中它们不在任何国家面或省面内。无遗留动作。
+
+### BM-10 嵊泗本岛的含义
+
+已决：负责人 2026-10-23 确认"嵊泗本岛"指嵊泗县主岛泗礁山（县城菜园镇所在岛；Wikidata Q429807，P625 (122.45055555556, 30.712222222222)；嵊泗县 Q1334553 属浙江省舟山市），断言其在国家面与 CN-ZJ 内。其他代表点断言（scripts/lib/basemap.ts ISLAND_ASSERT_POINTS，Wikidata P625）：澎湖马公 Q701428、兰屿 Q701647、绿岛 Q701689、钓鱼岛 Q719187、赤尾屿 Q5354453 → CN-TW；太平岛（太平岛灯塔 Q101096642，因 Q701264 自身 P625 与 NE 岛面偏离 106 m）、黄岩岛 Q628716、永兴岛 Q393044 → CN-HI；横琴 Q5117990 → CN-GD；大金门 Q49673690、烈屿 Q34783768、南竿 Q49657546、北竿 Q49632653、东引 Q10870259、东莒 Q49636852、西莒 Q34783900 → CN-FJ；乌丘（大坵屿 Q34783571）就近断言 CN-FJ（1000 m 内）；东沙群岛为代表点要素，按点层断言 CN-GD。

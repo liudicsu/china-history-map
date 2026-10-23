@@ -211,6 +211,8 @@ function visitQuotes(
   }
 }
 
+export const MISSING_SOURCE_HINT = 'npm run data:fetch && npm run data:build';
+
 function quoteIssueForLocation(
   quote: string,
   location: QuoteLocation,
@@ -234,13 +236,14 @@ function quoteIssueForLocation(
   if (result.ok) return null;
 
   if (result.reason === 'missing-file') {
+    const hint = `（干净检出后请先运行 ${MISSING_SOURCE_HINT}）`;
     return {
       level: allowMissing ? 'warn' : 'error',
       file,
       path,
       message: allowMissing
-        ? `原文缺失（已按 QUOTES_ALLOW_MISSING=1 降级为警告）：${label}`
-        : `原文缺失：${label}`,
+        ? `原文缺失（已按 QUOTES_ALLOW_MISSING=1 降级为警告）：${label}${hint}`
+        : `原文缺失：${label}${hint}`,
     };
   }
 

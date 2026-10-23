@@ -22,12 +22,28 @@
 
 Vite + React + TypeScript + MapLibre GL JS 6.x。矢量数据用 PMTiles，地形用 raster-dem，计算放在 Web Worker 里。纯静态站点，只部署在 GitHub Pages，不需要 API Key，不使用第三方底图。
 
+### 干净检出后先构建数据
+
+干净检出（`git clone` 或 `git clean -xfd`）后必须先构建数据，再跑检查：
+
+```bash
+npm ci
+npm run data:fetch && npm run data:build
+npm run check
+```
+
+- 原因：`npm run check` 含 `data:validate`，其门禁（引文原文、纪元包、底图图层）读取
+  `data-raw/` 下载的原始数据与 `public/data/`、`data-build/` 的构建产物；两者都在
+  `.gitignore` 中、从不入库。
+- `data:fetch` 需要联网；`data:build` 需要 `bash scripts/setup-tools.sh` 安装的
+  固定版本 tippecanoe / pmtiles。
+
 ## 许可
 
 - **代码**：[MIT](LICENSE)。
 - **数据**：站点是多个数据包的汇编，各包分别按其来源许可发布，不在源数据层合并。详见 [docs/DATA.md §1](docs/DATA.md#1-数据包与许可分层)。
   - `core`：CC BY-NC 4.0（含现代底图：geoBoundaries CHN ADM2〔PDDL〕与 Natural Earth 中国视角〔PD〕加工）
-    - 现代国界、省界与县积木来自 geoBoundaries CHN ADM2（gbOpen，锁定提交 `9469f09`，数据标 PDDL 1.0）。署名：**geoBoundaries (CC BY 4.0, Runfola et al. 2020)**；**原始数据：国家测绘地理信息局 1:400 万基础地理数据**。上游授权链存疑，所有者已决定接受此风险（[DATA §13 L10](docs/DATA.md#13-待办许可函与开放问题)）；上游元数据与 CITATION 存档于 `data-src/basemap/upstream/geoboundaries-chn-adm2/`。
+    - 现代国界、省界与县积木来自 geoBoundaries CHN ADM2（gbOpen，锁定提交 `9469f09`，数据标 PDDL 1.0）。署名：**geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据**。上游授权链存疑，所有者已决定接受此风险（[DATA §13 L10](docs/DATA.md#13-待办许可函与开放问题)）；上游元数据与 CITATION 存档于 `data-src/basemap/upstream/geoboundaries-chn-adm2/`。
     - 海岸线、湖泊、河流、邻国面与南海断续线 9 段来自 Natural Earth 5.1.1（公有领域）。
   - `admin`：CC BY-NC-SA 4.0（派生自 TGAZ / CBDB）
   - `eras`：CC BY-SA 4.0（派生自 DDBC 時間規範資料庫〔CC BY-SA 3.0〕，依其第 4(b) 条以 4.0 发布）

@@ -106,6 +106,39 @@ describe('quotes gate', () => {
       expect(output).not.toContain('原文缺失');
     });
   }
+
+  it('@m1 a missing source text prints the data:fetch && data:build hint', () => {
+    const root = makeRoot();
+    writeFileSync(
+      join(root, 'data-src', 'quotes.yaml'),
+      '- quote: 郑伯克段于鄢\n  locator: 左传·隐公元年\n',
+      'utf8',
+    );
+
+    const runGate = (allowMissing: string | undefined): string => {
+      const env: Record<string, string | undefined> = {
+        ...process.env,
+        VALIDATE_ROOT: root,
+        QUOTES_ROOT: join(root, 'data-raw', 'wikisource'),
+      };
+      if (allowMissing === undefined) delete env.QUOTES_ALLOW_MISSING;
+      else env.QUOTES_ALLOW_MISSING = allowMissing;
+      const result = spawnSync(process.execPath, [tsxCli, quotesScript], {
+        cwd: repo,
+        env,
+        encoding: 'utf8',
+      });
+      return `${result.stdout}${result.stderr}`;
+    };
+
+    const errorOutput = runGate(undefined);
+    expect(errorOutput).toContain('原文缺失');
+    expect(errorOutput).toContain('npm run data:fetch && npm run data:build');
+
+    const warnOutput = runGate('1');
+    expect(warnOutput).toContain('原文缺失');
+    expect(warnOutput).toContain('npm run data:fetch && npm run data:build');
+  });
 });
 
 describe('era-expect.json quote gate', () => {
@@ -158,7 +191,8 @@ describe('era-expect.json quote gate', () => {
         level: 'error',
         file: 'tests/fixtures/era-expect.json',
         path: '$.cases[0].sources[0]',
-        message: '原文缺失：宋史·卷487',
+        message:
+          '原文缺失：宋史·卷487（干净检出后请先运行 npm run data:fetch && npm run data:build）',
       },
     ]);
 
@@ -168,7 +202,8 @@ describe('era-expect.json quote gate', () => {
         level: 'warn',
         file: 'tests/fixtures/era-expect.json',
         path: '$.cases[0].sources[0]',
-        message: '原文缺失（已按 QUOTES_ALLOW_MISSING=1 降级为警告）：宋史·卷487',
+        message:
+          '原文缺失（已按 QUOTES_ALLOW_MISSING=1 降级为警告）：宋史·卷487（干净检出后请先运行 npm run data:fetch && npm run data:build）',
       },
     ]);
   });

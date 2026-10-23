@@ -1,0 +1,531 @@
+/**
+ * Shared basemap helpers (DATA §1.3): island definitions, baseline rings and
+ * the hand-drawn tenth dash-line. Used by the basemap build and gate.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { BaselinesFile } from './baselines';
+import { ROOT_DIR, isRecord, parseDataFileResult } from './io';
+
+/** Derived basemap layer directory, relative to ROOT_DIR. */
+export const BASEMAP_BUILD_DIR = join('data-build', 'basemap');
+
+/** Vector layers published in the core basemap package. */
+export const BASEMAP_LAYERS = [
+  'country',
+  'province',
+  'sar',
+  'neighbor',
+  'border',
+  'dash',
+  'scs_islands',
+  'coast',
+] as const;
+
+/** Name of one published basemap layer. */
+export type BasemapLayer = (typeof BASEMAP_LAYERS)[number];
+
+/** Committed island definition file, relative to ROOT_DIR. */
+export const ISLANDS_FILE = join('data-src', 'basemap', 'islands.yaml');
+
+/** Committed tenth dash-line file, relative to ROOT_DIR. */
+export const DASH10_FILE = join('data-src', 'basemap', 'dash10.geojson');
+
+/** Natural Earth admin-0 codes never published as neighbours. */
+export const NEIGHBOR_EXCLUDED_ADM0 = ['CHN', 'HKG', 'MAC', 'SCR'] as const;
+
+/** Clipping bbox for neighbours and coastline: [west, south, east, north]. */
+export const CLIP_BBOX: [number, number, number, number] = [60, -15, 150, 60];
+
+/** Expected number of province features. */
+export const PROVINCE_COUNT = 34;
+
+/**
+ * Approved tolerance for residual land-border gap slivers, in square metres.
+ * Exported for the basemap build and validator so both use the same epsilon.
+ */
+export const GAP_EPSILON_M2 = 1000;
+
+/** Representative points asserted inside the final country/province (contract C3). */
+export const ISLAND_ASSERT_POINTS = [
+  {
+    name: '澎湖马公',
+    lon: 119.58638888888889,
+    lat: 23.565277777777776,
+    province: 'CN-TW',
+    source: 'Wikidata Q701428 (马公市) P625',
+  },
+  {
+    name: '太平岛',
+    lon: 114.36333055555555,
+    lat: 10.3749,
+    province: 'CN-HI',
+    source:
+      'Wikidata Q101096642 (太平岛灯塔) P625, precision 1e-6°; Q701264 own P625 is 106 m off the NE island polygon, so the lighthouse point is used',
+  },
+  {
+    name: '横琴',
+    lon: 113.5101,
+    lat: 22.12,
+    province: 'CN-GD',
+    source: 'Wikidata Q5117990 (横琴岛) P625',
+  },
+  {
+    name: '嵊泗本岛（泗礁山）',
+    lon: 122.45055555556,
+    lat: 30.712222222222,
+    province: 'CN-ZJ',
+    source: 'Wikidata Q429807 (泗礁山) P625; 嵊泗县 Q1334553 属舟山市',
+  },
+  {
+    name: '兰屿',
+    lon: 121.53333333333,
+    lat: 22.05,
+    province: 'CN-TW',
+    source: 'Wikidata Q701647 (兰屿) P625, revid 2555316212',
+  },
+  {
+    name: '绿岛',
+    lon: 121.49041,
+    lat: 22.66208,
+    province: 'CN-TW',
+    source: 'Wikidata Q701689 (绿岛) P625, revid 2520134959；坐标精度 1e-5°',
+  },
+  {
+    name: '钓鱼岛',
+    lon: 123.474236,
+    lat: 25.745444,
+    province: 'CN-TW',
+    source: 'Wikidata Q719187 (钓鱼岛) P625, revid 2528356996',
+  },
+  {
+    name: '赤尾屿',
+    lon: 124.557942,
+    lat: 25.922158,
+    province: 'CN-TW',
+    source: 'Wikidata Q5354453 (赤尾屿) P625, revid 2456805339',
+  },
+  {
+    name: '黄岩岛',
+    lon: 117.76666666667,
+    lat: 15.183333333333,
+    province: 'CN-HI',
+    source: 'Wikidata Q628716 (黄岩岛) P625, revid 2534021954',
+  },
+  {
+    name: '永兴岛',
+    lon: 112.3375,
+    lat: 16.834166666667,
+    province: 'CN-HI',
+    source: 'Wikidata Q393044 (永兴岛) P625, revid 2550000386',
+  },
+  {
+    name: '大金门',
+    lon: 118.37611111111,
+    lat: 24.445833333333,
+    province: 'CN-FJ',
+    source: 'Wikidata Q49673690 (金门岛) P625, revid 2511527668',
+  },
+  {
+    name: '烈屿',
+    lon: 118.24472222222,
+    lat: 24.433055555556,
+    province: 'CN-FJ',
+    source: 'Wikidata Q34783768 (烈屿) P625, revid 2498173494',
+  },
+  {
+    name: '南竿',
+    lon: 119.93722222222,
+    lat: 26.148888888889,
+    province: 'CN-FJ',
+    source: 'Wikidata Q49657546 (南竿岛) P625, revid 2555315428',
+  },
+  {
+    name: '北竿',
+    lon: 119.98916666667,
+    lat: 26.223611111111,
+    province: 'CN-FJ',
+    source: 'Wikidata Q49632653 (北竿岛) P625, revid 2235150956',
+  },
+  {
+    name: '东引',
+    lon: 120.50666667,
+    lat: 26.37666667,
+    province: 'CN-FJ',
+    source: 'Wikidata Q10870259 (东引岛) P625, revid 2466571885',
+  },
+  {
+    name: '东莒',
+    lon: 119.975,
+    lat: 25.959444444444,
+    province: 'CN-FJ',
+    source: 'Wikidata Q49636852 (东莒岛) P625, revid 2483582767',
+  },
+  {
+    name: '西莒',
+    lon: 119.93568,
+    lat: 25.97695,
+    province: 'CN-FJ',
+    source: 'Wikidata Q34783900 (西莒岛) P625, revid 2483582744',
+  },
+] as const;
+
+/**
+ * Near-assert points (contract C3): the anchor itself lies outside every
+ * province polygon (its island geometry is generalized upstream), so the gate
+ * checks that the nearest province polygon within `maxDistanceM` carries
+ * `province` and that no other province polygon is nearer.
+ */
+export const ISLAND_NEAR_ASSERT_POINTS = [
+  {
+    name: '乌丘（大坵屿）',
+    lon: 119.45333333333,
+    lat: 24.991388888889,
+    province: 'CN-FJ',
+    maxDistanceM: 1000,
+    source: 'Wikidata Q34783571 (大坵屿) P625, revid 2075245836',
+  },
+] as const;
+
+/** One 福建沿海小岛（金门/马祖/乌丘）锚点：Wikidata P625 坐标与归属县。 */
+export interface MinorIslandAnchor {
+  name: string;
+  wikidata: string;
+  revid: number;
+  lon: number;
+  lat: number;
+  county: '连江县' | '金门县';
+  province: 'CN-FJ';
+}
+
+/**
+ * Max boundary distance (metres) at which an NE minor-islands part may stand
+ * in for an anchor that the part does not contain (lead decision 2026-10-23).
+ */
+export const MINOR_ISLAND_ANCHOR_MAX_M = 1000;
+
+/**
+ * 金门（烈屿）/马祖列岛/乌丘 anchors (Wikidata P625, revid in brackets). NE
+ * 5.1.1 admin_0/admin_1 and geoBoundaries CHN ADM2 carry no land polygon for
+ * them, so the build borrows the matching `ne_10m_minor_islands` parts and
+ * assigns them to CN-FJ (连江县/金门县, lead decision 2026-10-23).
+ */
+export const FUJIAN_MINOR_ISLAND_ANCHORS: readonly MinorIslandAnchor[] = [
+  {
+    name: '烈屿（小金门）',
+    wikidata: 'Q34783768',
+    revid: 2498173494,
+    lon: 118.24472222222,
+    lat: 24.433055555556,
+    county: '金门县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '南竿岛',
+    wikidata: 'Q49657546',
+    revid: 2555315428,
+    lon: 119.93722222222,
+    lat: 26.148888888889,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '北竿岛',
+    wikidata: 'Q49632653',
+    revid: 2235150956,
+    lon: 119.98916666667,
+    lat: 26.223611111111,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '东引岛',
+    wikidata: 'Q10870259',
+    revid: 2466571885,
+    lon: 120.50666667,
+    lat: 26.37666667,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '东莒岛',
+    wikidata: 'Q49636852',
+    revid: 2483582767,
+    lon: 119.975,
+    lat: 25.959444444444,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '西莒岛',
+    wikidata: 'Q34783900',
+    revid: 2483582744,
+    lon: 119.93568,
+    lat: 25.97695,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '乌丘 大坵屿',
+    wikidata: 'Q34783571',
+    revid: 2075245836,
+    lon: 119.45333333333,
+    lat: 24.991388888889,
+    county: '金门县',
+    province: 'CN-FJ',
+  },
+];
+
+/** One committed island entry; coordinates come only from baselines.yaml, except point entries. */
+export interface IslandEntry {
+  id: string;
+  name: string;
+  province: string;
+  verified: boolean;
+  geometry: 'baseline-polygon' | 'none' | 'point';
+  baselines?: { declaration: string; group: string };
+  feature?: string;
+  verifyNote?: string;
+  point?: [number, number];
+  pointSource?: string;
+}
+
+/** One dash-line feature; the tenth segment is hand-drawn and may be unreviewed. */
+export interface Dash10Feature {
+  type: 'Feature';
+  geometry: null;
+  properties: {
+    id: 'dash:10';
+    method: 'hand-drawn';
+    reviewed: boolean;
+    note?: string;
+  };
+}
+
+function islandsError(index: number | undefined, message: string): Error {
+  const at = index === undefined ? ISLANDS_FILE : `${ISLANDS_FILE}: islands[${index}]`;
+  return new Error(`${at} ${message}`);
+}
+
+function nonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0;
+}
+
+/** Parse and structurally validate islands.yaml; throws on the first bad entry. */
+export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
+  const result = parseDataFileResult(join(root, ISLANDS_FILE), root);
+  if (result.issue) throw new Error(`${ISLANDS_FILE}: ${result.issue.message}`);
+
+  const data = result.data;
+  if (!isRecord(data) || !Array.isArray(data.islands)) {
+    throw new Error(`${ISLANDS_FILE}: 顶层必须是 { islands: [...] }`);
+  }
+
+  const seen = new Set<string>();
+  return data.islands.map((raw, index) => {
+    if (!isRecord(raw)) throw islandsError(index, '必须是对象');
+
+    for (const key of ['lat', 'lon', 'coordinates']) {
+      if (Object.prototype.hasOwnProperty.call(raw, key)) {
+        throw islandsError(index, `禁止包含 ${key}；坐标只能来自 baselines.yaml`);
+      }
+    }
+
+    const id = raw.id;
+    const name = raw.name;
+    if (!nonEmptyString(id)) throw islandsError(index, '缺少字符串 id');
+    if (!nonEmptyString(name)) throw islandsError(index, '缺少字符串 name');
+    if (seen.has(id)) throw islandsError(index, `id 重复：${id}`);
+    seen.add(id);
+
+    const province = raw.province;
+    if (!nonEmptyString(province) || !/^CN-[A-Z]{2}$/.test(province)) {
+      throw islandsError(index, 'province 必须为 CN-xx 形式');
+    }
+
+    const geometry = raw.geometry;
+    if (geometry !== 'baseline-polygon' && geometry !== 'none' && geometry !== 'point') {
+      throw islandsError(index, "geometry 必须为 'baseline-polygon'、'none' 或 'point'");
+    }
+
+    const verified = raw.verified;
+    if (typeof verified !== 'boolean') throw islandsError(index, 'verified 必须为布尔值');
+
+    if (geometry === 'baseline-polygon') {
+      const baselines = raw.baselines;
+      if (
+        !isRecord(baselines) ||
+        !nonEmptyString(baselines.declaration) ||
+        !nonEmptyString(baselines.group)
+      ) {
+        throw islandsError(index, 'baseline-polygon 条目须有 baselines.declaration/group 字符串');
+      }
+      if (verified !== true) {
+        throw islandsError(index, 'baseline-polygon 条目须 verified: true');
+      }
+      return {
+        id,
+        name,
+        province,
+        verified,
+        geometry,
+        baselines: { declaration: baselines.declaration, group: baselines.group },
+      };
+    }
+
+    if (verified !== false) throw islandsError(index, `${geometry} 条目须 verified: false`);
+    if (!nonEmptyString(raw.verifyNote)) {
+      throw islandsError(index, `${geometry} 条目须有非空 verifyNote`);
+    }
+
+    if (geometry === 'point') {
+      const point = raw.point;
+      if (
+        !Array.isArray(point) ||
+        point.length !== 2 ||
+        !point.every((value) => typeof value === 'number' && Number.isFinite(value))
+      ) {
+        throw islandsError(index, 'point 条目须有有限 [lon, lat] 坐标');
+      }
+      if (!nonEmptyString(raw.pointSource)) {
+        throw islandsError(index, 'point 条目须有非空 pointSource');
+      }
+      return {
+        id,
+        name,
+        province,
+        verified,
+        geometry,
+        verifyNote: raw.verifyNote,
+        point: [point[0] as number, point[1] as number],
+        pointSource: raw.pointSource,
+      };
+    }
+
+    if (!nonEmptyString(raw.feature)) {
+      throw islandsError(index, 'none 条目须有字符串 feature');
+    }
+    return {
+      id,
+      name,
+      province,
+      verified,
+      geometry,
+      feature: raw.feature,
+      verifyNote: raw.verifyNote,
+    };
+  });
+}
+
+/** Closed [lon, lat] ring of an island's baseline group, in seq order. */
+export function islandRing(entry: IslandEntry, baselines: BaselinesFile): [number, number][] {
+  const declarationId = entry.baselines?.declaration;
+  const groupId = entry.baselines?.group;
+  const declaration = baselines.declarations.find((item) => item.id === declarationId);
+  const group = declaration?.groups.find((item) => item.id === groupId);
+  if (!declaration || !group) {
+    throw new Error(
+      `${entry.id}: 找不到基线组 ${declarationId ?? '(缺少)'}/${groupId ?? '(缺少)'}`,
+    );
+  }
+  if (group.closed !== true) {
+    throw new Error(`${entry.id}: 基线组 ${declaration.id}/${group.id} 不是闭合组`);
+  }
+  if (group.points.length < 3) {
+    throw new Error(`${entry.id}: 基线组 ${declaration.id}/${group.id} 少于 3 个基点`);
+  }
+
+  const points = [...group.points]
+    .sort((a, b) => a.seq - b.seq)
+    .map((point) => [point.lon, point.lat] as [number, number]);
+
+  return [...points, points[0]];
+}
+
+/** Parse dash10.geojson and require the single unreviewed hand-drawn feature. */
+export function loadDash10(root: string = ROOT_DIR): Dash10Feature {
+  let data: unknown;
+  try {
+    data = JSON.parse(readFileSync(join(root, DASH10_FILE), 'utf8')) as unknown;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`${DASH10_FILE}: 无法读取或解析：${message}`, { cause: error });
+  }
+
+  if (!isRecord(data) || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+    throw new Error(`${DASH10_FILE}: 必须是 FeatureCollection`);
+  }
+  if (data.features.length !== 1) {
+    throw new Error(`${DASH10_FILE}: 必须恰好包含一个 Feature`);
+  }
+
+  const feature = data.features[0];
+  if (!isRecord(feature) || !isRecord(feature.properties)) {
+    throw new Error(`${DASH10_FILE}: Feature 缺少 properties`);
+  }
+  const properties = feature.properties;
+  if (properties.id !== 'dash:10') {
+    throw new Error(`${DASH10_FILE}: properties.id 必须为 dash:10`);
+  }
+  if (properties.method !== 'hand-drawn') {
+    throw new Error(`${DASH10_FILE}: properties.method 必须为 hand-drawn`);
+  }
+  if (typeof properties.reviewed !== 'boolean') {
+    throw new Error(`${DASH10_FILE}: properties.reviewed 必须为布尔值`);
+  }
+
+  return feature as unknown as Dash10Feature;
+}
+
+/** How far the dash10 gate enforcement goes: release fails, preview warns, dev does nothing. */
+export type BuildKind = 'release' | 'preview' | 'dev';
+
+/**
+ * dash10 (DATA §1.3) gate for each build kind: null when the build may include
+ * the unreviewed tenth dash-line, otherwise how loud to be about it.
+ */
+export function dash10Gate(
+  dash10: Dash10Feature,
+  buildKind: BuildKind,
+): { level: 'error' | 'warn'; message: string } | null {
+  if (dash10.properties.reviewed === true) return null;
+  if (buildKind === 'dev') return null;
+  if (buildKind === 'release') {
+    return {
+      level: 'error',
+      message: 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）',
+    };
+  }
+  return {
+    level: 'warn',
+    message:
+      'dash10.reviewed=false：preview 构建仅警告（第 10 段断续线未签核，v* release 构建会失败，DATA §1.3）',
+  };
+}
+
+/** Fail release builds and warn on preview builds when dash10 is unreviewed. */
+export function assertDash10Releasable(dash10: Dash10Feature, buildKind: BuildKind): void {
+  const gate = dash10Gate(dash10, buildKind);
+  if (!gate) return;
+  if (gate.level === 'error') throw new Error(gate.message);
+  console.warn(`WARN ${gate.message}`);
+}
+
+/** Read the build kind from BUILD_KIND; release/preview, anything else is dev. */
+export function buildKindFromEnv(env: NodeJS.ProcessEnv = process.env): BuildKind {
+  if (env.BUILD_KIND === 'release') return 'release';
+  if (env.BUILD_KIND === 'preview') return 'preview';
+  return 'dev';
+}
+
+/** PD scope note for prc-baselines (exact text from lead decision). */
+export const PRC_BASELINES_NOTE =
+  '中华人民共和国政府领海基线声明（政府声明）：本项目只取声明原文中的基点名称、序号与经纬度（事实与名录），不使用、不复制任何地图图像。';
+
+/** PD scope note for fujian-mzt-xzqh-2025 (exact text from lead decision). */
+export const FUJIAN_XZQH_NOTE =
+  '福建省民政厅公布的行政区划名录文本：本项目只取名录原文中的行政区划名称与代码（金门县 350527 属泉州市，事实与名录），不使用、不复制任何地图图像。';
+
+/** Exact geoBoundaries attribution line (single line, verbatim from lead decision). */
+export const GEOBOUNDARIES_ATTRIBUTION =
+  'geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据';
