@@ -8,7 +8,7 @@ overrides:
         locator: 勵耘書屋本（Commons SSID-12410173）第1頁
         sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a'
         page: '1'
-    regime: { id: 'regime:local-chu', name: 楚 }
+    regime: { id: 'regime:chu-ma', name: 楚 }
     rulerName: 馬殷
     follows: { ddbcEraIds: [100, 101] }
     from: '0900-01-15'

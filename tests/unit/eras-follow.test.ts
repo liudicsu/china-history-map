@@ -1,11 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { dateToJdn } from '../../src/lib/era/calendar';
 import { ganzhi } from '../../src/lib/era/year';
 import { ROOT_DIR } from '../../scripts/lib/io';
 import {
   applyEraOverrides,
   loadBibliographyIds,
+  validateEraOverridesData,
   validateEraOverridesFile,
   OVERRIDES_PATH,
 } from '../../scripts/build/eras-overrides';
@@ -54,6 +57,7 @@ function ddbcRows(): EraMonthRow[] {
 }
 
 const bibliographyIds = loadBibliographyIds(ROOT_DIR);
+const GOOD_FOLLOW_FIXTURE = join(ROOT_DIR, 'tests/fixtures/good/eras-overrides/follow-eras.yaml');
 
 function validateFixture(folder: 'good' | 'bad', name: string) {
   return validateEraOverridesFile(
@@ -75,7 +79,7 @@ describe('@m1 follow-eras', () => {
     expect(validation.issues).toEqual([]);
     expect(validation.overrides[0]).toMatchObject({
       op: 'follow-eras',
-      regime: { id: 'regime:local-chu', name: '楚' },
+      regime: { id: 'regime:chu-ma', name: '楚' },
       follows: { ddbcEraIds: [100, 101] },
     });
   });
@@ -94,7 +98,7 @@ describe('@m1 follow-eras', () => {
     const first = tables.eras.find((era) => era.id === 'era:local-follow-eras-good-100')!;
     const second = tables.eras.find((era) => era.id === 'era:local-follow-eras-good-101')!;
     expect(first).toMatchObject({
-      regimeId: 'regime:local-chu',
+      regimeId: 'regime:chu-ma',
       rulerId: 'ruler:local-follow-eras-good',
       kind: 'nianhao',
       name: '甲元',
@@ -147,14 +151,14 @@ describe('@m1 follow-eras', () => {
       displayOrder: 9999,
     });
 
-    expect(tables.regimes.find((regime) => regime.id === 'regime:local-chu')).toMatchObject({
+    expect(tables.regimes.find((regime) => regime.id === 'regime:chu-ma')).toMatchObject({
       name: '楚',
       nameTrad: '楚',
     });
     expect(
       tables.rulers.find((ruler) => ruler.id === 'ruler:local-follow-eras-good'),
     ).toMatchObject({
-      regimeId: 'regime:local-chu',
+      regimeId: 'regime:chu-ma',
       name: '马殷',
       nameTrad: '馬殷',
     });
@@ -210,9 +214,9 @@ describe('@m1 follow-eras', () => {
     );
   });
 
-  it('@m1 requires a local regime id, rulerName and sources', () => {
+  it('@m1 requires a well-formed non-DDBC regime id, rulerName and sources', () => {
     expect(fixtureMessages('bad', 'follow-eras-bad-regime-id.yaml')).toMatch(
-      /follow-eras 的 regime\.id 必须以 regime:local- 开头/,
+      /follow-eras 的 regime\.id 不能是 DDBC 政权 id/,
     );
     expect(fixtureMessages('bad', 'follow-eras-missing-ruler.yaml')).toMatch(
       /follow-eras 缺少 rulerName/,
@@ -220,9 +224,26 @@ describe('@m1 follow-eras', () => {
     expect(fixtureMessages('bad', 'follow-eras-missing-sources.yaml')).toMatch(/缺少 sources/);
   });
 
+  it('@m1 rejects a follow-eras regime id that is not well-formed', () => {
+    const data = parse(readFileSync(GOOD_FOLLOW_FIXTURE, 'utf8')) as Record<string, unknown>;
+    const overrides = data.overrides as Record<string, unknown>[];
+    (overrides[0]!.regime as Record<string, unknown>).id = 'regime:Bad_Id';
+    const result = validateEraOverridesData(data, bibliographyIds);
+    const text = result.issues.map((issue) => issue.message).join('\n');
+    expect(result.issues).toHaveLength(1);
+    expect(text).toMatch(/follow-eras 的 regime\.id 必须形如 regime:/);
+  });
+
+  it('@m1 accepts a PR #16 regime id instead of a regime:local- id (prefix requirement relaxed)', () => {
+    const data = parse(readFileSync(GOOD_FOLLOW_FIXTURE, 'utf8')) as Record<string, unknown>;
+    const overrides = data.overrides as Record<string, unknown>[];
+    expect((overrides[0]!.regime as Record<string, unknown>).id).toBe('regime:chu-ma');
+    expect(validateEraOverridesData(data, bibliographyIds).issues).toEqual([]);
+  });
+
   it('@m1 rejects overlapping windows for the same regime', () => {
     expect(fixtureMessages('bad', 'follow-eras-overlap.yaml')).toMatch(
-      /follow-eras 同一政权 regime:local-chu 的窗口重叠/,
+      /follow-eras 同一政权 regime:chu-ma 的窗口重叠/,
     );
   });
 
