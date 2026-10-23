@@ -147,6 +147,7 @@ const ISLAND_IDS = [
   'yongxing-dao',
   'zengmu-ansha',
   'dongsha-qundao',
+  'nansha-qundao',
 ] as const;
 
 type MapFeature = GeoJsonFeature<Geometry | null>;
@@ -188,6 +189,12 @@ export const LAND_POINTS: readonly LandPoint[] = [
   },
   { name: '达旺', lonLat: [91.86, 27.59], source: 'docs/DATA.md §1.3' },
   { name: '阿克赛钦', lonLat: [79.5, 35.3], source: 'docs/DATA.md §1.3' },
+  {
+    name: '普陀山',
+    lonLat: [122.385, 30.009722222222],
+    source: 'Wikidata Q716232 (普陀山) P625, revid 2555316230',
+    province: 'CN-ZJ',
+  },
 ];
 
 /** 互斥省对：金门属福建、台北属台湾省，两点不得落在对岸省面内（DATA §1.3）。 */
@@ -228,6 +235,21 @@ function polygonFeatures(fc: MapCollection): PolygonFeature[] {
     const type = feature.geometry?.type;
     return type === 'Polygon' || type === 'MultiPolygon';
   });
+}
+
+/** Point 要素的有限 [lon, lat] 坐标；非 Point 或坐标畸形时返回 undefined。 */
+function pointLonLat(feature: MapFeature): [number, number] | undefined {
+  const geometry = feature.geometry;
+  if (geometry?.type !== 'Point') return undefined;
+  const coords = geometry.coordinates as unknown;
+  if (
+    !Array.isArray(coords) ||
+    coords.length !== 2 ||
+    !coords.every((value) => typeof value === 'number' && Number.isFinite(value))
+  ) {
+    return undefined;
+  }
+  return [coords[0] as number, coords[1] as number];
 }
 
 /** 1e-7° 容差下的顶点相等（坐标舍入噪声以内）。 */
@@ -796,7 +818,7 @@ function checkProvinceCoverage(
  * 代表点门（CONTRACT C3，wikidata P625）：每个代表点都必须落在国家多边形内，
  * 且落在其归属省面内。
  */
-function checkIslandPoints(
+function checkIslandAssertPoints(
   layers: Record<BasemapLayer, MapCollection>,
   country: PolygonFeature | undefined,
   fail: Fail,
@@ -828,6 +850,101 @@ function checkIslandPoints(
         `代表点 ${assertPoint.name} 不在 ${assertPoint.province} 内（实际 ${actual}）`,
       );
     }
+  }
+}
+
+/**
+ * 岛屿可渲染门（D2）：
+ * 1. 对每个 geometry !== 'none' 的 islands.yaml 条目，island_point 层须有且仅有
+ *    一个同 id 的 Point 要素且坐标与 entry.point 每维相差 ≤ 1e-6°；否则其代表点
+ *    须落在 land 内（由陆地渲染）；两者皆无则岛屿不可渲染。
+ * 2. island_point 层自身：每个要素须为 Point；id 须属于 islands.yaml 中带 point
+ *    的条目且不得重复；Point 坐标须与 yaml 一致（1e-6°），每个不一致要素各报一条。
+ */
+function checkIslandPoints(input: BasemapInput, fail: Fail): void {
+  const file = layerFile('island_point');
+  const features = input.layers.island_point.features;
+  const entriesWithPoint = new Map<string, IslandEntry>();
+  for (const entry of input.islands) {
+    if (entry.point) entriesWithPoint.set(entry.id, entry);
+  }
+
+  const seen = new Set<string>();
+  features.forEach((feature, index) => {
+    const at = `$.features[${index}]`;
+    if (feature.geometry?.type !== 'Point') {
+      fail(
+        file,
+        at,
+        `island_point 要素须为 Point，实际 ${JSON.stringify(feature.geometry?.type ?? null)}`,
+      );
+    }
+    const id = propsOf(feature).id;
+    if (typeof id !== 'string') {
+      fail(file, `${at}.id`, `island_point 要素 id 须为字符串，实际 ${JSON.stringify(id ?? null)}`);
+      return;
+    }
+    if (seen.has(id)) {
+      fail(file, `${at}.id`, `island_point 要素 id 重复：${id}`);
+    }
+    seen.add(id);
+    const entry = entriesWithPoint.get(id);
+    if (!entry) {
+      fail(file, `${at}.id`, `island_point 要素 id ${id} 不是 islands.yaml 中带 point 的条目`);
+      return;
+    }
+    if (feature.geometry?.type !== 'Point') return;
+    const coords = pointLonLat(feature);
+    if (!coords) {
+      fail(
+        file,
+        `${at}.geometry.coordinates`,
+        `island_point 要素 ${id} 的坐标须为有限 [lon, lat]，实际 ${JSON.stringify(feature.geometry.coordinates ?? null)}`,
+      );
+      return;
+    }
+    const expected = entry.point;
+    if (
+      expected &&
+      (Math.abs(coords[0] - expected[0]) > POINT_COORD_TOLERANCE_DEG ||
+        Math.abs(coords[1] - expected[1]) > POINT_COORD_TOLERANCE_DEG)
+    ) {
+      fail(
+        file,
+        `${at}.geometry.coordinates`,
+        `island_point 要素 ${id} 坐标 [${coords.join(', ')}] 须与 islands.yaml point [${expected.join(', ')}] 一致（容差 ${POINT_COORD_TOLERANCE_DEG}°）`,
+      );
+    }
+  });
+
+  const landFeatures = polygonFeatures(input.layers.land);
+  for (const entry of input.islands) {
+    if (entry.geometry === 'none') continue;
+    const expected = entry.point;
+    if (!expected) {
+      fail(file, '$', `岛屿 ${entry.id}（${entry.name}）缺少代表点，无法判断是否可渲染`);
+      continue;
+    }
+    const matches = features.filter(
+      (feature) => propsOf(feature).id === entry.id && feature.geometry?.type === 'Point',
+    );
+    if (matches.length === 1) {
+      const coords = pointLonLat(matches[0]);
+      if (
+        coords &&
+        Math.abs(coords[0] - expected[0]) <= POINT_COORD_TOLERANCE_DEG &&
+        Math.abs(coords[1] - expected[1]) <= POINT_COORD_TOLERANCE_DEG
+      ) {
+        continue;
+      }
+    }
+    const coveredByLand = landFeatures.some((land) => booleanPointInPolygon(expected, land));
+    if (coveredByLand) continue;
+    fail(
+      file,
+      '$',
+      `岛屿 ${entry.id}（${entry.name}）既无 island_point 要素也无 land 覆盖其代表点：岛屿须可渲染`,
+    );
   }
 }
 
@@ -1823,7 +1940,9 @@ function checkCoastLayer(layers: Record<BasemapLayer, MapCollection>, fail: Fail
  *    ≈ 0.23 km²，岛内陆地占比本就接近 100%；交叠面积恒 ≤ 基线面面积，此
  *    档无检查意义）；
  * 3. LAND_POINTS 每个点必须落在 land 内；
- * 4. area(land) < area(country)（country/province 含基线岛面，land 不含）。
+ * 4. area(land) < area(country)（country/province 含基线岛面，land 不含）；
+ * 5. islands.yaml 中每个 pointKind === 'ne-land' 的代表点必须落在 land 内
+ *    （NE 岛屿陆地已并入 land，代表点不得只在基线岛面内）。
  * 问题超过 20 处时只列前 20 处并给一条汇总（与其他门一致）。
  */
 function checkLandLayer(input: BasemapInput, fail: Fail): void {
@@ -1871,6 +1990,16 @@ function checkLandLayer(input: BasemapInput, fail: Fail): void {
     if (!inside) {
       problems.push(
         `land 缺少陆地点 ${landPoint.name}（[${landPoint.lonLat.join(', ')}]；来源：${landPoint.source}）`,
+      );
+    }
+  }
+  for (const entry of input.islands) {
+    if (entry.pointKind !== 'ne-land' || !entry.point) continue;
+    const lonLat = entry.point;
+    const inside = landFeatures.some((land) => booleanPointInPolygon(lonLat, land));
+    if (!inside) {
+      problems.push(
+        `land 缺少岛屿代表点 ${entry.id}（[${lonLat.join(', ')}]；来源：${entry.pointSource ?? '(无)'}）`,
       );
     }
   }
@@ -1924,7 +2053,8 @@ export function checkBasemap(
   checkIslandExistenceOnly(input, fail);
   checkIslandFeatureProvinces(input, fail);
   checkIslandProvinces(input, fail);
-  checkIslandPoints(input.layers, country, fail);
+  checkIslandAssertPoints(input.layers, country, fail);
+  checkIslandPoints(input, fail);
   checkNearAssertPoints(input.layers, fail);
 
   if (country) {

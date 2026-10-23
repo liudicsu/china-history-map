@@ -204,16 +204,27 @@ function neighborFeature(ring: [number, number][]): Feature {
   return polygonFeature({ adm0_a3: 'MNG', name_zh: '蒙古' }, ring);
 }
 
-function landFeature(): Feature {
-  // land = 夹具 country 减去四块基线岛面（洞），含全部 LAND_POINTS 且不含基线海域。
-  const holes = ISLAND_GROUPS.map((island) =>
-    ringOf(circlePoints(island.center, 0.3, island.count)),
-  );
-  return {
+function landFeatures(): Feature[] {
+  // land = 夹具 country 减去四块基线岛面（洞）与东沙礁代表点（ne-reef 不要求陆地），
+  // 另外为每个 ne-land 代表点加一小块 NE 岛屿陆地，保证 pointKind 门可通过。
+  const holes = [
+    ...ISLAND_GROUPS.map((island) => ringOf(circlePoints(island.center, 0.3, island.count))),
+    ringOf(circlePoints([116.824787, 20.695042], 0.05, 12)),
+  ];
+  const main: Feature = {
     type: 'Feature',
     properties: { id: 'land:china', name_zh: '中国陆地' },
     geometry: { type: 'Polygon', coordinates: [ringOf(countryRing()), ...holes] } as Polygon,
   };
+  const islandPatches = islandsFixture()
+    .filter((entry) => entry.pointKind === 'ne-land' && entry.point)
+    .map((entry) =>
+      polygonFeature(
+        { id: `land:island:${entry.id}`, name_zh: entry.name },
+        circlePoints(entry.point as [number, number], 0.01, 8),
+      ),
+    );
+  return [main, ...islandPatches];
 }
 
 function dashFeatures(): Feature[] {
@@ -255,6 +266,9 @@ function islandsFixture(): IslandEntry[] {
       geometry: 'baseline-polygon',
       verified: true,
       baselines: { declaration: 'prc-2012-diaoyu-baselines', group: 'diaoyu' },
+      point: [123.528412, 25.765712],
+      pointKind: 'ne-land',
+      pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 1440 号要素：测试用',
     },
     {
       id: 'chiwei-yu',
@@ -263,6 +277,9 @@ function islandsFixture(): IslandEntry[] {
       geometry: 'baseline-polygon',
       verified: true,
       baselines: { declaration: 'prc-2012-diaoyu-baselines', group: 'chiwei' },
+      point: [124.567068, 25.89643],
+      pointKind: 'ne-land',
+      pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 1446 号要素：测试用',
     },
     {
       id: 'huangyan-dao',
@@ -271,6 +288,9 @@ function islandsFixture(): IslandEntry[] {
       geometry: 'baseline-polygon',
       verified: true,
       baselines: { declaration: 'prc-2024-huangyan-baselines', group: 'huangyan' },
+      point: [117.753774, 15.152226],
+      pointKind: 'ne-land',
+      pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 886 号要素：测试用',
     },
     {
       id: 'xisha-qundao',
@@ -279,6 +299,9 @@ function islandsFixture(): IslandEntry[] {
       geometry: 'baseline-polygon',
       verified: true,
       baselines: { declaration: 'prc-1996-baselines', group: 'xisha' },
+      point: [112.331594, 16.831326],
+      pointKind: 'ne-land',
+      pointSource: 'Natural Earth 5.1.1 ne_10m_admin_0_countries_chn CHN 第 62 个部件：测试用',
     },
     {
       id: 'yongxing-dao',
@@ -304,11 +327,38 @@ function islandsFixture(): IslandEntry[] {
       province: 'CN-GD',
       geometry: 'point',
       point: [116.824787, 20.695042],
+      pointKind: 'ne-reef',
       pointSource: 'Natural Earth 5.1.1 ne_10m_reefs 外包框中心：测试用',
       verified: false,
       verifyNote: '代表点：测试用',
     },
+    {
+      id: 'nansha-qundao',
+      name: '南沙群岛',
+      province: 'CN-HI',
+      geometry: 'point',
+      point: [114.363007, 10.373216],
+      pointKind: 'ne-land',
+      pointSource: 'Natural Earth 5.1.1 ne_10m_admin_0_countries_chn CHN 第 54 个部件：测试用',
+      verified: false,
+      verifyNote: '代表点：测试用',
+    },
   ];
+}
+
+function islandPointFeatures(): Feature[] {
+  return islandsFixture()
+    .filter((entry) => entry.point)
+    .map((entry) => ({
+      type: 'Feature' as const,
+      properties: {
+        id: entry.id,
+        name_zh: entry.name,
+        province: entry.province,
+        kind: entry.pointKind,
+      },
+      geometry: { type: 'Point' as const, coordinates: entry.point as [number, number] },
+    }));
 }
 
 const ISLAND_GROUPS: {
@@ -409,6 +459,7 @@ function scsIslandFeatures(): Feature[] {
     'yongxing-dao': 'CN-HI',
     'zengmu-ansha': 'CN-HI',
     'dongsha-qundao': 'CN-GD',
+    'nansha-qundao': 'CN-HI',
   };
   const polygons = ISLAND_GROUPS.map((island) => {
     const points = groupPoints(island);
@@ -436,18 +487,24 @@ function scsIslandFeatures(): Feature[] {
       verifyNote: '未核实：测试用',
     },
   }));
-  const dongsha: Feature = {
-    type: 'Feature',
-    geometry: { type: 'Point', coordinates: [116.824787, 20.695042] },
-    properties: {
-      id: 'dongsha-qundao',
-      name_zh: 'dongsha-qundao',
-      province: provinceById['dongsha-qundao'],
-      verified: false,
-      verifyNote: '代表点：测试用',
-    },
-  };
-  return [...polygons, ...existenceOnly, dongsha] as Feature[];
+  const pointEntries = ['dongsha-qundao', 'nansha-qundao'].map((id) => {
+    const entry = islandsFixture().find((item) => item.id === id)!;
+    return {
+      type: 'Feature' as const,
+      geometry: {
+        type: 'Point' as const,
+        coordinates: entry.point as [number, number],
+      },
+      properties: {
+        id,
+        name_zh: id,
+        province: provinceById[id],
+        verified: false,
+        verifyNote: '代表点：测试用',
+      },
+    };
+  });
+  return [...polygons, ...existenceOnly, ...pointEntries] as Feature[];
 }
 
 function sidecarFixture(): Record<string, unknown> {
@@ -514,7 +571,7 @@ function scsFeature(input: BasemapInput, id: string): Feature {
 function makeValidInput(): BasemapInput {
   const layers: Record<BasemapLayer, FeatureCollection> = {
     country: collection([countryFeature()]),
-    land: collection([landFeature()]),
+    land: collection(landFeatures()),
     province: collection(provinceFeatures()),
     sar: collection([
       polygonFeature({ code: 'CN-HK', name_zh: '香港' }, [
@@ -547,7 +604,7 @@ function makeValidInput(): BasemapInput {
     ]),
     dash: collection(dashFeatures()),
     scs_islands: collection(scsIslandFeatures()),
-    island_point: collection([]),
+    island_point: collection(islandPointFeatures()),
     coast: collection([
       lineFeature({}, [
         [70, 3],
@@ -1093,6 +1150,81 @@ describe('basemap gate fixtures', () => {
   it('@m1 rejects an empty land layer', () => {
     expectMutationError('land 无要素', (input) => {
       input.layers.land.features = [];
+    });
+  });
+
+  it('@m1 reports an island with neither island_point nor land coverage', () => {
+    expectMutationError('既无 island_point 要素也无 land 覆盖其代表点', (input) => {
+      input.layers.island_point.features = input.layers.island_point.features.filter(
+        (feature) => feature.properties?.id !== 'dongsha-qundao',
+      );
+    });
+  });
+
+  it('@m1 accepts an island rendered by land when its island_point is absent', () => {
+    const input = structuredClone(makeValidInput());
+    input.layers.island_point.features = input.layers.island_point.features.filter(
+      (feature) => feature.properties?.id !== 'diaoyu-dao',
+    );
+    expect(checkBasemap(input)).toEqual([]);
+  });
+
+  it('@m1 rejects an island_point coordinate that drifts from islands.yaml', () => {
+    expectMutationError('须与 islands.yaml point', (input) => {
+      const feature = input.layers.island_point.features.find(
+        (candidate) => candidate.properties?.id === 'diaoyu-dao',
+      );
+      feature!.geometry = { type: 'Point', coordinates: [123.6, 25.8] };
+    });
+  });
+
+  it('@m1 rejects an island_point id absent from islands.yaml', () => {
+    expectMutationError('不是 islands.yaml 中带 point 的条目', (input) => {
+      input.layers.island_point.features.push({
+        type: 'Feature',
+        properties: { id: 'not-in-yaml' },
+        geometry: { type: 'Point', coordinates: [110, 20] },
+      });
+    });
+  });
+
+  it('@m1 rejects a duplicated island_point id', () => {
+    expectMutationError('id 重复：diaoyu-dao', (input) => {
+      const feature = input.layers.island_point.features.find(
+        (candidate) => candidate.properties?.id === 'diaoyu-dao',
+      );
+      input.layers.island_point.features.push(structuredClone(feature!));
+    });
+  });
+
+  it('@m1 rejects a non-Point island_point feature', () => {
+    expectMutationError('island_point 要素须为 Point', (input) => {
+      const feature = input.layers.island_point.features.find(
+        (candidate) => candidate.properties?.id === 'diaoyu-dao',
+      );
+      feature!.geometry = {
+        type: 'LineString',
+        coordinates: [
+          [123.4, 25.7],
+          [123.6, 25.8],
+        ],
+      };
+    });
+  });
+
+  it('@m1 rejects land missing a ne-land island representative point', () => {
+    expectMutationError('land 缺少岛屿代表点 xisha-qundao', (input) => {
+      input.layers.land.features = input.layers.land.features.filter(
+        (feature) => feature.properties?.id !== 'land:island:xisha-qundao',
+      );
+    });
+  });
+
+  it('@m1 rejects land missing 普陀山', () => {
+    expectMutationError('land 缺少陆地点 普陀山', (input) => {
+      (input.layers.land.features[0].geometry as Polygon).coordinates.push(
+        ringOf(circlePoints([122.385, 30.009722222222], 0.1, 12)),
+      );
     });
   });
 

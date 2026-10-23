@@ -3105,6 +3105,8 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
             },
           },
           islandPoints: {
+            method:
+              'islands.yaml 中每个带 point 的条目生成一个 Point（坐标即 point，来源见 pointSource）',
             count: islandPoints.length,
             ids: islandPoints.map((feature) => String(featureProp(feature, 'id') ?? '')),
           },

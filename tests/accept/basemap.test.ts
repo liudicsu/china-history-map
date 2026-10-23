@@ -299,4 +299,96 @@ describe('@m1 built basemap', () => {
       expect(inside, `${point.name} [${point.lonLat.join(', ')}] 应在 land 内`).toBe(true);
     }
   });
+
+  it('@m1 island_point ids equal the islands.yaml entries carrying a point', async () => {
+    const input = await loadBuilt();
+    const expected = input.islands
+      .filter((entry) => entry.point)
+      .map((entry) => entry.id)
+      .sort();
+    const actual = input.layers.island_point.features
+      .map((feature) => prop(feature, 'id'))
+      .filter((id): id is string => typeof id === 'string')
+      .sort();
+    expect(actual).toEqual(expected);
+    for (const id of [
+      'diaoyu-dao',
+      'chiwei-yu',
+      'huangyan-dao',
+      'xisha-qundao',
+      'dongsha-qundao',
+      'nansha-qundao',
+    ]) {
+      expect(actual, `island_point 应包含 ${id}`).toContain(id);
+    }
+  });
+
+  it('@m1 places every ne-land representative point on land inside its province', async () => {
+    const input = await loadBuilt();
+    const landFeatures = input.layers.land.features.filter(
+      (feature) =>
+        feature.geometry?.type === 'Polygon' || feature.geometry?.type === 'MultiPolygon',
+    ) as GeoJsonFeature<Polygon>[];
+    for (const entry of input.islands) {
+      if (entry.pointKind !== 'ne-land' || !entry.point) continue;
+      const lonLat = entry.point;
+      expect(
+        landFeatures.some((land) => booleanPointInPolygon(lonLat, land)),
+        `${entry.id} 代表点应在 land 内`,
+      ).toBe(true);
+      const province = input.layers.province.features.find(
+        (feature) => prop(feature, 'code') === entry.province,
+      );
+      expect(province, `${entry.id} 省面 ${entry.province} 应存在`).toBeDefined();
+      expect(
+        booleanPointInPolygon(lonLat, province as GeoJsonFeature<Polygon>),
+        `${entry.id} 代表点应在省面 ${entry.province} 内`,
+      ).toBe(true);
+    }
+  });
+
+  it('@m1 puts 普陀山 on land inside CN-ZJ', async () => {
+    const input = await loadBuilt();
+    const putuo = LAND_POINTS.find((landPoint) => landPoint.name === '普陀山');
+    expect(putuo, 'LAND_POINTS 应包含普陀山').toBeDefined();
+    const lonLat = putuo!.lonLat;
+    const inLand = input.layers.land.features.some(
+      (feature) =>
+        (feature.geometry?.type === 'Polygon' || feature.geometry?.type === 'MultiPolygon') &&
+        booleanPointInPolygon(lonLat, feature as GeoJsonFeature<Polygon>),
+    );
+    expect(inLand, '普陀山应在 land 内').toBe(true);
+    const zhejiang = input.layers.province.features.find(
+      (feature) => prop(feature, 'code') === 'CN-ZJ',
+    );
+    expect(zhejiang, '省面 CN-ZJ 应存在').toBeDefined();
+    expect(
+      booleanPointInPolygon(lonLat, zhejiang as GeoJsonFeature<Polygon>),
+      '普陀山应在省面 CN-ZJ 内',
+    ).toBe(true);
+  });
+
+  it('@m1 keeps island land inside the three baseline faces without filling the sea', async () => {
+    const input = await loadBuilt();
+    const landFeatures = input.layers.land.features.filter(
+      (feature) =>
+        feature.geometry?.type === 'Polygon' || feature.geometry?.type === 'MultiPolygon',
+    ) as GeoJsonFeature<Polygon>[];
+    const baselines = input.layers.scs_islands.features.filter(
+      (feature) => feature.geometry?.type === 'Polygon',
+    );
+    for (const id of ['diaoyu-dao', 'huangyan-dao', 'xisha-qundao']) {
+      const baseline = baselines.find(
+        (candidate) => prop(candidate, 'id') === id,
+      ) as GeoJsonFeature<Polygon>;
+      expect(baseline, `${id} 基线面应存在`).toBeDefined();
+      let shared = 0;
+      for (const land of landFeatures) {
+        const piece = intersect(featureCollection([land, baseline]));
+        if (piece) shared += area(piece);
+      }
+      expect(shared, `${id} 与 land 交叠面积应 > 0`).toBeGreaterThan(0);
+      expect(shared / area(baseline), `${id} 被 land 覆盖比例应 ≤ 5%`).toBeLessThanOrEqual(0.05);
+    }
+  });
 });
