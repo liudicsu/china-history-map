@@ -28,3 +28,30 @@
   flex: 1 1 auto;
   min-height: 0;
 }
+
+.map-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 60vh;
+  display: flex;
+}
+
+.map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.map-attribution {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  max-width: calc(100% - 16px);
+  z-index: 2;
+  margin: 0;
+  padding: 2px 6px;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  list-style: none;
+  background: rgba(244, 238, 223, 0.85);
+}
