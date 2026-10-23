@@ -185,6 +185,55 @@ describe('@m1 basemap style-sources gate', () => {
     expect(() => checkStyleSources(style, APP_ORIGIN)).not.toThrow();
     expect(checkStyleSources(style, APP_ORIGIN).length).toBeGreaterThan(0);
   });
+
+  it('@m1 rejects external sprite string and array', () => {
+    const styleString = {
+      ...basemapStyle(BASE_HREF),
+      sprite: 'https://sprites.evil.example/sprite',
+    } as StyleSpecification;
+    expect(checkStyleSources(styleString, APP_ORIGIN).length).toBeGreaterThan(0);
+
+    const styleArray = {
+      ...basemapStyle(BASE_HREF),
+      sprite: [{ id: 'default', url: 'https://sprites.evil.example/s' }],
+    } as StyleSpecification;
+    expect(checkStyleSources(styleArray, APP_ORIGIN).length).toBeGreaterThan(0);
+  });
+
+  it('@m1 accepts same-origin glyphs template and same-origin sprite', () => {
+    const style = {
+      ...basemapStyle(BASE_HREF),
+      glyphs: 'http://localhost:4173/china-history-map/fonts/{fontstack}/{range}.pbf',
+      sprite: 'http://localhost:4173/china-history-map/sprite',
+    } as StyleSpecification;
+    expect(checkStyleSources(style, APP_ORIGIN)).toEqual([]);
+  });
+
+  it('@m1 rejects relative glyphs', () => {
+    const style = {
+      ...basemapStyle(BASE_HREF),
+      glyphs: '/fonts/{fontstack}/{range}.pbf',
+    } as StyleSpecification;
+    expect(checkStyleSources(style, APP_ORIGIN).length).toBeGreaterThan(0);
+  });
+
+  it('@m1 handles raster-dem pmtiles url and rejects non-pmtiles TileJSON url', () => {
+    const styleOk = withSources({
+      dem: {
+        type: 'raster-dem',
+        url: 'pmtiles://http://localhost:4173/china-history-map/data/dem/dem.pmtiles',
+      },
+    });
+    expect(checkStyleSources(styleOk, APP_ORIGIN)).toEqual([]);
+
+    const styleBad = withSources({
+      dem: {
+        type: 'raster-dem',
+        url: 'https://tiles.mapterhorn.com/tiles.json',
+      },
+    });
+    expect(checkStyleSources(styleBad, APP_ORIGIN).length).toBeGreaterThan(0);
+  });
 });
 
 describe('@m1 basemap style metadata', () => {
