@@ -327,7 +327,7 @@ overrides:
         page: 144
     era:
       slug: jin-weishaowang-taihe
-      regimeId: regime:ddbc-88
+      regimeId: regime:jin
       regimeName: 金
       rulerName: 衛紹王
       name: 泰和
@@ -399,7 +399,7 @@ overrides:
         page: 142
     era:
       slug: jin-zhangzong-dading
-      regimeId: regime:ddbc-88
+      regimeId: regime:jin
       regimeName: 金
       rulerName: 章宗
       name: 大定
@@ -1106,7 +1106,7 @@ overrides:
         locator: 新五代史·卷66
         textBasis: wikisource@2031673
         quote: 梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。
-    regime: { id: 'regime:local-chu', name: 楚 }
+    regime: { id: 'regime:chu-ma', name: 楚 }
     rulerName: 馬殷
     follows: { ddbcEraIds: [405, 406, 808, 408, 409, 410] }
     from: '0907-06-05'
@@ -1124,7 +1124,7 @@ overrides:
         locator: 新五代史·卷66
         textBasis: wikisource@2031673
         quote: 長興元年，殷卒，年七十九
-    regime: { id: 'regime:local-chu', name: 楚 }
+    regime: { id: 'regime:chu-ma', name: 楚 }
     rulerName: 馬殷
     follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
     from: '0923-11-19'
@@ -1143,7 +1143,7 @@ overrides:
         locator: 新五代史·卷66
         textBasis: wikisource@2031673
         quote: 長興三年，希聲卒，追封衡陽王。
-    regime: { id: 'regime:local-chu', name: 楚 }
+    regime: { id: 'regime:chu-ma', name: 楚 }
     rulerName: 馬希聲
     follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
     from: '0931-01-22'
@@ -1162,7 +1162,7 @@ overrides:
         locator: 新五代史·卷66
         textBasis: wikisource@2031673
         quote: 長興三年，希聲卒，追封衡陽王。
-    regime: { id: 'regime:local-chu', name: 楚 }
+    regime: { id: 'regime:chu-ma', name: 楚 }
     rulerName: 馬希範
     follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
     from: '0933-01-29'
@@ -1181,7 +1181,7 @@ overrides:
         locator: 新五代史·卷66
         textBasis: wikisource@2031673
         quote: 開運四年，希範卒，年四十九，謚曰文昭。
-    regime: { id: 'regime:local-chu', name: 楚 }
+    regime: { id: 'regime:chu-ma', name: 楚 }
     rulerName: 馬希範
     follows: { ddbcEraIds: [416, 417, 418] }
     from: '0937-01-12'
@@ -1199,7 +1199,7 @@ overrides:
         locator: 新五代史·卷66
         textBasis: wikisource@2031673
         quote: 開運四年，希範卒，年四十九，謚曰文昭。
-    regime: { id: 'regime:local-chu', name: 楚 }
+    regime: { id: 'regime:chu-ma', name: 楚 }
     rulerName: 馬希範
     follows: { ddbcEraIds: [419, 420, 421] }
     from: '0947-03-10'
@@ -1222,7 +1222,7 @@ overrides:
         locator: 新五代史·卷66
         textBasis: wikisource@2031673
         quote: 希廣立。
-    regime: { id: 'regime:local-chu', name: 楚 }
+    regime: { id: 'regime:chu-ma', name: 楚 }
     rulerName: 馬希廣
     follows: { ddbcEraIds: [419, 420, 421] }
     from: '0948-02-13'
@@ -1241,7 +1241,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 開平元年，拜季興節度使。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高季興
     follows: { ddbcEraIds: [405, 406, 808, 408, 409, 410] }
     from: '0907-06-05'
@@ -1259,7 +1259,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 季興遂以荊、歸、峽三州臣于吳，吳冊季興秦王。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高季興
     follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
     from: '0923-11-19'
@@ -1278,7 +1278,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 長興元年正月，拜從誨節度使，追封季興楚王，謚曰武信。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高從誨
     follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
     from: '0930-02-02'
@@ -1297,7 +1297,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 長興元年正月，拜從誨節度使，追封季興楚王，謚曰武信。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高從誨
     follows: { ddbcEraIds: [416, 417, 418] }
     from: '0937-01-12'
@@ -1315,7 +1315,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 乾祐元年十月卒，年五十八，贈尚書令，謚曰文獻。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高從誨
     follows: { ddbcEraIds: [419, 420, 421] }
     from: '0947-03-10'
@@ -1334,7 +1334,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 乾祐元年十月卒，年五十八，贈尚書令，謚曰文獻。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高保融
     follows: { ddbcEraIds: [419, 420, 421] }
     from: '0949-02-01'
@@ -1353,7 +1353,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 建隆元年，以疾卒，年四十一，贈太尉，謚曰貞懿。弟保勗立。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高保融
     follows: { ddbcEraIds: [422, 814, 423, 424] }
     from: '0951-02-13'
@@ -1371,7 +1371,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 建隆元年，以疾卒，年四十一，贈太尉，謚曰貞懿。弟保勗立。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高保融
     follows: { ddbcEraIds: [465, 466] }
     from: '0960-02-04'
@@ -1390,7 +1390,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 十一月，保勗卒，年三十九，贈侍中。保融之子繼冲立。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高保勗
     follows: { ddbcEraIds: [465, 466] }
     from: '0961-01-20'
@@ -1409,7 +1409,7 @@ overrides:
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
         quote: 繼冲亟歸，見旌旗甲馬，布列衢巷，大懼，即詣延釗納牌印，太祖優詔復命繼冲為節度使。
-    regime: { id: 'regime:local-nanping', name: 南平 }
+    regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高繼沖
     follows: { ddbcEraIds: [465, 466] }
     from: '0963-01-28'
@@ -1428,7 +1428,7 @@ overrides:
         locator: 勵耘書屋本（Commons SSID-12410173）第136頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 136
-    regime: { id: 'regime:local-qi', name: 齐 }
+    regime: { id: 'regime:liu-qi', name: 齐 }
     rulerName: 劉豫
     follows: { ddbcEraIds: [547] }
     from: '1130-10-12'
@@ -1456,7 +1456,7 @@ overrides:
         page: 137
     era:
       slug: qi-fuchang
-      regimeId: regime:local-qi
+      regimeId: regime:liu-qi
       regimeName: 齐
       rulerName: 劉豫
       name: 阜昌
@@ -1464,7 +1464,7 @@ overrides:
       confidence: medium
       note: 年界按金历推定；废齐在阜昌七年十一月丙午。
     yearsAuto:
-      calendarRegime: regime:ddbc-88
+      calendarRegime: regime:jin
       firstY: 1131
       lastY: 1137
       lastDay: '1138-01-01'
@@ -1490,7 +1490,7 @@ overrides:
         page: 147
     era:
       slug: dongxia-tiantai
-      regimeId: regime:local-dongxia
+      regimeId: regime:eastern-xia
       regimeName: 东夏
       rulerName: 蒲鮮萬奴
       name: 天泰
@@ -1499,7 +1499,7 @@ overrides:
       approx: true
       note: 起讫只知月份，首尾按整月计；国号《金史》未载，《新元史》作“大真”，通称东夏。
     yearsAuto:
-      calendarRegime: regime:ddbc-88
+      calendarRegime: regime:jin
       firstY: 1215
       lastY: 1233
       firstDay: '1215-10-24'
@@ -1526,7 +1526,7 @@ overrides:
         page: 126
     era:
       slug: xingliao-tianqing
-      regimeId: regime:local-xingliao
+      regimeId: regime:xingliao
       regimeName: 兴辽
       rulerName: 大延琳
       name: 天庆
@@ -1534,7 +1534,7 @@ overrides:
       confidence: medium
       note: 起讫日均见《辽史·圣宗纪》。
     yearsAuto:
-      calendarRegime: regime:ddbc-87
+      calendarRegime: regime:khitan-liao
       firstY: 1029
       lastY: 1030
       firstDay: '1029-09-13'
@@ -1557,7 +1557,7 @@ overrides:
         page: 135
     era:
       slug: dabohai-longji
-      regimeId: regime:local-dabohai
+      regimeId: regime:dabohai
       regimeName: 大渤海
       rulerName: 高永昌
       name: 隆基
@@ -1566,7 +1566,7 @@ overrides:
       approx: true
       note: 起讫只知月份，首尾按整月计；国号据通称“大渤海”，《辽史》本条未载国号。
     yearsAuto:
-      calendarRegime: regime:ddbc-87
+      calendarRegime: regime:khitan-liao
       firstY: 1116
       lastY: 1116
       firstDay: '1116-01-17'
@@ -1593,7 +1593,7 @@ overrides:
         page: 136
     era:
       slug: xi-tianfu
-      regimeId: regime:local-xi
+      regimeId: regime:xi
       regimeName: 奚
       rulerName: 回離保
       name: 天复
@@ -1602,7 +1602,7 @@ overrides:
       approx: true
       note: 《辽史·奚回离保传》作保大二年（是年）自立改元天复、“偽立凡八月”，与本纪“三年春正月丁巳……稱天復元年”不合；此从本纪，传文异说见 OPEN_ISSUES。止日按五月晦。
     yearsAuto:
-      calendarRegime: regime:ddbc-87
+      calendarRegime: regime:khitan-liao
       firstY: 1123
       lastY: 1123
       firstDay: '1123-01-31'
@@ -1629,7 +1629,7 @@ overrides:
         page: 123
     era:
       slug: dashu-yingyun
-      regimeId: regime:local-dashu
+      regimeId: regime:wang-xiaobo-li-shun
       regimeName: 大蜀
       rulerName: 李順
       name: 应运
@@ -1638,7 +1638,7 @@ overrides:
       approx: true
       note: 起日按陷成都之日（正月己巳），僭号改元之日原文未记。
     yearsAuto:
-      calendarRegime: regime:ddbc-85
+      calendarRegime: regime:northern-song
       firstY: 994
       lastY: 994
       firstDay: '0994-03-01'
@@ -1669,7 +1669,7 @@ overrides:
         page: 136
     era:
       slug: fangla-yongle
-      regimeId: regime:local-fangla
+      regimeId: regime:fang-la
       regimeName: 方腊
       rulerName: 方臘
       name: 永乐
@@ -1678,7 +1678,7 @@ overrides:
       approx: true
       note: 起事政权无国号，以首领名为政权名；起日按十月朔。
     yearsAuto:
-      calendarRegime: regime:ddbc-85
+      calendarRegime: regime:northern-song
       firstY: 1120
       lastY: 1121
       firstDay: '1120-10-24'
@@ -1705,7 +1705,7 @@ overrides:
         page: 129
     era:
       slug: nongzhigao-qili
-      regimeId: regime:local-nongzhigao
+      regimeId: regime:nong-zhigao
       regimeName: 侬智高
       rulerName: 儂智高
       name: 启历
@@ -1714,7 +1714,7 @@ overrides:
       approx: true
       note: 此前“南天國、改年景瑞”年份未明，见 OPEN_ISSUES；止日按狄青败智高之日，智高奔大理后不再计。
     yearsAuto:
-      calendarRegime: regime:ddbc-85
+      calendarRegime: regime:northern-song
       firstY: 1052
       lastY: 1053
       firstDay: '1052-05-31'
@@ -1811,7 +1811,7 @@ overrides:
         labelSuffix: 福王监国
   - id: dongliao-yuantong
     op: add-era
-    reason: 蒙古太祖八年（1213）三月耶律留哥部众推为辽王，建元元统，都广宁（《新元史·耶律留哥传》；《元史·耶律留哥传》只作“國號遼”，不记年号）。乙亥岁（1215）留哥破东京后北觐、辞帝号，按 1215 年止（月日未详，记至年终，approx）。陈垣第145页：1213 年三月朔儒略历 3 月 24 日。年界依金历。lead 计划以“天统”为主、“元统”为 claim，但本轮已冻结的公版原典中未见“天统”，故以“元统”为主，“天统”见 OPEN_ISSUES。
+    reason: 蒙古太祖八年（1213）三月耶律留哥部众推为辽王，建元元统，都广宁（《新元史·耶律留哥传》；《元史·耶律留哥传》只作“國號遼”，不记年号）。乙亥岁（1215）留哥破东京后北觐、辞帝号，按 1215 年止（月日未详，记至年终，approx）。陈垣第145页：1213 年三月朔儒略历 3 月 24 日。年界依金历。lead 决定（2026-10-23）：东辽用“元统”为正；“天统”属后辽耶厮不（1216），不属东辽，见 OPEN_ISSUES。
     sources:
       - id: xin-yuanshi-wikisource
         locator: 新元史·卷134
@@ -1831,16 +1831,16 @@ overrides:
         page: 145
     era:
       slug: dongliao-yuantong
-      regimeId: regime:local-dongliao
+      regimeId: regime:eastern-liao
       regimeName: 东辽
       rulerName: 耶律留哥
       name: 元统
       kind: nianhao
       confidence: low
       approx: true
-      note: 止年按乙亥岁留哥北觐，月日未详；“天统”一说未见公版原典，见 OPEN_ISSUES。
+      note: 止年按乙亥岁留哥北觐，月日未详。
     yearsAuto:
-      calendarRegime: regime:ddbc-88
+      calendarRegime: regime:jin
       firstY: 1213
       lastY: 1215
       firstDay: '1213-03-24'
@@ -1858,7 +1858,7 @@ overrides:
         quote: '開平四年八月，買嗣卒'
     era:
       slug: dachanghe-anguo
-      regimeId: regime:local-dachanghe
+      regimeId: regime:dachanghe
       regimeName: 大长和
       rulerName: 鄭買嗣
       name: 安国
@@ -1869,14 +1869,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 903
       lastY: 910
@@ -1890,7 +1890,7 @@ overrides:
         quote: '明年，改元始元，又改元天瑞、景星、安和、貞佑、初歷。'
     era:
       slug: dachanghe-shiyuan
-      regimeId: regime:local-dachanghe
+      regimeId: regime:dachanghe
       regimeName: 大长和
       rulerName: 鄭仁旻
       name: 始元
@@ -1901,14 +1901,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 911
       lastY: 911
@@ -1926,7 +1926,7 @@ overrides:
         quote: '明宗丙戌天成元年八月，仁旻餌金丹，躁怒，常殺人，遂暴卒'
     era:
       slug: dachanghe-renmin
-      regimeId: regime:local-dachanghe
+      regimeId: regime:dachanghe
       regimeName: 大长和
       rulerName: 鄭仁旻
       name: 郑仁旻
@@ -1937,14 +1937,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 912
       lastY: 926
@@ -1963,7 +1963,7 @@ overrides:
         quote: '明宗戊子天成三年，東川節度使楊干貞入朝，弑隆亶而立趙善政'
     era:
       slug: dachanghe-tianying
-      regimeId: regime:local-dachanghe
+      regimeId: regime:dachanghe
       regimeName: 大长和
       rulerName: 鄭隆亶
       name: 天应
@@ -1974,14 +1974,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 927
       lastY: 928
@@ -1999,7 +1999,7 @@ overrides:
         quote: '善政在位僅十月。'
     era:
       slug: datianxing-zunsheng
-      regimeId: regime:local-datianxing
+      regimeId: regime:datianxing
       regimeName: 大天兴
       rulerName: 趙善政
       name: 尊圣
@@ -2010,14 +2010,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 928
       lastY: 929
@@ -2031,7 +2031,7 @@ overrides:
         quote: '楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。'
     era:
       slug: dayining-xingsheng
-      regimeId: regime:local-dayining
+      regimeId: regime:dayining
       regimeName: 大义宁
       rulerName: 楊干貞
       name: 兴圣
@@ -2042,14 +2042,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 929
       lastY: 929
@@ -2067,7 +2067,7 @@ overrides:
         quote: '思平卽位，時天福丁酉二年也'
     era:
       slug: dayining-yangganzhen
-      regimeId: regime:local-dayining
+      regimeId: regime:dayining
       regimeName: 大义宁
       rulerName: 楊干貞
       name: 杨干贞
@@ -2078,14 +2078,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 930
       lastY: 937
@@ -2104,7 +2104,7 @@ overrides:
         quote: '後晉出帝甲辰開運元年帝崩'
     era:
       slug: dali-wende
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段思平
       name: 文德
@@ -2115,14 +2115,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 937
       lastY: 944
@@ -2140,7 +2140,7 @@ overrides:
         quote: '在位一年，叔思良立。'
     era:
       slug: dali-wenjing
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段思英
       name: 文经
@@ -2151,14 +2151,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 945
       lastY: 945
@@ -2172,7 +2172,7 @@ overrides:
         quote: '思良，後晉出帝乙巳開運二年卽位，明年，改元至治。後周太祖壬子廣順二年，帝崩'
     era:
       slug: dali-zhizhi
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段思良
       name: 至治
@@ -2183,14 +2183,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 946
       lastY: 952
@@ -2204,7 +2204,7 @@ overrides:
         quote: '思聰，後周太祖壬子廣順二年卽位，明年改元明德，又改元廣德。'
     era:
       slug: dali-mingde
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段思聰
       name: 明德
@@ -2215,14 +2215,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 953
       lastY: 953
@@ -2236,7 +2236,7 @@ overrides:
         quote: '明年改元明德，又改元廣德。宋太祖乙巳開寶二年，思聰卒'
     era:
       slug: dali-sicong
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段思聰
       name: 段思聪
@@ -2247,14 +2247,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 954
       lastY: 969
@@ -2273,7 +2273,7 @@ overrides:
         quote: '太宗乙酉雍煕二年，素順卒'
     era:
       slug: dali-mingzheng
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素順
       name: 明政
@@ -2284,14 +2284,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 970
       lastY: 985
@@ -2305,7 +2305,7 @@ overrides:
         quote: '素英，宋太祖乙酉雍煕二年卽位。明年，改元廣明，又改元明應、明聖、明統、明治。'
     era:
       slug: dali-guangming
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素英
       name: 广明
@@ -2316,14 +2316,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 986
       lastY: 986
@@ -2341,7 +2341,7 @@ overrides:
         quote: '眞宗己酉大中祥符二年，素英卒'
     era:
       slug: dali-suying
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素英
       name: 段素英
@@ -2352,14 +2352,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 987
       lastY: 1009
@@ -2374,7 +2374,7 @@ overrides:
         quote: '素廉，宋眞宗己酉祥符二年卽位，明年改元啓明。眞宗壬戌乾興元年素廉卒'
     era:
       slug: dali-qiming
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素廉
       name: 启明
@@ -2385,14 +2385,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1010
       lastY: 1022
@@ -2406,7 +2406,7 @@ overrides:
         quote: '素隆，宋眞宗壬戌乾興元年卽位，明年改元明通。仁宗丙寅天聖四年素隆禪位為僧'
     era:
       slug: dali-mingtong
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素隆
       name: 明通
@@ -2417,14 +2417,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1023
       lastY: 1026
@@ -2438,7 +2438,7 @@ overrides:
         quote: '素眞，宋仁宗丙寅天聖四年卽位，明年改元正治。仁宗辛巳慶曆元年素眞禪位為僧'
     era:
       slug: dali-zhengzhi
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素眞
       name: 正治
@@ -2449,14 +2449,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1027
       lastY: 1041
@@ -2470,7 +2470,7 @@ overrides:
         quote: '素興，宋仁宗辛巳慶曆元年卽位，明年改元聖明，又改元天明。'
     era:
       slug: dali-shengming
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素興
       name: 圣明
@@ -2481,14 +2481,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1042
       lastY: 1042
@@ -2506,7 +2506,7 @@ overrides:
         quote: '仁宗甲申慶曆四年，素興在位，荒淫日甚，國人廢之'
     era:
       slug: dali-suxing
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段素興
       name: 段素兴
@@ -2517,14 +2517,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1043
       lastY: 1044
@@ -2539,7 +2539,7 @@ overrides:
         quote: '思廉，宋仁宗甲申慶曆四年卽位。明年，改元保安，又改元正安、正德、保德。'
     era:
       slug: dali-baoan
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段思廉
       name: 保安
@@ -2550,14 +2550,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1045
       lastY: 1045
@@ -2575,7 +2575,7 @@ overrides:
         quote: '神宗乙卯熈甯八年，思廉禪位為僧'
     era:
       slug: dali-silian
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段思廉
       name: 段思廉
@@ -2586,14 +2586,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1046
       lastY: 1075
@@ -2608,7 +2608,7 @@ overrides:
         quote: '廉義，宋神宗乙卯熈甯八年卽位。明年，改元上德。'
     era:
       slug: dali-shangde
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段廉義
       name: 上德
@@ -2619,14 +2619,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1076
       lastY: 1076
@@ -2644,7 +2644,7 @@ overrides:
         quote: '神宗庚申元豐三年，楊義貞殺廉義而自立。'
     era:
       slug: dali-guangan
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段廉義
       name: 广安
@@ -2655,14 +2655,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1077
       lastY: 1080
@@ -2680,7 +2680,7 @@ overrides:
         quote: '計輝在位一年。'
     era:
       slug: dali-shangming
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段壽輝
       name: 上明
@@ -2691,14 +2691,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1081
       lastY: 1081
@@ -2712,7 +2712,7 @@ overrides:
         quote: '正明，宋神宗辛酉元豊四年卽位。明年，改元保定。又改元建安、天佑。'
     era:
       slug: dali-baoding
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段正明
       name: 保定
@@ -2723,14 +2723,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1082
       lastY: 1082
@@ -2744,7 +2744,7 @@ overrides:
         quote: '又改元建安、天佑。宋哲宗甲戌紹聖元年，明在位十三年'
     era:
       slug: dali-zhengming
-      regimeId: regime:local-dali
+      regimeId: regime:dali
       regimeName: 大理
       rulerName: 段正明
       name: 段正明
@@ -2755,14 +2755,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1083
       lastY: 1094
@@ -2781,7 +2781,7 @@ overrides:
         quote: '哲宗丙子紹聖三年，昇泰在位二年，寢疾。'
     era:
       slug: dazhongguo-shangzhi
-      regimeId: regime:local-dazhongguo
+      regimeId: regime:dazhongguo
       regimeName: 大中国
       rulerName: 高昇泰
       name: 上治
@@ -2792,14 +2792,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1095
       lastY: 1096
@@ -2817,7 +2817,7 @@ overrides:
         quote: '明年，改元天授。又改元開明，天政，文安'
     era:
       slug: houli-tianshou
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段正淳
       name: 天授
@@ -2828,14 +2828,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1097
       lastY: 1097
@@ -2853,7 +2853,7 @@ overrides:
         quote: '徽宗戊子大觀二年，正湻禪位為僧'
     era:
       slug: houli-zhengchun
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段正淳
       name: 段正淳
@@ -2864,14 +2864,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1098
       lastY: 1108
@@ -2886,7 +2886,7 @@ overrides:
         quote: '和誉，宋徽宗戊子大觀二年卽位。明年，改元日新。又改元文治、永嘉、保天、广運。'
     era:
       slug: houli-rixin
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段和譽
       name: 日新
@@ -2897,14 +2897,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1109
       lastY: 1109
@@ -2922,7 +2922,7 @@ overrides:
         quote: '高宗丁卯紹興十七年，王老，因諸子內爭外叛、遂禪位為僧'
     era:
       slug: houli-heyu
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段和譽
       name: 段和誉
@@ -2933,14 +2933,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1110
       lastY: 1147
@@ -2955,7 +2955,7 @@ overrides:
         quote: '正興，南宋高宗丁卯紹興十七年卽位。明年，改元永貞，又改元大寶、龍興、盛明、建德。'
     era:
       slug: houli-yongzhen
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段正興
       name: 永贞
@@ -2966,14 +2966,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1148
       lastY: 1148
@@ -2991,7 +2991,7 @@ overrides:
         quote: '孝宗壬辰乾道八年四月，重霧，十六日方開。正興禪位為僧'
     era:
       slug: houli-zhengxing
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段正興
       name: 段正兴
@@ -3002,14 +3002,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1149
       lastY: 1172
@@ -3024,7 +3024,7 @@ overrides:
         quote: '智興，南宋孝宗壬辰乾道八年卽位，明年，改元利貞。又改元盛德、嘉會、元亨、安定。'
     era:
       slug: houli-lizhen
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段智興
       name: 利贞
@@ -3035,14 +3035,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1173
       lastY: 1173
@@ -3060,7 +3060,7 @@ overrides:
         quote: '甯宗庚申慶元六年，智興卒'
     era:
       slug: houli-zhixing
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段智興
       name: 段智兴
@@ -3071,14 +3071,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1174
       lastY: 1200
@@ -3093,7 +3093,7 @@ overrides:
         quote: '智廉，南宋甯宗庚申慶元六年卽位。明年，改元鳳曆。又改元元壽。'
     era:
       slug: houli-fengli
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段智廉
       name: 凤历
@@ -3104,14 +3104,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1201
       lastY: 1201
@@ -3129,7 +3129,7 @@ overrides:
         quote: '甯宗乙丑開禧元年，智廉卒'
     era:
       slug: houli-zhilian
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段智廉
       name: 段智廉
@@ -3140,14 +3140,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1202
       lastY: 1205
@@ -3162,7 +3162,7 @@ overrides:
         quote: '智祥，南宋甯宗乙丑開禧元年卽位。明年，改元天開。又改元天輔、仁壽。'
     era:
       slug: houli-tiankai
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段智祥
       name: 天开
@@ -3173,14 +3173,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1206
       lastY: 1206
@@ -3198,7 +3198,7 @@ overrides:
         quote: '智祥禪位為僧，在位三十三年。'
     era:
       slug: houli-zhixiang
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段智祥
       name: 段智祥
@@ -3209,14 +3209,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1207
       lastY: 1238
@@ -3235,7 +3235,7 @@ overrides:
         quote: '理宗辛亥湻祐十一年，為蒙古憲宗蒙哥之元年，祥興卒'
     era:
       slug: houli-daolong
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段祥興
       name: 道隆
@@ -3246,14 +3246,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1239
       lastY: 1251
@@ -3267,7 +3267,7 @@ overrides:
         quote: '興智，南宋理宗辛亥湻佑十一年卽位。明年，改元利正。又改元興正、天定。'
     era:
       slug: houli-lizheng
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段興智
       name: 利正
@@ -3278,14 +3278,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1252
       lastY: 1252
@@ -3303,7 +3303,7 @@ overrides:
         quote: '明年，南宋理宗癸丑寶祐元年，為蒙古憲宗之三年，忽必烈班師。大將兀良合台拔鄯闡，獲興智以獻'
     era:
       slug: houli-xingzhi
-      regimeId: regime:local-houli
+      regimeId: regime:later-dali
       regimeName: 后理
       rulerName: 段興智
       name: 段兴智
@@ -3314,14 +3314,14 @@ overrides:
     yearsAuto:
       calendarRegime:
         [
-          regime:ddbc-67,
-          regime:ddbc-69,
-          regime:ddbc-70,
-          regime:ddbc-71,
-          regime:ddbc-72,
-          regime:ddbc-73,
-          regime:ddbc-85,
-          regime:ddbc-86,
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
         ]
       firstY: 1253
       lastY: 1253
@@ -3401,7 +3401,7 @@ overrides:
     target:
       ddbcEraId: 452
     set:
-      regimeId: regime:local-yin
+      regimeId: regime:yin-min
       regimeName: 殷
       note: 《资治通鉴》作“大殷”。开运二年（945）正月改国号为闽，天德年号沿用。
   - id: xuantong-rulername
