@@ -719,6 +719,88 @@ describe('@m1 regimes gate', () => {
     expect(release.status).toBe(1);
     expect(release.stdout).toContain('构建要求 pending.yaml 为空');
   });
+
+  function coverageRegime(
+    overrides: Record<string, unknown> = {},
+  ): Located<Record<string, unknown>> {
+    return {
+      value: {
+        id: 'regime:fixture-coverage',
+        type: 'regime',
+        start: 1000,
+        end: 1911,
+        sources: [{ id: 'fixture-source', license: 'CC0-1.0', locator: '夹具' }],
+        labels: { polity: 'kingdom', economy: 'agrarian', region: 'overseas' },
+        ...overrides,
+      },
+      file: 'data-src/regimes/907-1279.yaml',
+      path: '$[0]',
+    };
+  }
+
+  it('@m1 accepts endBeyondCoverage with end at the coverage limit', () => {
+    const issues = checkRegime(coverageRegime({ endBeyondCoverage: true }), new Set());
+    expect(issues).toEqual([]);
+  });
+
+  it('@m1 rejects a non-boolean endBeyondCoverage', () => {
+    const messages = checkRegime(coverageRegime({ endBeyondCoverage: 'yes' }), new Set())
+      .map((issue) => issue.message)
+      .join('\n');
+    expect(messages).toMatch(/endBeyondCoverage 必须是布尔值/);
+  });
+
+  it('@m1 rejects endBeyondCoverage with an end before the coverage limit', () => {
+    const messages = checkRegime(coverageRegime({ end: 1900, endBeyondCoverage: true }), new Set())
+      .map((issue) => issue.message)
+      .join('\n');
+    expect(messages).toMatch(/1900/);
+    expect(messages).toMatch(/1911/);
+  });
+
+  it('@m1 rejects endBeyondCoverage together with endJdn', () => {
+    const messages = checkRegime(
+      coverageRegime({ endBeyondCoverage: true, endJdn: 2090000 }),
+      new Set(),
+    )
+      .map((issue) => issue.message)
+      .join('\n');
+    expect(messages).toMatch(/endBeyondCoverage 为 true 时不得同时给出 endJdn/);
+  });
+
+  it('@m1 rejects endBeyondCoverage together with approxEnd', () => {
+    const messages = checkRegime(
+      coverageRegime({ endBeyondCoverage: true, approxEnd: true }),
+      new Set(),
+    )
+      .map((issue) => issue.message)
+      .join('\n');
+    expect(messages).toMatch(/endBeyondCoverage 为 true 时不得同时设置 approxEnd/);
+  });
+
+  it('@m1 rejects endBeyondCoverage together with censoredEnd', () => {
+    const messages = checkRegime(
+      coverageRegime({ endBeyondCoverage: true, censoredEnd: true }),
+      new Set(),
+    )
+      .map((issue) => issue.message)
+      .join('\n');
+    expect(messages).toMatch(/endBeyondCoverage 为 true 时不得同时设置 censoredEnd/);
+    expect(messages).toMatch(/只用 endBeyondCoverage/);
+  });
+
+  it('@m1 rejects an end beyond the coverage limit without endBeyondCoverage', () => {
+    const messages = checkRegime(coverageRegime({ end: 1920 }), new Set())
+      .map((issue) => issue.message)
+      .join('\n');
+    expect(messages).toMatch(/end 1920 超出 v1 覆盖上限 1911/);
+    expect(messages).toMatch(/仍存续的政权 end 取 1911 并标 endBeyondCoverage: true/);
+  });
+
+  it('@m1 accepts a real end year at the coverage limit without endBeyondCoverage', () => {
+    const issues = checkRegime(coverageRegime(), new Set());
+    expect(issues).toEqual([]);
+  });
 });
 
 describe('@m1 regimes fanzhen nominalAllegiance rule', () => {
