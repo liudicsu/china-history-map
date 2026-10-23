@@ -732,11 +732,11 @@
   name: 晋
   confidence: medium
   aiGenerated: true
-  start: 907
+  start: 895
   end: 923
   altNames:
     - { name: 河东, kind: alias }
-  beginEvent: '天祐四年（907）梁灭唐，晋王李克用不奉梁正朔，复称天祐四年（晋王封于唐乾宁二年，本表自 907 起录）'
+  beginEvent: '乾宁二年（乙卯，895）八月乙未，唐进李克用爵晋王；天祐四年（907）梁灭唐，晋王不奉梁正朔，复称天祐四年'
   endEvent: '天祐二十年（923）四月己巳，晋王李存勖即皇帝位，国号唐（转为后唐）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: zhongyuan }
@@ -756,17 +756,24 @@
       textBasis: wikisource@1744349
       pageVerified: false
       quote: '夏四月己巳，皇帝即位，大赦，改元，國號唐。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷260
+      textBasis: wikisource@1764806
+      pageVerified: false
+      quote: '乙未，進李克用爵晉王'
 
 - id: regime:qi-fengxiang
   type: regime
   name: 岐
   confidence: medium
   aiGenerated: true
-  start: 907
+  start: 901
   end: 924
   altNames:
     - { name: 凤翔, kind: alias }
-  beginEvent: '开平元年（907）梁太祖即位，李茂贞不称帝，但称岐王，开府置官属（岐王封于唐末，本表自 907 起录）'
+  beginEvent: '天复元年（辛酉，901），唐加李茂贞守尚书令兼侍中，进爵岐王；开平元年（907）梁太祖即位，茂贞不称帝，但称岐王，开府置官属'
   endEvent: '同光二年（924）李茂贞卒（此前已上表称臣于后唐，改封秦王）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: zhongyuan }
@@ -786,15 +793,22 @@
       textBasis: wikisource@1721657
       pageVerified: false
       quote: '同光二年，以疾卒，年六十九，謚曰忠敬。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷262
+      textBasis: wikisource@1764816
+      pageVerified: false
+      quote: '加茂貞守尚書令，兼侍中，進爵岐王'
 
 - id: regime:lulong
   type: regime
   name: 卢龙（刘氏）
   confidence: medium
   aiGenerated: true
-  start: 907
+  start: 895
   end: 911
-  beginEvent: '梁开平元年（907），刘守光击走梁将李思安，自称卢龙节度使，囚其父刘仁恭于大安山（刘仁恭乾宁元年起为卢龙节度使，本表自 907 起录）'
+  beginEvent: '乾宁二年（乙卯，895），李克用表刘仁恭为卢龙留后，刘氏据幽州；梁开平元年（907），刘守光击走梁将李思安，自称卢龙节度使，囚其父刘仁恭于大安山'
   endEvent: '梁乾化元年（911）八月，刘守光自号大燕皇帝，改元应天（转为桀燕 regime:jie-yan）'
   capitals: []
   labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
@@ -830,6 +844,13 @@
       textBasis: wikisource@1721611
       pageVerified: false
       quote: '守光遂以梁乾化元年八月，自號大燕皇帝，改元曰應天'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷260
+      textBasis: wikisource@1764806
+      pageVerified: false
+      quote: '李克用表劉仁恭為盧龍留後'
 
 - id: regime:jie-yan
   type: regime
@@ -866,11 +887,11 @@
   name: 成德
   confidence: medium
   aiGenerated: true
-  start: 907
+  start: 883
   end: 921
   altNames:
     - { name: 赵, kind: alias }
-  beginEvent: '开平元年（907）梁太祖即位，封成德军节度使王镕赵王（王氏世镇成德，本表自 907 起录）'
+  beginEvent: '中和三年（癸卯，883），成德军中立王景崇之子节度副使王镕知留后事；开平元年（907）梁太祖即位，封王镕赵王（王氏自长庆元年〔821〕王庭凑起世镇成德，见 claims）'
   endEvent: '天祐十八年（921），张文礼弑王镕，灭王氏'
   capitals: []
   labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
@@ -893,17 +914,39 @@
       textBasis: wikisource@1744349
       pageVerified: false
       quote: '趙將張文禮弒其君鎔，文禮來請命。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷255
+      textBasis: wikisource@1760490
+      pageVerified: false
+      quote: '軍中立其子節度副使鎔知留後事'
+  claims:
+    - id: chengde-start-821
+      field: start
+      value: 821
+      school: alt
+      method: recorded
+      note: '以王氏世镇成德起算：长庆元年（辛丑，821）王庭凑杀田弘正，自据成德；本表以王镕知留后（883）起录'
+      sources:
+        - id: zizhi-tongjian
+          license: PD
+          kind: primary
+          locator: 资治通鉴·卷242
+          textBasis: wikisource@1502779
+          pageVerified: false
+          quote: '庭湊結牙兵噪於府署，殺弘正及僚佐、元從將吏並家屬三百餘人'
 
 - id: regime:yiwu
   type: regime
   name: 义武
   confidence: low
   aiGenerated: true
-  start: 907
+  start: 900
   end: 929
   altNames:
     - { name: 北平, kind: alias }
-  beginEvent: '王处直据定州为义武军留后（光化三年），本表自 907 起录'
+  beginEvent: '光化三年（庚申，900），王郜弃城奔晋阳，军中推王处直为义武军留后'
   endEvent: '天成四年（929）二月，后唐王晏球破定州，王都与家属自焚死，王氏绝于中山（天祐十八年〔921〕王都幽王处直、自掌定州，见 claims）'
   capitals: []
   labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
@@ -935,6 +978,13 @@
       textBasis: wikisource@1721611
       pageVerified: false
       quote: '天成四年二月，城破，都與家屬皆自焚死，王氏遂絕于中山。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷262
+      textBasis: wikisource@1764816
+      pageVerified: false
+      quote: '甲申，王郜棄城奔晉陽，軍中推處直為留後'
   claims:
     - id: yiwu-end-921
       field: end
@@ -956,9 +1006,9 @@
   name: 清海军
   confidence: low
   aiGenerated: true
-  start: 907
+  start: 901
   end: 917
-  beginEvent: '刘隐为清海军留后、节度使（唐末），本表自 907 起录'
+  beginEvent: '天复元年（辛酉，901），清海节度使徐彦若薨，遗表荐行军司马刘隐权留后，刘氏据广州'
   endEvent: '贞明三年（917），刘龑即皇帝位，国号大越（转为南汉）'
   capitals: []
   labels: { polity: fanzhen, economy: agrarian, region: lingnan }
@@ -987,15 +1037,22 @@
       textBasis: wikisource@1674693
       pageVerified: false
       quote: '貞明三年，龑即皇帝位，國號大越，改元曰乾亨。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷262
+      textBasis: wikisource@1764816
+      pageVerified: false
+      quote: '清海節度使徐彥若薨，遺表薦行軍司馬劉隱權留後'
 
 - id: regime:qianzhou
   type: regime
   name: 虔州
   confidence: low
   aiGenerated: true
-  start: 907
+  start: 885
   end: 918
-  beginEvent: '卢光稠据虔、韶二州（唐末），梁初请命于京师；本表自 907 起录'
+  beginEvent: '光启元年（乙巳，885），南康贼帅卢光稠陷虔州，自称刺史；后据虔、韶二州，梁初请命于京师'
   endEvent: '天祐十五年（918），吴将刘信攻破虔州，执谭全播以归，虔州入吴'
   capitals: []
   labels: { polity: warlord, economy: agrarian, region: jiangnan }
@@ -1022,6 +1079,13 @@
       textBasis: wikisource@1721673
       pageVerified: false
       quote: '當盧氏時，劉龑已取韶州，及全播被執，虔州遂入于吳。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷256
+      textBasis: wikisource@803267
+      pageVerified: false
+      quote: '南康賊帥盧光稠陷虔州，自稱刺史'
 
 - id: regime:shuofang
   type: regime
@@ -1030,9 +1094,10 @@
   aiGenerated: true
   start: 907
   end: 929
+  approxStart: true
   altNames:
     - { name: 灵武, kind: alias }
-  beginEvent: '韩逊唐末据灵、盐，唐即以为节度使（本表自 907 起录；开平三年始见于史）'
+  beginEvent: '韩逊唐末据灵、盐，唐即以为节度使（据有确年冻结原典未载，start 暂取 907 并标近似；开平三年始见于史，见 OPEN_ISSUES）'
   endEvent: '天成四年（929）韩洙卒后，其将李宾作乱，韩澄请帅于朝，明宗以康福代之，自此命吏相代（年份依上下文推定）'
   capitals: []
   labels: { polity: fanzhen, economy: agrarian, region: zhongyuan }
@@ -1069,11 +1134,11 @@
   name: 定难军
   confidence: low
   aiGenerated: true
-  start: 907
+  start: 881
   end: 1038
   altNames:
     - { name: 夏州, kind: alias }
-  beginEvent: '拓跋（李）氏世袭定难军节度使（唐末起），本表自 907 起录'
+  beginEvent: '中和元年（辛丑，881），唐以拓跋思恭权知夏绥节度使，赐夏州号定难军；此后拓跋（李）氏世袭定难军节度使'
   endEvent: '宝元元年（1038），李元昊筑坛受册，即皇帝位，国称大夏（转为西夏，PR9）'
   capitals: []
   labels: { polity: fanzhen, economy: pastoral, region: zhongyuan }
@@ -1122,15 +1187,29 @@
       textBasis: wikisource@2325722
       pageVerified: false
       quote: '塞門砦、赤城路三道並入，遂築壇受冊，即皇帝位，時年三十。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷254
+      textBasis: wikisource@982873
+      pageVerified: false
+      quote: '以拓跋思恭權知夏綏節度使'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷254
+      textBasis: wikisource@982873
+      pageVerified: false
+      quote: '賜夏州號定難軍'
 
 - id: regime:guiyi-zhang
   type: regime
   name: 归义军（张氏）
   confidence: low
   aiGenerated: true
-  start: 907
+  start: 851
   end: 909
-  beginEvent: '张氏世袭归义军节度（张义潮唐大中归唐起），本表自 907 起录'
+  beginEvent: '大中五年（辛未，851），张义潮摄沙州事，奉表来降，唐以义潮为沙州防御使，旋建沙州为归义军，张氏世袭归义军节度'
   endEvent: '开平中张奉（张承奉）自号金山白衣天子（909 秋建西汉金山国，年份依 DATA §4.1 敦煌文书研究口径，原典待核）'
   capitals: []
   labels: { polity: fanzhen, economy: oasis, region: xiyu }
@@ -1152,6 +1231,13 @@
       textBasis: wikisource@2543105
       pageVerified: false
       quote: '沙州，梁開平中有節度使張奉，自號「金山白衣天子」。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷249
+      textBasis: wikisource@2693114
+      pageVerified: false
+      quote: '義潮遂攝州事，奉表來降'
 
 - id: regime:jinshan
   type: regime
@@ -1401,9 +1487,10 @@
   name: 渤海
   confidence: medium
   aiGenerated: true
-  start: 907
+  start: 698
   end: 926
-  beginEvent: '渤海国（唐时已立国），本表自 907 起录'
+  approxStart: true
+  beginEvent: '圣历中（698–700），大祚荣自立为振国王（旧唐书系于圣历中，确年未详，start 取圣历元年 698 并标近似）；先天二年／开元元年（713）唐册为渤海郡王，见 claims'
   endEvent: '天显元年（926）正月，契丹围忽汗城，大諲譔出降'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: dongbei }
@@ -1423,6 +1510,28 @@
       textBasis: wikisource@1769115
       pageVerified: false
       quote: '太祖建國，攻渤海，撥忽汗城，俘其王大諲譔，以爲東丹王國，立太子圖欲爲人皇王以主之。'
+    - id: jiu-tangshu
+      license: PD
+      kind: primary
+      locator: 旧唐书·卷199下
+      textBasis: wikisource@2543103
+      pageVerified: false
+      quote: '聖曆中，自立爲振國王'
+  claims:
+    - id: bohai-start-713
+      field: start
+      value: 713
+      school: alt
+      method: recorded
+      note: '以唐册封“渤海郡王”、始号渤海起算'
+      sources:
+        - id: zizhi-tongjian
+          license: PD
+          kind: primary
+          locator: 资治通鉴·卷210
+          textBasis: wikisource@1502920
+          pageVerified: false
+          quote: '以祚榮為左驍衛大將軍、渤海郡王'
 
 - id: regime:dongdan
   type: regime
@@ -2008,6 +2117,33 @@
       pageVerified: false
       quote: '是月，夏主李晛降。'
 
+- id: regime:guge
+  type: regime
+  name: 古格
+  confidence: low
+  aiGenerated: true
+  start: 950
+  end: 1630
+  approxStart: true
+  beginEvent: '吐蕃王朝崩溃后，王室后裔西迁阿里建古格王国（10 世纪；据二手研究，冻结原典无载，确年未详，start 取 10 世纪中叶 950 作占位并标近似，见 OPEN_ISSUES）'
+  endEvent: '1630 年古格王朝灭亡（据黄博《扎布让的黄昏：1630年古格王朝的危机及其灭亡》书名所载年份；二手研究，页码待核，见 OPEN_ISSUES）'
+  capitals: []
+  labels: { polity: kingdom, economy: pastoral, region: qingzang }
+  colorKey: guge
+  sources:
+    - id: xizang-tongshi-song
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 《西藏通史·宋代卷》上编第二章「阿里诸小邦」第二节「古格王国」（页码待核）
+    - id: huangbo-guge-zhengzhishi
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 黄博《10～13世纪古格王国政治史研究》第一章「益西沃的时代与早期古格史系年」（据目录始于第 69 页，正文页码待核）
+    - id: huangbo-zhaburang
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 黄博《扎布让的黄昏：1630年古格王朝的危机及其灭亡》绪论「古格的灭亡」（据目录始于第 1 页，正文页码待核）
+
 - id: regime:gusiluo
   type: regime
   name: 唃厮啰政权
@@ -2103,7 +2239,7 @@
   start: 907
   end: 1028
   approxStart: true
-  beginEvent: '唐末回鹘西迁后据甘州，907 年前已立国（本表自 MVP 起点 907 起）；五代、宋初屡遣使朝贡'
+  beginEvent: '唐末回鹘西迁后据甘州，907 年前已立国（立国确年冻结原典未载，start 暂取 907 并标近似，见 OPEN_ISSUES）；五代、宋初屡遣使朝贡'
   endEvent: '天圣六年（1028），赵德明遣子元昊攻甘州，拔之'
   capitals: []
   labels: { polity: khanate, economy: pastoral, region: xiyu }
@@ -2136,13 +2272,12 @@
   name: 高昌回鹘
   confidence: low
   aiGenerated: true
-  start: 907
+  start: 866
   end: 1209
-  approxStart: true
   altNames:
     - { name: 西州回鹘, kind: alias }
     - { name: 畏兀儿, kind: foreign }
-  beginEvent: '唐末回鹘西迁后据西州（高昌），907 年前已立国（本表自 MVP 起点 907 起）；太平兴国六年（981）其王称西州外生师子王阿厮兰汉'
+  beginEvent: '咸通七年（丙戌，866），北庭回鹘仆固俊克西州、北庭、轮台、清镇等城，回鹘据西州（高昌）；太平兴国六年（981）其王称西州外生师子王阿厮兰汉'
   endEvent: '己巳年（1209）春，畏吾儿国归附成吉思汗（此后为大蒙古国属部，亦都护世系延续，不再单列）'
   capitals: []
   labels: { polity: khanate, economy: oasis, region: xiyu }
@@ -2169,6 +2304,13 @@
       textBasis: wikisource@2259382
       pageVerified: false
       quote: '四年己巳春，畏吾兒國來歸。'
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷250
+      textBasis: wikisource@982841
+      pageVerified: false
+      quote: '歸義節度使張義潮奏北庭回鶻固俊克西州、北庭、輪台、清鎮等城'
 
 - id: regime:khotan
   type: regime
@@ -2181,7 +2323,7 @@
   approxEnd: true
   altNames:
     - { name: 大宝于阗国, kind: formal }
-  beginEvent: '于阗李氏王朝 907 年前已立国（本表自 MVP 起点 907 起）；后晋天福中李圣天自称唐之宗属，受册为大宝于阗国王'
+  beginEvent: '于阗李氏王朝 907 年前已立国（立国确年冻结原典未载，start 暂取 907 并标近似，见 OPEN_ISSUES）；后晋天福中李圣天自称唐之宗属，受册为大宝于阗国王'
   endEvent: '约 1006 年为喀喇汗王朝所并（通行说；《宋史》卷四九〇于大中祥符二年〔1009〕起称“其国黑韩王”来贡，黑韩即可汗，见 OPEN_ISSUES）'
   capitals: []
   labels: { polity: kingdom, economy: oasis, region: xiyu }
@@ -2407,6 +2549,21 @@
       textBasis: wikisource@7908123
       pageVerified: false
       quote: '王一舉平之，遂自立爲帝。'
+  claims:
+    - id: twelve-warlords-start-966
+      field: start
+      value: 966
+      school: alt
+      method: recorded
+      note: '以丙寅（966）南吴亡、群雄各据郡邑起算；本表以乾德三年（965）吴昌文战殁、管内大乱为始'
+      sources:
+        - id: dayue-shiji-quanshu
+          license: PD
+          kind: primary
+          locator: 大越史记全书·外紀卷之五
+          textBasis: wikisource@5978257
+          pageVerified: false
+          quote: '南吳亡。羣䧺竟起，各據郡邑自守。'
 
 - id: regime:dai-viet
   type: regime
@@ -2635,12 +2792,12 @@
   confidence: medium
   aiGenerated: true
   start: 1096
-  end: 1253
+  end: 1254
   altNames:
     - { name: 后理国, kind: formal }
     - { name: 大理国, kind: formal }
   beginEvent: '绍圣三年（丙子，1096），段正淳复得国即位，号后理国，高泰明为相国'
-  endEvent: '宝祐元年（癸丑，1253）十二月丙辰，忽必烈军薄大理城，大理平（DATA 表作 1254，即擒段兴智之年；冻结原典未见擒段兴智纪年，见 OPEN_ISSUES）'
+  endEvent: '宝祐二年（甲寅，1254）秋，元军分兵取附都善阐，至昆泽擒大理国王段兴智，后理亡（宝祐元年〔癸丑，1253〕十二月忽必烈军薄大理城、“大理平”，见 claims）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: yungui }
   colorKey: later-dali
@@ -2662,17 +2819,39 @@
     - id: yuanshi
       license: PD
       kind: primary
-      locator: 元史·卷004
-      textBasis: wikisource@2201383
+      locator: 元史·卷121
+      textBasis: wikisource@2190209
       pageVerified: false
-      quote: '十二月丙辰，軍薄大理城。'
+      quote: '甲寅秋，復分兵取附都善闡'
     - id: yuanshi
       license: PD
       kind: primary
-      locator: 元史·卷003
-      textBasis: wikisource@2189694
+      locator: 元史·卷121
+      textBasis: wikisource@2190209
       pageVerified: false
-      quote: '冬十二月，大理平。'
+      quote: '至昆澤，擒其國王段（智興）〔興智〕及其渠帥馬合剌昔以獻。'
+  claims:
+    - id: later-dali-end-1253
+      field: end
+      value: 1253
+      school: alt
+      method: recorded
+      note: '以大理城破（宝祐元年癸丑十二月，忽必烈军薄大理城、大理平）为亡年；本表以次年擒段兴智为准'
+      sources:
+        - id: yuanshi
+          license: PD
+          kind: primary
+          locator: 元史·卷004
+          textBasis: wikisource@2201383
+          pageVerified: false
+          quote: '十二月丙辰，軍薄大理城。'
+        - id: yuanshi
+          license: PD
+          kind: primary
+          locator: 元史·卷003
+          textBasis: wikisource@2189694
+          pageVerified: false
+          quote: '冬十二月，大理平。'
 
 # —— 批次 2（PR9）：东北（辽金之际） ——
 - id: regime:xingliao
@@ -2715,7 +2894,7 @@
   approxStart: true
   approxEnd: true
   subYear: true
-  beginEvent: '天庆六年（1116）正月丙寅朔夜，东京兵变，杀留守萧保先；裨将渤海高永昌据东京僭号，称隆基元年（国号“大渤海”见 DATA §4.1，冻结原典仅作“僭号”，见 OPEN_ISSUES）'
+  beginEvent: '天庆六年（1116）正月丙寅朔夜，东京兵变，杀留守萧保先；裨将渤海高永昌据东京僭号，称隆基元年（辽史）；《契丹国志》作“称大渤海皇帝，改元应顺”，国号大渤海据此，年号异文见 claims'
   endEvent: '同年五月，女直（金）军攻下沈州，复陷东京，擒高永昌（《金史》作“挞不野擒永昌以献”）；endJdn 取五月晦，近似'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: dongbei }
@@ -2754,6 +2933,28 @@
       kind: secondary-compilation
       locator: 勵耘書屋本（Commons SSID-12410173）第135頁（宋政和六年／遼天慶六年：正月丙寅朔、五月甲午朔、六月癸亥朔）
       version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a
+    - id: qidan-guozhi
+      license: PD
+      kind: primary
+      locator: 契丹国志·卷十
+      textBasis: wikisource@2258711
+      pageVerified: false
+      quote: '高永昌自殺留守蕭保先後，自據東京，稱大渤海皇帝，改元應順'
+  claims:
+    - id: dabohai-era-yingshun
+      field: beginEvent
+      value: '改元应顺'
+      school: alt
+      method: recorded
+      note: '《契丹国志》卷十作“改元应顺”；《辽史》卷二八作“称隆基元年”，本表从《辽史》'
+      sources:
+        - id: qidan-guozhi
+          license: PD
+          kind: primary
+          locator: 契丹国志·卷十
+          textBasis: wikisource@2258711
+          pageVerified: false
+          quote: '稱大渤海皇帝，改元應順'
 
 - id: regime:eastern-liao
   type: regime
@@ -2761,10 +2962,9 @@
   confidence: low
   aiGenerated: true
   start: 1213
-  end: 1230
-  approxEnd: true
+  end: 1269
   beginEvent: '癸酉（1213）三月（《太祖纪》系春），耶律留哥自立为辽王，国号辽，改元元统（DATA 另记官印作“天统”，冻结原典未见，见 OPEN_ISSUES）'
-  endEvent: '庚寅（1230），留哥子薛阇奉命东征，收其父遗民，移镇广宁府，行广宁路都元帅府事，辽王国并入大蒙古国路政（DATA 表作 1233/1269，冻结原典未见对应记载，见 OPEN_ISSUES）'
+  endEvent: '至元六年（己巳，1269），朝廷并广宁于东京，留哥曾孙古乃去职，耶律氏世袭广宁至此终（庚寅〔1230〕薛阇移镇广宁、行广宁路都元帅府事，辽王国并入大蒙古国路政，见 claims）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: dongbei }
   colorKey: eastern-liao
@@ -2789,7 +2989,22 @@
       locator: 元史·卷149
       textBasis: wikisource@2189063
       pageVerified: false
-      quote: '庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事。'
+      quote: '至元六年，朝廷併廣寧于東京，去職'
+  claims:
+    - id: eastern-liao-end-1230
+      field: end
+      value: 1230
+      school: alt
+      method: recorded
+      note: '以薛阇移镇广宁、行广宁路都元帅府事（庚寅，1230），辽王国并入大蒙古国路政为终'
+      sources:
+        - id: yuanshi
+          license: PD
+          kind: primary
+          locator: 元史·卷149
+          textBasis: wikisource@2189063
+          pageVerified: false
+          quote: '庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事。'
 
 - id: regime:later-liao
   type: regime
@@ -3063,7 +3278,7 @@
     - { name: 蒙古, kind: alias }
     - { name: 元, kind: alias }
   beginEvent: '元年丙寅（1206），铁木真大会诸王群臣于斡难河之源，即皇帝位，号成吉思皇帝（大蒙古国）；至元八年（1271）十一月建国号曰大元'
-  endEvent: '至正二十八年（1368）闰七月丙寅夜半，元顺帝开健德门北奔；八月，明兵入大都（京城），“国亡”（此后北元不在 MVP 范围内）'
+  endEvent: '至正二十八年（1368）闰七月丙寅夜半，元顺帝开健德门北奔；八月，明兵入大都（京城），“国亡”（此后北元另计，不并入本条）'
   capitals: []
   labels: { polity: dynasty, economy: pastoral, region: mobei }
   colorKey: mongol-yuan
@@ -3104,6 +3319,20 @@
       textBasis: wikisource@2642606
       pageVerified: false
       quote: '大明兵入京城，國亡。'
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷149
+      textBasis: wikisource@2189063
+      pageVerified: false
+      quote: '願附大蒙古國，削平疆宇'
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷007
+      textBasis: wikisource@1812913
+      pageVerified: false
+      quote: '可建國號曰大元，蓋取易經「乾元」之義。'
 
 # —— 批次 2（PR9）：起事政权 ——
 - id: regime:wang-xiaobo-li-shun
@@ -3388,13 +3617,13 @@
   confidence: low
   aiGenerated: true
   start: 670
-  end: 1279
+  end: 1911
   approxStart: true
-  approxEnd: true
+  endBeyondCoverage: true
   altNames:
     - { name: 倭, kind: alias }
   beginEvent: '咸亨元年（670），倭遣使贺平高丽；其后稍习夏音，恶倭名，更号日本（新唐书叙于咸亨元年条下，改号确年未详）；都城冻结原典无明文（宋史·日本传仅记畿内山城等五州），见 OPEN_ISSUES'
-  endEvent: '本表下限：MVP 范围止于 1279 年，此后日本存续不在本表范围（非政权终结）'
+  endEvent: '至 v1 覆盖上限 1911 年仍存续（endBeyondCoverage，非政权终结；宣统元年〔1909〕七月清与日本订安奉铁道协约，见清史稿·邦交志）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: overseas }
   colorKey: japan
@@ -3420,6 +3649,13 @@
       textBasis: wikisource@2638641
       pageVerified: false
       quote: '畿內有山城、大和、河內、和泉、攝津凡五州，共統五十三郡。'
+    - id: qingshigao
+      license: PD
+      kind: primary
+      locator: 清史稿·卷158
+      textBasis: wikisource@2433502
+      pageVerified: false
+      quote: '乃命錫良會同奉天巡撫程德全與日本奉天總領事締結安奉鐵道協約，此宣統元年七月事也。'
 
 - id: regime:karakhanid
   type: regime
@@ -3433,7 +3669,7 @@
   altNames:
     - { name: 黑韩, kind: foreign }
     - { name: 黑汗, kind: foreign }
-  beginEvent: '回鹘西奔后族种散处，“新复州有黑韩王”（宋史·于阗传；“黑韩盖可汗之讹”）；907 年前已立国（本表自 MVP 起点 907 起，始年冻结原典无载）；大中祥符二年（1009）其国黑韩王遣使来贡。黑韩王与喀喇汗的比定及都城均待考，见 OPEN_ISSUES'
+  beginEvent: '回鹘西奔后族种散处，“新复州有黑韩王”（宋史·于阗传；“黑韩盖可汗之讹”）；907 年前已立国（始年冻结原典无载，start 暂取 907 并标近似，见 OPEN_ISSUES）；大中祥符二年（1009）其国黑韩王遣使来贡。黑韩王与喀喇汗的比定及都城均待考，见 OPEN_ISSUES'
   endEvent: '冻结原典所见最后记载：耶律大石西征至寻思干，“回回国王来降”（辽史·天祚纪附，叙于甲辰〔1124〕大石即位前）；此后作为西辽属部及其实际亡年，冻结原典无载，见 OPEN_ISSUES'
   capitals: []
   labels: { polity: khanate, economy: oasis, region: xiyu }

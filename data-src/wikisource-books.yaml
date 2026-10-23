@@ -310,6 +310,33 @@
 - title: 资治通鉴
   wikisourceTitle: 資治通鑑
   pages:
+    - name: 卷210
+      wikisourceTitle: 資治通鑑/卷210
+      revid: 1502920
+    - name: 卷242
+      wikisourceTitle: 資治通鑑/卷242
+      revid: 1502779
+    - name: 卷249
+      wikisourceTitle: 資治通鑑/卷249
+      revid: 2693114
+    - name: 卷250
+      wikisourceTitle: 資治通鑑/卷250
+      revid: 982841
+    - name: 卷254
+      wikisourceTitle: 資治通鑑/卷254
+      revid: 982873
+    - name: 卷255
+      wikisourceTitle: 資治通鑑/卷255
+      revid: 1760490
+    - name: 卷256
+      wikisourceTitle: 資治通鑑/卷256
+      revid: 803267
+    - name: 卷260
+      wikisourceTitle: 資治通鑑/卷260
+      revid: 1764806
+    - name: 卷262
+      wikisourceTitle: 資治通鑑/卷262
+      revid: 1764816
     - name: 卷036
       wikisourceTitle: 資治通鑑/卷036
       revid: 2592050
@@ -633,6 +660,9 @@
     - name: 卷212
       wikisourceTitle: 清史稿/卷212
       revid: 2692362
+    - name: 卷158
+      wikisourceTitle: 清史稿/卷158
+      revid: 2433502
 
 - title: 三国志
   wikisourceTitle: 三國志
@@ -651,6 +681,9 @@
 - title: 旧唐书
   wikisourceTitle: 舊唐書
   pages:
+    - name: 卷199下
+      wikisourceTitle: 舊唐書/卷199下
+      revid: 2543103
     - name: 卷10
       wikisourceTitle: 舊唐書/卷10
       revid: 2317162
@@ -677,6 +710,9 @@
 - title: 元史
   wikisourceTitle: 元史
   pages:
+    - name: 卷121
+      wikisourceTitle: 元史/卷121
+      revid: 2190209
     - name: 卷030
       wikisourceTitle: 元史/卷030
       revid: 1814184
@@ -806,6 +842,13 @@
     - name: 本紀卷之二
       wikisourceTitle: 大越史記全書/本紀卷之二
       revid: 7909168
+
+- title: 契丹国志
+  wikisourceTitle: 契丹國志
+  pages:
+    - name: 卷十
+      wikisourceTitle: 契丹國志/卷十
+      revid: 2258711
 
 - title: 高丽史
   wikisourceTitle: 高麗史

@@ -10,6 +10,3 @@
 - ddbcDynastyId: '122'
   name: 蒙古
   reason: DDBC 将 1206–1271 的“蒙古”单列为一个 t_dynasty；本表依 DATA §4.1 将大蒙古国与元合为同一政权 regime:mongol-yuan（ddbcDynastyId 89，selfName 分段），故不另立条目
-- regimeId: regime:guge
-  name: 古格
-  reason: DATA §4.1 将古格列为“是否收录待定（confidence low）”；已冻结原典（宋史、辽史、金史、元史等）均无古格立国、都城或年代的记载，依“每条须有冻结来源”规则本表暂不收录，待补冻结来源后再议（见 docs/OPEN_ISSUES.md）

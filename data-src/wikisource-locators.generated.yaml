@@ -534,6 +534,48 @@
   heading: 校勘記
   sectionIndex: 4
 - book: 元史
+  chapter: 卷121
+  wikisourceTitle: 元史/卷121
+  page: 卷121
+  revid: 2190209
+  heading: 速不台<span>〈</span>〔兀良合台〕<span>〉</span><sup><span>[</span>1<span>]</span></sup>
+  sectionIndex: 1
+- book: 元史
+  chapter: 卷121
+  wikisourceTitle: 元史/卷121
+  page: 卷121
+  revid: 2190209
+  heading: 按竺邇
+  sectionIndex: 2
+- book: 元史
+  chapter: 卷121
+  wikisourceTitle: 元史/卷121
+  page: 卷121
+  revid: 2190209
+  heading: 畏答兒
+  sectionIndex: 3
+- book: 元史
+  chapter: 卷121
+  wikisourceTitle: 元史/卷121
+  page: 卷121
+  revid: 2190209
+  heading: 博羅歡<span>〈</span>伯都<span>〉</span>
+  sectionIndex: 4
+- book: 元史
+  chapter: 卷121
+  wikisourceTitle: 元史/卷121
+  page: 卷121
+  revid: 2190209
+  heading: 抄思<span>〈</span>〔別的因〕<span>〉</span><sup><span>[</span>21<span>]</span></sup>
+  sectionIndex: 5
+- book: 元史
+  chapter: 卷121
+  wikisourceTitle: 元史/卷121
+  page: 卷121
+  revid: 2190209
+  heading: 校勘記
+  sectionIndex: 6
+- book: 元史
   chapter: 卷149
   wikisourceTitle: 元史/卷149
   page: 卷149
@@ -1793,6 +1835,13 @@
   revid: 7909168
   heading: 太宗皇帝
   sectionIndex: 3
+- book: 契丹国志
+  chapter: 卷十
+  wikisourceTitle: 契丹國志/卷十
+  page: 卷十
+  revid: 2258711
+  heading: null
+  sectionIndex: 0
 - book: 宋史
   chapter: 卷001
   wikisourceTitle: 宋史/卷001
@@ -4517,6 +4566,62 @@
   heading: 【論】
   sectionIndex: 8
 - book: 旧唐书
+  chapter: 卷199下
+  wikisourceTitle: 舊唐書/卷199下
+  page: 卷199下
+  revid: 2543103
+  heading: 鐵勒
+  sectionIndex: 1
+- book: 旧唐书
+  chapter: 卷199下
+  wikisourceTitle: 舊唐書/卷199下
+  page: 卷199下
+  revid: 2543103
+  heading: 契丹
+  sectionIndex: 2
+- book: 旧唐书
+  chapter: 卷199下
+  wikisourceTitle: 舊唐書/卷199下
+  page: 卷199下
+  revid: 2543103
+  heading: 奚
+  sectionIndex: 3
+- book: 旧唐书
+  chapter: 卷199下
+  wikisourceTitle: 舊唐書/卷199下
+  page: 卷199下
+  revid: 2543103
+  heading: 室韋
+  sectionIndex: 4
+- book: 旧唐书
+  chapter: 卷199下
+  wikisourceTitle: 舊唐書/卷199下
+  page: 卷199下
+  revid: 2543103
+  heading: 靺鞨
+  sectionIndex: 5
+- book: 旧唐书
+  chapter: 卷199下
+  wikisourceTitle: 舊唐書/卷199下
+  page: 卷199下
+  revid: 2543103
+  heading: 渤海靺鞨
+  sectionIndex: 6
+- book: 旧唐书
+  chapter: 卷199下
+  wikisourceTitle: 舊唐書/卷199下
+  page: 卷199下
+  revid: 2543103
+  heading: 霫
+  sectionIndex: 7
+- book: 旧唐书
+  chapter: 卷199下
+  wikisourceTitle: 舊唐書/卷199下
+  page: 卷199下
+  revid: 2543103
+  heading: 烏羅渾
+  sectionIndex: 8
+- book: 旧唐书
   chapter: 卷19上
   wikisourceTitle: 舊唐書/卷19上
   page: 卷19上
@@ -4971,6 +5076,13 @@
   revid: 1373695
   heading: null
   sectionIndex: 0
+- book: 清史稿
+  chapter: 卷158
+  wikisourceTitle: 清史稿/卷158
+  page: 卷158
+  revid: 2433502
+  heading: 日本
+  sectionIndex: 1
 - book: 清史稿
   chapter: 卷212
   wikisourceTitle: 清史稿/卷212
@@ -6568,10 +6680,115 @@
   heading: 中宗大和大聖大昭孝皇帝中景龍元年（丁未，公元七零七年）
   sectionIndex: 3
 - book: 资治通鉴
+  chapter: 卷210
+  wikisourceTitle: 資治通鑑/卷210
+  page: 卷210
+  revid: 1502920
+  heading: 睿宗玄真大聖大興孝皇帝下景雲元年（庚戌，公元七一零年）
+  sectionIndex: 1
+- book: 资治通鉴
+  chapter: 卷210
+  wikisourceTitle: 資治通鑑/卷210
+  page: 卷210
+  revid: 1502920
+  heading: 睿宗玄真大聖大興孝皇帝下景雲二年（辛亥，公元七一一年）
+  sectionIndex: 2
+- book: 资治通鉴
+  chapter: 卷210
+  wikisourceTitle: 資治通鑑/卷210
+  page: 卷210
+  revid: 1502920
+  heading: 睿宗玄真大聖大興孝皇帝下先天元年（壬子，公元七一二年）
+  sectionIndex: 3
+- book: 资治通鉴
+  chapter: 卷210
+  wikisourceTitle: 資治通鑑/卷210
+  page: 卷210
+  revid: 1502920
+  heading: 睿宗玄真大聖大興孝皇帝下開元元年（癸丑，公元七一三年）
+  sectionIndex: 4
+- book: 资治通鉴
   chapter: 卷222
   wikisourceTitle: 資治通鑑/卷222
   page: 卷222
   revid: 982271
+  heading: null
+  sectionIndex: 0
+- book: 资治通鉴
+  chapter: 卷242
+  wikisourceTitle: 資治通鑑/卷242
+  page: 卷242
+  revid: 1502779
+  heading: 穆宗睿聖文惠孝皇帝中
+  sectionIndex: 1
+- book: 资治通鉴
+  chapter: 卷242
+  wikisourceTitle: 資治通鑑/卷242
+  page: 卷242
+  revid: 1502779
+  heading: 穆宗睿聖文惠孝皇帝中
+  sectionIndex: 2
+- book: 资治通鉴
+  chapter: 卷249
+  wikisourceTitle: 資治通鑑/卷249
+  page: 卷249
+  revid: 2693114
+  heading: null
+  sectionIndex: 0
+- book: 资治通鉴
+  chapter: 卷250
+  wikisourceTitle: 資治通鑑/卷250
+  page: 卷250
+  revid: 982841
+  heading: null
+  sectionIndex: 0
+- book: 资治通鉴
+  chapter: 卷254
+  wikisourceTitle: 資治通鑑/卷254
+  page: 卷254
+  revid: 982873
+  heading: null
+  sectionIndex: 0
+- book: 资治通鉴
+  chapter: 卷255
+  wikisourceTitle: 資治通鑑/卷255
+  page: 卷255
+  revid: 1760490
+  heading: 僖宗惠聖恭定孝皇帝中之下中和二年<span>〈</span>壬寅，西元八八二年<span>〉</span>
+  sectionIndex: 1
+- book: 资治通鉴
+  chapter: 卷255
+  wikisourceTitle: 資治通鑑/卷255
+  page: 卷255
+  revid: 1760490
+  heading: 僖宗惠聖恭定孝皇帝中之下中和三年<span>〈</span>癸卯，西元八八三年<span>〉</span>
+  sectionIndex: 2
+- book: 资治通鉴
+  chapter: 卷255
+  wikisourceTitle: 資治通鑑/卷255
+  page: 卷255
+  revid: 1760490
+  heading: 僖宗惠聖恭定孝皇帝中之下中和四年<span>〈</span>甲辰，西元八八四年<span>〉</span>
+  sectionIndex: 3
+- book: 资治通鉴
+  chapter: 卷256
+  wikisourceTitle: 資治通鑑/卷256
+  page: 卷256
+  revid: 803267
+  heading: null
+  sectionIndex: 0
+- book: 资治通鉴
+  chapter: 卷260
+  wikisourceTitle: 資治通鑑/卷260
+  page: 卷260
+  revid: 1764806
+  heading: null
+  sectionIndex: 0
+- book: 资治通鉴
+  chapter: 卷262
+  wikisourceTitle: 資治通鑑/卷262
+  page: 卷262
+  revid: 1764816
   heading: null
   sectionIndex: 0
 - book: 资治通鉴
