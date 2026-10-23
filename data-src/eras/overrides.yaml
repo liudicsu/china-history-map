@@ -1402,6 +1402,58 @@ overrides:
     to: '0963-12-03'
     confidence: low
     note: 纳土月日未详，按建隆四年末。
+  - id: qi-1130-tianhui-follow
+    op: follow-eras
+    reason: 建炎四年（金天会八年，1130）九月戊申刘豫即伪位于大名，「奉金正朔，稱天會八年」；次年改元阜昌。九月庚子朔（陈垣第136页：九月朔儒略历 10 月 4 日），戊申为初九，1130-10-12。
+    sources:
+      - id: songshi-wikisource
+        locator: 宋史·卷475
+        textBasis: wikisource@2004646
+        quote: 九月戊申，豫即偽位，赦境內，奉金正朔，稱天會八年。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    regime: { id: 'regime:local-qi', name: 齐 }
+    rulerName: 劉豫
+    follows: { ddbcEraIds: [547] }
+    from: '1130-10-12'
+    to: '1131-01-30'
+    confidence: medium
+  - id: qi-fuchang
+    op: add-era
+    reason: 刘豫齐自建年号阜昌，「十一月，改明年元阜昌」，1131–1137；绍兴七年（金天会十五年）十一月丙午金废齐国、降封刘豫为蜀王。十一月己丑朔（陈垣第137页：十一月朔儒略历 12 月 15 日），丙午为十八日，1138-01-01。年界依金历（齐奉金正朔，未见齐自颁历法的记载）。
+    sources:
+      - id: songshi-wikisource
+        locator: 宋史·卷475
+        textBasis: wikisource@2004646
+        quote: 十一月，改明年元阜昌。
+      - id: songshi-wikisource
+        locator: 宋史·卷475
+        textBasis: wikisource@2004646
+        quote: 十一月丙午，廢豫爲蜀王。
+      - id: jinshi-wikisource
+        locator: 金史·卷4
+        textBasis: wikisource@2432655
+        quote: 十一月丙午，廢齊國，降封劉豫爲蜀王
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第137頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 137
+    era:
+      slug: qi-fuchang
+      regimeId: regime:local-qi
+      regimeName: 齐
+      rulerName: 劉豫
+      name: 阜昌
+      kind: nianhao
+      confidence: medium
+      note: 年界按金历推定；废齐在阜昌七年十一月丙午。
+    yearsAuto:
+      calendarRegime: regime:ddbc-88
+      firstY: 1131
+      lastY: 1137
+      lastDay: '1138-01-01'
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。
