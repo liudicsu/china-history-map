@@ -2577,3 +2577,200 @@
       textBasis: wikisource@2189694
       pageVerified: false
       quote: "冬十二月，大理平。"
+
+# —— 批次 2（PR9）：东北（辽金之际） ——
+- id: regime:xingliao
+  type: regime
+  name: 兴辽（大延琳）
+  confidence: medium
+  aiGenerated: true
+  start: 1029
+  end: 1030
+  beginEvent: "太平九年（1029）八月己丑，东京舍利军详稳大延琳囚留守萧孝先，僭位，号其国为兴辽，年为天庆，据东京（辽阳府）"
+  endEvent: "太平十年（1030）八月丙午，东京贼将杨详世夜开南门纳辽军，擒延琳，渤海平"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: dongbei }
+  colorKey: xingliao
+  sources:
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷17
+      textBasis: wikisource@1747854
+      pageVerified: false
+      quote: "延琳遂僭位，號其國為興遼，年為天慶。"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷17
+      textBasis: wikisource@1747854
+      pageVerified: false
+      quote: "東京賊將楊詳世密送款，夜開南門納遼軍。擒延琳，渤海平。"
+
+- id: regime:dabohai
+  type: regime
+  name: 大渤海（高永昌）
+  confidence: low
+  aiGenerated: true
+  start: 1116
+  end: 1116
+  startJdn: 2128693
+  endJdn: 2128869
+  approxStart: true
+  approxEnd: true
+  subYear: true
+  beginEvent: "天庆六年（1116）正月丙寅朔夜，东京兵变，杀留守萧保先；裨将渤海高永昌据东京僭号，称隆基元年（国号“大渤海”见 DATA §4.1，冻结原典仅作“僭号”，见 OPEN_ISSUES）"
+  endEvent: "同年五月，女直（金）军攻下沈州，复陷东京，擒高永昌（《金史》作“挞不野擒永昌以献”）；endJdn 取五月晦，近似"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: dongbei }
+  colorKey: dabohai
+  sources:
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷28
+      textBasis: wikisource@1748701
+      pageVerified: false
+      quote: "其裨將渤海高永昌僭號，稱隆基元年"
+    - id: liaoshi-1974
+      license: PD
+      kind: primary
+      locator: 辽史·卷28
+      textBasis: wikisource@1748701
+      pageVerified: false
+      quote: "女直軍攻下瀋州，復陷東京，擒高永昌。"
+    - id: jinshi-1975
+      license: PD
+      kind: primary
+      locator: 金史·卷2
+      textBasis: wikisource@7906448
+      pageVerified: false
+      quote: "閏月，高永昌據東京，使撻不野來求援。"
+    - id: jinshi-1975
+      license: PD
+      kind: primary
+      locator: 金史·卷2
+      textBasis: wikisource@7906448
+      pageVerified: false
+      quote: "五月，斡魯等敗永昌，撻不野擒永昌以獻，戮之于軍。"
+    - id: chen-yuan-shuorunbiao
+      license: PD
+      kind: secondary-compilation
+      locator: 勵耘書屋本（Commons SSID-12410173）第135頁（宋政和六年／遼天慶六年：正月丙寅朔、五月甲午朔、六月癸亥朔）
+      version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a
+
+- id: regime:eastern-liao
+  type: regime
+  name: 东辽（耶律留哥）
+  confidence: low
+  aiGenerated: true
+  start: 1213
+  end: 1230
+  approxEnd: true
+  beginEvent: "癸酉（1213）三月（《太祖纪》系春），耶律留哥自立为辽王，国号辽，改元元统（DATA 另记官印作“天统”，冻结原典未见，见 OPEN_ISSUES）"
+  endEvent: "庚寅（1230），留哥子薛阇奉命东征，收其父遗民，移镇广宁府，行广宁路都元帅府事，辽王国并入大蒙古国路政（DATA 表作 1233/1269，冻结原典未见对应记载，见 OPEN_ISSUES）"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: dongbei }
+  colorKey: eastern-liao
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "八年癸酉春，耶律留哥自立為遼王，改元元統。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷149
+      textBasis: wikisource@2189063
+      pageVerified: false
+      quote: "癸酉三月，推留哥為王，立妻姚里氏為妃"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷149
+      textBasis: wikisource@2189063
+      pageVerified: false
+      quote: "庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事。"
+
+- id: regime:later-liao
+  type: regime
+  name: 后辽（耶律厮不等）
+  confidence: low
+  aiGenerated: true
+  start: 1216
+  end: 1219
+  beginEvent: "丙子（1216），乞奴、金山、青狗、统古与等推耶厮不僭帝号于澄州，国号辽，改元天威；厮不旋为下所杀，乞奴监国，金山又自称国王、改元天德，统古与、喊舍相继"
+  endEvent: "己卯（1219）春，耶律留哥引蒙古、契丹军及东夏兵、高丽助兵克喊舍，喊舍自经死，辽东复定"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: dongbei }
+  colorKey: later-liao
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷149
+      textBasis: wikisource@2189063
+      pageVerified: false
+      quote: "丙子，乞奴、金山、青狗、統古與等推耶厮不僭帝號於澄州，國號遼，改元天威，以留哥兄獨剌為平章，置百官。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷149
+      textBasis: wikisource@2189063
+      pageVerified: false
+      quote: "乞奴走高麗，為金山所殺，金山又自稱國王，改元天德。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷149
+      textBasis: wikisource@2189063
+      pageVerified: false
+      quote: "自乙亥歲留哥北覲，遼東反覆，耶厮不僭號七十餘日，金山二年，統古與、喊舍亦近二年，至己卯春，留哥復定之。"
+
+- id: regime:eastern-xia
+  type: regime
+  name: 东夏（蒲鲜万奴）
+  confidence: medium
+  aiGenerated: true
+  start: 1215
+  end: 1233
+  altNames:
+    - { name: 大真, kind: formal }
+    - { name: 东夏, kind: alias }
+  beginEvent: "乙亥（1215）冬十月，金宣抚蒲鲜万奴据辽东，僭称天王，国号大真，改元天泰（后称东夏）"
+  endEvent: "太宗五年（癸巳，1233）九月，蒙古皇子贵由等擒万奴"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: dongbei }
+  colorKey: eastern-xia
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷149
+      textBasis: wikisource@2189063
+      pageVerified: false
+      quote: "戊寅，留哥引蒙古、契丹軍及東夏國元帥胡土兵十萬，圍喊舍。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷002
+      textBasis: wikisource@2259384
+      pageVerified: false
+      quote: "詔諸王議伐萬奴，遂命皇子貴由及諸王按赤帶將左翼軍討之。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷002
+      textBasis: wikisource@2259384
+      pageVerified: false
+      quote: "九月，擒萬奴。"
