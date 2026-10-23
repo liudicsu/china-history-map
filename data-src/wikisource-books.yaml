@@ -250,6 +250,9 @@
     - name: 卷283
       wikisourceTitle: 資治通鑑/卷283
       revid: 810796
+    - name: 卷284
+      wikisourceTitle: 資治通鑑/卷284
+      revid: 803293
     - name: 卷280
       wikisourceTitle: 資治通鑑/卷280
       revid: 1769088
@@ -441,6 +444,9 @@
     - name: 卷212
       wikisourceTitle: 清史稿/卷212
       revid: 2692362
+    - name: 卷25
+      wikisourceTitle: 清史稿/卷25
+      revid: 2692357
 
 - title: 三国志
   wikisourceTitle: 三國志
@@ -532,6 +538,9 @@
     - name: 卷026
       wikisourceTitle: 史記/卷026
       revid: 2637674
+    - name: 卷028
+      wikisourceTitle: 史記/卷028
+      revid: 8738543
 
 - title: 中华人民共和国中央人民政府公告
   wikisourceTitle: 中華人民共和國中央人民政府公告

@@ -470,6 +470,41 @@
   revid: 2637674
   heading: 索隱述贊
   sectionIndex: 7
+- book: 史记
+  chapter: 卷028
+  wikisourceTitle: 史記/卷028
+  page: 卷028
+  revid: 8738543
+  heading: 周
+  sectionIndex: 1
+- book: 史记
+  chapter: 卷028
+  wikisourceTitle: 史記/卷028
+  page: 卷028
+  revid: 8738543
+  heading: 秦
+  sectionIndex: 2
+- book: 史记
+  chapter: 卷028
+  wikisourceTitle: 史記/卷028
+  page: 卷028
+  revid: 8738543
+  heading: 漢
+  sectionIndex: 3
+- book: 史记
+  chapter: 卷028
+  wikisourceTitle: 史記/卷028
+  page: 卷028
+  revid: 8738543
+  heading: 太史公曰
+  sectionIndex: 4
+- book: 史记
+  chapter: 卷028
+  wikisourceTitle: 史記/卷028
+  page: 卷028
+  revid: 8738543
+  heading: 索隱述贊
+  sectionIndex: 5
 - book: 后汉书
   chapter: 卷5
   wikisourceTitle: 後漢書/卷5
@@ -1926,6 +1961,34 @@
   revid: 2692362
   heading: null
   sectionIndex: 0
+- book: 清史稿
+  chapter: 卷25
+  wikisourceTitle: 清史稿/卷25
+  page: 卷25
+  revid: 2692357
+  heading: 光緒三十四年
+  sectionIndex: 1
+- book: 清史稿
+  chapter: 卷25
+  wikisourceTitle: 清史稿/卷25
+  page: 卷25
+  revid: 2692357
+  heading: 宣統元年
+  sectionIndex: 2
+- book: 清史稿
+  chapter: 卷25
+  wikisourceTitle: 清史稿/卷25
+  page: 卷25
+  revid: 2692357
+  heading: 宣統二年-
+  sectionIndex: 3
+- book: 清史稿
+  chapter: 卷25
+  wikisourceTitle: 清史稿/卷25
+  page: 卷25
+  revid: 2692357
+  heading: 宣統三年-
+  sectionIndex: 4
 - book: 续资治通鉴
   chapter: 卷001
   wikisourceTitle: 續資治通鑑/卷001
@@ -3555,6 +3618,13 @@
   wikisourceTitle: 資治通鑑/卷283
   page: 卷283
   revid: 810796
+  heading: null
+  sectionIndex: 0
+- book: 资治通鉴
+  chapter: 卷284
+  wikisourceTitle: 資治通鑑/卷284
+  page: 卷284
+  revid: 803293
   heading: null
   sectionIndex: 0
 - book: 资治通鉴

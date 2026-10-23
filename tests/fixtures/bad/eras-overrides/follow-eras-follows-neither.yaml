@@ -1,0 +1,15 @@
+version: 1
+overrides:
+  - id: follow-eras-follows-neither
+    op: follow-eras
+    reason: 合成测试：follow-eras-follows-neither
+    sources:
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第1頁
+        sha1: '6b3c72dddde02d3f79cf255b424d62627d6a348a'
+        page: '1'
+    regime: { id: 'regime:local-chu', name: 楚 }
+    rulerName: 馬殷
+    follows: {}
+    from: '0900-01-15'
+    to: '0901-02-10'

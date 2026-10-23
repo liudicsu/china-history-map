@@ -860,6 +860,256 @@ overrides:
       ddbcEraId: 461
     set:
       name: 乾祐
+  - id: xihan-jianyuan-retroactive
+    op: patch-era
+    reason: 汉武帝建元年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 720
+    set:
+      retroactive: true
+  - id: xihan-yuanguang-retroactive
+    op: patch-era
+    reason: 汉武帝元光年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 719
+    set:
+      retroactive: true
+  - id: xihan-yuanshuo-retroactive
+    op: patch-era
+    reason: 汉武帝元朔年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。元朔未见于该段，随同组年号一并标注。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 718
+    set:
+      retroactive: true
+  - id: xihan-yuanshou-retroactive
+    op: patch-era
+    reason: 汉武帝元狩年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 717
+    set:
+      retroactive: true
+  - id: xihan-yuanding-retroactive
+    op: patch-era
+    reason: 汉武帝元鼎年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 716
+    set:
+      retroactive: true
+  - id: xihan-yuanfeng-retroactive
+    op: patch-era
+    reason: 汉武帝元封年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 715
+    set:
+      retroactive: true
+  - id: xihan-taichu-not-retroactive
+    op: patch-era
+    reason: 太初为当时改元（元封七年改为太初元年），非追命（DATA §5.1）。
+    sources:
+      - id: shiji
+        locator: 史记·卷026
+        textBasis: wikisource@2637674
+        quote: 十一月甲子朔旦冬至已詹，其更以七年為太初元年。
+    target:
+      ddbcEraId: 714
+    set:
+      retroactive: false
+  - id: yuan-1332-zhishun-interregnum-a
+    op: add-months
+    reason: 文宗至顺三年八月己酉（八月十二日）崩，宁宗十月庚子（十月初四）即位；其间八月十三日至十月初三仍行至顺。DDBC 仅有 P 行（era 629），按陈垣表补正式月行，归入 DDBC 置 P 行的宁宗至顺（era 629）。月朔：八月戊戌 1332-08-22、九月戊辰 09-21、十月丁酉 10-20（儒略历）。
+    sources:
+      - id: yuanshi-wikisource
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 至順三年八月己酉，文宗崩于上都
+      - id: yuanshi-wikisource
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 十月庚子，帝即位于大明殿
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第157頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 157
+    target:
+      ddbcEraId: 629
+    months:
+      - yearNo: 3
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1332-09-03
+        lastDay: 1332-09-20
+        startFrom: 13
+      - yearNo: 3
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1332-09-21
+        lastDay: 1332-10-19
+      - yearNo: 3
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1332-10-20
+        lastDay: 1332-10-22
+  - id: yuan-1332-zhishun-interregnum-b
+    op: add-months
+    reason: 宁宗至顺三年十一月壬辰（十一月二十六日）崩，顺帝至顺四年六月己巳（六月初八）即位；其间仍行至顺。DDBC 仅有 P 行（era 630），按陈垣表补正式月行，归入 DDBC 置 P 行的顺帝至顺（era 630）。至顺四年闰三月甲午朔 1333-04-15（儒略历）。
+    sources:
+      - id: yuanshi-wikisource
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 壬辰，帝崩，年七歲
+      - id: yuanshi-wikisource
+        locator: 元史·卷038
+        textBasis: wikisource@2642605
+        quote: 四年六月己巳，帝即位于上都
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第157頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 157
+    target:
+      ddbcEraId: 630
+    months:
+      - yearNo: 3
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1332-12-15
+        lastDay: 1332-12-17
+        startFrom: 27
+      - yearNo: 3
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1332-12-18
+        lastDay: 1333-01-16
+      - yearNo: 4
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1333-01-17
+        lastDay: 1333-02-14
+      - yearNo: 4
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1333-02-15
+        lastDay: 1333-03-16
+      - yearNo: 4
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1333-03-17
+        lastDay: 1333-04-14
+      - yearNo: 4
+        month: 3
+        leap: true
+        monthNameTrad: 閏三
+        firstDay: 1333-04-15
+        lastDay: 1333-05-13
+      - yearNo: 4
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1333-05-14
+        lastDay: 1333-06-12
+      - yearNo: 4
+        month: 5
+        leap: false
+        monthNameTrad: 五
+        firstDay: 1333-06-13
+        lastDay: 1333-07-11
+      - yearNo: 4
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1333-07-12
+        lastDay: 1333-07-18
+  - id: yin-943-tiande-regime
+    op: patch-era
+    reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷283
+        textBasis: wikisource@810796
+        quote: 閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷284
+        textBasis: wikisource@803293
+        quote: 閩之故臣共迎殷主延政，請歸福州，改國號曰閩。
+    target:
+      ddbcEraId: 452
+    set:
+      regimeId: regime:local-yin
+      regimeName: 殷
+      note: 《资治通鉴》作“大殷”。开运二年（945）正月改国号为闽，天德年号沿用。
+  - id: xuantong-rulername
+    op: patch-era
+    reason: DDBC 以庙号“恭宗”称宣统帝（era 668），本站按 DATA §5.1 显示通称“宣统帝”；《清史稿》本纪题“宣統皇帝本紀”。
+    sources:
+      - id: qingshigao
+        locator: 清史稿·卷25
+        textBasis: wikisource@2692357
+        quote: 宣統皇帝名溥儀
+    target:
+      ddbcEraId: 668
+    set:
+      rulerName: 宣統帝
   - id: donghan-125-beixianghou
     op: name-era
     reason: DDBC 延光四年三月至十月一段（era 1231）缺帝王名：安帝崩后阎太后立北乡侯懿，十月薨，顺帝即位。
