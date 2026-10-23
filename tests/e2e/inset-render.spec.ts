@@ -8,12 +8,13 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { area, pointOnFeature } from '@turf/turf';
-import type { Feature, FeatureCollection, LineString, MultiPolygon, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, LineString, MultiPolygon, Point, Polygon } from 'geojson';
 import { findTile, PMTiles, zxyToTileId, type Source } from 'pmtiles';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PROVINCE_GEOJSON = resolve(here, '../../data-build/basemap/province.geojson');
 const DASH_GEOJSON = resolve(here, '../../data-build/basemap/dash.geojson');
+const ISLAND_POINT_GEOJSON = resolve(here, '../../data-build/basemap/island_point.geojson');
 const BASEMAP_PMTILES = resolve(here, '../../public/data/core/basemap.pmtiles');
 
 const TAIWAN_CODE = 'CN-TW';
@@ -21,8 +22,16 @@ const HAINAN_CODE = 'CN-HI';
 const SICHUAN_CODE = 'CN-SC';
 const TIBET_CODE = 'CN-XZ';
 
+const REQUIRED_INSET_ISLAND_IDS = [
+  'dongsha-qundao',
+  'xisha-qundao',
+  'huangyan-dao',
+  'nansha-qundao',
+] as const;
+const REQUIRED_MAIN_ISLAND_IDS = ['diaoyu-dao', 'chiwei-yu'] as const;
+
 type MapName = 'main' | 'inset';
-type Expectation = 'land' | 'not-sea';
+type Expectation = 'land' | 'not-sea' | 'island-dot';
 
 interface PageSamplePoint {
   label: string;
@@ -71,12 +80,18 @@ interface DashSample {
   lngLat: [number, number];
 }
 
+interface IslandSample {
+  id: string;
+  lngLat: [number, number];
+}
+
 interface SampleData {
   taiwan: [number, number];
   hainan: [number, number];
   sichuan: [number, number];
   tibet: [number, number];
   dashes: DashSample[];
+  islands: IslandSample[];
 }
 
 interface TileByteRange {
@@ -137,6 +152,23 @@ function dashMidpoints(features: readonly Feature<LineString | null>[]): DashSam
   return samples;
 }
 
+function islandPoints(features: readonly Feature<Point>[]): IslandSample[] {
+  return features.map((feature) => {
+    const id = feature.properties?.id;
+    if (typeof id !== 'string') throw new Error('island_point feature missing string id');
+    const coordinates = feature.geometry?.coordinates;
+    if (
+      !coordinates ||
+      coordinates.length < 2 ||
+      !Number.isFinite(coordinates[0]) ||
+      !Number.isFinite(coordinates[1])
+    ) {
+      throw new Error(`island_point feature ${id} has invalid coordinates`);
+    }
+    return { id, lngLat: [coordinates[0], coordinates[1]] };
+  });
+}
+
 let sampleDataCache: SampleData | null = null;
 
 function loadSampleData(): SampleData {
@@ -149,12 +181,17 @@ function loadSampleData(): SampleData {
     LineString | null,
     { id?: string }
   >;
+  const islands = JSON.parse(readFileSync(ISLAND_POINT_GEOJSON, 'utf8')) as FeatureCollection<
+    Point,
+    { id?: string }
+  >;
   sampleDataCache = {
     taiwan: provincePoint(province, TAIWAN_CODE),
     hainan: provincePoint(province, HAINAN_CODE),
     sichuan: provincePoint(province, SICHUAN_CODE),
     tibet: provincePoint(province, TIBET_CODE),
     dashes: dashMidpoints(dash.features),
+    islands: islandPoints(islands.features),
   };
   return sampleDataCache;
 }
@@ -202,11 +239,34 @@ async function samplePixels(
       if (px.x < 0 || px.y < 0 || px.x >= rect.width || px.y >= rect.height) {
         return skipped('outside canvas rect');
       }
-      const el = document.elementFromPoint(x, y);
       const canvas = map.getCanvas();
       const container = map.getCanvasContainer();
-      if (el !== canvas && !(el && container.contains(el))) {
-        return skipped('covered by another element');
+      if (point.expect === 'land' || point.expect === 'island-dot') {
+        const cx = Math.round(x);
+        const cy = Math.round(y);
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (let dx = -1; dx <= 1; dx += 1) {
+            const sampleX = cx + dx;
+            const sampleY = cy + dy;
+            if (
+              sampleX < 0 ||
+              sampleY < 0 ||
+              sampleX >= window.innerWidth ||
+              sampleY >= window.innerHeight
+            ) {
+              return skipped('sample window outside viewport');
+            }
+            const sampleEl = document.elementFromPoint(sampleX + 0.5, sampleY + 0.5);
+            if (sampleEl !== canvas && !(sampleEl && container.contains(sampleEl))) {
+              return skipped('covered by another element');
+            }
+          }
+        }
+      } else {
+        const el = document.elementFromPoint(x, y);
+        if (el !== canvas && !(el && container.contains(el))) {
+          return skipped('covered by another element');
+        }
       }
       return { label: point.label, expect: point.expect, x, y, skipped: false, reason: null };
     });
@@ -277,6 +337,33 @@ async function samplePixels(
               ? null
               : `expected land rgb(244, 238, 223), got rgb(${(first ?? []).join(', ')})`,
             rgb: first,
+          };
+        }
+        if (placement.expect === 'island-dot') {
+          let first: [number, number, number] | null = null;
+          let offending: [number, number, number] | null = null;
+          let ok = true;
+          for (let dy = -1; dy <= 1; dy += 1) {
+            for (let dx = -1; dx <= 1; dx += 1) {
+              const rgb = pixel(cx + dx, cy + dy);
+              if (!first && rgb) first = rgb;
+              if (
+                !rgb ||
+                Math.abs(rgb[0] - 58) + Math.abs(rgb[1] - 50) + Math.abs(rgb[2] - 38) > 60
+              ) {
+                ok = false;
+                if (rgb && !offending) offending = rgb;
+              }
+            }
+          }
+          return {
+            label: placement.label,
+            ok,
+            skipped: false,
+            reason: ok
+              ? null
+              : `expected island ink rgb(58, 50, 38), got rgb(${(offending ?? first ?? []).join(', ')})`,
+            rgb: offending ?? first,
           };
         }
         let ok = false;
@@ -353,6 +440,40 @@ function insetDashPoints(data: SampleData): PageSamplePoint[] {
   }));
 }
 
+function islandDotPoints(islands: readonly IslandSample[]): PageSamplePoint[] {
+  return islands.flatMap((island) => [
+    {
+      label: `inset 岛屿 ${island.id} dot`,
+      map: 'inset',
+      lngLat: island.lngLat,
+      expect: 'island-dot',
+    },
+    {
+      label: `main 岛屿 ${island.id} dot`,
+      map: 'main',
+      lngLat: island.lngLat,
+      expect: 'island-dot',
+    },
+  ]);
+}
+
+function requireIslandIds(data: SampleData, ids: readonly string[]): void {
+  for (const id of ids) {
+    expect(
+      data.islands.map((island) => island.id),
+      `island_point.geojson must contain ${id}`,
+    ).toContain(id);
+  }
+}
+
+function requiredIslandDotLabels(isMobile: boolean): string[] {
+  const labels = REQUIRED_INSET_ISLAND_IDS.map((id) => `inset 岛屿 ${id} dot`);
+  if (!isMobile) {
+    labels.push(...REQUIRED_MAIN_ISLAND_IDS.map((id) => `main 岛屿 ${id} dot`));
+  }
+  return labels;
+}
+
 async function findTileByteRange(lngLat: [number, number], z: number): Promise<TileByteRange> {
   const [lng, lat] = lngLat;
   const x = Math.floor(((lng + 180) / 360) * 2 ** z);
@@ -406,6 +527,7 @@ function rangeOverlaps(rangeHeader: string | undefined, tile: TileByteRange): bo
 
 test('@m1 main map and inset render land and dash pixels', async ({ page, isMobile }) => {
   const data = loadSampleData();
+  requireIslandIds(data, [...REQUIRED_INSET_ISLAND_IDS, ...REQUIRED_MAIN_ISLAND_IDS]);
   await page.goto(viewPath(isMobile));
   await expect(page.getByTestId('map-view')).toBeVisible();
   await expect(page.getByTestId('scs-inset')).toBeVisible();
@@ -418,10 +540,12 @@ test('@m1 main map and inset render land and dash pixels', async ({ page, isMobi
     { label: 'inset 台湾 land', map: 'inset', lngLat: data.taiwan, expect: 'land' },
     { label: 'inset 海南 land', map: 'inset', lngLat: data.hainan, expect: 'land' },
     ...insetDashPoints(data),
+    ...islandDotPoints(data.islands),
   ];
 
   const requireChecked = ['main 四川 land', 'inset 海南 land'];
   if (!isMobile) requireChecked.push('main 台湾 land');
+  requireChecked.push(...requiredIslandDotLabels(isMobile));
   await expectRendered(page, points, requireChecked, 5);
   expect(await page.getByTestId('map-view').getAttribute('data-map-error')).toBeNull();
 });
@@ -541,4 +665,67 @@ test('@m1 render check fails when the inset basemap source is removed', async ({
   expect(mainSichuan?.ok, 'main 四川 land must still render').toBe(true);
   const insetHainan = last.find((result) => result.label === 'inset 海南 land');
   expect(insetHainan?.ok, 'inset 海南 land must fail after source removal').toBe(false);
+});
+
+test('@m1 island dot check fails when the island-point layer is removed', async ({
+  page,
+  isMobile,
+}) => {
+  const data = loadSampleData();
+  requireIslandIds(data, [...REQUIRED_INSET_ISLAND_IDS, ...REQUIRED_MAIN_ISLAND_IDS]);
+  await page.goto(viewPath(isMobile));
+  await expect(page.getByTestId('map-view')).toBeVisible();
+  await expect(page.getByTestId('scs-inset')).toBeVisible();
+  await waitForMapsIdle(page);
+
+  await page.evaluate(() => {
+    const maps = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps;
+    for (const name of ['main', 'inset'] as const) {
+      const map = maps?.[name];
+      if (!map) throw new Error(`${name} map missing`);
+      map.removeLayer('island-point');
+    }
+  });
+  await page
+    .waitForFunction(() => {
+      const maps = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps;
+      const main = maps?.main;
+      const inset = maps?.inset;
+      return Boolean(
+        main && inset && main.loaded() && inset.loaded() && !main.isMoving() && !inset.isMoving(),
+      );
+    })
+    .catch(() => undefined);
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => done()));
+      }),
+  );
+
+  const points: PageSamplePoint[] = [
+    ...islandDotPoints(data.islands),
+    { label: 'main 四川 land', map: 'main', lngLat: data.sichuan, expect: 'land' },
+  ];
+
+  let last: SampleResult[] = [];
+  await expect
+    .poll(
+      async () => {
+        last = await samplePixels(page, points);
+        return failureStrings(last);
+      },
+      { timeout: 15_000, intervals: [250, 500, 1000] },
+    )
+    .not.toEqual([]);
+
+  for (const label of requiredIslandDotLabels(isMobile)) {
+    const result = last.find((sample) => sample.label === label);
+    expect(result, `${label} must be checked`).toBeDefined();
+    expect(result?.skipped, `${label} must be checked`).toBe(false);
+    expect(result?.ok, `${label} must fail after island-point removal`).toBe(false);
+  }
+  const mainSichuan = last.find((result) => result.label === 'main 四川 land');
+  expect(mainSichuan?.skipped, 'main 四川 land must be checked').toBe(false);
+  expect(mainSichuan?.ok, 'main 四川 land must still render').toBe(true);
 });

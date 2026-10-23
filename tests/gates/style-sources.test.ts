@@ -260,6 +260,7 @@ describe('@m1 basemap style metadata', () => {
       'border-line': ['geoboundaries-chn-adm2', 'naturalearth'],
       'coast-line': ['naturalearth'],
       'dash-line': ['naturalearth'],
+      'island-point': ['naturalearth'],
     };
     for (const [id, ids] of Object.entries(expected)) {
       const layer = style.layers.find((candidate) => candidate.id === id);
@@ -284,9 +285,28 @@ describe('@m1 basemap style metadata', () => {
       'border-line',
       'coast-line',
       'dash-line',
+      'island-point',
     ]);
     expect(PALETTE.land).toBe('#F4EEDF');
     expect(PALETTE.sea).toBe('#E3DED0');
+  });
+
+  it('@m1 renders island points as visible circles at low zoom', () => {
+    const layer = style.layers.find((candidate) => candidate.id === 'island-point');
+    expect(layer).toBeDefined();
+    expect(layer).toMatchObject({
+      type: 'circle',
+      source: 'basemap',
+      'source-layer': 'island_point',
+    });
+    const paint = layer?.paint as Record<string, unknown>;
+    expect(paint['circle-color']).toBe(PALETTE.ink);
+    expect(paint['circle-stroke-color']).toBe(PALETTE.land);
+    const radius = paint['circle-radius'];
+    expect(Array.isArray(radius)).toBe(true);
+    expect(radius).toEqual(['interpolate', ['linear'], ['zoom'], 0, 3, 6, 4, 10, 5]);
+    expect(radius as unknown[]).toContain(0);
+    expect((radius as unknown[])[(radius as unknown[]).indexOf(0) + 1]).toBeGreaterThanOrEqual(3);
   });
 });
 

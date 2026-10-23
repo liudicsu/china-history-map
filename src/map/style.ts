@@ -102,6 +102,20 @@ export function basemapStyle(baseHref: string): StyleSpecification {
       // （有意为之），preview 只告警。
       metadata: layerDatasetsMetadata(DATASETS_NATURAL_EARTH),
     },
+    {
+      id: 'island-point',
+      type: 'circle',
+      source: 'basemap',
+      'source-layer': 'island_point',
+      paint: {
+        // 岛屿陆地在 z0–z6 远小于 1 像素，用最小半径 3 px 的圆点保证低缩放可见（PR #17 复审）
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 3, 6, 4, 10, 5],
+        'circle-color': PALETTE.ink,
+        'circle-stroke-color': PALETTE.land,
+        'circle-stroke-width': 1,
+      },
+      metadata: layerDatasetsMetadata(DATASETS_NATURAL_EARTH),
+    },
   ];
 
   return {
