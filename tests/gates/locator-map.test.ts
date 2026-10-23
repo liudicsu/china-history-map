@@ -19,6 +19,7 @@ import {
   renderLocatorsYaml,
   runWikisourceIndex,
   updateBooksWithFrozenPages,
+  type IndexedBookPages,
 } from '../../scripts/fetch/wikisource-index';
 
 const BOOKS: WikisourceBook[] = [
@@ -454,6 +455,42 @@ describe('wikisource locator map @m1', () => {
     expect(updated[0]?.pages).toEqual([
       { name: '卷一', wikisourceTitle: '測試書/卷一', revid: 101 },
       { name: '卷二', wikisourceTitle: '測試書/卷二', revid: 102 },
+    ]);
+  });
+
+  it('keeps sha256 only when the frozen page keeps the same revid', () => {
+    const shaA = 'a'.repeat(64);
+    const shaB = 'b'.repeat(64);
+    const shaC = 'c'.repeat(64);
+    const books: WikisourceBook[] = [
+      {
+        title: '测试书',
+        wikisourceTitle: '測試書',
+        pages: [
+          { name: '卷一', wikisourceTitle: '測試書/卷一', revid: 101, sha256: shaA },
+          { name: '卷二', wikisourceTitle: '測試書/卷二', revid: 102, sha256: shaB },
+          { name: '舊卷', wikisourceTitle: '測試書/舊卷', revid: 99, sha256: shaC },
+        ],
+      },
+    ];
+    const indexed: IndexedBookPages[] = [
+      {
+        book: books[0]!,
+        pages: [
+          { title: '測試書/卷一', revid: 101 },
+          { title: '測試書/卷二', revid: 103 },
+          { title: '測試書/新卷', revid: 104 },
+        ],
+        locators: [],
+      },
+    ];
+
+    const updated = updateBooksWithFrozenPages(books, indexed);
+
+    expect(updated[0]?.pages).toEqual([
+      { name: '卷一', wikisourceTitle: '測試書/卷一', revid: 101, sha256: shaA },
+      { name: '卷二', wikisourceTitle: '測試書/卷二', revid: 103 },
+      { name: '新卷', wikisourceTitle: '測試書/新卷', revid: 104 },
     ]);
   });
 

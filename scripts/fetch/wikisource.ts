@@ -9,6 +9,9 @@
  * A `.cache-index.json` file inside the output directory remembers the revid,
  * hash and fetch time for every page, so unchanged pages are reused without a
  * request even when only the output directory was restored from CI cache.
+ * Every pinned page must carry the SHA-256 of its stripped text. Missing
+ * sha256 is an error by design; regenerate with
+ * `npm run data:pin-sha -- --fresh` after changing revids or stripHtml.
  * HTTP 429/503 responses and network failures are retried with Retry-After or
  * exponential-backoff delays (up to five attempts per page); other statuses
  * fail immediately.
@@ -21,8 +24,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { fetchWithRetry } from './http-retry';
-import type { FetchImpl } from './http-retry';
+import { createThrottle, fetchWithRetry } from './http-retry';
+import type { FetchImpl, RequestThrottle } from './http-retry';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 
@@ -36,6 +39,7 @@ export interface WikisourcePage {
   name: string;
   wikisourceTitle: string;
   revid: number | null;
+  sha256?: string;
 }
 
 export interface WikisourceBook {
@@ -53,6 +57,12 @@ export interface FetchBookOptions {
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
   random?: () => number;
+  throttle?: RequestThrottle;
+  shaPolicy?: 'require' | 'record';
+}
+
+export interface RunWikisourceFetchOptions extends FetchBookOptions {
+  books?: WikisourceBook[];
 }
 
 export interface FetchBookResult {
@@ -287,6 +297,8 @@ export async function fetchBook(
   const sleep = options.sleep ?? defaultSleep;
   const now = options.now ?? Date.now;
   const random = options.random ?? Math.random;
+  const throttle = options.throttle ?? createThrottle(THROTTLE_MS, now, sleep);
+  const shaPolicy = options.shaPolicy ?? 'require';
   const result: FetchBookResult = { written: [], cached: [], skipped: [] };
 
   if (book.noText) {
@@ -297,7 +309,6 @@ export async function fetchBook(
   const manifest = await readManifest(manifestPath);
   const cacheIndexPath = join(outDir, '.cache-index.json');
   const cacheIndex = await readCacheIndex(cacheIndexPath);
-  let requests = 0;
 
   for (const page of book.pages) {
     if (page.revid === null || page.revid === undefined) {
@@ -306,6 +317,13 @@ export async function fetchBook(
       );
       result.skipped.push({ title: book.title, page: page.name, reason: 'revid is null' });
       continue;
+    }
+
+    const pinnedSha = page.sha256;
+    if (shaPolicy === 'require' && !(pinnedSha && /^[0-9a-f]{64}$/.test(pinnedSha))) {
+      throw new Error(
+        `wikisource: ${book.title}/${page.name}: missing or invalid sha256 in data-src/wikisource-books.yaml (run npm run data:pin-sha)`,
+      );
     }
 
     const filePath = join(outDir, safeSegment(book.title), `${safeSegment(page.name)}.txt`);
@@ -324,6 +342,11 @@ export async function fetchBook(
       if (cachedText !== null) {
         const cachedDigest = sha256(cachedText);
         if (cachedDigest === cachedEntry.sha256) {
+          if (shaPolicy === 'require' && cachedDigest !== pinnedSha) {
+            throw new Error(
+              `wikisource: ${book.title}/${page.name}: cached text sha256 ${cachedDigest} does not match pinned ${pinnedSha}`,
+            );
+          }
           console.log(`wikisource: cache hit ${book.title}/${page.name} @${page.revid}`);
           upsertManifestEntry(manifest, {
             name: 'wikisource',
@@ -346,9 +369,6 @@ export async function fetchBook(
       }
     }
 
-    if (requests > 0) await sleep(THROTTLE_MS);
-    requests += 1;
-
     const url = apiUrl(page.revid);
     const response = await fetchWithRetry(url, {
       fetchImpl,
@@ -356,6 +376,7 @@ export async function fetchBook(
       random,
       now,
       label: `wikisource: ${page.wikisourceTitle}`,
+      beforeAttempt: () => throttle.wait(),
     });
 
     const payload = (await response.json()) as ParseResponse;
@@ -371,10 +392,16 @@ export async function fetchBook(
     }
 
     const text = stripHtml(payload.parse.text);
+    const digest = sha256(text);
+    if (shaPolicy === 'require' && digest !== pinnedSha) {
+      throw new Error(
+        `wikisource: ${book.title}/${page.name}: fetched text sha256 ${digest} does not match pinned ${pinnedSha} (revid ${page.revid})`,
+      );
+    }
+
     await mkdir(dirname(filePath), { recursive: true });
     await writeFile(filePath, text, 'utf8');
 
-    const digest = sha256(text);
     const fetchedAt = new Date().toISOString();
     cacheIndex.entries[cacheKey] = {
       revid: page.revid,
@@ -423,11 +450,20 @@ export async function loadBooks(
   return books as WikisourceBook[];
 }
 
-export async function runWikisourceFetch(options: FetchBookOptions = {}): Promise<void> {
-  const books = await loadBooks();
+export async function runWikisourceFetch(
+  options: RunWikisourceFetchOptions = {},
+): Promise<FetchBookResult[]> {
+  const books = options.books ?? (await loadBooks());
+  const bookOptions: FetchBookOptions & { books?: WikisourceBook[] } = { ...options };
+  delete bookOptions.books;
+  const throttle =
+    bookOptions.throttle ??
+    createThrottle(THROTTLE_MS, bookOptions.now ?? Date.now, bookOptions.sleep ?? defaultSleep);
+  const results: FetchBookResult[] = [];
   for (const book of books) {
-    await fetchBook(book, options);
+    results.push(await fetchBook(book, { ...bookOptions, throttle }));
   }
+  return results;
 }
 
 if (isMain(import.meta.url)) {

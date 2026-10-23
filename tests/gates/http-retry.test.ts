@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  createThrottle,
   fetchWithRetry,
   retryDelayMs,
   USER_AGENT,
@@ -254,5 +255,131 @@ describe('http-retry @m0', () => {
         () => 0,
       ),
     ).toBe(4000);
+  });
+
+  it('cancels the bodies of retried 429 responses', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    let cancelled = 0;
+    const fetchImpl: FetchImpl = async () => {
+      calls += 1;
+      if (calls <= 2) {
+        return new Response(
+          new ReadableStream({
+            cancel() {
+              cancelled += 1;
+            },
+          }),
+          { status: 429, headers: { 'Retry-After': '0' } },
+        );
+      }
+      return new Response('ok', { status: 200 });
+    };
+
+    const promise = fetchWithRetry('https://example.test/api', {
+      fetchImpl,
+      sleep,
+      label: 'test: thing',
+    });
+    await vi.runAllTimersAsync();
+    const response = await promise;
+
+    expect(cancelled).toBe(2);
+    expect(await response.text()).toBe('ok');
+  });
+
+  it('cancels a non-retryable body and every body of a final failed attempt', async () => {
+    let notFoundCancelled = 0;
+    const notFound: FetchImpl = async () =>
+      new Response(
+        new ReadableStream({
+          cancel() {
+            notFoundCancelled += 1;
+          },
+        }),
+        { status: 404 },
+      );
+
+    await expect(
+      fetchWithRetry('https://example.test/api', {
+        fetchImpl: notFound,
+        sleep,
+        label: 'test: thing',
+      }),
+    ).rejects.toThrow(/HTTP 404/);
+    expect(notFoundCancelled).toBe(1);
+
+    vi.useFakeTimers();
+    let finalCancelled = 0;
+    const always: FetchImpl = async () =>
+      new Response(
+        new ReadableStream({
+          cancel() {
+            finalCancelled += 1;
+          },
+        }),
+        { status: 429, headers: { 'Retry-After': '0' } },
+      );
+    const promise = fetchWithRetry('https://example.test/api', {
+      fetchImpl: always,
+      sleep,
+      label: 'test: thing',
+    });
+    promise.catch(() => {});
+    await vi.runAllTimersAsync();
+
+    await expect(promise).rejects.toThrow(/HTTP 429 after 5 attempts/);
+    expect(finalCancelled).toBe(5);
+  });
+
+  it('calls beforeAttempt once per attempt', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    let before = 0;
+    const fetchImpl: FetchImpl = async () => {
+      calls += 1;
+      if (calls <= 2) return new Response('', { status: 429 });
+      return new Response('ok', { status: 200 });
+    };
+
+    const promise = fetchWithRetry('https://example.test/api', {
+      fetchImpl,
+      sleep,
+      label: 'test: thing',
+      beforeAttempt: async () => {
+        before += 1;
+      },
+    });
+    await vi.runAllTimersAsync();
+    await promise;
+
+    expect(calls).toBe(3);
+    expect(before).toBe(3);
+  });
+
+  it('spaces consecutive throttle waits by at least the minimum gap', async () => {
+    let clock = 0;
+    const sleeps: number[] = [];
+    const throttle = createThrottle(
+      1000,
+      () => clock,
+      async (ms) => {
+        sleeps.push(ms);
+        clock += ms;
+      },
+    );
+
+    await throttle.wait();
+    expect(sleeps).toEqual([]);
+
+    await throttle.wait();
+    expect(sleeps).toEqual([1000]);
+
+    await new Promise<void>((resolveImmediate) => setImmediate(resolveImmediate));
+    clock += 250;
+    await throttle.wait();
+    expect(sleeps).toEqual([1000, 750]);
+    expect(sleeps.every((ms) => ms >= 0)).toBe(true);
+    expect(clock).toBe(2000);
   });
 });

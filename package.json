@@ -16,6 +16,7 @@
     "test": "vitest run --project unit --project gates",
     "data:fetch": "tsx scripts/fetch/index.ts",
     "data:index": "tsx scripts/fetch/wikisource-index.ts",
+    "data:pin-sha": "tsx scripts/tools/pin-wikisource-sha.ts",
     "data:build": "tsx scripts/build/index.ts",
     "basemap:gaps": "tsx scripts/build/basemap-gap-report.ts",
     "data:validate": "tsx scripts/validate/index.ts",

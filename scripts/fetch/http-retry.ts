@@ -14,6 +14,27 @@ export const MIN_RETRY_DELAY_MS = 1000;
 
 export type FetchImpl = (url: string, init?: RequestInit) => Promise<Response>;
 
+export interface RequestThrottle {
+  wait(): Promise<void>;
+}
+
+export function createThrottle(
+  minGapMs: number,
+  now: () => number,
+  sleep: (ms: number) => Promise<void>,
+): RequestThrottle {
+  let last: number | null = null;
+  return {
+    async wait(): Promise<void> {
+      if (last !== null) {
+        const delay = last + minGapMs - now();
+        if (delay > 0) await sleep(delay);
+      }
+      last = now();
+    },
+  };
+}
+
 export interface RetryOptions {
   fetchImpl: FetchImpl;
   sleep: (ms: number) => Promise<void>;
@@ -21,6 +42,7 @@ export interface RetryOptions {
   now?: () => number;
   label: string;
   retryableBody?: (response: Response) => Promise<string | null>;
+  beforeAttempt?: () => Promise<void>;
 }
 
 function capDelay(ms: number): { ms: number; capped: boolean } {
@@ -70,6 +92,14 @@ export function retryDelayMs(
   return retryDelayInfo(response, attempt, random, now).ms;
 }
 
+async function discardBody(r: Response): Promise<void> {
+  try {
+    await r.body?.cancel();
+  } catch {
+    /* ignore */
+  }
+}
+
 async function waitForRetry(
   label: string,
   reason: string,
@@ -88,13 +118,15 @@ async function waitForRetry(
 }
 
 export async function fetchWithRetry(url: string, options: RetryOptions): Promise<Response> {
-  const { fetchImpl, sleep, label, retryableBody } = options;
+  const { fetchImpl, sleep, label, retryableBody, beforeAttempt } = options;
   const random = options.random ?? Math.random;
   const now = options.now ?? Date.now;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     let response: Response | null = null;
     let networkError: TypeError | null = null;
+
+    if (beforeAttempt) await beforeAttempt();
 
     try {
       response = await fetchImpl(url, {
@@ -123,8 +155,10 @@ export async function fetchWithRetry(url: string, options: RetryOptions): Promis
 
     if (current.ok) {
       if (retryableBody) {
-        const reason = await retryableBody(current.clone());
+        const clone = current.clone();
+        const reason = await retryableBody(clone);
         if (reason !== null) {
+          await Promise.allSettled([discardBody(current), discardBody(clone)]);
           if (attempt === MAX_ATTEMPTS) {
             throw new Error(`${label}: ${reason} after ${MAX_ATTEMPTS} attempts`);
           }
@@ -136,13 +170,16 @@ export async function fetchWithRetry(url: string, options: RetryOptions): Promis
     }
 
     if (current.status !== 429 && current.status !== 503) {
+      await discardBody(current);
       throw new Error(`${label} returned HTTP ${current.status}`);
     }
 
     if (attempt === MAX_ATTEMPTS) {
+      await discardBody(current);
       throw new Error(`${label} returned HTTP ${current.status} after ${MAX_ATTEMPTS} attempts`);
     }
 
+    await discardBody(current);
     await waitForRetry(label, `HTTP ${current.status}`, current, attempt, random, now, sleep);
   }
 

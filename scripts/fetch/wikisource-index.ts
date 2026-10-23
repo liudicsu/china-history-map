@@ -279,11 +279,18 @@ export function updateBooksWithFrozenPages(
   return books.map((book) => {
     const entry = byTitle.get(book.title);
     if (!entry || book.noText) return book;
-    const pages: WikisourcePage[] = entry.pages.map((page) => ({
-      name: pageShortName(page.title, book.wikisourceTitle),
-      wikisourceTitle: page.title,
-      revid: page.revid,
-    }));
+    const existingPages = new Map(
+      book.pages.map((page) => [`${page.wikisourceTitle}\u0000${page.revid}`, page]),
+    );
+    const pages: WikisourcePage[] = entry.pages.map((page) => {
+      const existing = existingPages.get(`${page.title}\u0000${page.revid}`);
+      return {
+        name: pageShortName(page.title, book.wikisourceTitle),
+        wikisourceTitle: page.title,
+        revid: page.revid,
+        ...(existing?.sha256 ? { sha256: existing.sha256 } : {}),
+      };
+    });
     return { ...book, pages };
   });
 }

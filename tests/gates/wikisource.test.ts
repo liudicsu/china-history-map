@@ -7,16 +7,33 @@ import {
   fetchBook,
   loadBooks,
   retryDelayMs,
+  runWikisourceFetch,
+  stripHtml,
   type FetchImpl,
   type WikisourceBook,
 } from '../../scripts/fetch/wikisource';
+import { applyPinnedShas } from '../../scripts/tools/pin-wikisource-sha';
 
 const fixturePath = resolve(import.meta.dirname, '../fixtures/wikisource-api/parse-123.json');
+const nativeSetTimeout = globalThis.setTimeout;
 
 let workDir: string;
+let fixtureSha: string;
+
+function hashText(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+async function computeFixtureSha(): Promise<string> {
+  const fixture = JSON.parse(await readFile(fixturePath, 'utf8')) as {
+    parse: { text: string };
+  };
+  return hashText(stripHtml(fixture.parse.text));
+}
 
 beforeEach(async () => {
   workDir = await mkdtemp(join(tmpdir(), 'wikisource-'));
+  fixtureSha = await computeFixtureSha();
 });
 
 afterEach(async () => {
@@ -70,18 +87,22 @@ function cacheOptions(fetchImpl: FetchImpl) {
   };
 }
 
-const bookWithOnePage: WikisourceBook = {
-  title: '测试书',
-  wikisourceTitle: '測試書',
-  pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123 }],
-};
+let bookWithOnePage: WikisourceBook;
+
+beforeEach(() => {
+  bookWithOnePage = {
+    title: '测试书',
+    wikisourceTitle: '測試書',
+    pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123, sha256: fixtureSha }],
+  };
+});
 
 describe('wikisource @m0', () => {
   it('fetches a pinned revision, strips HTML and upserts MANIFEST', async () => {
     const book: WikisourceBook = {
       title: '测试书',
       wikisourceTitle: '測試書',
-      pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123 }],
+      pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123, sha256: fixtureSha }],
     };
     const calls: { url: string; init?: RequestInit }[] = [];
     const fetchImpl: FetchImpl = async (url, init) => {
@@ -138,7 +159,7 @@ describe('wikisource @m0', () => {
       wikisourceTitle: '測試書',
       pages: [
         { name: '未锁定', wikisourceTitle: '測試書/未锁定', revid: null },
-        { name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123 },
+        { name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123, sha256: fixtureSha },
       ],
     };
     const calls: string[] = [];
@@ -181,23 +202,25 @@ describe('wikisource @m0', () => {
       title: '测试书',
       wikisourceTitle: '測試書',
       pages: [
-        { name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123 },
-        { name: '卷二', wikisourceTitle: '測試書/卷二', revid: 124 },
+        { name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123, sha256: fixtureSha },
+        { name: '卷二', wikisourceTitle: '測試書/卷二', revid: 124, sha256: fixtureSha },
       ],
     };
     const sleeps: number[] = [];
+    let clock = 0;
     let requests = 0;
     const fetchImpl: FetchImpl = async () => {
       requests += 1;
       return fixtureResponse(requests === 1 ? 123 : 124);
     };
 
-    await fetchBook(
-      book,
-      options(fetchImpl, async (ms) => {
+    await fetchBook(book, {
+      ...options(fetchImpl, async (ms) => {
         sleeps.push(ms);
+        clock += ms;
       }),
-    );
+      now: () => clock,
+    });
 
     expect(requests).toBe(2);
     expect(sleeps.length).toBeGreaterThanOrEqual(1);
@@ -360,7 +383,7 @@ describe('wikisource @m0', () => {
 
     const changedBook: WikisourceBook = {
       ...bookWithOnePage,
-      pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 124 }],
+      pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 124, sha256: fixtureSha }],
     };
     let calls = 0;
     const secondFetch: FetchImpl = async () => {
@@ -444,5 +467,198 @@ describe('wikisource @m0', () => {
 
     await expect(fetchBook(bookWithOnePage, cacheOptions(fetchImpl))).rejects.toThrow(/HTTP 404/);
     expect(calls).toBe(1);
+  });
+
+  it('keeps a global one-second throttle across books and retries', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const starts: number[] = [];
+    let calls = 0;
+    const fetchImpl: FetchImpl = async (url) => {
+      calls += 1;
+      starts.push(Date.now());
+      if (calls === 3) {
+        return new Response('', { status: 429, headers: { 'Retry-After': '0' } });
+      }
+      const revid = Number(new URL(url).searchParams.get('oldid'));
+      return fixtureResponse(revid);
+    };
+    const books: WikisourceBook[] = [
+      {
+        title: '书一',
+        wikisourceTitle: '書一',
+        pages: [
+          { name: '卷一', wikisourceTitle: '書一/卷一', revid: 123, sha256: fixtureSha },
+          { name: '卷二', wikisourceTitle: '書一/卷二', revid: 124, sha256: fixtureSha },
+        ],
+      },
+      {
+        title: '书二',
+        wikisourceTitle: '書二',
+        pages: [
+          { name: '卷一', wikisourceTitle: '書二/卷一', revid: 125, sha256: fixtureSha },
+          { name: '卷二', wikisourceTitle: '書二/卷二', revid: 126, sha256: fixtureSha },
+        ],
+      },
+    ];
+
+    const promise = runWikisourceFetch({
+      books,
+      fetchImpl,
+      outDir: join(workDir, 'wikisource'),
+      manifestPath: join(workDir, 'MANIFEST.json'),
+    });
+    promise.catch(() => {});
+    let settled = false;
+    promise.finally(() => {
+      settled = true;
+    });
+    for (let index = 0; index < 1000 && !settled; index += 1) {
+      await vi.runAllTimersAsync();
+      await new Promise<void>((resolveDelay) => nativeSetTimeout(resolveDelay, 1));
+    }
+    expect(settled).toBe(true);
+    await promise;
+
+    expect(calls).toBe(5);
+    for (let index = 1; index < starts.length; index += 1) {
+      expect(starts[index]! - starts[index - 1]!).toBeGreaterThanOrEqual(1000);
+    }
+  });
+
+  it('rejects a pinned page without sha256 before making a request', async () => {
+    let called = false;
+    const fetchImpl: FetchImpl = async () => {
+      called = true;
+      return fixtureResponse(123);
+    };
+    const book: WikisourceBook = {
+      title: '测试书',
+      wikisourceTitle: '測試書',
+      pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123 }],
+    };
+
+    await expect(fetchBook(book, options(fetchImpl))).rejects.toThrow(/missing or invalid sha256/);
+    expect(called).toBe(false);
+  });
+
+  it('rejects fetched text whose sha256 differs from the pinned value', async () => {
+    const wrongSha = hashText('other');
+    const book: WikisourceBook = {
+      title: '测试书',
+      wikisourceTitle: '測試書',
+      pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123, sha256: wrongSha }],
+    };
+    const fetchImpl: FetchImpl = async () => fixtureResponse(123);
+
+    await expect(fetchBook(book, options(fetchImpl))).rejects.toThrow(/does not match pinned/);
+
+    const filePath = join(workDir, 'wikisource', '测试书', '卷一.txt');
+    await expect(stat(filePath)).rejects.toThrow();
+
+    let entries: unknown[];
+    try {
+      const manifest = JSON.parse(await readFile(join(workDir, 'MANIFEST.json'), 'utf8')) as {
+        entries: unknown[];
+      };
+      entries = manifest.entries;
+    } catch {
+      entries = [];
+    }
+    expect(entries).toHaveLength(0);
+  });
+
+  it('rejects a cache hit whose pinned sha differs without fetching again', async () => {
+    await fetchBook(
+      bookWithOnePage,
+      options(async () => fixtureResponse(123)),
+    );
+
+    let calls = 0;
+    const secondFetch: FetchImpl = async () => {
+      calls += 1;
+      return fixtureResponse(123);
+    };
+    const changedPin: WikisourceBook = {
+      ...bookWithOnePage,
+      pages: [
+        {
+          name: '卷一',
+          wikisourceTitle: '測試書/卷一',
+          revid: 123,
+          sha256: hashText('other'),
+        },
+      ],
+    };
+
+    await expect(fetchBook(changedPin, options(secondFetch))).rejects.toThrow(
+      /cached text sha256 .* does not match pinned/,
+    );
+    expect(calls).toBe(0);
+  });
+
+  it('records sha256 when no pin is present under the record policy', async () => {
+    const book: WikisourceBook = {
+      title: '测试书',
+      wikisourceTitle: '測試書',
+      pages: [{ name: '卷一', wikisourceTitle: '測試書/卷一', revid: 123 }],
+    };
+    const result = await fetchBook(book, {
+      ...options(async () => fixtureResponse(123)),
+      shaPolicy: 'record',
+    });
+
+    expect(result.written).toHaveLength(1);
+    expect(result.written[0]?.sha256).toBe(fixtureSha);
+  });
+
+  it('applies pinned shas while preserving comments and page order', () => {
+    const headerLine =
+      '# 每个已锁定 revid 的页面必须带 sha256（去 HTML 后正文的 SHA-256）；缺失或不符时 data:fetch 报错。';
+    const oldA = 'a'.repeat(64);
+    const oldC = 'c'.repeat(64);
+    const newB = 'b'.repeat(64);
+    const oldD = 'd'.repeat(64);
+    const yamlText = `# keep this comment
+- title: 书
+  wikisourceTitle: 書
+  pages:
+    - name: 甲
+      wikisourceTitle: 書/甲
+      revid: 1
+      sha256: ${oldA}
+    - name: 乙
+      wikisourceTitle: 書/乙
+      revid: 2
+    - name: 丙
+      wikisourceTitle: 書/丙
+      revid: 3
+      sha256: ${oldC}
+    - name: 未锁
+      wikisourceTitle: 書/未锁
+      revid: null
+      sha256: ${oldD}
+`;
+    const shas = new Map<string, string>([
+      ['书\u0000甲', newB],
+      ['书\u0000乙', newB],
+      ['书\u0000丙', oldC],
+    ]);
+
+    const result = applyPinnedShas(yamlText, shas);
+
+    expect(result.added).toBe(1);
+    expect(result.changed).toBe(1);
+    expect(result.unchanged).toBe(1);
+    expect(result.removed).toBe(1);
+    expect(result.text.startsWith(headerLine)).toBe(true);
+    expect(result.text).toContain('# keep this comment');
+    expect(result.text.match(/每个已锁定 revid/g)).toHaveLength(1);
+    expect(result.text).not.toContain(oldA);
+    expect(result.text).not.toContain(oldD);
+    expect(result.text).toMatch(/revid: 1\n\s+sha256: b{64}/);
+    expect(result.text).toMatch(/revid: 2\n\s+sha256: b{64}/);
+
+    const second = applyPinnedShas(result.text, shas);
+    expect(second.text.match(/每个已锁定 revid/g)).toHaveLength(1);
   });
 });
