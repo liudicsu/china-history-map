@@ -30,6 +30,7 @@ import {
   booleanPointInPolygon,
   buffer,
   centroid,
+  difference,
   featureCollection,
   intersect,
   lineString,
@@ -1072,7 +1073,7 @@ export async function finalizeValidity(buildDir: string): Promise<FinalizeLayers
 // --- display layer land ---------------------------------------------------------
 
 /**
- * 展示图层 land（DATA §1.3，lead decision 2026-10-23）：country/province 仍含
+ * 展示图层 land（DATA §1.3，PR #17 复审）：country/province 仍含
  * 基线岛面以满足 C3 代表点门，但领海基线围成的海域不得作为陆地填色，故另建
  * 独立展示层 land = ADM2 陆地 ∪ NE 岛屿/缝隙面，即最终 country 面减去基线
  * 岛面中海的部分。仅供陆地填色；sidecar 不新增字段（layers 随 BASEMAP_LAYERS）。
@@ -1111,39 +1112,22 @@ async function buildLandLayer(
     `precision=${PRECISION}`,
     baselineOnlyPath,
   ]);
+  const baselineOnlyFeatures = readFeatureCollection(baselineOnlyPath)
+    .features.filter((feature) => feature.geometry !== null)
+    .map((feature) => boxFeature(requirePolygon(feature.geometry, 'baseline-only')));
   let baselineSeaKm2 = 0;
-  for (const feature of readFeatureCollection(baselineOnlyPath).features) {
-    if (!feature.geometry) continue;
-    baselineSeaKm2 += area(boxFeature(requirePolygon(feature.geometry, 'baseline-only'))) / 1e6;
+  for (const feature of baselineOnlyFeatures) {
+    baselineSeaKm2 += area(feature) / 1e6;
   }
 
   // land = 最终 country 面减去基线海域（继承 finalizeValidity 的补洞结果）。
-  const erasedPath = join(tmp, 'land-erase.geojson');
-  mapshaper(root, [
-    '-i',
-    join(buildDir, 'country.geojson'),
-    '-erase',
-    baselineOnlyPath,
-    '-clean',
-    'rewind',
-    '-o',
-    `precision=${PRECISION}`,
-    erasedPath,
-  ]);
-  const erasures = readFeatureCollection(erasedPath).features.filter((feature) => feature.geometry);
-  if (erasures.length === 0) {
-    throw new Error('land 为空：国家面减去基线海域后没有陆地');
-  }
-  const geometries = erasures.map((feature) => requirePolygon(feature.geometry, 'land 要素'));
-  const mergedGeometry =
-    geometries.length === 1
-      ? geometries[0]
-      : (() => {
-          const merged = union(featureCollection(geometries.map(boxFeature)));
-          if (!merged) throw new Error('land 融合失败');
-          return requirePolygon(merged.geometry, 'land 融合');
-        })();
-  const geometry = makeValid(mergedGeometry, 'land');
+  // mapshaper -erase 会保留钓鱼岛/黄岩岛/赤尾屿的基线面（实测），故改用 turf difference。
+  const countrySource = readFeatureCollection(join(buildDir, 'country.geojson')).features[0];
+  if (!countrySource) throw new Error('country.geojson 缺少国家要素');
+  const countryFeature = boxFeature(requirePolygon(countrySource.geometry, '国家多边形'));
+  const land = difference(featureCollection([countryFeature, ...baselineOnlyFeatures]));
+  if (!land) throw new Error('land 为空：国家面减去基线海域后没有陆地');
+  const geometry = makeValid(requirePolygon(land.geometry, 'land'), 'land');
   const feature: BoxFeature = {
     type: 'Feature',
     properties: { id: 'land:china', name_zh: '中国陆地' },
@@ -2465,7 +2449,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     // 海域不得作为陆地填色；land.geojson 随 BASEMAP_LAYERS 进入 tippecanoe。
     const landStats = await buildLandLayer(root, buildDir, tmpDir);
     console.log(
-      `[basemap 7/11] land ${landStats.landKm2.toFixed(1)} km²（剔除领海基线海域 ${landStats.baselineSeaKm2.toFixed(1)} km²）`,
+      `[basemap 5/11] land ${landStats.landKm2.toFixed(1)} km²（剔除领海基线海域 ${landStats.baselineSeaKm2.toFixed(1)} km²）`,
     );
 
     // [6/11] 边界线（country 边界与邻国顶点重合的连续段）
