@@ -8,32 +8,11 @@
 #   reason: 夹具暂缓理由
 #   plannedPr: PR9
 # 本表必须在 accept:m1 / 任何 Pages 构建前清空（release 与 preview 构建遇到非空 pending.yaml 会报错）。
-- ddbcDynastyId: '89'
-  reason: 元属 DATA §4.1 批次 2
-  plannedPr: PR9
-- ddbcDynastyId: '122'
-  reason: 蒙古属 DATA §4.1 批次 2
-  plannedPr: PR9
 - regimeId: regime:karakhanid
   reason: 喀喇汗属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9
 - regimeId: regime:guge
   reason: 古格属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:kereit
-  reason: 克烈属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:naiman
-  reason: 乃蛮属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:tatar
-  reason: 塔塔儿属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:merkit
-  reason: 蔑儿乞属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:ongud
-  reason: 汪古属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9
 - regimeId: regime:wang-xiaobo-li-shun
   reason: 王小波—李顺属 DATA §4.1 批次 2（DDBC 无此政权）

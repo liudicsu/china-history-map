@@ -7,4 +7,6 @@
 # - regimeId: regime:fixture
 #   name: 夹具名
 #   reason: 夹具理由
-[]
+- ddbcDynastyId: '122'
+  name: 蒙古
+  reason: DDBC 将 1206–1271 的“蒙古”单列为一个 t_dynasty；本表依 DATA §4.1 将大蒙古国与元合为同一政权 regime:mongol-yuan（ddbcDynastyId 89，selfName 分段），故不另立条目

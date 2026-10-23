@@ -2774,3 +2774,237 @@
       textBasis: wikisource@2259384
       pageVerified: false
       quote: "九月，擒萬奴。"
+
+# —— 批次 2（PR9）：漠北、大蒙古国/元 ——
+- id: regime:tatar
+  type: regime
+  name: 塔塔儿
+  confidence: low
+  aiGenerated: true
+  start: 1100
+  end: 1202
+  approxStart: true
+  beginEvent: "约 1100 年（DATA §4.1 示意起点，冻结原典无建部纪年，见 OPEN_ISSUES）；《元史·太祖纪》首见烈祖征塔塔儿部"
+  endEvent: "壬戌（1202），成吉思汗伐按赤塔塔儿、察罕塔塔儿二部，胜之（甲子年余部来降）"
+  capitals: []
+  labels: { polity: tribal-confederation, economy: pastoral, region: mobei }
+  colorKey: tatar
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "初，烈祖征塔塔兒部，獲其部長鐵木真。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "歲壬戌，帝發兵於兀魯回失連真河，伐按赤塔塔兒、察罕塔塔兒二部。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "於是朵魯班、塔塔兒、哈答斤、散只兀四部亦來降。"
+
+- id: regime:kereit
+  type: regime
+  name: 克烈
+  confidence: low
+  aiGenerated: true
+  start: 1100
+  end: 1203
+  approxStart: true
+  approxEnd: true
+  beginEvent: "约 1100 年（DATA §4.1 示意起点，冻结原典无建部纪年，见 OPEN_ISSUES）；部长汪罕与烈祖交好"
+  endEvent: "汪罕败于折折运都山，克烈部众尽降，汪罕出走为乃蛮部将所杀（《太祖纪》叙于壬戌〔1202〕条后、甲子〔1204〕条前，本表取 1203，近似）"
+  capitals: []
+  labels: { polity: tribal-confederation, economy: pastoral, region: mobei }
+  colorKey: kereit
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "克烈部札阿紺孛來歸。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "出其不意，襲汪罕，敗之。盡降克烈部眾。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "汪罕出走，路逢乃蠻部將，遂為其所殺。"
+
+- id: regime:naiman
+  type: regime
+  name: 乃蛮
+  confidence: low
+  aiGenerated: true
+  start: 1100
+  end: 1206
+  approxStart: true
+  beginEvent: "约 1100 年（DATA §4.1 示意起点，冻结原典无建部纪年，见 OPEN_ISSUES）"
+  endEvent: "甲子（1204）太阳罕战死，余众悉降；元年丙寅（1206）成吉思汗复征乃蛮，擒卜欲鲁罕（太阳罕子屈出律西奔）"
+  capitals: []
+  labels: { polity: tribal-confederation, economy: pastoral, region: mobei }
+  colorKey: naiman
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "乃蠻部長亦難赤為發兵伐汪罕，盡奪其部眾與之。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "是日，帝與乃蠻軍大戰至晡，禽殺太陽罕。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "帝既即位，遂發兵復征乃蠻。"
+
+- id: regime:merkit
+  type: regime
+  name: 蔑儿乞
+  confidence: low
+  aiGenerated: true
+  start: 1100
+  end: 1208
+  approxStart: true
+  beginEvent: "约 1100 年（DATA §4.1 示意起点，冻结原典无建部纪年，见 OPEN_ISSUES）"
+  endEvent: "三年戊辰（1208）冬，成吉思汗至也儿的石河，讨蔑里乞部，灭之，部长脱脱中流矢死"
+  capitals: []
+  labels: { polity: tribal-confederation, economy: pastoral, region: mobei }
+  colorKey: merkit
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "未幾，帝伐蔑里乞部，與其部長脫脫戰于莫那察山，遂掠其資財、田禾，以遺汪罕。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "至也兒的石河，討蔑里乞部，滅之。脫脫中流矢死。"
+
+- id: regime:ongud
+  type: regime
+  name: 汪古
+  confidence: low
+  aiGenerated: true
+  start: 1100
+  end: 1204
+  approxStart: true
+  approxEnd: true
+  altNames:
+    - { name: 白达达, kind: alias }
+  beginEvent: "约 1100 年（DATA §4.1 示意起点，冻结原典无建部纪年，见 OPEN_ISSUES）；部长世系“远祖卜国，世为部长”，守金界壕冲要"
+  endEvent: "甲子（1204）前后，部长阿剌兀思剔吉忽里拒乃蛮之约，举部归附成吉思汗，同攻太阳可汗（此后为蒙古驸马属部，不再单列）"
+  capitals: []
+  labels: { polity: tribal-confederation, economy: pastoral, region: mobei }
+  colorKey: ongud
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷118
+      textBasis: wikisource@2189329
+      pageVerified: false
+      quote: "阿剌兀思剔吉忽里，汪古部人，係出沙陀雁門之後。遠祖卜國，世為部長。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷118
+      textBasis: wikisource@2189329
+      pageVerified: false
+      quote: "阿剌兀思剔吉忽里先期而至。既平乃蠻，從下中原，復為嚮導，南出界垣。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "阿剌忽思即以是謀報帝，居無何，舉部來歸。"
+
+- id: regime:mongol-yuan
+  type: regime
+  name: 大蒙古国/元
+  confidence: medium
+  aiGenerated: true
+  start: 1206
+  end: 1368
+  selfName:
+    - { name: 大蒙古国, from: 1206, to: 1271 }
+    - { name: 大元, from: 1271, to: 1368 }
+  altNames:
+    - { name: 蒙古, kind: alias }
+    - { name: 元, kind: alias }
+  beginEvent: "元年丙寅（1206），铁木真大会诸王群臣于斡难河之源，即皇帝位，号成吉思皇帝（大蒙古国）；至元八年（1271）十一月建国号曰大元"
+  endEvent: "至正二十八年（1368）闰七月丙寅夜半，元顺帝开健德门北奔；八月，明兵入大都（京城），“国亡”（此后北元不在 MVP 范围内）"
+  capitals: []
+  labels: { polity: dynasty, economy: pastoral, region: mobei }
+  colorKey: mongol-yuan
+  ddbcDynastyId: '89'
+  sources:
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷001
+      textBasis: wikisource@2259382
+      pageVerified: false
+      quote: "元年丙寅，帝大會諸王羣臣，建九游白旗，即皇帝位於斡難河之源。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷149
+      textBasis: wikisource@2189063
+      pageVerified: false
+      quote: "願附大蒙古國"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷007
+      textBasis: wikisource@1812913
+      pageVerified: false
+      quote: "建國號曰大元"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷047
+      textBasis: wikisource@2642606
+      pageVerified: false
+      quote: "至夜半，開健德門北奔。"
+    - id: yuanshi
+      license: PD
+      kind: primary
+      locator: 元史·卷047
+      textBasis: wikisource@2642606
+      pageVerified: false
+      quote: "大明兵入京城，國亡。"
