@@ -7421,6 +7421,35 @@
           "bibliographyId": "shiji"
         }
       ]
+    },
+    {
+      "id": "y1328-taiding",
+      "y": 1328,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "泰定五年",
+            "regime": "元",
+            "months": "正月–二月"
+          },
+          {
+            "label": "致和元年",
+            "regime": "元",
+            "months": "二月–八月"
+          }
+        ]
+      },
+      "derivation": "元史泰定帝纪：致和元年春正月乙丑朔（追书），二月庚申（二十七日）诏改元致和；改元前正月、二月前段仍为泰定五年（陈垣第156页 1328 正月乙丑朔、二月甲午朔）",
+      "sources": [
+        {
+          "work": "元史",
+          "wikisourceTitle": "元史/卷030",
+          "textBasis": "wikisource@1814184",
+          "quote": "庚申，詔天下改元致和。",
+          "bibliographyId": "yuanshi-wikisource"
+        }
+      ]
     }
   ]
 }

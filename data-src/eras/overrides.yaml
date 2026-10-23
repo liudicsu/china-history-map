@@ -3355,6 +3355,37 @@ overrides:
         lastMonth: 9
         firstDay: -0221-11-29
         lastDay: -0220-11-17
+  - id: yuan-1328-taiding-5
+    op: add-months
+    reason: 致和元年二月庚申（二十七日）始改元，此前正月与二月朔至十九日仍为泰定五年；DDBC 只有 P 状态行（且记在致和名下），补泰定五年正月、二月前段正式月行。元史“致和元年春正月乙丑朔”（追书新年号），陈垣第156页 1328 年正月乙丑朔 2/12、二月甲午朔 3/12。
+    sources:
+      - id: yuanshi-wikisource
+        locator: 元史·卷030
+        textBasis: wikisource@1814184
+        quote: 致和元年春正月乙丑朔
+      - id: yuanshi-wikisource
+        locator: 元史·卷030
+        textBasis: wikisource@1814184
+        quote: 庚申，詔天下改元致和。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第156頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 156
+    target:
+      ddbcEraId: 623
+    months:
+      - yearNo: 5
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1328-02-12
+        lastDay: 1328-03-11
+      - yearNo: 5
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1328-03-12
+        lastDay: 1328-04-06
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。

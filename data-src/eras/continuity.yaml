@@ -685,11 +685,6 @@ allow:
         afterMonthId: 40430
         beforeMonthId: 40433
         days: 29
-      - kind: gap
-        dynasty: 89
-        afterMonthId: 36596
-        beforeMonthId: 51957
-        days: 55
 unchecked:
   - monthId: 2979
     conclusion: start_from 27 推得地皇元年正月朔为 20-01-14，恰为前行天凤六年十二月末日（20-01-13）次日，自洽；正月前 26 日只有 P 行，缺口另见 allow。
@@ -700,5 +695,3 @@ unchecked:
         locator: 旧唐书·卷10
         textBasis: wikisource@2317162
         quote: 建巳月庚戌朔
-  - monthId: 51957
-    conclusion: start_from 27 推得致和元年二月朔 1328-03-12，与前行泰定四年十二月朔 1328-01-13 相隔 59 日两月，自洽；正月、二月前段只有 P 行，缺口另见 allow。
