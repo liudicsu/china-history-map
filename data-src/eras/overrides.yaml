@@ -1490,6 +1490,109 @@ overrides:
       lastY: 1233
       firstDay: '1215-10-24'
       lastDay: '1233-11-03'
+  - id: xingliao-tianqing
+    op: add-era
+    reason: 辽太平九年（1029）八月己丑，东京舍利军详稳大延琳僭位，国号兴辽，年号天庆；太平十年八月丙午辽军入东京擒延琳。陈垣第126页：1029 年八月朔儒略历 9 月 11 日（己丑为 9 月 13 日），1030 年八月朔 9 月 1 日（丙午为 9 月 25 日）。年界依辽历。
+    sources:
+      - id: liaoshi-wikisource
+        locator: 辽史·卷17
+        textBasis: wikisource@1747854
+        quote: 八月己丑，東京舍利軍詳穩大延琳囚留守駙馬都尉蕭孝先及南陽公主
+      - id: liaoshi-wikisource
+        locator: 辽史·卷17
+        textBasis: wikisource@1747854
+        quote: 延琳遂僭位，號其國為興遼，年為天慶。
+      - id: liaoshi-wikisource
+        locator: 辽史·卷17
+        textBasis: wikisource@1747854
+        quote: 八月丙午，東京賊將楊詳世密送款，夜開南門納遼軍。擒延琳，渤海平。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第126頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 126
+    era:
+      slug: xingliao-tianqing
+      regimeId: regime:local-xingliao
+      regimeName: 兴辽
+      rulerName: 大延琳
+      name: 天庆
+      kind: nianhao
+      confidence: medium
+      note: 起讫日均见《辽史·圣宗纪》。
+    yearsAuto:
+      calendarRegime: regime:ddbc-87
+      firstY: 1029
+      lastY: 1030
+      firstDay: '1029-09-13'
+      lastDay: '1030-09-25'
+  - id: dabohai-longji
+    op: add-era
+    reason: 辽天庆六年（1116）正月，东京渤海裨将高永昌僭号，称隆基元年（《辽史·天祚纪》系于正月丙寅朔条后、闰月己亥前，日未详）；同年五月女直军陷东京擒高永昌（日未详）。起讫按整月：正月朔儒略历 1 月 17 日，五月晦 7 月 11 日（陈垣第135页）。年界依辽历。
+    sources:
+      - id: liaoshi-wikisource
+        locator: 辽史·卷28
+        textBasis: wikisource@1748701
+        quote: 其裨將渤海高永昌僭號，稱隆基元年。
+      - id: liaoshi-wikisource
+        locator: 辽史·卷28
+        textBasis: wikisource@1748701
+        quote: 五月，清暑散水原。女直軍攻下瀋州，復陷東京，擒高永昌。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第135頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 135
+    era:
+      slug: dabohai-longji
+      regimeId: regime:local-dabohai
+      regimeName: 大渤海
+      rulerName: 高永昌
+      name: 隆基
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起讫只知月份，首尾按整月计；国号据通称“大渤海”，《辽史》本条未载国号。
+    yearsAuto:
+      calendarRegime: regime:ddbc-87
+      firstY: 1116
+      lastY: 1116
+      firstDay: '1116-01-17'
+      lastDay: '1116-07-11'
+  - id: xi-tianfu
+    op: add-era
+    reason: 辽保大三年（1123）正月丁巳，奚王回离保僭号，称天复元年；同年五月辛酉条后记“回离保为众所杀”（日未详，按五月晦止）。陈垣第136页：正月朔儒略历 1 月 29 日（丁巳为 1 月 31 日），五月朔 5 月 27 日，六月朔 6 月 25 日。年界依辽历。
+    sources:
+      - id: liaoshi-wikisource
+        locator: 辽史·卷29
+        textBasis: wikisource@7906191
+        quote: 三年春正月丁巳，奚王回離保僭號，稱天復元年
+      - id: liaoshi-wikisource
+        locator: 辽史·卷29
+        textBasis: wikisource@7906191
+        quote: 辛酉，渡河，止于金肅軍北。回離保為眾所殺。
+      - id: liaoshi-wikisource
+        locator: 辽史·卷114
+        textBasis: wikisource@2259435
+        quote: 即箭笴山自立，號奚國皇帝，改元天復
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    era:
+      slug: xi-tianfu
+      regimeId: regime:local-xi
+      regimeName: 奚
+      rulerName: 回離保
+      name: 天复
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 《辽史·奚回离保传》作保大二年（是年）自立改元天复、“偽立凡八月”，与本纪“三年春正月丁巳……稱天復元年”不合；此从本纪，传文异说见 OPEN_ISSUES。止日按五月晦。
+    yearsAuto:
+      calendarRegime: regime:ddbc-87
+      firstY: 1123
+      lastY: 1123
+      firstDay: '1123-01-31'
+      lastDay: '1123-06-24'
   - id: yin-943-tiande-regime
     op: patch-era
     reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。

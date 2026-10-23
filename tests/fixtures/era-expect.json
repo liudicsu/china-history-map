@@ -6747,6 +6747,146 @@
           "bibliographyId": "jinshi-wikisource"
         }
       ]
+    },
+    {
+      "id": "xingliao-1029-tianqing",
+      "y": 1029,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天庆元年",
+            "regime": "兴辽",
+            "months": "八月–十二月"
+          },
+          {
+            "label": "太平九年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "辽史卷17 太平九年八月己丑大延琳僭位，号兴辽，年为天庆",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷17",
+          "textBasis": "wikisource@1747854",
+          "quote": "延琳遂僭位，號其國為興遼，年為天慶。",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "xingliao-1030-end",
+      "y": 1030,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天庆二年",
+            "regime": "兴辽",
+            "months": "正月–八月"
+          }
+        ],
+        "excludes": [
+          "天庆三年"
+        ]
+      },
+      "derivation": "太平十年八月丙午擒延琳",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷17",
+          "textBasis": "wikisource@1747854",
+          "quote": "八月丙午，東京賊將楊詳世密送款，夜開南門納遼軍。擒延琳，渤海平。",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dabohai-1116-longji",
+      "y": 1116,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "隆基元年",
+            "regime": "大渤海",
+            "months": "正月–五月"
+          },
+          {
+            "label": "天庆六年",
+            "regime": "辽"
+          }
+        ],
+        "excludes": [
+          "隆基二年"
+        ]
+      },
+      "derivation": "辽史卷28 天庆六年正月高永昌僭号称隆基元年，五月女直擒高永昌",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷28",
+          "textBasis": "wikisource@1748701",
+          "quote": "其裨將渤海高永昌僭號，稱隆基元年。",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "xi-1123-tianfu",
+      "y": 1123,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天复元年",
+            "regime": "奚",
+            "months": "正月–五月"
+          },
+          {
+            "label": "保大三年",
+            "regime": "辽"
+          }
+        ],
+        "excludes": [
+          "天复二年"
+        ]
+      },
+      "derivation": "辽史卷29 保大三年正月丁巳回离保称天复元年，五月为众所杀",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷29",
+          "textBasis": "wikisource@7906191",
+          "quote": "三年春正月丁巳，奚王回離保僭號，稱天復元年",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "beiliao-1122-jianfu",
+      "y": 1122,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "建福元年",
+            "regime": "北辽"
+          }
+        ]
+      },
+      "derivation": "辽史卷30 耶律淳改保大二年为建福元年",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷30",
+          "textBasis": "wikisource@8737798",
+          "quote": "改保大二年為建福元年",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
     }
   ]
 }
