@@ -161,7 +161,7 @@ describe('@m1 regimes build layers', () => {
     ]);
     const shortLived = layers.piece[2];
     expect(shortLived.properties).toMatchObject({
-      fid: 2,
+      fid: 3,
       vf: 1127,
       vt: 1127,
       y0: 1127,
@@ -172,7 +172,7 @@ describe('@m1 regimes build layers', () => {
 
     expect(layers.capital).toHaveLength(1);
     expect(layers.capital[0].properties).toMatchObject({
-      fid: 0,
+      fid: 1,
       y0: 907,
       y1: 920,
     });
@@ -201,7 +201,7 @@ describe('@m1 regimes build layers', () => {
 
     expect(layers.missing.map((feature) => feature.properties)).toEqual([
       {
-        fid: 0,
+        fid: 1,
         regimeId: 'regime:fx-a',
         name: '夹具甲',
         capitalId: 'capital:fx-a',
@@ -209,7 +209,7 @@ describe('@m1 regimes build layers', () => {
         y1: 920,
       },
       {
-        fid: 1,
+        fid: 2,
         regimeId: 'regime:fx-a',
         name: '夹具甲',
         capitalId: 'capital:fx-b',
@@ -238,11 +238,11 @@ describe('@m1 regimes build layers', () => {
       [920, 925],
     );
 
-    expect(layers.piece.map((feature) => feature.properties?.fid)).toEqual([0]);
+    expect(layers.piece.map((feature) => feature.properties?.fid)).toEqual([1]);
     expect(layers.piece[0].properties).toMatchObject({ y0: 907, y1: 960 });
     expect(layers.missing.map((feature) => feature.properties)).toEqual([
       {
-        fid: 0,
+        fid: 1,
         regimeId: 'regime:fx-a',
         name: '夹具甲',
         capitalId: 'capital:fx-a',
@@ -250,6 +250,24 @@ describe('@m1 regimes build layers', () => {
         y1: 925,
       },
     ]);
+  });
+
+  it('@m1 never emits fid 0 in any layer or in the territory index', () => {
+    const input = baseInput({ missing: [{ regimeId: 'regime:fx-a', from: 910, to: 930 }] });
+    const layers = buildTerritoryLayers(input);
+    const index = buildTerritoryIndex(input, layers);
+
+    for (const layerName of ['piece', 'missing', 'capital', 'tribal'] as const) {
+      const fids = layers[layerName].map((feature) => feature.properties?.fid);
+      expect(fids.every((fid) => typeof fid === 'number' && fid >= 1)).toBe(true);
+      expect(fids).not.toContain(0);
+    }
+    expect(index.pieces.map((record) => record.fid)).not.toContain(0);
+    expect(index.capitals.map((record) => record.fid)).not.toContain(0);
+    expect(index.tribal.map((record) => record.fid)).not.toContain(0);
+    for (const entry of index.missing) {
+      expect(entry.fids).not.toContain(0);
+    }
   });
 
   it('@m1 orders layers deterministically regardless of input order', () => {
@@ -314,16 +332,16 @@ describe('@m1 regimes build layers', () => {
     });
     expect('subYear' in index.regimes[0]).toBe(false);
 
-    expect(index.pieces.map((record) => record.fid)).toEqual([0, 1, 2]);
+    expect(index.pieces.map((record) => record.fid)).toEqual([1, 2, 3]);
     expect(index.capitals.map((record) => record.id)).toEqual(['capital:fx-a1', 'capital:fx-a2']);
-    expect(index.capitals.map((record) => record.fid)).toEqual([0, 1]);
+    expect(index.capitals.map((record) => record.fid)).toEqual([1, 2]);
 
     expect(index.missing).toEqual([
       {
         regimeId: 'regime:fx-a',
         from: 907,
         to: 920,
-        fids: [0, 1],
+        fids: [1, 2],
       },
       {
         regimeId: 'regime:fx-a',
@@ -334,7 +352,7 @@ describe('@m1 regimes build layers', () => {
       },
     ]);
     expect(index.tribal).toHaveLength(1);
-    expect(index.tribal[0]).toMatchObject({ id: 'tribal:fx-area', fid: 0 });
+    expect(index.tribal[0]).toMatchObject({ id: 'tribal:fx-area', fid: 1 });
   });
 
   it('@m1 deduplicates territory sources in first-seen order', () => {

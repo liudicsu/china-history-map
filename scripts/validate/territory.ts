@@ -59,10 +59,16 @@ function isConfidence(value: unknown): boolean {
   return typeof value === 'string' && (CONFIDENCE_LEVELS as readonly string[]).includes(value);
 }
 
+const BANNED_ATLAS_TEXT = ['谭其骧', '譚其驤', '中国历史地图集', '中國歷史地圖集'] as const;
+
 function sourcesBanned(sources: unknown): boolean {
   if (!Array.isArray(sources)) return false;
-  const text = JSON.stringify(sources);
-  return text.includes('谭其骧') || text.includes('中国历史地图集');
+  const text = JSON.stringify(sources) ?? '';
+  if (BANNED_ATLAS_TEXT.some((keyword) => text.includes(keyword))) return true;
+  return sources.some(
+    (source) =>
+      isRecord(source) && typeof source.id === 'string' && source.id.startsWith('tan-atlas'),
+  );
 }
 
 function sourcesHaveLocator(sources: Record<string, unknown>[]): boolean {

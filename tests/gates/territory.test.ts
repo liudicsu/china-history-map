@@ -364,6 +364,8 @@ describe('@m1 territory gate', () => {
       /手绘 piece piece:fixture-alpha-1 使用 pd-historic-map 时 confidence 必须为 low/,
     ],
     ['banned-tan-atlas', /禁止引用谭图（有版权）/],
+    ['banned-tan-atlas-traditional', /禁止引用谭图（有版权）/],
+    ['banned-tan-atlas-id', /禁止引用谭图（有版权）/],
   ];
 
   for (const [name, pattern] of newBadCases) {
@@ -374,6 +376,49 @@ describe('@m1 territory gate', () => {
       );
     });
   }
+
+  it('@m1 rejects traditional-character Tan atlas references and tan-atlas-* source ids', () => {
+    const capitalWithSources = (sources: Record<string, unknown>[]): Located<CapitalPoint> => ({
+      value: {
+        ...boundaryCapital('regime:fixture-boundary', 951, 955).value,
+        sources: sources as CapitalPoint['sources'],
+      },
+      file: 'data-src/regimes/territory/capitals.yaml',
+      path: '$[0]',
+    });
+    const atlasIssue = (issues: ReturnType<typeof checkTerritory>): boolean =>
+      issues.some((issue) => issue.level === 'error' && issue.message === '禁止引用谭图（有版权）');
+
+    const traditional = checkTerritory({
+      regimes: [boundaryRegime(951, 955)],
+      pieces: [],
+      missing: [],
+      capitals: [
+        capitalWithSources([
+          {
+            id: 'fixture',
+            license: 'CC0-1.0',
+            kind: 'dataset',
+            locator: 'fixture#1',
+            note: '描自譚其驤主編《中國歷史地圖集》',
+          },
+        ]),
+      ],
+    });
+    expect(atlasIssue(traditional)).toBe(true);
+
+    const tanAtlasId = checkTerritory({
+      regimes: [boundaryRegime(951, 955)],
+      pieces: [],
+      missing: [],
+      capitals: [
+        capitalWithSources([
+          { id: 'tan-atlas-6', license: 'CC0-1.0', kind: 'biblio', locator: 'tan-atlas-6' },
+        ]),
+      ],
+    });
+    expect(atlasIssue(tanAtlasId)).toBe(true);
+  });
 
   const boundaryCapital = (regimeId: string, from: number, to: number): Located<CapitalPoint> => ({
     value: {

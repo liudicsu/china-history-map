@@ -8,8 +8,8 @@ const repo = resolve(here, '../..');
 const buildDir = join(repo, 'scripts', 'build');
 const entry = join(buildDir, 'regimes.ts');
 
-const ALLOWED_CLIP_LITERAL = "'admin/hand-piece-clip.json'";
-const FORBIDDEN = /public\/data\/(admin|eras|osm)|data-raw|['"`]admin['"`]/;
+const ALLOWED_CLIP_LITERAL = 'admin/hand-piece-clip.json';
+const FORBIDDEN = /public\/data\/(admin|eras|osm)|data-raw|['"`]admin['"`]|(?<![\w-])admin[\\/]/;
 
 function stripAllowed(text: string): string {
   return text.split(ALLOWED_CLIP_LITERAL).join('');
@@ -81,5 +81,16 @@ describe('@m1 regimes build imports gate', () => {
   it('@m1 detects a forbidden admin read in an in-memory source', () => {
     const source = "const text = readFileSync(join(root, 'public/data/admin/x.json'));";
     expect(violationsIn(source)).toHaveLength(1);
+
+    for (const form of [
+      "readFileSync(join(root, 'admin', 'x.json'))",
+      "readFileSync(join(root, 'admin/x.json'))",
+      'readFileSync(`${root}/admin/x.json`)',
+      'readFileSync(root + "/admin/x.json")',
+      "readFileSync(join(root, 'public', 'data', 'admin'))",
+    ]) {
+      expect(violationsIn(`const x = ${form};`).length, form).toBe(1);
+    }
+    expect(violationsIn("join(root, 'admin/hand-piece-clip.json')")).toHaveLength(0);
   });
 });

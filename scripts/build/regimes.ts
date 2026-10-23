@@ -1,7 +1,7 @@
 /**
  * Territory-hand build (PR10): hand-drawn pieces, missing-data marks, capital
  * points and tribal areas from `data-src/regimes/` only. The core package never
- * reads admin/eras/osm build products; `admin/hand-piece-clip.json` is a
+ * reads other packages' build products; `admin/hand-piece-clip.json` is a
  * client-runtime overlay produced in M2.
  */
 import { execFileSync } from 'node:child_process';
@@ -168,8 +168,9 @@ function buildMissingLayer(
       y0 = Math.max(y0, range[0]);
       y1 = Math.min(y1, range[1]);
       if (!(y0 < y1)) continue;
-
-      const fid = features.length;
+      // fid 从 1 开始：tippecanoe --use-attribute-for-id 不能用 0
+      // （"Can't represent too-large feature ID 0"），feature-state 在 fid 0 上失效。
+      const fid = features.length + 1;
       fids.push(fid);
       features.push({
         type: 'Feature',
@@ -194,10 +195,11 @@ export function buildTerritoryLayers(
   input: TerritoryBuildInput,
   range: Range = MVP_RANGE,
 ): TerritoryLayers {
-  const piece: Feature[] = selectedPieces(input, range).map((record, fid) => {
+  const piece: Feature[] = selectedPieces(input, range).map((record, index) => {
     const props = record.props;
     const vf = props.vf as number;
     const vt = props.vt as number;
+    const fid = index + 1;
     return {
       type: 'Feature',
       geometry: record.geometry as Feature['geometry'],
@@ -215,24 +217,28 @@ export function buildTerritoryLayers(
     };
   });
 
-  const capital: Feature[] = selectedCapitals(input, range).map((record, fid) => ({
-    type: 'Feature',
-    geometry: { type: 'Point', coordinates: [record.lng, record.lat] },
-    properties: {
-      fid,
-      id: record.id,
-      regimeId: record.regimeId,
-      name: record.name,
-      y0: record.from,
-      y1: displayEnd(record.from, record.to),
-      confidence: record.confidence,
-    },
-  }));
+  const capital: Feature[] = selectedCapitals(input, range).map((record, index) => {
+    const fid = index + 1;
+    return {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [record.lng, record.lat] },
+      properties: {
+        fid,
+        id: record.id,
+        regimeId: record.regimeId,
+        name: record.name,
+        y0: record.from,
+        y1: displayEnd(record.from, record.to),
+        confidence: record.confidence,
+      },
+    };
+  });
 
-  const tribal: Feature[] = selectedTribal(input, range).map((record, fid) => {
+  const tribal: Feature[] = selectedTribal(input, range).map((record, index) => {
     const props = record.props;
     const from = props.from as number;
     const to = props.to as number;
+    const fid = index + 1;
     return {
       type: 'Feature',
       geometry: record.geometry as Feature['geometry'],
@@ -260,9 +266,9 @@ export function buildTerritoryIndex(
   layers: TerritoryLayers,
   range: Range = MVP_RANGE,
 ): TerritoryIndex {
-  const pieces = selectedPieces(input, range).map((record, fid) => ({
+  const pieces = selectedPieces(input, range).map((record, index) => ({
     ...record.props,
-    fid,
+    fid: index + 1,
   }));
 
   const { fidsByMark } = buildMissingLayer(input, range);
@@ -277,14 +283,14 @@ export function buildTerritoryIndex(
     return entry;
   });
 
-  const capitals = selectedCapitals(input, range).map((record, fid) => ({
+  const capitals = selectedCapitals(input, range).map((record, index) => ({
     ...record,
-    fid,
+    fid: index + 1,
   }));
 
-  const tribal = selectedTribal(input, range).map((record, fid) => ({
+  const tribal = selectedTribal(input, range).map((record, index) => ({
     ...record.props,
-    fid,
+    fid: index + 1,
   }));
 
   const regimes: TerritoryRegimeEntry[] = [];
@@ -434,6 +440,7 @@ export async function runRegimesBuild(options: RegimesBuildOptions = {}): Promis
   const baseArgs = [
     '-o',
     pmtilesPath,
+    '-q',
     '--force',
     '-Z0',
     '-z8',
