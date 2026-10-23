@@ -14,21 +14,6 @@
 - regimeId: regime:guge
   reason: 古格属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9
-- regimeId: regime:wang-xiaobo-li-shun
-  reason: 王小波—李顺属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:wang-ze
-  reason: 王则属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:nong-zhigao
-  reason: 侬智高属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:fang-la
-  reason: 方腊属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
-- regimeId: regime:zhong-xiang
-  reason: 钟相—杨幺属 DATA §4.1 批次 2（DDBC 无此政权）
-  plannedPr: PR9
 - regimeId: regime:goryeo
   reason: 高丽属 DATA §4.1 批次 2（DDBC 无此政权）
   plannedPr: PR9

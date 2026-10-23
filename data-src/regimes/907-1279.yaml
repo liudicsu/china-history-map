@@ -3008,3 +3008,237 @@
       textBasis: wikisource@2642606
       pageVerified: false
       quote: "大明兵入京城，國亡。"
+
+# —— 批次 2（PR9）：起事政权 ——
+- id: regime:wang-xiaobo-li-shun
+  type: regime
+  name: 王小波—李顺（大蜀）
+  confidence: medium
+  aiGenerated: true
+  start: 993
+  end: 995
+  altNames:
+    - { name: 大蜀, kind: formal }
+  beginEvent: "淳化四年（993）二月，永康军青城县民王小波聚徒起事；小波中流矢死，众推李顺为帅；淳化五年（994）正月李顺陷成都，僭号大蜀王，改元应运"
+  endEvent: "淳化五年（994）五月，宋军复成都，获李顺；其党张余转战川峡，至道元年（995）张余首级送西川行营，余党悉平"
+  capitals: []
+  labels: { polity: rebel, economy: agrarian, region: sichuan }
+  colorKey: wang-xiaobo-li-shun
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷005
+      textBasis: wikisource@2285025
+      pageVerified: false
+      quote: "永康軍青城縣民王小波聚徒為寇，殺眉州彭山縣令齊元振。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷005
+      textBasis: wikisource@2285025
+      pageVerified: false
+      quote: "小波中流矢死，眾推其黨李順為帥。"
+    - id: xu-changbian
+      license: PD
+      kind: primary
+      locator: 续资治通鉴长编·卷035
+      textBasis: wikisource@2037195
+      pageVerified: false
+      quote: "李順入據成都，僭號大蜀王，改元曰應運，遣兵四出侵掠，北抵劍關，南距巫峽，郡邑皆被其害焉。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷005
+      textBasis: wikisource@2285025
+      pageVerified: false
+      quote: "五月丁巳，西川行營破賊十萬眾，斬首三萬級，復成都，獲賊李順。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷005
+      textBasis: wikisource@2285025
+      pageVerified: false
+      quote: "嘉州函賊帥張餘首送西川行營，餘黨悉平。"
+
+- id: regime:wang-ze
+  type: regime
+  name: 王则（贝州）
+  confidence: medium
+  aiGenerated: true
+  start: 1047
+  end: 1048
+  startJdn: 2103825
+  endJdn: 2103888
+  subYear: true
+  beginEvent: "庆历七年（1047）十一月戊戌（儒略 1047-12-17），贝州宣毅卒王则据城反（DATA 另记称东平郡王、国号安阳、年号得圣，冻结原典未见，见 OPEN_ISSUES）"
+  endEvent: "庆历八年（1048）闰正月辛丑（儒略 1048-02-18），贝州平（约 63 日）；王则旋磔于都市"
+  capitals: []
+  labels: { polity: rebel, economy: agrarian, region: zhongyuan }
+  colorKey: wang-ze
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷011
+      textBasis: wikisource@2285045
+      pageVerified: false
+      quote: "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷011
+      textBasis: wikisource@2285045
+      pageVerified: false
+      quote: "閏月辛丑，貝州平。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷011
+      textBasis: wikisource@2285045
+      pageVerified: false
+      quote: "丙寅，磔王則於都市。"
+    - id: chen-yuan-shuorunbiao
+      license: PD
+      kind: secondary-compilation
+      locator: 勵耘書屋本（Commons SSID-12410173）第128頁（宋慶曆七年十一月辛未朔、八年閏正月庚子朔）
+      version: sha1:6b3c72dddde02d3f79cf255b424d62627d6a348a
+
+- id: regime:nong-zhigao
+  type: regime
+  name: 侬智高（大历、南天、大南）
+  confidence: low
+  aiGenerated: true
+  start: 1041
+  end: 1053
+  approxStart: true
+  altNames:
+    - { name: 大历, kind: formal }
+    - { name: 南天国, kind: formal }
+  beginEvent: "约庆历元年（1041，DATA §4.1；原文仅作“久之”，无纪年，见 OPEN_ISSUES），侬智高与其母出据傥犹州，建国曰大历；后据安德州，僭称南天国，改年景瑞；皇祐四年（1052）四月破邕州，僭号仁惠皇帝，改年启历"
+  endEvent: "皇祐五年（1053）正月戊午，狄青败智高于邕州（归仁铺），智高夜焚城遁，由合江口入大理国"
+  capitals: []
+  labels: { polity: rebel, economy: agrarian, region: lingnan }
+  colorKey: nong-zhigao
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷495
+      textBasis: wikisource@2292673
+      pageVerified: false
+      quote: "久之，智高復與其母出據儻猶州，建國曰大曆。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷495
+      textBasis: wikisource@2292673
+      pageVerified: false
+      quote: "居四年，內怨交阯，襲據安德州，僭稱南天國，改年景瑞。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷495
+      textBasis: wikisource@2292673
+      pageVerified: false
+      quote: "於是智高僭號仁惠皇帝，改年啟曆，赦境內。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷012
+      textBasis: wikisource@7908327
+      pageVerified: false
+      quote: "戊午，狄青敗智高於邕州，斬首五千余級，智高遁去。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷495
+      textBasis: wikisource@2292673
+      pageVerified: false
+      quote: "會日暮，智高復趨邕州，夜焚城遁，由合江口入大理國。"
+
+- id: regime:fang-la
+  type: regime
+  name: 方腊
+  confidence: medium
+  aiGenerated: true
+  start: 1120
+  end: 1121
+  beginEvent: "宣和二年（1120）冬十月，建德军青溪方腊起事，陷建德、歙、杭、婺、衢、处诸州（DATA 另记年号永乐，冻结原典未见，见 OPEN_ISSUES）"
+  endEvent: "宣和三年（1121）四月庚寅，辛兴宗擒方腊于青溪；八月丙辰伏诛"
+  capitals: []
+  labels: { polity: rebel, economy: agrarian, region: jiangnan }
+  colorKey: fang-la
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷022
+      textBasis: wikisource@2315056
+      pageVerified: false
+      quote: "建德軍青溪妖賊方臘反，命譚稹討之。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷022
+      textBasis: wikisource@2315056
+      pageVerified: false
+      quote: "是月，方臘陷建德，又陷歙州，東南將郭師中戰死。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷022
+      textBasis: wikisource@2315056
+      pageVerified: false
+      quote: "庚寅，忠州防禦使辛興宗擒方臘於青溪。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷022
+      textBasis: wikisource@2315056
+      pageVerified: false
+      quote: "丙辰，方臘伏誅。"
+
+- id: regime:zhong-xiang
+  type: regime
+  name: 钟相—杨幺
+  confidence: medium
+  aiGenerated: true
+  start: 1130
+  end: 1135
+  altNames:
+    - { name: 楚, kind: formal }
+  beginEvent: "建炎四年（1130）二月，鼎州民钟相作乱，自称楚王（DATA 另记年号天载，冻结原典未见，见 OPEN_ISSUES）；钟相死后杨幺（杨太）据洞庭湖"
+  endEvent: "绍兴五年（1135）六月，岳飞急攻湖贼水砦，杨太赴水死；丁巳，黄诚斩杨太首降，湖湘悉平"
+  capitals: []
+  labels: { polity: rebel, economy: agrarian, region: jiangnan }
+  colorKey: zhong-xiang
+  sources:
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷026
+      textBasis: wikisource@2285122
+      pageVerified: false
+      quote: "鼎州民鐘相作亂，自稱楚王。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷365
+      textBasis: wikisource@2016348
+      pageVerified: false
+      quote: "湖寇楊么亦與偽齊通"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷028
+      textBasis: wikisource@2285124
+      pageVerified: false
+      quote: "岳飛急攻湖賊水砦，賊將陳瑫降，楊太赴水死，餘黨劉衡等皆降。"
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷028
+      textBasis: wikisource@2285124
+      pageVerified: false
+      quote: "丁巳，湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平，得戶二萬七千，悉遣歸業。"
