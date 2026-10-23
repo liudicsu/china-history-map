@@ -4,4 +4,54 @@
 #   reason: 夹具暂缓理由
 #   plannedPr: PR9
 # 本表必须在 accept:m1 / 任何 Pages 构建前清空（release 与 preview 构建遇到非空 pending.yaml 会报错）。
-[]
+- ddbcDynastyId: '11'
+  reason: 北遼属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '74'
+  reason: 南吳属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '75'
+  reason: 前蜀属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '76'
+  reason: 吳越属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '78'
+  reason: 南漢属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '79'
+  reason: 閩属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '81'
+  reason: 後蜀属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '82'
+  reason: 南唐属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '83'
+  reason: 北漢属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '87'
+  reason: 遼属批次 1，本 PR 分块录入中（录入后即删除本条）
+  plannedPr: PR8
+- ddbcDynastyId: '15'
+  reason: 西遼属 DATA §4.1 批次 2
+  plannedPr: PR9
+- ddbcDynastyId: '85'
+  reason: 北宋属 DATA §4.1 批次 2
+  plannedPr: PR9
+- ddbcDynastyId: '86'
+  reason: 南宋属 DATA §4.1 批次 2
+  plannedPr: PR9
+- ddbcDynastyId: '88'
+  reason: 金属 DATA §4.1 批次 2
+  plannedPr: PR9
+- ddbcDynastyId: '89'
+  reason: 元属 DATA §4.1 批次 2
+  plannedPr: PR9
+- ddbcDynastyId: '90'
+  reason: 西夏属 DATA §4.1 批次 2
+  plannedPr: PR9
+- ddbcDynastyId: '122'
+  reason: 蒙古属 DATA §4.1 批次 2
+  plannedPr: PR9

@@ -1,0 +1,237 @@
+# M1 MVP 政权表（DATA §4.1）。年份为历史纪年整数，按陈垣《二十史朔闰表》的年号—公元对照取年；
+# 显示区间 [start, max(end, start+1))。起止口径写在 beginEvent/endEvent，异说列 claims。
+# 引文均出自维基文库公版原典，textBasis 为冻结修订号；pageVerified: false 表示只核到卷次。
+# 本文件由 PR8（批次 1）录入；批次 2（北宋、南宋、金、西夏、西辽、蒙古/元 等）见 PR9。
+
+# —— 唐（DDBC 67），仅取其 907 年终点 ——
+- id: regime:tang
+  type: regime
+  name: 唐
+  confidence: medium
+  aiGenerated: true
+  start: 618
+  end: 907
+  beginEvent: 武德元年五月甲子，李渊即皇帝位于太极殿，改隋义宁二年为唐武德元年
+  endEvent: 天祐四年（907）四月，哀帝（昭宣帝）禅位于朱晃；甲子朱晃即皇帝位，戊辰改元开平、国号梁，封唐主为济阴王
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  legitimacyTags: [zhengtong-tongjian]
+  colorKey: tang
+  ddbcDynastyId: '67'
+  sources:
+    - id: jiu-tangshu
+      license: PD
+      kind: primary
+      locator: 旧唐书·卷1
+      textBasis: wikisource@2646080
+      pageVerified: false
+      quote: 甲子，高祖即皇帝位於太極殿，命刑部尚書蕭造兼太尉，告於南郊，大赦天下，改隋義寧二年為唐武德元年
+    - id: jiu-wudaishi-1976
+      license: PD
+      kind: primary
+      locator: 旧五代史·卷3
+      textBasis: wikisource@617453
+      pageVerified: false
+      quote: 可改唐天祐四年為開平元年，國號大樑
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷02
+      textBasis: wikisource@2312021
+      pageVerified: false
+      quote: 夏四月壬戌，更名晃。甲子，皇帝即位。
+
+# —— 五代 ——
+- id: regime:later-liang
+  type: regime
+  name: 后梁
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 923
+  beginEvent: 开平元年（907）四月甲子，朱晃即皇帝位；戊辰改元，国号梁
+  endEvent: 龙德三年（923）十月戊寅，末帝死，梁亡（唐兵入汴）
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  legitimacyTags: [zhengtong-tongjian]
+  colorKey: later-liang
+  ddbcDynastyId: '69'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷02
+      textBasis: wikisource@2312021
+      pageVerified: false
+      quote: 戊辰，大赦
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷03
+      textBasis: wikisource@2312022
+      pageVerified: false
+      quote: 戊寅，皇帝崩。
+
+- id: regime:later-tang
+  type: regime
+  name: 后唐
+  confidence: medium
+  aiGenerated: true
+  start: 923
+  end: 936
+  beginEvent: 天祐二十年／同光元年（923）四月己巳，晋王李存勖即皇帝位，改元，国号唐
+  endEvent: 清泰三年（936）十一月丁酉契丹立石敬瑭为晋；闰十一月辛巳（儒略历 937 年 1 月 11 日）废帝自焚，唐亡。按年号纪年取 936
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  legitimacyTags: [zhengtong-tongjian]
+  colorKey: later-tang
+  ddbcDynastyId: '70'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷05
+      textBasis: wikisource@1744349
+      pageVerified: false
+      quote: 夏四月己巳，皇帝即位，大赦，改元，國號唐。
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷07
+      textBasis: wikisource@1744386
+      pageVerified: false
+      quote: 年五十一，帝自焚死
+  claims:
+    - id: later-tang-end-julian
+      field: end
+      value: 937
+      school: alt
+      method: derived
+      note: 废帝自焚在清泰三年闰十一月辛巳，按儒略历已是 937 年 1 月 11 日（DDBC 後唐 lastJdn 2063308 交叉核对）；通行说按年号取 936
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷07
+          textBasis: wikisource@1744386
+          pageVerified: false
+          quote: 年五十一，帝自焚死
+
+- id: regime:later-jin
+  type: regime
+  name: 后晋
+  confidence: medium
+  aiGenerated: true
+  start: 936
+  end: 947
+  beginEvent: 天福元年（936）十一月丁酉，石敬瑭由契丹册立，即皇帝位，国号晋
+  endEvent: 开运三年十二月壬申（儒略历 947 年 1 月 10 日）张彦泽入京师，契丹灭晋；开运四年（947）正月丁亥朔契丹主德光入汴，封出帝负义侯
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  legitimacyTags: [zhengtong-tongjian]
+  colorKey: later-jin
+  ddbcDynastyId: '71'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷08
+      textBasis: wikisource@1744641
+      pageVerified: false
+      quote: 十一月丁酉，皇帝即位
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷09
+      textBasis: wikisource@1744642
+      pageVerified: false
+      quote: 壬申，張彥澤犯京師，殺開封尹桑維翰。契丹滅晉。
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷72
+      textBasis: wikisource@1665076
+      pageVerified: false
+      quote: 四年正月丁亥朔旦，晉文武百官，班于都城北，望帝拜辭，素服紗帽以待
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷72
+      textBasis: wikisource@1665076
+      pageVerified: false
+      quote: 封出帝負義侯，遷于黃龍府
+
+- id: regime:later-han
+  type: regime
+  name: 后汉
+  confidence: medium
+  aiGenerated: true
+  start: 947
+  end: 951
+  beginEvent: 天福十二年（947）二月辛未，刘知远即皇帝位，仍称天福十二年；六月戊辰改国号汉
+  endEvent: 乾祐三年（950）十一月乙酉隐帝死（《新五代史》于此书“汉亡”）；广顺元年（951）正月丁卯郭威即皇帝位，国号周。通行说取 951
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  legitimacyTags: [zhengtong-tongjian]
+  colorKey: later-han
+  ddbcDynastyId: '72'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷10
+      textBasis: wikisource@1744688
+      pageVerified: false
+      quote: 辛未，皇帝即位，稱天福十二年
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷11
+      textBasis: wikisource@1745589
+      pageVerified: false
+      quote: 廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周。
+  claims:
+    - id: later-han-end-950
+      field: end
+      value: 950
+      school: alt
+      method: recorded
+      note: 《新五代史·汉本纪》于乾祐三年十一月乙酉隐帝崩后即书“汉亡”，不待郭威即位
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷10
+          textBasis: wikisource@1744688
+          pageVerified: false
+          quote: 蘇逢吉自殺。漢亡。
+
+- id: regime:later-zhou
+  type: regime
+  name: 后周
+  confidence: medium
+  aiGenerated: true
+  start: 951
+  end: 960
+  beginEvent: 广顺元年（951）正月丁卯，郭威即皇帝位，改元，国号周
+  endEvent: 显德七年（960）正月甲辰，恭帝逊位，宋兴
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  legitimacyTags: [zhengtong-tongjian]
+  colorKey: later-zhou
+  ddbcDynastyId: '73'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷11
+      textBasis: wikisource@1745589
+      pageVerified: false
+      quote: 廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周。
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷12
+      textBasis: wikisource@1745590
+      pageVerified: false
+      quote: 七年春正月甲辰，遜于位。宋興。

@@ -115,6 +115,36 @@
     - name: 卷71
       wikisourceTitle: 新五代史/卷71
       revid: 1674776
+    - name: 卷02
+      wikisourceTitle: 新五代史/卷02
+      revid: 2312021
+    - name: 卷03
+      wikisourceTitle: 新五代史/卷03
+      revid: 2312022
+    - name: 卷05
+      wikisourceTitle: 新五代史/卷05
+      revid: 1744349
+    - name: 卷07
+      wikisourceTitle: 新五代史/卷07
+      revid: 1744386
+    - name: 卷08
+      wikisourceTitle: 新五代史/卷08
+      revid: 1744641
+    - name: 卷09
+      wikisourceTitle: 新五代史/卷09
+      revid: 1744642
+    - name: 卷10
+      wikisourceTitle: 新五代史/卷10
+      revid: 1744688
+    - name: 卷11
+      wikisourceTitle: 新五代史/卷11
+      revid: 1745589
+    - name: 卷12
+      wikisourceTitle: 新五代史/卷12
+      revid: 1745590
+    - name: 卷72
+      wikisourceTitle: 新五代史/卷72
+      revid: 1665076
 
 - title: 左传
   wikisourceTitle: 春秋左氏傳
@@ -282,6 +312,9 @@
     - name: 卷46
       wikisourceTitle: 舊五代史/卷46
       revid: 1554445
+    - name: 卷3
+      wikisourceTitle: 舊五代史/卷3
+      revid: 617453
 
 - title: 续资治通鉴
   wikisourceTitle: 續資治通鑑
@@ -468,6 +501,9 @@
     - name: 卷19下
       wikisourceTitle: 舊唐書/卷19下
       revid: 2402061
+    - name: 卷1
+      wikisourceTitle: 舊唐書/卷1
+      revid: 2646080
 
 - title: 新唐书
   wikisourceTitle: 新唐書
