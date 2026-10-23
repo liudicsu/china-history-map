@@ -10,12 +10,14 @@
  * tippecanoe simplifies per zoom anyway. Recorded in the sidecar as
  * `adm2Variant`/`adm2VariantReason`.
  *
- * 金门县 is part of 泉州市/福建省, but its Natural Earth admin_1 unit is coded
- * TW-KIN, so the ADM2 unit carrying that code is assigned to CN-FJ. Source
- * (also a sidecar sources entry): { id: 'fujian-mzt-xzqh-2025',
+ * 金门县（含烈屿/小金门与乌丘）与马祖列岛（连江县）行政上属福建省，但其
+ * Natural Earth admin_1 单元编码为 TW-KIN（乌丘/马祖在 NE 5.1.1 里根本没有要
+ * 素），故 assignProvince 把 TW-KIN/TW-LIE 一律归入 CN-FJ；缺失的小岛面取
+ * NE 5.1.1 ne_10m_minor_islands 中含 Wikidata P625 锚点（或 1000 m 内最近）的
+ * 岛面并入 CN-FJ。来源 (also a sidecar sources entry): { id: 'fujian-mzt-xzqh-2025',
  * license: 'PD', kind: 'primary',
  * url: 'https://mzt.fujian.gov.cn/gk/zcfg/gfxwj/202507/t20250718_6968735.htm',
- * locator: '福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527',
+ * locator: '福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527；福州市：连江县 350122（含马祖乡 350122206）',
  * retrieved: '2026-10-23' }.
  */
 import { execFileSync } from 'node:child_process';
@@ -55,6 +57,8 @@ import {
   CLIP_BBOX,
   GAP_EPSILON_M2,
   ISLAND_ASSERT_POINTS,
+  FUJIAN_MINOR_ISLAND_ANCHORS,
+  MINOR_ISLAND_ANCHOR_MAX_M,
   NEIGHBOR_EXCLUDED_ADM0,
   PROVINCE_COUNT,
   PRC_BASELINES_NOTE,
@@ -67,6 +71,7 @@ import {
   type Dash10Feature,
   type BuildKind,
   type IslandEntry,
+  type MinorIslandAnchor,
 } from '../lib/basemap';
 import {
   GAPS_DROPPED_FILE_NAME,
@@ -77,6 +82,7 @@ import {
 } from './basemap-gap-report';
 import { loadBaselines } from '../lib/baselines';
 import type { BaselinesFile } from '../lib/baselines';
+import { countInteriorHoles, makeValid, validityError } from '../lib/basemap-valid';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { containsTaiwanCountryName, toSimplifiedZh } from '../lib/zh';
@@ -109,6 +115,11 @@ const ISLAND_TOUCH_BUFFER_KM = 5;
 /** Buffer used to pick the ADM2 unit absorbing an inland hole, in metres. */
 const HOLE_FILL_BUFFER_M = 50;
 
+const VALIDITY_METHOD =
+  'jsts 2.7.1 IsValidOp 校验；无效面 buffer(0) 修复（面积变化 ≤ max(1000 m², 1e-6)）；修复后国家面内环为被中国陆地围合的水域，按接触省份并入（跨省沿省界 Voronoi 切分）';
+
+type ValidityLayer = 'country' | 'province' | 'sar' | 'neighbor' | 'scs_islands';
+
 /**
  * Why the PINNED ADM2 geometry is geoBoundaries-CHN-ADM2.geojson (the full
  * variant), stated for the sidecar (and mirrored in the header comment).
@@ -122,7 +133,8 @@ const FUJIAN_TW_KIN_SOURCE = {
   license: 'PD',
   kind: 'primary',
   url: 'https://mzt.fujian.gov.cn/gk/zcfg/gfxwj/202507/t20250718_6968735.htm',
-  locator: '福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527',
+  locator:
+    '福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527；福州市：连江县 350122（含马祖乡 350122206）',
   retrieved: '2026-10-23',
 };
 
@@ -297,6 +309,7 @@ const NE_COUNTRIES_FILE = join(NE_DIR, 'ne_10m_admin_0_countries_chn.geojson');
 const NE_DASH_FILE = join(NE_DIR, 'ne_10m_admin_0_boundary_lines_maritime_indicator_chn.geojson');
 const NE_ADMIN1_FILE = join(NE_DIR, 'ne_10m_admin_1_states_provinces.geojson');
 const NE_COASTLINE_FILE = join(NE_DIR, 'ne_10m_coastline.geojson');
+const NE_MINOR_ISLANDS_FILE = join(NE_DIR, 'ne_10m_minor_islands.geojson');
 
 function assertInputs(root: string): void {
   const required = [
@@ -305,6 +318,7 @@ function assertInputs(root: string): void {
     NE_DASH_FILE,
     NE_ADMIN1_FILE,
     NE_COASTLINE_FILE,
+    NE_MINOR_ISLANDS_FILE,
   ];
   for (const file of required) {
     if (!existsSync(join(root, file))) {
@@ -332,8 +346,10 @@ export interface SharedBorderProposal {
 /**
  * Province of one ADM2 unit from its joined Natural Earth admin_1 attributes;
  * null marks an orphan needing the shared-border assignment. TW-KIN (金门县)
- * is the only TW-coded unit belonging politically to a mainland province,
- * 福建省 (see FUJIAN_TW_KIN_SOURCE).
+ * and TW-LIE (马祖/连江) belong politically to mainland province 福建省
+ * (see FUJIAN_TW_KIN_SOURCE). NE 5.1.1 has no TW-LIE feature at all; the
+ * mapping still encodes the lead decision (2026-10-23) so a future NE
+ * upgrade cannot put 马祖 in CN-TW.
  */
 export function assignProvince(
   adm0_a3: unknown,
@@ -350,7 +366,7 @@ export function assignProvince(
     return { code: iso_3166_2, name_zh };
   }
   if (adm0_a3 === 'TWN') {
-    return iso_3166_2 === 'TW-KIN'
+    return iso_3166_2 === 'TW-KIN' || iso_3166_2 === 'TW-LIE'
       ? { code: 'CN-FJ', name_zh: '福建省' }
       : { code: 'CN-TW', name_zh: '台湾省' };
   }
@@ -511,8 +527,10 @@ export interface FilledHole {
   centroid: [number, number];
   areaKm2: number;
   code: string;
-  /** Sorted unique province codes of every unit whose overlap with the framed hole is > 0. */
+  /** Sorted distinct province codes of every unit whose overlap with the framed hole is > 0. */
   touchingCodes: string[];
+  /** Split holes only: per-province piece totals, sorted by code, rounded to 0.001 km². */
+  pieces?: { code: string; areaKm2: number }[];
 }
 
 /** Result of one fillInteriorHoles pass. */
@@ -522,21 +540,116 @@ export interface InteriorHoleFillResult {
   holes: FilledHole[];
 }
 
+/** One touching unit (or province) used as a Voronoi site group for a hole split. */
+export interface HoleSplitUnit {
+  label: string;
+  code: string;
+  geometry: BoxGeometry;
+}
+
+export interface HoleSplitPiece {
+  label: string;
+  code: string;
+  geometry: BoxGeometry;
+}
+
+function roundedCentroid(geometry: BoxGeometry): [number, number] {
+  const center = centroid(geometry).geometry.coordinates;
+  return [Math.round(center[0] * 1e4) / 1e4, Math.round(center[1] * 1e4) / 1e4];
+}
+
+function roundKm2(areaM2: number): number {
+  return Math.round((areaM2 / 1e6) * 1000) / 1000;
+}
+
+function pieceTotalsByCode(
+  pieces: readonly { code: string; geometry: BoxGeometry }[],
+): { code: string; areaM2: number }[] {
+  const byCode = new Map<string, number>();
+  for (const piece of pieces) {
+    byCode.set(piece.code, (byCode.get(piece.code) ?? 0) + area(boxFeature(piece.geometry)));
+  }
+  return [...byCode]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([code, areaM2]) => ({ code, areaM2 }));
+}
+
+function summarizePieces(
+  pieces: readonly { code: string; geometry: BoxGeometry }[],
+): { code: string; areaKm2: number }[] {
+  return pieceTotalsByCode(pieces).map(({ code, areaM2 }) => ({
+    code,
+    areaKm2: roundKm2(areaM2),
+  }));
+}
+
+function largestPieceCode(pieces: readonly { code: string; geometry: BoxGeometry }[]): string {
+  const [largest] = [...pieceTotalsByCode(pieces)].sort(
+    (a, b) => b.areaM2 - a.areaM2 || a.code.localeCompare(b.code),
+  );
+  if (!largest) throw new Error('切分洞没有任何 piece');
+  return largest.code;
+}
+
+function assertSplitArea(
+  pieces: readonly { geometry: BoxGeometry }[],
+  holeAreaM2: number,
+  label: string,
+  centroidRounded: [number, number],
+): void {
+  const piecesAreaM2 = pieces.reduce((sum, piece) => sum + area(boxFeature(piece.geometry)), 0);
+  if (Math.abs(piecesAreaM2 - holeAreaM2) > Math.max(1000, holeAreaM2 * 0.001)) {
+    throw new Error(
+      `${label}跨省洞 [${centroidRounded.join(', ')}] 切分总面积 ${piecesAreaM2.toFixed(1)} m² 不等于洞面积 ${holeAreaM2.toFixed(1)} m²（容差 max(1000 m², 0.1%)）`,
+    );
+  }
+}
+
+async function splitHoleWithBBox(
+  hole: BoxGeometry,
+  units: readonly HoleSplitUnit[],
+  siteBbox: BBox,
+): Promise<HoleSplitPiece[]> {
+  const groups: GapSiteGroup[] = units.map((unit) => ({
+    label: unit.label,
+    positions: polygonPositions(unit.geometry).filter((position) =>
+      bboxContains(siteBbox, position),
+    ),
+  }));
+  const pieces = await splitGapPart(await loadDelaunay(), boxFeature(hole), groups);
+  const codeByLabel = new Map(units.map((unit) => [unit.label, unit.code]));
+  return pieces.map((piece) => {
+    const code = codeByLabel.get(piece.label);
+    if (code === undefined) {
+      throw new Error(`切分片标签 ${piece.label} 没有对应单元`);
+    }
+    return { label: piece.label, code, geometry: piece.geometry };
+  });
+}
+
+/** Pure split helper for tests: one Voronoi group per unit, expanded hole bbox. */
+export async function splitHoleByUnits(
+  hole: BoxGeometry,
+  units: readonly HoleSplitUnit[],
+): Promise<HoleSplitPiece[]> {
+  return splitHoleWithBBox(hole, units, expandedBbox(bboxOf(hole), GAP_VORONOI_EXPAND_DEG));
+}
+
 /**
  * Fill the interior rings of the dissolved assigned land by appending each
  * hole to the unit sharing the longest boundary (largest overlap with the
- * hole buffered by 50 m). Guard (lead decision #1): while scanning, collect
- * the province codes of every unit touching the framed hole; a hole touching
- * units of more than one province fails loudly instead of being silently
- * handed to one province (no automatic ADM2-line split exists yet).
+ * hole buffered by 50 m). A hole touching units of more than one province is
+ * split along the ADM2 lines: one Voronoi group per touching unit, whose label
+ * positions are the unit's ring vertices inside the framed hole's bbox. A hole
+ * touching units of a single province keeps the whole-hole → best-unit path.
  */
-function fillInteriorHoles(
+async function fillInteriorHoles(
   root: string,
   assignedPath: string,
   dissolvedPath: string,
   label: string,
   rewind = true,
-): InteriorHoleFillResult {
+): Promise<InteriorHoleFillResult> {
   mapshaper(root, [
     '-i',
     assignedPath,
@@ -562,38 +675,70 @@ function fillInteriorHoles(
     const framed = buffer(hole, HOLE_FILL_BUFFER_M, { units: 'meters' });
     let best: Feature | undefined;
     let bestOverlap = 0;
-    const touching = new Set<string>();
+    const touchingUnitIndexes = new Map<number, string>();
     if (framed) {
       const holeBbox = bboxOf(hole);
-      for (const unit of assigned.features) {
-        if (!unit.geometry || !bboxesIntersect(bboxOf(unit.geometry), holeBbox)) continue;
+      assigned.features.forEach((unit, unitIndex) => {
+        if (!unit.geometry || !bboxesIntersect(bboxOf(unit.geometry), holeBbox)) return;
+        const code = featureProp(unit, 'code');
+        if (typeof code !== 'string' || code === '') {
+          throw new Error(`${label}ADM2 单元 #${unitIndex} 缺少 code（数据缺陷）`);
+        }
         const overlap = overlappingArea(
           framed.geometry,
           requirePolygon(unit.geometry, 'ADM2 单元'),
         );
-        if (overlap > 0) touching.add(String(featureProp(unit, 'code') ?? ''));
+        if (overlap > 0) touchingUnitIndexes.set(unitIndex, code);
         if (overlap > bestOverlap) {
           bestOverlap = overlap;
           best = unit;
         }
-      }
+      });
     }
     if (!best) throw new Error(`${label}找不到可吸收的 ADM2 单元`);
-    const touchingCodes = [...touching].sort();
+    const touchingCodes = [...new Set(touchingUnitIndexes.values())].sort();
     const holeAreaM2 = area(hole);
-    const center = centroid(hole).geometry.coordinates;
-    const rounded: [number, number] = [
-      Math.round(center[0] * 1e4) / 1e4,
-      Math.round(center[1] * 1e4) / 1e4,
-    ];
-    if (touchingCodes.length !== 1) {
-      throw new Error(
-        `${label}跨省：洞 [${rounded[0]}, ${rounded[1]}] 接触 ${touchingCodes.join('、')}，须沿 ADM2 线切分（负责人决定 #1）`,
+    const rounded = roundedCentroid(hole.geometry);
+    if (touchingCodes.length > 1) {
+      const framedBbox = framed ? bboxOf(framed.geometry) : bboxOf(hole.geometry);
+      const units: HoleSplitUnit[] = [...touchingUnitIndexes].map(([unitIndex, code]) => ({
+        label: String(unitIndex),
+        code,
+        geometry: requirePolygon(assigned.features[unitIndex].geometry, 'ADM2 单元'),
+      }));
+      const pieces = await splitHoleWithBBox(hole.geometry, units, framedBbox);
+      if (pieces.length === 0) {
+        throw new Error(`${label}跨省洞 [${rounded.join(', ')}] 无法切分（无 Voronoi 点）`);
+      }
+      assertSplitArea(pieces, holeAreaM2, label, rounded);
+      for (const piece of pieces) {
+        const unit = assigned.features[Number(piece.label)];
+        filled.push({
+          type: 'Feature',
+          properties: { ...(unit.properties ?? {}) },
+          geometry: piece.geometry,
+        });
+      }
+      areaM2 += holeAreaM2;
+      const piecesSummary = summarizePieces(pieces);
+      const code = largestPieceCode(pieces);
+      filledHoles.push({
+        centroid: rounded,
+        areaKm2: roundKm2(holeAreaM2),
+        code,
+        touchingCodes,
+        pieces: piecesSummary,
+      });
+      console.log(
+        `${label}跨省洞 [${rounded[0]}, ${rounded[1]}] ${roundKm2(holeAreaM2).toFixed(3)} km² 沿 ADM2 线切分：${piecesSummary
+          .map((piece) => `${piece.code} ${piece.areaKm2.toFixed(3)} km²`)
+          .join('、')}`,
       );
+      continue;
     }
     filledHoles.push({
       centroid: rounded,
-      areaKm2: Math.round((holeAreaM2 / 1e6) * 1000) / 1000,
+      areaKm2: roundKm2(holeAreaM2),
       code: String(featureProp(best, 'code') ?? ''),
       touchingCodes,
     });
@@ -613,7 +758,7 @@ function fillInteriorHoles(
 }
 
 /** Fill the two inland county-boundary holes found after the ADM2 dissolve. */
-function fillInlandHoles(root: string, tmp: string): InteriorHoleFillResult {
+async function fillInlandHoles(root: string, tmp: string): Promise<InteriorHoleFillResult> {
   return fillInteriorHoles(
     root,
     join(tmp, 'adm2-assigned.geojson'),
@@ -621,6 +766,302 @@ function fillInlandHoles(root: string, tmp: string): InteriorHoleFillResult {
     '内陆洞',
     false,
   );
+}
+
+// --- final validity pass (SPEC-V2 §2) ------------------------------------------
+
+export interface RepairedPolygon {
+  layer: string;
+  id: string;
+  message: string;
+  coordinate: [number, number];
+}
+
+export interface CountryHolesFilled {
+  count: number;
+  areaKm2: number;
+  holes: FilledHole[];
+}
+
+export interface FinalizeLayersInput {
+  country: BoxFeature;
+  province: Feature[];
+  sar: Feature[];
+  neighbor: Feature[];
+  scsIslands: Feature[];
+}
+
+export interface FinalizeLayersResult {
+  country: BoxFeature;
+  province: Feature[];
+  sar: Feature[];
+  neighbor: Feature[];
+  scsIslands: Feature[];
+  repaired: RepairedPolygon[];
+  countryHolesFilled: CountryHolesFilled;
+  countryHolesAfter: number;
+}
+
+function isPolygonGeometry(geometry: Feature['geometry']): geometry is BoxGeometry {
+  return geometry !== null && (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon');
+}
+
+/** 要素在 sidecar/断言中的 id：code ?? id ?? adm0_a3，再退到序列下标。 */
+function featureLayerId(feature: Feature, index: number): string {
+  for (const key of ['code', 'id', 'adm0_a3'] as const) {
+    const value = featureProp(feature, key);
+    if (typeof value === 'string' && value !== '') return value;
+  }
+  return `#${index}`;
+}
+
+function repairPolygonFeatures(
+  features: readonly Feature[],
+  layer: ValidityLayer,
+  repaired: RepairedPolygon[],
+): Feature[] {
+  return features.map((feature, index) => {
+    if (!feature.geometry || !isPolygonGeometry(feature.geometry)) return feature;
+    const problem = validityError(feature.geometry);
+    if (!problem) return feature;
+    const id = featureLayerId(feature, index);
+    repaired.push({
+      layer,
+      id,
+      message: problem.message,
+      coordinate: [
+        Math.round(problem.coordinate[0] * 1e4) / 1e4,
+        Math.round(problem.coordinate[1] * 1e4) / 1e4,
+      ],
+    });
+    return {
+      ...feature,
+      geometry: makeValid(feature.geometry, `${layer} ${id}`),
+    };
+  });
+}
+
+function withoutInteriorRings(geometry: BoxGeometry): BoxGeometry {
+  if (geometry.type === 'Polygon') {
+    return { type: 'Polygon', coordinates: [geometry.coordinates[0]] };
+  }
+  return {
+    type: 'MultiPolygon',
+    coordinates: geometry.coordinates.map((part) => [part[0]]),
+  };
+}
+
+function codeOfFeature(feature: Feature, label: string): string {
+  const code = featureProp(feature, 'code');
+  if (typeof code !== 'string' || code === '') {
+    throw new Error(`${label}缺少 code（数据缺陷）`);
+  }
+  return code;
+}
+
+function unionIntoFeature(feature: Feature, geometry: BoxGeometry, label: string): Feature {
+  const current = requirePolygon(feature.geometry, label);
+  const merged = union(featureCollection([boxFeature(current), boxFeature(geometry)]));
+  if (!merged) throw new Error(`${label}并入围合水域失败`);
+  return {
+    ...feature,
+    geometry: makeValid(requirePolygon(merged.geometry, label), label),
+  };
+}
+
+/**
+ * Pure final validity core: makeValid all five polygon layers, then fill the
+ * interior rings that only appear on the made-valid country (a self-touching
+ * outer ring hides a real hole). Exported so unit tests can exercise it
+ * without touching the build directory.
+ */
+export async function finalizeValidityFeatures(
+  input: FinalizeLayersInput,
+): Promise<FinalizeLayersResult> {
+  const repaired: RepairedPolygon[] = [];
+  let countryGeometry = input.country.geometry;
+  const countryProblem = validityError(countryGeometry);
+  if (countryProblem) {
+    const id = featureLayerId(input.country, 0);
+    repaired.push({
+      layer: 'country',
+      id,
+      message: countryProblem.message,
+      coordinate: [
+        Math.round(countryProblem.coordinate[0] * 1e4) / 1e4,
+        Math.round(countryProblem.coordinate[1] * 1e4) / 1e4,
+      ],
+    });
+    countryGeometry = makeValid(countryGeometry, `country ${id}`);
+  }
+
+  const province = repairPolygonFeatures(input.province, 'province', repaired);
+  const sar = repairPolygonFeatures(input.sar, 'sar', repaired);
+  const neighbor = repairPolygonFeatures(input.neighbor, 'neighbor', repaired);
+  const scsIslands = repairPolygonFeatures(input.scsIslands, 'scs_islands', repaired);
+
+  const holes = interiorHoleFeatures(countryGeometry);
+  const filledHoles: FilledHole[] = [];
+  let filledAreaM2 = 0;
+  for (const hole of holes) {
+    const framed = buffer(hole, HOLE_FILL_BUFFER_M, { units: 'meters' });
+    const touching = framed
+      ? province.filter(
+          (feature) =>
+            feature.geometry !== null &&
+            isPolygonGeometry(feature.geometry) &&
+            booleanIntersects(framed, feature),
+        )
+      : [];
+    const touchingCodes = [
+      ...new Set(touching.map((feature) => codeOfFeature(feature, '省份'))),
+    ].sort();
+    if (touchingCodes.length === 0) {
+      const center = roundedCentroid(hole.geometry);
+      throw new Error(`国家面内环 [${center.join(', ')}] 不接触任何省份`);
+    }
+
+    const holeAreaM2 = area(hole);
+    const rounded = roundedCentroid(hole.geometry);
+    let code: string;
+    let allocations: { code: string; geometry: BoxGeometry }[];
+    let piecesSummary: { code: string; areaKm2: number }[] | undefined;
+    if (touchingCodes.length === 1) {
+      code = touchingCodes[0];
+      allocations = [{ code, geometry: hole.geometry }];
+    } else {
+      const siteBbox = expandedBbox(bboxOf(hole.geometry), GAP_VORONOI_EXPAND_DEG);
+      const units: HoleSplitUnit[] = touching.map((feature) => {
+        const unitCode = codeOfFeature(feature, '省份');
+        return {
+          label: unitCode,
+          code: unitCode,
+          geometry: requirePolygon(feature.geometry, `省份 ${unitCode}`),
+        };
+      });
+      const pieces = await splitHoleWithBBox(hole.geometry, units, siteBbox);
+      if (pieces.length === 0) {
+        throw new Error(`国家面内环 [${rounded.join(', ')}] 无法切分（无 Voronoi 点）`);
+      }
+      assertSplitArea(pieces, holeAreaM2, '最终内陆洞', rounded);
+      allocations = pieces.map((piece) => ({ code: piece.code, geometry: piece.geometry }));
+      piecesSummary = summarizePieces(pieces);
+      code = largestPieceCode(pieces);
+    }
+
+    for (const allocation of allocations) {
+      const provinceIndex = province.findIndex(
+        (feature) => featureProp(feature, 'code') === allocation.code,
+      );
+      if (provinceIndex < 0) {
+        throw new Error(`国家面内环分配的省份 ${allocation.code} 不在 province 层`);
+      }
+      province[provinceIndex] = unionIntoFeature(
+        province[provinceIndex],
+        allocation.geometry,
+        `province ${allocation.code}`,
+      );
+
+      const sarIndex = sar.findIndex((feature) => featureProp(feature, 'code') === allocation.code);
+      if (sarIndex >= 0) {
+        sar[sarIndex] = unionIntoFeature(
+          sar[sarIndex],
+          allocation.geometry,
+          `sar ${allocation.code}`,
+        );
+      }
+    }
+
+    filledHoles.push({
+      centroid: rounded,
+      areaKm2: roundKm2(holeAreaM2),
+      code,
+      touchingCodes,
+      ...(piecesSummary ? { pieces: piecesSummary } : {}),
+    });
+    filledAreaM2 += holeAreaM2;
+  }
+
+  const finalCountryGeometry = withoutInteriorRings(countryGeometry);
+  return {
+    country: { ...input.country, geometry: finalCountryGeometry },
+    province,
+    sar,
+    neighbor,
+    scsIslands,
+    repaired,
+    countryHolesFilled: {
+      count: filledHoles.length,
+      areaKm2: roundKm2(filledAreaM2),
+      holes: filledHoles,
+    },
+    countryHolesAfter: countInteriorHoles(finalCountryGeometry),
+  };
+}
+
+function assertLayerFeaturesValid(features: readonly Feature[], layer: ValidityLayer): void {
+  features.forEach((feature, index) => {
+    if (!feature.geometry || !isPolygonGeometry(feature.geometry)) return;
+    const problem = validityError(feature.geometry);
+    if (!problem) return;
+    const coordinate = problem.coordinate.map((value) => Math.round(value * 1e4) / 1e4);
+    throw new Error(
+      `${layer} ${featureLayerId(feature, index)} 无效面：${problem.message} 于 [${coordinate.join(', ')}]`,
+    );
+  });
+}
+
+/** Rewrite the five final layer files, fill made-valid country holes, assert. */
+export async function finalizeValidity(buildDir: string): Promise<FinalizeLayersResult> {
+  const countryCollection = readFeatureCollection(join(buildDir, 'country.geojson'));
+  const countrySource = countryCollection.features[0];
+  if (!countrySource) throw new Error('country.geojson 缺少国家要素');
+  const result = await finalizeValidityFeatures({
+    country: {
+      type: 'Feature',
+      properties: countrySource.properties ?? {},
+      geometry: requirePolygon(countrySource.geometry, '国家多边形'),
+    },
+    province: readFeatureCollection(join(buildDir, 'province.geojson')).features,
+    sar: readFeatureCollection(join(buildDir, 'sar.geojson')).features,
+    neighbor: readFeatureCollection(join(buildDir, 'neighbor.geojson')).features,
+    scsIslands: readFeatureCollection(join(buildDir, 'scs_islands.geojson')).features,
+  });
+
+  writeGeoJson(join(buildDir, 'country.geojson'), [result.country]);
+  writeGeoJson(join(buildDir, 'province.geojson'), result.province);
+  writeGeoJson(join(buildDir, 'sar.geojson'), result.sar);
+  writeGeoJson(join(buildDir, 'neighbor.geojson'), result.neighbor);
+  writeGeoJson(join(buildDir, 'scs_islands.geojson'), result.scsIslands);
+
+  assertLayerFeaturesValid([result.country], 'country');
+  assertLayerFeaturesValid(result.province, 'province');
+  assertLayerFeaturesValid(result.sar, 'sar');
+  assertLayerFeaturesValid(result.neighbor, 'neighbor');
+  assertLayerFeaturesValid(result.scsIslands, 'scs_islands');
+  if (result.countryHolesAfter !== 0) {
+    throw new Error(`国家多边形修复后仍有内陆洞：${result.countryHolesAfter} 个`);
+  }
+  const provinceAreaM2 = result.province.reduce(
+    (sum, feature) => sum + (feature.geometry ? area(feature) : 0),
+    0,
+  );
+  const areaDiffM2 = Math.abs(area(result.country) - provinceAreaM2);
+  if (areaDiffM2 > 1e6) {
+    throw new Error(
+      `国家面积与省份面积之和相差 ${(areaDiffM2 / 1e6).toFixed(3)} km²（容差 1 km²）`,
+    );
+  }
+
+  for (const hole of result.countryHolesFilled.holes) {
+    const split = hole.pieces
+      ? `（${hole.pieces.map((piece) => `${piece.code} ${piece.areaKm2.toFixed(3)} km²`).join('、')}）`
+      : '';
+    console.log(
+      `basemap: 国家面内环围合水域 [${hole.centroid[0].toFixed(4)}, ${hole.centroid[1].toFixed(4)}] ${hole.areaKm2.toFixed(3)} km² → ${hole.code}${split}`,
+    );
+  }
+  return result;
 }
 
 // --- step 3: islands ------------------------------------------------------------
@@ -678,6 +1119,141 @@ function islandFeatures(
     }
   }
   return features;
+}
+
+// --- step 5: minor islands (金门/马祖/乌丘) -------------------------------------
+
+/**
+ * One NE minor-island part borrowed for a 金门/马祖/乌丘 anchor, as reported in
+ * the sidecar `minorIslands.islands` list.
+ */
+export interface MinorIslandSummary {
+  anchor: string;
+  wikidata: string;
+  county: string;
+  code: string;
+  inside: boolean;
+  distanceM: number;
+  areaKm2: number;
+}
+
+/** Selected CN-FJ minor-island features plus their per-anchor summaries. */
+export interface MinorIslandSelection {
+  features: Feature<Polygon>[];
+  summaries: MinorIslandSummary[];
+}
+
+function polygonPartsOf(geometry: Geometry | null): Polygon[] {
+  if (geometry?.type === 'Polygon') return [geometry];
+  if (geometry?.type === 'MultiPolygon') {
+    return geometry.coordinates.map((coordinates) => ({ type: 'Polygon' as const, coordinates }));
+  }
+  return [];
+}
+
+/**
+ * Select the `ne_10m_minor_islands` parts standing in for the 金门（烈屿）/
+ * 马祖列岛/乌丘 anchors (FUJIAN_MINOR_ISLAND_ANCHORS): the part containing the
+ * anchor, else the nearest part whose outer ring is within
+ * MINOR_ISLAND_ANCHOR_MAX_M (boundary distance, turf pointToLineDistance).
+ * A part chosen by two anchors is emitted once. Every selected part must be
+ * new land: overlapping the current ADM2-assigned land by more than
+ * GAP_EPSILON_M2 throws. Each part becomes a CN-FJ land feature with
+ * `gap: 'minor-island'`, reaching province and country through the existing
+ * dissolve.
+ */
+export function selectMinorIslandParts(
+  collection: FeatureCollection,
+  anchors: readonly MinorIslandAnchor[] = FUJIAN_MINOR_ISLAND_ANCHORS,
+  land: readonly BoxFeature[] = [],
+): MinorIslandSelection {
+  const parts: Polygon[] = [];
+  for (const feature of collection.features) {
+    parts.push(...polygonPartsOf(feature.geometry));
+  }
+
+  const used = new Set<number>();
+  const features: Feature<Polygon>[] = [];
+  const summaries: MinorIslandSummary[] = [];
+
+  for (const anchor of anchors) {
+    const anchorPoint = point([anchor.lon, anchor.lat]);
+    let insideIndex = -1;
+    let nearestIndex = -1;
+    let nearestDistanceM = Number.POSITIVE_INFINITY;
+    parts.forEach((part, index) => {
+      if (insideIndex === -1 && booleanPointInPolygon(anchorPoint, part)) {
+        insideIndex = index;
+      }
+      const outer = part.coordinates[0];
+      const distance = pointToLineDistance(anchorPoint, lineString(outer), { units: 'meters' });
+      if (distance < nearestDistanceM) {
+        nearestDistanceM = distance;
+        nearestIndex = index;
+      }
+    });
+
+    let chosen: number;
+    let inside: boolean;
+    let distanceM: number;
+    if (insideIndex >= 0) {
+      chosen = insideIndex;
+      inside = true;
+      distanceM = 0;
+    } else if (nearestIndex >= 0 && nearestDistanceM <= MINOR_ISLAND_ANCHOR_MAX_M) {
+      chosen = nearestIndex;
+      inside = false;
+      distanceM = Math.round(nearestDistanceM);
+    } else {
+      throw new Error(
+        `${anchor.name}（${anchor.wikidata}）：ne_10m_minor_islands 中没有岛面包含该锚点，` +
+          `${MINOR_ISLAND_ANCHOR_MAX_M} m 内最近的岛面边界距离 ` +
+          `${Number.isFinite(nearestDistanceM) ? `${Math.round(nearestDistanceM)} m` : '不存在'}`,
+      );
+    }
+
+    const part = parts[chosen];
+    if (!used.has(chosen)) {
+      used.add(chosen);
+      const partFeature: Feature<Polygon> = {
+        type: 'Feature',
+        properties: {},
+        geometry: part,
+      };
+      for (const landFeature of land) {
+        const shared = intersect(featureCollection([partFeature, landFeature]));
+        const overlapM2 = shared ? area(shared) : 0;
+        if (overlapM2 > GAP_EPSILON_M2) {
+          throw new Error(
+            `${anchor.name} 选中的 minor_islands 岛面与已归属陆地交叠 ${overlapM2.toFixed(1)} m²` +
+              `（> ${GAP_EPSILON_M2} m²；这些岛面必须是新陆地）`,
+          );
+        }
+      }
+      features.push({
+        type: 'Feature',
+        properties: {
+          code: anchor.province,
+          name_zh: '福建省',
+          land: 1,
+          gap: 'minor-island',
+        },
+        geometry: part,
+      });
+    }
+
+    summaries.push({
+      anchor: anchor.name,
+      wikidata: anchor.wikidata,
+      county: anchor.county,
+      code: anchor.province,
+      inside,
+      distanceM,
+      areaKm2: Math.round((area(part) / 1e6) * 1000) / 1000,
+    });
+  }
+
+  return { features, summaries };
 }
 
 // --- step 5: neighbours ------------------------------------------------------
@@ -1539,7 +2115,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     mkdirSync(tmpDir, { recursive: true });
     // [1/11] ADM2 × admin_1 join → 省级归属（code/name_zh）+ 填内陆洞（lead item 7）
     assignProvinces(root, tmpDir);
-    const holesFilled = fillInlandHoles(root, tmpDir);
+    const holesFilled = await fillInlandHoles(root, tmpDir);
 
     // [2/11] 初步 province/land 融合（缝隙省份归属与初步国家面用）
     mapshaper(root, [
@@ -1639,13 +2215,26 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       },
       geometry: piece.geometry,
     }));
+    // 金门（烈屿）/马祖列岛/乌丘：NE minor_islands 岛面并入 CN-FJ（新陆地）。
+    const minorIslandSelection = selectMinorIslandParts(
+      readFeatureCollection(join(root, NE_MINOR_ISLANDS_FILE)),
+      FUJIAN_MINOR_ISLAND_ANCHORS,
+      assigned.features.map((feature) => boxFeature(requirePolygon(feature.geometry, 'ADM2 陆地'))),
+    );
+    for (const summary of minorIslandSelection.summaries) {
+      console.log(
+        `basemap: minor_islands ${summary.anchor}（${summary.wikidata}）→ ${summary.code}/${summary.county}` +
+          ` ${summary.inside ? '锚点在岛面内' : `就近 ${summary.distanceM} m`} ${summary.areaKm2.toFixed(3)} km²`,
+      );
+    }
     writeGeoJson(join(tmpDir, 'adm2-assigned.geojson'), [
       ...assigned.features,
       ...restoredFeatures,
       ...islandsPolyFeatures,
+      ...minorIslandSelection.features,
     ]);
     // 修复拼合后的回绕，并把仍被围合的内陆水域并入相邻单元。
-    const holesAfterRestore = fillInteriorHoles(
+    const holesAfterRestore = await fillInteriorHoles(
       root,
       join(tmpDir, 'adm2-assigned.geojson'),
       join(tmpDir, 'china-land-final-holes.geojson'),
@@ -1703,14 +2292,30 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       properties: { id: 'country:china', name_zh: '中国' },
       geometry: countryGeometry,
     };
-    const countryHoles = countInteriorRings(countryGeometry);
-    if (countryHoles > 0) throw new Error(`国家多边形仍有内陆洞：${countryHoles} 个`);
     writeGeoJson(join(buildDir, 'country.geojson'), [countryFeature]);
 
+    // 邻国层必须在 finalize 之前落盘（finalize 会 makeValid 并重写五个最终图层）。
+    mapshaper(root, [
+      '-i',
+      join(tmpDir, 'neighbors-updated.geojson'),
+      '-erase',
+      join(buildDir, 'country.geojson'),
+      '-o',
+      `precision=${PRECISION}`,
+      join(buildDir, 'neighbor.geojson'),
+    ]);
+
+    // 所有最终图层写盘后：make_valid、补hidden国家内环、isValid/面积门。
+    const validity = await finalizeValidity(buildDir);
+
+    const countryFinal = readFeatureCollection(join(buildDir, 'country.geojson')).features[0];
+    const countryFinalFeature = countryFinal
+      ? boxFeature(requirePolygon(countryFinal.geometry, '国家多边形'))
+      : null;
     const provinceFinal = readFeatureCollection(join(buildDir, 'province.geojson'));
     for (const assertPoint of ISLAND_ASSERT_POINTS) {
       const center = point([assertPoint.lon, assertPoint.lat]);
-      if (!booleanPointInPolygon(center, countryFeature)) {
+      if (!countryFinalFeature || !booleanPointInPolygon(center, countryFinalFeature)) {
         throw new Error(`代表点 ${assertPoint.name} 不在最终国家面内（C3）`);
       }
       const provinceFeature = provinceFinal.features.find(
@@ -1724,15 +2329,6 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       }
     }
 
-    mapshaper(root, [
-      '-i',
-      join(tmpDir, 'neighbors-updated.geojson'),
-      '-erase',
-      join(buildDir, 'country.geojson'),
-      '-o',
-      `precision=${PRECISION}`,
-      join(buildDir, 'neighbor.geojson'),
-    ]);
     const neighborsFinal = readFeatureCollection(join(buildDir, 'neighbor.geojson'));
     for (const feature of neighborsFinal.features) {
       const properties = feature.properties as Record<string, unknown> | null;
@@ -1885,9 +2481,15 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
           adm2VariantReason: ADM2_VARIANT_REASON,
           layers: [...BASEMAP_LAYERS],
           dash10: { method: dash10.properties.method, reviewed: dash10.properties.reviewed },
+          validity: {
+            method: VALIDITY_METHOD,
+            repaired: validity.repaired,
+            countryHolesFilled: validity.countryHolesFilled,
+            countryHolesAfter: validity.countryHolesAfter,
+          },
           gaps: {
             method:
-              'NE countries_chn（CHN/HKG/MAC/SCR）裁剪后减去 ADM2 陆地∪基线岛面得到缝隙块；接触邻国者归邻国（多国时 Voronoi 切分），沿海且接邻国者 Voronoi 切分，其余按 ADM2 省接触→基线岛→NE admin_1→最近省份归省；切分残片 < 1000 m² 丢弃；国家面内洞两轮填充（面积用 turf area 计算）',
+              'NE countries_chn（CHN/HKG/MAC/SCR）裁剪后减去 ADM2 陆地∪基线岛面得到缝隙块；接触邻国者归邻国（多国时 Voronoi 切分），沿海且接邻国者 Voronoi 切分，其余按 ADM2 省接触→基线岛→NE admin_1→最近省份归省；切分残片 < 1000 m² 丢弃；国家面内洞填充（面积用 turf area 计算）',
             parts: gapSummary.gapParts,
             toNeighbours: {
               count: gapSummary.toNeighbours.count,
@@ -1923,6 +2525,18 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
                 holes: holesAfterRestore.holes,
               },
             },
+          },
+          minorIslands: {
+            method:
+              'NE 5.1.1 ne_10m_minor_islands 中含 Wikidata P625 锚点（或 1000 m 内最近）的岛面，整体归 CN-FJ（连江县/金门县）',
+            count: minorIslandSelection.summaries.length,
+            areaKm2:
+              Math.round(
+                (minorIslandSelection.features.reduce((sum, feature) => sum + area(feature), 0) /
+                  1e6) *
+                  1000,
+              ) / 1000,
+            islands: minorIslandSelection.summaries,
           },
         },
         null,

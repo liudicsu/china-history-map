@@ -68,6 +68,15 @@ export const NE_FILES: (PinnedFile & { layer: string; gitBlobSha: string })[] = 
     bytes: 40726851,
     gitBlobSha: '4a8438f98ac7dfec7dc1739b1eaf91398ad33f22',
   },
+  // 只用于补金门（烈屿）、马祖列岛与乌丘的小岛面（并入 CN-FJ），不发布整层几何。
+  {
+    file: 'ne_10m_minor_islands.geojson',
+    layer: 'minor_islands',
+    url: `https://raw.githubusercontent.com/${NE_REPO}/${NE_COMMIT}/geojson/ne_10m_minor_islands.geojson`,
+    sha256: '8c933ca7a4760256bdc46408355706e39764b0fa01c160c28888b90b4faec29f',
+    bytes: 1320514,
+    gitBlobSha: '0b0f8adeb4fba6f5fd94b1e0881f48b363de2c3e',
+  },
 ];
 
 export async function runNaturalEarthFetch(options?: PinnedDownloadOptions): Promise<void> {

@@ -36,10 +36,7 @@ export function checkAttributionConsistency(files: Record<string, string>): Issu
       const lowerLine = line.toLowerCase();
       if (filePath === 'docs/DATA.md') {
         for (const clause of line.split(/[|、]/)) {
-          if (
-            clause.toLowerCase().includes('geoboundaries') &&
-            CC_BY_INLINE.test(clause)
-          ) {
+          if (clause.toLowerCase().includes('geoboundaries') && CC_BY_INLINE.test(clause)) {
             issues.push({
               level: 'error',
               file: filePath,
@@ -48,10 +45,7 @@ export function checkAttributionConsistency(files: Record<string, string>): Issu
             });
           }
         }
-      } else if (
-        lowerLine.includes('geoboundaries') &&
-        CC_BY_INLINE.test(line)
-      ) {
+      } else if (lowerLine.includes('geoboundaries') && CC_BY_INLINE.test(line)) {
         issues.push({
           level: 'error',
           file: filePath,

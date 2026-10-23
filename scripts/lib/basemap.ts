@@ -77,7 +77,204 @@ export const ISLAND_ASSERT_POINTS = [
     province: 'CN-ZJ',
     source: 'Wikidata Q429807 (泗礁山) P625; 嵊泗县 Q1334553 属舟山市',
   },
+  {
+    name: '兰屿',
+    lon: 121.53333333333,
+    lat: 22.05,
+    province: 'CN-TW',
+    source: 'Wikidata Q701647 (兰屿) P625, revid 2555316212',
+  },
+  {
+    name: '绿岛',
+    lon: 121.49041,
+    lat: 22.66208,
+    province: 'CN-TW',
+    source: 'Wikidata Q701689 (绿岛) P625, revid 2520134959；坐标精度 1e-5°',
+  },
+  {
+    name: '钓鱼岛',
+    lon: 123.474236,
+    lat: 25.745444,
+    province: 'CN-TW',
+    source: 'Wikidata Q719187 (钓鱼岛) P625, revid 2528356996',
+  },
+  {
+    name: '赤尾屿',
+    lon: 124.557942,
+    lat: 25.922158,
+    province: 'CN-TW',
+    source: 'Wikidata Q5354453 (赤尾屿) P625, revid 2456805339',
+  },
+  {
+    name: '黄岩岛',
+    lon: 117.76666666667,
+    lat: 15.183333333333,
+    province: 'CN-HI',
+    source: 'Wikidata Q628716 (黄岩岛) P625, revid 2534021954',
+  },
+  {
+    name: '永兴岛',
+    lon: 112.3375,
+    lat: 16.834166666667,
+    province: 'CN-HI',
+    source: 'Wikidata Q393044 (永兴岛) P625, revid 2550000386',
+  },
+  {
+    name: '大金门',
+    lon: 118.37611111111,
+    lat: 24.445833333333,
+    province: 'CN-FJ',
+    source: 'Wikidata Q49673690 (金门岛) P625, revid 2511527668',
+  },
+  {
+    name: '烈屿',
+    lon: 118.24472222222,
+    lat: 24.433055555556,
+    province: 'CN-FJ',
+    source: 'Wikidata Q34783768 (烈屿) P625, revid 2498173494',
+  },
+  {
+    name: '南竿',
+    lon: 119.93722222222,
+    lat: 26.148888888889,
+    province: 'CN-FJ',
+    source: 'Wikidata Q49657546 (南竿岛) P625, revid 2555315428',
+  },
+  {
+    name: '北竿',
+    lon: 119.98916666667,
+    lat: 26.223611111111,
+    province: 'CN-FJ',
+    source: 'Wikidata Q49632653 (北竿岛) P625, revid 2235150956',
+  },
+  {
+    name: '东引',
+    lon: 120.50666667,
+    lat: 26.37666667,
+    province: 'CN-FJ',
+    source: 'Wikidata Q10870259 (东引岛) P625, revid 2466571885',
+  },
+  {
+    name: '东莒',
+    lon: 119.975,
+    lat: 25.959444444444,
+    province: 'CN-FJ',
+    source: 'Wikidata Q49636852 (东莒岛) P625, revid 2483582767',
+  },
+  {
+    name: '西莒',
+    lon: 119.93568,
+    lat: 25.97695,
+    province: 'CN-FJ',
+    source: 'Wikidata Q34783900 (西莒岛) P625, revid 2483582744',
+  },
 ] as const;
+
+/**
+ * Near-assert points (contract C3): the anchor itself lies outside every
+ * province polygon (its island geometry is generalized upstream), so the gate
+ * checks that the nearest province polygon within `maxDistanceM` carries
+ * `province` and that no other province polygon is nearer.
+ */
+export const ISLAND_NEAR_ASSERT_POINTS = [
+  {
+    name: '乌丘（大坵屿）',
+    lon: 119.45333333333,
+    lat: 24.991388888889,
+    province: 'CN-FJ',
+    maxDistanceM: 1000,
+    source: 'Wikidata Q34783571 (大坵屿) P625, revid 2075245836',
+  },
+] as const;
+
+/** One 福建沿海小岛（金门/马祖/乌丘）锚点：Wikidata P625 坐标与归属县。 */
+export interface MinorIslandAnchor {
+  name: string;
+  wikidata: string;
+  revid: number;
+  lon: number;
+  lat: number;
+  county: '连江县' | '金门县';
+  province: 'CN-FJ';
+}
+
+/**
+ * Max boundary distance (metres) at which an NE minor-islands part may stand
+ * in for an anchor that the part does not contain (lead decision 2026-10-23).
+ */
+export const MINOR_ISLAND_ANCHOR_MAX_M = 1000;
+
+/**
+ * 金门（烈屿）/马祖列岛/乌丘 anchors (Wikidata P625, revid in brackets). NE
+ * 5.1.1 admin_0/admin_1 and geoBoundaries CHN ADM2 carry no land polygon for
+ * them, so the build borrows the matching `ne_10m_minor_islands` parts and
+ * assigns them to CN-FJ (连江县/金门县, lead decision 2026-10-23).
+ */
+export const FUJIAN_MINOR_ISLAND_ANCHORS: readonly MinorIslandAnchor[] = [
+  {
+    name: '烈屿（小金门）',
+    wikidata: 'Q34783768',
+    revid: 2498173494,
+    lon: 118.24472222222,
+    lat: 24.433055555556,
+    county: '金门县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '南竿岛',
+    wikidata: 'Q49657546',
+    revid: 2555315428,
+    lon: 119.93722222222,
+    lat: 26.148888888889,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '北竿岛',
+    wikidata: 'Q49632653',
+    revid: 2235150956,
+    lon: 119.98916666667,
+    lat: 26.223611111111,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '东引岛',
+    wikidata: 'Q10870259',
+    revid: 2466571885,
+    lon: 120.50666667,
+    lat: 26.37666667,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '东莒岛',
+    wikidata: 'Q49636852',
+    revid: 2483582767,
+    lon: 119.975,
+    lat: 25.959444444444,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '西莒岛',
+    wikidata: 'Q34783900',
+    revid: 2483582744,
+    lon: 119.93568,
+    lat: 25.97695,
+    county: '连江县',
+    province: 'CN-FJ',
+  },
+  {
+    name: '乌丘 大坵屿',
+    wikidata: 'Q34783571',
+    revid: 2075245836,
+    lon: 119.45333333333,
+    lat: 24.991388888889,
+    county: '金门县',
+    province: 'CN-FJ',
+  },
+];
 
 /** One committed island entry; coordinates come only from baselines.yaml, except point entries. */
 export interface IslandEntry {
