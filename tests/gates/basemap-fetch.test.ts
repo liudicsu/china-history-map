@@ -211,8 +211,22 @@ describe('basemap fetchers', () => {
         'admin_0_countries_chn',
         'boundary_lines_maritime_indicator_chn',
         'admin_1_states_provinces',
+        'minor_islands',
       ].sort(),
     );
+    expect(NE_FILES).toHaveLength(7);
+  });
+
+  it('@m2 pins ne_10m_minor_islands by sha256, bytes and git blob sha', () => {
+    const minor = NE_FILES.find((file) => file.file === 'ne_10m_minor_islands.geojson');
+    expect(minor).toBeDefined();
+    expect(minor?.layer).toBe('minor_islands');
+    expect(minor?.url).toBe(
+      `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_COMMIT}/geojson/ne_10m_minor_islands.geojson`,
+    );
+    expect(minor?.sha256).toBe('8c933ca7a4760256bdc46408355706e39764b0fa01c160c28888b90b4faec29f');
+    expect(minor?.bytes).toBe(1320514);
+    expect(minor?.gitBlobSha).toBe('0b0f8adeb4fba6f5fd94b1e0881f48b363de2c3e');
   });
 
   it('@m1 pins geoBoundaries to the 9469f09 commit and media URLs', () => {

@@ -14,6 +14,7 @@ import {
   interiorHoleFeatures,
   islandAdmin1Province,
   runBasemapBuild,
+  selectMinorIslandParts,
   splitGapPartBySites,
   type BoxGeometry,
 } from '../../scripts/build/basemap';
@@ -32,8 +33,9 @@ describe('basemap province assignment', () => {
     expect(() => assignProvince('CHN', null, '安徽')).toThrow(/CN-xx/);
   });
 
-  it('maps TW-KIN to CN-FJ and other Taiwan units to CN-TW', () => {
+  it('maps TW-KIN and TW-LIE to CN-FJ and other Taiwan units to CN-TW', () => {
     expect(assignProvince('TWN', 'TW-KIN', '金门县')).toEqual({ code: 'CN-FJ', name_zh: '福建省' });
+    expect(assignProvince('TWN', 'TW-LIE', '连江县')).toEqual({ code: 'CN-FJ', name_zh: '福建省' });
     expect(assignProvince('TWN', 'TW-TPE', '台北市')).toEqual({ code: 'CN-TW', name_zh: '台湾省' });
   });
 
@@ -99,6 +101,109 @@ describe('basemap province assignment', () => {
         cornerProposal,
       ]),
     ).toThrow(/找不到已归属的相邻单元/);
+  });
+});
+
+describe('basemap minor island selection (@m2)', () => {
+  const squarePart = (west: number, south: number, east: number, north: number): Polygon => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [west, south],
+        [east, south],
+        [east, north],
+        [west, north],
+        [west, south],
+      ],
+    ],
+  });
+  const anchorOf = (name: string, lon: number, lat: number, county: '连江县' | '金门县') => ({
+    name,
+    wikidata: 'Q1',
+    revid: 1,
+    lon,
+    lat,
+    county,
+    province: 'CN-FJ' as const,
+  });
+  const collectionOf = (...parts: Polygon[]) => ({
+    type: 'FeatureCollection' as const,
+    features: parts.map((geometry) => ({
+      type: 'Feature' as const,
+      properties: {},
+      geometry,
+    })),
+  });
+
+  it('selects the part containing the anchor with distanceM 0', () => {
+    const selection = selectMinorIslandParts(
+      collectionOf(squarePart(0.4, 0.4, 0.6, 0.6)),
+      [anchorOf('锚内', 0.5, 0.5, '连江县')],
+      [],
+    );
+    expect(selection.features).toHaveLength(1);
+    expect(selection.features[0].properties).toMatchObject({
+      code: 'CN-FJ',
+      name_zh: '福建省',
+      land: 1,
+      gap: 'minor-island',
+    });
+    expect(selection.summaries).toEqual([
+      {
+        anchor: '锚内',
+        wikidata: 'Q1',
+        county: '连江县',
+        code: 'CN-FJ',
+        inside: true,
+        distanceM: 0,
+        areaKm2: expect.any(Number),
+      },
+    ]);
+  });
+
+  it('selects the nearest part when the anchor is outside but within 1000 m', () => {
+    // 0.005° 经差 ≈ 555 m（赤道附近）
+    const selection = selectMinorIslandParts(
+      collectionOf(squarePart(0.01, 0, 0.02, 1)),
+      [anchorOf('就近', 0.005, 0.5, '连江县')],
+      [],
+    );
+    expect(selection.features).toHaveLength(1);
+    expect(selection.summaries[0]).toMatchObject({ inside: false, code: 'CN-FJ' });
+    expect(selection.summaries[0].distanceM).toBeGreaterThan(500);
+    expect(selection.summaries[0].distanceM).toBeLessThan(600);
+  });
+
+  it('throws when the nearest part is farther than 1000 m', () => {
+    // 0.02° ≈ 2.2 km
+    expect(() =>
+      selectMinorIslandParts(
+        collectionOf(squarePart(0.01, 0, 0.02, 1)),
+        [anchorOf('超距', -0.01, 0.5, '金门县')],
+        [],
+      ),
+    ).toThrow(/超距（Q1）/);
+  });
+
+  it('emits one feature when two anchors choose the same part', () => {
+    const selection = selectMinorIslandParts(
+      collectionOf(squarePart(0, 0, 1, 1)),
+      [anchorOf('甲', 0.5, 0.5, '连江县'), anchorOf('乙', 0.25, 0.25, '金门县')],
+      [],
+    );
+    expect(selection.features).toHaveLength(1);
+    expect(selection.summaries).toHaveLength(2);
+  });
+
+  it('throws when a selected part overlaps already-assigned land', () => {
+    const landPart = squarePart(0.4, 0.4, 0.6, 0.6);
+    expect(() =>
+      selectMinorIslandParts(
+        collectionOf(landPart),
+        [anchorOf('重叠', 0.5, 0.5, '连江县')],
+        [{ type: 'Feature', properties: { code: 'CN-FJ' }, geometry: landPart }],
+      ),
+    ).toThrow(/交叠/);
   });
 });
 

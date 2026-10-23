@@ -14,7 +14,10 @@ import {
   buffer,
   centroid,
   intersect,
+  lineString,
+  point,
   pointOnFeature,
+  pointToLineDistance,
   union,
 } from '@turf/turf';
 import type {
@@ -38,6 +41,9 @@ import {
   GEOBOUNDARIES_ATTRIBUTION,
   GAP_EPSILON_M2,
   ISLAND_ASSERT_POINTS,
+  ISLAND_NEAR_ASSERT_POINTS,
+  FUJIAN_MINOR_ISLAND_ANCHORS,
+  MINOR_ISLAND_ANCHOR_MAX_M,
   buildKindFromEnv,
   dash10Gate,
   loadDash10,
@@ -818,6 +824,137 @@ function checkIslandPoints(
 }
 
 /**
+ * 就近代表点门（CONTRACT C3）：锚点本身在所有省面之外（上游岛面为概化几何），
+ * 断言 maxDistanceM 内最近的省面必须是指定省码，且没有别的省面更近。
+ */
+function checkNearAssertPoints(layers: Record<BasemapLayer, MapCollection>, fail: Fail): void {
+  const provinceFile = layerFile('province');
+  const provinces = polygonFeatures(layers.province);
+  for (const nearPoint of ISLAND_NEAR_ASSERT_POINTS) {
+    const lonLat: [number, number] = [nearPoint.lon, nearPoint.lat];
+    const anchorPoint = point(lonLat);
+    const scored = provinces
+      .map((province) => ({
+        code: String(propsOf(province).code ?? '(无 code)'),
+        distanceM: booleanPointInPolygon(lonLat, province)
+          ? 0
+          : Math.min(
+              ...polygonParts(province).flatMap((part) =>
+                part.map((ring) =>
+                  pointToLineDistance(anchorPoint, lineString(ring), { units: 'meters' }),
+                ),
+              ),
+            ),
+      }))
+      .sort((a, b) => a.distanceM - b.distanceM);
+    const nearest = scored[0];
+    if (!nearest || nearest.distanceM > nearPoint.maxDistanceM) {
+      fail(
+        provinceFile,
+        '$',
+        `就近代表点 ${nearPoint.name} ${nearPoint.maxDistanceM} m 内没有省面（最近 ` +
+          `${nearest ? `${nearest.code} ${Math.round(nearest.distanceM)} m` : '无省面'}；${nearPoint.source}）`,
+      );
+      continue;
+    }
+    if (nearest.code !== nearPoint.province) {
+      fail(
+        provinceFile,
+        '$',
+        `就近代表点 ${nearPoint.name} 最近省面为 ${nearest.code}（${Math.round(nearest.distanceM)} m），` +
+          `应为 ${nearPoint.province}（${nearPoint.source}）`,
+      );
+    }
+  }
+}
+
+/**
+ * sidecar.minorIslands 形状门：method 非空、count 与清单互恰、每条都归
+ * 硬编码的 CN-FJ（不读 sidecar 决定“应然”）、distanceM ≤ 1000、wikidata 为
+ * Q 编号，且每个 FUJIAN_MINOR_ISLAND_ANCHORS 锚点名都在清单里。
+ */
+function checkMinorIslands(sidecar: unknown, fail: Fail): void {
+  if (!isRecord(sidecar)) return; // sidecar 形状由 checkSidecar 负责
+  const minorIslands = sidecar.minorIslands;
+  if (!isRecord(minorIslands)) {
+    fail(
+      SIDECAR_FILE,
+      '$.minorIslands',
+      `sidecar minorIslands 须为对象，实际 ${JSON.stringify(minorIslands ?? null)}`,
+    );
+    return;
+  }
+  if (typeof minorIslands.method !== 'string' || minorIslands.method.trim() === '') {
+    fail(SIDECAR_FILE, '$.minorIslands.method', 'minorIslands.method 须为非空字符串');
+  }
+  const islands = minorIslands.islands;
+  if (!Array.isArray(islands)) {
+    fail(
+      SIDECAR_FILE,
+      '$.minorIslands.islands',
+      `minorIslands.islands 须为数组，实际 ${JSON.stringify(islands ?? null)}`,
+    );
+    return;
+  }
+  if (minorIslands.count !== islands.length) {
+    fail(
+      SIDECAR_FILE,
+      '$.minorIslands.count',
+      `minorIslands.count 须为 ${islands.length}，实际 ${JSON.stringify(minorIslands.count)}`,
+    );
+  }
+  const names = new Set<string>();
+  islands.forEach((entry, index) => {
+    const at = `$.minorIslands.islands[${index}]`;
+    if (!isRecord(entry)) {
+      fail(
+        SIDECAR_FILE,
+        at,
+        `minorIslands.islands[${index}] 须为对象，实际 ${JSON.stringify(entry)}`,
+      );
+      return;
+    }
+    if (typeof entry.anchor === 'string' && entry.anchor.length > 0) names.add(entry.anchor);
+    if (entry.code !== 'CN-FJ') {
+      fail(
+        SIDECAR_FILE,
+        `${at}.code`,
+        `minorIslands.islands[${index}] code 须为 CN-FJ，实际 ${JSON.stringify(entry.code ?? null)}`,
+      );
+    }
+    if (typeof entry.distanceM !== 'number' || !Number.isFinite(entry.distanceM)) {
+      fail(
+        SIDECAR_FILE,
+        `${at}.distanceM`,
+        `minorIslands.islands[${index}].distanceM 须为有限数，实际 ${JSON.stringify(entry.distanceM ?? null)}`,
+      );
+    } else if (entry.distanceM > MINOR_ISLAND_ANCHOR_MAX_M) {
+      fail(
+        SIDECAR_FILE,
+        `${at}.distanceM`,
+        `minorIslands.islands[${index}].distanceM ${entry.distanceM} 超过 ${MINOR_ISLAND_ANCHOR_MAX_M} m`,
+      );
+    }
+    if (typeof entry.wikidata !== 'string' || !/^Q\d+$/.test(entry.wikidata)) {
+      fail(
+        SIDECAR_FILE,
+        `${at}.wikidata`,
+        `minorIslands.islands[${index}].wikidata 须为 Q 编号，实际 ${JSON.stringify(entry.wikidata ?? null)}`,
+      );
+    }
+  });
+  for (const anchor of FUJIAN_MINOR_ISLAND_ANCHORS) {
+    if (!names.has(anchor.name)) {
+      fail(
+        SIDECAR_FILE,
+        '$.minorIslands.islands',
+        `minorIslands.islands 缺少锚点 ${anchor.name}（${anchor.wikidata}）`,
+      );
+    }
+  }
+}
+
+/**
  * 岛屿省份门：基线岛面（Polygon）的 pointOnFeature 须落进其省份面内；
  * 东沙群岛只断言 province 为 CN-GD（存在性与 Point 形状在 existence 门）。
  */
@@ -1457,6 +1594,7 @@ export function checkBasemap(
   checkIslandFeatureProvinces(input, fail);
   checkIslandProvinces(input, fail);
   checkIslandPoints(input.layers, country, fail);
+  checkNearAssertPoints(input.layers, fail);
 
   if (country) {
     checkCountryHoles(country, fail);
@@ -1472,6 +1610,7 @@ export function checkBasemap(
   checkDashLayer(input.layers.dash, input.dash10, fail);
   checkSidecar(input.sidecar, input.dash10, fail);
   checkGapSummary(input.sidecar, polygonFeatures(input.layers.province), fail);
+  checkMinorIslands(input.sidecar, fail);
   checkCoastLayer(input.layers, fail);
   checkPmtilesLayers(input.pmtilesLayerNames, fail);
 

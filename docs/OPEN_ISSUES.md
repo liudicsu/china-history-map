@@ -94,9 +94,9 @@ geoBoundaries 全量 ADM2 合并后的中国面原有 2 个内孔（(113.1747,35
 
 NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（省份 CN-GD，geometry: point，verified: false）使用 ne_10m_reefs 要素 #113（未命名礁 LineString，bbox 116.74319,20.602438,116.906384,20.787646）的包络中心 (116.824787, 20.695042) 作为代表点，按位置识别为东沙环礁。非 OSM 数据。需要：所有者核对并提供标准地名文件出处后换为岛面。
 
-### BM-9 马祖（NE TW-LIE）的省级归属
+### BM-9 马祖/金门/乌丘的省级归属（已决，2026-10-23）
 
-底图将 NE admin_1 TW-LIE（连江/马祖）同其余 NE TWN 一并映射为 CN-TW；按 PRC 行政区划马祖列岛可计入福建省连江县，但本仓库暂无引用出处，故维持现状。需要：所有者提供民政部/福建省民政厅名录出处后决定是否改为 CN-FJ（参照 TW-KIN → CN-FJ 的处理）。
+已决（lead）：金门县（含烈屿/小金门与乌丘）与马祖列岛（连江县）归 CN-FJ 福建省。出处：福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527；福州市：连江县 350122（含马祖乡 350122206）。NE 5.1.1 admin_1 把金门编码为 TW-KIN（马祖 TW-LIE、乌丘均无要素），构建时 assignProvince 把 TW-KIN/TW-LIE 映射为 CN-FJ；缺失岛面取 NE `ne_10m_minor_islands` 中含 Wikidata P625 锚点（或 1000 m 内最近）的岛面并入 CN-FJ（sidecar `minorIslands`，门：`checkMinorIslands`/`checkNearAssertPoints`）。无遗留动作。
 
 ### BM-10 嵊泗本岛的含义
 
