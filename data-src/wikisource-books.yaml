@@ -145,6 +145,36 @@
     - name: 卷72
       wikisourceTitle: 新五代史/卷72
       revid: 1665076
+    - name: 卷61
+      wikisourceTitle: 新五代史/卷61
+      revid: 1674687
+    - name: 卷62
+      wikisourceTitle: 新五代史/卷62
+      revid: 1674689
+    - name: 卷63
+      wikisourceTitle: 新五代史/卷63
+      revid: 1674690
+    - name: 卷64
+      wikisourceTitle: 新五代史/卷64
+      revid: 1674692
+    - name: 卷65
+      wikisourceTitle: 新五代史/卷65
+      revid: 1674693
+    - name: 卷66
+      wikisourceTitle: 新五代史/卷66
+      revid: 2031673
+    - name: 卷67
+      wikisourceTitle: 新五代史/卷67
+      revid: 1674695
+    - name: 卷68
+      wikisourceTitle: 新五代史/卷68
+      revid: 1674696
+    - name: 卷69
+      wikisourceTitle: 新五代史/卷69
+      revid: 1674698
+    - name: 卷70
+      wikisourceTitle: 新五代史/卷70
+      revid: 1674699
 
 - title: 左传
   wikisourceTitle: 春秋左氏傳
@@ -283,6 +313,18 @@
     - name: 卷280
       wikisourceTitle: 資治通鑑/卷280
       revid: 1769088
+    - name: 卷267
+      wikisourceTitle: 資治通鑑/卷267
+      revid: 1765571
+    - name: 卷273
+      wikisourceTitle: 資治通鑑/卷273
+      revid: 1502848
+    - name: 卷284
+      wikisourceTitle: 資治通鑑/卷284
+      revid: 803293
+    - name: 卷285
+      wikisourceTitle: 資治通鑑/卷285
+      revid: 2554328
 
 - title: 后汉书
   wikisourceTitle: 後漢書

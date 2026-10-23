@@ -235,3 +235,448 @@
       textBasis: wikisource@1745590
       pageVerified: false
       quote: 七年春正月甲辰，遜于位。宋興。
+
+# —— 十国 ——
+- id: regime:wu-yang
+  type: regime
+  name: 吴
+  confidence: medium
+  aiGenerated: true
+  start: 902
+  end: 937
+  beginEvent: "天复二年（902），唐昭宗在岐，遣使拜杨行密东面诸道行营都统，封吴王"
+  endEvent: "天祚三年（937）十月，杨溥传位于徐知诰（李昪），国号齐，改元昇元"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: jiangnan }
+  colorKey: wu-yang
+  ddbcDynastyId: '74'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷61
+      textBasis: wikisource@1674687
+      pageVerified: false
+      quote: "是歲，唐昭宗在岐，遣江淮宣諭使李儼拜行密東面諸道行營都統、檢校太師、中書令，封吳王。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷62
+      textBasis: wikisource@1674689
+      pageVerified: false
+      quote: "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。"
+  claims:
+    - id: wu-yang-start-919
+      field: start
+      value: 919
+      school: alt
+      method: recorded
+      note: "天祐十六年（919）四月徐温尊杨隆演即吴王位，建宗庙社稷、设百官，改元武义，为吴建国之始"
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷61
+          textBasis: wikisource@1674687
+          pageVerified: false
+          quote: "夏四月，溫奉玉冊、寶綬尊隆演即吳王位。"
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷61
+          textBasis: wikisource@1674687
+          pageVerified: false
+          quote: "改天祐十六年為武義元年"
+
+- id: regime:southern-tang
+  type: regime
+  name: 南唐
+  confidence: medium
+  aiGenerated: true
+  start: 937
+  end: 975
+  beginEvent: "昇元元年（937）十月，杨溥传位于李昪，国号齐，改元昇元；后改国号曰唐"
+  endEvent: "开宝八年（975）十二月，宋师克金陵（《新五代史》）；九年李煜俘至京师"
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: jiangnan }
+  colorKey: southern-tang
+  ddbcDynastyId: '82'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷62
+      textBasis: wikisource@1674689
+      pageVerified: false
+      quote: "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷62
+      textBasis: wikisource@1674689
+      pageVerified: false
+      quote: "乃自以為建王四世孫，改國號曰唐。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷62
+      textBasis: wikisource@1674689
+      pageVerified: false
+      quote: "八年十二月，王師克金陵。"
+
+- id: regime:wuyue
+  type: regime
+  name: 吴越
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 978
+  beginEvent: "开平元年（907），梁太祖即位，封钱镠吴越王"
+  endEvent: "太平兴国三年（978），钱俶举族归于宋京师，国除"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: jiangnan }
+  colorKey: wuyue
+  ddbcDynastyId: '76'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷67
+      textBasis: wikisource@1674695
+      pageVerified: false
+      quote: "梁太祖即位，封鏐吳越王兼淮南節度使。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷67
+      textBasis: wikisource@1674695
+      pageVerified: false
+      quote: "太平興國三年，詔俶來朝，俶舉族歸于京師，國除。"
+  claims:
+    - id: wuyue-start-923
+      field: start
+      value: 923
+      school: alt
+      method: derived
+      note: "唐庄宗入洛后赐钱镠玉册、金印，镠自称吴越国王、建国；《新五代史》未书年，取同光元年（923）为 DATA §4.1 所列说，原典年份待核（OPEN_ISSUES）"
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷67
+          textBasis: wikisource@1674695
+          pageVerified: false
+          quote: "鏐因以鎮海等軍節度授其子元瓘，自稱吳越國王"
+
+- id: regime:chu-ma
+  type: regime
+  name: 楚
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 951
+  beginEvent: "开平元年（907），梁太祖即位，封马殷楚王"
+  endEvent: "广顺元年（951），南唐遣边镐入楚，尽迁马氏之族于金陵"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: jiangnan }
+  colorKey: chu-ma
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷66
+      textBasis: wikisource@2031673
+      pageVerified: false
+      quote: "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷66
+      textBasis: wikisource@2031673
+      pageVerified: false
+      quote: "景遣邊鎬入楚，盡遷馬氏之族于金陵，時周廣順元年也。"
+  claims:
+    - id: chu-ma-start-927
+      field: start
+      value: 927
+      school: alt
+      method: recorded
+      note: "天成二年（927）后唐明宗封马殷楚国王，殷以潭州为长沙府，建国承制，自置官属"
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷66
+          textBasis: wikisource@2031673
+          pageVerified: false
+          quote: "天成二年，請建行臺。明宗封殷楚國王"
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷66
+          textBasis: wikisource@2031673
+          pageVerified: false
+          quote: "殷以潭州為長沙府，建國承制，自置官屬"
+
+- id: regime:southern-han
+  type: regime
+  name: 南汉
+  confidence: medium
+  aiGenerated: true
+  start: 917
+  end: 971
+  beginEvent: "贞明三年（917），刘龑即皇帝位，国号大越，改元乾亨；次年改国号汉"
+  endEvent: "开宝四年（971）二月，宋师度马迳，刘鋹遣使奉表降"
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: lingnan }
+  colorKey: southern-han
+  ddbcDynastyId: '78'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: "二月，師度馬逕，鋹遣其右僕射蕭漼奉表降。"
+
+- id: regime:former-shu
+  type: regime
+  name: 前蜀
+  confidence: medium
+  aiGenerated: true
+  start: 907
+  end: 925
+  beginEvent: "天复七年（907）九月己亥，王建即皇帝位"
+  endEvent: "同光三年（925），后唐伐蜀，王衍出降，蜀灭"
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: sichuan }
+  colorKey: former-shu
+  ddbcDynastyId: '75'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷63
+      textBasis: wikisource@1674690
+      pageVerified: false
+      quote: "七年，梁滅唐，遣使者諭建，建拒而不納。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷63
+      textBasis: wikisource@1674690
+      pageVerified: false
+      quote: "秋九月己亥，建乃即皇帝位。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷63
+      textBasis: wikisource@1674690
+      pageVerified: false
+      quote: "至後唐同光三年蜀滅，則諸書皆同。"
+
+- id: regime:later-shu
+  type: regime
+  name: 后蜀
+  confidence: medium
+  aiGenerated: true
+  start: 934
+  end: 965
+  beginEvent: "应顺元年（934）闰正月，孟知祥即皇帝位，国号蜀"
+  endEvent: "乾德三年（965）正月，孟昶降宋"
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: sichuan }
+  colorKey: later-shu
+  ddbcDynastyId: '81'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷64
+      textBasis: wikisource@1674692
+      pageVerified: false
+      quote: "明年閏正月，知祥乃即皇帝位，國號蜀。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷64
+      textBasis: wikisource@1674692
+      pageVerified: false
+      quote: "乃命李昊草表以降，時乾德三年正月也。"
+
+- id: regime:jingnan
+  type: regime
+  name: 荆南
+  confidence: medium
+  aiGenerated: true
+  start: 924
+  end: 963
+  altNames:
+    - { name: 南平, kind: alias }
+  beginEvent: "同光二年（924）三月，后唐封高季兴南平王（《通鉴》）"
+  endEvent: "乾德元年（963），荆南入宋，国除"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: jiangnan }
+  colorKey: jingnan
+  sources:
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷273
+      textBasis: wikisource@1502848
+      pageVerified: false
+      quote: "丙午，加高季興兼尚書令，時封南平王。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷69
+      textBasis: wikisource@1674698
+      pageVerified: false
+      quote: "蓋自梁開平元年鎮荊南，至皇朝乾德元年國除，凡五十七年。"
+  claims:
+    - id: jingnan-start-925
+      field: start
+      value: 925
+      school: alt
+      method: recorded
+      note: "《新五代史·南平世家》系封南平王于同光三年（925），与《通鉴》同光二年不同"
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷69
+          textBasis: wikisource@1674698
+          pageVerified: false
+          quote: "同光三年，封南平王。"
+
+- id: regime:northern-han
+  type: regime
+  name: 北汉
+  confidence: medium
+  aiGenerated: true
+  start: 951
+  end: 979
+  altNames:
+    - { name: 东汉, kind: alias }
+  beginEvent: "广顺元年（951）正月戊寅，刘旻即皇帝位于太原"
+  endEvent: "太平兴国四年（979），宋太宗征太原，刘继元降，北汉亡"
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  colorKey: northern-han
+  ddbcDynastyId: '83'
+  sources:
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷70
+      textBasis: wikisource@1674699
+      pageVerified: false
+      quote: "乃以周廣順元年正月戊寅即皇帝位于太原"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷70
+      textBasis: wikisource@1674699
+      pageVerified: false
+      quote: "自周廣順元年建號，至皇朝太平興國四年滅，凡二十八年"
+
+- id: regime:min
+  type: regime
+  name: 闽
+  confidence: medium
+  aiGenerated: true
+  start: 909
+  end: 945
+  beginEvent: "开平三年（909）四月庚子，后梁以王审知为闽王"
+  endEvent: "开运二年（945）八月丁亥，南唐克建州，闽主王延政降"
+  capitals: []
+  labels: { polity: kingdom, economy: agrarian, region: jiangnan }
+  colorKey: min
+  ddbcDynastyId: '79'
+  sources:
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷267
+      textBasis: wikisource@1765571
+      pageVerified: false
+      quote: "庚子，以王審知為閩王，劉隱為南平王。"
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷285
+      textBasis: wikisource@2554328
+      pageVerified: false
+      quote: "丁亥，唐先鋒橋道使上元王建封先登，遂克建州，閩主延政降。"
+  claims:
+    - id: min-start-933
+      field: start
+      value: 933
+      school: alt
+      method: recorded
+      note: "龙启元年（933）王鏻即皇帝位，改元龙启，国号闽，为闽称帝建国之始"
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷68
+          textBasis: wikisource@1674696
+          pageVerified: false
+          quote: "鏻乃即皇帝位，受冊於寶皇，以黃龍見真封宅，改元為龍啟，國號閩。"
+    - id: min-end-946
+      field: end
+      value: 946
+      school: alt
+      method: recorded
+      note: "《新五代史·闽世家》系南唐破建州于保大四年（946），与《通鉴》开运二年（945）不同"
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷68
+          textBasis: wikisource@1674696
+          pageVerified: false
+          quote: "而景兵攻破建州，遷延政族於金陵，封鄱陽王。是歲，景保大四年也。"
+
+- id: regime:yin-min
+  type: regime
+  name: 殷
+  confidence: medium
+  aiGenerated: true
+  start: 943
+  end: 945
+  beginEvent: "天福八年（943）二月，闽富沙王王延政称帝于建州，国号大殷，改元天德"
+  endEvent: "开运二年（945）正月，闽之故臣迎殷主延政归福州，改国号曰闽（殷号止，政权并入闽）"
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: jiangnan }
+  colorKey: yin-min
+  sources:
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷283
+      textBasis: wikisource@810796
+      pageVerified: false
+      quote: "閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。"
+    - id: zizhi-tongjian
+      license: PD
+      kind: primary
+      locator: 资治通鉴·卷284
+      textBasis: wikisource@803293
+      pageVerified: false
+      quote: "閩之故臣共迎殷主延政，請歸福州，改國號曰閩。"
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷68
+      textBasis: wikisource@1674696
+      pageVerified: false
+      quote: "延政乃以建州建國稱殷，改元天德。"

@@ -7,30 +7,6 @@
 - ddbcDynastyId: '11'
   reason: 北遼属批次 1，本 PR 分块录入中（录入后即删除本条）
   plannedPr: PR8
-- ddbcDynastyId: '74'
-  reason: 南吳属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
-- ddbcDynastyId: '75'
-  reason: 前蜀属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
-- ddbcDynastyId: '76'
-  reason: 吳越属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
-- ddbcDynastyId: '78'
-  reason: 南漢属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
-- ddbcDynastyId: '79'
-  reason: 閩属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
-- ddbcDynastyId: '81'
-  reason: 後蜀属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
-- ddbcDynastyId: '82'
-  reason: 南唐属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
-- ddbcDynastyId: '83'
-  reason: 北漢属批次 1，本 PR 分块录入中（录入后即删除本条）
-  plannedPr: PR8
 - ddbcDynastyId: '87'
   reason: 遼属批次 1，本 PR 分块录入中（录入后即删除本条）
   plannedPr: PR8
