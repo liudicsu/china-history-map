@@ -1,0 +1,26 @@
+version: 1
+overrides:
+  - id: add-era-fields-good
+    op: add-era
+    reason: 合成测试：add-era era.followsEraOf/retroactive/approx 与 years[].labelSuffix
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷第八页, textBasis: 'wikisource@7908334' }
+    era:
+      slug: fake-jia-fields
+      regimeId: regime:fake-jia-fields
+      regimeName: 甲国
+      rulerName: 甲祖
+      name: 甲元
+      kind: nianhao
+      confidence: low
+      followsEraOf: era:ddbc-1
+      retroactive: true
+      approx: true
+    years:
+      - ordinal: 1
+        y: 1644
+        firstMonth: 5
+        lastMonth: 12
+        firstDay: '1644-06-07'
+        lastDay: '1645-01-27'
+        labelSuffix: 福王监国

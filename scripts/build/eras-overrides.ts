@@ -13,6 +13,7 @@ import {
   recomputeEraYearLabels,
   recomputeFollows,
   recomputePrimary,
+  setEraYearLabelSuffix,
   toSimplified,
 } from './eras-lib';
 
@@ -89,6 +90,7 @@ export interface AddEraYear {
   lastLeap?: boolean;
   firstDay: string;
   lastDay: string;
+  labelSuffix?: string;
 }
 
 export interface AddEraMonth {
@@ -112,6 +114,9 @@ export interface AddEraOverride extends OverrideBase {
     kind: 'nianhao' | 'regnal';
     confidence: Confidence;
     note?: string;
+    followsEraOf?: string;
+    retroactive?: boolean;
+    approx?: boolean;
   };
   years: AddEraYear[];
   crossCheckDynasty?: number;
@@ -730,6 +735,15 @@ export function validateEraOverridesData(
       if (!CONFIDENCE.has(era.confidence as Confidence)) {
         issues.push(issue(file, index, id, 'add-era era.confidence 非法'));
       }
+      if (era.followsEraOf !== undefined && !nonEmpty(era.followsEraOf)) {
+        issues.push(issue(file, index, id, 'add-era era.followsEraOf 必须是非空字符串'));
+      }
+      if (era.retroactive !== undefined && typeof era.retroactive !== 'boolean') {
+        issues.push(issue(file, index, id, 'add-era era.retroactive 必须是布尔值'));
+      }
+      if (era.approx !== undefined && typeof era.approx !== 'boolean') {
+        issues.push(issue(file, index, id, 'add-era era.approx 必须是布尔值'));
+      }
     }
     if (raw.calendar !== undefined && raw.calendar !== 'gregorian') {
       issues.push(issue(file, index, id, "add-era calendar 只能是 'gregorian'"));
@@ -763,6 +777,9 @@ export function validateEraOverridesData(
           if (year[key] !== undefined && typeof year[key] !== 'boolean') {
             issues.push(issue(file, index, id, `years[${yearIndex}].${key} 必须是布尔值`));
           }
+        }
+        if (year.labelSuffix !== undefined && !nonEmpty(year.labelSuffix)) {
+          issues.push(issue(file, index, id, `years[${yearIndex}].labelSuffix 必须是非空字符串`));
         }
         if (gregorian && (year.firstLeap !== undefined || year.lastLeap !== undefined)) {
           issues.push(
@@ -1593,8 +1610,32 @@ export function applyEraOverrides(
         set.regimeName !== undefined ? set.regimeName : (currentRegime?.nameTrad ?? targetName);
       ensureRegime(tables, regimeId, targetName, targetTrad);
       era.regimeId = regimeId;
-      const ruler = tables.rulers.find((item) => item.id === era.rulerId);
-      if (ruler) ruler.regimeId = regimeId;
+      const oldRulerId = era.rulerId;
+      const cloneRulerId = `${oldRulerId}@${regimeId}`;
+      if (tables.rulers.some((item) => item.id === cloneRulerId)) {
+        era.rulerId = cloneRulerId;
+      } else if (
+        tables.eras.some(
+          (other) =>
+            other.id !== era.id && other.rulerId === oldRulerId && other.regimeId !== regimeId,
+        )
+      ) {
+        const original = tables.rulers.find((item) => item.id === oldRulerId);
+        if (original) {
+          tables.rulers.push({
+            id: cloneRulerId,
+            regimeId,
+            name: original.name,
+            nameTrad: original.nameTrad,
+            altNames: [...original.altNames],
+            ddbcEmperorId: original.ddbcEmperorId,
+          });
+          era.rulerId = cloneRulerId;
+        }
+      } else {
+        const ruler = tables.rulers.find((item) => item.id === oldRulerId);
+        if (ruler) ruler.regimeId = regimeId;
+      }
     } else if (set.regimeName) {
       const regime = tables.regimes.find((item) => item.id === era.regimeId);
       if (regime) {
@@ -1632,6 +1673,21 @@ export function applyEraOverrides(
     if (eras.has(id)) {
       issues.push(issue(file, index, override.id, `add-era 生成的 era id 重复：${id}`));
       return;
+    }
+    if (override.era.followsEraOf !== undefined) {
+      if (eras.has(override.era.followsEraOf)) {
+        explicitFollows.set(id, override.era.followsEraOf);
+      } else {
+        issues.push(
+          issue(
+            file,
+            index,
+            override.id,
+            `add-era followsEraOf 指向不存在的纪年：${override.era.followsEraOf}`,
+          ),
+        );
+        return;
+      }
     }
 
     const existingRegime = tables.regimes.find((item) => item.id === override.era.regimeId);
@@ -1705,6 +1761,8 @@ export function applyEraOverrides(
       firstYearNumber: firstYear.ordinal,
       confidence: override.era.confidence,
       ...(override.era.note ? { note: override.era.note } : {}),
+      ...(override.era.retroactive !== undefined ? { retroactive: override.era.retroactive } : {}),
+      ...(override.era.approx !== undefined ? { approx: override.era.approx } : {}),
       sources: [],
     };
     tables.eras.push(era);
@@ -1718,7 +1776,7 @@ export function applyEraOverrides(
     const labelFor = (month: number, leap?: boolean): string =>
       gregorian ? `${month}月` : monthName(month, leap);
     for (const year of years) {
-      tables.eraYears.push({
+      const eraYear = {
         y: year.y,
         eraId: id,
         ordinal: year.ordinal,
@@ -1737,7 +1795,9 @@ export function applyEraOverrides(
         endJdn: year.endJdn,
         primary: false,
         displayOrder,
-      });
+      };
+      if (year.labelSuffix !== undefined) setEraYearLabelSuffix(eraYear, year.labelSuffix);
+      tables.eraYears.push(eraYear);
     }
 
     applied += 1;

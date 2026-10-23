@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { dateToJdn } from '../../src/lib/era/calendar';
 import { ROOT_DIR } from '../../scripts/lib/io';
 import { ganzhi, ordinalCn } from '../../src/lib/era/year';
+import type { EraSpan } from '../../schema/types';
 import { toMonthRows } from '../../scripts/build/eras';
 import {
+  applyEraOverrides,
   applyMonthOverrides,
   buildAddEraMonthRows,
   eraNameOverrides,
@@ -12,6 +14,7 @@ import {
   validateEraOverridesFile,
   type AddEraOverride,
   type EraOverride,
+  type PatchEraOverride,
 } from '../../scripts/build/eras-overrides';
 import { checkRegimeContinuity } from '../../scripts/build/eras-continuity';
 import {
@@ -20,8 +23,10 @@ import {
   monthLabel,
   monthName,
   monthsLabelForRows,
+  recomputeEraYearLabels,
   toSimplified,
   type EraMonthRow,
+  type EraTables,
 } from '../../scripts/build/eras-lib';
 import { usedSourceEntries } from '../../scripts/build/eras';
 import { loadDatasetLicenses } from '../../scripts/validate/refs';
@@ -1275,5 +1280,210 @@ describe('DDBC era build helpers', () => {
         { id: 'zizhi-tongjian', license: 'PD' },
       ]);
     });
+  });
+});
+
+describe('patch-era shared rulers', () => {
+  function span(id: string, rulerId: string): EraSpan {
+    return {
+      id,
+      regimeId: 'regime:old',
+      rulerId,
+      kind: 'nianhao',
+      name: '甲元',
+      startJdn: dateToJdn(100, 1, 1),
+      endJdn: dateToJdn(101, 12, 31),
+      startYear: 100,
+      endYear: 101,
+      firstYearNumber: 1,
+      confidence: 'medium',
+      sources: [],
+    };
+  }
+
+  function tables(eras: EraSpan[]): EraTables {
+    return {
+      regimes: [
+        { id: 'regime:old', name: '乙国', nameTrad: '乙國', ddbcDynastyId: null },
+        { id: 'regime:new', name: '丙国', nameTrad: '丙國', ddbcDynastyId: null },
+      ],
+      rulers: [
+        {
+          id: 'ruler:ddbc-1',
+          regimeId: 'regime:old',
+          name: '甲祖',
+          nameTrad: '甲祖',
+          altNames: ['甲公'],
+          ddbcEmperorId: 42,
+        },
+      ],
+      eras,
+      eraYears: [],
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+  }
+
+  function patch(target: number, set: PatchEraOverride['set']): PatchEraOverride {
+    return {
+      id: `patch-${target}`,
+      op: 'patch-era',
+      reason: 'test',
+      sources: [],
+      target: { ddbcEraId: target },
+      set,
+    };
+  }
+
+  it('clones a shared ruler when another era stays in another regime', () => {
+    const state = tables([span('era:ddbc-1', 'ruler:ddbc-1'), span('era:ddbc-2', 'ruler:ddbc-1')]);
+    const result = applyEraOverrides(state, [patch(1, { regimeId: 'regime:new' })]);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(state.rulers).toHaveLength(2);
+    expect(state.rulers.find((ruler) => ruler.id === 'ruler:ddbc-1@regime:new')).toMatchObject({
+      regimeId: 'regime:new',
+      name: '甲祖',
+      nameTrad: '甲祖',
+      altNames: ['甲公'],
+      ddbcEmperorId: 42,
+    });
+    expect(state.eras.find((era) => era.id === 'era:ddbc-1')?.rulerId).toBe(
+      'ruler:ddbc-1@regime:new',
+    );
+    expect(state.eras.find((era) => era.id === 'era:ddbc-2')?.rulerId).toBe('ruler:ddbc-1');
+    expect(state.rulers.find((ruler) => ruler.id === 'ruler:ddbc-1')?.regimeId).toBe('regime:old');
+  });
+
+  it('moves an unshared ruler wholesale', () => {
+    const state = tables([span('era:ddbc-1', 'ruler:ddbc-1')]);
+    const result = applyEraOverrides(state, [patch(1, { regimeId: 'regime:new' })]);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    expect(state.rulers).toHaveLength(1);
+    expect(state.rulers[0]).toMatchObject({ id: 'ruler:ddbc-1', regimeId: 'regime:new' });
+    expect(state.eras[0]?.rulerId).toBe('ruler:ddbc-1');
+  });
+
+  it('two eras of the same ruler moved to the same regime share one clone', () => {
+    const state = tables([span('era:ddbc-1', 'ruler:ddbc-1'), span('era:ddbc-2', 'ruler:ddbc-1')]);
+    const result = applyEraOverrides(state, [
+      patch(1, { regimeId: 'regime:new' }),
+      patch(2, { regimeId: 'regime:new' }),
+    ]);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(2);
+    expect(state.rulers.filter((ruler) => ruler.id === 'ruler:ddbc-1@regime:new')).toHaveLength(1);
+    expect(state.eras.find((era) => era.id === 'era:ddbc-1')?.rulerId).toBe(
+      'ruler:ddbc-1@regime:new',
+    );
+    expect(state.eras.find((era) => era.id === 'era:ddbc-2')?.rulerId).toBe(
+      'ruler:ddbc-1@regime:new',
+    );
+    expect(state.rulers.find((ruler) => ruler.id === 'ruler:ddbc-1')?.regimeId).toBe('regime:old');
+  });
+
+  it('applies set.rulerName to the clone when cloned', () => {
+    const state = tables([span('era:ddbc-1', 'ruler:ddbc-1'), span('era:ddbc-2', 'ruler:ddbc-1')]);
+    const result = applyEraOverrides(state, [
+      patch(1, { regimeId: 'regime:new', rulerName: '丙帝' }),
+    ]);
+    expect(result.issues).toEqual([]);
+    expect(state.rulers.find((ruler) => ruler.id === 'ruler:ddbc-1@regime:new')).toMatchObject({
+      name: '丙帝',
+      nameTrad: '丙帝',
+      regimeId: 'regime:new',
+    });
+    expect(state.rulers.find((ruler) => ruler.id === 'ruler:ddbc-1')?.name).toBe('甲祖');
+  });
+});
+
+describe('add-era optional fields', () => {
+  function tables(): EraTables {
+    return {
+      regimes: [{ id: 'regime:fake-target', name: '甲国', nameTrad: '甲國', ddbcDynastyId: null }],
+      rulers: [],
+      eras: [
+        {
+          id: 'era:ddbc-1',
+          regimeId: 'regime:fake-target',
+          rulerId: 'ruler:ddbc-9',
+          kind: 'nianhao',
+          name: '甲舊',
+          startJdn: dateToJdn(606, 1, 1),
+          endJdn: dateToJdn(607, 12, 31),
+          startYear: 606,
+          endYear: 607,
+          firstYearNumber: 1,
+          confidence: 'medium',
+          sources: [],
+        },
+      ],
+      eraYears: [],
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+  }
+
+  it('creates an era with followsEraOf, retroactive, approx and labelSuffix', () => {
+    const validation = validateFixture('good', 'add-era-fields.yaml');
+    expect(validation.issues).toEqual([]);
+    const state = tables();
+    const result = applyEraOverrides(state, validation.overrides);
+    expect(result.issues).toEqual([]);
+    expect(result.applied).toBe(1);
+    const added = state.eras.find((era) => era.id === 'era:local-fake-jia-fields');
+    expect(added).toMatchObject({
+      regimeId: 'regime:fake-jia-fields',
+      followsEraOf: 'era:ddbc-1',
+      retroactive: true,
+      approx: true,
+    });
+    expect(state.eraYears).toEqual([expect.objectContaining({ y: 1644 })]);
+    expect(state.eraYears[0]).toMatchObject({ eraId: 'era:local-fake-jia-fields' });
+    expect(state.eraYears[0]?.label).toBe('甲元元年（福王监国）');
+  });
+
+  it('keeps labelSuffix when era year labels are recomputed again', () => {
+    const validation = validateFixture('good', 'add-era-fields.yaml');
+    const state = tables();
+    const result = applyEraOverrides(state, validation.overrides);
+    expect(result.issues).toEqual([]);
+    recomputeEraYearLabels(state.eraYears, state.eras);
+    recomputeEraYearLabels(state.eraYears, state.eras);
+    expect(state.eraYears[0]?.label).toBe('甲元元年（福王监国）');
+  });
+
+  it('reports a followsEraOf pointing at a missing era', () => {
+    const validation = validateFixture('bad', 'add-era-follows-eraof-missing.yaml');
+    expect(validation.issues).toEqual([]);
+    const state = tables();
+    const result = applyEraOverrides(state, validation.overrides);
+    const messages = result.issues.map((item) => item.message).join('\n');
+    expect(messages).toMatch(/add-era followsEraOf 指向不存在的纪年：era:ddbc-999999/);
+    expect(result.applied).toBe(0);
+    expect(state.eras.some((era) => era.id === 'era:local-fake-jia-no-target')).toBe(false);
+  });
+
+  it('rejects wrong types for the optional fields', () => {
+    expect(fixtureMessages('bad', 'add-era-follows-eraof-number.yaml')).toMatch(
+      /add-era era\.followsEraOf 必须是非空字符串/,
+    );
+    expect(fixtureMessages('bad', 'add-era-retroactive-type.yaml')).toMatch(
+      /add-era era\.retroactive 必须是布尔值/,
+    );
+    expect(fixtureMessages('bad', 'add-era-approx-type.yaml')).toMatch(
+      /add-era era\.approx 必须是布尔值/,
+    );
+    expect(fixtureMessages('bad', 'add-era-labelsuffix-empty.yaml')).toMatch(
+      /years\[0\]\.labelSuffix 必须是非空字符串/,
+    );
+    expect(fixtureMessages('bad', 'add-era-labelsuffix-number.yaml')).toMatch(
+      /years\[0\]\.labelSuffix 必须是非空字符串/,
+    );
   });
 });
