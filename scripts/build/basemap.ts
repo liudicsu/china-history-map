@@ -2453,7 +2453,6 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         ...(adm2Entry?.sha256 ? { sha256: adm2Entry.sha256 } : {}),
       },
       { id: 'naturalearth', license: 'PD', version: NE_VERSION },
-      { id: 'naturalearth-minor-islands', license: 'PD', version: NE_VERSION },
       {
         id: 'prc-baselines',
         license: 'PD',
