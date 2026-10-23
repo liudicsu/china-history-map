@@ -18,8 +18,10 @@ import {
   checkRegimeRef,
   ddbcDynastyOf,
   loadRegimeIdIndex,
+  type RegimeIdIndex,
   regimeIdForDynasty,
   validateBuiltRegimeIds,
+  validateEraLifespans,
   validateOverrideRegimeRefs,
   validateRegimeIdSnapshot,
 } from '../../scripts/build/eras-regime-ids';
@@ -81,6 +83,42 @@ function eraSpan(regimeId: string, id = 'era:ddbc-1'): EraSpan {
     confidence: 'high',
     sources: [],
   };
+}
+
+type LifespanEra = Pick<
+  EraSpan,
+  'id' | 'name' | 'regimeId' | 'startYear' | 'endYear' | 'startJdn' | 'endJdn'
+>;
+
+function lifespanEra(partial: Partial<LifespanEra> = {}): LifespanEra {
+  return {
+    id: 'era:lifespan-test',
+    name: '测试',
+    regimeId: 'regime:test-lifespan',
+    startYear: 100,
+    endYear: 200,
+    startJdn: 1000,
+    endJdn: 2000,
+    ...partial,
+  };
+}
+
+function lifespanIndex(entry: Record<string, unknown> = {}): RegimeIdIndex {
+  const result = validateRegimeIdSnapshot({
+    version: 1,
+    regimes: [
+      {
+        id: 'regime:test-lifespan',
+        name: '测试',
+        lifespanFrom: 'pr16',
+        start: 100,
+        end: 200,
+        ...entry,
+      },
+    ],
+  });
+  expect(result.issues).toEqual([]);
+  return result.index;
 }
 
 function badFollowErasOverride(id: string, regimeName: string): FollowErasOverride {
@@ -426,5 +464,223 @@ describe('@m1 eras regime ids', () => {
     const { index } = loadRegimeIdIndex(ROOT_DIR);
     expect(regimeIdForDynasty(67, index)).toBe('regime:tang');
     expect(regimeIdForDynasty(28, index)).toBe('regime:ddbc-28');
+  });
+
+  it('@m1 rejects a lifespanFrom that is neither pr16 nor pr9', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [
+        {
+          id: 'regime:test-from',
+          name: '甲',
+          lifespanFrom: 'other',
+          start: 100,
+          end: 200,
+        },
+      ],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /lifespanFrom 必须为 pr16 或 pr9/,
+    );
+    expect(result.index.known.get('regime:test-from')?.lifespan).toBeUndefined();
+  });
+
+  it('@m1 requires lifespan start and end to be given together as integers', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [{ id: 'regime:test-partial', name: '甲', lifespanFrom: 'pr16', start: 100 }],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /start\/end 必须同时给出且为整数/,
+    );
+    expect(result.index.known.get('regime:test-partial')?.lifespan).toBeUndefined();
+  });
+
+  it('@m1 rejects a lifespan whose start is later than its end', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [
+        { id: 'regime:test-order', name: '甲', lifespanFrom: 'pr16', start: 200, end: 100 },
+      ],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(/start 不能晚于 end/);
+    expect(result.index.known.get('regime:test-order')?.lifespan).toBeUndefined();
+  });
+
+  it('@m1 requires startJdn and endJdn to be integers', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [
+        {
+          id: 'regime:test-jdn-int',
+          name: '甲',
+          lifespanFrom: 'pr16',
+          start: 100,
+          end: 200,
+          startJdn: 1000.5,
+        },
+      ],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /startJdn\/endJdn 必须是整数/,
+    );
+    expect(result.index.known.get('regime:test-jdn-int')?.lifespan).toBeUndefined();
+  });
+
+  it('@m1 rejects a lifespan whose startJdn is later than its endJdn', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [
+        {
+          id: 'regime:test-jdn-order',
+          name: '甲',
+          lifespanFrom: 'pr16',
+          start: 100,
+          end: 200,
+          startJdn: 2000,
+          endJdn: 1000,
+        },
+      ],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /startJdn 不能晚于 endJdn/,
+    );
+    expect(result.index.known.get('regime:test-jdn-order')?.lifespan).toBeUndefined();
+  });
+
+  it('@m1 rejects startJdn or endJdn without start and end', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [{ id: 'regime:test-jdn-only', name: '甲', startJdn: 1000 }],
+    });
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      /startJdn\/endJdn 须与 start\/end 同时给出/,
+    );
+    expect(result.index.known.get('regime:test-jdn-only')?.lifespan).toBeUndefined();
+  });
+
+  it('@m1 stores a valid lifespan on the index', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [
+        {
+          id: 'regime:test-lifespan',
+          name: '甲',
+          lifespanFrom: 'pr16',
+          start: 100,
+          end: 200,
+          startJdn: 1000,
+          endJdn: 2000,
+        },
+      ],
+    });
+    expect(result.issues).toEqual([]);
+    expect(result.index.known.get('regime:test-lifespan')).toEqual({
+      name: '甲',
+      lifespan: { from: 'pr16', start: 100, end: 200, startJdn: 1000, endJdn: 2000 },
+    });
+  });
+
+  it('@m1 reads the real snapshot lifespans for xi and jingnan', () => {
+    const { index } = loadRegimeIdIndex(ROOT_DIR);
+    expect(index.known.get('regime:xi')?.lifespan).toEqual({
+      from: 'pr16',
+      start: 1123,
+      end: 1123,
+      startJdn: 2131264,
+      endJdn: 2131497,
+    });
+    expect(index.known.get('regime:jingnan')?.lifespan).toMatchObject({
+      from: 'pr16',
+      start: 924,
+      end: 963,
+    });
+  });
+
+  it('@m1 rejects an era whose start year is before the regime lifespan', () => {
+    const messages = validateEraLifespans(
+      [lifespanEra({ startYear: 99, endYear: 200 })],
+      lifespanIndex(),
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch(/早于政权 regime:test-lifespan 起始/);
+  });
+
+  it('@m1 rejects an era whose end year is after the regime lifespan', () => {
+    const messages = validateEraLifespans(
+      [lifespanEra({ startYear: 100, endYear: 201 })],
+      lifespanIndex(),
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch(/晚于政权 regime:test-lifespan 终止/);
+  });
+
+  it('@m1 rejects an era whose startJdn is before the regime lifespan startJdn', () => {
+    const messages = validateEraLifespans(
+      [lifespanEra({ startJdn: 999 })],
+      lifespanIndex({ startJdn: 1000, endJdn: 2000 }),
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain('JDN');
+    expect(messages[0]).toMatch(/早于政权 regime:test-lifespan 起始 100/);
+  });
+
+  it('@m1 rejects an era whose endJdn is after the regime lifespan endJdn', () => {
+    const messages = validateEraLifespans(
+      [lifespanEra({ endJdn: 2001 })],
+      lifespanIndex({ startJdn: 1000, endJdn: 2000 }),
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain('JDN');
+    expect(messages[0]).toMatch(/晚于政权 regime:test-lifespan 终止 200/);
+  });
+
+  it('@m1 skips eras whose regime has no lifespan', () => {
+    const result = validateRegimeIdSnapshot({
+      version: 1,
+      regimes: [{ id: 'regime:no-lifespan', name: '甲' }],
+    });
+    expect(result.issues).toEqual([]);
+    expect(
+      validateEraLifespans(
+        [lifespanEra({ regimeId: 'regime:no-lifespan', startYear: 0, endYear: 9999 })],
+        result.index,
+      ),
+    ).toEqual([]);
+  });
+
+  it('@m1 accepts eras exactly on the regime lifespan boundaries', () => {
+    expect(validateEraLifespans([lifespanEra()], lifespanIndex())).toEqual([]);
+    expect(
+      validateEraLifespans(
+        [lifespanEra({ startJdn: 1000, endJdn: 2000 })],
+        lifespanIndex({ startJdn: 1000, endJdn: 2000 }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('@m1 skips eras whose regime id is a DDBC id', () => {
+    const { index } = loadRegimeIdIndex(ROOT_DIR);
+    expect(validateEraLifespans([lifespanEra({ regimeId: 'regime:ddbc-5' })], index)).toEqual([]);
+  });
+
+  it('@m1 rejects a synthetic era before the real jingnan lifespan', () => {
+    const { index } = loadRegimeIdIndex(ROOT_DIR);
+    const messages = validateEraLifespans(
+      [
+        {
+          id: 'era:local-test',
+          name: '测试',
+          regimeId: 'regime:jingnan',
+          startYear: 907,
+          endYear: 911,
+          startJdn: 2052495,
+          endJdn: 2053950,
+        },
+      ],
+      index,
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch(/早于政权 regime:jingnan 起始 924/);
   });
 });

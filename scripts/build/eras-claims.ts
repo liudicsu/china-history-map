@@ -39,10 +39,23 @@ export interface EraClaimInput {
   sources: EraClaimSource[];
 }
 
+export type EraClaimTarget =
+  { ddbcEraId: number; yearNo: number } | { eraId: string; yearNo: number };
+
 export interface EraClaimsEntry {
-  target: { ddbcEraId: number; yearNo: number };
+  target: EraClaimTarget;
   claims: EraClaimInput[];
 }
+
+export function claimTargetEraId(target: EraClaimTarget): string {
+  return 'ddbcEraId' in target ? `era:ddbc-${target.ddbcEraId}` : target.eraId;
+}
+
+function claimTargetDisplayId(target: EraClaimTarget): string {
+  return 'ddbcEraId' in target ? String(target.ddbcEraId) : target.eraId;
+}
+
+const LOCAL_ERA_ID_PATTERN = /^era:local-[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export interface EraClaimsValidationResult {
   entries: EraClaimsEntry[];
@@ -161,28 +174,63 @@ export function validateEraClaimsData(
 
     const target = raw.target;
     let ddbcEraId = 0;
+    let eraIdText = '';
     let yearNo = 0;
     let targetValid = false;
     if (!isRecord(target)) {
       issues.push(claimIssue(file, `${path}.target`, 'target 必须是对象'));
     } else {
-      if (!positiveInteger(target.ddbcEraId)) {
-        issues.push(claimIssue(file, `${path}.target`, 'target.ddbcEraId 必须是正整数'));
+      const hasDdbcEraId = 'ddbcEraId' in target && target.ddbcEraId !== undefined;
+      const hasEraId = 'eraId' in target && target.eraId !== undefined;
+      if (hasDdbcEraId === hasEraId) {
+        issues.push(
+          claimIssue(file, `${path}.target`, 'target 须且仅须给出 ddbcEraId 或 eraId 之一'),
+        );
+      } else if (hasDdbcEraId) {
+        if (!positiveInteger(target.ddbcEraId)) {
+          issues.push(claimIssue(file, `${path}.target`, 'target.ddbcEraId 必须是正整数'));
+        } else {
+          ddbcEraId = target.ddbcEraId;
+        }
       } else {
-        ddbcEraId = target.ddbcEraId;
+        if (typeof target.eraId !== 'string' || !LOCAL_ERA_ID_PATTERN.test(target.eraId)) {
+          issues.push(
+            claimIssue(
+              file,
+              `${path}.target`,
+              'target.eraId 必须形如 era:local-<slug>（DDBC 纪年用 ddbcEraId）',
+            ),
+          );
+        } else {
+          eraIdText = target.eraId;
+        }
       }
       if (!positiveInteger(target.yearNo)) {
         issues.push(claimIssue(file, `${path}.target`, 'target.yearNo 必须是正整数'));
       } else {
         yearNo = target.yearNo;
       }
-      targetValid = positiveInteger(target.ddbcEraId) && positiveInteger(target.yearNo);
+      targetValid =
+        hasDdbcEraId !== hasEraId &&
+        yearNo > 0 &&
+        (hasDdbcEraId
+          ? positiveInteger(target.ddbcEraId)
+          : typeof target.eraId === 'string' && LOCAL_ERA_ID_PATTERN.test(target.eraId));
     }
 
     if (targetValid) {
-      const key = `${ddbcEraId}:${yearNo}`;
+      const resolvedTarget: EraClaimTarget = eraIdText
+        ? { eraId: eraIdText, yearNo }
+        : { ddbcEraId, yearNo };
+      const key = `${claimTargetEraId(resolvedTarget)}:${yearNo}`;
       if (seenTargets.has(key)) {
-        issues.push(claimIssue(file, `${path}.target`, `target 重复：${ddbcEraId}/${yearNo}`));
+        issues.push(
+          claimIssue(
+            file,
+            `${path}.target`,
+            `target 重复：${claimTargetDisplayId(resolvedTarget)}/${yearNo}`,
+          ),
+        );
       } else {
         seenTargets.add(key);
       }
@@ -295,7 +343,7 @@ export function validateEraClaimsData(
 
     if (targetValid && claimsValid && validatedClaims.length > 0) {
       entries.push({
-        target: { ddbcEraId, yearNo },
+        target: eraIdText ? { eraId: eraIdText, yearNo } : { ddbcEraId, yearNo },
         claims: validatedClaims,
       });
     }
@@ -360,28 +408,21 @@ export function applyEraClaims(
 
   entries.forEach((entry, index) => {
     const path = `eraYears[${index}]`;
-    const eraId = `era:ddbc-${entry.target.ddbcEraId}`;
+    const eraId = claimTargetEraId(entry.target);
+    const displayId = claimTargetDisplayId(entry.target);
     const matches = tables.eraYears.filter(
       (eraYear) => eraYear.eraId === eraId && eraYear.ordinal === entry.target.yearNo,
     );
 
     if (!eras.has(eraId) || matches.length === 0) {
       issues.push(
-        claimIssue(
-          file,
-          path,
-          `找不到目标 erayear：${entry.target.ddbcEraId}/${entry.target.yearNo}`,
-        ),
+        claimIssue(file, path, `找不到目标 erayear：${displayId}/${entry.target.yearNo}`),
       );
       return;
     }
     if (matches.length > 1) {
       issues.push(
-        claimIssue(
-          file,
-          path,
-          `目标 erayear 不唯一：${entry.target.ddbcEraId}/${entry.target.yearNo}`,
-        ),
+        claimIssue(file, path, `目标 erayear 不唯一：${displayId}/${entry.target.yearNo}`),
       );
       return;
     }

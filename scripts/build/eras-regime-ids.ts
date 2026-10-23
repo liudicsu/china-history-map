@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from '../lib/io';
 import type { Issue } from '../lib/issues';
+import type { EraSpan } from '../../schema/types';
 import type { EraTables } from './eras-lib';
 import type { EraOverride } from './eras-overrides';
 
@@ -10,9 +11,17 @@ const OVERRIDES_PATH = 'data-src/eras/overrides.yaml';
 const REGIME_ID_PATTERN = /^regime:[a-z0-9]+(-[a-z0-9]+)*$/;
 const DDBC_REGIME_ID_PATTERN = /^regime:ddbc-(\d+)$/;
 
+export interface RegimeLifespan {
+  from: 'pr16' | 'pr9';
+  start: number;
+  end: number;
+  startJdn?: number;
+  endJdn?: number;
+}
+
 export interface RegimeIdIndex {
   /** #16 regime id -> entry */
-  known: Map<string, { name: string; ddbcDynastyId?: number }>;
+  known: Map<string, { name: string; ddbcDynastyId?: number; lifespan?: RegimeLifespan }>;
   /** DDBC t_dynasty id -> #16 regime id */
   byDdbc: Map<number, string>;
   /** ids referenced by eras with no #16 counterpart */
@@ -78,6 +87,83 @@ export function validateRegimeIdSnapshot(
         }
       }
 
+      let lifespan: RegimeLifespan | undefined;
+      const fromPresent = raw.lifespanFrom !== undefined;
+      const startPresent = raw.start !== undefined;
+      const endPresent = raw.end !== undefined;
+      const startJdnPresent = raw.startJdn !== undefined;
+      const endJdnPresent = raw.endJdn !== undefined;
+      const hasLifespanField =
+        fromPresent || startPresent || endPresent || startJdnPresent || endJdnPresent;
+
+      if (hasLifespanField) {
+        let lifespanOk = true;
+        const from =
+          raw.lifespanFrom === 'pr16' || raw.lifespanFrom === 'pr9'
+            ? (raw.lifespanFrom as 'pr16' | 'pr9')
+            : undefined;
+        const startInt = typeof raw.start === 'number' && Number.isInteger(raw.start);
+        const endInt = typeof raw.end === 'number' && Number.isInteger(raw.end);
+        const yearsComplete = fromPresent && startPresent && endPresent;
+        const yearsOk = yearsComplete && startInt && endInt;
+
+        if ((fromPresent || startPresent || endPresent) && !yearsOk) {
+          issues.push(snapshotIssue(file, `${path}.start`, 'start/end 必须同时给出且为整数'));
+          lifespanOk = false;
+        }
+
+        if (fromPresent && from === undefined) {
+          issues.push(
+            snapshotIssue(file, `${path}.lifespanFrom`, 'lifespanFrom 必须为 pr16 或 pr9'),
+          );
+          lifespanOk = false;
+        }
+
+        if (yearsOk && from !== undefined && (raw.start as number) > (raw.end as number)) {
+          issues.push(snapshotIssue(file, `${path}.start`, 'start 不能晚于 end'));
+          lifespanOk = false;
+        }
+
+        if (startJdnPresent || endJdnPresent) {
+          if (!startPresent || !endPresent) {
+            issues.push(
+              snapshotIssue(file, `${path}.startJdn`, 'startJdn/endJdn 须与 start/end 同时给出'),
+            );
+            lifespanOk = false;
+          }
+
+          const startJdnInt =
+            raw.startJdn !== undefined &&
+            typeof raw.startJdn === 'number' &&
+            Number.isInteger(raw.startJdn);
+          const endJdnInt =
+            raw.endJdn !== undefined &&
+            typeof raw.endJdn === 'number' &&
+            Number.isInteger(raw.endJdn);
+          if ((startJdnPresent && !startJdnInt) || (endJdnPresent && !endJdnInt)) {
+            issues.push(snapshotIssue(file, `${path}.startJdn`, 'startJdn/endJdn 必须是整数'));
+            lifespanOk = false;
+          } else if (
+            startJdnInt &&
+            endJdnInt &&
+            (raw.startJdn as number) > (raw.endJdn as number)
+          ) {
+            issues.push(snapshotIssue(file, `${path}.startJdn`, 'startJdn 不能晚于 endJdn'));
+            lifespanOk = false;
+          }
+        }
+
+        if (lifespanOk && yearsOk && from !== undefined) {
+          lifespan = {
+            from,
+            start: raw.start as number,
+            end: raw.end as number,
+            ...(startJdnPresent ? { startJdn: raw.startJdn as number } : {}),
+            ...(endJdnPresent ? { endJdn: raw.endJdn as number } : {}),
+          };
+        }
+      }
+
       if (!idOk) return;
 
       if (seenIds.has(id)) {
@@ -87,7 +173,12 @@ export function validateRegimeIdSnapshot(
       seenIds.add(id);
 
       if (!index.known.has(id)) {
-        index.known.set(id, ddbcDynastyId === undefined ? { name } : { name, ddbcDynastyId });
+        const entry: { name: string; ddbcDynastyId?: number; lifespan?: RegimeLifespan } = {
+          name,
+        };
+        if (ddbcDynastyId !== undefined) entry.ddbcDynastyId = ddbcDynastyId;
+        if (lifespan !== undefined) entry.lifespan = lifespan;
+        index.known.set(id, entry);
       }
 
       if (ddbcDynastyId !== undefined) {
@@ -260,4 +351,43 @@ export function validateBuiltRegimeIds(
   for (const era of tables.eras) check('era', era.id, era.regimeId);
 
   return [...messages];
+}
+
+export function validateEraLifespans(
+  eras: readonly Pick<
+    EraSpan,
+    'id' | 'name' | 'regimeId' | 'startYear' | 'endYear' | 'startJdn' | 'endJdn'
+  >[],
+  index: RegimeIdIndex,
+): string[] {
+  const messages: string[] = [];
+
+  for (const era of eras) {
+    const lifespan = index.known.get(era.regimeId)?.lifespan;
+    if (!lifespan) continue;
+
+    const label = `era ${era.id}（${era.name}，${era.startYear}–${era.endYear}）`;
+
+    if (lifespan.startJdn !== undefined) {
+      if (era.startJdn < lifespan.startJdn) {
+        messages.push(
+          `${label}早于政权 ${era.regimeId} 起始 ${lifespan.start}（PR #16 政权表） JDN ${era.startJdn} < ${lifespan.startJdn}`,
+        );
+      }
+    } else if (era.startYear < lifespan.start) {
+      messages.push(`${label}早于政权 ${era.regimeId} 起始 ${lifespan.start}（PR #16 政权表）`);
+    }
+
+    if (lifespan.endJdn !== undefined) {
+      if (era.endJdn > lifespan.endJdn) {
+        messages.push(
+          `${label}晚于政权 ${era.regimeId} 终止 ${lifespan.end}（PR #16 政权表） JDN ${era.endJdn} > ${lifespan.endJdn}`,
+        );
+      }
+    } else if (era.endYear > lifespan.end) {
+      messages.push(`${label}晚于政权 ${era.regimeId} 终止 ${lifespan.end}（PR #16 政权表）`);
+    }
+  }
+
+  return messages;
 }

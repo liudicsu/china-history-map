@@ -25,6 +25,7 @@ import {
   loadRegimeIdIndex,
   regimeIdForDynasty,
   validateBuiltRegimeIds,
+  validateEraLifespans,
 } from './eras-regime-ids';
 import { checkMonthContinuity } from './eras-continuity';
 import { loadContinuityAllow, matchContinuityAllowlist } from './eras-continuity-allow';
@@ -397,6 +398,12 @@ export function runErasBuild(options: ErasBuildOptions = {}): void {
   if (regimeIdErrors.length > 0) {
     for (const message of regimeIdErrors) console.error(message);
     throw new Error('纪年政权 id 与政权表不符');
+  }
+
+  const lifespanErrors = validateEraLifespans(tables.eras, regimeIndex);
+  if (lifespanErrors.length > 0) {
+    for (const message of lifespanErrors) console.error(message);
+    throw new Error('纪年超出政权存续期');
   }
 
   tables.warnings.push(...dropped.warnings);
