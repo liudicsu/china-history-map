@@ -292,6 +292,9 @@
     - name: 卷268
       wikisourceTitle: 資治通鑑/卷268
       revid: 2307909
+    - name: 卷273
+      wikisourceTitle: 資治通鑑/卷273
+      revid: 1502848
     - name: 卷282
       wikisourceTitle: 資治通鑑/卷282
       revid: 2303983
@@ -562,6 +565,16 @@
       wikisourceTitle: 新元史/卷134
       revid: 1375368
 
+- title: 南明史稿
+  wikisourceTitle: 南明史稿
+  pages:
+    - name: 卷001
+      wikisourceTitle: 南明史稿/卷001
+      revid: 2644643
+    - name: 卷002
+      wikisourceTitle: 南明史稿/卷002
+      revid: 7906918
+
 - title: 明史
   wikisourceTitle: 明史
   pages:
@@ -571,6 +584,9 @@
     - name: 卷24
       wikisourceTitle: 明史/卷24
       revid: 2594640
+    - name: 卷118
+      wikisourceTitle: 明史/卷118
+      revid: 2625890
     - name: 卷120
       wikisourceTitle: 明史/卷120
       revid: 2595107

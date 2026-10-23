@@ -908,7 +908,7 @@ overrides:
       retroactive: true
   - id: xihan-yuanshuo-retroactive
     op: patch-era
-    reason: 汉武帝元朔年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。元朔未见于该段，随同组年号一并标注。
+    reason: 汉武帝元朔年号为后来追命（DATA §5.1：建元至元鼎诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。元朔未见于该段；元朔为追命之说见辛德勇《建元与改元：西汉新莽年号研究》（中华书局 2013）上篇“四、释元朔年号所从出之天瑞”（页码待核实）。
     sources:
       - id: shiji
         locator: 史记·卷028
@@ -954,22 +954,18 @@ overrides:
       ddbcEraId: 716
     set:
       retroactive: true
-  - id: xihan-yuanfeng-retroactive
+  - id: xihan-yuanfeng-not-retroactive
     op: patch-era
-    reason: 汉武帝元封年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    reason: lead 决定（2026-10-23，PR #15 第 3 条）：元封为当时所定年号，非追命。《汉书·武帝纪》元封元年夏四月诏“其以十月為元封元年”，即于元封元年当年下诏以是年为元封元年（DATA §5.1）。异说：辛德勇《建元与改元：西汉新莽年号研究》（中华书局 2013）上篇认为建元至元封诸号皆后来追记、太初始正式行用（其《改订西汉新莽纪年表》亦以方括号标【元封】），与本条取舍不同，见 OPEN_ISSUES。
     sources:
-      - id: shiji
-        locator: 史记·卷028
-        textBasis: wikisource@8738543
-        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
-      - id: shiji
-        locator: 史记·卷028
-        textBasis: wikisource@8738543
-        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+      - id: hanshu
+        locator: 汉书·卷006
+        textBasis: wikisource@2631854
+        quote: 其以十月為元封元年
     target:
       ddbcEraId: 715
     set:
-      retroactive: true
+      retroactive: false
   - id: xihan-taichu-not-retroactive
     op: patch-era
     reason: 太初为当时改元（元封七年改为太初元年），非追命（DATA §5.1）。
@@ -1229,28 +1225,18 @@ overrides:
     to: '0951-01-01'
     confidence: low
     note: 乾祐三年马希萼自立，月日未详。
-  - id: nanping-gaojixing-houliang
-    op: follow-eras
-    reason: 荆南（南平）无自有年号，高季兴为后梁荆南节度使，奉后梁正朔。
-    sources:
-      - id: xin-wudaishi-wikisource
-        locator: 新五代史·卷69
-        textBasis: wikisource@1674698
-        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
-      - id: xin-wudaishi-wikisource
-        locator: 新五代史·卷69
-        textBasis: wikisource@1674698
-        quote: 開平元年，拜季興節度使。
-    regime: { id: 'regime:jingnan', name: 南平 }
-    rulerName: 高季興
-    follows: { ddbcEraIds: [405, 406, 808, 408, 409, 410] }
-    from: '0907-06-05'
-    to: '0923-11-18'
-    confidence: medium
   - id: nanping-gaojixing-houtang
     op: follow-eras
-    reason: 高季兴奉后唐正朔；其后以三州臣吴（年月原文未明，约天成三年），臣吴一段不生成，暂以天成二年末为界，记入 OPEN_ISSUES。
+    reason: 高季兴奉后唐正朔。荆南（南平）政权主值按 PR #16 政权表起于 924 年（同光二年三月丙午加高季兴兼尚书令、封南平王，《通鉴》卷273；丙午为三月八日，924-04-14），故自是日起；开平元年（907）高季兴镇荆南起算之说在 PR #16 中为 claim（jingnan-start-907），不再按后梁正朔生成 907—923 段（lead 决定 2026-10-23，PR #15 第 1 条）。其后以三州臣吴（年月原文未明，约天成三年），臣吴一段不生成，暂以天成二年末为界，记入 OPEN_ISSUES。
     sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷273
+        textBasis: wikisource@1502848
+        quote: 丙午，加高季興兼尚書令，時封南平王。
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷273
+        textBasis: wikisource@1502848
+        quote: 三月，己亥朔
       - id: xin-wudaishi-wikisource
         locator: 新五代史·卷69
         textBasis: wikisource@1674698
@@ -1262,7 +1248,7 @@ overrides:
     regime: { id: 'regime:jingnan', name: 南平 }
     rulerName: 高季興
     follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
-    from: '0923-11-19'
+    from: '0924-04-14'
     to: '0928-01-25'
     confidence: low
     note: 臣吴起讫年月未详。
@@ -1573,7 +1559,7 @@ overrides:
       lastDay: '1116-07-11'
   - id: xi-tianfu
     op: add-era
-    reason: 辽保大三年（1123）正月丁巳，奚王回离保僭号，称天复元年；同年五月辛酉条后记“回离保为众所杀”（日未详，按五月晦止）。陈垣第136页：正月朔儒略历 1 月 29 日（丁巳为 1 月 31 日），五月朔 5 月 27 日，六月朔 6 月 25 日。年界依辽历。
+    reason: 辽保大三年（1123）正月丁巳，奚王回离保僭号，称天复元年。止日从 PR #16 政权表（endJdn 2131497）：八月十五日回离保败于峯山，旋为部下所杀（《三朝北盟会编》卷十九、《宋史·郭药师传》，未冻结），合《辽史》卷114“偽立凡八月”（正月至八月），按八月晦（儒略 1123-09-21）止，近似。《辽史》卷29 系“回离保为众所杀”于五月辛酉条后，此说改为 claim（lead 决定 2026-10-23，PR #15 第 1 条）。陈垣第136页：正月朔儒略历 1 月 29 日（丁巳为 1 月 31 日），八月朔 8 月 23 日，九月朔 9 月 22 日。年界依辽历。
     sources:
       - id: liaoshi-wikisource
         locator: 辽史·卷29
@@ -1587,6 +1573,10 @@ overrides:
         locator: 辽史·卷114
         textBasis: wikisource@2259435
         quote: 即箭笴山自立，號奚國皇帝，改元天復
+      - id: liaoshi-wikisource
+        locator: 辽史·卷114
+        textBasis: wikisource@2259435
+        quote: 其黨耶律阿古哲與其甥乙室八斤等殺之，偽立凡八月。
       - id: chen-yuan-shuorunbiao
         locator: 勵耘書屋本（Commons SSID-12410173）第136頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
@@ -1600,13 +1590,13 @@ overrides:
       kind: nianhao
       confidence: low
       approx: true
-      note: 《辽史·奚回离保传》作保大二年（是年）自立改元天复、“偽立凡八月”，与本纪“三年春正月丁巳……稱天復元年”不合；此从本纪，传文异说见 OPEN_ISSUES。止日按五月晦。
+      note: 《辽史·奚回离保传》作保大二年（是年）自立改元天复，与本纪“三年春正月丁巳……稱天復元年”不合；此从本纪，传文异说见 OPEN_ISSUES。止日按八月晦（PR #16）；本纪系于五月之说见 claims。
     yearsAuto:
       calendarRegime: regime:khitan-liao
       firstY: 1123
       lastY: 1123
       firstDay: '1123-01-31'
-      lastDay: '1123-06-24'
+      lastDay: '1123-09-21'
   - id: dashu-yingyun
     op: add-era
     reason: 宋淳化五年（994）正月己巳李顺陷成都（《宋史·太宗纪二》），《续资治通鉴长编》卷35 记其入据成都后僭号大蜀王、改元应运（未记日，按入据之日起）；五月丁巳宋军复成都、获李顺。陈垣第123页：正月朔儒略历 2 月 14 日（己巳为 3 月 1 日），五月朔 6 月 12 日（丁巳为 6 月 17 日）。年界依北宋历。
@@ -1777,16 +1767,16 @@ overrides:
       firstDay: '1644-12-04'
   - id: nanming-1644-fuwang-jianguo
     op: add-era
-    reason: 崇祯十七年五月庚寅福王由崧称监国于南京，壬寅自立，次年改元弘光（弘光元年=1645）。南明行 1644 年显示“崇祯十七年（福王监国）”，沿用崇祯年号（followsEraOf 崇祯）。陈垣第188页：五月朔 6 月 5 日（庚寅为 6 月 7 日），1645 年正月朔 1 月 28 日。
+    reason: 崇祯十七年五月庚寅福王由崧称监国于南京，壬寅（五月十五日，1644-06-19）即皇帝位，次年改元弘光（弘光元年=1645）。lead 决定（2026-10-23，PR #15 第 6 条）：1644 南明行以五月壬寅分段，此前为“崇祯十七年（福王监国）”（五月庚寅至辛丑，1644-06-07—06-18），壬寅起见下条。陈垣第188页：五月朔 6 月 5 日（庚寅为 6 月 7 日）。
     sources:
       - id: mingshi
         locator: 明史·卷120
         textBasis: wikisource@2595107
         quote: 五月庚寅，稱監國。
-      - id: mingshi
-        locator: 明史·卷120
-        textBasis: wikisource@2595107
-        quote: 壬寅自立於南京，偽號弘光。
+      - id: nanming-shigao-wikisource
+        locator: 南明史稿·卷001
+        textBasis: wikisource@2644643
+        quote: 壬寅，王即皇帝位於武英殿。
       - id: chen-yuan-shuorunbiao
         locator: 勵耘書屋本（Commons SSID-12410173）第188頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
@@ -1800,15 +1790,110 @@ overrides:
       kind: nianhao
       confidence: high
       followsEraOf: era:ddbc-650
-      note: 福王监国至弘光改元前沿用崇祯十七年。
+      note: 福王监国（五月庚寅至辛丑）沿用崇祯十七年；五月壬寅即帝位后见“崇祯十七年（弘光帝）”。
+    years:
+      - ordinal: 17
+        y: 1644
+        firstMonth: 5
+        lastMonth: 5
+        firstDay: 1644-06-07
+        lastDay: 1644-06-18
+        labelSuffix: 福王监国
+  - id: nanming-1644-hongguang-di
+    op: add-era
+    reason: 崇祯十七年五月壬寅（十五日，1644-06-19）福王即皇帝位于南京，即位诏“謹於五月十五日……即皇帝位於南京”，以明年为弘光元年；是年余月仍称崇祯十七年（lead 决定 2026-10-23，PR #15 第 6 条）。陈垣第188页：1645 年正月朔 1 月 28 日。
+    sources:
+      - id: nanming-shigao-wikisource
+        locator: 南明史稿·卷001
+        textBasis: wikisource@2644643
+        quote: 壬寅，王即皇帝位於武英殿。
+      - id: nanming-shigao-wikisource
+        locator: 南明史稿·卷001
+        textBasis: wikisource@2644643
+        quote: 謹於五月十五日，祗告天地宗廟社稷，即皇帝位於南京。
+      - id: mingshi
+        locator: 明史·卷120
+        textBasis: wikisource@2595107
+        quote: 壬寅自立於南京，偽號弘光。
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    era:
+      slug: nanming-chongzhen-hongguangdi
+      regimeId: regime:ddbc-13
+      regimeName: 南明
+      rulerName: 弘光帝
+      name: 崇祯
+      kind: nianhao
+      confidence: high
+      followsEraOf: era:ddbc-650
+      note: 弘光帝即位（五月壬寅）后至弘光改元前，沿用崇祯十七年。
     years:
       - ordinal: 17
         y: 1644
         firstMonth: 5
         lastMonth: 12
-        firstDay: 1644-06-07
+        firstDay: 1644-06-19
         lastDay: 1645-01-27
-        labelSuffix: 福王监国
+        labelSuffix: 弘光帝
+  - id: nanming-1645-longwu-drop-leap6
+    op: drop-months
+    reason: 隆武元年起于弘光元年七月初一（庚戌，1645-08-21）：唐王即位诏“其以弘光元年七月初一日為隆武元年”，《南明史稿》亦书“隆武元年乙酉，秋七月庚戌朔”。DDBC 把闰六月（辛巳朔，1645-07-23—08-20）记在隆武元年下，删去，改记弘光元年（下条）。唐王闰六月丁未（二十七日）即位于福州（《明史·卷118》），当月余日仍属弘光元年（lead 决定 2026-10-23，PR #15 第 7 条）。
+    sources:
+      - id: nanming-shigao-wikisource
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 其以弘光元年七月初一日為隆武元年。
+      - id: nanming-shigao-wikisource
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 隆武元年乙酉，秋七月庚戌朔
+      - id: mingshi
+        locator: 明史·卷118
+        textBasis: wikisource@2625890
+        quote: 閏六月丁未，遂立於福州，號隆武
+    target:
+      ddbcEraId: 652
+      yearNo: 1
+      months:
+        - month: 6
+          leap: true
+  - id: nanming-1645-hongguang-6-leap6
+    op: add-months
+    reason: 弘光元年六月（壬子朔，1645-06-24—07-22）DDBC 无南明月行（continuity 缺口 40430→40433），闰六月（辛巳朔，1645-07-23—08-20）DDBC 误记隆武，均补为弘光元年月行（lead 决定 2026-10-23，PR #15 第 7 条：六月、闰六月属弘光元年，隆武元年自七月初一始）。弘光帝五月已被执；其后潞王、唐王监国诸事本条不另分段（lead 允许可选分段，未做，见 OPEN_ISSUES）。月朔取 DDBC 同年清顺治二年月行（40432、40434），与《南明史稿》“是月辛巳朔”（闰六月）、“秋七月庚戌朔”相接；陈垣第188页。
+    sources:
+      - id: nanming-shigao-wikisource
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 其以弘光元年七月初一日為隆武元年。
+      - id: nanming-shigao-wikisource
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 謹於弘光元年閏六月二十七日卯時，祭告天地祖宗，即皇帝位於福州府行在南郊。
+      - id: nanming-shigao-wikisource
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 是月辛巳朔
+      - id: chen-yuan-shuorunbiao
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    target:
+      ddbcEraId: 651
+    months:
+      - yearNo: 1
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1645-06-24
+        lastDay: 1645-07-22
+      - yearNo: 1
+        month: 6
+        leap: true
+        monthNameTrad: 閏六
+        firstDay: 1645-07-23
+        lastDay: 1645-08-20
   - id: dongliao-yuantong
     op: add-era
     reason: 蒙古太祖八年（1213）三月耶律留哥部众推为辽王，建元元统，都广宁（《新元史·耶律留哥传》；《元史·耶律留哥传》只作“國號遼”，不记年号）。乙亥岁（1215）留哥破东京后北觐、辞帝号，按 1215 年止（月日未详，记至年终，approx）。陈垣第145页：1213 年三月朔儒略历 3 月 24 日。年界依金历。lead 决定（2026-10-23）：东辽用“元统”为正；“天统”属后辽耶厮不（1216），不属东辽，见 OPEN_ISSUES。
@@ -3357,7 +3442,7 @@ overrides:
         lastDay: -0220-11-17
   - id: yuan-1328-taiding-5
     op: add-months
-    reason: 致和元年二月庚申（二十七日）始改元，此前正月与二月朔至十九日仍为泰定五年；DDBC 只有 P 状态行（且记在致和名下），补泰定五年正月、二月前段正式月行。元史“致和元年春正月乙丑朔”（追书新年号），陈垣第156页 1328 年正月乙丑朔 2/12、二月甲午朔 3/12。
+    reason: 致和元年二月庚申（二十七日）始改元，此前正月与二月朔至二十六日仍为泰定五年；DDBC 只有 P 状态行（且记在致和名下），补泰定五年正月、二月前段正式月行。元史“致和元年春正月乙丑朔”（追书新年号），陈垣第156页 1328 年正月乙丑朔 2/12、二月甲午朔 3/12。
     sources:
       - id: yuanshi-wikisource
         locator: 元史·卷030
@@ -3388,7 +3473,7 @@ overrides:
         lastDay: 1328-04-06
   - id: yin-943-tiande-regime
     op: patch-era
-    reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；本条不再拆分 945 年部分，记于 note。
+    reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；945 年改国号以后部分改属闽，见 `min-945-tiande-split-drop` 与 `min-945-tiande`（lead 决定 2026-10-23，PR #15 第 1 条）。
     sources:
       - id: zizhi-tongjian
         locator: 资治通鉴·卷283
@@ -3403,7 +3488,140 @@ overrides:
     set:
       regimeId: regime:yin-min
       regimeName: 殷
-      note: 《资治通鉴》作“大殷”。开运二年（945）正月改国号为闽，天德年号沿用。
+      note: 《资治通鉴》作“大殷”。开运二年（945）正月改国号为闽，此后天德三年（945 年二月起）记于闽下。
+  - id: min-945-tiande-split-drop
+    op: drop-months
+    reason: 开运二年（945）正月闽之故臣迎殷主王延政归福州，改国号曰闽（《通鉴》卷284 系于正月乙丑之后，未记日）。lead 决定（2026-10-23，PR #15 第 1 条）：改国号后的天德年号改属闽（regime:min）。改国号之日未详，按正月末为界：天德三年正月仍属殷，二月至八月（建州陷落）自殷删去，由下条 `min-945-tiande` 记于闽下。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷284
+        textBasis: wikisource@803293
+        quote: 閩之故臣共迎殷主延政，請歸福州，改國號曰閩。
+    target:
+      ddbcEraId: 452
+      yearNo: 3
+      months:
+        - month: 2
+        - month: 3
+        - month: 4
+        - month: 5
+        - month: 6
+        - month: 7
+        - month: 8
+  - id: min-945-tiande
+    op: add-era
+    reason: 开运二年（945）正月延政改国号曰闽，天德年号沿用，至八月建州陷落（DDBC 天德三年月行止于八月）。改国号日未详，按二月朔（儒略 945-03-17）起，近似；月朔取 DDBC era 452 天德三年月行（lead 决定 2026-10-23，PR #15 第 1 条）。
+    sources:
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷284
+        textBasis: wikisource@803293
+        quote: 閩之故臣共迎殷主延政，請歸福州，改國號曰閩。
+      - id: zizhi-tongjian
+        locator: 资治通鉴·卷283
+        textBasis: wikisource@810796
+        quote: 閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。
+    era:
+      slug: min-tiande
+      regimeId: regime:min
+      regimeName: 闽
+      rulerName: 王延政
+      name: 天德
+      kind: nianhao
+      confidence: medium
+      approx: true
+      followsEraOf: era:ddbc-452
+      note: 殷天德年号，945 年正月改国号为闽后沿用；起日按二月朔（改国号日未详）。
+    years:
+      - ordinal: 3
+        y: 945
+        firstMonth: 2
+        lastMonth: 8
+        firstDay: 0945-03-17
+        lastDay: 0945-10-08
+  - id: dingnan-xixia-576-regime
+    op: patch-era
+    reason: DDBC 把元昊称帝前的顯道年号挂在西夏（regime 90）下。PR #9 政权表西夏起于 1038 年（宝元元年元昊筑坛受册即皇帝位），此前为定难军（PR #16 regime:dingnan，止于 1038，“承定难军”）；元昊此时仍袭定难军节度使，故改属定难军（lead 决定 2026-10-23，PR #15 第 1 条：纪年不得早于政权起始）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 德明卒，即授特進、檢校太師兼侍中、定難軍節度
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 初，宋改元明道，元昊避父諱，稱顯道於國中。
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂築壇受冊，即皇帝位，時年三十。
+    target:
+      ddbcEraId: 576
+    set:
+      regimeId: regime:dingnan
+      regimeName: 定难军
+  - id: dingnan-xixia-577-regime
+    op: patch-era
+    reason: DDBC 把元昊称帝前的開運年号挂在西夏（regime 90）下。PR #9 政权表西夏起于 1038 年（宝元元年元昊筑坛受册即皇帝位），此前为定难军（PR #16 regime:dingnan，止于 1038，“承定难军”）；元昊此时仍袭定难军节度使，故改属定难军（lead 决定 2026-10-23，PR #15 第 1 条：纪年不得早于政权起始）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 德明卒，即授特進、檢校太師兼侍中、定難軍節度
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 是歲，改元開運，踰月，或告以石晉敗亡年號也，乃改廣運。
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂築壇受冊，即皇帝位，時年三十。
+    target:
+      ddbcEraId: 577
+    set:
+      regimeId: regime:dingnan
+      regimeName: 定难军
+  - id: dingnan-xixia-578-regime
+    op: patch-era
+    reason: DDBC 把元昊称帝前的廣運年号挂在西夏（regime 90）下。PR #9 政权表西夏起于 1038 年（宝元元年元昊筑坛受册即皇帝位），此前为定难军（PR #16 regime:dingnan，止于 1038，“承定难军”）；元昊此时仍袭定难军节度使，故改属定难军（lead 决定 2026-10-23，PR #15 第 1 条：纪年不得早于政权起始）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 德明卒，即授特進、檢校太師兼侍中、定難軍節度
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 是歲，改元開運，踰月，或告以石晉敗亡年號也，乃改廣運。
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂築壇受冊，即皇帝位，時年三十。
+    target:
+      ddbcEraId: 578
+    set:
+      regimeId: regime:dingnan
+      regimeName: 定难军
+  - id: dingnan-xixia-579-regime
+    op: patch-era
+    reason: DDBC 把元昊称帝前的大慶年号挂在西夏（regime 90）下。PR #9 政权表西夏起于 1038 年（宝元元年元昊筑坛受册即皇帝位），此前为定难军（PR #16 regime:dingnan，止于 1038，“承定难军”）；元昊此时仍袭定难军节度使，故改属定难军（lead 决定 2026-10-23，PR #15 第 1 条：纪年不得早于政权起始）。
+    sources:
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 德明卒，即授特進、檢校太師兼侍中、定難軍節度
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 復改元大慶。
+      - id: songshi
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂築壇受冊，即皇帝位，時年三十。
+    target:
+      ddbcEraId: 579
+    set:
+      regimeId: regime:dingnan
+      regimeName: 定难军
   - id: xuantong-rulername
     op: patch-era
     reason: DDBC 以庙号“恭宗”称宣统帝（era 668），本站按 DATA §5.1 显示通称“宣统帝”；《清史稿》本纪题“宣統皇帝本紀”。

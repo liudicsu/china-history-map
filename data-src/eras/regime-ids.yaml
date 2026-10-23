@@ -19,95 +19,208 @@ regimes:
   - id: regime:tang
     name: 唐
     ddbcDynastyId: 67
+    lifespanFrom: pr16
+    start: 618
+    end: 907
   - id: regime:later-liang
     name: 后梁
     ddbcDynastyId: 69
+    lifespanFrom: pr16
+    start: 907
+    end: 923
   - id: regime:later-tang
     name: 后唐
     ddbcDynastyId: 70
+    lifespanFrom: pr16
+    start: 923
+    end: 936
   - id: regime:later-jin
     name: 后晋
     ddbcDynastyId: 71
+    lifespanFrom: pr16
+    start: 936
+    end: 947
   - id: regime:later-han
     name: 后汉
     ddbcDynastyId: 72
+    lifespanFrom: pr16
+    start: 947
+    end: 951
   - id: regime:later-zhou
     name: 后周
     ddbcDynastyId: 73
+    lifespanFrom: pr16
+    start: 951
+    end: 960
   - id: regime:wu-yang
     name: 吴
     ddbcDynastyId: 74
+    lifespanFrom: pr16
+    start: 902
+    end: 937
   - id: regime:southern-tang
     name: 南唐
     ddbcDynastyId: 82
+    lifespanFrom: pr16
+    start: 937
+    end: 975
   - id: regime:wuyue
     name: 吴越
     ddbcDynastyId: 76
+    lifespanFrom: pr16
+    start: 907
+    end: 978
   - id: regime:chu-ma
     name: 楚
     ddbcDynastyId: 77
+    lifespanFrom: pr16
+    start: 907
+    end: 951
   - id: regime:southern-han
     name: 南汉
     ddbcDynastyId: 78
+    lifespanFrom: pr16
+    start: 917
+    end: 971
   - id: regime:former-shu
     name: 前蜀
     ddbcDynastyId: 75
+    lifespanFrom: pr16
+    start: 907
+    end: 925
   - id: regime:later-shu
     name: 后蜀
     ddbcDynastyId: 81
+    lifespanFrom: pr16
+    start: 934
+    end: 965
   - id: regime:jingnan
     name: 荆南
     ddbcDynastyId: 80
+    lifespanFrom: pr16
+    start: 924
+    end: 963
   - id: regime:northern-han
     name: 北汉
     ddbcDynastyId: 83
+    lifespanFrom: pr16
+    start: 951
+    end: 979
   - id: regime:min
     name: 闽
     ddbcDynastyId: 79
+    lifespanFrom: pr16
+    start: 909
+    end: 945
   - id: regime:yin-min
     name: 殷
+    lifespanFrom: pr16
+    start: 943
+    end: 945
   - id: regime:jin-hedong
     name: 晋
+    lifespanFrom: pr16
+    start: 907
+    end: 923
   - id: regime:qi-fengxiang
     name: 岐
+    lifespanFrom: pr16
+    start: 907
+    end: 924
   - id: regime:lulong
     name: 卢龙（刘氏）
+    lifespanFrom: pr16
+    start: 907
+    end: 911
   - id: regime:jie-yan
     name: 桀燕
+    lifespanFrom: pr16
+    start: 911
+    end: 913
   - id: regime:chengde
     name: 成德
+    lifespanFrom: pr16
+    start: 907
+    end: 921
   - id: regime:yiwu
     name: 义武
+    lifespanFrom: pr16
+    start: 907
+    end: 929
   - id: regime:qinghai
     name: 清海军
+    lifespanFrom: pr16
+    start: 907
+    end: 917
   - id: regime:qianzhou
     name: 虔州
+    lifespanFrom: pr16
+    start: 907
+    end: 918
   - id: regime:shuofang
     name: 朔方
+    lifespanFrom: pr16
+    start: 907
+    end: 929
   - id: regime:dingnan
     name: 定难军
+    lifespanFrom: pr16
+    start: 907
+    end: 1038
   - id: regime:guiyi-zhang
     name: 归义军（张氏）
+    lifespanFrom: pr16
+    start: 907
+    end: 909
   - id: regime:jinshan
     name: 西汉金山国
+    lifespanFrom: pr16
+    start: 909
+    end: 914
   - id: regime:guiyi
     name: 归义军（曹氏）
+    lifespanFrom: pr16
+    start: 914
+    end: 1036
   - id: regime:qingyuan
     name: 清源军
+    lifespanFrom: pr16
+    start: 949
+    end: 978
   - id: regime:wuping
     name: 武平军
+    lifespanFrom: pr16
+    start: 951
+    end: 963
   - id: regime:bohai
     name: 渤海
+    lifespanFrom: pr16
+    start: 907
+    end: 926
   - id: regime:dongdan
     name: 东丹
+    lifespanFrom: pr16
+    start: 926
+    end: 936
   - id: regime:khitan-liao
     name: 契丹-辽
     ddbcDynastyId: 87
+    lifespanFrom: pr16
+    start: 907
+    end: 1125
   - id: regime:northern-liao
     name: 北辽
     ddbcDynastyId: 11
+    lifespanFrom: pr16
+    start: 1122
+    end: 1123
   - id: regime:xi
     name: 奚
+    lifespanFrom: pr16
+    start: 1123
+    end: 1123
+    startJdn: 2131264
+    endJdn: 2131497
   - id: regime:jinghai
     name: 静海军
   - id: regime:ngo
@@ -129,36 +242,79 @@ regimes:
   - id: regime:western-liao
     name: 西辽
     ddbcDynastyId: 15
+    lifespanFrom: pr9
+    start: 1124
+    end: 1218
   - id: regime:northern-song
     name: 北宋
     ddbcDynastyId: 85
+    lifespanFrom: pr9
+    start: 960
+    end: 1127
   - id: regime:southern-song
     name: 南宋
     ddbcDynastyId: 86
+    lifespanFrom: pr9
+    start: 1127
+    end: 1279
   - id: regime:jin
     name: 金
     ddbcDynastyId: 88
+    lifespanFrom: pr9
+    start: 1115
+    end: 1234
   - id: regime:liu-qi
     name: 刘豫齐
+    lifespanFrom: pr9
+    start: 1130
+    end: 1137
   - id: regime:zhang-chu
     name: 张邦昌楚
+    lifespanFrom: pr9
+    start: 1127
+    end: 1127
+    startJdn: 2132804
+    endJdn: 2132835
   - id: regime:wu-xi-shu
     name: 吴曦蜀
+    lifespanFrom: pr9
+    start: 1207
+    end: 1207
+    startJdn: 2161961
+    endJdn: 2162002
   - id: regime:western-xia
     name: 西夏
     ddbcDynastyId: 90
+    lifespanFrom: pr9
+    start: 1038
+    end: 1227
   - id: regime:gusiluo
     name: 唃厮啰
+    lifespanFrom: pr9
+    start: 1032
+    end: 1104
   - id: regime:liugu
     name: 凉州六谷部
+    lifespanFrom: pr9
+    start: 994
+    end: 1015
   - id: regime:ganzhou-uyghur
     name: 甘州回鹘
+    lifespanFrom: pr9
+    start: 907
+    end: 1028
   - id: regime:gaochang-uyghur
     name: 高昌回鹘
+    lifespanFrom: pr9
+    start: 907
+    end: 1209
   - id: regime:karakhanid
     name: 喀喇汗
   - id: regime:khotan
     name: 于阗
+    lifespanFrom: pr9
+    start: 907
+    end: 1006
   - id: regime:guge
     name: 古格
   - id: regime:dachanghe

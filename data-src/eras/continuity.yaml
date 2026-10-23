@@ -384,7 +384,7 @@ allow:
       data-raw/ddbc/time.sqlite t_month 逐行比对），不影响换算结果。行号：西燕中兴（era 284）二年二月 50529=50530、三月
       50531=50532=50533（387-03-06 至 387-05-03）；南汉白龙（era 436）23330–23411（步长 3，28 行）与 45699–45726 逐行相同
       （925-12-19 至 928-03-24）；闽天德（era 452）45076–45107 与 45563–45594 逐行相同（32 对，943-03-09 至
-      945-10-08）；后蜀明德（era 453）23566、23569、23572 与 44651–44653 逐行相同（934-05-16 至 934-08-12）。
+      945-10-08；其中 945 年二月至八月已由 overrides `min-945-tiande-split-drop` 删去）；后蜀明德（era 453）23566、23569、23572 与 44651–44653 逐行相同（934-05-16 至 934-08-12）。
     findings:
       - kind: overlap
         dynasty: 17
@@ -403,7 +403,7 @@ allow:
         eraIds:
           - 452
           - 452
-        days: 945
+        days: 739
       - kind: overlap
         dynasty: 81
         eraIds:
@@ -675,16 +675,6 @@ allow:
           - 140
           - 1277
         days: 21
-  - id: open-yuan-nanming-xixia
-    category: ddbc-omission-open
-    reason: DDBC 月表在改元处缺行，原因尚未逐条核实，见 OPEN_ISSUES。
-    openIssue: 纪年：DDBC 元、南明、西夏月表缺口待核
-    findings:
-      - kind: gap
-        dynasty: 13
-        afterMonthId: 40430
-        beforeMonthId: 40433
-        days: 29
 unchecked:
   - monthId: 2979
     conclusion: start_from 27 推得地皇元年正月朔为 20-01-14，恰为前行天凤六年十二月末日（20-01-13）次日，自洽；正月前 26 日只有 P 行，缺口另见 allow。

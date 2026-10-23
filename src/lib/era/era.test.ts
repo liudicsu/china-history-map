@@ -193,8 +193,8 @@ describe('getYearLabels — DATA §5.4 cases that DDBC alone covers', () => {
     checkYearCase('y955'));
   it('@m1 220: 建安二十五年(正月–二月)、延康元年(三月–十月)、黄初元年(十月–十二月)', () =>
     checkYearCase('y220'));
-  it('@m1 1127: 靖康二年、建炎元年、天会五年、正德元年', () => checkYearCase('y1127'));
-  it.todo('1127: 元德九年 — 宋史夏國傳作“元德八年”（已录为 label claim），取舍待 lead（PR3b）');
+  it('@m1 1127: 靖康二年、建炎元年、天会五年、正德元年、元德九年（彭向前 2018；宋史“元德八年”为 claim）', () =>
+    checkYearCase('y1127'));
   it('@m1 -104: 含 元封七年(十月–四月)、太初元年(五月–十二月)（lead 决定 7）', () =>
     checkYearCase('y-104'));
   it('@m1 -220: 含 始皇帝二十七年', () => checkYearCase('y-220'));
@@ -208,7 +208,7 @@ describe('getYearLabels — DATA §5.4 cases that DDBC alone covers', () => {
     checkYearCase('y1644');
     checkYearCase('y1645-hongguang');
   });
-  it('@m1 -140: 建元元年 retroactive = true；-104: 元封七年 retroactive = true、太初元年 retroactive = false；-103: 太初二年 retroactive = false', () => {
+  it('@m1 -140: 建元元年 retroactive = true；-104: 元封七年 retroactive = false（汉书武帝纪元封元年诏）、太初元年 retroactive = false；-103: 太初二年 retroactive = false', () => {
     checkYearCase('y-140-retroactive');
     checkYearCase('y-104');
     checkYearCase('y-103-retroactive');

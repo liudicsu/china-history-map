@@ -410,10 +410,24 @@ eraYears:
         value: 元德八年止
         school: cn-mainstream
         method: recorded
-        note: '《宋史·夏国传》列崇宗年号作「元德八年」；DDBC 与本表记元德九年（1127）四月改元正德。现代西夏史研究的结论尚未核对，见 PR 说明。'
+        note: '《宋史·夏国传》列崇宗年号作「元德八年」，本 claim 保留此说。主值取元德九年（1127，与正德元年共用丁未年）：彭向前《俄藏西夏历日文献整理研究》（社会科学文献出版社 2018，下篇“西夏纪年和朔闰考”，页码待核实）以元德有九年（与正德元年共用丁未），不从宋史“元德八年”（lead 决定 2026-10-23）。DDBC 亦记元德九年四月改元正德。'
         sources:
           - id: songshi
             license: PD
             kind: primary
             locator: { book: 宋史, page: 卷486, textBasis: wikisource@2325721 }
             quote: 元德八年
+  - target: { eraId: 'era:local-xi-tianfu', yearNo: 1 }
+    claims:
+      - id: era-local-xi-tianfu-1-end-liaoshi-29
+        field: end
+        value: 五月（约 1123-06-24 五月晦）
+        school: alt
+        method: recorded
+        note: '《辽史·天祚皇帝纪三》（卷29）把“回離保為眾所殺”系于保大三年五月辛酉条后（辛酉是天祚帝渡河止于金肃军北之日，非回离保死日）；本表从 PR #16 政权表，止于八月晦（1123-09-21，八月十五日峯山之败后为部下所杀，合卷114“偽立凡八月”）。lead 决定 2026-10-23，PR #15 第 1 条。'
+        sources:
+          - id: liaoshi-wikisource
+            license: PD
+            kind: primary
+            locator: { book: 辽史, page: 卷29, textBasis: wikisource@7906191 }
+            quote: 辛酉，渡河，止于金肅軍北。回離保為眾所殺。

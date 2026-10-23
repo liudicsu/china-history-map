@@ -248,6 +248,26 @@
   verified: false
   verifyNote: '待核实：励耘书屋本刊行年份（Commons 文件页未载出版项）；引用以扫描 PDF sha1 与页码为准'
 
+- id: xin-deyong-jianyuan-gaiyuan
+  title: 建元与改元：西汉新莽年号研究
+  author: 辛德勇
+  publisher: 中华书局（中华学术文库）
+  year: 2013
+  edition: '2013 年 7 月第 1 版，ISBN 978-7-101-09018-5'
+  kind: secondary
+  group: 乙
+  verifiedBy: https://zggds.pku.edu.cn/xzxz/28zggdsyjzx58173.htm
+
+- id: peng-xiangqian-xixia-liri
+  title: 俄藏西夏历日文献整理研究
+  author: 彭向前
+  publisher: 社会科学文献出版社（国家哲学社会科学成果文库）
+  year: 2018
+  edition: '2018 年 3 月，ISBN 978-7-5201-2402-7'
+  kind: secondary
+  group: 乙
+  verifiedBy: https://xianxiao.ssap.com.cn/book/11316.html
+
 # —— 丙 · 公版原典（引文校验库，取维基文库文本） ——
 - id: jiu-wudaishi-1976
   title: 旧五代史
@@ -754,6 +774,16 @@
   title: 新元史
   author: 柯劭忞
   publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: nanming-shigao-wikisource
+  title: 南明史稿
+  author: 钱海岳
+  publisher: 维基文库（公版文本；作者 1968 年卒，已入公有领域）
   year: null
   edition: null
   kind: primary
