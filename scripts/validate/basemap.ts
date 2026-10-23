@@ -1907,7 +1907,28 @@ export function checkGapsRestored(root: string = ROOT_DIR): Issue[] {
   }
   const invalid: Issue[] = [];
   parsed.data.features.forEach((feature, index) => {
-    const problem = validityError(feature.geometry as ValidPolygonGeometry);
+    const type = feature.geometry?.type ?? null;
+    if (type !== 'Polygon' && type !== 'MultiPolygon') {
+      invalid.push({
+        level: 'error',
+        file: GAPS_RESTORED_FILE,
+        path: `$.features[${index}]`,
+        message: `gaps-restored.geojson 第 ${index + 1} 个要素几何类型必须是 Polygon/MultiPolygon（实际 ${type}）`,
+      });
+      return;
+    }
+    let problem: ReturnType<typeof validityError>;
+    try {
+      problem = validityError(feature.geometry as ValidPolygonGeometry);
+    } catch (error) {
+      invalid.push({
+        level: 'error',
+        file: GAPS_RESTORED_FILE,
+        path: `$.features[${index}]`,
+        message: `gaps-restored.geojson 第 ${index + 1} 个要素无法校验：${errorMessage(error)}`,
+      });
+      return;
+    }
     if (!problem) return;
     invalid.push({
       level: 'error',

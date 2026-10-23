@@ -139,9 +139,9 @@ function ringWithoutNearDuplicateVertices(ring: Position[], toleranceDeg: number
   }
   const last = kept[kept.length - 1];
   if (nearWithinTolerance(last, first, toleranceDeg)) {
-    kept[kept.length - 1] = [first[0], first[1]];
+    kept[kept.length - 1] = [...first];
   } else {
-    kept.push([first[0], first[1]]);
+    kept.push([...first]);
   }
   return kept.length < 4 ? ring : kept;
 }
