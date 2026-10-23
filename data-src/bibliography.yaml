@@ -104,6 +104,17 @@
   edition: '42.2'
   kind: secondary
   group: 甲
+- id: bosworth-new-islamic-dynasties
+  title: 'The New Islamic Dynasties: A Chronological and Genealogical Manual'
+  author: C. E. Bosworth
+  publisher: Edinburgh University Press
+  year: 1996
+  edition: null
+  kind: secondary
+  group: 甲
+  verifiedBy: https://obnb.uk/p9537614-the-new-islamic-dynasties-a-chronological-and-genealogical-manual
+  verified: false
+  verifyNote: '待核实：Open British National Bibliography（GB96Z0707）确认书名、作者、出版社、1996 年、ISBN 074860684X；喀喇汗条在 Chapter Ten（章首页码各书目说法不一），正文页码未核；仅引书名、章节，不录原文'
 
 # —— 乙 · 中国大陆主流学界 ——
 - id: tan-atlas-5
@@ -247,7 +258,6 @@
   group: 乙
   verified: false
   verifyNote: '待核实：励耘书屋本刊行年份（Commons 文件页未载出版项）；引用以扫描 PDF sha1 与页码为准'
-
 - id: xin-deyong-jianyuan-gaiyuan
   title: 建元与改元：西汉新莽年号研究
   author: 辛德勇
@@ -257,7 +267,6 @@
   kind: secondary
   group: 乙
   verifiedBy: https://zggds.pku.edu.cn/xzxz/28zggdsyjzx58173.htm
-
 - id: peng-xiangqian-xixia-liri
   title: 俄藏西夏历日文献整理研究
   author: 彭向前
@@ -267,7 +276,6 @@
   kind: secondary
   group: 乙
   verifiedBy: https://xianxiao.ssap.com.cn/book/11316.html
-
 - id: wang-shenrong-dongxia-shi
   title: 东夏史
   author: 王慎荣、赵鸣岐
@@ -277,7 +285,6 @@
   kind: secondary
   group: 乙
   verifiedBy: https://book.douban.com/subject/4305013/
-
 - id: zhang-shaowei-dongxia-nianhao
   title: 东夏年号的研究
   author: 张绍维、李莲
@@ -317,6 +324,51 @@
   group: 乙
   verified: false
   verifyNote: '待核实：页码（维基百科注作第 53–59 页）未见原文'
+
+- id: xizang-tongshi-song
+  title: 西藏通史·宋代卷
+  author: 拉巴平措、陈庆英总主编；陈庆英、张亚莎主编
+  publisher: 中国藏学出版社
+  year: 2016
+  edition: 第1版
+  kind: secondary
+  group: 乙
+  verifiedBy: https://ci.nii.ac.jp/ncid/BB26430902
+  verified: false
+  verifyNote: '待核实：CiNii 书目（NCID BB26430902）确认书名、分卷主编、出版社、2016.4 第1版；章节据中国藏学研究中心书讯 http://www.tibetology.ac.cn/2021-11/12/content_41706802.htm；分卷 ISBN 与页码均未能核实（该书讯与明代卷书讯给出同一 ISBN）；仅引书名、卷、章节，不录原文'
+- id: huangbo-guge-zhengzhishi
+  title: 10～13世纪古格王国政治史研究
+  author: 黄博
+  publisher: 社会科学文献出版社
+  year: 2021
+  edition: null
+  kind: secondary
+  group: 乙
+  verifiedBy: https://xianxiao.ssap.com.cn/book/18855.html
+  verified: false
+  verifyNote: '待核实：出版社页面确认书名、作者、出版社、2021 年 3 月、ISBN 9787520176408；章节页码仅见目录，正文页码未核；仅引书名、章节，不录原文'
+- id: huangbo-zhaburang
+  title: 扎布让的黄昏：1630年古格王朝的危机及其灭亡
+  author: 黄博
+  publisher: 巴蜀书社
+  year: 2024
+  edition: null
+  kind: secondary
+  group: 乙
+  verifiedBy: http://www.tibetology.ac.cn/2024-08/03/content_42883379.htm
+  verified: false
+  verifyNote: '待核实：未找到出版社页面或图书馆书目记录；书名、作者、出版社、2024 年 6 月、ISBN 9787553119151 据中国藏学研究中心书评与书店目录；页码未核；仅引书名、章节，不录原文'
+- id: wei-liangtao-karakhanid
+  title: 喀喇汗王朝史稿
+  author: 魏良弢
+  publisher: 新疆人民出版社
+  year: 1986
+  edition: null
+  kind: secondary
+  group: 乙
+  verifiedBy: https://ci.nii.ac.jp/ncid/BA56081383
+  verified: false
+  verifyNote: '待核实：CiNii Books（NCID BA56081383）确认书名、作者、出版社（乌鲁木齐：新疆人民出版社，中亚文化研究丛书）、1986.1、249 页、统一书号 11098-52（无 ISBN）；页码未核；仅引书名，不录原文'
 
 # —— 丙 · 公版原典（引文校验库，取维基文库文本） ——
 - id: jiu-wudaishi-1976
@@ -607,16 +659,6 @@
   group: 丙
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
-- id: qingshigao
-  title: 清史稿
-  author: 赵尔巽等
-  publisher: 维基文库（公版文本）
-  year: null
-  edition: null
-  kind: primary
-  group: 丙
-  verified: false
-  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: linshi-dazongtong-gaili-tongdian
   title: 临时大总统改历改元通电（1912 年 1 月 2 日）
   author: 孙文
@@ -870,9 +912,69 @@
   group: 丙
   verified: false
   verifyNote: '待核实：维基文库所据胡蔚本刊本年份；引文以 textBasis 为准'
+- id: sanchao-beimeng-huibian
+  title: 三朝北盟会编
+  author: 徐梦莘
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: nanzhao-yeshi
+  title: 南诏野史
+  author: 杨慎撰，胡蔚订正
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: dayue-shiji-quanshu
+  title: 大越史记全书
+  author: 吴士连等
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: bozhai-bian
   title: 泊宅编
   author: 方勺
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: qidan-guozhi
+  title: 契丹国志
+  author: 叶隆礼
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: qingshigao
+  title: 清史稿
+  author: 赵尔巽等
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+- id: goryeosa
+  title: 高丽史
+  author: 郑麟趾等
   publisher: 维基文库（公版文本）
   year: null
   edition: null

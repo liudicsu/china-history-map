@@ -263,6 +263,11 @@ export interface Regime extends EntityBase {
   endJdn?: number;
   /** start===end 时必须为 true（地图加“本年内存续约 n 个月”角标）。 */
   subYear?: boolean;
+  /**
+   * 政权在 v1 覆盖上限（COVERAGE_END_YEAR=1911）之后仍存续；此时 end 必须等于
+   * 1911，且不得同时给 endJdn、approxEnd 或 censoredEnd。
+   */
+  endBeyondCoverage?: boolean;
   beginEvent: string;
   endEvent: string;
   capitals: { settlementId: string; from: Year; to: Year }[];

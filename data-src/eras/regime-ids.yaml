@@ -1,22 +1,22 @@
 # 政权 id 快照（lead 决定 2026-10-23：全仓库每个政权只有一个 id，以 PR #16 的政权 id 为准）。
-# 来源：PR #16（分支 m1-regimes-data-a）提交 f4399579e0033d0b61503202a56af6298836569b 的
-#   data-src/regimes/907-1279.yaml（已收录政权的 id、name、ddbcDynastyId）与
-#   data-src/regimes/data-table.yaml（DATA §4.1 表全部 regimeId，含 pending 中暂缓收录者）的并集，逐字照抄，未增删。
+# 来源：main 提交 3df8afb1313b93c2f032980ef915576d52b66c6e（PR #16 已合并入 main，含 PR #18 并入的第二批政权）的
+#   data-src/regimes/907-1279.yaml（已收录政权的 id、name、ddbcDynastyId、start、end、startJdn、endJdn）与
+#   data-src/regimes/data-table.yaml（DATA §4.1 表全部 regimeId，含 pending 中暂缓收录者，取 id、name）的并集，逐字照抄，未增删。
+#   2026-10-23 按 lead 指示自 main 重同步（此前快照取自 PR #16 f4399579 与 PR #9 229d881/b2123be）。
 # 用途（scripts/build/eras-regime-ids.ts）：
 #   ① 构建时把 DDBC t_dynasty 中被某政权 ddbcDynastyId 收录的朝代改用该政权 id（不再输出 regime:ddbc-<n>）；
 #   ② 门禁：overrides.yaml 与构建结果引用的政权 id 必须在 regimes 中，或在 noCounterpart 中，
 #      或为未被任何政权收录的 DDBC 朝代 regime:ddbc-<n>（ADR 0004 ①）。
-#   ③ 存续期门禁：条目的 lifespanFrom/start/end/startJdn/endJdn 照抄政权表起讫——lifespanFrom: pr16 取自上述 PR #16 提交的
-#      data-src/regimes/907-1279.yaml；lifespanFrom: pr9 取自 PR #9（分支 m1-regimes-data-b）提交 229d881 的 data-src/regimes/*.yaml
-#      （第二批政权，如西夏、刘豫齐；大理、大中国取自 PR #9 提交 b2123be）。无起讫的条目不检查。
-#      后理（regime:later-dali）暂不录起讫：PR #9 b2123be 作 1096–1253，与 DATA §4.1 及 lead 决定（1254 擒段兴智）冲突，待 PR #9 对齐。纪年不得早于 start、不得晚于 end（lead 决定 2026-10-23）。
-#   注：lead 指定刘豫齐 id 为 regime:qi-liuyu，但 PR #16/PR #9 均作 regime:liu-qi，按“以 PR #16 为准、不新造 id”保留 liu-qi，待 lead 确认。
-# TODO(#16 合并后)：删除本快照，改读 data-src/regimes/*.yaml 与 data-src/regimes/data-table.yaml。
+#   ③ 存续期门禁：条目的 start/end/startJdn/endJdn 照抄上述 main 提交的政权表起讫（lifespanFrom: pr16 表示取自已并入 main 的
+#      PR #16 政权表）。后理（regime:later-dali）1096–1254（1254 擒段兴智，lead 决定）。古格（regime:guge）政权表作 confidence: low、
+#      约 950–1630（起年为占位近似）；本表无古格纪年，门禁实际用不到。纪年不得早于 start、不得晚于 end（lead 决定 2026-10-23）。
+#   注：lead 指定刘豫齐 id 为 regime:qi-liuyu，但 PR #16 作 regime:liu-qi，按“以 PR #16 为准、不新造 id”保留 liu-qi，待 lead 确认。
+# TODO：删除本快照，改由 eras-regime-ids.ts 直接读 data-src/regimes/*.yaml 与 data-src/regimes/data-table.yaml。
 version: 1
 source:
   pr: 16
-  branch: m1-regimes-data-a
-  commit: f4399579e0033d0b61503202a56af6298836569b
+  branch: main
+  commit: 3df8afb1313b93c2f032980ef915576d52b66c6e
   files:
     - data-src/regimes/907-1279.yaml
     - data-src/regimes/data-table.yaml
@@ -125,17 +125,17 @@ regimes:
   - id: regime:jin-hedong
     name: 晋
     lifespanFrom: pr16
-    start: 907
+    start: 895
     end: 923
   - id: regime:qi-fengxiang
     name: 岐
     lifespanFrom: pr16
-    start: 907
+    start: 901
     end: 924
   - id: regime:lulong
     name: 卢龙（刘氏）
     lifespanFrom: pr16
-    start: 907
+    start: 895
     end: 911
   - id: regime:jie-yan
     name: 桀燕
@@ -145,22 +145,22 @@ regimes:
   - id: regime:chengde
     name: 成德
     lifespanFrom: pr16
-    start: 907
+    start: 883
     end: 921
   - id: regime:yiwu
     name: 义武
     lifespanFrom: pr16
-    start: 907
+    start: 900
     end: 929
   - id: regime:qinghai
     name: 清海军
     lifespanFrom: pr16
-    start: 907
+    start: 901
     end: 917
   - id: regime:qianzhou
     name: 虔州
     lifespanFrom: pr16
-    start: 907
+    start: 885
     end: 918
   - id: regime:shuofang
     name: 朔方
@@ -170,12 +170,12 @@ regimes:
   - id: regime:dingnan
     name: 定难军
     lifespanFrom: pr16
-    start: 907
+    start: 881
     end: 1038
   - id: regime:guiyi-zhang
     name: 归义军（张氏）
     lifespanFrom: pr16
-    start: 907
+    start: 851
     end: 909
   - id: regime:jinshan
     name: 西汉金山国
@@ -200,7 +200,7 @@ regimes:
   - id: regime:bohai
     name: 渤海
     lifespanFrom: pr16
-    start: 907
+    start: 698
     end: 926
   - id: regime:dongdan
     name: 东丹
@@ -227,62 +227,91 @@ regimes:
     startJdn: 2131264
     endJdn: 2131497
   - id: regime:jinghai
-    name: 静海军
+    name: 静海军（曲氏、杨廷艺、矫公羡）
+    lifespanFrom: pr16
+    start: 907
+    end: 938
   - id: regime:ngo
     name: 吴朝（吴权）
+    lifespanFrom: pr16
+    start: 939
+    end: 965
   - id: regime:twelve-warlords
     name: 十二使君
+    lifespanFrom: pr16
+    start: 965
+    end: 968
   - id: regime:dai-viet
     name: 大瞿越/大越
+    lifespanFrom: pr16
+    start: 968
+    end: 1400
   - id: regime:xingliao
     name: 兴辽（大延琳）
+    lifespanFrom: pr16
+    start: 1029
+    end: 1030
   - id: regime:dabohai
     name: 大渤海（高永昌）
+    lifespanFrom: pr16
+    start: 1116
+    end: 1116
+    startJdn: 2128693
+    endJdn: 2128869
   - id: regime:eastern-liao
     name: 东辽（耶律留哥）
+    lifespanFrom: pr16
+    start: 1213
+    end: 1230
   - id: regime:later-liao
-    name: 后辽（耶律厮不）
+    name: 后辽（耶律厮不等）
+    lifespanFrom: pr16
+    start: 1216
+    end: 1219
   - id: regime:eastern-xia
     name: 东夏（蒲鲜万奴）
+    lifespanFrom: pr16
+    start: 1215
+    end: 1233
   - id: regime:western-liao
     name: 西辽
     ddbcDynastyId: 15
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 1124
     end: 1218
   - id: regime:northern-song
     name: 北宋
     ddbcDynastyId: 85
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 960
     end: 1127
   - id: regime:southern-song
     name: 南宋
     ddbcDynastyId: 86
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 1127
     end: 1279
   - id: regime:jin
     name: 金
     ddbcDynastyId: 88
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 1115
     end: 1234
   - id: regime:liu-qi
-    name: 刘豫齐
-    lifespanFrom: pr9
+    name: 齐（刘豫）
+    lifespanFrom: pr16
     start: 1130
     end: 1137
   - id: regime:zhang-chu
-    name: 张邦昌楚
-    lifespanFrom: pr9
+    name: 楚（张邦昌）
+    lifespanFrom: pr16
     start: 1127
     end: 1127
     startJdn: 2132804
     endJdn: 2132835
   - id: regime:wu-xi-shu
-    name: 吴曦蜀
-    lifespanFrom: pr9
+    name: 蜀（吴曦）
+    lifespanFrom: pr16
     start: 1207
     end: 1207
     startJdn: 2161961
@@ -290,90 +319,146 @@ regimes:
   - id: regime:western-xia
     name: 西夏
     ddbcDynastyId: 90
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 1038
     end: 1227
   - id: regime:gusiluo
-    name: 唃厮啰
-    lifespanFrom: pr9
+    name: 唃厮啰政权
+    lifespanFrom: pr16
     start: 1032
     end: 1104
   - id: regime:liugu
     name: 凉州六谷部
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 994
     end: 1015
   - id: regime:ganzhou-uyghur
     name: 甘州回鹘
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 907
     end: 1028
   - id: regime:gaochang-uyghur
     name: 高昌回鹘
-    lifespanFrom: pr9
-    start: 907
+    lifespanFrom: pr16
+    start: 866
     end: 1209
   - id: regime:karakhanid
     name: 喀喇汗
+    lifespanFrom: pr16
+    start: 907
+    end: 1212
   - id: regime:khotan
     name: 于阗
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 907
     end: 1006
-  # 古格：lead 决定 2026-10-23 收录（PR #18，分支 m1-regimes-data-b 提交 8c102b1，confidence: low，约 950–1630，起年近似）。
-  # 本表无古格纪年，存续期门禁用不到，暂不录起讫；待按 #16 重同步快照时一并照抄。
   - id: regime:guge
     name: 古格
+    lifespanFrom: pr16
+    start: 950
+    end: 1630
   - id: regime:dachanghe
-    name: 大长和
+    name: 大长和（郑买嗣）
+    lifespanFrom: pr16
+    start: 902
+    end: 928
   - id: regime:datianxing
-    name: 大天兴
+    name: 大天兴（赵善政）
+    lifespanFrom: pr16
+    start: 928
+    end: 929
   - id: regime:dayining
-    name: 大义宁
+    name: 大义宁（杨干贞）
+    lifespanFrom: pr16
+    start: 929
+    end: 937
   - id: regime:dali
-    name: 大理
-    lifespanFrom: pr9
+    name: 大理（段氏）
+    lifespanFrom: pr16
     start: 937
     end: 1094
   - id: regime:dazhongguo
     name: 大中国（高升泰）
-    lifespanFrom: pr9
+    lifespanFrom: pr16
     start: 1094
     end: 1096
   - id: regime:later-dali
     name: 大理（后理）
+    lifespanFrom: pr16
+    start: 1096
+    end: 1254
   - id: regime:kereit
     name: 克烈
+    lifespanFrom: pr16
+    start: 1100
+    end: 1203
   - id: regime:naiman
     name: 乃蛮
+    lifespanFrom: pr16
+    start: 1100
+    end: 1206
   - id: regime:tatar
     name: 塔塔儿
+    lifespanFrom: pr16
+    start: 1100
+    end: 1202
   - id: regime:merkit
     name: 蔑儿乞
+    lifespanFrom: pr16
+    start: 1100
+    end: 1208
   - id: regime:ongud
     name: 汪古
+    lifespanFrom: pr16
+    start: 1100
+    end: 1204
   - id: regime:mongol-yuan
     name: 大蒙古国/元
     ddbcDynastyId: 89
+    # 元（regime:mongol-yuan）：政权表作 1206–1368（顺帝 1368 年闰七月北奔，此后北元另计）。DDBC dynasty 89 的至正
+    # （era:ddbc-633）作 1341–1370，晚于 1368 止年；1368 年后的至正年份如何处理待 lead 决定（见 OPEN_ISSUES）。
+    # 此前快照亦未录元起讫，故暂不录 start/end，存续期门禁对元暂不检查。
   - id: regime:wang-xiaobo-li-shun
-    name: 王小波—李顺
+    name: 王小波—李顺（大蜀）
+    lifespanFrom: pr16
+    start: 993
+    end: 995
   - id: regime:wang-ze
-    name: 王则
+    name: 王则（贝州）
+    lifespanFrom: pr16
+    start: 1047
+    end: 1048
+    startJdn: 2103825
+    endJdn: 2103888
   - id: regime:nong-zhigao
-    name: 侬智高
+    name: 侬智高（大历、南天、大南）
+    lifespanFrom: pr16
+    start: 1041
+    end: 1053
   - id: regime:fang-la
     name: 方腊
+    lifespanFrom: pr16
+    start: 1120
+    end: 1121
   - id: regime:zhong-xiang
     name: 钟相—杨幺
+    lifespanFrom: pr16
+    start: 1130
+    end: 1135
   - id: regime:goryeo
     name: 高丽
+    lifespanFrom: pr16
+    start: 918
+    end: 1392
   - id: regime:japan
     name: 日本
-# eras 引用、但 PR #16 无对应政权的 id（不在 MVP 范围；不臆造新 id，沿用原 id，待 lead 定夺）。
+    lifespanFrom: pr16
+    start: 670
+    end: 1911
 noCounterpart:
   - id: regime:local-dashun
     name: 大顺
-    reason: 李自成大顺（1644），在 MVP_RANGE 907–1279 之外，PR #16 政权表无此政权
+    reason: 李自成大顺（1644），在 MVP_RANGE 907–1279 之外，PR
   - id: regime:local-daxi
     name: 大西
-    reason: 张献忠大西（1644），在 MVP_RANGE 907–1279 之外，PR #16 政权表无此政权
+    reason: 张献忠大西（1644），在 MVP_RANGE 907–1279 之外，PR
