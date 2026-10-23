@@ -860,6 +860,114 @@ overrides:
       ddbcEraId: 461
     set:
       name: 乾祐
+  - id: xihan-jianyuan-retroactive
+    op: patch-era
+    reason: 汉武帝建元年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 720
+    set:
+      retroactive: true
+  - id: xihan-yuanguang-retroactive
+    op: patch-era
+    reason: 汉武帝元光年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 719
+    set:
+      retroactive: true
+  - id: xihan-yuanshuo-retroactive
+    op: patch-era
+    reason: 汉武帝元朔年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。元朔未见于该段，随同组年号一并标注。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 718
+    set:
+      retroactive: true
+  - id: xihan-yuanshou-retroactive
+    op: patch-era
+    reason: 汉武帝元狩年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 717
+    set:
+      retroactive: true
+  - id: xihan-yuanding-retroactive
+    op: patch-era
+    reason: 汉武帝元鼎年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 716
+    set:
+      retroactive: true
+  - id: xihan-yuanfeng-retroactive
+    op: patch-era
+    reason: 汉武帝元封年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 715
+    set:
+      retroactive: true
+  - id: xihan-taichu-not-retroactive
+    op: patch-era
+    reason: 太初为当时改元（元封七年改为太初元年），非追命（DATA §5.1）。
+    sources:
+      - id: shiji
+        locator: 史记·卷026
+        textBasis: wikisource@2637674
+        quote: 十一月甲子朔旦冬至已詹，其更以七年為太初元年。
+    target:
+      ddbcEraId: 714
+    set:
+      retroactive: false
   - id: xuantong-rulername
     op: patch-era
     reason: DDBC 以庙号“恭宗”称宣统帝（era 668），本站按 DATA §5.1 显示通称“宣统帝”；《清史稿》本纪题“宣統皇帝本紀”。
