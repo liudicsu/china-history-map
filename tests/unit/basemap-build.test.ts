@@ -2,23 +2,26 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { LineString, Polygon } from 'geojson';
-import { area, centroid } from '@turf/turf';
+import type { Feature, FeatureCollection, LineString, Polygon } from 'geojson';
+import { area, booleanPointInPolygon, centroid, point } from '@turf/turf';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assignProvince,
   assignOrphanProvince,
   borderFeatures,
   countInteriorRings,
+  dashEnclosure,
   finalizeValidityFeatures,
   gapDropDecision,
   interiorHoleFeatures,
   islandAdmin1Province,
   runBasemapBuild,
   selectMinorIslandParts,
+  selectNeIslandLand,
   splitGapPartBySites,
   splitHoleByUnits,
   type BoxGeometry,
+  type NeIslandLandInput,
 } from '../../scripts/build/basemap';
 import { DASH10_FILE, GAP_EPSILON_M2 } from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
@@ -206,6 +209,250 @@ describe('basemap minor island selection (@m1)', () => {
         [{ type: 'Feature', properties: { code: 'CN-FJ' }, geometry: landPart }],
       ),
     ).toThrow(/交叠/);
+  });
+});
+
+describe('basemap NE island land merge (@m1)', () => {
+  const rect = (west: number, south: number, east: number, north: number): Polygon => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [west, south],
+        [east, south],
+        [east, north],
+        [west, north],
+        [west, south],
+      ],
+    ],
+  });
+  const featureOf = (geometry: Polygon, properties: Record<string, unknown> = {}) => ({
+    type: 'Feature' as const,
+    properties,
+    geometry,
+  });
+  const collectionOf = (...features: Feature<Polygon>[]): FeatureCollection => ({
+    type: 'FeatureCollection',
+    features,
+  });
+  function inputOf(overrides: Partial<NeIslandLandInput>): NeIslandLandInput {
+    return {
+      minorIslands: collectionOf(),
+      countries: collectionOf(),
+      baselineIslands: [],
+      existingLand: [],
+      provinces: [featureOf(rect(114, 14, 121, 21), { code: 'CN-HI', name_zh: '海南省' })],
+      dashEnclosure: featureOf(rect(115, 15, 120, 20)),
+      neighbours: [],
+      ...overrides,
+    };
+  }
+
+  it('rule a: merges a piece intersecting a baseline island into its group/province', () => {
+    const result = selectNeIslandLand(
+      inputOf({
+        baselineIslands: [
+          featureOf(rect(110, 20, 111, 21), {
+            code: 'CN-TW',
+            name_zh: '台湾省',
+            island: 'diaoyu-dao',
+          }),
+        ],
+        minorIslands: collectionOf(featureOf(rect(110.8, 20.8, 111.8, 21.8))),
+      }),
+    );
+    expect(result.count).toBe(1);
+    expect(result.features[0].properties).toMatchObject({
+      code: 'CN-TW',
+      name_zh: '台湾省',
+      land: 1,
+      gap: 'ne-island',
+      rule: 'baseline',
+      group: 'diaoyu-dao',
+    });
+    expect(result.byRule.baseline.count).toBe(1);
+    expect(result.byGroup['diaoyu-dao'].count).toBe(1);
+    expect(result.byProvince['CN-TW'].count).toBe(1);
+  });
+
+  it('rule a: includes CHN admin-0 parts only when they intersect a baseline island', () => {
+    const baseline = featureOf(rect(110, 20, 111, 21), {
+      code: 'CN-TW',
+      name_zh: '台湾省',
+      island: 'diaoyu-dao',
+    });
+    const result = selectNeIslandLand(
+      inputOf({
+        baselineIslands: [baseline],
+        countries: collectionOf(
+          featureOf(rect(110.8, 20.8, 111.8, 21.8), { ADM0_A3: 'CHN' }),
+          featureOf(rect(130, 30, 131, 31), { ADM0_A3: 'CHN' }),
+        ),
+      }),
+    );
+    expect(result.count).toBe(1);
+    expect(result.features[0].properties).toMatchObject({
+      rule: 'baseline',
+      group: 'diaoyu-dao',
+    });
+  });
+
+  it('rule b: assigns a piece inside the nine-dash-line enclosure to CN-HI', () => {
+    const result = selectNeIslandLand(
+      inputOf({ minorIslands: collectionOf(featureOf(rect(116, 16, 117, 17))) }),
+    );
+    expect(result.count).toBe(1);
+    expect(result.features[0].properties).toMatchObject({
+      code: 'CN-HI',
+      name_zh: '海南省',
+      rule: 'dash',
+      gap: 'ne-island',
+    });
+    expect(result.byRule.dash.count).toBe(1);
+  });
+
+  it('rule c: assigns to the nearest Chinese province when it is closer and outside 12 nm', () => {
+    const result = selectNeIslandLand(
+      inputOf({
+        minorIslands: collectionOf(featureOf(rect(120, 20, 120.2, 20.2))),
+        provinces: [featureOf(rect(120.5, 20, 121.5, 21), { code: 'CN-GD', name_zh: '广东省' })],
+        neighbours: [featureOf(rect(122, 21, 123, 22), { ADM0_A3: 'VNM' })],
+      }),
+    );
+    expect(result.count).toBe(1);
+    expect(result.features[0].properties).toMatchObject({
+      code: 'CN-GD',
+      name_zh: '广东省',
+      rule: 'nearest',
+    });
+    expect(result.byRule.nearest.count).toBe(1);
+  });
+
+  it('rule d: records but does not merge a piece closer to China but within 12 nm of a neighbour', () => {
+    const result = selectNeIslandLand(
+      inputOf({
+        minorIslands: collectionOf(featureOf(rect(125, 25, 125.1, 25.1))),
+        provinces: [featureOf(rect(124.9, 25, 125.0, 26), { code: 'CN-GD', name_zh: '广东省' })],
+        neighbours: [featureOf(rect(125.12, 25, 126, 26), { ADM0_A3: 'VNM' })],
+      }),
+    );
+    expect(result.features).toEqual([]);
+    expect(result.recorded).toHaveLength(1);
+    expect(result.recorded[0]).toMatchObject({
+      nearestProvince: 'CN-GD',
+      nearestNeighbour: 'VNM',
+    });
+    expect(result.recorded[0].dCKm).toBeLessThan(result.recorded[0].dNKm);
+    expect(result.recorded[0].dNKm).toBeLessThan(22.224);
+    expect(result.recorded[0].lonLat).toHaveLength(2);
+    expect(result.recorded[0].areaKm2).toBeGreaterThan(0);
+  });
+
+  it('rule d: counts dC against any China face in provinces, e.g. a restored gap block', () => {
+    const restoredBlock = featureOf(rect(124.35, 39.28, 124.92, 39.93), {
+      code: 'CN-LN',
+      name_zh: '辽宁省',
+      gap: 'restored',
+    });
+    const result = selectNeIslandLand(
+      inputOf({
+        minorIslands: collectionOf(featureOf(rect(124.96, 39.44, 125.06, 39.54))),
+        provinces: [restoredBlock],
+        existingLand: [restoredBlock],
+        neighbours: [featureOf(rect(125.2, 38.6, 125.95, 39.6), { ADM0_A3: 'KOR' })],
+      }),
+    );
+    expect(result.features).toEqual([]);
+    expect(result.recorded).toHaveLength(1);
+    expect(result.recorded[0]).toMatchObject({
+      nearestProvince: 'CN-LN',
+      nearestNeighbour: 'KOR',
+    });
+    expect(result.recorded[0].dCKm).toBeGreaterThan(0);
+    expect(result.recorded[0].dCKm).toBeLessThan(22.224);
+    expect(result.recorded[0].dCKm).toBeLessThan(result.recorded[0].dNKm);
+    expect(result.recorded[0].dNKm).toBeLessThan(22.224);
+  });
+
+  it('rule e: ignores pieces far from China, the dash enclosure and neighbours', () => {
+    const result = selectNeIslandLand(
+      inputOf({ minorIslands: collectionOf(featureOf(rect(130, 30, 130.2, 30.2))) }),
+    );
+    expect(result.features).toEqual([]);
+    expect(result.recorded).toEqual([]);
+  });
+
+  it('skips a part that is at least 50% already existing land', () => {
+    const result = selectNeIslandLand(
+      inputOf({
+        minorIslands: collectionOf(featureOf(rect(112, 10, 113, 11))),
+        existingLand: [featureOf(rect(112, 10, 112.6, 11), { code: 'CN-HI', name_zh: '海南省' })],
+      }),
+    );
+    expect(result.features).toEqual([]);
+    expect(result.recorded).toEqual([]);
+  });
+
+  it('drops remainder fragments smaller than GAP_EPSILON_M2', () => {
+    const result = selectNeIslandLand(
+      inputOf({ minorIslands: collectionOf(featureOf(rect(118, 18, 118.0001, 18.0001))) }),
+    );
+    expect(result.features).toEqual([]);
+    expect(result.recorded).toEqual([]);
+  });
+});
+
+describe('basemap nine-dash enclosure (@m1)', () => {
+  function line(seq: number, coordinates: [number, number][]): Feature<LineString> {
+    return {
+      type: 'Feature',
+      properties: { id: `dash:ne-${seq}`, seq },
+      geometry: { type: 'LineString', coordinates },
+    };
+  }
+
+  const vertices: [number, number][] = [
+    [0, 0],
+    [4, 0],
+    [4, 1],
+    [4, 2],
+    [4, 4],
+    [2, 4],
+    [0, 4],
+    [0, 2],
+    [0, 1],
+  ];
+  const order: { seq: number; reverse: boolean }[] = [
+    { seq: 1, reverse: false },
+    { seq: 2, reverse: false },
+    { seq: 4, reverse: false },
+    { seq: 6, reverse: false },
+    { seq: 7, reverse: false },
+    { seq: 9, reverse: false },
+    { seq: 8, reverse: true },
+    { seq: 5, reverse: true },
+    { seq: 3, reverse: true },
+  ];
+
+  function segments(): Feature<LineString>[] {
+    return order.map(({ seq, reverse }, index) => {
+      const from = vertices[index];
+      const to = vertices[(index + 1) % vertices.length];
+      return line(seq, reverse ? [to, from] : [from, to]);
+    });
+  }
+
+  it('closes the nine segments in the specified order', () => {
+    const enclosure = dashEnclosure(segments());
+    expect(enclosure.geometry.type).toBe('Polygon');
+    expect(enclosure.geometry.coordinates[0].length).toBeGreaterThanOrEqual(5);
+    expect(booleanPointInPolygon(point([2, 2]), enclosure)).toBe(true);
+    expect(booleanPointInPolygon(point([10, 10]), enclosure)).toBe(false);
+  });
+
+  it('throws when a segment is missing', () => {
+    expect(() =>
+      dashEnclosure(segments().filter((feature) => feature.properties?.seq !== 3)),
+    ).toThrow(/缺少第 3 段/);
   });
 });
 

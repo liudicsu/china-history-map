@@ -547,6 +547,7 @@ function makeValidInput(): BasemapInput {
     ]),
     dash: collection(dashFeatures()),
     scs_islands: collection(scsIslandFeatures()),
+    island_point: collection([]),
     coast: collection([
       lineFeature({}, [
         [70, 3],

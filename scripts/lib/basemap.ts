@@ -20,6 +20,7 @@ export const BASEMAP_LAYERS = [
   'border',
   'dash',
   'scs_islands',
+  'island_point',
   'coast',
 ] as const;
 
@@ -40,6 +41,18 @@ export const CLIP_BBOX: [number, number, number, number] = [60, -15, 150, 60];
 
 /** Expected number of province features. */
 export const PROVINCE_COUNT = 34;
+
+/**
+ * Maximum distance (km) from a NE island land part to the nearest Chinese
+ * province face for it to still count as Chinese land (100 km ≈ 54 海里).
+ */
+export const NE_ISLAND_MAX_CHINA_KM = 100;
+
+/**
+ * Minimum distance (km) from a NE island land part to the nearest neighbour
+ * face before it is merged into China: 12 海里（领海宽度）= 22.224 km.
+ */
+export const NE_ISLAND_MIN_NEIGHBOUR_KM = 22.224;
 
 /**
  * Approved tolerance for residual land-border gap slivers, in square metres.
@@ -169,6 +182,13 @@ export const ISLAND_ASSERT_POINTS = [
     province: 'CN-FJ',
     source: 'Wikidata Q34783900 (西莒岛) P625, revid 2483582744',
   },
+  {
+    name: '普陀山',
+    lon: 122.385,
+    lat: 30.009722222222,
+    province: 'CN-ZJ',
+    source: 'Wikidata Q716232 (普陀山) P625, revid 2555316230',
+  },
 ] as const;
 
 /**
@@ -277,6 +297,9 @@ export const FUJIAN_MINOR_ISLAND_ANCHORS: readonly MinorIslandAnchor[] = [
   },
 ];
 
+/** Kind of Natural Earth source used for an island representative point. */
+export type IslandPointKind = 'ne-land' | 'ne-reef';
+
 /** One committed island entry; coordinates come only from baselines.yaml, except point entries. */
 export interface IslandEntry {
   id: string;
@@ -289,6 +312,7 @@ export interface IslandEntry {
   verifyNote?: string;
   point?: [number, number];
   pointSource?: string;
+  pointKind?: IslandPointKind;
 }
 
 /** One dash-line feature; the tenth segment is hand-drawn and may be unreviewed. */
@@ -310,6 +334,40 @@ function islandsError(index: number | undefined, message: string): Error {
 
 function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
+}
+
+function isPointKind(value: unknown): value is IslandPointKind {
+  return value === 'ne-land' || value === 'ne-reef';
+}
+
+/**
+ * Parse the shared ``point``/``pointSource``/``pointKind`` triple used by both
+ * baseline-polygon and point entries (the former carry an NE-derived
+ * representative point for the island-point layer).
+ */
+function parseIslandPoint(
+  raw: Record<string, unknown>,
+  index: number,
+): { point: [number, number]; pointSource: string; pointKind: IslandPointKind } {
+  const point = raw.point;
+  if (
+    !Array.isArray(point) ||
+    point.length !== 2 ||
+    !point.every((value) => typeof value === 'number' && Number.isFinite(value))
+  ) {
+    throw islandsError(index, '须有有限 [lon, lat] point 坐标');
+  }
+  if (!nonEmptyString(raw.pointSource)) {
+    throw islandsError(index, '须有非空 pointSource');
+  }
+  if (!isPointKind(raw.pointKind)) {
+    throw islandsError(index, "pointKind 必须为 'ne-land' 或 'ne-reef'");
+  }
+  return {
+    point: [point[0] as number, point[1] as number],
+    pointSource: raw.pointSource,
+    pointKind: raw.pointKind,
+  };
 }
 
 /** Parse and structurally validate islands.yaml; throws on the first bad entry. */
@@ -364,6 +422,7 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
       if (verified !== true) {
         throw islandsError(index, 'baseline-polygon 条目须 verified: true');
       }
+      const { point, pointSource, pointKind } = parseIslandPoint(raw, index);
       return {
         id,
         name,
@@ -371,6 +430,9 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
         verified,
         geometry,
         baselines: { declaration: baselines.declaration, group: baselines.group },
+        point,
+        pointSource,
+        pointKind,
       };
     }
 
@@ -380,17 +442,7 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
     }
 
     if (geometry === 'point') {
-      const point = raw.point;
-      if (
-        !Array.isArray(point) ||
-        point.length !== 2 ||
-        !point.every((value) => typeof value === 'number' && Number.isFinite(value))
-      ) {
-        throw islandsError(index, 'point 条目须有有限 [lon, lat] 坐标');
-      }
-      if (!nonEmptyString(raw.pointSource)) {
-        throw islandsError(index, 'point 条目须有非空 pointSource');
-      }
+      const { point, pointSource, pointKind } = parseIslandPoint(raw, index);
       return {
         id,
         name,
@@ -398,11 +450,18 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
         verified,
         geometry,
         verifyNote: raw.verifyNote,
-        point: [point[0] as number, point[1] as number],
-        pointSource: raw.pointSource,
+        point,
+        pointSource,
+        pointKind,
       };
     }
 
+    if (
+      Object.prototype.hasOwnProperty.call(raw, 'point') ||
+      Object.prototype.hasOwnProperty.call(raw, 'pointKind')
+    ) {
+      throw islandsError(index, 'none 条目不得有 point/pointKind');
+    }
     if (!nonEmptyString(raw.feature)) {
       throw islandsError(index, 'none 条目须有字符串 feature');
     }

@@ -35,7 +35,9 @@ import {
   intersect,
   lineString,
   point,
+  pointOnFeature,
   pointToLineDistance,
+  pointToPolygonDistance,
   polygonToLine,
   union,
 } from '@turf/turf';
@@ -61,6 +63,8 @@ import {
   FUJIAN_MINOR_ISLAND_ANCHORS,
   MINOR_ISLAND_ANCHOR_MAX_M,
   NEIGHBOR_EXCLUDED_ADM0,
+  NE_ISLAND_MAX_CHINA_KM,
+  NE_ISLAND_MIN_NEIGHBOUR_KM,
   PROVINCE_COUNT,
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
@@ -1085,7 +1089,9 @@ async function buildLandLayer(
 ): Promise<{ landKm2: number; baselineSeaKm2: number }> {
   // adm2-assigned.geojson 由 fillInteriorHoles 以 JSON 读/写重写，逐要素
   // properties 原样保留：基线岛面（islandsPolyFeatures）带着 `island`，恢复的
-  // 缝隙/NE minor islands 无 island 字段，因此 `-filter '!island'` 恰好剔除基线岛面。
+  // 缝隙、NE minor islands 与 D1 的 NE 岛屿块（gap: 'ne-island'）均无 island
+  // 字段，因此 `-filter '!island'` 恰好只剔除基线岛面，NE 岛屿块保留在 land、
+  // province 与 country 中。
   const landNonbaselinePath = join(tmp, 'land-nonbaseline.geojson');
   mapshaper(root, [
     '-i',
@@ -1139,6 +1145,30 @@ async function buildLandLayer(
 }
 
 // --- step 3: islands ------------------------------------------------------------
+
+/** Short label for the island-point layer: the part of the name before any parenthesis. */
+function shortIslandName(name: string): string {
+  return name.split(/[（(]/, 1)[0].trim();
+}
+
+function islandPointFeatures(islands: readonly IslandEntry[]): Feature<Point>[] {
+  const features: Feature<Point>[] = [];
+  for (const entry of islands) {
+    if (!entry.point) continue;
+    if (!entry.pointKind) throw new Error(`岛屿 ${entry.id} 的 point 条目缺少 pointKind`);
+    features.push({
+      type: 'Feature',
+      properties: {
+        id: entry.id,
+        name_zh: shortIslandName(entry.name),
+        province: entry.province,
+        kind: entry.pointKind,
+      },
+      geometry: point(entry.point).geometry,
+    });
+  }
+  return features;
+}
 
 function islandFeatures(
   islands: readonly IslandEntry[],
@@ -1328,6 +1358,367 @@ export function selectMinorIslandParts(
   }
 
   return { features, summaries };
+}
+
+// --- NE island land merge (D1) --------------------------------------------------
+
+/** Inputs of the NE island land merge (SPEC D1 §4); all fields are required. */
+export interface NeIslandLandInput {
+  /** ne_10m_minor_islands FeatureCollection (all polygon parts are candidates). */
+  minorIslands: FeatureCollection;
+  /** ne_10m_admin_0_countries_chn FeatureCollection (CHN/SCR parts inside baselines). */
+  countries: FeatureCollection;
+  /** Baseline island faces with `island`, `code` and `name_zh` properties. */
+  baselineIslands: readonly Feature[];
+  /** Existing Chinese land (assigned ADM2 ∪ restored gaps ∪ 福建 minor islands). */
+  existingLand: readonly Feature[];
+  /**
+   * Chinese faces for dC (rule c/d): province-adm2 ∪ baseline island faces ∪
+   * restored gaps ∪ 福建 minor islands, each with `code`/`name_zh`.
+   */
+  provinces: readonly Feature[];
+  /** Closed nine-dash-line polygon used by rule b. */
+  dashEnclosure: Feature<Polygon>;
+  /** Neighbour country faces (NE admin_0 without the excluded ADM0_A3 codes). */
+  neighbours: readonly Feature[];
+}
+
+/** Per-rule/per-province/per-group totals in the sidecar. */
+export interface NeIslandRuleSummary {
+  count: number;
+  areaKm2: number;
+}
+
+/** One candidate that rules c/d found near a neighbour but did not merge (rule d). */
+export interface NeIslandRecord {
+  lonLat: [number, number];
+  areaKm2: number;
+  dCKm: number;
+  dNKm: number;
+  nearestNeighbour: string;
+  nearestProvince: string;
+}
+
+export interface NeIslandLandSelection {
+  features: Feature<Polygon>[];
+  count: number;
+  areaKm2: number;
+  byProvince: Record<string, NeIslandRuleSummary>;
+  byGroup: Record<string, NeIslandRuleSummary>;
+  byRule: {
+    baseline: NeIslandRuleSummary;
+    dash: NeIslandRuleSummary;
+    nearest: NeIslandRuleSummary;
+  };
+  recorded: NeIslandRecord[];
+}
+
+interface DistanceFace {
+  code: string;
+  name_zh: string;
+  feature: BoxFeature;
+  bbox: BBox;
+}
+
+interface BaselineIslandFace extends DistanceFace {
+  island: string;
+}
+
+const NE_ISLAND_COARSE_BBOX: BBox = [100, 0, 135, 45];
+const NE_ISLAND_DISTANCE_EXPAND_DEG = 2;
+
+function round3(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+function faceCode(feature: Feature, keys: readonly string[], label: string): string {
+  for (const key of keys) {
+    const value = featureProp(feature, key);
+    if (typeof value === 'string' && value !== '') return value;
+  }
+  throw new Error(`${label} 缺少 ${keys.join('/')}（数据缺陷）`);
+}
+
+function distanceToFaces(
+  center: Feature<Point>,
+  faces: readonly DistanceFace[],
+): { face: DistanceFace; distanceKm: number } | undefined {
+  let best: { face: DistanceFace; distanceKm: number } | undefined;
+  for (const face of faces) {
+    const distanceKm = Math.max(
+      0,
+      pointToPolygonDistance(center, face.feature, { units: 'kilometers' }),
+    );
+    if (
+      !best ||
+      distanceKm < best.distanceKm ||
+      (distanceKm === best.distanceKm && face.code.localeCompare(best.face.code) < 0)
+    ) {
+      best = { face, distanceKm };
+    }
+  }
+  return best;
+}
+
+function summarizeTotals(
+  totals: ReadonlyMap<string, { count: number; areaM2: number }>,
+): Record<string, NeIslandRuleSummary> {
+  return Object.fromEntries(
+    [...totals.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([key, value]) => [key, { count: value.count, areaKm2: round3(value.areaM2 / 1e6) }]),
+  );
+}
+
+function addTotal(
+  totals: Map<string, { count: number; areaM2: number }>,
+  key: string,
+  areaM2: number,
+): void {
+  const current = totals.get(key) ?? { count: 0, areaM2: 0 };
+  totals.set(key, { count: current.count + 1, areaM2: current.areaM2 + areaM2 });
+}
+
+/**
+ * Merge NE island land into the Chinese land layer (SPEC D1 §4). Candidate
+ * parts come from ne_10m_minor_islands plus the CHN/SCR admin-0 parts that
+ * intersect a baseline island face. Each part is reduced by the existing land;
+ * remaining pieces are assigned by baseline intersection, nine-dash-line
+ * enclosure, or nearest-province distance, with the 12 海里 rule recorded.
+ */
+export function selectNeIslandLand(input: NeIslandLandInput): NeIslandLandSelection {
+  const baselineItems: BaselineIslandFace[] = input.baselineIslands.map((feature, index) => {
+    const geometry = requirePolygon(feature.geometry, `基线岛面 #${index}`);
+    return {
+      code: faceCode(feature, ['code'], `基线岛面 #${index}`),
+      name_zh: String(featureProp(feature, 'name_zh') ?? ''),
+      island: String(featureProp(feature, 'island') ?? ''),
+      feature: boxFeature(geometry),
+      bbox: bboxOf(geometry),
+    };
+  });
+  const provinceItems: DistanceFace[] = input.provinces.map((feature, index) => {
+    const geometry = requirePolygon(feature.geometry, `省份面 #${index}`);
+    return {
+      code: faceCode(feature, ['code'], `省份面 #${index}`),
+      name_zh: String(featureProp(feature, 'name_zh') ?? ''),
+      feature: boxFeature(geometry),
+      bbox: bboxOf(geometry),
+    };
+  });
+  const provinceNameByCode = new Map(provinceItems.map((item) => [item.code, item.name_zh]));
+  const neighbourItems: DistanceFace[] = input.neighbours.map((feature, index) => {
+    const geometry = requirePolygon(feature.geometry, `邻国面 #${index}`);
+    return {
+      code: faceCode(feature, ['ADM0_A3', 'adm0_a3'], `邻国面 #${index}`),
+      name_zh: String(featureProp(feature, 'NAME_ZH') ?? featureProp(feature, 'name_zh') ?? ''),
+      feature: boxFeature(geometry),
+      bbox: bboxOf(geometry),
+    };
+  });
+  const existingLandFeatures: BoxFeature[] = input.existingLand.flatMap((feature, index) =>
+    feature.geometry ? [boxFeature(requirePolygon(feature.geometry, `现有陆地 #${index}`))] : [],
+  );
+
+  const candidates: Feature<Polygon>[] = [];
+  const addCandidateParts = (geometry: Geometry | null): void => {
+    for (const part of polygonPartsOf(geometry)) {
+      const partBbox = bboxOf(part);
+      if (!bboxesIntersect(partBbox, NE_ISLAND_COARSE_BBOX)) continue;
+      candidates.push({ type: 'Feature', properties: {}, geometry: part });
+    }
+  };
+
+  for (const feature of input.minorIslands.features) addCandidateParts(feature.geometry);
+  for (const feature of input.countries.features) {
+    const code = featureProp(feature, 'ADM0_A3');
+    if (code !== 'CHN' && code !== 'SCR') continue;
+    for (const part of polygonPartsOf(feature.geometry)) {
+      const partFeature: Feature<Polygon> = { type: 'Feature', properties: {}, geometry: part };
+      const partBbox = bboxOf(part);
+      if (!bboxesIntersect(partBbox, NE_ISLAND_COARSE_BBOX)) continue;
+      if (
+        !baselineItems.some(
+          (item) =>
+            bboxesIntersect(partBbox, item.bbox) && booleanIntersects(partFeature, item.feature),
+        )
+      ) {
+        continue;
+      }
+      candidates.push(partFeature);
+    }
+  }
+
+  const features: Feature<Polygon>[] = [];
+  const mergedLand: BoxFeature[] = [...existingLandFeatures];
+  const recorded: NeIslandRecord[] = [];
+  const byProvince = new Map<string, { count: number; areaM2: number }>();
+  const byGroup = new Map<string, { count: number; areaM2: number }>();
+  const byRule = {
+    baseline: { count: 0, areaM2: 0 },
+    dash: { count: 0, areaM2: 0 },
+    nearest: { count: 0, areaM2: 0 },
+  };
+  let totalAreaM2 = 0;
+
+  for (const candidate of candidates) {
+    const candidateBbox = bboxOf(candidate.geometry);
+    const candidateAreaM2 = area(candidate);
+    const localLand = mergedLand.filter((land) =>
+      bboxesIntersect(bboxOf(land.geometry), candidateBbox),
+    );
+    const remainder =
+      localLand.length > 0 ? difference(featureCollection([candidate, ...localLand])) : candidate;
+    if (!remainder) continue;
+    const remainderParts = polygonPartsOf(remainder.geometry);
+    const remainderAreaM2 = remainderParts.reduce((sum, part) => sum + area(boxFeature(part)), 0);
+    if (remainderAreaM2 <= candidateAreaM2 * 0.5) continue;
+
+    for (const part of remainderParts) {
+      const partAreaM2 = area(boxFeature(part));
+      if (partAreaM2 < GAP_EPSILON_M2) continue;
+      const partFeature = boxFeature(part);
+      const center = pointOnFeature(partFeature);
+      const [lon, lat] = center.geometry.coordinates as [number, number];
+      const expanded = expandedBbox(bboxOf(part), NE_ISLAND_DISTANCE_EXPAND_DEG);
+
+      const baselineHit = baselineItems.find(
+        (item) =>
+          bboxesIntersect(item.bbox, expanded) && booleanIntersects(partFeature, item.feature),
+      );
+      if (baselineHit) {
+        const code = baselineHit.code;
+        const feature: Feature<Polygon> = {
+          type: 'Feature',
+          properties: {
+            code,
+            name_zh: baselineHit.name_zh || (provinceNameByCode.get(code) ?? ''),
+            land: 1,
+            gap: 'ne-island',
+            rule: 'baseline',
+            group: baselineHit.island,
+          },
+          geometry: part,
+        };
+        features.push(feature);
+        mergedLand.push(boxFeature(part));
+        totalAreaM2 += partAreaM2;
+        byRule.baseline.count += 1;
+        byRule.baseline.areaM2 += partAreaM2;
+        addTotal(byProvince, code, partAreaM2);
+        addTotal(byGroup, baselineHit.island, partAreaM2);
+        console.log(
+          `basemap: NE 岛屿 baseline → ${code}/${baselineHit.island} ${round3(partAreaM2 / 1e6).toFixed(3)} km² [${lon.toFixed(6)}, ${lat.toFixed(6)}]`,
+        );
+        continue;
+      }
+
+      if (booleanPointInPolygon(center, input.dashEnclosure)) {
+        const code = 'CN-HI';
+        const feature: Feature<Polygon> = {
+          type: 'Feature',
+          properties: {
+            code,
+            name_zh: provinceNameByCode.get(code) ?? '',
+            land: 1,
+            gap: 'ne-island',
+            rule: 'dash',
+          },
+          geometry: part,
+        };
+        features.push(feature);
+        mergedLand.push(boxFeature(part));
+        totalAreaM2 += partAreaM2;
+        byRule.dash.count += 1;
+        byRule.dash.areaM2 += partAreaM2;
+        addTotal(byProvince, code, partAreaM2);
+        console.log(
+          `basemap: NE 岛屿 dash → ${code} ${round3(partAreaM2 / 1e6).toFixed(3)} km² [${lon.toFixed(6)}, ${lat.toFixed(6)}]`,
+        );
+        continue;
+      }
+
+      const localProvinces = provinceItems.filter((item) => bboxesIntersect(item.bbox, expanded));
+      const localNeighbours = neighbourItems.filter((item) => bboxesIntersect(item.bbox, expanded));
+      const nearestProvince = distanceToFaces(center, localProvinces);
+      const nearestNeighbour = distanceToFaces(center, localNeighbours);
+      const dCKm = nearestProvince?.distanceKm ?? Number.POSITIVE_INFINITY;
+      const dNKm = nearestNeighbour?.distanceKm ?? Number.POSITIVE_INFINITY;
+
+      if (
+        nearestProvince &&
+        dCKm <= NE_ISLAND_MAX_CHINA_KM &&
+        dNKm >= NE_ISLAND_MIN_NEIGHBOUR_KM &&
+        dCKm < dNKm
+      ) {
+        const code = nearestProvince.face.code;
+        const feature: Feature<Polygon> = {
+          type: 'Feature',
+          properties: {
+            code,
+            name_zh: nearestProvince.face.name_zh || (provinceNameByCode.get(code) ?? ''),
+            land: 1,
+            gap: 'ne-island',
+            rule: 'nearest',
+          },
+          geometry: part,
+        };
+        features.push(feature);
+        mergedLand.push(boxFeature(part));
+        totalAreaM2 += partAreaM2;
+        byRule.nearest.count += 1;
+        byRule.nearest.areaM2 += partAreaM2;
+        addTotal(byProvince, code, partAreaM2);
+        console.log(
+          `basemap: NE 岛屿 nearest → ${code} ${round3(partAreaM2 / 1e6).toFixed(3)} km² [${lon.toFixed(6)}, ${lat.toFixed(6)}]（dC ${round3(dCKm)} km，dN ${round3(dNKm)} km）`,
+        );
+        continue;
+      }
+
+      if (
+        nearestProvince &&
+        nearestNeighbour &&
+        dCKm <= NE_ISLAND_MAX_CHINA_KM &&
+        dCKm < dNKm &&
+        dNKm < NE_ISLAND_MIN_NEIGHBOUR_KM
+      ) {
+        const record: NeIslandRecord = {
+          lonLat: [Math.round(lon * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6],
+          areaKm2: round3(partAreaM2 / 1e6),
+          dCKm: round3(dCKm),
+          dNKm: round3(dNKm),
+          nearestNeighbour: nearestNeighbour.face.code,
+          nearestProvince: nearestProvince.face.code,
+        };
+        recorded.push(record);
+        console.log(
+          `basemap: NE 岛屿 recorded → ${record.nearestProvince}（邻国 ${record.nearestNeighbour}）` +
+            ` ${record.areaKm2.toFixed(3)} km² [${record.lonLat[0].toFixed(6)}, ${record.lonLat[1].toFixed(6)}]` +
+            `（dC ${record.dCKm.toFixed(3)} km < dN ${record.dNKm.toFixed(3)} km < ${NE_ISLAND_MIN_NEIGHBOUR_KM} km）`,
+        );
+      }
+    }
+  }
+
+  return {
+    features,
+    count: features.length,
+    areaKm2: round3(totalAreaM2 / 1e6),
+    byProvince: summarizeTotals(byProvince),
+    byGroup: summarizeTotals(byGroup),
+    byRule: {
+      baseline: {
+        count: byRule.baseline.count,
+        areaKm2: round3(byRule.baseline.areaM2 / 1e6),
+      },
+      dash: { count: byRule.dash.count, areaKm2: round3(byRule.dash.areaM2 / 1e6) },
+      nearest: {
+        count: byRule.nearest.count,
+        areaKm2: round3(byRule.nearest.areaM2 / 1e6),
+      },
+    },
+    recorded,
+  };
 }
 
 // --- step 5: neighbours ------------------------------------------------------
@@ -2098,6 +2489,76 @@ function dashFeatures(root: string, dash10: Dash10Feature): Feature<LineString |
   return features;
 }
 
+function dashSequence(feature: Feature<LineString | null>): number | undefined {
+  const properties = feature.properties as Record<string, unknown> | null;
+  const seq = properties?.seq;
+  if (typeof seq === 'number' && Number.isInteger(seq) && seq >= 1 && seq <= 9) return seq;
+  const id = properties?.id;
+  if (typeof id !== 'string') return undefined;
+  const match = /^dash:(?:ne-)?(\d+)$/.exec(id);
+  if (!match) return undefined;
+  const parsed = Number(match[1]);
+  return parsed >= 1 && parsed <= 9 ? parsed : undefined;
+}
+
+/**
+ * Closed polygon formed by the nine NE dash segments (SPEC D1 §4): segments
+ * 1, 2, 4, 6, 7, 9 forward, then 8, 5, 3 reversed, back to the start. Missing
+ * or non-line segments throw instead of producing a partial enclosure.
+ */
+export function dashEnclosure(dashes: readonly Feature<LineString | null>[]): Feature<Polygon> {
+  const bySeq = new Map<number, Feature<LineString>>();
+  for (const feature of dashes) {
+    const seq = dashSequence(feature);
+    if (seq === undefined) continue;
+    if (feature.geometry?.type !== 'LineString') {
+      throw new Error(`断续线第 ${seq} 段不是 LineString，无法闭合九段线`);
+    }
+    bySeq.set(seq, feature as Feature<LineString>);
+  }
+  const missing = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((seq) => !bySeq.has(seq));
+  if (missing.length > 0) {
+    throw new Error(`九段线缺少第 ${missing.join('、')} 段，无法闭合`);
+  }
+
+  const order = [
+    { seq: 1, reverse: false },
+    { seq: 2, reverse: false },
+    { seq: 4, reverse: false },
+    { seq: 6, reverse: false },
+    { seq: 7, reverse: false },
+    { seq: 9, reverse: false },
+    { seq: 8, reverse: true },
+    { seq: 5, reverse: true },
+    { seq: 3, reverse: true },
+  ] as const;
+
+  const ring: Position[] = [];
+  for (const { seq, reverse } of order) {
+    const segment = bySeq.get(seq);
+    if (!segment) throw new Error(`九段线缺少第 ${seq} 段，无法闭合`);
+    const coordinates = reverse
+      ? [...segment.geometry.coordinates].reverse()
+      : segment.geometry.coordinates;
+    for (const coordinate of coordinates) {
+      const last = ring.at(-1);
+      if (last && last[0] === coordinate[0] && last[1] === coordinate[1]) continue;
+      ring.push([coordinate[0], coordinate[1]]);
+    }
+  }
+  const first = ring[0];
+  const last = ring.at(-1);
+  if (!first || !last) throw new Error('九段线闭合面为空');
+  if (first[0] !== last[0] || first[1] !== last[1]) ring.push([first[0], first[1]]);
+  if (ring.length < 4) throw new Error('九段线闭合面少于 4 个顶点');
+
+  return {
+    type: 'Feature',
+    properties: {},
+    geometry: { type: 'Polygon', coordinates: [ring] },
+  };
+}
+
 // --- step 9-10: tippecanoe + attribution ----------------------------------------
 
 function findExecutable(name: string): string | undefined {
@@ -2223,8 +2684,13 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     // [3/11] 南海诸岛要素（点、无坐标要素、基线岛面）
     const islandsFeatures = islandFeatures(islands, baselinesResult.data);
     writeGeoJson(join(buildDir, 'scs_islands.geojson'), islandsFeatures);
+    const islandPoints = islandPointFeatures(islands);
+    writeGeoJson(join(buildDir, 'island_point.geojson'), islandPoints);
+    const provinceAdm2Features = readFeatureCollection(
+      join(tmpDir, 'province-adm2.geojson'),
+    ).features;
     const provinceNameByCode = new Map(
-      readFeatureCollection(join(tmpDir, 'province-adm2.geojson')).features.map((feature) => [
+      provinceAdm2Features.map((feature) => [
         String(featureProp(feature, 'code') ?? ''),
         String(featureProp(feature, 'name_zh') ?? ''),
       ]),
@@ -2304,11 +2770,38 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
           ` ${summary.inside ? '锚点在岛面内' : `就近 ${summary.distanceM} m`} ${summary.areaKm2.toFixed(3)} km²`,
       );
     }
+
+    // NE 岛屿陆地并入（D1）：minor_islands 全部岛面 + 基线岛面相交的 CHN/SCR
+    // 部件，减去现有陆地后按基线→九段线→最近省面归属；< 12 海里者只记录。
+    const dashes = dashFeatures(root, dash10);
+    const neIslands = selectNeIslandLand({
+      minorIslands: readFeatureCollection(join(root, NE_MINOR_ISLANDS_FILE)),
+      countries: readFeatureCollection(join(root, NE_COUNTRIES_FILE)),
+      baselineIslands: islandsPolyFeatures,
+      existingLand: [...assigned.features, ...restoredFeatures, ...minorIslandSelection.features],
+      provinces: [
+        ...provinceAdm2Features,
+        ...islandsPolyFeatures,
+        ...restoredFeatures,
+        ...minorIslandSelection.features,
+      ],
+      dashEnclosure: dashEnclosure(dashes),
+      neighbours: readFeatureCollection(join(root, NE_COUNTRIES_FILE)).features.filter(
+        (feature) =>
+          !NEIGHBOR_EXCLUDED_ADM0.includes(
+            featureProp(feature, 'ADM0_A3') as (typeof NEIGHBOR_EXCLUDED_ADM0)[number],
+          ),
+      ),
+    });
+    console.log(
+      `basemap: NE 岛屿并入 ${neIslands.count} 片/${neIslands.areaKm2.toFixed(3)} km²，记录 ${neIslands.recorded.length} 片`,
+    );
     writeGeoJson(join(tmpDir, 'adm2-assigned.geojson'), [
       ...assigned.features,
       ...restoredFeatures,
       ...islandsPolyFeatures,
       ...minorIslandSelection.features,
+      ...neIslands.features,
     ]);
     // 修复拼合后的回绕，并把仍被围合的内陆水域并入相邻单元。
     const holesAfterRestore = await fillInteriorHoles(
@@ -2469,8 +2962,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       .join(' ');
     console.log(`[basemap 6/11] borders ${borders.length} 段（${borderCounts}）`);
 
-    // [7/11] 断续线
-    const dashes = dashFeatures(root, dash10);
+    // [7/11] 断续线（步骤 5 已算好，供九段线闭合面使用）
     writeGeoJson(join(buildDir, 'dash.geojson'), dashes);
     console.log(`[basemap 7/11] dash ${dashes.length} 段`);
 
@@ -2514,6 +3006,8 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         `--attribution=${attributionLines.join(' | ')}`,
         '--description=舆图千年 core basemap (DATA §1.3)',
         '--detect-shared-borders',
+        // tippecanoe 低缩放默认按密度丢点；九段线内海岛点很少，必须全部保留。
+        '--drop-rate=1',
         '--no-tile-size-limit',
         ...layerOptions,
       ],
@@ -2609,6 +3103,20 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
                 holes: holesAfterRestore.holes,
               },
             },
+          },
+          islandPoints: {
+            count: islandPoints.length,
+            ids: islandPoints.map((feature) => String(featureProp(feature, 'id') ?? '')),
+          },
+          neIslands: {
+            method:
+              'NE 岛屿面减去现有陆地后，按基线岛面相交（baseline）→九段线闭合面内（dash）→距中国省面 ≤100 km 且距邻国 ≥12 海里且更近省面（nearest）归属；距邻国 <12 海里者记录不并入',
+            count: neIslands.count,
+            areaKm2: neIslands.areaKm2,
+            byProvince: neIslands.byProvince,
+            byGroup: neIslands.byGroup,
+            byRule: neIslands.byRule,
+            recorded: neIslands.recorded,
           },
           minorIslands: {
             method:

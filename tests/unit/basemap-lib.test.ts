@@ -45,6 +45,9 @@ function polygonEntry(): Record<string, unknown> {
     province: 'CN-TW',
     geometry: 'baseline-polygon',
     baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
+    point: [123.528412, 25.765712],
+    pointKind: 'ne-land',
+    pointSource: 'fixture: Natural Earth derived pointOnFeature',
     verified: true,
   };
 }
@@ -67,6 +70,7 @@ function pointEntry(): Record<string, unknown> {
     name: '测试代表点',
     province: 'CN-GD',
     geometry: 'point',
+    pointKind: 'ne-reef',
     point: [116.824787, 20.695042],
     pointSource: 'fixture: Natural Earth ne_10m_reefs bbox center',
     verified: false,
@@ -158,6 +162,9 @@ describe('basemap lib', () => {
         geometry: 'baseline-polygon',
         verified: true,
         baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
+        point: [123.528412, 25.765712],
+        pointKind: 'ne-land',
+        pointSource: 'fixture: Natural Earth derived pointOnFeature',
       },
       {
         id: 'fixture-none',
@@ -257,6 +264,33 @@ describe('basemap lib', () => {
     expectIslandsError(root, /islands\[0\].*verified: true/);
   });
 
+  it('@m1 loadIslands rejects a baseline-polygon entry without point', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    delete entry.point;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*point/);
+  });
+
+  it('@m1 loadIslands rejects a baseline-polygon entry without pointKind', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    delete entry.pointKind;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*pointKind/);
+  });
+
+  it('@m1 loadIslands rejects a baseline-polygon entry with an invalid pointKind', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.pointKind = 'ne-island';
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*pointKind/);
+  });
+
   it('@m1 loadIslands rejects a none entry marked verified', () => {
     const root = makeRoot();
     const entry = noneEntry();
@@ -311,6 +345,24 @@ describe('basemap lib', () => {
     expectIslandsError(root, /islands\[0\].*pointSource/);
   });
 
+  it('@m1 loadIslands rejects a point entry without pointKind', () => {
+    const root = makeRoot();
+    const entry = pointEntry();
+    delete entry.pointKind;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*pointKind/);
+  });
+
+  it('@m1 loadIslands rejects a none entry carrying point fields', () => {
+    const root = makeRoot();
+    const entry = noneEntry();
+    entry.point = [1, 2];
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /islands\[0\].*point\/pointKind/);
+  });
+
   it('@m1 loadIslands accepts a valid point entry', () => {
     const root = makeRoot();
     writeIslandData(root, { islands: [pointEntry()] });
@@ -321,6 +373,7 @@ describe('basemap lib', () => {
         name: '测试代表点',
         province: 'CN-GD',
         geometry: 'point',
+        pointKind: 'ne-reef',
         point: [116.824787, 20.695042],
         pointSource: 'fixture: Natural Earth ne_10m_reefs bbox center',
         verified: false,
@@ -329,13 +382,19 @@ describe('basemap lib', () => {
     ]);
   });
 
-  it('@m1 real islands.yaml loads with 7 entries including the dongsha point', () => {
+  it('@m1 real islands.yaml loads with 8 entries including dongsha and nansha points', () => {
     const islands = loadIslands();
-    expect(islands).toHaveLength(7);
+    expect(islands).toHaveLength(8);
     const dongsha = islands.find((entry) => entry.id === 'dongsha-qundao');
     expect(dongsha?.geometry).toBe('point');
     expect(dongsha?.province).toBe('CN-GD');
     expect(dongsha?.point).toEqual([116.824787, 20.695042]);
+    expect(dongsha?.pointKind).toBe('ne-reef');
+    const nansha = islands.find((entry) => entry.id === 'nansha-qundao');
+    expect(nansha?.geometry).toBe('point');
+    expect(nansha?.province).toBe('CN-HI');
+    expect(nansha?.point).toEqual([114.363007, 10.373216]);
+    expect(nansha?.pointKind).toBe('ne-land');
   });
 
   it.each(['lat', 'lon', 'coordinates'])(
