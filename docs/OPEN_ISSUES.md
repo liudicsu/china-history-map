@@ -499,7 +499,13 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   1. `piece:northern-song-tan-henanfu-1111` — 河南府（京西北路），CCTS WMTS `ad1111` z11，`gcpFile=.../ad1111-henanfu-gcp.json`（贴墨 GCP≥16，RMS≈3.2 km）；核验：CHGIS 河南府治所在内，孟州/汝州/怀州在外。
   2. `piece:northern-song-tan-jingzhao-1111` — 京兆府（陕西路），`ad1111` z11 wide，`gcpFile=.../ad1111-jingzhao-gcp.json`（GCP≥17，RMS≈3.9 km）；核验：京兆府治所在内，华州/耀州/邠州/商州在外。
 - **方法说明**：WMTS 对这两府**无闭合金棕府界**（与开封不同）；手置种子顶点后贴最近灰/金棕行政墨迹或河岸，示意级。马赛克不进 git。
-- **遗留**：川峡（成都等）仍缺（牵头方优先清单下一批）；纸质第六册或更高 z 人工描边后应重描以提高置信；勿升 medium/high。**禁止**再入库自动 flood/凹包/hull（本批河南府/京兆为手置种子顶点+贴墨，同开封示意法，非自动 hull）。
+- **2026-10-24 川峡入库**（分支 `m1-territory-chuanxia`）：CCTS WMTS `ad1111` **z12** 手置顶点后逐点贴最近灰色府州界/金棕路界墨迹（**非**自动 hull/flood），`tracedFrom: tan-atlas`，`confidence: low`，id 前缀 `piece:northern-song-tan-sc-*-1111`（字典序接在开封之后，fid 24–27 续号无碰撞）；sidecar 见 `upstream/tan-atlas/ad1111-{chengdu,kuizhou,lizhou,zizhou}-gcp.json`（rms_m = 种点→墨迹 snap RMS）：
+  1. `piece:northern-song-tan-sc-chengdu-1111` — 成都府（成都府路），fid 24，50 顶点，RMS≈104 m；成都/华阳/郫/广都/双流/新都/新繁/灵泉/温江在内，蜀/彭/汉/怀安军/简/陵井监/眉/永康军诸县在外。温江在内但距环约 0.45 km。
+  2. `piece:northern-song-tan-sc-kuizhou-1111` — 夔州（夔州路），fid 25，185 顶点，RMS≈657 m（手读种点偏差大，顶点本身均在墨上）；奉节/巫山在内，大宁监/云安军/施州(建始)/归州(巴东)/万州在外。**点位差**：大昌县 CHGIS 点落在图上大宁监一侧（环外约 5.9 km），1111 年隶属待考，按图墨不移点。
+  3. `piece:northern-song-tan-sc-lizhou-1111` — 利州（利州路），fid 26，68 顶点，RMS≈387 m；绵谷/昭化/嘉川在内，三泉/剑州/阆州/龙州诸县在外。**点位差**：葭萌县 CHGIS 点在环外约 0.58 km，图上「葭萌」在界内，不移点。
+  4. `piece:northern-song-tan-sc-zizhou-1111` — 梓州（潼川府路），fid 27，60 顶点，RMS≈431 m；郪/射洪/盐亭/通泉/飞乌/铜山/涪城/中江在内，绵/怀安军/遂/阆/果诸县在外。**点位差**：东关县 CHGIS 点在环外约 1.1 km，图上「東關」在界内，不移点。
+  - missing：1111 年已在北宋 missing 区间外（1101–1110、1112–1125），missing∩piece=0；CHGIS V6 1111 无川峡府面，与 CHGIS piece 无重叠。
+- **遗留**：川峡其余府州（眉/蜀/彭/汉/绵/遂/果/阆/剑/兴元/渝/涪/万/忠/达/开/施/黔等）未描；四块均为 WMTS 栅格非纸质第六册扫描，待纸本复核/复描；纸质第六册或更高 z 人工描边后应重描以提高置信；勿升 medium/high。**禁止**再入库自动 flood/凹包/hull（本批河南府/京兆为手置种子顶点+贴墨，同开封示意法，非自动 hull）。
 
 ### TR-7 CCTS WMTS `ad1111`（北宋）只读探测与开封示意描摹
 
@@ -509,7 +515,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 瓦片模板：`https://gis.sinica.edu.tw/ccts/file-exists.php?img=ad1111-png-{TileMatrix}-{TileCol}-{TileRow}`。
   - 马赛克缓存（不进 git）：`/workspace/data-cache/ccts-samples/ad1111-mosaic/`（kaifeng z10/z11、henan z8、guanzhong z9、sichuan z8）。
   - **2026-10-24 追加**：新增 `jingzhao_z11` / `henanfu_z11` / `chengdu_z11` / `nanjing_liao_z10` / `xingqing_xia_z10` 马赛克及 `gaps_targets_manifest.json`（含各目标 bbox、中心瓦片、seat 坐标），均在 `data-cache`，不进 git。
-  - 已描：开封府示意面入库（见 TR-5）；河南府、京兆府两块示意面亦已入库（见 TR-6）。
+  - 已描：开封府示意面入库（见 TR-5）；河南府、京兆府两块示意面亦已入库（见 TR-6）。川峡成都府/夔州/利州/梓州 z12 示意面亦已入库（见 TR-6）。
   - 中研院声明独家矢量化授权；个人路径 = WMTS 栅格配准描摹 / 自备纸质第六册扫描自用，不声称拥有 CCTS 矢量授权。勿从盗版站下图。
 - 建议：辽/金/西夏专图公开 WMTS 无对应层，仍依赖纸质第六册。
 

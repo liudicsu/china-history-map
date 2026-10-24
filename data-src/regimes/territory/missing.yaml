@@ -200,7 +200,7 @@
 - regimeId: regime:northern-song
   from: 960
   to: 999
-  note: CHGIS 关键年 1000/1040/1080/1100/1111/1126；其余年仍缺面（开封/河南府/京兆府谭图补洞见 1111 tan pieces + TR-5/TR-6）；挖洞排除 piece 年 1000
+  note: CHGIS 关键年 1000/1040/1080/1100/1111/1126；其余年仍缺面（开封/河南府/京兆府 + 川峡成都府/梓州/利州/夔州谭图补洞见 1111 tan pieces + TR-5/TR-6）；挖洞排除 piece 年 1000
 - regimeId: regime:northern-song
   from: 1001
   to: 1039
@@ -216,7 +216,7 @@
 - regimeId: regime:northern-song
   from: 1101
   to: 1110
-  note: 关键年骨架以外仍缺面；1111 有 CHGIS + 开封/河南府/京兆府谭图补洞；挖洞排除 piece 年 1111
+  note: 关键年骨架以外仍缺面；1111 有 CHGIS + 开封/河南府/京兆府 + 川峡成都府/梓州/利州/夔州谭图补洞；挖洞排除 piece 年 1111
 - regimeId: regime:northern-song
   from: 1112
   to: 1125
