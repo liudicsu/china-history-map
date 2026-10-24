@@ -2485,7 +2485,7 @@ function dashFeatures(root: string, dash10: Dash10Feature): Feature<LineString |
       seq: 10,
       source: 'dash10',
     },
-    geometry: null,
+    geometry: dash10.geometry,
   });
   return features;
 }

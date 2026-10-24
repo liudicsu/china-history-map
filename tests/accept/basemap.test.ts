@@ -3,7 +3,9 @@
  * first): the full basemap gate must pass, and TASKS 1.4's explicit
  * assertions are mirrored here so a reader sees them.
  */
-import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import {
   area,
   booleanPointInPolygon,
@@ -13,6 +15,7 @@ import {
 } from '@turf/turf';
 import type { Feature as GeoJsonFeature, Geometry, Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
+import { runBasemapBuild } from '../../scripts/build/basemap';
 import { loadBaselines, missingBasePoints } from '../../scripts/lib/baselines';
 import {
   checkBasemap,
@@ -21,6 +24,7 @@ import {
   type BasemapInput,
 } from '../../scripts/validate/basemap';
 import {
+  DASH10_FILE,
   GAP_EPSILON_M2,
   ISLAND_ASSERT_POINTS,
   PRC_BASELINES_NOTE,
@@ -126,7 +130,7 @@ describe('@m1 built basemap', () => {
     }
   });
 
-  it('@m1 has 9 NE dash segments plus an unreviewed hand-drawn dash:10', async () => {
+  it('@m1 has 9 NE dash segments plus a reviewed dash:10 LineString', async () => {
     const input = await loadBuilt();
     const features = input.layers.dash.features;
     expect(features, 'dash 应有 10 个要素').toHaveLength(10);
@@ -138,10 +142,11 @@ describe('@m1 built basemap', () => {
       expect(type === 'LineString' || type === 'MultiLineString', `dash:ne-${seq}`).toBe(true);
     }
     const tenth = features.find((feature) => prop(feature, 'id') === 'dash:10');
-    expect(tenth?.geometry, 'dash:10 geometry').toBeNull();
+    expect(tenth?.geometry?.type, 'dash:10 geometry').toBe('LineString');
+    expect(tenth?.geometry).toEqual(input.dash10.geometry);
     expect(prop(tenth!, 'method')).toBe('hand-drawn');
-    expect(prop(tenth!, 'reviewed')).toBe(false);
-    expect(input.dash10.properties.reviewed).toBe(false);
+    expect(prop(tenth!, 'reviewed')).toBe(true);
+    expect(input.dash10.properties.reviewed).toBe(true);
   });
 
   it('@m1 has no neighbour country for Taiwan (TWN)', async () => {
@@ -174,29 +179,66 @@ describe('@m1 built basemap', () => {
     expect(fujianSource!.note).toBe(FUJIAN_XZQH_NOTE);
   });
 
-  it('@m1 preview validation only warns about the unreviewed dash10', async () => {
+  it('@m1 release validation of the built basemap has no errors and no warnings', async () => {
     const input = await loadBuilt();
-    const issues = checkBasemap(input, { buildKind: 'preview' });
+    const issues = checkBasemap(input, { buildKind: 'release' });
     expect(
-      issues.filter((issue) => issue.level === 'error'),
+      issues,
       issues.map((issue) => `${issue.file}:${issue.path} ${issue.message}`).join('\n'),
     ).toEqual([]);
-    const warns = issues.filter((issue) => issue.level === 'warn');
+  });
+
+  it('@m1 release validation fails and preview warns when dash10 is unreviewed', async () => {
+    const input = await loadBuilt();
+    const clone = structuredClone(input);
+    clone.dash10.properties.reviewed = false;
+    for (const feature of clone.layers.dash.features) {
+      if (prop(feature, 'id') === 'dash:10') {
+        (feature.properties as Record<string, unknown>).reviewed = false;
+      }
+    }
+    (clone.sidecar as { dash10: { reviewed: boolean } }).dash10.reviewed = false;
+
+    const release = checkBasemap(clone, { buildKind: 'release' });
+    expect(
+      release.some(
+        (issue) => issue.level === 'error' && issue.message.includes('dash10.reviewed=false'),
+      ),
+      release.map((issue) => `${issue.file}:${issue.path} ${issue.message}`).join('\n'),
+    ).toBe(true);
+
+    const preview = checkBasemap(clone, { buildKind: 'preview' });
+    const warns = preview.filter((issue) => issue.level === 'warn');
     expect(warns, warns.map((issue) => issue.message).join('\n')).toHaveLength(1);
     expect(warns[0].message).toContain('preview 构建仅警告');
   });
 
-  it('@m1 fails the release build while dash10 is unreviewed', () => {
-    const result = spawnSync('npx', ['tsx', 'scripts/build/index.ts', '--only=basemap'], {
-      env: { ...process.env, BUILD_KIND: 'release' },
-      timeout: 120000,
-      encoding: 'utf8',
-      maxBuffer: 32 * 1024 * 1024,
-    });
-    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
-    expect(result.status, output).not.toBe(0);
-    expect(output).toContain('dash10.reviewed=false');
-  }, 120000);
+  it('@m1 fails the release build while dash10 is unreviewed', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'basemap-accept-'));
+    try {
+      const file = join(root, DASH10_FILE);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(
+        file,
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: null,
+              properties: { id: 'dash:10', method: 'hand-drawn', reviewed: false },
+            },
+          ],
+        }),
+        'utf8',
+      );
+      await expect(runBasemapBuild({ root, buildKind: 'release' })).rejects.toThrow(
+        'dash10.reviewed=false',
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   it('@m1 reports the restored gaps with dropped pieces under the 1000 m² epsilon', async () => {
     const input = await loadBuilt();

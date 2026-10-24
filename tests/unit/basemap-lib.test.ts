@@ -130,17 +130,28 @@ const polygonIsland: IslandEntry = {
   baselines: { declaration: 'fixture-declaration', group: 'fixture-group' },
 };
 
-function dash10Fixture(properties: Record<string, unknown>): unknown {
+function dash10Fixture(properties: Record<string, unknown>, geometry: unknown = null): unknown {
   return {
     type: 'FeatureCollection',
-    features: [{ type: 'Feature', geometry: null, properties }],
+    features: [{ type: 'Feature', geometry, properties }],
   };
 }
 
-function dash10Feature(reviewed: boolean): Dash10Feature {
+function dash10Feature(reviewed: boolean, geometry?: Dash10Feature['geometry']): Dash10Feature {
   return {
     type: 'Feature',
-    geometry: null,
+    geometry:
+      geometry !== undefined
+        ? geometry
+        : reviewed
+          ? {
+              type: 'LineString',
+              coordinates: [
+                [122.8, 24.6],
+                [122.64, 23.54],
+              ],
+            }
+          : null,
     properties: { id: 'dash:10', method: 'hand-drawn', reviewed },
   };
 }
@@ -440,7 +451,141 @@ describe('basemap lib', () => {
 
     expect(dash10.properties.id).toBe('dash:10');
     expect(dash10.properties.method).toBe('hand-drawn');
-    expect(typeof dash10.properties.reviewed).toBe('boolean');
+    expect(dash10.geometry?.type).toBe('LineString');
+    expect(dash10.properties.reviewed).toBe(true);
+  });
+
+  it('@m1 loadDash10 rejects reviewed=true with a null geometry', () => {
+    const root = makeRoot();
+    writeDash10(root, dash10Fixture({ id: 'dash:10', method: 'hand-drawn', reviewed: true }, null));
+
+    expect(() => loadDash10(root)).toThrow(/reviewed=true 时 geometry 不能为 null/);
+  });
+
+  it('@m1 loadDash10 rejects reviewed=true without tracedFrom', () => {
+    const root = makeRoot();
+    writeDash10(
+      root,
+      dash10Fixture(
+        {
+          id: 'dash:10',
+          method: 'hand-drawn',
+          reviewed: true,
+          review: 'docs/review/basemap.md',
+        },
+        {
+          type: 'LineString',
+          coordinates: [
+            [122.8, 24.6],
+            [122.64, 23.54],
+          ],
+        },
+      ),
+    );
+
+    expect(() => loadDash10(root)).toThrow(/tracedFrom/);
+  });
+
+  it('@m1 loadDash10 rejects a review pointing at a missing file', () => {
+    const root = makeRoot();
+    writeDash10(
+      root,
+      dash10Fixture(
+        {
+          id: 'dash:10',
+          method: 'hand-drawn',
+          reviewed: true,
+          tracedFrom: 'fixture traced source',
+          review: 'docs/review/missing.md',
+        },
+        {
+          type: 'LineString',
+          coordinates: [
+            [122.8, 24.6],
+            [122.64, 23.54],
+          ],
+        },
+      ),
+    );
+
+    expect(() => loadDash10(root)).toThrow(/review 指向的文件不存在：docs\/review\/missing\.md/);
+  });
+
+  it('@m1 loadDash10 rejects a coordinate outside DASH10_BOUNDS', () => {
+    const root = makeRoot();
+    writeDash10(
+      root,
+      dash10Fixture(
+        { id: 'dash:10', method: 'hand-drawn', reviewed: false },
+        {
+          type: 'LineString',
+          coordinates: [
+            [121.5, 25.0],
+            [122.64, 23.54],
+          ],
+        },
+      ),
+    );
+
+    expect(() => loadDash10(root)).toThrow(/geometry 坐标须为 DASH10_BOUNDS 内/);
+  });
+
+  it('@m1 loadDash10 rejects a LineString with only one position', () => {
+    const root = makeRoot();
+    writeDash10(
+      root,
+      dash10Fixture(
+        { id: 'dash:10', method: 'hand-drawn', reviewed: false },
+        { type: 'LineString', coordinates: [[122.8, 24.6]] },
+      ),
+    );
+
+    expect(() => loadDash10(root)).toThrow(/至少含 2 个坐标的 LineString/);
+  });
+
+  it('@m1 loadDash10 accepts the legacy reviewed=false + null geometry shape', () => {
+    const root = makeRoot();
+    writeDash10(root, dash10Fixture({ id: 'dash:10', method: 'hand-drawn', reviewed: false }));
+
+    const dash10 = loadDash10(root);
+    expect(dash10.geometry).toBeNull();
+    expect(dash10.properties.reviewed).toBe(false);
+  });
+
+  it('@m1 loadDash10 accepts a reviewed=true fixture whose review file exists', () => {
+    const root = makeRoot();
+    const reviewFile = join(root, 'docs', 'review', 'basemap.md');
+    mkdirSync(dirname(reviewFile), { recursive: true });
+    writeFileSync(reviewFile, '# fixture review\n', 'utf8');
+    writeDash10(
+      root,
+      dash10Fixture(
+        {
+          id: 'dash:10',
+          method: 'hand-drawn',
+          reviewed: true,
+          tracedFrom: 'fixture traced source',
+          review: 'docs/review/basemap.md',
+        },
+        {
+          type: 'LineString',
+          coordinates: [
+            [122.8, 24.6],
+            [122.64, 23.54],
+          ],
+        },
+      ),
+    );
+
+    const dash10 = loadDash10(root);
+    expect(dash10.geometry).toEqual({
+      type: 'LineString',
+      coordinates: [
+        [122.8, 24.6],
+        [122.64, 23.54],
+      ],
+    });
+    expect(dash10.properties.reviewed).toBe(true);
   });
 
   it('@m1 assertDash10Releasable throws for an unreviewed release build', () => {
@@ -469,6 +614,18 @@ describe('basemap lib', () => {
     expect(dash10Gate(dash10Feature(false), 'dev')).toBeNull();
     expect(dash10Gate(dash10Feature(false), 'release')).toEqual(release);
     expect(dash10Gate(dash10Feature(false), 'preview')).toEqual(preview);
+  });
+
+  it('@m1 dash10Gate treats reviewed=true with null geometry like unreviewed', () => {
+    expect(dash10Gate(dash10Feature(true, null), 'release')).toEqual({
+      level: 'error',
+      message: 'dash10.geometry=null：release 构建失败（第 10 段断续线无几何，DATA §1.3）',
+    });
+    expect(dash10Gate(dash10Feature(true, null), 'preview')).toEqual({
+      level: 'warn',
+      message: 'dash10.geometry=null：preview 构建仅警告（第 10 段断续线无几何，DATA §1.3）',
+    });
+    expect(dash10Gate(dash10Feature(true, null), 'dev')).toBeNull();
   });
 
   it('@m1 assertDash10Releasable warns (exit 0) on an unreviewed preview build', () => {

@@ -109,9 +109,16 @@
 
 曾母暗沙：同 BM-1。
 
-### BM-3 第 10 段断续线未绘制、未签核
+### BM-3 第 10 段断续线未绘制、未签核（已关闭）
 
-第 10 段断续线（台湾以东）：`data-src/basemap/dash10.geojson` 只有一个 `geometry: null` 的要素，`method: hand-drawn`、`reviewed: false`；几何须在 M-C C.1 对照标准地图样图（bzdt.ch.mnr.gov.cn）绘制并签核。reviewed: false 时 BUILD_KIND=release（v* 标签）的 npm run data:build 与 data:validate 失败（有意为之）；BUILD_KIND=preview（preview-* 标签）只报 WARN、退出码 0；未设 BUILD_KIND 的普通/开发构建不检查此项。
+- 关闭（2026-10-24）：`data-src/basemap/dash10.geojson` 已写入 LineString `[122.808, 24.596] → [122.639, 23.538]`、`reviewed: true`、`confidence: medium`。几何对照自然资源部标准地图 GS(2023)2767号（1:740万）配准读取，GS(2020)4628号（1:1100万）交叉核对，两图端点相差 ≤ 3 km，不确定度约 ±10 km；来源、sha256、残差与复现脚本见 `docs/review/basemap.md` §dash10。
+- 门禁未放松：`reviewed: false`、或 `reviewed: true` 而无几何/无 `tracedFrom`/`review` 文件不存在/端点出界时，`BUILD_KIND=release` 的 data:build 与 data:validate 照旧失败（负向测试见 tests/unit/basemap-lib.test.ts、basemap-build.test.ts、tests/accept/basemap.test.ts）。
+
+### BM-3a NE 台湾以南一段断续线与标准地图不重合
+
+- 阻塞：无（NE 9 段 `reviewed: null`，不参与 release 门禁）。
+- 现状：对照 GS(2023)2767号，标准地图台湾以南一段为 121.969°E 21.742°N → 121.277°E 20.913°N；NE 5.1.1 对应段（构建后 `dash:ne-1`）两端距其 9.5 km、21.0 km（`docs/review/basemap.md` 附带发现）。其余 8 段在南海诸岛附图里，未核。
+- 建议：决定是否把 9 段也改为按标准地图配准读数（同一脚本可做），或保留 NE 并在图例/说明标注概略位置。
 
 ### BM-4 国界线型未逐段核对
 
@@ -598,5 +605,6 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 ### 本地 release 门禁与 `npm run local`（2026-10-24）
 
 - 阻塞：`npm run local` 使用 `BUILD_KIND=release`，当前会被已知项挡住：BM-3（`dash10.reviewed=false`）使 `data:build` 失败；疆域层尚无 piece / `territory/missing.yaml` 标记使 `data:validate` 的 territory 门禁失败（由疆域轨跟进，非本 PR 范围）。
+- 更新（2026-10-24，BM-3 关闭）：dash10 已按标准地图对照签核（见 BM-3）。在 m1-bm3-dash10 分支实测 `npm run local`：fetch → release data:build → release data:validate（basemap、territory 均 0 error）→ vite build → `vite preview` 在 4173 端口起服务，全链路通过；疆域门禁此前已由疆域轨解除。
 - 现状：许可拒收已按 ADR 0006 移除；`npm run local` 命令与精简 CI 已落地。在 BM-3 签核与疆域骨架合入前，可用 `BUILD_KIND=preview` 的 `data:build` + `npm run build` + `vite preview` 做本地预览。
 - 建议：BM-3 / 疆域轨关闭后，再确认 `npm run local` 端到端绿灯。

@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -23,10 +22,29 @@ import {
   type BoxGeometry,
   type NeIslandLandInput,
 } from '../../scripts/build/basemap';
-import { DASH10_FILE, GAP_EPSILON_M2 } from '../../scripts/lib/basemap';
+import { DASH10_FILE, GAP_EPSILON_M2, loadDash10 } from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
 
 const DASH10_MESSAGE = 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）';
+
+function writeUnreviewedDash10(root: string): void {
+  const file = join(root, DASH10_FILE);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(
+    file,
+    JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: null,
+          properties: { id: 'dash:10', method: 'hand-drawn', reviewed: false },
+        },
+      ],
+    }),
+    'utf8',
+  );
+}
 
 describe('basemap province assignment', () => {
   it('assigns CHN units from iso_3166_2', () => {
@@ -458,32 +476,49 @@ describe('basemap nine-dash enclosure (@m1)', () => {
 
 describe('basemap build gate (@m1)', () => {
   it('rejects release builds when dash10 is not signed off (<2 s)', async () => {
-    const started = performance.now();
-    await expect(runBasemapBuild({ root: ROOT_DIR, buildKind: 'release' })).rejects.toThrow(
-      DASH10_MESSAGE,
-    );
-    expect(performance.now() - started).toBeLessThan(2000);
+    const tempRoot = mkdtempSync(join(tmpdir(), 'basemap-build-release-'));
+    try {
+      writeUnreviewedDash10(tempRoot);
+      const started = performance.now();
+      await expect(runBasemapBuild({ root: tempRoot, buildKind: 'release' })).rejects.toThrow(
+        DASH10_MESSAGE,
+      );
+      expect(performance.now() - started).toBeLessThan(2000);
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
   });
 
-  it('CLI --only=basemap fails fast in release mode with the dash10 message', () => {
-    const result = spawnSync('npx', ['tsx', 'scripts/build/index.ts', '--only=basemap'], {
-      cwd: ROOT_DIR,
-      env: { ...process.env, BUILD_KIND: 'release' },
-      timeout: 60_000,
-      encoding: 'utf8',
-    });
-    expect(result.status).not.toBe(0);
-    expect(`${result.stderr ?? ''}${result.stdout ?? ''}`).toContain(DASH10_MESSAGE);
+  it('release build passes the dash10 gate with the reviewed repo dash10 (then fails on missing inputs)', async () => {
+    // 只装仓库里的 dash10.geojson 与其 review 记录：release 构建须先过 dash10 门，
+    // 再因缺其他输入而失败；失败信息里不能出现 dash10。
+    const tempRoot = mkdtempSync(join(tmpdir(), 'basemap-build-reviewed-'));
+    try {
+      const review = loadDash10(ROOT_DIR).properties.review!.split('#')[0];
+      for (const relative of [DASH10_FILE, review]) {
+        mkdirSync(dirname(join(tempRoot, relative)), { recursive: true });
+        copyFileSync(join(ROOT_DIR, relative), join(tempRoot, relative));
+      }
+      let message = '';
+      try {
+        await runBasemapBuild({ root: tempRoot, buildKind: 'release' });
+      } catch (error) {
+        message = error instanceof Error ? error.message : String(error);
+      }
+      expect(message, 'runBasemapBuild 应因缺少输入而失败').not.toBe('');
+      expect(message, message).not.toContain('dash10');
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
   });
 
   describe('BUILD_KIND preview/dev gate', () => {
     let tempRoot: string;
 
     beforeEach(() => {
-      // 只装 dash10：预览/开发构建先过 dash10 门，再因缺输入而失败。
+      // 只装 unreviewed dash10：预览/开发构建先过 dash10 门，再因缺输入而失败。
       tempRoot = mkdtempSync(join(tmpdir(), 'basemap-build-kind-'));
-      mkdirSync(dirname(join(tempRoot, DASH10_FILE)), { recursive: true });
-      copyFileSync(join(ROOT_DIR, DASH10_FILE), join(tempRoot, DASH10_FILE));
+      writeUnreviewedDash10(tempRoot);
     });
 
     afterEach(() => {

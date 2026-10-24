@@ -676,15 +676,55 @@ describe('basemap gate fixtures', () => {
     expect(checkBasemap(makeValidInput())).toEqual([]);
   });
 
-  it('@m1 a reviewed dash10 passes even a release build', () => {
+  function reviewedInput(geometry: LineString | null): BasemapInput {
     const input = structuredClone(makeValidInput());
     input.dash10.properties.reviewed = true;
+    input.dash10.geometry = geometry;
     const tenth = input.layers.dash.features.find(
       (feature) => feature.properties?.id === 'dash:10',
     );
     (tenth!.properties as { reviewed?: unknown }).reviewed = true;
+    tenth!.geometry = geometry === null ? null : structuredClone(geometry);
     (input.sidecar as { dash10: { reviewed: boolean } }).dash10.reviewed = true;
-    expect(checkBasemap(input, { buildKind: 'release' })).toEqual([]);
+    return input;
+  }
+
+  const DASH10_LINE: LineString = {
+    type: 'LineString',
+    coordinates: [
+      [122.808, 24.596],
+      [122.639, 23.538],
+    ],
+  };
+
+  it('@m1 a reviewed dash10 with geometry passes even a release build', () => {
+    expect(checkBasemap(reviewedInput(DASH10_LINE), { buildKind: 'release' })).toEqual([]);
+  });
+
+  it('@m1 a reviewed dash10 without geometry still fails a release build', () => {
+    const errors = checkBasemap(reviewedInput(null), { buildKind: 'release' }).filter(
+      (issue) => issue.level === 'error',
+    );
+    expect(errors.map((issue) => issue.message)).toEqual([
+      'dash10.geometry=null：release 构建失败（第 10 段断续线无几何，DATA §1.3）',
+    ]);
+  });
+
+  it('@m1 rejects a built dash:10 whose geometry differs from dash10.geojson', () => {
+    const input = reviewedInput(DASH10_LINE);
+    const tenth = input.layers.dash.features.find(
+      (feature) => feature.properties?.id === 'dash:10',
+    );
+    (tenth!.geometry as LineString).coordinates[0] = [122.5, 24.596];
+    const issues = checkBasemap(input, { buildKind: 'release' });
+    expect(
+      issues.some(
+        (issue) =>
+          issue.level === 'error' &&
+          issue.message === 'dash:10 geometry 须与 input.dash10.geometry 一致',
+      ),
+      issues.map((issue) => issue.message).join('\n'),
+    ).toBe(true);
   });
 
   it('@m1 rejects a country that lost a land point (达旺)', () => {
