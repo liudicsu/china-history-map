@@ -95,8 +95,8 @@
   note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai
 - regimeId: regime:northern-han
   from: 961
-  to: 978
-  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai
+  to: 979
+  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai；979 为闭区间存续末年
 - regimeId: regime:min
   from: 909
   to: 945
@@ -123,8 +123,8 @@
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
 - regimeId: regime:chengde
   from: 883
-  to: 920
-  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai
+  to: 921
+  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai；921 为闭区间存续末年
 - regimeId: regime:yiwu
   from: 900
   to: 920
