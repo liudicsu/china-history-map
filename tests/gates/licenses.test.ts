@@ -117,7 +117,7 @@ describe('licenses gate', () => {
   it('@m0 checkChgisEvidence ignores CHGIS source ids in SOURCES.json', () => {
     const issues = checkChgisEvidence(
       'core',
-      readJson('bad/SOURCES.chgis.json'),
+      readJson('good/SOURCES.chgis-v6-core.json'),
       'core/SOURCES.json',
     );
     expect(issues).toEqual([]);

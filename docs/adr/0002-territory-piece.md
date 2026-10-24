@@ -21,12 +21,15 @@ ADR 0001 已把 `TerritoryPiece` 定为按 `source` 判别的联合类型，并�
 2. `TerritoryPiece` 为两个完整接口的联合（二者都继承 `TerritoryPieceBase`）：
    - `HandDrawnTerritoryPiece`：`source: 'hand-drawn'`、`method: 'hand-drawn'`、
      `geomRef.pkg: 'core'`。`sources[0].tracedFrom` 必填，且只能是
-     `naturalearth | hydrosheds | pd-historic-map | dem-hillshade`。
+     `naturalearth | hydrosheds | pd-historic-map | dem-hillshade`；
+     个人本地疆域骨架另允许 `chgis-v6`，以及后续的 `tan-atlas`（见下）。
    - `UnitsDissolveTerritoryPiece`：`source: 'units-dissolve'`、
      `method: 'algorithmic'`、`geomRef.pkg: 'admin'`。
 3. `SourceRef` 增加可选 `tracedFrom`，类型为 `TracedFrom | 'osm'`。保留 `'osm'` 是为了
-   让 licenses 门禁能识别并拒绝非 osm 包中的 OSM 描摹；手绘 piece 的四值限制由
-   `scripts/validate/schema.ts` 在 ajv 之后做自定义检查。
+   让 licenses 门禁能识别并拒绝非 osm 包中的 OSM 描摹；手绘 piece 的允许值限制由
+   `scripts/validate/schema.ts` 在 ajv 之后做自定义检查。**2026-10-24 补充**：`TracedFrom`
+   在原有四个底图之外加入 `chgis-v6` 与 `tan-atlas`，用于个人本地构建的疆域骨架；
+   CHGIS/Tan 许可拒绝门禁不再作用于这类 piece，但仍要求 `sources` 记录 id 与 license。
 4. 当 `vf === vt` 时 `subYear` 必须为 `true`；`Regime` 的 `start === end` 同样处理。
    该跨字段规则同样在 `scripts/validate/schema.ts` 中于 ajv 之后检查。
 5. core 中的 `HistDate.jdn`、`Regime.startJdn/endJdn`、`TerritoryPiece.startJdn/endJdn`

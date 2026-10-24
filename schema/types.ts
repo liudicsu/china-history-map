@@ -341,7 +341,7 @@ export interface TerritoryPieceBase {
 
 /**
  * A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be
- * one of the four allowed basemaps (enforced by validate/schema.ts).
+ * one of the allowed basemaps (enforced by validate/schema.ts).
  */
 export interface HandDrawnTerritoryPiece extends TerritoryPieceBase {
   source: 'hand-drawn';
