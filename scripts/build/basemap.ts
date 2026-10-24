@@ -3154,6 +3154,13 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       },
       { id: 'naturalearth', license: 'PD', version: NE_VERSION },
       {
+        id: 'bzdt-gs2023-2767',
+        license: 'LicenseRef-bzdt-standard-map',
+        kind: 'primary',
+        locator: 'data-src/basemap/dash9.geojson; data-src/basemap/dash10.geojson',
+        crossCheck: 'GS(2020)4628号',
+      },
+      {
         id: 'prc-baselines',
         license: 'PD',
         kind: 'primary',

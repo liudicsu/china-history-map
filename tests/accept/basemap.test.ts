@@ -163,7 +163,12 @@ describe('@m1 built basemap', () => {
       expect(prop(feature!, 'seq')).toBe(seq);
       expect(prop(feature!, 'method')).toBe('hand-drawn');
       expect(prop(feature!, 'reviewed')).toBe(true);
+      expect(prop(feature!, 'confidence')).toBe(expected!.properties.confidence);
     }
+    const first = features.find((candidate) => prop(candidate, 'id') === 'dash:1');
+    const second = features.find((candidate) => prop(candidate, 'id') === 'dash:2');
+    expect(prop(first!, 'confidence')).toBe('low');
+    expect(prop(second!, 'confidence')).toBe('medium');
     const tenth = features.find((feature) => prop(feature, 'id') === 'dash:10');
     expect(tenth?.geometry?.type, 'dash:10 geometry').toBe('LineString');
     expect(tenth?.geometry).toEqual(input.dash10.geometry);

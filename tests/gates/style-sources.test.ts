@@ -260,7 +260,7 @@ describe('@m1 basemap style metadata', () => {
       'border-line': ['geoboundaries-chn-adm2', 'naturalearth'],
       'border-undetermined-line': ['geoboundaries-chn-adm2', 'naturalearth'],
       'coast-line': ['naturalearth'],
-      'dash-line': ['naturalearth'],
+      'dash-line': ['bzdt-gs2023-2767'],
       'island-point': ['naturalearth'],
     };
     for (const [id, ids] of Object.entries(expected)) {
@@ -268,6 +268,17 @@ describe('@m1 basemap style metadata', () => {
       expect(layer, id).toBeDefined();
       expect(layerDatasets(layer!), id).toEqual(ids);
     }
+  });
+
+  it('@m1 attributes dash-line to the GS(2023)2767 standard map, not Natural Earth', () => {
+    const layer = style.layers.find((candidate) => candidate.id === 'dash-line');
+    expect(layer).toBeDefined();
+    const ids = layerDatasets(layer!);
+    expect(ids).toEqual(['bzdt-gs2023-2767']);
+    expect(ids).not.toContain('naturalearth');
+    const note = (datasets['bzdt-gs2023-2767'] as { note: string }).note;
+    expect(note).toContain('GS(2023)2767号');
+    expect(note).toContain('GS(2020)4628号');
   });
 
   it('@m1 reports both basemap datasets as visible at zoom 3.5', () => {

@@ -34,6 +34,10 @@ export const ISLANDS_FILE = join('data-src', 'basemap', 'islands.yaml');
 /** Committed first-to-ninth dash-line file, relative to ROOT_DIR. */
 export const DASH9_FILE = join('data-src', 'basemap', 'dash9.geojson');
 
+export const DASH9_CONFIDENCE_VALUES = ['high', 'medium', 'low'] as const;
+export type Dash9Confidence = (typeof DASH9_CONFIDENCE_VALUES)[number];
+export const DASH9_SOURCE_MAP = 'GS(2023)2767号';
+
 /**
  * Sanity box for the first nine dash-lines（南海）. It only rejects gross
  * misplacements, not a precision claim.
@@ -351,7 +355,7 @@ export interface Dash9Feature {
     reviewed: boolean;
     tracedFrom?: string;
     review?: string;
-    confidence?: string;
+    confidence: Dash9Confidence;
     note?: string;
   };
 }
@@ -582,6 +586,9 @@ export function loadDash9(root: string = ROOT_DIR): Dash9Feature[] {
     if (typeof properties.reviewed !== 'boolean') {
       throw new Error(`${at}: properties.reviewed 必须为布尔值`);
     }
+    if (!(DASH9_CONFIDENCE_VALUES as readonly unknown[]).includes(properties.confidence)) {
+      throw new Error(`${at}: properties.confidence 必须为 high/medium/low 之一（逐段填写）`);
+    }
 
     const geometry = feature.geometry;
     if (
@@ -613,6 +620,11 @@ export function loadDash9(root: string = ROOT_DIR): Dash9Feature[] {
     if (properties.reviewed === true) {
       if (!nonEmptyString(properties.tracedFrom)) {
         throw new Error(`${at}: reviewed=true 时 properties.tracedFrom 须为非空字符串`);
+      }
+      if (!String(properties.tracedFrom).includes(DASH9_SOURCE_MAP)) {
+        throw new Error(
+          `${at}: reviewed=true 时 properties.tracedFrom 须注明来源 ${DASH9_SOURCE_MAP}`,
+        );
       }
       if (!nonEmptyString(properties.review)) {
         throw new Error(`${at}: reviewed=true 时 properties.review 须为非空文件路径`);

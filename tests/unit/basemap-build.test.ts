@@ -78,8 +78,9 @@ function writeDash9(root: string, reviewed: boolean): void {
         seq,
         method: 'hand-drawn',
         reviewed,
+        confidence: 'medium',
         ...(reviewed
-          ? { tracedFrom: 'fixture traced source', review: 'docs/review/basemap.md' }
+          ? { tracedFrom: 'fixture GS(2023)2767号', review: 'docs/review/basemap.md' }
           : {}),
       },
     };

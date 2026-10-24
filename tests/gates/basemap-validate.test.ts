@@ -280,8 +280,9 @@ function dash9Fixture(): Dash9Feature[] {
         seq,
         method: 'hand-drawn',
         reviewed: true,
-        tracedFrom: 'fixture traced source',
+        tracedFrom: 'fixture GS(2023)2767号 traced source',
         review: 'docs/review/basemap.md',
+        confidence: 'medium',
       },
     };
   });
@@ -562,6 +563,7 @@ function sidecarFixture(): Record<string, unknown> {
     file: 'core/basemap.pmtiles',
     sources: [
       ...BASEMAP_SOURCE_IDS.map((id) => ({ id })),
+      { id: 'bzdt-gs2023-2767' },
       { id: 'prc-baselines', note: PRC_BASELINES_NOTE },
       { id: 'fujian-mzt-xzqh-2025', note: FUJIAN_XZQH_NOTE },
     ],
@@ -1137,6 +1139,27 @@ describe('basemap gate fixtures', () => {
     });
   });
 
+  it('@m1 rejects dash:1 whose confidence differs from input.dash9', () => {
+    expectMutationError(
+      'dash:1 confidence 须与 input.dash9 第 1 段一致（"medium"），实际 "high"',
+      (input) => {
+        const feature = input.layers.dash.features.find(
+          (candidate) => candidate.properties?.id === 'dash:1',
+        );
+        (feature!.properties as { confidence?: unknown }).confidence = 'high';
+      },
+    );
+  });
+
+  it('@m1 rejects dash:2 whose confidence is missing', () => {
+    expectMutationError('dash:2 confidence 须与 input.dash9 第 2 段一致', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:2',
+      );
+      delete (feature!.properties as { confidence?: unknown }).confidence;
+    });
+  });
+
   it('@m1 rejects a dash9 segment whose geometry differs from input.dash9', () => {
     expectMutationError('geometry 须与 input.dash9 第 1 段一致', (input) => {
       const feature = input.layers.dash.features.find(
@@ -1210,6 +1233,13 @@ describe('basemap gate fixtures', () => {
     expectMutationError('sidecar sources 缺少', (input) => {
       const sidecar = input.sidecar as { sources: { id: string }[] };
       sidecar.sources = sidecar.sources.filter((source) => source.id !== 'prc-baselines');
+    });
+  });
+
+  it('@m1 rejects a sidecar missing bzdt-gs2023-2767', () => {
+    expectMutationError('sidecar sources 缺少 bzdt-gs2023-2767', (input) => {
+      const sidecar = input.sidecar as { sources: { id: string }[] };
+      sidecar.sources = sidecar.sources.filter((source) => source.id !== 'bzdt-gs2023-2767');
     });
   });
 

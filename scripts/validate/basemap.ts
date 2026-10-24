@@ -95,6 +95,7 @@ const SAR_CODES = ['CN-HK', 'CN-MO'] as const;
 const CORE_SOURCE_IDS = [
   'geoboundaries-chn-adm2',
   'naturalearth',
+  'bzdt-gs2023-2767',
   'prc-baselines',
   'fujian-mzt-xzqh-2025',
 ] as const;
@@ -1884,6 +1885,15 @@ function checkDashLayer(
           `${id} reviewed 须与 input.dash9 第 ${seq} 段一致（${JSON.stringify(
             expected.properties.reviewed,
           )}），实际 ${JSON.stringify(props.reviewed)}`,
+        );
+      }
+      if (props.confidence !== expected.properties.confidence) {
+        fail(
+          file,
+          `$.${id}.confidence`,
+          `${id} confidence 须与 input.dash9 第 ${seq} 段一致（${JSON.stringify(
+            expected.properties.confidence,
+          )}），实际 ${JSON.stringify(props.confidence)}`,
         );
       }
     }

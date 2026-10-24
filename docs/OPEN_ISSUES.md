@@ -632,3 +632,13 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 门禁（只加不减）：validate 要求每个要素 `lineTypeVerified: true`、来源审图号与配置一致、`kind` 只取 `land-border`/`undetermined-border`，未定段首尾顶点须在配置端点 `maxSnapKm` 内，每个配置段恰好对应 1 个要素；配置端点离边界过远、两端吸附到不同连续段或同一顶点时 data:build 失败。
 - 与原文差异：上文 BM-4 原文把“中印、中不等段”列为待核线型；两图上这些段都是国界实线，不是未定国界。上文 BM-7 注中“`lineTypeVerified: false`”一句随本条作废（该段现为 `lineTypeVerified: true` 的国界实线）。
 - 不含：BM-7 所列藏南东段、加勒万河谷、楚玛尔一带国界**走向**（几何）仍沿用 geoBoundaries ADM2，与标准地图的走向差异不在本条范围，BM-7 照旧开放。
+
+### BM-3a 追加：牵头方决定落实（2026-10-24）
+
+- 决定（牵头方代表所有者）：第 1–9 段几何以 GS(2023)2767号 南海诸岛附图为唯一来源（GS(2020)4628号 只作交叉核对），不混用 GS(2023)2767 主图读数。上文 BM-3a 关闭条目“待 lead 决定”第 1、3 项按下列结论关闭；第 2 项已定取附图几何，但复核仍开放（见下）。原文保留。
+  1. 段长：保持附图原样（第 1–9 段 78.7–83.5 km），不按主图加长；主图上第 1、2 段与第 10 段约 118 km，网页地图上第 10 段与前 9 段段长不一，差异记入 `docs/review/basemap.md` §bm3a“牵头方决定”。
+  2. 第 1、2 段：保留附图几何。附图与主图读数中点相差约 39 km（第 1 段）、约 8.5 km（第 2 段）；`dash9.geojson` 改为逐段 `confidence`：第 1 段 `low`、第 2 段 `medium`（其余 `medium`）。**仍开放**：待取得更大比例尺、南海诸岛完整成图的标准地图（竖版《中国地图》或《南海诸岛》专题图）后复核第 1、2 段。
+  3. 第 8、9 段：两种投影读数离散约 13 km（13.4、13.7 km），接受，记为附图精度上限。
+- 数据集归属：样式 `dash-line` 的 `chm:datasets` 由 `naturalearth` 改为 `bzdt-gs2023-2767`（`scripts/validate/datasets.json` 新条目，GS(2023)2767号，交叉核对 GS(2020)4628号）；sidecar `sources` 同步列出。上文“未改”一句所述 `dash-line` 仍列 `naturalearth` 的情况随本条结束。
+- 门禁（只加不减）：每段 `confidence` 必填且只取 `high`/`medium`/`low`；`reviewed: true` 时 `tracedFrom` 须含 `GS(2023)2767号`；`dash` 图层逐段 `confidence` 须与 `dash9.geojson` 一致；sidecar `sources` 须含 `bzdt-gs2023-2767`；`dash-line` 只列 `bzdt-gs2023-2767`。
+- 措辞更正：BM-4 记录（`docs/review/basemap.md` §bm4 表格）曾写帕米尔“9 段虚线”，按 `docs/review/border_dashes.py` 复跑输出（帕米尔处 8 个短分量）更正为 8 段虚线；结论（仅帕米尔一段为未定国界）不变。

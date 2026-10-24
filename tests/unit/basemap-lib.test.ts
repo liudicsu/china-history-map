@@ -81,8 +81,9 @@ function dash9Fixture(reviewed = true): {
           seq,
           method: 'hand-drawn',
           reviewed,
+          confidence: 'medium',
           ...(reviewed
-            ? { tracedFrom: 'fixture traced source', review: 'docs/review/basemap.md' }
+            ? { tracedFrom: 'fixture GS(2023)2767号', review: 'docs/review/basemap.md' }
             : {}),
         },
       };
@@ -105,6 +106,7 @@ function dash9Feature(seq: number, reviewed: boolean): Dash9Feature {
       seq,
       method: 'hand-drawn',
       reviewed,
+      confidence: 'medium',
     },
   };
 }
@@ -676,6 +678,21 @@ describe('basemap lib', () => {
       'dash:9',
     ]);
     expect(dash9.every((feature) => feature.properties.reviewed)).toBe(true);
+    expect(dash9.map((feature) => feature.properties.confidence)).toEqual([
+      'low',
+      'medium',
+      'medium',
+      'medium',
+      'medium',
+      'medium',
+      'medium',
+      'medium',
+      'medium',
+    ]);
+    expect(
+      dash9.every((feature) => feature.properties.tracedFrom?.includes('GS(2023)2767号')),
+      '每段 tracedFrom 应注明 GS(2023)2767号',
+    ).toBe(true);
   });
 
   it('@m1 loadDash9 rejects a FeatureCollection without exactly 9 features', () => {
@@ -834,6 +851,43 @@ describe('basemap lib', () => {
     writeDash9(root, data);
 
     expect(() => loadDash9(root)).toThrow(/tracedFrom/);
+  });
+
+  it('@m1 loadDash9 rejects a segment without confidence', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    delete data.features[0].properties.confidence;
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.confidence 必须为 high\/medium\/low 之一/);
+  });
+
+  it('@m1 loadDash9 rejects a segment whose confidence is "mid"', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].properties.confidence = 'mid';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.confidence 必须为 high\/medium\/low 之一/);
+  });
+
+  it('@m1 loadDash9 rejects a segment whose confidence is a number', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].properties.confidence = 1;
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.confidence 必须为 high\/medium\/low 之一/);
+  });
+
+  it('@m1 loadDash9 rejects a reviewed segment whose tracedFrom lacks the standard map', () => {
+    const root = makeRoot();
+    writeReviewFile(root);
+    const data = dash9Fixture(true);
+    data.features[0].properties.tracedFrom = 'fixture naturalearth';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/须注明来源 GS\(2023\)2767号/);
   });
 
   it('@m1 loadDash9 rejects a review pointing at a missing file', () => {
