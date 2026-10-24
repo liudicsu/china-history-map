@@ -1,6 +1,10 @@
 # 政权存续年内缺疆域数据的年份：渲染“缺数据”斜纹 + 都城点（DESIGN §5.3）。
-# 字段：regimeId 政权 id；from/to 显示区间 [from, max(to, from+1))，与政权起止同样的半开区间写法；note 可选说明。
-# PR10：907–1279 存续的每个政权整段登记缺数据（唐 907 年按半开区间不在存续期内，不登记，见 OPEN_ISSUES）。
+# 字段：regimeId 政权 id；from/to 显示为闭区间起止年（与政权「任一天存续即显示」一致，半开实现为 [from, to+1)）；note 可选说明。
+# PR10 follow-up：907–1279 存续政权登记缺数据；唐 907 按新显示规则纳入。
+- regimeId: regime:tang
+  from: 907
+  to: 907
+  note: M1：唐在 907 年按「年内存续任一天即显示」规则仍显示；缺疆域几何，标 missing（TR-4 决议）
 - regimeId: regime:later-liang
   from: 907
   to: 923
@@ -167,8 +171,8 @@
   note: 关键年骨架以外仍缺面；1111 有 CHGIS + 开封府谭图补洞
 - regimeId: regime:northern-song
   from: 1112
-  to: 1126
-  note: 关键年骨架以外仍缺面（TR-5/TR-6）
+  to: 1127
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）；1127 为政权 end 年（闭区间显示，PR20 TR-4）
 - regimeId: regime:southern-song
   from: 1127
   to: 1279

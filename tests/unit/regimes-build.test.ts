@@ -151,7 +151,7 @@ function baseInput(overrides: Partial<TerritoryBuildInput> = {}): TerritoryBuild
 }
 
 describe('@m1 regimes build layers', () => {
-  it('@m1 uses half-open display intervals including vf === vt', () => {
+  it('@m1 uses closed display intervals including vf === vt', () => {
     const layers = buildTerritoryLayers(baseInput());
 
     expect(layers.piece.map((feature) => feature.properties?.id)).toEqual([
@@ -168,13 +168,13 @@ describe('@m1 regimes build layers', () => {
       y1: 1128,
       subYear: true,
     });
-    expect(layers.piece[0].properties).toMatchObject({ y0: 907, y1: 930, subYear: false });
+    expect(layers.piece[0].properties).toMatchObject({ y0: 907, y1: 931, subYear: false });
 
     expect(layers.capital).toHaveLength(1);
     expect(layers.capital[0].properties).toMatchObject({
       fid: 1,
       y0: 907,
-      y1: 920,
+      y1: 921,
     });
     expect(layers.capital[0].geometry).toEqual({ type: 'Point', coordinates: [100, 30] });
 
@@ -183,7 +183,7 @@ describe('@m1 regimes build layers', () => {
     );
     expect(equalCapital.capital[0].properties).toMatchObject({ y0: 910, y1: 911 });
 
-    expect(layers.tribal[0].properties).toMatchObject({ y0: 907, y1: 960 });
+    expect(layers.tribal[0].properties).toMatchObject({ y0: 907, y1: 961 });
   });
 
   it('@m1 intersects missing marks with each capital of the same regime', () => {
@@ -206,7 +206,7 @@ describe('@m1 regimes build layers', () => {
         name: '夹具甲',
         capitalId: 'capital:fx-a',
         y0: 910,
-        y1: 920,
+        y1: 921,
       },
       {
         fid: 2,
@@ -214,7 +214,7 @@ describe('@m1 regimes build layers', () => {
         name: '夹具甲',
         capitalId: 'capital:fx-b',
         y0: 925,
-        y1: 930,
+        y1: 931,
       },
     ]);
 
@@ -239,7 +239,7 @@ describe('@m1 regimes build layers', () => {
     );
 
     expect(layers.piece.map((feature) => feature.properties?.fid)).toEqual([1]);
-    expect(layers.piece[0].properties).toMatchObject({ y0: 907, y1: 960 });
+    expect(layers.piece[0].properties).toMatchObject({ y0: 907, y1: 961 });
     expect(layers.missing.map((feature) => feature.properties)).toEqual([
       {
         fid: 1,

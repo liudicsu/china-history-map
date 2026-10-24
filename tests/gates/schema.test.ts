@@ -71,8 +71,8 @@ describe('territory piece schema', () => {
     expect(errors(missingAiLabel).length).toBeGreaterThan(0);
   });
 
-  it('@m0 accepts chgis-v6 and tan-atlas tracedFrom in hand-drawn pieces', () => {
-    for (const tracedFrom of ['chgis-v6', 'tan-atlas']) {
+  it('@m0 accepts chgis and tan-atlas tracedFrom in hand-drawn pieces', () => {
+    for (const tracedFrom of ['chgis', 'tan-atlas']) {
       expect(
         errors(
           piece({

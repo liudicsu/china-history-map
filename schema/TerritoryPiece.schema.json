@@ -41,7 +41,7 @@
         },
         "subYear": {
           "type": "boolean",
-          "description": "vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。"
+          "description": "vf===vt 时必须为 true；显示区间 [vf, vt]（实现半开 [vf, vt+1)）。"
         },
         "confidence": {
           "$ref": "#/definitions/Confidence"
@@ -134,7 +134,7 @@
         "vt"
       ],
       "additionalProperties": false,
-      "description": "A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be one of the allowed basemaps (enforced by validate/schema.ts)."
+      "description": "A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be one of the four allowed basemaps (enforced by validate/schema.ts)."
     },
     "Year": {
       "type": "number",
@@ -218,10 +218,10 @@
         "hydrosheds",
         "pd-historic-map",
         "dem-hillshade",
-        "chgis-v6",
-        "tan-atlas"
+        "tan-atlas",
+        "chgis"
       ],
-      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below.\n\n`chgis-v6` and `tan-atlas` are permitted for the personal-local territory skeleton; the CHGIS/Tan license rejection gates do not apply to those pieces."
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below."
     },
     "ReviewStatus": {
       "type": "string",
@@ -259,7 +259,7 @@
         },
         "subYear": {
           "type": "boolean",
-          "description": "vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。"
+          "description": "vf===vt 时必须为 true；显示区间 [vf, vt]（实现半开 [vf, vt+1)）。"
         },
         "confidence": {
           "$ref": "#/definitions/Confidence"

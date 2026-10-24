@@ -56,8 +56,8 @@ const HAND_DRAWN_TRACED_FROM = new Set([
   'hydrosheds',
   'pd-historic-map',
   'dem-hillshade',
-  'chgis-v6',
   'tan-atlas',
+  'chgis',
 ]);
 
 /**

@@ -464,6 +464,20 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 中研院声明独家矢量化授权；个人路径 = WMTS 栅格配准描摹 / 自备纸质第六册扫描自用，不声称拥有 CCTS 矢量授权。勿从盗版站下图。
 - 建议：辽/金/西夏专图公开 WMTS 无对应层，仍依赖纸质第六册。
 
+### TR-3 决议（2026-10-24，PR20 follow-up）
+
+- 阻塞：无。
+- 决议：Kaifeng / Nanjing / Hangzhou 的同城条目已合并为单一 `settlement:*`（`places.yaml` 为地名底座）；`capitals.yaml` 的 `settlementId` 统一指向合并后的地点 id 或别名。`places.yaml` 记录坐标及其来源，名称按时间分段。
+- 门禁：新增地点重复门禁——两地点欧氏坐标距离 < 0.01° 或名称完全相同即 ERROR，除非 `distinctFrom` 以非空 reason 说明差异；都城 `settlementId` 必须能在 `places.yaml` 解析。
+- 后续：M2 仍以 admin 治所点替换当前现代城市/遗址坐标；TR-3 的 low confidence 处置不变。
+
+### TR-4 决议（2026-10-24，PR20 follow-up）
+
+- 阻塞：无。
+- 决议：显示区间改为闭区间 `[start, end]`（半开实现 `[start, end+1)`），即政权/疆域在存续的任一天所在年份都会显示。旧规则「end 年不显示」作废。
+- 落地：唐在 907 年显示，`missing.yaml` 已登记唐 907 缺数据，`capitals.yaml` 已补唐长安/洛阳都城；后周在 960 年显示，因此旧测试「t=960 无后周」过时，应改为「有后周」。
+- 影响：T2/T4 与 build 的 y1 统一按闭区间生成；docs/DATA.md §4 已同步。
+
 ### RG-21 关闭：新增 LicenseRef-citation-only 许可类
 
 - 阻塞：无。

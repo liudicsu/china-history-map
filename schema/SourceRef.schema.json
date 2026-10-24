@@ -71,10 +71,10 @@
         "hydrosheds",
         "pd-historic-map",
         "dem-hillshade",
-        "chgis-v6",
-        "tan-atlas"
+        "tan-atlas",
+        "chgis"
       ],
-      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below.\n\n`chgis-v6` and `tan-atlas` are permitted for the personal-local territory skeleton; the CHGIS/Tan license rejection gates do not apply to those pieces."
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below."
     }
   }
 }

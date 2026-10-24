@@ -19,6 +19,7 @@ import {
   missingRegimeIds,
   pieceFilter,
   setTerritoryYear,
+  lunarMonthLabel,
   subYearBadges,
   subYearMonths,
   withTerritory,
@@ -63,7 +64,6 @@ const SUB_YEAR_INDEX: TerritoryIndex = {
       startJdn: 2132804,
       endJdn: 2132835,
     },
-    { id: 'regime:plain', name: '西夏', start: 1127, end: 1127 },
     {
       id: 'regime:sub-late',
       name: '齐（刘豫）',
@@ -73,6 +73,15 @@ const SUB_YEAR_INDEX: TerritoryIndex = {
       startJdn: 2133943,
       endJdn: 2134265,
     },
+  ],
+};
+
+const SUB_YEAR_NO_JDN_INDEX: TerritoryIndex = {
+  ...INDEX,
+  regimes: [
+    { id: 'regime:sub-start', name: '楚（张邦昌）', start: 1127, end: 1130, subYear: true },
+    { id: 'regime:sub-one-year', name: '一年政权', start: 1127, end: 1127, subYear: true },
+    { id: 'regime:sub-end', name: '齐（刘豫）', start: 1128, end: 1130, subYear: true },
   ],
 };
 
@@ -193,6 +202,14 @@ describe('@m1 hatchImage', () => {
   });
 });
 
+describe('@m1 lunarMonthLabel', () => {
+  it('@m1 formats 正/四 and leap months', () => {
+    expect(lunarMonthLabel(1)).toBe('正');
+    expect(lunarMonthLabel(4)).toBe('四');
+    expect(lunarMonthLabel(4, true)).toBe('闰四');
+  });
+});
+
 describe('@m1 subYearMonths', () => {
   it('@m1 converts days to calendar months', () => {
     expect(subYearMonths(2132804, 2132835)).toBe(1);
@@ -215,8 +232,56 @@ describe('@m1 subYearBadges', () => {
     expect(subYearBadges(SUB_YEAR_INDEX, 1128)).toEqual([]);
   });
 
-  it('@m1 ignores non-subYear regimes', () => {
-    expect(subYearBadges(INDEX, 1127)).toEqual([]);
+  it('@m1 labels mid-year end without subYear when endLunar present', () => {
+    const index: TerritoryIndex = {
+      ...INDEX,
+      regimes: [
+        {
+          id: 'regime:tang',
+          name: '唐',
+          start: 618,
+          end: 907,
+          endLunar: { month: 4, leap: false },
+        },
+        {
+          id: 'regime:later-liang',
+          name: '后梁',
+          start: 907,
+          end: 923,
+          startLunar: { month: 4, leap: false },
+        },
+      ],
+    };
+    expect(subYearBadges(index, 907)).toEqual([
+      { regimeId: 'regime:tang', label: '唐 · 至四月' },
+      { regimeId: 'regime:later-liang', label: '后梁 · 四月起' },
+    ]);
+  });
+
+  it('@m1 falls back to 本年亡/立 for start/end year without lunar', () => {
+    expect(subYearBadges(INDEX, 1127)).toEqual([
+      { regimeId: 'regime:fx-a', label: '楚（张邦昌） · 本年亡（月份未录）' },
+    ]);
+  });
+
+  it('@m1 labels start and end years when JDNs are missing', () => {
+    expect(subYearBadges(SUB_YEAR_NO_JDN_INDEX, 1127)).toEqual([
+      { regimeId: 'regime:sub-start', label: '楚（张邦昌） · 本年立（月份未录）' },
+      { regimeId: 'regime:sub-one-year', label: '一年政权 · 本年亡（月份未录）' },
+    ]);
+    expect(subYearBadges(SUB_YEAR_NO_JDN_INDEX, 1128)).toEqual([
+      { regimeId: 'regime:sub-end', label: '齐（刘豫） · 本年立（月份未录）' },
+    ]);
+    expect(subYearBadges(SUB_YEAR_NO_JDN_INDEX, 1130)).toEqual([
+      { regimeId: 'regime:sub-start', label: '楚（张邦昌） · 本年亡（月份未录）' },
+      { regimeId: 'regime:sub-end', label: '齐（刘豫） · 本年亡（月份未录）' },
+    ]);
+  });
+
+  it('@m1 prefers the JDN month span when both JDNs are present', () => {
+    expect(subYearBadges(SUB_YEAR_INDEX, 1127)).toEqual([
+      { regimeId: 'regime:sub-early', label: '楚（张邦昌） · 本年内存续约 1 个月' },
+    ]);
   });
 });
 
@@ -227,9 +292,10 @@ describe('@m1 missingRegimeIds and aliveInYear', () => {
     expect(missingRegimeIds(INDEX, 1300)).toEqual([]);
   });
 
-  it('@m1 uses half-open display intervals', () => {
+  it('@m1 uses closed display intervals including the end year', () => {
     expect(aliveInYear(900, 905, 904)).toBe(true);
-    expect(aliveInYear(900, 905, 905)).toBe(false);
+    expect(aliveInYear(900, 905, 905)).toBe(true);
+    expect(aliveInYear(900, 905, 906)).toBe(false);
     expect(aliveInYear(1127, 1127, 1127)).toBe(true);
   });
 });

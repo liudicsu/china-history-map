@@ -22,7 +22,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sysids-file=data-src/regimes/territory/chgis-song-sysids/1000.txt;count=164;prefs=164;listSha256=2bdcc04bd03efb90b987a168678adadf092b9a4a3eca96b6cca78bb92ef0d64e;zip=v6_time_pref_pgn_utf_wgs84.zip"
           }
         ],
@@ -1838,7 +1838,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sysids-file=data-src/regimes/territory/chgis-song-sysids/1040.txt;count=162;prefs=162;listSha256=250b0abd46a28cf53a9312496fa6cae426e7a1ac5d5abe7ad038e77c8562dbea;zip=v6_time_pref_pgn_utf_wgs84.zip"
           }
         ],
@@ -3635,7 +3635,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sysids-file=data-src/regimes/territory/chgis-song-sysids/1080.txt;count=151;prefs=151;listSha256=a9d4a0231dd3d241e501b3d18dd0d74f95336a5219317695c079d7f48c56b717;zip=v6_time_pref_pgn_utf_wgs84.zip"
           }
         ],
@@ -5423,7 +5423,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sysids-file=data-src/regimes/territory/chgis-song-sysids/1100.txt;count=161;prefs=161;listSha256=260d29294c730cb195320b4d27e9fbdff5fc35bfcde828c1d94b42342555356a;zip=v6_time_pref_pgn_utf_wgs84.zip"
           }
         ],
@@ -7278,7 +7278,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sysids-file=data-src/regimes/territory/chgis-song-sysids/1111.txt;count=164;prefs=164;listSha256=5c0e7c23e98dc5e8a1629cdb4cbcf44aedfed8d4ef9136fda43b719c921e4ad8;zip=v6_time_pref_pgn_utf_wgs84.zip"
           }
         ],
@@ -9125,7 +9125,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sysids-file=data-src/regimes/territory/chgis-song-sysids/1126.txt;count=164;prefs=164;listSha256=460e2808335e82d7dd0bcd39292f823c65764ce4c1ebc0e8de64eb296e507173;zip=v6_time_pref_pgn_utf_wgs84.zip"
           }
         ],

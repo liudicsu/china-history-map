@@ -47,12 +47,9 @@ export type Year = number;
  * Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4.
  * `osm` is accepted on SourceRef so the licenses gate can reject it outside the
  * osm package; hand-drawn territory pieces only allow the values below.
- *
- * `chgis-v6` and `tan-atlas` are permitted for the personal-local territory
- * skeleton; the CHGIS/Tan license rejection gates do not apply to those pieces.
  */
 export type TracedFrom =
-  'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade' | 'chgis-v6' | 'tan-atlas';
+  'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade' | 'tan-atlas' | 'chgis';
 
 /**
  * A bibliographic or dataset reference attached to an entity or claim.
@@ -255,18 +252,31 @@ export interface CountyYearSegment {
  *
  * @see docs/DATA.md §4
  */
+/** 农历月引用：角标「至四月」「四月起」等，对照 eras/months.json。 */
+export interface LunarMonthRef {
+  eraId: string;
+  yearNo: number;
+  month: number;
+  leap?: boolean;
+  sources: SourceRef[];
+}
+
 export interface Regime extends EntityBase {
   type: 'regime';
   start: Year;
   end: Year;
   /**
-   * 不满一年的政权必填 JDN；显示区间 [start, max(end, start+1))。
+   * 不满一年的政权必填 JDN；显示区间 [start, end]（实现半开 [start, end+1)）。
    * 人工录入，sources 写明非 DDBC 的日期依据；构建脚本不得生成（§1.2）。
    */
   startJdn?: number;
   endJdn?: number;
   /** start===end 时必须为 true（地图加“本年内存续约 n 个月”角标）。 */
   subYear?: boolean;
+  /** 开国农历月（年中起：角标「X月起」）。 */
+  startLunar?: LunarMonthRef;
+  /** 亡国农历月（年中止：角标「至X月」）。 */
+  endLunar?: LunarMonthRef;
   /**
    * 政权在 v1 覆盖上限（COVERAGE_END_YEAR=1911）之后仍存续；此时 end 必须等于
    * 1911，且不得同时给 endJdn、approxEnd 或 censoredEnd。
@@ -319,7 +329,7 @@ export interface TerritoryPieceBase {
    */
   startJdn?: number;
   endJdn?: number;
-  /** vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。 */
+  /** vf===vt 时必须为 true；显示区间 [vf, vt]（实现半开 [vf, vt+1)）。 */
   subYear?: boolean;
   confidence: Confidence;
   method: 'hand-drawn' | 'algorithmic';

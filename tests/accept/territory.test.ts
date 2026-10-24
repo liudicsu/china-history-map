@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROOT_DIR } from '../../scripts/lib/io';
 import {
@@ -80,12 +82,32 @@ describe('@m1 territory acceptance', () => {
     expect(ids.has('regime:min')).toBe(true);
   });
 
-  it.todo('@m1 t=960 有北宋、无后周（PR8/PR9）');
-  it('@m1 t=960 无后周（PR8；北宋由 PR9 补）', () => {
+  it.todo('@m1 t=960 有北宋、有后周（PR8/PR9）');
+  it('@m1 t=960 有后周（PR8；北宋由 PR9 补；闭区间显示）', () => {
     const { items, issues } = loadRegimes(ROOT_DIR);
     expect(issues).toEqual([]);
     expect(items.some((item) => item.value.id === 'regime:later-zhou')).toBe(true);
-    expect(aliveIds(960).has('regime:later-zhou')).toBe(false);
+    expect(aliveIds(960).has('regime:later-zhou')).toBe(true);
+  });
+  it('@m1 t=907 同时有唐与后梁（闭区间显示，TR-4）', () => {
+    const ids = aliveIds(907);
+    expect(ids.has('regime:tang')).toBe(true);
+    expect(ids.has('regime:later-liang')).toBe(true);
+  });
+
+  it('@m1 territory-hand index 含唐 endLunar 与后梁 startLunar（PR20）', () => {
+    const indexPath = resolve(ROOT_DIR, 'public/data/core/territory-hand.json');
+    const index = JSON.parse(readFileSync(indexPath, 'utf8')) as {
+      regimes: {
+        id: string;
+        endLunar?: { month: number };
+        startLunar?: { month: number };
+      }[];
+    };
+    const tang = index.regimes.find((r) => r.id === 'regime:tang');
+    const liang = index.regimes.find((r) => r.id === 'regime:later-liang');
+    expect(tang?.endLunar?.month).toBe(4);
+    expect(liang?.startLunar?.month).toBe(4);
   });
   it.todo('@m1 t=1095 有大中国、无大理（PR9）');
   it.todo('@m1 t=1127 无北宋，有南宋（1127 年五月起）与金（PR9）');

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
 import { COVERAGE_END_YEAR, MVP_RANGE } from '../../src/config';
@@ -437,9 +437,111 @@ export function checkPendingForBuild(
   });
 }
 
+export interface EraMonthKey {
+  eraId: string;
+  yearNo: number;
+  month: number;
+  leap: boolean;
+  firstJdn: number;
+  lastJdn: number;
+}
+
+export function loadEraMonths(rootDir: string = ROOT_DIR): Map<string, EraMonthKey> {
+  const file = join(rootDir, 'public/data/eras/months.json');
+  const map = new Map<string, EraMonthKey>();
+  if (!existsSync(file)) return map;
+  try {
+    const raw = JSON.parse(readFileSync(file, 'utf8')) as { months?: unknown };
+    const months = Array.isArray(raw.months) ? raw.months : [];
+    for (const row of months) {
+      if (!isRecord(row)) continue;
+      if (typeof row.eraId !== 'string') continue;
+      if (!integer(row.yearNo) || !integer(row.month)) continue;
+      if (!integer(row.firstJdn) || !integer(row.lastJdn)) continue;
+      const leap = row.leap === true;
+      const key = `${row.eraId}|${row.yearNo}|${row.month}|${leap ? 1 : 0}`;
+      map.set(key, {
+        eraId: row.eraId,
+        yearNo: row.yearNo,
+        month: row.month,
+        leap,
+        firstJdn: row.firstJdn,
+        lastJdn: row.lastJdn,
+      });
+    }
+  } catch {
+    // 缺文件或损坏时跳过对照
+  }
+  return map;
+}
+
+function eraMonthLookupKey(eraId: string, yearNo: number, month: number, leap: boolean): string {
+  return `${eraId}|${yearNo}|${month}|${leap ? 1 : 0}`;
+}
+
+function checkLunarRef(
+  add: (path: string, message: string) => void,
+  field: 'startLunar' | 'endLunar',
+  value: unknown,
+  calendarYear: number | undefined,
+  months: Map<string, EraMonthKey> | undefined,
+): void {
+  if (value === undefined) return;
+  if (!isRecord(value)) {
+    add(`.${field}`, `${field} 必须是对象`);
+    return;
+  }
+  if (typeof value.eraId !== 'string' || value.eraId.length === 0) {
+    add(`.${field}.eraId`, 'eraId 必须是非空字符串');
+  }
+  if (!integer(value.yearNo) || value.yearNo < 1) {
+    add(`.${field}.yearNo`, 'yearNo 必须是正整数');
+  }
+  if (!integer(value.month) || value.month < 1 || value.month > 12) {
+    add(`.${field}.month`, 'month 必须是 1–12 的整数');
+  }
+  if (value.leap !== undefined && typeof value.leap !== 'boolean') {
+    add(`.${field}.leap`, 'leap 必须是布尔值');
+  }
+  if (!Array.isArray(value.sources) || value.sources.length < 1) {
+    add(`.${field}.sources`, '至少需要 1 条 sources');
+  } else {
+    const first = value.sources[0];
+    if (!isRecord(first) || typeof first.locator !== 'string' || first.locator.length === 0) {
+      add(`.${field}.sources[0].locator`, 'sources 须含 locator');
+    }
+  }
+
+  if (
+    months &&
+    months.size > 0 &&
+    typeof value.eraId === 'string' &&
+    integer(value.yearNo) &&
+    integer(value.month)
+  ) {
+    const leap = value.leap === true;
+    const hit = months.get(eraMonthLookupKey(value.eraId, value.yearNo, value.month, leap));
+    if (!hit) {
+      add(
+        `.${field}`,
+        `months.json 无 (${value.eraId}, yearNo=${value.yearNo}, month=${value.month}, leap=${leap})`,
+      );
+    } else if (integer(calendarYear)) {
+      const [a, b] = calendarYearJdnRange(calendarYear);
+      if (hit.lastJdn < a || hit.firstJdn >= b) {
+        add(
+          `.${field}`,
+          `农历月 JDN ${hit.firstJdn}–${hit.lastJdn} 不在公历 ${calendarYear} 年（JDN ${a}–${b - 1}）`,
+        );
+      }
+    }
+  }
+}
+
 export function checkRegime(
   regime: Located<Record<string, unknown>>,
   knownRegimeIds: Set<string>,
+  months?: Map<string, EraMonthKey>,
 ): Issue[] {
   const issues: Issue[] = [];
   const entity = regime.value;
@@ -526,6 +628,9 @@ export function checkRegime(
       add('.endJdn', `endJdn ${entity.endJdn} 不在 ${end} 年内（JDN ${a}–${b - 1}）`);
     }
   }
+
+  checkLunarRef(add, 'startLunar', entity.startLunar, startOk ? start : undefined, months);
+  checkLunarRef(add, 'endLunar', entity.endLunar, endOk ? end : undefined, months);
 
   if (!Array.isArray(entity.sources) || entity.sources.length < 1) {
     add('.sources', '至少需要 1 条 sources');
@@ -624,7 +729,8 @@ export function validateRegimes(
   const knownRegimeIds = new Set(
     regimes.items.map((item) => item.value.id).filter((id): id is string => typeof id === 'string'),
   );
-  for (const regime of regimes.items) issues.push(...checkRegime(regime, knownRegimeIds));
+  const months = loadEraMonths(rootDir);
+  for (const regime of regimes.items) issues.push(...checkRegime(regime, knownRegimeIds, months));
 
   let dynasties: DdbcDynasty[] | null;
   let ddbcIds: Set<string> | undefined;
