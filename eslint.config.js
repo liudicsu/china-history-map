@@ -18,6 +18,8 @@ export default tseslint.config(
       'data-src/basemap/upstream',
       'playwright-report',
       'test-results',
+      // local agent working notes
+      '.specs',
     ],
   },
   js.configs.recommended,

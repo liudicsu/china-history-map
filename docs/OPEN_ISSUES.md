@@ -438,6 +438,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 阻塞：需 lead 确认。
 - 现状：任务写「唐 907 可为 missing + 都城」，但唐 end=907，按显示区间半开 [start, max(end, start+1)) 规则，907 年唐已不在世，validate/territory 的 R 规则也不允许给它加 907 年的标记。因此唐没有缺数据标记和都城点。
 - 建议：维持半开规则（与 eras、regimes 一致）；如果 lead 要 907 年显示唐，需要改 regime 的 end 或改显示规则，属于数据模型层面的决定。
+
 ### TR-W5-1 五代十国：贝博相保雄霸等州 CHGIS V6 府面缺 920 年记录
 
 - 阻塞：无（不编造面）。

@@ -18,4 +18,7 @@ regimes:
         pageVerified: false
         quote: 并州，后唐建北都，其军仍曰河东
 pendingFaces:
-  - { nameCh: 并州, reason: CHGIS 并州面 BEG_YR=979，而北汉显示止于 978；979 当日改名面无法挂入半开存续 }
+  - {
+      nameCh: 并州,
+      reason: CHGIS 并州面 BEG_YR=979，而北汉显示止于 978；979 当日改名面无法挂入半开存续,
+    }

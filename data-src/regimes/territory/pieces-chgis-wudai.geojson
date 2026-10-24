@@ -14,6 +14,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 4
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -136,6 +140,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 3
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -305,6 +313,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 9
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -405,6 +417,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 13
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -505,6 +521,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 14
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -605,6 +625,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 7
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -871,6 +895,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 11
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -1137,6 +1165,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 8
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -1403,6 +1435,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 12
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -1659,6 +1695,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 2
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -1866,6 +1906,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 1
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -2123,6 +2167,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 6
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -2581,6 +2629,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 10
+        },
         "sources": [
           {
             "id": "chgis-v6",
@@ -3039,6 +3091,10 @@
         "method": "hand-drawn",
         "source": "hand-drawn",
         "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 5
+        },
         "sources": [
           {
             "id": "chgis-v6",

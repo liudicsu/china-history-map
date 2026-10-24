@@ -215,7 +215,8 @@ export function loadTerritoryPieces(rootDir: string = ROOT_DIR): LoadResult<Piec
     if (filePath === missingPath) continue;
     if (basename(filePath) === capitalsName) continue;
     // membership YAML and upstream ARCHIVE are dissolve inputs, not pieces
-    if (filePath.includes(`${sep}membership${sep}`) || filePath.endsWith(`${sep}membership`)) continue;
+    if (filePath.includes(`${sep}membership${sep}`) || filePath.endsWith(`${sep}membership`))
+      continue;
     if (filePath.includes(`${sep}upstream${sep}`) || filePath.endsWith(`${sep}upstream`)) continue;
 
     const result = parseDataFileResult(filePath, rootDir);

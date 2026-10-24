@@ -11,7 +11,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
@@ -112,8 +112,10 @@ function mapshaperBin(root: string): string {
   return 'mapshaper';
 }
 
-
-function normalizeDissolvedGeometry(outRaw: Record<string, unknown>, label: string): GeoJSON.Geometry {
+function normalizeDissolvedGeometry(
+  outRaw: Record<string, unknown>,
+  label: string,
+): GeoJSON.Geometry {
   let geom: GeoJSON.Geometry | null = null;
   if (outRaw.type === 'FeatureCollection' && Array.isArray(outRaw.features)) {
     const features = outRaw.features as GeoJSON.Feature[];
@@ -127,7 +129,11 @@ function normalizeDissolvedGeometry(outRaw: Record<string, unknown>, label: stri
     }
   } else if (outRaw.type === 'Feature' && outRaw.geometry) {
     geom = outRaw.geometry as GeoJSON.Geometry;
-  } else if (typeof outRaw.type === 'string' && outRaw.type !== 'Feature' && outRaw.type !== 'FeatureCollection') {
+  } else if (
+    typeof outRaw.type === 'string' &&
+    outRaw.type !== 'Feature' &&
+    outRaw.type !== 'FeatureCollection'
+  ) {
     geom = outRaw as unknown as GeoJSON.Geometry;
   }
 
@@ -162,8 +168,9 @@ function dissolveRegime(opts: {
   regime: RegimeSpec;
   sha256: string;
   tmpDir: string;
+  geomFid: number;
 }): GeoJSON.Feature {
-  const { root, shp, year, regime, sha256, tmpDir } = opts;
+  const { root, shp, year, regime, sha256, tmpDir, geomFid } = opts;
   const sysIds = regime.prefs.map((p) => String(p.sysId));
   if (sysIds.length === 0) {
     throw new Error(`${regime.regimeId}: no prefs`);
@@ -174,11 +181,9 @@ function dissolveRegime(opts: {
   const filtered = join(tmpDir, `${regime.regimeId.replace(/:/g, '_')}-raw.json`);
   const dissolved = join(tmpDir, `${regime.regimeId.replace(/:/g, '_')}-diss.json`);
 
-  const ogr = spawnSync(
-    'ogr2ogr',
-    ['-f', 'GeoJSON', filtered, shp, '-where', where],
-    { encoding: 'utf8' },
-  );
+  const ogr = spawnSync('ogr2ogr', ['-f', 'GeoJSON', filtered, shp, '-where', where], {
+    encoding: 'utf8',
+  });
   if (ogr.status !== 0) {
     throw new Error(`ogr2ogr failed for ${regime.regimeId}: ${ogr.stderr || ogr.stdout}`);
   }
@@ -236,6 +241,7 @@ function dissolveRegime(opts: {
       method: 'hand-drawn',
       source: 'hand-drawn',
       aiGenerated: true,
+      geomRef: { pkg: 'core', fid: geomFid },
       sources: [
         {
           id: 'chgis-v6',
@@ -279,9 +285,9 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
   const shp = findShapefile(root);
   const tmpDir = mkdtempSync(join(tmpdir(), 'wudai-dissolve-'));
   const features: GeoJSON.Feature[] = [];
-  const targetYears =
-    years && years.length > 0 ? years : discoverMembershipYears(root);
+  const targetYears = years && years.length > 0 ? years : discoverMembershipYears(root);
   const effectiveYears = targetYears.length > 0 ? targetYears : DEFAULT_YEARS;
+  let nextFid = 1;
 
   try {
     for (const year of effectiveYears) {
@@ -299,6 +305,7 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
             regime,
             sha256: archive.sha256,
             tmpDir,
+            geomFid: nextFid++,
           });
           features.push(feature);
           console.log(
@@ -334,6 +341,8 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
 if (isMain(import.meta.url)) {
   const parsed = parseYears(process.argv.slice(2));
   // parseYears returns DEFAULT_YEARS when empty — treat CLI with no --year as "all membership years"
-  const hasYearFlag = process.argv.slice(2).some((a) => a === '--year' || a === '--years' || a.startsWith('--year='));
+  const hasYearFlag = process.argv
+    .slice(2)
+    .some((a) => a === '--year' || a === '--years' || a.startsWith('--year='));
   dissolveWudai(ROOT_DIR, hasYearFlag ? parsed : undefined);
 }
