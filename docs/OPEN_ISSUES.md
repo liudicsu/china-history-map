@@ -451,6 +451,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 阻塞：同 TR-5。
 - 现状：V6 与 907–1279 相交的府面质心几乎都在东经 110° 以东；今豫有效面约 0–1，陕/川/滇/甘/蒙等北宋时段多为 0（见 `/workspace/territory-source-plan-v2.md` §1.4–1.5）。本批不编造这些省的面。
 - **2026-10-24 进展**：已缓存 CCTS `ad1111` 豫（z8）、关中（z9）、四川（z8）马赛克于 `/workspace/data-cache/ccts-samples/ad1111-mosaic/`（不进 git）。自动凹包贴墨可复现但易吞邻路/邻府，**未入库**。开封示意面见 TR-5。
+- **2026-10-24 追加（follow-up）**：已缓存 `jingzhao_z11`、`henanfu_z11`、`chengdu_z11` z11 马赛克于 `data-cache`（不进 git）。自动 flood-fill / 凹包全部**否决**：京兆、河南府会漫出整个 tile，成都 flood 跨度约 0.8° 且含多个带标注的府。**本 PR 不新增任何豫陕川 piece**；开封（TR-5）仍是唯一谭图示意面，confidence 维持 low。
 - 遗留：京西北/陕西（京兆、延、秦等）、川峡（成都、梓、利、夔）仍缺合格手绘 piece；优先纸质第六册或更高 z 人工描边，勿用马赛克凹包直接当政区面。第五册仅用于五代十国。
 
 ### TR-7 CCTS WMTS `ad1111`（北宋）只读探测与开封示意描摹
@@ -460,9 +461,29 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - Capabilities：`https://gis.sinica.edu.tw/ccts/wmts?SERVICE=WMTS&REQUEST=GetCapabilities` → Layer Identifier `ad1111`，Title「北宋歷史地圖(N. Song)」。
   - 瓦片模板：`https://gis.sinica.edu.tw/ccts/file-exists.php?img=ad1111-png-{TileMatrix}-{TileCol}-{TileRow}`。
   - 马赛克缓存（不进 git）：`/workspace/data-cache/ccts-samples/ad1111-mosaic/`（kaifeng z10/z11、henan z8、guanzhong z9、sichuan z8）。
+  - **2026-10-24 追加**：新增 `jingzhao_z11` / `henanfu_z11` / `chengdu_z11` / `nanjing_liao_z10` / `xingqing_xia_z10` 马赛克及 `gaps_targets_manifest.json`（含各目标 bbox、中心瓦片、seat 坐标），均在 `data-cache`，不进 git。
   - 已描：开封府示意面入库（见 TR-5）；豫陕川自动凹包未入库（见 TR-6）。
   - 中研院声明独家矢量化授权；个人路径 = WMTS 栅格配准描摹 / 自备纸质第六册扫描自用，不声称拥有 CCTS 矢量授权。勿从盗版站下图。
 - 建议：辽/金/西夏专图公开 WMTS 无对应层，仍依赖纸质第六册。
+
+### TR-8 辽/金/西夏 CHGIS V6 府面为空
+
+- 阻塞：辽五京、西夏专名、金会宁一带在 CHGIS V6 时序府面中无可用面，无法据此生成疆域骨架。
+- 现状（2026-10-24 只读探测，脚本 `scripts/tools/chgis-probe-ljx.ts`）：
+  - 探测对象：`data-cache/chgis-v6/unpacked/v6_time_pref_pgn_utf_wgs84.shp`；对应 zip sha256 `d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72`。
+  - 命名集合「辽五京 / 西夏专名 / 金会宁」在 1000、1111、1150 年匹配到的府面数均约 0（含子串匹配）。
+  - 府点层存在：析津府约 (116.35, 39.92) 等；但**点不能冒充面**。
+  - 兴州点 (106.15, 33.33) 是宋「略阳兴州」，**不是**西夏兴庆（今银川）一带，不能拿来定位西夏都城。
+  - 中研院公开 WMTS 无辽/金/西夏图层，不能走 TR-7 的栅格描摹路径。
+- 建议：改用纸质第六册或另找可授权的高精度底图；在此之前相关政权/年份保持缺数据标记，不编造面。
+
+### TR-9 辽南京/西夏兴庆谭图补面
+
+- 阻塞：底图分辨率与墨线完整度不足。
+- 现状（2026-10-24）：
+  - `ad1111` 上有「南京道 / 析津府」及兴庆一带居民点标注，但闭合的府界/政权界墨线不足以在 z10 支撑合格手绘环。
+  - 若强行描边，只能得到跨府或跨政权的示意块，质量不达标；**本 PR 不新增试点 piece**。
+- 建议：延后到纸质第六册或更高分辨率配准后再手描；在此之前维持 TR-8 的缺数据处置。
 
 ### TR-3 决议（2026-10-24，PR20 follow-up）
 
