@@ -1,0 +1,219 @@
+{
+  "layer": "ad1111",
+  "atlas": "谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111",
+  "zoom": 11,
+  "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
+  "gcp_count": 17,
+  "rms_m": 3922.6,
+  "gcp_kind": "hand seed vertices snapped to nearest admin-boundary / river-edge ink",
+  "seat_checks": [
+    {
+      "name": "淳化县",
+      "chgis": [108.57009, 34.80872],
+      "inside": false,
+      "nearest_boundary_ink_m": 103.5
+    },
+    {
+      "name": "奉天县",
+      "chgis": [108.2356, 34.5303],
+      "inside": false,
+      "nearest_boundary_ink_m": 112.1
+    },
+    {
+      "name": "长安县",
+      "chgis": [108.93969, 34.25982],
+      "inside": true,
+      "nearest_boundary_ink_m": 357.1
+    },
+    {
+      "name": "万年县",
+      "chgis": [108.93719, 34.31799],
+      "inside": true,
+      "nearest_boundary_ink_m": 5951.5
+    },
+    {
+      "name": "泾阳县",
+      "chgis": [108.54686, 34.22914],
+      "inside": true,
+      "nearest_boundary_ink_m": 679.3
+    },
+    {
+      "name": "兴平县",
+      "chgis": [109.20937, 34.58186],
+      "inside": true,
+      "nearest_boundary_ink_m": 334.7
+    },
+    {
+      "name": "高陵县",
+      "chgis": [109.00243, 34.45299],
+      "inside": true,
+      "nearest_boundary_ink_m": 363.8
+    },
+    {
+      "name": "鄠县",
+      "chgis": [109.14697, 34.23927],
+      "inside": true,
+      "nearest_boundary_ink_m": 287.6
+    },
+    {
+      "name": "蓝田县",
+      "chgis": [109.31664, 34.15274],
+      "inside": true,
+      "nearest_boundary_ink_m": 397.0
+    },
+    {
+      "name": "云阳县",
+      "chgis": [108.83756, 34.53334],
+      "inside": true,
+      "nearest_boundary_ink_m": 68.9
+    },
+    {
+      "name": "泾阳县",
+      "chgis": [108.83756, 34.53334],
+      "inside": true,
+      "nearest_boundary_ink_m": 68.9
+    },
+    {
+      "name": "三原县",
+      "chgis": [108.92629, 34.61975],
+      "inside": true,
+      "nearest_boundary_ink_m": 42.7
+    },
+    {
+      "name": "盩厔县",
+      "chgis": [109.50158, 34.53249],
+      "inside": false,
+      "nearest_boundary_ink_m": 1648.2
+    },
+    {
+      "name": "下邽县",
+      "chgis": [109.06288, 34.21341],
+      "inside": true,
+      "nearest_boundary_ink_m": 714.7
+    },
+    {
+      "name": "富平县",
+      "chgis": [108.41657, 34.48997],
+      "inside": false,
+      "nearest_boundary_ink_m": 3213.7
+    },
+    {
+      "name": "临潼县",
+      "chgis": [109.25768, 34.39895],
+      "inside": true,
+      "nearest_boundary_ink_m": 4402.3
+    }
+  ],
+  "seat_to_ink_rms_m": 2167.9,
+  "trace_method": "manual ring along 京兆府 extent on ad1111 z11 wide mosaic（关中渭河平原核心；东不及华州、北不及耀州、西北不及邠州、东南不及商州），顶点贴灰/金棕行政墨迹；WMTS 无闭合金棕府界，示意级",
+  "residuals": [
+    {
+      "from": [108.55, 34.55],
+      "to": [108.55247497558594, 34.54803060369504],
+      "snap_m": 314.6,
+      "snapped": true
+    },
+    {
+      "from": [108.7, 34.62],
+      "to": [108.68980407714844, 34.60130597076945],
+      "snap_m": 2274.5,
+      "snapped": true
+    },
+    {
+      "from": [108.85, 34.68],
+      "to": [108.84635925292969, 34.64494643103254],
+      "snap_m": 3905.1,
+      "snapped": true
+    },
+    {
+      "from": [109.0, 34.7],
+      "to": [109.02900695800781, 34.705589668021496],
+      "snap_m": 2718.9,
+      "snapped": true
+    },
+    {
+      "from": [109.15, 34.68],
+      "to": [109.15260314941406, 34.69028716896821],
+      "snap_m": 1166.3,
+      "snapped": true
+    },
+    {
+      "from": [109.28, 34.6],
+      "to": [109.28306579589844, 34.593938100854906],
+      "snap_m": 728.8,
+      "snapped": true
+    },
+    {
+      "from": [109.35, 34.48],
+      "to": [109.35035705566406, 34.48001949679153],
+      "snap_m": 32.7,
+      "snapped": true
+    },
+    {
+      "from": [109.38, 34.35],
+      "to": [109.35722351074219, 34.350231634450665],
+      "snap_m": 2087.4,
+      "snapped": true
+    },
+    {
+      "from": [109.35, 34.22],
+      "to": [109.33799743652344, 34.1524326652063],
+      "snap_m": 7580.5,
+      "snapped": true
+    },
+    {
+      "from": [109.25, 34.12],
+      "to": [109.21302795410156, 34.08895563209636],
+      "snap_m": 4839.1,
+      "snapped": true
+    },
+    {
+      "from": [109.1, 34.05],
+      "to": [109.11758422851562, 34.01471017372669],
+      "snap_m": 4237.9,
+      "snapped": true
+    },
+    {
+      "from": [108.95, 34.02],
+      "to": [108.91914367675781, 34.045881931057465],
+      "snap_m": 4038.9,
+      "snapped": true
+    },
+    {
+      "from": [108.8, 34.05],
+      "to": [108.80104064941406, 34.049282486402646],
+      "snap_m": 124.5,
+      "snapped": true
+    },
+    {
+      "from": [108.65, 34.12],
+      "to": [108.62045288085938, 34.109358964167406],
+      "snap_m": 2961.0,
+      "snapped": true
+    },
+    {
+      "from": [108.55, 34.22],
+      "to": [108.54080200195312, 34.23291247504211],
+      "snap_m": 1663.4,
+      "snapped": true
+    },
+    {
+      "from": [108.48, 34.35],
+      "to": [108.48175048828125, 34.28618784211653],
+      "snap_m": 7085.0,
+      "snapped": true
+    },
+    {
+      "from": [108.48, 34.45],
+      "to": [108.47969055175781, 34.51402505024328],
+      "snap_m": 7106.8,
+      "snapped": true
+    }
+  ],
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/，不进 git；非纸质第六册扫描",
+  "region": "京兆府（陕西路）",
+  "validation": {
+    "seat_inside": true,
+    "neighbors_outside": ["华州", "耀州", "邠州", "商州"]
+  }
+}

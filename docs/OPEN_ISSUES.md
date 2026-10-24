@@ -480,6 +480,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 阻塞：北宋核心年疆域完整度（骨架可看，都城一带空洞）；谭图描摹精度。
 - 现状：V6 时序府面中「开封府」最早 BEG_YR=1368；907–1279 无开封/汴梁专名府面。府点层有「开封府」938–1233（约 114.35°E, 34.79°N），**不**用点冒充面。CHGIS dissolve 关键年已扩至 1000/1040/1080/1100/1111/1126（东南农耕带骨架，开封仍无 CHGIS 面）。
 - **2026-10-24 进展**：已用 CCTS WMTS `ad1111` z11 马赛克（Web Mercator 瓦片坐标网→EPSG:4326，无仿射改正）沿金棕色府界示意线手描 `pieces-tan-northern-song.geojson` → `piece:northern-song-tan-kaifeng-1111`（`tracedFrom: tan-atlas`，`confidence: low`）。控制点记录见 `data-src/regimes/territory/upstream/tan-atlas/ad1111-kaifeng-gcp.json`（顶点贴墨 RMS ≈ 2.6 km；WMTS 为示意级线划，非纸质第六册扫描）。
+- **2026-10-24 入库后编号**：河南府、京兆府入库后 piece 重新编号，`geomRef` 的 fid 现可能为 **23**（henanfu=21、jingzhao=22、kaifeng=23）。confidence 仍为 **low**，不因编号变化或邻府入库而提高。
 - 遗留：纸质/馆藏第六册高清配准后应重描以提高置信；长垣/酸枣/原武等县点与示意面关系需目视复核；不得把本 WMTS 示意面升为 medium/high。
 
 ### TR-6 豫陕川等北宋核心区 CHGIS 府面空白
@@ -487,8 +488,11 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 阻塞：同 TR-5。
 - 现状：V6 与 907–1279 相交的府面质心几乎都在东经 110° 以东；今豫有效面约 0–1，陕/川/滇/甘/蒙等北宋时段多为 0（见 `/workspace/territory-source-plan-v2.md` §1.4–1.5）。本批不编造这些省的面。
 - **2026-10-24 进展**：已缓存 CCTS `ad1111` 豫（z8）、关中（z9）、四川（z8）马赛克于 `/workspace/data-cache/ccts-samples/ad1111-mosaic/`（不进 git）。自动凹包贴墨可复现但易吞邻路/邻府，**未入库**。开封示意面见 TR-5。
-- **2026-10-24 追加（follow-up）**：已缓存 `jingzhao_z11`、`henanfu_z11`、`chengdu_z11` z11 马赛克于 `data-cache`（不进 git）。自动 flood-fill / 凹包全部**否决**：京兆、河南府会漫出整个 tile，成都 flood 跨度约 0.8° 且含多个带标注的府。**本 PR 不新增任何豫陕川 piece**；开封（TR-5）仍是唯一谭图示意面，confidence 维持 low。
-- 遗留：京西北/陕西（京兆、延、秦等）、川峡（成都、梓、利、夔）仍缺合格手绘 piece；优先纸质第六册或更高 z 人工描边，勿用马赛克凹包直接当政区面。第五册仅用于五代十国。
+- **2026-10-24 几何入库**：已手描入库两块示意府面（`tracedFrom: tan-atlas`，`confidence: low`，禁止自动凹包）：
+  1. `piece:northern-song-tan-henanfu-1111` — 河南府（京西北路），CCTS WMTS `ad1111` z11，`gcpFile=.../ad1111-henanfu-gcp.json`（贴墨 GCP≥16，RMS≈3.2 km）；核验：CHGIS 河南府治所在内，孟州/汝州/怀州在外。
+  2. `piece:northern-song-tan-jingzhao-1111` — 京兆府（陕西路），`ad1111` z11 wide，`gcpFile=.../ad1111-jingzhao-gcp.json`（GCP≥17，RMS≈3.9 km）；核验：京兆府治所在内，华州/耀州/邠州/商州在外。
+- **方法说明**：WMTS 对这两府**无闭合金棕府界**（与开封不同）；手置种子顶点后贴最近灰/金棕行政墨迹或河岸，示意级。马赛克不进 git。
+- **遗留**：川峡（成都等）仍缺（牵头方优先清单下一批）；纸质第六册或更高 z 人工描边后应重描以提高置信；勿升 medium/high。**禁止**再入库自动 flood/凹包/hull（本批河南府/京兆为手置种子顶点+贴墨，同开封示意法，非自动 hull）。
 
 ### TR-7 CCTS WMTS `ad1111`（北宋）只读探测与开封示意描摹
 
@@ -498,7 +502,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 瓦片模板：`https://gis.sinica.edu.tw/ccts/file-exists.php?img=ad1111-png-{TileMatrix}-{TileCol}-{TileRow}`。
   - 马赛克缓存（不进 git）：`/workspace/data-cache/ccts-samples/ad1111-mosaic/`（kaifeng z10/z11、henan z8、guanzhong z9、sichuan z8）。
   - **2026-10-24 追加**：新增 `jingzhao_z11` / `henanfu_z11` / `chengdu_z11` / `nanjing_liao_z10` / `xingqing_xia_z10` 马赛克及 `gaps_targets_manifest.json`（含各目标 bbox、中心瓦片、seat 坐标），均在 `data-cache`，不进 git。
-  - 已描：开封府示意面入库（见 TR-5）；豫陕川自动凹包未入库（见 TR-6）。
+  - 已描：开封府示意面入库（见 TR-5）；河南府、京兆府两块示意面亦已入库（见 TR-6）。
   - 中研院声明独家矢量化授权；个人路径 = WMTS 栅格配准描摹 / 自备纸质第六册扫描自用，不声称拥有 CCTS 矢量授权。勿从盗版站下图。
 - 建议：辽/金/西夏专图公开 WMTS 无对应层，仍依赖纸质第六册。
 
@@ -511,6 +515,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 府点层存在：析津府约 (116.35, 39.92) 等；但**点不能冒充面**。
   - 兴州点 (106.15, 33.33) 是宋「略阳兴州」，**不是**西夏兴庆（今银川）一带，不能拿来定位西夏都城。
   - 中研院公开 WMTS 无辽/金/西夏图层，不能走 TR-7 的栅格描摹路径。
+  - **明确 blocker（辽试点）**：公开 WMTS `ad1111` 在析津/南京道一带仅有道界金棕弧与标签，**无闭合府/道面可描**；CHGIS V6 亦无辽南京/析津府面。府点层有「析津府」约 (116.35, 39.92)（点不能冒充面）。**本 PR 不强行编面**。
 - 建议：改用纸质第六册或另找可授权的高精度底图；在此之前相关政权/年份保持缺数据标记，不编造面。
 
 ### TR-9 辽南京/西夏兴庆谭图补面
@@ -519,6 +524,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 现状（2026-10-24）：
   - `ad1111` 上有「南京道 / 析津府」及兴庆一带居民点标注，但闭合的府界/政权界墨线不足以在 z10 支撑合格手绘环。
   - 若强行描边，只能得到跨府或跨政权的示意块，质量不达标；**本 PR 不新增试点 piece**。
+  - **明确 blocker**：`xingqing_xia` z10 马赛克金棕墨迹≈0；中研院 WMTS 无西夏专层；CHGIS 无兴庆府面；兴州点是宋略阳兴州非兴庆。**仅有点/无面，本 PR 不编面**。
 - 建议：延后到纸质第六册或更高分辨率配准后再手描；在此之前维持 TR-8 的缺数据处置。
 
 ### TR-3 决议（2026-10-24，PR20 follow-up）
