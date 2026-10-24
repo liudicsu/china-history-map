@@ -6,6 +6,7 @@ import {
   EXCLUDED_FILE,
   MISSING_FILE,
   PENDING_FILE,
+  PLACES_FILE,
   REGIMES_DIR,
   TERRITORY_DIR,
   aliveIn,
@@ -13,6 +14,7 @@ import {
   loadExcluded,
   loadMissingMarks,
   loadPending,
+  loadPlaces,
   loadRegimes,
   loadTerritoryPieces,
 } from '../../scripts/lib/regimes';
@@ -36,13 +38,14 @@ afterEach(() => {
 });
 
 describe('@m1 regimes lib', () => {
-  it('@m1 display intervals include sub-year regimes and exclude the end year', () => {
-    expect(displayEnd(907, 960)).toBe(960);
+  it('@m1 display intervals are closed and include the end year', () => {
+    expect(displayEnd(907, 960)).toBe(961);
     expect(displayEnd(907, 907)).toBe(908);
     expect(aliveIn(907, 960, 906)).toBe(false);
     expect(aliveIn(907, 960, 907)).toBe(true);
     expect(aliveIn(907, 960, 959)).toBe(true);
-    expect(aliveIn(907, 960, 960)).toBe(false);
+    expect(aliveIn(907, 960, 960)).toBe(true);
+    expect(aliveIn(907, 960, 961)).toBe(false);
     expect(aliveIn(907, 907, 907)).toBe(true);
     expect(aliveIn(907, 907, 908)).toBe(false);
   });
@@ -154,6 +157,57 @@ describe('@m1 regimes lib', () => {
     expect(result.items[1].value.props.id).toBe('piece:fixture-b');
     expect(result.items[1].value.geometry).toBeUndefined();
     expect(result.items[1].path).toBe('$[0]');
+  });
+
+  it('@m1 loads places with names and skips places.yaml when loading pieces', () => {
+    const root = tempRoot();
+    writeFixture(
+      root,
+      PLACES_FILE,
+      [
+        '- id: settlement:fixture-place',
+        '  lng: 100',
+        '  lat: 30',
+        '  confidence: low',
+        '  names:',
+        '    - name: 夹具城',
+        '      from: 907',
+        '      to: 960',
+        '      sources:',
+        '        - id: fixture',
+        '          license: CC0-1.0',
+        '          locator: fixture#1',
+        '  coordSources:',
+        '    - id: fixture',
+        '      license: CC0-1.0',
+        '      locator: fixture#1',
+        '',
+      ].join('\n'),
+    );
+
+    const places = loadPlaces(root);
+    expect(places.issues).toEqual([]);
+    expect(places.items).toHaveLength(1);
+    expect(places.items[0]).toEqual({
+      value: {
+        id: 'settlement:fixture-place',
+        lng: 100,
+        lat: 30,
+        confidence: 'low',
+        names: [
+          {
+            name: '夹具城',
+            from: 907,
+            to: 960,
+            sources: [{ id: 'fixture', license: 'CC0-1.0', locator: 'fixture#1' }],
+          },
+        ],
+        coordSources: [{ id: 'fixture', license: 'CC0-1.0', locator: 'fixture#1' }],
+      },
+      file: PLACES_FILE,
+      path: '$[0]',
+    });
+    expect(loadTerritoryPieces(root)).toEqual({ items: [], issues: [] });
   });
 
   it('@m1 treats a .json FeatureCollection as GeoJSON and keeps geometry', () => {
@@ -577,5 +631,6 @@ describe('@m1 regimes lib', () => {
     expect(loadExcluded(root)).toEqual({ items: [], issues: [] });
     expect(loadPending(root)).toEqual({ items: [], issues: [] });
     expect(loadMissingMarks(root)).toEqual({ items: [], issues: [] });
+    expect(loadPlaces(root)).toEqual({ items: [], issues: [] });
   });
 });

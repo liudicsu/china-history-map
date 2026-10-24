@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { MISSING_FILE, type Located } from '../../scripts/lib/regimes';
+import { MISSING_FILE, type CapitalPoint, type Located } from '../../scripts/lib/regimes';
 import {
   checkTerritory,
   geometryKey,
@@ -106,7 +106,7 @@ describe('@m1 territory gate', () => {
     );
   });
 
-  it('@m1 observes half-open display semantics for pieces and regimes', () => {
+  it('@m1 observes closed display semantics for pieces and regimes', () => {
     const exact = checkTerritory({
       regimes: [regime('regime:a', 951, 960)],
       pieces: [piece('piece:fixture-exact', 'regime:a', 951, 960)],
@@ -121,7 +121,7 @@ describe('@m1 territory gate', () => {
     });
     expect(borrowing).toHaveLength(1);
     expect(borrowing[0]?.message).toMatch(
-      /piece piece:fixture-borrow 在 960–960 年显示，但政权 regime:a 的存续区间为 \[951, 960\)（借用相邻年份）/,
+      /piece piece:fixture-borrow 在 961–961 年显示，但政权 regime:a 的存续区间为 \[951, 960\]/,
     );
 
     const singleYear = checkTerritory({
@@ -131,7 +131,7 @@ describe('@m1 territory gate', () => {
     });
     expect(singleYear).toHaveLength(1);
     expect(singleYear[0]?.message).toMatch(
-      /piece piece:borrowed 在 920–920 年显示，但政权 regime:a 的存续区间为 \[951, 960\)（借用相邻年份）/,
+      /piece piece:borrowed 在 920–921 年显示，但政权 regime:a 的存续区间为 \[951, 960\]/,
     );
   });
 
@@ -192,7 +192,7 @@ describe('@m1 territory gate', () => {
       issues.some(
         (issue) =>
           issue.level === 'error' &&
-          /政权 regime:a 在 907–909 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/.test(
+          /政权 regime:a 在 907–910 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/.test(
             issue.message,
           ),
       ),
@@ -208,7 +208,7 @@ describe('@m1 territory gate', () => {
     const issues = checkTerritory(input);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(issues.filter((issue) => issue.level === 'warn').map((issue) => issue.message)).toEqual([
-      '政权 regime:a 在 912–917 年既有 piece 又标了 missing',
+      '政权 regime:a 在 912–918 年既有 piece 又标了 missing',
     ]);
   });
 
@@ -237,7 +237,7 @@ describe('@m1 territory gate', () => {
     expect(
       issues.some((issue) =>
         issue.message.match(
-          /政权 regime:a 在 907–1124 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+          /政权 regime:a 在 907–1125 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
         ),
       ),
     ).toBe(true);
@@ -272,7 +272,7 @@ describe('@m1 territory gate', () => {
     expect(issues).toHaveLength(1);
     expect(issues[0]?.level).toBe('error');
     expect(issues[0]?.message).toMatch(
-      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
   });
 
@@ -288,12 +288,12 @@ describe('@m1 territory gate', () => {
     ],
     [
       'piece-outside-life',
-      /piece piece:fixture-alpha-1 在 930–939 年显示，但政权 regime:fixture-alpha 的存续区间为 \[907, 930\)（借用相邻年份）/,
+      /piece piece:fixture-alpha-1 在 931–940 年显示，但政权 regime:fixture-alpha 的存续区间为 \[907, 930\]/,
       'pieces.geojson',
     ],
     [
       'regime-uncovered',
-      /政权 regime:fixture-alpha 在 930–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:fixture-alpha 在 931–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
       'regimes.yaml',
     ],
     [
@@ -303,7 +303,7 @@ describe('@m1 territory gate', () => {
     ],
     [
       'missing-outside-life',
-      /missing 标记 regime:fixture-alpha 930–939 超出政权存续区间/,
+      /missing 标记 regime:fixture-alpha 931–940 超出政权存续区间/,
       'missing.yaml',
     ],
     [
@@ -333,6 +333,130 @@ describe('@m1 territory gate', () => {
     });
   }
 
+  const newBadCases: [string, RegExp][] = [
+    [
+      'capital-unknown-regime',
+      /都城 capital:fixture-capital 指向不存在的政权 regime:fixture-nonexistent/,
+    ],
+    [
+      'capital-outside-life',
+      /都城 capital:fixture-capital 的 from–to 超出政权 regime:fixture-alpha 存续区间/,
+    ],
+    ['capital-no-locator', /都城 capital:fixture-capital 缺少可核对出处（sources 需含 locator）/],
+    [
+      'capital-not-registered',
+      /都城 capital:fixture-capital 未登记在政权 regime:fixture-alpha\.capitals/,
+    ],
+    ['capital-bad-coords', /都城 capital:fixture-capital 的经纬度超出范围/],
+    ['capital-unknown-key', /都城记录含未知字段 foo/],
+    ['tribal-bad-tracedfrom', /部族地区 tribal:fixture-area 缺少允许的 tracedFrom/],
+    ['tribal-null-geometry', /部族地区 tribal:fixture-area 缺少有效几何/],
+    [
+      'hand-piece-no-tracedfrom',
+      /手绘 piece piece:fixture-alpha-1 缺少允许的 tracedFrom 或出处 locator/,
+    ],
+    [
+      'hand-piece-pd-confidence',
+      /手绘 piece piece:fixture-alpha-1 使用 pd-historic-map 时 confidence 必须为 low/,
+    ],
+    [
+      'duplicate-place-coord',
+      /地点 settlement:fixture-b 与 settlement:fixture-a 坐标距离过近，需在 distinctFrom 说明差异/,
+    ],
+    [
+      'duplicate-place-name',
+      /地点 settlement:fixture-b 与 settlement:fixture-a 名称相同，需在 distinctFrom 说明差异/,
+    ],
+  ];
+
+  for (const [name, pattern] of newBadCases) {
+    it(`@m1 bad fixture ${name} reports the specific rule error`, () => {
+      const issues = validateTerritory(badRoot(name));
+      expect(issues.some((issue) => issue.level === 'error' && pattern.test(issue.message))).toBe(
+        true,
+      );
+    });
+  }
+
+  it('@m1 bad fixture capital-registered-no-record warns instead of erroring', () => {
+    const pattern =
+      /政权 regime:fixture-alpha\.capitals 中 settlement:fixture-capital（907–920）无坐标记录（capitals\.yaml）——暂不出都城点/;
+    const issues = validateTerritory(badRoot('capital-registered-no-record'));
+    const matching = issues.filter((issue) => pattern.test(issue.message));
+    expect(matching).toHaveLength(1);
+    expect(matching[0]?.level).toBe('warn');
+    expect(
+      issues.filter((issue) => issue.level === 'error' && pattern.test(issue.message)),
+    ).toEqual([]);
+  });
+
+  it('@m1 release/preview builds treat capital-registered-no-record as an error', () => {
+    const pattern =
+      /政权 regime:fixture-alpha\.capitals 中 settlement:fixture-capital（907–920）无坐标记录（capitals\.yaml）——暂不出都城点/;
+    for (const buildKind of ['release', 'preview']) {
+      const issues = validateTerritory(badRoot('capital-registered-no-record'), {
+        env: { BUILD_KIND: buildKind },
+      });
+      const matching = issues.filter((issue) => pattern.test(issue.message));
+      expect(matching).toHaveLength(1);
+      expect(matching[0]?.level).toBe('error');
+    }
+  });
+
+  const boundaryCapital = (regimeId: string, from: number, to: number): Located<CapitalPoint> => ({
+    value: {
+      id: 'capital:fixture-boundary',
+      regimeId,
+      settlementId: 'settlement:fixture-boundary',
+      name: '夹具边界都城',
+      from,
+      to,
+      lng: 100,
+      lat: 30,
+      confidence: 'low',
+      sources: [{ id: 'fixture', license: 'CC0-1.0', locator: 'fixture#1' }],
+    },
+    file: 'data-src/regimes/territory/capitals.yaml',
+    path: '$[0]',
+  });
+
+  const boundaryRegime = (from: number, to: number): Located<Record<string, unknown>> => ({
+    value: {
+      id: 'regime:fixture-boundary',
+      type: 'regime',
+      start: 951,
+      end: 960,
+      capitals: [{ settlementId: 'settlement:fixture-boundary', from, to }],
+    },
+    file: 'regimes.yaml',
+    path: '$[0]',
+  });
+
+  it('@m1 capital display interval must stay inside the regime closed interval', () => {
+    const outside = checkTerritory({
+      regimes: [boundaryRegime(961, 961)],
+      pieces: [],
+      missing: [mark('regime:fixture-boundary', 951, 960)],
+      capitals: [boundaryCapital('regime:fixture-boundary', 961, 961)],
+    });
+    const outsideErrors = outside.filter((issue) => issue.level === 'error');
+    expect(
+      outsideErrors.some(
+        (issue) =>
+          issue.message ===
+          '都城 capital:fixture-boundary 的 from–to 超出政权 regime:fixture-boundary 存续区间',
+      ),
+    ).toBe(true);
+
+    const inside = checkTerritory({
+      regimes: [boundaryRegime(951, 951)],
+      pieces: [],
+      missing: [mark('regime:fixture-boundary', 951, 960)],
+      capitals: [boundaryCapital('regime:fixture-boundary', 951, 951)],
+    });
+    expect(inside.filter((issue) => issue.level === 'error')).toEqual([]);
+  });
+
   it('@m1 CLI exits 1 and prints ERROR on a bad fixture root', () => {
     const env: NodeJS.ProcessEnv = { ...process.env, VALIDATE_ROOT: badRoot('piece-outside-life') };
     delete env.BUILD_KIND;
@@ -345,7 +469,7 @@ describe('@m1 territory gate', () => {
     const output = `${result.stdout}${result.stderr}`;
     expect(result.status, output).toBe(1);
     expect(output).toContain('ERROR');
-    expect(output).toContain('930–939');
+    expect(output).toContain('931–940');
   });
 
   it('@m1 CLI exits 0 on a good fixture root', () => {
@@ -406,7 +530,7 @@ describe('@m1 territory gate: release/preview builds force strictCoverage', () =
         expect(output).toContain('territory: ');
         expect(output).not.toContain('0 error(s)');
         expect(output).toContain('ERROR');
-        expect(output).toMatch(/政权 regime:temp 在 907–922 年存续/);
+        expect(output).toMatch(/政权 regime:temp 在 907–923 年存续/);
       }
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -494,7 +618,7 @@ describe('territory gate: empty-layer WARN period (check only, intentionally unt
     expect(uncovered).toHaveLength(2);
     expect(uncovered.every((issue) => issue.level === 'warn')).toBe(true);
     expect(uncovered[0]?.message).toMatch(
-      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(uncovered[1]?.message).toBe(
       '疆域层为空（没有 piece，也没有 missing 标记）：1 个政权的存续年份暂无疆域记录（PR10 起为 ERROR）',
@@ -512,10 +636,10 @@ describe('territory gate: empty-layer WARN period (check only, intentionally unt
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(issues.map((issue) => issue.level)).toEqual(['warn', 'warn', 'warn']);
     expect(issues[0]?.message).toMatch(
-      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(issues[1]?.message).toMatch(
-      /政权 regime:b 在 1000–1009 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:b 在 1000–1010 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(issues[2]).toEqual({
       level: 'warn',

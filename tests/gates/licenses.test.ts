@@ -8,6 +8,7 @@ import {
   checkDataSrcSourceLicenses,
   checkPackage,
   checkSourcesJson,
+  checkChgisEvidence,
   checkWallMixing,
   classifyLicense,
   loadAndCheck,
@@ -112,6 +113,24 @@ describe('licenses gate', () => {
 
   it('@m0 accepts CHGIS source ids in SOURCES.json', () => {
     expect(hasError(checkSourcesJson('core', readJson('bad/SOURCES.chgis.json')))).toBe(false);
+  });
+
+  it('@m0 checkChgisEvidence is a no-op under 2026-10-24 personal-local policy', () => {
+    const issues = checkChgisEvidence(
+      'admin',
+      readJson('bad/segments.chgis-method.json'),
+      'admin/segments.json',
+    );
+    expect(issues).toEqual([]);
+  });
+
+  it('@m0 checkChgisEvidence ignores CHGIS source ids in SOURCES.json', () => {
+    const issues = checkChgisEvidence(
+      'core',
+      readJson('bad/SOURCES.chgis.json'),
+      'core/SOURCES.json',
+    );
+    expect(issues).toEqual([]);
   });
 
   it('@m0 rejects walls that mix osm and core in one period and 1° cell', () => {
@@ -538,6 +557,21 @@ describe('licenses gate', () => {
   });
 
   it('@m1 accepts a private data-src source with a recorded licence (ADR 0006)', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: hartwell',
+        '      license: CC-BY-4.0',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
+        '',
+      ].join('\n'),
+    });
+    expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
+  });
+
+  it('@m1 allows CHGIS data-src source under 2026-10-24 personal-local policy', () => {
     const root = makeDataSrcRoot({
       'regimes/x.yaml': [
         '- id: regime:x',

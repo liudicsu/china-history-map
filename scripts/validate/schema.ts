@@ -104,7 +104,7 @@ function customSchemaIssues(entity: Record<string, unknown>, schemaName: string)
           level: 'error',
           file: '',
           path: '$.sources[0].tracedFrom',
-          message: `TerritoryPiece schema: tracedFrom '${tracedFrom}' 不在允许的底图之内（${[...HAND_DRAWN_TRACED_FROM].join(', ')}）`,
+          message: `TerritoryPiece schema: tracedFrom '${tracedFrom}' 不在允许的底图之内`,
         });
       }
     }

@@ -1,0 +1,32 @@
+- id: settlement:fixture-a
+  lng: 100
+  lat: 30
+  confidence: low
+  names:
+    - name: 夹具甲城
+      from: 907
+      to: 960
+      sources:
+        - id: fixture
+          license: CC0-1.0
+          locator: fixture#1
+  coordSources:
+    - id: fixture
+      license: CC0-1.0
+      locator: fixture#1
+- id: settlement:fixture-b
+  lng: 100.005
+  lat: 30
+  confidence: low
+  names:
+    - name: 夹具乙城
+      from: 907
+      to: 960
+      sources:
+        - id: fixture
+          license: CC0-1.0
+          locator: fixture#1
+  coordSources:
+    - id: fixture
+      license: CC0-1.0
+      locator: fixture#1

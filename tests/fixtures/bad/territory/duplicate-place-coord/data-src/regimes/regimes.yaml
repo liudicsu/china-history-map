@@ -1,0 +1,6 @@
+- id: regime:fixture-alpha
+  type: regime
+  name: 夹具甲
+  start: 907
+  end: 960
+  capitals: []

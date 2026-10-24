@@ -105,7 +105,7 @@
 1. **使用 OSM**，但只用于本站自己画不出、且与中国标准画法无关的**现代实体几何**：长城墙体（≈3,888 km）、现代运河航道（京杭大运河 relation 1112801、灵渠 14416255、通惠河 19773466）、现代水体。这些全部在 `osm` 包，以 ODbL 1.0 发布，附抽取日期与 `scripts/fetch/osm.ts`。
 2. **加到 OSM 几何上的属性**（分期、修筑政权、今存状况）只要与 OSM 几何写在同一文件，就是派生数据库，随之 ODbL。所以这些属性**只能来自**本站自录或 CC0/CC BY 来源；**不得**写入 TGAZ、CBDB、DDBC 派生值（NC/SA 冲突）。
 3. **叙事与引文**（长城段的详情、战役、来源说明）放 `core`，以本站 `wall:*` id 为键；`osm` 包里只放 `wall_osm_map.csv`（OSM way id ↔ `wall:*` id）。两包在客户端按 id 连接，属运行时叠加。
-4. **描摹即派生**：任何参照 OSM 描线得到的几何都归 `osm` 包。`core` 中手绘几何必须在 `SourceRef` 写明描摹底图（只允许 Natural Earth、HydroSHEDS 派生、公版古旧地图、本站 DEM 晕渲），`validate/licenses.ts` 拒绝 `tracedFrom: osm` 出现在非 `osm` 包。
+4. **描摹即派生**：任何参照 OSM 描线得到的几何都归 `osm` 包。`core` 中手绘几何必须在 `SourceRef` 写明描摹底图（Natural Earth、HydroSHEDS 派生、公版古旧地图、本站 DEM 晕渲，或谭其骧《中国历史地图集》/CHGIS 的**个人本地使用**记录），`validate/licenses.ts` 拒绝 `tracedFrom: osm` 出现在非 `osm` 包。谭图/CHGIS 仅限个人本地使用，不得公开再分发；来源与 confidence 仍须逐条记录（2026-10-24 政策）。
 5. **不使用 OSM 行政边界**（admin_level 2/4/6）：OSM 按实际控制线绘制，在藏南、阿克赛钦等处与标准地图画法冲突（D1）；现代县积木与今政区已有 ADM2（PDDL，源自国家测绘地理信息局 2017）与 modood/民政部名称（§1.3、§3.4），不需要 OSM。这同时避免了“积木为 ODbL → 历史政区面全部 ODbL → 与 TGAZ/CBDB 的 NC 冲突”的问题。
    5′. **同类同区不混源**（OSMF Collective Database Guideline）：同一时期、同一区域的同一类要素（如金界壕墙体）要么全部来自 OSM，要么全部不来自 OSM。OSM 缺失的段如需补画，**补画几何也放进 `osm` 包**（ODbL，与 NC 不冲突），不放 `core`。不同类型要素（墙体线 vs 堡寨点 vs 塘泊水面）可以分属不同包。`validate/licenses.ts` 检查：同一 `period` + 同一 1° 网格内的 `WallSegment.geomRef.pkg` 必须唯一。
 6. **地理编码**：用 OSM 查找坐标或核对位置（不复制其几何与属性）按 OSMF 地理编码指南不构成派生数据库；只在内部 QA 中做，不入发布产物。
@@ -255,7 +255,7 @@ interface CountyYearSegment {
 **不再使用 v1 的“年份快照 + 最近有效版本”**（会出现 1683–1758 准噶尔故地画成清、1895–1911 台湾画成清、263–280 仍显示蜀汉、190–220 空档等错误；v1 切片表在 git `4f0f363:docs/DESIGN.md §16.1`，仅作参考）。
 
 ```ts
-interface Regime extends EntityBase { type: 'regime'; start: Year; end: Year; startJdn?: number; endJdn?: number;   // 不满一年的政权必填 JDN（人工录入，sources 写明非 DDBC 的日期依据；不得由构建期查 DDBC 生成，§1.2）；显示区间 [start, max(end, start+1))
+interface Regime extends EntityBase { type: 'regime'; start: Year; end: Year; startJdn?: number; endJdn?: number;   // 不满一年的政权必填 JDN（人工录入，sources 写明非 DDBC 的日期依据；不得由构建期查 DDBC 生成，§1.2）；显示区间为闭区间 [start, end]（半开写法 [start, end+1)）
   subYear?: boolean;               // start===end 时为 true，地图加“本年内存续约 n 个月”角标（DESIGN §5.3）
   endBeyondCoverage?: boolean;      // 在 v1 覆盖上限 1911 之后仍存续：end 取 1911，不得同时给 endJdn/approxEnd/censoredEnd；其余政权 end 一律记实际终年
   beginEvent: string; endEvent: string;
@@ -271,7 +271,7 @@ interface Regime extends EntityBase { type: 'regime'; start: Year; end: Year; st
 interface TerritoryPieceBase {
   id: string; regimeId: string; vf: Year; vt: Year;
   startJdn?: number; endJdn?: number;   // 不满一年的政权/片段；人工录入并附非 DDBC 日期依据（§1.2 构建期派生值）
-  subYear?: boolean;                    // vf===vt 时为 true；显示区间 [vf, max(vt, vf+1))
+  subYear?: boolean;                    // vf===vt 时为 true；显示区间为闭区间 [vf, vt]（半开写法 [vf, vt+1)）
   confidence: Confidence;
   method: 'hand-drawn' | 'algorithmic';
   sources: SourceRef[];                 // 参与 licenses / refs 门禁
@@ -334,8 +334,10 @@ type TerritoryPiece =
 - 列入 pending.yaml 的政权无论政权表是否为空都只报 WARN（注明计划 PR）。**pending.yaml 必须在 M1 验收前清空**：`npm run accept:m1` 断言其为空；任何 Pages 部署构建（`pages.yml` 对 `preview-*` 标签设 `BUILD_KIND=preview`、对 `v*` 标签设 `BUILD_KIND=release`）中，pending 非空即 ERROR，构建失败。
 - 疆域覆盖（下条 T3）在疆域层完全为空（0 个 piece 且 0 条 missing 标记）时报 WARN（政权表为空时无可报项，不出汇总 WARN），疆域层出现任一条记录后即为 ERROR；`accept:m1` 以严格模式（`strictCoverage`）要求疆域层非空且覆盖检查以 ERROR 模式通过（PR10 落地前为 `it.todo`）。release/preview 构建（BUILD_KIND=release/preview，由 pages.yml 对 v*/preview-* 标签设置）中 data:validate 的 territory 校验自动启用 strictCoverage：T3 为 ERROR；政权表非空而疆域层完全为空即 ERROR（exit 1）；政权表为空时不报。普通/开发构建（未设 BUILD_KIND）保持上述 WARN 期。因此 PR8 录入政权后、PR10 录入疆域前，preview-* 标签构建会被阻断——这是预期行为。
 
-- `validate/territory.ts` 对 907–1279 **逐年**断言硬约束（DESIGN §5.3），显示区间一律半开 `[start, max(end, start+1))`（piece 用 `vf/vt`，missing 标记用 `from/to`，同此规则）：T1 piece 的 `regimeId` 必须存在；T2 piece 只能在其政权存续的年份显示（禁止借用相邻年份）；T3 每个存续中的政权每一年都必须有 piece，或在 `data-src/regimes/territory/missing.yaml` 标 missing；T4 missing 标记的政权必须存在、区间在存续期内；T5 同一政权同一年既有 piece 又标 missing 报 WARN；T6 不同政权不得共用同一几何（同一 `geomRef` 或同一几何内容）；piece 字段不全或 `vf > vt` 报 ERROR；piece 的 geometry 为空报 ERROR（暂无几何须用 missing 标记）。T2/T4 均只在 907–1279 内逐年检查（区间先截到 MVP_RANGE）。
+- `validate/territory.ts` 对 907–1279 **逐年**断言硬约束（DESIGN §5.3），显示区间一律为闭区间 `[start, end]`（半开实现为 `[start, end+1)`；piece 用 `vf/vt`，missing 标记用 `from/to`，同此规则）：T1 piece 的 `regimeId` 必须存在；T2 piece 只能在其政权存续的年份显示（闭区间 `[start, end]`）；T3 每个存续中的政权每一年都必须有 piece，或在 `data-src/regimes/territory/missing.yaml` 标 missing；T4 missing 标记的政权必须存在、区间在存续期内；T5 同一政权同一年既有 piece 又标 missing 报 WARN；T6 不同政权不得共用同一几何（同一 `geomRef` 或同一几何内容）；piece 字段不全或 `vf > vt` 报 ERROR；piece 的 geometry 为空报 ERROR（暂无几何须用 missing 标记）。T2/T4 均只在 907–1279 内逐年检查（区间先截到 MVP_RANGE）。
 - **missing.yaml**：冻结 schema 没有“缺数据”的表示，故另设非实体文件 `data-src/regimes/territory/missing.yaml`，每条 `{regimeId, from, to, note?}`，表示该政权在该区间存续但暂无疆域几何（地图只画都城点、不画面）；当前假定每个政权都有领土（没有 hasTerritory 字段）。
+- **places.yaml**：地名实体底座，一地一 id（`settlement:*`），名称按时间分段并逐段记 sources；`capitals.yaml` 的 `settlementId` 必须指向地点 id 或别名。两个地点坐标距离 < 0.01° 或名称完全相同即报 ERROR，除非 `distinctFrom` 写明非空理由。TR-3 已合并 Kaifeng/Nanjing/Hangzhou；M2 再以 admin 治所点替换坐标。
+- **谭图 / CHGIS**：2026-10-24 起解除 territory 侧的「禁止谭图」文本/来源 id 门禁；`tracedFrom` 可记 `tan-atlas` / `chgis`，但仅限个人本地使用，不得公开再分发。`source`、`confidence` 字段继续必填。
 
 ## 5. 纪年
 

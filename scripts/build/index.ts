@@ -1,5 +1,6 @@
 import { runBasemapBuild } from './basemap';
 import { runErasBuild } from './eras';
+import { runRegimesBuild } from './regimes';
 
 const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
 const only = onlyArg?.slice('--only='.length);
@@ -15,13 +16,18 @@ async function main(): Promise<void> {
     await runBasemapBuild();
     return;
   }
+  if (only === 'regimes') {
+    await runRegimesBuild();
+    return;
+  }
   if (only === undefined) {
     runErasBuild();
     await runBasemapBuild();
+    await runRegimesBuild();
     return;
   }
 
-  console.log(`no builder named ${only}; available: eras, basemap`);
+  console.log(`no builder named ${only}; available: eras, basemap, regimes`);
 }
 
 main().catch((error: unknown) => {

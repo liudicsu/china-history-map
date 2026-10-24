@@ -3,8 +3,20 @@ import * as maplibregl from 'maplibre-gl';
 import { mapAttribution } from '@/lib/attribution';
 import { MapAttribution } from './MapAttribution';
 import { ScsInset } from './ScsInset';
+import { SubYearBadges } from './SubYearBadges';
+import { TerritoryLegend } from './TerritoryLegend';
+import { hiddenPieceIds, loadHandPieceClip } from './hand-piece-clip';
+import {
+  HATCH_MISSING_IMAGE,
+  HATCH_TRIBAL_IMAGE,
+  hatchImage,
+  loadTerritoryIndex,
+  setTerritoryYear,
+  withTerritory,
+  type TerritoryIndex,
+} from './territory';
 import { basemapStyle, visibleDatasetIds } from './style';
-import { parseViewParams } from './url';
+import { parseViewParams, parseYearParam } from './url';
 import { shouldShowScsInset, viewportBounds } from './viewport';
 import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -26,12 +38,20 @@ export function MapView() {
     height: 0,
   }));
   const initialViewRef = useRef(view);
+  const [index, setIndex] = useState<TerritoryIndex | null>(null);
 
+  const baseHref = useMemo(
+    () => new URL(import.meta.env.BASE_URL, window.location.origin).href,
+    [],
+  );
+  const year = useMemo(() => parseYearParam(window.location.search), []);
+
+  const baseStyle = useMemo(() => basemapStyle(baseHref), [baseHref]);
   const style = useMemo(() => {
-    const built = basemapStyle(new URL(import.meta.env.BASE_URL, window.location.origin).href);
+    const built = withTerritory(baseStyle, baseHref, year);
     sharePmtilesArchives(built);
     return built;
-  }, []);
+  }, [baseStyle, baseHref, year]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -74,6 +94,16 @@ export function MapView() {
       exposeMapForTests('main', map);
       mapRef.current = map;
 
+      const activeMap = map;
+      activeMap.on('styleimagemissing', (event) => {
+        if (event.id !== HATCH_MISSING_IMAGE && event.id !== HATCH_TRIBAL_IMAGE) return;
+        if (activeMap.hasImage(event.id)) return;
+        activeMap.addImage(
+          event.id,
+          hatchImage(event.id === HATCH_MISSING_IMAGE ? 'missing' : 'tribal'),
+        );
+      });
+
       map.on('move', () => {
         const current = mapRef.current;
         if (!current) return;
@@ -100,14 +130,42 @@ export function MapView() {
     };
   }, [style]);
 
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const loaded = await loadTerritoryIndex(baseHref);
+      if (cancelled) return;
+      setIndex(loaded);
+      const clip = await loadHandPieceClip(baseHref, loaded?.pieces.length ?? 0);
+      if (cancelled) return;
+      const hidden = hiddenPieceIds(clip);
+      if (hidden.length === 0) return;
+      const current = mapRef.current;
+      if (!current) return;
+      const apply = () => {
+        if (cancelled) return;
+        setTerritoryYear(current, year, hidden);
+      };
+      if (current.isStyleLoaded()) apply();
+      else current.once('load', apply);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [baseHref, year]);
+
   const { center, zoom, width, height } = view;
   const insetVisible = shouldShowScsInset(viewportBounds(center, zoom, width, height));
 
   return (
-    <section className="map-view" data-testid="map-view" aria-label="地图">
+    <section className="map-view" data-testid="map-view" aria-label="地图" data-year={year}>
       <div ref={containerRef} className="map-canvas" data-testid="map-canvas" />
+      <div className="map-overlay-top">
+        <SubYearBadges index={index} year={year} />
+        <TerritoryLegend index={index} year={year} />
+      </div>
       <div className="map-corner">
-        <ScsInset style={style} visible={insetVisible} />
+        <ScsInset style={baseStyle} visible={insetVisible} />
         <MapAttribution lines={mapAttribution(visibleDatasetIds(style, zoom))} />
       </div>
     </section>

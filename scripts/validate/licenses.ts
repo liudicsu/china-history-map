@@ -87,7 +87,11 @@ export function classifyLicense(source: Record<string, unknown>): SourceClass {
   const normalizedLicense = normalize(license);
   const compactLicense = normalizedLicense.replace(/[()]/g, '');
 
-  if (normalizedId.startsWith('chgis') || PRIVATE_IDS.has(normalizedId)) {
+  // 2026-10-24：个人本地使用，CHGIS 不再按 id 前缀拒收；仍须记录 source / confidence。
+  if (normalizedId.startsWith('chgis')) {
+    return 'PD';
+  }
+  if (PRIVATE_IDS.has(normalizedId)) {
     return 'PRIVATE';
   }
 
@@ -318,6 +322,14 @@ export function checkDataSrcSourceLicenses(rootDir: string = ROOT_DIR): Issue[] 
   }
 
   return issues;
+}
+
+export function checkChgisEvidence(pkg: PackageId, json: unknown, file = ''): Issue[] {
+  void pkg;
+  void json;
+  void file;
+  // 2026-10-24 政策：个人本地使用，不再以 CHGIS 为依据拒收发布产物；保留空实现供测试/调用方兼容。
+  return [];
 }
 
 function firstCoordinatePair(value: unknown): [number, number] | null {
