@@ -47,7 +47,6 @@ export type Year = number;
  * Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4.
  * `osm` is accepted on SourceRef so the licenses gate can reject it outside the
  * osm package; hand-drawn territory pieces only allow the values below.
- * `tan-atlas` / `chgis`：个人本地使用（ADR 0006）；不得公开再分发。
  */
 export type TracedFrom =
   'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade' | 'tan-atlas' | 'chgis';
@@ -338,12 +337,6 @@ export interface TerritoryPieceBase {
   sources: SourceRef[];
   aiGenerated: true;
   review?: EntityBase['review'];
-  /**
-   * Layer feature id stamped by `scripts/build/regimes.ts` into
-   * `public/data/core/territory-hand.json` (and the matching pmtiles).
-   * Absent on data-src pieces; when present it should equal `geomRef.fid`.
-   */
-  fid?: number;
 }
 
 /**

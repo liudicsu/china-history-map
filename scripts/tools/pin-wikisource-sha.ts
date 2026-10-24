@@ -145,7 +145,7 @@ function parseArgs(argv: string[]): CliOptions {
   return options;
 }
 
-export async function runWikisourcePinSha(argv: string[] = process.argv.slice(2)): Promise<void> {
+export async function runPinWikisource(argv: string[]): Promise<void> {
   const options = parseArgs(argv);
   const books = await loadBooks(options.booksPath);
   let outDir = resolve(ROOT_DIR, 'data-raw/wikisource');
@@ -188,7 +188,7 @@ export async function runWikisourcePinSha(argv: string[] = process.argv.slice(2)
 }
 
 if (isMain(import.meta.url)) {
-  runWikisourcePinSha().catch((error: unknown) => {
+  runPinWikisource(process.argv.slice(2)).catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   });

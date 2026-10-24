@@ -45,7 +45,6 @@ export type SourceClass =
   | 'CITATION-ONLY'
   | 'LICENSEREF-CITATION-ONLY'
   | 'COPERNICUS-DEM'
-  | 'CHGIS'
   | 'UNKNOWN';
 
 const PRIVATE_IDS = new Set(['hartwell', 'chinawarfare', 'qing-grain-prices', 'pref-1820-polygon']);
@@ -164,17 +163,12 @@ function isAllowedClass(pkg: PackageId, sourceClass: SourceClass): boolean {
   switch (pkg) {
     case 'core':
       // BY-NC is allowed, but BY-NC-SA (an SA source) is not.
-      return (
-        sourceClass === 'PD' ||
-        sourceClass === 'CHGIS' ||
-        (isCc(sourceClass) && !hasSa(sourceClass))
-      );
+      return sourceClass === 'PD' || (isCc(sourceClass) && !hasSa(sourceClass));
     case 'admin':
       // BY-NC-SA is the package license; a separate BY-SA source is not.
       return (
         sourceClass === 'PD' ||
         sourceClass === 'ADMIN' ||
-        sourceClass === 'CHGIS' ||
         (isCc(sourceClass) && !hasSaOnly(sourceClass))
       );
     case 'eras':
@@ -272,7 +266,7 @@ function checkSourceEntry(
           level: 'error',
           file,
           path,
-          message: `禁止公开的来源（data-private）：${label}`,
+          message: `禁止公开的来源（CHGIS/data-private）：${label}`,
         });
       }
       break;

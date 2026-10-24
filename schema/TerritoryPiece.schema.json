@@ -98,10 +98,6 @@
           ],
           "additionalProperties": false
         },
-        "fid": {
-          "type": "number",
-          "description": "Layer feature id stamped by `scripts/build/regimes.ts` into `public/data/core/territory-hand.json` (and the matching pmtiles). Absent on data-src pieces; when present it should equal `geomRef.fid`."
-        },
         "source": {
           "type": "string",
           "const": "hand-drawn"
@@ -138,7 +134,7 @@
         "vt"
       ],
       "additionalProperties": false,
-      "description": "A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be one of the allowed basemaps (enforced by validate/schema.ts)."
+      "description": "A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be one of the four allowed basemaps (enforced by validate/schema.ts)."
     },
     "Year": {
       "type": "number",
@@ -225,7 +221,7 @@
         "tan-atlas",
         "chgis"
       ],
-      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below. `tan-atlas` / `chgis`：个人本地使用（ADR 0006）；不得公开再分发。"
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below."
     },
     "ReviewStatus": {
       "type": "string",
@@ -319,10 +315,6 @@
             "status"
           ],
           "additionalProperties": false
-        },
-        "fid": {
-          "type": "number",
-          "description": "Layer feature id stamped by `scripts/build/regimes.ts` into `public/data/core/territory-hand.json` (and the matching pmtiles). Absent on data-src pieces; when present it should equal `geomRef.fid`."
         },
         "source": {
           "type": "string",

@@ -16,6 +16,7 @@ async function main(): Promise<void> {
     await runDdbcFetch();
     await runNaturalEarthFetch();
     await runGeoBoundariesFetch();
+    await runChgisFetch();
     return;
   }
 
@@ -45,7 +46,6 @@ async function main(): Promise<void> {
   }
 
   if (only === 'chgis-v6') {
-    // 31MB 上游层，只在本地显式指定时抓取；默认 fetch 不包含它。
     await runChgisFetch();
     return;
   }
