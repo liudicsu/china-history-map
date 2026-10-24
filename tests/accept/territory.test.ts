@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROOT_DIR } from '../../scripts/lib/io';
 import {
@@ -91,6 +93,21 @@ describe('@m1 territory acceptance', () => {
     const ids = aliveIds(907);
     expect(ids.has('regime:tang')).toBe(true);
     expect(ids.has('regime:later-liang')).toBe(true);
+  });
+
+  it('@m1 territory-hand index 含唐 endLunar 与后梁 startLunar（PR20）', () => {
+    const indexPath = resolve(ROOT_DIR, 'public/data/core/territory-hand.json');
+    const index = JSON.parse(readFileSync(indexPath, 'utf8')) as {
+      regimes: {
+        id: string;
+        endLunar?: { month: number };
+        startLunar?: { month: number };
+      }[];
+    };
+    const tang = index.regimes.find((r) => r.id === 'regime:tang');
+    const liang = index.regimes.find((r) => r.id === 'regime:later-liang');
+    expect(tang?.endLunar?.month).toBe(4);
+    expect(liang?.startLunar?.month).toBe(4);
   });
   it.todo('@m1 t=1095 有大中国、无大理（PR9）');
   it.todo('@m1 t=1127 无北宋，有南宋（1127 年五月起）与金（PR9）');

@@ -11,7 +11,6 @@
   aiGenerated: true
   start: 618
   end: 907
-  subYear: true
   beginEvent: 武德元年五月甲子，李渊即皇帝位于太极殿，改隋义宁二年为唐武德元年
   endEvent: 天祐四年（907）四月，哀帝（昭宣帝）禅位于朱晃；甲子朱晃即皇帝位，戊辰改元开平、国号梁，封唐主为济阴王
   capitals:
@@ -21,6 +20,19 @@
     - settlementId: settlement:luoyang
       from: 904
       to: 907
+  endLunar:
+    eraId: era:ddbc-404
+    yearNo: 4
+    month: 4
+    leap: false
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷02
+        textBasis: wikisource@2312021
+        pageVerified: false
+        quote: 夏四月壬戌，更名晃。甲子，皇帝即位。
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
   legitimacyTags: [zhengtong-tongjian]
   colorKey: tang
@@ -56,13 +68,25 @@
   aiGenerated: true
   start: 907
   end: 923
-  subYear: true
   beginEvent: 开平元年（907）四月甲子，朱晃即皇帝位；戊辰改元，国号梁
   endEvent: 龙德三年（923）十月戊寅，末帝死，梁亡（唐兵入汴）
   capitals:
     - settlementId: settlement:kaifeng
       from: 907
       to: 907
+  startLunar:
+    eraId: era:ddbc-405
+    yearNo: 1
+    month: 4
+    leap: false
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷02
+        textBasis: wikisource@2312021
+        pageVerified: false
+        quote: 夏四月壬戌，更名晃。甲子，皇帝即位。
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
   legitimacyTags: [zhengtong-tongjian]
   colorKey: later-liang

@@ -58,6 +58,8 @@ export interface TerritoryRegimeEntry {
   subYear?: boolean;
   startJdn?: number;
   endJdn?: number;
+  startLunar?: { eraId: string; yearNo: number; month: number; leap?: boolean };
+  endLunar?: { eraId: string; yearNo: number; month: number; leap?: boolean };
   [key: string]: unknown;
 }
 
@@ -84,6 +86,24 @@ type LayerName = (typeof LAYER_NAMES)[number];
 
 const CLIP_FILE = 'admin/hand-piece-clip.json';
 const CLIP_NOTE = 'M2 前为空；客户端运行时按此隐藏/裁剪手绘 piece（DATA §1.2 构建期派生值第 2 条）';
+
+function slimLunar(value: unknown): TerritoryRegimeEntry['startLunar'] | undefined {
+  if (!isRecord(value)) return undefined;
+  const eraId = value.eraId;
+  const yearNo = value.yearNo;
+  const month = value.month;
+  if (typeof eraId !== 'string' || typeof yearNo !== 'number' || typeof month !== 'number') {
+    return undefined;
+  }
+  const out: { eraId: string; yearNo: number; month: number; leap?: boolean } = {
+    eraId,
+    yearNo,
+    month,
+  };
+  if (value.leap === true) out.leap = true;
+  return out;
+}
+
 
 function intersectsRange(start: number, end: number, range: Range): boolean {
   return Math.max(start, range[0]) < Math.min(displayEnd(start, end), range[1]);
@@ -315,9 +335,13 @@ export function buildTerritoryIndex(
       start,
       end,
     };
-    for (const key of ['subYear', 'startJdn', 'endJdn']) {
-      if (key in regime) entry[key] = regime[key];
-    }
+    if (regime.subYear === true) entry.subYear = true;
+    if (typeof regime.startJdn === 'number') entry.startJdn = regime.startJdn;
+    if (typeof regime.endJdn === 'number') entry.endJdn = regime.endJdn;
+    const startLunar = slimLunar(regime.startLunar);
+    if (startLunar) entry.startLunar = startLunar;
+    const endLunar = slimLunar(regime.endLunar);
+    if (endLunar) entry.endLunar = endLunar;
     regimes.push(entry);
   }
 

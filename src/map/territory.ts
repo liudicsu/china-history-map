@@ -224,11 +224,37 @@ export interface TerritoryIndex {
     subYear?: boolean;
     startJdn?: number;
     endJdn?: number;
+    startLunar?: { month: number; leap?: boolean; eraId?: string; yearNo?: number };
+    endLunar?: { month: number; leap?: boolean; eraId?: string; yearNo?: number };
   }[];
 }
 
 export function aliveInYear(start: number, end: number, t: number): boolean {
   return t >= start && t <= end;
+}
+
+const LUNAR_MONTH_NAMES = [
+  '',
+  '正',
+  '二',
+  '三',
+  '四',
+  '五',
+  '六',
+  '七',
+  '八',
+  '九',
+  '十',
+  '十一',
+  '十二',
+] as const;
+
+export function lunarMonthLabel(month: number, leap?: boolean): string {
+  const base =
+    Number.isInteger(month) && month >= 1 && month <= 12
+      ? LUNAR_MONTH_NAMES[month]
+      : String(month);
+  return leap === true ? `闰${base}` : base;
 }
 
 export function subYearBadges(
@@ -237,10 +263,13 @@ export function subYearBadges(
 ): { regimeId: string; label: string }[] {
   const badges: { regimeId: string; label: string; sortKey: number }[] = [];
   for (const regime of index.regimes) {
-    if (regime.subYear !== true) continue;
     if (!aliveInYear(regime.start, regime.end, t)) continue;
 
-    if (typeof regime.startJdn === 'number' && typeof regime.endJdn === 'number') {
+    if (
+      regime.subYear === true &&
+      typeof regime.startJdn === 'number' &&
+      typeof regime.endJdn === 'number'
+    ) {
       const months = subYearMonths(regime.startJdn, regime.endJdn);
       badges.push({
         regimeId: regime.id,
@@ -251,17 +280,38 @@ export function subYearBadges(
     }
 
     if (regime.end === t) {
-      badges.push({
-        regimeId: regime.id,
-        label: `${regime.name} · 本年亡（月份未录）`,
-        sortKey: regime.start * 1000 + 1,
-      });
-    } else if (regime.start === t) {
-      badges.push({
-        regimeId: regime.id,
-        label: `${regime.name} · 本年立（月份未录）`,
-        sortKey: regime.start * 1000,
-      });
+      const lunar = regime.endLunar;
+      if (lunar && typeof lunar.month === 'number') {
+        badges.push({
+          regimeId: regime.id,
+          label: `${regime.name} · 至${lunarMonthLabel(lunar.month, lunar.leap)}月`,
+          sortKey: regime.start * 1000 + 1,
+        });
+      } else {
+        badges.push({
+          regimeId: regime.id,
+          label: `${regime.name} · 本年亡（月份未录）`,
+          sortKey: regime.start * 1000 + 1,
+        });
+      }
+      if (regime.start === t) continue;
+    }
+
+    if (regime.start === t) {
+      const lunar = regime.startLunar;
+      if (lunar && typeof lunar.month === 'number') {
+        badges.push({
+          regimeId: regime.id,
+          label: `${regime.name} · ${lunarMonthLabel(lunar.month, lunar.leap)}月起`,
+          sortKey: regime.start * 1000,
+        });
+      } else {
+        badges.push({
+          regimeId: regime.id,
+          label: `${regime.name} · 本年立（月份未录）`,
+          sortKey: regime.start * 1000,
+        });
+      }
     }
   }
   return badges
@@ -271,6 +321,7 @@ export function subYearBadges(
       label,
     }));
 }
+
 
 export function missingRegimeIds(index: TerritoryIndex, t: number): string[] {
   const ids: string[] = [];
