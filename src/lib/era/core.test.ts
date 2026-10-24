@@ -93,6 +93,20 @@ describe('createEraIndex on synthetic data', () => {
     expect(focused.entries[0]?.followsEraOf).toBe('era:ddbc-1');
   });
 
+  it('@m1 includes the last selfName segment end year only', () => {
+    const data = JSON.parse(JSON.stringify(fixture)) as ErasData;
+    data.regimes[0]!.selfName = [
+      { name: '大蒙古国', from: 1206, to: 1271 },
+      { name: '大元', from: 1271, to: 1368 },
+    ];
+    const base = data.eraYears[0]!;
+    data.eraYears = [1270, 1271, 1368].map((y) => ({ ...base, y }));
+    const selfNameIndex = createEraIndex(data);
+    expect(selfNameIndex.getYearLabels(1270).entries[0]?.regime).toBe('大蒙古国');
+    expect(selfNameIndex.getYearLabels(1271).entries[0]?.regime).toBe('大元');
+    expect(selfNameIndex.getYearLabels(1368).entries[0]?.regime).toBe('大元');
+  });
+
   it('includes regnal eras and their optional fields', () => {
     const labels = index.getYearLabels(102);
     expect(labels.approx).toBe(false);

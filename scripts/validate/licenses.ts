@@ -45,6 +45,7 @@ export type SourceClass =
   | 'FORBIDDEN'
   | 'GPL'
   | 'CITATION-ONLY'
+  | 'LICENSEREF-CITATION-ONLY'
   | 'COPERNICUS-DEM'
   | 'UNKNOWN';
 
@@ -103,6 +104,7 @@ export function classifyLicense(source: Record<string, unknown>): SourceClass {
   }
 
   if (normalizedLicense.length === 0) return 'UNKNOWN';
+  if (normalizedLicense === 'licenseref-citation-only') return 'LICENSEREF-CITATION-ONLY';
 
   // Check the non-CC restrictions before the CC family parser so that
   // “Academic Use Only (GPL)” is reported as an academic restriction.
@@ -158,6 +160,7 @@ function checkSourceEntry(
   const id = typeof source.id === 'string' ? source.id : '';
   const license = typeof source.license === 'string' ? source.license : '';
   const sourceClass = classifyLicense(source);
+  const label = id || license || '(无 id/license)';
 
   if (id.trim().length === 0) {
     issues.push({
@@ -174,6 +177,21 @@ function checkSourceEntry(
       file,
       path,
       message: '来源缺少非空字符串 license',
+    });
+  }
+
+  // Attribution/provenance integrity (ADR 0006): citation-only sources may
+  // record bibliographic facts only — never fabricated quote text.
+  if (
+    sourceClass === 'LICENSEREF-CITATION-ONLY' &&
+    typeof source.quote === 'string' &&
+    source.quote.trim().length > 0
+  ) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `LicenseRef-citation-only 来源只能引用事实（书名、章节），不得带 quote：${label}`,
     });
   }
 
@@ -221,6 +239,83 @@ export function checkSourcesJson(
       issues.push(...checkSourceEntry(pkg, source, file, path).issues);
     });
   });
+
+  return issues;
+}
+
+/**
+ * data-src provenance check (ADR 0006): require every sources[] entry that
+ * participates in provenance to declare a license string; classify for
+ * attribution; ban quote text on LicenseRef-citation-only. License classes
+ * (PRIVATE / FORBIDDEN / GPL / etc.) are recorded but do not reject data.
+ */
+export function checkDataSrcSourceLicenses(rootDir: string = ROOT_DIR): Issue[] {
+  const issues: Issue[] = [];
+  const extensions = new Set(['.yaml', '.yml', '.json']);
+
+  const visit = (node: unknown, path: string, file: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${path}[${index}]`, file));
+      return;
+    }
+    if (!isRecord(node)) return;
+
+    if (Array.isArray(node.sources)) {
+      node.sources.forEach((element, index) => {
+        if (!isRecord(element)) return;
+
+        const id = typeof element.id === 'string' ? element.id : '';
+        const elementPath = `${path}.sources[${index}]`;
+        if (!Object.prototype.hasOwnProperty.call(element, 'license')) {
+          issues.push({
+            level: 'error',
+            file,
+            path: elementPath,
+            message: `data-src 来源缺少 license 字段（${id || '(无 id)'}）`,
+          });
+          return;
+        }
+
+        const license = typeof element.license === 'string' ? element.license : '';
+        const label = id || license || '(无 id/license)';
+        const sourceClass = classifyLicense({ id, license });
+
+        if (sourceClass === 'UNKNOWN') {
+          issues.push({
+            level: 'error',
+            file,
+            path: elementPath,
+            message: license
+              ? `data-src 来源许可无法识别：${license}（${id}）`
+              : `data-src 来源未声明许可（${id}）`,
+          });
+        } else if (
+          sourceClass === 'LICENSEREF-CITATION-ONLY' &&
+          typeof element.quote === 'string' &&
+          element.quote.trim().length > 0
+        ) {
+          issues.push({
+            level: 'error',
+            file,
+            path: elementPath,
+            message: `LicenseRef-citation-only 来源只能引用事实（书名、章节），不得带 quote：${label}`,
+          });
+        }
+      });
+    }
+
+    for (const [key, child] of Object.entries(node)) {
+      visit(child, `${path}.${key}`, file);
+    }
+  };
+
+  const dataSrcDir = join(rootDir, 'data-src');
+  for (const filePath of walkFiles(dataSrcDir)) {
+    if (!extensions.has(extname(filePath).toLowerCase())) continue;
+    const result = parseDataFileResult(filePath, rootDir);
+    if (result.issue) continue;
+    visit(result.data, '$', displayPath(filePath, rootDir));
+  }
 
   return issues;
 }
@@ -1082,6 +1177,7 @@ export function main(): void {
   }
 
   issues.push(...checkBuildImports(join(ROOT_DIR, 'scripts', 'build')));
+  issues.push(...checkDataSrcSourceLicenses(ROOT_DIR));
   reportIssues('licenses', issues);
 }
 

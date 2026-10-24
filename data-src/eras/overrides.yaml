@@ -20,10 +20,12 @@ overrides:
     reason: 陈文帝承用永定三年：高祖六月丙午崩，DDBC 自次日起记文帝，六月朔为 559-07-20，故 559-08-10 为六月二十二日，DDBC 误记 startFrom 20。
     sources:
       - id: chenshu
+        license: PD
         locator: 陈书·卷3
         textBasis: wikisource@2361318
         quote: 永定三年六月丙午，高祖崩
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第79頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 79
@@ -33,15 +35,32 @@ overrides:
       startFrom: 20
     set:
       startFrom: 22
+  - id: xuantong-1908-month-fix
+    op: patch-month
+    reason: DDBC t_month 85904（光绪三十四年宣统帝第一行，1908-11-15..11-23）start_from 22，推得朔 1908-10-25，即十月朔，此行实为十月二十二日至二十九日；DDBC 把月份记为十二月，属录入错误。陈垣第214页：1908 年十月朔格里历 10 月 25 日，十一月朔 11 月 24 日。
+    sources:
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第214頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 214
+    target:
+      monthId: 85904
+    was:
+      month: 12
+    set:
+      month: 10
   - id: shangyuan-760-qianyuan-end
     op: patch-month
     reason: 乾元三年闰四月己卯（760-06-07）改元上元：乾元月行止于前一日。
     sources:
       - id: jiu-tangshu
+        license: PD
         locator: 旧唐书·卷10
         textBasis: wikisource@2317162
         quote: 己卯，以星文變異，上御明鳳門，大赦天下，改乾元為上元
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第99頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 99
@@ -56,10 +75,12 @@ overrides:
     reason: 上元元年起于闰四月己卯（760-06-07），闰四月朔 760-05-20，即闰四月十九日；DDBC 记 760-06-08。
     sources:
       - id: jiu-tangshu
+        license: PD
         locator: 旧唐书·卷10
         textBasis: wikisource@2317162
         quote: 己卯，以星文變異，上御明鳳門，大赦天下，改乾元為上元
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第99頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 99
@@ -74,10 +95,12 @@ overrides:
     reason: 咸通十四年七月癸亥朔，辛巳（873-08-15，十九日）懿宗崩：懿宗月行延至崩日。
     sources:
       - id: jiu-tangshu
+        license: PD
         locator: 旧唐书·卷19上
         textBasis: wikisource@2317146
         quote: 七月癸亥朔
       - id: jiu-tangshu
+        license: PD
         locator: 旧唐书·卷19上
         textBasis: wikisource@2317146
         quote: 是日，崩于咸寧殿
@@ -92,10 +115,12 @@ overrides:
     reason: 僖宗七月二十日（壬午，873-08-16）即位于柩前，DDBC 记 873-08-17 而 startFrom 20，二者差一日。
     sources:
       - id: jiu-tangshu
+        license: PD
         locator: 旧唐书·卷19下
         textBasis: wikisource@2402061
         quote: 二十日，即皇帝位於柩前
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第111頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 111
@@ -110,10 +135,12 @@ overrides:
     reason: 后唐明宗天成元年四月甲寅（926-06-11，四月二十八日）改元；闽奉中原正朔，DDBC 把闽天成起点记为 926-06-04、startFrom 20，与后唐不符。
     sources:
       - id: jiu-wudaishi-1976
+        license: PD
         locator: 旧五代史·卷36
         textBasis: wikisource@512868
         quote: 製改同光四年為天成元年
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第116頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 116
@@ -130,10 +157,12 @@ overrides:
     reason: 闽同光四年三月、四月（至天成改元前一日）DDBC 仅有 P 状态行，补正式月行。月朔同后唐月表。
     sources:
       - id: jiu-wudaishi-1976
+        license: PD
         locator: 旧五代史·卷36
         textBasis: wikisource@512868
         quote: 製改同光四年為天成元年
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第116頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 116
@@ -157,14 +186,17 @@ overrides:
     reason: 吴越文穆王元瓘八月辛亥卒，壬子（941-09-18）弘佐承制；八月朔 941-08-25，壬子为八月二十五日，DDBC 记 startFrom 23。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷282
         textBasis: wikisource@2303983
         quote: 辛亥，元瓘卒
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷282
         textBasis: wikisource@2303983
         quote: 是日，將吏以元瓘遺命，承製以鎮海、鎮東副大使弘佐為節度使
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第118頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 118
@@ -179,10 +211,12 @@ overrides:
     reason: 辽天禄五年九月癸亥世宗遇害，丁卯（951-10-11）穆宗即位改元应历；九月朔 951-10-04。穆宗天禄月行应为 951-10-07（初四）至 10-10。
     sources:
       - id: liaoshi-1974
+        license: PD
         locator: 辽史·卷6
         textBasis: wikisource@2673692
         quote: 天祿五年秋九月癸亥，世宗遇害。逆臣察割等伏誅。丁卯，即皇帝位，群臣上尊號曰天順皇帝，改元應歷
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第119頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 119
@@ -199,10 +233,12 @@ overrides:
     reason: 应历元年起于九月丁卯（951-10-11，九月初八）。
     sources:
       - id: liaoshi-1974
+        license: PD
         locator: 辽史·卷6
         textBasis: wikisource@2673692
         quote: 丁卯，即皇帝位，群臣上尊號曰天順皇帝，改元應歷
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第119頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 119
@@ -217,10 +253,12 @@ overrides:
     reason: 元祐九年四月癸丑（1094-04-29）改元绍圣（lead 决定）；四月朔依陈垣为壬寅（1094-04-18），癸丑为四月十二日。《宋史》作「四月乙巳朔」，与陈垣不合，从陈垣，宋史说录为 claim（claims.yaml era 491 第 1 年）。
     sources:
       - id: songshi
+        license: PD
         locator: 宋史·卷018
         textBasis: wikisource@7908324
         quote: 癸丑，改元。白虹貫日
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第133頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 133
@@ -237,6 +275,7 @@ overrides:
     reason: 金天辅七年八月朔 1123-08-23，九月朔 1123-09-22（陈垣），八月应止于 09-21；DDBC 止于 09-18，留下 3 日空档。
     sources:
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第136頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 136
@@ -251,10 +290,12 @@ overrides:
     reason: 天会改元在九月丙寅（1123-10-07，九月十六日，lead 决定）：九月初一至十五日仍为天辅七年。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷3
         textBasis: wikisource@2432693
         quote: 丙寅，大赦中外。改天輔七年爲天會元年
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第136頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 136
@@ -272,10 +313,12 @@ overrides:
     reason: 天会元年起于九月丙寅（1123-10-07），九月止于 10-20（十月朔 10-21）。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷3
         textBasis: wikisource@2432693
         quote: 丙寅，大赦中外。改天輔七年爲天會元年
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第136頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 136
@@ -292,28 +335,33 @@ overrides:
     reason: 章宗泰和八年十一月丙辰（1208-12-29）崩，卫绍王即位于柩前；《金史·卫绍王纪》「大安元年正月辛丑……壬戌，改元，大赦」「二月乙丑朔」，改元在正月壬戌（1209-03-05），为金历正月二十七日（陈垣：金大安元年正月丙申朔，1209-02-07；宋历正月乙未朔）。故正月丙申至辛酉（1209-02-07 至 03-04）仍用泰和，按日与大安元年分界，不整月重叠。DDBC 大安元年正月行 startFrom 27 与此相合。“泰和九年”这一称呼为本表按序数所记，原典只记“大安元年正月”。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷12
         textBasis: wikisource@2432653
         quote: 乙卯，上不豫。丙辰，崩于福安殿
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷13
         textBasis: wikisource@2432650
         quote: 即皇帝位於柩前
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷13
         textBasis: wikisource@2432650
         quote: 壬戌，改元，大赦
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷13
         textBasis: wikisource@2432650
         quote: 二月乙丑朔
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第144頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 144
     era:
       slug: jin-weishaowang-taihe
-      regimeId: regime:ddbc-88
+      regimeId: regime:jin
       regimeName: 金
       rulerName: 衛紹王
       name: 泰和
@@ -358,10 +406,12 @@ overrides:
     reason: 景泰八年正月朔，陈垣作丙寅（1457-01-26），DDBC 作乙丑（01-25），与景泰七年十二月重叠一日。依陈垣改正后，天顺改元日正月丙戌（02-15）为正月二十一日，与 DDBC 天顺行 startFrom 21 相合。
     sources:
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第169頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 169
       - id: mingshi
+        license: PD
         locator: 明史·卷12
         textBasis: wikisource@2594665
         quote: 丙戌，詔赦天下，改景泰八年為天順元年
@@ -376,16 +426,18 @@ overrides:
     reason: 世宗大定二十九年正月癸巳（1189-01-20）崩，章宗即位于柩前，次年改元明昌；DDBC 缺章宗所用大定二十九年（1189-01-20 至 1190-02-06）。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷9
         textBasis: wikisource@2432723
         quote: 二十九年春正月癸巳，世宗崩，即皇帝位於柩前
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第142頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 142
     era:
       slug: jin-zhangzong-dading
-      regimeId: regime:ddbc-88
+      regimeId: regime:jin
       regimeName: 金
       rulerName: 章宗
       name: 大定
@@ -484,10 +536,12 @@ overrides:
     reason: 黄初改元在十月庚午（220-12-10，lead 决定，依《三国志》）；献帝逊位后至庚午前仍称延康。DDBC 延康十月止于 220-11-25，留下 15 日空档。
     sources:
       - id: sanguozhi
+        license: PD
         locator: 三国志·卷02
         textBasis: wikisource@7913642
         quote: 庚午，王升壇即阼，百官陪位。事訖，降壇，視燎成禮而反。改延康爲黃初，大赦
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第45頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 45
@@ -502,10 +556,12 @@ overrides:
     reason: 黄初元年起于十月庚午（220-12-10）；十月朔 220-11-13，庚午为十月二十八日。《献帝传》作辛未，列为 claim。
     sources:
       - id: sanguozhi
+        license: PD
         locator: 三国志·卷02
         textBasis: wikisource@7913642
         quote: 庚午，王升壇即阼，百官陪位。事訖，降壇，視燎成禮而反。改延康爲黃初，大赦
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第45頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 45
@@ -522,14 +578,17 @@ overrides:
     reason: 上元二年九月壬寅（761-10-23）去上元号、称元年（lead 决定，依陈垣）；上元九月行止于 10-22。DDBC 以癸卯为界，列为 claim。
     sources:
       - id: xin-tangshu
+        license: PD
         locator: 新唐书·卷006
         textBasis: wikisource@2017071
         quote: 去「上元」號，稱元年，以十一月為歲首
       - id: jiu-tangshu
+        license: PD
         locator: 旧唐书·卷10
         textBasis: wikisource@2317162
         quote: 九月壬午朔
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第100頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 100
@@ -544,10 +603,12 @@ overrides:
     reason: 去上元号自九月壬寅（761-10-23，九月二十一日）起。
     sources:
       - id: xin-tangshu
+        license: PD
         locator: 新唐书·卷006
         textBasis: wikisource@2017071
         quote: 九月壬寅，大赦
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第100頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 100
@@ -564,10 +625,12 @@ overrides:
     reason: 肃宗去年号后“稱元年，以十一月為歲首”：建子月（761-12-02）起仍称元年，不是二年（lead review 第 6 条）。
     sources:
       - id: xin-tangshu
+        license: PD
         locator: 新唐书·卷006
         textBasis: wikisource@2017071
         quote: 去「上元」號，稱元年，以十一月為歲首
       - id: xin-tangshu
+        license: PD
         locator: 新唐书·卷006
         textBasis: wikisource@2017071
         quote: 元年建子月癸巳
@@ -581,6 +644,7 @@ overrides:
     reason: 民国纪元用阳历，自 1912-01-01 起（lead review 第 7 条）；DDBC 以农历月行记民国元年十一月、十二月，删去，改由下条公历纪年提供。
     sources:
       - id: linshi-dazongtong-gaili-tongdian
+        license: PD
         locator: 临时大总统改历改元通电·全文
         textBasis: wikisource@2419718
         quote: 中華民國改用陽曆，以黃帝紀元四千六百九年十一月十三日，為中華民國元年元旦
@@ -593,21 +657,26 @@ overrides:
     reason: 中华民国纪年，公历，自 1912-01-01 起。本表在中国大陆时间线上记至 1949-09-30（lead 决定 4）：1949 年 9 月 27 日政协决议中华人民共和国纪年采用公元，10 月 1 日中央人民政府成立。决议未写生效日，止于 9-30 是推定（中央人民政府成立前一日），故 confidence 记 low，见 OPEN_ISSUES。台湾地区续用民国纪年不在范围内。
     sources:
       - id: linshi-dazongtong-gaili-tongdian
+        license: PD
         locator: 临时大总统改历改元通电·全文
         textBasis: wikisource@2419718
         quote: 中華民國改用陽曆，以黃帝紀元四千六百九年十一月十三日，為中華民國元年元旦
       - id: zhengxie-sige-jueyi-1949
+        license: PD
         locator: 四个决议案·全文
         textBasis: wikisource@7906928
         quote: 中華人民共和國的紀年採用公元
       - id: zhongyang-renmin-zhengfu-gonggao-1949
+        license: PD
         locator: 中华人民共和国中央人民政府公告·全文
         textBasis: wikisource@2573561
         quote: 中華人民共和國中央人民政府委員會於本日在首都就職
       - id: cppcc-1949-renmin-ribao-0928
+        license: LicenseRef-citation-only
         locator: http://www.cppcc.gov.cn/2011/09/21/ARTI1316572513289861.shtml
         accessed: 2026-10-23
       - id: cppcc-1949-dashiji
+        license: LicenseRef-citation-only
         locator: http://www.cppcc.gov.cn/zxww/2017/12/25/ARTI1514166497981494.shtml
         accessed: 2026-10-23
     era:
@@ -853,6 +922,7 @@ overrides:
     reason: 北汉沿用后汉“乾祐”（祐字从示），DDBC 误作“乾佑”（lead 决定第 6 条）。
     sources:
       - id: xin-wudaishi-1974
+        license: PD
         locator: 新五代史·卷71
         textBasis: wikisource@1674776
         quote: 至乾祐九年服除，改十年為天會元年
@@ -860,11 +930,3138 @@ overrides:
       ddbcEraId: 461
     set:
       name: 乾祐
+  - id: xihan-jianyuan-retroactive
+    op: patch-era
+    reason: 汉武帝建元年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 720
+    set:
+      retroactive: true
+  - id: xihan-yuanguang-retroactive
+    op: patch-era
+    reason: 汉武帝元光年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 719
+    set:
+      retroactive: true
+  - id: xihan-yuanshuo-retroactive
+    op: patch-era
+    reason: 汉武帝元朔年号为后来追命（DATA §5.1：建元至元鼎诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。元朔未见于该段；元朔为追命之说见辛德勇《建元与改元：西汉新莽年号研究》（中华书局 2013）上篇“四、释元朔年号所从出之天瑞”（页码待核实）。
+    sources:
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 718
+    set:
+      retroactive: true
+  - id: xihan-yuanshou-retroactive
+    op: patch-era
+    reason: 汉武帝元狩年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 717
+    set:
+      retroactive: true
+  - id: xihan-yuanding-retroactive
+    op: patch-era
+    reason: 汉武帝元鼎年号为后来追命（DATA §5.1：前140—前104年诸年号 retroactive）；史记封禅书记有司于元封元年议以天瑞命元，追称建、光、狩，并以宝鼎出为元鼎。
+    sources:
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 有司言寶鼎出為元鼎，以今年為元封元年
+    target:
+      ddbcEraId: 716
+    set:
+      retroactive: true
+  - id: xihan-yuanfeng-not-retroactive
+    op: patch-era
+    reason: 元封为当时所定年号，非追命（lead 决定 2026-10-23，PR #15 第 3 条，依原典）：《史记·封禅书》先记有司议“元宜以天瑞命，不宜以一二數”，追命建、光、狩诸元；其后《汉书·武帝纪》元封元年夏四月封泰山后下诏“其以十月為元封元年”，即当年诏定年号（DATA §5.1）。以元封亦为后来追记之说列为 claim。
+    sources:
+      - id: hanshu
+        license: PD
+        locator: 汉书·卷006
+        textBasis: wikisource@2631854
+        quote: 其以十月為元封元年
+      - id: shiji
+        license: PD
+        locator: 史记·卷028
+        textBasis: wikisource@8738543
+        quote: 其後三年，有司言元宜以天瑞命，不宜以一二數。
+    target:
+      ddbcEraId: 715
+    set:
+      retroactive: false
+  - id: xihan-taichu-not-retroactive
+    op: patch-era
+    reason: 太初为当时改元（元封七年改为太初元年），非追命（DATA §5.1）。
+    sources:
+      - id: shiji
+        license: PD
+        locator: 史记·卷026
+        textBasis: wikisource@2637674
+        quote: 十一月甲子朔旦冬至已詹，其更以七年為太初元年。
+    target:
+      ddbcEraId: 714
+    set:
+      retroactive: false
+  - id: yuan-1332-zhishun-interregnum-a
+    op: add-months
+    reason: 文宗至顺三年八月己酉（八月十二日）崩，宁宗十月庚子（十月初四）即位；其间八月十三日至十月初三仍行至顺。DDBC 仅有 P 行（era 629），按陈垣表补正式月行，归入 DDBC 置 P 行的宁宗至顺（era 629）。月朔：八月戊戌 1332-08-22、九月戊辰 09-21、十月丁酉 10-20（儒略历）。
+    sources:
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 至順三年八月己酉，文宗崩于上都
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 十月庚子，帝即位于大明殿
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第157頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 157
+    target:
+      ddbcEraId: 629
+    months:
+      - yearNo: 3
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1332-09-03
+        lastDay: 1332-09-20
+        startFrom: 13
+      - yearNo: 3
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1332-09-21
+        lastDay: 1332-10-19
+      - yearNo: 3
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1332-10-20
+        lastDay: 1332-10-22
+  - id: yuan-1332-zhishun-interregnum-b
+    op: add-months
+    reason: 宁宗至顺三年十一月壬辰（十一月二十六日）崩，顺帝至顺四年六月己巳（六月初八）即位；其间仍行至顺。DDBC 仅有 P 行（era 630），按陈垣表补正式月行，归入 DDBC 置 P 行的顺帝至顺（era 630）。至顺四年闰三月甲午朔 1333-04-15（儒略历）。
+    sources:
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷037
+        textBasis: wikisource@2642604
+        quote: 壬辰，帝崩，年七歲
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷038
+        textBasis: wikisource@2642605
+        quote: 四年六月己巳，帝即位于上都
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第157頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 157
+    target:
+      ddbcEraId: 630
+    months:
+      - yearNo: 3
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1332-12-15
+        lastDay: 1332-12-17
+        startFrom: 27
+      - yearNo: 3
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1332-12-18
+        lastDay: 1333-01-16
+      - yearNo: 4
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1333-01-17
+        lastDay: 1333-02-14
+      - yearNo: 4
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1333-02-15
+        lastDay: 1333-03-16
+      - yearNo: 4
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1333-03-17
+        lastDay: 1333-04-14
+      - yearNo: 4
+        month: 3
+        leap: true
+        monthNameTrad: 閏三
+        firstDay: 1333-04-15
+        lastDay: 1333-05-13
+      - yearNo: 4
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1333-05-14
+        lastDay: 1333-06-12
+      - yearNo: 4
+        month: 5
+        leap: false
+        monthNameTrad: 五
+        firstDay: 1333-06-13
+        lastDay: 1333-07-11
+      - yearNo: 4
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1333-07-12
+        lastDay: 1333-07-18
+  - id: chu-mayin-houliang
+    op: follow-eras
+    reason: 楚无自有年号，马殷受梁封楚王，奉后梁正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。
+    regime: { id: 'regime:chu-ma', name: 楚 }
+    rulerName: 馬殷
+    follows: { ddbcEraIds: [405, 406, 808, 408, 409, 410] }
+    from: '0907-06-05'
+    to: '0923-11-18'
+    confidence: medium
+  - id: chu-mayin-houtang
+    op: follow-eras
+    reason: 后唐灭梁后楚奉后唐正朔；马殷卒于长兴元年，月日原文未载，暂以长兴元年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 長興元年，殷卒，年七十九
+    regime: { id: 'regime:chu-ma', name: 楚 }
+    rulerName: 馬殷
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0923-11-19'
+    to: '0931-01-21'
+    confidence: low
+    note: 马殷卒于长兴元年，月日未详，帝王分界按年末。
+  - id: chu-maxisheng-houtang
+    op: follow-eras
+    reason: 马希声嗣位，奉后唐正朔；卒于长兴三年，月日未详，暂以年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 長興三年，希聲卒，追封衡陽王。
+    regime: { id: 'regime:chu-ma', name: 楚 }
+    rulerName: 馬希聲
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0931-01-22'
+    to: '0933-01-28'
+    confidence: low
+    note: 嗣位与卒年月日未详，帝王分界按年末。
+  - id: chu-maxifan-houtang
+    op: follow-eras
+    reason: 马希范嗣位，奉后唐正朔，至后唐亡。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 長興三年，希聲卒，追封衡陽王。
+    regime: { id: 'regime:chu-ma', name: 楚 }
+    rulerName: 馬希範
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0933-01-29'
+    to: '0937-01-11'
+    confidence: low
+    note: 嗣位月日未详，帝王分界按年末。
+  - id: chu-maxifan-houjin
+    op: follow-eras
+    reason: 楚奉后晋正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 開運四年，希範卒，年四十九，謚曰文昭。
+    regime: { id: 'regime:chu-ma', name: 楚 }
+    rulerName: 馬希範
+    follows: { ddbcEraIds: [416, 417, 418] }
+    from: '0937-01-12'
+    to: '0947-01-11'
+    confidence: medium
+  - id: chu-maxifan-houhan
+    op: follow-eras
+    reason: 后汉立，楚奉后汉正朔；马希范卒于开运四年（即后汉天福十二年），月日未详，暂以年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 開運四年，希範卒，年四十九，謚曰文昭。
+    regime: { id: 'regime:chu-ma', name: 楚 }
+    rulerName: 馬希範
+    follows: { ddbcEraIds: [419, 420, 421] }
+    from: '0947-03-10'
+    to: '0948-02-12'
+    confidence: low
+    note: 开运四年正月至二月间中原无后汉年号，此段不生成；帝王分界按年末。
+  - id: chu-maxiguang-houhan
+    op: follow-eras
+    reason: 马希广嗣位，奉后汉正朔。乾祐三年马希萼自立，月日未详，此段暂延至乾祐三年末；广顺元年（951）马希萼臣于南唐，不生成，记入 OPEN_ISSUES。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 乾祐三年，希萼自立。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷66
+        textBasis: wikisource@2031673
+        quote: 希廣立。
+    regime: { id: 'regime:chu-ma', name: 楚 }
+    rulerName: 馬希廣
+    follows: { ddbcEraIds: [419, 420, 421] }
+    from: '0948-02-13'
+    to: '0951-01-01'
+    confidence: low
+    note: 乾祐三年马希萼自立，月日未详。
+  - id: nanping-gaojixing-houtang
+    op: follow-eras
+    reason: 高季兴奉后唐正朔。荆南（南平）政权主值按 PR #16 政权表起于 924 年（同光二年三月丙午加高季兴兼尚书令、封南平王，《通鉴》卷273；丙午为三月八日，924-04-14），故自是日起；开平元年（907）高季兴镇荆南起算之说在 PR #16 中为 claim（jingnan-start-907），不再按后梁正朔生成 907—923 段（lead 决定 2026-10-23，PR #15 第 1 条）。其后以三州臣吴（年月原文未明，约天成三年），臣吴一段不生成，暂以天成二年末为界，记入 OPEN_ISSUES。
+    sources:
+      - id: zizhi-tongjian
+        license: PD
+        locator: 资治通鉴·卷273
+        textBasis: wikisource@1502848
+        quote: 丙午，加高季興兼尚書令，時封南平王。
+      - id: zizhi-tongjian
+        license: PD
+        locator: 资治通鉴·卷273
+        textBasis: wikisource@1502848
+        quote: 三月，己亥朔
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 季興遂以荊、歸、峽三州臣于吳，吳冊季興秦王。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高季興
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0924-04-14'
+    to: '0928-01-25'
+    confidence: low
+    note: 臣吴起讫年月未详。
+  - id: nanping-gaocongmei-houtang
+    op: follow-eras
+    reason: 长兴元年正月后唐拜高从诲节度使，南平复奉后唐正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 長興元年正月，拜從誨節度使，追封季興楚王，謚曰武信。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高從誨
+    follows: { ddbcEraIds: [411, 811, 412, 413, 812, 414, 813, 415] }
+    from: '0930-02-02'
+    to: '0937-01-11'
+    confidence: medium
+    note: 长兴元年正月具体日未详，按天成五年正月朔起。
+  - id: nanping-gaocongmei-houjin
+    op: follow-eras
+    reason: 南平奉后晋正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 長興元年正月，拜從誨節度使，追封季興楚王，謚曰武信。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高從誨
+    follows: { ddbcEraIds: [416, 417, 418] }
+    from: '0937-01-12'
+    to: '0947-01-11'
+    confidence: medium
+  - id: nanping-gaocongmei-houhan
+    op: follow-eras
+    reason: 南平奉后汉正朔；高从诲卒于乾祐元年十月，日未详，帝王分界暂以年末。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 乾祐元年十月卒，年五十八，贈尚書令，謚曰文獻。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高從誨
+    follows: { ddbcEraIds: [419, 420, 421] }
+    from: '0947-03-10'
+    to: '0949-01-31'
+    confidence: low
+    note: 帝王分界按年末。
+  - id: nanping-gaobaorong-houhan
+    op: follow-eras
+    reason: 高保融嗣位，奉后汉正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 乾祐元年十月卒，年五十八，贈尚書令，謚曰文獻。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高保融
+    follows: { ddbcEraIds: [419, 420, 421] }
+    from: '0949-02-01'
+    to: '0951-01-01'
+    confidence: low
+    note: 嗣位在乾祐元年十月后，帝王分界按年末。
+  - id: nanping-gaobaorong-houzhou
+    op: follow-eras
+    reason: 南平奉后周正朔。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 建隆元年，以疾卒，年四十一，贈太尉，謚曰貞懿。弟保勗立。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高保融
+    follows: { ddbcEraIds: [422, 814, 423, 424] }
+    from: '0951-02-13'
+    to: '0960-02-03'
+    confidence: medium
+  - id: nanping-gaobaorong-beisong
+    op: follow-eras
+    reason: 宋兴，南平奉宋正朔；高保融卒于建隆元年，月日未详，暂以年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 建隆元年，以疾卒，年四十一，贈太尉，謚曰貞懿。弟保勗立。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高保融
+    follows: { ddbcEraIds: [465, 466] }
+    from: '0960-02-04'
+    to: '0961-01-19'
+    confidence: low
+    note: 帝王分界按年末。
+  - id: nanping-gaobaoxu-beisong
+    op: follow-eras
+    reason: 高保勗嗣位，奉宋正朔；卒于建隆三年十一月，日未详，暂以年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 十一月，保勗卒，年三十九，贈侍中。保融之子繼冲立。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高保勗
+    follows: { ddbcEraIds: [465, 466] }
+    from: '0961-01-20'
+    to: '0963-01-27'
+    confidence: low
+    note: 帝王分界按年末。
+  - id: nanping-gaojichong-beisong
+    op: follow-eras
+    reason: 高继冲嗣位；建隆四年纳牌印降宋，月日原文未载，暂以建隆四年末为界。
+    sources:
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。
+      - id: xin-wudaishi-wikisource
+        license: PD
+        locator: 新五代史·卷69
+        textBasis: wikisource@1674698
+        quote: 繼冲亟歸，見旌旗甲馬，布列衢巷，大懼，即詣延釗納牌印，太祖優詔復命繼冲為節度使。
+    regime: { id: 'regime:jingnan', name: 南平 }
+    rulerName: 高繼沖
+    follows: { ddbcEraIds: [465, 466] }
+    from: '0963-01-28'
+    to: '0963-12-03'
+    confidence: low
+    note: 纳土月日未详，按建隆四年末。
+  - id: qi-1130-tianhui-follow
+    op: follow-eras
+    reason: 建炎四年（金天会八年，1130）九月戊申刘豫即伪位于大名，「奉金正朔，稱天會八年」；次年改元阜昌。九月庚子朔（陈垣第136页：九月朔儒略历 10 月 4 日），戊申为初九，1130-10-12。
+    sources:
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷475
+        textBasis: wikisource@2004646
+        quote: 九月戊申，豫即偽位，赦境內，奉金正朔，稱天會八年。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    regime: { id: 'regime:liu-qi', name: 齐 }
+    rulerName: 劉豫
+    follows: { ddbcEraIds: [547] }
+    from: '1130-10-12'
+    to: '1131-01-30'
+    confidence: medium
+  - id: qi-fuchang
+    op: add-era
+    reason: 刘豫齐自建年号阜昌，「十一月，改明年元阜昌」，1131–1137；绍兴七年（金天会十五年）十一月丙午金废齐国、降封刘豫为蜀王。十一月己丑朔（陈垣第137页：十一月朔儒略历 12 月 15 日），丙午为十八日，1138-01-01。年界依金历（齐奉金正朔，未见齐自颁历法的记载）。
+    sources:
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷475
+        textBasis: wikisource@2004646
+        quote: 十一月，改明年元阜昌。
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷475
+        textBasis: wikisource@2004646
+        quote: 十一月丙午，廢豫爲蜀王。
+      - id: jinshi-wikisource
+        license: PD
+        locator: 金史·卷4
+        textBasis: wikisource@2432655
+        quote: 十一月丙午，廢齊國，降封劉豫爲蜀王
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第137頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 137
+    era:
+      slug: qi-fuchang
+      regimeId: regime:liu-qi
+      regimeName: 齐
+      rulerName: 劉豫
+      name: 阜昌
+      kind: nianhao
+      confidence: medium
+      note: 年界按金历推定；废齐在阜昌七年十一月丙午。
+    yearsAuto:
+      calendarRegime: regime:jin
+      firstY: 1131
+      lastY: 1137
+      lastDay: '1138-01-01'
+  - id: dongxia-tiantai
+    op: add-era
+    reason: 金贞祐三年（1215）冬十月蒲鲜万奴僭号于辽东，改元天泰（《金史·宣宗纪上》系于十月丙戌朔条后、十一月丙辰朔前，日未详），起于金十月朔（陈垣第145页：十月朔儒略历 10 月 24 日）。lead 决定（2026-10-23，PR #15 第 5 条）：天泰行至 1223 年（天泰九年），1224 年起改元大同（见下条 `dongxia-datong`），依据出土东夏官印年款（张绍维、李莲《东夏年号的研究》，《史学集刊》1983 年第 3 期；王慎荣、赵鸣岐《东夏史》第五章“东夏的年号”，天津古籍出版社 1990，页码待核实）。改元月日史书失载，按年界（金历）分段，近似。“天泰十八年”印（《宁安县志》载 1919 年出土，原印已佚）为异说，见 claims。年界依金历。
+    sources:
+      - id: jinshi-wikisource
+        license: PD
+        locator: 金史·卷14
+        textBasis: wikisource@2432741
+        quote: 遼東賊蒲鮮萬奴僭號，改元天泰。
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷002
+        textBasis: wikisource@2259384
+        quote: 九月，擒萬奴。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第145頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 145
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第147頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 147
+    era:
+      slug: dongxia-tiantai
+      regimeId: regime:eastern-xia
+      regimeName: 东夏
+      rulerName: 蒲鮮萬奴
+      name: 天泰
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起日只知月份，按整月计；止于天泰九年（1223）年终，改元大同的月日史书失载。国号《金史》未载，《新元史》作“大真”，通称东夏。
+    yearsAuto:
+      calendarRegime: regime:jin
+      firstY: 1215
+      lastY: 1223
+      firstDay: '1215-10-24'
+  - id: dongxia-datong
+    op: add-era
+    reason: 东夏“大同”年号史书失载，见于出土东夏官印年款（如“大同七年七月”礼部造“勾当公事之印”）；张绍维、李莲《东夏年号的研究》（《史学集刊》1983 年第 3 期）据官印考定天泰九年后改元大同、行至万奴被擒，天泰九年加大同十年合东夏十九年国祚；王慎荣、赵鸣岐《东夏史》第五章“东夏的年号·二 大同纪元”（天津古籍出版社 1990，页码待核实）对改元时间另有商榷。lead 决定（2026-10-23，PR #15 第 5 条）：从官印与张、李说，大同 1224—1233。改元月日未详，按 1224 年金历年首起（近似）；蒙古太宗五年（1233）九月擒万奴，止于九月晦（陈垣第147页：九月朔儒略历 10 月 5 日，十月朔 11 月 4 日）。年界依金历。
+    sources:
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷002
+        textBasis: wikisource@2259384
+        quote: 九月，擒萬奴。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第147頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 147
+    era:
+      slug: dongxia-datong
+      regimeId: regime:eastern-xia
+      regimeName: 东夏
+      rulerName: 蒲鮮萬奴
+      name: 大同
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 年号见出土官印，史书失载；改元月日未详，起按 1224 年年首，止按 1233 年九月晦。见 OPEN_ISSUES。
+    yearsAuto:
+      calendarRegime: regime:jin
+      firstY: 1224
+      lastY: 1233
+      lastDay: '1233-11-03'
+  - id: xingliao-tianqing
+    op: add-era
+    reason: 辽太平九年（1029）八月己丑，东京舍利军详稳大延琳僭位，国号兴辽，年号天庆；太平十年八月丙午辽军入东京擒延琳。陈垣第126页：1029 年八月朔儒略历 9 月 11 日（己丑为 9 月 13 日），1030 年八月朔 9 月 1 日（丙午为 9 月 25 日）。年界依辽历。
+    sources:
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷17
+        textBasis: wikisource@1747854
+        quote: 八月己丑，東京舍利軍詳穩大延琳囚留守駙馬都尉蕭孝先及南陽公主
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷17
+        textBasis: wikisource@1747854
+        quote: 延琳遂僭位，號其國為興遼，年為天慶。
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷17
+        textBasis: wikisource@1747854
+        quote: 八月丙午，東京賊將楊詳世密送款，夜開南門納遼軍。擒延琳，渤海平。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第126頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 126
+    era:
+      slug: xingliao-tianqing
+      regimeId: regime:xingliao
+      regimeName: 兴辽
+      rulerName: 大延琳
+      name: 天庆
+      kind: nianhao
+      confidence: medium
+      note: 起讫日均见《辽史·圣宗纪》。
+    yearsAuto:
+      calendarRegime: regime:khitan-liao
+      firstY: 1029
+      lastY: 1030
+      firstDay: '1029-09-13'
+      lastDay: '1030-09-25'
+  - id: dabohai-longji
+    op: add-era
+    reason: 辽天庆六年（1116）正月，东京渤海裨将高永昌僭号，称隆基元年（《辽史·天祚纪》系于正月丙寅朔条后、闰月己亥前，日未详）；同年五月女直军陷东京擒高永昌（日未详）。起讫按整月：正月朔儒略历 1 月 17 日，五月晦 7 月 11 日（陈垣第135页）。年界依辽历。
+    sources:
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷28
+        textBasis: wikisource@1748701
+        quote: 其裨將渤海高永昌僭號，稱隆基元年。
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷28
+        textBasis: wikisource@1748701
+        quote: 五月，清暑散水原。女直軍攻下瀋州，復陷東京，擒高永昌。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第135頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 135
+    era:
+      slug: dabohai-longji
+      regimeId: regime:dabohai
+      regimeName: 大渤海
+      rulerName: 高永昌
+      name: 隆基
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起讫只知月份，首尾按整月计；国号据通称“大渤海”，《辽史》本条未载国号。
+    yearsAuto:
+      calendarRegime: regime:khitan-liao
+      firstY: 1116
+      lastY: 1116
+      firstDay: '1116-01-17'
+      lastDay: '1116-07-11'
+  - id: xi-tianfu
+    op: add-era
+    reason: 辽保大三年（1123）正月丁巳，奚王回离保僭号，称天复元年。止日从 PR #16 政权表（endJdn 2131497）：八月十五日回离保败于峯山，旋为部下所杀（《三朝北盟会编》卷十九「河間府詹度得蕭幹首，獻於朝」、《宋史》卷472《郭药师传》「藥師破其眾於峰山……幹尋為部下所殺」），合《辽史》卷114“偽立凡八月”（正月至八月），按八月晦（儒略 1123-09-21）止，近似。《辽史》卷29 系“回离保为众所杀”于五月辛酉条后，此说改为 claim（lead 决定 2026-10-23，PR #15 第 1 条）。陈垣第136页：正月朔儒略历 1 月 29 日（丁巳为 1 月 31 日），八月朔 8 月 23 日，九月朔 9 月 22 日。年界依辽历。
+    sources:
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷29
+        textBasis: wikisource@7906191
+        quote: 三年春正月丁巳，奚王回離保僭號，稱天復元年
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷29
+        textBasis: wikisource@7906191
+        quote: 辛酉，渡河，止于金肅軍北。回離保為眾所殺。
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷114
+        textBasis: wikisource@2259435
+        quote: 即箭笴山自立，號奚國皇帝，改元天復
+      - id: liaoshi-wikisource
+        license: PD
+        locator: 辽史·卷114
+        textBasis: wikisource@2259435
+        quote: 其黨耶律阿古哲與其甥乙室八斤等殺之，偽立凡八月。
+      - id: sanchao-beimeng-huibian
+        license: PD
+        locator: 三朝北盟会编·卷019
+        textBasis: wikisource@1759787
+        quote: 河間府詹度得蕭幹首，獻於朝。
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷472
+        textBasis: wikisource@2004306
+        quote: 蕭幹犯塞，藥師破其眾於峰山，生擒阿魯太師，獲耶律德光尊號寶劍檢、塗金印，幹尋為部下所殺。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    era:
+      slug: xi-tianfu
+      regimeId: regime:xi
+      regimeName: 奚
+      rulerName: 回離保
+      name: 天复
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 《辽史·奚回离保传》作保大二年（是年）自立改元天复，与本纪“三年春正月丁巳……稱天復元年”不合；此从本纪，传文异说见 OPEN_ISSUES。止日按八月晦（PR #16）；本纪系于五月之说见 claims。
+    yearsAuto:
+      calendarRegime: regime:khitan-liao
+      firstY: 1123
+      lastY: 1123
+      firstDay: '1123-01-31'
+      lastDay: '1123-09-21'
+  - id: dashu-yingyun
+    op: add-era
+    reason: 宋淳化五年（994）正月己巳李顺陷成都（《宋史·太宗纪二》），《续资治通鉴长编》卷35 记其入据成都后僭号大蜀王、改元应运（未记日，按入据之日起）；五月丁巳宋军复成都、获李顺。陈垣第123页：正月朔儒略历 2 月 14 日（己巳为 3 月 1 日），五月朔 6 月 12 日（丁巳为 6 月 17 日）。年界依北宋历。
+    sources:
+      - id: xu-changbian
+        license: PD
+        locator: 续资治通鉴长编·卷035
+        textBasis: wikisource@2037195
+        quote: 李順入據成都，僭號大蜀王，改元曰應運
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷005
+        textBasis: wikisource@2285025
+        quote: 己巳，李順陷成都，知府郭載奔梓州，順入據之
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷005
+        textBasis: wikisource@2285025
+        quote: 五月丁巳，西川行營破賊十萬眾，斬首三萬級，復成都，獲賊李順。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第123頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 123
+    era:
+      slug: dashu-yingyun
+      regimeId: regime:wang-xiaobo-li-shun
+      regimeName: 大蜀
+      rulerName: 李順
+      name: 应运
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起日按陷成都之日（正月己巳），僭号改元之日原文未记。
+    yearsAuto:
+      calendarRegime: regime:northern-song
+      firstY: 994
+      lastY: 994
+      firstDay: '0994-03-01'
+      lastDay: '0994-06-17'
+  - id: wangze-desheng
+    op: add-era
+    reason: 宋庆历七年（1047）十一月戊戌，贝州宣毅卒王则据城反（《宋史·仁宗纪三》），僭号东平郡王，建国曰安阳，“改年曰得聖，以十二月為正月”（《宋史·明镐传》，未记改元日，按起事日起）；庆历八年闰正月辛丑贝州平，按此日止（约 63 日）。只设得圣元年一年：其以宋十二月为正月，宋历庆历七年十二月至八年闰正月均在得圣元年内，月名依宋历标注，王则自定月序未详。止日后王则被擒。宋十一月辛未朔、闰正月庚子朔见 DDBC 月表（JDN 2103798、2103887），起止 JDN 2103825–2103888 同 PR #18 政权表 regime:wang-ze。年界依北宋历。
+    sources:
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷292
+        textBasis: wikisource@2401895
+        quote: 改年曰得聖，以十二月為正月。
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷292
+        textBasis: wikisource@2401895
+        quote: 則僣號東平郡王，以張巒為宰相，卜吉為樞密使，建國曰安陽。
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷011
+        textBasis: wikisource@2285045
+        quote: 戊戌，冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反。
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷011
+        textBasis: wikisource@2285045
+        quote: 閏月辛丑，貝州平。
+    era:
+      slug: wangze-desheng
+      regimeId: regime:wang-ze
+      regimeName: 王则
+      rulerName: 王則
+      name: 得圣
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起事政权国号安阳，以首领名为政权名；以宋十二月为正月，只设元年一年，月名依宋历。
+    years:
+      - ordinal: 1
+        y: 1047
+        firstMonth: 11
+        lastMonth: 1
+        lastLeap: true
+        firstDay: '1047-12-17'
+        lastDay: '1048-02-18'
+  - id: fangla-yongle
+    op: add-era
+    reason: 宋宣和二年（1120）十月方腊起于青溪，自号圣公，建元永乐（《宋史·方腊传》；《泊宅编》卷五作“改元永樂”；均未记日；本纪十月戊辰朔条记“青溪妖賊方臘反”），按十月朔起；宣和三年四月庚寅辛兴宗擒方腊于青溪。陈垣第136页：1121 年四月朔儒略历 4 月 19 日（庚寅为 5 月 14 日）。年界依北宋历。
+    sources:
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷468
+        textBasis: wikisource@1500672
+        quote: 宣和二年十月，起為亂，自號聖公，建元永樂
+      - id: bozhai-bian
+        license: PD
+        locator: 泊宅编·卷五
+        textBasis: wikisource@1307924
+        quote: 臘自號「聖公」，改元永樂
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷022
+        textBasis: wikisource@2315056
+        quote: 冬十月戊辰朔，日有食之。以河東節度使梁師成為太尉。建德軍青溪妖賊方臘反
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷022
+        textBasis: wikisource@2315056
+        quote: 庚寅，忠州防禦使辛興宗擒方臘於青溪。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第135頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 135
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第136頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 136
+    era:
+      slug: fangla-yongle
+      regimeId: regime:fang-la
+      regimeName: 方腊
+      rulerName: 方臘
+      name: 永乐
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 起事政权无国号，以首领名为政权名；起日按十月朔。
+    yearsAuto:
+      calendarRegime: regime:northern-song
+      firstY: 1120
+      lastY: 1121
+      firstDay: '1120-10-24'
+      lastDay: '1121-05-14'
+  - id: zhongxiang-tianzai
+    op: add-era
+    reason: 宋建炎四年（1130）二月甲午，“鼎州民鐘相作亂，自稱楚王”（《宋史·高宗纪三》）；《续资治通鉴》卷107 同条记“相遂稱楚王，改元天載”（未记日，按二月甲午起；甲午即三月癸卯朔前九日，三月朔 JDN 2133890 见 DDBC 月表）。止年未详：同年《宋史》卷026 已称“鐘相餘黨楊華”，其后杨太（杨幺）据洞庭至绍兴五年（1135，《宋史》卷028，见 PR #18 政权表），钟相何时败死、余党是否仍用天载，冻结原典无载，故只录 1130 一年、止于是年末，见 OPEN_ISSUES。年界依南宋历。
+    sources:
+      - id: xu-zizhi-tongjian
+        license: PD
+        locator: 续资治通鉴·卷107
+        textBasis: wikisource@2311115
+        quote: 相遂稱楚王，改元天載
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷026
+        textBasis: wikisource@2285122
+        quote: 甲午，知蔡州程昌寓棄城南歸。鼎州民鐘相作亂，自稱楚王。
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷026
+        textBasis: wikisource@2285122
+        quote: 戊寅，鐘相餘黨楊華舉兵圍桃源縣。
+    era:
+      slug: zhongxiang-tianzai
+      regimeId: regime:zhong-xiang
+      regimeName: 钟相—杨幺
+      rulerName: 鐘相
+      name: 天载
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 国号楚；起日按宋史二月甲午，止年未详，只录 1130 年。
+    yearsAuto:
+      calendarRegime: regime:southern-song
+      firstY: 1130
+      lastY: 1130
+      firstDay: '1130-04-01'
+  - id: nongzhigao-qili
+    op: add-era
+    reason: 宋皇祐四年（1052）五月乙巳朔侬智高陷邕州（《宋史·仁宗纪四》），《宋史·广源州蛮传》记其陷邕州后僭号仁惠皇帝、改年启历（未记日，按五月朔起）；皇祐五年正月戊午狄青败智高于邕州，智高遁去，按此日止。五月乙巳朔、五年正月壬寅朔均见本纪，陈垣第129页同。年界依北宋历。
+    sources:
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷495
+        textBasis: wikisource@2292673
+        quote: 於是智高僭號仁惠皇帝，改年啟曆，赦境內。
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷012
+        textBasis: wikisource@7908327
+        quote: 五月乙巳朔，智高陷邕州
+      - id: songshi-wikisource
+        license: PD
+        locator: 宋史·卷012
+        textBasis: wikisource@7908327
+        quote: 戊午，狄青敗智高於邕州，斬首五千余級，智高遁去。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第129頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 129
+    era:
+      slug: nongzhigao-qili
+      regimeId: regime:nong-zhigao
+      regimeName: 侬智高
+      rulerName: 儂智高
+      name: 启历
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 此前“南天國、改年景瑞”年份未明，见 OPEN_ISSUES；止日按狄青败智高之日，智高奔大理后不再计。
+    yearsAuto:
+      calendarRegime: regime:northern-song
+      firstY: 1052
+      lastY: 1053
+      firstDay: '1052-05-31'
+      lastDay: '1053-02-08'
+  - id: dashun-1644-yongchang
+    op: add-era
+    reason: 崇祯十七年正月庚寅朔李自成称王于西安，国号大顺，改元永昌（《明史·流贼传》）。本轮只录 1644 年（永昌元年）；1645 年后是否仍行永昌年号见 OPEN_ISSUES。陈垣第188页：1644 年正月朔儒略历（格里历）2 月 8 日。年界依清历（DDBC 明历止于三月）。
+    sources:
+      - id: mingshi
+        license: PD
+        locator: 明史·卷309
+        textBasis: wikisource@2651593
+        quote: 十七年正月庚寅朔，自成稱王于西安，僭國號曰大順，改元永昌，改名自晟。
+      - id: mingshi
+        license: PD
+        locator: 明史·卷24
+        textBasis: wikisource@2594640
+        quote: 十七年春正月庚寅朔
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    era:
+      slug: dashun-yongchang
+      regimeId: regime:local-dashun
+      regimeName: 大顺
+      rulerName: 李自成
+      name: 永昌
+      kind: nianhao
+      confidence: medium
+      note: 只录永昌元年（1644）。
+    yearsAuto:
+      calendarRegime: regime:ddbc-92
+      firstY: 1644
+      lastY: 1644
+      firstDay: '1644-02-08'
+  - id: daxi-1644-dashun
+    op: add-era
+    reason: 张献忠陷成都后僭号大西国王，改元大顺，冬十一月庚寅即伪位（《明史·流贼传》）。陈垣第188页：1644 年十一月朔 11 月 29 日（庚寅为 12 月 4 日）。本轮只录 1644 年；1645 年后见 OPEN_ISSUES。年界依清历。
+    sources:
+      - id: mingshi
+        license: PD
+        locator: 明史·卷309
+        textBasis: wikisource@2651593
+        quote: 獻忠遂僭號大西國王，改元大順，冬十一月庚寅，即偽位
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    era:
+      slug: daxi-dashun
+      regimeId: regime:local-daxi
+      regimeName: 大西
+      rulerName: 張獻忠
+      name: 大顺
+      kind: nianhao
+      confidence: medium
+      note: 起日按即伪位之日；只录大顺元年（1644）。
+    yearsAuto:
+      calendarRegime: regime:ddbc-92
+      firstY: 1644
+      lastY: 1644
+      firstDay: '1644-12-04'
+  - id: nanming-1644-fuwang-jianguo
+    op: add-era
+    reason: 崇祯十七年五月庚寅福王由崧称监国于南京，壬寅（五月十五日，1644-06-19）即皇帝位，次年改元弘光（弘光元年=1645）。lead 决定（2026-10-23，PR #15 第 6 条）：1644 南明行以五月壬寅分段，此前为“崇祯十七年（福王监国）”（五月庚寅至辛丑，1644-06-07—06-18），壬寅起见下条。陈垣第188页：五月朔 6 月 5 日（庚寅为 6 月 7 日）。
+    sources:
+      - id: mingshi
+        license: PD
+        locator: 明史·卷120
+        textBasis: wikisource@2595107
+        quote: 五月庚寅，稱監國。
+      - id: nanming-shigao-wikisource
+        license: PD
+        locator: 南明史稿·卷001
+        textBasis: wikisource@2644643
+        quote: 壬寅，王即皇帝位於武英殿。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    era:
+      slug: nanming-chongzhen-fuwang
+      regimeId: regime:ddbc-13
+      regimeName: 南明
+      rulerName: 福王
+      name: 崇祯
+      kind: nianhao
+      confidence: high
+      followsEraOf: era:ddbc-650
+      note: 福王监国（五月庚寅至辛丑）沿用崇祯十七年；五月壬寅即帝位后见“崇祯十七年（弘光帝）”。
+    years:
+      - ordinal: 17
+        y: 1644
+        firstMonth: 5
+        lastMonth: 5
+        firstDay: 1644-06-07
+        lastDay: 1644-06-18
+        labelSuffix: 福王监国
+  - id: nanming-1644-hongguang-di
+    op: add-era
+    reason: 崇祯十七年五月壬寅（十五日，1644-06-19）福王即皇帝位于南京，即位诏“謹於五月十五日……即皇帝位於南京”，以明年为弘光元年；是年余月仍称崇祯十七年（lead 决定 2026-10-23，PR #15 第 6 条）。陈垣第188页：1645 年正月朔 1 月 28 日。
+    sources:
+      - id: nanming-shigao-wikisource
+        license: PD
+        locator: 南明史稿·卷001
+        textBasis: wikisource@2644643
+        quote: 壬寅，王即皇帝位於武英殿。
+      - id: nanming-shigao-wikisource
+        license: PD
+        locator: 南明史稿·卷001
+        textBasis: wikisource@2644643
+        quote: 謹於五月十五日，祗告天地宗廟社稷，即皇帝位於南京。
+      - id: mingshi
+        license: PD
+        locator: 明史·卷120
+        textBasis: wikisource@2595107
+        quote: 壬寅自立於南京，偽號弘光。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    era:
+      slug: nanming-chongzhen-hongguangdi
+      regimeId: regime:ddbc-13
+      regimeName: 南明
+      rulerName: 弘光帝
+      name: 崇祯
+      kind: nianhao
+      confidence: high
+      followsEraOf: era:ddbc-650
+      note: 弘光帝即位（五月壬寅）后至弘光改元前，沿用崇祯十七年。
+    years:
+      - ordinal: 17
+        y: 1644
+        firstMonth: 5
+        lastMonth: 12
+        firstDay: 1644-06-19
+        lastDay: 1645-01-27
+        labelSuffix: 弘光帝
+  - id: nanming-1645-longwu-drop-leap6
+    op: drop-months
+    reason: 隆武元年起于弘光元年七月初一（庚戌，1645-08-21）：唐王即位诏“其以弘光元年七月初一日為隆武元年”，《南明史稿》亦书“隆武元年乙酉，秋七月庚戌朔”。DDBC 把闰六月（辛巳朔，1645-07-23—08-20）记在隆武元年下，删去，改记弘光元年（下条）。唐王闰六月丁未（二十七日）即位于福州（《明史·卷118》），当月余日仍属弘光元年（lead 决定 2026-10-23，PR #15 第 7 条）。
+    sources:
+      - id: nanming-shigao-wikisource
+        license: PD
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 其以弘光元年七月初一日為隆武元年。
+      - id: nanming-shigao-wikisource
+        license: PD
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 隆武元年乙酉，秋七月庚戌朔
+      - id: mingshi
+        license: PD
+        locator: 明史·卷118
+        textBasis: wikisource@2625890
+        quote: 閏六月丁未，遂立於福州，號隆武
+    target:
+      ddbcEraId: 652
+      yearNo: 1
+      months:
+        - month: 6
+          leap: true
+  - id: nanming-1645-hongguang-6-leap6
+    op: add-months
+    reason: 弘光元年六月（壬子朔，1645-06-24—07-22）DDBC 无南明月行（continuity 缺口 40430→40433），闰六月（辛巳朔，1645-07-23—08-20）DDBC 误记隆武，均补为弘光元年月行（lead 决定 2026-10-23，PR #15 第 7 条：六月、闰六月属弘光元年，隆武元年自七月初一始）。弘光帝五月已被执；其后潞王、唐王监国诸事本条不另分段（lead 允许可选分段，未做，见 OPEN_ISSUES）。月朔取 DDBC 同年清顺治二年月行（40432、40434），与《南明史稿》“是月辛巳朔”（闰六月）、“秋七月庚戌朔”相接；陈垣第188页。
+    sources:
+      - id: nanming-shigao-wikisource
+        license: PD
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 其以弘光元年七月初一日為隆武元年。
+      - id: nanming-shigao-wikisource
+        license: PD
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 謹於弘光元年閏六月二十七日卯時，祭告天地祖宗，即皇帝位於福州府行在南郊。
+      - id: nanming-shigao-wikisource
+        license: PD
+        locator: 南明史稿·卷002
+        textBasis: wikisource@7906918
+        quote: 是月辛巳朔
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第188頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 188
+    target:
+      ddbcEraId: 651
+    months:
+      - yearNo: 1
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1645-06-24
+        lastDay: 1645-07-22
+      - yearNo: 1
+        month: 6
+        leap: true
+        monthNameTrad: 閏六
+        firstDay: 1645-07-23
+        lastDay: 1645-08-20
+  - id: dongliao-yuantong
+    op: add-era
+    reason: 蒙古太祖八年（1213）三月耶律留哥部众推为辽王，建元元统，都广宁（《新元史·耶律留哥传》；《元史·耶律留哥传》只作“國號遼”，不记年号）。乙亥岁（1215）留哥破东京后北觐、辞帝号，按 1215 年止（月日未详，记至年终，approx）。陈垣第145页：1213 年三月朔儒略历 3 月 24 日。年界依金历。lead 决定（2026-10-23）：东辽用“元统”为正；“天统”属后辽耶厮不（1216），不属东辽，见 OPEN_ISSUES。
+    sources:
+      - id: xin-yuanshi-wikisource
+        license: PD
+        locator: 新元史·卷134
+        textBasis: wikisource@1375368
+        quote: 其部衆遂推留哥爲遼王，建元元統，都廣寧
+      - id: xin-yuanshi-wikisource
+        license: PD
+        locator: 新元史·卷134
+        textBasis: wikisource@1375368
+        quote: 時太祖八年三月也。
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷149
+        textBasis: wikisource@2189063
+        quote: 乙亥，留哥破東京
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第145頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 145
+    era:
+      slug: dongliao-yuantong
+      regimeId: regime:eastern-liao
+      regimeName: 东辽
+      rulerName: 耶律留哥
+      name: 元统
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 止年按乙亥岁留哥北觐，月日未详。
+    yearsAuto:
+      calendarRegime: regime:jin
+      firstY: 1213
+      lastY: 1215
+      firstDay: '1213-03-24'
+  - id: dachanghe-anguo
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大长和鄭買嗣：天复二年十二月即位，明年（903）建元安国；开平四年（910）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '於唐昭宗壬戌天復二年十二月卽位，年四十二歲，國號大長和，仍都大理。明年，建元安國。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '開平四年八月，買嗣卒'
+    era:
+      slug: dachanghe-anguo
+      regimeId: regime:dachanghe
+      regimeName: 大长和
+      rulerName: 鄭買嗣
+      name: 安国
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天复二年十二月即位，明年（903）建元安国；开平四年（910）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 903
+      lastY: 910
+  - id: dachanghe-shiyuan
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大长和鄭仁旻：仁旻开平四年即位，明年（911）改元始元，其后又改天瑞、景星、安和、贞佑、初历，起年未详，912 年起以“郑仁旻 N 年”记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年，改元始元，又改元天瑞、景星、安和、貞佑、初歷。'
+    era:
+      slug: dachanghe-shiyuan
+      regimeId: regime:dachanghe
+      regimeName: 大长和
+      rulerName: 鄭仁旻
+      name: 始元
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 仁旻开平四年即位，明年（911）改元始元，其后又改天瑞、景星、安和、贞佑、初历，起年未详，912 年起以“郑仁旻 N 年”记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 911
+      lastY: 911
+  - id: dachanghe-renmin
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大长和鄭仁旻：年号天瑞、景星、安和、贞佑、初历起年未详，以在位年记（踰年起算，始元元年=元年）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年，改元始元，又改元天瑞、景星、安和、貞佑、初歷。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明宗丙戌天成元年八月，仁旻餌金丹，躁怒，常殺人，遂暴卒'
+    era:
+      slug: dachanghe-renmin
+      regimeId: regime:dachanghe
+      regimeName: 大长和
+      rulerName: 鄭仁旻
+      name: 郑仁旻
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 年号天瑞、景星、安和、贞佑、初历起年未详，以在位年记（踰年起算，始元元年=元年）。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 912
+      lastY: 926
+      firstOrdinal: 2
+  - id: dachanghe-tianying
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大长和鄭隆亶：天成元年即位，明年（927）改元天应；天成三年（928）被弑。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '隆亶，後唐明宗丙戌天成元年卽位，年十二歲，明年，改元天應。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明宗戊子天成三年，東川節度使楊干貞入朝，弑隆亶而立趙善政'
+    era:
+      slug: dachanghe-tianying
+      regimeId: regime:dachanghe
+      regimeName: 大长和
+      rulerName: 鄭隆亶
+      name: 天应
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天成元年即位，明年（927）改元天应；天成三年（928）被弑。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 927
+      lastY: 928
+  - id: datianxing-zunsheng
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大天兴趙善政：原文“後唐明宗戊子天聖三年”，戊子年即天成三年（928）；在位十月，天成四年（929）被废。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '為東川節度使楊干貞所立。改國號曰大天興國，建元尊聖。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '善政在位僅十月。'
+    era:
+      slug: datianxing-zunsheng
+      regimeId: regime:datianxing
+      regimeName: 大天兴
+      rulerName: 趙善政
+      name: 尊圣
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 原文“後唐明宗戊子天聖三年”，戊子年即天成三年（928）；在位十月，天成四年（929）被废。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 928
+      lastY: 929
+  - id: dayining-xingsheng
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大义宁楊干貞：天成四年（929）建元兴圣，后改元大命，起年未详，930 年起以“杨干贞 N 年”记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。'
+    era:
+      slug: dayining-xingsheng
+      regimeId: regime:dayining
+      regimeName: 大义宁
+      rulerName: 楊干貞
+      name: 兴圣
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天成四年（929）建元兴圣，后改元大命，起年未详，930 年起以“杨干贞 N 年”记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 929
+      lastY: 929
+  - id: dayining-yangganzhen
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大义宁楊干貞：大命起年未详，以在位年记；天福二年（937）段思平即位，干贞出奔。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '建元興聖，又改元大命。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思平卽位，時天福丁酉二年也'
+    era:
+      slug: dayining-yangganzhen
+      regimeId: regime:dayining
+      regimeName: 大义宁
+      rulerName: 楊干貞
+      name: 杨干贞
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 大命起年未详，以在位年记；天福二年（937）段思平即位，干贞出奔。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 930
+      lastY: 937
+      firstOrdinal: 2
+  - id: dali-wende
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思平：天福二年（937）即位建元文德；开运元年（944）崩。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思平卽位，時天福丁酉二年也，年四十四歲。建號大理國，建元文德，仍都大理。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '後晉出帝甲辰開運元年帝崩'
+    era:
+      slug: dali-wende
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段思平
+      name: 文德
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天福二年（937）即位建元文德；开运元年（944）崩。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 937
+      lastY: 944
+  - id: dali-wenjing
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思英：开运二年（945）改元文经，同年被废。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思英，後晉出帝甲辰開運元年卽位，明年，為出帝開運二年，改元文經。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '在位一年，叔思良立。'
+    era:
+      slug: dali-wenjing
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段思英
+      name: 文经
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 开运二年（945）改元文经，同年被废。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 945
+      lastY: 945
+  - id: dali-zhizhi
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思良：开运二年即位，明年（946）改元至治；广顺二年（952）崩。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思良，後晉出帝乙巳開運二年卽位，明年，改元至治。後周太祖壬子廣順二年，帝崩'
+    era:
+      slug: dali-zhizhi
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段思良
+      name: 至治
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 开运二年即位，明年（946）改元至治；广顺二年（952）崩。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 946
+      lastY: 952
+  - id: dali-mingde
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思聰：953 年改元明德，后改广德，起年未详，954 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思聰，後周太祖壬子廣順二年卽位，明年改元明德，又改元廣德。'
+    era:
+      slug: dali-mingde
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段思聰
+      name: 明德
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 953 年改元明德，后改广德，起年未详，954 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 953
+      lastY: 953
+  - id: dali-sicong
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思聰：广德起年未详，以在位年记；开宝二年（969）卒（原文干支“乙巳”与开宝二年己巳不合，从年号年数）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年改元明德，又改元廣德。宋太祖乙巳開寶二年，思聰卒'
+    era:
+      slug: dali-sicong
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段思聰
+      name: 段思聪
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 广德起年未详，以在位年记；开宝二年（969）卒（原文干支“乙巳”与开宝二年己巳不合，从年号年数）。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 954
+      lastY: 969
+      firstOrdinal: 2
+  - id: dali-mingzheng
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素順：开宝二年即位，明年（970）改元明政；雍熙二年（985）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素順，宋太祖乙巳開寶二年卽位。明年，改元明政。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '太宗乙酉雍煕二年，素順卒'
+    era:
+      slug: dali-mingzheng
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段素順
+      name: 明政
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 开宝二年即位，明年（970）改元明政；雍熙二年（985）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 970
+      lastY: 985
+  - id: dali-guangming
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素英：986 年改元广明，其后又改明应、明圣、明统、明治，起年未详，987 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素英，宋太祖乙酉雍煕二年卽位。明年，改元廣明，又改元明應、明聖、明統、明治。'
+    era:
+      slug: dali-guangming
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段素英
+      name: 广明
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 986 年改元广明，其后又改明应、明圣、明统、明治，起年未详，987 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 986
+      lastY: 986
+  - id: dali-suying
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素英：明应等年号起年未详，以在位年记；大中祥符二年（1009）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元明應、明聖、明統、明治。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '眞宗己酉大中祥符二年，素英卒'
+    era:
+      slug: dali-suying
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段素英
+      name: 段素英
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 明应等年号起年未详，以在位年记；大中祥符二年（1009）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 987
+      lastY: 1009
+      firstOrdinal: 2
+  - id: dali-mingqi
+    op: add-era
+    reason: 大理段素廉年号，主值作“明启”（lead 决定 2026-10-23，PR #15 第 4 条）：李家瑞《用文物补正南诏及大理国的纪年》（《历史研究》1958 年第 7 期）据凤仪《董氏石刻家谱》“明启帝”定为明启，方诗铭、李崇智、段玉明、王云等年表同；《南诏野史》（胡蔚本）作“启明”，列为 claim。起讫依胡蔚本：大中祥符二年即位，明年（1010）改元，乾兴元年（1022）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素廉，宋眞宗己酉祥符二年卽位，明年改元啓明。眞宗壬戌乾興元年素廉卒'
+    era:
+      slug: dali-mingqi
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段素廉
+      name: 明启
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 主值“明启”（李家瑞 1958、方诗铭等）；胡蔚本作“启明”，见 claims。1010 年改元，1022 年卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1010
+      lastY: 1022
+  - id: dali-mingtong
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素隆：乾兴元年即位，明年（1023）改元明通；天圣四年（1026）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素隆，宋眞宗壬戌乾興元年卽位，明年改元明通。仁宗丙寅天聖四年素隆禪位為僧'
+    era:
+      slug: dali-mingtong
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段素隆
+      name: 明通
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 乾兴元年即位，明年（1023）改元明通；天圣四年（1026）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1023
+      lastY: 1026
+  - id: dali-zhengzhi
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素眞：天圣四年即位，明年（1027）改元正治；庆历元年（1041）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素眞，宋仁宗丙寅天聖四年卽位，明年改元正治。仁宗辛巳慶曆元年素眞禪位為僧'
+    era:
+      slug: dali-zhengzhi
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段素眞
+      name: 正治
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天圣四年即位，明年（1027）改元正治；庆历元年（1041）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1027
+      lastY: 1041
+  - id: dali-shengming
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素興：1042 年改元圣明，后改天明，起年未详，1043 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '素興，宋仁宗辛巳慶曆元年卽位，明年改元聖明，又改元天明。'
+    era:
+      slug: dali-shengming
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段素興
+      name: 圣明
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1042 年改元圣明，后改天明，起年未详，1043 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1042
+      lastY: 1042
+  - id: dali-suxing
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段素興：天明起年未详，以在位年记；庆历四年（1044）被废。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年改元聖明，又改元天明。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '仁宗甲申慶曆四年，素興在位，荒淫日甚，國人廢之'
+    era:
+      slug: dali-suxing
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段素興
+      name: 段素兴
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 天明起年未详，以在位年记；庆历四年（1044）被废。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1043
+      lastY: 1044
+      firstOrdinal: 2
+  - id: dali-baoan
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思廉：1045 年改元保安，其后又改正安、正德、保德，起年未详，1046 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '思廉，宋仁宗甲申慶曆四年卽位。明年，改元保安，又改元正安、正德、保德。'
+    era:
+      slug: dali-baoan
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段思廉
+      name: 保安
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1045 年改元保安，其后又改正安、正德、保德，起年未详，1046 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1045
+      lastY: 1045
+  - id: dali-silian
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段思廉：正安等年号起年未详，以在位年记；熙宁八年（1075）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元正安、正德、保德。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '神宗乙卯熈甯八年，思廉禪位為僧'
+    era:
+      slug: dali-silian
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段思廉
+      name: 段思廉
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 正安等年号起年未详，以在位年记；熙宁八年（1075）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1046
+      lastY: 1075
+      firstOrdinal: 2
+  - id: dali-shangde
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段廉義：熙宁九年（1076）改元上德。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '廉義，宋神宗乙卯熈甯八年卽位。明年，改元上德。'
+    era:
+      slug: dali-shangde
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段廉義
+      name: 上德
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 熙宁九年（1076）改元上德。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1076
+      lastY: 1076
+  - id: dali-guangan
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段廉義：熙宁十年（1077）改元广安；元丰三年（1080）被杨义贞所杀（义贞篡位四月，未录）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '熈寧十年，又改元廣安'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '神宗庚申元豐三年，楊義貞殺廉義而自立。'
+    era:
+      slug: dali-guangan
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段廉義
+      name: 广安
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 熙宁十年（1077）改元广安；元丰三年（1080）被杨义贞所杀（义贞篡位四月，未录）。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1077
+      lastY: 1080
+  - id: dali-shangming
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）大理段壽輝：元丰三年即位，明年（1081）改元上明，同年禅位于正明。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '壽輝，宋神宗庚申元豊三年卽位。明年，改元上明'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '計輝在位一年。'
+    era:
+      slug: dali-shangming
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段壽輝
+      name: 上明
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 元丰三年即位，明年（1081）改元上明，同年禅位于正明。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1081
+      lastY: 1081
+  - id: dali-baoli
+    op: add-era
+    reason: 大理段正明首个年号，主值作“保立”（lead 决定 2026-10-23，PR #15 第 4 条）：李家瑞《用文物补正南诏及大理国的纪年》（《历史研究》1958 年第 7 期）第 65–66 页以“保定”为谥号误作年号，杨慎《滇载记》亦作保立；《南诏野史》（胡蔚本）作“保定”，列为 claim。胡蔚本：元丰四年（1081）即位，明年（1082）改元；1083 年改建安（见 dali-jianan）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '正明，宋神宗辛酉元豊四年卽位。明年，改元保定。又改元建安、天佑。'
+    era:
+      slug: dali-baoli
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段正明
+      name: 保立
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 主值“保立”（李家瑞 1958）；胡蔚本作“保定”，见 claims。1082 年改元，1083 年改建安。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1082
+      lastY: 1082
+  - id: dali-jianan
+    op: add-era
+    reason: 大理段正明第二个年号建安，1083–1091（lead 决定 2026-10-23，PR #15 第 4 条）：胡蔚本只列“又改元建安、天佑”，不载起年；起年据通海白塔心出土《斤囡墓碑》“建安九年……辛未岁”（辛未 = 1091，逆推建安元年 = 1083 癸亥），录文见《大理丛书·金石篇》，转引自黄德荣、吴华、王建昌《通海大理国火葬墓纪年碑研究》（《大理民族文化研究论丛》第 5 辑）、李波《通海博物馆藏大理国火葬墓纪年碑浅析》（《文物鉴定与鉴赏》2016 年第 6 期），未见拓本；诸葛元声《滇史》亦作“癸亥改元建安，辛未改元天佑”（未冻结）。1091 年与天祐元年同年并列。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '正明，宋神宗辛酉元豊四年卽位。明年，改元保定。又改元建安、天佑。'
+    era:
+      slug: dali-jianan
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段正明
+      name: 建安
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 建安元年 1083，至少行至九年辛未（1091，《斤囡墓碑》）；1091 年改元天祐。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1083
+      lastY: 1091
+  - id: dali-tianyou
+    op: add-era
+    reason: 大理段正明第三个年号天祐，1091–1094（lead 决定 2026-10-23，PR #15 第 4 条）：起年据《斤囡墓碑》建安九年辛未（1091）与《滇史》“辛未改元天佑”、《白古通记浅述》“元祐六年改元天祐，四年禅位”（均未冻结，转引同 dali-jianan）；绍圣元年（1094）禅位于高昇泰见胡蔚本。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元建安、天佑。宋哲宗甲戌紹聖元年，明在位十三年'
+    era:
+      slug: dali-tianyou
+      regimeId: regime:dali
+      regimeName: 大理
+      rulerName: 段正明
+      name: 天祐
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 天祐元年 1091（与建安九年同年），四年（1094）禅位于高昇泰。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1091
+      lastY: 1094
+  - id: dazhongguo-shangzhi
+    op: add-era
+    reason: 大中国高昇泰年号上治，主值从《南诏野史》（胡蔚本）“受禅……明年，改元上治”：绍圣元年（1094）受禅，上治元年 = 1095，方诗铭《中国历史纪年表》、李崇智《中国历代年号考》第 135 页、段玉明《大理国史》、李家瑞《用文物补正南诏及大理国的纪年》（《历史研究》1958 年第 7 期）同（lead 决定 2026-10-23）；王云、黄德荣等作 1094，列为 claim。绍圣三年（1096，上治二年）卒，还位段氏，后理段正淳是年改元天授。受禅当年（1094）大中国未改元，不另立纪年（大理段正明天祐四年止于是年）。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '哲宗丙子紹聖三年，昇泰在位二年，寢疾。'
+    era:
+      slug: dazhongguo-shangzhi
+      regimeId: regime:dazhongguo
+      regimeName: 大中国
+      rulerName: 高昇泰
+      name: 上治
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1094 受禅未改元；上治元年 1095、二年 1096（是年卒，还位段氏）。王云、黄德荣作 1094 起，见 claims。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1095
+      lastY: 1096
+  - id: houli-tianshou
+    op: add-era
+    reason: 后理段正淳首个年号天授，主值起于复国当年 1096（lead 决定 2026-10-23，PR #15 第 4 条；方诗铭、李崇智、段玉明、李家瑞、王云、黄德荣诸表同）；《南诏野史》（胡蔚本）“明年，改元天授”作 1097，列为 claim。其后改开明、天政、文安，起年未详，1097 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年，改元天授。又改元開明，天政，文安'
+    era:
+      slug: houli-tianshou
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段正淳
+      name: 天授
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 主值 1096 改元天授；胡蔚本作明年（1097），见 claims。后改开明、天政、文安，起年未详，1097 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1096
+      lastY: 1096
+  - id: houli-zhengchun
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段正淳：开明等年号起年未详，以在位年记；大观二年（1108）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元開明，天政，文安'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '徽宗戊子大觀二年，正湻禪位為僧'
+    era:
+      slug: houli-zhengchun
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段正淳
+      name: 段正淳
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 开明等年号起年未详，以在位年记；大观二年（1108）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1097
+      lastY: 1108
+      firstOrdinal: 2
+  - id: houli-rixin
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段和譽：1109 年改元日新，后改文治、永嘉、保天、广运，起年未详，1110 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '和誉，宋徽宗戊子大觀二年卽位。明年，改元日新。又改元文治、永嘉、保天、广運。'
+    era:
+      slug: houli-rixin
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段和譽
+      name: 日新
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1109 年改元日新，后改文治、永嘉、保天、广运，起年未详，1110 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1109
+      lastY: 1109
+  - id: houli-heyu
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段和譽：文治等年号起年未详，以在位年记；绍兴十七年（1147）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元文治、永嘉、保天、广運。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '高宗丁卯紹興十七年，王老，因諸子內爭外叛、遂禪位為僧'
+    era:
+      slug: houli-heyu
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段和譽
+      name: 段和誉
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 文治等年号起年未详，以在位年记；绍兴十七年（1147）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1110
+      lastY: 1147
+      firstOrdinal: 2
+  - id: houli-yongzhen
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段正興：1148 年改元永贞，后改大宝、龙兴、盛明、建德，起年未详，1149 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '正興，南宋高宗丁卯紹興十七年卽位。明年，改元永貞，又改元大寶、龍興、盛明、建德。'
+    era:
+      slug: houli-yongzhen
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段正興
+      name: 永贞
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1148 年改元永贞，后改大宝、龙兴、盛明、建德，起年未详，1149 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1148
+      lastY: 1148
+  - id: houli-zhengxing
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段正興：大宝等年号起年未详，以在位年记；乾道八年（1172）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元大寶、龍興、盛明、建德。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '孝宗壬辰乾道八年四月，重霧，十六日方開。正興禪位為僧'
+    era:
+      slug: houli-zhengxing
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段正興
+      name: 段正兴
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 大宝等年号起年未详，以在位年记；乾道八年（1172）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1149
+      lastY: 1172
+      firstOrdinal: 2
+  - id: houli-lizhen
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智興：1173 年改元利贞，后改盛德、嘉会、元亨、安定，起年未详，1174 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '智興，南宋孝宗壬辰乾道八年卽位，明年，改元利貞。又改元盛德、嘉會、元亨、安定。'
+    era:
+      slug: houli-lizhen
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段智興
+      name: 利贞
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1173 年改元利贞，后改盛德、嘉会、元亨、安定，起年未详，1174 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1173
+      lastY: 1173
+  - id: houli-zhixing
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智興：盛德等年号起年未详，以在位年记；庆元六年（1200）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元盛德、嘉會、元亨、安定。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '甯宗庚申慶元六年，智興卒'
+    era:
+      slug: houli-zhixing
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段智興
+      name: 段智兴
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 盛德等年号起年未详，以在位年记；庆元六年（1200）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1174
+      lastY: 1200
+      firstOrdinal: 2
+  - id: houli-fengli
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智廉：1201 年改元凤历，后改元寿，起年未详，1202 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '智廉，南宋甯宗庚申慶元六年卽位。明年，改元鳳曆。又改元元壽。'
+    era:
+      slug: houli-fengli
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段智廉
+      name: 凤历
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1201 年改元凤历，后改元寿，起年未详，1202 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1201
+      lastY: 1201
+  - id: houli-zhilian
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智廉：元寿起年未详，以在位年记；开禧元年（1205）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元元壽。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '甯宗乙丑開禧元年，智廉卒'
+    era:
+      slug: houli-zhilian
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段智廉
+      name: 段智廉
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 元寿起年未详，以在位年记；开禧元年（1205）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1202
+      lastY: 1205
+      firstOrdinal: 2
+  - id: houli-tiankai
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智祥：1206 年改元天开，后改天辅、仁寿，起年未详，1207 年起以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '智祥，南宋甯宗乙丑開禧元年卽位。明年，改元天開。又改元天輔、仁壽。'
+    era:
+      slug: houli-tiankai
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段智祥
+      name: 天开
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1206 年改元天开，后改天辅、仁寿，起年未详，1207 年起以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1206
+      lastY: 1206
+  - id: houli-zhixiang
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段智祥：天辅、仁寿起年未详，以在位年记；嘉熙二年（1238）禅位。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元天輔、仁壽。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '智祥禪位為僧，在位三十三年。'
+    era:
+      slug: houli-zhixiang
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段智祥
+      name: 段智祥
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 天辅、仁寿起年未详，以在位年记；嘉熙二年（1238）禅位。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1207
+      lastY: 1238
+      firstOrdinal: 2
+  - id: houli-daolong
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段祥興：嘉熙二年即位，明年（1239）改元道隆；淳祐十一年（1251）卒。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '祥興，南宋理宗戊戌嘉〈（禧）〉〔熙〕二年卽位。明年，改元道隆。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '理宗辛亥湻祐十一年，為蒙古憲宗蒙哥之元年，祥興卒'
+    era:
+      slug: houli-daolong
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段祥興
+      name: 道隆
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 嘉熙二年即位，明年（1239）改元道隆；淳祐十一年（1251）卒。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1239
+      lastY: 1251
+  - id: houli-lizheng
+    op: add-era
+    reason: 《南诏野史》（胡蔚本）后理段興智：1252 年改元利正，后改兴正、天定，起年未详，1253 年以在位年记。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '興智，南宋理宗辛亥湻佑十一年卽位。明年，改元利正。又改元興正、天定。'
+    era:
+      slug: houli-lizheng
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段興智
+      name: 利正
+      kind: nianhao
+      confidence: low
+      approx: true
+      note: 1252 年改元利正，后改兴正、天定，起年未详，1253 年以在位年记。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1252
+      lastY: 1252
+  - id: houli-xingzhi
+    op: add-era
+    reason: 后理段兴智：兴正、天定起年未详，以在位年记；宝祐元年（1253）兀良合台拔鄯阐，胡蔚本系获兴智于是年；本表从 DATA §4.1 与 lead 决定（2026-10-23，PR #15 第 4 条）止于 1254：《元史·兀良合台传》（卷121）甲寅（1254）秋分兵取善阐，“至昆泽，擒其国王段兴智”。年界依中原王朝历（唐、五代、两宋），只到年，approx。
+    sources:
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '又改元興正、天定。'
+      - id: nanzhao-yeshi-hu
+        license: PD
+        locator: 南诏野史·胡蔚本
+        textBasis: wikisource@2520324
+        quote: '明年，南宋理宗癸丑寶祐元年，為蒙古憲宗之三年，忽必烈班師。大將兀良合台拔鄯闡，獲興智以獻'
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷121
+        textBasis: wikisource@2190209
+        quote: '甲寅秋，復分兵取附都善闡'
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷121
+        textBasis: wikisource@2190209
+        quote: '至昆澤，擒其國王段'
+    era:
+      slug: houli-xingzhi
+      regimeId: regime:later-dali
+      regimeName: 后理
+      rulerName: 段興智
+      name: 段兴智
+      kind: regnal
+      confidence: low
+      approx: true
+      note: 兴正、天定起年未详，以在位年记；甲寅（1254）兀良合台擒兴智于昆泽，后理亡。
+    yearsAuto:
+      calendarRegime:
+        [
+          regime:tang,
+          regime:later-liang,
+          regime:later-tang,
+          regime:later-jin,
+          regime:later-han,
+          regime:later-zhou,
+          regime:northern-song,
+          regime:southern-song,
+        ]
+      firstY: 1253
+      lastY: 1254
+      firstOrdinal: 2
+  - id: qin-221-wangzheng-26
+    op: add-era
+    reason: DDBC 秦表起于始皇帝二十七年十月（-0220-11-18），缺秦王政二十六年（前 221 年，庚辰），DATA §纪年要求手补。止日取二十七年十月朔前一日（JDN 1641024）；首日按十二个月上推（同 DDBC 二十七、二十八年 354/355 日），十月朔未经陈垣核（陈垣表始于汉），且是年是否置后九月未详，故 approx。
+    sources:
+      - id: shiji
+        license: PD
+        locator: 史记·卷006
+        textBasis: wikisource@7907969
+        quote: 二十六年，齊王建與其相后勝發兵守其西界，不通秦。
+      - id: shiji
+        license: PD
+        locator: 史记·卷006
+        textBasis: wikisource@7907969
+        quote: 朕為始皇帝
+    era:
+      slug: qin-wangzheng
+      regimeId: regime:ddbc-28
+      regimeName: 秦
+      rulerName: 秦王政
+      name: 秦王政
+      kind: regnal
+      confidence: medium
+      approx: true
+      note: 是岁称始皇帝。
+    years:
+      - ordinal: 26
+        y: -221
+        firstMonth: 10
+        lastMonth: 9
+        firstDay: -0221-11-29
+        lastDay: -0220-11-17
+  - id: yuan-1328-taiding-5
+    op: add-months
+    reason: 致和元年二月庚申（二十七日）始改元，此前正月与二月朔至二十六日仍为泰定五年；DDBC 只有 P 状态行（且记在致和名下），补泰定五年正月、二月前段正式月行。元史“致和元年春正月乙丑朔”（追书新年号），陈垣第156页 1328 年正月乙丑朔 2/12、二月甲午朔 3/12。
+    sources:
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷030
+        textBasis: wikisource@1814184
+        quote: 致和元年春正月乙丑朔
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷030
+        textBasis: wikisource@1814184
+        quote: 庚申，詔天下改元致和。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第156頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 156
+    target:
+      ddbcEraId: 623
+    months:
+      - yearNo: 5
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1328-02-12
+        lastDay: 1328-03-11
+      - yearNo: 5
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1328-03-12
+        lastDay: 1328-04-06
+  - id: yin-943-tiande-regime
+    op: patch-era
+    reason: DDBC 把王延政天德年号挂在“闽”（regime 79）下；延政于后晋天福八年（943）二月称帝于建州，国号大殷，改元天德，与福州王曦（永隆）并立，故分出“殷”。开运二年（945）正月闽之故臣迎延政，改国号曰闽，天德仍行至是年八月建州陷落；945 年改国号以后部分改属闽，见 `min-945-tiande-split-drop` 与 `min-945-tiande`（lead 决定 2026-10-23，PR #15 第 1 条）。
+    sources:
+      - id: zizhi-tongjian
+        license: PD
+        locator: 资治通鉴·卷283
+        textBasis: wikisource@810796
+        quote: 閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。
+      - id: zizhi-tongjian
+        license: PD
+        locator: 资治通鉴·卷284
+        textBasis: wikisource@803293
+        quote: 閩之故臣共迎殷主延政，請歸福州，改國號曰閩。
+    target:
+      ddbcEraId: 452
+    set:
+      regimeId: regime:yin-min
+      regimeName: 殷
+      note: 《资治通鉴》作“大殷”。开运二年（945）正月改国号为闽，此后天德三年（945 年二月起）记于闽下。
+  - id: min-945-tiande-split-drop
+    op: drop-months
+    reason: 开运二年（945）正月闽之故臣迎殷主王延政归福州，改国号曰闽（《通鉴》卷284 系于正月乙丑之后，未记日）。lead 决定（2026-10-23，PR #15 第 1 条）：改国号后的天德年号改属闽（regime:min）。改国号之日未详，按正月末为界：天德三年正月仍属殷，二月至八月（建州陷落）自殷删去，由下条 `min-945-tiande` 记于闽下。
+    sources:
+      - id: zizhi-tongjian
+        license: PD
+        locator: 资治通鉴·卷284
+        textBasis: wikisource@803293
+        quote: 閩之故臣共迎殷主延政，請歸福州，改國號曰閩。
+    target:
+      ddbcEraId: 452
+      yearNo: 3
+      months:
+        - month: 2
+        - month: 3
+        - month: 4
+        - month: 5
+        - month: 6
+        - month: 7
+        - month: 8
+  - id: min-945-tiande
+    op: add-era
+    reason: 开运二年（945）正月延政改国号曰闽，天德年号沿用，至八月建州陷落（DDBC 天德三年月行止于八月）。改国号日未详，按二月朔（儒略 945-03-17）起，近似；月朔取 DDBC era 452 天德三年月行（lead 决定 2026-10-23，PR #15 第 1 条）。
+    sources:
+      - id: zizhi-tongjian
+        license: PD
+        locator: 资治通鉴·卷284
+        textBasis: wikisource@803293
+        quote: 閩之故臣共迎殷主延政，請歸福州，改國號曰閩。
+      - id: zizhi-tongjian
+        license: PD
+        locator: 资治通鉴·卷283
+        textBasis: wikisource@810796
+        quote: 閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。
+    era:
+      slug: min-tiande
+      regimeId: regime:min
+      regimeName: 闽
+      rulerName: 王延政
+      name: 天德
+      kind: nianhao
+      confidence: medium
+      approx: true
+      followsEraOf: era:ddbc-452
+      note: 殷天德年号，945 年正月改国号为闽后沿用；起日按二月朔（改国号日未详）。
+    years:
+      - ordinal: 3
+        y: 945
+        firstMonth: 2
+        lastMonth: 8
+        firstDay: 0945-03-17
+        lastDay: 0945-10-08
+  - id: dingnan-xixia-576-regime
+    op: patch-era
+    reason: DDBC 把元昊称帝前的顯道年号挂在西夏（regime 90）下。PR #9 政权表西夏起于 1038 年（宝元元年元昊筑坛受册即皇帝位），此前为定难军（PR #16 regime:dingnan，止于 1038，“承定难军”）；元昊此时仍袭定难军节度使，故改属定难军（lead 决定 2026-10-23，PR #15 第 1 条：纪年不得早于政权起始）。
+    sources:
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 德明卒，即授特進、檢校太師兼侍中、定難軍節度
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 初，宋改元明道，元昊避父諱，稱顯道於國中。
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂築壇受冊，即皇帝位，時年三十。
+    target:
+      ddbcEraId: 576
+    set:
+      regimeId: regime:dingnan
+      regimeName: 定难军
+  - id: dingnan-xixia-577-regime
+    op: patch-era
+    reason: DDBC 把元昊称帝前的開運年号挂在西夏（regime 90）下。PR #9 政权表西夏起于 1038 年（宝元元年元昊筑坛受册即皇帝位），此前为定难军（PR #16 regime:dingnan，止于 1038，“承定难军”）；元昊此时仍袭定难军节度使，故改属定难军（lead 决定 2026-10-23，PR #15 第 1 条：纪年不得早于政权起始）。
+    sources:
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 德明卒，即授特進、檢校太師兼侍中、定難軍節度
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 是歲，改元開運，踰月，或告以石晉敗亡年號也，乃改廣運。
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂築壇受冊，即皇帝位，時年三十。
+    target:
+      ddbcEraId: 577
+    set:
+      regimeId: regime:dingnan
+      regimeName: 定难军
+  - id: dingnan-xixia-578-regime
+    op: patch-era
+    reason: DDBC 把元昊称帝前的廣運年号挂在西夏（regime 90）下。PR #9 政权表西夏起于 1038 年（宝元元年元昊筑坛受册即皇帝位），此前为定难军（PR #16 regime:dingnan，止于 1038，“承定难军”）；元昊此时仍袭定难军节度使，故改属定难军（lead 决定 2026-10-23，PR #15 第 1 条：纪年不得早于政权起始）。
+    sources:
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 德明卒，即授特進、檢校太師兼侍中、定難軍節度
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 是歲，改元開運，踰月，或告以石晉敗亡年號也，乃改廣運。
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂築壇受冊，即皇帝位，時年三十。
+    target:
+      ddbcEraId: 578
+    set:
+      regimeId: regime:dingnan
+      regimeName: 定难军
+  - id: dingnan-xixia-579-regime
+    op: patch-era
+    reason: DDBC 把元昊称帝前的大慶年号挂在西夏（regime 90）下。PR #9 政权表西夏起于 1038 年（宝元元年元昊筑坛受册即皇帝位），此前为定难军（PR #16 regime:dingnan，止于 1038，“承定难军”）；元昊此时仍袭定难军节度使，故改属定难军（lead 决定 2026-10-23，PR #15 第 1 条：纪年不得早于政权起始）。
+    sources:
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 德明卒，即授特進、檢校太師兼侍中、定難軍節度
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 復改元大慶。
+      - id: songshi
+        license: PD
+        locator: 宋史·卷485
+        textBasis: wikisource@2325722
+        quote: 遂築壇受冊，即皇帝位，時年三十。
+    target:
+      ddbcEraId: 579
+    set:
+      regimeId: regime:dingnan
+      regimeName: 定难军
+  - id: xuantong-rulername
+    op: patch-era
+    reason: DDBC 以庙号“恭宗”称宣统帝（era 668），本站按 DATA §5.1 显示通称“宣统帝”；《清史稿》本纪题“宣統皇帝本紀”。
+    sources:
+      - id: qingshigao
+        license: PD
+        locator: 清史稿·卷25
+        textBasis: wikisource@2692357
+        quote: 宣統皇帝名溥儀
+    target:
+      ddbcEraId: 668
+    set:
+      rulerName: 宣統帝
   - id: donghan-125-beixianghou
     op: name-era
     reason: DDBC 延光四年三月至十月一段（era 1231）缺帝王名：安帝崩后阎太后立北乡侯懿，十月薨，顺帝即位。
     sources:
       - id: houhanshu
+        license: PD
         locator: 后汉书·卷5
         textBasis: wikisource@2457367
         quote: 立章帝孫濟北惠王壽子北鄉侯懿
@@ -877,6 +4074,7 @@ overrides:
     reason: 辽太祖七年正月朔甲辰（913-02-09），二月朔甲戌（913-03-11）；DDBC 正月止于 02-28，留下 10 日空档。
     sources:
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第115頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 115
@@ -891,10 +4089,12 @@ overrides:
     reason: 天赞元年二月癸酉（922-03-23）诏改元；二月朔 922-03-02，癸酉为二月二十二日（DDBC startFrom 22 不误），DDBC 误把起日记为 921-12-13。
     sources:
       - id: liaoshi-1974
+        license: PD
         locator: 辽史·卷2
         textBasis: wikisource@2325084
         quote: 天贊元年春二月庚申，復徇幽、薊地。癸酉，詔改元，赦軍前殊死以下
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第116頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 116
@@ -909,10 +4109,12 @@ overrides:
     reason: 长兴五年正月壬申朔，戊寅（934-01-24，初七）改元应顺；DDBC 应顺正月自朔日起，与长兴五年正月重叠 6 日。
     sources:
       - id: jiu-wudaishi-1976
+        license: PD
         locator: 旧五代史·卷45
         textBasis: wikisource@1567689
         quote: 應順元年春正月壬申朔
       - id: jiu-wudaishi-1976
+        license: PD
         locator: 旧五代史·卷45
         textBasis: wikisource@1567689
         quote: 改長興五年為應順元年
@@ -929,6 +4131,7 @@ overrides:
     reason: 后唐四月乙酉（934-05-31）改应顺元年为清泰元年；吴越奉后唐正朔，四月初一至十五日仍为应顺元年，DDBC 只有 P 状态行。
     sources:
       - id: jiu-wudaishi-1976
+        license: PD
         locator: 旧五代史·卷46
         textBasis: wikisource@1554445
         quote: 乙酉，帝服袞冕禦明堂殿，文武百僚朝服就位，宣製改應順元年為清泰元年
@@ -946,10 +4149,12 @@ overrides:
     reason: 后梁十一月乙丑（915-12-17）改乾化五年为贞明元年；闽奉梁正朔，十一月初一至初八仍为乾化五年，DDBC 只有 P 状态行。
     sources:
       - id: jiu-wudaishi-1976
+        license: PD
         locator: 旧五代史·卷8
         textBasis: wikisource@8721551
         quote: 十一月乙丑，改乾化五年為貞明元年
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第115頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 115
@@ -967,10 +4172,12 @@ overrides:
     reason: 闽康宗闰七月辛巳夜被攻，延羲继位改元永隆（DDBC 记闰七月十三日壬午起）；闰七月初一至十二日仍为通文四年，DDBC 缺此 12 日。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷282
         textBasis: wikisource@2303983
         quote: 辛巳夜，重遇入直，帥二都兵焚長春宮以攻閩主
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷282
         textBasis: wikisource@2303983
         quote: 延羲自稱威武節度使、閩國王，更名曦，改元永隆
@@ -988,10 +4195,12 @@ overrides:
     reason: 正大九年正月庚子（1232-02-11）改元开兴；正大正月行止于前一日。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷17
         textBasis: wikisource@2432675
         quote: 天興元年，是年本正大九年，正月改元開興，四月又改元天興
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷17
         textBasis: wikisource@2432675
         quote: 庚子，禦端門肆赦，改元開興
@@ -1006,10 +4215,12 @@ overrides:
     reason: 开兴元年起于正月庚子（1232-02-11）；正月壬午朔，庚子为正月十九日。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷17
         textBasis: wikisource@2432675
         quote: 春正月壬午朔
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷17
         textBasis: wikisource@2432675
         quote: 庚子，禦端門肆赦，改元開興
@@ -1026,6 +4237,7 @@ overrides:
     reason: 正大九年正月已改元开兴，DDBC 仍把正大九年二月至十二月与开兴、天兴并列，删去重复行。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷17
         textBasis: wikisource@2432675
         quote: 天興元年，是年本正大九年，正月改元開興，四月又改元天興
@@ -1051,6 +4263,7 @@ overrides:
     reason: DDBC 所记“正大十年”（1233）实为天兴二年，删去重复行。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷17
         textBasis: wikisource@2432675
         quote: 天興元年，是年本正大九年，正月改元開興，四月又改元天興
@@ -1062,10 +4275,12 @@ overrides:
     reason: 四月甲子（1232-05-05，四月十四日）改元天兴；四月初一至十三日仍为开兴元年。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷17
         textBasis: wikisource@2432675
         quote: 甲子，禦端門肆赦，改元天興
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第147頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 147
@@ -1083,6 +4298,7 @@ overrides:
     reason: 天兴元年起于四月甲子（1232-05-05）。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷17
         textBasis: wikisource@2432675
         quote: 甲子，禦端門肆赦，改元天興
@@ -1099,10 +4315,12 @@ overrides:
     reason: 金皇统九年十二月丁巳夜海陵王弑熙宗，己未（1150-01-11）改皇统九年为天德元年：戊午（1150-01-10）仍行皇统，DDBC 皇统月行止于 01-09，缺一日。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷5
         textBasis: wikisource@8738104
         quote: 己未，大赦。改皇統九年爲天德元年
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第138頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 138
@@ -1117,6 +4335,7 @@ overrides:
     reason: 金至宁元年八月朔己巳（1213-08-18），九月朔戊戌（1213-09-16）；八月月行应至 09-15，DDBC 止于 09-10。
     sources:
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第145頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 145
@@ -1131,10 +4350,12 @@ overrides:
     reason: 至宁元年九月壬子（1213-09-30）改元贞祐，九月朔至改元前一日（09-16..09-29）仍行至宁，DDBC 缺此段月行。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷14
         textBasis: wikisource@2432741
         quote: 壬子，改元貞祐，大赦
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第145頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 145
@@ -1152,6 +4373,7 @@ overrides:
     reason: 北汉世祖沿用后汉“乾祐”（祐字从示），DDBC 误作“乾佑”（lead 决定第 6 条；与 era 461 同）。
     sources:
       - id: xin-wudaishi-1974
+        license: PD
         locator: 新五代史·卷71
         textBasis: wikisource@1674776
         quote: 至乾祐九年服除，改十年為天會元年
@@ -1164,6 +4386,7 @@ overrides:
     reason: 西夏仁宗年号“乾祐”（祐字从示），DDBC 误作“乾佑”。出处《宋史·外国二·夏国下》（卷486，维基文库 revid 2325721）「四年，夏改元乾祐」；lead 已确认（PR #12 决定第 8 条）。
     sources:
       - id: songshi
+        license: PD
         locator: 宋史·卷486
         textBasis: wikisource@2325721
         quote: 四年，夏改元乾祐
@@ -1178,14 +4401,17 @@ overrides:
       十月初一至初十（10-31..11-09）仍为大庆三年，十一日起为天授礼法延祚元年（startFrom 11）。
     sources:
       - id: songshi
+        license: PD
         locator: 宋史·卷485
         textBasis: wikisource@2325722
         quote: 遂以十月十一日郊壇備禮
       - id: songshi
+        license: PD
         locator: 宋史·卷485
         textBasis: wikisource@2325722
         quote: 國稱大夏，年號天授禮法延祚
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第127頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 127
@@ -1203,10 +4429,12 @@ overrides:
     reason: 同上，天授礼法延祚元年十月自十一日（1038-11-10）起，至月终（十一月癸巳朔 11-29 前一日）。
     sources:
       - id: songshi
+        license: PD
         locator: 宋史·卷485
         textBasis: wikisource@2325722
         quote: 遂以十月十一日郊壇備禮
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第127頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 127
@@ -1227,10 +4455,12 @@ overrides:
       七月按旧号记为天安礼定元年七月（陈垣表七月丙辰朔 08-12，八月丙戌朔 09-11）；改元日待核，见 OPEN_ISSUES。
     sources:
       - id: songshi
+        license: PD
         locator: 宋史·卷486
         textBasis: wikisource@2325721
         quote: 秋七月乙丑，秉常殂
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第132頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 132
@@ -1250,10 +4480,12 @@ overrides:
       （陈垣表正月癸未朔 02-10，二月壬子朔 03-11）；改元日待核，见 OPEN_ISSUES。同传又称安全「明年改元應天」（1207），与 DDBC 应天元年 = 1206 不合，未改。
     sources:
       - id: songshi
+        license: PD
         locator: 宋史·卷486
         textBasis: wikisource@2325721
         quote: 開禧二年正月二十日廢
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第144頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 144
@@ -1273,10 +4505,12 @@ overrides:
       七月按旧号记为皇建二年七月（陈垣表七月庚戌朔 08-10，八月庚辰朔 09-09）；改元日待核，见 OPEN_ISSUES。
     sources:
       - id: songshi
+        license: PD
         locator: 宋史·卷486
         textBasis: wikisource@2325721
         quote: 嘉定四年七月三日立，時年四十九，改元光定
       - id: chen-yuan-shuorunbiao
+        license: PD
         locator: 勵耘書屋本（Commons SSID-12410173）第145頁
         sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
         page: 145
@@ -1289,3 +4523,293 @@ overrides:
         monthNameTrad: 七
         firstDay: 1211-08-10
         lastDay: 1211-09-08
+  - id: yuan-zhiyuan-merge-1508-into-616
+    op: merge-era
+    reason: >-
+      至元自中统五年八月改元（元史·卷5「可大赦天下，改中統五年為至元元年」）至至元三十一年连续一号；
+      至元八年十一月建国号大元（元史·卷7）只改国号不改年号。DDBC 将 1264–1271 记为 dynasty 122 的 era 1508、
+      1271–1294 记为 dynasty 89 的 era 616（自八年起），本条把 1508 月行并入 canonical era:ddbc-616，
+      并登记 alias era:ddbc-1508→era:ddbc-616（lead 决定 2026-10-23）。政权挂 mongol-yuan（ddbcDynastyIds 含 122、89）。
+    sources:
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷005
+        textBasis: wikisource@2201384
+        pageVerified: false
+        quote: 可大赦天下，改中統五年為至元元年
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷007
+        textBasis: wikisource@1812913
+        pageVerified: false
+        quote: 建國號曰大元
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷007
+        textBasis: wikisource@1812913
+        pageVerified: false
+        quote: 可建國號曰大元，蓋取易經「乾元」之義
+    target: { ddbcEraId: 1508 }
+    into: { ddbcEraId: 616 }
+  - id: yuan-1368-zhizheng-end-dadu
+    op: patch-month
+    reason: 至正二十八年（洪武元年，1368）八月己巳朔（儒略历 1368-09-13，JDN 2220976；DDBC t_month 52485 与陈垣第160页同），庚午（初二，1368-09-14，JDN 2220977）徐达入元都，元亡（lead 决定 2026-10-23：此后的至正归北元，不挂 regime:mongol-yuan）。本条把元至正二十八年八月行截至八月初一；初二起见 `northern-yuan-1368-zhizheng`。
+    sources:
+      - id: mingshi
+        license: PD
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第160頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 160
+    target:
+      monthId: 52485
+    was:
+      lastDay: 1368-10-11
+    set:
+      lastDay: 1368-09-13
+  - id: yuan-1368-zhizheng-drop-after-dadu
+    op: drop-months
+    reason: 至正二十八年九月至十二月在徐达入元都（八月庚午）之后，属北元，从元至正（era 633）删去，改记于 `northern-yuan-1368-zhizheng`（lead 决定 2026-10-23）。
+    sources:
+      - id: mingshi
+        license: PD
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+    target:
+      ddbcEraId: 633
+      yearNo: 28
+      months:
+        - month: 9
+        - month: 10
+        - month: 11
+        - month: 12
+  - id: yuan-1368-zhizheng-drop-northern-yuan
+    op: drop-months
+    reason: 至正二十九年在徐达入元都（1368 年八月庚午）之后，属北元，从元至正（era 633）整年删去，改记于 `northern-yuan-1368-zhizheng`（lead 决定 2026-10-23）。
+    sources:
+      - id: mingshi
+        license: PD
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+    target:
+      ddbcEraId: 633
+      yearNo: 29
+  - id: yuan-1369-zhizheng-drop-northern-yuan
+    op: drop-months
+    reason: 至正三十年在徐达入元都（1368 年八月庚午）之后，属北元，从元至正（era 633）整年删去，改记于 `northern-yuan-1368-zhizheng`（lead 决定 2026-10-23）。
+    sources:
+      - id: mingshi
+        license: PD
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+    target:
+      ddbcEraId: 633
+      yearNo: 30
+  - id: northern-yuan-1368-zhizheng
+    op: add-era
+    reason: 洪武元年（至正二十八年，1368）八月庚午（初二，儒略历 1368-09-14，JDN 2220977）徐达入元都（《明史》卷2），元亡；顺帝北走，仍用至正，至正三十年四月丙戌殂于应昌（《元史》卷47）。lead 决定（2026-10-23）：此后的至正归北元，不挂 regime:mongol-yuan；北元在 MVP_RANGE 907–1279 之外，政权表尚无北元，暂记为待归属政权 regime:pending-northern-yuan（见 regime-ids.yaml pendingAttribution 与 OPEN_ISSUES RG-24）。月行照 DDBC 至正（era 633）t_month 52485–52505 的起讫，逐月与陈垣第160页核对（1368 年八月己巳朔 9 月 13 日，1369 年正月丙申朔 2 月 7 日，1370 年四月己未朔 4 月 26 日，均儒略历）；止于 DDBC 至正末行 1370-05-23。
+    sources:
+      - id: mingshi
+        license: PD
+        locator: 明史·卷2
+        textBasis: wikisource@2594615
+        quote: 八月己巳，以應天為南京，開封為北京。庚午，徐達入元都，封府庫圖籍，守宮門
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 八月庚（申）〔午〕，大明兵入京城，國亡。
+      - id: yuanshi-wikisource
+        license: PD
+        locator: 元史·卷047
+        textBasis: wikisource@2642606
+        quote: 又一年，四月丙戌，帝因痢疾殂於應昌
+      - id: chen-yuan-shuorunbiao
+        license: PD
+        locator: 勵耘書屋本（Commons SSID-12410173）第160頁
+        sha1: 6b3c72dddde02d3f79cf255b424d62627d6a348a
+        page: 160
+    era:
+      slug: northern-yuan-zhizheng
+      regimeId: regime:pending-northern-yuan
+      regimeName: 北元
+      rulerName: 顺帝
+      name: 至正
+      kind: nianhao
+      confidence: high
+      followsEraOf: era:ddbc-633
+      note: 徐达入元都（1368 年八月庚午）后的至正年份，归属北元待政权表补入（RG-24）。
+    years:
+      - ordinal: 28
+        y: 1368
+        firstMonth: 8
+        lastMonth: 12
+        firstDay: 1368-09-14
+        lastDay: 1369-02-06
+      - ordinal: 29
+        y: 1369
+        firstMonth: 1
+        lastMonth: 12
+        firstDay: 1369-02-07
+        lastDay: 1370-01-27
+      - ordinal: 30
+        y: 1370
+        firstMonth: 1
+        lastMonth: 4
+        firstDay: 1370-01-28
+        lastDay: 1370-05-23
+    months:
+      - yearOrdinal: 28
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1368-09-14
+        lastDay: 1368-10-11
+        startFrom: 2
+      - yearOrdinal: 28
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1368-10-12
+        lastDay: 1368-11-10
+      - yearOrdinal: 28
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1368-11-11
+        lastDay: 1368-12-10
+      - yearOrdinal: 28
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1368-12-11
+        lastDay: 1369-01-08
+      - yearOrdinal: 28
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1369-01-09
+        lastDay: 1369-02-06
+      - yearOrdinal: 29
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1369-02-07
+        lastDay: 1369-03-08
+      - yearOrdinal: 29
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1369-03-09
+        lastDay: 1369-04-06
+      - yearOrdinal: 29
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1369-04-07
+        lastDay: 1369-05-06
+      - yearOrdinal: 29
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1369-05-07
+        lastDay: 1369-06-04
+      - yearOrdinal: 29
+        month: 5
+        leap: false
+        monthNameTrad: 五
+        firstDay: 1369-06-05
+        lastDay: 1369-07-03
+      - yearOrdinal: 29
+        month: 6
+        leap: false
+        monthNameTrad: 六
+        firstDay: 1369-07-04
+        lastDay: 1369-08-02
+      - yearOrdinal: 29
+        month: 7
+        leap: false
+        monthNameTrad: 七
+        firstDay: 1369-08-03
+        lastDay: 1369-09-01
+      - yearOrdinal: 29
+        month: 8
+        leap: false
+        monthNameTrad: 八
+        firstDay: 1369-09-02
+        lastDay: 1369-09-30
+      - yearOrdinal: 29
+        month: 9
+        leap: false
+        monthNameTrad: 九
+        firstDay: 1369-10-01
+        lastDay: 1369-10-30
+      - yearOrdinal: 29
+        month: 10
+        leap: false
+        monthNameTrad: 十
+        firstDay: 1369-10-31
+        lastDay: 1369-11-29
+      - yearOrdinal: 29
+        month: 11
+        leap: false
+        monthNameTrad: 十一
+        firstDay: 1369-11-30
+        lastDay: 1369-12-29
+      - yearOrdinal: 29
+        month: 12
+        leap: false
+        monthNameTrad: 十二
+        firstDay: 1369-12-30
+        lastDay: 1370-01-27
+      - yearOrdinal: 30
+        month: 1
+        leap: false
+        monthNameTrad: 正
+        firstDay: 1370-01-28
+        lastDay: 1370-02-25
+      - yearOrdinal: 30
+        month: 2
+        leap: false
+        monthNameTrad: 二
+        firstDay: 1370-02-26
+        lastDay: 1370-03-27
+      - yearOrdinal: 30
+        month: 3
+        leap: false
+        monthNameTrad: 三
+        firstDay: 1370-03-28
+        lastDay: 1370-04-25
+      - yearOrdinal: 30
+        month: 4
+        leap: false
+        monthNameTrad: 四
+        firstDay: 1370-04-26
+        lastDay: 1370-05-23
