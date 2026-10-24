@@ -285,7 +285,8 @@ export function subYearBadges(
           label: `${regime.name} · 至${lunarMonthLabel(lunar.month, lunar.leap)}月`,
           sortKey: regime.start * 1000 + 1,
         });
-      } else {
+      } else if (regime.subYear === true || regime.start === t) {
+        // 仅 subYear 或同年起止：避免所有王朝起止年刷「本年亡/立」
         badges.push({
           regimeId: regime.id,
           label: `${regime.name} · 本年亡（月份未录）`,
@@ -303,7 +304,7 @@ export function subYearBadges(
           label: `${regime.name} · ${lunarMonthLabel(lunar.month, lunar.leap)}月起`,
           sortKey: regime.start * 1000,
         });
-      } else {
+      } else if (regime.subYear === true) {
         badges.push({
           regimeId: regime.id,
           label: `${regime.name} · 本年立（月份未录）`,
