@@ -327,6 +327,12 @@ export interface TerritoryPieceBase {
   sources: SourceRef[];
   aiGenerated: true;
   review?: EntityBase['review'];
+  /**
+   * Layer feature id stamped by `scripts/build/regimes.ts` into
+   * `public/data/core/territory-hand.json` (and the matching pmtiles).
+   * Absent on data-src pieces; when present it should equal `geomRef.fid`.
+   */
+  fid?: number;
 }
 
 /**

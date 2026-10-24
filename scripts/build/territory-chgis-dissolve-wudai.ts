@@ -168,9 +168,8 @@ function dissolveRegime(opts: {
   regime: RegimeSpec;
   sha256: string;
   tmpDir: string;
-  geomFid: number;
 }): GeoJSON.Feature {
-  const { root, shp, year, regime, sha256, tmpDir, geomFid } = opts;
+  const { root, shp, year, regime, sha256, tmpDir } = opts;
   const sysIds = regime.prefs.map((p) => String(p.sysId));
   if (sysIds.length === 0) {
     throw new Error(`${regime.regimeId}: no prefs`);
@@ -241,7 +240,7 @@ function dissolveRegime(opts: {
       method: 'hand-drawn',
       source: 'hand-drawn',
       aiGenerated: true,
-      geomRef: { pkg: 'core', fid: geomFid },
+      geomRef: { pkg: 'core', fid: 0 }, // rewritten after sort
       sources: [
         {
           id: 'chgis-v6',
@@ -287,7 +286,6 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
   const features: GeoJSON.Feature[] = [];
   const targetYears = years && years.length > 0 ? years : discoverMembershipYears(root);
   const effectiveYears = targetYears.length > 0 ? targetYears : DEFAULT_YEARS;
-  let nextFid = 1;
 
   try {
     for (const year of effectiveYears) {
@@ -305,7 +303,6 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
             regime,
             sha256: archive.sha256,
             tmpDir,
-            geomFid: nextFid++,
           });
           features.push(feature);
           console.log(
@@ -330,6 +327,13 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
     const ib = String((b.properties as { id: string }).id);
     return ia.localeCompare(ib);
   });
+  // geomRef.fid must match the layer fid that scripts/build/regimes.ts stamps (sort by id, 1..n)
+  for (let i = 0; i < merged.length; i++) {
+    const props = merged[i].properties as {
+      geomRef?: { pkg: string; fid: number };
+    };
+    props.geomRef = { pkg: 'core', fid: i + 1 };
+  }
 
   const outPath = join(root, OUT_REL);
   const fc = { type: 'FeatureCollection', features: merged };
