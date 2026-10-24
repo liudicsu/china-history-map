@@ -5,15 +5,18 @@ import {
   buildVolumeCases,
   ganzhiOfYear,
   checkOpeningEraYear,
+  loadEraLookup,
   OPENING_MISMATCH_REASON,
   parseHeading,
   parseOpeningEraYear,
   parseSuiyangSuiyin,
   parseVolumeHeader,
+  resolveRegime,
   TEXT_ISSUES,
   unusedIssues,
   type TextIssue,
 } from '../../scripts/tools/gen-era-expect-xtj';
+import type { ErasData } from '../../src/lib/era';
 
 const eraNames = new Set([
   '建隆',
@@ -235,6 +238,49 @@ describe('parseHeading', () => {
     expect(
       parseHeading('太祖啓運立極英武睿文神德聖功至明大孝皇帝〈帝諱匡胤，姓趙氏〉', eraNames),
     ).toBeNull();
+  });
+});
+
+describe('resolveRegime', () => {
+  const data = {
+    eras: [
+      { id: 'era:ddbc-616', regimeId: 'regime:mongol-yuan', name: '至元' },
+      { id: 'era:ddbc-999', regimeId: 'regime:southern-song', name: '祥兴' },
+    ],
+    regimes: [
+      {
+        id: 'regime:mongol-yuan',
+        name: '大蒙古国/元',
+        nameTrad: '元',
+        ddbcDynastyId: null,
+        selfName: [
+          { name: '大蒙古国', from: 1206, to: 1271 },
+          { name: '大元', from: 1271, to: 1368 },
+        ],
+      },
+      {
+        id: 'regime:southern-song',
+        name: '南宋',
+        nameTrad: '南宋',
+        ddbcDynastyId: null,
+      },
+    ],
+  } as unknown as ErasData;
+  const lookup = loadEraLookup(data);
+
+  it('@m1 uses the selfName segment for the case year', () => {
+    expect(resolveRegime('元', '至元', 1270, lookup)).toBe('大蒙古国');
+    expect(resolveRegime('元', '至元', 1275, lookup)).toBe('大元');
+  });
+
+  it('@m1 matches the annotation prefix against nameTrad and each selfName name', () => {
+    expect(resolveRegime('元', '至元', 1275, lookup)).toBe('大元');
+    expect(resolveRegime('大元', '至元', 1275, lookup)).toBe('大元');
+    expect(resolveRegime('大蒙古国', '至元', 1270, lookup)).toBe('大蒙古国');
+  });
+
+  it('@m1 resolves the 宋 prefix to the actual Song regime', () => {
+    expect(resolveRegime('宋', '祥兴', 1278, lookup)).toBe('南宋');
   });
 });
 

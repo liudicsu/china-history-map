@@ -231,3 +231,126 @@ describe('@m1 era-year claims', () => {
     expect(result.eraYearClaims).toEqual([]);
   });
 });
+
+describe('@m1 era-year claims with local era targets', () => {
+  const claim = (id: string) => ({
+    id,
+    field: 'y',
+    value: 762,
+    school: 'cn-mainstream',
+    method: 'recorded',
+    sources: [{ id: 'zizhi-tongjian', license: 'PD' }],
+  });
+
+  function validateData(target: unknown) {
+    return validateEraClaimsData(
+      { version: 1, eraYears: [{ target, claims: [claim('era-local-test-y')] }] },
+      bibliographyIds,
+      datasetLicenses,
+    );
+  }
+
+  function localTables(): EraTables {
+    return {
+      regimes: [],
+      rulers: [],
+      eras: [
+        {
+          id: 'era:local-test-a',
+          regimeId: 'regime:fake-local',
+          rulerId: 'ruler:fake-local',
+          kind: 'nianhao',
+          name: '甲元',
+          startJdn: 2450000,
+          endJdn: 2450300,
+          startYear: 762,
+          endYear: 762,
+          firstYearNumber: 1,
+          confidence: 'high',
+          sources: [],
+        },
+      ],
+      eraYears: [
+        {
+          y: 762,
+          eraId: 'era:local-test-a',
+          ordinal: 1,
+          label: '甲元元年',
+          firstMonth: 1,
+          lastMonth: 12,
+          startJdn: 2450030,
+          endJdn: 2450060,
+          primary: true,
+          displayOrder: 1,
+        },
+      ],
+      eraNames: {},
+      droppedProlepsis: 0,
+      anchorGanzhiMismatch: 0,
+      warnings: [],
+    };
+  }
+
+  it('@m1 accepts and applies a claim targeting a local era-year', () => {
+    const result = validateData({ eraId: 'era:local-test-a', yearNo: 1 });
+    expect(result.issues).toEqual([]);
+    expect(result.entries).toHaveLength(1);
+    expect(result.entries[0]?.target).toEqual({ eraId: 'era:local-test-a', yearNo: 1 });
+    const applied = applyEraClaims(localTables(), result.entries);
+    expect(applied.issues).toEqual([]);
+    expect(applied.eraYearClaims).toHaveLength(1);
+    expect(applied.eraYearClaims[0]).toMatchObject({
+      eraId: 'era:local-test-a',
+      ordinal: 1,
+      y: 762,
+    });
+  });
+
+  it('@m1 requires exactly one of ddbcEraId or eraId in the target', () => {
+    const message = 'target 须且仅须给出 ddbcEraId 或 eraId 之一';
+    const both = validateData({ ddbcEraId: 5, eraId: 'era:local-test-a', yearNo: 1 });
+    expect(both.issues.map((issue) => issue.message).join('\n')).toMatch(message);
+    expect(both.entries).toHaveLength(0);
+    const neither = validateData({ yearNo: 1 });
+    expect(neither.issues.map((issue) => issue.message).join('\n')).toMatch(message);
+    expect(neither.entries).toHaveLength(0);
+  });
+
+  it('@m1 rejects eraId values that are not local era ids', () => {
+    const expectEraIdError = (eraId: string) =>
+      expect(
+        validateData({ eraId, yearNo: 1 })
+          .issues.map((issue) => issue.message)
+          .join('\n'),
+      ).toMatch('target.eraId 必须形如 era:local-<slug>（DDBC 纪年用 ddbcEraId）');
+    expectEraIdError('era:ddbc-5');
+    expectEraIdError('era:Local_x');
+  });
+
+  it('@m1 rejects a duplicate eraId target', () => {
+    const result = validateEraClaimsData(
+      {
+        version: 1,
+        eraYears: [
+          { target: { eraId: 'era:local-test-a', yearNo: 1 }, claims: [claim('era-local-y-1')] },
+          { target: { eraId: 'era:local-test-a', yearNo: 1 }, claims: [claim('era-local-y-2')] },
+        ],
+      },
+      bibliographyIds,
+      datasetLicenses,
+    );
+    expect(result.issues.map((issue) => issue.message).join('\n')).toMatch(
+      'target 重复：era:local-test-a/1',
+    );
+  });
+
+  it('@m1 reports an eraId target missing from the built tables', () => {
+    const result = validateData({ eraId: 'era:local-nope', yearNo: 1 });
+    expect(result.issues).toEqual([]);
+    const applied = applyEraClaims(localTables(), result.entries);
+    expect(applied.issues.map((issue) => issue.message).join('\n')).toMatch(
+      '找不到目标 erayear：era:local-nope/1',
+    );
+    expect(applied.eraYearClaims).toEqual([]);
+  });
+});

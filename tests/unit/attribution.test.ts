@@ -61,4 +61,14 @@ describe('attribution', () => {
     expect(markdown).toContain('CC-BY-NC-4.0');
     expect(markdown).toContain('regimes.json');
   });
+
+  it('@m1 documents LicenseRef-citation-only before required attribution', () => {
+    const markdown = renderAttribution(collectSources(makeRoot()));
+
+    const citationHeading = '## 仅引事实的二手著作 / Citation-only secondary works';
+    expect(markdown).toContain(citationHeading);
+    expect(markdown).toContain('LicenseRef-citation-only');
+    expect(markdown.indexOf(citationHeading)).toBeGreaterThan(markdown.indexOf('## 数据包与许可'));
+    expect(markdown.indexOf(citationHeading)).toBeLessThan(markdown.indexOf('## 必须显示的署名'));
+  });
 });

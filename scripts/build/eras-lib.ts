@@ -38,10 +38,17 @@ export interface EraTables {
   droppedProlepsis: number;
   anchorGanzhiMismatch: number;
   warnings: string[];
+  errors?: string[];
+  /** DDBC dynasty ids that actually contributed rows, before snapshot metadata fills gaps. */
+  presentDdbcDynastyIds?: Map<string, number[]>;
 }
 
 export interface BuildEraTablesOptions {
   simplify?: (nameTrad: string) => string;
+  regimeIdForDynasty?: (dynastyId: number) => string;
+  regimeMeta?: (
+    regimeId: string,
+  ) => { selfName?: EraRegime['selfName']; ddbcDynastyIds?: number[] } | undefined;
 }
 
 export interface AnchorResult {
@@ -190,7 +197,29 @@ function eraLabel(name: string, ordinal: number): string {
   return `${name}${ordinalCn(ordinal)}年`;
 }
 
-function numericRegimeId(regimeId: string): number {
+const eraYearLabelSuffixes = new WeakMap<EraYear, string>();
+
+export function setEraYearLabelSuffix(eraYear: EraYear, suffix: string): void {
+  eraYearLabelSuffixes.set(eraYear, suffix);
+}
+
+function trailingLabelSuffix(label: string): string | undefined {
+  if (!label.endsWith('）')) return undefined;
+  let depth = 0;
+  for (let index = label.length - 1; index >= 0; index -= 1) {
+    const char = label[index];
+    if (char === '）') depth += 1;
+    else if (char === '（') {
+      depth -= 1;
+      if (depth === 0) return label.slice(index + 1, -1);
+    }
+  }
+  return undefined;
+}
+
+function regimeOrder(regimeId: string, ddbcOrder?: Map<string, number>): number {
+  const ordered = ddbcOrder?.get(regimeId);
+  if (ordered !== undefined) return ordered;
   const match = /^regime:ddbc-(\d+)$/.exec(regimeId);
   return match ? Number(match[1]) : 0;
 }
@@ -200,7 +229,11 @@ export function recomputeEraYearLabels(eraYears: EraYear[], eras: EraSpan[]): vo
   for (const eraYear of eraYears) {
     const era = byId.get(eraYear.eraId);
     if (!era) continue;
-    eraYear.label = eraLabel(era.name, eraYear.ordinal);
+    const suffix = eraYearLabelSuffixes.get(eraYear) ?? trailingLabelSuffix(eraYear.label);
+    eraYear.label =
+      suffix === undefined
+        ? eraLabel(era.name, eraYear.ordinal)
+        : `${eraLabel(era.name, eraYear.ordinal)}（${suffix}）`;
     if (eraYear.monthsLabel) eraYear.monthsLabel = dedupeMonthsRange(eraYear.monthsLabel);
   }
 }
@@ -230,7 +263,7 @@ function spansOverlap(a: EraSpan, b: EraSpan): boolean {
   return a.startJdn <= b.endJdn && b.startJdn <= a.endJdn;
 }
 
-export function recomputeFollows(eras: EraSpan[]): void {
+export function recomputeFollows(eras: EraSpan[], ddbcOrder?: Map<string, number>): void {
   for (const era of eras) delete era.followsEraOf;
 
   const groups = new Map<string, EraSpan[]>();
@@ -244,7 +277,7 @@ export function recomputeFollows(eras: EraSpan[]): void {
     const sorted = [...group].sort(
       (a, b) =>
         a.startJdn - b.startJdn ||
-        numericRegimeId(a.regimeId) - numericRegimeId(b.regimeId) ||
+        regimeOrder(a.regimeId, ddbcOrder) - regimeOrder(b.regimeId, ddbcOrder) ||
         a.id.localeCompare(b.id),
     );
     const origin = sorted[0];
@@ -263,7 +296,7 @@ export function recomputeFollows(eras: EraSpan[]): void {
         .sort(
           (a, b) =>
             a.startJdn - b.startJdn ||
-            numericRegimeId(a.regimeId) - numericRegimeId(b.regimeId) ||
+            regimeOrder(a.regimeId, ddbcOrder) - regimeOrder(b.regimeId, ddbcOrder) ||
             a.id.localeCompare(b.id),
         );
       const followerOf = candidates[0];
@@ -278,13 +311,19 @@ export function buildEraTables(
 ): EraTables {
   const { rows, dropped } = dropProlepsis(allRows);
   const simplify = simplifyFactory(options);
+  const regimeIdForDynasty =
+    options.regimeIdForDynasty ?? ((dynastyId: number) => `regime:ddbc-${dynastyId}`);
 
-  const regimes = new Map<number, EraRegime>();
+  const regimes = new Map<string, EraRegime>();
+  const regimeDynastyIds = new Map<string, number[]>();
+  const dynastyNames = new Map<number, string>();
   const rulers = new Map<number, EraRuler>();
   const eraAltNames = new Map<number, Set<string>>();
   const emperorAltNames = new Map<number, Set<string>>();
   const groups = new Map<number, EraMonthRow[]>();
   const warnings: string[] = [];
+  const errors: string[] = [];
+  const presentDdbcDynastyIds = new Map<string, number[]>();
 
   for (const row of rows) {
     const group = groups.get(row.eraId) ?? [];
@@ -293,10 +332,14 @@ export function buildEraTables(
 
     const nameTrad = row.dynastyName;
     const name = simplify(nameTrad);
-    const regime = regimes.get(row.dynastyId);
-    if (!regime) {
-      regimes.set(row.dynastyId, {
-        id: `regime:ddbc-${row.dynastyId}`,
+    const regimeId = regimeIdForDynasty(row.dynastyId);
+    if (!dynastyNames.has(row.dynastyId)) dynastyNames.set(row.dynastyId, nameTrad);
+    const dynastyIds = regimeDynastyIds.get(regimeId) ?? [];
+    if (!dynastyIds.includes(row.dynastyId)) dynastyIds.push(row.dynastyId);
+    regimeDynastyIds.set(regimeId, dynastyIds);
+    if (!regimes.has(regimeId)) {
+      regimes.set(regimeId, {
+        id: regimeId,
         name,
         nameTrad,
         ddbcDynastyId: row.dynastyId,
@@ -308,7 +351,7 @@ export function buildEraTables(
     if (!ruler) {
       rulers.set(row.emperorId, {
         id: `ruler:ddbc-${row.emperorId}`,
-        regimeId: `regime:ddbc-${row.dynastyId}`,
+        regimeId: regimeIdForDynasty(row.dynastyId),
         name: emperorName,
         nameTrad: row.emperorName,
         altNames: [],
@@ -334,6 +377,31 @@ export function buildEraTables(
     if (ruler) ruler.altNames = [...altNames];
   }
 
+  for (const [regimeId, regime] of regimes) {
+    const meta = options.regimeMeta?.(regimeId);
+    const snapshotIds = meta?.ddbcDynastyIds;
+    const presentIds = regimeDynastyIds.get(regimeId) ?? [];
+    presentDdbcDynastyIds.set(regimeId, [...presentIds]);
+    const dynastyIds = snapshotIds ?? presentIds;
+    if (dynastyIds.length > 1) regime.ddbcDynastyIds = [...dynastyIds];
+    if (snapshotIds !== undefined && snapshotIds.length > 0) {
+      // The snapshot order defines the primary dynasty, regardless of which era/dynasty row is
+      // encountered first while folding several DDBC dynasties into one regime.
+      const primary = snapshotIds[0]!;
+      const primaryNameTrad = dynastyNames.get(primary);
+      if (primaryNameTrad !== undefined) {
+        regime.ddbcDynastyId = primary;
+        regime.nameTrad = primaryNameTrad;
+        regime.name = simplify(primaryNameTrad);
+      } else {
+        errors.push(
+          `政权 ${regimeId} 的主 DDBC 政权 ${primary} 在构建结果中无月行（当前名称 ${regime.nameTrad}）`,
+        );
+      }
+    }
+    if (meta?.selfName !== undefined) regime.selfName = meta.selfName;
+  }
+
   const eras: EraSpan[] = [];
   const eraYears: EraYear[] = [];
   const eraNames: Record<string, EraNameRecord> = {};
@@ -347,7 +415,7 @@ export function buildEraTables(
     const kind = first.eraName === '（無年號）' ? 'regnal' : 'nianhao';
     const eraNameTrad = first.eraName;
     const name = kind === 'regnal' ? simplify(first.emperorName) : simplify(eraNameTrad);
-    const regimeId = `regime:ddbc-${first.dynastyId}`;
+    const regimeId = regimeIdForDynasty(first.dynastyId);
     const rulerId = `ruler:ddbc-${first.emperorId}`;
     const id = `era:ddbc-${eraId}`;
 
@@ -422,7 +490,10 @@ export function buildEraTables(
   }
 
   recomputeEraYearLabels(eraYears, eras);
-  recomputeFollows(eras);
+  const ddbcOrder = new Map<string, number>(
+    [...regimes.values()].map((regime): [string, number] => [regime.id, regime.ddbcDynastyId ?? 0]),
+  );
+  recomputeFollows(eras, ddbcOrder);
   recomputePrimary(eraYears, eras);
 
   return {
@@ -434,5 +505,7 @@ export function buildEraTables(
     droppedProlepsis: dropped,
     anchorGanzhiMismatch,
     warnings,
+    errors,
+    presentDdbcDynastyIds,
   };
 }

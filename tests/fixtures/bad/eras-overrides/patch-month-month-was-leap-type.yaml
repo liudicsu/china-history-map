@@ -1,0 +1,15 @@
+version: 1
+overrides:
+  - id: patch-month-month-was-leap-type
+    op: patch-month
+    reason: 合成测试：was.leap 不是布尔值
+    sources:
+      - id: zizhi-tongjian
+        locator: 合成测试卷第一页
+        textBasis: wikisource@7908334
+    target:
+      monthId: 7
+    was:
+      leap: 'false'
+    set:
+      leap: true

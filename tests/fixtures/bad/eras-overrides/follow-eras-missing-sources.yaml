@@ -1,0 +1,11 @@
+version: 1
+overrides:
+  - id: follow-eras-missing-sources
+    op: follow-eras
+    reason: 合成测试：follow-eras-missing-sources
+    sources: []
+    regime: { id: 'regime:chu-ma', name: 楚 }
+    rulerName: 馬殷
+    follows: { ddbcEraIds: [100] }
+    from: '0900-01-15'
+    to: '0901-02-10'
