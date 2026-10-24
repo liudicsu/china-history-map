@@ -22,7 +22,15 @@ import {
   type BoxGeometry,
   type NeIslandLandInput,
 } from '../../scripts/build/basemap';
-import { DASH10_FILE, GAP_EPSILON_M2, loadDash10 } from '../../scripts/lib/basemap';
+import {
+  DASH10_FILE,
+  GAP_EPSILON_M2,
+  loadBorderLineTypes,
+  loadDash10,
+  parseBorderLineTypes,
+  type BorderLineTypeSegment,
+  type BorderLineTypes,
+} from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
 
 const DASH10_MESSAGE = 'dash10.reviewed=false：release 构建失败（第 10 段断续线未签核，DATA §1.3）';
@@ -575,6 +583,81 @@ describe('basemap borderFeatures', () => {
     }
   });
 
+  const lineTypes = (segments: BorderLineTypeSegment[] = []): BorderLineTypes => ({
+    source: {
+      primary: 'TEST-GS(2023)2767号',
+      crossCheck: 'TEST-GS(2020)4628号',
+      review: 'tests',
+      checkedOn: '2026-10-24',
+    },
+    maxSnapKm: 10,
+    segments,
+  });
+
+  const segment = (overrides: Partial<BorderLineTypeSegment> = {}): BorderLineTypeSegment => ({
+    id: 'mid',
+    adm0_a3: 'AAA',
+    kind: 'undetermined-border',
+    from: [4, 1],
+    to: [4, 3],
+    tracedFrom: 'TEST 像素 (0, 0)',
+    ...overrides,
+  });
+
+  /** 国家矩形 [0,4]×[0,4]，东边 5 个顶点均与邻国 AAA 共享，形成连续段。 */
+  function writeBorderFixture(dir: string): void {
+    const countryRing = [
+      [0, 0],
+      [4, 0],
+      [4, 1],
+      [4, 2],
+      [4, 3],
+      [4, 4],
+      [0, 4],
+      [0, 0],
+    ];
+    writeFileSync(
+      join(dir, 'country.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { id: 'country:china', name_zh: '中国' },
+            geometry: { type: 'Polygon', coordinates: [countryRing] },
+          },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(dir, 'neighbor.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { adm0_a3: 'AAA', name_zh: 'AAA' },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [4, 0],
+                  [8, 0],
+                  [8, 4],
+                  [4, 4],
+                  [4, 3],
+                  [4, 2],
+                  [4, 1],
+                  [4, 0],
+                ],
+              ],
+            },
+          },
+        ],
+      }),
+    );
+  }
+
   it('keeps border runs inside a single country ring and covers both shared edges', () => {
     borderDir = mkdtempSync(join(tmpdir(), 'basemap-border-'));
     const countryRings: number[][][] = [
@@ -648,6 +731,7 @@ describe('basemap borderFeatures', () => {
     const borders = borderFeatures(
       join(borderDir, 'country.geojson'),
       join(borderDir, 'neighbor.geojson'),
+      lineTypes(),
     );
     expect(borders.length).toBeGreaterThan(0);
 
@@ -670,7 +754,8 @@ describe('basemap borderFeatures', () => {
       expect(border.properties).toEqual({
         kind: 'land-border',
         adm0_a3: 'AAA',
-        lineTypeVerified: false,
+        lineTypeVerified: true,
+        lineTypeSource: 'TEST-GS(2023)2767号',
       });
       expect(border.geometry?.type).toBe('LineString');
       const coordinates = (border.geometry as LineString).coordinates;
@@ -689,6 +774,219 @@ describe('basemap borderFeatures', () => {
     }
     expect(covered.has(edgeKey([2, 0], [2, 2]))).toBe(true);
     expect(covered.has(edgeKey([12, 10], [12, 12]))).toBe(true);
+  });
+
+  it('cuts a run into 3 pieces with the middle undetermined-border and exact properties', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-cut-'));
+    borderDir = dir;
+    writeBorderFixture(dir);
+
+    const borders = borderFeatures(
+      join(dir, 'country.geojson'),
+      join(dir, 'neighbor.geojson'),
+      lineTypes([segment()]),
+    );
+
+    expect(borders).toHaveLength(3);
+    const kinds = borders.map((borderFeature) => borderFeature.properties!.kind);
+    expect(kinds).toEqual(['land-border', 'undetermined-border', 'land-border']);
+    const middle = borders[1];
+    expect(middle.properties).toEqual({
+      kind: 'undetermined-border',
+      adm0_a3: 'AAA',
+      lineTypeVerified: true,
+      lineTypeSource: 'TEST-GS(2023)2767号',
+      lineTypeSegment: 'mid',
+    });
+    for (const feature of borders) {
+      expect(feature.properties!.adm0_a3).toBe('AAA');
+    }
+    expect((middle.geometry as LineString).coordinates).toEqual([
+      [4, 1],
+      [4, 2],
+      [4, 3],
+    ]);
+    expect((borders[0].geometry as LineString).coordinates).toEqual([
+      [4, 0],
+      [4, 1],
+    ]);
+    expect((borders[2].geometry as LineString).coordinates).toEqual([
+      [4, 3],
+      [4, 4],
+    ]);
+  });
+
+  it('rejects a from point farther than maxSnapKm from any ADM0 vertex', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-snap-'));
+    borderDir = dir;
+    writeBorderFixture(dir);
+
+    expect(() =>
+      borderFeatures(
+        join(dir, 'country.geojson'),
+        join(dir, 'neighbor.geojson'),
+        lineTypes([segment({ id: 'pamir', from: [4, 8] })]),
+      ),
+    ).toThrow(/pamir.*from.*超过 maxSnapKm 10 km/);
+  });
+
+  it('rejects a segment whose adm0_a3 has no border run', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-adm0-'));
+    borderDir = dir;
+    writeBorderFixture(dir);
+
+    expect(() =>
+      borderFeatures(
+        join(dir, 'country.geojson'),
+        join(dir, 'neighbor.geojson'),
+        lineTypes([segment({ adm0_a3: 'ZZZ' })]),
+      ),
+    ).toThrow(/ZZZ/);
+  });
+
+  it('rejects a segment whose from and to snap to two different runs', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-split-'));
+    borderDir = dir;
+    const countryRings: number[][][] = [
+      [
+        [2, 0],
+        [2, 2],
+        [0, 2],
+        [0, 0],
+        [2, 0],
+      ],
+      [
+        [12, 10],
+        [12, 12],
+        [10, 12],
+        [10, 10],
+        [12, 10],
+      ],
+    ];
+    writeFileSync(
+      join(dir, 'country.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { id: 'country:china', name_zh: '中国' },
+            geometry: { type: 'MultiPolygon', coordinates: countryRings.map((ring) => [ring]) },
+          },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(dir, 'neighbor.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { adm0_a3: 'AAA', name_zh: 'AAA' },
+            geometry: {
+              type: 'MultiPolygon',
+              coordinates: [
+                [
+                  [
+                    [2, 0],
+                    [4, 0],
+                    [4, 2],
+                    [2, 2],
+                    [2, 0],
+                  ],
+                ],
+                [
+                  [
+                    [12, 10],
+                    [14, 10],
+                    [14, 12],
+                    [12, 12],
+                    [12, 10],
+                  ],
+                ],
+              ],
+            },
+          },
+        ],
+      }),
+    );
+
+    expect(() =>
+      borderFeatures(
+        join(dir, 'country.geojson'),
+        join(dir, 'neighbor.geojson'),
+        lineTypes([segment({ from: [2, 0], to: [12, 10] })]),
+      ),
+    ).toThrow(/两个不同连续段/);
+  });
+});
+
+describe('basemap parseBorderLineTypes (@m1)', () => {
+  const valid: Record<string, unknown> = {
+    source: {
+      primary: 'GS(2023)2767号',
+      crossCheck: 'GS(2020)4628号',
+      review: 'docs/review/basemap.md#bm4',
+      checkedOn: '2026-10-24',
+    },
+    maxSnapKm: 10,
+    segments: [
+      {
+        id: 'pamir',
+        adm0_a3: 'TJK',
+        kind: 'undetermined-border',
+        from: [74.9067, 37.2534],
+        to: [73.8897, 38.6159],
+        tracedFrom: 'GS(2023)2767号 像素 (505.5, 2147)',
+      },
+    ],
+  };
+
+  it('@m1 accepts a structurally valid document', () => {
+    expect(parseBorderLineTypes(structuredClone(valid))).toEqual(valid);
+  });
+
+  it('@m1 rejects an unknown segment kind', () => {
+    const bad = structuredClone(valid);
+    (bad.segments as { kind: string }[])[0].kind = 'land-border';
+    expect(() => parseBorderLineTypes(bad)).toThrow(/kind 必须为 'undetermined-border'/);
+  });
+
+  it('@m1 rejects a non-ADM0 a3 code', () => {
+    const bad = structuredClone(valid);
+    (bad.segments as { adm0_a3: string }[])[0].adm0_a3 = 'tj';
+    expect(() => parseBorderLineTypes(bad)).toThrow(/3 个大写字母/);
+  });
+
+  it('@m1 rejects a duplicated segment id', () => {
+    const bad = structuredClone(valid);
+    (bad.segments as Record<string, unknown>[]).push({
+      ...(bad.segments as Record<string, unknown>[])[0],
+    });
+    expect(() => parseBorderLineTypes(bad)).toThrow(/id 重复：pamir/);
+  });
+
+  it('@m1 rejects a non-positive maxSnapKm', () => {
+    const bad = structuredClone(valid);
+    bad.maxSnapKm = 0;
+    expect(() => parseBorderLineTypes(bad)).toThrow(/maxSnapKm 须为有限正数/);
+  });
+
+  it('@m1 rejects an out-of-range coordinate', () => {
+    const bad = structuredClone(valid);
+    (bad.segments as { from: [number, number] }[])[0].from = [200, 37];
+    expect(() => parseBorderLineTypes(bad)).toThrow(/坐标越界/);
+  });
+
+  it('@m1 loads the real data-src/basemap/border-linetypes.yaml with pamir/TJK', () => {
+    const lineTypes = loadBorderLineTypes();
+    const pamir = lineTypes.segments.find((entry) => entry.id === 'pamir');
+    expect(pamir).toBeDefined();
+    expect(pamir!.adm0_a3).toBe('TJK');
+    expect(pamir!.kind).toBe('undetermined-border');
+    expect(lineTypes.source.primary).toContain('GS(2023)2767');
+    expect(lineTypes.maxSnapKm).toBeGreaterThan(0);
   });
 });
 
