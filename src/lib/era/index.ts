@@ -68,6 +68,7 @@ export interface TraditionalMatch {
 export type ParseYearInputResult = { y: number; candidates?: EraRef[] } | { error: string };
 
 export interface EraIndex {
+  getEra(eraId: string): EraSpan | undefined;
   getYearLabels(y: number, opts?: YearLabelOptions): YearLabel;
   getEraYearClaims(eraId: string, ordinal: number): Claim[];
   parseTraditional(s: string): TraditionalMatch[];
@@ -431,7 +432,7 @@ export function createEraIndex(data: ErasData): EraIndex {
     return { y: matches[0]!.y, candidates: matches.map((match) => match.era) };
   }
 
-  return { getYearLabels, getEraYearClaims, parseTraditional, parseYearInput };
+  return { getEra, getYearLabels, getEraYearClaims, parseTraditional, parseYearInput };
 }
 
 let currentIndex: EraIndex | undefined;

@@ -113,6 +113,28 @@ describe('built eras package', () => {
     );
   });
 
+  it('@m1 至元 DDBC era 1508 is merged into canonical era 616 (1264–1294)', () => {
+    const alias = 'era:ddbc-1508';
+    const canonical = 'era:ddbc-616';
+    expect(data.eraAliases?.[alias]).toBe(canonical);
+
+    expect(data.eras.some((era) => era.id === alias)).toBe(false);
+
+    const zhiyuan = data.eras.filter(
+      (era) =>
+        era.name === '至元' &&
+        era.regimeId === 'regime:mongol-yuan' &&
+        era.startYear === 1264 &&
+        era.endYear === 1294,
+    );
+    expect(zhiyuan).toHaveLength(1);
+    expect(zhiyuan[0]!.id).toBe(canonical);
+
+    expect(index.getEra(alias)?.id).toBe(canonical);
+
+    expect(data.regimes.some((regime) => regime.id === 'regime:ddbc-122')).toBe(false);
+  });
+
   it('@m1 eras.json validates against schema/EraSpan and schema/EraYear', () => {
     const ajv = new Ajv({ allErrors: true, strict: false });
     for (const [name, rows] of [
