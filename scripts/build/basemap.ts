@@ -2485,14 +2485,14 @@ function dashSequence(feature: Feature<LineString | null>): number | undefined {
   if (typeof seq === 'number' && Number.isInteger(seq) && seq >= 1 && seq <= 9) return seq;
   const id = properties?.id;
   if (typeof id !== 'string') return undefined;
-  const match = /^dash:(?:ne-)?(\d+)$/.exec(id);
+  const match = /^dash:(\d+)$/.exec(id);
   if (!match) return undefined;
   const parsed = Number(match[1]);
   return parsed >= 1 && parsed <= 9 ? parsed : undefined;
 }
 
 /**
- * Closed polygon formed by the nine NE dash segments (SPEC D1 §4): segments
+ * Closed polygon formed by the nine dash segments (dash9.geojson; SPEC D1 §4): segments
  * 1, 2, 4, 6, 7, 9 forward, then 8, 5, 3 reversed, back to the start. Missing
  * or non-line segments throw instead of producing a partial enclosure.
  */

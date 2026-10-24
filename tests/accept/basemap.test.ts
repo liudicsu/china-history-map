@@ -155,9 +155,9 @@ describe('@m1 built basemap', () => {
       const feature = features.find((candidate) => prop(candidate, 'id') === `dash:${seq}`);
       expect(feature, `dash:${seq}`).toBeDefined();
       expect(feature?.geometry?.type, `dash:${seq} geometry`).toBe('LineString');
-      expect(feature?.geometry).toEqual(
-        dash9.find((item) => item.properties.seq === seq)?.geometry,
-      );
+      const expected = dash9.find((item) => item.properties.seq === seq);
+      expect(expected, `input.dash9 第 ${seq} 段`).toBeDefined();
+      expect(feature?.geometry).toEqual(expected!.geometry);
       expect(prop(feature!, 'source')).toBe('dash9');
       expect(prop(feature!, 'seq')).toBe(seq);
       expect(prop(feature!, 'method')).toBe('hand-drawn');

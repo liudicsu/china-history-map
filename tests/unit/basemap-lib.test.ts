@@ -724,6 +724,108 @@ describe('basemap lib', () => {
     expect(() => loadDash9(root)).toThrow(/geometry 坐标须为 DASH9_BOUNDS 内/);
   });
 
+  it('@m1 loadDash9 rejects a non-FeatureCollection', () => {
+    const root = makeRoot();
+    writeDash9(root, { type: 'Feature', features: [] });
+
+    expect(() => loadDash9(root)).toThrow(/必须是 FeatureCollection/);
+  });
+
+  it('@m1 loadDash9 rejects seq 0, 10 and 1.5', () => {
+    for (const seq of [0, 10, 1.5]) {
+      const root = makeRoot();
+      const data = dash9Fixture(false);
+      data.features[0].properties.seq = seq;
+      writeDash9(root, data);
+
+      expect(() => loadDash9(root)).toThrow(/properties\.seq 必须为 1\.\.9 的整数/);
+    }
+  });
+
+  it('@m1 loadDash9 rejects a non-boolean reviewed', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].properties.reviewed = 'true';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.reviewed 必须为布尔值/);
+  });
+
+  it('@m1 loadDash9 rejects a Point geometry', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].geometry = { type: 'Point', coordinates: [110, 8] } as unknown as {
+      type: 'LineString';
+      coordinates: number[][];
+    };
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/geometry 须为至少含 2 个坐标的 LineString/);
+  });
+
+  it('@m1 loadDash9 rejects a LineString with only one coordinate', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].geometry.coordinates = [[110, 8]];
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/geometry 须为至少含 2 个坐标的 LineString/);
+  });
+
+  it('@m1 loadDash9 rejects a NaN coordinate', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].geometry.coordinates[0] = [110, Number.NaN];
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/geometry 坐标须为 \[lon, lat\] 有限数值对/);
+  });
+
+  it('@m1 loadDash9 rejects a three-component coordinate', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].geometry.coordinates[0] = [110, 8, 0];
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/geometry 坐标须为 \[lon, lat\] 有限数值对/);
+  });
+
+  it('@m1 loadDash9 rejects reviewed=true without review', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(true);
+    delete data.features[0].properties.review;
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.review 须为非空文件路径/);
+  });
+
+  it('@m1 loadDash9 rejects an absolute review path', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(true);
+    data.features[0].properties.review = '/docs/review/basemap.md';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.review 须为相对路径/);
+  });
+
+  it('@m1 loadDash9 rejects a review path containing .. segments', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(true);
+    data.features[0].properties.review = 'docs/review/../basemap.md';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.review 不得包含 \.\. 段/);
+  });
+
+  it('@m1 loadDash9 rejects a review path outside docs/review/', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(true);
+    data.features[0].properties.review = 'docs/other/basemap.md';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.review 须位于 docs\/review\/ 下/);
+  });
+
   it('@m1 loadDash9 rejects reviewed=true without tracedFrom', () => {
     const root = makeRoot();
     writeReviewFile(root);

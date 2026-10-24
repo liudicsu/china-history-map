@@ -645,7 +645,8 @@ function makeValidInput(): BasemapInput {
 
 /**
  * checkBasemap 是纯函数：一次 mutation 同时在默认（dev）与 preview 两种
- * buildKind 下各用一份克隆断言，保证 preview 只放宽 dash10 门、不放宽其他门。
+ * buildKind 下各用一份克隆断言，保证 preview 只把 dash9/dash10 两道签核门
+ * 降为 warn、不放宽其他门。
  */
 function expectMutationError(substring: string, mutate: (input: BasemapInput) => void): void {
   const input = structuredClone(makeValidInput());
@@ -917,6 +918,110 @@ describe('basemap gate fixtures', () => {
         ],
       ) as Feature;
     });
+  });
+
+  it('@m1 rejects a dash layer missing dash:4', () => {
+    expectMutationError('dash 须恰好 1 个 dash:4 要素，实际 0', (input) => {
+      const index = input.layers.dash.features.findIndex(
+        (candidate) => candidate.properties?.id === 'dash:4',
+      );
+      input.layers.dash.features.splice(index, 1);
+    });
+  });
+
+  it('@m1 rejects a duplicated dash:2 feature', () => {
+    expectMutationError('dash 须恰好 1 个 dash:2 要素，实际 2', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:2',
+      );
+      input.layers.dash.features.push(structuredClone(feature!));
+    });
+  });
+
+  it('@m1 rejects dash:5 with a MultiLineString geometry', () => {
+    expectMutationError('dash:5 几何须为 LineString，实际 "MultiLineString"', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:5',
+      );
+      feature!.geometry = {
+        type: 'MultiLineString',
+        coordinates: [
+          [
+            [115, 8],
+            [116, 9],
+          ],
+        ],
+      };
+    });
+  });
+
+  it('@m1 rejects dash:6 with source dash10', () => {
+    expectMutationError('dash:6 source 须为 dash9，实际 "dash10"', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:6',
+      );
+      (feature!.properties as { source?: unknown }).source = 'dash10';
+    });
+  });
+
+  it('@m1 rejects dash:7 with a wrong seq', () => {
+    expectMutationError('dash:7 seq 须为 7，实际 8', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:7',
+      );
+      (feature!.properties as { seq?: unknown }).seq = 8;
+    });
+  });
+
+  it('@m1 rejects a sidecar dash9 with an extra key', () => {
+    expectMutationError(
+      'sidecar dash9 须与 input.dash9 一致（{"method":"hand-drawn","reviewed":true}），实际 {"method":"hand-drawn","reviewed":true,"extra":true}',
+      (input) => {
+        (input.sidecar as { dash9: Record<string, unknown> }).dash9.extra = true;
+      },
+    );
+  });
+
+  it('@m1 rejects a sidecar dash9 whose method is naturalearth', () => {
+    expectMutationError(
+      'sidecar dash9 须与 input.dash9 一致（{"method":"hand-drawn","reviewed":true}），实际 {"method":"naturalearth","reviewed":true}',
+      (input) => {
+        (input.sidecar as { dash9: { method: string; reviewed: boolean } }).dash9 = {
+          method: 'naturalearth',
+          reviewed: true,
+        };
+      },
+    );
+  });
+
+  it('@m1 the dash9 gate errors on release and warns on preview when a segment is unreviewed', () => {
+    const input = makeValidInput();
+    const segment = input.dash9.find((feature) => feature.properties.seq === 3);
+    segment!.properties.reviewed = false;
+    const layerFeature = input.layers.dash.features.find(
+      (candidate) => candidate.properties?.id === 'dash:3',
+    );
+    (layerFeature!.properties as { reviewed?: unknown }).reviewed = false;
+    (input.sidecar as { dash9: { method: string; reviewed: boolean } }).dash9.reviewed = false;
+
+    const release = checkBasemap(structuredClone(input), { buildKind: 'release' });
+    const releaseErrors = release.filter(
+      (issue) => issue.level === 'error' && issue.file === 'data-src/basemap/dash9.geojson',
+    );
+    expect(releaseErrors).toHaveLength(1);
+    expect(releaseErrors[0].message).toBe(
+      'dash9.reviewed=false：release 构建失败（第 3 段断续线未签核，DATA §1.3）',
+    );
+    expect(releaseErrors[0].path).toBe('$.features[*].properties.reviewed');
+
+    const preview = checkBasemap(structuredClone(input), { buildKind: 'preview' });
+    const previewDash9 = preview.filter((issue) => issue.file === 'data-src/basemap/dash9.geojson');
+    expect(previewDash9).toHaveLength(1);
+    expect(previewDash9[0].level).toBe('warn');
+    expect(previewDash9[0].message).toBe(
+      'dash9.reviewed=false：preview 构建仅警告（第 3 段断续线未签核，v* release 构建会失败，DATA §1.3）',
+    );
+    expect(preview.filter((issue) => issue.level === 'error')).toEqual([]);
   });
 
   it('@m1 rejects a dash9 segment without method hand-drawn', () => {

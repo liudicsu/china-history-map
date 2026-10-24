@@ -3,7 +3,7 @@
  * the hand-drawn tenth dash-line. Used by the basemap build and gate.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import type { LineString } from 'geojson';
 import type { BaselinesFile } from './baselines';
 import { ROOT_DIR, isRecord, parseDataFileResult } from './io';
@@ -587,7 +587,11 @@ export function loadDash9(root: string = ROOT_DIR): Dash9Feature[] {
       if (
         !Array.isArray(coordinate) ||
         coordinate.length !== 2 ||
-        !coordinate.every((value) => typeof value === 'number' && Number.isFinite(value)) ||
+        !coordinate.every((value) => typeof value === 'number' && Number.isFinite(value))
+      ) {
+        throw new Error(`${at}: geometry 坐标须为 [lon, lat] 有限数值对`);
+      }
+      if (
         coordinate[0] < DASH9_BOUNDS.minLon ||
         coordinate[0] > DASH9_BOUNDS.maxLon ||
         coordinate[1] < DASH9_BOUNDS.minLat ||
@@ -605,7 +609,16 @@ export function loadDash9(root: string = ROOT_DIR): Dash9Feature[] {
         throw new Error(`${at}: reviewed=true 时 properties.review 须为非空文件路径`);
       }
       const reviewFile = properties.review.split('#')[0];
-      if (reviewFile.length === 0 || !existsSync(join(root, reviewFile))) {
+      if (isAbsolute(reviewFile)) {
+        throw new Error(`${at}: reviewed=true 时 properties.review 须为相对路径`);
+      }
+      if (reviewFile.split(/[\\/]/).includes('..')) {
+        throw new Error(`${at}: reviewed=true 时 properties.review 不得包含 .. 段`);
+      }
+      if (!reviewFile.startsWith('docs/review/')) {
+        throw new Error(`${at}: reviewed=true 时 properties.review 须位于 docs/review/ 下`);
+      }
+      if (!existsSync(join(root, reviewFile))) {
         throw new Error(`${at}: review 指向的文件不存在：${reviewFile}`);
       }
     }
