@@ -1,0 +1,58 @@
+# 907 年十国有面州 → 政权隶属（CHGIS V6 府面 dissolve 输入）
+# 史源：新五代史·卷60 职方考（wikisource@8730516）谱表「外属之州」及吴越/楚/吴栏
+# 不 dissolve：开封/汴州（后梁都城，宋线/谭图第六册）；成都（前蜀，CHGIS 无面）；广州（南汉起 917）；福州（闽起 909）
+year: 907
+sourceNote: >-
+  职方考：杭镇海/越镇东/湖/苏/明皆吴越；扬淮南、宣宁国属吴；潭武安属楚。
+regimes:
+  - regimeId: regime:wuyue
+    name: 吴越
+    prefs:
+      - { nameCh: 杭州, sysId: 90109, role: seat }
+      - { nameCh: 越州, sysId: 90436 }
+      - { nameCh: 湖州, sysId: 90110 }
+      - { nameCh: 苏州, sysId: 90238 }
+      - { nameCh: 明州, sysId: 90495 }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 杭｜吴越镇海
+  - regimeId: regime:wu-yang
+    name: 吴
+    prefs:
+      - { nameCh: 扬州, sysId: 91396, role: seat }
+      - { nameCh: 宣州, sysId: 90564 }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 扬州曰淮南，宣州曰宁国
+  - regimeId: regime:chu-ma
+    name: 楚
+    prefs:
+      - { nameCh: 潭州, sysId: 97428, role: seat }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 潭｜楚武安
+pendingFaces:
+  - { nameCh: 成都, reason: CHGIS V6 府面五代无成都/益州记录；前蜀待谭图第五册 }
+  - { nameCh: 汴州, reason: 后梁东都；开封/豫陕川归宋线（谭图第六册），本线不 dissolve }
+  - { nameCh: 江陵, reason: 荆南起 924；且 CHGIS 无江陵五代面 }
+  - { nameCh: 广州, reason: 南汉政权起 917，907 不挂南汉 }
+  - { nameCh: 福州, reason: 闽政权起 909，907 不挂闽 }
+  - { nameCh: 金陵, reason: CHGIS 无昇州/江宁/金陵五代面 }

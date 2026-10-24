@@ -1,0 +1,21 @@
+# 979 关键年代理：北汉政权 end=979（半开显示不含 979）；CHGIS「太原府」止于 978、「并州」起 979。
+# 本文件 year=978 = 北汉最后可显示年 + 太原府最后一年，作为 979 灭亡关键年的有面 dissolve。
+year: 978
+sourceNote: >-
+  北汉都太原；职方考「并州…河东」。978 为 regime:northern-han 存续半开上界前一年。
+regimes:
+  - regimeId: regime:northern-han
+    name: 北汉
+    prefs:
+      - { nameCh: 太原府, sysId: 221423, role: seat }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 并州，后唐建北都，其军仍曰河东
+pendingFaces:
+  - { nameCh: 并州, reason: CHGIS 并州面 BEG_YR=979，而北汉显示止于 978；979 当日改名面无法挂入半开存续 }

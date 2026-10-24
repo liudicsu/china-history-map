@@ -9,7 +9,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
@@ -21,6 +21,7 @@ const OUT_REL = 'data-src/regimes/territory/pieces-chgis-wudai.geojson';
 const ARCHIVE_REL = 'data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json';
 const SHP_NAME = 'v6_time_pref_pgn_utf_wgs84.shp';
 
+/** Fallback when no --year and no membership files found. */
 const DEFAULT_YEARS = [920];
 
 interface PrefSpec {
@@ -71,19 +72,38 @@ function findShapefile(root: string): string {
   );
 }
 
-function loadMembership(root: string, year: number): MembershipFile {
-  const path = join(root, MEMBERSHIP_DIR, `${year}-hebei.yaml`);
-  if (!existsSync(path)) {
-    throw new Error(`membership not found: ${path}`);
-  }
+function listMembershipFiles(root: string, year?: number): string[] {
+  const dir = join(root, MEMBERSHIP_DIR);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.yaml') || name.endsWith('.yml'))
+    .filter((name) => (year === undefined ? true : name.startsWith(`${year}-`)))
+    .map((name) => join(dir, name))
+    .sort();
+}
+
+function loadMembershipFile(path: string, expectYear?: number): MembershipFile {
   const doc = parseYaml(readFileSync(path, 'utf8')) as MembershipFile;
-  if (doc.year !== year) {
-    throw new Error(`${path}: year field ${doc.year} != requested ${year}`);
+  if (typeof doc.year !== 'number') {
+    throw new Error(`${path}: year field required`);
+  }
+  if (expectYear !== undefined && doc.year !== expectYear) {
+    throw new Error(`${path}: year field ${doc.year} != requested ${expectYear}`);
   }
   if (!Array.isArray(doc.regimes) || doc.regimes.length === 0) {
     throw new Error(`${path}: regimes empty`);
   }
   return doc;
+}
+
+/** Discover years that have at least one membership YAML. */
+export function discoverMembershipYears(root: string = ROOT_DIR): number[] {
+  const years = new Set<number>();
+  for (const path of listMembershipFiles(root)) {
+    const doc = loadMembershipFile(path);
+    years.add(doc.year);
+  }
+  return [...years].sort((a, b) => a - b);
 }
 
 function mapshaperBin(root: string): string {
@@ -254,42 +274,66 @@ function parseYears(argv: string[]): number[] {
   return years.length > 0 ? years : DEFAULT_YEARS;
 }
 
-export function dissolveWudai(root: string = ROOT_DIR, years: number[] = DEFAULT_YEARS): string {
+export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string {
   const archive = readArchive(root);
   const shp = findShapefile(root);
   const tmpDir = mkdtempSync(join(tmpdir(), 'wudai-dissolve-'));
   const features: GeoJSON.Feature[] = [];
+  const targetYears =
+    years && years.length > 0 ? years : discoverMembershipYears(root);
+  const effectiveYears = targetYears.length > 0 ? targetYears : DEFAULT_YEARS;
 
   try {
-    for (const year of years) {
-      const membership = loadMembership(root, year);
-      for (const regime of membership.regimes) {
-        const feature = dissolveRegime({
-          root,
-          shp,
-          year,
-          regime,
-          sha256: archive.sha256,
-          tmpDir,
-        });
-        features.push(feature);
-        console.log(
-          `dissolved ${regime.regimeId} @${year} ← ${regime.prefs.map((p) => p.nameCh).join('+')}`,
-        );
+    for (const year of effectiveYears) {
+      const files = listMembershipFiles(root, year);
+      if (files.length === 0) {
+        throw new Error(`no membership YAML for year ${year} under ${MEMBERSHIP_DIR}`);
+      }
+      for (const filePath of files) {
+        const membership = loadMembershipFile(filePath, year);
+        for (const regime of membership.regimes) {
+          const feature = dissolveRegime({
+            root,
+            shp,
+            year,
+            regime,
+            sha256: archive.sha256,
+            tmpDir,
+          });
+          features.push(feature);
+          console.log(
+            `dissolved ${regime.regimeId} @${year} ← ${regime.prefs.map((p) => p.nameCh).join('+')} (${filePath.split('/').pop()})`,
+          );
+        }
       }
     }
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
 
+  // Dedup by piece id (last wins)
+  const byId = new Map<string, GeoJSON.Feature>();
+  for (const f of features) {
+    const id = (f.properties as { id?: string } | null)?.id;
+    if (!id) throw new Error('feature missing properties.id');
+    byId.set(id, f);
+  }
+  const merged = [...byId.values()].sort((a, b) => {
+    const ia = String((a.properties as { id: string }).id);
+    const ib = String((b.properties as { id: string }).id);
+    return ia.localeCompare(ib);
+  });
+
   const outPath = join(root, OUT_REL);
-  const fc = { type: 'FeatureCollection', features };
+  const fc = { type: 'FeatureCollection', features: merged };
   writeFileSync(outPath, JSON.stringify(fc, null, 2) + '\n', 'utf8');
-  console.log(`wrote ${outPath} (${features.length} features)`);
+  console.log(`wrote ${outPath} (${merged.length} features)`);
   return outPath;
 }
 
 if (isMain(import.meta.url)) {
-  const years = parseYears(process.argv.slice(2));
-  dissolveWudai(ROOT_DIR, years);
+  const parsed = parseYears(process.argv.slice(2));
+  // parseYears returns DEFAULT_YEARS when empty — treat CLI with no --year as "all membership years"
+  const hasYearFlag = process.argv.slice(2).some((a) => a === '--year' || a === '--years' || a.startsWith('--year='));
+  dissolveWudai(ROOT_DIR, hasYearFlag ? parsed : undefined);
 }

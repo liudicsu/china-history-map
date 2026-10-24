@@ -1,0 +1,75 @@
+# 955 年（周世宗在位）有面州隶属
+# 史源：职方考卷60；北汉都太原——CHGIS 名「太原府」
+# 潭州：楚亡于 951，周/南唐争夺，本批不 dissolve
+# 开封：后周都城，本线不抢
+year: 955
+sourceNote: >-
+  职方考：杭等吴越；福在晋汉周栏作吴越；广清海→南汉；宣/洪/鄂属南唐表；太原府为北汉都。
+regimes:
+  - regimeId: regime:wuyue
+    name: 吴越
+    prefs:
+      - { nameCh: 杭州, sysId: 90109, role: seat }
+      - { nameCh: 越州, sysId: 90436 }
+      - { nameCh: 湖州, sysId: 90110 }
+      - { nameCh: 苏州, sysId: 90239 }
+      - { nameCh: 明州, sysId: 90495 }
+      - { nameCh: 福州, sysId: 90060 }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 杭｜吴越；福｜吴越（晋汉周栏）
+  - regimeId: regime:southern-han
+    name: 南汉
+    prefs:
+      - { nameCh: 广州, sysId: 92071, role: seat }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 广州曰清海
+  - regimeId: regime:southern-tang
+    name: 南唐
+    prefs:
+      - { nameCh: 宣州, sysId: 90566 }
+      - { nameCh: 洪州, sysId: 97209 }
+      - { nameCh: 鄂州, sysId: 97879 }
+    confidence: low
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 宣州曰宁国，鄂州曰武昌，洪州曰镇南（南唐表）
+    note: 金陵/昇州 CHGIS 无面；本条为江南有面骨架，confidence low
+  - regimeId: regime:northern-han
+    name: 北汉
+    prefs:
+      - { nameCh: 太原府, sysId: 221423, role: seat }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 并州，后唐建北都，其军仍曰河东
+pendingFaces:
+  - { nameCh: 开封, reason: 后周都；豫陕川/开封归宋线 }
+  - { nameCh: 成都, reason: 后蜀；CHGIS 无面 }
+  - { nameCh: 江陵, reason: 荆南；CHGIS 无江陵五代面 }
+  - { nameCh: 金陵, reason: 南唐都；CHGIS 无昇州/江宁面 }
+pendingAssignment:
+  - { nameCh: 潭州, sysId: 97433, note: 楚亡于 951；周/南唐争夺，955 未钉死 }

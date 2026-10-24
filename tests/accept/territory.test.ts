@@ -50,6 +50,39 @@ describe('@m1 territory acceptance', () => {
     }
   });
 
+  it('@m1 关键年 907/955/960 及 978（979 代理）有可 dissolve 的十国/北汉 piece', () => {
+    const pieces = loadTerritoryPieces(ROOT_DIR).items;
+    const expectAlive = (year: number, regimeIds: string[]) => {
+      for (const regimeId of regimeIds) {
+        const ok = pieces.some(({ value }) => {
+          const { regimeId: id, vf, vt } = value.props;
+          return (
+            id === regimeId &&
+            typeof vf === 'number' &&
+            typeof vt === 'number' &&
+            aliveIn(vf, vt, year)
+          );
+        });
+        expect({ year, regimeId, ok }).toEqual({ year, regimeId, ok: true });
+      }
+    };
+    expectAlive(907, ['regime:wuyue', 'regime:wu-yang', 'regime:chu-ma']);
+    expectAlive(955, [
+      'regime:wuyue',
+      'regime:southern-han',
+      'regime:southern-tang',
+      'regime:northern-han',
+    ]);
+    expectAlive(960, [
+      'regime:wuyue',
+      'regime:southern-han',
+      'regime:southern-tang',
+      'regime:northern-han',
+    ]);
+    // 979 关键年：政权 end=979 半开不含 979；用 978 太原府 piece 作代理
+    expectAlive(978, ['regime:northern-han']);
+  });
+
   it('@m1 都城点均有可核对出处且与 regime.capitals 一致', () => {
     const issues = validateTerritory(ROOT_DIR);
     const capitalErrors = issues.filter((i) => i.level === 'error' && i.message.includes('都城'));

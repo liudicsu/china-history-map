@@ -1,0 +1,73 @@
+# 960 年（宋受禅；后周止年半开不含 960）十国残存有面
+# 扬州此时已入周/宋（世宗取淮南），不挂南唐
+year: 960
+sourceNote: >-
+  吴越杭福等；南汉广；南唐宣洪鄂（淮南已失）；北汉太原府。不开封。
+regimes:
+  - regimeId: regime:wuyue
+    name: 吴越
+    prefs:
+      - { nameCh: 杭州, sysId: 90109, role: seat }
+      - { nameCh: 越州, sysId: 90436 }
+      - { nameCh: 湖州, sysId: 90110 }
+      - { nameCh: 苏州, sysId: 90239 }
+      - { nameCh: 明州, sysId: 90495 }
+      - { nameCh: 福州, sysId: 90060 }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 杭｜吴越
+  - regimeId: regime:southern-han
+    name: 南汉
+    prefs:
+      - { nameCh: 广州, sysId: 92071, role: seat }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 广州曰清海
+  - regimeId: regime:southern-tang
+    name: 南唐
+    prefs:
+      - { nameCh: 宣州, sysId: 90566 }
+      - { nameCh: 洪州, sysId: 97209 }
+      - { nameCh: 鄂州, sysId: 97857 }
+    confidence: low
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 宣州曰宁国，洪州曰镇南，鄂州曰武昌
+  - regimeId: regime:northern-han
+    name: 北汉
+    prefs:
+      - { nameCh: 太原府, sysId: 221423, role: seat }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 并州…其军仍曰河东
+pendingFaces:
+  - { nameCh: 开封, reason: 宋线 }
+  - { nameCh: 成都, reason: 后蜀；CHGIS 无面 }
+  - { nameCh: 江陵, reason: 荆南；CHGIS 无面 }
+  - { nameCh: 金陵, reason: 南唐都；CHGIS 无面 }
+pendingAssignment:
+  - { nameCh: 潭州, sysId: 97433, note: 楚亡后归属未在本批钉死 }
+  - { nameCh: 扬州, sysId: 91384, note: 世宗取淮南后属周/宋，不挂南唐 }
