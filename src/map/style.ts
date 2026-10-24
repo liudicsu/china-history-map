@@ -22,6 +22,7 @@ const DATASETS_PROVINCE = ['geoboundaries-chn-adm2', 'naturalearth', 'prc-baseli
 const DATASETS_BORDER = ['geoboundaries-chn-adm2', 'naturalearth'];
 const DATASETS_SAR = ['geoboundaries-chn-adm2'];
 const DATASETS_NATURAL_EARTH = ['naturalearth'];
+const DATASETS_DASH = ['bzdt-gs2023-2767'];
 
 /**
  * 这些瓦片图层含基线多边形（领海基线不是陆地），
@@ -107,10 +108,12 @@ export function basemapStyle(baseHref: string): StyleSpecification {
       source: 'basemap',
       'source-layer': 'dash',
       paint: { 'line-color': PALETTE.ink, 'line-width': 1.2 },
-      // dash 图层 = NE 9 段 + 第 10 段（data-src/basemap/dash10.geojson，对照标准地图
-      // GS(2023)2767号 配准读取，reviewed: true，见 docs/review/basemap.md）；
+      // dash 图层 = 第 1–9 段（data-src/basemap/dash9.geojson，读自标准地图
+      // GS(2023)2767号 南海诸岛附图）+ 第 10 段（dash10.geojson，读自
+      // GS(2023)2767号 主图）；均以 GS(2020)4628号 交叉核对，
+      // 见 docs/review/basemap.md §bm3a、§dash10。
       // reviewed=false 或无几何时 release 构建失败、preview 告警。
-      metadata: layerDatasetsMetadata(DATASETS_NATURAL_EARTH),
+      metadata: layerDatasetsMetadata(DATASETS_DASH),
     },
     {
       id: 'island-point',

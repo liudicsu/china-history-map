@@ -3,7 +3,7 @@
  * first): the full basemap gate must pass, and TASKS 1.4's explicit
  * assertions are mirrored here so a reader sees them.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
@@ -25,11 +25,14 @@ import {
 } from '../../scripts/validate/basemap';
 import {
   DASH10_FILE,
+  DASH9_FILE,
   GAP_EPSILON_M2,
   ISLAND_ASSERT_POINTS,
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
+  loadDash9,
 } from '../../scripts/lib/basemap';
+import { ROOT_DIR } from '../../scripts/lib/io';
 import { checkNumbers } from '../../scripts/validate/numbers';
 import { basemapStyle } from '../../src/map/style';
 
@@ -131,17 +134,41 @@ describe('@m1 built basemap', () => {
     }
   });
 
-  it('@m1 has 9 NE dash segments plus a reviewed dash:10 LineString', async () => {
+  it('@m1 has 9 hand-drawn dash segments plus a reviewed dash:10 LineString', async () => {
     const input = await loadBuilt();
+    const dash9 = loadDash9();
     const features = input.layers.dash.features;
     expect(features, 'dash 应有 10 个要素').toHaveLength(10);
-    const ne = features.filter((feature) => prop(feature, 'source') === 'naturalearth');
-    expect(ne).toHaveLength(9);
+    const handDrawn = features.filter((feature) => prop(feature, 'source') === 'dash9');
+    expect(handDrawn, '9 段应为 dash9').toHaveLength(9);
+    expect(
+      features.filter((feature) => prop(feature, 'source') === 'naturalearth'),
+      '不得再有 Natural Earth 断续线',
+    ).toHaveLength(0);
+    expect(
+      features.some((feature) => {
+        const id = prop(feature, 'id');
+        return typeof id === 'string' && id.startsWith('dash:ne-');
+      }),
+      '不得再有 dash:ne- id',
+    ).toBe(false);
     for (let seq = 1; seq <= 9; seq += 1) {
-      const feature = ne.find((candidate) => prop(candidate, 'id') === `dash:ne-${seq}`);
-      const type = feature?.geometry?.type;
-      expect(type === 'LineString' || type === 'MultiLineString', `dash:ne-${seq}`).toBe(true);
+      const feature = features.find((candidate) => prop(candidate, 'id') === `dash:${seq}`);
+      expect(feature, `dash:${seq}`).toBeDefined();
+      expect(feature?.geometry?.type, `dash:${seq} geometry`).toBe('LineString');
+      const expected = dash9.find((item) => item.properties.seq === seq);
+      expect(expected, `input.dash9 第 ${seq} 段`).toBeDefined();
+      expect(feature?.geometry).toEqual(expected!.geometry);
+      expect(prop(feature!, 'source')).toBe('dash9');
+      expect(prop(feature!, 'seq')).toBe(seq);
+      expect(prop(feature!, 'method')).toBe('hand-drawn');
+      expect(prop(feature!, 'reviewed')).toBe(true);
+      expect(prop(feature!, 'confidence')).toBe(expected!.properties.confidence);
     }
+    const first = features.find((candidate) => prop(candidate, 'id') === 'dash:1');
+    const second = features.find((candidate) => prop(candidate, 'id') === 'dash:2');
+    expect(prop(first!, 'confidence')).toBe('low');
+    expect(prop(second!, 'confidence')).toBe('medium');
     const tenth = features.find((feature) => prop(feature, 'id') === 'dash:10');
     expect(tenth?.geometry?.type, 'dash:10 geometry').toBe('LineString');
     expect(tenth?.geometry).toEqual(input.dash10.geometry);
@@ -217,6 +244,11 @@ describe('@m1 built basemap', () => {
   it('@m1 fails the release build while dash10 is unreviewed', async () => {
     const root = mkdtempSync(join(tmpdir(), 'basemap-accept-'));
     try {
+      const review = loadDash9()[0].properties.review!.split('#')[0];
+      for (const relative of [DASH9_FILE, review]) {
+        mkdirSync(dirname(join(root, relative)), { recursive: true });
+        copyFileSync(join(ROOT_DIR, relative), join(root, relative));
+      }
       const file = join(root, DASH10_FILE);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(
