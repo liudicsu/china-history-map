@@ -614,3 +614,11 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 更新（2026-10-24，BM-3 关闭）：dash10 已按标准地图对照签核（见 BM-3）。在 m1-bm3-dash10 分支实测 `npm run local`：fetch → release data:build → release data:validate（basemap、territory 均 0 error）→ vite build → `vite preview` 在 4173 端口起服务，全链路通过；疆域门禁此前已由疆域轨解除。
 - 现状：许可拒收已按 ADR 0006 移除；`npm run local` 命令与精简 CI 已落地。在 BM-3 签核与疆域骨架合入前，可用 `BUILD_KIND=preview` 的 `data:build` + `npm run build` + `vite preview` 做本地预览。
 - 建议：BM-3 / 疆域轨关闭后，再确认 `npm run local` 端到端绿灯。
+
+### BM-4 关闭：国界线型已按标准地图逐段核对（2026-10-24）
+
+- 关闭（追加，2026-10-24；牵头方代表所有者决定 1912 年后以国内权威资料为准）：对照自然资源部标准地图 GS(2023)2767号（1:740万，主读数）、GS(2020)4628号（1:1100万，交叉核对）逐段核对陆地国界线型。两图图例：国界为实线，未定国界为长虚线注“未定”。两图上只有**中塔段帕米尔一段**（中阿塔交界向北至约 38.59°N）画作未定国界；其余各段——含中印东段与西段、中不段、中尼段、中巴段、中阿段及北面、东北、西南各段——均为国界实线。详见 `docs/review/basemap.md` §bm4（来源、配准残差、像素读数、复现命令）。
+- 数据：`data-src/basemap/border-linetypes.yaml` 只列未定国界段（`pamir`，`adm0_a3: TJK`）；构建把端点吸附到该邻国边界连续段最近顶点（≤ `maxSnapKm` 10 km）后切分。`border` 图层所有要素 `lineTypeVerified: true`、`lineTypeSource: GS(2023)2767号`；未定段 `kind: undetermined-border`、`lineTypeSegment: pamir`，样式 `border-undetermined-line` 画长虚线。
+- 门禁（只加不减）：validate 要求每个要素 `lineTypeVerified: true`、来源审图号与配置一致、`kind` 只取 `land-border`/`undetermined-border`，未定段首尾顶点须在配置端点 `maxSnapKm` 内，每个配置段恰好对应 1 个要素；配置端点离边界过远、两端吸附到不同连续段或同一顶点时 data:build 失败。
+- 与原文差异：上文 BM-4 原文把“中印、中不等段”列为待核线型；两图上这些段都是国界实线，不是未定国界。上文 BM-7 注中“`lineTypeVerified: false`”一句随本条作废（该段现为 `lineTypeVerified: true` 的国界实线）。
+- 不含：BM-7 所列藏南东段、加勒万河谷、楚玛尔一带国界**走向**（几何）仍沿用 geoBoundaries ADM2，与标准地图的走向差异不在本条范围，BM-7 照旧开放。

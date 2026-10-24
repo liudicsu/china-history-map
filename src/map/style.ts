@@ -79,7 +79,18 @@ export function basemapStyle(baseHref: string): StyleSpecification {
       type: 'line',
       source: 'basemap',
       'source-layer': 'border',
+      // 国界实线；未定国界由 border-undetermined-line 用长虚线绘制（BM-4）。
+      filter: ['!=', ['get', 'kind'], 'undetermined-border'],
       paint: { 'line-color': PALETTE.ink, 'line-width': 1.2 },
+      metadata: layerDatasetsMetadata(DATASETS_BORDER),
+    },
+    {
+      id: 'border-undetermined-line',
+      type: 'line',
+      source: 'basemap',
+      'source-layer': 'border',
+      filter: ['==', ['get', 'kind'], 'undetermined-border'],
+      paint: { 'line-color': PALETTE.ink, 'line-width': 1.2, 'line-dasharray': [4, 2] },
       metadata: layerDatasetsMetadata(DATASETS_BORDER),
     },
     {

@@ -13,6 +13,7 @@ import {
   booleanPointInPolygon,
   buffer,
   centroid,
+  distance,
   intersect,
   lineString,
   point,
@@ -32,6 +33,8 @@ import { PMTiles, type Source } from 'pmtiles';
 import {
   BASEMAP_BUILD_DIR,
   BASEMAP_LAYERS,
+  BORDER_KINDS,
+  BORDER_LINETYPES_FILE,
   DASH10_FILE,
   ISLANDS_FILE,
   NEIGHBOR_EXCLUDED_ADM0,
@@ -46,10 +49,13 @@ import {
   MINOR_ISLAND_ANCHOR_MAX_M,
   buildKindFromEnv,
   dash10Gate,
+  loadBorderLineTypes,
   loadDash10,
   loadIslands,
   islandRing,
   type BasemapLayer,
+  type BorderKind,
+  type BorderLineTypes,
   type BuildKind,
   type Dash10Feature,
   type IslandEntry,
@@ -161,6 +167,7 @@ export interface BasemapInput {
   islands: IslandEntry[];
   baselines: BaselinesFile;
   dash10: Dash10Feature;
+  borderLineTypes: BorderLineTypes;
   pmtilesLayerNames?: string[];
 }
 
@@ -1608,9 +1615,35 @@ function checkValiditySidecar(sidecar: unknown, fail: Fail): void {
   }
 }
 
+/** LineString 要素的有限 [lon, lat] 坐标；不是 LineString 或坐标畸形时返回 undefined。 */
+function lineCoordinates(feature: MapFeature): [number, number][] | undefined {
+  const geometry = feature.geometry;
+  if (geometry?.type !== 'LineString') return undefined;
+  const coordinates = geometry.coordinates as unknown;
+  if (
+    !Array.isArray(coordinates) ||
+    coordinates.length < 2 ||
+    !coordinates.every(
+      (coordinate) =>
+        Array.isArray(coordinate) &&
+        coordinate.length === 2 &&
+        coordinate.every((value) => typeof value === 'number' && Number.isFinite(value)),
+    )
+  ) {
+    return undefined;
+  }
+  return coordinates as [number, number][];
+}
+
+/** 两个 [lon, lat] 的大圆距离（km），用于 undetermined 段端点核对。 */
+function endpointDistanceKm(a: [number, number], b: [number, number]): number {
+  return distance(point(a), point(b), { units: 'kilometers' });
+}
+
 function checkBorderLayer(
   country: PolygonFeature | undefined,
   layers: Record<BasemapLayer, MapCollection>,
+  borderLineTypes: BorderLineTypes,
   fail: Fail,
 ): void {
   const file = layerFile('border');
@@ -1648,17 +1681,87 @@ function checkBorderLayer(
     neighborKeys.set(adm0_a3, set);
   }
 
+  const segmentsById = new Map(borderLineTypes.segments.map((segment) => [segment.id, segment]));
+
   features.forEach((feature, index) => {
     const props = propsOf(feature);
     const at = `$.features[${index}]`;
-    if (props.kind !== 'land-border') {
-      fail(file, `${at}.kind`, `border kind 须为 land-border，实际 ${JSON.stringify(props.kind)}`);
+    const kind = props.kind;
+    if (typeof kind !== 'string' || !BORDER_KINDS.includes(kind as BorderKind)) {
+      fail(
+        file,
+        `${at}.kind`,
+        `border kind 须为 ${BORDER_KINDS.join('、')} 之一，实际 ${JSON.stringify(kind)}`,
+      );
     }
-    if (props.lineTypeVerified !== false) {
+    if (props.lineTypeVerified !== true) {
       fail(
         file,
         `${at}.lineTypeVerified`,
-        `border lineTypeVerified 须为 false，实际 ${JSON.stringify(props.lineTypeVerified)}`,
+        `border lineTypeVerified 须为 true，实际 ${JSON.stringify(props.lineTypeVerified)}`,
+      );
+    }
+    if (props.lineTypeSource !== borderLineTypes.source.primary) {
+      fail(
+        file,
+        `${at}.lineTypeSource`,
+        `border lineTypeSource 须为 ${borderLineTypes.source.primary}，实际 ${JSON.stringify(
+          props.lineTypeSource,
+        )}`,
+      );
+    }
+    if (kind === 'undetermined-border') {
+      const segmentId = props.lineTypeSegment;
+      const segment = typeof segmentId === 'string' ? segmentsById.get(segmentId) : undefined;
+      if (!segment) {
+        fail(
+          file,
+          `${at}.lineTypeSegment`,
+          `undetermined-border 要素 lineTypeSegment 须对应配置中的 segment，实际 ${JSON.stringify(
+            segmentId ?? null,
+          )}`,
+        );
+      } else if (props.adm0_a3 !== segment.adm0_a3) {
+        fail(
+          file,
+          `${at}.adm0_a3`,
+          `undetermined-border 要素 ${segment.id} adm0_a3 须为 ${segment.adm0_a3}，实际 ${JSON.stringify(
+            props.adm0_a3 ?? null,
+          )}`,
+        );
+      } else {
+        const coordinates = lineCoordinates(feature);
+        if (coordinates) {
+          const first = coordinates[0];
+          const last = coordinates[coordinates.length - 1];
+          // 首尾两个顶点分别落在 from/to 的 maxSnapKm 以内（首→from 且尾→to，或反向；
+          // 两端不能都只靠近同一个端点）。
+          const forward = Math.max(
+            endpointDistanceKm(first, segment.from),
+            endpointDistanceKm(last, segment.to),
+          );
+          const backward = Math.max(
+            endpointDistanceKm(first, segment.to),
+            endpointDistanceKm(last, segment.from),
+          );
+          const reversed = backward < forward;
+          const firstKm = endpointDistanceKm(first, reversed ? segment.to : segment.from);
+          const lastKm = endpointDistanceKm(last, reversed ? segment.from : segment.to);
+          if (firstKm > borderLineTypes.maxSnapKm || lastKm > borderLineTypes.maxSnapKm) {
+            fail(
+              file,
+              at,
+              `undetermined-border 要素 ${segment.id} 首尾顶点偏离 segment from/to 超过 maxSnapKm ` +
+                `${borderLineTypes.maxSnapKm} km（首端 ${firstKm.toFixed(3)} km，尾端 ${lastKm.toFixed(3)} km）`,
+            );
+          }
+        }
+      }
+    } else if (kind === 'land-border' && props.lineTypeSegment !== undefined) {
+      fail(
+        file,
+        `${at}.lineTypeSegment`,
+        `land-border 要素不得携带 lineTypeSegment，实际 ${JSON.stringify(props.lineTypeSegment)}`,
       );
     }
     // 逐要素只报第一条问题（几何 → 出界 → 弦 → 邻国顶点）。
@@ -1667,6 +1770,17 @@ function checkBorderLayer(
       fail(file, at, problem);
     }
   });
+
+  for (const segment of borderLineTypes.segments) {
+    const matches = features.filter((feature) => propsOf(feature).lineTypeSegment === segment.id);
+    if (matches.length !== 1) {
+      fail(
+        file,
+        `$.lineTypeSegment:${segment.id}`,
+        `config segment ${segment.id} 须恰好对应 1 个 border 要素，实际 ${matches.length}`,
+      );
+    }
+  }
 }
 
 function borderFeatureProblem(
@@ -2064,7 +2178,7 @@ export function checkBasemap(
     checkSeamGaps(country, neighbors, fail);
     checkProvinceCoverage(country, polygonFeatures(input.layers.province), fail);
   }
-  checkBorderLayer(country, input.layers, fail);
+  checkBorderLayer(country, input.layers, input.borderLineTypes, fail);
   checkDashLayer(input.layers.dash, input.dash10, fail);
   checkSidecar(input.sidecar, input.dash10, fail);
   checkGapSummary(input.sidecar, polygonFeatures(input.layers.province), fail);
@@ -2230,6 +2344,18 @@ export async function loadBasemapInput(
     issues.push({ level: 'error', file: DASH10_FILE, path: '$', message: errorMessage(error) });
   }
 
+  let borderLineTypes: BorderLineTypes | undefined;
+  try {
+    borderLineTypes = loadBorderLineTypes(root);
+  } catch (error) {
+    issues.push({
+      level: 'error',
+      file: BORDER_LINETYPES_FILE,
+      path: '$',
+      message: errorMessage(error),
+    });
+  }
+
   const sidecar = readDataFile(root, SIDECAR_FILE);
   if (sidecar.issue) issues.push(sidecar.issue);
 
@@ -2237,7 +2363,9 @@ export async function loadBasemapInput(
   if (pmtiles.issue) issues.push(pmtiles.issue);
 
   if (issues.length > 0) return { issues };
-  if (!baselines.data || !dash10 || sidecar.data === undefined) return { issues };
+  if (!baselines.data || !dash10 || !borderLineTypes || sidecar.data === undefined) {
+    return { issues };
+  }
   return {
     input: {
       layers: layers as Record<BasemapLayer, MapCollection>,
@@ -2245,6 +2373,7 @@ export async function loadBasemapInput(
       islands,
       baselines: baselines.data,
       dash10,
+      borderLineTypes,
       pmtilesLayerNames: pmtiles.names,
     },
     issues,

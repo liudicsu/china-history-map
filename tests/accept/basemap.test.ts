@@ -31,6 +31,7 @@ import {
   FUJIAN_XZQH_NOTE,
 } from '../../scripts/lib/basemap';
 import { checkNumbers } from '../../scripts/validate/numbers';
+import { basemapStyle } from '../../src/map/style';
 
 type Feature = GeoJsonFeature<Geometry | null>;
 
@@ -432,5 +433,73 @@ describe('@m1 built basemap', () => {
       expect(shared, `${id} 与 land 交叠面积应 > 0`).toBeGreaterThan(0);
       expect(shared / area(baseline), `${id} 被 land 覆盖比例应 ≤ 5%`).toBeLessThanOrEqual(0.05);
     }
+  });
+});
+
+describe('@m1 border line types (BM-4)', () => {
+  it('@m1 marks every border feature as verified against the configured source', async () => {
+    const input = await loadBuilt();
+    const features = input.layers.border.features;
+    expect(features.length).toBeGreaterThan(0);
+    for (const feature of features) {
+      expect(prop(feature, 'lineTypeVerified')).toBe(true);
+      expect(prop(feature, 'lineTypeSource')).toBe(input.borderLineTypes.source.primary);
+    }
+  });
+
+  it('@m1 only uses land-border and undetermined-border kinds', async () => {
+    const input = await loadBuilt();
+    for (const feature of input.layers.border.features) {
+      expect(['land-border', 'undetermined-border']).toContain(prop(feature, 'kind'));
+    }
+  });
+
+  it('@m1 cuts exactly one Pamir undetermined-border segment at the expected latitudes', async () => {
+    const input = await loadBuilt();
+    const undetermined = input.layers.border.features.filter(
+      (feature) => prop(feature, 'kind') === 'undetermined-border',
+    );
+    expect(undetermined).toHaveLength(1);
+    const feature = undetermined[0];
+    expect(prop(feature, 'lineTypeSegment')).toBe('pamir');
+    expect(prop(feature, 'adm0_a3')).toBe('TJK');
+    const coordinates =
+      feature.geometry?.type === 'LineString'
+        ? feature.geometry.coordinates
+        : feature.geometry?.type === 'MultiLineString'
+          ? feature.geometry.coordinates.flat()
+          : [];
+    expect(coordinates.length).toBeGreaterThanOrEqual(2);
+    const firstLat = coordinates[0][1];
+    const lastLat = coordinates[coordinates.length - 1][1];
+    expect(
+      (firstLat > 38.4 && lastLat < 37.4) || (lastLat > 38.4 && firstLat < 37.4),
+      `帕米尔段首尾纬度 ${firstLat}, ${lastLat}`,
+    ).toBe(true);
+  });
+
+  it('@m1 keeps IND, BTN, NPL, PAK, AFG and MMR borders as solid land-border lines', async () => {
+    const input = await loadBuilt();
+    const codes = new Set(['IND', 'BTN', 'NPL', 'PAK', 'AFG', 'MMR']);
+    const features = input.layers.border.features.filter((feature) =>
+      codes.has(prop(feature, 'adm0_a3') as string),
+    );
+    expect(features.length).toBeGreaterThan(0);
+    for (const feature of features) {
+      expect(prop(feature, 'kind'), String(prop(feature, 'adm0_a3'))).toBe('land-border');
+    }
+  });
+
+  it('@m1 styles the undetermined border as a dashed line and filters it out of border-line', () => {
+    const style = basemapStyle('http://localhost/');
+    const undetermined = style.layers.find((layer) => layer.id === 'border-undetermined-line') as
+      { paint?: Record<string, unknown>; filter?: unknown } | undefined;
+    const solid = style.layers.find((layer) => layer.id === 'border-line') as
+      { paint?: Record<string, unknown>; filter?: unknown } | undefined;
+    expect(undetermined).toBeDefined();
+    expect(undetermined?.paint).toHaveProperty('line-dasharray');
+    expect(undetermined?.filter).toEqual(['==', ['get', 'kind'], 'undetermined-border']);
+    expect(solid).toBeDefined();
+    expect(solid?.filter).toEqual(['!=', ['get', 'kind'], 'undetermined-border']);
   });
 });

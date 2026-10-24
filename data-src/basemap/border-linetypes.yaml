@@ -1,0 +1,22 @@
+# 国界线型（DATA §1.3、OPEN_ISSUES BM-4）。按标准地图逐段核对：
+#   主读数 GS(2023)2767号《中国地图 1:740万 对开（界线版 无邻国 线划一）》；
+#   交叉核对 GS(2020)4628号《中国地图 1:1100万 4开（无邻国 线划一）》。
+# 两图图例：国界为实线；未定国界为长虚线（注“未定”）。逐段核对结论见 docs/review/basemap.md §bm4。
+# 未列出的段一律为 land-border（国界实线）。
+# 每个 segment 的 from/to 为经纬度，构建时吸附到该 adm0_a3 边界段上最近的顶点（须在 maxSnapKm 内），
+# 两顶点之间（含端点）为 kind 指定的线型。
+source:
+  primary: 'GS(2023)2767号'
+  crossCheck: 'GS(2020)4628号'
+  review: 'docs/review/basemap.md#bm4'
+  checkedOn: '2026-10-24'
+maxSnapKm: 10
+segments:
+  - id: pamir
+    adm0_a3: TJK
+    kind: undetermined-border
+    # 南端：TJK 段南端点（中、阿、塔三国交界）；GS(2023)2767 末段虚线止于此处与中阿段实线相接。
+    from: [74.9067, 37.2534]
+    # 北端：GS(2023)2767 实线转虚线处，像素 (505.5, 2147)，按 Albers 25/47 全海岸线配准读出。
+    to: [73.8897, 38.6159]
+    tracedFrom: 'GS(2023)2767号 像素 (505.5, 2147)–(573, 2434)，Albers 等积圆锥 25°/47° 配准（海岸线残差中位 1.23 km，P90 4.32 km）'

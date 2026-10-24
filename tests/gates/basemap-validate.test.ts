@@ -16,6 +16,7 @@ import {
   FUJIAN_XZQH_NOTE,
   FUJIAN_MINOR_ISLAND_ANCHORS,
   type BasemapLayer,
+  type BorderLineTypes,
   type IslandEntry,
 } from '../../scripts/lib/basemap';
 import {
@@ -102,6 +103,7 @@ function collection(features: Feature[]): FeatureCollection {
 function countryRing(): [number, number][] {
   return [
     [70, 10],
+    [100, 10],
     [140, 10],
     [140, 55],
     [70, 55],
@@ -202,6 +204,39 @@ function provinceFeatures(): Feature[] {
 
 function neighborFeature(ring: [number, number][]): Feature {
   return polygonFeature({ adm0_a3: 'MNG', name_zh: '蒙古' }, ring);
+}
+
+/** border 要素属性（BM-4）：kind 之外共享 true 的 lineTypeVerified 与来源审图号。 */
+function borderProps(kind: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    kind,
+    adm0_a3: 'MNG',
+    lineTypeVerified: true,
+    lineTypeSource: 'GS(2023)2767号',
+    ...extra,
+  };
+}
+
+function borderLineTypesFixture(): BorderLineTypes {
+  return {
+    source: {
+      primary: 'GS(2023)2767号',
+      crossCheck: 'GS(2020)4628号',
+      review: 'docs/review/basemap.md#bm4',
+      checkedOn: '2026-10-24',
+    },
+    maxSnapKm: 10,
+    segments: [
+      {
+        id: 'pamir',
+        adm0_a3: 'MNG',
+        kind: 'undetermined-border',
+        from: [100, 10],
+        to: [140, 10],
+        tracedFrom: '测试：邻国 MNG 南缘（端点恰为要素首尾顶点）',
+      },
+    ],
+  };
 }
 
 function landFeatures(): Feature[] {
@@ -592,13 +627,18 @@ function makeValidInput(): BasemapInput {
         [60, -10],
         [140, -10],
         [140, 10],
+        [100, 10],
         [70, 10],
         [60, 10],
       ]),
     ]),
     border: collection([
-      lineFeature({ kind: 'land-border', adm0_a3: 'MNG', lineTypeVerified: false }, [
+      lineFeature(borderProps('land-border'), [
         [70, 10],
+        [100, 10],
+      ]),
+      lineFeature(borderProps('undetermined-border', { lineTypeSegment: 'pamir' }), [
+        [100, 10],
         [140, 10],
       ]),
     ]),
@@ -622,6 +662,7 @@ function makeValidInput(): BasemapInput {
       geometry: null,
       properties: { id: 'dash:10', method: 'hand-drawn', reviewed: false },
     },
+    borderLineTypes: borderLineTypesFixture(),
     pmtilesLayerNames: [...BASEMAP_LAYERS],
   };
 }
@@ -799,13 +840,10 @@ describe('basemap gate fixtures', () => {
 
   it('@m1 rejects a border vertex not on the country polygon', () => {
     expectMutationError('不来自中国面边界', (input) => {
-      input.layers.border.features[0] = lineFeature(
-        { kind: 'land-border', adm0_a3: 'MNG', lineTypeVerified: false },
-        [
-          [70, 10],
-          [80, 12],
-        ],
-      ) as Feature;
+      input.layers.border.features[0] = lineFeature(borderProps('land-border'), [
+        [70, 10],
+        [80, 12],
+      ]) as Feature;
     });
   });
 
@@ -880,25 +918,82 @@ describe('basemap gate fixtures', () => {
 
   it('@m1 rejects a border chord between two country vertices', () => {
     expectMutationError('相邻顶点', (input) => {
-      input.layers.border.features[0] = lineFeature(
-        { kind: 'land-border', adm0_a3: 'MNG', lineTypeVerified: false },
-        [
-          [70, 10],
-          [140, 55],
-        ],
-      ) as Feature;
+      input.layers.border.features[0] = lineFeature(borderProps('land-border'), [
+        [70, 10],
+        [140, 55],
+      ]) as Feature;
     });
   });
 
   it('@m1 rejects a border vertex absent from the same-adm0_a3 neighbour', () => {
     expectMutationError('不在 adm0_a3 MNG 的邻国要素顶点中', (input) => {
-      input.layers.border.features[0] = lineFeature(
-        { kind: 'land-border', adm0_a3: 'MNG', lineTypeVerified: false },
-        [
-          [70, 10],
-          [70, 55],
-        ],
-      ) as Feature;
+      input.layers.border.features[0] = lineFeature(borderProps('land-border'), [
+        [70, 10],
+        [70, 55],
+      ]) as Feature;
+    });
+  });
+
+  it('@m1 rejects a border kind outside BORDER_KINDS', () => {
+    expectMutationError('border kind 须为', (input) => {
+      (input.layers.border.features[0].properties as { kind: string }).kind = 'dashed-border';
+    });
+  });
+
+  it('@m1 rejects a border feature with lineTypeVerified false', () => {
+    expectMutationError('lineTypeVerified 须为 true', (input) => {
+      (
+        input.layers.border.features[0].properties as { lineTypeVerified: boolean }
+      ).lineTypeVerified = false;
+    });
+  });
+
+  it('@m1 rejects a border feature whose lineTypeSource differs from the config source', () => {
+    expectMutationError('lineTypeSource 须为 GS(2023)2767号', (input) => {
+      (input.layers.border.features[0].properties as { lineTypeSource: string }).lineTypeSource =
+        'GS(2020)4628号';
+    });
+  });
+
+  it('@m1 rejects an undetermined-border feature with an unknown lineTypeSegment', () => {
+    expectMutationError('lineTypeSegment 须对应配置中的 segment', (input) => {
+      (input.layers.border.features[1].properties as { lineTypeSegment: string }).lineTypeSegment =
+        'nope';
+    });
+  });
+
+  it('@m1 rejects an undetermined-border feature whose adm0_a3 mismatches the segment', () => {
+    expectMutationError('adm0_a3 须为 MNG', (input) => {
+      (input.layers.border.features[1].properties as { adm0_a3: string }).adm0_a3 = 'AAA';
+    });
+  });
+
+  it('@m1 rejects an undetermined-border endpoint beyond maxSnapKm', () => {
+    expectMutationError('偏离 segment from/to', (input) => {
+      input.borderLineTypes.segments[0].from = [104, 10];
+    });
+  });
+
+  it('@m1 rejects an undetermined-border whose both ends sit near the same config endpoint', () => {
+    expectMutationError('偏离 segment from/to', (input) => {
+      (input.layers.border.features[1].geometry as LineString).coordinates = [
+        [100, 10],
+        [100.05, 10],
+      ];
+    });
+  });
+
+  it('@m1 rejects a config segment without a matching border feature', () => {
+    expectMutationError('segment pamir 须恰好对应 1 个 border 要素', (input) => {
+      delete (input.layers.border.features[1].properties as { lineTypeSegment?: string })
+        .lineTypeSegment;
+    });
+  });
+
+  it('@m1 rejects a land-border feature carrying lineTypeSegment', () => {
+    expectMutationError('land-border 要素不得携带 lineTypeSegment', (input) => {
+      (input.layers.border.features[0].properties as Record<string, unknown>).lineTypeSegment =
+        'pamir';
     });
   });
 
