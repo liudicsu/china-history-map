@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Confidence } from '../../schema/types';
+import type { Confidence, EraSpan, EraYear } from '../../schema/types';
 import { dateToJdn, formatJdn, jdnToDate } from '../../src/lib/era/calendar';
 import type { EraNameRecord, EraRegime, EraRuler } from '../../src/lib/era';
 import { ganzhi } from '../../src/lib/era/year';
@@ -13,10 +13,12 @@ import {
   recomputeEraYearLabels,
   recomputeFollows,
   recomputePrimary,
+  setEraYearLabelSuffix,
   toSimplified,
 } from './eras-lib';
+import { ddbcDynastyOf, loadRegimeIdIndex, validateOverrideRegimeRefs } from './eras-regime-ids';
 
-const OVERRIDES_PATH = 'data-src/eras/overrides.yaml';
+export const OVERRIDES_PATH = 'data-src/eras/overrides.yaml';
 
 /** 陈垣《二十史朔闰表》勵耘書屋本 scan on Wikimedia Commons (Q4). */
 export const CHEN_YUAN_SHUORUN = {
@@ -27,7 +29,7 @@ export const CHEN_YUAN_SHUORUN = {
 const CHEN_YUAN_LOCATOR = /SSID-12410173|勵耘書屋本|励耘书屋本|朔閏表|朔闰表/u;
 const BIBLIOGRAPHY_PATH = 'data-src/bibliography.yaml';
 const CONFIDENCE = new Set<Confidence>(['high', 'medium', 'low', 'none']);
-const PATCH_MONTH_KEYS = ['firstDay', 'lastDay', 'startFrom', 'yearNo'] as const;
+const PATCH_MONTH_KEYS = ['firstDay', 'lastDay', 'startFrom', 'yearNo', 'month', 'leap'] as const;
 const STEMS = '甲乙丙丁戊己庚辛壬癸';
 const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -89,6 +91,7 @@ export interface AddEraYear {
   lastLeap?: boolean;
   firstDay: string;
   lastDay: string;
+  labelSuffix?: string;
 }
 
 export interface AddEraMonth {
@@ -99,6 +102,16 @@ export interface AddEraMonth {
   firstDay: string;
   lastDay: string;
   startFrom?: number;
+}
+
+/** Derive era years from another regime's calendar (eraYears give the year boundaries). */
+export interface AddEraYearsAuto {
+  calendarRegime: string | string[];
+  firstY: number;
+  lastY: number;
+  firstOrdinal?: number;
+  firstDay?: string;
+  lastDay?: string;
 }
 
 export interface AddEraOverride extends OverrideBase {
@@ -112,8 +125,12 @@ export interface AddEraOverride extends OverrideBase {
     kind: 'nianhao' | 'regnal';
     confidence: Confidence;
     note?: string;
+    followsEraOf?: string;
+    retroactive?: boolean;
+    approx?: boolean;
   };
-  years: AddEraYear[];
+  years?: AddEraYear[];
+  yearsAuto?: AddEraYearsAuto;
   crossCheckDynasty?: number;
   calendar?: 'gregorian';
   months?: AddEraMonth[];
@@ -127,12 +144,16 @@ export interface PatchMonthOverride extends OverrideBase {
     lastDay?: string;
     startFrom?: number;
     yearNo?: number;
+    month?: number;
+    leap?: boolean;
   };
   set: {
     firstDay?: string;
     lastDay?: string;
     startFrom?: number;
     yearNo?: number;
+    month?: number;
+    leap?: boolean;
   };
 }
 
@@ -164,6 +185,23 @@ export interface NameEraOverride extends OverrideBase {
   set: { name?: string; rulerName?: string };
 }
 
+export interface MergeEraOverride extends OverrideBase {
+  op: 'merge-era';
+  target: { ddbcEraId: number };
+  into: { ddbcEraId: number };
+}
+
+export interface FollowErasOverride extends OverrideBase {
+  op: 'follow-eras';
+  regime: { id: string; name: string };
+  rulerName: string;
+  follows: { ddbcEraIds?: number[]; regimeId?: string };
+  from: string;
+  to: string;
+  confidence?: Confidence;
+  note?: string;
+}
+
 export type EraOverride =
   | PatchEraOverride
   | DropMonthsOverride
@@ -171,7 +209,9 @@ export type EraOverride =
   | PatchMonthOverride
   | RenumberYearOverride
   | AddMonthsOverride
-  | NameEraOverride;
+  | NameEraOverride
+  | MergeEraOverride
+  | FollowErasOverride;
 
 export interface OverrideValidationResult {
   overrides: EraOverride[];
@@ -190,6 +230,13 @@ export interface MonthOverridesResult {
   rows: EraMonthRow[];
   applied: number;
   issues: Issue[];
+}
+
+export interface MergeErasResult {
+  rows: EraMonthRow[];
+  applied: number;
+  issues: Issue[];
+  aliases: Map<string, string>;
 }
 
 export interface EraNameOverrides {
@@ -435,6 +482,7 @@ export function validateEraOverridesData(
 
   const seen = new Set<string>();
   const seenSlugs = new Set<string>();
+  const followWindows: { id: string; regimeId: string; from: number; to: number }[] = [];
 
   data.overrides.forEach((raw, index) => {
     if (!isRecord(raw)) {
@@ -483,7 +531,9 @@ export function validateEraOverridesData(
       op !== 'patch-month' &&
       op !== 'renumber-year' &&
       op !== 'add-months' &&
-      op !== 'name-era'
+      op !== 'name-era' &&
+      op !== 'merge-era' &&
+      op !== 'follow-eras'
     ) {
       issues.push(issue(file, index, id, `未知 op：${String(op)}`));
       return;
@@ -566,6 +616,12 @@ export function validateEraOverridesData(
         if (set.yearNo !== undefined && (!integer(set.yearNo) || set.yearNo === 0)) {
           issues.push(issue(file, index, id, 'patch-month yearNo 必须是非零整数'));
         }
+        if (set.month !== undefined && (!integer(set.month) || set.month < 1 || set.month > 12)) {
+          issues.push(issue(file, index, id, 'patch-month month 须为 1–12 的整数'));
+        }
+        if (set.leap !== undefined && typeof set.leap !== 'boolean') {
+          issues.push(issue(file, index, id, 'patch-month leap 须为布尔值'));
+        }
         const first = isDateText(set.firstDay) ? parseCalendarDate(set.firstDay) : null;
         const last = isDateText(set.lastDay) ? parseCalendarDate(set.lastDay) : null;
         if (first && last && first.jdn > last.jdn) {
@@ -600,9 +656,17 @@ export function validateEraOverridesData(
             if (!integer(wasValue) || wasValue < 1) {
               issues.push(issue(file, index, id, 'patch-month was startFrom 必须是 ≥1 的整数'));
             }
-          } else {
+          } else if (key === 'yearNo') {
             if (!integer(wasValue) || wasValue === 0) {
               issues.push(issue(file, index, id, 'patch-month was yearNo 必须是非零整数'));
+            }
+          } else if (key === 'month') {
+            if (!integer(wasValue) || wasValue < 1 || wasValue > 12) {
+              issues.push(issue(file, index, id, 'patch-month was month 须为 1–12 的整数'));
+            }
+          } else {
+            if (typeof wasValue !== 'boolean') {
+              issues.push(issue(file, index, id, 'patch-month was leap 须为布尔值'));
             }
           }
           if (set[key] === undefined) continue;
@@ -704,6 +768,126 @@ export function validateEraOverridesData(
       return;
     }
 
+    if (op === 'merge-era') {
+      const target = raw.target;
+      const into = raw.into;
+      const targetOk =
+        isRecord(target) && integer(target.ddbcEraId) && (target.ddbcEraId as number) > 0;
+      const intoOk = isRecord(into) && integer(into.ddbcEraId) && (into.ddbcEraId as number) > 0;
+      if (!targetOk) {
+        issues.push(issue(file, index, id, 'merge-era 缺少 target.ddbcEraId'));
+      }
+      if (!intoOk) {
+        issues.push(issue(file, index, id, 'merge-era 缺少 into.ddbcEraId'));
+      }
+      if (targetOk && intoOk && (target.ddbcEraId as number) === (into.ddbcEraId as number)) {
+        issues.push(issue(file, index, id, 'merge-era target 与 into 不能相同'));
+      }
+      overrides.push(raw as unknown as MergeEraOverride);
+      return;
+    }
+
+    if (op === 'follow-eras') {
+      const regime = raw.regime;
+      if (!isRecord(regime)) {
+        issues.push(issue(file, index, id, 'follow-eras 缺少 regime'));
+      } else {
+        if (!nonEmpty(regime.id)) {
+          issues.push(issue(file, index, id, 'follow-eras 缺少 regime.id'));
+        } else if (!/^regime:[a-z0-9]+(-[a-z0-9]+)*$/.test(regime.id)) {
+          issues.push(
+            issue(
+              file,
+              index,
+              id,
+              'follow-eras 的 regime.id 必须形如 regime:<小写字母、数字、连字符>',
+            ),
+          );
+        } else if (/^regime:ddbc-/.test(regime.id)) {
+          issues.push(
+            issue(
+              file,
+              index,
+              id,
+              'follow-eras 的 regime.id 不能是 DDBC 政权 id（regime:ddbc-*），须用 PR #16 政权 id',
+            ),
+          );
+        }
+        if (!nonEmpty(regime.name)) {
+          issues.push(issue(file, index, id, 'follow-eras 缺少 regime.name'));
+        }
+      }
+      if (!nonEmpty(raw.rulerName)) {
+        issues.push(issue(file, index, id, 'follow-eras 缺少 rulerName'));
+      }
+      const follows = raw.follows;
+      let followsOk = false;
+      if (!isRecord(follows)) {
+        issues.push(issue(file, index, id, 'follow-eras 缺少 follows'));
+      } else {
+        const hasIds = follows.ddbcEraIds !== undefined;
+        const hasRegime = follows.regimeId !== undefined;
+        if (hasIds === hasRegime) {
+          issues.push(
+            issue(
+              file,
+              index,
+              id,
+              'follow-eras 的 follows 必须且只能提供 ddbcEraIds 或 regimeId（不能两者都有或都无）',
+            ),
+          );
+        } else if (hasIds) {
+          if (
+            !Array.isArray(follows.ddbcEraIds) ||
+            follows.ddbcEraIds.length === 0 ||
+            !follows.ddbcEraIds.every((value) => integer(value))
+          ) {
+            issues.push(
+              issue(file, index, id, 'follow-eras 的 follows.ddbcEraIds 必须是非空整数数组'),
+            );
+          } else {
+            followsOk = true;
+          }
+        } else if (!nonEmpty(follows.regimeId)) {
+          issues.push(issue(file, index, id, 'follow-eras 的 follows.regimeId 不能为空'));
+        } else {
+          followsOk = true;
+        }
+      }
+      const from = typeof raw.from === 'string' ? parseCalendarDate(raw.from) : null;
+      const to = typeof raw.to === 'string' ? parseCalendarDate(raw.to) : null;
+      if (!from) issues.push(issue(file, index, id, 'follow-eras from 不是有效日期'));
+      if (!to) issues.push(issue(file, index, id, 'follow-eras to 不是有效日期'));
+      if (from && to && from.jdn > to.jdn) {
+        issues.push(issue(file, index, id, 'follow-eras from 晚于 to'));
+      }
+      if (raw.confidence !== undefined && !CONFIDENCE.has(raw.confidence as Confidence)) {
+        issues.push(issue(file, index, id, 'follow-eras confidence 非法'));
+      }
+      if (raw.note !== undefined && typeof raw.note !== 'string') {
+        issues.push(issue(file, index, id, 'follow-eras note 必须是字符串'));
+      }
+      if (followsOk && isRecord(regime) && nonEmpty(regime.id) && from && to) {
+        const overlap = followWindows.find(
+          (window) =>
+            window.regimeId === regime.id && window.from <= to.jdn && from.jdn <= window.to,
+        );
+        if (overlap) {
+          issues.push(
+            issue(
+              file,
+              index,
+              id,
+              `follow-eras 同一政权 ${regime.id} 的窗口重叠（与 ${overlap.id}）`,
+            ),
+          );
+        }
+        followWindows.push({ id, regimeId: regime.id, from: from.jdn, to: to.jdn });
+      }
+      overrides.push(raw as unknown as FollowErasOverride);
+      return;
+    }
+
     const era = raw.era;
     if (!isRecord(era)) {
       issues.push(issue(file, index, id, 'add-era 缺少 era'));
@@ -730,15 +914,35 @@ export function validateEraOverridesData(
       if (!CONFIDENCE.has(era.confidence as Confidence)) {
         issues.push(issue(file, index, id, 'add-era era.confidence 非法'));
       }
+      if (era.followsEraOf !== undefined && !nonEmpty(era.followsEraOf)) {
+        issues.push(issue(file, index, id, 'add-era era.followsEraOf 必须是非空字符串'));
+      }
+      if (era.retroactive !== undefined && typeof era.retroactive !== 'boolean') {
+        issues.push(issue(file, index, id, 'add-era era.retroactive 必须是布尔值'));
+      }
+      if (era.approx !== undefined && typeof era.approx !== 'boolean') {
+        issues.push(issue(file, index, id, 'add-era era.approx 必须是布尔值'));
+      }
     }
     if (raw.calendar !== undefined && raw.calendar !== 'gregorian') {
       issues.push(issue(file, index, id, "add-era calendar 只能是 'gregorian'"));
     }
     const gregorian = raw.calendar === 'gregorian';
 
-    if (!Array.isArray(raw.years) || raw.years.length === 0) {
-      issues.push(issue(file, index, id, 'add-era 至少需要一个 years 条目'));
-    } else {
+    const yearsPresent = raw.years !== undefined;
+    const yearsAutoPresent = raw.yearsAuto !== undefined;
+    if (yearsPresent === yearsAutoPresent) {
+      issues.push(issue(file, index, id, 'add-era 须且只能有 years 或 yearsAuto 之一'));
+    }
+    const yearsAuto = isRecord(raw.yearsAuto) ? raw.yearsAuto : null;
+    if (gregorian && yearsAutoPresent) {
+      issues.push(issue(file, index, id, '公历 add-era 不得带 yearsAuto'));
+    }
+    if (yearsAutoPresent && raw.months !== undefined) {
+      issues.push(issue(file, index, id, 'add-era yearsAuto 不得带 months'));
+    }
+
+    if (Array.isArray(raw.years) && raw.years.length > 0) {
       const yearOrdinals = new Set<number>();
       raw.years.forEach((year, yearIndex) => {
         if (!isRecord(year)) {
@@ -763,6 +967,9 @@ export function validateEraOverridesData(
           if (year[key] !== undefined && typeof year[key] !== 'boolean') {
             issues.push(issue(file, index, id, `years[${yearIndex}].${key} 必须是布尔值`));
           }
+        }
+        if (year.labelSuffix !== undefined && !nonEmpty(year.labelSuffix)) {
+          issues.push(issue(file, index, id, `years[${yearIndex}].labelSuffix 必须是非空字符串`));
         }
         if (gregorian && (year.firstLeap !== undefined || year.lastLeap !== undefined)) {
           issues.push(
@@ -948,6 +1155,71 @@ export function validateEraOverridesData(
           }
         }
       }
+    } else if (yearsAutoPresent) {
+      if (!yearsAuto) {
+        issues.push(issue(file, index, id, 'add-era yearsAuto 必须是对象'));
+      } else {
+        const calRegime = yearsAuto.calendarRegime;
+        if (Array.isArray(calRegime)) {
+          if (calRegime.length === 0) {
+            issues.push(
+              issue(file, index, id, 'add-era yearsAuto calendarRegime 须为字符串或非空字符串数组'),
+            );
+          } else {
+            for (const regime of calRegime) {
+              if (!nonEmpty(regime) || !/^regime:[a-z0-9-]+$/.test(regime)) {
+                issues.push(
+                  issue(
+                    file,
+                    index,
+                    id,
+                    'add-era yearsAuto calendarRegime 须为字符串或非空字符串数组',
+                  ),
+                );
+                break;
+              }
+            }
+          }
+        } else if (!nonEmpty(calRegime)) {
+          issues.push(issue(file, index, id, 'add-era yearsAuto 缺少 calendarRegime'));
+        } else if (!/^regime:[a-z0-9-]+$/.test(String(calRegime))) {
+          issues.push(
+            issue(
+              file,
+              index,
+              id,
+              'add-era yearsAuto calendarRegime 必须形如 regime:<小写字母、数字、连字符>',
+            ),
+          );
+        }
+        for (const key of ['firstY', 'lastY'] as const) {
+          if (!integer(yearsAuto[key]) || yearsAuto[key] === 0) {
+            issues.push(issue(file, index, id, `add-era yearsAuto ${key} 必须是非零整数`));
+          }
+        }
+        if (
+          integer(yearsAuto.firstY) &&
+          integer(yearsAuto.lastY) &&
+          yearsAuto.firstY > yearsAuto.lastY
+        ) {
+          issues.push(issue(file, index, id, 'add-era yearsAuto firstY 晚于 lastY'));
+        }
+        if (
+          yearsAuto.firstOrdinal !== undefined &&
+          (!integer(yearsAuto.firstOrdinal) || yearsAuto.firstOrdinal <= 0)
+        ) {
+          issues.push(issue(file, index, id, 'add-era yearsAuto firstOrdinal 必须是正整数'));
+        }
+        for (const key of ['firstDay', 'lastDay'] as const) {
+          const value = yearsAuto[key];
+          if (value === undefined) continue;
+          if (!isDateText(value) || !parseCalendarDate(value)) {
+            issues.push(issue(file, index, id, `add-era yearsAuto ${key} 不是有效日期`));
+          }
+        }
+      }
+    } else if (yearsPresent) {
+      issues.push(issue(file, index, id, 'add-era 至少需要一个 years 条目'));
     }
     if (raw.crossCheckDynasty !== undefined && !integer(raw.crossCheckDynasty)) {
       issues.push(issue(file, index, id, 'crossCheckDynasty 必须是整数'));
@@ -1000,12 +1272,19 @@ export function loadEraOverrides(
   if (result.issue) {
     return { overrides: [], issues: [result.issue], sourceIds: new Set() };
   }
-  return validateEraOverridesData(
+  const file = displayPath(path, rootDir);
+  const validated = validateEraOverridesData(
     result.data,
     bibliographyIds,
-    displayPath(path, rootDir),
+    file,
     bibliographyGroups,
   );
+  const regimeIds = loadRegimeIdIndex(rootDir);
+  validated.issues.push(
+    ...regimeIds.issues,
+    ...validateOverrideRegimeRefs(validated.overrides, regimeIds.index, file),
+  );
+  return validated;
 }
 
 export function validateEraOverridesFile(
@@ -1072,6 +1351,48 @@ export function applyDropMonths(
   });
 
   return { rows: current, applied, warnings, issues };
+}
+
+export function remapMergeEraRows(rows: EraMonthRow[], overrides: EraOverride[]): EraMonthRow[] {
+  let current = rows;
+  for (const override of overrides) {
+    if (override.op !== 'merge-era') continue;
+    const target = override.target.ddbcEraId;
+    const into = override.into.ddbcEraId;
+    current = current.map((row) => (row.eraId === target ? { ...row, eraId: into } : row));
+  }
+  return current;
+}
+
+export function applyMergeEras(
+  rows: EraMonthRow[],
+  overrides: EraOverride[],
+  file = OVERRIDES_PATH,
+): MergeErasResult {
+  let current = rows;
+  const issues: Issue[] = [];
+  const aliases = new Map<string, string>();
+  let applied = 0;
+
+  overrides.forEach((override, index) => {
+    if (override.op !== 'merge-era') return;
+    const target = override.target.ddbcEraId;
+    const into = override.into.ddbcEraId;
+    let matched = 0;
+    current = current.map((row) => {
+      if (row.eraId !== target) return row;
+      matched += 1;
+      return { ...row, eraId: into };
+    });
+    if (matched === 0) {
+      issues.push(issue(file, index, override.id, `找不到目标 era 月行：${target}`));
+      return;
+    }
+    aliases.set(`era:ddbc-${target}`, `era:ddbc-${into}`);
+    applied += 1;
+  });
+
+  return { rows: current, applied, issues, aliases };
 }
 
 export function applyMonthOverrides(
@@ -1146,6 +1467,30 @@ export function applyMonthOverrides(
             ),
           );
         }
+      } else if (key === 'month') {
+        if (wasValue !== row.month) {
+          wasMismatched = true;
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `patch-month ${key} 的 was（${String(wasValue)}）与 DDBC 原值（${String(row.month)}）不符`,
+            ),
+          );
+        }
+      } else if (key === 'leap') {
+        if (wasValue !== row.leap) {
+          wasMismatched = true;
+          issues.push(
+            issue(
+              file,
+              index,
+              override.id,
+              `patch-month ${key} 的 was（${String(wasValue)}）与 DDBC 原值（${String(row.leap)}）不符`,
+            ),
+          );
+        }
       } else {
         const actual = key === 'startFrom' ? row.startFrom : row.year;
         if (wasValue !== actual) {
@@ -1205,6 +1550,11 @@ export function applyMonthOverrides(
     }
 
     const newStartFrom = override.set.startFrom ?? row.startFrom;
+    const newMonth = override.set.month ?? row.month;
+    const newLeap = override.set.leap ?? row.leap;
+    const monthOrLeapChanged =
+      (override.set.month !== undefined && newMonth !== row.month) ||
+      (override.set.leap !== undefined && newLeap !== row.leap);
     const impliedNewMoonBefore = row.first - row.startFrom + 1;
     const impliedNewMoonAfter = firstJdn - newStartFrom + 1;
     if (impliedNewMoonBefore !== impliedNewMoonAfter) {
@@ -1229,6 +1579,11 @@ export function applyMonthOverrides(
             last: lastJdn,
             startFrom: newStartFrom,
             year: override.set.yearNo ?? item.year,
+            month: newMonth,
+            leap: newLeap,
+            monthNameTrad: monthOrLeapChanged
+              ? monthName(newMonth, newLeap).replace(/^闰/, '閏').replace(/月$/, '')
+              : item.monthNameTrad,
           }
         : item,
     );
@@ -1392,7 +1747,10 @@ export interface AddEraMonthsResult {
   rows: EraMonthRow[];
   /** Stable synthetic negative month ids for the continuity allowlist. */
   monthIds: Map<string, number>;
-  /** DDBC dynasty the local era's month rows belong to (regimeId regime:ddbc-N → N). */
+  /**
+   * DDBC dynasty the local era's month rows belong to, resolved from the regime id by
+   * `dynastyOf` (default: regime:ddbc-N → N).
+   */
   dynastyByEraId: Map<string, number>;
   issues: Issue[];
 }
@@ -1413,6 +1771,7 @@ export interface AddEraMonthsResult {
 export function buildAddEraMonthRows(
   overrides: EraOverride[],
   file = OVERRIDES_PATH,
+  dynastyOf: (regimeId: string) => number = (regimeId) => ddbcDynastyOf(regimeId),
 ): AddEraMonthsResult {
   const rows: EraMonthRow[] = [];
   const monthIds = new Map<string, number>();
@@ -1423,11 +1782,8 @@ export function buildAddEraMonthRows(
     if (override.op !== 'add-era' || !override.months || override.months.length === 0) return;
     const eraIdText = `era:local-${override.era.slug}`;
     const eraId = -(1_000_000 + overrideIndex);
-    const yearByOrdinal = new Map(override.years.map((year) => [year.ordinal, year]));
-    const monthDynasty = (() => {
-      const match = /^regime:ddbc-(\d+)$/.exec(override.era.regimeId);
-      return match ? Number(match[1]) : 0;
-    })();
+    const yearByOrdinal = new Map((override.years ?? []).map((year) => [year.ordinal, year]));
+    const monthDynasty = dynastyOf(override.era.regimeId);
     if (monthDynasty > 0) dynastyByEraId.set(eraIdText, monthDynasty);
 
     override.months.forEach((month, monthIndex) => {
@@ -1556,14 +1912,151 @@ function ensureRuler(
   return created;
 }
 
+/**
+ * Expand `yearsAuto` into the same `AddEraYear[]` shape as explicit `years`.
+ *
+ * Year boundaries come from `tables.eraYears` of the era whose `regimeId` equals
+ * `calendarRegime` (min startJdn / max endJdn per y). The first/last year may be
+ * clipped to `firstDay`/`lastDay`; the clip's month (and leap flag) is taken from
+ * a calendar regime's month row containing that date, which requires `monthRows`.
+ * If `calendarRegime` is an array, the bounds of each year y are the UNION of the
+ * bounds of all listed regimes that have eraYears for y (min startJdn / max endJdn);
+ * the clip month row is looked up in any of the listed regimes (list order preferred).
+ */
+function expandYearsAuto(
+  auto: NonNullable<AddEraOverride['yearsAuto']>,
+  tables: EraTables,
+  eras: Map<string, EraSpan>,
+  monthRows: EraMonthRow[] | undefined,
+  file: string,
+  index: number,
+  id: string,
+  issues: Issue[],
+): AddEraYear[] | null {
+  const fail = (message: string): null => {
+    issues.push(issue(file, index, id, message));
+    return null;
+  };
+  if (!integer(auto.firstY) || auto.firstY === 0) {
+    return fail('add-era yearsAuto firstY 必须是非零整数');
+  }
+  if (!integer(auto.lastY) || auto.lastY === 0) {
+    return fail('add-era yearsAuto lastY 必须是非零整数');
+  }
+  if (auto.firstY > auto.lastY) {
+    return fail('add-era yearsAuto firstY 晚于 lastY');
+  }
+  const firstOrdinal = auto.firstOrdinal ?? 1;
+  if (!integer(firstOrdinal) || firstOrdinal <= 0) {
+    return fail('add-era yearsAuto firstOrdinal 必须是正整数');
+  }
+  const firstClip = auto.firstDay !== undefined ? parseCalendarDate(auto.firstDay) : null;
+  if (auto.firstDay !== undefined && !firstClip) {
+    return fail(`add-era yearsAuto firstDay 不是有效日期：${auto.firstDay}`);
+  }
+  const lastClip = auto.lastDay !== undefined ? parseCalendarDate(auto.lastDay) : null;
+  if (auto.lastDay !== undefined && !lastClip) {
+    return fail(`add-era yearsAuto lastDay 不是有效日期：${auto.lastDay}`);
+  }
+
+  const calendarRegimes = Array.isArray(auto.calendarRegime)
+    ? auto.calendarRegime
+    : [auto.calendarRegime];
+
+  const boundsByY = new Map<number, { startJdn: number; endJdn: number }>();
+  for (const eraYear of tables.eraYears) {
+    const era = eras.get(eraYear.eraId);
+    if (!era || !calendarRegimes.includes(era.regimeId)) continue;
+    const current = boundsByY.get(eraYear.y);
+    if (!current) {
+      boundsByY.set(eraYear.y, { startJdn: eraYear.startJdn, endJdn: eraYear.endJdn });
+    } else {
+      current.startJdn = Math.min(current.startJdn, eraYear.startJdn);
+      current.endJdn = Math.max(current.endJdn, eraYear.endJdn);
+    }
+  }
+
+  const monthOf = (jdn: number): EraMonthRow | undefined => {
+    for (const regime of calendarRegimes) {
+      const month = monthRows?.find((row) => {
+        const era = eras.get(monthRowEraId(row));
+        return era?.regimeId === regime && row.first <= jdn && jdn <= row.last;
+      });
+      if (month) return month;
+    }
+    return undefined;
+  };
+
+  const expanded: AddEraYear[] = [];
+  let ordinalIndex = 0;
+  for (let y = auto.firstY; y <= auto.lastY; y += 1) {
+    if (y === 0) continue;
+    const bounds = boundsByY.get(y);
+    if (!bounds) {
+      return fail(`yearsAuto 的 calendarRegime 在 ${y} 年无年份`);
+    }
+    let startJdn = bounds.startJdn;
+    let endJdn = bounds.endJdn;
+    let firstMonth = 1;
+    let lastMonth = 12;
+    let firstLeap: boolean | undefined;
+    let lastLeap: boolean | undefined;
+    if (y === auto.firstY && firstClip) {
+      if (firstClip.jdn < bounds.startJdn || firstClip.jdn > bounds.endJdn) {
+        return fail(`add-era yearsAuto firstDay 超出 firstY（${y}）年范围`);
+      }
+      const month = monthOf(firstClip.jdn);
+      if (!month) {
+        return fail(`add-era yearsAuto 裁剪日期 ${auto.firstDay} 不在 calendarRegime 的月表中`);
+      }
+      startJdn = firstClip.jdn;
+      firstMonth = month.month;
+      if (month.leap) firstLeap = true;
+    }
+    if (y === auto.lastY && lastClip) {
+      if (lastClip.jdn < bounds.startJdn || lastClip.jdn > bounds.endJdn) {
+        return fail(`add-era yearsAuto lastDay 超出 lastY（${y}）年范围`);
+      }
+      const month = monthOf(lastClip.jdn);
+      if (!month) {
+        return fail(`add-era yearsAuto 裁剪日期 ${auto.lastDay} 不在 calendarRegime 的月表中`);
+      }
+      endJdn = lastClip.jdn;
+      lastMonth = month.month;
+      if (month.leap) lastLeap = true;
+    }
+    expanded.push({
+      ordinal: firstOrdinal + ordinalIndex,
+      y,
+      firstMonth,
+      lastMonth,
+      ...(firstLeap ? { firstLeap } : {}),
+      ...(lastLeap ? { lastLeap } : {}),
+      firstDay: formatJdn(startJdn),
+      lastDay: formatJdn(endJdn),
+    });
+    ordinalIndex += 1;
+  }
+  if (expanded.length === 0) {
+    return fail('add-era yearsAuto 未产生任何年份');
+  }
+  return expanded;
+}
+
+function monthRowEraId(row: EraMonthRow): string {
+  return row.eraIdText ?? `era:ddbc-${row.eraId}`;
+}
+
 export function applyEraOverrides(
   tables: EraTables,
   overrides: EraOverride[],
   file = OVERRIDES_PATH,
+  monthRows?: EraMonthRow[],
 ): ApplyOverridesResult {
   const issues: Issue[] = [];
   const warnings: string[] = [];
   const explicitFollows = new Map<string, string>();
+  const followWindows: { id: string; regimeId: string; from: number; to: number }[] = [];
   const sourceIds = new Set<string>();
   let applied = 0;
 
@@ -1593,8 +2086,32 @@ export function applyEraOverrides(
         set.regimeName !== undefined ? set.regimeName : (currentRegime?.nameTrad ?? targetName);
       ensureRegime(tables, regimeId, targetName, targetTrad);
       era.regimeId = regimeId;
-      const ruler = tables.rulers.find((item) => item.id === era.rulerId);
-      if (ruler) ruler.regimeId = regimeId;
+      const oldRulerId = era.rulerId;
+      const cloneRulerId = `${oldRulerId}@${regimeId}`;
+      if (tables.rulers.some((item) => item.id === cloneRulerId)) {
+        era.rulerId = cloneRulerId;
+      } else if (
+        tables.eras.some(
+          (other) =>
+            other.id !== era.id && other.rulerId === oldRulerId && other.regimeId !== regimeId,
+        )
+      ) {
+        const original = tables.rulers.find((item) => item.id === oldRulerId);
+        if (original) {
+          tables.rulers.push({
+            id: cloneRulerId,
+            regimeId,
+            name: original.name,
+            nameTrad: original.nameTrad,
+            altNames: [...original.altNames],
+            ddbcEmperorId: original.ddbcEmperorId,
+          });
+          era.rulerId = cloneRulerId;
+        }
+      } else {
+        const ruler = tables.rulers.find((item) => item.id === oldRulerId);
+        if (ruler) ruler.regimeId = regimeId;
+      }
     } else if (set.regimeName) {
       const regime = tables.regimes.find((item) => item.id === era.regimeId);
       if (regime) {
@@ -1633,6 +2150,21 @@ export function applyEraOverrides(
       issues.push(issue(file, index, override.id, `add-era 生成的 era id 重复：${id}`));
       return;
     }
+    if (override.era.followsEraOf !== undefined) {
+      if (eras.has(override.era.followsEraOf)) {
+        explicitFollows.set(id, override.era.followsEraOf);
+      } else {
+        issues.push(
+          issue(
+            file,
+            index,
+            override.id,
+            `add-era followsEraOf 指向不存在的纪年：${override.era.followsEraOf}`,
+          ),
+        );
+        return;
+      }
+    }
 
     const existingRegime = tables.regimes.find((item) => item.id === override.era.regimeId);
     let regime: EraRegime;
@@ -1665,7 +2197,21 @@ export function applyEraOverrides(
       override.era.rulerName,
     );
 
-    const years = override.years
+    const sourceYears = override.yearsAuto
+      ? expandYearsAuto(
+          override.yearsAuto,
+          tables,
+          eras,
+          monthRows,
+          file,
+          index,
+          override.id,
+          issues,
+        )
+      : (override.years ?? []);
+    if (sourceYears === null) return;
+
+    const years = sourceYears
       .map((year) => {
         const first = parseCalendarDate(year.firstDay);
         const last = parseCalendarDate(year.lastDay);
@@ -1705,6 +2251,8 @@ export function applyEraOverrides(
       firstYearNumber: firstYear.ordinal,
       confidence: override.era.confidence,
       ...(override.era.note ? { note: override.era.note } : {}),
+      ...(override.era.retroactive !== undefined ? { retroactive: override.era.retroactive } : {}),
+      ...(override.era.approx !== undefined ? { approx: override.era.approx } : {}),
       sources: [],
     };
     tables.eras.push(era);
@@ -1718,7 +2266,7 @@ export function applyEraOverrides(
     const labelFor = (month: number, leap?: boolean): string =>
       gregorian ? `${month}月` : monthName(month, leap);
     for (const year of years) {
-      tables.eraYears.push({
+      const eraYear = {
         y: year.y,
         eraId: id,
         ordinal: year.ordinal,
@@ -1737,15 +2285,239 @@ export function applyEraOverrides(
         endJdn: year.endJdn,
         primary: false,
         displayOrder,
-      });
+      };
+      if (year.labelSuffix !== undefined) setEraYearLabelSuffix(eraYear, year.labelSuffix);
+      tables.eraYears.push(eraYear);
     }
 
     applied += 1;
     explicitSource(override);
   });
 
+  overrides.forEach((override, index) => {
+    if (override.op !== 'follow-eras') return;
+    const from = parseCalendarDate(override.from);
+    const to = parseCalendarDate(override.to);
+    if (!from || !to) return;
+
+    const overlappingWindow = followWindows.find(
+      (window) =>
+        window.regimeId === override.regime.id && window.from <= to.jdn && from.jdn <= window.to,
+    );
+    if (overlappingWindow) {
+      issues.push(
+        issue(
+          file,
+          index,
+          override.id,
+          `follow-eras 同一政权 ${override.regime.id} 的窗口重叠（与 ${overlappingWindow.id}）`,
+        ),
+      );
+      return;
+    }
+    followWindows.push({
+      id: override.id,
+      regimeId: override.regime.id,
+      from: from.jdn,
+      to: to.jdn,
+    });
+
+    const followed: EraSpan[] = [];
+    let unknownDdbc = false;
+    if (override.follows.ddbcEraIds !== undefined) {
+      for (const ddbcEraId of new Set(override.follows.ddbcEraIds)) {
+        const followedEra = eras.get(`era:ddbc-${ddbcEraId}`);
+        if (!followedEra) {
+          unknownDdbc = true;
+          issues.push(issue(file, index, override.id, `follow-eras 未知 ddbcEraId：${ddbcEraId}`));
+          continue;
+        }
+        followed.push(followedEra);
+      }
+    } else if (override.follows.regimeId !== undefined) {
+      for (const era of tables.eras) {
+        if (era.regimeId === override.follows.regimeId) followed.push(era);
+      }
+    }
+
+    const sortedFollowed = [...followed].sort(
+      (a, b) => a.startJdn - b.startJdn || a.id.localeCompare(b.id),
+    );
+    const followedIndex = new Map(sortedFollowed.map((era, position) => [era.id, position]));
+    const intersecting = sortedFollowed.filter(
+      (era) => era.startJdn <= to.jdn && era.endJdn >= from.jdn,
+    );
+    if (intersecting.length === 0) {
+      if (followed.length > 0 || !unknownDdbc) {
+        issues.push(
+          issue(
+            file,
+            index,
+            override.id,
+            `follow-eras 的窗口与所奉年号无交集：${override.from}..${override.to}`,
+          ),
+        );
+      }
+      return;
+    }
+
+    const existingRegime = tables.regimes.find((item) => item.id === override.regime.id);
+    let regime: EraRegime;
+    if (existingRegime) {
+      if (toSimplified(override.regime.name) !== existingRegime.name) {
+        issues.push(
+          issue(
+            file,
+            index,
+            override.id,
+            `follow-eras 的 regimeName 与已有政权 ${existingRegime.id} 名称不符`,
+          ),
+        );
+      }
+      regime = existingRegime;
+    } else {
+      regime = ensureRegime(
+        tables,
+        override.regime.id,
+        toSimplified(override.regime.name),
+        override.regime.name,
+      );
+    }
+    const rulerId = `ruler:local-${override.id}`;
+    ensureRuler(tables, rulerId, regime.id, toSimplified(override.rulerName), override.rulerName);
+
+    let created = 0;
+    for (const followedEra of intersecting) {
+      const ddbcMatch = /^era:ddbc-(\d+)$/.exec(followedEra.id);
+      const suffix = ddbcMatch ? ddbcMatch[1]! : String(followedIndex.get(followedEra.id) ?? 0);
+      const newId = `era:local-${override.id}-${suffix}`;
+      if (eras.has(newId)) {
+        issues.push(issue(file, index, override.id, `follow-eras 生成的 era id 重复：${newId}`));
+        continue;
+      }
+
+      const sourceYears = tables.eraYears
+        .filter((eraYear) => eraYear.eraId === followedEra.id)
+        .sort((a, b) => a.startJdn - b.startJdn || a.ordinal - b.ordinal);
+      const copiedYears: EraYear[] = [];
+      const leapByYear = new Map<number, { firstLeap: boolean; lastLeap: boolean }>();
+
+      for (const sourceYear of sourceYears) {
+        if (sourceYear.startJdn > to.jdn || sourceYear.endJdn < from.jdn) continue;
+        const startJdn = Math.max(sourceYear.startJdn, from.jdn);
+        const endJdn = Math.min(sourceYear.endJdn, to.jdn);
+        const clipped = startJdn !== sourceYear.startJdn || endJdn !== sourceYear.endJdn;
+        let firstMonth = sourceYear.firstMonth;
+        let lastMonth = sourceYear.lastMonth;
+        let monthsLabel = sourceYear.monthsLabel;
+
+        if (monthRows === undefined) {
+          if (clipped) {
+            warnings.push(
+              `${override.id}: 未提供月行，无法重算裁剪年份 ${sourceYear.ordinal} 的月份范围`,
+            );
+          }
+        } else {
+          const rows = monthRows.filter(
+            (row) =>
+              monthRowEraId(row) === followedEra.id &&
+              row.year === sourceYear.ordinal &&
+              row.last >= startJdn &&
+              row.first <= endJdn,
+          );
+          if (rows.length === 0) {
+            if (clipped) {
+              warnings.push(
+                `${override.id}: 找不到 ${followedEra.id} ${sourceYear.ordinal} 年的月行，保留原月份范围`,
+              );
+            }
+          } else {
+            const firstRow = [...rows].sort(
+              (a, b) => a.first - b.first || a.month - b.month || Number(a.leap) - Number(b.leap),
+            )[0]!;
+            const lastRow = [...rows].sort(
+              (a, b) => b.last - a.last || b.month - a.month || Number(b.leap) - Number(a.leap),
+            )[0]!;
+            const firstLeap = firstRow.leap;
+            const lastLeap = lastRow.leap;
+            leapByYear.set(sourceYear.y, { firstLeap, lastLeap });
+            if (clipped) {
+              firstMonth = firstRow.month;
+              lastMonth = lastRow.month;
+              monthsLabel =
+                firstMonth !== 1 || firstLeap || lastMonth !== 12
+                  ? `${monthName(firstMonth, firstLeap)}–${monthName(lastMonth, lastLeap)}`
+                  : undefined;
+            }
+          }
+        }
+
+        const copied: EraYear = {
+          ...sourceYear,
+          eraId: newId,
+          startJdn,
+          endJdn,
+          firstMonth,
+          lastMonth,
+          primary: false,
+          displayOrder: 9999,
+        };
+        if (monthsLabel === undefined) delete copied.monthsLabel;
+        else copied.monthsLabel = monthsLabel;
+        copiedYears.push(copied);
+      }
+
+      const earliest = copiedYears[0];
+      const latest = copiedYears.at(-1);
+      const startJdn = earliest?.startJdn ?? Math.max(followedEra.startJdn, from.jdn);
+      const endJdn = latest?.endJdn ?? Math.min(followedEra.endJdn, to.jdn);
+      const startLeap = earliest
+        ? (leapByYear.get(earliest.y)?.firstLeap ??
+          (earliest.y === followedEra.startYear && earliest.ordinal === followedEra.firstYearNumber
+            ? followedEra.startLeap
+            : undefined))
+        : followedEra.startLeap;
+      const sourceName = tables.eraNames[followedEra.id];
+      const newEra: EraSpan = {
+        id: newId,
+        regimeId: regime.id,
+        rulerId,
+        kind: followedEra.kind,
+        name: followedEra.name,
+        startJdn,
+        endJdn,
+        startYear: earliest?.y ?? followedEra.startYear,
+        startMonth: earliest?.firstMonth ?? followedEra.startMonth,
+        ...(startLeap ? { startLeap: true } : {}),
+        endYear: latest?.y ?? followedEra.endYear,
+        endMonth: latest?.lastMonth ?? followedEra.endMonth,
+        firstYearNumber: earliest?.ordinal ?? followedEra.firstYearNumber,
+        confidence: override.confidence ?? 'high',
+        ...(override.note ? { note: override.note } : {}),
+        sources: [],
+      };
+      tables.eras.push(newEra);
+      eras.set(newId, newEra);
+      tables.eraYears.push(...copiedYears);
+      tables.eraNames[newId] = {
+        nameTrad: sourceName?.nameTrad ?? followedEra.name,
+        altNames: [...(sourceName?.altNames ?? [])],
+      };
+      explicitFollows.set(newId, followedEra.id);
+      created += 1;
+    }
+
+    if (created > 0) {
+      applied += 1;
+      explicitSource(override);
+    }
+  });
+
   recomputeEraYearLabels(tables.eraYears, tables.eras);
-  recomputeFollows(tables.eras);
+  const ddbcOrder = new Map<string, number>(
+    tables.regimes.map((regime): [string, number] => [regime.id, regime.ddbcDynastyId ?? 0]),
+  );
+  recomputeFollows(tables.eras, ddbcOrder);
   for (const [eraId, follows] of explicitFollows) {
     const era = eras.get(eraId);
     if (era) era.followsEraOf = follows;

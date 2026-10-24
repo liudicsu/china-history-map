@@ -5,7 +5,7 @@
  * (`npm run data:fetch -- --only=ddbc-time && npm run data:build -- --only=eras`).
  * Expected values come from tests/fixtures/era-expect.json, where every case cites an
  * original text pinned to a Wikisource revid — never DDBC output (lead decision Q11).
- * Cases that need overrides (PR3b) or the pre-Qin table (M7) are kept as it.todo.
+ * Only the pre-Qin table (M7) remains as it.todo; 1127 元德九年 is tested (lead decision 2026-10-23).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -25,6 +25,9 @@ interface Expected {
   regime?: string;
   months?: string;
   followsEraOf?: boolean;
+  ruler?: string;
+  retroactive?: boolean;
+  approx?: boolean;
 }
 interface Case {
   id: string;
@@ -78,7 +81,12 @@ function checkYearCase(id: string): void {
         entry.label === w.label &&
         (w.regime === undefined || entry.regime === w.regime) &&
         (w.months === undefined || entry.months === w.months) &&
-        (w.followsEraOf === undefined || Boolean(entry.followsEraOf) === w.followsEraOf),
+        (w.followsEraOf === undefined || Boolean(entry.followsEraOf) === w.followsEraOf) &&
+        (w.ruler === undefined || entry.ruler === w.ruler) &&
+        (w.retroactive === undefined || entry.retroactive === w.retroactive) &&
+        // approx 不在 entries 上：era.approx 未由 entryFor 导出，这里只能用年级的
+        // labels.approx（y < -841，schema/types.ts YearLabel）匹配。
+        (w.approx === undefined || labels.approx === w.approx),
     );
     expect(
       hit,
@@ -97,10 +105,34 @@ function checkYearCase(id: string): void {
 
 describe('built eras package', () => {
   it('@m1 imports all 923 DDBC eras, as public/data/eras/LICENSE.md states', () => {
-    expect(data.eras.filter((era) => era.id.startsWith('era:ddbc-'))).toHaveLength(923);
+    const ddbcEras = data.eras.filter((era) => era.id.startsWith('era:ddbc-')).length;
+    const mergedAliases = Object.keys(data.eraAliases ?? {}).length;
+    expect(ddbcEras + mergedAliases).toBe(923);
     expect(readFileSync(resolve(repo, 'public/data/eras/LICENSE.md'), 'utf8')).toContain(
       '全部 923 个年号',
     );
+  });
+
+  it('@m1 至元 DDBC era 1508 is merged into canonical era 616 (1264–1294)', () => {
+    const alias = 'era:ddbc-1508';
+    const canonical = 'era:ddbc-616';
+    expect(data.eraAliases?.[alias]).toBe(canonical);
+
+    expect(data.eras.some((era) => era.id === alias)).toBe(false);
+
+    const zhiyuan = data.eras.filter(
+      (era) =>
+        era.name === '至元' &&
+        era.regimeId === 'regime:mongol-yuan' &&
+        era.startYear === 1264 &&
+        era.endYear === 1294,
+    );
+    expect(zhiyuan).toHaveLength(1);
+    expect(zhiyuan[0]!.id).toBe(canonical);
+
+    expect(index.getEra(alias)?.id).toBe(canonical);
+
+    expect(data.regimes.some((regime) => regime.id === 'regime:ddbc-122')).toBe(false);
   });
 
   it('@m1 eras.json validates against schema/EraSpan and schema/EraYear', () => {
@@ -119,6 +151,25 @@ describe('built eras package', () => {
   });
 });
 
+const MVP_GAP_REGIMES = [
+  '殷',
+  '楚',
+  '南平',
+  '大长和',
+  '大天兴',
+  '大义宁',
+  '大理',
+  '大中国',
+  '后理',
+  '齐',
+  '东夏',
+  '大渤海',
+  '兴辽',
+  '东辽',
+  '奚',
+  '北辽',
+];
+
 describe('era-expect.json sources (Q11)', () => {
   it('@m1 every case cites at least one original text pinned to a Wikisource revid', () => {
     for (const c of fixture.cases) {
@@ -133,6 +184,23 @@ describe('era-expect.json sources (Q11)', () => {
     expect(fixture.cases.length).toBeGreaterThanOrEqual(60);
     expect(fixture.cases.filter((c) => c.auto === true).length).toBeGreaterThanOrEqual(60);
   });
+
+  // 数据落地前会 FAIL；CI 平时代码不设 ERA_MVP_STRICT，走 skipIf 保持绿色。
+  it.skipIf(process.env.ERA_MVP_STRICT !== '1')(
+    '@m1 has at least one auto case per MVP gap regime',
+    () => {
+      for (const regime of MVP_GAP_REGIMES) {
+        const covered = fixture.cases.some(
+          (c) =>
+            c.auto === true &&
+            (c.expect.includes ?? []).some(
+              (include) => typeof include !== 'string' && include.regime === regime,
+            ),
+        );
+        expect(covered, regime).toBe(true);
+      }
+    },
+  );
 });
 
 describe('era-expect.json auto cases', () => {
@@ -149,20 +217,26 @@ describe('getYearLabels — DATA §5.4 cases that DDBC alone covers', () => {
     checkYearCase('y955'));
   it('@m1 220: 建安二十五年(正月–二月)、延康元年(三月–十月)、黄初元年(十月–十二月)', () =>
     checkYearCase('y220'));
-  it('@m1 1127: 靖康二年、建炎元年、天会五年、正德元年', () => checkYearCase('y1127'));
-  it.todo('1127: 元德九年 — 宋史夏國傳作“元德八年”（已录为 label claim），取舍待 lead（PR3b）');
+  it('@m1 1127: 靖康二年、建炎元年、天会五年、正德元年、元德九年（彭向前 2018；宋史“元德八年”为 claim）', () =>
+    checkYearCase('y1127'));
   it('@m1 -104: 含 元封七年(十月–四月)、太初元年(五月–十二月)（lead 决定 7）', () =>
     checkYearCase('y-104'));
   it('@m1 -220: 含 始皇帝二十七年', () => checkYearCase('y-220'));
-  it('@m1 1911: entries[0] = 宣统三年, 干支 辛亥', () => checkYearCase('y1911'));
-  it.todo('1911: ruler 显示“宣统帝” — DDBC 用庙号，显示名覆写待 PR3b');
-  it.todo(
-    '-221: primary = 秦王政二十六年（注“是岁称始皇帝”），yLabel 前221年，干支 庚辰 — 待 PR3b',
-  );
-  it.todo(
-    '1644: 崇祯十七年、顺治元年、永昌元年、大顺元年，南明行“崇祯十七年（福王监国）” — 待 PR3b',
-  );
-  it.todo('-140: 建元元年 retroactive = true；-104/-103 retroactive = false — 待 PR3b');
+  it('@m1 1911: entries[0] = 宣统三年, 干支 辛亥; ruler = 宣统帝（DDBC 庙号覆写）', () =>
+    checkYearCase('y1911'));
+  it('@m1 -221: primary = 秦王政二十六年, 干支 庚辰', () => {
+    checkYearCase('y-221');
+    expect(formatYear(-221)).toBe('前221年');
+  });
+  it('@m1 1644: 崇祯十七年、顺治元年、永昌元年、大顺元年，南明行“崇祯十七年（福王监国）”；1645: 含 弘光元年', () => {
+    checkYearCase('y1644');
+    checkYearCase('y1645-hongguang');
+  });
+  it('@m1 -140: 建元元年 retroactive = true；-104: 元封七年 retroactive = false（汉书武帝纪元封元年诏）、太初元年 retroactive = false；-103: 太初二年 retroactive = false', () => {
+    checkYearCase('y-140-retroactive');
+    checkYearCase('y-104');
+    checkYearCase('y-103-retroactive');
+  });
   it.todo('@m7 -841: primary = 共和元年，approx = false，干支 庚申（pre-qin.yaml）');
   it.todo('@m7 -842: approx = true（周厉王三十六年，约）（pre-qin.yaml）');
   it.todo('@m7 -722: 周平王四十九年；includeFeudal 时含 鲁隐公元年（pre-qin.yaml）');

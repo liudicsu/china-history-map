@@ -7,6 +7,9 @@ export interface EraRegime {
   name: string;
   nameTrad: string;
   ddbcDynastyId: number | null;
+  /** All mapped DDBC dynasty ids when several merge into one regime. */
+  ddbcDynastyIds?: number[];
+  selfName?: { name: string; from: number; to: number }[];
 }
 
 export interface EraRuler {
@@ -40,6 +43,7 @@ export interface ErasData {
   eraNames: Record<string, EraNameRecord>;
   eraYears: EraYear[];
   eraYearClaims?: EraYearClaims[];
+  eraAliases?: Record<string, string>;
 }
 
 export interface EraRef {
@@ -64,6 +68,7 @@ export interface TraditionalMatch {
 export type ParseYearInputResult = { y: number; candidates?: EraRef[] } | { error: string };
 
 export interface EraIndex {
+  getEra(eraId: string): EraSpan | undefined;
   getYearLabels(y: number, opts?: YearLabelOptions): YearLabel;
   getEraYearClaims(eraId: string, ordinal: number): Claim[];
   parseTraditional(s: string): TraditionalMatch[];
@@ -76,6 +81,18 @@ function wrapYear(year: number): year is number {
 
 function unique(values: string[]): string[] {
   return [...new Set(values.filter((value) => value.length > 0))];
+}
+
+export function selfNameAt(regime: EraRegime, year: number | undefined): string | undefined {
+  if (year === undefined || !regime.selfName) return undefined;
+  for (let index = 0; index < regime.selfName.length; index += 1) {
+    const segment = regime.selfName[index]!;
+    if (year < segment.from) continue;
+    // Only the last segment's end year is included; earlier segments yield to the next one.
+    const within = index === regime.selfName.length - 1 ? year <= segment.to : year < segment.to;
+    if (within) return segment.name;
+  }
+  return undefined;
 }
 
 function eraSourceId(eraId: string): string {
@@ -181,6 +198,10 @@ export function createEraIndex(data: ErasData): EraIndex {
   const years = new Map<number, EraYear[]>();
   const namesByEra = new Map<string, string[]>();
   const claimsByEraYear = new Map<string, Claim[]>();
+  const eraAliases = new Map<string, string>(Object.entries(data.eraAliases ?? {}));
+
+  const resolveEraId = (eraId: string): string => eraAliases.get(eraId) ?? eraId;
+  const getEra = (eraId: string): EraSpan | undefined => eras.get(resolveEraId(eraId));
 
   for (const regime of data.regimes) regimes.set(regime.id, regime);
   for (const ruler of data.rulers) rulers.set(ruler.id, ruler);
@@ -198,6 +219,11 @@ export function createEraIndex(data: ErasData): EraIndex {
     namesByEra.set(era.id, unique(names));
   }
 
+  for (const [alias, eraId] of eraAliases) {
+    const names = namesByEra.get(eraId);
+    if (names) namesByEra.set(alias, names);
+  }
+
   for (const eraYear of data.eraYears) {
     const list = years.get(eraYear.y) ?? [];
     list.push(eraYear);
@@ -212,7 +238,7 @@ export function createEraIndex(data: ErasData): EraIndex {
   }
 
   function entryFor(eraYear: EraYear, primaryRegimeId: string | undefined) {
-    const era = eras.get(eraYear.eraId);
+    const era = getEra(eraYear.eraId);
     if (!era) return null;
 
     const regime = regimes.get(era.regimeId);
@@ -221,7 +247,7 @@ export function createEraIndex(data: ErasData): EraIndex {
 
     return {
       regimeId: era.regimeId,
-      regime: regime?.name ?? era.regimeId,
+      regime: regime ? (selfNameAt(regime, eraYear.y) ?? regime.name) : era.regimeId,
       ...(ruler ? { ruler: ruler.name } : {}),
       era: isRegnal ? null : era.name,
       ordinal: eraYear.ordinal,
@@ -248,7 +274,7 @@ export function createEraIndex(data: ErasData): EraIndex {
     }
 
     const regimeRank = (eraId: string, displayOrder: number): number => {
-      const era = eras.get(eraId);
+      const era = getEra(eraId);
       const policyRank = era ? policyOrder.get(era.regimeId) : undefined;
       if (policyRank !== undefined) return policyRank;
       return 1000 + displayOrder;
@@ -256,7 +282,7 @@ export function createEraIndex(data: ErasData): EraIndex {
 
     const regimeDisplayOrder = new Map<string, number>();
     for (const eraYear of candidates) {
-      const era = eras.get(eraYear.eraId);
+      const era = getEra(eraYear.eraId);
       if (!era) continue;
       const current = regimeDisplayOrder.get(era.regimeId);
       if (current === undefined || eraYear.displayOrder < current) {
@@ -265,8 +291,8 @@ export function createEraIndex(data: ErasData): EraIndex {
     }
 
     candidates.sort((a, b) => {
-      const eraA = eras.get(a.eraId);
-      const eraB = eras.get(b.eraId);
+      const eraA = getEra(a.eraId);
+      const eraB = getEra(b.eraId);
       const rankA = regimeRank(
         a.eraId,
         eraA ? (regimeDisplayOrder.get(eraA.regimeId) ?? a.displayOrder) : a.displayOrder,
@@ -291,7 +317,7 @@ export function createEraIndex(data: ErasData): EraIndex {
     });
 
     const first = candidates[0];
-    const firstEra = first ? eras.get(first.eraId) : undefined;
+    const firstEra = first ? getEra(first.eraId) : undefined;
     const primaryRegimeId = firstEra?.regimeId;
 
     const entries = candidates
@@ -315,7 +341,7 @@ export function createEraIndex(data: ErasData): EraIndex {
   }
 
   function getEraYearClaims(eraId: string, ordinal: number): Claim[] {
-    return [...(claimsByEraYear.get(`${eraId}:${ordinal}`) ?? [])];
+    return [...(claimsByEraYear.get(`${resolveEraId(eraId)}:${ordinal}`) ?? [])];
   }
 
   function parseInside(body: string, regimeFilter?: string): TraditionalMatch[] {
@@ -332,12 +358,13 @@ export function createEraIndex(data: ErasData): EraIndex {
           (eraYear) => eraYear.eraId === era.id && eraYear.ordinal === ordinal,
         );
         for (const eraYear of matchesForEra) {
+          const regime = regimes.get(era.regimeId);
           matches.push({
             y: eraYear.y,
             era: {
               eraId: era.id,
               regimeId: era.regimeId,
-              regime: regimes.get(era.regimeId)?.name ?? era.regimeId,
+              regime: regime ? (selfNameAt(regime, eraYear.y) ?? regime.name) : era.regimeId,
               name: era.name,
               ordinal,
             },
@@ -359,7 +386,11 @@ export function createEraIndex(data: ErasData): EraIndex {
 
     const prefixes = data.regimes
       .flatMap((regime) =>
-        [regime.name, regime.nameTrad].map((name) => ({ name, regimeId: regime.id })),
+        [
+          regime.name,
+          regime.nameTrad,
+          ...(regime.selfName ?? []).map((segment) => segment.name),
+        ].map((name) => ({ name, regimeId: regime.id })),
       )
       .filter(({ name }) => name.length > 0 && withoutYear.startsWith(name))
       .sort((a, b) => b.name.length - a.name.length);
@@ -401,7 +432,7 @@ export function createEraIndex(data: ErasData): EraIndex {
     return { y: matches[0]!.y, candidates: matches.map((match) => match.era) };
   }
 
-  return { getYearLabels, getEraYearClaims, parseTraditional, parseYearInput };
+  return { getEra, getYearLabels, getEraYearClaims, parseTraditional, parseYearInput };
 }
 
 let currentIndex: EraIndex | undefined;
