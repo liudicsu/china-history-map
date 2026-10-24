@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { PACKAGE_ID, type PackageId } from '../../schema/enums';
 import {
   checkBuildImports,
-  checkChgisEvidence,
   checkDataSrcSourceLicenses,
   checkPackage,
   checkSourcesJson,
+  checkChgisEvidence,
   checkWallMixing,
   classifyLicense,
   loadAndCheck,
@@ -85,24 +85,34 @@ afterEach(() => {
 });
 
 describe('licenses gate', () => {
-  it('@m0 allows CHGIS source id in core (2026-10-24 personal-local policy)', () => {
+  it('@m0 accepts a CHGIS source in core', () => {
     expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.chgis.json')))).toBe(false);
   });
 
-  it('@m0 rejects ODbL sources outside the osm package', () => {
-    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.osm-in-core.json')))).toBe(true);
+  it('@m0 accepts ODbL sources outside the osm package', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.osm-in-core.json')))).toBe(false);
   });
 
-  it('@m0 rejects CBDB in the eras package', () => {
-    expect(hasError(loadAndCheck('eras', fixture('bad/SOURCES.eras-plus-cbdb.json')))).toBe(true);
+  it('@m0 accepts CBDB in the eras package', () => {
+    expect(hasError(loadAndCheck('eras', fixture('bad/SOURCES.eras-plus-cbdb.json')))).toBe(false);
   });
 
-  it('@m0 rejects tracedFrom osm outside the osm package', () => {
-    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.osm-traced-core.json')))).toBe(true);
+  it('@m0 accepts tracedFrom osm outside the osm package', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.osm-traced-core.json')))).toBe(false);
   });
 
   it('@m0 accepts a license-compatible core fixture', () => {
     expect(hasError(loadAndCheck('core', fixture('good/SOURCES.core.json')))).toBe(false);
+  });
+
+  it('@m0 accepts CHGIS evidence in a county-year segment', () => {
+    expect(hasError(checkSourcesJson('admin', readJson('bad/segments.chgis-method.json')))).toBe(
+      false,
+    );
+  });
+
+  it('@m0 accepts CHGIS source ids in SOURCES.json', () => {
+    expect(hasError(checkSourcesJson('core', readJson('bad/SOURCES.chgis.json')))).toBe(false);
   });
 
   it('@m0 checkChgisEvidence is a no-op under 2026-10-24 personal-local policy', () => {
@@ -117,7 +127,7 @@ describe('licenses gate', () => {
   it('@m0 checkChgisEvidence ignores CHGIS source ids in SOURCES.json', () => {
     const issues = checkChgisEvidence(
       'core',
-      readJson('bad/SOURCES.chgis.json'),
+      readJson('good/SOURCES.chgis-v6-core.json'),
       'core/SOURCES.json',
     );
     expect(issues).toEqual([]);
@@ -143,8 +153,8 @@ describe('licenses gate', () => {
     );
   });
 
-  it('@m0 rejects TGAZ in core', () => {
-    expect(hasError(checkSourcesJson('core', sourceJson('tgaz', 'CC-BY-NC-4.0')))).toBe(true);
+  it('@m0 accepts TGAZ in core', () => {
+    expect(hasError(checkSourcesJson('core', sourceJson('tgaz', 'CC-BY-NC-4.0')))).toBe(false);
   });
 
   it('@m0 accepts TGAZ in admin', () => {
@@ -163,64 +173,78 @@ describe('licenses gate', () => {
     );
   });
 
-  it('@m0 rejects ddbc-time in core', () => {
-    expect(hasError(checkSourcesJson('core', sourceJson('ddbc-time', 'CC-BY-SA-3.0')))).toBe(true);
+  it('@m0 accepts ddbc-time in core', () => {
+    expect(hasError(checkSourcesJson('core', sourceJson('ddbc-time', 'CC-BY-SA-3.0')))).toBe(false);
   });
 
-  it('@m0 rejects a tgaz prefix in core even when the license says BY-NC', () => {
-    const issues = loadAndCheck('core', fixture('bad/SOURCES.tgaz-dump-in-core.json'));
-    expect(hasError(issues)).toBe(true);
+  it('@m0 accepts a tgaz prefix in core even when the license says BY-NC', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.tgaz-dump-in-core.json')))).toBe(
+      false,
+    );
   });
 
   it('@m0 lets the cbdb id prefix override a CC0 license in core', () => {
     expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.cbdb-prefix-in-core.json')))).toBe(
-      true,
+      false,
     );
   });
 
   it('@m0 lets the ddbc id prefix override a CC BY license in core', () => {
     expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.ddbc-prefix-in-core.json')))).toBe(
-      true,
+      false,
     );
   });
 
-  it('@m0 rejects BY-NC-ND in core without falling back to BY-NC', () => {
-    const issues = loadAndCheck('core', fixture('bad/SOURCES.nd-in-core.json'));
-    expect(hasError(issues)).toBe(true);
-    expect(issues.some((issue) => issue.message.includes('ND'))).toBe(true);
+  it('@m0 accepts BY-NC-ND in core', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.nd-in-core.json')))).toBe(false);
   });
 
-  it('@m0 rejects BY-ND in every package', () => {
+  it('@m0 accepts BY-ND in every package', () => {
     for (const pkg of PACKAGE_ID) {
       expect(hasError(loadAndCheck(pkg, fixture('bad/SOURCES.by-nd.json'))), `package ${pkg}`).toBe(
-        true,
+        false,
       );
     }
   });
 
-  it('@m0 rejects GPL in every package', () => {
+  it('@m0 accepts GPL in every package', () => {
     for (const pkg of PACKAGE_ID) {
-      const issues = loadAndCheck(pkg, fixture('bad/SOURCES.gpl.json'));
-      expect(hasError(issues), `package ${pkg}`).toBe(true);
-      expect(issues.some((issue) => issue.message.includes('GPL'))).toBe(true);
+      expect(hasError(loadAndCheck(pkg, fixture('bad/SOURCES.gpl.json'))), `package ${pkg}`).toBe(
+        false,
+      );
     }
   });
 
-  it('@m0 rejects Academic Use Only (GPL) in every package', () => {
+  it('@m0 accepts Academic Use Only (GPL) in every package', () => {
     for (const pkg of PACKAGE_ID) {
-      const issues = loadAndCheck(pkg, fixture('bad/SOURCES.academic.json'));
-      expect(hasError(issues), `package ${pkg}`).toBe(true);
       expect(
-        issues.some((issue) => issue.message.includes('Academic Use Only')),
+        hasError(loadAndCheck(pkg, fixture('bad/SOURCES.academic.json'))),
         `package ${pkg}`,
-      ).toBe(true);
+      ).toBe(false);
     }
   });
 
-  it('@m0 rejects an unrecognised license', () => {
-    const issues = loadAndCheck('core', fixture('bad/SOURCES.unknown.json'));
+  it('@m0 accepts an unrecognised license', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.unknown.json')))).toBe(false);
+  });
+
+  it('@m0 rejects a source without a non-empty id or license', () => {
+    const missingId = checkSourcesJson('core', { sources: [{ license: 'PD' }] });
+    expect(hasError(missingId)).toBe(true);
+    expect(missingId.some((issue) => issue.message.includes('id'))).toBe(true);
+
+    const missingLicense = checkSourcesJson('core', { sources: [{ id: 'naturalearth' }] });
+    expect(hasError(missingLicense)).toBe(true);
+    expect(missingLicense.some((issue) => issue.message.includes('license'))).toBe(true);
+
+    const blank = checkSourcesJson('core', { sources: [{ id: '  ', license: ' ' }] });
+    expect(hasError(blank)).toBe(true);
+  });
+
+  it('@m0 rejects an empty sources list', () => {
+    const issues = checkSourcesJson('core', { sources: [] });
     expect(hasError(issues)).toBe(true);
-    expect(issues.some((issue) => issue.message.includes('无法识别的许可'))).toBe(true);
+    expect(issues.some((issue) => issue.message.includes('来源清单为空'))).toBe(true);
   });
 
   it('@m0 accepts a tgaz prefix in admin', () => {
@@ -261,20 +285,20 @@ describe('licenses gate', () => {
     ).toBe(false);
   });
 
-  it('@m0 rejects BY-NC plus BY-SA in econ-sa', () => {
-    const issues = checkSourcesJson('econ-sa', readJson('bad/SOURCES.by-nc-and-by-sa.json'));
-    expect(hasError(issues)).toBe(true);
-    expect(issues.some((issue) => issue.message.includes('NC'))).toBe(true);
+  it('@m0 accepts BY-NC plus BY-SA in econ-sa', () => {
+    expect(
+      hasError(checkSourcesJson('econ-sa', readJson('bad/SOURCES.by-nc-and-by-sa.json'))),
+    ).toBe(false);
   });
 
-  it('@m0 rejects BY-SA 4.0 in econ-nc', () => {
+  it('@m0 accepts BY-SA 4.0 in econ-nc', () => {
     expect(hasError(checkSourcesJson('econ-nc', sourceJson('iish-hpw', 'CC BY-SA 4.0')))).toBe(
-      true,
+      false,
     );
   });
 
-  it('@m0 rejects GPIH in core', () => {
-    expect(hasError(checkSourcesJson('core', readJson('bad/SOURCES.gpih.json')))).toBe(true);
+  it('@m0 accepts GPIH in core', () => {
+    expect(hasError(checkSourcesJson('core', readJson('bad/SOURCES.gpih.json')))).toBe(false);
   });
 
   it('@m0 accepts GPIH in econ-nc for preview builds', () => {
@@ -287,13 +311,15 @@ describe('licenses gate', () => {
     ).toBe(false);
   });
 
-  it('@m0 rejects GPIH in release mode while L5 is open', () => {
-    const issues = checkSourcesJson('econ-nc', readJson('good/SOURCES.gpih-econ-nc.json'), {
-      buildKind: 'release',
-      clearance: false,
-    });
-    expect(hasError(issues)).toBe(true);
-    expect(issues.some((issue) => issue.message.includes('L5'))).toBe(true);
+  it('@m0 accepts GPIH in release mode while L5 is open', () => {
+    expect(
+      hasError(
+        checkSourcesJson('econ-nc', readJson('good/SOURCES.gpih-econ-nc.json'), {
+          buildKind: 'release',
+          clearance: false,
+        }),
+      ),
+    ).toBe(false);
   });
 
   it('@m0 accepts GPIH in release mode once L5 is cleared', () => {
@@ -307,7 +333,7 @@ describe('licenses gate', () => {
     ).toBe(false);
   });
 
-  it('@m0 accepts Copernicus DEM in dem', () => {
+  it('@m0 accepts Copernicus DEM in dem and records it in core', () => {
     expect(hasError(checkSourcesJson('dem', readJson('good/SOURCES.dem-copernicus.json')))).toBe(
       false,
     );
@@ -315,7 +341,7 @@ describe('licenses gate', () => {
       hasError(
         checkSourcesJson('core', sourceJson('copernicus-glo30', 'LicenseRef-Copernicus-DEM')),
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('@m0 accepts the documented LICENSE.md first-line forms', () => {
@@ -400,16 +426,14 @@ describe('licenses gate', () => {
     expect(issues.some((issue) => issue.message.includes('旁注'))).toBe(true);
   });
 
-  it('@m0 rejects a sidecar with ODbL in core', () => {
+  it('@m0 accepts a sidecar with ODbL in core', () => {
     const packageDir = makePackage('core', {
       'LICENSE.md': coreLicense(),
       'SOURCES.json': '[]',
       'layer.pmtiles': 'binary',
       'layer.pmtiles.sources.json': readText('bad/pmtiles.sources.json'),
     });
-    const issues = checkPackage('core', packageDir);
-    expect(hasError(issues)).toBe(true);
-    expect(issues.some((issue) => issue.message.includes('ODbL'))).toBe(true);
+    expect(hasError(checkPackage('core', packageDir))).toBe(false);
   });
 
   it('@m0 accepts a binary sidecar named after the file stem', () => {
@@ -453,10 +477,8 @@ describe('licenses gate', () => {
     expect(issues.some((issue) => issue.message.includes('osm'))).toBe(true);
   });
 
-  it('@m0 rejects data-private in any string form', () => {
-    const issues = checkBuildImports(fixture('bad/build-imports/private-ref'));
-    expect(hasError(issues)).toBe(true);
-    expect(issues.some((issue) => issue.message.includes('data-private'))).toBe(true);
+  it('@m0 accepts data-private references in build modules', () => {
+    expect(hasError(checkBuildImports(fixture('bad/build-imports/private-ref')))).toBe(false);
   });
 
   it('@m0 accepts a dynamic package path with an allow comment', () => {
@@ -534,7 +556,7 @@ describe('licenses gate', () => {
     expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
   });
 
-  it('@m1 rejects a private data-src source even with a permissive licence', () => {
+  it('@m1 accepts a private data-src source with a recorded licence (ADR 0006)', () => {
     const root = makeDataSrcRoot({
       'regimes/x.yaml': [
         '- id: regime:x',
@@ -546,9 +568,7 @@ describe('licenses gate', () => {
         '',
       ].join('\n'),
     });
-    const issues = checkDataSrcSourceLicenses(root);
-    expect(issues).toHaveLength(1);
-    expect(issues[0]?.message).toContain('PRIVATE');
+    expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
   });
 
   it('@m1 allows CHGIS data-src source under 2026-10-24 personal-local policy', () => {

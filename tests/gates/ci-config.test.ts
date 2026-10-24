@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
-const pagesUrl = 'https://liudicsu.github.io/china-history-map/';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -52,61 +51,8 @@ function collectSteps(workflow: Record<string, unknown>): Record<string, unknown
 }
 
 describe('ci-config gate', () => {
-  it('@m0 deploys Pages only from v* and preview-* tags', () => {
-    const pages = readWorkflow('pages.yml');
-    const on = pages.on;
-    expect(isRecord(on)).toBe(true);
-    if (!isRecord(on)) return;
-
-    expect(Object.keys(on).sort()).toEqual(['push']);
-    expect(on.pull_request).toBeUndefined();
-
-    const push = on.push;
-    expect(isRecord(push)).toBe(true);
-    if (!isRecord(push)) return;
-
-    expect(Object.keys(push).sort()).toEqual(['tags']);
-    expect(push.branches).toBeUndefined();
-    expect(push.tags).toEqual(['v*', 'preview-*']);
-  });
-
-  it('@m0 grants Pages permissions only to the deploy job and verifies the deployed URL', () => {
-    const pages = readWorkflow('pages.yml');
-
-    // Top level: contents: read only.
-    expect(pages.permissions).toEqual({ contents: 'read' });
-
-    const jobs = jobsOf(pages);
-    expect(Object.keys(jobs).sort()).toEqual(['build', 'deploy']);
-    // Build job runs third-party code (setup-tools.sh, npm ci, data:fetch): contents: read only.
-    expect(jobs.build.permissions).toEqual({ contents: 'read' });
-    expect(jobs.deploy.permissions).toEqual({ pages: 'write', 'id-token': 'write' });
-
-    const deploySteps = collectSteps({ jobs: { deploy: jobs.deploy } });
-    expect(
-      deploySteps.some(
-        (step) => typeof step.uses === 'string' && step.uses.startsWith('actions/deploy-pages'),
-      ),
-    ).toBe(true);
-    expect(
-      collectSteps({ jobs: { build: jobs.build } }).some(
-        (step) => typeof step.uses === 'string' && step.uses.startsWith('actions/deploy-pages'),
-      ),
-    ).toBe(false);
-
-    const steps = collectSteps(pages);
-    expect(
-      steps.some((step) => {
-        const run = step.run;
-        return typeof run === 'string' && run.includes('curl -sfI') && run.includes(pagesUrl);
-      }),
-    ).toBe(true);
-  });
-
-  it('@m0 no workflow other than pages.yml deploys to Pages or gets pages: write', () => {
-    const others = workflowFiles().filter((name) => name !== 'pages.yml');
-    expect(others).toContain('ci.yml');
-    for (const name of others) {
+  it('@m0 no workflow deploys to Pages or uses pages: write / actions/deploy-pages', () => {
+    for (const name of workflowFiles()) {
       const text = readFileSync(join(repo, '.github', 'workflows', name), 'utf8');
       const workflow = readWorkflow(name);
       expect(text, `${name} must not use actions/deploy-pages`).not.toMatch(
@@ -219,24 +165,18 @@ describe('ci-config gate', () => {
     expect(semver.major(typesNode)).toBe(Number(match[1]));
   });
 
-  it('@m0 both workflows verify Node against package.json engines via semver', () => {
-    for (const name of ['ci.yml', 'pages.yml']) {
-      const runs = collectSteps(readWorkflow(name)).map((step) => String(step.run ?? ''));
-      expect(
-        runs.some(
-          (run) =>
-            run.includes('npx --yes semver -r') &&
-            run.includes("require('./package.json').engines.node") &&
-            run.includes('node -v'),
-        ),
-        name,
-      ).toBe(true);
-      // No other hard-coded Node version checks.
-      expect(
-        runs.some((run) => /22\.1[23]/.test(run)),
-        name,
-      ).toBe(false);
-    }
+  it('@m0 ci.yml verifies Node against package.json engines via semver', () => {
+    const runs = collectSteps(readWorkflow('ci.yml')).map((step) => String(step.run ?? ''));
+    expect(
+      runs.some(
+        (run) =>
+          run.includes('npx --yes semver -r') &&
+          run.includes("require('./package.json').engines.node") &&
+          run.includes('node -v'),
+      ),
+    ).toBe(true);
+    // No other hard-coded Node version checks.
+    expect(runs.some((run) => /22\.1[23]/.test(run))).toBe(false);
   });
 
   it('@m0 CI fetches pinned Wikisource texts (exact cache key) before npm run check', () => {
@@ -275,10 +215,7 @@ describe('ci-config gate', () => {
         });
       }
     }
-    expect(
-      cacheSteps.length,
-      'data-raw cache steps across ci.yml+pages.yml',
-    ).toBeGreaterThanOrEqual(3);
+    expect(cacheSteps.length, 'data-raw cache steps in ci.yml').toBeGreaterThanOrEqual(2);
     for (const { workflow, name, with: cacheWith } of cacheSteps) {
       const label = `${workflow}#${name}`;
       expect(String(cacheWith.key ?? ''), label).toMatch(keyPattern);
@@ -293,75 +230,21 @@ describe('ci-config gate', () => {
     }
   });
 
-  it('@m0 pages.yml: exact data-raw cache key, main-ancestor check, check+e2e before deploy, release reports', () => {
-    const pages = readWorkflow('pages.yml');
-    const build = jobsOf(pages).build;
-    const steps = collectSteps({ jobs: { build } });
-    const runs = steps.map((step) => String(step.run ?? '').trim());
-
-    const cache = steps.find(
-      (step) =>
-        String(step.uses ?? '').startsWith('actions/cache') &&
-        isRecord(step.with) &&
-        step.with.path === 'data-raw',
-    );
-    expect(cache).toBeDefined();
-    const cacheWith = (cache?.with ?? {}) as Record<string, unknown>;
-    expect(String(cacheWith.key)).toContain('data-src/wikisource-books.yaml');
-    expect(cacheWith['restore-keys']).toBeUndefined();
-
-    const ancestor = runs.findIndex(
-      (run) =>
-        run.includes('git fetch origin main') &&
-        run.includes('git merge-base --is-ancestor "$GITHUB_SHA" origin/main'),
-    );
-    expect(ancestor).toBeGreaterThanOrEqual(0);
-
-    const check = runs.indexOf('npm run check');
-    const pw = runs.indexOf('npx playwright install --with-deps chromium webkit');
-    const e2e = runs.indexOf('npm run e2e');
-    const upload = steps.findIndex((step) =>
-      String(step.uses ?? '').startsWith('actions/upload-pages-artifact'),
-    );
-    expect(check).toBeGreaterThan(ancestor);
-    expect(pw).toBeGreaterThan(check);
-    expect(e2e).toBeGreaterThan(pw);
-    expect(upload).toBeGreaterThan(e2e);
-    // e2e (and the build) run with the tag's BUILD_KIND.
-    expect(String((build.env as Record<string, unknown> | undefined)?.BUILD_KIND)).toContain(
-      "startsWith(github.ref, 'refs/tags/v') && 'release' || 'preview'",
-    );
-
-    const reports = steps.find(
-      (step) =>
-        String(step.uses ?? '').startsWith('actions/upload-artifact') &&
-        isRecord(step.with) &&
-        String(step.with.path).replace(/\/$/, '') === 'reports',
-    );
-    expect(reports).toBeDefined();
-    expect(String(reports?.if)).toContain("startsWith(github.ref, 'refs/tags/v')");
-    expect((reports?.with as Record<string, unknown>)['retention-days']).toBe(90);
-  });
-
-  it('@m0 both workflows use the same major version of each shared action', () => {
+  it('@m0 ci.yml uses consistent major versions for shared actions', () => {
     const shared = [
       'actions/checkout',
       'actions/setup-node',
       'actions/cache',
       'actions/upload-artifact',
-      'actions/upload-pages-artifact',
-      'actions/deploy-pages',
     ];
     const majors = new Map<string, Set<string>>();
-    for (const name of workflowFiles()) {
-      for (const step of collectSteps(readWorkflow(name))) {
-        const uses = String(step.uses ?? '');
-        const [action, ref] = uses.split('@');
-        if (!shared.includes(action)) continue;
-        const major = (ref ?? '').match(/^v?(\d+)/)?.[1] ?? ref;
-        if (!majors.has(action)) majors.set(action, new Set());
-        majors.get(action)?.add(major);
-      }
+    for (const step of collectSteps(readWorkflow('ci.yml'))) {
+      const uses = String(step.uses ?? '');
+      const [action, ref] = uses.split('@');
+      if (!shared.includes(action)) continue;
+      const major = (ref ?? '').match(/^v?(\d+)/)?.[1] ?? ref;
+      if (!majors.has(action)) majors.set(action, new Set());
+      majors.get(action)?.add(major);
     }
     for (const action of shared) {
       expect(
@@ -369,7 +252,6 @@ describe('ci-config gate', () => {
         `${action} used with one major version`,
       ).toBeLessThanOrEqual(1);
     }
-    expect(majors.get('actions/deploy-pages')?.size).toBe(1);
   });
 
   it('@m0 tools/ is ignored except its README', () => {
@@ -380,80 +262,56 @@ describe('ci-config gate', () => {
     expect(tracked).toEqual(['tools/README.md']);
   });
 
-  it('@m1 CI has tools / data / test / accept / qa jobs (round-2 B2)', () => {
+  it('@m1 CI has ci / browsers-extra / qa jobs with the merged pipeline', () => {
     const ci = readWorkflow('ci.yml');
     const jobs = jobsOf(ci);
-    expect(Object.keys(jobs).sort()).toEqual(['accept', 'data', 'qa', 'test', 'tools']);
+    expect(Object.keys(jobs).sort()).toEqual(['browsers-extra', 'ci', 'qa']);
 
-    const toolsKey = "tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}";
-    const toolSteps = collectSteps({ jobs: { tools: jobs.tools } });
-    expect(
-      toolSteps.some(
-        (step) =>
-          String(step.uses ?? '').startsWith('actions/cache@') &&
-          isRecord(step.with) &&
-          step.with.path === '~/.local/bin' &&
-          step.with.key === toolsKey,
-      ),
-    ).toBe(true);
-    expect(isRecord(ci.env) && ci.env.TOOLS_PREFIX).toBe('user');
+    const ciSteps = collectSteps({ jobs: { ci: jobs.ci } });
+    const runs = ciSteps.map((step) => String(step.run ?? '').trim());
 
-    const dataRuns = collectSteps({ jobs: { data: jobs.data } }).map((step) =>
-      String(step.run ?? ''),
-    );
-    const fetch = dataRuns.indexOf('npm run data:fetch');
-    const build = dataRuns.indexOf('npm run data:build');
-    const accept = dataRuns.indexOf('npm run accept:m1:vitest');
-    expect(fetch).toBeGreaterThanOrEqual(0);
+    const setup = runs.findIndex((run) => run === 'bash scripts/setup-tools.sh');
+    const fetch = runs.indexOf('npm run data:fetch');
+    const build = runs.indexOf('npm run data:build');
+    const check = runs.indexOf('npm run check');
+    const accept = runs.indexOf('npm run accept:m1:vitest');
+    expect(setup).toBeGreaterThanOrEqual(0);
+    expect(fetch).toBeGreaterThan(setup);
     expect(build).toBeGreaterThan(fetch);
-    expect(accept).toBeGreaterThan(build);
-    const dataSteps = collectSteps({ jobs: { data: jobs.data } });
-    expect(dataSteps.some((step) => String(step.run ?? '').includes('playwright'))).toBe(false);
-    expect(dataSteps.some((step) => String(step.run ?? '') === 'npm run accept:m1')).toBe(false);
+    expect(check).toBeGreaterThan(build);
+    expect(accept).toBeGreaterThanOrEqual(0);
+
+    expect(ciSteps.some((step) => isRecord(step.env) && step.env.REQUIRE_DDBC_SQLITE === '1')).toBe(
+      true,
+    );
+    expect(ciSteps.some((step) => String(step.run ?? '').includes('npx playwright install'))).toBe(
+      true,
+    );
     expect(
-      dataSteps.some(
-        (step) =>
-          String(step.uses ?? '').startsWith('actions/cache@') &&
-          isRecord(step.with) &&
-          step.with.path === 'data-raw' &&
-          step.with['restore-keys'] === undefined,
-      ),
-    ).toBe(true);
-    expect(
-      dataSteps.some(
-        (step) =>
-          String(step.uses ?? '').startsWith('actions/upload-artifact@') &&
-          isRecord(step.with) &&
-          step.with.name === 'public-data',
-      ),
-    ).toBe(true);
-    expect(jobs.test.needs).toEqual(['tools', 'data']);
-    expect(
-      collectSteps({ jobs: { test: jobs.test } }).some(
-        (step) =>
-          String(step.uses ?? '').startsWith('actions/download-artifact@') &&
-          isRecord(step.with) &&
-          step.with.name === 'public-data',
+      ciSteps.some((step) =>
+        String(step.run ?? '').includes('npx playwright install --with-deps chromium'),
       ),
     ).toBe(true);
 
-    const acceptRuns = collectSteps({ jobs: { accept: jobs.accept } }).map((step) =>
-      String(step.run ?? ''),
-    );
-    expect(
-      acceptRuns.some((run) => run.includes('^m([0-9]+)-') && run.includes('milestone:')),
-    ).toBe(true);
-    expect(
-      acceptRuns.some((run) => run.includes('npm run "accept:m${{ steps.milestone.outputs.n }}"')),
-    ).toBe(true);
+    for (const artifact of ['public-data', 'reports', 'preview-dist']) {
+      expect(
+        ciSteps.some(
+          (step) =>
+            String(step.uses ?? '').startsWith('actions/upload-artifact@') &&
+            isRecord(step.with) &&
+            step.with.name === artifact,
+        ),
+        `uploads ${artifact}`,
+      ).toBe(true);
+    }
   });
 
-  it('@m1 data job requires the DDBC sqlite for accept:m1:vitest (REQUIRE_DDBC_SQLITE=1) and no other job sets it', () => {
+  it('@m1 ci job requires the DDBC sqlite for accept:m1:vitest (REQUIRE_DDBC_SQLITE=1) and no other job sets it', () => {
     const ci = readWorkflow('ci.yml');
     const jobs = jobsOf(ci);
 
-    const dataSteps = Array.isArray(jobs.data?.steps) ? jobs.data.steps.filter(isRecord) : [];
-    const accept = dataSteps.find((step) => step.run === 'npm run accept:m1:vitest');
+    const ciSteps = Array.isArray(jobs.ci?.steps) ? jobs.ci.steps.filter(isRecord) : [];
+    const accept = ciSteps.find((step) => step.run === 'npm run accept:m1:vitest');
     expect(accept).toBeDefined();
     expect(isRecord(accept?.env) ? accept?.env.REQUIRE_DDBC_SQLITE : undefined).toBe('1');
 
@@ -472,39 +330,35 @@ describe('ci-config gate', () => {
       return false;
     };
 
-    expect(otherJobSetsRequirement(ci, 'data')).toBe(false);
-    expect(otherJobSetsRequirement(readWorkflow('pages.yml'), '')).toBe(false);
+    expect(otherJobSetsRequirement(ci, 'ci')).toBe(false);
   });
 
-  it('@m1 accept job runs @m<N> Playwright e2e on cached browsers with the data artifact', () => {
+  it('@m1 ci job runs @m<N> Vitest + Playwright e2e on cached chromium browsers', () => {
     const ci = readWorkflow('ci.yml');
     const jobs = jobsOf(ci);
-    const accept = jobs.accept;
-    expect(accept).toBeDefined();
-    expect(accept.needs).toEqual(['tools', 'data']);
+    const merged = jobs.ci;
+    expect(merged).toBeDefined();
 
-    const steps = collectSteps({ jobs: { accept } });
+    const steps = collectSteps({ jobs: { ci: merged } });
     const runIdx = steps.findIndex((step) => {
       const run = String(step.run ?? '');
       return (
-        run.includes('npm run "accept:m${{ steps.milestone.outputs.n }}"') &&
+        run.includes('-t "@m${{ steps.milestone.outputs.n }}"') &&
+        run.includes('--grep @m${{ steps.milestone.outputs.n }}') &&
+        run.includes('--project=chromium') &&
         !String(step.uses ?? '').startsWith('actions/')
       );
     });
     expect(runIdx).toBeGreaterThanOrEqual(0);
 
-    const downloadIdx = steps.findIndex(
-      (step) =>
-        String(step.uses ?? '').startsWith('actions/download-artifact@') &&
-        isRecord(step.with) &&
-        step.with.name === 'public-data',
-    );
-    expect(downloadIdx).toBeGreaterThanOrEqual(0);
-    expect(downloadIdx).toBeLessThan(runIdx);
-
-    const installIdx = steps.findIndex((step) =>
-      String(step.run ?? '').includes('playwright install'),
-    );
+    const installIdx = steps.findIndex((step) => {
+      const run = String(step.run ?? '');
+      return (
+        run.includes('npx playwright install') &&
+        run.includes('chromium') &&
+        !run.includes('webkit')
+      );
+    });
     expect(installIdx).toBeGreaterThanOrEqual(0);
     expect(installIdx).toBeLessThan(runIdx);
 
@@ -517,6 +371,23 @@ describe('ci-config gate', () => {
         step.with['restore-keys'] === undefined,
     );
     expect(cacheIdx).toBeGreaterThanOrEqual(0);
+  });
+
+  it('@m1 npm run local keeps BUILD_KIND=release gates and does not relax them', () => {
+    const packageJson = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    const scripts = packageJson.scripts;
+    expect(isRecord(scripts)).toBe(true);
+    if (!isRecord(scripts)) return;
+    const local = String(scripts.local ?? '');
+    expect(local).toContain('BUILD_KIND=release');
+    expect(local).toContain('data:build');
+    expect(local).toContain('data:validate');
+    expect(local).toMatch(/vite preview|preview --port 4173/);
+    // Must not strip release by forcing preview
+    expect(local).not.toMatch(/BUILD_KIND=preview/);
   });
 
   it('@m1 accept:m1 splits into a browser-free Vitest part and a Playwright part', () => {
@@ -659,17 +530,21 @@ describe('ci-config gate', () => {
     }
   });
 
-  it('@m1 caches Playwright browsers only where they are installed (data installs none)', () => {
+  it('@m1 caches Playwright browsers only where they are installed', () => {
     const ci = readWorkflow('ci.yml');
     const jobs = jobsOf(ci);
 
-    const dataSteps = Array.isArray(jobs.data?.steps) ? jobs.data.steps.filter(isRecord) : [];
-    expect(dataSteps.some((step) => String(step.run ?? '').includes('playwright install'))).toBe(
-      false,
-    );
+    expect(jobs.data).toBeUndefined();
 
-    for (const [name, job] of Object.entries(jobs)) {
-      const steps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : [];
+    for (const name of ['ci', 'browsers-extra']) {
+      const job = jobs[name];
+      expect(job, name).toBeDefined();
+      const steps = Array.isArray(job?.steps) ? job.steps.filter(isRecord) : [];
+      const installs = steps.filter((step) =>
+        String(step.run ?? '').includes('playwright install'),
+      );
+      expect(installs.length, `${name}: installs browsers`).toBeGreaterThan(0);
+
       steps.forEach((step, index) => {
         if (!String(step.run ?? '').includes('playwright install')) return;
         const cacheIdx = steps.findIndex(
@@ -684,14 +559,17 @@ describe('ci-config gate', () => {
       });
     }
 
-    const jobTestSteps = Array.isArray(jobs.test?.steps) ? jobs.test.steps.filter(isRecord) : [];
+    const ciSteps = Array.isArray(jobs.ci?.steps) ? jobs.ci.steps.filter(isRecord) : [];
+    const defaultInstalls = ciSteps.filter((step) =>
+      String(step.run ?? '').includes('playwright install'),
+    );
+    expect(defaultInstalls.length).toBeGreaterThan(0);
     expect(
-      jobTestSteps.some(
+      defaultInstalls.every(
         (step) =>
-          String(step.uses ?? '').startsWith('actions/cache@') &&
-          isRecord(step.with) &&
-          step.with.path === '~/.cache/ms-playwright',
+          String(step.run ?? '').includes('chromium') && !String(step.run ?? '').includes('webkit'),
       ),
+      'ci default path installs chromium only',
     ).toBe(true);
   });
 
@@ -732,7 +610,7 @@ describe('ci-config gate', () => {
         const timeout = job['timeout-minutes'];
         expect(typeof timeout, `${name}#${jobName}`).toBe('number');
         expect(Number(timeout), `${name}#${jobName}`).toBeGreaterThan(0);
-        expect(Number(timeout), `${name}#${jobName}`).toBeLessThanOrEqual(60);
+        expect(Number(timeout), `${name}#${jobName}`).toBeLessThanOrEqual(90);
       }
     }
   });
@@ -764,21 +642,21 @@ describe('ci-config gate', () => {
         expect(String(retry.run), `${name}#${jobName}`).toContain('pkill -KILL -x apt-get');
       }
     }
-    for (const key of ['ci.yml#test', 'ci.yml#accept', 'pages.yml#build']) {
+    for (const key of ['ci.yml#ci', 'ci.yml#browsers-extra']) {
       expect(found.has(key), key).toBe(true);
     }
   });
 
-  it('@m1 data job has 20 minutes, test and accept jobs 30 minutes', () => {
+  it('@m1 ci job has 90 minutes, browsers-extra and qa set timeout-minutes', () => {
     const jobs = jobsOf(readWorkflow('ci.yml'));
-    expect(jobs.data['timeout-minutes']).toBe(20);
-    expect(jobs.test['timeout-minutes']).toBe(30);
-    expect(jobs.accept['timeout-minutes']).toBe(30);
+    expect(jobs.ci['timeout-minutes']).toBe(90);
+    expect(typeof jobs['browsers-extra']['timeout-minutes']).toBe('number');
+    expect(typeof jobs.qa['timeout-minutes']).toBe('number');
   });
 
-  it('@m1 data job uploads the derived basemap layers with public-data', () => {
+  it('@m1 ci job uploads the derived basemap layers with public-data', () => {
     const jobs = jobsOf(readWorkflow('ci.yml'));
-    const steps = Array.isArray(jobs.data?.steps) ? jobs.data.steps.filter(isRecord) : [];
+    const steps = Array.isArray(jobs.ci?.steps) ? jobs.ci.steps.filter(isRecord) : [];
     const upload = steps.find(
       (step) =>
         String(step.uses ?? '').startsWith('actions/upload-artifact') &&
