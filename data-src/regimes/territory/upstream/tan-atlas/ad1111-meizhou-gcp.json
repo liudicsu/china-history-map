@@ -1,0 +1,383 @@
+{
+  "layer": "ad1111",
+  "atlas": "谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111",
+  "zoom": 12,
+  "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
+  "gcp_count": 43,
+  "rms_m": 298.2,
+  "gcp_kind": "hand-placed seed vertices snapped to nearest gray 府州界 / gold 路界 ink pixel (rms_m = seed→ink snap RMS)",
+  "mosaic": {
+    "tiles_x0": 3222,
+    "tiles_y0": 1663,
+    "file": "wbasin_z12_mosaic.png"
+  },
+  "seat_checks": [
+    {
+      "name": "眉州",
+      "chgis": [103.832924, 30.04657],
+      "expected_inside": true,
+      "inside": true,
+      "ring_dist_m": 10342.4,
+      "nearest_boundary_ink_m": 8273.7
+    },
+    {
+      "name": "彭山县",
+      "chgis": [103.874725, 30.197226],
+      "expected_inside": true,
+      "inside": true,
+      "ring_dist_m": 9879.6,
+      "nearest_boundary_ink_m": 9908.7
+    },
+    {
+      "name": "丹稜县",
+      "chgis": [103.511032, 30.018791],
+      "expected_inside": true,
+      "inside": true,
+      "ring_dist_m": 9692.7,
+      "nearest_boundary_ink_m": 10709.5
+    },
+    {
+      "name": "青神县",
+      "chgis": [103.843918, 29.834467],
+      "expected_inside": true,
+      "inside": true,
+      "ring_dist_m": 9231.2,
+      "nearest_boundary_ink_m": 10497.7
+    },
+    {
+      "name": "新津县",
+      "chgis": [103.81094, 30.42354],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 5201.5,
+      "nearest_boundary_ink_m": 900.9
+    },
+    {
+      "name": "蒲江县",
+      "chgis": [103.506302, 30.201778],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 3367.8,
+      "nearest_boundary_ink_m": 3913.6
+    },
+    {
+      "name": "仁寿县",
+      "chgis": [104.140076, 29.996737],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 13834.0,
+      "nearest_boundary_ink_m": 14558.8
+    },
+    {
+      "name": "洪雅县",
+      "chgis": [103.193924, 29.893401],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 7514.6,
+      "nearest_boundary_ink_m": 896.6
+    },
+    {
+      "name": "依政县",
+      "chgis": [103.68991, 30.32437],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 3642.2,
+      "nearest_boundary_ink_m": 3927.4
+    },
+    {
+      "name": "百丈县",
+      "chgis": [103.256973, 30.1882],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 5600.4,
+      "nearest_boundary_ink_m": 4127.3
+    }
+  ],
+  "seat_to_ring_rms_m": 9794.6,
+  "trace_method": "manual ring on ad1111 z12：北以成都府/蜀州界、西北以邛州界、西以雅州界、南以嘉州界、东以陵井监界之灰色府州界墨迹手置顶点，逐点 snap≤60px",
+  "residuals": [
+    {
+      "from": [103.187027, 29.971294],
+      "to": [103.1884, 29.971294],
+      "snap_m": 132.3,
+      "snapped": true
+    },
+    {
+      "from": [103.228226, 29.999544],
+      "to": [103.230629, 29.995678],
+      "snap_m": 488.2,
+      "snapped": true
+    },
+    {
+      "from": [103.279724, 30.014409],
+      "to": [103.280411, 30.011733],
+      "snap_m": 304.8,
+      "snapped": true
+    },
+    {
+      "from": [103.320923, 30.008463],
+      "to": [103.32058, 30.007869],
+      "snap_m": 73.9,
+      "snapped": true
+    },
+    {
+      "from": [103.365555, 29.98765],
+      "to": [103.366241, 29.988245],
+      "snap_m": 93.5,
+      "snapped": true
+    },
+    {
+      "from": [103.42392, 29.95196],
+      "to": [103.425293, 29.95315],
+      "snap_m": 187.1,
+      "snapped": true
+    },
+    {
+      "from": [103.475418, 29.919233],
+      "to": [103.477478, 29.921018],
+      "snap_m": 280.8,
+      "snapped": true
+    },
+    {
+      "from": [103.526917, 29.883518],
+      "to": [103.530006, 29.888281],
+      "snap_m": 607.6,
+      "snapped": true
+    },
+    {
+      "from": [103.605881, 29.842133],
+      "to": [103.605881, 29.842133],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [103.694801, 29.80371],
+      "to": [103.696175, 29.805497],
+      "snap_m": 238.9,
+      "snapped": true
+    },
+    {
+      "from": [103.746643, 29.770338],
+      "to": [103.74527, 29.769444],
+      "snap_m": 165.7,
+      "snapped": true
+    },
+    {
+      "from": [103.790245, 29.739638],
+      "to": [103.789558, 29.738147],
+      "snap_m": 178.5,
+      "snapped": true
+    },
+    {
+      "from": [103.898048, 29.737551],
+      "to": [103.898392, 29.739042],
+      "snap_m": 169.0,
+      "snapped": true
+    },
+    {
+      "from": [103.949203, 29.715489],
+      "to": [103.949203, 29.715787],
+      "snap_m": 33.2,
+      "snapped": true
+    },
+    {
+      "from": [103.961906, 29.770636],
+      "to": [103.958473, 29.771828],
+      "snap_m": 356.9,
+      "snapped": true
+    },
+    {
+      "from": [104.000015, 29.820093],
+      "to": [103.995209, 29.822774],
+      "snap_m": 551.2,
+      "snapped": true
+    },
+    {
+      "from": [104.031601, 29.869824],
+      "to": [104.029884, 29.870717],
+      "snap_m": 193.0,
+      "snapped": true
+    },
+    {
+      "from": [104.031601, 29.902865],
+      "to": [104.031258, 29.902568],
+      "snap_m": 46.8,
+      "snapped": true
+    },
+    {
+      "from": [103.987312, 29.941548],
+      "to": [103.987656, 29.941845],
+      "snap_m": 46.8,
+      "snapped": true
+    },
+    {
+      "from": [103.949203, 29.979918],
+      "to": [103.945084, 29.978729],
+      "snap_m": 418.3,
+      "snapped": true
+    },
+    {
+      "from": [103.938904, 30.024219],
+      "to": [103.938217, 30.024219],
+      "snap_m": 66.1,
+      "snapped": true
+    },
+    {
+      "from": [103.968086, 30.095534],
+      "to": [103.968086, 30.095831],
+      "snap_m": 33.0,
+      "snapped": true
+    },
+    {
+      "from": [103.974609, 30.1285],
+      "to": [103.975296, 30.1285],
+      "snap_m": 66.0,
+      "snapped": true
+    },
+    {
+      "from": [103.977013, 30.189057],
+      "to": [103.977356, 30.18876],
+      "snap_m": 46.7,
+      "snapped": true
+    },
+    {
+      "from": [103.984566, 30.276858],
+      "to": [103.986282, 30.276858],
+      "snap_m": 164.8,
+      "snapped": true
+    },
+    {
+      "from": [103.980789, 30.331991],
+      "to": [103.978729, 30.330805],
+      "snap_m": 237.6,
+      "snapped": true
+    },
+    {
+      "from": [103.949203, 30.373468],
+      "to": [103.948174, 30.372875],
+      "snap_m": 118.8,
+      "snapped": true
+    },
+    {
+      "from": [103.898048, 30.370506],
+      "to": [103.898048, 30.364285],
+      "snap_m": 691.7,
+      "snapped": true
+    },
+    {
+      "from": [103.835907, 30.364581],
+      "to": [103.835907, 30.364581],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [103.783722, 30.373468],
+      "to": [103.783379, 30.372875],
+      "snap_m": 73.6,
+      "snapped": true
+    },
+    {
+      "from": [103.750076, 30.3231],
+      "to": [103.747673, 30.325471],
+      "snap_m": 350.3,
+      "snapped": true
+    },
+    {
+      "from": [103.694801, 30.276858],
+      "to": [103.694458, 30.277155],
+      "snap_m": 46.6,
+      "snapped": true
+    },
+    {
+      "from": [103.629913, 30.234154],
+      "to": [103.63369, 30.230891],
+      "snap_m": 513.1,
+      "snapped": true
+    },
+    {
+      "from": [103.578415, 30.198553],
+      "to": [103.581505, 30.193805],
+      "snap_m": 605.7,
+      "snapped": true
+    },
+    {
+      "from": [103.492584, 30.165907],
+      "to": [103.495331, 30.159674],
+      "snap_m": 741.7,
+      "snapped": true
+    },
+    {
+      "from": [103.441086, 30.142158],
+      "to": [103.441772, 30.141564],
+      "snap_m": 93.4,
+      "snapped": true
+    },
+    {
+      "from": [103.389587, 30.133251],
+      "to": [103.389587, 30.13236],
+      "snap_m": 99.1,
+      "snapped": true
+    },
+    {
+      "from": [103.338089, 30.130282],
+      "to": [103.338089, 30.130282],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [103.272858, 30.133251],
+      "to": [103.274918, 30.132657],
+      "snap_m": 208.8,
+      "snapped": true
+    },
+    {
+      "from": [103.241959, 30.091672],
+      "to": [103.242302, 30.091672],
+      "snap_m": 33.0,
+      "snapped": true
+    },
+    {
+      "from": [103.21106, 30.050077],
+      "to": [103.213806, 30.048888],
+      "snap_m": 295.6,
+      "snapped": true
+    },
+    {
+      "from": [103.193893, 30.011436],
+      "to": [103.195953, 30.011139],
+      "snap_m": 201.1,
+      "snapped": true
+    },
+    {
+      "from": [103.187027, 29.984676],
+      "to": [103.190117, 29.984081],
+      "snap_m": 304.9,
+      "snapped": true
+    }
+  ],
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描；禁自动 hull/flood，顶点均为手置后贴墨。",
+  "region": "眉州（成都府路）",
+  "validation": {
+    "seat_inside": true,
+    "expected_checks_ok": true,
+    "discrepancies": [],
+    "neighbors_outside": [
+      "成都府（新津/双流）",
+      "邛州（依政/蒲江）",
+      "雅州（百丈）",
+      "嘉州（洪雅）",
+      "陵井监（仁寿）"
+    ]
+  },
+  "clip": {
+    "clipped_area_km2": 2.678,
+    "area_km2_final": 3059.1,
+    "area_km2_traced": 3061.7,
+    "dropped_parts": 0,
+    "against": [
+      "piece:northern-song-tan-sc-chengdu-1111",
+      "piece:northern-song-tan-sc2-shuzhou-1111"
+    ],
+    "eps_deg": 1e-6
+  }
+}
