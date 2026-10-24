@@ -32,6 +32,7 @@ import {
   buffer,
   centroid,
   difference,
+  distance,
   featureCollection,
   intersect,
   lineString,
@@ -72,8 +73,12 @@ import {
   assertDash10Releasable,
   buildKindFromEnv,
   islandRing,
+  loadBorderLineTypes,
   loadDash10,
   loadIslands,
+  type BorderKind,
+  type BorderLineTypeSegment,
+  type BorderLineTypes,
   type Dash10Feature,
   type BuildKind,
   type IslandEntry,
@@ -2335,7 +2340,60 @@ async function assignGapParts(
 
 // --- step 6: borders -----------------------------------------------------------
 
-export function borderFeatures(countryPath: string, neighborPath: string): Feature[] {
+/** One line-type override applied to a run: run vertices from..to (含端点) become segment.kind. */
+interface BorderCut {
+  from: number;
+  to: number;
+  segment: BorderLineTypeSegment;
+}
+
+/** 大圆距离（km），用于把 segment 端点吸附到边界连续段顶点上。 */
+function vertexDistanceKm(a: [number, number], b: [number, number]): number {
+  return distance(point(a), point(b), { units: 'kilometers' });
+}
+
+/**
+ * 把同一 run 上的 line-type 切分（按 from 升序、不重叠）拆成 land-border /
+ * undetermined-border 交替的要素：侧段共享端点，少于 2 个顶点的侧段丢弃。
+ */
+function borderCutFeatures(
+  adm0_a3: string,
+  run: Position[],
+  cuts: BorderCut[],
+  lineTypeSource: string,
+): Feature[] {
+  const sorted = [...cuts].sort((a, b) => a.from - b.from);
+  const features: Feature[] = [];
+  const push = (kind: BorderKind, coordinates: Position[], lineTypeSegment?: string) => {
+    if (coordinates.length < 2) return;
+    const properties: Record<string, unknown> = {
+      kind,
+      adm0_a3,
+      lineTypeVerified: true,
+      lineTypeSource,
+    };
+    if (lineTypeSegment !== undefined) properties.lineTypeSegment = lineTypeSegment;
+    features.push({
+      type: 'Feature',
+      properties,
+      geometry: { type: 'LineString', coordinates },
+    });
+  };
+  let cursor = 0;
+  for (const cut of sorted) {
+    if (cut.from > cursor) push('land-border', run.slice(cursor, cut.from + 1));
+    push(cut.segment.kind, run.slice(cut.from, cut.to + 1), cut.segment.id);
+    cursor = cut.to;
+  }
+  if (cursor < run.length - 1) push('land-border', run.slice(cursor));
+  return features;
+}
+
+export function borderFeatures(
+  countryPath: string,
+  neighborPath: string,
+  lineTypes: BorderLineTypes,
+): Feature[] {
   const countryFc = readFeatureCollection(countryPath);
   const neighborsFc = readFeatureCollection(neighborPath);
   const countryFeature = countryFc.features[0];
@@ -2358,20 +2416,10 @@ export function borderFeatures(countryPath: string, neighborPath: string): Featu
       ? boundaryFeature.features.flatMap(boundaryLineStrings)
       : boundaryLineStrings(boundaryFeature);
 
-  const features: Feature[] = [];
+  const runs: { adm0_a3: string; run: Position[] }[] = [];
   let current: { adm0_a3: string; run: Position[] } | undefined;
   const flush = () => {
-    if (current && current.run.length >= 2) {
-      features.push({
-        type: 'Feature',
-        properties: {
-          kind: 'land-border',
-          adm0_a3: current.adm0_a3,
-          lineTypeVerified: false,
-        },
-        geometry: { type: 'LineString', coordinates: current.run },
-      });
-    }
+    if (current && current.run.length >= 2) runs.push(current);
     current = undefined;
   };
   for (const line of lines) {
@@ -2387,7 +2435,80 @@ export function borderFeatures(countryPath: string, neighborPath: string): Featu
     }
   }
   flush();
-  return features;
+
+  // BM-4：按 border-linetypes.yaml 逐段切出 undetermined-border，未列出的段为 land-border。
+  const cutsByRun = new Map<number, BorderCut[]>();
+  for (const segment of lineTypes.segments) {
+    const candidates: { run: Position[]; runIndex: number }[] = [];
+    runs.forEach((entry, runIndex) => {
+      if (entry.adm0_a3 === segment.adm0_a3) candidates.push({ run: entry.run, runIndex });
+    });
+    if (candidates.length === 0) {
+      throw new Error(
+        `border-linetypes segment ${segment.id}：没有 adm0_a3 为 ${segment.adm0_a3} 的边界连续段`,
+      );
+    }
+    const nearest = (value: [number, number]): { runIndex: number; vertex: number; km: number } => {
+      let best: { runIndex: number; vertex: number; km: number } | undefined;
+      for (const candidate of candidates) {
+        candidate.run.forEach((position, vertex) => {
+          const km = vertexDistanceKm(value, position as [number, number]);
+          if (best === undefined || km < best.km) {
+            best = { runIndex: candidate.runIndex, vertex, km };
+          }
+        });
+      }
+      return best as { runIndex: number; vertex: number; km: number };
+    };
+    const from = nearest(segment.from);
+    if (from.km > lineTypes.maxSnapKm) {
+      throw new Error(
+        `border-linetypes segment ${segment.id}：from 距最近 adm0_a3 ${segment.adm0_a3} ` +
+          `边界顶点 ${from.km.toFixed(3)} km，超过 maxSnapKm ${lineTypes.maxSnapKm} km`,
+      );
+    }
+    const to = nearest(segment.to);
+    if (to.km > lineTypes.maxSnapKm) {
+      throw new Error(
+        `border-linetypes segment ${segment.id}：to 距最近 adm0_a3 ${segment.adm0_a3} ` +
+          `边界顶点 ${to.km.toFixed(3)} km，超过 maxSnapKm ${lineTypes.maxSnapKm} km`,
+      );
+    }
+    if (from.runIndex !== to.runIndex) {
+      throw new Error(
+        `border-linetypes segment ${segment.id}：from 与 to 吸附到 adm0_a3 ${segment.adm0_a3} 的两个不同连续段`,
+      );
+    }
+    if (from.vertex === to.vertex) {
+      throw new Error(
+        `border-linetypes segment ${segment.id}：from 和 to 吸附到同一顶点，切不出 undetermined-border`,
+      );
+    }
+    const cut = {
+      from: Math.min(from.vertex, to.vertex),
+      to: Math.max(from.vertex, to.vertex),
+      segment,
+    };
+    const existing = cutsByRun.get(from.runIndex) ?? [];
+    for (const other of existing) {
+      if (cut.from < other.to && cut.to > other.from) {
+        throw new Error(
+          `border-linetypes segment ${segment.id}：与 segment ${other.segment.id} 在同一边界连续段上重叠`,
+        );
+      }
+    }
+    existing.push(cut);
+    cutsByRun.set(from.runIndex, existing);
+  }
+
+  return runs.flatMap((entry, runIndex) =>
+    borderCutFeatures(
+      entry.adm0_a3,
+      entry.run,
+      cutsByRun.get(runIndex) ?? [],
+      lineTypes.source.primary,
+    ),
+  );
 }
 
 const BORDER_INDEX_CELL = 0.001;
@@ -2946,10 +3067,13 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       `[basemap 5/11] land ${landStats.landKm2.toFixed(1)} km²（剔除领海基线海域 ${landStats.baselineSeaKm2.toFixed(1)} km²）`,
     );
 
-    // [6/11] 边界线（country 边界与邻国顶点重合的连续段）
+    // [6/11] 边界线（country 边界与邻国顶点重合的连续段，BM-4：再按 border-linetypes
+    // 逐段切出 undetermined-border，其余为 land-border）
+    const borderLineTypes = loadBorderLineTypes(root);
     const borders = borderFeatures(
       join(buildDir, 'country.geojson'),
       join(buildDir, 'neighbor.geojson'),
+      borderLineTypes,
     );
     writeGeoJson(join(buildDir, 'border.geojson'), borders);
     const bordersByAdm0 = new Map<string, number>();
@@ -2961,7 +3085,13 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([adm0_a3, count]) => `${adm0_a3}:${count}`)
       .join(' ');
-    console.log(`[basemap 6/11] borders ${borders.length} 段（${borderCounts}）`);
+    const undeterminedCount = borders.filter(
+      (feature) => featureProp(feature, 'kind') === 'undetermined-border',
+    ).length;
+    console.log(
+      `[basemap 6/11] borders ${borders.length} 段（${borderCounts}）` +
+        `，undetermined-border ${undeterminedCount} 段（border-linetypes）`,
+    );
 
     // [7/11] 断续线（步骤 5 已算好，供九段线闭合面使用）
     writeGeoJson(join(buildDir, 'dash.geojson'), dashes);
