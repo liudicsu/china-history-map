@@ -58,6 +58,8 @@ const HAND_DRAWN_TRACED_FROM = new Set([
   'dem-hillshade',
   'tan-atlas',
   'chgis',
+  'cliopatria',
+  'historical-basemaps',
 ]);
 
 /**

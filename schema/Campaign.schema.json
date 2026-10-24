@@ -383,7 +383,9 @@
         "pd-historic-map",
         "dem-hillshade",
         "tan-atlas",
-        "chgis"
+        "chgis",
+        "cliopatria",
+        "historical-basemaps"
       ],
       "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below."
     },

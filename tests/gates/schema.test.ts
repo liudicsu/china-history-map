@@ -89,6 +89,15 @@ describe('territory piece schema', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('@m0 accepts the expanded hand-drawn tracedFrom allow-list', () => {
+    for (const tracedFrom of ['tan-atlas', 'chgis', 'cliopatria', 'historical-basemaps']) {
+      expect(
+        errors(piece({ sources: [{ id: tracedFrom, license: 'PD', tracedFrom }] })),
+        tracedFrom,
+      ).toHaveLength(0);
+    }
+  });
+
   it('@m0 rejects vf===vt without subYear', () => {
     expect(errors(piece({ vf: 1207, vt: 1207 })).length).toBeGreaterThan(0);
     expect(errors(piece({ vf: 1207, vt: 1207, subYear: true }))).toHaveLength(0);

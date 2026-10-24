@@ -49,7 +49,14 @@ export type Year = number;
  * osm package; hand-drawn territory pieces only allow the values below.
  */
 export type TracedFrom =
-  'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade' | 'tan-atlas' | 'chgis';
+  | 'naturalearth'
+  | 'hydrosheds'
+  | 'pd-historic-map'
+  | 'dem-hillshade'
+  | 'tan-atlas'
+  | 'chgis'
+  | 'cliopatria'
+  | 'historical-basemaps';
 
 /**
  * A bibliographic or dataset reference attached to an entity or claim.

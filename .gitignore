@@ -46,5 +46,5 @@ reports/*
 tools/*
 !tools/README.md
 
-# local agent working notes (not part of the product)
+# local agent specs / working notes (not committed)
 .specs/

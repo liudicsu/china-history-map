@@ -20,23 +20,28 @@
 
 ## 技术栈
 
-Vite + React + TypeScript + MapLibre GL JS 6.x。矢量数据用 PMTiles，地形用 raster-dem，计算放在 Web Worker 里。纯静态站点，只部署在 GitHub Pages，不需要 API Key，不使用第三方底图。
+Vite + React + TypeScript + MapLibre GL JS 6.x。矢量数据用 PMTiles，地形用 raster-dem，计算放在 Web Worker 里。纯静态站点，**仅个人本地使用**（`npm run local`），不再部署到 GitHub Pages。
 
 ### 干净检出后先构建数据
 
-干净检出（`git clone` 或 `git clean -xfd`）后必须先构建数据，再跑检查：
+干净检出（`git clone` 或 `git clean -xfd`）后，使用 **`npm run local`** 一键完成：
 
 ```bash
 npm ci
-npm run data:fetch && npm run data:build
-npm run check
+npm run local
 ```
 
-- 原因：`npm run check` 含 `data:validate`，其门禁（引文原文、纪元包、底图图层）读取
-  `data-raw/` 下载的原始数据与 `public/data/`、`data-build/` 的构建产物；两者都在
-  `.gitignore` 中、从不入库。
-- `data:fetch` 需要联网；`data:build` 需要 `bash scripts/setup-tools.sh` 安装的
-  固定版本 tippecanoe / pmtiles。
+`npm run local` 会在 `BUILD_KIND=release` 下依次执行：
+
+1. `data:fetch` — 下载原始数据
+2. `data:build` — 构建数据产物
+3. `data:validate` — 运行所有发布门禁
+4. `build` — 发布构建（无 noindex/横幅）
+5. `vite preview --port 4173 --strictPort` — 本地预览
+
+- 所有发布门禁（引文原文、纪元包、底图图层等）**完全保留**，不放宽。
+- 仅需首次运行时联网下载工具与数据；之后缓存复用。
+- 如需单独跑检查：`npm run check`（含 `data:validate`）。
 
 ## 许可
 
@@ -52,5 +57,5 @@ npm run check
   - `econ-nc`：CC BY-NC-SA 4.0
   - 各包只在浏览器中叠加显示，不合并成同一数据文件；能否合并的矩阵见 [DATA §1.2](docs/DATA.md#12-许可兼容矩阵与-odbl-决定d62026-10-22)。
   - 地形：© Mapterhorn · Copernicus GLO-30 © DLR/Airbus，EU & ESA
-- CHGIS V6 等受 EULA 约束的数据不会公开再分发，只在构建期内部用于校验。
-- 历史边界、县界和古河道大多是推定、算法生成或示意，不代表精确界线。现代国界按中国标准地图画法绘制（含南海诸岛附图、台湾省、钓鱼岛、藏南、阿克赛钦）。本站未送审、无审图号，部署在境外 GitHub Pages（见 DESIGN §17）。
+- 本仓库**仅供个人本地使用、不分发**（ADR 0006）。CHGIS / 谭图等来源可按需用于个人本地构建与几何；不公开再分发。
+- 历史边界、县界和古河道大多是推定、算法生成或示意，不代表精确界线。现代国界按中国标准地图画法绘制（含南海诸岛附图、台湾省、钓鱼岛、藏南、阿克赛钦）。本站未送审、无审图号，**仅个人本地运行**（见 DESIGN §17）。
