@@ -614,3 +614,13 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 更新（2026-10-24，BM-3 关闭）：dash10 已按标准地图对照签核（见 BM-3）。在 m1-bm3-dash10 分支实测 `npm run local`：fetch → release data:build → release data:validate（basemap、territory 均 0 error）→ vite build → `vite preview` 在 4173 端口起服务，全链路通过；疆域门禁此前已由疆域轨解除。
 - 现状：许可拒收已按 ADR 0006 移除；`npm run local` 命令与精简 CI 已落地。在 BM-3 签核与疆域骨架合入前，可用 `BUILD_KIND=preview` 的 `data:build` + `npm run build` + `vite preview` 做本地预览。
 - 建议：BM-3 / 疆域轨关闭后，再确认 `npm run local` 端到端绿灯。
+
+### BM-3a 关闭：第 1–9 段断续线改按标准地图读数（2026-10-24）
+
+- 关闭：`data-src/basemap/dash9.geojson` 写入 9 段 2 点 LineString（`dash:1`…`dash:9`，`method: 'hand-drawn'`、`reviewed: true`、`confidence: medium`），读自 GS(2023)2767号 南海诸岛附图（1:1480 万），GS(2020)4628号 南海诸岛附图（1:2200 万）交叉核对：两图端点相差 1.5–6.3 km，投影离散 ≤ 13.7 km，不确定度约 ±15 km。配准用附图海岸线 + 6 个官方坐标点（北礁、东岛、浪花礁、中建岛、黄岩岛、西礁），控制点残差 ≤ 4.7 km、留一 ≤ 5.4 km。依据、残差与复现脚本见 `docs/review/basemap.md` §bm3a。构建不再读取 NE 断续线（NE 文件仍照常下载）。
+- 门禁（未放松，新增）：`dash9.geojson` 结构/范围/`reviewed: true` 时须有 `tracedFrom` 与存在的 `review` 文件；有未签核段时 release 构建与校验失败、preview 警告；`dash` 图层第 1–9 段几何须与文件逐字一致、`source: 'dash9'`，出现 `dash:ne-*` 或 `source: 'naturalearth'` 即报错；sidecar 增加 `dash9: { method, reviewed }`。
+- 待 lead 决定：
+  1. 段长：附图上各段地面长度约 80 km，主图（1:740 万）上第 1、2、10 段约 118 km，NE 约 122–132 km。本次照附图原样取 80 km，第 10 段仍为主图读数（118 km），同一幅网页地图上段长不一。可选：保持；或以附图中点为准按主图段长对称加长。
+  2. 第 1、2 段：主图读数（[121.966, 21.770] → [121.275, 20.926]；[119.949, 18.950] → [119.464, 17.975]）与附图读数中点相差约 39 km、8.5 km。本次取附图读数，使九段出自同一配准框架并有两图互核；若取主图（比例尺大一倍），只改 `dash9.geojson` 两段坐标即可。
+  3. 精度上限：附图比例尺小（1:1480 万），南沙以南只有西礁一个官方控制点，第 8、9 段为外推（投影离散约 13 km）。要再提高，需要南海诸岛在大比例尺上完整成图的标准地图（如竖版《中国地图》或《南海诸岛》专题图，bzdt 可下载）；box 网络无法访问 bzdt（2026-10-24 实测超时），本次未取得。
+- 未改：上文 BM-3a 条目原文保留；dash 图层样式的数据集归属（`dash-line` 仍列 `naturalearth`）未改，待定是否改为只列标准地图读数。

@@ -16,6 +16,7 @@ import {
   FUJIAN_XZQH_NOTE,
   FUJIAN_MINOR_ISLAND_ANCHORS,
   type BasemapLayer,
+  type Dash9Feature,
   type IslandEntry,
 } from '../../scripts/lib/basemap';
 import {
@@ -227,22 +228,36 @@ function landFeatures(): Feature[] {
   return [main, ...islandPatches];
 }
 
-function dashFeatures(): Feature[] {
-  const ne = Array.from({ length: 9 }, (_, index) =>
-    lineFeature(
-      {
-        id: `dash:ne-${index + 1}`,
-        seq: index + 1,
-        source: 'naturalearth',
-        method: 'naturalearth',
-        reviewed: null,
+function dash9Fixture(): Dash9Feature[] {
+  return Array.from({ length: 9 }, (_, index) => {
+    const seq = index + 1;
+    return {
+      type: 'Feature',
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [110 + index, 8],
+          [111 + index, 9],
+        ],
       },
-      [
-        [110 + index * 2, 8],
-        [111 + index * 2, 9],
-      ],
-    ),
-  );
+      properties: {
+        id: `dash:${seq}` as Dash9Feature['properties']['id'],
+        seq,
+        method: 'hand-drawn',
+        reviewed: true,
+        tracedFrom: 'fixture traced source',
+        review: 'docs/review/basemap.md',
+      },
+    };
+  });
+}
+
+function dashFeatures(): Feature[] {
+  const nine = dash9Fixture().map((feature) => ({
+    type: 'Feature' as const,
+    properties: { ...feature.properties, source: 'dash9' },
+    geometry: feature.geometry,
+  }));
   const tenth: Feature = {
     type: 'Feature',
     geometry: null,
@@ -254,7 +269,7 @@ function dashFeatures(): Feature[] {
       reviewed: false,
     },
   };
-  return [...ne, tenth];
+  return [...nine, tenth];
 }
 
 function islandsFixture(): IslandEntry[] {
@@ -521,6 +536,7 @@ function sidecarFixture(): Record<string, unknown> {
     adm2Variant: 'full',
     adm2VariantReason: '测试用理由',
     layers: [...BASEMAP_LAYERS],
+    dash9: { method: 'hand-drawn', reviewed: true },
     dash10: { method: 'hand-drawn', reviewed: false },
     validity: {
       method:
@@ -617,6 +633,7 @@ function makeValidInput(): BasemapInput {
     sidecar: sidecarFixture(),
     islands: islandsFixture(),
     baselines: baselinesFixture(),
+    dash9: dash9Fixture(),
     dash10: {
       type: 'Feature',
       geometry: null,
@@ -902,21 +919,63 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m1 rejects an NE dash segment without method naturalearth', () => {
-    expectMutationError('method 须为 naturalearth', (input) => {
+  it('@m1 rejects a dash9 segment without method hand-drawn', () => {
+    expectMutationError('method 须为 hand-drawn', (input) => {
       const feature = input.layers.dash.features.find(
-        (candidate) => candidate.properties?.id === 'dash:ne-1',
+        (candidate) => candidate.properties?.id === 'dash:1',
       );
       delete (feature!.properties as { method?: unknown }).method;
     });
   });
 
-  it('@m1 rejects an NE dash segment with a reviewed flag', () => {
-    expectMutationError('reviewed 须为 null', (input) => {
+  it('@m1 rejects a dash9 segment whose reviewed differs from input.dash9', () => {
+    expectMutationError('须与 input.dash9 第 1 段一致', (input) => {
       const feature = input.layers.dash.features.find(
-        (candidate) => candidate.properties?.id === 'dash:ne-1',
+        (candidate) => candidate.properties?.id === 'dash:1',
       );
       (feature!.properties as { reviewed?: unknown }).reviewed = false;
+    });
+  });
+
+  it('@m1 rejects a dash9 segment whose geometry differs from input.dash9', () => {
+    expectMutationError('geometry 须与 input.dash9 第 1 段一致', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:1',
+      );
+      (feature!.geometry as LineString).coordinates[0] = [110.5, 8.5];
+    });
+  });
+
+  it('@m1 rejects a dash element with source naturalearth', () => {
+    expectMutationError('不得包含 Natural Earth 断续线', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:1',
+      );
+      (feature!.properties as { source?: unknown }).source = 'naturalearth';
+    });
+  });
+
+  it('@m1 rejects a dash element with a dash:ne- id', () => {
+    expectMutationError('dash:ne-', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:3',
+      );
+      (feature!.properties as { id?: unknown }).id = 'dash:ne-3';
+    });
+  });
+
+  it('@m1 rejects a missing sidecar dash9', () => {
+    expectMutationError('sidecar dash9', (input) => {
+      delete (input.sidecar as Record<string, unknown>).dash9;
+    });
+  });
+
+  it('@m1 rejects a sidecar dash9 whose reviewed differs from input.dash9', () => {
+    expectMutationError('sidecar dash9', (input) => {
+      (input.sidecar as { dash9: { method: string; reviewed: boolean } }).dash9 = {
+        method: 'hand-drawn',
+        reviewed: false,
+      };
     });
   });
 

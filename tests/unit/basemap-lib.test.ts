@@ -6,14 +6,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadBaselines, type BaselineGroup, type BaselinesFile } from '../../scripts/lib/baselines';
 import {
   assertDash10Releasable,
+  assertDash9Releasable,
   buildKindFromEnv,
   DASH10_FILE,
+  DASH9_FILE,
   dash10Gate,
+  dash9Gate,
   ISLANDS_FILE,
   islandRing,
   loadDash10,
+  loadDash9,
   loadIslands,
   type Dash10Feature,
+  type Dash9Feature,
   type IslandEntry,
 } from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
@@ -36,6 +41,72 @@ function writeDash10(root: string, data: unknown): void {
   const file = join(root, DASH10_FILE);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(data), 'utf8');
+}
+
+function writeDash9(root: string, data: unknown): void {
+  const file = join(root, DASH9_FILE);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(data), 'utf8');
+}
+
+function writeReviewFile(root: string): void {
+  const file = join(root, 'docs', 'review', 'basemap.md');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, '# fixture review\n', 'utf8');
+}
+
+function dash9Fixture(reviewed = true): {
+  type: 'FeatureCollection';
+  features: {
+    type: 'Feature';
+    geometry: { type: 'LineString'; coordinates: number[][] };
+    properties: Record<string, unknown>;
+  }[];
+} {
+  return {
+    type: 'FeatureCollection',
+    features: Array.from({ length: 9 }, (_, index) => {
+      const seq = index + 1;
+      return {
+        type: 'Feature',
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [110 + index, 8],
+            [111 + index, 9],
+          ],
+        },
+        properties: {
+          id: `dash:${seq}`,
+          seq,
+          method: 'hand-drawn',
+          reviewed,
+          ...(reviewed
+            ? { tracedFrom: 'fixture traced source', review: 'docs/review/basemap.md' }
+            : {}),
+        },
+      };
+    }),
+  };
+}
+
+function dash9Feature(seq: number, reviewed: boolean): Dash9Feature {
+  return {
+    type: 'Feature',
+    geometry: {
+      type: 'LineString',
+      coordinates: [
+        [110 + seq, 8],
+        [111 + seq, 9],
+      ],
+    },
+    properties: {
+      id: `dash:${seq}` as Dash9Feature['properties']['id'],
+      seq,
+      method: 'hand-drawn',
+      reviewed,
+    },
+  };
 }
 
 function polygonEntry(): Record<string, unknown> {
@@ -586,6 +657,136 @@ describe('basemap lib', () => {
       ],
     });
     expect(dash10.properties.reviewed).toBe(true);
+  });
+
+  it('@m1 loadDash9 accepts the real repo file with nine reviewed segments', () => {
+    const dash9 = loadDash9(ROOT_DIR);
+
+    expect(dash9).toHaveLength(9);
+    expect(dash9.map((feature) => feature.properties.seq)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(dash9.map((feature) => feature.properties.id)).toEqual([
+      'dash:1',
+      'dash:2',
+      'dash:3',
+      'dash:4',
+      'dash:5',
+      'dash:6',
+      'dash:7',
+      'dash:8',
+      'dash:9',
+    ]);
+    expect(dash9.every((feature) => feature.properties.reviewed)).toBe(true);
+  });
+
+  it('@m1 loadDash9 rejects a FeatureCollection without exactly 9 features', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features.pop();
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/必须恰好包含 9 个 Feature/);
+  });
+
+  it('@m1 loadDash9 rejects a duplicate seq', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[1].properties.seq = 1;
+    data.features[1].properties.id = 'dash:1';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/seq 重复：1/);
+  });
+
+  it('@m1 loadDash9 rejects an id that does not match seq', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[2].properties.id = 'dash:4';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.id 必须为 dash:3/);
+  });
+
+  it('@m1 loadDash9 rejects a wrong method', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].properties.method = 'naturalearth';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/properties\.method 必须为 hand-drawn/);
+  });
+
+  it('@m1 loadDash9 rejects coordinates outside DASH9_BOUNDS', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(false);
+    data.features[0].geometry.coordinates[0] = [130, 8];
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/geometry 坐标须为 DASH9_BOUNDS 内/);
+  });
+
+  it('@m1 loadDash9 rejects reviewed=true without tracedFrom', () => {
+    const root = makeRoot();
+    writeReviewFile(root);
+    const data = dash9Fixture(true);
+    delete data.features[0].properties.tracedFrom;
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/tracedFrom/);
+  });
+
+  it('@m1 loadDash9 rejects a review pointing at a missing file', () => {
+    const root = makeRoot();
+    const data = dash9Fixture(true);
+    data.features[0].properties.review = 'docs/review/missing.md';
+    writeDash9(root, data);
+
+    expect(() => loadDash9(root)).toThrow(/review 指向的文件不存在：docs\/review\/missing\.md/);
+  });
+
+  it('@m1 dash9Gate returns null when every segment is reviewed', () => {
+    const dash9 = Array.from({ length: 9 }, (_, index) => dash9Feature(index + 1, true));
+
+    expect(dash9Gate(dash9, 'release')).toBeNull();
+    expect(dash9Gate(dash9, 'preview')).toBeNull();
+    expect(dash9Gate(dash9, 'dev')).toBeNull();
+  });
+
+  it('@m1 dash9Gate names unreviewed seqs and follows buildKind', () => {
+    const dash9 = Array.from({ length: 9 }, (_, index) =>
+      dash9Feature(index + 1, index + 1 !== 2 && index + 1 !== 9),
+    );
+
+    const release = dash9Gate(dash9, 'release');
+    expect(release?.level).toBe('error');
+    expect(release?.message).toContain('第 2、9 段');
+    expect(release?.message).toContain('DATA §1.3');
+
+    const preview = dash9Gate(dash9, 'preview');
+    expect(preview?.level).toBe('warn');
+    expect(preview?.message).toContain('第 2、9 段');
+    expect(preview?.message).toContain('preview 构建仅警告');
+
+    expect(dash9Gate(dash9, 'dev')).toBeNull();
+  });
+
+  it('@m1 assertDash9Releasable throws on release and warns on preview', () => {
+    const dash9 = [
+      dash9Feature(1, false),
+      ...[2, 3, 4, 5, 6, 7, 8, 9].map((seq) => dash9Feature(seq, true)),
+    ];
+    expect(() => assertDash9Releasable(dash9, 'release')).toThrow(
+      /dash9\.reviewed=false：release 构建失败/,
+    );
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(() => assertDash9Releasable(dash9, 'preview')).not.toThrow();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('dash9.reviewed=false：preview 构建仅警告'),
+      );
+    } finally {
+      warn.mockRestore();
+    }
+    expect(() => assertDash9Releasable(dash9, 'dev')).not.toThrow();
   });
 
   it('@m1 assertDash10Releasable throws for an unreviewed release build', () => {

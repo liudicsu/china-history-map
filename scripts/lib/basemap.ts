@@ -31,6 +31,15 @@ export type BasemapLayer = (typeof BASEMAP_LAYERS)[number];
 /** Committed island definition file, relative to ROOT_DIR. */
 export const ISLANDS_FILE = join('data-src', 'basemap', 'islands.yaml');
 
+/** Committed first-to-ninth dash-line file, relative to ROOT_DIR. */
+export const DASH9_FILE = join('data-src', 'basemap', 'dash9.geojson');
+
+/**
+ * Sanity box for the first nine dash-lines（南海）. It only rejects gross
+ * misplacements, not a precision claim.
+ */
+export const DASH9_BOUNDS = { minLon: 105.0, maxLon: 123.0, minLat: 2.0, maxLat: 23.0 };
+
 /** Committed tenth dash-line file, relative to ROOT_DIR. */
 export const DASH10_FILE = join('data-src', 'basemap', 'dash10.geojson');
 
@@ -322,6 +331,22 @@ export interface IslandEntry {
   pointKind?: IslandPointKind;
 }
 
+/** One hand-drawn dash-line feature (segments 1–9). */
+export interface Dash9Feature {
+  type: 'Feature';
+  geometry: LineString;
+  properties: {
+    id: `dash:${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
+    seq: number;
+    method: 'hand-drawn';
+    reviewed: boolean;
+    tracedFrom?: string;
+    review?: string;
+    confidence?: string;
+    note?: string;
+  };
+}
+
 /** One dash-line feature; the tenth segment is hand-drawn and may be unreviewed. */
 export interface Dash10Feature {
   type: 'Feature';
@@ -512,6 +537,109 @@ export function islandRing(entry: IslandEntry, baselines: BaselinesFile): [numbe
   return [...points, points[0]];
 }
 
+/** Parse dash9.geojson and require the nine hand-drawn, seq-numbered features. */
+export function loadDash9(root: string = ROOT_DIR): Dash9Feature[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(readFileSync(join(root, DASH9_FILE), 'utf8')) as unknown;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`${DASH9_FILE}: 无法读取或解析：${message}`, { cause: error });
+  }
+
+  if (!isRecord(data) || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+    throw new Error(`${DASH9_FILE}: 必须是 FeatureCollection`);
+  }
+  if (data.features.length !== 9) {
+    throw new Error(`${DASH9_FILE}: 必须恰好包含 9 个 Feature，实际 ${data.features.length} 个`);
+  }
+
+  const features = data.features.map((feature, index) => {
+    const at = `${DASH9_FILE}: features[${index}]`;
+    if (!isRecord(feature) || !isRecord(feature.properties)) {
+      throw new Error(`${at}: Feature 缺少 properties`);
+    }
+    const properties = feature.properties;
+    const seq = properties.seq;
+    if (typeof seq !== 'number' || !Number.isInteger(seq) || seq < 1 || seq > 9) {
+      throw new Error(`${at}: properties.seq 必须为 1..9 的整数`);
+    }
+    if (properties.id !== `dash:${seq}`) {
+      throw new Error(`${at}: properties.id 必须为 dash:${seq}`);
+    }
+    if (properties.method !== 'hand-drawn') {
+      throw new Error(`${at}: properties.method 必须为 hand-drawn`);
+    }
+    if (typeof properties.reviewed !== 'boolean') {
+      throw new Error(`${at}: properties.reviewed 必须为布尔值`);
+    }
+
+    const geometry = feature.geometry;
+    if (
+      !isRecord(geometry) ||
+      geometry.type !== 'LineString' ||
+      !Array.isArray(geometry.coordinates) ||
+      geometry.coordinates.length < 2
+    ) {
+      throw new Error(`${at}: geometry 须为至少含 2 个坐标的 LineString`);
+    }
+    for (const coordinate of geometry.coordinates) {
+      if (
+        !Array.isArray(coordinate) ||
+        coordinate.length !== 2 ||
+        !coordinate.every((value) => typeof value === 'number' && Number.isFinite(value)) ||
+        coordinate[0] < DASH9_BOUNDS.minLon ||
+        coordinate[0] > DASH9_BOUNDS.maxLon ||
+        coordinate[1] < DASH9_BOUNDS.minLat ||
+        coordinate[1] > DASH9_BOUNDS.maxLat
+      ) {
+        throw new Error(`${at}: geometry 坐标须为 DASH9_BOUNDS 内的 [lon, lat] 数对`);
+      }
+    }
+
+    if (properties.reviewed === true) {
+      if (!nonEmptyString(properties.tracedFrom)) {
+        throw new Error(`${at}: reviewed=true 时 properties.tracedFrom 须为非空字符串`);
+      }
+      if (!nonEmptyString(properties.review)) {
+        throw new Error(`${at}: reviewed=true 时 properties.review 须为非空文件路径`);
+      }
+      const reviewFile = properties.review.split('#')[0];
+      if (reviewFile.length === 0 || !existsSync(join(root, reviewFile))) {
+        throw new Error(`${at}: review 指向的文件不存在：${reviewFile}`);
+      }
+    }
+
+    return feature as unknown as Dash9Feature;
+  });
+
+  const seenSeq = new Set<number>();
+  for (const feature of features) {
+    const seq = feature.properties.seq;
+    if (seenSeq.has(seq)) {
+      throw new Error(`${DASH9_FILE}: seq 重复：${seq}`);
+    }
+    seenSeq.add(seq);
+  }
+
+  const sorted = [...features].sort((a, b) => a.properties.seq - b.properties.seq);
+  sorted.forEach((feature, index) => {
+    const expected = index + 1;
+    if (feature.properties.seq !== expected) {
+      throw new Error(
+        `${DASH9_FILE}: 第 ${expected} 个（按 seq 排序后）seq 必须为 ${expected}，实际 ${feature.properties.seq}`,
+      );
+    }
+    if (feature.properties.id !== `dash:${expected}`) {
+      throw new Error(
+        `${DASH9_FILE}: 第 ${expected} 个（按 seq 排序后）id 必须为 dash:${expected}，实际 ${JSON.stringify(feature.properties.id)}`,
+      );
+    }
+  });
+
+  return sorted;
+}
+
 /** Parse dash10.geojson and require the single hand-drawn feature. */
 export function loadDash10(root: string = ROOT_DIR): Dash10Feature {
   let data: unknown;
@@ -629,6 +757,41 @@ export function dash10Gate(
 /** Fail release builds and warn on preview builds when dash10 is unreviewed. */
 export function assertDash10Releasable(dash10: Dash10Feature, buildKind: BuildKind): void {
   const gate = dash10Gate(dash10, buildKind);
+  if (!gate) return;
+  if (gate.level === 'error') throw new Error(gate.message);
+  console.warn(`WARN ${gate.message}`);
+}
+
+/**
+ * dash9 (DATA §1.3) gate for each build kind: null when every segment is
+ * reviewed, otherwise how loud to be about the unreviewed seq numbers.
+ */
+export function dash9Gate(
+  dash9: readonly Dash9Feature[],
+  buildKind: BuildKind,
+): { level: 'error' | 'warn'; message: string } | null {
+  const unreviewed = dash9
+    .filter((feature) => feature.properties.reviewed !== true)
+    .map((feature) => feature.properties.seq)
+    .sort((a, b) => a - b);
+  if (unreviewed.length === 0) return null;
+  if (buildKind === 'dev') return null;
+  const seqs = unreviewed.join('、');
+  if (buildKind === 'release') {
+    return {
+      level: 'error',
+      message: `dash9.reviewed=false：release 构建失败（第 ${seqs} 段断续线未签核，DATA §1.3）`,
+    };
+  }
+  return {
+    level: 'warn',
+    message: `dash9.reviewed=false：preview 构建仅警告（第 ${seqs} 段断续线未签核，v* release 构建会失败，DATA §1.3）`,
+  };
+}
+
+/** Fail release builds and warn on preview builds when any dash9 segment is unreviewed. */
+export function assertDash9Releasable(dash9: readonly Dash9Feature[], buildKind: BuildKind): void {
+  const gate = dash9Gate(dash9, buildKind);
   if (!gate) return;
   if (gate.level === 'error') throw new Error(gate.message);
   console.warn(`WARN ${gate.message}`);
