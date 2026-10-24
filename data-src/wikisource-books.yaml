@@ -295,6 +295,10 @@
 - title: 新五代史
   wikisourceTitle: 新五代史
   pages:
+    - name: 卷60
+      wikisourceTitle: 新五代史/卷60
+      revid: 8730516
+      sha256: 173245896ca9ec3122657a8615e2941e5e95c10afa6f4e30c051c5a38ccd9892
     - name: 卷01
       wikisourceTitle: 新五代史/卷01
       revid: 1744233

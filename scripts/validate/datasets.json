@@ -15,6 +15,15 @@
     "license": "CC-BY-SA-3.0",
     "url": "https://github.com/DILA-edu/Authority-Databases"
   },
+  "chgis-v6": {
+    "license": "LicenseRef-CHGIS-EULA",
+    "url": "https://dataverse.harvard.edu/api/access/datafile/2966510",
+    "version": "6",
+    "doi": "10.7910/DVN/I0Q7SM",
+    "archive": "data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json",
+    "fetch": "scripts/fetch/chgis-v6.ts",
+    "note": "CHGIS V6 府州级时序面；仅个人本地使用，原始层不得再分发；sha256/bytes 由 data:pin-sha 按字节计算"
+  },
   "osm": {
     "license": "ODbL-1.0",
     "url": "https://www.openstreetmap.org/copyright"
