@@ -253,8 +253,8 @@ describe('@m1 subYearBadges', () => {
       ],
     };
     expect(subYearBadges(index, 907)).toEqual([
-      { regimeId: 'regime:later-liang', label: '后梁 · 四月起' },
       { regimeId: 'regime:tang', label: '唐 · 至四月' },
+      { regimeId: 'regime:later-liang', label: '后梁 · 四月起' },
     ]);
   });
 
