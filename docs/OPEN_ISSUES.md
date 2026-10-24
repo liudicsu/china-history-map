@@ -452,6 +452,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 决议：显示区间改为闭区间 `[start, end]`（半开实现 `[start, end+1)`），即政权/疆域在存续的任一天所在年份都会显示。旧规则「end 年不显示」作废。
 - 落地：唐在 907 年显示，`missing.yaml` 已登记唐 907 缺数据，`capitals.yaml` 已补唐长安/洛阳都城；后周在 960 年显示，因此旧测试「t=960 无后周」过时，应改为「有后周」。
 - 影响：T2/T4 与 build 的 y1 统一按闭区间生成；docs/DATA.md §4 已同步。
+
 ### RG-21 关闭：新增 LicenseRef-citation-only 许可类
 
 - 阻塞：无。

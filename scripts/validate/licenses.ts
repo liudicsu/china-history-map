@@ -541,8 +541,6 @@ export function checkChgisEvidence(pkg: PackageId, json: unknown, file = ''): Is
   return [];
 }
 
-
-
 function firstCoordinatePair(value: unknown): [number, number] | null {
   if (Array.isArray(value)) {
     if (
