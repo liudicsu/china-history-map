@@ -36,9 +36,8 @@ describe('@m1 territory acceptance', () => {
     ).toEqual([]);
   });
 
-  it('@m1 920 年成德、义武有疆域 piece 或 missing 占位（PR12 依赖）', () => {
+  it('@m1 920 年成德、义武必须有疆域 piece（CHGIS dissolve，不能只靠 missing）', () => {
     const pieces = loadTerritoryPieces(ROOT_DIR).items;
-    const marks = loadMissingMarks(ROOT_DIR).items;
     for (const regimeId of ['regime:chengde', 'regime:yiwu']) {
       const pieceAlive = pieces.some(({ value }) => {
         const { regimeId: id, vf, vt } = value.props;
@@ -49,11 +48,41 @@ describe('@m1 territory acceptance', () => {
           aliveIn(vf, vt, 920)
         );
       });
-      const markAlive = marks.some(
-        ({ value }) => value.regimeId === regimeId && aliveIn(value.from, value.to, 920),
-      );
-      expect(pieceAlive || markAlive).toBe(true);
+      expect(pieceAlive).toBe(true);
     }
+  });
+
+  it('@m1 关键年 907/955/960 及 978（979 代理）有可 dissolve 的十国/北汉 piece', () => {
+    const pieces = loadTerritoryPieces(ROOT_DIR).items;
+    const expectAlive = (year: number, regimeIds: string[]) => {
+      for (const regimeId of regimeIds) {
+        const ok = pieces.some(({ value }) => {
+          const { regimeId: id, vf, vt } = value.props;
+          return (
+            id === regimeId &&
+            typeof vf === 'number' &&
+            typeof vt === 'number' &&
+            aliveIn(vf, vt, year)
+          );
+        });
+        expect({ year, regimeId, ok }).toEqual({ year, regimeId, ok: true });
+      }
+    };
+    expectAlive(907, ['regime:wuyue', 'regime:wu-yang', 'regime:chu-ma']);
+    expectAlive(955, [
+      'regime:wuyue',
+      'regime:southern-han',
+      'regime:southern-tang',
+      'regime:northern-han',
+    ]);
+    expectAlive(960, [
+      'regime:wuyue',
+      'regime:southern-han',
+      'regime:southern-tang',
+      'regime:northern-han',
+    ]);
+    // 979 关键年：政权 end=979 半开不含 979；用 978 太原府 piece 作代理
+    expectAlive(978, ['regime:northern-han']);
   });
 
   it('@m1 都城点均有可核对出处且与 regime.capitals 一致', () => {

@@ -46,7 +46,8 @@ reports/*
 tools/*
 !tools/README.md
 
-# local agent scratch (never commit)
+# local agent working notes / scratch (never commit)
+.specs/
 .opencode*
 _preview_*
 data-cache
