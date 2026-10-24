@@ -266,10 +266,14 @@ export function buildTerritoryIndex(
   layers: TerritoryLayers,
   range: Range = MVP_RANGE,
 ): TerritoryIndex {
-  const pieces = selectedPieces(input, range).map((record, index) => ({
-    ...record.props,
-    fid: index + 1,
-  }));
+  const pieces = selectedPieces(input, range).map((record, index) => {
+    const fid = index + 1;
+    const props = { ...record.props };
+    // Index entries are TerritoryPiece: hand-drawn → core geomRef (ADR 0002).
+    // Do not leave a bare `fid` (additionalProperties: false).
+    props.geomRef = { pkg: 'core', fid };
+    return props;
+  });
 
   const { fidsByMark } = buildMissingLayer(input, range);
   const missing = sortedMarks(input).map((mark, index) => {

@@ -332,7 +332,11 @@ describe('@m1 regimes build layers', () => {
     });
     expect('subYear' in index.regimes[0]).toBe(false);
 
-    expect(index.pieces.map((record) => record.fid)).toEqual([1, 2, 3]);
+    expect(index.pieces.map((record) => record.geomRef)).toEqual([
+      { pkg: 'core', fid: 1 },
+      { pkg: 'core', fid: 2 },
+      { pkg: 'core', fid: 3 },
+    ]);
     expect(index.capitals.map((record) => record.id)).toEqual(['capital:fx-a1', 'capital:fx-a2']);
     expect(index.capitals.map((record) => record.fid)).toEqual([1, 2]);
 

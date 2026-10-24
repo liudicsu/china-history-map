@@ -47,6 +47,7 @@ export async function readChgisPin(rootDir: string = ROOT_DIR): Promise<PinnedFi
   } catch (error) {
     throw new Error(
       `${CHGIS_ARCHIVE_DIR}/ARCHIVE.json 不是合法 JSON：${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
@@ -55,9 +56,7 @@ export async function readChgisPin(rootDir: string = ROOT_DIR): Promise<PinnedFi
   const archive = parsed as Record<string, unknown>;
 
   if (archive.dataset !== CHGIS_DATASET) {
-    throw new Error(
-      `ARCHIVE.json dataset 为 ${String(archive.dataset)}，期望 ${CHGIS_DATASET}`,
-    );
+    throw new Error(`ARCHIVE.json dataset 为 ${String(archive.dataset)}，期望 ${CHGIS_DATASET}`);
   }
   if (archive.file !== CHGIS_FILE) {
     throw new Error(`ARCHIVE.json file 为 ${String(archive.file)}，期望 ${CHGIS_FILE}`);
@@ -65,10 +64,7 @@ export async function readChgisPin(rootDir: string = ROOT_DIR): Promise<PinnedFi
   if (typeof archive.url !== 'string') {
     throw new Error('ARCHIVE.json 缺少 url 字符串');
   }
-  if (
-    typeof archive.sha256 !== 'string' ||
-    !/^[0-9a-f]{64}$/.test(archive.sha256)
-  ) {
+  if (typeof archive.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(archive.sha256)) {
     throw new Error('ARCHIVE.json 缺少合法的 sha256（64 位小写 hex）');
   }
   if (typeof archive.bytes !== 'number' || !Number.isInteger(archive.bytes) || archive.bytes <= 0) {

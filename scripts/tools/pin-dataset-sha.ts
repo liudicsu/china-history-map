@@ -93,7 +93,9 @@ export async function runChgisPin(rootDir: string = ROOT_DIR): Promise<ChgisArch
 
   let retrievedAt = new Date().toISOString();
   try {
-    const existing = JSON.parse(await readFile(chgisArchivePath(rootDir), 'utf8')) as ExistingArchive;
+    const existing = JSON.parse(
+      await readFile(chgisArchivePath(rootDir), 'utf8'),
+    ) as ExistingArchive;
     if (existing.sha256 === sha256 && typeof existing.retrievedAt === 'string') {
       retrievedAt = existing.retrievedAt;
     }

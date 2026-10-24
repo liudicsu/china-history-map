@@ -147,8 +147,16 @@
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
 - regimeId: regime:northern-song
   from: 960
-  to: 1127
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+  to: 1000
+  note: CHGIS 骨架仅有关键年 1000/1100/1126（半开显示下 1127 已出存续）；其余年仍缺面（开封/豫陕川等见 TR-5/TR-6）
+- regimeId: regime:northern-song
+  from: 1001
+  to: 1100
+  note: CHGIS 骨架仅有关键年 1000/1100/1126；其余年仍缺面（开封/豫陕川等见 TR-5/TR-6）
+- regimeId: regime:northern-song
+  from: 1101
+  to: 1126
+  note: CHGIS 骨架仅有关键年 1000/1100/1126；其余年仍缺面（开封/豫陕川等见 TR-5/TR-6）
 - regimeId: regime:southern-song
   from: 1127
   to: 1279
