@@ -1,0 +1,51 @@
+# 920 年河北有面州 → 政权隶属（CHGIS V6 府面 dissolve 输入）
+# 史源：新五代史·卷60 职方考（维基文库 pageid 100588，lastrevid 8730516，2026-10-24 核对）
+# 几何：CHGIS V6 Time Series Prefecture Polygons（doi:10.7910/DVN/I0Q7SM），NAME_CH/SYS_ID 与面层一致；磁=礠。
+# 半开显示年：piece vf/vt 覆盖抽样年；缺面州不编造，见 OPEN_ISSUES TR-W5-*。
+year: 920
+sourceNote: >-
+  职方考表：镇「有成德」、定「有义武」；冀深列于镇之后（唐成德故地四州：镇冀深赵，见成德沿革与唐方镇）。
+  邢洺磁「梁晋之争，或入于梁，或入于晋」——920 年归属未在本批用通鉴逐月钉死，不 dissolve。
+  沧「唐横海」——库内无横海军政权 id，不 dissolve。
+regimes:
+  - regimeId: regime:chengde
+    name: 成德
+    prefs:
+      - { nameCh: 镇州, sysId: 220214, role: seat }
+      - { nameCh: 赵州, sysId: 220203 }
+      - { nameCh: 深州, sysId: 220191 }
+      - { nameCh: 冀州, sysId: 220189 }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 有成德
+  - regimeId: regime:yiwu
+    name: 义武
+    prefs:
+      - { nameCh: 定州, sysId: 220081, role: seat }
+    confidence: medium
+    sources:
+      - id: xin-wudaishi-1974
+        kind: primary
+        license: PD
+        locator: 新五代史·卷60
+        textBasis: wikisource@8730516
+        pageVerified: false
+        quote: 有义武
+pendingFaces:
+  - { nameCh: 贝州, reason: CHGIS V6 府面 920 年无记录 }
+  - { nameCh: 博州, reason: CHGIS V6 府面 920 年无记录 }
+  - { nameCh: 相州, reason: CHGIS V6 府面 920 年无记录 }
+  - { nameCh: 保州, reason: CHGIS V6 府面 920 年无记录 }
+  - { nameCh: 雄州, reason: CHGIS V6 府面 920 年无记录 }
+  - { nameCh: 霸州, reason: CHGIS V6 府面 920 年无记录 }
+pendingAssignment:
+  - { nameCh: 邢州, sysId: 220170, note: 职方考言梁晋争夺保义/安国，920 未钉死政权 }
+  - { nameCh: 洺州, sysId: 220177, note: 同上 }
+  - { nameCh: 礠州, sysId: 220225, note: 职方考作磁；梁晋争夺；CHGIS 异体礠 }
+  - { nameCh: 沧州, sysId: 220137, note: 唐横海；无 regime 条目 }

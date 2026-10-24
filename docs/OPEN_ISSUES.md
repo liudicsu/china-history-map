@@ -439,6 +439,42 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 现状：任务写「唐 907 可为 missing + 都城」，但唐 end=907，按显示区间半开 [start, max(end, start+1)) 规则，907 年唐已不在世，validate/territory 的 R 规则也不允许给它加 907 年的标记。因此唐没有缺数据标记和都城点。
 - 建议：维持半开规则（与 eras、regimes 一致）；如果 lead 要 907 年显示唐，需要改 regime 的 end 或改显示规则，属于数据模型层面的决定。
 
+### TR-W5-1 五代十国：贝博相保雄霸等州 CHGIS V6 府面缺 920 年记录
+
+- 阻塞：无（不编造面）。
+- 现状：920 年河北 membership（`data-src/regimes/territory/membership/920-hebei.yaml`）成德（镇赵深冀）与义武（定）已 dissolve 为 `pieces-chgis-wudai.geojson`。贝、博、相、保、雄、霸在 CHGIS V6 府面 920 年无记录（`pendingFaces`）。
+- 建议：谭其骧《中国历史地图集》第五册配准后补描；在 piece `sources` 中 `tracedFrom: tan-atlas`，confidence ≤ C。
+
+### TR-W5-2 五代十国：邢洺礠沧 920 年政权归属未钉死
+
+- 阻塞：无。
+- 现状：职方考言邢洺磁「梁晋之争，或入于梁，或入于晋」；沧为唐横海故地，库内无横海军政权 id。membership `pendingAssignment` 列出 SYS_ID，本批不 dissolve。
+- 建议：通鉴/旧五代史逐月钉死后写入 membership 再 dissolve；横海若立政权需先补 regimes 表。
+
+### TR-W5-3 五代十国关键年 dissolve 覆盖面（907/955/960/979）
+
+- 阻塞：无。
+- 现状：已完成 907（吴越/吴/楚）、920（成德/义武）、955/960（吴越/南汉/南唐骨架/北汉）、978（北汉，979 代理）。后梁/后唐/后晋/后汉/后周开封核心与前蜀/荆南/南唐都城仍缺面，见 TR-W5-4。
+- 建议：按同一 membership→CHGIS 流程逐年补；不与宋线抢开封/豫陕川（谭图第六册）。
+
+### TR-W5-4 五代十国：成都/江陵/金陵等治所 CHGIS 无五代府面
+
+- 阻塞：无（不编造）。
+- 现状：907/955/960 dissolve 已覆盖吴越/吴/楚/南汉/南唐（江南有面骨架）/北汉（太原府）。前蜀成都、荆南江陵、南唐都城金陵（昇州/江宁）、后梁/后周开封在 CHGIS V6 府面无对应五代记录（开封府面最早约 1368）。
+- 建议：谭图第五册（十国/五代）与第六册（宋，开封归宋线）配准后 `tracedFrom: tan-atlas` 补描。
+
+### TR-W5-5 关键年 979：北汉半开止年与 CHGIS 并州改名错位
+
+- 阻塞：无。
+- 现状：`regime:northern-han` end=979，显示区间 [951, 979) 不含 979。CHGIS「太原府」SYS_ID 221423 止于 978，「并州」221451 起 979。本批以 **978** 太原府 dissolve 作为 979 灭亡关键年的有面代理（`978-northern-han.yaml`）。
+- 建议：若 lead 要 979 当年可见北汉，需改存续/subYear 模型或接受并州面挂 979 的特例；否则维持 978 代理。
+
+### TR-W5-6 潭州 955/960 政权归属未钉死
+
+- 阻塞：无。
+- 现状：楚亡于 951；职方考后栏与通鉴显示周/南唐争夺湘地。membership `pendingAssignment` 已列 SYS_ID，不 dissolve。
+- 建议：通鉴钉死后写入 membership。
+
 ### TR-5 开封府无 CHGIS V6 府面（北宋都城空白）
 
 - 阻塞：北宋核心年疆域完整度（骨架可看，都城一带空洞）；谭图描摹精度。
