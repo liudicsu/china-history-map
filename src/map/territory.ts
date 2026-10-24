@@ -228,27 +228,44 @@ export interface TerritoryIndex {
 }
 
 export function aliveInYear(start: number, end: number, t: number): boolean {
-  return t >= start && t < Math.max(end, start + 1);
+  return t >= start && t <= end;
 }
 
 export function subYearBadges(
   index: TerritoryIndex,
   t: number,
 ): { regimeId: string; label: string }[] {
-  const badges: { regimeId: string; label: string; startJdn: number }[] = [];
+  const badges: { regimeId: string; label: string; sortKey: number }[] = [];
   for (const regime of index.regimes) {
     if (regime.subYear !== true) continue;
-    if (typeof regime.startJdn !== 'number' || typeof regime.endJdn !== 'number') continue;
     if (!aliveInYear(regime.start, regime.end, t)) continue;
-    const months = subYearMonths(regime.startJdn, regime.endJdn);
-    badges.push({
-      regimeId: regime.id,
-      label: `${regime.name} · 本年内存续约 ${months} 个月`,
-      startJdn: regime.startJdn,
-    });
+
+    if (typeof regime.startJdn === 'number' && typeof regime.endJdn === 'number') {
+      const months = subYearMonths(regime.startJdn, regime.endJdn);
+      badges.push({
+        regimeId: regime.id,
+        label: `${regime.name} · 本年内存续约 ${months} 个月`,
+        sortKey: regime.startJdn,
+      });
+      continue;
+    }
+
+    if (regime.end === t) {
+      badges.push({
+        regimeId: regime.id,
+        label: `${regime.name} · 本年亡（月份未录）`,
+        sortKey: regime.start * 1000 + 1,
+      });
+    } else if (regime.start === t) {
+      badges.push({
+        regimeId: regime.id,
+        label: `${regime.name} · 本年立（月份未录）`,
+        sortKey: regime.start * 1000,
+      });
+    }
   }
   return badges
-    .sort((a, b) => a.startJdn - b.startJdn)
+    .sort((a, b) => a.sortKey - b.sortKey)
     .map(({ regimeId, label }) => ({
       regimeId,
       label,

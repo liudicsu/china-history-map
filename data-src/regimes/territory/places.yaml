@@ -1,0 +1,540 @@
+# 地点实体（PR10 follow-up / TR-3）：一地一 id，名称按时间分段，各段有出处。
+# capitals.yaml 的 settlementId 必须指向此处 id（或 aliases）。
+# 坐标 confidence 一律 low（今地/遗址坐标，非当时城址实测；M2 用 admin 治所点替换）。
+# 由执行代理按冻结原文 + Wikidata P625（锁 revision）录入，非模型生成。
+- id: settlement:balasagun
+  lng: 75.24842
+  lat: 42.74759
+  confidence: low
+  note: 由 capitals.yaml capital:western-liao-balasagun 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1764282#P625
+      version: revision 2558851341
+  names:
+    - name: 八剌沙衮
+      from: 1124
+      to: 1218
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q862304#P36
+          version: revision 2557991893
+- id: settlement:changan
+  lng: 108.9
+  lat: 34.266666666666666
+  confidence: low
+  note: 由 capitals.yaml capital:tang-changan 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q10923028#P625
+      version: revision 2553355247
+  names:
+    - name: 长安（唐京师）
+      from: 618
+      to: 904
+      sources:
+        - id: xin-tangshu
+          kind: primary
+          license: PD
+          locator: 新唐书·卷010
+          textBasis: wikisource@2017161
+          pageVerified: false
+          quote: 戊午，全忠遷唐都于洛陽。
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q9683#P36
+          version: revision 2535677269
+- id: settlement:changsha
+  lng: 112.97087
+  lat: 28.19874
+  confidence: low
+  note: 由 capitals.yaml capital:chu-ma-changsha 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q174091#P625
+      version: revision 2535689527
+  names:
+    - name: 长沙市
+      from: 907
+      to: 951
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q1192347#P36
+          version: revision 2515896624
+- id: settlement:chengdu
+  lng: 104.06333
+  lat: 30.66
+  confidence: low
+  note: 由 capitals.yaml capital:former-shu-chengdu 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q30002#P625
+      version: revision 2559906829
+  names:
+    - name: 成都市
+      from: 907
+      to: 925
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q571453#P36
+          version: revision 2515873441
+- id: settlement:dali
+  lng: 100.30028
+  lat: 25.68111
+  confidence: low
+  note: 由 capitals.yaml capital:dali-dali 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q855228#P625
+      version: revision 2526614980
+  names:
+    - name: 大理市
+      from: 937
+      to: 1094
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q26472#P36
+          version: revision 2537624704
+- id: settlement:dingzhou
+  lng: 114.98448
+  lat: 38.51577
+  confidence: low
+  note: 由 capitals.yaml capital:yiwu-dingzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - &a1
+      id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q645183#P625
+      version: revision 2526613175
+  names:
+    - name: 定州
+      from: 900
+      to: 929
+      sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷39
+          textBasis: wikisource@1721611
+          pageVerified: false
+          quote: 光化三年，梁兵攻定州
+        - *a1
+- id: settlement:ganghwa
+  lng: 126.44
+  lat: 37.71
+  confidence: low
+  note: 由 capitals.yaml capital:goryeo-ganghwa 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q494786#P625
+      version: revision 2515870336
+  names:
+    - name: 江華島
+      from: 1232
+      to: 1270
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q28208#P36
+          version: revision 2534260890
+- id: settlement:guangzhou
+  lng: 113.26
+  lat: 23.13
+  confidence: low
+  note: 由 capitals.yaml capital:southern-han-guangzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q16572#P625
+      version: revision 2541717043
+  names:
+    - name: 广州市
+      from: 917
+      to: 971
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q1198071#P36
+          version: revision 2515897495
+- id: settlement:hangzhou
+  lng: 120.1675
+  lat: 30.25
+  confidence: low
+  note: 合并原 settlement:hangzhou 与 settlement:linan。坐标取 Q4970（杭州市）P625。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q4970#P625
+      version: revision 2552031403
+  names:
+    - name: 杭州
+      from: 907
+      to: 1129
+      sources:
+        - id: songshi
+          kind: primary
+          license: PD
+          locator: 宋史·卷088
+          textBasis: wikisource@1873924
+          pageVerified: false
+          quote: 臨安府，大都督府，本杭州，餘杭郡。
+    - name: 临安府
+      from: 1129
+      to: 1279
+      sources:
+        - id: songshi
+          kind: primary
+          license: PD
+          locator: 宋史·卷088
+          textBasis: wikisource@1873924
+          pageVerified: false
+          quote: 臨安府，大都督府，本杭州，餘杭郡。淳化五年，改甯海軍節度。大觀元年，陞爲帥府。舊領兩浙西路兵馬鈐轄。建炎元年，帶本路安撫使，領杭、湖、嚴、秀四州。三年，陞爲府
+- id: settlement:huining
+  lng: 126.974
+  lat: 45.501
+  confidence: low
+  note: 由 capitals.yaml capital:jin-huining 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q877229#P625
+      version: revision 2516713952
+  names:
+    - name: 會寧府
+      from: 1115
+      to: 1153
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q5066#P36
+          version: revision 2549001005
+- id: settlement:jiangling
+  lng: 112.41094
+  lat: 30.03414
+  confidence: low
+  note: 由 capitals.yaml capital:jingnan-jiangling 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q1363632#P625
+      version: revision 2526582203
+  names:
+    - name: 江陵县
+      from: 924
+      to: 963
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q1325075#P36
+          version: revision 2515901492
+- id: settlement:kaifeng
+  lng: 114.345
+  lat: 34.795
+  confidence: low
+  note: 合并原 settlement:kaifeng / kaifeng-fu / bianliang（PR 未合并发布，不保留旧 id 别名）。坐标取 Wikidata Q208471（开封市）P625。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q208471#P625
+      version: revision 2559880703
+  names:
+    - name: 汴州
+      from: 780
+      to: 907
+      sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷02
+          textBasis: wikisource@2312021
+          pageVerified: false
+          quote: 升汴州為開封府，建為東都，以唐東都為西都。
+    - name: 开封府（东都）
+      from: 907
+      to: 923
+      sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷02
+          textBasis: wikisource@2312021
+          pageVerified: false
+          quote: 升汴州為開封府，建為東都，以唐東都為西都。
+        - id: jiu-wudaishi-1976
+          kind: primary
+          license: PD
+          locator: 旧五代史·卷3
+          textBasis: wikisource@617453
+          pageVerified: false
+          quote: 宜升汴州為開封府，建名東都。
+    - name: 汴州（宣武军）
+      from: 923
+      to: 938
+      sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷05
+          textBasis: wikisource@1744349
+          pageVerified: false
+          quote: 丙辰，復汴州為宣武軍。
+    - name: 东京（开封府）
+      from: 938
+      to: 1127
+      sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷08
+          textBasis: wikisource@1744641
+          pageVerified: false
+          quote: 庚辰，升汴州為東京，以洛陽為西京，雍州為晉昌軍。
+        - id: songshi
+          kind: primary
+          license: PD
+          locator: 宋史·卷085
+          textBasis: wikisource@2618630
+          pageVerified: false
+          quote: 東京，汴之開封也。
+    - name: 汴京
+      from: 1127
+      to: 1153
+      sources:
+        - id: jinshi-1975
+          kind: primary
+          license: PD
+          locator: 金史·卷25
+          textBasis: wikisource@2607110
+          pageVerified: false
+          quote: 南京路，國初曰汴京，貞元元年更號南京。
+    - name: 南京（开封府）
+      from: 1153
+      to: 1234
+      sources:
+        - id: jinshi-1975
+          kind: primary
+          license: PD
+          locator: 金史·卷25
+          textBasis: wikisource@2607110
+          pageVerified: false
+          quote: 南京路，國初曰汴京，貞元元年更號南京。
+- id: settlement:lindong
+  lng: 119.35664
+  lat: 43.95736
+  confidence: low
+  note: 由 capitals.yaml capital:khitan-liao-lindong 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q11105411#P625
+      version: revision 2523428849
+  names:
+    - name: 林东镇
+      from: 918
+      to: 938
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q4958#P36
+          version: revision 2515825490
+- id: settlement:luoyang
+  lng: 112.45409
+  lat: 34.68134
+  confidence: low
+  note: 由 capitals.yaml capital:tang-luoyang 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - &a2
+      id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q15931216#P625
+      version: revision 2515978713
+  names:
+    - name: 洛阳（唐东都）
+      from: 904
+      to: 907
+      sources:
+        - id: xin-tangshu
+          kind: primary
+          license: PD
+          locator: 新唐书·卷010
+          textBasis: wikisource@2017161
+          pageVerified: false
+          quote: 戊午，全忠遷唐都于洛陽。
+        - *a2
+- id: settlement:nanjing
+  lng: 118.77889
+  lat: 32.06083
+  confidence: low
+  note: 合并原 settlement:nanjing 与 settlement:jiankang（同城不同时期名称）。坐标取 Q16666（南京市）P625。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q16666#P625
+      version: revision 2554212987
+  names:
+    - name: 金陵府
+      from: 920
+      to: 937
+      sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷61
+          textBasis: wikisource@1674687
+          pageVerified: false
+          quote: 七月，改昇州大都督府為金陵府，拜徐溫金陵尹。
+    - name: 江宁府（建康）
+      from: 937
+      to: 1279
+      sources:
+        - id: songshi
+          kind: primary
+          license: PD
+          locator: 宋史·卷088
+          textBasis: wikisource@1873924
+          pageVerified: false
+          quote: 江寧府，上，開寶八年，平江南，復爲昇州節度。天禧二年，陞爲建康軍節度。舊領江南東路兵馬鈐轄。建炎元年，爲帥府。三年，復爲建康府
+- id: settlement:taiyuan
+  lng: 112.54245
+  lat: 37.87326
+  confidence: low
+  note: 由 capitals.yaml capital:northern-han-taiyuan 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q72778#P625
+      version: revision 2526614020
+  names:
+    - name: 太原市
+      from: 951
+      to: 979
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q1141471#P36
+          version: revision 2556379658
+- id: settlement:yangzhou
+  lng: 119.43625
+  lat: 32.39117
+  confidence: low
+  note: 由 capitals.yaml capital:wu-yang-yangzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q57906#P625
+      version: revision 2559903587
+  names:
+    - name: 扬州市
+      from: 902
+      to: 933
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q1323195#P36
+          version: revision 2558663415
+- id: settlement:yinchuan
+  lng: 106.225
+  lat: 38.485
+  confidence: low
+  note: 由 capitals.yaml capital:western-xia-yinchuan 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q211243#P625
+      version: revision 2536451355
+  names:
+    - name: 銀川市
+      from: 1038
+      to: 1227
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q7427#P36
+          version: revision 2515826683
+- id: settlement:zhending
+  lng: 114.56507
+  lat: 38.14602
+  confidence: low
+  note: 由 capitals.yaml capital:chengde-zhenzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - &a3
+      id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q197678#P625
+      version: revision 2526608496
+  names:
+    - name: 镇州（真定）
+      from: 883
+      to: 921
+      sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷39
+          textBasis: wikisource@1721611
+          pageVerified: false
+          quote: 自昇以上三世，常為鎮州騎將，自景崇以上四世五人，皆為成德軍節度使
+        - *a3
+- id: settlement:zhongdu
+  lng: 116.33333
+  lat: 39.86667
+  confidence: low
+  note: 由 capitals.yaml capital:jin-zhongdu 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  coordSources:
+    - id: wikidata
+      kind: dataset
+      license: CC0-1.0
+      locator: Q4515514#P625
+      version: revision 2516929857
+  names:
+    - name: 金中都
+      from: 1153
+      to: 1214
+      sources:
+        - id: wikidata
+          kind: dataset
+          license: CC0-1.0
+          locator: Q5066#P36
+          version: revision 2549001005

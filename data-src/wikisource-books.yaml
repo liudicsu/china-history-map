@@ -171,6 +171,14 @@
       wikisourceTitle: 宋史/卷365
       revid: 2016348
       sha256: 95fa66f129314e01f300072a46a467bfc0622a75518c5638080a343f0fda1744
+    - name: 卷085
+      wikisourceTitle: 宋史/卷085
+      revid: 2618630
+      sha256: 3192bc2e7eb6b7e92cf7132a81219bcf60fc53d7014682e382423ed67c351135
+    - name: 卷088
+      wikisourceTitle: 宋史/卷088
+      revid: 1873924
+      sha256: 939971ebcf164d34205a81f4ab71503f213b4056316bdae72b8b9ddc58126126
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -267,6 +275,10 @@
       wikisourceTitle: 金史/卷15
       revid: 2432740
       sha256: 0fab9dc92ba5da67b373a7f8918fff6ca053bf6c82286b838562ce3747b15e2d
+    - name: 卷25
+      wikisourceTitle: 金史/卷25
+      revid: 2607110
+      sha256: 78bfeaab93a2d30a401a06f58d6c39e32e0772d60505bc2bf492bfdad8a18190
 
 - title: 新五代史
   wikisourceTitle: 新五代史
@@ -909,6 +921,14 @@
       wikisourceTitle: 舊唐書/卷1
       revid: 2646080
       sha256: 837720fb74430e1b9460d26f61adf2944ceccf0f74cfc6e33eceef73e6b1f050
+    - name: 卷20上
+      wikisourceTitle: 舊唐書/卷20上
+      revid: 2646351
+      sha256: 44a0f620243111b3373bfabe5eb073350612dcb0c0d1631d5d382c6269cb7d2e
+    - name: 卷20下
+      wikisourceTitle: 舊唐書/卷20下
+      revid: 2607902
+      sha256: b319300ac8ab7e78d8ceb26ba69712b38f92ce56b0ae9e260fb8fffa801d08e4
 
 - title: 新唐书
   wikisourceTitle: 新唐書
@@ -921,6 +941,10 @@
       wikisourceTitle: 新唐書/卷220
       revid: 2638640
       sha256: 5801fb9490dcb32364696d31246bc0897f9f23b512a60330c4f3ab8aab20a0a8
+    - name: 卷010
+      wikisourceTitle: 新唐書/卷010
+      revid: 2017161
+      sha256: 592293482830fd125105a2dbf866419bba2e9bc01c6638ec58461edcdade160e
 
 - title: 元史
   wikisourceTitle: 元史

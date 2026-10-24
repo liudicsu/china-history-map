@@ -2,8 +2,8 @@
   regimeId: regime:fixture-alpha
   settlementId: settlement:fixture-capital
   name: 夹具都城
-  from: 960
-  to: 960
+  from: 961
+  to: 961
   lng: 100
   lat: 30
   confidence: low

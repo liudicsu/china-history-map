@@ -1,5 +1,5 @@
 # M1 MVP 政权表（DATA §4.1）。年份为历史纪年整数，按陈垣《二十史朔闰表》的年号—公元对照取年；
-# 显示区间 [start, max(end, start+1))。起止口径写在 beginEvent/endEvent，异说列 claims。
+# 显示区间 [start, end]（年内存续任一天即显示；实现为半开 [start, end+1)）。起止口径写在 beginEvent/endEvent，异说列 claims。
 # 引文均出自维基文库公版原典，textBasis 为冻结修订号；pageVerified: false 表示只核到卷次。
 # 本文件由 PR8（批次 1）录入；批次 2（北宋、南宋、金、西夏、西辽、蒙古/元 等）见 PR9。
 
@@ -11,9 +11,16 @@
   aiGenerated: true
   start: 618
   end: 907
+  subYear: true
   beginEvent: 武德元年五月甲子，李渊即皇帝位于太极殿，改隋义宁二年为唐武德元年
   endEvent: 天祐四年（907）四月，哀帝（昭宣帝）禅位于朱晃；甲子朱晃即皇帝位，戊辰改元开平、国号梁，封唐主为济阴王
-  capitals: []
+  capitals:
+    - settlementId: settlement:changan
+      from: 618
+      to: 904
+    - settlementId: settlement:luoyang
+      from: 904
+      to: 907
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
   legitimacyTags: [zhengtong-tongjian]
   colorKey: tang
@@ -49,6 +56,7 @@
   aiGenerated: true
   start: 907
   end: 923
+  subYear: true
   beginEvent: 开平元年（907）四月甲子，朱晃即皇帝位；戊辰改元，国号梁
   endEvent: 龙德三年（923）十月戊寅，末帝死，梁亡（唐兵入汴）
   capitals:
@@ -1825,7 +1833,7 @@
   beginEvent: '建隆元年（960）正月，赵匡胤受周禅即皇帝位，改元，定有天下之号曰宋'
   endEvent: '靖康二年（1127）四月庚申朔，金人以钦宗及皇后、皇太子北归（三月丁酉金立张邦昌）'
   capitals:
-    - settlementId: settlement:bianliang
+    - settlementId: settlement:kaifeng
       from: 960
       to: 1127
   labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
@@ -1860,10 +1868,10 @@
   beginEvent: '建炎元年（1127）五月庚寅朔，康王赵构即皇帝位于应天府，改元建炎'
   endEvent: '祥兴二年（1279）崖山之战，陆秀夫负帝昺投海，宋亡'
   capitals:
-    - settlementId: settlement:jiankang
+    - settlementId: settlement:nanjing
       from: 1129
       to: 1138
-    - settlementId: settlement:linan
+    - settlementId: settlement:hangzhou
       from: 1138
       to: 1276
   labels: { polity: dynasty, economy: agrarian, region: jiangnan }
@@ -1911,7 +1919,7 @@
     - settlementId: settlement:zhongdu
       from: 1153
       to: 1214
-    - settlementId: settlement:kaifeng-fu
+    - settlementId: settlement:kaifeng
       from: 1214
       to: 1232
   labels: { polity: dynasty, economy: agrarian, region: dongbei }

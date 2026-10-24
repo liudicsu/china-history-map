@@ -14,7 +14,7 @@
             "id": "fixture",
             "license": "CC0-1.0",
             "kind": "dataset",
-            "tracedFrom": "tan-atlas",
+            "tracedFrom": "not-a-basemap",
             "locator": "fixture#2"
           }
         ]

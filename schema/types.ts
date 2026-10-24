@@ -46,9 +46,10 @@ export type Year = number;
 /**
  * Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4.
  * `osm` is accepted on SourceRef so the licenses gate can reject it outside the
- * osm package; hand-drawn territory pieces only allow the four values below.
+ * osm package; hand-drawn territory pieces only allow the values below.
  */
-export type TracedFrom = 'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade';
+export type TracedFrom =
+  'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade' | 'tan-atlas' | 'chgis';
 
 /**
  * A bibliographic or dataset reference attached to an entity or claim.

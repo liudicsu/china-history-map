@@ -56,6 +56,8 @@ const HAND_DRAWN_TRACED_FROM = new Set([
   'hydrosheds',
   'pd-historic-map',
   'dem-hillshade',
+  'tan-atlas',
+  'chgis',
 ]);
 
 /**
@@ -100,7 +102,7 @@ function customSchemaIssues(entity: Record<string, unknown>, schemaName: string)
           level: 'error',
           file: '',
           path: '$.sources[0].tracedFrom',
-          message: `TerritoryPiece schema: tracedFrom '${tracedFrom}' 不在允许的四个底图之内`,
+          message: `TerritoryPiece schema: tracedFrom '${tracedFrom}' 不在允许的底图之内`,
         });
       }
     }
