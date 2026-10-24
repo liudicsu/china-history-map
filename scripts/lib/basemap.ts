@@ -43,6 +43,15 @@ export const DASH9_BOUNDS = { minLon: 105.0, maxLon: 123.0, minLat: 2.0, maxLat:
 /** Committed tenth dash-line file, relative to ROOT_DIR. */
 export const DASH10_FILE = join('data-src', 'basemap', 'dash10.geojson');
 
+/** Committed border line-type file (BM-4), relative to ROOT_DIR. */
+export const BORDER_LINETYPES_FILE = join('data-src', 'basemap', 'border-linetypes.yaml');
+
+/** Border kinds: undetermined segments are cut out of land-border runs by config. */
+export const BORDER_KINDS = ['land-border', 'undetermined-border'] as const;
+
+/** Kind of one published border feature. */
+export type BorderKind = (typeof BORDER_KINDS)[number];
+
 /**
  * Sanity box for the tenth dash-line: east of Taiwan（第 10 段在台湾以东、
  * 与那国岛以西）. It only rejects gross misplacements, not a precision claim.
@@ -727,6 +736,126 @@ export function loadDash10(root: string = ROOT_DIR): Dash10Feature {
   }
 
   return feature as unknown as Dash10Feature;
+}
+
+/** One per-segment line-type override (BM-4); runs never listed default to land-border. */
+export interface BorderLineTypeSegment {
+  id: string;
+  adm0_a3: string;
+  kind: 'undetermined-border';
+  from: [number, number];
+  to: [number, number];
+  tracedFrom: string;
+}
+
+/** Parsed border-linetypes.yaml: source provenance, snap tolerance and per-segment overrides. */
+export interface BorderLineTypes {
+  source: { primary: string; crossCheck: string; review: string; checkedOn: string };
+  maxSnapKm: number;
+  segments: BorderLineTypeSegment[];
+}
+
+function borderError(file: string, at: string, message: string): Error {
+  const where = at === '' ? `${file}:` : `${file}: ${at}`;
+  return new Error(`${where} ${message}`);
+}
+
+/** One finite in-bounds [lon, lat] coordinate of a line-type segment endpoint. */
+function parseBorderPoint(value: unknown, file: string, path: string): [number, number] {
+  if (
+    !Array.isArray(value) ||
+    value.length !== 2 ||
+    !value.every((number) => typeof number === 'number' && Number.isFinite(number))
+  ) {
+    throw borderError(
+      file,
+      path,
+      `须为有限的 [lon, lat] 坐标，实际 ${JSON.stringify(value ?? null)}`,
+    );
+  }
+  const [lon, lat] = value as [number, number];
+  if (lon < -180 || lon > 180 || lat < -90 || lat > 90) {
+    throw borderError(file, path, `坐标越界：[${lon}, ${lat}]（经度 -180..180，纬度 -90..90）`);
+  }
+  return [lon, lat];
+}
+
+/** Parse and structurally validate border-linetypes.yaml; throws on the first bad value. */
+export function parseBorderLineTypes(data: unknown, file = BORDER_LINETYPES_FILE): BorderLineTypes {
+  if (!isRecord(data)) throw borderError(file, '', '顶层必须是对象');
+
+  const sourceRaw = data.source;
+  if (!isRecord(sourceRaw)) throw borderError(file, 'source', '必须是对象');
+  const source = {} as BorderLineTypes['source'];
+  for (const key of ['primary', 'crossCheck', 'review', 'checkedOn'] as const) {
+    if (!nonEmptyString(sourceRaw[key])) {
+      throw borderError(file, `source.${key}`, '须为非空字符串');
+    }
+    source[key] = sourceRaw[key] as string;
+  }
+
+  if (
+    typeof data.maxSnapKm !== 'number' ||
+    !Number.isFinite(data.maxSnapKm) ||
+    data.maxSnapKm <= 0
+  ) {
+    throw borderError(
+      file,
+      'maxSnapKm',
+      `须为有限正数，实际 ${JSON.stringify(data.maxSnapKm ?? null)}`,
+    );
+  }
+
+  if (!Array.isArray(data.segments) || data.segments.length === 0) {
+    throw borderError(file, 'segments', '必须为非空数组');
+  }
+
+  const segments: BorderLineTypeSegment[] = [];
+  const seen = new Set<string>();
+  data.segments.forEach((raw, index) => {
+    if (!isRecord(raw)) throw borderError(file, 'segments', `[${index}] 必须是对象`);
+    if (!nonEmptyString(raw.id)) {
+      throw borderError(file, 'segments', `[${index}] 须有非空 id`);
+    }
+    if (seen.has(raw.id)) {
+      throw borderError(file, 'segments', `[${index}] id 重复：${raw.id}`);
+    }
+    seen.add(raw.id);
+    if (typeof raw.adm0_a3 !== 'string' || !/^[A-Z]{3}$/.test(raw.adm0_a3)) {
+      throw borderError(
+        file,
+        `segments[${index}].adm0_a3`,
+        `必须为 3 个大写字母，实际 ${JSON.stringify(raw.adm0_a3 ?? null)}`,
+      );
+    }
+    if (raw.kind !== 'undetermined-border') {
+      throw borderError(
+        file,
+        `segments[${index}].kind`,
+        `必须为 'undetermined-border'，实际 ${JSON.stringify(raw.kind ?? null)}`,
+      );
+    }
+    if (!nonEmptyString(raw.tracedFrom)) {
+      throw borderError(file, `segments[${index}]`, '须有非空 tracedFrom');
+    }
+    segments.push({
+      id: raw.id,
+      adm0_a3: raw.adm0_a3,
+      kind: 'undetermined-border',
+      from: parseBorderPoint(raw.from, file, `segments[${index}].from`),
+      to: parseBorderPoint(raw.to, file, `segments[${index}].to`),
+      tracedFrom: raw.tracedFrom,
+    });
+  });
+
+  return { source, maxSnapKm: data.maxSnapKm, segments };
+}
+
+/** Read border-linetypes.yaml from a data root and validate it. */
+export function loadBorderLineTypes(root: string = ROOT_DIR): BorderLineTypes {
+  const result = parseDataFileResult(join(root, BORDER_LINETYPES_FILE), root);
+  if (result.issue) throw new Error(`${BORDER_LINETYPES_FILE}: ${result.issue.message}`);
+  return parseBorderLineTypes(result.data, BORDER_LINETYPES_FILE);
 }
 
 /** How far the dash10 gate enforcement goes: release fails, preview warns, dev does nothing. */
