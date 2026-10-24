@@ -23,7 +23,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 杭｜吴越；福｜吴越（晋汉周栏）
+        quote: 杭州曰镇海
   - regimeId: regime:southern-han
     name: 南汉
     prefs:
@@ -51,7 +51,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 宣州曰宁国，鄂州曰武昌，洪州曰镇南（南唐表）
+        quote: 宣州曰宁国，鄂州曰武昌，洪州曰镇南
     note: 金陵/昇州 CHGIS 无面；本条为江南有面骨架，confidence low
   - regimeId: regime:northern-han
     name: 北汉

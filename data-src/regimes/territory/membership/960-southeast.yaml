@@ -21,7 +21,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 杭｜吴越
+        quote: 杭州曰镇海
   - regimeId: regime:southern-han
     name: 南汉
     prefs:
@@ -49,7 +49,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 宣州曰宁国，洪州曰镇南，鄂州曰武昌
+        quote: 宣州曰宁国，鄂州曰武昌，洪州曰镇南
   - regimeId: regime:northern-han
     name: 北汉
     prefs:
@@ -62,7 +62,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 并州…其军仍曰河东
+        quote: 并州，后唐建北都，其军仍曰河东
 pendingFaces:
   - { nameCh: 开封, reason: 宋线 }
   - { nameCh: 成都, reason: 后蜀；CHGIS 无面 }

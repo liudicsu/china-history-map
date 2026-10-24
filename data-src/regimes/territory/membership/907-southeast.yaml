@@ -21,7 +21,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 杭｜吴越镇海
+        quote: 杭州曰镇海
   - regimeId: regime:wu-yang
     name: 吴
     prefs:
@@ -48,7 +48,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 潭｜楚武安
+        quote: 潭州曰武安
 pendingFaces:
   - { nameCh: 成都, reason: CHGIS V6 府面五代无成都/益州记录；前蜀待谭图第五册 }
   - { nameCh: 汴州, reason: 后梁东都；开封/豫陕川归宋线（谭图第六册），本线不 dissolve }

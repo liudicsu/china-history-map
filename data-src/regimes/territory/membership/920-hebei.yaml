@@ -23,7 +23,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 镇｜有成德
+        quote: 有成德
   - regimeId: regime:yiwu
     name: 义武
     prefs:
@@ -36,7 +36,7 @@ regimes:
         locator: 新五代史·卷60
         textBasis: wikisource@8730516
         pageVerified: false
-        quote: 定｜有义武
+        quote: 有义武
 pendingFaces:
   - { nameCh: 贝州, reason: CHGIS V6 府面 920 年无记录 }
   - { nameCh: 博州, reason: CHGIS V6 府面 920 年无记录 }
