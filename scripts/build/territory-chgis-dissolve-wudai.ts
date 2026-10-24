@@ -248,7 +248,7 @@ function dissolveRegime(opts: {
           kind: 'dataset',
           version: 'v6',
           sha256,
-          tracedFrom: 'chgis-v6',
+          tracedFrom: 'chgis',
           locator: `chgis-v6:sys_id=${idList}`,
         },
         ...histSources,

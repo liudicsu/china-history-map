@@ -11,6 +11,7 @@ import {
   displayEnd,
   loadCapitals,
   loadMissingMarks,
+  loadPlaces,
   loadRegimes,
   loadTerritoryPieces,
   loadTribalAreas,
@@ -18,6 +19,7 @@ import {
   type Located,
   type MissingMark,
   type PieceRecord,
+  type Place,
   type TribalRecord,
 } from '../lib/regimes';
 
@@ -26,6 +28,7 @@ export interface TerritoryInput {
   pieces: Located<PieceRecord>[];
   missing: Located<MissingMark>[];
   capitals?: Located<CapitalPoint>[];
+  places?: Located<Place>[];
   tribal?: Located<TribalRecord>[];
 }
 
@@ -57,6 +60,12 @@ function isAllowedTracedFrom(value: unknown): boolean {
 
 function isConfidence(value: unknown): boolean {
   return typeof value === 'string' && (CONFIDENCE_LEVELS as readonly string[]).includes(value);
+}
+
+function hasDistinctReason(place: Place, otherId: string): boolean {
+  return (place.distinctFrom ?? []).some(
+    (entry) => entry.id === otherId && nonEmptyString(entry.reason),
+  );
 }
 
 function sourcesHaveLocator(sources: Record<string, unknown>[]): boolean {
@@ -249,12 +258,11 @@ export function checkTerritory(
         if (!aliveIn(life.start, life.end, year)) invalid.push(year);
       }
       for (const [y1, y2] of yearRuns(invalid)) {
-        const end = displayEnd(life.start, life.end);
         issues.push({
           level: 'error',
           file: located.file,
           path: located.path,
-          message: `piece ${id} 在 ${y1}–${y2} 年显示，但政权 ${regimeId} 的存续区间为 [${life.start}, ${end})（借用相邻年份）`,
+          message: `piece ${id} 在 ${y1}–${y2} 年显示，但政权 ${regimeId} 的存续区间为 [${life.start}, ${life.end}]`,
         });
       }
     }
@@ -294,6 +302,53 @@ export function checkTerritory(
           file: located.file,
           path: located.path,
           message: `missing 标记 ${regimeId} ${y1}–${y2} 超出政权存续区间`,
+        });
+      }
+    }
+  }
+
+  if (input.places && input.places.length > 0) {
+    const placeIds = new Set<string>();
+    for (const located of input.places) {
+      placeIds.add(located.value.id);
+      for (const alias of located.value.aliases ?? []) placeIds.add(alias);
+    }
+
+    if (input.capitals) {
+      for (const located of input.capitals) {
+        const { id, settlementId } = located.value;
+        if (placeIds.has(settlementId)) continue;
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 ${id} 的 settlementId ${settlementId} 未在 places.yaml 登记`,
+        });
+      }
+    }
+
+    for (let left = 0; left < input.places.length; left += 1) {
+      const a = input.places[left];
+      if (!a) continue;
+      for (let right = left + 1; right < input.places.length; right += 1) {
+        const b = input.places[right];
+        if (!b) continue;
+        const distance = Math.hypot(a.value.lng - b.value.lng, a.value.lat - b.value.lat);
+        const sameName = a.value.names.some((leftName) =>
+          b.value.names.some((rightName) => leftName.name === rightName.name),
+        );
+        if (!(distance < 0.01 || sameName)) continue;
+        if (hasDistinctReason(a.value, b.value.id) || hasDistinctReason(b.value, a.value.id)) {
+          continue;
+        }
+        const reasons: string[] = [];
+        if (distance < 0.01) reasons.push('坐标距离过近');
+        if (sameName) reasons.push('名称相同');
+        issues.push({
+          level: 'error',
+          file: b.file,
+          path: b.path,
+          message: `地点 ${b.value.id} 与 ${a.value.id} ${reasons.join('、')}，需在 distinctFrom 说明差异`,
         });
       }
     }
@@ -635,12 +690,14 @@ export function validateTerritory(
   const pieces = loadTerritoryPieces(rootDir);
   const missing = loadMissingMarks(rootDir);
   const capitals = loadCapitals(rootDir);
+  const places = loadPlaces(rootDir);
   const tribal = loadTribalAreas(rootDir);
   return [
     ...regimes.issues,
     ...pieces.issues,
     ...missing.issues,
     ...capitals.issues,
+    ...places.issues,
     ...tribal.issues,
     ...checkTerritory(
       {
@@ -648,6 +705,7 @@ export function validateTerritory(
         pieces: pieces.items,
         missing: missing.items,
         capitals: capitals.items,
+        places: places.items,
         tribal: tribal.items,
       },
       undefined,

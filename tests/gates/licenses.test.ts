@@ -85,34 +85,8 @@ afterEach(() => {
 });
 
 describe('licenses gate', () => {
-  it('@m0 accepts a CHGIS v6 source in core', () => {
-    expect(hasError(loadAndCheck('core', fixture('good/SOURCES.chgis-v6-core.json')))).toBe(false);
-  });
-
-  it('@m0 accepts CHGIS v6 in admin but rejects it in eras', () => {
-    expect(
-      hasError(checkSourcesJson('admin', sourceJson('chgis-v6', 'LicenseRef-CHGIS-EULA'))),
-    ).toBe(false);
-    expect(
-      hasError(checkSourcesJson('eras', sourceJson('chgis-v6', 'LicenseRef-CHGIS-EULA'))),
-    ).toBe(true);
-  });
-
-  it('@m0 does not treat a CHGIS academic-use license string as PRIVATE', () => {
-    expect(hasError(checkSourcesJson('core', sourceJson('chgis-v6', 'Academic Use Only')))).toBe(
-      false,
-    );
-    expect(classifyLicense({ id: 'chgis-v6', license: 'LicenseRef-CHGIS-EULA' })).toBe('CHGIS');
-    expect(classifyLicense({ id: 'chgis-v6', license: 'Academic Use Only' })).toBe('CHGIS');
-  });
-
-  it('@m0 still requires id and license on CHGIS source records', () => {
-    expect(hasError(checkSourcesJson('core', sourceJson('chgis-v6', '')))).toBe(true);
-  });
-
-  it('@m0 still rejects data-private id prefixes', () => {
-    expect(classifyLicense({ id: 'hartwell', license: 'CC0-1.0' })).toBe('PRIVATE');
-    expect(hasError(checkSourcesJson('core', sourceJson('hartwell', 'CC0-1.0')))).toBe(true);
+  it('@m0 allows CHGIS source id in core (2026-10-24 personal-local policy)', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.chgis.json')))).toBe(false);
   });
 
   it('@m0 rejects ODbL sources outside the osm package', () => {
@@ -131,7 +105,7 @@ describe('licenses gate', () => {
     expect(hasError(loadAndCheck('core', fixture('good/SOURCES.core.json')))).toBe(false);
   });
 
-  it('@m0 accepts CHGIS evidence in a published county-year segment', () => {
+  it('@m0 checkChgisEvidence is a no-op under 2026-10-24 personal-local policy', () => {
     const issues = checkChgisEvidence(
       'admin',
       readJson('bad/segments.chgis-method.json'),
@@ -140,10 +114,10 @@ describe('licenses gate', () => {
     expect(issues).toEqual([]);
   });
 
-  it('@m0 accepts CHGIS source ids in SOURCES.json', () => {
+  it('@m0 checkChgisEvidence ignores CHGIS source ids in SOURCES.json', () => {
     const issues = checkChgisEvidence(
       'core',
-      readJson('good/SOURCES.chgis-v6-core.json'),
+      readJson('bad/SOURCES.chgis.json'),
       'core/SOURCES.json',
     );
     expect(issues).toEqual([]);
@@ -577,15 +551,15 @@ describe('licenses gate', () => {
     expect(issues[0]?.message).toContain('PRIVATE');
   });
 
-  it('@m0 accepts CHGIS v6 in data-src for personal-local territory skeleton', () => {
+  it('@m1 allows CHGIS data-src source under 2026-10-24 personal-local policy', () => {
     const root = makeDataSrcRoot({
       'regimes/x.yaml': [
         '- id: regime:x',
         '  sources:',
         '    - id: chgis-v6',
-        '      license: LicenseRef-CHGIS-EULA',
-        '      kind: dataset',
-        '      locator: chgis-v6:sys_id=220214',
+        '      license: CC-BY-4.0',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
         '',
       ].join('\n'),
     });

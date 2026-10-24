@@ -85,3 +85,15 @@ test('@m1 default year is 907', async ({ page }) => {
 
   expect(consoleErrors).toEqual([]);
 });
+
+test('@m1 t=907 shows 唐 至四月 and 后梁 四月起 badges', async ({ page }) => {
+  const consoleErrors = collectConsoleErrors(page);
+
+  await loadView(page, './?t=907');
+  await expect(page.getByTestId('territory-legend')).toBeVisible();
+  const badges = page.getByTestId('subyear-badges');
+  await expect(badges).toContainText('至四月');
+  await expect(badges).toContainText('四月起');
+
+  expect(consoleErrors).toEqual([]);
+});

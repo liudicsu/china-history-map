@@ -17,6 +17,7 @@ export const PENDING_FILE = 'data-src/regimes/pending.yaml';
 export const DATA_TABLE_FILE = 'data-src/regimes/data-table.yaml';
 export const MISSING_FILE = 'data-src/regimes/territory/missing.yaml';
 export const CAPITALS_FILE = 'data-src/regimes/territory/capitals.yaml';
+export const PLACES_FILE = 'data-src/regimes/territory/places.yaml';
 export const TRIBAL_FILE = 'data-src/regimes/tribal-areas.geojson';
 
 export const CONFIDENCE_LEVELS = ['high', 'medium', 'low'] as const;
@@ -25,8 +26,8 @@ export const ALLOWED_TRACED_FROM = [
   'hydrosheds',
   'pd-historic-map',
   'dem-hillshade',
-  'chgis-v6',
   'tan-atlas',
+  'chgis',
 ] as const;
 
 const REGIME_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);
@@ -49,8 +50,20 @@ const CAPITAL_KEYS = new Set([
   'sources',
 ]);
 
+export const PLACE_KEYS = new Set([
+  'id',
+  'lng',
+  'lat',
+  'confidence',
+  'note',
+  'names',
+  'coordSources',
+  'aliases',
+  'distinctFrom',
+]);
+
 export function displayEnd(start: number, end: number): number {
-  return Math.max(end, start + 1);
+  return end + 1;
 }
 
 export function aliveIn(start: number, end: number, year: number): boolean {
@@ -113,6 +126,30 @@ export interface CapitalPoint {
   confidence: string;
   note?: string;
   sources: Record<string, unknown>[];
+}
+
+export interface PlaceName {
+  name: string;
+  from: number;
+  to: number;
+  sources: Record<string, unknown>[];
+}
+
+export interface PlaceDistinctFrom {
+  id: string;
+  reason: string;
+}
+
+export interface Place {
+  id: string;
+  lng: number;
+  lat: number;
+  confidence: string;
+  names: PlaceName[];
+  coordSources: Record<string, unknown>[];
+  note?: string;
+  aliases?: string[];
+  distinctFrom?: PlaceDistinctFrom[];
 }
 
 export interface TribalRecord {
@@ -207,6 +244,7 @@ export function loadTerritoryPieces(rootDir: string = ROOT_DIR): LoadResult<Piec
   const issues: Issue[] = [];
   const missingPath = join(rootDir, MISSING_FILE);
   const capitalsName = basename(CAPITALS_FILE);
+  const placesName = basename(PLACES_FILE);
   const seen = new Set<string>();
 
   for (const filePath of walkFiles(join(rootDir, TERRITORY_DIR))) {
@@ -218,6 +256,7 @@ export function loadTerritoryPieces(rootDir: string = ROOT_DIR): LoadResult<Piec
     if (filePath.includes(`${sep}membership${sep}`) || filePath.endsWith(`${sep}membership`))
       continue;
     if (filePath.includes(`${sep}upstream${sep}`) || filePath.endsWith(`${sep}upstream`)) continue;
+    if (basename(filePath) === placesName) continue;
 
     const result = parseDataFileResult(filePath, rootDir);
     if (result.issue) {
@@ -716,6 +755,157 @@ export function loadCapitals(rootDir: string = ROOT_DIR): LoadResult<CapitalPoin
       sources: raw.sources as Record<string, unknown>[],
     };
     if (typeof raw.note === 'string') value.note = raw.note;
+
+    located.push({ value, file, path: `$[${index}]` });
+  });
+
+  return { items: located, issues };
+}
+
+export function loadPlaces(rootDir: string = ROOT_DIR): LoadResult<Place> {
+  const { file, items, issues } = loadListFile(rootDir, PLACES_FILE);
+  const located: Located<Place>[] = [];
+
+  (items ?? []).forEach((raw, index) => {
+    if (!isRecord(raw)) {
+      issues.push(elementIssue(file, index, '条目必须是对象'));
+      return;
+    }
+
+    let ok = true;
+    if (!nonEmptyString(raw.id)) {
+      issues.push(fieldIssue(file, index, 'id', 'id 必须是非空字符串'));
+      ok = false;
+    } else if (!/^settlement:[a-z0-9-]+$/.test(raw.id)) {
+      issues.push(fieldIssue(file, index, 'id', `地点 id 不符合格式：${raw.id}`));
+      ok = false;
+    }
+    if (!finiteNumber(raw.lng)) {
+      issues.push(fieldIssue(file, index, 'lng', 'lng 必须是有限数字'));
+      ok = false;
+    }
+    if (!finiteNumber(raw.lat)) {
+      issues.push(fieldIssue(file, index, 'lat', 'lat 必须是有限数字'));
+      ok = false;
+    }
+    if (!nonEmptyString(raw.confidence)) {
+      issues.push(fieldIssue(file, index, 'confidence', 'confidence 必须是非空字符串'));
+      ok = false;
+    }
+    if (raw.note !== undefined && typeof raw.note !== 'string') {
+      issues.push(fieldIssue(file, index, 'note', 'note 必须是字符串'));
+      ok = false;
+    }
+    if (!Array.isArray(raw.coordSources) || !raw.coordSources.every(isRecord)) {
+      issues.push(fieldIssue(file, index, 'coordSources', 'coordSources 必须是对象数组'));
+      ok = false;
+    }
+    if (!Array.isArray(raw.names) || raw.names.length === 0) {
+      issues.push(fieldIssue(file, index, 'names', 'names 必须是非空对象数组'));
+      ok = false;
+    } else {
+      raw.names.forEach((entry, nameIndex) => {
+        if (!isRecord(entry)) {
+          issues.push(fieldIssue(file, index, `names[${nameIndex}]`, '名称条目必须是对象'));
+          ok = false;
+          return;
+        }
+        if (!nonEmptyString(entry.name)) {
+          issues.push(fieldIssue(file, index, `names[${nameIndex}].name`, 'name 必须是非空字符串'));
+          ok = false;
+        }
+        if (!integer(entry.from)) {
+          issues.push(fieldIssue(file, index, `names[${nameIndex}].from`, 'from 必须是整数'));
+          ok = false;
+        }
+        if (!integer(entry.to)) {
+          issues.push(fieldIssue(file, index, `names[${nameIndex}].to`, 'to 必须是整数'));
+          ok = false;
+        }
+        if (integer(entry.from) && integer(entry.to) && entry.from > entry.to) {
+          issues.push(fieldIssue(file, index, `names[${nameIndex}].from`, 'from 不能大于 to'));
+          ok = false;
+        }
+        if (!Array.isArray(entry.sources) || !entry.sources.every(isRecord)) {
+          issues.push(
+            fieldIssue(file, index, `names[${nameIndex}].sources`, 'sources 必须是对象数组'),
+          );
+          ok = false;
+        }
+        for (const key of Object.keys(entry)) {
+          if (key === 'name' || key === 'from' || key === 'to' || key === 'sources') continue;
+          issues.push(
+            fieldIssue(file, index, `names[${nameIndex}].${key}`, `名称记录含未知字段 ${key}`),
+          );
+          ok = false;
+        }
+      });
+    }
+    if (raw.aliases !== undefined) {
+      if (!Array.isArray(raw.aliases) || !raw.aliases.every(nonEmptyString)) {
+        issues.push(fieldIssue(file, index, 'aliases', 'aliases 必须是非空字符串数组'));
+        ok = false;
+      }
+    }
+    if (raw.distinctFrom !== undefined) {
+      if (!Array.isArray(raw.distinctFrom) || !raw.distinctFrom.every(isRecord)) {
+        issues.push(fieldIssue(file, index, 'distinctFrom', 'distinctFrom 必须是对象数组'));
+        ok = false;
+      } else {
+        raw.distinctFrom.forEach((entry, distinctIndex) => {
+          if (!nonEmptyString(entry.id)) {
+            issues.push(
+              fieldIssue(file, index, `distinctFrom[${distinctIndex}].id`, 'id 必须是非空字符串'),
+            );
+            ok = false;
+          }
+          if (!nonEmptyString(entry.reason)) {
+            issues.push(
+              fieldIssue(
+                file,
+                index,
+                `distinctFrom[${distinctIndex}].reason`,
+                'reason 必须是非空字符串',
+              ),
+            );
+            ok = false;
+          }
+          for (const key of Object.keys(entry)) {
+            if (key === 'id' || key === 'reason') continue;
+            issues.push(
+              fieldIssue(
+                file,
+                index,
+                `distinctFrom[${distinctIndex}].${key}`,
+                `distinctFrom 记录含未知字段 ${key}`,
+              ),
+            );
+            ok = false;
+          }
+        });
+      }
+    }
+
+    for (const key of Object.keys(raw)) {
+      if (PLACE_KEYS.has(key)) continue;
+      issues.push(fieldIssue(file, index, key, `地点记录含未知字段 ${key}`));
+      ok = false;
+    }
+
+    if (!ok) return;
+
+    const value: Place = {
+      id: raw.id as string,
+      lng: raw.lng as number,
+      lat: raw.lat as number,
+      confidence: raw.confidence as string,
+      names: raw.names as PlaceName[],
+      coordSources: raw.coordSources as Record<string, unknown>[],
+    };
+    if (typeof raw.note === 'string') value.note = raw.note;
+    if (Array.isArray(raw.aliases)) value.aliases = raw.aliases as string[];
+    if (Array.isArray(raw.distinctFrom))
+      value.distinctFrom = raw.distinctFrom as PlaceDistinctFrom[];
 
     located.push({ value, file, path: `$[${index}]` });
   });

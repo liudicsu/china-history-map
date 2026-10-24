@@ -106,7 +106,7 @@ describe('@m1 territory gate', () => {
     );
   });
 
-  it('@m1 observes half-open display semantics for pieces and regimes', () => {
+  it('@m1 observes closed display semantics for pieces and regimes', () => {
     const exact = checkTerritory({
       regimes: [regime('regime:a', 951, 960)],
       pieces: [piece('piece:fixture-exact', 'regime:a', 951, 960)],
@@ -121,7 +121,7 @@ describe('@m1 territory gate', () => {
     });
     expect(borrowing).toHaveLength(1);
     expect(borrowing[0]?.message).toMatch(
-      /piece piece:fixture-borrow 在 960–960 年显示，但政权 regime:a 的存续区间为 \[951, 960\)（借用相邻年份）/,
+      /piece piece:fixture-borrow 在 961–961 年显示，但政权 regime:a 的存续区间为 \[951, 960\]/,
     );
 
     const singleYear = checkTerritory({
@@ -131,7 +131,7 @@ describe('@m1 territory gate', () => {
     });
     expect(singleYear).toHaveLength(1);
     expect(singleYear[0]?.message).toMatch(
-      /piece piece:borrowed 在 920–920 年显示，但政权 regime:a 的存续区间为 \[951, 960\)（借用相邻年份）/,
+      /piece piece:borrowed 在 920–921 年显示，但政权 regime:a 的存续区间为 \[951, 960\]/,
     );
   });
 
@@ -192,7 +192,7 @@ describe('@m1 territory gate', () => {
       issues.some(
         (issue) =>
           issue.level === 'error' &&
-          /政权 regime:a 在 907–909 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/.test(
+          /政权 regime:a 在 907–910 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/.test(
             issue.message,
           ),
       ),
@@ -208,7 +208,7 @@ describe('@m1 territory gate', () => {
     const issues = checkTerritory(input);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(issues.filter((issue) => issue.level === 'warn').map((issue) => issue.message)).toEqual([
-      '政权 regime:a 在 912–917 年既有 piece 又标了 missing',
+      '政权 regime:a 在 912–918 年既有 piece 又标了 missing',
     ]);
   });
 
@@ -237,7 +237,7 @@ describe('@m1 territory gate', () => {
     expect(
       issues.some((issue) =>
         issue.message.match(
-          /政权 regime:a 在 907–1124 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+          /政权 regime:a 在 907–1125 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
         ),
       ),
     ).toBe(true);
@@ -272,7 +272,7 @@ describe('@m1 territory gate', () => {
     expect(issues).toHaveLength(1);
     expect(issues[0]?.level).toBe('error');
     expect(issues[0]?.message).toMatch(
-      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
   });
 
@@ -288,12 +288,12 @@ describe('@m1 territory gate', () => {
     ],
     [
       'piece-outside-life',
-      /piece piece:fixture-alpha-1 在 930–939 年显示，但政权 regime:fixture-alpha 的存续区间为 \[907, 930\)（借用相邻年份）/,
+      /piece piece:fixture-alpha-1 在 931–940 年显示，但政权 regime:fixture-alpha 的存续区间为 \[907, 930\]/,
       'pieces.geojson',
     ],
     [
       'regime-uncovered',
-      /政权 regime:fixture-alpha 在 930–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:fixture-alpha 在 931–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
       'regimes.yaml',
     ],
     [
@@ -303,7 +303,7 @@ describe('@m1 territory gate', () => {
     ],
     [
       'missing-outside-life',
-      /missing 标记 regime:fixture-alpha 930–939 超出政权存续区间/,
+      /missing 标记 regime:fixture-alpha 931–940 超出政权存续区间/,
       'missing.yaml',
     ],
     [
@@ -358,6 +358,14 @@ describe('@m1 territory gate', () => {
     [
       'hand-piece-pd-confidence',
       /手绘 piece piece:fixture-alpha-1 使用 pd-historic-map 时 confidence 必须为 low/,
+    ],
+    [
+      'duplicate-place-coord',
+      /地点 settlement:fixture-b 与 settlement:fixture-a 坐标距离过近，需在 distinctFrom 说明差异/,
+    ],
+    [
+      'duplicate-place-name',
+      /地点 settlement:fixture-b 与 settlement:fixture-a 名称相同，需在 distinctFrom 说明差异/,
     ],
   ];
 
@@ -424,12 +432,12 @@ describe('@m1 territory gate', () => {
     path: '$[0]',
   });
 
-  it('@m1 capital display interval must stay inside the regime half-open interval', () => {
+  it('@m1 capital display interval must stay inside the regime closed interval', () => {
     const outside = checkTerritory({
-      regimes: [boundaryRegime(960, 960)],
+      regimes: [boundaryRegime(961, 961)],
       pieces: [],
       missing: [mark('regime:fixture-boundary', 951, 960)],
-      capitals: [boundaryCapital('regime:fixture-boundary', 960, 960)],
+      capitals: [boundaryCapital('regime:fixture-boundary', 961, 961)],
     });
     const outsideErrors = outside.filter((issue) => issue.level === 'error');
     expect(
@@ -461,7 +469,7 @@ describe('@m1 territory gate', () => {
     const output = `${result.stdout}${result.stderr}`;
     expect(result.status, output).toBe(1);
     expect(output).toContain('ERROR');
-    expect(output).toContain('930–939');
+    expect(output).toContain('931–940');
   });
 
   it('@m1 CLI exits 0 on a good fixture root', () => {
@@ -522,7 +530,7 @@ describe('@m1 territory gate: release/preview builds force strictCoverage', () =
         expect(output).toContain('territory: ');
         expect(output).not.toContain('0 error(s)');
         expect(output).toContain('ERROR');
-        expect(output).toMatch(/政权 regime:temp 在 907–922 年存续/);
+        expect(output).toMatch(/政权 regime:temp 在 907–923 年存续/);
       }
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -610,7 +618,7 @@ describe('territory gate: empty-layer WARN period (check only, intentionally unt
     expect(uncovered).toHaveLength(2);
     expect(uncovered.every((issue) => issue.level === 'warn')).toBe(true);
     expect(uncovered[0]?.message).toMatch(
-      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(uncovered[1]?.message).toBe(
       '疆域层为空（没有 piece，也没有 missing 标记）：1 个政权的存续年份暂无疆域记录（PR10 起为 ERROR）',
@@ -628,10 +636,10 @@ describe('territory gate: empty-layer WARN period (check only, intentionally unt
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(issues.map((issue) => issue.level)).toEqual(['warn', 'warn', 'warn']);
     expect(issues[0]?.message).toMatch(
-      /政权 regime:a 在 951–959 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(issues[1]?.message).toMatch(
-      /政权 regime:b 在 1000–1009 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:b 在 1000–1010 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(issues[2]).toEqual({
       level: 'warn',

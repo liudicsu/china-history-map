@@ -1,0 +1,17 @@
+- id: settlement:fixture-capital
+  lng: 100
+  lat: 30
+  confidence: low
+  note: 夹具都城地点（虚构）
+  names:
+    - name: 夹具都城
+      from: 907
+      to: 920
+      sources:
+        - id: fixture
+          license: CC0-1.0
+          locator: fixture#1
+  coordSources:
+    - id: fixture
+      license: CC0-1.0
+      locator: fixture#1

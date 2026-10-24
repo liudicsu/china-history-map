@@ -25,7 +25,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=220214,220203,220191,220189"
           },
           {
@@ -151,7 +151,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=97428"
           },
           {
@@ -324,7 +324,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=221423"
           },
           {
@@ -428,7 +428,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=221423"
           },
           {
@@ -532,7 +532,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=221423"
           },
           {
@@ -636,7 +636,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=92071"
           },
           {
@@ -906,7 +906,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=92071"
           },
           {
@@ -1176,7 +1176,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=90566,97209,97879"
           },
           {
@@ -1446,7 +1446,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=90566,97209,97857"
           },
           {
@@ -1706,7 +1706,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=91396,90564"
           },
           {
@@ -1917,7 +1917,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=90109,90436,90110,90238,90495"
           },
           {
@@ -2178,7 +2178,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=90109,90436,90110,90239,90495,90060"
           },
           {
@@ -2640,7 +2640,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=90109,90436,90110,90239,90495,90060"
           },
           {
@@ -3102,7 +3102,7 @@
             "kind": "dataset",
             "version": "v6",
             "sha256": "d3aa9f397916f3ca017b9b6379854796846e2348d7303afc47375984a7e12f72",
-            "tracedFrom": "chgis-v6",
+            "tracedFrom": "chgis",
             "locator": "chgis-v6:sys_id=220081"
           },
           {

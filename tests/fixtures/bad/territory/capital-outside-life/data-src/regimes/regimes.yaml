@@ -7,8 +7,8 @@
   endEvent: 夹具灭亡（虚构）
   capitals:
     - settlementId: settlement:fixture-capital
-      from: 907
-      to: 920
+      from: 961
+      to: 961
   labels:
     polity: dynasty
     economy: agrarian
