@@ -467,3 +467,8 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 
 - 2026-10-24：个人本地使用政策落地（ADR 0006）：许可门禁移除，保留来源/溯源字段；GitHub Pages 部署移除。LicenseRef-citation-only / data-src license 字段完整性仍由 licenses 门禁检查；PRIVATE/FORBIDDEN/GPL 等类别只作分类记录，不再拒收。
 
+### 本地 release 门禁与 `npm run local`（2026-10-24）
+
+- 阻塞：`npm run local` 使用 `BUILD_KIND=release`，当前会被已知项挡住：BM-3（`dash10.reviewed=false`）使 `data:build` 失败；疆域层尚无 piece / `territory/missing.yaml` 标记使 `data:validate` 的 territory 门禁失败（由疆域轨跟进，非本 PR 范围）。
+- 现状：许可拒收已按 ADR 0006 移除；`npm run local` 命令与精简 CI 已落地。在 BM-3 签核与疆域骨架合入前，可用 `BUILD_KIND=preview` 的 `data:build` + `npm run build` + `vite preview` 做本地预览。
+- 建议：BM-3 / 疆域轨关闭后，再确认 `npm run local` 端到端绿灯。
