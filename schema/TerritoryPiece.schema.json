@@ -41,7 +41,7 @@
         },
         "subYear": {
           "type": "boolean",
-          "description": "vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。"
+          "description": "vf===vt 时必须为 true；显示区间 [vf, vt]（实现半开 [vf, vt+1)）。"
         },
         "confidence": {
           "$ref": "#/definitions/Confidence"
@@ -217,9 +217,11 @@
         "naturalearth",
         "hydrosheds",
         "pd-historic-map",
-        "dem-hillshade"
+        "dem-hillshade",
+        "tan-atlas",
+        "chgis"
       ],
-      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below."
     },
     "ReviewStatus": {
       "type": "string",
@@ -257,7 +259,7 @@
         },
         "subYear": {
           "type": "boolean",
-          "description": "vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。"
+          "description": "vf===vt 时必须为 true；显示区间 [vf, vt]（实现半开 [vf, vt+1)）。"
         },
         "confidence": {
           "$ref": "#/definitions/Confidence"

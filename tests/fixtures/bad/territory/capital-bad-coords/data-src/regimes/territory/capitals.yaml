@@ -1,0 +1,15 @@
+- id: capital:fixture-capital
+  regimeId: regime:fixture-alpha
+  settlementId: settlement:fixture-capital
+  name: 夹具都城
+  from: 907
+  to: 920
+  lng: 100
+  lat: 95
+  confidence: low
+  note: 夹具都城示例（虚构）
+  sources:
+    - id: fixture
+      license: CC0-1.0
+      kind: dataset
+      locator: fixture#1

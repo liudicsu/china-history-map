@@ -4,21 +4,32 @@ import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
 import { reportIssues, type Issue, type IssueLevel } from '../lib/issues';
 import {
+  ALLOWED_TRACED_FROM,
+  CONFIDENCE_LEVELS,
   MISSING_FILE,
   aliveIn,
   displayEnd,
+  loadCapitals,
   loadMissingMarks,
+  loadPlaces,
   loadRegimes,
   loadTerritoryPieces,
+  loadTribalAreas,
+  type CapitalPoint,
   type Located,
   type MissingMark,
   type PieceRecord,
+  type Place,
+  type TribalRecord,
 } from '../lib/regimes';
 
 export interface TerritoryInput {
   regimes: Located<Record<string, unknown>>[];
   pieces: Located<PieceRecord>[];
   missing: Located<MissingMark>[];
+  capitals?: Located<CapitalPoint>[];
+  places?: Located<Place>[];
+  tribal?: Located<TribalRecord>[];
 }
 
 interface RegimeLife {
@@ -37,6 +48,32 @@ interface ValidPiece {
 
 function isInt(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value);
+}
+
+function nonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isAllowedTracedFrom(value: unknown): boolean {
+  return typeof value === 'string' && (ALLOWED_TRACED_FROM as readonly string[]).includes(value);
+}
+
+function isConfidence(value: unknown): boolean {
+  return typeof value === 'string' && (CONFIDENCE_LEVELS as readonly string[]).includes(value);
+}
+
+function hasDistinctReason(place: Place, otherId: string): boolean {
+  return (place.distinctFrom ?? []).some(
+    (entry) => entry.id === otherId && nonEmptyString(entry.reason),
+  );
+}
+
+function sourcesHaveLocator(sources: Record<string, unknown>[]): boolean {
+  if (sources.length === 0) return false;
+  if (!sources.every((source) => nonEmptyString(source.id) && nonEmptyString(source.license))) {
+    return false;
+  }
+  return sources.some((source) => nonEmptyString(source.locator));
 }
 
 export function yearRuns(years: number[]): [number, number][] {
@@ -106,6 +143,7 @@ export function checkTerritory(
   options: {
     strictCoverage?: boolean;
     requireNonEmptyLayer?: boolean;
+    strictCapitals?: boolean;
     buildKind?: string;
   } = {},
 ): Issue[] {
@@ -114,11 +152,13 @@ export function checkTerritory(
   const issues: Issue[] = [];
 
   const regimeIds = new Set<string>();
+  const regimeLocated = new Map<string, Located<Record<string, unknown>>>();
   const lives = new Map<string, RegimeLife>();
   for (const located of input.regimes) {
     const { id, start, end } = located.value;
     if (typeof id !== 'string') continue;
     regimeIds.add(id);
+    if (!regimeLocated.has(id)) regimeLocated.set(id, located);
     if (!lives.has(id) && isInt(start) && isInt(end)) {
       lives.set(id, { start, end, located });
     }
@@ -130,6 +170,32 @@ export function checkTerritory(
   for (const located of input.pieces) {
     const props = located.value.props;
     const { id, regimeId, vf, vt } = props;
+
+    if (
+      typeof id === 'string' &&
+      (props.source === 'hand-drawn' || props.method === 'hand-drawn')
+    ) {
+      const sources = Array.isArray(props.sources) ? props.sources : [];
+      const first = isRecord(sources[0]) ? sources[0] : undefined;
+      const tracedFrom = first?.tracedFrom;
+      if (!isAllowedTracedFrom(tracedFrom) || !nonEmptyString(first?.locator)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `手绘 piece ${id} 缺少允许的 tracedFrom 或出处 locator`,
+        });
+      }
+      if (tracedFrom === 'pd-historic-map' && props.confidence !== 'low') {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `手绘 piece ${id} 使用 pd-historic-map 时 confidence 必须为 low`,
+        });
+      }
+    }
+
     if (!(typeof id === 'string' && typeof regimeId === 'string' && isInt(vf) && isInt(vt))) {
       issues.push({
         level: 'error',
@@ -192,12 +258,11 @@ export function checkTerritory(
         if (!aliveIn(life.start, life.end, year)) invalid.push(year);
       }
       for (const [y1, y2] of yearRuns(invalid)) {
-        const end = displayEnd(life.start, life.end);
         issues.push({
           level: 'error',
           file: located.file,
           path: located.path,
-          message: `piece ${id} 在 ${y1}–${y2} 年显示，但政权 ${regimeId} 的存续区间为 [${life.start}, ${end})（借用相邻年份）`,
+          message: `piece ${id} 在 ${y1}–${y2} 年显示，但政权 ${regimeId} 的存续区间为 [${life.start}, ${life.end}]`,
         });
       }
     }
@@ -237,6 +302,288 @@ export function checkTerritory(
           file: located.file,
           path: located.path,
           message: `missing 标记 ${regimeId} ${y1}–${y2} 超出政权存续区间`,
+        });
+      }
+    }
+  }
+
+  if (input.places && input.places.length > 0) {
+    const placeIds = new Set<string>();
+    for (const located of input.places) {
+      placeIds.add(located.value.id);
+      for (const alias of located.value.aliases ?? []) placeIds.add(alias);
+    }
+
+    if (input.capitals) {
+      for (const located of input.capitals) {
+        const { id, settlementId } = located.value;
+        if (placeIds.has(settlementId)) continue;
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 ${id} 的 settlementId ${settlementId} 未在 places.yaml 登记`,
+        });
+      }
+    }
+
+    for (let left = 0; left < input.places.length; left += 1) {
+      const a = input.places[left];
+      if (!a) continue;
+      for (let right = left + 1; right < input.places.length; right += 1) {
+        const b = input.places[right];
+        if (!b) continue;
+        const distance = Math.hypot(a.value.lng - b.value.lng, a.value.lat - b.value.lat);
+        const sameName = a.value.names.some((leftName) =>
+          b.value.names.some((rightName) => leftName.name === rightName.name),
+        );
+        if (!(distance < 0.01 || sameName)) continue;
+        if (hasDistinctReason(a.value, b.value.id) || hasDistinctReason(b.value, a.value.id)) {
+          continue;
+        }
+        const reasons: string[] = [];
+        if (distance < 0.01) reasons.push('坐标距离过近');
+        if (sameName) reasons.push('名称相同');
+        issues.push({
+          level: 'error',
+          file: b.file,
+          path: b.path,
+          message: `地点 ${b.value.id} 与 ${a.value.id} ${reasons.join('、')}，需在 distinctFrom 说明差异`,
+        });
+      }
+    }
+  }
+
+  if (input.capitals) {
+    const capitalIds = new Set<string>();
+
+    for (const located of input.capitals) {
+      const capital = located.value;
+      const { id, regimeId, settlementId, from, to, lng, lat } = capital;
+
+      if (!/^capital:[a-z0-9-]+$/.test(id)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 id 不符合格式：${id}`,
+        });
+      } else if (capitalIds.has(id)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 id 重复：${id}`,
+        });
+      } else {
+        capitalIds.add(id);
+      }
+
+      if (!/^settlement:[a-z0-9-]+$/.test(settlementId)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 ${id} 的 settlementId 不符合格式：${settlementId}`,
+        });
+      }
+
+      const knownRegime = regimeIds.has(regimeId);
+      if (!knownRegime) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 ${id} 指向不存在的政权 ${regimeId}`,
+        });
+      }
+
+      if (knownRegime) {
+        const life = lives.get(regimeId);
+        if (from > to) {
+          issues.push({
+            level: 'error',
+            file: located.file,
+            path: located.path,
+            message: `都城 ${id} 的 from 不能大于 to`,
+          });
+        } else if (life) {
+          const capitalEnd = displayEnd(from, to);
+          const lifeEnd = displayEnd(life.start, life.end);
+          if (from < life.start || capitalEnd > lifeEnd) {
+            issues.push({
+              level: 'error',
+              file: located.file,
+              path: located.path,
+              message: `都城 ${id} 的 from–to 超出政权 ${regimeId} 存续区间`,
+            });
+          }
+        }
+
+        const regime = regimeLocated.get(regimeId)?.value;
+        const regimeCapitals = Array.isArray(regime?.capitals) ? regime.capitals : [];
+        const recorded = regimeCapitals.some(
+          (entry) =>
+            isRecord(entry) &&
+            entry.settlementId === settlementId &&
+            entry.from === from &&
+            entry.to === to,
+        );
+        if (!recorded) {
+          issues.push({
+            level: 'error',
+            file: located.file,
+            path: located.path,
+            message: `都城 ${id} 未登记在政权 ${regimeId}.capitals`,
+          });
+        }
+      }
+
+      if (!(lng >= -180 && lng <= 180) || !(lat >= -90 && lat <= 90)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 ${id} 的经纬度超出范围`,
+        });
+      }
+
+      if (!isConfidence(capital.confidence)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 ${id} 的 confidence 无效：${capital.confidence}`,
+        });
+      }
+      if (!sourcesHaveLocator(capital.sources)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `都城 ${id} 缺少可核对出处（sources 需含 locator）`,
+        });
+      }
+    }
+
+    for (const located of input.regimes) {
+      const regime = located.value;
+      if (typeof regime.id !== 'string') continue;
+      if (!Array.isArray(regime.capitals)) continue;
+      for (const entry of regime.capitals) {
+        if (!isRecord(entry)) continue;
+        const matched = input.capitals.some((record) => {
+          const capital = record.value;
+          return (
+            capital.regimeId === regime.id &&
+            capital.settlementId === entry.settlementId &&
+            capital.from === entry.from &&
+            capital.to === entry.to
+          );
+        });
+        if (matched) continue;
+        issues.push({
+          level: options.strictCapitals ? 'error' : 'warn',
+          file: located.file,
+          path: located.path,
+          message: `政权 ${regime.id}.capitals 中 ${String(entry.settlementId)}（${String(entry.from)}–${String(entry.to)}）无坐标记录（capitals.yaml）——暂不出都城点`,
+        });
+      }
+    }
+  }
+
+  if (input.tribal) {
+    const tribalIds = new Set<string>();
+    const TRIBAL_KEYS = new Set(['id', 'name', 'from', 'to', 'confidence', 'note', 'sources']);
+
+    for (const located of input.tribal) {
+      const props = located.value.props;
+      const id = props.id;
+      const name = props.name;
+      const from = props.from;
+      const to = props.to;
+      const sources = Array.isArray(props.sources) ? props.sources : undefined;
+
+      if (typeof id !== 'string' || !/^tribal:[a-z0-9-]+$/.test(id)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `部族地区 id 不符合格式：${String(id)}`,
+        });
+      } else if (tribalIds.has(id)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `部族地区 id 重复：${id}`,
+        });
+      } else {
+        tribalIds.add(id);
+      }
+
+      if (!nonEmptyString(name)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `部族地区 ${String(id)} 缺少 name`,
+        });
+      }
+
+      if (!isInt(from) || !isInt(to) || from > to) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `部族地区 ${String(id)} 的 from/to 必须是整数且 from <= to`,
+        });
+      }
+
+      if (!isConfidence(props.confidence)) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `部族地区 ${String(id)} 的 confidence 无效：${String(props.confidence)}`,
+        });
+      }
+
+      const first = Array.isArray(sources) && isRecord(sources[0]) ? sources[0] : undefined;
+      if (
+        !Array.isArray(sources) ||
+        sources.length === 0 ||
+        !isAllowedTracedFrom(first?.tracedFrom) ||
+        !nonEmptyString(first?.locator)
+      ) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `部族地区 ${String(id)} 缺少允许的 tracedFrom 或 sources[0].locator`,
+        });
+      }
+
+      const geometry = located.value.geometry;
+      if (
+        !isRecord(geometry) ||
+        (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')
+      ) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `部族地区 ${String(id)} 缺少有效几何（Polygon/MultiPolygon）`,
+        });
+      }
+
+      for (const key of Object.keys(props)) {
+        if (TRIBAL_KEYS.has(key)) continue;
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `部族地区记录含未知字段 ${key}`,
         });
       }
     }
@@ -342,21 +689,31 @@ export function validateTerritory(
   const regimes = loadRegimes(rootDir);
   const pieces = loadTerritoryPieces(rootDir);
   const missing = loadMissingMarks(rootDir);
+  const capitals = loadCapitals(rootDir);
+  const places = loadPlaces(rootDir);
+  const tribal = loadTribalAreas(rootDir);
   return [
     ...regimes.issues,
     ...pieces.issues,
     ...missing.issues,
+    ...capitals.issues,
+    ...places.issues,
+    ...tribal.issues,
     ...checkTerritory(
       {
         regimes: regimes.items,
         pieces: pieces.items,
         missing: missing.items,
+        capitals: capitals.items,
+        places: places.items,
+        tribal: tribal.items,
       },
       undefined,
       {
         strictCoverage: options.strictCoverage === true || buildStrict,
         requireNonEmptyLayer:
           options.strictCoverage === true || (buildStrict && regimes.items.length > 0),
+        strictCapitals: buildStrict,
         buildKind: buildStrict && options.env ? options.env.BUILD_KIND : undefined,
       },
     ),

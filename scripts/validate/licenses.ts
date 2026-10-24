@@ -105,7 +105,11 @@ export function classifyLicense(source: Record<string, unknown>): SourceClass {
   const normalizedLicense = normalize(license);
   const compactLicense = normalizedLicense.replace(/[()]/g, '');
 
-  if (normalizedId.startsWith('chgis') || PRIVATE_IDS.has(normalizedId)) {
+  // 2026-10-24：个人本地使用，CHGIS 不再按 id 前缀拒收；仍须记录 source / confidence。
+  if (normalizedId.startsWith('chgis')) {
+    return 'PD';
+  }
+  if (PRIVATE_IDS.has(normalizedId)) {
     return 'PRIVATE';
   }
 
@@ -529,86 +533,12 @@ export function checkDataSrcSourceLicenses(rootDir: string = ROOT_DIR): Issue[] 
   return issues;
 }
 
-const CHGIS_ID = /^chgis/i;
-
-function isChgisId(value: unknown): value is string {
-  return typeof value === 'string' && CHGIS_ID.test(value);
-}
-
-/**
- * Rule A: CHGIS may only be used for post-hoc comparison, never as a basis
- * for a published artifact (DATA §1, §3.3 point 3, §3.4 point 5).
- */
-export function checkChgisEvidence(_pkg: PackageId, json: unknown, file = ''): Issue[] {
-  const issues: Issue[] = [];
-
-  const visit = (node: unknown, path: string): void => {
-    if (Array.isArray(node)) {
-      node.forEach((item, index) => visit(item, `${path}[${index}]`));
-      return;
-    }
-    if (!isRecord(node)) return;
-
-    for (const [key, child] of Object.entries(node)) {
-      const childPath = `${path}.${key}`;
-
-      if (key === 'sources' && Array.isArray(child)) {
-        child.forEach((source, index) => {
-          if (!isRecord(source)) return;
-          if (isChgisId(source.id)) {
-            issues.push({
-              level: 'error',
-              file,
-              path: `${childPath}[${index}].id`,
-              message: `发布产物不得以 CHGIS 为依据：${source.id}`,
-            });
-          }
-        });
-      } else if (key === 'source' && isRecord(child) && isChgisId(child.id)) {
-        issues.push({
-          level: 'error',
-          file,
-          path: `${childPath}.id`,
-          message: `发布产物不得以 CHGIS 为依据：${child.id}`,
-        });
-      } else if (key === 'evidence' && Array.isArray(child)) {
-        child.forEach((evidence, index) => {
-          if (!isRecord(evidence)) return;
-          if (isChgisId(evidence.sourceId)) {
-            issues.push({
-              level: 'error',
-              file,
-              path: `${childPath}[${index}].sourceId`,
-              message: `发布产物不得以 CHGIS 为依据：${evidence.sourceId}`,
-            });
-          }
-        });
-      } else if ((key === 'basis' || key === 'basisSources') && Array.isArray(child)) {
-        child.forEach((basis, index) => {
-          if (isChgisId(basis)) {
-            issues.push({
-              level: 'error',
-              file,
-              path: `${childPath}[${index}]`,
-              message: `发布产物不得以 CHGIS 为依据：${basis}`,
-            });
-          }
-        });
-      } else if (key === 'method' && typeof child === 'string' && /chgis/i.test(child)) {
-        issues.push({
-          level: 'error',
-          file,
-          path: childPath,
-          message: `发布产物的 method 不得引用 CHGIS：${child}`,
-        });
-      }
-
-      visit(child, childPath);
-    }
-  };
-
-  visit(json, '$');
-  return issues;
+export function checkChgisEvidence(pkg: PackageId, json: unknown, file = ''): Issue[] {
+  void pkg;
+  void json;
+  void file;
+  // 2026-10-24 政策：个人本地使用，不再以 CHGIS 为依据拒收发布产物；保留空实现供测试/调用方兼容。
+  return [];
 }
 
 function firstCoordinatePair(value: unknown): [number, number] | null {

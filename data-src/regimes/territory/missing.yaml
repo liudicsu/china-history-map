@@ -1,3 +1,323 @@
 # 政权存续年内缺疆域数据的年份：渲染“缺数据”斜纹 + 都城点（DESIGN §5.3）。
-# 字段：regimeId 政权 id；from/to 显示区间 [from, max(to, from+1))，与政权起止同样的半开区间写法；note 可选说明。
-[]
+# 字段：regimeId 政权 id；from/to 显示为闭区间起止年（与政权「任一天存续即显示」一致，半开实现为 [from, to+1)）；note 可选说明。
+# PR10 follow-up：907–1279 存续政权登记缺数据；唐 907 按新显示规则纳入。
+- regimeId: regime:tang
+  from: 907
+  to: 907
+  note: M1：唐在 907 年按「年内存续任一天即显示」规则仍显示；缺疆域几何，标 missing（TR-4 决议）
+- regimeId: regime:later-liang
+  from: 907
+  to: 923
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:later-tang
+  from: 923
+  to: 936
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:later-jin
+  from: 936
+  to: 947
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:later-han
+  from: 947
+  to: 951
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:later-zhou
+  from: 951
+  to: 960
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:wu-yang
+  from: 902
+  to: 937
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:southern-tang
+  from: 937
+  to: 975
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:wuyue
+  from: 907
+  to: 978
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:chu-ma
+  from: 907
+  to: 951
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:southern-han
+  from: 917
+  to: 971
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:former-shu
+  from: 907
+  to: 925
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:later-shu
+  from: 934
+  to: 965
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:jingnan
+  from: 924
+  to: 963
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:northern-han
+  from: 951
+  to: 979
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:min
+  from: 909
+  to: 945
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:yin-min
+  from: 943
+  to: 945
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:jin-hedong
+  from: 895
+  to: 923
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:qi-fengxiang
+  from: 901
+  to: 924
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:lulong
+  from: 895
+  to: 911
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:jie-yan
+  from: 911
+  to: 913
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:chengde
+  from: 883
+  to: 921
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:yiwu
+  from: 900
+  to: 929
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:qinghai
+  from: 901
+  to: 917
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:qianzhou
+  from: 885
+  to: 918
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:shuofang
+  from: 907
+  to: 929
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:dingnan
+  from: 881
+  to: 1038
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:guiyi-zhang
+  from: 851
+  to: 909
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:jinshan
+  from: 909
+  to: 914
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:guiyi
+  from: 914
+  to: 1036
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:qingyuan
+  from: 949
+  to: 978
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:wuping
+  from: 951
+  to: 963
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:bohai
+  from: 698
+  to: 926
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:dongdan
+  from: 926
+  to: 936
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:khitan-liao
+  from: 907
+  to: 1125
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:northern-liao
+  from: 1122
+  to: 1123
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:xi
+  from: 1123
+  to: 1123
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:northern-song
+  from: 960
+  to: 1127
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:southern-song
+  from: 1127
+  to: 1279
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:jin
+  from: 1115
+  to: 1234
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:western-liao
+  from: 1124
+  to: 1218
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:liu-qi
+  from: 1130
+  to: 1137
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:zhang-chu
+  from: 1127
+  to: 1127
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:wu-xi-shu
+  from: 1207
+  to: 1207
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:western-xia
+  from: 1038
+  to: 1227
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:guge
+  from: 950
+  to: 1630
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:gusiluo
+  from: 1032
+  to: 1104
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:liugu
+  from: 994
+  to: 1015
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:ganzhou-uyghur
+  from: 907
+  to: 1028
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:gaochang-uyghur
+  from: 866
+  to: 1209
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:khotan
+  from: 907
+  to: 1006
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:jinghai
+  from: 907
+  to: 938
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:ngo
+  from: 939
+  to: 965
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:twelve-warlords
+  from: 965
+  to: 968
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:dai-viet
+  from: 968
+  to: 1400
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:dachanghe
+  from: 902
+  to: 928
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:datianxing
+  from: 928
+  to: 929
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:dayining
+  from: 929
+  to: 937
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:dali
+  from: 937
+  to: 1094
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:dazhongguo
+  from: 1094
+  to: 1096
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:later-dali
+  from: 1096
+  to: 1254
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:xingliao
+  from: 1029
+  to: 1030
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:dabohai
+  from: 1116
+  to: 1116
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:eastern-liao
+  from: 1213
+  to: 1230
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:later-liao
+  from: 1216
+  to: 1219
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:eastern-xia
+  from: 1215
+  to: 1233
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:tatar
+  from: 1100
+  to: 1202
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:kereit
+  from: 1100
+  to: 1203
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:naiman
+  from: 1100
+  to: 1206
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:merkit
+  from: 1100
+  to: 1208
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:ongud
+  from: 1100
+  to: 1204
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:mongol-yuan
+  from: 1206
+  to: 1368
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:wang-xiaobo-li-shun
+  from: 993
+  to: 995
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:wang-ze
+  from: 1047
+  to: 1048
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:nong-zhigao
+  from: 1041
+  to: 1053
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:fang-la
+  from: 1120
+  to: 1121
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:zhong-xiang
+  from: 1130
+  to: 1135
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:goryeo
+  from: 918
+  to: 1392
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:japan
+  from: 670
+  to: 1911
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:karakhanid
+  from: 907
+  to: 1212
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）

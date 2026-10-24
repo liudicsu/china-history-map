@@ -156,7 +156,7 @@
         },
         "startJdn": {
           "type": "number",
-          "description": "不满一年的政权必填 JDN；显示区间 [start, max(end, start+1))。 人工录入，sources 写明非 DDBC 的日期依据；构建脚本不得生成（§1.2）。"
+          "description": "不满一年的政权必填 JDN；显示区间 [start, end]（实现半开 [start, end+1)）。 人工录入，sources 写明非 DDBC 的日期依据；构建脚本不得生成（§1.2）。"
         },
         "endJdn": {
           "type": "number"
@@ -164,6 +164,14 @@
         "subYear": {
           "type": "boolean",
           "description": "start===end 时必须为 true（地图加“本年内存续约 n 个月”角标）。"
+        },
+        "startLunar": {
+          "$ref": "#/definitions/LunarMonthRef",
+          "description": "开国农历月（年中起：角标「X月起」）。"
+        },
+        "endLunar": {
+          "$ref": "#/definitions/LunarMonthRef",
+          "description": "亡国农历月（年中止：角标「至X月」）。"
         },
         "endBeyondCoverage": {
           "type": "boolean",
@@ -343,8 +351,7 @@
         "start",
         "type"
       ],
-      "additionalProperties": false,
-      "description": "A polity, khanate, local regime, fanzhen, rebel regime, etc."
+      "additionalProperties": false
     },
     "Year": {
       "type": "number",
@@ -437,9 +444,11 @@
         "naturalearth",
         "hydrosheds",
         "pd-historic-map",
-        "dem-hillshade"
+        "dem-hillshade",
+        "tan-atlas",
+        "chgis"
       ],
-      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the values below."
     },
     "Claim": {
       "type": "object",
@@ -503,6 +512,37 @@
         "ai-verified",
         "owner-spot-checked"
       ]
+    },
+    "LunarMonthRef": {
+      "type": "object",
+      "properties": {
+        "eraId": {
+          "type": "string"
+        },
+        "yearNo": {
+          "type": "number"
+        },
+        "month": {
+          "type": "number"
+        },
+        "leap": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        }
+      },
+      "required": [
+        "eraId",
+        "yearNo",
+        "month",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "description": "农历月引用：角标「至四月」「四月起」等，对照 eras/months.json。"
     },
     "Polity": {
       "type": "string",

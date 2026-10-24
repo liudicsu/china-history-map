@@ -1,0 +1,521 @@
+/**
+ * Territory-hand build (PR10): hand-drawn pieces, missing-data marks, capital
+ * points and tribal areas from `data-src/regimes/` only. The core package never
+ * reads other packages' build products; `admin/hand-piece-clip.json` is a
+ * client-runtime overlay produced in M2.
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Feature } from 'geojson';
+import { MVP_RANGE } from '../../src/config';
+import { ROOT_DIR, isRecord } from '../lib/io';
+import {
+  displayEnd,
+  loadCapitals,
+  loadMissingMarks,
+  loadRegimes,
+  loadTerritoryPieces,
+  loadTribalAreas,
+  type CapitalPoint,
+  type MissingMark,
+  type PieceRecord,
+  type TribalRecord,
+} from '../lib/regimes';
+import { upsertSourcesRecords } from '../lib/sources-json';
+import { validateTerritory } from '../validate/territory';
+
+type Range = readonly [number, number];
+
+export interface TerritoryBuildInput {
+  regimes: Record<string, unknown>[];
+  pieces: PieceRecord[];
+  missing: MissingMark[];
+  capitals: CapitalPoint[];
+  tribal: TribalRecord[];
+}
+
+export interface TerritoryLayers {
+  piece: Feature[];
+  missing: Feature[];
+  capital: Feature[];
+  tribal: Feature[];
+}
+
+export interface TerritoryMissingEntry {
+  regimeId: string;
+  from: number;
+  to: number;
+  note?: string;
+  fids: number[];
+}
+
+export interface TerritoryRegimeEntry {
+  id: string;
+  name: string;
+  start: number;
+  end: number;
+  subYear?: boolean;
+  startJdn?: number;
+  endJdn?: number;
+  startLunar?: { eraId: string; yearNo: number; month: number; leap?: boolean };
+  endLunar?: { eraId: string; yearNo: number; month: number; leap?: boolean };
+  [key: string]: unknown;
+}
+
+export interface TerritoryIndex {
+  schema: string;
+  range: [number, number];
+  pieces: Record<string, unknown>[];
+  missing: TerritoryMissingEntry[];
+  capitals: Record<string, unknown>[];
+  tribal: Record<string, unknown>[];
+  regimes: TerritoryRegimeEntry[];
+  clip: { file: string; note: string };
+}
+
+export interface RegimesBuildOptions {
+  root?: string;
+  outDir?: string;
+  buildDir?: string;
+  tippecanoe?: string | null;
+}
+
+const LAYER_NAMES = ['piece', 'missing', 'capital', 'tribal'] as const;
+type LayerName = (typeof LAYER_NAMES)[number];
+
+const CLIP_FILE = 'admin/hand-piece-clip.json';
+const CLIP_NOTE = 'M2 前为空；客户端运行时按此隐藏/裁剪手绘 piece（DATA §1.2 构建期派生值第 2 条）';
+
+function slimLunar(value: unknown): TerritoryRegimeEntry['startLunar'] | undefined {
+  if (!isRecord(value)) return undefined;
+  const eraId = value.eraId;
+  const yearNo = value.yearNo;
+  const month = value.month;
+  if (typeof eraId !== 'string' || typeof yearNo !== 'number' || typeof month !== 'number') {
+    return undefined;
+  }
+  const out: { eraId: string; yearNo: number; month: number; leap?: boolean } = {
+    eraId,
+    yearNo,
+    month,
+  };
+  if (value.leap === true) out.leap = true;
+  return out;
+}
+
+function intersectsRange(start: number, end: number, range: Range): boolean {
+  return Math.max(start, range[0]) < Math.min(displayEnd(start, end), range[1]);
+}
+
+function byString(left: string, right: string): number {
+  return left.localeCompare(right);
+}
+
+function propId(props: Record<string, unknown>): string {
+  return typeof props.id === 'string' ? props.id : String(props.id ?? '');
+}
+
+function selectedPieces(input: TerritoryBuildInput, range: Range): TerritoryBuildInput['pieces'] {
+  return input.pieces
+    .filter((record) => {
+      const vf = record.props.vf;
+      const vt = record.props.vt;
+      return typeof vf === 'number' && typeof vt === 'number' && intersectsRange(vf, vt, range);
+    })
+    .sort((left, right) => byString(propId(left.props), propId(right.props)));
+}
+
+function selectedCapitals(input: TerritoryBuildInput, range: Range): CapitalPoint[] {
+  return input.capitals
+    .filter((capital) => intersectsRange(capital.from, capital.to, range))
+    .sort((left, right) => byString(left.id, right.id));
+}
+
+function selectedTribal(input: TerritoryBuildInput, range: Range): TerritoryBuildInput['tribal'] {
+  return input.tribal
+    .filter((record) => {
+      const from = record.props.from;
+      const to = record.props.to;
+      return typeof from === 'number' && typeof to === 'number' && intersectsRange(from, to, range);
+    })
+    .sort((left, right) => byString(propId(left.props), propId(right.props)));
+}
+
+function sortedMarks(input: TerritoryBuildInput): MissingMark[] {
+  return [...input.missing].sort(
+    (left, right) =>
+      byString(left.regimeId, right.regimeId) || left.from - right.from || left.to - right.to,
+  );
+}
+
+function regimeNames(input: TerritoryBuildInput): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const regime of input.regimes) {
+    if (typeof regime.id !== 'string') continue;
+    names.set(
+      regime.id,
+      typeof regime.name === 'string' && regime.name.trim().length > 0 ? regime.name : regime.id,
+    );
+  }
+  return names;
+}
+
+function buildMissingLayer(
+  input: TerritoryBuildInput,
+  range: Range,
+): { features: Feature[]; fidsByMark: number[][] } {
+  const features: Feature[] = [];
+  const fidsByMark: number[][] = [];
+  const names = regimeNames(input);
+
+  const capitalsByRegime = new Map<string, CapitalPoint[]>();
+  for (const capital of input.capitals) {
+    const list = capitalsByRegime.get(capital.regimeId);
+    if (list) list.push(capital);
+    else capitalsByRegime.set(capital.regimeId, [capital]);
+  }
+  for (const list of capitalsByRegime.values()) {
+    list.sort((left, right) => byString(left.id, right.id));
+  }
+
+  for (const mark of sortedMarks(input)) {
+    const fids: number[] = [];
+    for (const capital of capitalsByRegime.get(mark.regimeId) ?? []) {
+      let y0 = Math.max(mark.from, capital.from);
+      let y1 = Math.min(displayEnd(mark.from, mark.to), displayEnd(capital.from, capital.to));
+      y0 = Math.max(y0, range[0]);
+      y1 = Math.min(y1, range[1]);
+      if (!(y0 < y1)) continue;
+      // fid 从 1 开始：tippecanoe --use-attribute-for-id 不能用 0
+      // （"Can't represent too-large feature ID 0"），feature-state 在 fid 0 上失效。
+      const fid = features.length + 1;
+      fids.push(fid);
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [capital.lng, capital.lat] },
+        properties: {
+          fid,
+          regimeId: mark.regimeId,
+          name: names.get(mark.regimeId) ?? mark.regimeId,
+          capitalId: capital.id,
+          y0,
+          y1,
+        },
+      });
+    }
+    fidsByMark.push(fids);
+  }
+
+  return { features, fidsByMark };
+}
+
+export function buildTerritoryLayers(
+  input: TerritoryBuildInput,
+  range: Range = MVP_RANGE,
+): TerritoryLayers {
+  const piece: Feature[] = selectedPieces(input, range).map((record, index) => {
+    const props = record.props;
+    const vf = props.vf as number;
+    const vt = props.vt as number;
+    const fid = index + 1;
+    return {
+      type: 'Feature',
+      geometry: record.geometry as Feature['geometry'],
+      properties: {
+        fid,
+        id: props.id,
+        regimeId: props.regimeId,
+        vf,
+        vt,
+        y0: vf,
+        y1: displayEnd(vf, vt),
+        confidence: props.confidence,
+        subYear: props.subYear === true,
+      },
+    };
+  });
+
+  const capital: Feature[] = selectedCapitals(input, range).map((record, index) => {
+    const fid = index + 1;
+    return {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [record.lng, record.lat] },
+      properties: {
+        fid,
+        id: record.id,
+        regimeId: record.regimeId,
+        name: record.name,
+        y0: record.from,
+        y1: displayEnd(record.from, record.to),
+        confidence: record.confidence,
+      },
+    };
+  });
+
+  const tribal: Feature[] = selectedTribal(input, range).map((record, index) => {
+    const props = record.props;
+    const from = props.from as number;
+    const to = props.to as number;
+    const fid = index + 1;
+    return {
+      type: 'Feature',
+      geometry: record.geometry as Feature['geometry'],
+      properties: {
+        fid,
+        id: props.id,
+        name: props.name,
+        y0: from,
+        y1: displayEnd(from, to),
+        confidence: props.confidence,
+      },
+    };
+  });
+
+  return {
+    piece,
+    missing: buildMissingLayer(input, range).features,
+    capital,
+    tribal,
+  };
+}
+
+export function buildTerritoryIndex(
+  input: TerritoryBuildInput,
+  layers: TerritoryLayers,
+  range: Range = MVP_RANGE,
+): TerritoryIndex {
+  const pieces = selectedPieces(input, range).map((record, index) => ({
+    ...record.props,
+    fid: index + 1,
+  }));
+
+  const { fidsByMark } = buildMissingLayer(input, range);
+  const missing = sortedMarks(input).map((mark, index) => {
+    const entry: TerritoryMissingEntry = {
+      regimeId: mark.regimeId,
+      from: mark.from,
+      to: mark.to,
+      fids: fidsByMark[index] ?? [],
+    };
+    if (mark.note !== undefined) entry.note = mark.note;
+    return entry;
+  });
+
+  const capitals = selectedCapitals(input, range).map((record, index) => ({
+    ...record,
+    fid: index + 1,
+  }));
+
+  const tribal = selectedTribal(input, range).map((record, index) => ({
+    ...record.props,
+    fid: index + 1,
+  }));
+
+  const regimes: TerritoryRegimeEntry[] = [];
+  for (const regime of input.regimes) {
+    if (typeof regime.id !== 'string') continue;
+    const start = regime.start;
+    const end = regime.end;
+    if (
+      typeof start !== 'number' ||
+      !Number.isInteger(start) ||
+      typeof end !== 'number' ||
+      !Number.isInteger(end)
+    ) {
+      continue;
+    }
+    if (!intersectsRange(start, end, range)) continue;
+
+    const entry: TerritoryRegimeEntry = {
+      id: regime.id,
+      name:
+        typeof regime.name === 'string' && regime.name.trim().length > 0 ? regime.name : regime.id,
+      start,
+      end,
+    };
+    if (regime.subYear === true) entry.subYear = true;
+    if (typeof regime.startJdn === 'number') entry.startJdn = regime.startJdn;
+    if (typeof regime.endJdn === 'number') entry.endJdn = regime.endJdn;
+    const startLunar = slimLunar(regime.startLunar);
+    if (startLunar) entry.startLunar = startLunar;
+    const endLunar = slimLunar(regime.endLunar);
+    if (endLunar) entry.endLunar = endLunar;
+    regimes.push(entry);
+  }
+
+  return {
+    schema: 'territory-hand/1',
+    range: [range[0], range[1]],
+    pieces,
+    missing,
+    capitals,
+    tribal,
+    regimes,
+    clip: { file: CLIP_FILE, note: CLIP_NOTE },
+  };
+}
+
+function collectSourcesFrom(value: unknown, collected: Record<string, unknown>[]): void {
+  if (!Array.isArray(value)) return;
+  for (const source of value) {
+    if (isRecord(source)) collected.push(source);
+  }
+}
+
+export function collectTerritorySources(input: TerritoryBuildInput): Record<string, unknown>[] {
+  const raw: Record<string, unknown>[] = [];
+  for (const record of input.pieces) collectSourcesFrom(record.props.sources, raw);
+  for (const capital of input.capitals) collectSourcesFrom(capital.sources, raw);
+  for (const record of input.tribal) collectSourcesFrom(record.props.sources, raw);
+
+  const seen = new Set<string>();
+  const sources: Record<string, unknown>[] = [];
+  for (const source of raw) {
+    const key = JSON.stringify({
+      id: source.id,
+      locator: source.locator,
+      textBasis: source.textBasis,
+      kind: source.kind,
+      license: source.license,
+    });
+    if (seen.has(key)) continue;
+    seen.add(key);
+    sources.push(source);
+  }
+  return sources;
+}
+
+function findExecutable(name: string): string | undefined {
+  const path = process.env.PATH ?? '';
+  return path
+    .split(':')
+    .map((dir) => join(dir, name))
+    .find((candidate) => {
+      try {
+        return statSync(candidate).isFile();
+      } catch {
+        return false;
+      }
+    });
+}
+
+function writeLayerFile(path: string, features: Feature[]): void {
+  writeFileSync(path, `${JSON.stringify({ type: 'FeatureCollection', features }, null, 2)}\n`);
+}
+
+export async function runRegimesBuild(options: RegimesBuildOptions = {}): Promise<void> {
+  const root = options.root ?? ROOT_DIR;
+  const buildDir = options.buildDir ?? join(root, 'data-build');
+  const layerDir = join(buildDir, 'territory');
+  const outDir = options.outDir ?? join(root, 'public', 'data', 'core');
+
+  const issues = validateTerritory(root, { env: process.env });
+  const errors = issues.filter((issue) => issue.level === 'error');
+  if (errors.length > 0) {
+    throw new Error(
+      `疆域数据校验失败：\n${errors
+        .slice(0, 20)
+        .map((issue) => `${issue.file}:${issue.path} ${issue.message}`)
+        .join('\n')}`,
+    );
+  }
+
+  const input: TerritoryBuildInput = {
+    regimes: loadRegimes(root).items.map((item) => item.value),
+    pieces: loadTerritoryPieces(root).items.map((item) => item.value),
+    missing: loadMissingMarks(root).items.map((item) => item.value),
+    capitals: loadCapitals(root).items.map((item) => item.value),
+    tribal: loadTribalAreas(root).items.map((item) => item.value),
+  };
+
+  const layers = buildTerritoryLayers(input);
+  const index = buildTerritoryIndex(input, layers);
+  const counts = {
+    piece: layers.piece.length,
+    missing: layers.missing.length,
+    capital: layers.capital.length,
+    tribal: layers.tribal.length,
+  };
+  const total = LAYER_NAMES.reduce((sum, layer) => sum + counts[layer], 0);
+  if (total === 0) {
+    throw new Error('疆域层为空：至少需要一个 piece、都城点或部族地区');
+  }
+
+  // 校验通过后才清理上一次构建的输出：失败的构建必须保留旧文件。
+  rmSync(join(outDir, 'territory-hand.pmtiles'), { force: true });
+  rmSync(join(outDir, 'territory-hand.json'), { force: true });
+  rmSync(join(outDir, 'territory-hand.sources.json'), { force: true });
+
+  mkdirSync(layerDir, { recursive: true });
+  for (const layer of LAYER_NAMES) {
+    writeLayerFile(join(layerDir, `${layer}.geojson`), layers[layer]);
+  }
+
+  const tippecanoe =
+    options.tippecanoe === undefined ? findExecutable('tippecanoe') : options.tippecanoe;
+  if (!tippecanoe) {
+    throw new Error('缺少 tippecanoe；请先运行 bash scripts/setup-tools.sh');
+  }
+
+  mkdirSync(outDir, { recursive: true });
+  const pmtilesPath = join(outDir, 'territory-hand.pmtiles');
+  const baseArgs = [
+    '-o',
+    pmtilesPath,
+    '-q',
+    '--force',
+    '-Z0',
+    '-z8',
+    '--name=territory-hand',
+    '--description=舆图千年 core territory-hand (PR10)',
+    '--use-attribute-for-id=fid',
+    '-r1',
+    '--drop-rate=1',
+    '--no-feature-limit',
+    '--no-tile-size-limit',
+    '--no-tiny-polygon-reduction',
+  ];
+  const layerArgs = (names: readonly LayerName[]): string[] =>
+    names.flatMap((layer) => ['-L', `${layer}:${join(layerDir, `${layer}.geojson`)}`]);
+
+  try {
+    execFileSync(tippecanoe, [...baseArgs, ...layerArgs(LAYER_NAMES)], { stdio: 'inherit' });
+  } catch (error) {
+    // tippecanoe 可能拒绝空图层文件：仅跳过空图层的 -L 参数后重试。
+    const empty = LAYER_NAMES.filter((layer) => counts[layer] === 0);
+    const nonEmpty = LAYER_NAMES.filter((layer) => counts[layer] > 0);
+    if (empty.length === 0 || nonEmpty.length === 0) throw error;
+    execFileSync(tippecanoe, [...baseArgs, ...layerArgs(nonEmpty)], { stdio: 'inherit' });
+  }
+
+  const builtAt = new Date().toISOString();
+  const sources = collectTerritorySources(input);
+  const script = 'scripts/build/regimes.ts';
+
+  writeFileSync(join(outDir, 'territory-hand.json'), `${JSON.stringify(index, null, 2)}\n`);
+  writeFileSync(
+    join(outDir, 'territory-hand.sources.json'),
+    `${JSON.stringify(
+      {
+        file: 'core/territory-hand.pmtiles',
+        sources,
+        builtAt,
+        script,
+        layers: [...LAYER_NAMES],
+        counts,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+
+  upsertSourcesRecords(join(outDir, 'SOURCES.json'), [
+    { file: 'core/territory-hand.pmtiles', sources, builtAt, script },
+    { file: 'core/territory-hand.json', sources, builtAt, script },
+  ]);
+
+  for (const layer of LAYER_NAMES) {
+    console.log(`[regimes] ${layer}: ${counts[layer]} 要素`);
+  }
+}

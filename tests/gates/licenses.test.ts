@@ -85,8 +85,8 @@ afterEach(() => {
 });
 
 describe('licenses gate', () => {
-  it('@m0 rejects a data-private CHGIS source in core', () => {
-    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.chgis.json')))).toBe(true);
+  it('@m0 allows CHGIS source id in core (2026-10-24 personal-local policy)', () => {
+    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.chgis.json')))).toBe(false);
   });
 
   it('@m0 rejects ODbL sources outside the osm package', () => {
@@ -105,22 +105,22 @@ describe('licenses gate', () => {
     expect(hasError(loadAndCheck('core', fixture('good/SOURCES.core.json')))).toBe(false);
   });
 
-  it('@m0 rejects CHGIS evidence in a published county-year segment', () => {
+  it('@m0 checkChgisEvidence is a no-op under 2026-10-24 personal-local policy', () => {
     const issues = checkChgisEvidence(
       'admin',
       readJson('bad/segments.chgis-method.json'),
       'admin/segments.json',
     );
-    expect(issues.some((issue) => issue.level === 'error')).toBe(true);
+    expect(issues).toEqual([]);
   });
 
-  it('@m0 rejects CHGIS source ids in SOURCES.json', () => {
+  it('@m0 checkChgisEvidence ignores CHGIS source ids in SOURCES.json', () => {
     const issues = checkChgisEvidence(
       'core',
       readJson('bad/SOURCES.chgis.json'),
       'core/SOURCES.json',
     );
-    expect(issues.some((issue) => issue.level === 'error')).toBe(true);
+    expect(issues).toEqual([]);
   });
 
   it('@m0 rejects walls that mix osm and core in one period and 1° cell', () => {
@@ -539,7 +539,7 @@ describe('licenses gate', () => {
       'regimes/x.yaml': [
         '- id: regime:x',
         '  sources:',
-        '    - id: chgis-v6',
+        '    - id: hartwell',
         '      license: CC-BY-4.0',
         '      kind: secondary-compilation',
         '      locator: 书名',
@@ -549,6 +549,21 @@ describe('licenses gate', () => {
     const issues = checkDataSrcSourceLicenses(root);
     expect(issues).toHaveLength(1);
     expect(issues[0]?.message).toContain('PRIVATE');
+  });
+
+  it('@m1 allows CHGIS data-src source under 2026-10-24 personal-local policy', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: chgis-v6',
+        '      license: CC-BY-4.0',
+        '      kind: secondary-compilation',
+        '      locator: 书名',
+        '',
+      ].join('\n'),
+    });
+    expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
   });
 
   it('@m1 rejects empty and null data-src licences as undeclared', () => {
