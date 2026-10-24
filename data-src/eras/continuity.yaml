@@ -29,14 +29,17 @@ allow:
     reason: 西燕 386 年慕容冲被杀后段随、慕容顗、慕容瑶、慕容忠相继或并立改元，DDBC 各记一行，月份重叠属实。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷106
         textBasis: wikisource@2510497
         quote: 立衝將段隨為燕王，改元昌平
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷106
         textBasis: wikisource@2510497
         quote: 立宜都王子顗為燕王，改元建明
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷106
         textBasis: wikisource@2510497
         quote: 恆立西燕主沖之子瑤為帝，改元建平
@@ -66,14 +69,17 @@ allow:
       《资治通鉴》卷109、卷110、《晋书》卷124、《十六国春秋》卷11、《魏书》卷95 未见延平年号，延平据钟渊映《历代建元考》卷五（列于慕容麟条下）与赵翼《陔余丛考》卷二十五「历代僭窃各年号」。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷109
         textBasis: wikisource@1497681
         quote: 乃即皇帝位，改元建始
       - id: lidai-jianyuan-kao
+        license: PD
         locator: 历代建元考·卷05
         textBasis: wikisource@754696
         quote: 趙王麟垂子以丁酉殺慕容詳自立
       - id: gaiyu-congkao
+        license: PD
         locator: 陔余丛考·卷25
         textBasis: wikisource@2344597
         quote: 慕容麟（延平）
@@ -95,10 +101,12 @@ allow:
     reason: 刘宋 453 年刘劭弑文帝改元太初，武陵王骏即位后仍称元嘉三十年，两号并行。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷127
         textBasis: wikisource@803172
         quote: 元兇克珍，可大赦，改元太初
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷127
         textBasis: wikisource@803172
         quote: 乙巳，王即皇帝位，大赦
@@ -120,6 +128,7 @@ allow:
     reason: 南齐 501 年南康王（和帝）在江陵即位改元中兴，建康东昏侯仍行永元。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷144
         textBasis: wikisource@803184
         quote: 乙巳，南康王即皇帝位於江陵，改元，大赦
@@ -135,6 +144,7 @@ allow:
     reason: 武陵王萧纪 552 年在蜀称帝改元天正，与元帝承圣并行。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷164
         textBasis: wikisource@2310031
         quote: 乙巳，即皇帝位，改元天正，立子圓照為皇太子
@@ -150,6 +160,7 @@ allow:
     reason: 北魏 530 年尔朱兆等推长广王晔改元建明，与孝庄帝永安并行。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷154
         textBasis: wikisource@1120403
         quote: 長廣王曄即皇帝位，大赦，改元建明
@@ -165,6 +176,7 @@ allow:
     reason: 北魏 531 年高欢立安定王朗于信都改元中兴，与节闵帝普泰并行。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷155
         textBasis: wikisource@1120641
         quote: 朗即位於信都城西，改元中興
@@ -180,10 +192,12 @@ allow:
     reason: 北齐 577 年后主改元隆化后出奔，安德王延宗在晋阳称帝改元德昌，两号并行。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷172
         textBasis: wikisource@1502703
         quote: 齊主復大赦，改元隆化
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷172
         textBasis: wikisource@1502703
         quote: 大赦，改元德昌
@@ -203,10 +217,12 @@ allow:
     openIssue: 纪年：东晋大亨、吴越天福改元重叠缺改元日
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷112
         textBasis: wikisource@617576
         quote: 大赦，改元大亨
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷112
         textBasis: wikisource@617576
         quote: 壬申，復隆安年號
@@ -222,6 +238,7 @@ allow:
     reason: 后梁 913 年朱友珪（凤历）被杀，均王即位复称乾化三年；DDBC 两号月行重叠。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷268
         textBasis: wikisource@2307909
         quote: 乃即帝位於大梁，復稱乾化三年
@@ -237,6 +254,7 @@ allow:
     reason: 闽 943 年王延政在建州称帝，国号殷，改元天德，与福州王曦永隆并行。殷单列政权见 PR3b。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷283
         textBasis: wikisource@810796
         quote: 閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德
@@ -256,6 +274,7 @@ allow:
     openIssue: 纪年：东晋大亨、吴越天福改元重叠缺改元日
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷280
         textBasis: wikisource@1769088
         quote: 己亥，制改長興七年為天福元年
@@ -271,10 +290,12 @@ allow:
     reason: 金 1161 年世宗在辽阳即位改元大定，海陵王正隆仍在行用。
     sources:
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷5
         textBasis: wikisource@8738104
         quote: 東京留守曹國公烏祿即位于遼陽，改元大定
       - id: jinshi-1975
+        license: PD
         locator: 金史·卷6
         textBasis: wikisource@2432736
         quote: 丁未，大赦，改元大定
@@ -290,10 +311,12 @@ allow:
     reason: 元 1328 年上都倒剌沙立天顺帝改元天顺，大都文宗即位改元天历，两都并立。
     sources:
       - id: yuanshi-wikisource
+        license: PD
         locator: 元史·卷030
         textBasis: wikisource@1814184
         quote: 九月，倒剌沙立皇太子為皇帝，改元天順
       - id: yuanshi-wikisource
+        license: PD
         locator: 元史·卷032
         textBasis: wikisource@1814429
         quote: 其以致和元年為天曆元年
@@ -309,10 +332,12 @@ allow:
     reason: 前凉对外奉晋建兴、升平年号，DDBC 另录其自用年号，二者月行重叠属实。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷090
         textBasis: wikisource@803144
         quote: 寔不用江東年號，猶稱建興
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷101
         textBasis: wikisource@2024978
         quote: 始改建興四十九年，奉升平年號
@@ -384,7 +409,7 @@ allow:
       data-raw/ddbc/time.sqlite t_month 逐行比对），不影响换算结果。行号：西燕中兴（era 284）二年二月 50529=50530、三月
       50531=50532=50533（387-03-06 至 387-05-03）；南汉白龙（era 436）23330–23411（步长 3，28 行）与 45699–45726 逐行相同
       （925-12-19 至 928-03-24）；闽天德（era 452）45076–45107 与 45563–45594 逐行相同（32 对，943-03-09 至
-      945-10-08）；后蜀明德（era 453）23566、23569、23572 与 44651–44653 逐行相同（934-05-16 至 934-08-12）。
+      945-10-08；其中 945 年二月至八月已由 overrides `min-945-tiande-split-drop` 删去）；后蜀明德（era 453）23566、23569、23572 与 44651–44653 逐行相同（934-05-16 至 934-08-12）。
     findings:
       - kind: overlap
         dynasty: 17
@@ -403,7 +428,7 @@ allow:
         eraIds:
           - 452
           - 452
-        days: 945
+        days: 739
       - kind: overlap
         dynasty: 81
         eraIds:
@@ -419,41 +444,12 @@ allow:
         afterMonthId: 86276
         beforeMonthId: 18009
         days: 1
-  - id: yuan-1332-zhishun
-    category: ddbc-months-missing
-    reason: >-
-      元文宗至顺三年八月己酉崩，宁宗十月庚子即位、十一月壬辰崩，顺帝至顺四年六月己巳即位；其间仍行至顺年号。
-      DDBC 这两段只有 P 行，正式月行缺失（1332-10 前后 50 日、1333-03 前后 216 日），在 MVP 范围外，待 PR3b 依陈垣表补月行。
-    openIssue: 纪年：元至顺三年、四年月行缺失待补
-    sources:
-      - id: yuanshi-wikisource
-        locator: 元史·卷037
-        textBasis: wikisource@2642604
-        quote: 至順三年八月己酉，文宗崩于上都
-      - id: yuanshi-wikisource
-        locator: 元史·卷037
-        textBasis: wikisource@2642604
-        quote: 壬辰，帝崩，年七歲
-      - id: yuanshi-wikisource
-        locator: 元史·卷038
-        textBasis: wikisource@2642605
-        quote: 四年六月己巳，帝即位于上都
-    findings:
-      - kind: gap
-        dynasty: 89
-        afterMonthId: 52022
-        beforeMonthId: 52026
-        days: 50
-      - kind: gap
-        dynasty: 89
-        afterMonthId: 52027
-        beforeMonthId: 52037
-        days: 216
   - id: xihan-xin-9-23
     category: no-own-era
     reason: 王莽代汉建新，西汉年号中断，至更始帝方复汉号；新朝另列 DDBC 王朝 32。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷036
         textBasis: wikisource@2592050
         quote: 定有天下之號曰新
@@ -468,10 +464,12 @@ allow:
     reason: 前凉 376 年降前秦而亡，至 386 年张大豫起兵改元凤凰之前无年号。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷104
         textBasis: wikisource@1332670
         quote: 天錫素車白馬，面縛輿櫬，降於軍門
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷106
         textBasis: wikisource@2510497
         quote: 改元鳳凰
@@ -486,10 +484,12 @@ allow:
     reason: 西秦乞伏乾归 400 年降后秦，至 409 年复称秦王改元更始，其间无年号。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷111
         textBasis: wikisource@1753376
         quote: 乾歸南奔枹罕，遂降於秦
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷115
         textBasis: wikisource@803164
         quote: 乞伏乾歸復即秦王位，大赦，改元更始
@@ -504,6 +504,7 @@ allow:
     reason: 南凉秃发傉檀 404 年畏后秦而去年号，至 408 年复改元嘉平。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷113
         textBasis: wikisource@1472394
         quote: 南涼王辱檀畏秦之強，乃去年號
@@ -518,6 +519,7 @@ allow:
     reason: 北凉 439 年亡于北魏，沮渠无讳西奔，至 443 年于高昌改元承平前无年号。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷123
         textBasis: wikisource@617587
         quote: 無諱、宜得收遺民奔晉昌
@@ -532,10 +534,12 @@ allow:
     reason: 武则天 690 年以唐为周，唐年号中断，705 年复国号唐；周年号另列 DDBC 王朝。
     sources:
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷204
         textBasis: wikisource@1553956
         quote: 赦天下，以唐為周，改元
       - id: zizhi-tongjian
+        license: PD
         locator: 资治通鉴·卷208
         textBasis: wikisource@1502908
         quote: 甲寅，復國號曰唐
@@ -550,10 +554,12 @@ allow:
     reason: 北辽德妃德兴年号止于 1123 年二月，梁王雅里五月即位改元神历，其间无年号。
     sources:
       - id: liaoshi-1974
+        license: PD
         locator: 辽史·卷30
         textBasis: wikisource@8737798
         quote: 改建福為德興元年
       - id: liaoshi-1974
+        license: PD
         locator: 辽史·卷30
         textBasis: wikisource@8737798
         quote: 雅里遂即位，改元神曆
@@ -705,21 +711,6 @@ allow:
           - 140
           - 1277
         days: 21
-  - id: open-yuan-nanming-xixia
-    category: ddbc-omission-open
-    reason: DDBC 月表在改元处缺行，原因尚未逐条核实，见 OPEN_ISSUES。
-    openIssue: 纪年：DDBC 元、南明、西夏月表缺口待核
-    findings:
-      - kind: gap
-        dynasty: 13
-        afterMonthId: 40430
-        beforeMonthId: 40433
-        days: 29
-      - kind: gap
-        dynasty: 89
-        afterMonthId: 36596
-        beforeMonthId: 51957
-        days: 55
 unchecked:
   - monthId: 2979
     conclusion: start_from 27 推得地皇元年正月朔为 20-01-14，恰为前行天凤六年十二月末日（20-01-13）次日，自洽；正月前 26 日只有 P 行，缺口另见 allow。
@@ -727,12 +718,7 @@ unchecked:
     conclusion: 宝应元年四月即建巳月，朔庚戌（762-04-29，前行肃宗元年建巳月行同此朔）；start_from 15 推得朔 762-04-29，与原文一致。
     sources:
       - id: jiu-tangshu
+        license: PD
         locator: 旧唐书·卷10
         textBasis: wikisource@2317162
         quote: 建巳月庚戌朔
-  - monthId: 51957
-    conclusion: start_from 27 推得致和元年二月朔 1328-03-12，与前行泰定四年十二月朔 1328-01-13 相隔 59 日两月，自洽；正月、二月前段只有 P 行，缺口另见 allow。
-  - monthId: 52026
-    conclusion: start_from 4 推得至顺三年十月朔 1332-10-20，与前行八月朔 1332-08-22 相隔 59 日两月，自洽；其间只有 P 行，缺口另见 allow。
-  - monthId: 85904
-    conclusion: start_from 22 推得朔 1908-10-25，与前行光绪三十四年十月朔（1908-10-25）一致，实为十月二十二日起之行；DDBC 把此行月份记为十二月，属录入错误，patch-month 现不能改月份，记入 OPEN_ISSUES 待 PR3b。

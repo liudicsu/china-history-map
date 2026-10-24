@@ -3384,13 +3384,6 @@
     - id: yuanshi
       license: PD
       kind: primary
-      locator: 元史·卷149
-      textBasis: wikisource@2189063
-      pageVerified: false
-      quote: '願附大蒙古國'
-    - id: yuanshi
-      license: PD
-      kind: primary
       locator: 元史·卷007
       textBasis: wikisource@1812913
       pageVerified: false
@@ -3793,7 +3786,7 @@
     - { name: 黑韩, kind: foreign }
     - { name: 黑汗, kind: foreign }
   beginEvent: '回鹘西奔后族种散处，“新复州有黑韩王”（宋史·于阗传；“黑韩盖可汗之讹”）；907 年前已立国（始年冻结原典无载，start 暂取 907 并标近似，见 OPEN_ISSUES）；大中祥符二年（1009）其国黑韩王遣使来贡。黑韩王与喀喇汗的比定及都城均待考，见 OPEN_ISSUES'
-  endEvent: '约 1212 年西喀喇汗为花剌子模所灭（通行说，lead 定；冻结原典无载，见 OPEN_ISSUES）；东喀喇汗约 1211 年亡于屈出律，见 claims。冻结原典所见最后记载为耶律大石西征至寻思干“回回国王来降”（辽史·天祚纪附，叙于甲辰〔1124〕前）'
+  endEvent: '约 1212 年西喀喇汗为花剌子模所灭（通行说，lead 定；冻结原典无载，二手研究见 sources，页码待核，见 OPEN_ISSUES）；东喀喇汗约 1211 年亡于屈出律，见 claims。冻结原典所见最后记载为耶律大石西征至寻思干“回回国王来降”（辽史·天祚纪附，叙于甲辰〔1124〕前）'
   capitals: []
   labels: { polity: khanate, economy: oasis, region: xiyu }
   colorKey: karakhanid
@@ -3826,11 +3819,27 @@
       textBasis: wikisource@8737798
       pageVerified: false
       quote: '駐軍尋思干凡九十日，回回國王來降，貢方物。'
+    - id: wei-liangtao-karakhanid
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 魏良弢《喀喇汗王朝史稿》（页码待核）
+    - id: bosworth-new-islamic-dynasties
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'Bosworth, The New Islamic Dynasties, Chapter Ten. The Eastern Persian Lands, Transoxania and Khwarazm before the Seljuqs（页码待核）'
   claims:
     - id: karakhanid-end-1211
       field: end
       value: 1211
       school: alt
       method: recorded
-      note: '以东喀喇汗亡于屈出律（约 1211）为终；通行说，冻结原典无载，见 OPEN_ISSUES'
-      sources: []
+      note: '以东喀喇汗亡于屈出律（约 1211）为终；通行说，冻结原典无载，二手研究见 sources（魏良弢、Bosworth，页码待核），见 OPEN_ISSUES'
+      sources:
+        - id: wei-liangtao-karakhanid
+          license: LicenseRef-citation-only
+          kind: secondary-compilation
+          locator: 魏良弢《喀喇汗王朝史稿》（页码待核）
+        - id: bosworth-new-islamic-dynasties
+          license: LicenseRef-citation-only
+          kind: secondary-compilation
+          locator: 'Bosworth, The New Islamic Dynasties, Chapter Ten. The Eastern Persian Lands, Transoxania and Khwarazm before the Seljuqs（页码待核）'

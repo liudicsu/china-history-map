@@ -171,6 +171,10 @@
       wikisourceTitle: 宋史/卷365
       revid: 2016348
       sha256: 95fa66f129314e01f300072a46a467bfc0622a75518c5638080a343f0fda1744
+    - name: 卷468
+      wikisourceTitle: 宋史/卷468
+      revid: 1500672
+      sha256: b008321502c4851037a99b255d0468abba38bb48ff7cf4bac2734c9eee6bcf49
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -267,6 +271,14 @@
       wikisourceTitle: 金史/卷15
       revid: 2432740
       sha256: 0fab9dc92ba5da67b373a7f8918fff6ca053bf6c82286b838562ce3747b15e2d
+    - name: 卷4
+      wikisourceTitle: 金史/卷4
+      revid: 2432655
+      sha256: c657c7d1334ba467d007ee6e8170a71b64d0729ac64aec3c4b2207c5532f31e6
+    - name: 卷67
+      wikisourceTitle: 金史/卷67
+      revid: 1485434
+      sha256: 0427c6f096281169922aace33347e365e45efa90c6957899ea839ea6b9e07ca4
 
 - title: 新五代史
   wikisourceTitle: 新五代史
@@ -873,6 +885,10 @@
       wikisourceTitle: 清史稿/卷158
       revid: 2433502
       sha256: 5eb35f6776d3ab27d70dec13ec81d3f0b3fcc7aaa494754c200ca8d191495e70
+    - name: 卷25
+      wikisourceTitle: 清史稿/卷25
+      revid: 2692357
+      sha256: 946f7b0256dee713eaf01220a8489c1b5f78ef344d8a5a3600f2626e07db0a8e
 
 - title: 三国志
   wikisourceTitle: 三國志
@@ -969,6 +985,10 @@
       wikisourceTitle: 元史/卷004
       revid: 2201383
       sha256: 02ce442999d22789a30233c29eda9375963068559bf4d46108acde7604125eb0
+    - name: 卷005
+      wikisourceTitle: 元史/卷005
+      revid: 2201384
+      sha256: 161b790d7b1675ba82c6f9b0434d75807bc8f5821a1843e42e85079382e4e1f8
     - name: 卷007
       wikisourceTitle: 元史/卷007
       revid: 1812913
@@ -1005,6 +1025,26 @@
       wikisourceTitle: 明史/卷321
       revid: 2594951
       sha256: 8285be8849e8c99ff9bac31a22b32e6630c561bd21000391b339fbb5518e24a3
+    - name: 卷24
+      wikisourceTitle: 明史/卷24
+      revid: 2594640
+      sha256: 73122a4851e0b47cf91595410cb47965d787b71c840add0bc6daf0e1d582f8a7
+    - name: 卷2
+      wikisourceTitle: 明史/卷2
+      revid: 2594615
+      sha256: 0959e9e4b08c3ce60989bc98bb741844d8fe1d5bc694e0d056702f842c1dc3f2
+    - name: 卷118
+      wikisourceTitle: 明史/卷118
+      revid: 2625890
+      sha256: d7c19e779c500d15043ce44ea2c2540f56c685583e34df54fe2bcc1ce10e68c2
+    - name: 卷120
+      wikisourceTitle: 明史/卷120
+      revid: 2595107
+      sha256: 9bb020b675aadc1702bcb292c3da090692025591f03db8cff5685ee978a77299
+    - name: 卷309
+      wikisourceTitle: 明史/卷309
+      revid: 2651593
+      sha256: 024e441b1113a7de7252fee628d2257ee01e8d1bb182f5c3b6fe7d1f49f53893
 
 - title: 临时大总统改历改元通电
   wikisourceTitle: 臨時大總統改曆改元通電
@@ -1041,6 +1081,14 @@
       wikisourceTitle: 史記/卷026
       revid: 2637674
       sha256: b8ba0b22eaa2133a4b9c15ae9c3c173e11385299ac05feb5ccd403fdbea12b86
+    - name: 卷028
+      wikisourceTitle: 史記/卷028
+      revid: 8738543
+      sha256: 6d7a64f6c9f311320a22f02d0caaecdd734dafa641338553d0b9e19951903d01
+    - name: 卷006
+      wikisourceTitle: 史記/卷006
+      revid: 7907969
+      sha256: 580fb8d98a8dad904fd54a8958b739035171ea8da5e393c57133a03de32cb125
 
 - title: 中华人民共和国中央人民政府公告
   wikisourceTitle: 中華人民共和國中央人民政府公告
@@ -1116,3 +1164,23 @@
       wikisourceTitle: 高麗史/卷一
       revid: 2335486
       sha256: 561bdc6a160f3c3cfd7155e080ce6c5eb207d3b06a576363aedbd8d6282f588e
+
+- title: 新元史
+  wikisourceTitle: 新元史
+  pages:
+    - name: 卷134
+      wikisourceTitle: 新元史/卷134
+      revid: 1375368
+      sha256: 4f073cae514780ca17738f4a44474ecf1de71d9b13f84f352a79a43e1a5444fd
+
+- title: 南明史稿
+  wikisourceTitle: 南明史稿
+  pages:
+    - name: 卷001
+      wikisourceTitle: 南明史稿/卷001
+      revid: 2644643
+      sha256: 70c8d1a4a59d88d201f0c8fb8c34a37c002b2b9de3a99edbf7191f2641a1fc4c
+    - name: 卷002
+      wikisourceTitle: 南明史稿/卷002
+      revid: 7906918
+      sha256: e72682c95851a6878472c8a4094f9f730c5f6abfbcdba68b05b8d80cb863a65c

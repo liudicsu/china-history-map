@@ -23,3 +23,14 @@
    升级 DDBC 提交时，若上游 id 的含义改变，须写新 ADR 说明映射，不得静默改号。
 4. `era:` 与 `ruler:` 前缀暂未写入 `schema/ids.registry.json`（schema 已冻结，改动须另走 ADR）；
    在此之前由 eras 的门禁和测试负责约束。
+
+## 补充（lead 决定，2026-10-23，PR #15）
+
+全仓库每个政权只有一个 id，以 PR #16（`data-src/regimes/`）的政权 id 为准：
+
+- 被某政权 `ddbcDynastyId` 收录的 DDBC 朝代，eras 包改用该政权 id（如 `regime:ddbc-67` → `regime:tang`），
+  不再输出 `regime:ddbc-<n>`；未被收录的 DDBC 朝代仍按第 1 条用 `regime:ddbc-<n>`。
+- 原 `regime:local-<slug>` 政权改用 PR #16 的 id（如 `regime:local-chu` → `regime:chu-ma`）；PR #16 无对应者沿用原 id，
+  登记于 `data-src/eras/regime-ids.yaml` 的 `noCounterpart`。纪年 id（`era:local-<slug>`）不变。
+- 这些政权 id 尚未在任何 v* 或 preview 版本中发布，改名不违反第 3 条。
+- PR #16 合并前，构建与门禁读 `data-src/eras/regime-ids.yaml`（PR #16 政权 id 快照）；合并后改读政权表本身。

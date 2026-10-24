@@ -16,6 +16,10 @@
 | `econ-nc` | CC-BY-NC-SA-4.0 |
 | `dem` | LicenseRef-Copernicus-DEM |
 
+## 仅引事实的二手著作 / Citation-only secondary works
+
+`LicenseRef-citation-only`：受版权保护的现代研究著作，只引用个别事实，注明书名、章节（页码未核时注明“页码待核”），不录原文。这类来源的 SourceRef 不得带 `quote`（`licenses` 门禁检查，含 `data-src/` 中的来源）；它不改变任何数据包的许可，所有数据包都可以引用。
+
 ## 必须显示的署名 / Required attribution
 
 以下数据集只要在地图或页面上显示，就必须同时显示其全部署名行（地图右下角署名控件按可见图层取用，`src/lib/attribution.ts`；来源登记 `scripts/validate/datasets.json`）。
