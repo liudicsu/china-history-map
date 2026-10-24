@@ -96,10 +96,9 @@ export function basemapStyle(baseHref: string): StyleSpecification {
       source: 'basemap',
       'source-layer': 'dash',
       paint: { 'line-color': PALETTE.ink, 'line-width': 1.2 },
-      // dash 图层只有 Natural Earth 的 9 段；第 10 段 data-src/basemap/dash10.geojson
-      // 目前 geometry 为 null（method: hand-drawn、reviewed: false，未绘制、未签核，
-      // OPEN_ISSUES BM-3），BUILD_KIND=release 的 data:build / data:validate 因此失败
-      // （有意为之），preview 只告警。
+      // dash 图层 = NE 9 段 + 第 10 段（data-src/basemap/dash10.geojson，对照标准地图
+      // GS(2023)2767号 配准读取，reviewed: true，见 docs/review/basemap.md）；
+      // reviewed=false 或无几何时 release 构建失败、preview 告警。
       metadata: layerDatasetsMetadata(DATASETS_NATURAL_EARTH),
     },
     {

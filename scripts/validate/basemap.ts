@@ -1765,12 +1765,8 @@ function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail)
   } else {
     const feature = tenths[0];
     const props = propsOf(feature);
-    if (feature.geometry !== null) {
-      fail(
-        file,
-        `$.${DASH10_ID}`,
-        `${DASH10_ID} geometry 须为 null（第 10 段几何待 M-C C.1 签核，M1 只要求要素存在）`,
-      );
+    if (JSON.stringify(feature.geometry) !== JSON.stringify(dash10.geometry)) {
+      fail(file, `$.${DASH10_ID}`, `${DASH10_ID} geometry 须与 input.dash10.geometry 一致`);
     }
     if (props.source !== 'dash10') {
       fail(
