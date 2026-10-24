@@ -259,9 +259,13 @@
         "naturalearth",
         "hydrosheds",
         "pd-historic-map",
-        "dem-hillshade"
+        "dem-hillshade",
+        "tan-atlas",
+        "chgis",
+        "cliopatria",
+        "historical-basemaps"
       ],
-      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef so the licenses gate can reject it outside the osm package; hand-drawn territory pieces only allow the four values below."
+      "description": "Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4. `osm` is accepted on SourceRef for recording; hand-drawn territory pieces allow the values below (2026-10-24 personal-local policy, ADR 0006)."
     },
     "Claim": {
       "type": "object",

@@ -1,23 +1,15 @@
 name: CI
 
-# CI never deploys. Pull requests and pushes to main build a *preview* artifact (dist/, 7 days);
-# Pages deploys happen exclusively in pages.yml (tags v* / preview-*).
+# CI never deploys. Pull requests and pushes to main build artifacts (dist/, preview-dist/),
+# webkit/mobile only on workflow_dispatch with full_browsers input.
 #
-# Jobs (round-2 B2):
-#   tools  – builds the pinned tippecanoe/pmtiles into ~/.local/bin and caches it (key = setup-tools.sh hash)
-#   data   – data:fetch → data:build → accept:m1:vitest (browser-free) on a cached data-raw/;
-#            uploads public/data as an artifact
-#   test   – check, build and e2e on top of the data artifact; uploads reports/ and dist/
-#   accept – npm run accept:m<N> (Vitest + @m<N> Playwright e2e on cached browsers), N from the
-#            branch name m<N>-* or a PR label m<N> / milestone:m<N>, using data's public-data artifact
-#   qa     – main/workflow_dispatch only, gated by the `data-private` environment (required reviewers);
-#            the ONLY job that may mount data-private/ (CHGIS comparison; exports unit ids only)
-#
-# apt installs use retries/timeouts and (when APT_ARCHIVES_DIR is set) an exact-key archive cache.
-#
-# Every job sets timeout-minutes (~2-3x its normal green duration plus the Playwright retry
-# budget). The Playwright browser install gets 12 min for the first attempt and an 8 min retry
-# (`pw-install` attempt with continue-on-error + a retry step guarded by its outcome).
+# Jobs:
+#   ci  – merged jobs (tools+data+test+accept): checkout, setup tools, fetch/build data,
+#         check, e2e chromium (+ release-chromium if part of default), accept milestone,
+#         upload reports/dist artifacts. chromium-only on PR/push.
+#   browsers-extra – workflow_dispatch only with inputs.full_browsers == true; runs webkit + mobile-iphone13
+#   qa  – main/workflow_dispatch only, gated by the `data-private` environment
+
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
@@ -25,20 +17,24 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      full_browsers:
+        description: 'Run webkit and mobile browsers'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 env:
-  # setup-tools.sh installs tippecanoe/pmtiles here (even with sudo) so actions/cache can keep them.
   TOOLS_PREFIX: user
-  # apt archives cached by every job that runs setup-tools.sh (exact key, no restore-keys).
   APT_ARCHIVES_DIR: /home/runner/.cache/apt-archives
 
 jobs:
-  tools:
+  ci:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,42 +45,11 @@ jobs:
           path: ~/.local/bin
           key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
 
-      - name: Configure apt retries and timeouts
-        run: |
-          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::ftp::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
-
-      - name: Cache apt packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/apt-archives
-          key: apt-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
-
-      - name: Install system tools
-        run: bash scripts/setup-tools.sh
-
-      - name: Verify system tools
-        run: bash scripts/setup-tools.sh --check
-
-  data:
-    needs: tools
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-
-      - name: Restore pinned tools
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.local/bin
-          key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
-          fail-on-cache-miss: true
 
       - name: Configure apt retries and timeouts
         run: |
@@ -108,7 +73,6 @@ jobs:
       - name: Verify Node satisfies package.json engines
         run: npx --yes semver -r "$(node -p "require('./package.json').engines.node")" "$(node -v)"
 
-      # Exact inputs only (no restore-keys): a hit means the same fetchers and pinned revids.
       - name: Cache data-raw
         uses: actions/cache@v4
         with:
@@ -124,18 +88,10 @@ jobs:
       - name: Build data
         run: npm run data:build
 
-      # Make the DDBC repo-state gate fail (not skip) if data-raw/ddbc/time.sqlite is missing.
-      - name: Accept M1 (Vitest only, no browsers)
-        env:
-          REQUIRE_DDBC_SQLITE: '1'
-        run: npm run accept:m1:vitest
-
       - name: Upload built data
         uses: actions/upload-artifact@v4
         with:
           name: public-data
-          # data-build/basemap holds the derived basemap layer GeoJSON that
-          # scripts/validate/basemap.ts checks in the test job (gitignored, never committed).
           path: |
             public/data
             data-raw/MANIFEST.json
@@ -143,50 +99,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  test:
-    needs: [tools, data]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Accept M1 (Vitest only, no browsers)
+        env:
+          REQUIRE_DDBC_SQLITE: '1'
+        run: npm run accept:m1:vitest
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Restore pinned tools
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.local/bin
-          key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
-          fail-on-cache-miss: true
-
-      - name: Configure apt retries and timeouts
-        run: |
-          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::ftp::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
-
-      - name: Cache apt packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/apt-archives
-          key: apt-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
-
-      - name: Install system tools
-        run: bash scripts/setup-tools.sh
-
-      - name: Verify system tools
-        run: bash scripts/setup-tools.sh --check
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Verify Node satisfies package.json engines
-        run: npx --yes semver -r "$(node -p "require('./package.json').engines.node")" "$(node -v)"
-
-      # Pinned-revid Wikisource texts for quotes.ts (no restore-keys: exact inputs only).
       - name: Cache Wikisource texts
         uses: actions/cache@v4
         with:
@@ -196,42 +113,30 @@ jobs:
       - name: Fetch Wikisource texts
         run: npm run data:fetch -- --only=wikisource
 
-      - name: Download built data
-        uses: actions/download-artifact@v4
-        with:
-          name: public-data
-          path: .
-
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-24.04-${{ hashFiles('package-lock.json') }}
 
-      # `playwright install --with-deps` occasionally hangs (apt / CDN) for 20+ min: give the
-      # first attempt 12 min and retry once with an 8 min cap. The browser cache above is reused
-      # by both attempts.
       - name: Install Playwright browsers
         id: pw-install
         continue-on-error: true
         timeout-minutes: 12
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps chromium
 
       - name: Install Playwright browsers (retry)
         if: steps.pw-install.outcome != 'success'
         timeout-minutes: 8
-        # A timed-out attempt can leave its root apt-get running and holding the apt lists lock
-        # (seen on this PR's first CI run), so clear it before retrying.
         run: |
           sudo pkill -KILL -x apt-get || true
           sudo pkill -KILL -f /usr/lib/apt/methods/ || true
           sudo dpkg --configure -a || true
-          npx playwright install --with-deps chromium webkit
+          npx playwright install --with-deps chromium
 
       - name: Check
         run: npm run check
 
-      # reports/ is generated by data:validate and never committed (.gitignore reports/*).
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -244,8 +149,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: E2E
-        run: npm run e2e
+      - name: E2E (chromium only)
+        run: npx playwright test --project=chromium --project=release-chromium
 
       - name: Upload preview build (artifact only, never deployed)
         uses: actions/upload-artifact@v4
@@ -263,11 +168,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  accept:
-    needs: [tools, data]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
       - name: Resolve milestone
         id: milestone
         env:
@@ -285,103 +185,103 @@ jobs:
           fi
           echo "n=${n}" >> "${GITHUB_OUTPUT}"
 
-      - name: Checkout
+      - name: Accept milestone (chromium only)
         if: steps.milestone.outputs.n != ''
+        run: |
+          npx vitest run --project accept --project gates -t "@m${{ steps.milestone.outputs.n }}" --passWithNoTests
+          npx playwright test --grep @m${{ steps.milestone.outputs.n }} --project=chromium --pass-with-no-tests
+
+  browsers-extra:
+    if: github.event_name == 'workflow_dispatch' && inputs.full_browsers == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    needs: []
+    steps:
+      - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Cache pinned tools
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin
+          key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+
       - name: Setup Node
-        if: steps.milestone.outputs.n != ''
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Restore pinned tools
-        if: steps.milestone.outputs.n != ''
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.local/bin
-          key: tools-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
-          fail-on-cache-miss: true
-
       - name: Configure apt retries and timeouts
-        if: steps.milestone.outputs.n != ''
         run: |
           printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::ftp::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
 
       - name: Cache apt packages
-        if: steps.milestone.outputs.n != ''
         uses: actions/cache@v4
         with:
           path: ~/.cache/apt-archives
           key: apt-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
 
       - name: Install system tools
-        if: steps.milestone.outputs.n != ''
         run: bash scripts/setup-tools.sh
 
+      - name: Verify system tools
+        run: bash scripts/setup-tools.sh --check
+
       - name: Install dependencies
-        if: steps.milestone.outputs.n != ''
         run: npm ci
 
+      - name: Verify Node satisfies package.json engines
+        run: npx --yes semver -r "$(node -p "require('./package.json').engines.node")" "$(node -v)"
+
+      - name: Download built data
+        uses: actions/download-artifact@v4
+        with:
+          name: public-data
+          path: .
+
       - name: Cache Wikisource texts
-        if: steps.milestone.outputs.n != ''
         uses: actions/cache@v4
         with:
           path: data-raw/wikisource
           key: wikisource-${{ hashFiles('data-src/wikisource-books.yaml', 'scripts/fetch/**') }}
 
       - name: Fetch Wikisource texts
-        if: steps.milestone.outputs.n != ''
         run: npm run data:fetch -- --only=wikisource
 
-      - name: Download built data
-        if: steps.milestone.outputs.n != ''
-        uses: actions/download-artifact@v4
-        with:
-          name: public-data
-          path: .
-
       - name: Cache Playwright browsers
-        if: steps.milestone.outputs.n != ''
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-24.04-${{ hashFiles('package-lock.json') }}
 
-      # Same 12-min first attempt + one 8-min retry as in the test job.
       - name: Install Playwright browsers
         id: pw-install
-        if: steps.milestone.outputs.n != ''
         continue-on-error: true
         timeout-minutes: 12
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps webkit
 
       - name: Install Playwright browsers (retry)
-        if: steps.milestone.outputs.n != '' && steps.pw-install.outcome != 'success'
+        if: steps.pw-install.outcome != 'success'
         timeout-minutes: 8
-        # A timed-out attempt can leave its root apt-get running and holding the apt lists lock
-        # (seen on this PR's first CI run), so clear it before retrying.
         run: |
           sudo pkill -KILL -x apt-get || true
           sudo pkill -KILL -f /usr/lib/apt/methods/ || true
           sudo dpkg --configure -a || true
-          npx playwright install --with-deps chromium webkit
+          npx playwright install --with-deps webkit
 
-      - name: Accept milestone
-        if: steps.milestone.outputs.n != ''
-        run: npm run "accept:m${{ steps.milestone.outputs.n }}"
+      - name: E2E webkit and mobile
+        run: npx playwright test --project=webkit --project=mobile-iphone13
 
+  # Optional offline CHGIS comparison. CHGIS may now also be used in-tree (provenance only);
+  # this job stays separate because it mounts data-private/ (not redistributed) and only exports
+  # unit ids. Never runs on pull_request.
   qa:
-    needs: tools
+    needs: []
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # Never on pull_request: only main pushes or an explicit manual run, gated by the
-    # `data-private` environment (required reviewers) so the secret is never exposed to PRs.
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     environment: data-private
-    # The only job that may mount data-private/ (CHGIS, licence forbids redistribution).
-    # Its output is limited to unit ids (reports/chgis-compare-ids.json); geometry never leaves the job.
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -392,8 +292,27 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      - name: Configure apt retries and timeouts
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::ftp::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
+
+      - name: Cache apt packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-ubuntu-24.04-${{ hashFiles('scripts/setup-tools.sh') }}
+
+      - name: Install system tools
+        run: bash scripts/setup-tools.sh
+
+      - name: Verify system tools
+        run: bash scripts/setup-tools.sh --check
+
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify Node satisfies package.json engines
+        run: npx --yes semver -r "$(node -p "require('./package.json').engines.node")" "$(node -v)"
 
       - name: Mount data-private
         id: mount

@@ -44,3 +44,6 @@ reports/*
 # tools/: downloaded helper binaries/scripts (setup-tools.sh); only the README is tracked
 tools/*
 !tools/README.md
+
+# local agent specs (not committed)
+.specs/
