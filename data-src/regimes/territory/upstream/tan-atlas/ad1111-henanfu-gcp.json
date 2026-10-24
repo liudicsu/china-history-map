@@ -1,0 +1,237 @@
+{
+  "layer": "ad1111",
+  "atlas": "谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111",
+  "zoom": 11,
+  "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
+  "gcp_count": 16,
+  "rms_m": 3236.9,
+  "gcp_kind": "hand seed vertices snapped to nearest admin-boundary / river-edge ink",
+  "seat_checks": [
+    {
+      "name": "垣曲县",
+      "chgis": [111.87706, 35.09661],
+      "inside": false,
+      "nearest_boundary_ink_m": 1016.5
+    },
+    {
+      "name": "河内县",
+      "chgis": [112.93865, 35.08855],
+      "inside": false,
+      "nearest_boundary_ink_m": 315.9
+    },
+    {
+      "name": "王屋县",
+      "chgis": [112.25268, 35.13858],
+      "inside": false,
+      "nearest_boundary_ink_m": 2343.2
+    },
+    {
+      "name": "河阳县",
+      "chgis": [112.78572, 34.84087],
+      "inside": false,
+      "nearest_boundary_ink_m": 1006.8
+    },
+    {
+      "name": "温县",
+      "chgis": [113.07546, 34.93812],
+      "inside": false,
+      "nearest_boundary_ink_m": 8458.5
+    },
+    {
+      "name": "河清县",
+      "chgis": [112.56813, 34.89565],
+      "inside": false,
+      "nearest_boundary_ink_m": 275.9
+    },
+    {
+      "name": "河南县",
+      "chgis": [112.38263, 34.66528],
+      "inside": true,
+      "nearest_boundary_ink_m": 67.5
+    },
+    {
+      "name": "洛阳县",
+      "chgis": [112.43513, 34.67159],
+      "inside": true,
+      "nearest_boundary_ink_m": 1890.5
+    },
+    {
+      "name": "偃师县",
+      "chgis": [112.805, 34.72062],
+      "inside": false,
+      "nearest_boundary_ink_m": 1630.9
+    },
+    {
+      "name": "巩县",
+      "chgis": [112.64783, 34.81961],
+      "inside": true,
+      "nearest_boundary_ink_m": 1018.9
+    },
+    {
+      "name": "永安县",
+      "chgis": [112.64783, 34.81961],
+      "inside": true,
+      "nearest_boundary_ink_m": 1018.9
+    },
+    {
+      "name": "永宁县",
+      "chgis": [111.8301, 34.74057],
+      "inside": false,
+      "nearest_boundary_ink_m": 84.0
+    },
+    {
+      "name": "新安县",
+      "chgis": [111.7126, 34.76645],
+      "inside": false,
+      "nearest_boundary_ink_m": 7863.1
+    },
+    {
+      "name": "渑池县",
+      "chgis": [111.72817, 34.76523],
+      "inside": false,
+      "nearest_boundary_ink_m": 6445.5
+    },
+    {
+      "name": "伊阳县",
+      "chgis": [112.22488, 34.28033],
+      "inside": false,
+      "nearest_boundary_ink_m": 2800.1
+    },
+    {
+      "name": "梁县",
+      "chgis": [112.88062, 34.27426],
+      "inside": false,
+      "nearest_boundary_ink_m": 3233.7
+    },
+    {
+      "name": "郏县",
+      "chgis": [112.95549, 34.10638],
+      "inside": false,
+      "nearest_boundary_ink_m": 11247.5
+    },
+    {
+      "name": "栾川县",
+      "chgis": [112.20793, 34.37585],
+      "inside": true,
+      "nearest_boundary_ink_m": 12143.1
+    }
+  ],
+  "seat_to_ink_rms_m": 5533.7,
+  "trace_method": "manual ring along 河南府 extent on ad1111 z11（北依黄河南岸示意、东不及孟州、南不及汝州、西及新安/渑池一带），顶点贴灰/金棕行政墨迹或河岸；WMTS 无闭合金棕府界，示意级",
+  "residuals": [
+    {
+      "from": [111.95, 34.82],
+      "to": [111.995658874566, 34.845984497675],
+      "snap_m": 5062.6,
+      "snapped": true
+    },
+    {
+      "from": [112.1, 34.86],
+      "to": [112.117195129482, 34.829042698175],
+      "snap_m": 3776.3,
+      "snapped": true
+    },
+    {
+      "from": [112.25, 34.9],
+      "to": [112.22362518322201, 34.901892436025],
+      "snap_m": 2410.3,
+      "snapped": true
+    },
+    {
+      "from": [112.4, 34.92],
+      "to": [112.39940643327, 34.914881148975],
+      "snap_m": 570.8,
+      "snapped": true
+    },
+    {
+      "from": [112.55, 34.9],
+      "to": [112.54016876241, 34.891727356325],
+      "snap_m": 1282.3,
+      "snapped": true
+    },
+    {
+      "from": [112.68, 34.86],
+      "to": [112.68024444604201, 34.849372857575],
+      "snap_m": 1179.8,
+      "snapped": true
+    },
+    {
+      "from": [112.78, 34.78],
+      "to": [112.784614563258, 34.795159099175],
+      "snap_m": 1734.5,
+      "snapped": true
+    },
+    {
+      "from": [112.82, 34.65],
+      "to": [112.802467346466, 34.678260682625],
+      "snap_m": 3521.9,
+      "snapped": true
+    },
+    {
+      "from": [112.8, 34.52],
+      "to": [112.8, 34.52],
+      "snap_m": 8383.2,
+      "snapped": false
+    },
+    {
+      "from": [112.75, 34.4],
+      "to": [112.74959564235, 34.417921696975],
+      "snap_m": 1989.7,
+      "snapped": true
+    },
+    {
+      "from": [112.65, 34.32],
+      "to": [112.658271789786, 34.334906879425],
+      "snap_m": 1820.2,
+      "snapped": true
+    },
+    {
+      "from": [112.5, 34.3],
+      "to": [112.49279022235801, 34.305541093625],
+      "snap_m": 903.0,
+      "snapped": true
+    },
+    {
+      "from": [112.35, 34.32],
+      "to": [112.33760833755001, 34.325306526375],
+      "snap_m": 1279.6,
+      "snapped": true
+    },
+    {
+      "from": [112.2, 34.36],
+      "to": [112.2, 34.36],
+      "snap_m": 10985.0,
+      "snapped": false
+    },
+    {
+      "from": [112.08, 34.45],
+      "to": [112.08011627205, 34.513925227475],
+      "snap_m": 7095.7,
+      "snapped": true
+    },
+    {
+      "from": [111.98, 34.55],
+      "to": [112.010078430234, 34.534820113525],
+      "snap_m": 3225.0,
+      "snapped": true
+    },
+    {
+      "from": [111.92, 34.68],
+      "to": [111.93798065189401, 34.724568267925],
+      "snap_m": 5212.2,
+      "snapped": true
+    },
+    {
+      "from": [111.92, 34.75],
+      "to": [111.91600799563801, 34.729086081125],
+      "snap_m": 2349.8,
+      "snapped": true
+    }
+  ],
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/，不进 git；非纸质第六册扫描",
+  "region": "河南府（京西北路）",
+  "validation": {
+    "seat_inside": true,
+    "neighbors_outside": ["孟州", "汝州", "怀州"]
+  }
+}
