@@ -151,8 +151,32 @@
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
 - regimeId: regime:northern-song
   from: 960
+  to: 999
+  note: CHGIS 关键年 1000/1040/1080/1100/1111/1126；其余年仍缺面（开封谭图补洞见 1111 tan piece + TR-5/TR-6）；挖洞排除 piece 年 1000
+- regimeId: regime:northern-song
+  from: 1001
+  to: 1039
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）；挖洞排除 piece 年 1040
+- regimeId: regime:northern-song
+  from: 1041
+  to: 1079
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）；挖洞排除 piece 年 1080
+- regimeId: regime:northern-song
+  from: 1081
+  to: 1099
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）；挖洞排除 piece 年 1100
+- regimeId: regime:northern-song
+  from: 1101
+  to: 1110
+  note: 关键年骨架以外仍缺面；1111 有 CHGIS + 开封府谭图补洞；挖洞排除 piece 年 1111
+- regimeId: regime:northern-song
+  from: 1112
+  to: 1125
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）；1127 为政权 end 年（闭区间显示，PR20 TR-4）；挖洞排除 piece 年 1126
+- regimeId: regime:northern-song
+  from: 1127
   to: 1127
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）；1127 为政权 end 年（闭区间显示，PR20 TR-4）；挖洞排除 piece 年 1126
 - regimeId: regime:southern-song
   from: 1127
   to: 1279

@@ -144,8 +144,14 @@ export function isDeclarationArchivePath(filePath: string, rootDir: string = ROO
  */
 export const UPSTREAM_ARCHIVE_DIR = 'data-src/basemap/upstream';
 
+export const TERRITORY_UPSTREAM_ARCHIVE_DIR = 'data-src/regimes/territory/upstream';
+
 /** Every byte-pinned archive directory that linters, formatters and scanners must skip. */
-export const ARCHIVE_DIRS = [DECLARATION_ARCHIVE_DIR, UPSTREAM_ARCHIVE_DIR] as const;
+export const ARCHIVE_DIRS = [
+  DECLARATION_ARCHIVE_DIR,
+  UPSTREAM_ARCHIVE_DIR,
+  TERRITORY_UPSTREAM_ARCHIVE_DIR,
+] as const;
 
 export function isArchivePath(filePath: string, rootDir: string = ROOT_DIR): boolean {
   const absolute = resolve(rootDir, filePath);

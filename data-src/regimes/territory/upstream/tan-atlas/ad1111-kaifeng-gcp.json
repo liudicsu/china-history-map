@@ -1,0 +1,208 @@
+{
+  "layer": "ad1111",
+  "atlas": "谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111",
+  "zoom": 11,
+  "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
+  "gcp_count": 9,
+  "rms_m": 2600.8,
+  "gcp_kind": "hand seed vertices snapped to nearest admin-boundary ink",
+  "seat_checks": [
+    {
+      "name": "长垣县",
+      "chgis": [114.62229, 35.14716],
+      "inside": false,
+      "nearest_boundary_ink_m": 8725.2
+    },
+    {
+      "name": "祥符县",
+      "chgis": [114.34333, 34.78548],
+      "inside": true,
+      "nearest_boundary_ink_m": 3420.3
+    },
+    {
+      "name": "开封县",
+      "chgis": [114.34333, 34.78548],
+      "inside": true,
+      "nearest_boundary_ink_m": 3420.3
+    },
+    {
+      "name": "陈留县",
+      "chgis": [114.52453, 34.67319],
+      "inside": true,
+      "nearest_boundary_ink_m": 1850.8
+    },
+    {
+      "name": "雍丘县",
+      "chgis": [114.77448, 34.55351],
+      "inside": true,
+      "nearest_boundary_ink_m": 18.9
+    },
+    {
+      "name": "咸平县",
+      "chgis": [114.45908, 34.47501],
+      "inside": true,
+      "nearest_boundary_ink_m": 94.1
+    },
+    {
+      "name": "中牟县",
+      "chgis": [114.05869, 34.73158],
+      "inside": true,
+      "nearest_boundary_ink_m": 3028.1
+    },
+    {
+      "name": "东明县",
+      "chgis": [114.85936, 34.92438],
+      "inside": true,
+      "nearest_boundary_ink_m": 1936.4
+    },
+    {
+      "name": "酸枣县",
+      "chgis": [114.09719, 35.16445],
+      "inside": false,
+      "nearest_boundary_ink_m": 3194.6
+    },
+    {
+      "name": "封丘县",
+      "chgis": [114.40883, 35.03968],
+      "inside": true,
+      "nearest_boundary_ink_m": 2404.1
+    },
+    {
+      "name": "新郑县",
+      "chgis": [113.71909, 34.39732],
+      "inside": false,
+      "nearest_boundary_ink_m": null
+    },
+    {
+      "name": "阳武县",
+      "chgis": [113.96297, 35.05195],
+      "inside": true,
+      "nearest_boundary_ink_m": 497.9
+    },
+    {
+      "name": "原武县",
+      "chgis": [113.78942, 34.99455],
+      "inside": false,
+      "nearest_boundary_ink_m": 8955.2
+    }
+  ],
+  "seat_to_ink_rms_m": 4206.2,
+  "trace_method": "manual ring along 开封府 gold outline on ad1111 z11, snapped to boundary ink",
+  "residuals": [
+    {
+      "from": [113.95, 35.05],
+      "to": [113.9608, 35.0575],
+      "snap_m": 1290.2,
+      "snapped": true
+    },
+    {
+      "from": [114.15, 35.12],
+      "to": [114.15, 35.12],
+      "snap_m": 8378.2,
+      "snapped": false
+    },
+    {
+      "from": [114.35, 35.15],
+      "to": [114.3488, 35.1489],
+      "snap_m": 160.1,
+      "snapped": true
+    },
+    {
+      "from": [114.55, 35.12],
+      "to": [114.55, 35.12],
+      "snap_m": 8124.6,
+      "snapped": false
+    },
+    {
+      "from": [114.75, 35.05],
+      "to": [114.75, 35.05],
+      "snap_m": 8045.0,
+      "snapped": false
+    },
+    {
+      "from": [114.9, 34.95],
+      "to": [114.894, 34.9735],
+      "snap_m": 2655.2,
+      "snapped": true
+    },
+    {
+      "from": [115.0, 34.85],
+      "to": [115.0, 34.85],
+      "snap_m": 10564.1,
+      "snapped": false
+    },
+    {
+      "from": [115.02, 34.7],
+      "to": [115.02, 34.7],
+      "snap_m": 10086.8,
+      "snapped": false
+    },
+    {
+      "from": [114.95, 34.55],
+      "to": [114.95, 34.55],
+      "snap_m": 15119.7,
+      "snapped": false
+    },
+    {
+      "from": [114.85, 34.42],
+      "to": [114.85, 34.42],
+      "snap_m": 14951.1,
+      "snapped": false
+    },
+    {
+      "from": [114.7, 34.35],
+      "to": [114.7017, 34.3415],
+      "snap_m": 958.2,
+      "snapped": true
+    },
+    {
+      "from": [114.5, 34.32],
+      "to": [114.5, 34.32],
+      "snap_m": 11528.5,
+      "snapped": false
+    },
+    {
+      "from": [114.3, 34.35],
+      "to": [114.3, 34.35],
+      "snap_m": 12053.1,
+      "snapped": false
+    },
+    {
+      "from": [114.1, 34.4],
+      "to": [114.1, 34.4],
+      "snap_m": 8535.3,
+      "snapped": false
+    },
+    {
+      "from": [113.95, 34.5],
+      "to": [113.9416, 34.4973],
+      "snap_m": 825.9,
+      "snapped": true
+    },
+    {
+      "from": [113.85, 34.6],
+      "to": [113.8812, 34.6186],
+      "snap_m": 3518.6,
+      "snapped": true
+    },
+    {
+      "from": [113.8, 34.72],
+      "to": [113.7864, 34.7235],
+      "snap_m": 1298.0,
+      "snapped": true
+    },
+    {
+      "from": [113.82, 34.85],
+      "to": [113.8551, 34.8256],
+      "snap_m": 4184.9,
+      "snapped": true
+    },
+    {
+      "from": [113.88, 34.95],
+      "to": [113.9272, 34.9565],
+      "snap_m": 4354.3,
+      "snapped": true
+    }
+  ],
+  "note": "栅格马赛克与瓦片缓存仅在 /workspace/data-cache/ccts-samples/，不进 git"
+}
