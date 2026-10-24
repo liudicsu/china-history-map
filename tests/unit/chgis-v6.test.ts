@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readChgisPin, runChgisFetch } from '../../scripts/fetch/chgis-v6';
 import { sha256Hex } from '../../scripts/lib/pinned-download';
 import {
-  CHGIS_ARCHIVE_DIR,
   CHGIS_FILE,
   CHGIS_OUT_DIR,
   chgisArchivePath,

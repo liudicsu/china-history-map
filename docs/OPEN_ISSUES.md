@@ -474,6 +474,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 阻塞：无。
 - 现状：楚亡于 951；职方考后栏与通鉴显示周/南唐争夺湘地。membership `pendingAssignment` 已列 SYS_ID，不 dissolve。
 - 建议：通鉴钉死后写入 membership。
+
 ### TR-5 开封府无 CHGIS V6 府面（北宋都城空白）
 
 - 阻塞：北宋核心年疆域完整度（骨架可看，都城一带空洞）；谭图描摹精度。
