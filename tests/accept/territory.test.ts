@@ -34,9 +34,8 @@ describe('@m1 territory acceptance', () => {
     ).toEqual([]);
   });
 
-  it('@m1 920 年成德、义武有疆域 piece 或 missing 占位（PR12 依赖）', () => {
+  it('@m1 920 年成德、义武必须有疆域 piece（CHGIS dissolve，不能只靠 missing）', () => {
     const pieces = loadTerritoryPieces(ROOT_DIR).items;
-    const marks = loadMissingMarks(ROOT_DIR).items;
     for (const regimeId of ['regime:chengde', 'regime:yiwu']) {
       const pieceAlive = pieces.some(({ value }) => {
         const { regimeId: id, vf, vt } = value.props;
@@ -47,10 +46,7 @@ describe('@m1 territory acceptance', () => {
           aliveIn(vf, vt, 920)
         );
       });
-      const markAlive = marks.some(
-        ({ value }) => value.regimeId === regimeId && aliveIn(value.from, value.to, 920),
-      );
-      expect(pieceAlive || markAlive).toBe(true);
+      expect(pieceAlive).toBe(true);
     }
   });
 

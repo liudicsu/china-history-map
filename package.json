@@ -28,7 +28,8 @@
     "accept:m0": "vitest run --project accept --project gates -t \"@m0\" --passWithNoTests && playwright test --grep @m0 --pass-with-no-tests",
     "accept:m1:vitest": "vitest run --project accept --project gates -t \"@m1\" --passWithNoTests",
     "accept:m1:e2e": "playwright test --grep @m1 --pass-with-no-tests",
-    "accept:m1": "npm run accept:m1:vitest && npm run accept:m1:e2e"
+    "accept:m1": "npm run accept:m1:vitest && npm run accept:m1:e2e",
+    "territory:dissolve-wudai": "tsx scripts/build/territory-chgis-dissolve-wudai.ts"
   },
   "dependencies": {
     "ajv": "8.20.0",

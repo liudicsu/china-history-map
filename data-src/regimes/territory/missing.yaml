@@ -83,12 +83,16 @@
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
 - regimeId: regime:chengde
   from: 883
-  to: 921
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+  to: 920
+  note: M1 暂无疆域几何（Q5）；920 有 pieces-chgis-wudai（成德镇赵深冀）；半开 to=920 覆盖至 919
 - regimeId: regime:yiwu
   from: 900
+  to: 920
+  note: M1 暂无疆域几何（Q5）；920 有 pieces-chgis-wudai（义武定州）；半开 to=920 覆盖至 919
+- regimeId: regime:yiwu
+  from: 921
   to: 929
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+  note: M1 暂无疆域几何（Q5）；920 有 pieces-chgis-wudai；半开覆盖 921–928
 - regimeId: regime:qinghai
   from: 901
   to: 917

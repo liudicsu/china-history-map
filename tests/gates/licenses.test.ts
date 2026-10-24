@@ -565,7 +565,7 @@ describe('licenses gate', () => {
       'regimes/x.yaml': [
         '- id: regime:x',
         '  sources:',
-        '    - id: chgis-v6',
+        '    - id: hartwell',
         '      license: CC-BY-4.0',
         '      kind: secondary-compilation',
         '      locator: 书名',
@@ -575,6 +575,21 @@ describe('licenses gate', () => {
     const issues = checkDataSrcSourceLicenses(root);
     expect(issues).toHaveLength(1);
     expect(issues[0]?.message).toContain('PRIVATE');
+  });
+
+  it('@m0 accepts CHGIS v6 in data-src for personal-local territory skeleton', () => {
+    const root = makeDataSrcRoot({
+      'regimes/x.yaml': [
+        '- id: regime:x',
+        '  sources:',
+        '    - id: chgis-v6',
+        '      license: LicenseRef-CHGIS-EULA',
+        '      kind: dataset',
+        '      locator: chgis-v6:sys_id=220214',
+        '',
+      ].join('\n'),
+    });
+    expect(checkDataSrcSourceLicenses(root)).toHaveLength(0);
   });
 
   it('@m1 rejects empty and null data-src licences as undeclared', () => {

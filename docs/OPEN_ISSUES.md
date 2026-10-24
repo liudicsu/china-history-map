@@ -438,6 +438,24 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 阻塞：需 lead 确认。
 - 现状：任务写「唐 907 可为 missing + 都城」，但唐 end=907，按显示区间半开 [start, max(end, start+1)) 规则，907 年唐已不在世，validate/territory 的 R 规则也不允许给它加 907 年的标记。因此唐没有缺数据标记和都城点。
 - 建议：维持半开规则（与 eras、regimes 一致）；如果 lead 要 907 年显示唐，需要改 regime 的 end 或改显示规则，属于数据模型层面的决定。
+### TR-W5-1 五代十国：贝博相保雄霸等州 CHGIS V6 府面缺 920 年记录
+
+- 阻塞：无（不编造面）。
+- 现状：920 年河北 membership（`data-src/regimes/territory/membership/920-hebei.yaml`）成德（镇赵深冀）与义武（定）已 dissolve 为 `pieces-chgis-wudai.geojson`。贝、博、相、保、雄、霸在 CHGIS V6 府面 920 年无记录（`pendingFaces`）。
+- 建议：谭其骧《中国历史地图集》第五册配准后补描；在 piece `sources` 中 `tracedFrom: tan-atlas`，confidence ≤ C。
+
+### TR-W5-2 五代十国：邢洺礠沧 920 年政权归属未钉死
+
+- 阻塞：无。
+- 现状：职方考言邢洺磁「梁晋之争，或入于梁，或入于晋」；沧为唐横海故地，库内无横海军政权 id。membership `pendingAssignment` 列出 SYS_ID，本批不 dissolve。
+- 建议：通鉴/旧五代史逐月钉死后写入 membership 再 dissolve；横海若立政权需先补 regimes 表。
+
+### TR-W5-3 五代十国关键年 dissolve 覆盖面（907/955/960/979）
+
+- 阻塞：无。
+- 现状：本批仅完成抽样年 920 成德/义武可见 dissolve。907（梁初）、955（周世宗）、960（宋受禅）、979（北汉亡）等关键年尚未 dissolve。
+- 建议：按同一 membership→CHGIS 流程逐年补；不与宋线抢开封/豫陕川（谭图第六册）。
+
 ### RG-21 关闭：新增 LicenseRef-citation-only 许可类
 
 - 阻塞：无。
