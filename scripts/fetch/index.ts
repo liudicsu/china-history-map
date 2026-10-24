@@ -1,3 +1,4 @@
+import { runChgisFetch } from './chgis-v6';
 import { runDdbcFetch } from './ddbc-time';
 import { runGeoBoundariesFetch } from './geoboundaries';
 import { runNaturalEarthFetch } from './naturalearth';
@@ -15,6 +16,7 @@ async function main(): Promise<void> {
     await runDdbcFetch();
     await runNaturalEarthFetch();
     await runGeoBoundariesFetch();
+    await runChgisFetch();
     return;
   }
 
@@ -43,8 +45,13 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (only === 'chgis-v6') {
+    await runChgisFetch();
+    return;
+  }
+
   console.log(
-    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries`,
+    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries, chgis-v6`,
   );
 }
 
