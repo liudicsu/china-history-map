@@ -437,7 +437,6 @@ export function checkPendingForBuild(
   });
 }
 
-
 export interface EraMonthKey {
   eraId: string;
   yearNo: number;
@@ -731,8 +730,7 @@ export function validateRegimes(
     regimes.items.map((item) => item.value.id).filter((id): id is string => typeof id === 'string'),
   );
   const months = loadEraMonths(rootDir);
-  for (const regime of regimes.items)
-    issues.push(...checkRegime(regime, knownRegimeIds, months));
+  for (const regime of regimes.items) issues.push(...checkRegime(regime, knownRegimeIds, months));
 
   let dynasties: DdbcDynasty[] | null;
   let ddbcIds: Set<string> | undefined;

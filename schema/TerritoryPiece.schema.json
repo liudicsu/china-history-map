@@ -41,7 +41,7 @@
         },
         "subYear": {
           "type": "boolean",
-          "description": "vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。"
+          "description": "vf===vt 时必须为 true；显示区间 [vf, vt]（实现半开 [vf, vt+1)）。"
         },
         "confidence": {
           "$ref": "#/definitions/Confidence"
@@ -259,7 +259,7 @@
         },
         "subYear": {
           "type": "boolean",
-          "description": "vf===vt 时必须为 true；显示区间 [vf, max(vt, vf+1))。"
+          "description": "vf===vt 时必须为 true；显示区间 [vf, vt]（实现半开 [vf, vt+1)）。"
         },
         "confidence": {
           "$ref": "#/definitions/Confidence"

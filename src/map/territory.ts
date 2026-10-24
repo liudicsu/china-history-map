@@ -251,9 +251,7 @@ const LUNAR_MONTH_NAMES = [
 
 export function lunarMonthLabel(month: number, leap?: boolean): string {
   const base =
-    Number.isInteger(month) && month >= 1 && month <= 12
-      ? LUNAR_MONTH_NAMES[month]
-      : String(month);
+    Number.isInteger(month) && month >= 1 && month <= 12 ? LUNAR_MONTH_NAMES[month] : String(month);
   return leap === true ? `闰${base}` : base;
 }
 
@@ -321,7 +319,6 @@ export function subYearBadges(
       label,
     }));
 }
-
 
 export function missingRegimeIds(index: TerritoryIndex, t: number): string[] {
   const ids: string[] = [];

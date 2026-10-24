@@ -104,7 +104,6 @@ function slimLunar(value: unknown): TerritoryRegimeEntry['startLunar'] | undefin
   return out;
 }
 
-
 function intersectsRange(start: number, end: number, range: Range): boolean {
   return Math.max(start, range[0]) < Math.min(displayEnd(start, end), range[1]);
 }
