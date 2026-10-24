@@ -148,15 +148,27 @@
 - regimeId: regime:northern-song
   from: 960
   to: 1000
-  note: CHGIS 骨架仅有关键年 1000/1100/1126（半开显示下 1127 已出存续）；其余年仍缺面（开封/豫陕川等见 TR-5/TR-6）
+  note: CHGIS 关键年 1000/1040/1080/1100/1111/1126；其余年仍缺面（开封谭图补洞见 1111 tan piece + TR-5/TR-6）
 - regimeId: regime:northern-song
   from: 1001
+  to: 1040
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）
+- regimeId: regime:northern-song
+  from: 1041
+  to: 1080
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）
+- regimeId: regime:northern-song
+  from: 1081
   to: 1100
-  note: CHGIS 骨架仅有关键年 1000/1100/1126；其余年仍缺面（开封/豫陕川等见 TR-5/TR-6）
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）
 - regimeId: regime:northern-song
   from: 1101
+  to: 1111
+  note: 关键年骨架以外仍缺面；1111 有 CHGIS + 开封府谭图补洞
+- regimeId: regime:northern-song
+  from: 1112
   to: 1126
-  note: CHGIS 骨架仅有关键年 1000/1100/1126；其余年仍缺面（开封/豫陕川等见 TR-5/TR-6）
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）
 - regimeId: regime:southern-song
   from: 1127
   to: 1279

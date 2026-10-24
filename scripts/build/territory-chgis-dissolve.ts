@@ -14,7 +14,7 @@ import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { CHGIS_ARCHIVE_DIR, CHGIS_FILE, CHGIS_OUT_DIR } from '../tools/pin-dataset-sha';
 
-export const KEY_YEARS = [1000, 1100, 1126] as const;
+export const KEY_YEARS = [1000, 1040, 1080, 1100, 1111, 1126] as const;
 export const REGIME_ID = 'regime:northern-song';
 export const PIECES_OUT = 'data-src/regimes/territory/pieces-chgis-northern-song.geojson';
 export const SYSIDS_DIR = 'data-src/regimes/territory/chgis-song-sysids';
@@ -193,6 +193,10 @@ export async function runTerritoryChgisDissolve(rootDir: string = ROOT_DIR): Pro
     });
     console.log(`  ${year}: ${featureCount} prefs → ${sysIds.length} SYS_ID`);
   }
+
+  features.forEach((feature, index) => {
+    feature.properties.geomRef = { pkg: 'core', fid: index + 1 };
+  });
 
   const collection = {
     type: 'FeatureCollection',
