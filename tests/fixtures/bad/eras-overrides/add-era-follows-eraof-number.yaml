@@ -1,0 +1,23 @@
+version: 1
+overrides:
+  - id: add-era-follows-eraof-number
+    op: add-era
+    reason: 合成测试：followsEraOf 不是字符串
+    sources:
+      - { id: zizhi-tongjian, locator: 合成测试卷, textBasis: 'wikisource@7908334' }
+    era:
+      slug: fake-jia-no-target-type
+      regimeId: regime:fake-jia
+      regimeName: 甲国
+      rulerName: 甲祖
+      name: 甲元
+      kind: nianhao
+      confidence: low
+      followsEraOf: 999999
+    years:
+      - ordinal: 1
+        y: 1644
+        firstMonth: 5
+        lastMonth: 12
+        firstDay: '1644-06-07'
+        lastDay: '1645-01-27'

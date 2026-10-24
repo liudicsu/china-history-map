@@ -235,16 +235,11 @@
           "靖康二年",
           "建炎元年",
           "天会五年",
-          "正德元年"
-        ],
-        "todo": [
-          {
-            "label": "元德九年",
-            "reason": "宋史夏國傳下作“元德八年”（乾顺年号年数），与 DATA §5.4 / DDBC 的“元德九年”不一致，未找到支持“元德九年”的原典，按 Q11 暂不断言"
-          }
+          "正德元年",
+          "元德九年"
         ]
       },
-      "derivation": "繫年要錄：建炎元年岁次丁未，即金天会五年；五月庚寅朔改元建炎；續通鑑：靖康二年即金天会五年；宋史夏国传：岁丁未改元正德，时建炎元年；ganzhi(1127)=丁未",
+      "derivation": "繫年要錄：建炎元年岁次丁未，即金天会五年；五月庚寅朔改元建炎；續通鑑：靖康二年即金天会五年；宋史夏国传：岁丁未改元正德，时建炎元年；ganzhi(1127)=丁未；元德九年与正德元年共用丁未年，据彭向前《俄藏西夏历日文献整理研究》（社会科学文献出版社，2018）据西夏首领官印题记纠正宋史夏国传“元德八年”（lead 决定 2026-10-23，PR #15 第 8 条；宋史“元德八年”保留为 label claim）",
       "sources": [
         {
           "work": "建炎以來繫年要錄",
@@ -290,15 +285,17 @@
         "includes": [
           {
             "label": "元封七年",
-            "months": "十月–四月"
+            "months": "十月–四月",
+            "retroactive": false
           },
           {
             "label": "太初元年",
-            "months": "五月–十二月"
+            "months": "五月–十二月",
+            "retroactive": false
           }
         ]
       },
-      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）。lead 决定 7：元封七年属实，按月分段保留。《汉书·律历志》称此年为「元封七年」，《史记·历书》诏「其更以七年為太初元年」；《汉书·武帝纪》「夏五月，正曆，以正月為歲首」，故五月起为太初元年、十月至四月为元封七年。原文分歧：《汉书·武帝纪》以「太初元年冬十月」起记全年（追书），不立元封七年，《资治通鉴》亦自元封六年径接太初元年；《史记·历书》改元诏系于十一月甲子朔旦冬至之后，与五月正历不同月。本表从 DDBC 及武帝纪五月正历分段",
+      "derivation": "资治通鉴年标题括注给出该年干支与公元年（中华书局点校本括注，维基文库录文）。lead 决定 7：元封七年属实，按月分段保留。《汉书·律历志》称此年为「元封七年」，《史记·历书》诏「其更以七年為太初元年」；《汉书·武帝纪》「夏五月，正曆，以正月為歲首」，故五月起为太初元年、十月至四月为元封七年。原文分歧：《汉书·武帝纪》以「太初元年冬十月」起记全年（追书），不立元封七年，《资治通鉴》亦自元封六年径接太初元年；《史记·历书》改元诏系于十一月甲子朔旦冬至之后，与五月正历不同月。本表从 DDBC 及武帝纪五月正历分段。retroactive：元封以前诸年号为元封元年追命（史记封禅书），元封为元封元年当年诏定（汉书武帝纪“其以十月為元封元年”，lead 决定 2026-10-23），太初为当年改元诏所定（史记历书），二者均非追命",
       "sources": [
         {
           "work": "資治通鑑",
@@ -339,6 +336,13 @@
           "work": "漢書",
           "wikisourceTitle": "漢書/卷006",
           "textBasis": "wikisource@2631854",
+          "quote": "其以十月為元封元年",
+          "bibliographyId": "hanshu"
+        },
+        {
+          "work": "漢書",
+          "wikisourceTitle": "漢書/卷006",
+          "textBasis": "wikisource@2631854",
           "quote": "太初元年冬十月",
           "bibliographyId": "hanshu"
         }
@@ -369,21 +373,27 @@
       "expect": {
         "first": "宣统三年",
         "ganzhi": "辛亥",
-        "todo": [
+        "includes": [
           {
-            "field": "ruler",
-            "value": "宣统帝",
-            "reason": "DDBC 用庙号“恭宗”，显示名覆写属 overrides（PR 3）"
+            "label": "宣统三年",
+            "ruler": "宣统帝"
           }
         ]
       },
-      "derivation": "清史稿表以“宣統三年辛亥”立行；ganzhi(1911)=辛亥，宣统年间唯一辛亥年",
+      "derivation": "清史稿表以“宣統三年辛亥”立行；ganzhi(1911)=辛亥，宣统年间唯一辛亥年；清史稿本纪题“宣統皇帝本紀”，显示通称宣统帝（DATA §5.1，overrides xuantong-rulername）",
       "sources": [
         {
           "work": "清史稿",
           "wikisourceTitle": "清史稿/卷212",
           "textBasis": "wikisource@2692362",
           "quote": "宣統三年辛亥"
+        },
+        {
+          "work": "清史稿",
+          "wikisourceTitle": "清史稿/卷25",
+          "textBasis": "wikisource@2692357",
+          "quote": "宣統皇帝名溥儀",
+          "bibliographyId": "qingshigao"
         }
       ]
     },
@@ -6250,7 +6260,7 @@
           "德祐元年",
           {
             "label": "至元十二年",
-            "regime": "元"
+            "regime": "大元"
           }
         ],
         "ganzhi": "乙亥"
@@ -6439,6 +6449,1342 @@
           "textBasis": "wikisource@2325721",
           "quote": "嘉定四年七月三日立，時年四十九，改元光定",
           "bibliographyId": "songshi"
+        }
+      ]
+    },
+    {
+      "id": "yin-944-tiande",
+      "y": 944,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天德二年",
+            "regime": "殷"
+          },
+          {
+            "label": "永隆六年",
+            "regime": "闽",
+            "months": "正月–二月"
+          }
+        ]
+      },
+      "derivation": "资治通鉴卷283：天福八年（943）王延政称帝于建州，国号大殷，改元天德，故 944 为天德二年；卷282：王曦改元永隆（939），944 为永隆六年，同年三月曦被杀",
+      "sources": [
+        {
+          "work": "资治通鉴",
+          "wikisourceTitle": "資治通鑑/卷283",
+          "textBasis": "wikisource@810796",
+          "quote": "閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "资治通鉴",
+          "wikisourceTitle": "資治通鑑/卷282",
+          "textBasis": "wikisource@2303983",
+          "quote": "延羲自稱威武節度使、閩國王，更名曦，改元永隆，赦系囚，頒賚中外。",
+          "bibliographyId": "zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "chu-910-follow-liang",
+      "y": 910,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "开平四年",
+            "regime": "楚",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "新五代史卷69：自吳稱帝，南漢、閩、楚皆奉梁正朔；卷66 梁太祖封马殷楚王；卷69 开平元年拜高季兴节度使。楚、荆南无自有年号，910 行后梁开平四年。南平（荆南）按 PR #16 政权表起于 924 年（同光二年封南平王），907–923 不生成（lead 决定 2026-10-23）",
+      "sources": [
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷69",
+          "textBasis": "wikisource@1674698",
+          "quote": "自吳稱帝，而南漢、閩、楚皆奉梁正朔，歲時貢奉，皆假道荊南。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷66",
+          "textBasis": "wikisource@2031673",
+          "quote": "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷69",
+          "textBasis": "wikisource@1674698",
+          "quote": "開平元年，拜季興節度使。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "nanping-955-follow-zhou",
+      "y": 955,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "显德二年",
+            "regime": "南平",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "新五代史卷71：吳越、荊、楚常行中國年號；卷69 高保融至建隆元年卒，955 在位，行后周显德二年",
+      "sources": [
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷71",
+          "textBasis": "wikisource@1674776",
+          "quote": "吳越、荊、楚，常行中國年號。",
+          "bibliographyId": "xin-wudaishi-1974"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷69",
+          "textBasis": "wikisource@1674698",
+          "quote": "建隆元年，以疾卒，年四十一，贈太尉，謚曰貞懿。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "chu-948-follow-han",
+      "y": 948,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "乾祐元年",
+            "regime": "楚",
+            "followsEraOf": true
+          },
+          {
+            "label": "乾祐元年",
+            "regime": "南平",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "新五代史卷66：开运四年希范卒，希广立，乾祐三年希萼自立，948 楚在希广治下，奉后汉乾祐；卷69 高从诲乾祐元年十月卒，南平亦行乾祐",
+      "sources": [
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷66",
+          "textBasis": "wikisource@2031673",
+          "quote": "開運四年，希範卒，年四十九，謚曰文昭。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        },
+        {
+          "work": "新五代史",
+          "wikisourceTitle": "新五代史/卷69",
+          "textBasis": "wikisource@1674698",
+          "quote": "乾祐元年十月卒，年五十八，贈尚書令，謚曰文獻。",
+          "bibliographyId": "xin-wudaishi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "qi-1131-fuchang",
+      "y": 1131,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "阜昌元年",
+            "regime": "齐",
+            "ruler": "刘豫"
+          },
+          {
+            "label": "天会九年",
+            "regime": "金"
+          },
+          {
+            "label": "绍兴元年",
+            "regime": "南宋"
+          }
+        ]
+      },
+      "derivation": "宋史卷475：建炎四年九月戊申刘豫即伪位，称天会八年；十一月改明年元阜昌，故 1131 为阜昌元年；同年金天会九年、南宋绍兴元年",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷475",
+          "textBasis": "wikisource@2004646",
+          "quote": "十一月，改明年元阜昌。",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷475",
+          "textBasis": "wikisource@2004646",
+          "quote": "九月戊申，豫即偽位，赦境內，奉金正朔，稱天會八年。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "qi-1130-follow-jin",
+      "y": 1130,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天会八年",
+            "regime": "齐",
+            "months": "九月–十二月",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "宋史卷475：九月戊申刘豫即伪位，奉金正朔，称天会八年",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷475",
+          "textBasis": "wikisource@2004646",
+          "quote": "九月戊申，豫即偽位，赦境內，奉金正朔，稱天會八年。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "qi-1137-fuchang-end",
+      "y": 1137,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "阜昌七年",
+            "regime": "齐",
+            "months": "正月–十一月"
+          }
+        ],
+        "excludes": [
+          "阜昌八年"
+        ]
+      },
+      "derivation": "阜昌元年=1131，1137 为阜昌七年；金史卷4 天会十五年十一月丙午废齐国",
+      "sources": [
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷4",
+          "textBasis": "wikisource@2432655",
+          "quote": "十一月丙午，廢齊國，降封劉豫爲蜀王",
+          "bibliographyId": "jinshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷475",
+          "textBasis": "wikisource@2004646",
+          "quote": "十一月丙午，廢豫爲蜀王。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dongxia-1215-tiantai-start",
+      "y": 1215,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天泰元年",
+            "regime": "东夏",
+            "months": "十月–十二月",
+            "ruler": "蒲鲜万奴"
+          },
+          {
+            "label": "贞祐三年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "金史卷14 贞祐三年冬十月条下记万奴僭号改元天泰，日未详，按十月朔起",
+      "sources": [
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷14",
+          "textBasis": "wikisource@2432741",
+          "quote": "遼東賊蒲鮮萬奴僭號，改元天泰。",
+          "bibliographyId": "jinshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dongxia-1233-datong-end",
+      "y": 1233,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "大同十年",
+            "regime": "东夏",
+            "months": "正月–九月"
+          }
+        ],
+        "excludes": [
+          "天泰十九年",
+          "大同十一年"
+        ]
+      },
+      "derivation": "大同元年=1224（出土官印年款，张绍维、李莲《东夏年号的研究》，史学集刊 1983 年第 3 期；lead 决定 2026-10-23），1233 为大同十年；元史卷2 太宗五年九月擒万奴",
+      "sources": [
+        {
+          "work": "元史",
+          "wikisourceTitle": "元史/卷002",
+          "textBasis": "wikisource@2259384",
+          "quote": "九月，擒萬奴。",
+          "bibliographyId": "yuanshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dongxia-1224-datong-start",
+      "y": 1224,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "大同元年",
+            "regime": "东夏"
+          }
+        ],
+        "excludes": [
+          "天泰十年"
+        ]
+      },
+      "derivation": "天泰元年=1215，天泰行九年至 1223；1224 起为大同元年（出土官印年款，张绍维、李莲《东夏年号的研究》，史学集刊 1983 年第 3 期；“天泰十八年”印为 claim；lead 决定 2026-10-23）",
+      "sources": [
+        {
+          "work": "金史",
+          "wikisourceTitle": "金史/卷14",
+          "textBasis": "wikisource@2432741",
+          "quote": "遼東賊蒲鮮萬奴僭號，改元天泰。",
+          "bibliographyId": "jinshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "xingliao-1029-tianqing",
+      "y": 1029,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天庆元年",
+            "regime": "兴辽",
+            "months": "八月–十二月"
+          },
+          {
+            "label": "太平九年",
+            "regime": "辽"
+          }
+        ]
+      },
+      "derivation": "辽史卷17 太平九年八月己丑大延琳僭位，号兴辽，年为天庆",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷17",
+          "textBasis": "wikisource@1747854",
+          "quote": "延琳遂僭位，號其國為興遼，年為天慶。",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "xingliao-1030-end",
+      "y": 1030,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天庆二年",
+            "regime": "兴辽",
+            "months": "正月–八月"
+          }
+        ],
+        "excludes": [
+          "天庆三年"
+        ]
+      },
+      "derivation": "太平十年八月丙午擒延琳",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷17",
+          "textBasis": "wikisource@1747854",
+          "quote": "八月丙午，東京賊將楊詳世密送款，夜開南門納遼軍。擒延琳，渤海平。",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dabohai-1116-longji",
+      "y": 1116,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "隆基元年",
+            "regime": "大渤海",
+            "months": "正月–五月"
+          },
+          {
+            "label": "天庆六年",
+            "regime": "辽"
+          }
+        ],
+        "excludes": [
+          "隆基二年"
+        ]
+      },
+      "derivation": "辽史卷28 天庆六年正月高永昌僭号称隆基元年，五月女直擒高永昌",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷28",
+          "textBasis": "wikisource@1748701",
+          "quote": "其裨將渤海高永昌僭號，稱隆基元年。",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "xi-1123-tianfu",
+      "y": 1123,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天复元年",
+            "regime": "奚",
+            "months": "正月–八月"
+          },
+          {
+            "label": "保大三年",
+            "regime": "辽"
+          }
+        ],
+        "excludes": [
+          "天复二年"
+        ]
+      },
+      "derivation": "辽史卷29 保大三年正月丁巳回离保称天复元年；止于八月晦（PR #16 政权表 endJdn 2131497：八月峯山之败后为部下所杀，合辽史卷114“偽立凡八月”）；卷29 系于五月之说为 claim（lead 决定 2026-10-23）",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷29",
+          "textBasis": "wikisource@7906191",
+          "quote": "三年春正月丁巳，奚王回離保僭號，稱天復元年",
+          "bibliographyId": "liaoshi-wikisource"
+        },
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷114",
+          "textBasis": "wikisource@2259435",
+          "quote": "其黨耶律阿古哲與其甥乙室八斤等殺之，偽立凡八月。",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "beiliao-1122-jianfu",
+      "y": 1122,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "建福元年",
+            "regime": "北辽"
+          }
+        ]
+      },
+      "derivation": "辽史卷30 耶律淳改保大二年为建福元年",
+      "sources": [
+        {
+          "work": "辽史",
+          "wikisourceTitle": "辽史/卷30",
+          "textBasis": "wikisource@8737798",
+          "quote": "改保大二年為建福元年",
+          "bibliographyId": "liaoshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dashu-994-yingyun",
+      "y": 994,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "应运元年",
+            "regime": "大蜀",
+            "months": "正月–五月"
+          },
+          {
+            "label": "淳化五年",
+            "regime": "北宋"
+          }
+        ],
+        "excludes": [
+          "应运二年"
+        ]
+      },
+      "derivation": "长编卷35 淳化五年李顺入据成都改元应运；宋史卷5 五月丁巳获李顺",
+      "sources": [
+        {
+          "work": "续资治通鉴长编",
+          "wikisourceTitle": "續資治通鑑長編/卷035",
+          "textBasis": "wikisource@2037195",
+          "quote": "李順入據成都，僭號大蜀王，改元曰應運",
+          "bibliographyId": "xu-changbian"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷005",
+          "textBasis": "wikisource@2285025",
+          "quote": "五月丁巳，西川行營破賊十萬眾，斬首三萬級，復成都，獲賊李順。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "wangze-1047-desheng",
+      "y": 1047,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "得圣元年",
+            "regime": "王则",
+            "months": "十一月–闰正月"
+          },
+          {
+            "label": "庆历七年",
+            "regime": "北宋"
+          }
+        ],
+        "excludes": [
+          "得圣二年"
+        ]
+      },
+      "derivation": "宋史卷11 庆历七年十一月戊戌王则据贝州反；卷292 明镐传“改年曰得聖，以十二月為正月”；八年闰正月辛丑贝州平。以宋十二月为正月，全程只一年，月名依宋历（lead 决定 2026-10-23，PR #15）",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷292",
+          "textBasis": "wikisource@2401895",
+          "quote": "改年曰得聖，以十二月為正月。",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷011",
+          "textBasis": "wikisource@2285045",
+          "quote": "貝州宣毅卒王則據城反。",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷011",
+          "textBasis": "wikisource@2285045",
+          "quote": "閏月辛丑，貝州平。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "fangla-1121-yongle",
+      "y": 1121,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "永乐二年",
+            "regime": "方腊",
+            "months": "正月–四月"
+          },
+          {
+            "label": "宣和三年",
+            "regime": "北宋"
+          }
+        ]
+      },
+      "derivation": "宋史卷468 宣和二年十月建元永乐，1121 为永乐二年；宋史卷22 四月庚寅擒方腊",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷468",
+          "textBasis": "wikisource@1500672",
+          "quote": "宣和二年十月，起為亂，自號聖公，建元永樂",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷022",
+          "textBasis": "wikisource@2315056",
+          "quote": "庚寅，忠州防禦使辛興宗擒方臘於青溪。",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "泊宅编",
+          "wikisourceTitle": "泊宅編/卷五",
+          "textBasis": "wikisource@1307924",
+          "quote": "臘自號「聖公」，改元永樂",
+          "bibliographyId": "bozhai-bian"
+        }
+      ]
+    },
+    {
+      "id": "zhongxiang-1130-tianzai",
+      "y": 1130,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天载元年",
+            "regime": "钟相—杨幺",
+            "months": "二月–十二月"
+          },
+          {
+            "label": "建炎四年",
+            "regime": "南宋"
+          }
+        ]
+      },
+      "derivation": "宋史卷26 建炎四年二月甲午“鼎州民鐘相作亂，自稱楚王”；续资治通鉴卷107“相遂稱楚王，改元天載”；止年未详，只录 1130（lead 决定 2026-10-23，PR #15）",
+      "sources": [
+        {
+          "work": "续资治通鉴",
+          "wikisourceTitle": "續資治通鑑/卷107",
+          "textBasis": "wikisource@2311115",
+          "quote": "相遂稱楚王，改元天載",
+          "bibliographyId": "xu-zizhi-tongjian"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷026",
+          "textBasis": "wikisource@2285122",
+          "quote": "鼎州民鐘相作亂，自稱楚王。",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "zhongxiang-1131-no-tianzai-2",
+      "y": 1131,
+      "auto": true,
+      "expect": {
+        "excludes": [
+          "天载二年"
+        ]
+      },
+      "derivation": "天载止年未详，原典不载钟相余党续用天载，1131 不生成天载二年（见 OPEN_ISSUES）",
+      "sources": [
+        {
+          "work": "续资治通鉴",
+          "wikisourceTitle": "續資治通鑑/卷107",
+          "textBasis": "wikisource@2311115",
+          "quote": "相遂稱楚王，改元天載",
+          "bibliographyId": "xu-zizhi-tongjian"
+        }
+      ]
+    },
+    {
+      "id": "nongzhigao-1052-qili",
+      "y": 1052,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "启历元年",
+            "regime": "侬智高",
+            "months": "五月–十二月"
+          },
+          {
+            "label": "皇祐四年",
+            "regime": "北宋"
+          }
+        ]
+      },
+      "derivation": "宋史卷12 皇祐四年五月乙巳朔智高陷邕州；卷495 陷邕州后僭号改年启历",
+      "sources": [
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷495",
+          "textBasis": "wikisource@2292673",
+          "quote": "於是智高僭號仁惠皇帝，改年啟曆，赦境內。",
+          "bibliographyId": "songshi-wikisource"
+        },
+        {
+          "work": "宋史",
+          "wikisourceTitle": "宋史/卷012",
+          "textBasis": "wikisource@7908327",
+          "quote": "五月乙巳朔，智高陷邕州",
+          "bibliographyId": "songshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "y1644",
+      "y": 1644,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "崇祯十七年",
+            "regime": "明",
+            "months": "正月–三月"
+          },
+          {
+            "label": "顺治元年",
+            "regime": "清"
+          },
+          {
+            "label": "永昌元年",
+            "regime": "大顺"
+          },
+          {
+            "label": "大顺元年",
+            "regime": "大西",
+            "months": "十一月–十二月"
+          },
+          {
+            "label": "崇祯十七年（福王监国）",
+            "regime": "南明",
+            "months": "五月",
+            "followsEraOf": true
+          },
+          {
+            "label": "崇祯十七年（弘光帝）",
+            "regime": "南明",
+            "months": "五月–十二月",
+            "followsEraOf": true
+          }
+        ]
+      },
+      "derivation": "明史卷309 十七年正月庚寅朔李自成改元永昌、张献忠十一月庚寅即伪位改元大顺；明史卷120 五月庚寅福王称监国，次年改元弘光；南明史稿卷001 五月壬寅（十五日，1644-06-19）福王即皇帝位，南明行以是日分段：此前“福王监国”，此后“弘光帝”（lead 决定 2026-10-23）",
+      "sources": [
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷309",
+          "textBasis": "wikisource@2651593",
+          "quote": "十七年正月庚寅朔，自成稱王于西安，僭國號曰大順，改元永昌，改名自晟。",
+          "bibliographyId": "mingshi"
+        },
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷309",
+          "textBasis": "wikisource@2651593",
+          "quote": "獻忠遂僭號大西國王，改元大順，冬十一月庚寅，即偽位",
+          "bibliographyId": "mingshi"
+        },
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷120",
+          "textBasis": "wikisource@2595107",
+          "quote": "五月庚寅，稱監國。",
+          "bibliographyId": "mingshi"
+        },
+        {
+          "work": "南明史稿",
+          "wikisourceTitle": "南明史稿/卷001",
+          "textBasis": "wikisource@2644643",
+          "quote": "壬寅，王即皇帝位於武英殿。",
+          "bibliographyId": "nanming-shigao-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "y1645-hongguang",
+      "y": 1645,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "弘光元年",
+            "regime": "南明",
+            "months": "正月–闰六月"
+          },
+          {
+            "label": "隆武元年",
+            "regime": "南明",
+            "months": "七月–十二月"
+          }
+        ],
+        "excludes": [
+          "永昌二年",
+          "崇祯十八年"
+        ]
+      },
+      "derivation": "福王壬寅自立，伪号弘光，弘光元年=1645；六月、闰六月仍属弘光元年，隆武元年自七月初一庚戌（1645-08-21，JDN 2322117）始（南明史稿卷002 唐王即位诏“其以弘光元年七月初一日為隆武元年”；lead 决定 2026-10-23）；永昌只录 1644",
+      "sources": [
+        {
+          "work": "明史",
+          "wikisourceTitle": "明史/卷120",
+          "textBasis": "wikisource@2595107",
+          "quote": "壬寅自立於南京，偽號弘光。",
+          "bibliographyId": "mingshi"
+        },
+        {
+          "work": "南明史稿",
+          "wikisourceTitle": "南明史稿/卷002",
+          "textBasis": "wikisource@7906918",
+          "quote": "其以弘光元年七月初一日為隆武元年。",
+          "bibliographyId": "nanming-shigao-wikisource"
+        },
+        {
+          "work": "南明史稿",
+          "wikisourceTitle": "南明史稿/卷002",
+          "textBasis": "wikisource@7906918",
+          "quote": "隆武元年乙酉，秋七月庚戌朔",
+          "bibliographyId": "nanming-shigao-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dongliao-1213-yuantong",
+      "y": 1213,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "元统元年",
+            "regime": "东辽",
+            "months": "三月–十二月"
+          },
+          {
+            "label": "崇庆二年",
+            "regime": "金"
+          }
+        ]
+      },
+      "derivation": "新元史卷134 太祖八年三月部众推留哥为辽王，建元元统",
+      "sources": [
+        {
+          "work": "新元史",
+          "wikisourceTitle": "新元史/卷134",
+          "textBasis": "wikisource@1375368",
+          "quote": "其部衆遂推留哥爲遼王，建元元統，都廣寧",
+          "bibliographyId": "xin-yuanshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dongliao-1215-end",
+      "y": 1215,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "元统三年",
+            "regime": "东辽"
+          }
+        ],
+        "excludes": [
+          "元统四年"
+        ]
+      },
+      "derivation": "元统元年=1213；元史卷149 乙亥（1215）留哥破东京后北觐，按 1215 止",
+      "sources": [
+        {
+          "work": "元史",
+          "wikisourceTitle": "元史/卷149",
+          "textBasis": "wikisource@2189063",
+          "quote": "乙亥，留哥破東京",
+          "bibliographyId": "yuanshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "dachanghe-903-anguo",
+      "y": 903,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "安国元年",
+            "regime": "大长和",
+            "ruler": "郑买嗣"
+          }
+        ]
+      },
+      "derivation": "天复二年十二月郑买嗣即位，明年建元安国",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "於唐昭宗壬戌天復二年十二月卽位，年四十二歲，國號大長和，仍都大理。明年，建元安國。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "datianxing-928-zunsheng",
+      "y": 928,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "尊圣元年",
+            "regime": "大天兴"
+          },
+          {
+            "label": "天应二年",
+            "regime": "大长和"
+          }
+        ]
+      },
+      "derivation": "天应元年=927；戊子（928）杨干贞弑隆亶立赵善政，建元尊圣",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "為東川節度使楊干貞所立。改國號曰大天興國，建元尊聖。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dayining-929-xingsheng",
+      "y": 929,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "兴圣元年",
+            "regime": "大义宁"
+          },
+          {
+            "label": "尊圣二年",
+            "regime": "大天兴"
+          }
+        ]
+      },
+      "derivation": "己丑天成四年杨干贞夺位，建元兴圣",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dali-937-wende",
+      "y": 937,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "文德元年",
+            "regime": "大理",
+            "ruler": "段思平"
+          }
+        ]
+      },
+      "derivation": "天福二年段思平即位，建元文德",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "思平卽位，時天福丁酉二年也，年四十四歲。建號大理國，建元文德，仍都大理。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dali-1077-guangan",
+      "y": 1077,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "广安元年",
+            "regime": "大理"
+          }
+        ],
+        "excludes": [
+          "上德二年"
+        ]
+      },
+      "derivation": "熙宁十年改元广安",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "熈寧十年，又改元廣安",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dazhongguo-1094-shouchan",
+      "y": 1094,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天祐四年",
+            "regime": "大理"
+          }
+        ],
+        "excludes": [
+          "上治元年"
+        ]
+      },
+      "derivation": "绍圣元年高昇泰受段正明禅，国号大中国，是年未改元；段正明天祐四年止于是年。胡蔚本“明年，改元上治”，上治元年 = 1095（方诗铭、李崇智、段玉明、李家瑞同；王云、黄德荣等作 1094 为 claim；lead 决定 2026-10-23）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dazhongguo-1095-shangzhi",
+      "y": 1095,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "上治元年",
+            "regime": "大中国"
+          }
+        ],
+        "excludes": [
+          "上治二年",
+          "天祐五年",
+          "天授元年"
+        ]
+      },
+      "derivation": "胡蔚本“明年，改元上治”：受禅次年（1095）为上治元年（lead 决定 2026-10-23）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dali-1015-mingqi",
+      "y": 1015,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "明启六年",
+            "regime": "大理"
+          }
+        ],
+        "excludes": [
+          "启明六年"
+        ]
+      },
+      "derivation": "段素廉 1010 改元；年号名主值从李家瑞《用文物补正南诏及大理国的纪年》（《历史研究》1958 年第 7 期）作“明启”，胡蔚本“启明”为 claim（lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "素廉，宋眞宗己酉祥符二年卽位，明年改元啓明。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dali-1082-baoli",
+      "y": 1082,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "保立元年",
+            "regime": "大理"
+          }
+        ],
+        "excludes": [
+          "保定元年"
+        ]
+      },
+      "derivation": "段正明 1081 即位，明年改元；年号名主值从李家瑞（《历史研究》1958 年第 7 期第 65–66 页）作“保立”，胡蔚本“保定”为 claim（lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "正明，宋神宗辛酉元豊四年卽位。明年，改元保定。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "dali-1091-jianan-tianyou",
+      "y": 1091,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "建安九年",
+            "regime": "大理"
+          },
+          {
+            "label": "天祐元年",
+            "regime": "大理"
+          }
+        ],
+        "excludes": [
+          "段正明十年"
+        ]
+      },
+      "derivation": "《斤囡墓碑》“建安九年……辛未岁”（辛未 = 1091，转引自黄德荣等《通海大理国火葬墓纪年碑研究》）定建安元年 = 1083；同年改元天祐（lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "又改元建安、天佑。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "houli-1096-tianshou",
+      "y": 1096,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "天授元年",
+            "regime": "后理",
+            "ruler": "段正淳"
+          },
+          {
+            "label": "上治二年",
+            "regime": "大中国"
+          }
+        ],
+        "excludes": [
+          "上治三年"
+        ]
+      },
+      "derivation": "绍圣三年（上治二年）高昇泰卒，段正淳复国号后理，当年改元天授（方诗铭、李崇智、段玉明、李家瑞等；胡蔚本“明年”作 1097 为 claim；lead 决定 2026-10-23）；是年大中国上治二年与后理天授元年并见",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        },
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "哲宗丙子紹聖三年，昇泰在位二年，寢疾。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "houli-1097-zhengchun-2",
+      "y": 1097,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "段正淳二年",
+            "regime": "后理"
+          }
+        ],
+        "excludes": [
+          "天授元年"
+        ]
+      },
+      "derivation": "天授元年 = 1096；其后开明、天政、文安起年未详，1097 起以在位年记（踰年起算，1097 为二年）",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "又改元開明，天政，文安",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "houli-1147-regnal",
+      "y": 1147,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "段和誉三十九年",
+            "regime": "后理"
+          }
+        ]
+      },
+      "derivation": "日新元年=1109，后改元年份未详，以在位年记；绍兴十七年禅位，在位三十九年",
+      "sources": [
+        {
+          "work": "南诏野史",
+          "wikisourceTitle": "南诏野史/胡蔚本",
+          "textBasis": "wikisource@2520324",
+          "quote": "高宗丁卯紹興十七年，王老，因諸子內爭外叛、遂禪位為僧，在位三十九年。",
+          "bibliographyId": "nanzhao-yeshi-hu"
+        }
+      ]
+    },
+    {
+      "id": "houli-1254-end",
+      "y": 1254,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "段兴智三年",
+            "regime": "后理"
+          }
+        ]
+      },
+      "derivation": "甲寅（1254）秋兀良合台取善阐，至昆泽擒段兴智，后理亡（DATA §4.1；lead 决定 2026-10-23，PR #15 第 4 条）",
+      "sources": [
+        {
+          "work": "元史",
+          "wikisourceTitle": "元史/卷121",
+          "textBasis": "wikisource@2190209",
+          "quote": "至昆澤，擒其國王段",
+          "bibliographyId": "yuanshi-wikisource"
+        }
+      ]
+    },
+    {
+      "id": "y-221",
+      "y": -221,
+      "expect": {
+        "includes": [
+          {
+            "label": "秦王政二十六年",
+            "regime": "秦",
+            "ruler": "秦王政"
+          }
+        ],
+        "primary": "秦王政二十六年",
+        "ganzhi": "庚辰",
+        "excludes": [
+          "始皇帝二十七年"
+        ]
+      },
+      "derivation": "资治通鉴年标题“始皇帝二十六年（庚辰，西元前二二一年）”；DATA §纪年：秦王政二十六年=前221，是岁称始皇帝（史记秦始皇本纪“朕為始皇帝”），DDBC 缺此年，overrides qin-221-wangzheng-26 手补",
+      "sources": [
+        {
+          "work": "資治通鑑",
+          "wikisourceTitle": "資治通鑑/卷007",
+          "textBasis": "wikisource@1249886",
+          "quote": "始皇帝二十六年（庚辰，西元前二二一年）",
+          "bibliographyId": "zizhi-tongjian"
+        },
+        {
+          "work": "史記",
+          "wikisourceTitle": "史記/卷006",
+          "textBasis": "wikisource@7907969",
+          "quote": "朕為始皇帝",
+          "bibliographyId": "shiji"
+        }
+      ]
+    },
+    {
+      "id": "y-140-retroactive",
+      "y": -140,
+      "expect": {
+        "includes": [
+          {
+            "label": "建元元年",
+            "retroactive": true
+          }
+        ]
+      },
+      "derivation": "史记封禅书：元封元年有司议以天瑞命元，一元曰建，追称建元（DATA §5.1 前140—前104 retroactive）",
+      "sources": [
+        {
+          "work": "史記",
+          "wikisourceTitle": "史記/卷028",
+          "textBasis": "wikisource@8738543",
+          "quote": "一元曰「建」，二元以長星曰「光」，三元以郊得一角獸曰「狩」云",
+          "bibliographyId": "shiji"
+        }
+      ]
+    },
+    {
+      "id": "y-103-retroactive",
+      "y": -103,
+      "expect": {
+        "includes": [
+          {
+            "label": "太初二年",
+            "retroactive": false
+          }
+        ]
+      },
+      "derivation": "史记历书改元诏“其更以七年為太初元年”，太初为当时所定年号，非追命",
+      "sources": [
+        {
+          "work": "史記",
+          "wikisourceTitle": "史記/卷026",
+          "textBasis": "wikisource@2637674",
+          "quote": "其更以七年為太初元年",
+          "bibliographyId": "shiji"
+        }
+      ]
+    },
+    {
+      "id": "y1328-taiding",
+      "y": 1328,
+      "auto": true,
+      "expect": {
+        "includes": [
+          {
+            "label": "泰定五年",
+            "regime": "大元",
+            "months": "正月–二月"
+          },
+          {
+            "label": "致和元年",
+            "regime": "大元",
+            "months": "二月–八月"
+          }
+        ]
+      },
+      "derivation": "元史泰定帝纪：致和元年春正月乙丑朔（追书），二月庚申（二十七日）诏改元致和；改元前正月、二月前段仍为泰定五年（陈垣第156页 1328 正月乙丑朔、二月甲午朔）",
+      "sources": [
+        {
+          "work": "元史",
+          "wikisourceTitle": "元史/卷030",
+          "textBasis": "wikisource@1814184",
+          "quote": "庚申，詔天下改元致和。",
+          "bibliographyId": "yuanshi-wikisource"
         }
       ]
     }
