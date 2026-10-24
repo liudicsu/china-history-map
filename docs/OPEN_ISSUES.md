@@ -586,3 +586,11 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 现状（PR #15，追加，2026-10-23）：`scripts/validate/licenses.ts` 改为不依赖 schema，data-src 来源缺 `license` 键即报错。overrides/continuity 共 360 条来源补了 license：古籍按仓库已有先例或维基文库页面许可模板记 PD；`cppcc-1949-dashiji`、`cppcc-1949-renmin-ribao-0928` 不含引文，记 `LicenseRef-citation-only`。
 - 待办：《南明史稿》（钱海岳，1968 年卒）维基文库模板为 `{{Not-PD-US-old|1968|2006}}`，即中国已入公有领域、美国未必。仓库书目已记为公版，本次按书目记 PD；美国版权状态是否影响发布，待 lead 确认。
 - 更正：上文「纪年：元至正晚于政权表止年 1368」关闭说明中「快照把 `regime:mongol-yuan` 写作 1271–1368」一句作废；按 lead 决定（2026-10-23），快照照抄政权表为 1206–1368，DDBC 122（蒙古）并入，见「政权映射：DDBC 122 蒙古并入 regime:mongol-yuan」。
+
+- 2026-10-24：个人本地使用政策落地（ADR 0006）：许可门禁移除，保留来源/溯源字段；GitHub Pages 部署移除。LicenseRef-citation-only / data-src license 字段完整性仍由 licenses 门禁检查；PRIVATE/FORBIDDEN/GPL 等类别只作分类记录，不再拒收。
+
+### 本地 release 门禁与 `npm run local`（2026-10-24）
+
+- 阻塞：`npm run local` 使用 `BUILD_KIND=release`，当前会被已知项挡住：BM-3（`dash10.reviewed=false`）使 `data:build` 失败；疆域层尚无 piece / `territory/missing.yaml` 标记使 `data:validate` 的 territory 门禁失败（由疆域轨跟进，非本 PR 范围）。
+- 现状：许可拒收已按 ADR 0006 移除；`npm run local` 命令与精简 CI 已落地。在 BM-3 签核与疆域骨架合入前，可用 `BUILD_KIND=preview` 的 `data:build` + `npm run build` + `vite preview` 做本地预览。
+- 建议：BM-3 / 疆域轨关闭后，再确认 `npm run local` 端到端绿灯。

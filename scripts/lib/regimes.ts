@@ -28,6 +28,8 @@ export const ALLOWED_TRACED_FROM = [
   'dem-hillshade',
   'tan-atlas',
   'chgis',
+  'cliopatria',
+  'historical-basemaps',
 ] as const;
 
 const REGIME_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);

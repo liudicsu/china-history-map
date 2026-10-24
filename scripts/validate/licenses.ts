@@ -1,9 +1,12 @@
 /**
- * Package license gate, DATA §1 / §1.2.
+ * Package license recording gate, DATA §1 / §1.2.
  *
- * - data-private sources are forbidden in every published package;
- * - ODbL sources and `tracedFrom: 'osm'` may only appear in the `osm` package;
- * - source license classes must be compatible with the target package matrix;
+ * 2026-10-24 personal-local policy (ADR 0006): this repository is for the
+ * owner's personal local use and is not distributed. Source license classes
+ * are still classified for attribution/reporting, but no license class rejects
+ * data anymore. Only provenance completeness (id + license) is enforced.
+ *
+ * - each source object must carry a non-empty string `id` and `license`;
  * - each package's LICENSE.md first line must carry the package SPDX id;
  * - every JSON/GeoJSON entity source and every binary sidecar is checked;
  * - build modules that write core/admin must not import eras/osm builders.
@@ -18,7 +21,6 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { PACKAGE_ID, PACKAGE_LICENSE, type PackageId } from '../../schema/enums';
 import { isMain } from '../lib/cli';
@@ -65,26 +67,6 @@ function isAcademicUseOnly(license: string): boolean {
 
 function isEulaOrProprietary(license: string): boolean {
   return /eula|proprietary|private/.test(license);
-}
-
-function hasNc(sourceClass: SourceClass): boolean {
-  return /^BY-NC(?:-|$)/.test(sourceClass);
-}
-
-function hasSaOnly(sourceClass: SourceClass): boolean {
-  return /^BY-SA(?:-|$)/.test(sourceClass);
-}
-
-function hasNcSa(sourceClass: SourceClass): boolean {
-  return /^BY-NC-SA(?:-|$)/.test(sourceClass);
-}
-
-function hasSa(sourceClass: SourceClass): boolean {
-  return hasSaOnly(sourceClass) || hasNcSa(sourceClass);
-}
-
-function isCc(sourceClass: SourceClass): boolean {
-  return /^BY(?:-|$)/.test(sourceClass);
 }
 
 function withVersion(family: string, version: string | undefined): SourceClass {
@@ -157,74 +139,14 @@ export function classifyLicense(source: Record<string, unknown>): SourceClass {
   return 'UNKNOWN';
 }
 
-function isAllowedClass(pkg: PackageId, sourceClass: SourceClass): boolean {
-  if (sourceClass === 'LICENSEREF-CITATION-ONLY') return true;
-
-  switch (pkg) {
-    case 'core':
-      // BY-NC is allowed, but BY-NC-SA (an SA source) is not.
-      return sourceClass === 'PD' || (isCc(sourceClass) && !hasSa(sourceClass));
-    case 'admin':
-      // BY-NC-SA is the package license; a separate BY-SA source is not.
-      return (
-        sourceClass === 'PD' ||
-        sourceClass === 'ADMIN' ||
-        (isCc(sourceClass) && !hasSaOnly(sourceClass))
-      );
-    case 'eras':
-    case 'econ-sa':
-      return sourceClass === 'PD' || (isCc(sourceClass) && !hasNc(sourceClass));
-    case 'econ-nc':
-      return (
-        sourceClass === 'PD' ||
-        sourceClass === 'ADMIN' ||
-        sourceClass === 'CITATION-ONLY' ||
-        (isCc(sourceClass) && !hasSaOnly(sourceClass))
-      );
-    case 'osm':
-      return (
-        sourceClass === 'PD' ||
-        sourceClass === 'ODbL' ||
-        (isCc(sourceClass) && !hasNc(sourceClass) && !hasSa(sourceClass))
-      );
-    case 'dem':
-      return sourceClass === 'COPERNICUS-DEM';
-  }
-}
-
 export type BuildKind = 'preview' | 'release';
 
 export interface CheckSourcesOptions {
   file?: string;
   buildKind?: BuildKind;
-  /** Override the datasets.json `gpih.clearance` value. */
+  /** Retained for compatibility; license classes no longer reject data. */
   clearance?: boolean;
   datasetsPath?: string;
-  /** Internal: package-level mixing is checked once in `checkPackage`. */
-  skipPackageRules?: boolean;
-}
-
-function buildKindOf(options: CheckSourcesOptions): BuildKind | undefined {
-  return options.buildKind ?? (process.env.BUILD_KIND as BuildKind | undefined);
-}
-
-function datasetsFile(options: CheckSourcesOptions): string {
-  return options.datasetsPath ?? join(dirname(fileURLToPath(import.meta.url)), 'datasets.json');
-}
-
-function gpihCleared(options: CheckSourcesOptions): boolean {
-  if (options.clearance !== undefined) return options.clearance;
-
-  const path = datasetsFile(options);
-  if (!existsSync(path)) return false;
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    const registry = isRecord(parsed) && isRecord(parsed.datasets) ? parsed.datasets : parsed;
-    if (!isRecord(registry) || !isRecord(registry.gpih)) return false;
-    return Boolean(registry.gpih.clearance);
-  } catch {
-    return false;
-  }
 }
 
 interface SourceCheckResult {
@@ -233,11 +155,10 @@ interface SourceCheckResult {
 }
 
 function checkSourceEntry(
-  pkg: PackageId,
+  _pkg: PackageId,
   source: Record<string, unknown>,
   file: string,
   path: string,
-  options: CheckSourcesOptions,
 ): SourceCheckResult {
   const issues: Issue[] = [];
   const id = typeof source.id === 'string' ? source.id : '';
@@ -245,59 +166,26 @@ function checkSourceEntry(
   const sourceClass = classifyLicense(source);
   const label = id || license || '(无 id/license)';
 
-  switch (sourceClass) {
-    case 'PRIVATE':
-      if (isAcademicUseOnly(license)) {
-        issues.push({
-          level: 'error',
-          file,
-          path,
-          message: `Academic Use Only 不允许进入数据包：${label}`,
-        });
-      } else if (isEulaOrProprietary(normalize(license))) {
-        issues.push({
-          level: 'error',
-          file,
-          path,
-          message: `EULA 或专有许可不允许进入数据包：${label}`,
-        });
-      } else {
-        issues.push({
-          level: 'error',
-          file,
-          path,
-          message: `禁止公开的来源（CHGIS/data-private）：${label}`,
-        });
-      }
-      break;
-    case 'FORBIDDEN':
-      issues.push({
-        level: 'error',
-        file,
-        path,
-        message: `ND 许可不允许改编：${label}`,
-      });
-      break;
-    case 'GPL':
-      issues.push({
-        level: 'error',
-        file,
-        path,
-        message: `GPL/LGPL/AGPL 许可不允许进入数据包：${label}`,
-      });
-      break;
-    case 'UNKNOWN':
-      issues.push({
-        level: 'error',
-        file,
-        path,
-        message: license ? `无法识别的许可：${label}` : `未声明许可：${label}`,
-      });
-      break;
-    default:
-      break;
+  if (id.trim().length === 0) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: '来源缺少非空字符串 id',
+    });
   }
 
+  if (license.trim().length === 0) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: '来源缺少非空字符串 license',
+    });
+  }
+
+  // Attribution/provenance integrity (ADR 0006): citation-only sources may
+  // record bibliographic facts only — never fabricated quote text.
   if (
     sourceClass === 'LICENSEREF-CITATION-ONLY' &&
     typeof source.quote === 'string' &&
@@ -311,101 +199,7 @@ function checkSourceEntry(
     });
   }
 
-  if (sourceClass === 'ODbL' && pkg !== 'osm') {
-    issues.push({
-      level: 'error',
-      file,
-      path,
-      message: `ODbL 来源只允许出现在 osm 包：${label}`,
-    });
-  }
-
-  if (sourceClass === 'COPERNICUS-DEM' && pkg !== 'dem') {
-    issues.push({
-      level: 'error',
-      file,
-      path,
-      message: `Copernicus DEM 来源只允许出现在 dem 包：${label}`,
-    });
-  }
-
-  if (sourceClass === 'CITATION-ONLY' && pkg !== 'econ-nc') {
-    issues.push({
-      level: 'error',
-      file,
-      path,
-      message: `CITATION-ONLY 来源只允许出现在 econ-nc 包：${label}`,
-    });
-  }
-
-  if (
-    sourceClass === 'CITATION-ONLY' &&
-    buildKindOf(options) === 'release' &&
-    !gpihCleared(options)
-  ) {
-    issues.push({
-      level: 'error',
-      file,
-      path,
-      message: `GPIH 在 DATA §13 L5 关闭前不得用于 release 构建（datasets.json gpih.clearance 未关闭）：${label}`,
-    });
-  }
-
-  if (
-    !['PRIVATE', 'FORBIDDEN', 'GPL', 'UNKNOWN'].includes(sourceClass) &&
-    !isAllowedClass(pkg, sourceClass)
-  ) {
-    issues.push({
-      level: 'error',
-      file,
-      path,
-      message: `来源类别 ${sourceClass} 与 ${pkg} 包许可不兼容：${label}`,
-    });
-  }
-
-  if (
-    typeof source.tracedFrom === 'string' &&
-    normalize(source.tracedFrom) === 'osm' &&
-    pkg !== 'osm'
-  ) {
-    issues.push({
-      level: 'error',
-      file,
-      path,
-      message: `tracedFrom: osm 只允许出现在 osm 包：${label}`,
-    });
-  }
-
   return { issues, sourceClass };
-}
-
-function checkPackageMixing(pkg: PackageId, classes: SourceClass[], file: string): Issue[] {
-  const issues: Issue[] = [];
-  const unique = [...new Set(classes)];
-  const ncSources = unique.filter(hasNc);
-  const saSources = unique.filter(hasSaOnly);
-  const ccNcOrSa = unique.filter((sourceClass) => hasNc(sourceClass) || hasSa(sourceClass));
-  const hasOdbl = unique.includes('ODbL');
-
-  if (ncSources.length > 0 && saSources.length > 0) {
-    issues.push({
-      level: 'error',
-      file,
-      path: '$',
-      message: `同一 ${pkg} 包内不得混用 NC 与 SA 来源：${[...ncSources, ...saSources].join(', ')}`,
-    });
-  }
-
-  if (hasOdbl && ccNcOrSa.length > 0) {
-    issues.push({
-      level: 'error',
-      file,
-      path: '$',
-      message: `ODbL 不得与任何 CC NC/SA 来源同包：${ccNcOrSa.join(', ')}`,
-    });
-  }
-
-  return issues;
 }
 
 function sourceRecords(records: unknown): Record<string, unknown>[] {
@@ -428,29 +222,37 @@ export function checkSourcesJson(
   options: CheckSourcesOptions = {},
 ): Issue[] {
   const issues: Issue[] = [];
-  const classes: SourceClass[] = [];
 
   sourceRecords(records).forEach((record, recordIndex) => {
     const recordFile = typeof record.file === 'string' ? record.file : `${pkg}/SOURCES.json`;
     const file = options.file ?? recordFile;
     const sources = Array.isArray(record.sources) ? record.sources : [];
 
+    if (sources.length === 0) {
+      issues.push({
+        level: 'error',
+        file,
+        path: `$[${recordIndex}].sources`,
+        message: '来源清单为空：至少需要一个来源对象',
+      });
+    }
+
     sources.forEach((source, sourceIndex) => {
       if (!isRecord(source)) return;
       const path = `$[${recordIndex}].sources[${sourceIndex}]`;
-      const result = checkSourceEntry(pkg, source, file, path, options);
-      issues.push(...result.issues);
-      classes.push(result.sourceClass);
+      issues.push(...checkSourceEntry(pkg, source, file, path).issues);
     });
   });
-
-  if (!options.skipPackageRules) {
-    issues.push(...checkPackageMixing(pkg, classes, options.file ?? `${pkg}/SOURCES.json`));
-  }
 
   return issues;
 }
 
+/**
+ * data-src provenance check (ADR 0006): require every sources[] entry that
+ * participates in provenance to declare a license string; classify for
+ * attribution; ban quote text on LicenseRef-citation-only. License classes
+ * (PRIVATE / FORBIDDEN / GPL / etc.) are recorded but do not reject data.
+ */
 export function checkDataSrcSourceLicenses(rootDir: string = ROOT_DIR): Issue[] {
   const issues: Issue[] = [];
   const extensions = new Set(['.yaml', '.yml', '.json']);
@@ -490,17 +292,6 @@ export function checkDataSrcSourceLicenses(rootDir: string = ROOT_DIR): Issue[] 
             message: license
               ? `data-src 来源许可无法识别：${license}（${id}）`
               : `data-src 来源未声明许可（${id}）`,
-          });
-        } else if (
-          sourceClass === 'PRIVATE' ||
-          sourceClass === 'FORBIDDEN' ||
-          sourceClass === 'GPL'
-        ) {
-          issues.push({
-            level: 'error',
-            file,
-            path: elementPath,
-            message: `data-src 来源类别 ${sourceClass} 不允许：${id || '(无 id)'}`,
           });
         } else if (
           sourceClass === 'LICENSEREF-CITATION-ONLY' &&
@@ -791,7 +582,6 @@ export function checkPackage(
 
   const sourcesPath = join(packageDir, 'SOURCES.json');
   const registered = new Map<string, Record<string, unknown>>();
-  const allClasses: SourceClass[] = [];
 
   if (!existsSync(sourcesPath)) {
     if (dataFiles.length > 0) {
@@ -811,14 +601,12 @@ export function checkPackage(
         ...checkSourcesJson(pkg, result.data, {
           ...options,
           file: displayPath(sourcesPath),
-          skipPackageRules: true,
         }),
       );
 
       for (const source of recordSources(result.data)) {
         const id = typeof source.id === 'string' ? source.id : '';
         if (id && !registered.has(id)) registered.set(id, source);
-        allClasses.push(classifyLicense(source));
       }
     }
   }
@@ -837,7 +625,6 @@ export function checkPackage(
       continue;
     }
     const file = displayPath(filePath);
-    issues.push(...checkChgisEvidence(pkg, result.data, file));
     issues.push(...checkWallMixing(result.data, file));
 
     const union = new Map<string, LocatedSource>();
@@ -872,9 +659,7 @@ export function checkPackage(
       const effective = registeredSource
         ? { ...registeredSource, ...located.source }
         : located.source;
-      const resultSource = checkSourceEntry(pkg, effective, file, located.path, options);
-      issues.push(...resultSource.issues);
-      allClasses.push(resultSource.sourceClass);
+      issues.push(...checkSourceEntry(pkg, effective, file, located.path).issues);
     }
   }
 
@@ -912,17 +697,10 @@ export function checkPackage(
       ...checkSourcesJson(pkg, result.data, {
         ...options,
         file: displayPath(sidecar),
-        skipPackageRules: true,
       }),
     );
-    issues.push(...checkChgisEvidence(pkg, result.data, displayPath(sidecar)));
-
-    for (const source of recordSources(result.data)) {
-      allClasses.push(classifyLicense(source));
-    }
   }
 
-  issues.push(...checkPackageMixing(pkg, allClasses, packageFile));
   return issues;
 }
 
@@ -933,10 +711,7 @@ export function loadAndCheck(
 ): Issue[] {
   const result = parseDataFileResult(filePath);
   if (result.issue) return [{ ...result.issue, file: filePath }];
-  return [
-    ...checkSourcesJson(pkg, result.data, { ...options, file: filePath }),
-    ...checkChgisEvidence(pkg, result.data, filePath),
-  ];
+  return checkSourcesJson(pkg, result.data, { ...options, file: filePath });
 }
 
 const SCRIPT_EXTENSION = /\.(?:ts|tsx|mts|cts)$/i;
@@ -948,7 +723,6 @@ interface PathReference {
   erasOrOsm: boolean;
   /** public/data/<interpolated package>/... — may resolve to eras/osm at runtime. */
   dynamicPackage: boolean;
-  dataPrivate: boolean;
 }
 
 interface BuildModule {
@@ -1116,7 +890,6 @@ function pathReference(text: string, line: number, literal = false): PathReferen
     line,
     erasOrOsm: /public\/data\/(?:eras|osm)(?:[^a-z0-9_-]|$)/.test(normalized),
     dynamicPackage: placeholderAfterData || (!literal && packageBase),
-    dataPrivate: normalized.includes('data-private'),
   };
 }
 
@@ -1294,8 +1067,8 @@ function resolveImport(
  * are errors in core/admin writer graphs; a `public/data/${pkg}/...` template
  * or an unresolved package segment is treated as a dynamic package and is also
  * suspicious, unless that line carries
- * `// licenses-allow-dynamic-pkg: <reason>`. Any string form containing
- * `data-private` is an error in every build module.
+ * `// licenses-allow-dynamic-pkg: <reason>`. `data-private` references are
+ * allowed under the personal-local policy (ADR 0006).
  */
 export function checkBuildImports(rootDir: string): Issue[] {
   if (!existsSync(rootDir) || !statSync(rootDir).isDirectory()) return [];
@@ -1323,16 +1096,9 @@ export function checkBuildImports(rootDir: string): Issue[] {
     annotationsByFile.set(file, annotationPackages(module.text));
   }
 
-  for (const module of modules.values()) {
-    if (module.references.some((reference) => reference.dataPrivate)) {
-      issues.push({
-        level: 'error',
-        file: module.relativePath,
-        path: '$',
-        message: '构建模块不得引用 data-private',
-      });
-    }
-  }
+  // 2026-10-24 personal-local policy (ADR 0006): build modules may reference
+  // data-private/; the repository is not distributed, so the hard error was
+  // removed. Provenance fields remain mandatory.
 
   for (const [startFile, startModule] of modules) {
     const startAnnotations = annotationsByFile.get(startFile) ?? new Set<string>();

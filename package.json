@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
+    "local": "BUILD_KIND=release npm run data:fetch && BUILD_KIND=release npm run data:build && BUILD_KIND=release npm run data:validate && BUILD_KIND=release npm run build && vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format:check": "prettier --check .",
