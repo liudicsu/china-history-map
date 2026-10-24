@@ -1,0 +1,15 @@
+[
+  {
+    "file": "territory-hand.json",
+    "sources": [
+      {
+        "id": "chgis-v6",
+        "license": "LicenseRef-CHGIS-EULA",
+        "url": "https://doi.org/10.7910/DVN/I0Q7SM",
+        "locator": "chgis-v6:sys_id=221278"
+      }
+    ],
+    "builtAt": "2026-10-24",
+    "script": "tests"
+  }
+]

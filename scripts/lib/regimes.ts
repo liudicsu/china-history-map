@@ -25,6 +25,8 @@ export const ALLOWED_TRACED_FROM = [
   'hydrosheds',
   'pd-historic-map',
   'dem-hillshade',
+  'chgis-v6',
+  'tan-atlas',
 ] as const;
 
 const REGIME_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);

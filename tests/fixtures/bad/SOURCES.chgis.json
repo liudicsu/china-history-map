@@ -1,8 +1,0 @@
-[
-  {
-    "file": "x.json",
-    "sources": [{ "id": "chgis-v6", "license": "CHGIS-EULA" }],
-    "builtAt": "2026-10-22",
-    "script": "t"
-  }
-]

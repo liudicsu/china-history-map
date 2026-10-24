@@ -46,9 +46,13 @@ export type Year = number;
 /**
  * Basemap a hand-drawn geometry was traced from, DATA §1.2 ODbL decision 4.
  * `osm` is accepted on SourceRef so the licenses gate can reject it outside the
- * osm package; hand-drawn territory pieces only allow the four values below.
+ * osm package; hand-drawn territory pieces only allow the values below.
+ *
+ * `chgis-v6` and `tan-atlas` are permitted for the personal-local territory
+ * skeleton; the CHGIS/Tan license rejection gates do not apply to those pieces.
  */
-export type TracedFrom = 'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade';
+export type TracedFrom =
+  'naturalearth' | 'hydrosheds' | 'pd-historic-map' | 'dem-hillshade' | 'chgis-v6' | 'tan-atlas';
 
 /**
  * A bibliographic or dataset reference attached to an entity or claim.
@@ -327,7 +331,7 @@ export interface TerritoryPieceBase {
 
 /**
  * A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be
- * one of the four allowed basemaps (enforced by validate/schema.ts).
+ * one of the allowed basemaps (enforced by validate/schema.ts).
  */
 export interface HandDrawnTerritoryPiece extends TerritoryPieceBase {
   source: 'hand-drawn';

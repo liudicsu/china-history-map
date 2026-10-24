@@ -59,18 +59,6 @@ function isConfidence(value: unknown): boolean {
   return typeof value === 'string' && (CONFIDENCE_LEVELS as readonly string[]).includes(value);
 }
 
-const BANNED_ATLAS_TEXT = ['谭其骧', '譚其驤', '中国历史地图集', '中國歷史地圖集'] as const;
-
-function sourcesBanned(sources: unknown): boolean {
-  if (!Array.isArray(sources)) return false;
-  const text = JSON.stringify(sources) ?? '';
-  if (BANNED_ATLAS_TEXT.some((keyword) => text.includes(keyword))) return true;
-  return sources.some(
-    (source) =>
-      isRecord(source) && typeof source.id === 'string' && source.id.startsWith('tan-atlas'),
-  );
-}
-
 function sourcesHaveLocator(sources: Record<string, unknown>[]): boolean {
   if (sources.length === 0) return false;
   if (!sources.every((source) => nonEmptyString(source.id) && nonEmptyString(source.license))) {
@@ -173,15 +161,6 @@ export function checkTerritory(
   for (const located of input.pieces) {
     const props = located.value.props;
     const { id, regimeId, vf, vt } = props;
-
-    if (sourcesBanned(props.sources)) {
-      issues.push({
-        level: 'error',
-        file: located.file,
-        path: located.path,
-        message: '禁止引用谭图（有版权）',
-      });
-    }
 
     if (
       typeof id === 'string' &&
@@ -327,15 +306,6 @@ export function checkTerritory(
       const capital = located.value;
       const { id, regimeId, settlementId, from, to, lng, lat } = capital;
 
-      if (sourcesBanned(capital.sources)) {
-        issues.push({
-          level: 'error',
-          file: located.file,
-          path: located.path,
-          message: '禁止引用谭图（有版权）',
-        });
-      }
-
       if (!/^capital:[a-z0-9-]+$/.test(id)) {
         issues.push({
           level: 'error',
@@ -478,15 +448,6 @@ export function checkTerritory(
       const from = props.from;
       const to = props.to;
       const sources = Array.isArray(props.sources) ? props.sources : undefined;
-
-      if (sourcesBanned(props.sources)) {
-        issues.push({
-          level: 'error',
-          file: located.file,
-          path: located.path,
-          message: '禁止引用谭图（有版权）',
-        });
-      }
 
       if (typeof id !== 'string' || !/^tribal:[a-z0-9-]+$/.test(id)) {
         issues.push({

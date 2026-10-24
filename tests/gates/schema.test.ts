@@ -71,6 +71,18 @@ describe('territory piece schema', () => {
     expect(errors(missingAiLabel).length).toBeGreaterThan(0);
   });
 
+  it('@m0 accepts chgis-v6 and tan-atlas tracedFrom in hand-drawn pieces', () => {
+    for (const tracedFrom of ['chgis-v6', 'tan-atlas']) {
+      expect(
+        errors(
+          piece({
+            sources: [{ id: tracedFrom, license: 'LicenseRef-CHGIS-EULA', tracedFrom }],
+          }),
+        ),
+      ).toHaveLength(0);
+    }
+  });
+
   it('@m0 rejects a hand-drawn piece traced from osm', () => {
     expect(
       errors(piece({ sources: [{ id: 'osm', license: 'ODbL-1.0', tracedFrom: 'osm' }] })).length,

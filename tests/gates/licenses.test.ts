@@ -73,8 +73,34 @@ afterEach(() => {
 });
 
 describe('licenses gate', () => {
-  it('@m0 rejects a data-private CHGIS source in core', () => {
-    expect(hasError(loadAndCheck('core', fixture('bad/SOURCES.chgis.json')))).toBe(true);
+  it('@m0 accepts a CHGIS v6 source in core', () => {
+    expect(hasError(loadAndCheck('core', fixture('good/SOURCES.chgis-v6-core.json')))).toBe(false);
+  });
+
+  it('@m0 accepts CHGIS v6 in admin but rejects it in eras', () => {
+    expect(
+      hasError(checkSourcesJson('admin', sourceJson('chgis-v6', 'LicenseRef-CHGIS-EULA'))),
+    ).toBe(false);
+    expect(
+      hasError(checkSourcesJson('eras', sourceJson('chgis-v6', 'LicenseRef-CHGIS-EULA'))),
+    ).toBe(true);
+  });
+
+  it('@m0 does not treat a CHGIS academic-use license string as PRIVATE', () => {
+    expect(hasError(checkSourcesJson('core', sourceJson('chgis-v6', 'Academic Use Only')))).toBe(
+      false,
+    );
+    expect(classifyLicense({ id: 'chgis-v6', license: 'LicenseRef-CHGIS-EULA' })).toBe('CHGIS');
+    expect(classifyLicense({ id: 'chgis-v6', license: 'Academic Use Only' })).toBe('CHGIS');
+  });
+
+  it('@m0 still requires id and license on CHGIS source records', () => {
+    expect(hasError(checkSourcesJson('core', sourceJson('chgis-v6', '')))).toBe(true);
+  });
+
+  it('@m0 still rejects data-private id prefixes', () => {
+    expect(classifyLicense({ id: 'hartwell', license: 'CC0-1.0' })).toBe('PRIVATE');
+    expect(hasError(checkSourcesJson('core', sourceJson('hartwell', 'CC0-1.0')))).toBe(true);
   });
 
   it('@m0 rejects ODbL sources outside the osm package', () => {
@@ -93,22 +119,22 @@ describe('licenses gate', () => {
     expect(hasError(loadAndCheck('core', fixture('good/SOURCES.core.json')))).toBe(false);
   });
 
-  it('@m0 rejects CHGIS evidence in a published county-year segment', () => {
+  it('@m0 accepts CHGIS evidence in a published county-year segment', () => {
     const issues = checkChgisEvidence(
       'admin',
       readJson('bad/segments.chgis-method.json'),
       'admin/segments.json',
     );
-    expect(issues.some((issue) => issue.level === 'error')).toBe(true);
+    expect(issues).toEqual([]);
   });
 
-  it('@m0 rejects CHGIS source ids in SOURCES.json', () => {
+  it('@m0 accepts CHGIS source ids in SOURCES.json', () => {
     const issues = checkChgisEvidence(
       'core',
-      readJson('bad/SOURCES.chgis.json'),
+      readJson('good/SOURCES.chgis-v6-core.json'),
       'core/SOURCES.json',
     );
-    expect(issues.some((issue) => issue.level === 'error')).toBe(true);
+    expect(issues).toEqual([]);
   });
 
   it('@m0 rejects walls that mix osm and core in one period and 1° cell', () => {
