@@ -70,7 +70,7 @@
     }
   ],
   "seat_to_ring_rms_m": 12014.1,
-  "trace_method": "new trace on ad1111 z12（cx11 马赛克 cx11_z12_mosaic.png，tiles 3251/1692，z12 整瓦片网格）：谭图「播州」「播川」「琅川」「帶水」注记所在、墨线闭合区；TR-10 牵头方拍板「川峡 CHGIS 与谭图不一致时以谭图墨线为准」：本面不让 CHGIS；本区 CHGIS 1111 无 piece 覆盖，emit 后仍重跑 territory:clip-chgis-by-tan（应为无需裁切）。顶点来源分三类（residuals 逐点可查）：① 与字节冻结的既有邻片共边处直接取邻片外环顶点（kind nb<fid>，snap 0 m）；② 与本 PR 先描的新片共边处复用该片顶点及其 residual（kind shared-<片名>）；③ 新种点：手置（逐张放大裁图读马赛克像素坐标）后逐点 snap≤60px 到最近灰黑色府州界/金棕色路界墨迹（kind hand），相邻新种点弦偏墨 >8px 处加种点；ffseeds 洪泛填充环仅作独立诊断（与手描环 IoU），不作顶点来源；emit 按既有片裁切（eps 1e-6）",
+  "trace_method": "new trace on ad1111 z12（cx11 马赛克 cx11_z12_mosaic.png，tiles 3251/1692，z12 整瓦片网格）：谭图「播州」「播川」「琅川」「帶水」注记所在、墨线闭合区；TR-10 牵头方拍板「川峡 CHGIS 与谭图不一致时以谭图墨线为准」：本面不让 CHGIS；本区 CHGIS 1111 无 piece 覆盖，emit 后仍重跑 territory:clip-chgis-by-tan（应为无需裁切）。顶点来源分三类（residuals 逐点可查）：① 与字节冻结的既有邻片共边处直接取邻片外环顶点（snap 0 m）；② 与本 PR 先描的新片共边处复用该片顶点及其 residual；③ 新种点：手置（逐张放大裁图读马赛克像素坐标）后逐点 snap≤60px 到最近灰黑色府州界/金棕色路界墨迹，相邻新种点弦偏墨 >8px 处加种点；ffseeds 洪泛填充环仅作独立诊断（与手描环 IoU），不作顶点来源；emit 按既有片裁切（eps 1e-6）",
   "residuals": [
     {
       "from": [106.443076, 28.403989],
