@@ -1,6 +1,7 @@
 /**
  * Minimal `declare module 'jsts'` shim covering exactly what
- * scripts/lib/basemap-valid.ts uses (jsts 2.7.1, default-import style).
+ * scripts/lib/basemap-valid.ts, scripts/build/territory-clip-chgis-by-tan.ts and
+ * scripts/validate/territory.ts use (jsts 2.7.1, default-import style).
  */
 declare module 'jsts' {
   export interface JstsCoordinate {
@@ -9,7 +10,13 @@ declare module 'jsts' {
   }
 
   export interface JstsGeometry {
-    buffer(distance: number): JstsGeometry;
+    buffer(distance: number, quadrantSegments?: number): JstsGeometry;
+    difference(other: JstsGeometry): JstsGeometry;
+    intersection(other: JstsGeometry): JstsGeometry;
+    union(other: JstsGeometry): JstsGeometry;
+    getArea(): number;
+    isEmpty(): boolean;
+    getGeometryType(): string;
   }
 
   export interface JstsValidationError {

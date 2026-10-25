@@ -56,7 +56,7 @@
         "id": "piece:fixture-alpha-2",
         "type": "territory-piece",
         "regimeId": "regime:fixture-alpha",
-        "vf": 930,
+        "vf": 931,
         "vt": 960,
         "confidence": "low",
         "method": "hand-drawn",

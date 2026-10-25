@@ -1,0 +1,399 @@
+{
+  "layer": "ad1111",
+  "atlas": "谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111",
+  "zoom": 12,
+  "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
+  "gcp_count": 48,
+  "rms_m": 316.0,
+  "gcp_kind": "hand-placed seed vertices snapped to nearest gray 府州界 / gold 路界 ink pixel (rms_m = seed→ink snap RMS)",
+  "mosaic": {
+    "tiles_x0": 3222,
+    "tiles_y0": 1663,
+    "file": "wbasin_z12_mosaic.png"
+  },
+  "seat_checks": [
+    {
+      "name": "九陇县",
+      "chgis": [103.941544, 30.987366],
+      "expected_inside": true,
+      "inside": true,
+      "ring_dist_m": 2621.3,
+      "nearest_boundary_ink_m": 1531.0
+    },
+    {
+      "name": "蒙阳县",
+      "chgis": [104.11392, 30.95826],
+      "expected_inside": true,
+      "inside": true,
+      "ring_dist_m": 1963.8,
+      "nearest_boundary_ink_m": 1697.5
+    },
+    {
+      "name": "导江县",
+      "chgis": [103.71374, 31.00265],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 4402.2,
+      "nearest_boundary_ink_m": 4559.4
+    },
+    {
+      "name": "郫县",
+      "chgis": [103.88877, 30.80707],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 10640.1,
+      "nearest_boundary_ink_m": 11245.6
+    },
+    {
+      "name": "新繁县",
+      "chgis": [104.01598, 30.87656],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 7127.9,
+      "nearest_boundary_ink_m": 8261.8
+    },
+    {
+      "name": "什邡县",
+      "chgis": [104.17404, 31.13427],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 10372.9,
+      "nearest_boundary_ink_m": 11038.5
+    },
+    {
+      "name": "新都县",
+      "chgis": [104.158356, 30.828897],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 9871.3,
+      "nearest_boundary_ink_m": 1414.6
+    },
+    {
+      "name": "雒县",
+      "chgis": [104.28035, 30.982096],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 3988.5,
+      "nearest_boundary_ink_m": 4301.8
+    },
+    {
+      "name": "永康县",
+      "chgis": [103.55737, 30.81617],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 17801.5,
+      "nearest_boundary_ink_m": 3390.7
+    }
+  ],
+  "seat_to_ring_rms_m": 2316.0,
+  "trace_method": "manual ring on ad1111 z12：北以汉州界、南以成都府界、西以永康军界之灰色府州界墨迹手置顶点，逐点 snap≤60px",
+  "residuals": [
+    {
+      "from": [103.870239, 31.378262],
+      "to": [103.871613, 31.377382],
+      "snap_m": 163.0,
+      "snapped": true
+    },
+    {
+      "from": [103.897705, 31.348946],
+      "to": [103.891869, 31.343961],
+      "snap_m": 783.8,
+      "snapped": true
+    },
+    {
+      "from": [103.925171, 31.313755],
+      "to": [103.922424, 31.311995],
+      "snap_m": 326.2,
+      "snapped": true
+    },
+    {
+      "from": [103.949203, 31.272682],
+      "to": [103.949547, 31.272976],
+      "snap_m": 46.1,
+      "snapped": true
+    },
+    {
+      "from": [103.973236, 31.231592],
+      "to": [103.96946, 31.230124],
+      "snap_m": 394.4,
+      "snapped": true
+    },
+    {
+      "from": [103.986969, 31.187546],
+      "to": [103.982162, 31.186371],
+      "snap_m": 475.5,
+      "snapped": true
+    },
+    {
+      "from": [104.000702, 31.14348],
+      "to": [104.001045, 31.144068],
+      "snap_m": 73.1,
+      "snapped": true
+    },
+    {
+      "from": [104.035034, 31.111152],
+      "to": [104.036751, 31.112622],
+      "snap_m": 231.1,
+      "snapped": true
+    },
+    {
+      "from": [104.076233, 31.078813],
+      "to": [104.07692, 31.079401],
+      "snap_m": 92.5,
+      "snapped": true
+    },
+    {
+      "from": [104.103699, 31.052346],
+      "to": [104.101982, 31.050875],
+      "snap_m": 231.3,
+      "snapped": true
+    },
+    {
+      "from": [104.124298, 31.031755],
+      "to": [104.123955, 31.031461],
+      "snap_m": 46.3,
+      "snapped": true
+    },
+    {
+      "from": [104.15863, 31.025871],
+      "to": [104.15863, 31.024988],
+      "snap_m": 98.1,
+      "snapped": true
+    },
+    {
+      "from": [104.192963, 31.01116],
+      "to": [104.193306, 31.011454],
+      "snap_m": 46.3,
+      "snapped": true
+    },
+    {
+      "from": [104.227295, 30.99056],
+      "to": [104.219742, 30.985851],
+      "snap_m": 890.3,
+      "snapped": true
+    },
+    {
+      "from": [104.251328, 30.961124],
+      "to": [104.245148, 30.957885],
+      "snap_m": 690.6,
+      "snapped": true
+    },
+    {
+      "from": [104.271927, 30.930206],
+      "to": [104.272614, 30.93109],
+      "snap_m": 118.1,
+      "snapped": true
+    },
+    {
+      "from": [104.241028, 30.93109],
+      "to": [104.241028, 30.929028],
+      "snap_m": 229.2,
+      "snapped": true
+    },
+    {
+      "from": [104.213562, 30.931679],
+      "to": [104.212875, 30.928439],
+      "snap_m": 366.1,
+      "snapped": true
+    },
+    {
+      "from": [104.172363, 30.933151],
+      "to": [104.172363, 30.931679],
+      "snap_m": 163.7,
+      "snapped": true
+    },
+    {
+      "from": [104.131165, 30.935213],
+      "to": [104.131165, 30.934918],
+      "snap_m": 32.7,
+      "snapped": true
+    },
+    {
+      "from": [104.076233, 30.943458],
+      "to": [104.076233, 30.942869],
+      "snap_m": 65.5,
+      "snapped": true
+    },
+    {
+      "from": [104.007568, 30.955236],
+      "to": [104.006538, 30.953763],
+      "snap_m": 190.9,
+      "snapped": true
+    },
+    {
+      "from": [103.938904, 30.961124],
+      "to": [103.938904, 30.959946],
+      "snap_m": 130.9,
+      "snapped": true
+    },
+    {
+      "from": [103.897705, 30.958769],
+      "to": [103.898392, 30.95553],
+      "snap_m": 366.0,
+      "snapped": true
+    },
+    {
+      "from": [103.863373, 30.943458],
+      "to": [103.866463, 30.939041],
+      "snap_m": 572.8,
+      "snapped": true
+    },
+    {
+      "from": [103.842773, 30.927261],
+      "to": [103.84552, 30.9252],
+      "snap_m": 348.1,
+      "snapped": true
+    },
+    {
+      "from": [103.822174, 30.908116],
+      "to": [103.824234, 30.906643],
+      "snap_m": 255.8,
+      "snapped": true
+    },
+    {
+      "from": [103.798141, 30.878655],
+      "to": [103.801231, 30.876298],
+      "snap_m": 394.5,
+      "snapped": true
+    },
+    {
+      "from": [103.774109, 30.849184],
+      "to": [103.772736, 30.8483],
+      "snap_m": 163.9,
+      "snapped": true
+    },
+    {
+      "from": [103.746643, 30.866868],
+      "to": [103.744926, 30.865394],
+      "snap_m": 231.7,
+      "snapped": true
+    },
+    {
+      "from": [103.726044, 30.890441],
+      "to": [103.728447, 30.89103],
+      "snap_m": 238.5,
+      "snapped": true
+    },
+    {
+      "from": [103.729477, 30.914007],
+      "to": [103.727074, 30.915186],
+      "snap_m": 264.1,
+      "snapped": true
+    },
+    {
+      "from": [103.746643, 30.943458],
+      "to": [103.744926, 30.944047],
+      "snap_m": 176.3,
+      "snapped": true
+    },
+    {
+      "from": [103.767242, 30.99056],
+      "to": [103.769302, 30.99056],
+      "snap_m": 196.4,
+      "snapped": true
+    },
+    {
+      "from": [103.75351, 31.022929],
+      "to": [103.755226, 31.023517],
+      "snap_m": 176.2,
+      "snapped": true
+    },
+    {
+      "from": [103.73291, 31.055287],
+      "to": [103.73497, 31.056463],
+      "snap_m": 235.8,
+      "snapped": true
+    },
+    {
+      "from": [103.719177, 31.078813],
+      "to": [103.722267, 31.079401],
+      "snap_m": 301.4,
+      "snapped": true
+    },
+    {
+      "from": [103.708878, 31.108213],
+      "to": [103.710251, 31.108213],
+      "snap_m": 130.7,
+      "snapped": true
+    },
+    {
+      "from": [103.705444, 31.137603],
+      "to": [103.704414, 31.137603],
+      "snap_m": 98.0,
+      "snapped": true
+    },
+    {
+      "from": [103.708878, 31.17286],
+      "to": [103.706131, 31.17286],
+      "snap_m": 261.3,
+      "snapped": true
+    },
+    {
+      "from": [103.712311, 31.208103],
+      "to": [103.712997, 31.20781],
+      "snap_m": 73.0,
+      "snapped": true
+    },
+    {
+      "from": [103.72261, 31.237463],
+      "to": [103.718147, 31.237463],
+      "snap_m": 424.3,
+      "snapped": true
+    },
+    {
+      "from": [103.73291, 31.266813],
+      "to": [103.73291, 31.266226],
+      "snap_m": 65.3,
+      "snapped": true
+    },
+    {
+      "from": [103.763809, 31.278551],
+      "to": [103.763809, 31.278551],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [103.774109, 31.302022],
+      "to": [103.774109, 31.302022],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [103.774109, 31.325487],
+      "to": [103.773766, 31.325487],
+      "snap_m": 32.6,
+      "snapped": true
+    },
+    {
+      "from": [103.801575, 31.331352],
+      "to": [103.802948, 31.326953],
+      "snap_m": 506.2,
+      "snapped": true
+    },
+    {
+      "from": [103.842773, 31.35481],
+      "to": [103.845863, 31.352171],
+      "snap_m": 414.9,
+      "snapped": true
+    }
+  ],
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描；禁自动 hull/flood，顶点均为手置后贴墨。",
+  "region": "彭州（成都府路）",
+  "validation": {
+    "seat_inside": true,
+    "expected_checks_ok": true,
+    "discrepancies": [],
+    "neighbors_outside": ["永康军（导江）", "汉州（什邡/雒）", "成都府（郫/新繁/新都）"]
+  },
+  "clip": {
+    "clipped_area_km2": 2.138,
+    "area_km2_final": 1385.3,
+    "area_km2_traced": 1387.4,
+    "dropped_parts": 0,
+    "against": [
+      "piece:northern-song-tan-sc-chengdu-1111",
+      "piece:northern-song-tan-sc2-hanzhou-1111"
+    ],
+    "eps_deg": 1e-6
+  }
+}

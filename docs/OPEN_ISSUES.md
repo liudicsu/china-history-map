@@ -623,7 +623,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   1. 段长：附图上各段地面长度约 80 km，主图（1:740 万）上第 1、2、10 段约 118 km，NE 约 122–132 km。本次照附图原样取 80 km，第 10 段仍为主图读数（118 km），同一幅网页地图上段长不一。可选：保持；或以附图中点为准按主图段长对称加长。
   2. 第 1、2 段：主图读数（[121.966, 21.770] → [121.275, 20.926]；[119.949, 18.950] → [119.464, 17.975]）与附图读数中点相差约 39 km、8.5 km。本次取附图读数，使九段出自同一配准框架并有两图互核；若取主图（比例尺大一倍），只改 `dash9.geojson` 两段坐标即可。
   3. 精度上限：附图比例尺小（1:1480 万），南沙以南只有西礁一个官方控制点，第 8、9 段为外推（投影离散约 13 km）。要再提高，需要南海诸岛在大比例尺上完整成图的标准地图（如竖版《中国地图》或《南海诸岛》专题图，bzdt 可下载）；box 网络无法访问 bzdt（2026-10-24 实测超时），本次未取得。
-- 未改：上文 BM-3a 条目原文保留；dash 图层样式的数据集归属（`dash-line` 仍列 `naturalearth`）未改，待定是否改为只列标准地图读数。
+- ~~未改：上文 BM-3a 条目原文保留；dash 图层样式的数据集归属（`dash-line` 仍列 `naturalearth`）未改，待定是否改为只列标准地图读数。~~（已由 #29 推翻，见下文）
 
 ### BM-4 关闭：国界线型已按标准地图逐段核对（2026-10-24）
 
@@ -642,6 +642,41 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 数据集归属：样式 `dash-line` 的 `chm:datasets` 由 `naturalearth` 改为 `bzdt-gs2023-2767`（`scripts/validate/datasets.json` 新条目，GS(2023)2767号，交叉核对 GS(2020)4628号）；sidecar `sources` 同步列出。上文“未改”一句所述 `dash-line` 仍列 `naturalearth` 的情况随本条结束。
 - 门禁（只加不减）：每段 `confidence` 必填且只取 `high`/`medium`/`low`；`reviewed: true` 时 `tracedFrom` 须含 `GS(2023)2767号`；`dash` 图层逐段 `confidence` 须与 `dash9.geojson` 一致；sidecar `sources` 须含 `bzdt-gs2023-2767`；`dash-line` 只列 `bzdt-gs2023-2767`。
 - 措辞更正：BM-4 记录（`docs/review/basemap.md` §bm4 表格）曾写帕米尔“9 段虚线”，按 `docs/review/border_dashes.py` 复跑输出（帕米尔处 8 个短分量）更正为 8 段虚线；结论（仅帕米尔一段为未定国界）不变。
+
+### TR-10 川峡续描（分支 `m1-territory-chuanxia-2`，2026-10-24）
+
+- 现状：在 TR-6 川峡四块（fid 24–27）之后，同法续描北宋 1111 年川峡府州示意面：CCTS WMTS `ad1111` **z12**，手置种点逐点贴最近灰色府州界 / 金棕路界墨迹（snap ≤ 60 px），**非**自动 hull/flood；`tracedFrom: tan-atlas`，`confidence: low`；id 前缀 `piece:northern-song-tan-sc2-*-1111`；sidecar 见 `upstream/tan-atlas/ad1111-<名>-gcp.json`（`rms_m` = 种点→墨迹 snap RMS，反映手读精度，顶点本身均在墨上）。新面先按已入库 tan 面与 1111 年 CHGIS piece 裁切（eps 1e-6°），两两重叠 <1e-9 deg²。
+- **fid 稳定性说明**：本分支前两次提交的标题 fid 区间有重叠，是因为旧 emit 脚本按字母序重排 sc2 的 fid（28 起）。现以 `data:build` 核验：fid 1–27 与 main 完全一致，全仓无重复 fid；此后改为**稳定追加**（已有 fid 不变，新面取全仓最大 fid+1）。
+- 已入库（fid / 名 / 种点数 / RMS）：
+  - 28 果州 / 274 m；29 汉州 / 256 m；30 剑州 / 208 m；31 阆州 / 348 m；32 眉州 / 298 m；33 绵州 / 463 m；34 彭州 / 316 m；35 蜀州 / 316 m；36 遂州 / 428 m（以上为前一轮提交，本轮复核 GCP 数与 RMS 可复算、无孤立顶点、missing∩piece=0、相邻面无 >0.01 km² 重叠）。
+  - 37 达州 / 165 / 811 m；38 开州 / 70 / 868 m（这两块种点在低倍缩览图上读取，RMS 偏大但 0 个未贴墨）；39 万州 / 67 / 297 m；40 忠州 / 125 / 403 m；41 涪州 / 94 / 285 m；42 黔州 / 132 / 208 m。
+  - 治所核验（CHGIS 1111 县点）：达州 通川/永睦/东乡/新宁/明通在内；开州 开江/清水在内；万州 南浦/武宁在内；忠州 临江/垫江/南宾在内；涪州 涪陵/乐温/武龙在内；黔州 彭水/黔江在内；相邻州县点均在环外。
+- **大昌 1111 年隶属（结论：大宁监，非夔州）**：
+  - 《宋史》卷八十九 志第四十二 地理五 夔州路：夔州条「縣二：奉節，中。巫山。中下」（无大昌）；大寧監条「大寧監，同下州。開寶六年，以夔州大昌縣鹽泉所建爲監。元豐戸六千六百三十一。貢蠟。縣一：大昌。中下。端拱元年，自夔州來隸。舊在監南六十里，嘉定八年，徙治水口監。」
+  - 出处：维基文库 <https://zh.wikisource.org/wiki/宋史/卷089>（本轮已核原文）；ctext <https://ctext.org/wiki.pl?if=gb&chapter=154984>（本环境访问返回 403，未能直接核读）；中华书局点校本第 2229 页（据二手引用，未见原书，待核）。
+  - 旁证：《宋朝事實》卷十九「大寧監，開寶六年，立監于夔州大昌縣之鹽泉所。端拱元年，以大昌來屬為監治。」
+  - 处置：端拱元年（988）起大昌隶大宁监，1111 年不属夔州；现有 `sc-kuizhou` 环本就不含大昌（CHGIS 点在环外约 5.9 km、落在图上大宁监一侧），与文献一致，几何不改。TR-6 中「1111 年隶属待考」由此关闭。
+- **CHGIS 点位不一致**（均不移点、不改几何）：
+  - CHGIS 府点「开州」(107.860°E, 31.085°N) 与新宁县点同坐标，落在谭图达州环内；谭图「開州」字样与开江县点（开州治）在开州环内。
+  - 前轮已记：大昌（见上）、葭萌（利州环外约 0.58 km）、东关（梓州环外约 1.1 km）、相如/东关县点落在果州环内、温江（蜀州环外 0.62 km，属成都府）。
+- **既有重叠（非本轮引入）**：`piece:northern-song-tan-sc-kuizhou-1111`（fid 25，main 已有）与 `piece:northern-song-chgis-1111`（fid 19）相交约 261 km²，主要在 109.3–110.0°E / 30.5–30.9°N 一带及 110.0–110.2°E 东缘；TR-6 当时记「与 CHGIS piece 无重叠」，疑 CHGIS 1111 piece 后续重建所致。本轮未改 fid 25，待复核后裁切。
+- 遗留：兴元府、恭州（崇宁元年由渝州改名）、施州、云安军、梁山军、大宁监、南平军、合/渠/普/资/荣/昌/叙/泸/嘉/邛/雅/黎/茂/威/简/陵井监/怀安军/永康军/龙/文/洋/巴/蓬/集/壁 等川峡府州军监未描。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。忠州环东侧 C 形灰界以东按图归施州（无字样直接标注，存疑）；黔州南界以南单元未判。
+
+### TR-10 追加：fid 19 按谭图裁切，新增同政权同年 piece 不重叠门禁（2026-10-25）
+
+- 决定（牵头方）：川峡 CHGIS 与谭图不一致时以谭图墨线为准；用谭图面（fid 21–42 中与之同政权、同年者）裁 `piece:northern-song-chgis-1111`（fid 19），谭图面几何不动，fid 19 的 fid 不变。
+- 实现：`scripts/build/territory-clip-chgis-by-tan.ts`（`npm run territory:clip-chgis-by-tan`；`territory:dissolve-chgis` 重新 dissolve 后也自动调用）。从每块 CHGIS piece 减去同 `regimeId`、`[vf,vt]` 相交的 Tan piece 并集（先外扩 1e-6°），坐标舍入到 7 位小数，按 prettier 格式化写回；重跑字节一致（sha256 `b587582813176b4ce67017943fc5c63dead8c91dcb50a82bc18c804ba7b83a5a`）。
+- 裁掉面积：fid 19 减去 0.024696 deg²，约 262.10 km²（turf 球面面积），即上文所记 fid 25 与 fid 19 约 261 km² 的重叠；其余 5 块 CHGIS piece（1000/1040/1080/1100/1126）不变。fid 19 顶点数 1702 → 1868。外扩使 fid 19 与相邻谭图面之间留约 1e-6°（约 0.1 m）的缝。
+- 门禁（新增，只加不减）：`scripts/validate/territory.ts` 要求同政权、`[vf,vt]` 相交的两块 piece 相交面积 ≤ `PIECE_OVERLAP_TOLERANCE_DEG2` = 1e-9 deg²（EPSG:4326 经纬度平面面积，30°N 约 1e-5 km²，约 10 m²），超出即 ERROR。负例：重叠 0.01 deg²、1e-8 deg² 报错；1e-10 deg² 通过；异政权或年份不相交不查；MultiPolygon 逐部分查；仓库数据无重叠。还原 fid 19 未裁版本时门禁报「fid 19 与 fid 25 在 1111 年相交 2.470e-2 deg²」。
+- 夹具调整：`tests/fixtures/good/territory/full` 中 `piece:fixture-alpha-2` 原为 930–960，与 `piece:fixture-alpha-1`（907–930，同一几何）在 930 年重叠，新门禁据此报错；改为 931–960，覆盖不变。
+- 门禁缺口（本轮负向测试发现，未改，待定）：同政权内重复 `geomRef.fid`、谭图面 `confidence` 改为 `medium`、删除 `upstream/tan-atlas/ad1111-*-gcp.json`，这三种情况目前 data:validate 都不报错。
+
+### TR-11 牵头方本机试用发现的问题（main b63e2fb，2026-10-25；只记录，排在川峡之后处理）
+
+- ① 全新机器跑 `npm run local` 报「缺少 tools/mysql2sqlite」，需先手动跑 `scripts/setup-tools.sh`。待改：`local` 自动调用 setup-tools，或在报错中提示先跑它。
+- ② 1111 年 overlay 框最左侧有一条被裁掉；南海视图 overlay 右缘文字被遮。
+- ③ 控制台警告 `Image "chm-hatch-missing" could not be loaded`（本分支 `npm run local` 预览 `?t=1111` 时仍出现）。
+- ④ 川峡四块（fid 24–27）在 1111 年是孤岛。本分支（fid 28–42 加入后）按 1e-5° 容差求连通：东川一组（fid 25 夔州 与 fid 37–42 达/开/万/忠/涪/黔州）已与 CHGIS 1111 主体（fid 19）连成一片；西川一组（fid 24、26、27 与 fid 28–36）彼此相连，但仍与主体分离，两组最近相距约 0.48°（约 106.64°E, 30.93°N 至 106.97°E, 31.28°N 一带，约 50 km），缺口在未描的合/渠/广安一带州军。fid 21–23（河南府、京兆府、开封府）在 1111 年仍各自孤立，与 CHGIS 主体不接。
 
 ## 口径：各时期以中国权威资料为准（ADR 0007，2026-10-25）
 
@@ -670,3 +705,8 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 
 - 现状：三者均无疆域几何（古格、喀喇汗在 `territory/missing.yaml`；政权表无吐蕃）。
 - 建议：补几何时依谭其骧《中国历史地图集》及中国资料，不用国际图集；吐蕃若入表（9 世纪前），定性与疆域同此。
+
+### CN-5 CHGIS 骨架疆域面与谭图的系统对照（2026-10-25）
+
+- 现状：北宋 `pieces-chgis-northern-song.geojson` 6 块、五代 `pieces-chgis-wudai.geojson` 14 块几何取 CHGIS V6（`chgis-v6`，`cnAuthority: false`）。TR-10 追加已按牵头方决定用谭图面裁 fid 19，其余未逐块对照谭图。
+- 待办：逐块与谭图对照（北宋对第六册、五代对第五册），冲突处以谭图墨线为准（ADR 0007）；另请 lead 决定 CHGIS 是否视作中国权威资料。新门禁 `cn-authority` 不查疆域面，这一项靠人工审计（见 `docs/review/cn-authority-audit.md` B12）。
