@@ -1,6 +1,8 @@
 /**
- * CHGIS 北宋疆域 piece 以谭其骧图集（Tan atlas）墨线为准：同政权同年冲突时，
- * 从 CHGIS piece 中减去全部同政权且 [vf,vt] 相交的 Tan piece 的并集；Tan 几何不改。
+ * CHGIS 北宋疆域 piece 以谭其骧图集（Tan atlas）墨线为准：同政权冲突时，
+ * 从 CHGIS piece 中减去全部同政权且（[vf,vt] 相交，或 CHGIS 单年落入邻年列表）的
+ * Tan piece 的并集；Tan 几何不改。邻年裁切是近似（用他年谭图墨线），见
+ * docs/review/chgis-clip-neighbor-years.md / TR-28。
  *
  * - jsts 2.7.1 做并集 / 交集 / 差集；减去前先外扩 CLIP_EPS_DEG，避免舍入到
  *   7 位小数后出现与 Tan 的细缝重叠（残差须 ≤ scripts/validate/territory.ts 的
@@ -30,6 +32,18 @@ export const TAN_FILE = 'data-src/regimes/territory/pieces-tan-northern-song.geo
 export const CLIP_EPS_DEG = 1e-6;
 /** 输出坐标舍入因子（7 位小数）。 */
 export const CLIP_ROUND_FACTOR = 10 ** 7;
+
+/**
+ * 邻年 CHGIS 单年片：即使与 Tan 的 [vf,vt] 不相交，也用同政权 Tan 并集裁切（近似）。
+ * 默认覆盖仓库内全部非 1111 北宋 CHGIS 年；1111 仍走同年相交路径。
+ * 传 `neighborChgisYears: []` 可关闭邻年裁切（仅严格年份相交）。
+ */
+export const CLIP_NEIGHBOR_CHGIS_YEARS: readonly number[] = [1000, 1040, 1080, 1100, 1126];
+
+export interface ClipChgisByTanOptions {
+  /** 覆盖默认 {@link CLIP_NEIGHBOR_CHGIS_YEARS}；`[]` = 严格同年/年段相交。 */
+  neighborChgisYears?: readonly number[];
+}
 
 export type PieceGeometry = Polygon | MultiPolygon;
 export type PieceFeature = Feature<PieceGeometry, Record<string, unknown>>;
@@ -123,7 +137,28 @@ function fidOf(props: Record<string, unknown>): number | string {
   return geomRef.fid;
 }
 
-export function clipChgisByTan(chgis: PieceCollection, tan: PieceCollection): ClipChgisByTanResult {
+function yearsOverlap(aVf: number, aVt: number, bVf: number, bVt: number): boolean {
+  return aVf <= bVt && aVt >= bVf;
+}
+
+/** Tan 是否应用于该 CHGIS 年片：同年段相交，或 CHGIS 单年在邻年列表中。 */
+export function tanAppliesToChgisYear(
+  tanVf: number,
+  tanVt: number,
+  chgisVf: number,
+  chgisVt: number,
+  neighborChgisYears: readonly number[],
+): boolean {
+  if (yearsOverlap(tanVf, tanVt, chgisVf, chgisVt)) return true;
+  return chgisVf === chgisVt && neighborChgisYears.includes(chgisVf);
+}
+
+export function clipChgisByTan(
+  chgis: PieceCollection,
+  tan: PieceCollection,
+  options: ClipChgisByTanOptions = {},
+): ClipChgisByTanResult {
+  const neighborChgisYears = options.neighborChgisYears ?? CLIP_NEIGHBOR_CHGIS_YEARS;
   if (chgis.type !== 'FeatureCollection' || !Array.isArray(chgis.features)) {
     throw new Error('CHGIS 输入不是 FeatureCollection');
   }
@@ -175,8 +210,8 @@ export function clipChgisByTan(chgis: PieceCollection, tan: PieceCollection): Cl
     }
 
     const { vf, vt } = props;
-    const matches = (tanCandidates.get(props.regimeId) ?? []).filter(
-      (candidate) => candidate.vf <= vt && candidate.vt >= vf,
+    const matches = (tanCandidates.get(props.regimeId) ?? []).filter((candidate) =>
+      tanAppliesToChgisYear(candidate.vf, candidate.vt, vf, vt, neighborChgisYears),
     );
     if (matches.length === 0) {
       features.push(feature);
