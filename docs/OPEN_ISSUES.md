@@ -661,3 +661,19 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 前轮已记：大昌（见上）、葭萌（利州环外约 0.58 km）、东关（梓州环外约 1.1 km）、相如/东关县点落在果州环内、温江（蜀州环外 0.62 km，属成都府）。
 - **既有重叠（非本轮引入）**：`piece:northern-song-tan-sc-kuizhou-1111`（fid 25，main 已有）与 `piece:northern-song-chgis-1111`（fid 19）相交约 261 km²，主要在 109.3–110.0°E / 30.5–30.9°N 一带及 110.0–110.2°E 东缘；TR-6 当时记「与 CHGIS piece 无重叠」，疑 CHGIS 1111 piece 后续重建所致。本轮未改 fid 25，待复核后裁切。
 - 遗留：兴元府、恭州（崇宁元年由渝州改名）、施州、云安军、梁山军、大宁监、南平军、合/渠/普/资/荣/昌/叙/泸/嘉/邛/雅/黎/茂/威/简/陵井监/怀安军/永康军/龙/文/洋/巴/蓬/集/壁 等川峡府州军监未描。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。忠州环东侧 C 形灰界以东按图归施州（无字样直接标注，存疑）；黔州南界以南单元未判。
+
+### TR-10 追加：fid 19 按谭图裁切，新增同政权同年 piece 不重叠门禁（2026-10-25）
+
+- 决定（牵头方）：川峡 CHGIS 与谭图不一致时以谭图墨线为准；用谭图面（fid 21–42 中与之同政权、同年者）裁 `piece:northern-song-chgis-1111`（fid 19），谭图面几何不动，fid 19 的 fid 不变。
+- 实现：`scripts/build/territory-clip-chgis-by-tan.ts`（`npm run territory:clip-chgis-by-tan`；`territory:dissolve-chgis` 重新 dissolve 后也自动调用）。从每块 CHGIS piece 减去同 `regimeId`、`[vf,vt]` 相交的 Tan piece 并集（先外扩 1e-6°），坐标舍入到 7 位小数，按 prettier 格式化写回；重跑字节一致（sha256 `b587582813176b4ce67017943fc5c63dead8c91dcb50a82bc18c804ba7b83a5a`）。
+- 裁掉面积：fid 19 减去 0.024696 deg²，约 262.10 km²（turf 球面面积），即上文所记 fid 25 与 fid 19 约 261 km² 的重叠；其余 5 块 CHGIS piece（1000/1040/1080/1100/1126）不变。fid 19 顶点数 1702 → 1868。外扩使 fid 19 与相邻谭图面之间留约 1e-6°（约 0.1 m）的缝。
+- 门禁（新增，只加不减）：`scripts/validate/territory.ts` 要求同政权、`[vf,vt]` 相交的两块 piece 相交面积 ≤ `PIECE_OVERLAP_TOLERANCE_DEG2` = 1e-9 deg²（EPSG:4326 经纬度平面面积，30°N 约 1e-5 km²，约 10 m²），超出即 ERROR。负例：重叠 0.01 deg²、1e-8 deg² 报错；1e-10 deg² 通过；异政权或年份不相交不查；MultiPolygon 逐部分查；仓库数据无重叠。还原 fid 19 未裁版本时门禁报「fid 19 与 fid 25 在 1111 年相交 2.470e-2 deg²」。
+- 夹具调整：`tests/fixtures/good/territory/full` 中 `piece:fixture-alpha-2` 原为 930–960，与 `piece:fixture-alpha-1`（907–930，同一几何）在 930 年重叠，新门禁据此报错；改为 931–960，覆盖不变。
+- 门禁缺口（本轮负向测试发现，未改，待定）：同政权内重复 `geomRef.fid`、谭图面 `confidence` 改为 `medium`、删除 `upstream/tan-atlas/ad1111-*-gcp.json`，这三种情况目前 data:validate 都不报错。
+
+### TR-11 牵头方本机试用发现的问题（main b63e2fb，2026-10-25；只记录，排在川峡之后处理）
+
+- ① 全新机器跑 `npm run local` 报「缺少 tools/mysql2sqlite」，需先手动跑 `scripts/setup-tools.sh`。待改：`local` 自动调用 setup-tools，或在报错中提示先跑它。
+- ② 1111 年 overlay 框最左侧有一条被裁掉；南海视图 overlay 右缘文字被遮。
+- ③ 控制台警告 `Image "chm-hatch-missing" could not be loaded`（本分支 `npm run local` 预览 `?t=1111` 时仍出现）。
+- ④ 川峡四块（fid 24–27）在 1111 年是孤岛。本分支（fid 28–42 加入后）按 1e-5° 容差求连通：东川一组（fid 25 夔州 与 fid 37–42 达/开/万/忠/涪/黔州）已与 CHGIS 1111 主体（fid 19）连成一片；西川一组（fid 24、26、27 与 fid 28–36）彼此相连，但仍与主体分离，两组最近相距约 0.48°（约 106.64°E, 30.93°N 至 106.97°E, 31.28°N 一带，约 50 km），缺口在未描的合/渠/广安一带州军。fid 21–23（河南府、京兆府、开封府）在 1111 年仍各自孤立，与 CHGIS 主体不接。

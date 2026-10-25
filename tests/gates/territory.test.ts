@@ -8,6 +8,7 @@ import { stringify } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { MISSING_FILE, type CapitalPoint, type Located } from '../../scripts/lib/regimes';
 import {
+  PIECE_OVERLAP_TOLERANCE_DEG2,
   checkTerritory,
   geometryKey,
   territoryCoverageLevel,
@@ -678,5 +679,103 @@ describe('territory gate: empty-layer WARN period (check only, intentionally unt
 
   it('repo data has no territory errors today (empty data)', () => {
     expect(validateTerritory().filter((issue) => issue.level === 'error')).toEqual([]);
+  });
+});
+
+const square = (x0: number, y0: number, size: number) => ({
+  type: 'Polygon',
+  coordinates: [
+    [
+      [x0, y0],
+      [x0 + size, y0],
+      [x0 + size, y0 + size],
+      [x0, y0 + size],
+      [x0, y0],
+    ],
+  ],
+});
+
+const overlapErrors = (input: TerritoryInput) =>
+  checkTerritory(input).filter(
+    (issue) => issue.level === 'error' && issue.message.includes('同政权同年 piece 重叠'),
+  );
+
+describe('@m1 territory gate: same-regime same-year pieces must not overlap', () => {
+  const regimes = [regime('regime:a', 1100, 1120), regime('regime:b', 1100, 1120)];
+
+  it('@m1 tolerance is 1e-9 square degrees', () => {
+    expect(PIECE_OVERLAP_TOLERANCE_DEG2).toBe(1e-9);
+  });
+
+  it('@m1 two same-regime same-year pieces overlapping by 0.01 deg² fail', () => {
+    // [100,101]×[30,31] and [100.99,101.99]×[30,31]: overlap 0.01 × 1 = 0.01 deg²
+    const a = piece('piece:a-1', 'regime:a', 1111, 1111, square(100, 30, 1));
+    const b = piece('piece:a-2', 'regime:a', 1105, 1115, square(100.99, 30, 1));
+    const errors = overlapErrors({ regimes, pieces: [a, b], missing: [] });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]!.message).toContain('piece:a-1');
+    expect(errors[0]!.message).toContain('piece:a-2');
+    expect(errors[0]!.message).toContain('1111 年');
+    expect(errors[0]!.message).toContain('1.000e-2 deg²');
+  });
+
+  it('@m1 an overlap within tolerance (1e-10 deg²) passes', () => {
+    // [100,101]×[30,31] and [101 - 1e-10, 102]×[30,31]: overlap 1e-10 deg²
+    const a = piece('piece:a-1', 'regime:a', 1111, 1111, square(100, 30, 1));
+    const b = piece('piece:a-2', 'regime:a', 1111, 1111, {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [101 - 1e-10, 30],
+          [102, 30],
+          [102, 31],
+          [101 - 1e-10, 31],
+          [101 - 1e-10, 30],
+        ],
+      ],
+    });
+    expect(overlapErrors({ regimes, pieces: [a, b], missing: [] })).toEqual([]);
+  });
+
+  it('@m1 an overlap just above tolerance (1e-8 deg²) fails', () => {
+    const a = piece('piece:a-1', 'regime:a', 1111, 1111, square(100, 30, 1));
+    const b = piece('piece:a-2', 'regime:a', 1111, 1111, {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [101 - 1e-8, 30],
+          [102, 30],
+          [102, 31],
+          [101 - 1e-8, 31],
+          [101 - 1e-8, 30],
+        ],
+      ],
+    });
+    expect(overlapErrors({ regimes, pieces: [a, b], missing: [] })).toHaveLength(1);
+  });
+
+  it('@m1 overlapping pieces of different regimes or disjoint years pass', () => {
+    const a = piece('piece:a-1', 'regime:a', 1111, 1111, square(100, 30, 1));
+    const otherRegime = piece('piece:b-1', 'regime:b', 1111, 1111, square(100.5, 30, 1));
+    const otherYear = piece('piece:a-2', 'regime:a', 1112, 1120, square(100.5, 30, 1));
+    expect(overlapErrors({ regimes, pieces: [a, otherRegime, otherYear], missing: [] })).toEqual(
+      [],
+    );
+  });
+
+  it('@m1 MultiPolygon pieces are checked part by part', () => {
+    const a = piece('piece:a-1', 'regime:a', 1111, 1111, {
+      type: 'MultiPolygon',
+      coordinates: [square(90, 30, 1).coordinates, square(100, 30, 1).coordinates],
+    });
+    const b = piece('piece:a-2', 'regime:a', 1111, 1111, square(100.5, 30.5, 1));
+    expect(overlapErrors({ regimes, pieces: [a, b], missing: [] })).toHaveLength(1);
+  });
+
+  it('@m1 repository territory data has no same-regime same-year overlap', () => {
+    const errors = validateTerritory(repo).filter((issue) =>
+      issue.message.includes('同政权同年 piece 重叠'),
+    );
+    expect(errors).toEqual([]);
   });
 });
