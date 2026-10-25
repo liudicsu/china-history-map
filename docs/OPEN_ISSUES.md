@@ -1055,3 +1055,9 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 门禁（只加不减）：`scripts/validate/territory.ts` 新增 `PIECE_GAP_TOLERANCE_KM2=0.05`、`PIECE_GAP_BUFFER_DEG=1e-5`、`CHUANXIA_1111_BBOX`；同政权 1111 年 tan-atlas piece 在框内外扩并集后，单块内环 > 0.05 km² 报 ERROR。既有 overlap ≤1e-9 deg²、与 CHGIS 交 0 不弱化。负例：框内大正方形内环失败；≤容差通过；框外 / 非 tan-atlas 不查。真实数据框内缝隙门禁通过。
 - 几何核对：同政权 1111 年 piece 两两相交 0；与 CHGIS 1111 piece 相交 0（改后 41 块 `against_chgis` 仍 0）。`territory:clip-chgis-by-tan` 报「no CHGIS piece needed clipping」，`pieces-chgis-northern-song.geojson` 字节不变（sha256 `f4505047d10362febd852b37e4ac924eea82dcff61b797171e81b88e05e2a9f7`）。框内 1e-5° 并集缝：349 / 174.03 km² → 0。
 - 编号说明：本条为 TR-25；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-26 CHGIS 20 块 vs 谭图交叉核对报告（分支 `m1-chgis-vs-tan-report`，2026-10-26）
+
+- 范围：CN-5 / 审计 B12 的 20 块 `tracedFrom: chgis` 骨架面——北宋 `pieces-chgis-northern-song.geojson` 6 块（fid 15–20）、五代 `pieces-chgis-wudai.geojson` 14 块（fid 1–14）；`chgis-v6` 在 `datasets.json` 标 `cnAuthority: false`。
+- 交付：`docs/review/chgis-vs-tan.md` 对照报告（本 PR **不改任何几何**）。冲突结论一律按谭图（ADR 0007 / TR-10）；需重描者只标严重程度与建议 PR，不在本 PR 动手。
+- 编号说明：本条为 TR-26；若合并时编号冲突，本条顺延改号，内容不变。
