@@ -1078,3 +1078,8 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 批次：B0 交件配准 → B1 辽南京道 → B2 西夏兴庆 → B3 金中都 → B4+ 扩展。第一批描面须计划合入且牵头方确认 + 第六册闭合墨线目视通过。
 - 与 TR-26：南唐 P0 仍 blocked（缺第五册）；否决 ad1111 冒充五代；本计划不描面、不动 CHGIS。
 - 编号说明：本条为 TR-27；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-28 CHGIS 邻年裁切扩展（分支 `m1-chgis-clip-neighbor-years`，2026-10-26）
+
+- 交付：`docs/review/chgis-clip-neighbor-years.md` + 脚本邻年配置（WIP）。
+- 编号说明：本条为 TR-28；若合并时编号冲突，本条顺延改号，内容不变。
