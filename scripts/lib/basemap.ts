@@ -56,8 +56,17 @@ export const BORDER_GEOMETRY_FILE = join('data-src', 'basemap', 'border-geometry
 /** Committed border names file (BM-7 地名), relative to ROOT_DIR. */
 export const BORDER_NAMES_FILE = join('data-src', 'basemap', 'border-names.yaml');
 
-/** 民政部藏南地名公告批次（第一至四批）都必须在场且恰各一份。 */
-export const ZANGNAN_REQUIRED_BATCHES = [1, 2, 3, 4] as const;
+/** 民政部藏南地名公告各批已核条数（第一至六批，以公告原件为准）。 */
+export const ZANGNAN_BATCH_COUNTS: Readonly<Record<number, number>> = {
+  1: 6,
+  2: 15,
+  3: 11,
+  4: 30,
+  5: 27,
+  6: 23,
+};
+/** 民政部藏南地名公告批次（第一至六批）都必须在场且恰各一份。 */
+export const ZANGNAN_REQUIRED_BATCHES = [1, 2, 3, 4, 5, 6] as const;
 
 /** 地名点距国界的最小内侧距离（km）。 */
 export const BORDER_NAME_MIN_INSIDE_KM = 1;

@@ -164,7 +164,7 @@
     "url": "https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202303/P020230313585384911864.pdf",
     "locator": "data-src/basemap/border-names.yaml",
     "retrieved": "2026-10-25",
-    "note": "民政部公告第404号（2017-04-13）《民政部关于增补藏南地区公开使用地名（第一批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 6 条），附图不入库。行政性质文件按《著作权法》第五条不适用该法，许可记为 PD（同 prc-baselines 先例，待负责人确认）；依据见 docs/review/basemap.md §bm7-names"
+    "note": "民政部公告第404号（2017-04-13）《民政部关于增补藏南地区公开使用地名（第一批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 6 条），附图不入库。行政性质文件按《著作权法》第五条不适用该法，许可记为 PD（同 prc-baselines 先例，牵头方 2026-10-25 已确认）；依据见 docs/review/basemap.md §bm7-names"
   },
   "mca-zangnan-2": {
     "cnAuthority": true,
@@ -173,7 +173,7 @@
     "url": "https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202303/P020230313585263355822.pdf",
     "locator": "data-src/basemap/border-names.yaml",
     "retrieved": "2026-10-25",
-    "note": "民政部公告第520号（2021-12-29）《民政部关于增补藏南地区公开使用地名（第二批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 15 条），附图不入库。行政性质文件按《著作权法》第五条不适用该法，许可记为 PD（同 prc-baselines 先例，待负责人确认）；依据见 docs/review/basemap.md §bm7-names"
+    "note": "民政部公告第520号（2021-12-29）《民政部关于增补藏南地区公开使用地名（第二批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 15 条），附图不入库。行政性质文件按《著作权法》第五条不适用该法，许可记为 PD（同 prc-baselines 先例，牵头方 2026-10-25 已确认）；依据见 docs/review/basemap.md §bm7-names"
   },
   "mca-zangnan-3": {
     "cnAuthority": true,
@@ -182,7 +182,7 @@
     "url": "https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202505/P020250506529667381631.pdf",
     "locator": "data-src/basemap/border-names.yaml",
     "retrieved": "2026-10-25",
-    "note": "民政部公告第548号（2023-04-02）《民政部关于增补藏南地区公开使用地名（第三批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 11 条），附图不入库。行政性质文件按《著作权法》第五条不适用该法，许可记为 PD（同 prc-baselines 先例，待负责人确认）；依据见 docs/review/basemap.md §bm7-names"
+    "note": "民政部公告第548号（2023-04-02）《民政部关于增补藏南地区公开使用地名（第三批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 11 条），附图不入库。行政性质文件按《著作权法》第五条不适用该法，许可记为 PD（同 prc-baselines 先例，牵头方 2026-10-25 已确认）；依据见 docs/review/basemap.md §bm7-names"
   },
   "mca-zangnan-4": {
     "cnAuthority": true,
@@ -191,6 +191,24 @@
     "url": "https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202505/P020250506529913936358.pdf",
     "locator": "data-src/basemap/border-names.yaml",
     "retrieved": "2026-10-25",
-    "note": "民政部公告第566号（2024-03-30）《民政部关于增补藏南地区公开使用地名（第四批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 30 条），附图不入库。行政性质文件按《著作权法》第五条不适用该法，许可记为 PD（同 prc-baselines 先例，待负责人确认）；依据见 docs/review/basemap.md §bm7-names"
+    "note": "民政部公告第566号（2024-03-30）《民政部关于增补藏南地区公开使用地名（第四批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 30 条），附图不入库。行政性质文件按《著作权法》第五条不适用该法，许可记为 PD（同 prc-baselines 先例，牵头方 2026-10-25 已确认）；依据见 docs/review/basemap.md §bm7-names"
+  },
+  "mca-zangnan-5": {
+    "cnAuthority": true,
+    "kind": "primary",
+    "license": "PD",
+    "url": "https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202605/P020260506582885515322.pdf",
+    "locator": "data-src/basemap/border-names.yaml",
+    "retrieved": "2026-10-25",
+    "note": "民政部公告第580号（2025-05-11）《民政部关于增补藏南地区公开使用地名（第五批）的公告》，外交部网站“地图地名相关法律”栏目转载全文 PDF：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 27 条；附件 1 为图片，人工转录逐格复核），附图不入库。国家机关官方文件依《著作权法》第五条不适用该法，许可记为 PD（牵头方 2026-10-25 已确认）；依据见 docs/review/basemap.md §bm7-names"
+  },
+  "mca-zangnan-6": {
+    "cnAuthority": true,
+    "kind": "primary",
+    "license": "PD",
+    "url": "https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202605/P020260506583043838223.pdf",
+    "locator": "data-src/basemap/border-names.yaml",
+    "retrieved": "2026-10-25",
+    "note": "民政部公告（2026-04-10，原件与民政部官网页面均未标公告号；北大法宝、维基文库著录为第589号，未在官网核实）《民政部关于增补藏南地区公开使用地名（第六批）的公告》，外交部网站转载全文 PDF，民政部官网同文 https://www.mca.gov.cn/n152/n165/c1662004999980010074/content.html：本项目只取公告表中的标准地名、罗马字母拼写、类别、所属县与经纬度（事实与名录，共 23 条；附件 1 为图片，人工转录逐格复核），附图不入库。国家机关官方文件依《著作权法》第五条不适用该法，许可记为 PD（牵头方 2026-10-25 已确认）；依据见 docs/review/basemap.md §bm7-names"
   }
 }

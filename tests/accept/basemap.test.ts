@@ -470,22 +470,24 @@ describe('@m1 built basemap', () => {
 });
 
 describe('@m1 border names (BM-7 地名)', () => {
-  it('@m1 lists the four MCA zangnan batches with counts 6/15/11/30', () => {
+  it('@m1 lists the six MCA zangnan batches with counts 6/15/11/30/27/23', () => {
     const names = loadBorderNames();
-    expect(names.sources.map((source) => source.batch).sort(), '公告批次').toEqual([1, 2, 3, 4]);
+    expect(names.sources.map((source) => source.batch).sort(), '公告批次').toEqual([
+      1, 2, 3, 4, 5, 6,
+    ]);
     expect(
-      names.sources.map((source) => source.count),
+      [...names.sources].sort((a, b) => a.batch - b.batch).map((source) => source.count),
       '各公告条目数',
-    ).toEqual([6, 15, 11, 30]);
+    ).toEqual([6, 15, 11, 30, 27, 23]);
   });
 
-  it('@m1 has 62 zangnan names, 54 of them with published coordinates', () => {
+  it('@m1 has 112 zangnan names, 96 of them with published coordinates', () => {
     const names = loadBorderNames();
-    expect(names.zangnan, '藏南地名总数').toHaveLength(62);
+    expect(names.zangnan, '藏南地名总数').toHaveLength(112);
     expect(
       names.zangnan.filter((entry) => entry.lon !== null && entry.lat !== null),
       '公布经纬度的地名数',
-    ).toHaveLength(54);
+    ).toHaveLength(96);
   });
 
   it('@m1 keeps 3 galwan and 1 chumar west-sector display points', () => {

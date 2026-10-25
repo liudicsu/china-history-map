@@ -1,5 +1,5 @@
 # 中印边界一带地名点（BM-7 追加，docs/review/basemap.md#bm7-names）。
-# zangnan：只收民政部公布的藏南标准地名（第一至四批）与其公布的经纬度，逐项转录，不得凭记忆补录；
+# zangnan：只收民政部公布的藏南标准地名（第一至六批）与其公布的经纬度，逐项转录，不得凭记忆补录；
 #   原表“具体位置见附图”的河流等只记名称，不给坐标（lon/lat 为 null），不作点位断言。
 #   lon/lat 由原文度分秒换算为十进制度，保留 6 位小数；门禁核对换算一致。原文“27°40′60″”照录。
 #   来源 PDF 为外交部网站“地图地名相关法律”栏目转载的民政部公告全文；sha256 为抓取时 PDF 原件，PDF 含分布图，不入库。
@@ -59,6 +59,32 @@ sources:
     licenseNote: '国家机关行政性质文件，依《著作权法》第五条不适用该法；只录名称与经纬度事实'
     sha256: b870f7dc5736cbb49e305c643e55e1fe01cfbee505bac7db7b2a38f23e5c11ca
     method: 'pdftotext -layout 提取文字层'
+  - id: mca-zangnan-5
+    batch: 5
+    notice: '民政部公告第580号'
+    title: '民政部关于增补藏南地区公开使用地名（第五批）的公告'
+    date: 2025-05-11
+    count: 27
+    locator: '公告正文与附件表（第五批，序号 1–27）'
+    url: https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202605/P020260506582885515322.pdf
+    retrieved: 2026-10-25
+    license: PD
+    licenseNote: '国家机关行政性质文件，依《著作权法》第五条不适用该法；只录名称与经纬度事实'
+    sha256: eaf5c85867558e4eb53e9cb89c46923c7ffb2e967534e582cb9d19ae89678533
+    method: '附件 1 为图片（850×1123，120 ppi），人工目视转录并逐格放大复核；与维基文库转录本对照，第 20 条地名类别以原件“山体”为准（维基文库作“山峰”），第 4 条拼音以原件“Shānkǒu”为准'
+  - id: mca-zangnan-6
+    batch: 6
+    notice: '民政部公告（原件未标公告号；北大法宝、维基文库著录为第589号）'
+    title: '民政部关于增补藏南地区公开使用地名（第六批）的公告'
+    date: 2026-04-10
+    count: 23
+    locator: '公告正文与附件表（第六批，序号 1–23）'
+    url: https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202605/P020260506583043838223.pdf
+    retrieved: 2026-10-25
+    license: PD
+    licenseNote: '国家机关行政性质文件，依《著作权法》第五条不适用该法；只录名称与经纬度事实'
+    sha256: e4f0c32900be3cd38e6a067806eb0017fc6fc41ce2e4b730d1333985bf0c4c84
+    method: '附件 1 为图片（720×767，91 ppi；民政部官网 https://www.mca.gov.cn/n152/n165/c1662004999980010074/content.html 附件图同尺寸），人工目视转录并逐格 3 倍放大复核；与维基文库转录本对照，第 11 条所属政区以原件“错那市”为准（维基文库作“墨脱县”）'
 zangnan:
   - id: mca-1-01
     source: mca-zangnan-1
@@ -750,6 +776,565 @@ zangnan:
     latDMS: '28°25′57″N'
     lon: 93.205
     lat: 28.4325
+  - id: mca-5-01
+    source: mca-zangnan-5
+    seq: 1
+    name: '龙桑拉'
+    roman: 'Lóngsāng Lā'
+    kind: '山口'
+    county: '错那市'
+    lonDMS: '91°56′57″E'
+    latDMS: '27°40′59″N'
+    lon: 91.949167
+    lat: 27.683056
+  - id: mca-5-02
+    source: mca-zangnan-5
+    seq: 2
+    name: '鲁古塘'
+    roman: 'Lǔgǔtáng'
+    kind: '居民点'
+    county: '错那市'
+    # 原表纬度作“27°35′42N”（缺秒号），按同列体例补“″”，数值不变
+    lonDMS: '92°11′9″E'
+    latDMS: '27°35′42″N'
+    lon: 92.185833
+    lat: 27.595
+  - id: mca-5-03
+    source: mca-zangnan-5
+    seq: 3
+    name: '同马'
+    roman: 'Tóngmǎ'
+    kind: '居民点'
+    county: '错那市'
+    lonDMS: '92°16′27″E'
+    latDMS: '27°43′39″N'
+    lon: 92.274167
+    lat: 27.7275
+  - id: mca-5-04
+    source: mca-zangnan-5
+    seq: 4
+    name: '坎米亚拉山口'
+    roman: 'Kǎnmǐyàlā Shānkǒu'
+    kind: '山口'
+    county: '错那市'
+    lonDMS: '92°18′28″E'
+    latDMS: '27°41′58″N'
+    lon: 92.307778
+    lat: 27.699444
+  - id: mca-5-05
+    source: mca-zangnan-5
+    seq: 5
+    name: '宁素日'
+    roman: 'Níngsù Rì'
+    kind: '山峰'
+    county: '错那市'
+    lonDMS: '92°22′18″E'
+    latDMS: '26°56′32″N'
+    lon: 92.371667
+    lat: 26.942222
+  - id: mca-5-06
+    source: mca-zangnan-5
+    seq: 6
+    name: '鲁果岗日'
+    roman: 'Lǔguǒ Gǎngrì'
+    kind: '山峰'
+    county: '错那市'
+    lonDMS: '92°23′15″E'
+    latDMS: '27°47′43″N'
+    lon: 92.3875
+    lat: 27.795278
+  - id: mca-5-07
+    source: mca-zangnan-5
+    seq: 7
+    name: '康珠日曲'
+    roman: 'Kāngzhūrì Qǔ'
+    kind: '河流'
+    county: '错那市'
+    lonDMS: null
+    latDMS: null
+    lon: null
+    lat: null
+    position: '具体位置见附图'
+  - id: mca-5-08
+    source: mca-zangnan-5
+    seq: 8
+    name: '淌钦岗山坡'
+    roman: 'Tǎngqīngǎng Shānpō'
+    kind: '山坡'
+    county: '错那市'
+    lonDMS: '93°15′55″E'
+    latDMS: '26°59′15″N'
+    lon: 93.265278
+    lat: 26.9875
+  - id: mca-5-09
+    source: mca-zangnan-5
+    seq: 9
+    name: '莫布日'
+    roman: 'Mòbù Rì'
+    kind: '山峰'
+    county: '错那市'
+    lonDMS: '93°44′11″E'
+    latDMS: '28°3′34″N'
+    lon: 93.736389
+    lat: 28.059444
+  - id: mca-5-10
+    source: mca-zangnan-5
+    seq: 10
+    name: '岗堆日'
+    roman: 'Gǎngduī Rì'
+    kind: '山峰'
+    county: '错那市'
+    lonDMS: '93°52′32″E'
+    latDMS: '27°43′59″N'
+    lon: 93.875556
+    lat: 27.733056
+  - id: mca-5-11
+    source: mca-zangnan-5
+    seq: 11
+    name: '嘎玉日'
+    roman: 'Gǎyù Rì'
+    kind: '山峰'
+    county: '错那市'
+    lonDMS: '94°0′27″E'
+    latDMS: '27°25′41″N'
+    lon: 94.0075
+    lat: 27.428056
+  - id: mca-5-12
+    source: mca-zangnan-5
+    seq: 12
+    name: '拉曼'
+    roman: 'Lāmàn'
+    kind: '居民点'
+    county: '墨脱县'
+    lonDMS: '93°57′26″E'
+    latDMS: '28°46′27″N'
+    lon: 93.957222
+    lat: 28.774167
+  - id: mca-5-13
+    source: mca-zangnan-5
+    seq: 13
+    name: '罗布雍错'
+    roman: 'Luóbù Yōngcuò'
+    kind: '湖泊'
+    county: '墨脱县'
+    lonDMS: '94°29′25″E'
+    latDMS: '27°41′43″N'
+    lon: 94.490278
+    lat: 27.695278
+  - id: mca-5-14
+    source: mca-zangnan-5
+    seq: 14
+    name: '宁错日'
+    roman: 'Níngcuò Rì'
+    kind: '山峰'
+    county: '墨脱县'
+    lonDMS: '94°34′50″E'
+    latDMS: '29°11′54″N'
+    lon: 94.580556
+    lat: 29.198333
+  - id: mca-5-15
+    source: mca-zangnan-5
+    seq: 15
+    name: '扎西拉峰'
+    roman: 'Zhāxīlā Fēng'
+    kind: '山峰'
+    county: '墨脱县'
+    lonDMS: '94°44′9″E'
+    latDMS: '28°16′14″N'
+    lon: 94.735833
+    lat: 28.270556
+  - id: mca-5-16
+    source: mca-zangnan-5
+    seq: 16
+    name: '翁拉'
+    roman: 'Wēng Lā'
+    kind: '山口'
+    county: '墨脱县'
+    lonDMS: '94°48′32″E'
+    latDMS: '27°47′22″N'
+    lon: 94.808889
+    lat: 27.789444
+  - id: mca-5-17
+    source: mca-zangnan-5
+    seq: 17
+    name: '东甲拉峰'
+    roman: 'Dōngjiǎlā Fēng'
+    kind: '山峰'
+    county: '墨脱县'
+    lonDMS: '94°51′47″E'
+    latDMS: '28°33′43″N'
+    lon: 94.863056
+    lat: 28.561944
+  - id: mca-5-18
+    source: mca-zangnan-5
+    seq: 18
+    name: '董达拉峰'
+    roman: 'Dǒngdálā Fēng'
+    kind: '山峰'
+    county: '墨脱县'
+    lonDMS: '95°3′26″E'
+    latDMS: '28°3′6″N'
+    lon: 95.057222
+    lat: 28.051667
+  - id: mca-5-19
+    source: mca-zangnan-5
+    seq: 19
+    name: '错嘎拉峰'
+    roman: 'Cuògǎlā Fēng'
+    kind: '山峰'
+    county: '墨脱县'
+    lonDMS: '95°19′0″E'
+    latDMS: '28°53′12″N'
+    lon: 95.316667
+    lat: 28.886667
+  - id: mca-5-20
+    source: mca-zangnan-5
+    seq: 20
+    name: '康布拉山'
+    roman: 'Kāngbùlā Shān'
+    kind: '山体'
+    county: '墨脱县'
+    lonDMS: null
+    latDMS: null
+    lon: null
+    lat: null
+    position: '具体位置见附图'
+  - id: mca-5-21
+    source: mca-zangnan-5
+    seq: 21
+    name: '陆松'
+    roman: 'Lùsōng'
+    kind: '居民点'
+    county: '察隅县'
+    lonDMS: '95°46′32″E'
+    latDMS: '28°20′17″N'
+    lon: 95.775556
+    lat: 28.338056
+  - id: mca-5-22
+    source: mca-zangnan-5
+    seq: 22
+    name: '嘎玛日'
+    roman: 'Gǎmǎ Rì'
+    kind: '山峰'
+    county: '察隅县'
+    lonDMS: '96°7′33″E'
+    latDMS: '28°30′28″N'
+    lon: 96.125833
+    lat: 28.507778
+  - id: mca-5-23
+    source: mca-zangnan-5
+    seq: 23
+    name: '龙普拉'
+    roman: 'Lóngpǔ Lā'
+    kind: '山口'
+    county: '察隅县'
+    lonDMS: '96°8′40″E'
+    latDMS: '28°54′55″N'
+    lon: 96.144444
+    lat: 28.915278
+  - id: mca-5-24
+    source: mca-zangnan-5
+    seq: 24
+    name: '格拥河'
+    roman: 'Géyōng Hé'
+    kind: '河流'
+    county: '察隅县'
+    lonDMS: null
+    latDMS: null
+    lon: null
+    lat: null
+    position: '具体位置见附图'
+  - id: mca-5-25
+    source: mca-zangnan-5
+    seq: 25
+    name: '登坑曲宗'
+    roman: 'Dēngkēngqǔzōng'
+    kind: '居民点'
+    county: '察隅县'
+    lonDMS: '96°55′7″E'
+    latDMS: '28°19′13″N'
+    lon: 96.918611
+    lat: 28.320278
+  - id: mca-5-26
+    source: mca-zangnan-5
+    seq: 26
+    name: '日托布峰'
+    roman: 'Rìtuōbù Fēng'
+    kind: '山峰'
+    county: '察隅县'
+    lonDMS: '97°4′23″E'
+    latDMS: '27°53′43″N'
+    lon: 97.073056
+    lat: 27.895278
+  - id: mca-5-27
+    source: mca-zangnan-5
+    seq: 27
+    name: '托尼董峰'
+    roman: 'Tuōnídǒng Fēng'
+    kind: '山峰'
+    county: '隆子县'
+    lonDMS: '93°50′0″E'
+    latDMS: '28°34′54″N'
+    lon: 93.833333
+    lat: 28.581667
+  - id: mca-6-01
+    source: mca-zangnan-6
+    seq: 1
+    name: '比果曲'
+    roman: 'Bǐguǒ Qǔ'
+    kind: '河流'
+    county: '错那市'
+    lonDMS: null
+    latDMS: null
+    lon: null
+    lat: null
+    position: '具体位置见附图'
+  - id: mca-6-02
+    source: mca-zangnan-6
+    seq: 2
+    name: '查库'
+    roman: 'Chákù'
+    kind: '居民点'
+    county: '错那市'
+    lonDMS: '92°24′51″E'
+    latDMS: '27°6′8″N'
+    lon: 92.414167
+    lat: 27.102222
+  - id: mca-6-03
+    source: mca-zangnan-6
+    seq: 3
+    name: '达嘎拉'
+    roman: 'Dágǎ Lā'
+    kind: '山口、关隘'
+    county: '错那市'
+    lonDMS: '93°49′21″E'
+    latDMS: '27°19′22″N'
+    lon: 93.8225
+    lat: 27.322778
+  - id: mca-6-04
+    source: mca-zangnan-6
+    seq: 4
+    name: '俄塘山坡'
+    roman: 'Étáng Shānpō'
+    kind: '山坡'
+    county: '错那市'
+    lonDMS: '92°52′46″E'
+    latDMS: '26°58′47″N'
+    lon: 92.879444
+    lat: 26.979722
+  - id: mca-6-05
+    source: mca-zangnan-6
+    seq: 5
+    name: '格萨日'
+    roman: 'Gésà Rì'
+    kind: '山峰'
+    county: '错那市'
+    lonDMS: '93°57′36″E'
+    latDMS: '28°6′44″N'
+    lon: 93.96
+    lat: 28.112222
+  - id: mca-6-06
+    source: mca-zangnan-6
+    seq: 6
+    name: '吉汝塘山坡'
+    roman: 'Jírǔtáng Shānpō'
+    kind: '山坡'
+    county: '错那市'
+    lonDMS: '92°57′23″E'
+    latDMS: '26°57′41″N'
+    lon: 92.956389
+    lat: 26.961389
+  - id: mca-6-07
+    source: mca-zangnan-6
+    seq: 7
+    name: '吉塘山坡'
+    roman: 'Jítáng Shānpō'
+    kind: '山坡'
+    county: '错那市'
+    lonDMS: '92°45′21″E'
+    latDMS: '26°56′24″N'
+    lon: 92.755833
+    lat: 26.94
+  - id: mca-6-08
+    source: mca-zangnan-6
+    seq: 8
+    name: '玛加日'
+    roman: 'Mǎjiā Rì'
+    kind: '山峰'
+    county: '错那市'
+    lonDMS: '94°4′5″E'
+    latDMS: '27°27′29″N'
+    lon: 94.068056
+    lat: 27.458056
+  - id: mca-6-09
+    source: mca-zangnan-6
+    seq: 9
+    name: '曲姆日'
+    roman: 'Qǔmǔ Rì'
+    kind: '山体'
+    county: '错那市'
+    lonDMS: null
+    latDMS: null
+    lon: null
+    lat: null
+    position: '具体位置见附图'
+  - id: mca-6-10
+    source: mca-zangnan-6
+    seq: 10
+    name: '新炯'
+    roman: 'Xīnjiǒng'
+    kind: '居民点'
+    county: '错那市'
+    lonDMS: '92°29′1″E'
+    latDMS: '27°11′56″N'
+    lon: 92.483611
+    lat: 27.198889
+  - id: mca-6-11
+    source: mca-zangnan-6
+    seq: 11
+    name: '追果日'
+    roman: 'Zhuīguǒ Rì'
+    kind: '山峰'
+    county: '错那市'
+    lonDMS: '92°11′9″E'
+    latDMS: '27°29′5″N'
+    lon: 92.185833
+    lat: 27.484722
+  - id: mca-6-12
+    source: mca-zangnan-6
+    seq: 12
+    name: '宁拉山'
+    roman: 'Nínglā Shān'
+    kind: '山体'
+    county: '墨脱县'
+    lonDMS: null
+    latDMS: null
+    lon: null
+    lat: null
+    position: '具体位置见附图'
+  - id: mca-6-13
+    source: mca-zangnan-6
+    seq: 13
+    name: '帕帮拉峰'
+    roman: 'Pàbānglā Fēng'
+    kind: '山峰'
+    county: '墨脱县'
+    lonDMS: '94°13′16″E'
+    latDMS: '28°25′46″N'
+    lon: 94.221111
+    lat: 28.429444
+  - id: mca-6-14
+    source: mca-zangnan-6
+    seq: 14
+    name: '曲里卡塔山'
+    roman: 'Qǔlǐkǎtǎ Shān'
+    kind: '山体'
+    county: '墨脱县'
+    lonDMS: null
+    latDMS: null
+    lon: null
+    lat: null
+    position: '具体位置见附图'
+  - id: mca-6-15
+    source: mca-zangnan-6
+    seq: 15
+    name: '仁波拉峰'
+    roman: 'Rénbōlā Fēng'
+    kind: '山峰'
+    county: '墨脱县'
+    lonDMS: '95°31′28″E'
+    latDMS: '28°40′19″N'
+    lon: 95.524444
+    lat: 28.671944
+  - id: mca-6-16
+    source: mca-zangnan-6
+    seq: 16
+    name: '索松嘎布拉峰'
+    roman: 'Suǒsōnggǎbùlā Fēng'
+    kind: '山峰'
+    county: '墨脱县'
+    lonDMS: '94°42′59″E'
+    latDMS: '29°0′36″N'
+    lon: 94.716389
+    lat: 29.01
+  - id: mca-6-17
+    source: mca-zangnan-6
+    seq: 17
+    name: '引布日河'
+    roman: 'Yǐnbùrì Hé'
+    kind: '河流'
+    county: '墨脱县'
+    lonDMS: null
+    latDMS: null
+    lon: null
+    lat: null
+    position: '具体位置见附图'
+  - id: mca-6-18
+    source: mca-zangnan-6
+    seq: 18
+    name: '错丁日'
+    roman: 'Cuòdīng Rì'
+    kind: '山峰'
+    county: '察隅县'
+    lonDMS: '96°7′48″E'
+    latDMS: '29°4′30″N'
+    lon: 96.13
+    lat: 29.075
+  - id: mca-6-19
+    source: mca-zangnan-6
+    seq: 19
+    name: '错古日'
+    roman: 'Cuògǔ Rì'
+    kind: '山峰'
+    county: '察隅县'
+    lonDMS: '96°22′48″E'
+    latDMS: '28°17′27″N'
+    lon: 96.38
+    lat: 28.290833
+  - id: mca-6-20
+    source: mca-zangnan-6
+    seq: 20
+    name: '康日突瓦峰'
+    roman: 'Kāngrìtūwǎ Fēng'
+    kind: '山峰'
+    county: '察隅县'
+    lonDMS: '96°5′11″E'
+    latDMS: '28°49′10″N'
+    lon: 96.086389
+    lat: 28.819444
+  - id: mca-6-21
+    source: mca-zangnan-6
+    seq: 21
+    name: '宿苏岗峰'
+    roman: 'Sùsūgǎng Fēng'
+    kind: '山峰'
+    county: '察隅县'
+    lonDMS: '96°52′36″E'
+    latDMS: '28°3′18″N'
+    lon: 96.876667
+    lat: 28.055
+  - id: mca-6-22
+    source: mca-zangnan-6
+    seq: 22
+    name: '麦扎拉山口'
+    roman: 'Màizhālā Shānkǒu'
+    kind: '山口'
+    county: '隆子县/错那市'
+    lonDMS: '93°32′24″E'
+    latDMS: '28°16′3″N'
+    lon: 93.54
+    lat: 28.2675
+  - id: mca-6-23
+    source: mca-zangnan-6
+    seq: 23
+    name: '嘎布岗日'
+    roman: 'Gǎbù Gǎngrì'
+    kind: '山峰'
+    county: '隆子县/墨脱县'
+    lonDMS: '93°53′15″E'
+    latDMS: '28°32′2″N'
+    lon: 93.8875
+    lat: 28.533889
 westSector:
   - id: galwan-valley-w
     name: '加勒万河谷'
