@@ -60,7 +60,8 @@ describe('duplicate-key gate (TR-18)', () => {
   it('@m1 rejects a nested duplicate key in a data-src JSON/GeoJSON file', () => {
     const root = makeRoot({
       [DATASETS_FILE]: '{}',
-      'data-src/basemap/x.geojson': '{"type":"FeatureCollection","features":[{"properties":{"id":1,"id":2}}]}',
+      'data-src/basemap/x.geojson':
+        '{"type":"FeatureCollection","features":[{"properties":{"id":1,"id":2}}]}',
     });
     const issues = checkDuplicateKeys(duplicateKeyTargets(root), root);
     expect(issues).toHaveLength(1);

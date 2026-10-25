@@ -16,8 +16,7 @@ export const DATASETS_FILE = join('scripts', 'validate', 'datasets.json');
 /** 需要检查的文件（绝对路径，已排序）。 */
 export function duplicateKeyTargets(root: string = ROOT_DIR): string[] {
   const dataSrc = walkFiles(join(root, 'data-src')).filter(
-    (file) =>
-      CONFIG_EXTENSIONS.has(extname(file).toLowerCase()) && !isArchivePath(file, root),
+    (file) => CONFIG_EXTENSIONS.has(extname(file).toLowerCase()) && !isArchivePath(file, root),
   );
   return [join(root, DATASETS_FILE), ...dataSrc];
 }
@@ -36,7 +35,8 @@ export function checkDuplicateKeys(files: string[], root: string = ROOT_DIR): Is
     }
     try {
       for (const duplicate of findDuplicateKeys(text, file)) {
-        const first = duplicate.firstLine === undefined ? '' : `，首次在 line ${duplicate.firstLine}`;
+        const first =
+          duplicate.firstLine === undefined ? '' : `，首次在 line ${duplicate.firstLine}`;
         issues.push({
           level: 'error',
           file: shown,

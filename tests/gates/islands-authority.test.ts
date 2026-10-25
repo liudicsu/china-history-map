@@ -811,10 +811,7 @@ describe('@m1 TR-18 standard-map points (永兴岛、曾母暗沙、台湾岛、
       };
       review.result[name] = [review.result[name]![0] + 0.001, review.result[name]![1]];
       writeFileSync(reviewPath, `${JSON.stringify(review)}\n`);
-      const issues = checkIslandSourceFiles(
-        { ...sources, sources: [map] },
-        root,
-      );
+      const issues = checkIslandSourceFiles({ ...sources, sources: [map] }, root);
       expect(issues.map((issue) => issue.message)).toContain('与复核记录不符');
     },
   );
@@ -839,17 +836,14 @@ describe('@m1 TR-18 standard-map points (永兴岛、曾母暗沙、台湾岛、
     ['penghu-liedao', [118.35, 24.45], 'CN-FJ'],
     ['taiwan-dao', [123.0, 23.7], '无'],
     ['penghu-liedao', [119.0, 23.0], '无'],
-  ] as const)(
-    '@m1 rejects %s moved to %j (in %s, not CN-TW)',
-    (id, coordinates, actual) => {
-      const values = structuredClone(islands);
-      island(values, id).point = [coordinates[0], coordinates[1]];
-      const issues = checkIslandProvinceLocks(values, SYNTHETIC_PROVINCES);
-      expect(issues.map((issue) => issue.message)).toEqual([
-        `代表点须在 CN-TW 面内（实际：${actual}）`,
-      ]);
-    },
-  );
+  ] as const)('@m1 rejects %s moved to %j (in %s, not CN-TW)', (id, coordinates, actual) => {
+    const values = structuredClone(islands);
+    island(values, id).point = [coordinates[0], coordinates[1]];
+    const issues = checkIslandProvinceLocks(values, SYNTHETIC_PROVINCES);
+    expect(issues.map((issue) => issue.message)).toEqual([
+      `代表点须在 CN-TW 面内（实际：${actual}）`,
+    ]);
+  });
 
   it.each(['taiwan-dao', 'penghu-liedao'])(
     '@m1 rejects a %s point whose province lock is switched to CN-FJ',

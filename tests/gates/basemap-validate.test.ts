@@ -617,7 +617,8 @@ function islandsFixture(): IslandEntry[] {
       pointKind: 'standard-map',
       pointName: '台湾岛',
       pointRef: { source: 'bzdt-gs2023-2767-taiwan', name: '台湾岛' },
-      pointSource: '标准地图主图注记“台湾岛”读数（docs/review/islands-taiwan-dao-gs2023-2767.json）：测试用',
+      pointSource:
+        '标准地图主图注记“台湾岛”读数（docs/review/islands-taiwan-dao-gs2023-2767.json）：测试用',
       verified: false,
       verifyNote: '待核：测试用',
     },
@@ -630,7 +631,8 @@ function islandsFixture(): IslandEntry[] {
       pointKind: 'standard-map',
       pointName: '澎湖列岛',
       pointRef: { source: 'bzdt-gs2023-2767-taiwan', name: '澎湖列岛' },
-      pointSource: '标准地图主图注记“澎湖列岛”读数（docs/review/islands-taiwan-dao-gs2023-2767.json）：测试用',
+      pointSource:
+        '标准地图主图注记“澎湖列岛”读数（docs/review/islands-taiwan-dao-gs2023-2767.json）：测试用',
       verified: false,
       verifyNote: '待核：测试用',
     },
@@ -1826,7 +1828,8 @@ describe('basemap gate fixtures', () => {
         const props = feature.properties as Record<string, unknown>;
         if (props.id === 'taiwan-dao') props.name_zh = '台湾岛';
         if (props.id === 'penghu-liedao') {
-          props.pointSource = '主图注记“澎湖列岛”（docs/review/islands-taiwan-dao-gs2023-2767.json）';
+          props.pointSource =
+            '主图注记“澎湖列岛”（docs/review/islands-taiwan-dao-gs2023-2767.json）';
         }
       }
     }
