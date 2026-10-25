@@ -110,6 +110,44 @@ describe('schema', () => {
     ).toBe(false);
   });
 
+  it('@m1 TerritoryPiece adminLevel: hand-drawn only, enum capital-direct-county', async () => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    const validate = ajv.compile(await readSchema('TerritoryPiece'));
+    const handDrawn = {
+      id: 'piece:northern-song-tan-sc9-sanquanxian-1111',
+      type: 'territory-piece',
+      regimeId: 'regime:northern-song',
+      vf: 1111,
+      vt: 1111,
+      subYear: true,
+      source: 'hand-drawn',
+      method: 'hand-drawn',
+      confidence: 'low',
+      sources: [
+        { id: 'tan-atlas-6', license: 'LicenseRef-citation-only', tracedFrom: 'tan-atlas' },
+      ],
+      aiGenerated: true,
+      geomRef: { pkg: 'core', fid: 76 },
+    };
+    expect(validate(handDrawn), JSON.stringify(validate.errors)).toBe(true);
+    expect(
+      validate({ ...handDrawn, adminLevel: 'capital-direct-county' }),
+      JSON.stringify(validate.errors),
+    ).toBe(true);
+    expect(validate({ ...handDrawn, adminLevel: 'prefecture' })).toBe(false);
+    expect(validate({ ...handDrawn, adminLevel: '' })).toBe(false);
+    expect(validate({ ...handDrawn, adminLevel: null })).toBe(false);
+    expect(
+      validate({
+        ...handDrawn,
+        source: 'units-dissolve',
+        method: 'algorithmic',
+        geomRef: { pkg: 'admin', fid: 76 },
+        adminLevel: 'capital-direct-county',
+      }),
+    ).toBe(false);
+  });
+
   it('accepts sub-year Regime fields and segmented selfName (review 2)', async () => {
     const ajv = new Ajv({ allErrors: true, strict: false });
     const validate = ajv.compile(await readSchema('Regime'));

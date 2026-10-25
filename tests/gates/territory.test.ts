@@ -18,6 +18,7 @@ import {
   checkTerritory,
   checkDuplicateGeomRefs,
   checkTanAtlasPieces,
+  TERRITORY_ADMIN_LEVELS,
   geometryKey,
   territoryCoverageLevel,
   territoryStrictForBuild,
@@ -1144,7 +1145,10 @@ describe('@m1 territory gate: tan-atlas sidecar validation', () => {
     locatorGcpFile: string,
     sidecarOverride?: Record<string, unknown>,
     gcpFileName?: string,
+    pieceOverride?: Record<string, unknown>,
   ) => {
+    const piece = baseTanPiece('piece:test', locatorGcpFile);
+    const feature = { ...piece, properties: { ...piece.properties, ...pieceOverride } };
     mkdirSync(upstreamDir, { recursive: true });
     writeFileSync(
       regimesFile,
@@ -1155,7 +1159,7 @@ describe('@m1 territory gate: tan-atlas sidecar validation', () => {
       pieceFile,
       JSON.stringify({
         type: 'FeatureCollection',
-        features: [baseTanPiece('piece:test', locatorGcpFile)],
+        features: [feature],
       }),
       'utf8',
     );
@@ -1223,6 +1227,70 @@ describe('@m1 territory gate: tan-atlas sidecar validation', () => {
     expect(errors.some((e) => e.message.includes('rms_m') && e.message.includes('不一致'))).toBe(
       true,
     );
+  });
+
+  describe('@m1 adminLevel ↔ sidecar admin_level', () => {
+    const gcp = 'data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json';
+    const prefix = `谭图 piece piece:test 的 gcp sidecar ${gcp}`;
+    const check = (sidecarLevel: unknown, pieceLevel: unknown) => {
+      writeFiles(
+        gcp,
+        sidecarLevel === undefined ? undefined : { admin_level: sidecarLevel },
+        undefined,
+        pieceLevel === undefined ? undefined : { adminLevel: pieceLevel },
+      );
+      return checkTanAtlasPieces(loadPieces(), rootDir).map((i) => [i.level, i.message]);
+    };
+
+    it('@m1 piece + sidecar both capital-direct-county → no errors', () => {
+      expect(check('capital-direct-county', 'capital-direct-county')).toEqual([]);
+    });
+
+    it('@m1 neither piece adminLevel nor sidecar admin_level → no errors', () => {
+      expect(check(undefined, undefined)).toEqual([]);
+    });
+
+    it('@m1 sidecar admin_level present but piece adminLevel deleted → 不一致 error', () => {
+      expect(check('capital-direct-county', undefined)).toEqual([
+        [
+          'error',
+          `${prefix} admin_level ("capital-direct-county") 与 piece adminLevel (undefined) 不一致`,
+        ],
+      ]);
+    });
+
+    it('@m1 piece adminLevel present but sidecar admin_level missing → 不一致 error', () => {
+      expect(check(undefined, 'capital-direct-county')).toEqual([
+        [
+          'error',
+          `${prefix} admin_level (undefined) 与 piece adminLevel ("capital-direct-county") 不一致`,
+        ],
+      ]);
+    });
+
+    it('@m1 unknown level on both sides (even if equal) → enum errors for adminLevel and admin_level', () => {
+      expect(check('prefecture-x', 'prefecture-x')).toEqual([
+        ['error', `${prefix} admin_level ("prefecture-x") 不在允许取值 capital-direct-county 中`],
+        [
+          'error',
+          '谭图 piece piece:test adminLevel ("prefecture-x") 不在允许取值 capital-direct-county 中',
+        ],
+      ]);
+    });
+
+    it('@m1 piece adminLevel misspelt, sidecar correct → enum + 不一致 errors', () => {
+      const issues = check('capital-direct-county', 'capital-direct-county ');
+      expect(issues.length).toBe(2);
+      expect(issues.every(([level]) => level === 'error')).toBe(true);
+      expect(issues.some(([, m]) => m.includes('adminLevel') && m.includes('不在允许取值'))).toBe(
+        true,
+      );
+      expect(issues.some(([, m]) => m.includes('admin_level') && m.includes('不一致'))).toBe(true);
+    });
+
+    it('@m1 TERRITORY_ADMIN_LEVELS matches the schema enum', () => {
+      expect([...TERRITORY_ADMIN_LEVELS]).toEqual(['capital-direct-county']);
+    });
   });
 
   it('@m1 sidecar zoom / layer disagreeing with locator z / ccts-wmts → errors', () => {
@@ -1405,7 +1473,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const sources = p.value.props.sources;
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
-    expect(tanPieces.length).toBe(54);
+    expect(tanPieces.length).toBe(59);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
     expect(checkDuplicateGeomRefs(pieces)).toEqual([]);
   });
