@@ -1,5 +1,6 @@
 # 用语黑名单，依据 docs/STYLE_GUIDE.md（§1–§5）。
 # term 为字面量或以 / 包裹的 JS 正则（无 flags）；except 列出豁免字段，quote 中的原典原文照录但须注明出处。
+# allow 为逐处白名单（file + 顶层 id + 去下标 path + 完整 value 全同才豁免该词条），见 STYLE_GUIDE §5.1。
 # level: error 阻断 CI；warn 只报告。
 
 # —— STYLE_GUIDE §5 词表（原样复制） ——
@@ -79,6 +80,12 @@
   level: warn
   suggest: 交阯（《宋史》写法）/安南（南宋起）；自称大瞿越、大越作别名（ADR 0007，审计 B10）
   except: [quote]
+  allow:
+    - file: data-src/regimes/907-1279.yaml
+      id: regime:dai-viet
+      path: altNames[].name
+      value: 交趾
+      reason: 设计内历史异名（kind alias），主名从《宋史》作交阯/安南（ADR 0007，审计 B10）；只豁免此一处
 
 # —— STYLE_GUIDE §2 领土与主权 ——
 - term: 殖民地
