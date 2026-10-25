@@ -95,13 +95,13 @@
   name: 静海军
   group: 藩镇/割据
 - regimeId: regime:ngo
-  name: 吴朝（吴权）
+  name: 交州吴氏（吴权）
   group: 藩镇/割据
 - regimeId: regime:twelve-warlords
   name: 十二使君
   group: 藩镇/割据
 - regimeId: regime:dai-viet
-  name: 大瞿越/大越
+  name: 交阯/安南
   group: 藩镇/割据
 - regimeId: regime:bohai
   name: 渤海

@@ -2448,19 +2448,19 @@
 # —— 批次 2（PR9）：交州/越南 ——
 - id: regime:jinghai
   type: regime
-  name: 静海军（曲氏、杨廷艺、矫公羡）
+  name: 静海军（曲氏、杨廷艺、皎公羡）
   confidence: medium
   aiGenerated: true
   start: 907
   end: 938
   approxEnd: true
-  beginEvent: '天祐四年（丁卯，907），交州人曲颢据州治（交州），称节度使；贞明五年（919）曲承美求节钺于梁，梁授之；龙德三年（癸未，923）秋七月，南汉遣李克正攻交州，擒承美，以李进代之（此后名义属南汉）'
-  endEvent: '天福三年（戊戌，938）冬十二月，吴权自爱州举兵攻矫公羡，诛公羡，破南汉弘操于白藤江，自立为王，都螺城；次年（939）称王（DATA 表作 939，见 claims）'
+  beginEvent: '开平元年（丁卯，907）七月丙申，后梁以静海军行营司马、权知留后曲颢起复为安南都护，充节度使（旧五代史·梁太祖纪三；《大越史记全书》作曲颢据州治，称节度使）；贞明中曲承美送款于梁末帝，授节钺（宋史·交阯传；《全书》系于贞明五年 919）；南汉大有三年（930）遣将李守鄘、梁克贞攻交州，擒曲承美（新五代史·南汉世家；宋史作遣将李知顺；《全书》系于龙德三年 923、遣将作李克正，见 claims），以李进为交州刺史；大有四年（931）爱州杨廷艺叛，逐李进'
+  endEvent: '天福二年（937）交州牙将皎公羡（《全书》作矫公羡）杀杨廷艺自立；天福三年（戊戌，938）冬，吴权自爱州举兵杀公羡，据交州，破南汉弘操于白藤江（新五代史·南汉世家叙于大有十年〔937〕条下，见 claims；本表从《全书》戊戌，审计 B9 另据资治通鉴卷281 系于天福三年十月后）；次年（939）称王（DATA 表作 939，见 claims）'
   capitals: []
   labels: { polity: fanzhen, economy: agrarian, region: lingnan }
   nominalAllegiance:
     - { regimeId: regime:later-liang, from: 919, to: 923, kind: vassal }
-    - { regimeId: regime:southern-han, from: 923, to: 938, kind: vassal }
+    - { regimeId: regime:southern-han, from: 930, to: 938, kind: vassal }
   colorKey: jinghai
   sources:
     - id: dayue-shiji-quanshu
@@ -2512,6 +2512,34 @@
       textBasis: wikisource@5978257
       pageVerified: false
       quote: '至是誅矯公羡，自立為王，都螺城。'
+    - id: jiu-wudaishi-1976
+      license: PD
+      kind: primary
+      locator: 旧五代史·卷3
+      textBasis: wikisource@617453
+      pageVerified: false
+      quote: '七月丙申，以靜海軍行營司馬權知留後曲顥起復為安南都護，充節度使。'
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: '三年，遣將李守鄘、梁克貞攻交趾，擒曲承美等。'
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: '四年，愛州楊廷藝叛，攻交州刺史李進，進遯歸。'
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: '十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。'
   claims:
     - id: jinghai-end-939
       field: end
@@ -2527,16 +2555,46 @@
           textBasis: wikisource@5978257
           pageVerified: false
           quote: '王始稱王，立楊氏為后，置百官，制朝儀，定服色。'
+    - id: jinghai-allegiance-923
+      field: nominalAllegiance
+      value: '南汉名义归属起于龙德三年（923）'
+      school: alt
+      method: recorded
+      note: '《大越史记全书》系南汉擒曲承美于龙德三年（癸未，923）秋七月，遣将作李克正；本表从新五代史·南汉世家大有三年（930）遣将李守鄘、梁克贞攻交州、擒曲承美（原文见 sources），宋史·交阯传作遣将李知顺，未系年（ADR 0007：中国正史为主值，域外史籍入 claims）'
+      sources:
+        - id: dayue-shiji-quanshu
+          license: PD
+          kind: primary
+          locator: 大越史记全书·外紀卷之五
+          textBasis: wikisource@5978257
+          pageVerified: false
+          quote: '秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。'
+    - id: jinghai-end-937
+      field: end
+      value: 937
+      school: alt
+      method: recorded
+      note: '新五代史·南汉世家把皎公羡杀杨廷艺、吴权攻交州、弘操战死白藤一并叙于大有十年（937）条下；《全书》系吴权破弘操于戊戌（938），资治通鉴卷281 系于天福三年（938）十月后，本表从 938'
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷65
+          textBasis: wikisource@1674693
+          pageVerified: false
+          quote: '十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。'
 
 - id: regime:ngo
   type: regime
-  name: 吴朝（吴权）
+  name: 交州吴氏（吴权）
   confidence: medium
   aiGenerated: true
   start: 939
   end: 965
+  altNames:
+    - { name: 吴朝, kind: alias }
   beginEvent: '天福四年（己亥，939）春，吴权始称王，都螺城，置百官、制朝仪（含杨三哥篡位：乙巳 945 篡位，庚戌 950 为吴昌文所袭；辛亥 951 南晋王即位，不另列）。甲寅（954）请命南汉：《全书》原文作“南漢主劉鋹”，当年南汉主实为刘晟（新五代史·南汉世家乾和十二年条：交州吴昌濬“始稱臣於晟”），引文从原文不改'
-  endEvent: '乾德三年（乙丑，965），南晋王吴昌文攻太平、唐阮二村，中伏弩薨；次年（丙寅，966）“南吴亡”（见 claims）'
+  endEvent: '乾德三年（乙丑，965），南晋王吴昌文攻太平、唐阮二村，中伏弩薨（新五代史·南汉世家大宝八年〔965〕条「交州吴昌文卒」，宋史·交阯传作「乾德初，昌文死」）；次年（丙寅，966）“南吴亡”（见 claims）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: lingnan }
   nominalAllegiance:
@@ -2606,6 +2664,13 @@
       textBasis: wikisource@1674693
       pageVerified: false
       quote: '弟昌濬立，始稱臣於晟。'
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: '八年，交州吳昌文卒，其佐呂處玶與峯州刺史喬知祐爭立，交趾大亂'
   claims:
     - id: ngo-end-966
       field: end
@@ -2630,8 +2695,8 @@
   start: 965
   end: 968
   approxStart: true
-  beginEvent: '乾德三年（965）南晋王吴昌文战殁，管内十二州大乱；丙寅（966）南吴亡，群雄各据郡邑自守，号十二使君'
-  endEvent: '开宝元年（戊辰，968），丁部领尽平十二使君，即帝位，建国号大瞿越（regime:dai-viet）'
+  beginEvent: '乾德三年（965）南晋王吴昌文战殁（新五代史·南汉世家系于大宝八年〔965〕，宋史·交阯传作「乾德初」），管内一十二州大乱（宋史）；丙寅（966）南吴亡，群雄各据郡邑自守，号十二使君（《全书》）'
+  endEvent: '开宝元年（戊辰，968），丁部领尽平十二使君，即帝位（《全书》，主值）；宋史·交阯传作部领与其子琏击败吴处玶等，交民推部领为交州帅，号大胜王，未系年；新五代史叙丁琏击破诸将、南汉授琏交州节度于大宝八年（965）条下（见 claims）。中国正史年代不一，主值暂从《全书》，待核（审计 B9）'
   capitals: []
   labels: { polity: warlord, economy: agrarian, region: lingnan }
   colorKey: twelve-warlords
@@ -2664,6 +2729,13 @@
       textBasis: wikisource@7908123
       pageVerified: false
       quote: '王一舉平之，遂自立爲帝。'
+    - id: xin-wudaishi-1974
+      license: PD
+      kind: primary
+      locator: 新五代史·卷65
+      textBasis: wikisource@1674693
+      pageVerified: false
+      quote: '驩州丁璉舉兵擊破之，鋹授璉交州節度。'
   claims:
     - id: twelve-warlords-start-966
       field: start
@@ -2679,10 +2751,24 @@
           textBasis: wikisource@5978257
           pageVerified: false
           quote: '南吳亡。羣䧺竟起，各據郡邑自守。'
+    - id: twelve-warlords-end-965
+      field: end
+      value: 965
+      school: alt
+      method: recorded
+      note: '新五代史·南汉世家大宝八年（965）条：吴昌文卒，交州大乱，丁琏举兵击破之，南汉授琏交州节度，未另分年；宋史·交阯传「乾德初」至「凡三年，遜璉位。璉立七年，聞嶺表平」推算不能自洽。本表主值暂从《全书》968，待 lead 定（审计 B9）'
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷65
+          textBasis: wikisource@1674693
+          pageVerified: false
+          quote: '驩州丁璉舉兵擊破之，鋹授璉交州節度。'
 
 - id: regime:dai-viet
   type: regime
-  name: 大瞿越/大越
+  name: 交阯/安南
   confidence: medium
   aiGenerated: true
   start: 968
@@ -2691,8 +2777,8 @@
   altNames:
     - { name: 大瞿越, kind: self }
     - { name: 大越, kind: self }
-    - { name: 交阯, kind: foreign }
-  beginEvent: '开宝元年（戊辰，968），丁部领即帝位，建国号大瞿越，徙京邑华闾洞；龙瑞太平元年（1054）改国号大越（丁、前黎、李、陈诸朝相继，不另列）'
+    - { name: 交趾, kind: alias }
+  beginEvent: '开宝元年（968），丁部领即位（《全书》：建国号大瞿越，徙京邑华闾洞）；宋史·交阯传：乾德初吴昌文死后，部领平定一十二州之乱，号大胜王，开宝八年（975）宋封部领交阯郡王；《全书》系龙瑞太平元年（1054）改国号大越，宋史·交阯传作李日尊「国号大越，改元宝象」；南宋淳熙元年（1174）进封李天祚安南国王，次年赐安南国印，宋史此后称安南（丁、前黎、李、陈诸朝相继，不另列）。主名从中国史籍称「交阯/安南」，自称大瞿越、大越列为别名（ADR 0007，lead 2026-10-25；审计 B10）'
   endEvent: '建文二年（1400）前后，黎季犛（胡一元）杀陈氏宗族自立，僭国号大虞（《明史·安南传》系于建文元年后；本表 end 取 1400，近似，见 OPEN_ISSUES）'
   capitals: []
   labels: { polity: kingdom, economy: agrarian, region: lingnan }
@@ -2740,6 +2826,56 @@
       textBasis: wikisource@2594951
       pageVerified: false
       quote: '僭國號大虞，年號元聖'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷488
+      textBasis: wikisource@2033276
+      pageVerified: false
+      quote: '交阯，本漢初南越之地'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷488
+      textBasis: wikisource@2033276
+      pageVerified: false
+      quote: '可授開府儀同三司、檢校太師，封交阯郡王。'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷488
+      textBasis: wikisource@2033276
+      pageVerified: false
+      quote: '國號大越，改元寶象'
+    - id: songshi
+      license: PD
+      kind: primary
+      locator: 宋史·卷488
+      textBasis: wikisource@2033276
+      pageVerified: false
+      quote: '淳熙元年二月，進封天祚安南國王'
+    - id: mingshi
+      license: PD
+      kind: primary
+      locator: 明史·卷321
+      textBasis: wikisource@2594951
+      pageVerified: false
+      quote: '安南，古交阯地。'
+  claims:
+    - id: dai-viet-start-965
+      field: start
+      value: 965
+      school: alt
+      method: recorded
+      note: '新五代史·南汉世家把丁琏击破诸将、南汉授琏交州节度叙于大宝八年（965）条下；本表主值暂从《全书》开宝元年（968）丁部领即位，待 lead 定（审计 B9）'
+      sources:
+        - id: xin-wudaishi-1974
+          license: PD
+          kind: primary
+          locator: 新五代史·卷65
+          textBasis: wikisource@1674693
+          pageVerified: false
+          quote: '驩州丁璉舉兵擊破之，鋹授璉交州節度。'
 
 # —— 批次 2（PR9）：云南 ——
 - id: regime:dachanghe
@@ -3713,7 +3849,7 @@
       pageVerified: false
       quote: '相遂稱楚王，改元天載'
 
-# —— 批次 2（PR9）：周边政权（高丽、日本、喀喇汗） ——
+# —— 批次 2（PR9）：周边政权（高丽、日本）；喀喇汗按中国历史上的少数民族政权归「西北」组（ADR 0007，审计 B4） ——
 - id: regime:goryeo
   type: regime
   name: 高丽
