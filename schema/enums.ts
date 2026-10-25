@@ -61,7 +61,7 @@ export const REGION = [
 ] as const;
 export type Region = (typeof REGION)[number];
 
-/** Historiographical school of a claim, DESIGN §19.1. */
+/** Historiographical school of a claim, DESIGN §19.1; ADR 0007: main values follow Chinese authoritative sources in every period, non-Chinese views (intl-consensus/alt) stay as claims. */
 export const SCHOOL = ['intl-consensus', 'cn-mainstream', 'cn-official', 'alt'] as const;
 export type School = (typeof SCHOOL)[number];
 

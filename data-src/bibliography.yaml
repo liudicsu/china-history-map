@@ -1,8 +1,9 @@
 # 入库时核对版次与页码（DESIGN §19.4）
 # verifiedBy 只记录本次实际抓取并核对过的来源 URL；无法核实的字段保持 null，
 # 并写 verified: false + verifyNote: "待核实：…"。
+# 每条须有布尔 cnAuthority（是否属 ADR 0007 所称中国权威资料），门禁 scripts/validate/cn-authority.ts。
 
-# —— 甲 · 国际通行参考 ——
+# —— 甲 · 国际通行参考（cnAuthority: false；只作 claims 或注文，不作主值，ADR 0007） ——
 - id: chc-5-1
   title: 'The Cambridge History of China, Volume 5, Part 1: The Sung Dynasty and Its Precursors, 907–1279'
   author: 'Denis Twitchett, Paul Jakov Smith (eds.)'
@@ -11,6 +12,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verified: false
   verifyNote: '待核实：版次'
 - id: chc-5-2
@@ -21,6 +23,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verified: false
   verifyNote: '待核实：版次'
 - id: chc-6
@@ -31,6 +34,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verified: false
   verifyNote: '待核实：版次'
 - id: wilkinson-chinese-history
@@ -41,6 +45,7 @@
   edition: 'Enlarged sixth edition (Fiftieth Anniversary Edition)'
   kind: secondary
   group: 甲
+  cnAuthority: false
   verifiedBy: https://www.hup.harvard.edu/books/9780674260207
 - id: mote-imperial-china
   title: 'Imperial China 900–1800'
@@ -50,6 +55,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verified: false
   verifyNote: '待核实：版次'
 - id: kuhn-confucian-rule
@@ -60,6 +66,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verifiedBy: https://collection.sl.nsw.gov.au/record/74VMebgWB2eX
   verified: false
   verifyNote: '待核实：版次'
@@ -71,6 +78,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verifiedBy: https://asiacenter.harvard.edu/publications?page=24
   verified: false
   verifyNote: '待核实：版次'
@@ -82,6 +90,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verifiedBy: https://www.cambridge.org/core/books/river-the-plain-and-the-state/ED09F46598B7065EAAD46BAE8A3A4C2C
   verified: false
   verifyNote: '待核实：版次'
@@ -93,6 +102,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verifiedBy: https://yalebooks.yale.edu/book/9780300238334/the-yellow-river
   verified: false
   verifyNote: '待核实：版次'
@@ -104,6 +114,7 @@
   edition: '42.2'
   kind: secondary
   group: 甲
+  cnAuthority: false
 - id: bosworth-new-islamic-dynasties
   title: 'The New Islamic Dynasties: A Chronological and Genealogical Manual'
   author: C. E. Bosworth
@@ -112,6 +123,7 @@
   edition: null
   kind: secondary
   group: 甲
+  cnAuthority: false
   verifiedBy: https://obnb.uk/p9537614-the-new-islamic-dynasties-a-chronological-and-genealogical-manual
   verified: false
   verifyNote: '待核实：Open British National Bibliography（GB96Z0707）确认书名、作者、出版社、1996 年、ISBN 074860684X；喀喇汗条在 Chapter Ten（章首页码各书目说法不一），正文页码未核；仅引书名、章节，不录原文'
@@ -125,6 +137,7 @@
   edition: null
   kind: atlas
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：版次'
 - id: tan-atlas-6
@@ -135,6 +148,7 @@
   edition: null
   kind: atlas
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：版次'
 - id: zhou-xingzheng-wudai
@@ -145,6 +159,7 @@
   edition: 修订版
   kind: secondary
   group: 乙
+  cnAuthority: true
   # Princeton 馆藏书目（套书记录）：第2版，复旦大学出版社 2017年9月，分卷目次与各卷 ISBN 均列出
   verifiedBy: https://catalog.princeton.edu/catalog/99115056813506421
 - id: zhou-xingzheng-song-xixia
@@ -155,6 +170,7 @@
   edition: 修订版
   kind: secondary
   group: 乙
+  cnAuthority: true
   # Princeton 馆藏书目（套书记录）：第2版，复旦大学出版社 2017年9月，分卷目次与各卷 ISBN 均列出
   verifiedBy: https://catalog.princeton.edu/catalog/99115056813506421
 - id: zhou-xingzheng-liao-jin
@@ -165,6 +181,7 @@
   edition: 修订版
   kind: secondary
   group: 乙
+  cnAuthority: true
   # Princeton 馆藏书目（套书记录）：第2版，复旦大学出版社 2017年9月，分卷目次与各卷 ISBN 均列出
   verifiedBy: https://catalog.princeton.edu/catalog/99115056813506421
 - id: zhou-xingzheng-yuan
@@ -175,6 +192,7 @@
   edition: 修订版
   kind: secondary
   group: 乙
+  cnAuthority: true
   # Princeton 馆藏书目（套书记录）：第2版，复旦大学出版社 2017年9月，分卷目次与各卷 ISBN 均列出
   verifiedBy: https://catalog.princeton.edu/catalog/99115056813506421
 - id: wu-songdi-renkou-3
@@ -185,6 +203,7 @@
   edition: null
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：版次'
 - id: qi-xia-song-jingji
@@ -195,6 +214,7 @@
   edition: null
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版者、出版年、版次'
 - id: zou-yilin-huanghuaihai
@@ -205,6 +225,7 @@
   edition: null
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版者、出版年、版次'
 - id: cen-zhongmian-huanghe
@@ -215,6 +236,7 @@
   edition: null
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版者、出版年、版次'
 - id: shi-nianhai-yunhe
@@ -225,6 +247,7 @@
   edition: null
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版者、出版年、版次'
 - id: fang-shiming-jinianbiao
@@ -235,6 +258,7 @@
   edition: null
   kind: reference
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版者、出版年、版次'
 - id: zhongguo-dabaike-quanshu-3
@@ -245,6 +269,7 @@
   edition: 第三版（网络版）
   kind: reference
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：编者、出版者、出版年'
 
@@ -256,6 +281,7 @@
   edition: 励耘书屋本（Wikimedia Commons 扫描 SSID-12410173）
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：励耘书屋本刊行年份（Commons 文件页未载出版项）；引用以扫描 PDF sha1 与页码为准'
 - id: xin-deyong-jianyuan-gaiyuan
@@ -266,6 +292,7 @@
   edition: '2013 年 7 月第 1 版，ISBN 978-7-101-09018-5'
   kind: secondary
   group: 乙
+  cnAuthority: true
   verifiedBy: https://zggds.pku.edu.cn/xzxz/28zggdsyjzx58173.htm
 - id: peng-xiangqian-xixia-liri
   title: 俄藏西夏历日文献整理研究
@@ -275,6 +302,7 @@
   edition: '2018 年 3 月，ISBN 978-7-5201-2402-7'
   kind: secondary
   group: 乙
+  cnAuthority: true
   verifiedBy: https://xianxiao.ssap.com.cn/book/11316.html
 - id: wang-shenrong-dongxia-shi
   title: 东夏史
@@ -284,6 +312,7 @@
   edition: '1990 年 10 月，ISBN 978-7-80504-150-6'
   kind: secondary
   group: 乙
+  cnAuthority: true
   verifiedBy: https://book.douban.com/subject/4305013/
 - id: zhang-shaowei-dongxia-nianhao
   title: 东夏年号的研究
@@ -293,6 +322,7 @@
   edition: '1983 年第 3 期'
   kind: secondary
   group: 乙
+  cnAuthority: true
   verifiedBy: https://www.qikanchina.com/thesis/detail/92977
 - id: li-jiarui-dali-jinian
   title: 用文物补正南诏及大理国的纪年
@@ -302,6 +332,7 @@
   edition: '1958 年第 7 期'
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：卷期据 CNKI 编号 LSYJ195807005 检索结果；保立、明启考见第 63–66 页、年表见第 70–74 页，页码转引自维基百科注释，未见原文'
 - id: huang-derong-tonghai-beike
@@ -312,6 +343,7 @@
   edition: '第 5 辑'
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版年（检索结果作 2011 或 2012）与页码（维基百科注作第 87–100 页）未见原书；《斤囡墓碑》“建安九年……辛未岁”录文转引自此及维基百科“建安 (大理)”条'
 - id: li-bo-tonghai-beike
@@ -322,6 +354,7 @@
   edition: '2016 年第 6 期'
   kind: secondary
   group: 乙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：页码（维基百科注作第 53–59 页）未见原文'
 
@@ -333,6 +366,7 @@
   edition: 第1版
   kind: secondary
   group: 乙
+  cnAuthority: true
   verifiedBy: https://ci.nii.ac.jp/ncid/BB26430902
   verified: false
   verifyNote: '待核实：CiNii 书目（NCID BB26430902）确认书名、分卷主编、出版社、2016.4 第1版；章节据中国藏学研究中心书讯 http://www.tibetology.ac.cn/2021-11/12/content_41706802.htm；分卷 ISBN 与页码均未能核实（该书讯与明代卷书讯给出同一 ISBN）；仅引书名、卷、章节，不录原文'
@@ -344,6 +378,7 @@
   edition: null
   kind: secondary
   group: 乙
+  cnAuthority: true
   verifiedBy: https://xianxiao.ssap.com.cn/book/18855.html
   verified: false
   verifyNote: '待核实：出版社页面确认书名、作者、出版社、2021 年 3 月、ISBN 9787520176408；章节页码仅见目录，正文页码未核；仅引书名、章节，不录原文'
@@ -355,6 +390,7 @@
   edition: null
   kind: secondary
   group: 乙
+  cnAuthority: true
   verifiedBy: http://www.tibetology.ac.cn/2024-08/03/content_42883379.htm
   verified: false
   verifyNote: '待核实：未找到出版社页面或图书馆书目记录；书名、作者、出版社、2024 年 6 月、ISBN 9787553119151 据中国藏学研究中心书评与书店目录；页码未核；仅引书名、章节，不录原文'
@@ -366,6 +402,7 @@
   edition: null
   kind: secondary
   group: 乙
+  cnAuthority: true
   verifiedBy: https://ci.nii.ac.jp/ncid/BA56081383
   verified: false
   verifyNote: '待核实：CiNii Books（NCID BA56081383）确认书名、作者、出版社（乌鲁木齐：新疆人民出版社，中亚文化研究丛书）、1986.1、249 页、统一书号 11098-52（无 ISBN）；页码未核；仅引书名，不录原文'
@@ -379,6 +416,7 @@
   edition: 点校本
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实'
 - id: jiu-wudaishi-2015
@@ -389,6 +427,7 @@
   edition: 点校本二十四史修订本
   kind: primary
   group: 丙
+  cnAuthority: true
   verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=15223
 - id: xin-wudaishi-1974
   title: 新五代史
@@ -398,6 +437,7 @@
   edition: 点校本
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实'
 - id: xin-wudaishi-2015
@@ -408,6 +448,7 @@
   edition: 点校本二十四史修订本
   kind: primary
   group: 丙
+  cnAuthority: true
   verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=15222
 - id: songshi
   title: 宋史
@@ -417,6 +458,7 @@
   edition: 点校本
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实；宋史尚无修订本'
 - id: liaoshi-1974
@@ -427,6 +469,7 @@
   edition: 点校本
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实'
 - id: liaoshi-2016
@@ -437,6 +480,7 @@
   edition: 点校本二十四史修订本
   kind: primary
   group: 丙
+  cnAuthority: true
   verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=402885965450810c01545c1de3a201fd
 - id: jinshi-1975
   title: 金史
@@ -446,6 +490,7 @@
   edition: 点校本
   kind: primary
   group: 丙
+  cnAuthority: true
   # Cornell 馆藏书目：金史 135卷，中華書局 1975，第1版
   verifiedBy: https://catalog.library.cornell.edu/catalog/2970560
 - id: jinshi-2020
@@ -457,6 +502,7 @@
   isbn: '9787101142181'
   kind: primary
   group: 丙
+  cnAuthority: true
   verifiedBy: http://www.zhbc.com.cn/zhsj/fg/book/bookinfo.html?bookid=402885966e259cb1017134b40b1316c6
 - id: yuanshi
   title: 元史
@@ -466,6 +512,7 @@
   edition: 点校本
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：原点校本出版年（版权页）；id 中的年份沿用 DESIGN §19.4 的命名示例，同样未核实'
 - id: zizhi-tongjian
@@ -476,6 +523,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: xu-changbian
@@ -486,6 +534,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: xu-zizhi-tongjian
@@ -496,6 +545,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准（作者据卷001 录文「畢沅編集」）'
 - id: lidai-jianyuan-kao
@@ -506,6 +556,7 @@
   edition: 四库全书本
   kind: secondary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本（四库全书本）；作者据提要「國朝鍾淵映撰」；引文以 textBasis 为准'
 - id: gaiyu-congkao
@@ -516,6 +567,7 @@
   edition: null
   kind: secondary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次；作者据维基文库页头 author = 趙翼；引文以 textBasis 为准'
 - id: jianyan-xinian-yaolu
@@ -526,6 +578,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: taiping-huanyu-ji
@@ -536,6 +589,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: yuanfeng-jiuyu-zhi
@@ -546,6 +600,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: song-huiyao-jigao
@@ -556,6 +611,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: shiguo-chunqiu
@@ -566,6 +622,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: wujing-zongyao
@@ -576,6 +633,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: lanpeilu
@@ -586,6 +644,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 
@@ -597,6 +656,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: sanguozhi
@@ -607,6 +667,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: chenshu
@@ -617,6 +678,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: jiu-tangshu
@@ -627,6 +689,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: xin-tangshu
@@ -637,6 +700,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: yuanshi-wikisource
@@ -647,6 +711,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: mingshi
@@ -657,6 +722,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: linshi-dazongtong-gaili-tongdian
@@ -667,6 +733,7 @@
   edition: null
   kind: official
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本（题注出自《国父全集》）的版次；引文以 textBasis 为准'
 - id: zhengxie-sige-jueyi-1949
@@ -677,6 +744,7 @@
   edition: null
   kind: official
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：维基文库底本为《中央人民政府法令汇编（一九四九——一九五〇）》第 15 页扫描；引文以 textBasis 为准'
 
@@ -688,6 +756,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: shiji
@@ -698,6 +767,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: zhongyang-renmin-zhengfu-gonggao-1949
@@ -708,10 +778,11 @@
   edition: null
   kind: official
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：维基文库注明收录于《中央人民政府法令彙編（一九四九——一九五〇）》，页码未核；引文以 textBasis 为准'
 
-# —— 丁 · 1912 年后（P2 阶段）国内权威来源 ——
+# —— 丁 · 国内官方与权威来源（ADR 0007 起各时期适用；原题「1912 年后（P2 阶段）国内权威来源」） ——
 - id: cppcc-1949-renmin-ribao-0928
   title: 中国人民政协全体会议重大决议……国旗国歌及纪年均已确定（新华社北京二十七日电，《人民日报》1949-09-28 第 1 版）
   author: 新华社
@@ -720,6 +791,7 @@
   edition: null
   kind: official
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '网页转载，2026-10-23 访问 http://www.cppcc.gov.cn/2011/09/21/ARTI1316572513289861.shtml ，含「全体一致通过中华人民共和国的纪年采用公元，今年为一九四九年」；待核实《人民日报》原版面'
 - id: cppcc-1949-dashiji
@@ -730,6 +802,7 @@
   edition: null
   kind: official
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '网页，2026-10-23 访问 http://www.cppcc.gov.cn/zxww/2017/12/25/ARTI1514166497981494.shtml ，含 9 月 27 日纪年决议与「10月1日……宣告中华人民共和国中央人民政府成立」；无纸本版次'
 - id: mca-xzqh
@@ -740,6 +813,7 @@
   edition: null
   kind: dataset
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：平台数据截止年与版次'
 - id: mca-xzqh-jianche
@@ -750,6 +824,7 @@
   edition: null
   kind: official
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版者、出版年、所用年份版本'
 - id: gbt-2260
@@ -760,6 +835,7 @@
   edition: null
   kind: standard
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版者、出版年、所用版本'
 - id: nbs-xzqh
@@ -770,6 +846,7 @@
   edition: null
   kind: dataset
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：数据截止年与版次'
 - id: bzdt
@@ -780,6 +857,7 @@
   edition: null
   kind: dataset
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所用标准地图的出版年与版次'
 - id: gongkai-ditu-guifan
@@ -790,6 +868,7 @@
   edition: null
   kind: official
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：版次（文号已给）'
 - id: zhonghua-minguo-shi
@@ -800,6 +879,7 @@
   edition: null
   kind: secondary
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：版次'
 - id: zhonggong-lishi-1
@@ -810,6 +890,7 @@
   edition: null
   kind: secondary
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版年、版次'
 - id: zhonggong-lishi-2
@@ -820,6 +901,7 @@
   edition: null
   kind: secondary
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版年、版次'
 - id: kangri-zhanzheng-shi
@@ -830,6 +912,7 @@
   edition: null
   kind: secondary
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版年、版次'
 - id: zhonghua-renmin-gongheguo-shi-gao
@@ -840,6 +923,7 @@
   edition: null
   kind: secondary
   group: 丁
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：出版者、版次'
 - id: xin-wudaishi-wikisource
@@ -850,6 +934,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: songshi-wikisource
@@ -860,6 +945,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: xin-yuanshi-wikisource
@@ -870,6 +956,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: nanming-shigao-wikisource
@@ -880,6 +967,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: liaoshi-wikisource
@@ -890,6 +978,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: jinshi-wikisource
@@ -900,6 +989,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: nanzhao-yeshi-hu
@@ -910,6 +1000,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：维基文库所据胡蔚本刊本年份；引文以 textBasis 为准'
 - id: sanchao-beimeng-huibian
@@ -920,6 +1011,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: nanzhao-yeshi
@@ -930,6 +1022,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: dayue-shiji-quanshu
@@ -940,6 +1033,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: false
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: bozhai-bian
@@ -950,6 +1044,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: qidan-guozhi
@@ -960,6 +1055,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: qingshigao
@@ -970,6 +1066,7 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: true
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
 - id: goryeosa
@@ -980,5 +1077,6 @@
   edition: null
   kind: primary
   group: 丙
+  cnAuthority: false
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
