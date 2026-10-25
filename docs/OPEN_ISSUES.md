@@ -730,10 +730,28 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 负向测试（临时副本，未提交）：在渠州东侧平移 0.05° 复制一块（fid 99）→ 重叠门禁报与达州、忠州、涪州、渠州相交（4 条 ERROR）；合州外扩 0.01° → 报与果州、遂州、渠州相交（3 条 ERROR）；还原后 0 error。
 - 门禁缺口（负向测试发现，未改，待定）：渠州 piece 改到北宋 missing 年（1105）时 `territory` 只报 WARN「既有 piece 又标了 missing」（release 模式亦同），不是 ERROR；删除 `ad1111-hezhou-gcp.json`、把渠州 fid 改成与合州相同（43）两种情况仍不报错（TR-10 已记）。本仓库实际数据 missing∩piece = 0。
 - 遗留：广安军（约 3220 km²，夹在果州、合州、渠州之间）、梁山军（约 2040 km²，被已入库面围合）现为 1111 年疆域内部空洞，未描；普/资/昌/荣/叙/泸/嘉/邛/雅/黎/茂/威/简州、怀安军、恭州、蓬/巴/集/壁/洋/文/龙州、兴元府等仍未描（见 TR-10 遗留）。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
+- TR-12 之后的 TR 条目见文末「TR（续）」。
 
 ## TR（续）
 
-### TR-13 川峡续描四：广安军、梁山军，填 1111 年川峡内部空洞；新明县归属（分支 `m1-territory-chuanxia-4`，2026-10-25）
+### TR-13 疆域门禁补强：重复 fid、谭图 confidence、gcp sidecar、release 下 piece 与 missing 同年（分支 `m1-territory-gates-2`，2026-10-25）
+
+- 牵头方拍板新增门禁（`scripts/validate/territory.ts`，均为 ERROR；补上 TR-10 追加所记门禁缺口）：
+  - T8 `checkDuplicateGeomRefs`：所有 piece 的 `geomRef`（`pkg` + `fid`）全局唯一，同政权重复也拦（原 T6 只拦跨政权共用）。
+  - T9 `checkTanAtlasPieces`：`sources[0].tracedFrom: tan-atlas` 的 piece `confidence` 须为 `low`。升级须写新字段 `confidenceReview`，指向 `docs/review/` 下已存在的文件。规则仿照 dash9 review 门：相对路径，可带 `#锚点`，拒绝绝对路径和 `..` 段。现有 `review` 字段在 schema 中已是对象，故另加此字段：`schema/types.ts` 已加，`TerritoryPiece.schema.json` 由 `npm run schema:gen` 生成。
+  - T10 每块谭图 piece 的 locator `gcpFile` 须指向 `upstream/tan-atlas/ad<年>-<名>-gcp.json`。该 sidecar 须存在、JSON 可解析、结构合法，并与 locator 及 snapped 残差一致，细则见 DATA §4。
+  - T5 改级：release 构建（`BUILD_KIND=release`）下「既有 piece 又标了 missing」为 ERROR，preview/dev 仍 WARN（关闭 TR-12 所记 1105 缺口）。
+- 现有数据：合并 main d0bbb79 后共 44 块 piece，其中谭图 24 块（含 TR-12 合州、渠州），全部通过；`BUILD_KIND=release` 下 territory 0 error。
+- 负向测试（`tests/gates/territory.test.ts`）：
+  - 重复 fid：合成数据；复制真实数据并把 fid 22 改为 21。
+  - confidence：medium 无 review；review 路径不存在、含 `..`、为绝对路径、在 `docs/review/` 之外；low 但 review 路径坏；真实数据改 medium。
+  - sidecar：删除（含真实数据）；坏 JSON（含真实数据）；顶层非对象；缺 residuals；residual 项坏；gcp_count/rms 不符；zoom/layer 与 locator 不符；locator 无 gcpFile、gcpFile 含 `..`、文件名格式错。
+  - T5：真实渠州 piece 改到 1105，release 下 ERROR、preview 下 WARN。
+  - 正向用例：low + 合法 sidecar；medium/high 指向存在的 review 文件；非谭图 piece 不受检；真实仓库数据返回空。
+- 已获批准并写入文档：`territory-clip-chgis-by-tan.ts` 的 1e-6° 外扩使 fid 19 与谭图 piece 间留约 0.1 m 缝（写入脚本头注释与 DATA §4）；fixture alpha-2 改 931 起（#30 已在 main）。
+- `TerritoryPiece.schema.json` 还有一处 description 变化：「one of the four allowed basemaps」改为「one of the allowed basemaps」。它来自 `schema:gen` 按 `schema/types.ts` 现有注释重新生成，不改任何校验语义。
+
+### TR-14 川峡续描四：广安军、梁山军，填 1111 年川峡内部空洞；新明县归属（分支 `m1-territory-chuanxia-4`，2026-10-25）
 
 - 现状：同 TR-6/TR-10/TR-12 方法描北宋 1111 年广安军、梁山军：CCTS WMTS `ad1111` **z12**（广安军用 `cx4_z12_mosaic.png`，tiles x0/y0 = 3248/1668；梁山军用 `e3_z12_mosaic.png`，tiles x0/y0 = 3265/1666；马赛克仅在 `data-cache`，不进 git），手置种点逐点贴最近灰色府州界 / 金棕路界墨迹（snap ≤ 60 px），**非**自动 hull/flood；`tracedFrom: tan-atlas`，`confidence: low`；id 前缀 `piece:northern-song-tan-sc4-*-1111`；sidecar `upstream/tan-atlas/ad1111-{guanganjun,liangshanjun}-gcp.json`（`rms_m` = 种点→墨迹 snap RMS，可由 `residuals` 复算；顶点本身均在墨上）。fid 稳定追加（全仓最大 fid 44 → 45、46），fid 1–44 字节不变。新面先按已入库谭图面与 1111 年 CHGIS piece 裁切（eps 1e-6°）。
 - 已入库（fid / 名 / 种点数 / RMS / 裁切后面积）：
