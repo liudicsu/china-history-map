@@ -730,3 +730,23 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 负向测试（临时副本，未提交）：在渠州东侧平移 0.05° 复制一块（fid 99）→ 重叠门禁报与达州、忠州、涪州、渠州相交（4 条 ERROR）；合州外扩 0.01° → 报与果州、遂州、渠州相交（3 条 ERROR）；还原后 0 error。
 - 门禁缺口（负向测试发现，未改，待定）：渠州 piece 改到北宋 missing 年（1105）时 `territory` 只报 WARN「既有 piece 又标了 missing」（release 模式亦同），不是 ERROR；删除 `ad1111-hezhou-gcp.json`、把渠州 fid 改成与合州相同（43）两种情况仍不报错（TR-10 已记）。本仓库实际数据 missing∩piece = 0。
 - 遗留：广安军（约 3220 km²，夹在果州、合州、渠州之间）、梁山军（约 2040 km²，被已入库面围合）现为 1111 年疆域内部空洞，未描；普/资/昌/荣/叙/泸/嘉/邛/雅/黎/茂/威/简州、怀安军、恭州、蓬/巴/集/壁/洋/文/龙州、兴元府等仍未描（见 TR-10 遗留）。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
+
+## TR（续）
+
+### TR-13 川峡续描四：广安军、梁山军，填 1111 年川峡内部空洞；新明县归属（分支 `m1-territory-chuanxia-4`，2026-10-25）
+
+- 现状：同 TR-6/TR-10/TR-12 方法描北宋 1111 年广安军、梁山军：CCTS WMTS `ad1111` **z12**（广安军用 `cx4_z12_mosaic.png`，tiles x0/y0 = 3248/1668；梁山军用 `e3_z12_mosaic.png`，tiles x0/y0 = 3265/1666；马赛克仅在 `data-cache`，不进 git），手置种点逐点贴最近灰色府州界 / 金棕路界墨迹（snap ≤ 60 px），**非**自动 hull/flood；`tracedFrom: tan-atlas`，`confidence: low`；id 前缀 `piece:northern-song-tan-sc4-*-1111`；sidecar `upstream/tan-atlas/ad1111-{guanganjun,liangshanjun}-gcp.json`（`rms_m` = 种点→墨迹 snap RMS，可由 `residuals` 复算；顶点本身均在墨上）。fid 稳定追加（全仓最大 fid 44 → 45、46），fid 1–44 字节不变。新面先按已入库谭图面与 1111 年 CHGIS piece 裁切（eps 1e-6°）。
+- 已入库（fid / 名 / 种点数 / RMS / 裁切后面积）：
+  - 45 广安军 / 108 / 251.1 m / 3215.4 km²（描 3221.8 km²，被果州、合州、渠州裁去 6.39 km²；最终外环 166 顶点：47 个为贴墨种点，119 个落在相邻谭图面边上，系裁切产生）。
+  - 46 梁山军 / 70 / 112.4 m / 2034.4 km²（描 2044.9 km²，被达州、万州、忠州、渠州裁去 10.53 km²，裁后丢弃 1 个约 0.01 km² 的碎片；最终外环 116 顶点：35 贴墨、81 在相邻面边上）。
+  - 两块均无未贴墨种点；单点最大 snap 659.9 m（广安军）、618.1 m（梁山军）。广安军西、西南、南三段种点先在 0.35–0.7 倍图上读，偏差大（初读 RMS 约 733 m），改在 1.2 倍放大图上复读后入库。
+- 空洞：TR-12 遗留的两处 1111 年内部空洞（约 3224 km²、约 2046 km²）已消失（北宋 1111 年 tan+CHGIS piece 并集无 > 100 km² 内环）。接缝细缝另计：按 1e-5° 外扩求并集，106.1–108.25°E / 30.0–31.0°N 内剩 94 个细缝，合计约 20.6 km²（main 上同范围除两大空洞外为 22 个、约 5.2 km²），最大约 2.26 km²（约 106.53°E 30.73°N，果州面在此处取直线截角未贴墨，广安军沿墨）、1.38 km²（约 107.91°E 30.82°N）。细缝来自两侧顶点取样不同及邻面 RMS，未用 hull/flood 填。
+- 与 CHGIS fid 19：两块与 fid 19 相交面积 0。已重跑 `npm run territory:clip-chgis-by-tan`：输出「no CHGIS piece needed clipping」，`pieces-chgis-northern-song.geojson` 字节不变（sha256 `b587582813176b4ce67017943fc5c63dead8c91dcb50a82bc18c804ba7b83a5a`），fid 19 **未重裁**。
+- 治所核验（CHGIS 1111 县点）：
+  - 广安军：渠江（军治，CHGIS「广安军」点与渠江县点同坐标）、岳池在内；南充（果州）、流江、邻水（渠州）、石照、赤水（合州）在外。**不一致**：CHGIS 新明县点在外（见下）。
+  - 梁山军：梁山（军治，CHGIS「梁山军」点与梁山县点同坐标）在内；流江、邻山（渠州）、垫江、临江（忠州）、武宁（万州）在外。
+  - 图上字样：「岳池」（约 106.30°E 30.68°N）、「和溪鎮」（约 106.33°E 30.56°N）、「新明」（约 106.43°E 30.49°N）、「故縣鎮」（约 106.46°E 30.66°N）、「廣安軍」三处（约 106.57°E 30.50°N、106.66°E 30.78°N、106.93°E 30.56°N）在广安军环内；「梁山軍」两处（约 107.65°E 30.81°N、107.79°E 30.65°N）与「梁山」在梁山军环内。CHGIS 岳池县点 (106.429°E, 30.545°N) 与图上「岳池」字样相距约 19 km，均在环内，不影响归属。
+- 文献：《宋史》卷八十九 地理五 潼川府路（维基文库 `宋史/卷089`，revid 1875817，本轮已核原文）广安军条「縣三」：「渠江，中。開寶二年，自渠州來隸。」「岳池，緊。開寶二年，自果州來隸。」「新明。中。開寶二年，自合州來屬。六年，移治單溪鎭。」；夔州路梁山军条「縣一：梁山。中下。」中华书局点校本页码未核。
+- **新明县归属与 CHGIS 点（claim）**：主值——1111 年新明属广安军（《宋史》上引 + 谭图「新明」字样在广安军环内；ADR 0007 疆域地名以谭图为准）。CHGIS V6 县点「新明县」（`v6_time_cnty_pts_utf_wgs84` SYS_ID 96231，BEG_YR 973，PRES_LOC「今四川省武胜县赛马镇西新民村」，(105.989°E, 30.451°N)）落在谭图合州环内、距广安军环约 23 km、距图上「新明」字样约 43 km，作异说 claim `guanganjun-xinming-seat-chgis-1111`（`school: alt`，`method: recorded`，来源 `chgis-v6`，`cnAuthority: false`），主值不用，不移 CHGIS 点。**放法**：仓库目前没有县级实体或县级 claim 的位置（`places.yaml` 是地点实体表，加载器不收 `claims` 字段；`TerritoryPiece` schema 的手描 piece `additionalProperties: false`，不能挂 claims），故放在最贴近的现有机制——广安军 gcp sidecar `ad1111-guanganjun-gcp.json` 的 `claims` 数组（对象按 `schema/Claim.schema.json` 校验通过），主值记在同文件 `counties_1111`（引《宋史》原文与谭图字样）；sidecar 同时保留 `seat_checks` 中新明的 CHGIS 点（`expected_inside: null`，列入 `validation.discrepancies`）。目前 data:validate 不读 sidecar 的 `claims`，这条 claim 不进构建产物、也不过 quotes/cn-authority 门禁；待县级 UnitVersion 数据落地（M2）时迁入。**待牵头方决定**是否接受此放法。
+- 负向测试（`/workspace` 下临时副本跑 `data:validate`，未提交）：广安军东移 0.05° 复制一块（fid 99）→ 报与果州、渠州、广安军相交（3 条 ERROR）；梁山军外扩 0.01° → 报与达州、万州、忠州、渠州相交（4 条 ERROR）；广安军 id 改成与梁山军相同 → 报 id 重复（1 条 ERROR）；还原后 territory 0 error。
+- 遗留：普/资/昌/荣/叙/泸/嘉/邛/雅/黎/茂/威/简州、怀安军、恭州、蓬/巴/集/壁/洋/文/龙州、兴元府、施州、云安军、大宁监、南平军等仍未描（见 TR-10、TR-12 遗留）。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
