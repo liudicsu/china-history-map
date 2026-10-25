@@ -344,6 +344,8 @@ export interface TerritoryPieceBase {
   sources: SourceRef[];
   aiGenerated: true;
   review?: EntityBase['review'];
+  /** tracedFrom=tan-atlas 的 piece 若 confidence 高于 low，须指向 docs/review/ 下已存在的签核文件（相对路径，不得含 ..；validate/territory.ts 门禁）。 */
+  confidenceReview?: string;
 }
 
 /**
