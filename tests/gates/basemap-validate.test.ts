@@ -14,6 +14,7 @@ import {
   BASEMAP_LAYERS,
   BORDER_GEOMETRY_SOURCE,
   ISLANDS_FILE,
+  ZANGNAN_BATCH_SHA256,
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
   FUJIAN_MINOR_ISLAND_ANCHORS,
@@ -313,7 +314,7 @@ function borderGeometryProps(id: string): Record<string, unknown> {
   });
 }
 
-/** border-names.yaml fixture: 民政部 4 批公告（counts 2/2/1/1）与加勒万/楚玛尔显示点。 */
+/** border-names.yaml fixture: 民政部 6 批公告（counts 6/15/11/30/27/23）与加勒万/楚玛尔显示点。 */
 function borderNamesFixture(): BorderNames {
   const source = (id: string, batch: number, count: number) => ({
     id,
@@ -324,7 +325,7 @@ function borderNamesFixture(): BorderNames {
     count,
     url: `https://www.fmprc.gov.cn/x/b${batch}.pdf`,
     retrieved: '2026-10-25',
-    sha256: 'a'.repeat(64),
+    sha256: ZANGNAN_BATCH_SHA256[batch] ?? 'a'.repeat(64),
     method: 'fixture：测试用',
   });
   const named = (
@@ -348,34 +349,61 @@ function borderNamesFixture(): BorderNames {
     lon,
     lat,
   });
+  const counts: Record<number, number> = { 1: 6, 2: 15, 3: 11, 4: 30, 5: 27, 6: 23 };
+  const hand: BorderNames['zangnan'] = [
+    named('mca-f1-1', 'mca-f1', 1, '74°30′00″', '45°06′36″', 74.5, 45.11),
+    {
+      id: 'mca-f1-2',
+      source: 'mca-f1',
+      seq: 2,
+      name: '藏南河流',
+      roman: 'Zangnan He',
+      kind: '河流',
+      county: null,
+      lonDMS: null,
+      latDMS: null,
+      lon: null,
+      lat: null,
+      position: '具体位置见附图',
+    },
+    named('mca-f2-1', 'mca-f2', 1, '74°36′00″E', '45°12′00″N', 74.6, 45.2),
+    named('mca-f2-2', 'mca-f2', 2, '74°42′00″', '45°18′00″', 74.7, 45.3),
+    named('mca-f3-1', 'mca-f3', 1, '74°48′00″', '45°24′00″', 74.8, 45.4),
+    named('mca-f4-1', 'mca-f4', 1, '74°54′00″', '45°30′00″', 74.9, 45.5),
+  ];
+  const used = new Set(hand.map((entry) => `${entry.source}:${entry.seq}`));
+  const fillers = Object.entries(counts).flatMap(([batchKey, count]) => {
+    const batch = Number(batchKey);
+    const lonMin = batch * 6;
+    const lonDMS = `76°${String(lonMin).padStart(2, '0')}′00″`;
+    const lon = 76 + lonMin / 60;
+    const entries: BorderNames['zangnan'] = [];
+    for (let seq = 1; seq <= count; seq += 1) {
+      if (used.has(`mca-f${batch}:${seq}`)) continue;
+      entries.push(
+        named(
+          `mca-f${batch}-${seq}`,
+          `mca-f${batch}`,
+          seq,
+          lonDMS,
+          `46°${String(seq).padStart(2, '0')}′00″`,
+          lon,
+          46 + seq / 60,
+        ),
+      );
+    }
+    return entries;
+  });
   return {
     sources: [
-      source('mca-f1', 1, 2),
-      source('mca-f2', 2, 2),
-      source('mca-f3', 3, 1),
-      source('mca-f4', 4, 1),
+      source('mca-f1', 1, 6),
+      source('mca-f2', 2, 15),
+      source('mca-f3', 3, 11),
+      source('mca-f4', 4, 30),
+      source('mca-f5', 5, 27),
+      source('mca-f6', 6, 23),
     ],
-    zangnan: [
-      named('mca-f1-1', 'mca-f1', 1, '74°30′00″', '45°06′36″', 74.5, 45.11),
-      {
-        id: 'mca-f1-2',
-        source: 'mca-f1',
-        seq: 2,
-        name: '藏南河流',
-        roman: 'Zangnan He',
-        kind: '河流',
-        county: null,
-        lonDMS: null,
-        latDMS: null,
-        lon: null,
-        lat: null,
-        position: '具体位置见附图',
-      },
-      named('mca-f2-1', 'mca-f2', 1, '74°36′00″E', '45°12′00″N', 74.6, 45.2),
-      named('mca-f2-2', 'mca-f2', 2, '74°42′00″', '45°18′00″', 74.7, 45.3),
-      named('mca-f3-1', 'mca-f3', 1, '74°48′00″', '45°24′00″', 74.8, 45.4),
-      named('mca-f4-1', 'mca-f4', 1, '74°54′00″', '45°30′00″', 74.9, 45.5),
-    ],
+    zangnan: [...hand, ...fillers],
     westSector: [
       {
         id: 'galwan-w',
@@ -2685,7 +2713,7 @@ describe('BM-7 地名', () => {
   });
 
   it('@m1 rejects a source whose entry count no longer matches its公告 count', () => {
-    expectBm7Error('条目数', (input) => {
+    expectBm7Error('条目数 29 与公告 30 条不符', (input) => {
       input.borderNames.zangnan = input.borderNames.zangnan.filter(
         (entry) => entry.id !== 'mca-f4-1',
       );
@@ -2704,6 +2732,55 @@ describe('BM-7 地名', () => {
     });
   });
 
+  it('@m1 rejects a missing batch-5 source', () => {
+    expectBm7Error('缺少民政部第5批来源', (input) => {
+      input.borderNames.sources = input.borderNames.sources.filter((source) => source.batch !== 5);
+      input.borderNames.zangnan = input.borderNames.zangnan.filter(
+        (entry) => entry.source !== 'mca-f5',
+      );
+    });
+  });
+
+  it('@m1 rejects a batch-6 source whose count differs from the verified 23', () => {
+    expectBm7Error('第6批公告条数 22 与已核 23 条不符', (input) => {
+      const source = input.borderNames.sources.find((candidate) => candidate.batch === 6)!;
+      source.count = 22;
+      const last = Math.max(
+        ...input.borderNames.zangnan
+          .filter((entry) => entry.source === source.id)
+          .map((entry) => entry.seq),
+      );
+      input.borderNames.zangnan = input.borderNames.zangnan.filter(
+        (entry) => !(entry.source === source.id && entry.seq === last),
+      );
+    });
+  });
+
+  it('@m1 rejects a batch-5 count/entries mismatch', () => {
+    expectBm7Error('条目数 26 与公告 27 条不符', (input) => {
+      input.borderNames.zangnan = input.borderNames.zangnan.filter(
+        (entry) => entry.id !== 'mca-f5-27',
+      );
+    });
+  });
+
+  it('@m1 rejects an unlisted batch-7 source', () => {
+    expectBm7Error('第7批不在已核批次清单内', (input) => {
+      const extra = structuredClone(
+        input.borderNames.sources.find((source) => source.batch === 6),
+      )!;
+      extra.id = 'mca-f7';
+      extra.batch = 7;
+      input.borderNames.sources.push(extra);
+    });
+  });
+
+  it('@m1 rejects a batch-6 entry seq gap', () => {
+    expectBm7Error('mca-f6 序号不连续', (input) => {
+      zangnanEntry(input, 'mca-f6-23').seq = 24;
+    });
+  });
+
   it('@m1 rejects a source url that is not an official https link', () => {
     expectBm7Error('url 须为外交部或民政部官网', (input) => {
       input.borderNames.sources[0].url = 'http://www.fmprc.gov.cn/x/b1.pdf';
@@ -2716,6 +2793,13 @@ describe('BM-7 地名', () => {
   it('@m1 rejects a source with a malformed sha256', () => {
     expectBm7Error('sha256 格式错误', (input) => {
       input.borderNames.sources[0].sha256 = 'deadbeef';
+    });
+  });
+
+  it('@m1 rejects a well-formed sha256 that differs from the verified original', () => {
+    expectBm7Error('第5批 sha256 与已核原件不符', (input) => {
+      const source = input.borderNames.sources.find((candidate) => candidate.batch === 5)!;
+      source.sha256 = source.sha256.slice(0, -1) + (source.sha256.endsWith('0') ? '1' : '0');
     });
   });
 

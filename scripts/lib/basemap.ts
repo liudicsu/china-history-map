@@ -56,8 +56,26 @@ export const BORDER_GEOMETRY_FILE = join('data-src', 'basemap', 'border-geometry
 /** Committed border names file (BM-7 地名), relative to ROOT_DIR. */
 export const BORDER_NAMES_FILE = join('data-src', 'basemap', 'border-names.yaml');
 
-/** 民政部藏南地名公告批次（第一至四批）都必须在场且恰各一份。 */
-export const ZANGNAN_REQUIRED_BATCHES = [1, 2, 3, 4] as const;
+/** 民政部藏南地名公告各批已核条数（第一至六批，以公告原件为准）。 */
+export const ZANGNAN_BATCH_COUNTS: Readonly<Record<number, number>> = {
+  1: 6,
+  2: 15,
+  3: 11,
+  4: 30,
+  5: 27,
+  6: 23,
+};
+/** 民政部藏南地名公告各批原件 PDF 的已核 sha256（2026-10-25 从外交部网站重新下载核对，见 docs/review/basemap.md §bm7-names）。 */
+export const ZANGNAN_BATCH_SHA256: Readonly<Record<number, string>> = {
+  1: '472915e518dd88b3aff20032b3c03b4b6afdc707a9604c4f5dd23ebf74616bde',
+  2: '3696a933e2fb62e527a50ca05bd9f55f996677403f76756f045cd5c8ad113fbe',
+  3: '2364bd8704ef8f4ae3079db5d79b738f2fcf0bd4c6d9bd2e7619b0e85d789e68',
+  4: 'b870f7dc5736cbb49e305c643e55e1fe01cfbee505bac7db7b2a38f23e5c11ca',
+  5: 'eaf5c85867558e4eb53e9cb89c46923c7ffb2e967534e582cb9d19ae89678533',
+  6: 'e4f0c32900be3cd38e6a067806eb0017fc6fc41ce2e4b730d1333985bf0c4c84',
+};
+/** 民政部藏南地名公告批次（第一至六批）都必须在场且恰各一份。 */
+export const ZANGNAN_REQUIRED_BATCHES = [1, 2, 3, 4, 5, 6] as const;
 
 /** 地名点距国界的最小内侧距离（km）。 */
 export const BORDER_NAME_MIN_INSIDE_KM = 1;
