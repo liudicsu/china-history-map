@@ -1055,3 +1055,15 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 门禁（只加不减）：`scripts/validate/territory.ts` 新增 `PIECE_GAP_TOLERANCE_KM2=0.05`、`PIECE_GAP_BUFFER_DEG=1e-5`、`CHUANXIA_1111_BBOX`；同政权 1111 年 tan-atlas piece 在框内外扩并集后，单块内环 > 0.05 km² 报 ERROR。既有 overlap ≤1e-9 deg²、与 CHGIS 交 0 不弱化。负例：框内大正方形内环失败；≤容差通过；框外 / 非 tan-atlas 不查。真实数据框内缝隙门禁通过。
 - 几何核对：同政权 1111 年 piece 两两相交 0；与 CHGIS 1111 piece 相交 0（改后 41 块 `against_chgis` 仍 0）。`territory:clip-chgis-by-tan` 报「no CHGIS piece needed clipping」，`pieces-chgis-northern-song.geojson` 字节不变（sha256 `f4505047d10362febd852b37e4ac924eea82dcff61b797171e81b88e05e2a9f7`）。框内 1e-5° 并集缝：349 / 174.03 km² → 0。
 - 编号说明：本条为 TR-25；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-26 CHGIS 20 块 vs 谭图交叉核对报告（分支 `m1-chgis-vs-tan-report`，2026-10-26）
+
+- 范围：CN-5 / 审计 B12 的 20 块 `tracedFrom: chgis` 骨架面——北宋 `pieces-chgis-northern-song.geojson` 6 块（fid 15–20）、五代 `pieces-chgis-wudai.geojson` 14 块（fid 1–14）；`chgis-v6` 在 `datasets.json` 标 `cnAuthority: false`。
+- 交付：`docs/review/chgis-vs-tan.md` 对照报告（本 PR **不改任何几何**）。冲突结论一律按谭图（ADR 0007 / TR-10）；需重描者只标严重程度与建议 PR，不在本 PR 动手。
+- 对照摘要（详见报告）：
+  - 严重 **2**：fid 8/9 南唐 955/960——治所南京市在 CHGIS 环外约 84 km；建议另 PR 用谭图第五册替换主值，CHGIS 留 claim。
+  - 中 **6**：fid 15–20 北宋——仓库仅有 1111 川峡谭图 63 块；fid 19 与谭图相交已 0（裁切生效）；15–18/20 与 1111 谭图仍几何相交约 18.6k km²（clip 只裁同年）；六片治所汴梁均不在环内（骨架缺京畿）；fid 19 框内约 10 万 km² CHGIS-only 在归/峡方向未描区。
+  - 轻 **12**：其余五代片——治所入环；无第五册谭图，面积差待入库后复核。
+  - 已知 discrepancy 转记：洋川（TR-24）、施州东伸舌→归/峡（TR-22）、新明/开州点位（TR-16/10）；全国拓扑与辽金西夏不做。
+- 待修优先级（均另 PR）：P0 南唐重描；P1 非 1111 clip 扩展或分年谭图、归/峡续描；P2 五代第五册对照、中原京畿谭图。
+- 编号说明：本条为 TR-26；若合并时编号冲突，本条顺延改号，内容不变。
