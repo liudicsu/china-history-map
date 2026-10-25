@@ -344,7 +344,7 @@ regimes:
   - id: regime:karakhanid
     name: 喀喇汗
     lifespanFrom: pr16
-    start: 907
+    start: 840
     end: 1212
   - id: regime:khotan
     name: 于阗
