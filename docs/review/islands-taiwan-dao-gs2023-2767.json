@@ -1,67 +1,29 @@
 {
   "image": "map_rgb.png",
-  "crop": [
-    4500,
-    1500,
-    8100,
-    6791
-  ],
+  "crop": [4500, 1500, 8100, 6791],
   "coastColor": "cyan",
-  "coastLL": [
-    107.9,
-    17.5,
-    124.35,
-    41.5
-  ],
+  "coastLL": [107.9, 17.5, 124.35, 41.5],
   "coastExclude": [
-    [
-      119.0,
-      17.0,
-      123.0,
-      20.5
-    ],
-    [
-      123.2,
-      24.0,
-      126.0,
-      30.0
-    ]
+    [119.0, 17.0, 123.0, 20.5],
+    [123.2, 24.0, 126.0, 30.0]
   ],
   "controls": [
     {
       "name": "init-hainan",
-      "px": [
-        5223.7,
-        6696.3
-      ],
-      "lonlat": [
-        109.5,
-        18.2
-      ],
+      "px": [5223.7, 6696.3],
+      "lonlat": [109.5, 18.2],
       "source": "init only (weight 0)"
     },
     {
       "name": "init-shandong",
-      "px": [
-        7068.7,
-        3203.1
-      ],
-      "lonlat": [
-        122.7,
-        37.4
-      ],
+      "px": [7068.7, 3203.1],
+      "lonlat": [122.7, 37.4],
       "source": "init only (weight 0)"
     },
     {
       "name": "init-taiwan",
-      "px": [
-        7105.5,
-        5613.9
-      ],
-      "lonlat": [
-        121.0,
-        23.5
-      ],
+      "px": [7105.5, 5613.9],
+      "lonlat": [121.0, 23.5],
       "source": "init only (weight 0)"
     }
   ],
@@ -70,49 +32,26 @@
     "aea25-47": "+proj=aea +lat_1=25 +lat_2=47 +lat_0=0 +lon_0=110 +ellps=WGS84",
     "lcc25-47": "+proj=lcc +lat_1=25 +lat_2=47 +lat_0=0 +lon_0=110 +ellps=WGS84"
   },
-  "dashWindow": [
-    6500,
-    4800,
-    7800,
-    6791
-  ],
+  "dashWindow": [6500, 4800, 7800, 6791],
   "dashMinPx": 150,
   "bins": 5,
   "trim": 90,
   "points": {
-    "台湾岛 outline (cyan, filled-area centroid)": [
-      7094.18,
-      5571.4
-    ],
-    "澎湖列岛 largest-island outline (cyan, filled-area centroid)": [
-      6876.03,
-      5626.74
-    ]
+    "台湾岛 outline (cyan, filled-area centroid)": [7094.18, 5571.4],
+    "澎湖列岛 largest-island outline (cyan, filled-area centroid)": [6876.03, 5626.74]
   },
   "note": "岛屿第二档（标准地图读数）：GS(2023)2767号《中国地图》1:740万 对开 主图。台湾岛：图上注记“台湾岛”所指岛屿海岸线（青色）围成区域的面积质心；澎湖列岛：图上注记“澎湖列岛”所指岛群中最大一块岛屿轮廓（青色）围成区域的面积质心（该岛图上无单独注记）。配准同 islands-dongsha-gs2023-2767.json（海岸线配准，三控制点仅作初值，权重 0，aea25-47）。复现：在标准地图 JPG 解压目录运行 NE_DIR=<repo>/data-raw/naturalearth/v5.1.1/ python docs/review/bzdt_georef.py 本文件 out.json。标准地图图片不入库。",
   "result": {
     "projection": "aea25-47",
-    "台湾岛": [
-      120.9572,
-      23.7631
-    ],
-    "澎湖列岛": [
-      119.5872,
-      23.5814
-    ],
+    "台湾岛": [120.9572, 23.7631],
+    "澎湖列岛": [119.5872, 23.5814],
     "coastKm": {
       "median": 1.23,
       "p90": 4.32,
       "rms": 7.34
     },
     "scale": 7426942,
-    "lcc25-47 台湾岛": [
-      120.9611,
-      23.8218
-    ],
-    "lcc25-47 澎湖列岛": [
-      119.5886,
-      23.6241
-    ]
+    "lcc25-47 台湾岛": [120.9611, 23.8218],
+    "lcc25-47 澎湖列岛": [119.5886, 23.6241]
   }
 }

@@ -132,4 +132,4 @@ islands:
     pointRef: { source: bzdt-gs2023-2767-taiwan, name: '澎湖列岛' }
     pointSource: '标准地图 GS(2023)2767号 主图注记“澎湖列岛”所指岛群中最大岛屿轮廓围成区域的面积质心配准读数（docs/review/islands-taiwan-dao-gs2023-2767.json）；第二档来源，GS(2020)4628号 交叉读数相距约 1.3 km'
     verified: false
-    verifyNote: '待核：标准地图读数（配准误差 km 级）；该岛图上无单独注记，点名取岛群注记“澎湖列岛”；省份归属 CN-TW 按标准地图与本站 CN-TW 省面锁定'
+    verifyNote: '待核：标准地图读数（配准误差 km 级）；该岛图上无单独注记，点名取岛群注记“澎湖列岛”；标准地图省名“台湾省”注在台湾岛上，澎湖列岛图上未直接标省、海上无省界，省份归属 CN-TW 按本站 CN-TW 省面锁定，属推定'
