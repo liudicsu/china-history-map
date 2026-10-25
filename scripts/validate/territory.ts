@@ -544,6 +544,22 @@ export function checkTanAtlasPieces(pieces: Located<PieceRecord>[], rootDir: str
  */
 export const PIECE_OVERLAP_TOLERANCE_DEG2 = 1e-9;
 
+/**
+ * 川峡 1111 框内、同政权同年谭图 piece 并集（外扩 PIECE_GAP_BUFFER_DEG）后的
+ * 单块缝隙面积上限（km²）。超过即 ERROR。仅覆盖框内；不扩全国。
+ * 0.05 km² ≈ 边长约 220 m 的方缝，高于描图 1e-6° 裁切噪声、低于 TR 所记可见细缝。
+ */
+export const PIECE_GAP_TOLERANCE_KM2 = 0.05;
+
+/** 求缝时对每块 piece 外扩的度数（与既有 TR 细缝统计 1e-5° 一致）。 */
+export const PIECE_GAP_BUFFER_DEG = 1e-5;
+
+/**
+ * 川峡 1111 拓扑清理范围（TR-25）：[minLon, minLat, maxLon, maxLat]。
+ * 仅对此框内的缝隙做门禁；框外不查。
+ */
+export const CHUANXIA_1111_BBOX = [101.5, 26.5, 111.0, 34.5] as const;
+
 type Bbox = [number, number, number, number];
 
 function polygonalBbox(geometry: unknown): Bbox | undefined {
@@ -625,6 +641,93 @@ function checkPieceOverlaps(pieces: ValidPiece[]): Issue[] {
         path: b.piece.located.path,
         message: `同政权同年 piece 重叠：${a.piece.id}（${fidLabel(a.piece)}）与 ${b.piece.id}（${fidLabel(b.piece)}）在 ${years} 年相交 ${area.toExponential(3)} deg²（约 ${km2.toFixed(3)} km²），容差 ${PIECE_OVERLAP_TOLERANCE_DEG2} deg²`,
       });
+    }
+  }
+  return issues;
+}
+
+/**
+ * 川峡 1111 框内：同政权、覆盖 1111 年、tracedFrom=tan-atlas 的 piece
+ * 外扩 PIECE_GAP_BUFFER_DEG 后求并集，框内单块内环面积 > PIECE_GAP_TOLERANCE_KM2 即报错。
+ */
+function checkPieceGaps(pieces: ValidPiece[]): Issue[] {
+  const issues: Issue[] = [];
+  const year = 1111;
+  const [minLon, minLat, maxLon, maxLat] = CHUANXIA_1111_BBOX;
+  const reader = new jsts.io.GeoJSONReader();
+  const byRegime = new Map<string, ValidPiece[]>();
+  for (const piece of pieces) {
+    if (piece.vf > year || piece.vt < year) continue;
+    const props = piece.located.value.props;
+    const sources = Array.isArray(props.sources) ? props.sources : [];
+    const first = sources[0];
+    const tracedFrom =
+      isRecord(first) && typeof first.tracedFrom === 'string' ? first.tracedFrom : undefined;
+    if (tracedFrom !== 'tan-atlas') continue;
+    const geometry = piece.located.value.geometry;
+    const bbox = polygonalBbox(geometry);
+    if (!bbox) continue;
+    if (bbox[0] > maxLon || bbox[2] < minLon || bbox[1] > maxLat || bbox[3] < minLat) continue;
+    const list = byRegime.get(piece.regimeId) ?? [];
+    list.push(piece);
+    byRegime.set(piece.regimeId, list);
+  }
+  for (const [regimeId, group] of byRegime) {
+    if (group.length < 2) continue;
+    let unionGeom: JstsGeometry | undefined;
+    try {
+      for (const piece of group) {
+        const g = reader.read(piece.located.value.geometry).buffer(PIECE_GAP_BUFFER_DEG);
+        unionGeom = unionGeom ? unionGeom.union(g) : g;
+      }
+    } catch (error) {
+      issues.push({
+        level: 'error',
+        file: group[0]!.located.file,
+        path: group[0]!.located.path,
+        message: `川峡 1111 缝隙门禁：政权 ${regimeId} 无法求并集：${error instanceof Error ? error.message : String(error)}`,
+      });
+      continue;
+    }
+    if (!unionGeom) continue;
+    // jsts 类型定义未覆盖 Polygon 内环 API，运行时存在这些方法。
+    type PolyLike = JstsGeometry & {
+      getNumGeometries?: () => number;
+      getGeometryN?: (i: number) => PolyLike;
+      getNumInteriorRing?: () => number;
+      getInteriorRingN?: (i: number) => JstsGeometry;
+      getFactory?: () => { createPolygon: (ring: JstsGeometry) => PolyLike };
+      getCentroid: () => { getX: () => number; getY: () => number };
+    };
+    const polygons: PolyLike[] = [];
+    const visit = (g: PolyLike): void => {
+      const t = g.getGeometryType();
+      if (t === 'Polygon') polygons.push(g);
+      else if (typeof g.getNumGeometries === 'function' && typeof g.getGeometryN === 'function') {
+        const n = g.getNumGeometries();
+        for (let i = 0; i < n; i++) visit(g.getGeometryN(i));
+      }
+    };
+    visit(unionGeom as PolyLike);
+    for (const poly of polygons) {
+      const nHoles = poly.getNumInteriorRing?.() ?? 0;
+      for (let i = 0; i < nHoles; i++) {
+        const hole = poly.getInteriorRingN?.(i);
+        const holePoly = hole ? poly.getFactory?.().createPolygon(hole) : undefined;
+        if (!holePoly) continue;
+        const cx = holePoly.getCentroid().getX();
+        const cy = holePoly.getCentroid().getY();
+        if (cx < minLon || cx > maxLon || cy < minLat || cy > maxLat) continue;
+        const areaDeg2 = holePoly.getArea();
+        const km2 = areaDeg2 * 111.32 * 111.32 * Math.cos(cy * (Math.PI / 180));
+        if (km2 <= PIECE_GAP_TOLERANCE_KM2) continue;
+        issues.push({
+          level: 'error',
+          file: group[0]!.located.file,
+          path: group[0]!.located.path,
+          message: `川峡 1111 缝隙过大：政权 ${regimeId} 在 ${cx.toFixed(3)}°E, ${cy.toFixed(3)}°N 有内环约 ${km2.toFixed(3)} km²（容差 ${PIECE_GAP_TOLERANCE_KM2} km²）`,
+        });
+      }
     }
   }
   return issues;
@@ -1175,6 +1278,7 @@ export function checkTerritory(
   issues.push(...checkDuplicateGeomRefs(input.pieces));
 
   issues.push(...checkPieceOverlaps(validPieces));
+  issues.push(...checkPieceGaps(validPieces));
 
   return issues;
 }

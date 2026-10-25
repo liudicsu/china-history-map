@@ -4,7 +4,7 @@
   "zoom": 12,
   "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
   "gcp_count": 92,
-  "rms_m": 599.3,
+  "rms_m": 522.9,
   "gcp_kind": "hand-placed seed vertices snapped to nearest gray 府州界 / gold 路界 ink pixel (rms_m = seed→ink snap RMS)",
   "mosaic": {
     "tiles_x0": 3206,
@@ -249,21 +249,21 @@
       "snapped": true
     },
     {
-      "from": [103.085403, 29.287597],
+      "from": [103.09034, 29.285598],
       "to": [103.095016, 29.283704],
-      "snap_m": 1027.9,
+      "snap_m": 500.0,
       "snapped": true
     },
     {
-      "from": [103.078537, 29.269629],
+      "from": [103.085091, 29.268956],
       "to": [103.09021, 29.268431],
-      "snap_m": 1140.1,
+      "snap_m": 500.0,
       "snapped": true
     },
     {
-      "from": [103.075104, 29.251658],
+      "from": [103.081108, 29.249123],
       "to": [103.085747, 29.247165],
-      "snap_m": 1147.1,
+      "snap_m": 500.0,
       "snapped": true
     },
     {
@@ -291,9 +291,9 @@
       "snapped": true
     },
     {
-      "from": [103.013306, 29.281608],
+      "from": [103.017998, 29.28373],
       "to": [103.022575, 29.2858],
-      "snap_m": 1012.7,
+      "snap_m": 500.0,
       "snapped": true
     },
     {
@@ -441,15 +441,15 @@
       "snapped": true
     },
     {
-      "from": [102.378159, 29.257649],
+      "from": [102.384471, 29.252142],
       "to": [102.388115, 29.248962],
-      "snap_m": 1366.0,
+      "snap_m": 500.0,
       "snapped": true
     },
     {
-      "from": [102.360992, 29.251658],
+      "from": [102.360992, 29.243274],
       "to": [102.360992, 29.238777],
-      "snap_m": 1432.3,
+      "snap_m": 500.0,
       "snapped": true
     },
     {
@@ -585,9 +585,9 @@
       "snapped": true
     },
     {
-      "from": [102.292328, 29.723837],
+      "from": [102.296844, 29.721424],
       "to": [102.301254, 29.719067],
-      "snap_m": 1012.1,
+      "snap_m": 500.1,
       "snapped": true
     },
     {
@@ -609,7 +609,7 @@
       "snapped": true
     }
   ],
-  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描；禁自动 hull/flood，顶点均为手置后贴墨。《宋史》卷八十九 地理五 成都府路黎州条「黎州，上，漢源郡，軍事。……縣一：……漢源。下。」（宋史/卷089 revid 1875817，已对本地冻结文本 data-raw/wikisource/宋史/卷089.txt 逐字核）。id 加 -hanyuan 以区别既有 sc-lizhou（利州）。CHGIS 黎州/汉源县点在环内。",
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描；禁自动 hull/flood，顶点均为手置后贴墨。《宋史》卷八十九 地理五 成都府路黎州条「黎州，上，漢源郡，軍事。……縣一：……漢源。下。」（宋史/卷089 revid 1875817，已对本地冻结文本 data-raw/wikisource/宋史/卷089.txt 逐字核）。id 加 -hanyuan 以区别既有 sc-lizhou（利州）。CHGIS 黎州/汉源县点在环内。 拓扑清理 TR-25 重读种点：7 个单点 snap≥1 km 的种点移近墨迹（目标 snap≈500 m，保持 to 贴墨不变）；rms 599.3→522.9 m，max 1432.3→998.1 m。",
   "region": "黎州（成都府路）",
   "validation": {
     "seat_inside": true,

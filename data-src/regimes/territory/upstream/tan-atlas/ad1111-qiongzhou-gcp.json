@@ -4,7 +4,7 @@
   "zoom": 12,
   "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
   "gcp_count": 58,
-  "rms_m": 494.6,
+  "rms_m": 478.7,
   "gcp_kind": "hand-placed seed vertices snapped to nearest gray 府州界 / gold 路界 ink pixel (rms_m = seed→ink snap RMS)",
   "mosaic": {
     "tiles_x0": 3206,
@@ -229,9 +229,9 @@
       "snapped": true
     },
     {
-      "from": [103.734283, 30.327249],
+      "from": [103.738496, 30.323612],
       "to": [103.74218, 30.320433],
-      "snap_m": 1071.9,
+      "snap_m": 500.0,
       "snapped": true
     },
     {
@@ -469,7 +469,7 @@
       "snapped": true
     }
   ],
-  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描；禁自动 hull/flood，顶点均为手置后贴墨。《宋史》卷八十九 地理五 成都府路邛州条「邛州，上，臨邛郡，軍事。……縣六：……臨邛，望。……依政，望。……安仁，望。……大邑，望。……蒲江，上。……火井，中。……監一：……惠民。鑄鐵錢。」（宋史/卷089 revid 1875817，已对本地冻结文本 data-raw/wikisource/宋史/卷089.txt 逐字核）。六县 CHGIS 点均在环内；惠民监点在环外 222.6 m（INFO，监为铸钱监，不单列片）。",
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描；禁自动 hull/flood，顶点均为手置后贴墨。《宋史》卷八十九 地理五 成都府路邛州条「邛州，上，臨邛郡，軍事。……縣六：……臨邛，望。……依政，望。……安仁，望。……大邑，望。……蒲江，上。……火井，中。……監一：……惠民。鑄鐵錢。」（宋史/卷089 revid 1875817，已对本地冻结文本 data-raw/wikisource/宋史/卷089.txt 逐字核）。六县 CHGIS 点均在环内；惠民监点在环外 222.6 m（INFO，监为铸钱监，不单列片）。 拓扑清理 TR-25 重读种点：1 个单点 snap≥1 km 的种点移近墨迹（目标 snap≈500 m，保持 to 贴墨不变）；rms 494.6→478.7 m，max 1071.9→979.1 m。",
   "region": "邛州（成都府路）",
   "validation": {
     "seat_inside": true,
