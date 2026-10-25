@@ -14,6 +14,7 @@ import {
   BASEMAP_LAYERS,
   BORDER_GEOMETRY_SOURCE,
   ISLANDS_FILE,
+  ZANGNAN_BATCH_SHA256,
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
   FUJIAN_MINOR_ISLAND_ANCHORS,
@@ -324,7 +325,7 @@ function borderNamesFixture(): BorderNames {
     count,
     url: `https://www.fmprc.gov.cn/x/b${batch}.pdf`,
     retrieved: '2026-10-25',
-    sha256: 'a'.repeat(64),
+    sha256: ZANGNAN_BATCH_SHA256[batch] ?? 'a'.repeat(64),
     method: 'fixture：测试用',
   });
   const named = (
@@ -2768,6 +2769,13 @@ describe('BM-7 地名', () => {
   it('@m1 rejects a source with a malformed sha256', () => {
     expectBm7Error('sha256 格式错误', (input) => {
       input.borderNames.sources[0].sha256 = 'deadbeef';
+    });
+  });
+
+  it('@m1 rejects a well-formed sha256 that differs from the verified original', () => {
+    expectBm7Error('第5批 sha256 与已核原件不符', (input) => {
+      const source = input.borderNames.sources.find((candidate) => candidate.batch === 5)!;
+      source.sha256 = source.sha256.slice(0, -1) + (source.sha256.endsWith('0') ? '1' : '0');
     });
   });
 

@@ -44,6 +44,7 @@ import {
   BORDER_NAME_SOURCE_HOSTS,
   BM7_GEOREF_MAX_KM,
   ZANGNAN_BATCH_COUNTS,
+  ZANGNAN_BATCH_SHA256,
   ZANGNAN_REQUIRED_BATCHES,
   WEST_SECTOR_REQUIRED_SECTIONS,
   DASH10_FILE,
@@ -1909,6 +1910,15 @@ export function checkBorderNames(input: BasemapInput, fail: Fail): void {
     }
     if (!/^[0-9a-f]{64}$/.test(source.sha256)) {
       fail(file, `${at}.sha256`, `BM-7 地名 ${source.id} sha256 格式错误`);
+    } else if (
+      ZANGNAN_BATCH_SHA256[source.batch] !== undefined &&
+      source.sha256 !== ZANGNAN_BATCH_SHA256[source.batch]
+    ) {
+      fail(
+        file,
+        `${at}.sha256`,
+        `BM-7 地名 ${source.id} 第${source.batch}批 sha256 与已核原件不符`,
+      );
     }
     if (!(ZANGNAN_REQUIRED_BATCHES as readonly number[]).includes(source.batch)) {
       fail(file, at, `BM-7 地名 ${source.id} 第${source.batch}批不在已核批次清单内`);
