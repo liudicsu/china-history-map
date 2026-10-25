@@ -51,7 +51,7 @@ describe('duplicate-key gate (TR-18)', () => {
     );
     expect(duplicated).not.toBe(datasetsText);
     const root = makeRoot({ [DATASETS_FILE]: duplicated });
-    const issues = checkDuplicateKeys(duplicateKeyTargets(root), root);
+    const issues = checkDuplicateKeys(duplicateKeyTargets(root, join(root, DATASETS_FILE)), root);
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({ level: 'error', file: 'scripts/validate/datasets.json' });
     expect(issues[0]!.message).toContain('重复键 "chgis-v6"');
@@ -63,7 +63,7 @@ describe('duplicate-key gate (TR-18)', () => {
       'data-src/basemap/x.geojson':
         '{"type":"FeatureCollection","features":[{"properties":{"id":1,"id":2}}]}',
     });
-    const issues = checkDuplicateKeys(duplicateKeyTargets(root), root);
+    const issues = checkDuplicateKeys(duplicateKeyTargets(root, join(root, DATASETS_FILE)), root);
     expect(issues).toHaveLength(1);
     expect(issues[0]!.file).toBe('data-src/basemap/x.geojson');
     expect(issues[0]!.path).toContain('$.features[0].properties');
@@ -75,7 +75,7 @@ describe('duplicate-key gate (TR-18)', () => {
       'data-src/regimes/a.yaml': 'id: a\nname: x\nid: b\n',
       'data-src/basemap/b.yml': 'islands:\n  - id: c\n    point: [1, 2]\n    point: [3, 4]\n',
     });
-    const issues = checkDuplicateKeys(duplicateKeyTargets(root), root);
+    const issues = checkDuplicateKeys(duplicateKeyTargets(root, join(root, DATASETS_FILE)), root);
     expect(issues.map((issue) => issue.file).sort()).toEqual([
       'data-src/basemap/b.yml',
       'data-src/regimes/a.yaml',
@@ -89,13 +89,13 @@ describe('duplicate-key gate (TR-18)', () => {
       'data-src/basemap/declarations/x.json': '{"a":1,"a":2}',
       'data-src/deep/nested/c.json': '{"a":1,"a":2}',
     });
-    const issues = checkDuplicateKeys(duplicateKeyTargets(root), root);
+    const issues = checkDuplicateKeys(duplicateKeyTargets(root, join(root, DATASETS_FILE)), root);
     expect(issues.map((issue) => issue.file)).toEqual(['data-src/deep/nested/c.json']);
   });
 
   it('@m1 reports a missing datasets.json as an error', () => {
     const root = makeRoot({});
-    const issues = checkDuplicateKeys(duplicateKeyTargets(root), root);
+    const issues = checkDuplicateKeys(duplicateKeyTargets(root, join(root, DATASETS_FILE)), root);
     expect(issues).toEqual([
       expect.objectContaining({ file: 'scripts/validate/datasets.json', message: '读取失败' }),
     ]);

@@ -466,9 +466,24 @@ describe('basemap lib', () => {
     ]);
   });
 
-  it('@m1 real islands.yaml loads with 9 entries including dongsha and nansha points', () => {
+  it('@m1 real islands.yaml loads with 11 entries including dongsha, nansha, taiwan and penghu points', () => {
     const islands = loadIslands();
-    expect(islands).toHaveLength(9);
+    expect(islands).toHaveLength(11);
+    for (const [id, name, point] of [
+      ['yongxing-dao', '永兴岛', [112.3323, 16.7919]],
+      ['zengmu-ansha', '曾母暗沙', [112.0718, 3.8148]],
+      ['taiwan-dao', '台湾岛', [120.9572, 23.7631]],
+      ['penghu-liedao', '澎湖列岛', [119.5872, 23.5814]],
+    ] as const) {
+      const entry = islands.find((item) => item.id === id);
+      expect(entry?.geometry, id).toBe('point');
+      expect(entry?.pointKind, id).toBe('standard-map');
+      expect(entry?.pointName, id).toBe(name);
+      expect(entry?.point, id).toEqual(point);
+      expect(entry?.verified, id).toBe(false);
+    }
+    expect(islands.find((item) => item.id === 'taiwan-dao')?.province).toBe('CN-TW');
+    expect(islands.find((item) => item.id === 'penghu-liedao')?.province).toBe('CN-TW');
     const huangwei = islands.find((entry) => entry.id === 'huangwei-yu');
     expect(huangwei?.geometry).toBe('point');
     expect(huangwei?.pointKind).toBe('announcement');
