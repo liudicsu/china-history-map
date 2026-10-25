@@ -24,9 +24,11 @@ import {
 } from '../../scripts/build/basemap';
 import {
   DASH10_FILE,
+  DASH9_FILE,
   GAP_EPSILON_M2,
   loadBorderLineTypes,
   loadDash10,
+  loadDash9,
   parseBorderLineTypes,
   type BorderLineTypeSegment,
   type BorderLineTypes,
@@ -52,6 +54,38 @@ function writeUnreviewedDash10(root: string): void {
     }),
     'utf8',
   );
+}
+
+function writeDash9(root: string, reviewed: boolean): void {
+  const review = join(root, 'docs', 'review', 'basemap.md');
+  mkdirSync(dirname(review), { recursive: true });
+  writeFileSync(review, '# fixture review\n', 'utf8');
+  const file = join(root, DASH9_FILE);
+  mkdirSync(dirname(file), { recursive: true });
+  const features = Array.from({ length: 9 }, (_, index) => {
+    const seq = index + 1;
+    return {
+      type: 'Feature',
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [110 + index, 8],
+          [111 + index, 9],
+        ],
+      },
+      properties: {
+        id: `dash:${seq}`,
+        seq,
+        method: 'hand-drawn',
+        reviewed,
+        confidence: 'medium',
+        ...(reviewed
+          ? { tracedFrom: 'fixture GS(2023)2767号', review: 'docs/review/basemap.md' }
+          : {}),
+      },
+    };
+  });
+  writeFileSync(file, JSON.stringify({ type: 'FeatureCollection', features }), 'utf8');
 }
 
 describe('basemap province assignment', () => {
@@ -431,7 +465,7 @@ describe('basemap nine-dash enclosure (@m1)', () => {
   function line(seq: number, coordinates: [number, number][]): Feature<LineString> {
     return {
       type: 'Feature',
-      properties: { id: `dash:ne-${seq}`, seq },
+      properties: { id: `dash:${seq}`, seq },
       geometry: { type: 'LineString', coordinates },
     };
   }
@@ -486,6 +520,7 @@ describe('basemap build gate (@m1)', () => {
   it('rejects release builds when dash10 is not signed off (<2 s)', async () => {
     const tempRoot = mkdtempSync(join(tmpdir(), 'basemap-build-release-'));
     try {
+      writeDash9(tempRoot, true);
       writeUnreviewedDash10(tempRoot);
       const started = performance.now();
       await expect(runBasemapBuild({ root: tempRoot, buildKind: 'release' })).rejects.toThrow(
@@ -497,13 +532,30 @@ describe('basemap build gate (@m1)', () => {
     }
   });
 
-  it('release build passes the dash10 gate with the reviewed repo dash10 (then fails on missing inputs)', async () => {
+  it('rejects release builds when any dash9 segment is not signed off (<2 s)', async () => {
+    const tempRoot = mkdtempSync(join(tmpdir(), 'basemap-build-dash9-release-'));
+    try {
+      writeDash9(tempRoot, false);
+      const started = performance.now();
+      await expect(runBasemapBuild({ root: tempRoot, buildKind: 'release' })).rejects.toThrow(
+        /dash9\.reviewed=false/,
+      );
+      expect(performance.now() - started).toBeLessThan(2000);
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('release build passes the dash9/dash10 gates with the reviewed repo files (then fails on missing inputs)', async () => {
     // 只装仓库里的 dash10.geojson 与其 review 记录：release 构建须先过 dash10 门，
     // 再因缺其他输入而失败；失败信息里不能出现 dash10。
     const tempRoot = mkdtempSync(join(tmpdir(), 'basemap-build-reviewed-'));
     try {
-      const review = loadDash10(ROOT_DIR).properties.review!.split('#')[0];
-      for (const relative of [DASH10_FILE, review]) {
+      const reviews = new Set([
+        loadDash10(ROOT_DIR).properties.review!.split('#')[0],
+        ...loadDash9(ROOT_DIR).map((feature) => feature.properties.review!.split('#')[0]),
+      ]);
+      for (const relative of [DASH9_FILE, DASH10_FILE, ...reviews]) {
         mkdirSync(dirname(join(tempRoot, relative)), { recursive: true });
         copyFileSync(join(ROOT_DIR, relative), join(tempRoot, relative));
       }
@@ -514,6 +566,7 @@ describe('basemap build gate (@m1)', () => {
         message = error instanceof Error ? error.message : String(error);
       }
       expect(message, 'runBasemapBuild 应因缺少输入而失败').not.toBe('');
+      expect(message, message).not.toContain('dash9');
       expect(message, message).not.toContain('dash10');
     } finally {
       rmSync(tempRoot, { recursive: true, force: true });
@@ -524,8 +577,9 @@ describe('basemap build gate (@m1)', () => {
     let tempRoot: string;
 
     beforeEach(() => {
-      // 只装 unreviewed dash10：预览/开发构建先过 dash10 门，再因缺输入而失败。
+      // 只装已签核 dash9 + unreviewed dash10：预览/开发构建先过两道签核门，再因缺输入而失败。
       tempRoot = mkdtempSync(join(tmpdir(), 'basemap-build-kind-'));
+      writeDash9(tempRoot, true);
       writeUnreviewedDash10(tempRoot);
     });
 

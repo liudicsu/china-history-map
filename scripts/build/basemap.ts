@@ -71,15 +71,18 @@ import {
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
   assertDash10Releasable,
+  assertDash9Releasable,
   buildKindFromEnv,
   islandRing,
   loadBorderLineTypes,
   loadDash10,
+  loadDash9,
   loadIslands,
   type BorderKind,
   type BorderLineTypeSegment,
   type BorderLineTypes,
   type Dash10Feature,
+  type Dash9Feature,
   type BuildKind,
   type IslandEntry,
   type MinorIslandAnchor,
@@ -322,7 +325,6 @@ const ADM2_GEOJSON = join(
 );
 const NE_DIR = join('data-raw', 'naturalearth', 'v5.1.1');
 const NE_COUNTRIES_FILE = join(NE_DIR, 'ne_10m_admin_0_countries_chn.geojson');
-const NE_DASH_FILE = join(NE_DIR, 'ne_10m_admin_0_boundary_lines_maritime_indicator_chn.geojson');
 const NE_ADMIN1_FILE = join(NE_DIR, 'ne_10m_admin_1_states_provinces.geojson');
 const NE_COASTLINE_FILE = join(NE_DIR, 'ne_10m_coastline.geojson');
 const NE_MINOR_ISLANDS_FILE = join(NE_DIR, 'ne_10m_minor_islands.geojson');
@@ -331,7 +333,6 @@ function assertInputs(root: string): void {
   const required = [
     ADM2_GEOJSON,
     NE_COUNTRIES_FILE,
-    NE_DASH_FILE,
     NE_ADMIN1_FILE,
     NE_COASTLINE_FILE,
     NE_MINOR_ISLANDS_FILE,
@@ -2572,29 +2573,17 @@ function neighborVertexIndex(boundarySets: readonly { adm0_a3: string; rings: Po
 
 // --- step 7: dash ----------------------------------------------------------------
 
-function firstLatitude(feature: Feature): number {
-  const geometry = feature.geometry;
-  if (!geometry || geometry.type !== 'LineString') return -90;
-  return geometry.coordinates[0]?.[1] ?? -90;
-}
-
-function dashFeatures(root: string, dash10: Dash10Feature): Feature<LineString | null>[] {
-  const naturalEarth = readFeatureCollection(join(root, NE_DASH_FILE));
-  const indicators = naturalEarth.features.filter(
-    (feature): feature is Feature<LineString> => feature.geometry?.type === 'LineString',
-  );
-  if (indicators.length !== 9) {
-    throw new Error(`Natural Earth 断续线要素应为 9 个，实际 ${indicators.length}`);
-  }
-  const sorted = [...indicators].sort((a, b) => firstLatitude(b) - firstLatitude(a));
-  const features: Feature<LineString | null>[] = sorted.map((feature, index) => ({
+function dashFeatures(
+  dash9: readonly Dash9Feature[],
+  dash10: Dash10Feature,
+): Feature<LineString | null>[] {
+  const features: Feature<LineString | null>[] = dash9.map((feature) => ({
     type: 'Feature',
     properties: {
-      id: `dash:ne-${index + 1}`,
-      seq: index + 1,
-      source: 'naturalearth',
-      method: 'naturalearth',
-      reviewed: null,
+      ...feature.properties,
+      id: `dash:${feature.properties.seq}`,
+      seq: feature.properties.seq,
+      source: 'dash9',
     },
     geometry: feature.geometry,
   }));
@@ -2617,14 +2606,14 @@ function dashSequence(feature: Feature<LineString | null>): number | undefined {
   if (typeof seq === 'number' && Number.isInteger(seq) && seq >= 1 && seq <= 9) return seq;
   const id = properties?.id;
   if (typeof id !== 'string') return undefined;
-  const match = /^dash:(?:ne-)?(\d+)$/.exec(id);
+  const match = /^dash:(\d+)$/.exec(id);
   if (!match) return undefined;
   const parsed = Number(match[1]);
   return parsed >= 1 && parsed <= 9 ? parsed : undefined;
 }
 
 /**
- * Closed polygon formed by the nine NE dash segments (SPEC D1 §4): segments
+ * Closed polygon formed by the nine dash segments (dash9.geojson; SPEC D1 §4): segments
  * 1, 2, 4, 6, 7, 9 forward, then 8, 5, 3 reversed, back to the start. Missing
  * or non-line segments throw instead of producing a partial enclosure.
  */
@@ -2749,6 +2738,8 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
 
   try {
     // [0/11] 红线校验（先于所有 mapshaper 输出）与输入存证
+    const dash9 = loadDash9(root);
+    assertDash9Releasable(dash9, buildKind);
     const dash10 = loadDash10(root);
     assertDash10Releasable(dash10, buildKind);
     assertInputs(root);
@@ -2895,7 +2886,7 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
 
     // NE 岛屿陆地并入（D1）：minor_islands 全部岛面 + 基线岛面相交的 CHN/SCR
     // 部件，减去现有陆地后按基线→九段线→最近省面归属；< 12 海里者只记录。
-    const dashes = dashFeatures(root, dash10);
+    const dashes = dashFeatures(dash9, dash10);
     const neIslands = selectNeIslandLand({
       minorIslands: readFeatureCollection(join(root, NE_MINOR_ISLANDS_FILE)),
       countries: readFeatureCollection(join(root, NE_COUNTRIES_FILE)),
@@ -3163,6 +3154,13 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       },
       { id: 'naturalearth', license: 'PD', version: NE_VERSION },
       {
+        id: 'bzdt-gs2023-2767',
+        license: 'LicenseRef-bzdt-standard-map',
+        kind: 'primary',
+        locator: 'data-src/basemap/dash9.geojson; data-src/basemap/dash10.geojson',
+        crossCheck: 'GS(2020)4628号',
+      },
+      {
         id: 'prc-baselines',
         license: 'PD',
         kind: 'primary',
@@ -3189,6 +3187,10 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
           adm2Variant: 'full',
           adm2VariantReason: ADM2_VARIANT_REASON,
           layers: [...BASEMAP_LAYERS],
+          dash9: {
+            method: 'hand-drawn',
+            reviewed: dash9.every((feature) => feature.properties.reviewed === true),
+          },
           dash10: { method: dash10.properties.method, reviewed: dash10.properties.reviewed },
           validity: {
             method: VALIDITY_METHOD,

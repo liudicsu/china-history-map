@@ -16,6 +16,7 @@ import {
   FUJIAN_XZQH_NOTE,
   FUJIAN_MINOR_ISLAND_ANCHORS,
   type BasemapLayer,
+  type Dash9Feature,
   type BorderLineTypes,
   type IslandEntry,
 } from '../../scripts/lib/basemap';
@@ -262,22 +263,37 @@ function landFeatures(): Feature[] {
   return [main, ...islandPatches];
 }
 
-function dashFeatures(): Feature[] {
-  const ne = Array.from({ length: 9 }, (_, index) =>
-    lineFeature(
-      {
-        id: `dash:ne-${index + 1}`,
-        seq: index + 1,
-        source: 'naturalearth',
-        method: 'naturalearth',
-        reviewed: null,
+function dash9Fixture(): Dash9Feature[] {
+  return Array.from({ length: 9 }, (_, index) => {
+    const seq = index + 1;
+    return {
+      type: 'Feature',
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [110 + index, 8],
+          [111 + index, 9],
+        ],
       },
-      [
-        [110 + index * 2, 8],
-        [111 + index * 2, 9],
-      ],
-    ),
-  );
+      properties: {
+        id: `dash:${seq}` as Dash9Feature['properties']['id'],
+        seq,
+        method: 'hand-drawn',
+        reviewed: true,
+        tracedFrom: 'fixture GS(2023)2767号 traced source',
+        review: 'docs/review/basemap.md',
+        confidence: 'medium',
+      },
+    };
+  });
+}
+
+function dashFeatures(): Feature[] {
+  const nine = dash9Fixture().map((feature) => ({
+    type: 'Feature' as const,
+    properties: { ...feature.properties, source: 'dash9' },
+    geometry: feature.geometry,
+  }));
   const tenth: Feature = {
     type: 'Feature',
     geometry: null,
@@ -289,7 +305,7 @@ function dashFeatures(): Feature[] {
       reviewed: false,
     },
   };
-  return [...ne, tenth];
+  return [...nine, tenth];
 }
 
 function islandsFixture(): IslandEntry[] {
@@ -547,6 +563,7 @@ function sidecarFixture(): Record<string, unknown> {
     file: 'core/basemap.pmtiles',
     sources: [
       ...BASEMAP_SOURCE_IDS.map((id) => ({ id })),
+      { id: 'bzdt-gs2023-2767' },
       { id: 'prc-baselines', note: PRC_BASELINES_NOTE },
       { id: 'fujian-mzt-xzqh-2025', note: FUJIAN_XZQH_NOTE },
     ],
@@ -556,6 +573,7 @@ function sidecarFixture(): Record<string, unknown> {
     adm2Variant: 'full',
     adm2VariantReason: '测试用理由',
     layers: [...BASEMAP_LAYERS],
+    dash9: { method: 'hand-drawn', reviewed: true },
     dash10: { method: 'hand-drawn', reviewed: false },
     validity: {
       method:
@@ -657,6 +675,7 @@ function makeValidInput(): BasemapInput {
     sidecar: sidecarFixture(),
     islands: islandsFixture(),
     baselines: baselinesFixture(),
+    dash9: dash9Fixture(),
     dash10: {
       type: 'Feature',
       geometry: null,
@@ -669,7 +688,8 @@ function makeValidInput(): BasemapInput {
 
 /**
  * checkBasemap 是纯函数：一次 mutation 同时在默认（dev）与 preview 两种
- * buildKind 下各用一份克隆断言，保证 preview 只放宽 dash10 门、不放宽其他门。
+ * buildKind 下各用一份克隆断言，保证 preview 只把 dash9/dash10 两道签核门
+ * 降为 warn、不放宽其他门。
  */
 function expectMutationError(substring: string, mutate: (input: BasemapInput) => void): void {
   const input = structuredClone(makeValidInput());
@@ -997,21 +1017,188 @@ describe('basemap gate fixtures', () => {
     });
   });
 
-  it('@m1 rejects an NE dash segment without method naturalearth', () => {
-    expectMutationError('method 须为 naturalearth', (input) => {
+  it('@m1 rejects a dash layer missing dash:4', () => {
+    expectMutationError('dash 须恰好 1 个 dash:4 要素，实际 0', (input) => {
+      const index = input.layers.dash.features.findIndex(
+        (candidate) => candidate.properties?.id === 'dash:4',
+      );
+      input.layers.dash.features.splice(index, 1);
+    });
+  });
+
+  it('@m1 rejects a duplicated dash:2 feature', () => {
+    expectMutationError('dash 须恰好 1 个 dash:2 要素，实际 2', (input) => {
       const feature = input.layers.dash.features.find(
-        (candidate) => candidate.properties?.id === 'dash:ne-1',
+        (candidate) => candidate.properties?.id === 'dash:2',
+      );
+      input.layers.dash.features.push(structuredClone(feature!));
+    });
+  });
+
+  it('@m1 rejects dash:5 with a MultiLineString geometry', () => {
+    expectMutationError('dash:5 几何须为 LineString，实际 "MultiLineString"', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:5',
+      );
+      feature!.geometry = {
+        type: 'MultiLineString',
+        coordinates: [
+          [
+            [115, 8],
+            [116, 9],
+          ],
+        ],
+      };
+    });
+  });
+
+  it('@m1 rejects dash:6 with source dash10', () => {
+    expectMutationError('dash:6 source 须为 dash9，实际 "dash10"', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:6',
+      );
+      (feature!.properties as { source?: unknown }).source = 'dash10';
+    });
+  });
+
+  it('@m1 rejects dash:7 with a wrong seq', () => {
+    expectMutationError('dash:7 seq 须为 7，实际 8', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:7',
+      );
+      (feature!.properties as { seq?: unknown }).seq = 8;
+    });
+  });
+
+  it('@m1 rejects a sidecar dash9 with an extra key', () => {
+    expectMutationError(
+      'sidecar dash9 须与 input.dash9 一致（{"method":"hand-drawn","reviewed":true}），实际 {"method":"hand-drawn","reviewed":true,"extra":true}',
+      (input) => {
+        (input.sidecar as { dash9: Record<string, unknown> }).dash9.extra = true;
+      },
+    );
+  });
+
+  it('@m1 rejects a sidecar dash9 whose method is naturalearth', () => {
+    expectMutationError(
+      'sidecar dash9 须与 input.dash9 一致（{"method":"hand-drawn","reviewed":true}），实际 {"method":"naturalearth","reviewed":true}',
+      (input) => {
+        (input.sidecar as { dash9: { method: string; reviewed: boolean } }).dash9 = {
+          method: 'naturalearth',
+          reviewed: true,
+        };
+      },
+    );
+  });
+
+  it('@m1 the dash9 gate errors on release and warns on preview when a segment is unreviewed', () => {
+    const input = makeValidInput();
+    const segment = input.dash9.find((feature) => feature.properties.seq === 3);
+    segment!.properties.reviewed = false;
+    const layerFeature = input.layers.dash.features.find(
+      (candidate) => candidate.properties?.id === 'dash:3',
+    );
+    (layerFeature!.properties as { reviewed?: unknown }).reviewed = false;
+    (input.sidecar as { dash9: { method: string; reviewed: boolean } }).dash9.reviewed = false;
+
+    const release = checkBasemap(structuredClone(input), { buildKind: 'release' });
+    const releaseErrors = release.filter(
+      (issue) => issue.level === 'error' && issue.file === 'data-src/basemap/dash9.geojson',
+    );
+    expect(releaseErrors).toHaveLength(1);
+    expect(releaseErrors[0].message).toBe(
+      'dash9.reviewed=false：release 构建失败（第 3 段断续线未签核，DATA §1.3）',
+    );
+    expect(releaseErrors[0].path).toBe('$.features[*].properties.reviewed');
+
+    const preview = checkBasemap(structuredClone(input), { buildKind: 'preview' });
+    const previewDash9 = preview.filter((issue) => issue.file === 'data-src/basemap/dash9.geojson');
+    expect(previewDash9).toHaveLength(1);
+    expect(previewDash9[0].level).toBe('warn');
+    expect(previewDash9[0].message).toBe(
+      'dash9.reviewed=false：preview 构建仅警告（第 3 段断续线未签核，v* release 构建会失败，DATA §1.3）',
+    );
+    expect(preview.filter((issue) => issue.level === 'error')).toEqual([]);
+  });
+
+  it('@m1 rejects a dash9 segment without method hand-drawn', () => {
+    expectMutationError('method 须为 hand-drawn', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:1',
       );
       delete (feature!.properties as { method?: unknown }).method;
     });
   });
 
-  it('@m1 rejects an NE dash segment with a reviewed flag', () => {
-    expectMutationError('reviewed 须为 null', (input) => {
+  it('@m1 rejects a dash9 segment whose reviewed differs from input.dash9', () => {
+    expectMutationError('须与 input.dash9 第 1 段一致', (input) => {
       const feature = input.layers.dash.features.find(
-        (candidate) => candidate.properties?.id === 'dash:ne-1',
+        (candidate) => candidate.properties?.id === 'dash:1',
       );
       (feature!.properties as { reviewed?: unknown }).reviewed = false;
+    });
+  });
+
+  it('@m1 rejects dash:1 whose confidence differs from input.dash9', () => {
+    expectMutationError(
+      'dash:1 confidence 须与 input.dash9 第 1 段一致（"medium"），实际 "high"',
+      (input) => {
+        const feature = input.layers.dash.features.find(
+          (candidate) => candidate.properties?.id === 'dash:1',
+        );
+        (feature!.properties as { confidence?: unknown }).confidence = 'high';
+      },
+    );
+  });
+
+  it('@m1 rejects dash:2 whose confidence is missing', () => {
+    expectMutationError('dash:2 confidence 须与 input.dash9 第 2 段一致', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:2',
+      );
+      delete (feature!.properties as { confidence?: unknown }).confidence;
+    });
+  });
+
+  it('@m1 rejects a dash9 segment whose geometry differs from input.dash9', () => {
+    expectMutationError('geometry 须与 input.dash9 第 1 段一致', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:1',
+      );
+      (feature!.geometry as LineString).coordinates[0] = [110.5, 8.5];
+    });
+  });
+
+  it('@m1 rejects a dash element with source naturalearth', () => {
+    expectMutationError('不得包含 Natural Earth 断续线', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:1',
+      );
+      (feature!.properties as { source?: unknown }).source = 'naturalearth';
+    });
+  });
+
+  it('@m1 rejects a dash element with a dash:ne- id', () => {
+    expectMutationError('dash:ne-', (input) => {
+      const feature = input.layers.dash.features.find(
+        (candidate) => candidate.properties?.id === 'dash:3',
+      );
+      (feature!.properties as { id?: unknown }).id = 'dash:ne-3';
+    });
+  });
+
+  it('@m1 rejects a missing sidecar dash9', () => {
+    expectMutationError('sidecar dash9', (input) => {
+      delete (input.sidecar as Record<string, unknown>).dash9;
+    });
+  });
+
+  it('@m1 rejects a sidecar dash9 whose reviewed differs from input.dash9', () => {
+    expectMutationError('sidecar dash9', (input) => {
+      (input.sidecar as { dash9: { method: string; reviewed: boolean } }).dash9 = {
+        method: 'hand-drawn',
+        reviewed: false,
+      };
     });
   });
 
@@ -1046,6 +1233,13 @@ describe('basemap gate fixtures', () => {
     expectMutationError('sidecar sources 缺少', (input) => {
       const sidecar = input.sidecar as { sources: { id: string }[] };
       sidecar.sources = sidecar.sources.filter((source) => source.id !== 'prc-baselines');
+    });
+  });
+
+  it('@m1 rejects a sidecar missing bzdt-gs2023-2767', () => {
+    expectMutationError('sidecar sources 缺少 bzdt-gs2023-2767', (input) => {
+      const sidecar = input.sidecar as { sources: { id: string }[] };
+      sidecar.sources = sidecar.sources.filter((source) => source.id !== 'bzdt-gs2023-2767');
     });
   });
 

@@ -36,6 +36,7 @@ import {
   BORDER_KINDS,
   BORDER_LINETYPES_FILE,
   DASH10_FILE,
+  DASH9_FILE,
   ISLANDS_FILE,
   NEIGHBOR_EXCLUDED_ADM0,
   PROVINCE_COUNT,
@@ -49,8 +50,10 @@ import {
   MINOR_ISLAND_ANCHOR_MAX_M,
   buildKindFromEnv,
   dash10Gate,
+  dash9Gate,
   loadBorderLineTypes,
   loadDash10,
+  loadDash9,
   loadIslands,
   islandRing,
   type BasemapLayer,
@@ -58,6 +61,7 @@ import {
   type BorderLineTypes,
   type BuildKind,
   type Dash10Feature,
+  type Dash9Feature,
   type IslandEntry,
 } from '../lib/basemap';
 import {
@@ -91,6 +95,7 @@ const SAR_CODES = ['CN-HK', 'CN-MO'] as const;
 const CORE_SOURCE_IDS = [
   'geoboundaries-chn-adm2',
   'naturalearth',
+  'bzdt-gs2023-2767',
   'prc-baselines',
   'fujian-mzt-xzqh-2025',
 ] as const;
@@ -166,6 +171,7 @@ export interface BasemapInput {
   sidecar: unknown;
   islands: IslandEntry[];
   baselines: BaselinesFile;
+  dash9: Dash9Feature[];
   dash10: Dash10Feature;
   borderLineTypes: BorderLineTypes;
   pmtilesLayerNames?: string[];
@@ -1834,43 +1840,79 @@ function borderFeatureProblem(
   return undefined;
 }
 
-function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail): void {
+function checkDashLayer(
+  layer: MapCollection,
+  dash9: readonly Dash9Feature[],
+  dash10: Dash10Feature,
+  fail: Fail,
+): void {
   const file = layerFile('dash');
   const features = layer.features;
   if (features.length !== 10) {
-    fail(file, '$', `dash 须恰好 10 个要素（9 段 NE + ${DASH10_ID}），实际 ${features.length}`);
+    fail(file, '$', `dash 须恰好 10 个要素（9 段手描 + ${DASH10_ID}），实际 ${features.length}`);
   }
+  features.forEach((feature, index) => {
+    const props = propsOf(feature);
+    const id = props.id;
+    if ((typeof id === 'string' && id.startsWith('dash:ne-')) || props.source === 'naturalearth') {
+      fail(
+        file,
+        `$.features[${index}]`,
+        `dash 不得包含 Natural Earth 断续线要素（id ${JSON.stringify(id)}，source ${JSON.stringify(props.source)}）`,
+      );
+    }
+  });
   for (let seq = 1; seq <= 9; seq += 1) {
-    const id = `dash:ne-${seq}`;
-    const feature = features.find((item) => propsOf(item).id === id);
-    if (!feature) {
-      fail(file, '$', `dash 缺少 ${id}`);
+    const id = `dash:${seq}`;
+    const matches = features.filter((item) => propsOf(item).id === id);
+    if (matches.length !== 1) {
+      fail(file, '$', `dash 须恰好 1 个 ${id} 要素，实际 ${matches.length}`);
       continue;
     }
-    if (propsOf(feature).method !== 'naturalearth') {
+    const feature = matches[0];
+    const props = propsOf(feature);
+    const expected = dash9.find((item) => item.properties.seq === seq);
+    if (!expected) {
+      fail(file, `$.${id}`, `${id} 在 input.dash9 中没有对应的第 ${seq} 段`);
+    } else {
+      if (JSON.stringify(feature.geometry) !== JSON.stringify(expected.geometry)) {
+        fail(file, `$.${id}`, `${id} geometry 须与 input.dash9 第 ${seq} 段一致`);
+      }
+      if (props.reviewed !== expected.properties.reviewed) {
+        fail(
+          file,
+          `$.${id}.reviewed`,
+          `${id} reviewed 须与 input.dash9 第 ${seq} 段一致（${JSON.stringify(
+            expected.properties.reviewed,
+          )}），实际 ${JSON.stringify(props.reviewed)}`,
+        );
+      }
+      if (props.confidence !== expected.properties.confidence) {
+        fail(
+          file,
+          `$.${id}.confidence`,
+          `${id} confidence 须与 input.dash9 第 ${seq} 段一致（${JSON.stringify(
+            expected.properties.confidence,
+          )}），实际 ${JSON.stringify(props.confidence)}`,
+        );
+      }
+    }
+    if (props.source !== 'dash9') {
+      fail(file, `$.${id}.source`, `${id} source 须为 dash9，实际 ${JSON.stringify(props.source)}`);
+    }
+    if (props.seq !== seq) {
+      fail(file, `$.${id}.seq`, `${id} seq 须为 ${seq}，实际 ${JSON.stringify(props.seq)}`);
+    }
+    if (props.method !== 'hand-drawn') {
       fail(
         file,
         `$.${id}.method`,
-        `${id} method 须为 naturalearth，实际 ${JSON.stringify(propsOf(feature).method)}`,
-      );
-    }
-    if (propsOf(feature).reviewed !== null) {
-      fail(
-        file,
-        `$.${id}.reviewed`,
-        `${id} reviewed 须为 null（NE 断续线未经人工审），实际 ${JSON.stringify(propsOf(feature).reviewed)}`,
-      );
-    }
-    if (propsOf(feature).source !== 'naturalearth') {
-      fail(
-        file,
-        `$.${id}.source`,
-        `${id} source 须为 naturalearth，实际 ${JSON.stringify(propsOf(feature).source)}`,
+        `${id} method 须为 hand-drawn，实际 ${JSON.stringify(props.method)}`,
       );
     }
     const type = feature.geometry?.type;
-    if (type !== 'LineString' && type !== 'MultiLineString') {
-      fail(file, `$.${id}`, `${id} 几何须为 LineString/MultiLineString`);
+    if (type !== 'LineString') {
+      fail(file, `$.${id}`, `${id} 几何须为 LineString，实际 ${JSON.stringify(type ?? null)}`);
     }
   }
   const tenths = features.filter((feature) => propsOf(feature).id === DASH10_ID);
@@ -1918,7 +1960,12 @@ function checkDashLayer(layer: MapCollection, dash10: Dash10Feature, fail: Fail)
   }
 }
 
-function checkSidecar(sidecar: unknown, dash10: Dash10Feature, fail: Fail): void {
+function checkSidecar(
+  sidecar: unknown,
+  dash9: readonly Dash9Feature[],
+  dash10: Dash10Feature,
+  fail: Fail,
+): void {
   if (!isRecord(sidecar)) {
     fail(SIDECAR_FILE, '$', 'sidecar 须为对象');
     return;
@@ -1966,6 +2013,25 @@ function checkSidecar(sidecar: unknown, dash10: Dash10Feature, fail: Fail): void
       SIDECAR_FILE,
       '$.script',
       `sidecar script 须为 scripts/build/basemap.ts，实际 ${JSON.stringify(sidecar.script)}`,
+    );
+  }
+  const dash9Sidecar = sidecar.dash9;
+  const expectedDash9 = {
+    method: 'hand-drawn',
+    reviewed: dash9.every((feature) => feature.properties.reviewed === true),
+  };
+  if (
+    !isRecord(dash9Sidecar) ||
+    Object.keys(dash9Sidecar).length !== Object.keys(expectedDash9).length ||
+    dash9Sidecar.method !== expectedDash9.method ||
+    dash9Sidecar.reviewed !== expectedDash9.reviewed
+  ) {
+    fail(
+      SIDECAR_FILE,
+      '$.dash9',
+      `sidecar dash9 须与 input.dash9 一致（${JSON.stringify(
+        expectedDash9,
+      )}），实际 ${JSON.stringify(dash9Sidecar)}`,
     );
   }
   const dash10Sidecar = sidecar.dash10;
@@ -2179,15 +2245,24 @@ export function checkBasemap(
     checkProvinceCoverage(country, polygonFeatures(input.layers.province), fail);
   }
   checkBorderLayer(country, input.layers, input.borderLineTypes, fail);
-  checkDashLayer(input.layers.dash, input.dash10, fail);
-  checkSidecar(input.sidecar, input.dash10, fail);
+  checkDashLayer(input.layers.dash, input.dash9, input.dash10, fail);
+  checkSidecar(input.sidecar, input.dash9, input.dash10, fail);
   checkGapSummary(input.sidecar, polygonFeatures(input.layers.province), fail);
   checkValiditySidecar(input.sidecar, fail);
   checkMinorIslands(input.sidecar, fail);
   checkCoastLayer(input.layers, fail);
   checkPmtilesLayers(input.pmtilesLayerNames, fail);
 
-  // dash10 签核门（BUILD_KIND 决定 error/warn/不检查；release/preview/dev）。
+  // dash9/dash10 签核门（BUILD_KIND 决定 error/warn/不检查；release/preview/dev）。
+  const dash9GateResult = dash9Gate(input.dash9, options.buildKind ?? 'dev');
+  if (dash9GateResult) {
+    issues.push({
+      level: dash9GateResult.level,
+      file: DASH9_FILE,
+      path: '$.features[*].properties.reviewed',
+      message: dash9GateResult.message,
+    });
+  }
   const gate = dash10Gate(input.dash10, options.buildKind ?? 'dev');
   if (gate) {
     issues.push({
@@ -2337,6 +2412,13 @@ export async function loadBasemapInput(
   const baselines = loadBaselines(root);
   issues.push(...baselines.issues);
 
+  let dash9: Dash9Feature[] | undefined;
+  try {
+    dash9 = loadDash9(root);
+  } catch (error) {
+    issues.push({ level: 'error', file: DASH9_FILE, path: '$', message: errorMessage(error) });
+  }
+
   let dash10: Dash10Feature | undefined;
   try {
     dash10 = loadDash10(root);
@@ -2363,7 +2445,7 @@ export async function loadBasemapInput(
   if (pmtiles.issue) issues.push(pmtiles.issue);
 
   if (issues.length > 0) return { issues };
-  if (!baselines.data || !dash10 || !borderLineTypes || sidecar.data === undefined) {
+  if (!baselines.data || !dash9 || !dash10 || !borderLineTypes || sidecar.data === undefined) {
     return { issues };
   }
   return {
@@ -2372,6 +2454,7 @@ export async function loadBasemapInput(
       sidecar: sidecar.data,
       islands,
       baselines: baselines.data,
+      dash9,
       dash10,
       borderLineTypes,
       pmtilesLayerNames: pmtiles.names,

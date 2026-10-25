@@ -111,6 +111,13 @@
     "license": "CC-BY-4.0",
     "url": "https://www.hydrosheds.org/"
   },
+  "bzdt-gs2023-2767": {
+    "kind": "primary",
+    "license": "LicenseRef-bzdt-standard-map",
+    "url": "http://bzdt.ch.mnr.gov.cn/",
+    "locator": "data-src/basemap/dash9.geojson; data-src/basemap/dash10.geojson",
+    "note": "自然资源部标准地图服务系统《中国地图》1:740万 对开（界线版 无邻国 线划一），审图号 GS(2023)2767号：南海断续线第 1–9 段读自其南海诸岛附图（1:1480万），第 10 段读自主图；交叉核对 GS(2020)4628号（1:1100万）。只取配准读出的端点坐标，标准地图图片与矢量不入库；本仓库仅供个人本地使用（ADR 0006）。依据与复现见 docs/review/basemap.md §bm3a、§dash10"
+  },
   "prc-baselines": {
     "license": "PD",
     "url": "https://www.mfa.gov.cn/ziliao_674904/tytj_674911/tyfg_674913/200904/t20090409_9866755.shtml",
