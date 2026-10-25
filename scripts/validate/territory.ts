@@ -176,6 +176,16 @@ export function checkDuplicateGeomRefs(pieces: Located<PieceRecord>[]): Issue[] 
 
 /** 谭图 piece 的 gcp sidecar 目录（相对仓库根）；locator 的 gcpFile 必须指向此目录。 */
 export const TAN_ATLAS_SIDECAR_DIR = 'data-src/regimes/territory/upstream/tan-atlas/';
+/**
+ * 手描 piece `adminLevel` 与谭图 sidecar `admin_level` 的允许取值（与 schema/types.ts
+ * TerritoryAdminLevel 同步）。两者均可省略；出现任一则须为本表取值且两边一致。
+ */
+export const TERRITORY_ADMIN_LEVELS = ['capital-direct-county'] as const;
+
+function isTerritoryAdminLevel(value: unknown): boolean {
+  return typeof value === 'string' && (TERRITORY_ADMIN_LEVELS as readonly string[]).includes(value);
+}
+
 /** sidecar rms_m 与 snapped 残差 RMS 的允许差（米）：rms_m 记到 0.1 m，舍入误差 ≤ 0.05 m。 */
 const RMS_TOLERANCE_M = 0.05 + 1e-9;
 
@@ -259,6 +269,7 @@ function validateGcpSidecar(
   locatorValues: Map<string, string>,
   rootDir: string,
   pieceId: string,
+  adminLevel: unknown,
   issues: Issue[],
   file: string,
   path: string,
@@ -284,6 +295,31 @@ function validateGcpSidecar(
   if (!isRecord(sidecar)) {
     issues.push({ level: 'error', file, path, message: `${prefix} 顶层必须是对象` });
     return;
+  }
+  // 行政层级：piece.adminLevel 与 sidecar.admin_level 均可省略；出现则须为枚举值，且两边必须一致。
+  if (sidecar.admin_level !== undefined && !isTerritoryAdminLevel(sidecar.admin_level)) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} admin_level (${JSON.stringify(sidecar.admin_level)}) 不在允许取值 ${TERRITORY_ADMIN_LEVELS.join('/')} 中`,
+    });
+  }
+  if (adminLevel !== undefined && !isTerritoryAdminLevel(adminLevel)) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `谭图 piece ${pieceId} adminLevel (${JSON.stringify(adminLevel)}) 不在允许取值 ${TERRITORY_ADMIN_LEVELS.join('/')} 中`,
+    });
+  }
+  if (adminLevel !== sidecar.admin_level) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} admin_level (${JSON.stringify(sidecar.admin_level)}) 与 piece adminLevel (${JSON.stringify(adminLevel)}) 不一致`,
+    });
   }
   if (typeof sidecar.layer !== 'string' || sidecar.layer.trim().length === 0) {
     issues.push({ level: 'error', file, path, message: `${prefix} layer 必须为非空字符串` });
@@ -495,7 +531,7 @@ export function checkTanAtlasPieces(pieces: Located<PieceRecord>[], rootDir: str
       });
       continue;
     }
-    validateGcpSidecar(gcpFile, locatorValues, rootDir, id, issues, file, path);
+    validateGcpSidecar(gcpFile, locatorValues, rootDir, id, props.adminLevel, issues, file, path);
   }
   return issues;
 }

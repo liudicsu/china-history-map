@@ -958,4 +958,40 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 遗留：本 PR 为北批利州路组；峡路组施州、云安军、大宁监下一个 PR 描；播/珍/承/遵义军和南平军以东黔州地带按 TR-20 追记放在北批之后。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
 - `tests/gates/territory.test.ts` 真实数据谭图 piece 计数 49 → 54。
 - 负向测试（`/tmp` 临时副本以 `BUILD_KIND=release` 跑 `data:validate`，未提交，以 fid 72 興元府、fid 74 巴州为对象）：base 0 ERROR；平移副本重叠（shiftcopy）3、外扩 3%（expand）2、dupid 1、dupfid 1、medium 1、删 sidecar 1、改 rms 2 条 ERROR，均 exit=1。
+- 牵头方拍板（川峡-9 追记）① 三泉縣地单列一块小面：按谭图独立黑线描，属北宋，层级标「直属京县」；备注写明大安军至道三年（997）废、绍兴三年（1133）复军，并逐字引《宋史》卷089 大安軍条。见 TR-22。
+- 牵头方拍板（川峡-9 追记）② 興州（利州路）补描。见 TR-22。
 - 编号说明：本条为 TR-21；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-22 川峡续描九：興州、三泉縣（直屬京）+ 峡路组（大寧監、雲安軍、施州）（分支 `m1-territory-chuanxia-9`，2026-10-26）
+
+- 现状：按 TR-21 末追记的牵头方拍板（①三泉縣单列「直属京县」小面；②興州补描），同 TR-14/TR-16/TR-19/TR-20/TR-21 方法描北宋 1111 年 5 块：CCTS WMTS `ad1111` **z12**，手置种点逐点贴最近灰黑色府州界 / 金棕（橙）路界墨迹（snap ≤ 60 px），**非**自动 hull/flood；`tracedFrom: tan-atlas`，`confidence: low`；id 前缀 `piece:northern-song-tan-sc9-*-1111`。马赛克：興州、三泉用 TR-21 的 `cx8`（tiles 3231/1637）；峡路组新建 `cx9_xia`（tiles 3280/1664，6400×7168 px）与施州延伸 `cx9_shi`（同原点，8448×9472 px），均仅在 `data-cache`，不进 git。sidecar `upstream/tan-atlas/ad1111-<name>-gcp.json`（`rms_m` 可由 `residuals` 复算；locator 的 `gcp`/`rms_m` 与 sidecar 一致）。fid 稳定追加（全仓最大 fid 74 → 75–79），原 54 个谭图 feature 字节不变（diff 只有新增行）。
+- 共边做法同 TR-21：与既有谭图面相邻处种点直接取既有面外环顶点；本 PR 内相邻新单元复用对方 trace 顶点（三泉北线 = 興州南线；雲安軍北线 = 大寧監南线；施州北端 = 雲安軍南伸窄条顶点）。下列给出手读种点数（复用顶点按来源 fid 计，交点计入较小 fid）。种点读数后经墨迹小图逐点校正，>150 m 的点改到小图上确认的同一条墨线贴合位置后重跑（不跨线），RMS 为校正后值。
+- 已入库（fid / 名 / 种点数（其中手读）/ RMS / 单点最大 snap / 裁切后面积 / 裁去）：
+  - 75 興州 `xingzhou-shunzheng` / 104（手读 93，复用興元府 fid 72 顶点 11）/ 45.2 m / 135.2 m / 2436.1 km² / 0（emit 增裁切顶点 5）。
+  - 76 三泉縣 `sanquanxian`（`adminLevel: capital-direct-county`）/ 102（手读 37，复用興州 19、興元府 13、巴州 13、利州 20）/ 19.5 m / 132.1 m / 3490.4 km² / 0（裁切顶点 23）。
+  - 77 大寧監 `daning` / 117（手读 71，复用達州 8、開州 6、夔州 32）/ 30.2 m / 130.4 m / 4881.6 km² / 0.009 km²（裁切顶点 31）。
+  - 78 雲安軍 `yunan` / 109（手读 14，即南伸窄条墨线；复用大寧監 12、夔州 49、忠州 6、萬州 14、開州 14）/ 15.1 m / 73.5 m / 3744.1 km² / 0（裁切顶点 58）。
+  - 79 施州 `shizhou` / 334（手读 230，复用雲安軍 14、夔州 74、黔州 11、忠州 5）/ 44.9 m / 148.4 m / 17879.2 km² / 2.855 km²（与忠州、黔州既有片重叠部分由 emit 裁去；裁切顶点 94）。
+  - 5 块裁后均无丢弃碎片。面积为 emit 球面估算；turf 椭球面积依次 2431.3 / 3485.1 / 4872.5 / 3733.3 / 17848.1 km²。
+- 「直属京县」层级的实现（本 PR 新增 schema 字段，须披露）：原 schema `HandDrawnTerritoryPiece` 为 `additionalProperties: false` 且无层级字段，现有字段中无可承载者（`type`/`method`/`source` 语义不同），故新增可选字段：`schema/types.ts` 加 `export type TerritoryAdminLevel = 'capital-direct-county'` 与 `HandDrawnTerritoryPiece.adminLevel?: TerritoryAdminLevel`（仅手描 piece；units-dissolve piece 带此字段仍被 schema 拒绝），`npm run schema:gen` 只改 `schema/TerritoryPiece.schema.json`（新增 `adminLevel` 属性与 `TerritoryAdminLevel` const 定义）。门禁 `scripts/validate/territory.ts` 导出 `TERRITORY_ADMIN_LEVELS`，在谭图 sidecar 校验中新增三条 ERROR：sidecar `admin_level` 不在枚举；piece `adminLevel` 不在枚举；两者不一致（一方缺失也算不一致）。原有检查一条未删未改（`validateGcpSidecar` 仅加参数）。三泉縣 piece 与 sidecar 同时写 `capital-direct-county`。测试：`tests/gates/territory.test.ts` 新增 7 条（两边一致无错 / 两边都无无错 / 删 piece 字段报不一致 / 删 sidecar 字段报不一致 / 两边同为未知值报两条枚举错 / 拼写错报枚举 + 不一致 / 常量与 schema 同步），`tests/unit/schema.test.ts` 新增 1 条（合法值通过；未知值、空串、null、units-dissolve 带字段均拒绝）。
+- 谭图优先于 CHGIS（TR-10 规则的应用，须披露）：大寧監东北、雲安軍南伸窄条、施州全境位于 CHGIS 1111 piece（`piece:northern-song-chgis-1111`，fid 19）内。按 TR-10 牵头方决定「川峡 CHGIS 与谭图不一致时以谭图墨线为准；用谭图面（fid 21–42 中与之同政权、同年者）裁 `piece:northern-song-chgis-1111`（fid 19），谭图面几何不动，fid 19 的 fid 不变」（原文列 fid 21–42，本 PR 按川峡-9 指示把同一规则用于新增的 fid 77–79），这三块按谭图墨线描、不让 CHGIS（emit 时不以 fid 19 裁本面），再跑 `npm run territory:clip-chgis-by-tan` 由谭图面裁 fid 19。脚本输出：「clip piece:northern-song-chgis-1111（fid 19）：减去 Tan 1.687875 deg² ≈ 18028.82 km²」；按块（turf，本面 ∩ main 的 fid 19）：大寧監 485.04、雲安軍 93.86、施州 17449.94 km²，興州、三泉 0。fid 19 面积（turf）1513923.34 → 1495894.45 km²（−18028.89）。CHGIS 其它 5 个 piece（1000/1040/1080/1100/1126）字节不变、面积不变。`pieces-chgis-northern-song.geojson` sha256：main `b587582813176b4ce67017943fc5c63dead8c91dcb50a82bc18c804ba7b83a5a` → 本 PR `fa6d54dad20ef09421cf1dc39e8af6ea2457630db4d3e773fb03da1f2f045075`；重跑裁切「no CHGIS piece needed clipping (already Tan-ink)」，字节不变（幂等）。`pieces-tan-northern-song.geojson` sha256 `bec48dd2ec996f52f7709ce4981f8a82dbc3f49db2fc2ebe29293ddda58548d9`。
+- 门禁与几何：同政权 1111 年 piece 两两相交 0（≤ 1e-9 deg²）；与 CHGIS 1111 piece 相交 0。接缝细缝（tan+CHGIS 1111 并集内环，104–111°E / 28.5–34.5°N）：main 367 个约 317.04 km² → 本 PR 372 个约 163.48 km²。消失 9 个：122.11 km²（约 108.54°E 29.80°N，main 既有内环，黔州北侧；谭图墨线围出的施州南伸舌，本 PR 按墨线归施州）、10.12、7.45、5.19、4.08、3.59、2.34、0.18、0.01 km²；新增 14 个均 ≤ 0.34 km²（合计约 1.5 km²，施州与忠州、黔州既有顶点交接处）。另：施州西界按谭图黑线，与既有忠州（fid 40）、黔州（fid 42）的粗直边之间留下 5 块 fid 19 残片（47.74、46.93、19.91、15.92、15.92 km²，合计约 146.4 km²），仍由 CHGIS 1111 覆盖、非空洞；按墨线属忠州 / 黔州，待两州重描时处理（既有片本 PR 不改）。
+- 治所核验（CHGIS 1111 点，`+` 须在内、`-` 须在外，全部符合）：
+  - 興州：顺政（州点）、长举在内（长举距环约 1.1 km）；三泉、西县、梁泉在外。
+  - 三泉縣：三泉县点在内；顺政、西县、嘉川、褒城在外。
+  - 大寧監：大宁监（监点）、大昌县在内；奉节、云安、开江、明通、巫山在外。
+  - 雲安軍：云安县在内；大宁监、奉节、开江、南浦、清水在外。
+  - 施州：施州（清江县）、建始县在内；奉节、巫山、巴东、云安、南浦、黔州（彭水）、黔江、长阳在外。
+- 文献：《宋史》卷八十九 地理五（维基文库 `宋史/卷089`，revid 1875817，已对本地冻结文本 `data-raw/wikisource/宋史/卷089.txt` 逐字核；中华书局点校本页码未核）。
+  - 興州：沔州条「沔州，下，順政郡，軍事。本興州。紹興十四年，爲利西路治所。開禧三年，呉曦僭改開德府。曦誅，改沔州。」「縣二：」「順政，中。開禧三年，改爲略陽。」「長舉。中下。」開禧三年即 1207 年始改，1111 年称興州。
+  - 三泉縣：大安軍条「大安軍，中，本三泉縣。舊屬興元府。乾德三年，平蜀，以縣直屬京。至道二年，建爲大安軍。三年，軍廢，縣仍舊屬京。紹興三年，復陞軍。」又「領鎭二：」「金牛，靑烏。南渡後，復置三泉縣，隸軍。」即至道三年（997）軍廢、紹興三年（1133）復陞軍，1111 年为直属京之县。
+  - 夔州路「夔州路。州十：夔，黔，施，忠，萬，開，達，涪，恭，珍。軍三：雲安，梁山，南平。監一：大寧。」
+  - 大寧監「大寧監，同下州。開寶六年，以夔州大昌縣鹽泉所建爲監。元豐戸六千六百三十一。貢蠟。縣一：大昌。中下。端拱元年，自夔州來隸。」
+  - 雲安軍「雲安軍，同下州。開寶六年，以夔州雲安縣建爲軍。建炎三年爲軍使。元豐戸一萬一千七十五。貢絹。縣一：」「雲安。望。有思問、捍技、平南三砦，玉井鹽塲、團雲鹽井。」
+  - 施州「施州，下，淸江郡，軍事。元豐戸一萬九千八百四。貢黃連、木藥子。縣二：」「淸江，中下。有歌羅、永甯、細沙、甯邊、尖木、夷平六砦。熙寧六年五月，省施州永興砦，置夷平砦。元豐三年七月，廢永寧砦，置行廊、安確二砦。」「建始。中下。有連天一砦。」
+- 未赋区（本 PR 不并入任何府州）：興州、三泉縣以北以西橙色路界外秦鳳路（鳳州、成州、階州）；大寧監以北京西南路（金州、房州）；施州以东以南荆湖北路（歸州、峽州、澧州等）仍由 CHGIS 1111 覆盖或留空，不在本阶段。
+- 待牵头方决定：① 上述施州西侧 5 块 fid 19 残片（约 146.4 km²）留待忠州、黔州按墨线重描时并入，还是先并入施州。② 施州东端沿橙色路界的东伸舌形区（约 110.3–110.9°E、30.15°N 一带，橙色路界南北两线之间）谭图归施州，原在 CHGIS fid 19 内，已按谭图描入，如需复核请指示。
+- 遗留：播/珍/承/遵义军/黔州地带下一个 PR；秦鳳/永興軍路、金州、吐蕃诸部不在本阶段。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
+- `tests/gates/territory.test.ts` 真实数据谭图 piece 计数 54 → 59。
+- 负向测试（`/tmp` 临时副本以 `BUILD_KIND=release` 跑 `data:validate`，未提交）：以 fid 79 施州、fid 77 大寧監为对象：base 0 ERROR；平移副本重叠（shiftcopy）6、外环放大 3%（expand）5、重复 id（dupid）1、重复 fid（dupfid）1、confidence 改 medium 1、删 sidecar 1、篡改 sidecar `rms_m` 2。层级字段以 fid 76 三泉縣、fid 75 興州为对象：base 0；piece `adminLevel` 写错为 `prefecture`（lvlbad）8（schema 6 + 门禁枚举 1 + 不一致 1）；删 piece `adminLevel`（lvldel）1（不一致）；删 sidecar `admin_level`（sclvldel）1（不一致）；sidecar `admin_level` 写错（sclvlbad）2（枚举 + 不一致）；给興州误加 `adminLevel`（lvlother）1（不一致）。均为非零退出。
+- 编号说明：本条为 TR-22；若合并时编号冲突，本条顺延改号，内容不变。

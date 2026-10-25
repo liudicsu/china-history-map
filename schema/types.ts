@@ -349,6 +349,12 @@ export interface TerritoryPieceBase {
 }
 
 /**
+ * 手描疆域 piece 的行政层级标注；省略表示普通府州军监。`capital-direct-county` = 直属京县（不隶府州、直属京师之县，如北宋 1111 年三泉縣）。
+ * 谭图 piece 若有此字段，gcp sidecar 的 `admin_level` 必须相同，反之亦然（validate/territory.ts 门禁）。
+ */
+export type TerritoryAdminLevel = 'capital-direct-county';
+
+/**
  * A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be
  * one of the allowed basemaps (enforced by validate/schema.ts).
  */
@@ -356,6 +362,8 @@ export interface HandDrawnTerritoryPiece extends TerritoryPieceBase {
   source: 'hand-drawn';
   method: 'hand-drawn';
   geomRef: { pkg: 'core'; fid: number };
+  /** 行政层级（可选，枚举见 TerritoryAdminLevel）；谭图 piece 须与 sidecar admin_level 一致。 */
+  adminLevel?: TerritoryAdminLevel;
 }
 
 /** A piece dissolved from administrative units, stored in `admin`. */
