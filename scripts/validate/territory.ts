@@ -484,7 +484,20 @@ export function checkClippedByTanYear(pieces: Located<PieceRecord>[]): Issue[] {
     if (!(typeof id === 'string' && typeof regimeId === 'string' && isInt(vf) && isInt(vt))) {
       continue;
     }
-    const expected = expectedClippedByTanYear(regimeId, vf, vt, tanMeta);
+    let expected: number | null;
+    try {
+      expected = expectedClippedByTanYear(regimeId, vf, vt, tanMeta);
+    } catch (error) {
+      issues.push({
+        level: 'error',
+        file: located.file,
+        path: located.path,
+        message: `CHGIS piece ${id} 无法确定 clippedByTanYear：${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      });
+      continue;
+    }
     if (expected === null) continue;
     const actual = props.clippedByTanYear;
     if (actual !== expected) {
