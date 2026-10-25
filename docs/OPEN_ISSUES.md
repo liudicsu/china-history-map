@@ -820,3 +820,5 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - `tests/gates/territory.test.ts` 真实数据谭图 piece 计数 26 → 30。
 - 遗留（1111 年名，据《宋史》卷089 订正 TR-14 列表）：资/昌/荣/戎/泸/嘉/邛/雅/黎/茂/威州、陵井监、恭州、巴/洋/文/龙州、兴元府、施州、云安军、大宁监、南平军、溱州等仍未描。订正：戎州政和四年（1114）始改叙州；集州、壁州熙宁五年（1072）已废入巴州，1111 年不单列；陵州熙宁五年废为陵井监，宣和四年（1122）改仙井监；溱州大观二年（1108）置、宣和二年（1120）废，补列。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
 - 编号说明：分支内原写作 TR-15；合并 origin/main（#35 已以 TR-15 记 BM-7 追加）后顺延为 TR-16。
+- 牵头方拍板（2026-10-25）：③ 格式错误的 style-lint `allow` 条目改报 **ERROR**（不再静默作废）。覆盖以下情况：条目非对象；file/path/value/reason 缺失、非字符串或为空串；id 与 key 同时出现或都没有；id 非字符串或为空串；key 非对象、为空对象、值非字符串或为空串；`allow` 不是列表。这类条目仍不生效，正确条目照常豁免；每种情况各有正向和负向测试。上文「条目作废、词条照常 WARN」改为「报 ERROR 且条目不生效、词条照常 WARN」。① 宁西军 `laterNames` 放在 sidecar，M2 再迁，已确认；④ 编号 TR-16 已确认。② 川峡描完后做拓扑清理与缝隙门禁，留给后续 PR，本 PR 不做。
+- `accept:m1` 中 vitest 的「238 skipped / 9 todo」不是本 PR 新增，在 main addef0f 上数字相同、逐文件清单相同：238 条来自 `-t "@m1"` 名称过滤（@m0 193、无标签 40、@m2+ 4），另有 1 条是 `src/lib/era/era.test.ts:189` 的 `it.skipIf(process.env.ERA_MVP_STRICT !== '1')`；9 条 todo 是 `tests/accept/territory.test.ts:114,141–148` 的 `it.todo`（PR9 待做）。以往汇报只报了 e2e 的「3 skipped」（`tests/e2e/inset.spec.ts:52,65` 按设备 `test.skip`）。

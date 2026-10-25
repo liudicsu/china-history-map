@@ -72,6 +72,6 @@
 ### 5.1 匹配与计数规则（复审 2 I5）
 
 - **豁免**：① `quote` 字段；② `exonyms` 字段（他称本来就要照录）；③ 成对引号（“”「」『』）内、且引号前紧挨“X 人称 / X 称 / 时称 / 旧称 / 史称”的他称，例如“宋人称‘伪齐’”“宋人称交趾”中的“伪齐”“交趾”。没有引号时，只豁免紧跟在“X 人称”之后的那个词。
-- **逐处白名单 `allow`**（2026-10-25）：词条可带 `allow: [{ file, id, path, value, reason }]`，仅当文件（仓库相对路径）、顶层记录 `id`、去下标字段路径（如 `altNames[].name`）与字段完整值四者全同时，该词条在该处不报；同处其他词条照常检查，不按 `$[i]` 下标定位。无顶层 `id` 的记录（如生成的 wikisource 定位表）用 `key`（顶层字段等值）代替 `id`，`id` 与 `key` 二选一。目前只有 `交趾` 两条：`regime:dai-viet` 的别名「交趾」（设计内历史异名，ADR 0007，审计 B10）；`wikisource-locators.generated.yaml` 中 `book: 宋史`、`wikisourceTitle: 宋史/卷488` 记录的 `heading`（维基文库章节标题原文）。其他位置的「交趾」仍报 WARN。
+- **逐处白名单 `allow`**（2026-10-25）：词条可带 `allow: [{ file, id, path, value, reason }]`，仅当文件（仓库相对路径）、顶层记录 `id`、去下标字段路径（如 `altNames[].name`）与字段完整值四者全同时，该词条在该处不报；同处其他词条照常检查，不按 `$[i]` 下标定位。无顶层 `id` 的记录（如生成的 wikisource 定位表）用 `key`（顶层字段等值）代替 `id`，`id` 与 `key` 二选一。格式错误的 `allow` 条目作 `ERROR` 报出且不豁免任何位置。目前只有 `交趾` 两条：`regime:dai-viet` 的别名「交趾」（设计内历史异名，ADR 0007，审计 B10）；`wikisource-locators.generated.yaml` 中 `book: 宋史`、`wikisourceTitle: 宋史/卷488` 记录的 `heading`（维基文库章节标题原文）。其他位置的「交趾」仍报 WARN。
 - **去重**：同一字段中多个词条命中**重叠的文本区间**时只计 1 次，报告取级别最高、词条最长的一条（如“抵御外族”同时命中 `外族` 与 `/抵御(外族|蛮夷|胡)/`，计 1 个 error）。
 - 因此 TASKS M0 夹具 `tests/fixtures/bad/style.yaml`（“抵御外族”“日治”“foreign-in-china”）应报 **3** 个 error；另加夹具“刘豫齐（宋人称“伪齐”）”应报 0 个。
