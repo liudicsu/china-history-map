@@ -337,6 +337,28 @@ describe('@m1 territory gate', () => {
     });
   }
 
+  it('@m1 bad fixture shared-geomref-across-regimes fails with exactly the cross-regime and duplicate-fid errors', () => {
+    const issues = validateTerritory(badRoot('shared-geomref-across-regimes'));
+    expect(issues).toHaveLength(2);
+    for (const issue of issues) {
+      expect(issue.level).toBe('error');
+      expect(issue.file.endsWith('pieces.yaml')).toBe(true);
+    }
+    const shared = issues.filter((issue) =>
+      /piece piece:fixture-aa（政权 regime:fixture-alpha）与 piece piece:fixture-bb（政权 regime:fixture-beta）共用同一几何（借用其他政权的面）/.test(
+        issue.message,
+      ),
+    );
+    const duplicate = issues.filter((issue) =>
+      /^geomRef 重复：piece piece:fixture-bb（.*）与 piece piece:fixture-aa（.*）使用同一 core fid 1$/.test(
+        issue.message,
+      ),
+    );
+    expect(shared).toHaveLength(1);
+    expect(duplicate).toHaveLength(1);
+    expect(shared[0]).not.toBe(duplicate[0]);
+  });
+
   const newBadCases: [string, RegExp][] = [
     [
       'capital-unknown-regime',
@@ -370,14 +392,6 @@ describe('@m1 territory gate', () => {
     [
       'duplicate-place-name',
       /地点 settlement:fixture-b 与 settlement:fixture-a 名称相同，需在 distinctFrom 说明差异/,
-    ],
-    [
-      'shared-geomref-across-regimes',
-      /piece piece:fixture-aa（政权 regime:fixture-alpha）与 piece piece:fixture-bb（政权 regime:fixture-beta）共用同一几何（借用其他政权的面）/,
-    ],
-    [
-      'shared-geomref-across-regimes',
-      /geomRef 重复：piece piece:fixture-bb.*与 piece piece:fixture-aa.*使用同一 core fid 1/,
     ],
   ];
 
