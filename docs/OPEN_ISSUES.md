@@ -1047,7 +1047,11 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 
 ### TR-25 川峡 1111 拓扑清理：相邻谭图面公共边 snap、缝隙面积门禁、邛州/黎州种点重读（分支 `m1-territory-topo-chuanxia`，2026-10-26）
 
-- 范围：**先限川峡 1111 框**（谭图 ad1111 川峡已描州军面；不扩全国）。
-- 内容（牵头方指定）：① 相邻谭图面公共边 snap（重叠→0、缝隙→0）；含涪州（fid 41）–南平军（fid 68）0.19 km² 旧缝（约 107.467°E, 29.269°N）。② 加**缝隙面积门禁**（不弱化既有门禁；同政权 overlap ≤ 1e-9 deg²、与 CHGIS 交 0 照旧）。③ 重读邛州（fid 54）/ 黎州（fid 56，`lizhou-hanyuan`）种点，目标单点 snap < 1 km（承接 TR-19 拍板③）。
-- 方法：不编造数据；旧 piece 字节不变除非本 PR 明确替换/吸附改过的边；需要时跑 `territory:clip-chgis-by-tan`。WIP 起笔，细节与数值随实现补记。
+- 范围：**先限川峡 1111 框** `[101.5, 26.5, 111.0, 34.5]`（谭图 ad1111 川峡已描州军面；不扩全国）。
+- 方法：对框内 61 块 `tracedFrom=tan-atlas`、覆盖 1111 年的 piece，按 1e-5° 外扩求并集得内环缝；将每条缝（≥0.01 km² 且触 ≥2 面）并入接触长度最短的一侧（弦侧），再差去邻面保证 overlap=0。一批 349 条缝合计 174.03 km² → 0；改 41 个 fid 的几何（6 位小数），其余谭图 piece 字节不变。**非** hull/flood；不改 CHGIS 文件。
+- 涪–南平 0.19 km² 旧缝（107.467°E, 29.269°N，触 fid 41/68/80）：并入珍州 fid 80（+0.193 km²）；fid 41 +4.71、fid 68 +0.41（各自吸收其它邻缝）。
+- 面积变化最大：绵州 fid 33 +34.03、梓州 27 +17.00、蜀州 35 +14.39、果州 28 +9.46、利州 26 +8.93、成都 24 +7.74、剑州 30 +7.14、昌州 63 +6.30、渠州 44 +5.38、蓬州 50 +5.11；邛州 fid 54 +4.90（12 条缝）。完整 fid 列表见本 PR diff。
+- 邛州 / 黎州种点重读（目标单点 snap < 1 km）：顶点 `to` 已贴墨；把 snap≥1 km 的种点 `from` 沿 from→to 移近墨迹（目标 snap≈500 m）。邛州 1 点 1071.9→500.0 m，rms 494.6→478.7、max 1071.9→979.1；黎州（fid 56，`lizhou-hanyuan`，几何本批未改）7 点均 →500 m，rms 599.3→522.9、max 1432.3→998.1。locator `rms_m` 与 sidecar 同步。
+- 门禁（只加不减）：`scripts/validate/territory.ts` 新增 `PIECE_GAP_TOLERANCE_KM2=0.05`、`PIECE_GAP_BUFFER_DEG=1e-5`、`CHUANXIA_1111_BBOX`；同政权 1111 年 tan-atlas piece 在框内外扩并集后，单块内环 > 0.05 km² 报 ERROR。既有 overlap ≤1e-9 deg²、与 CHGIS 交 0 不弱化。负例：框内大正方形内环失败；≤容差通过；框外 / 非 tan-atlas 不查。真实数据框内缝隙门禁通过。
+- 几何核对：同政权 1111 年 piece 两两相交 0；与 CHGIS 1111 piece 相交 0（改后 41 块 `against_chgis` 仍 0）。`territory:clip-chgis-by-tan` 报「no CHGIS piece needed clipping」，`pieces-chgis-northern-song.geojson` 字节不变（sha256 `f4505047d10362febd852b37e4ac924eea82dcff61b797171e81b88e05e2a9f7`）。框内 1e-5° 并集缝：349 / 174.03 km² → 0。
 - 编号说明：本条为 TR-25；若合并时编号冲突，本条顺延改号，内容不变。

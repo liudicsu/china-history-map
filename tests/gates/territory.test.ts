@@ -15,6 +15,9 @@ import {
 } from '../../scripts/lib/regimes';
 import {
   PIECE_OVERLAP_TOLERANCE_DEG2,
+  PIECE_GAP_TOLERANCE_KM2,
+  PIECE_GAP_BUFFER_DEG,
+  CHUANXIA_1111_BBOX,
   checkTerritory,
   checkDuplicateGeomRefs,
   checkTanAtlasPieces,
@@ -836,6 +839,162 @@ describe('@m1 territory gate: same-regime same-year pieces must not overlap', ()
     expect(errors).toEqual([]);
   });
 });
+
+const gapErrors = (input: TerritoryInput) =>
+  checkTerritory(input).filter(
+    (issue) => issue.level === 'error' && issue.message.includes('川峡 1111 缝隙过大'),
+  );
+
+const tanPiece = (
+  id: string,
+  regimeId: string,
+  vf: number,
+  vt: number,
+  geometry: unknown,
+): Located<import('../../scripts/lib/regimes').PieceRecord> => ({
+  value: {
+    props: {
+      id,
+      type: 'territory-piece',
+      regimeId,
+      vf,
+      vt,
+      sources: [
+        {
+          id: 'tan-atlas-6',
+          license: 'LicenseRef-citation-only',
+          tracedFrom: 'tan-atlas',
+          locator: 'tan-atlas-6:ccts-wmts=ad1111;z=12;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-fixture-gcp.json;gcp=4;rms_m=1;georef=wmts',
+        },
+      ],
+    },
+    geometry,
+  },
+  file: 'pieces.geojson',
+  path: '$.features[0].properties',
+});
+
+/** 在川峡框内用四块互不重叠的谭图面围出边长 2*holeHalf 的内环（中心约 105°E, 30°N）。 */
+const ringAroundHole = (holeHalf: number): unknown[] => {
+  const cx = 105;
+  const cy = 30;
+  const outer = 0.2;
+  const h = holeHalf;
+  const o = outer;
+  return [
+    // bottom (full width)
+    {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [cx - o, cy - o],
+          [cx + o, cy - o],
+          [cx + o, cy - h],
+          [cx - o, cy - h],
+          [cx - o, cy - o],
+        ],
+      ],
+    },
+    // top (full width)
+    {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [cx - o, cy + h],
+          [cx + o, cy + h],
+          [cx + o, cy + o],
+          [cx - o, cy + o],
+          [cx - o, cy + h],
+        ],
+      ],
+    },
+    // left (middle height only — no overlap with top/bottom)
+    {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [cx - o, cy - h],
+          [cx - h, cy - h],
+          [cx - h, cy + h],
+          [cx - o, cy + h],
+          [cx - o, cy - h],
+        ],
+      ],
+    },
+    // right (middle height only)
+    {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [cx + h, cy - h],
+          [cx + o, cy - h],
+          [cx + o, cy + h],
+          [cx + h, cy + h],
+          [cx + h, cy - h],
+        ],
+      ],
+    },
+  ];
+};
+
+describe('@m1 territory gate: chuanxia 1111 tan-atlas gap area', () => {
+  const regimes = [regime('regime:northern-song', 960, 1127)];
+
+  it('@m1 gap tolerance is 0.05 km² and buffer is 1e-5°', () => {
+    expect(PIECE_GAP_TOLERANCE_KM2).toBe(0.05);
+    expect(PIECE_GAP_BUFFER_DEG).toBe(1e-5);
+    expect(CHUANXIA_1111_BBOX).toEqual([101.5, 26.5, 111.0, 34.5]);
+  });
+
+  it('@m1 an enclosed gap above tolerance fails', () => {
+    // hole half=0.02° → ~0.04°×0.04° ≈ 0.0016 deg² ≈ 17 km² at 30°N >> 0.05
+    const geoms = ringAroundHole(0.02);
+    const pieces = geoms.map((g, i) =>
+      tanPiece(`piece:gap-big-${i}`, 'regime:northern-song', 1111, 1111, g),
+    );
+    const errors = gapErrors({ regimes, pieces, missing: [] });
+    expect(errors.length).toBeGreaterThanOrEqual(1);
+    expect(errors[0]!.message).toContain('川峡 1111 缝隙过大');
+    expect(errors[0]!.message).toContain('regime:northern-song');
+  });
+
+  it('@m1 a tiny enclosed gap within tolerance passes', () => {
+    // hole half=0.0005° → 0.001°×0.001° = 1e-6 deg² ≈ 0.01 km² < 0.05
+    const geoms = ringAroundHole(0.0005);
+    const pieces = geoms.map((g, i) =>
+      tanPiece(`piece:gap-tiny-${i}`, 'regime:northern-song', 1111, 1111, g),
+    );
+    expect(gapErrors({ regimes, pieces, missing: [] })).toEqual([]);
+  });
+
+  it('@m1 gaps outside the chuanxia bbox are not checked', () => {
+    // shift ring to 120°E (outside bbox)
+    const geoms = ringAroundHole(0.02).map((g) => {
+      const coords = (g as { coordinates: number[][][] }).coordinates.map((ring) =>
+        ring.map(([x, y]) => [x + 15, y]),
+      );
+      return { type: 'Polygon', coordinates: coords };
+    });
+    const pieces = geoms.map((g, i) =>
+      tanPiece(`piece:gap-out-${i}`, 'regime:northern-song', 1111, 1111, g),
+    );
+    expect(gapErrors({ regimes, pieces, missing: [] })).toEqual([]);
+  });
+
+  it('@m1 non-tan-atlas pieces are not checked for gaps', () => {
+    const geoms = ringAroundHole(0.02);
+    const pieces = geoms.map((g, i) => piece(`piece:nottan-${i}`, 'regime:northern-song', 1111, 1111, g));
+    expect(gapErrors({ regimes, pieces, missing: [] })).toEqual([]);
+  });
+
+  it('@m1 repository chuanxia 1111 tan-atlas gaps are within tolerance', () => {
+    const errors = validateTerritory(repo).filter((issue) =>
+      issue.message.includes('川峡 1111 缝隙过大'),
+    );
+    expect(errors).toEqual([]);
+  });
+});
+
 
 describe('@m1 territory gate: duplicate geomRef check', () => {
   const pieceWithGeomRef = (
