@@ -719,6 +719,84 @@ describe('basemap borderFeatures', () => {
     );
   }
 
+  /** 国家矩形 [0,4]×[0,4]，东边 5 个顶点均与邻国 IND 共享，形成连续段。 */
+  function writeGeometryFixture(dir: string): void {
+    const countryRing = [
+      [0, 0],
+      [4, 0],
+      [4, 1],
+      [4, 2],
+      [4, 3],
+      [4, 4],
+      [0, 4],
+      [0, 0],
+    ];
+    writeFileSync(
+      join(dir, 'country.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { id: 'country:china', name_zh: '中国' },
+            geometry: { type: 'Polygon', coordinates: [countryRing] },
+          },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(dir, 'neighbor.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { adm0_a3: 'IND', name_zh: 'IND' },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [4, 0],
+                  [8, 0],
+                  [8, 4],
+                  [4, 4],
+                  [4, 3],
+                  [4, 2],
+                  [4, 1],
+                  [4, 0],
+                ],
+              ],
+            },
+          },
+        ],
+      }),
+    );
+  }
+
+  const geometrySection = (
+    overrides: Partial<BorderGeometrySection> = {},
+  ): BorderGeometrySection => ({
+    id: 'galwan',
+    adm0_a3: 'IND',
+    province: 'CN-XZ',
+    source: BORDER_GEOMETRY_SOURCE,
+    tracedFrom: 'GS(2023)2767号 fixture',
+    crossCheck: 'GS(2020)4628号',
+    reviewed: true,
+    review: 'docs/review/basemap.md#bm7',
+    checkedOn: '2026-10-25',
+    line: [
+      [4, 1],
+      [4, 2],
+      [4, 3],
+    ],
+    replaces: [
+      [4, 1],
+      [4, 3],
+    ],
+    ...overrides,
+  });
+
   it('keeps border runs inside a single country ring and covers both shared edges', () => {
     borderDir = mkdtempSync(join(tmpdir(), 'basemap-border-'));
     const countryRings: number[][][] = [
@@ -980,6 +1058,90 @@ describe('basemap borderFeatures', () => {
         lineTypes([segment({ from: [2, 0], to: [12, 10] })]),
       ),
     ).toThrow(/两个不同连续段/);
+  });
+
+  it('@m1 emits exactly one geometrySegment feature with the section provenance', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-geometry-'));
+    borderDir = dir;
+    writeGeometryFixture(dir);
+    const section = geometrySection();
+
+    const borders = borderFeatures(
+      join(dir, 'country.geojson'),
+      join(dir, 'neighbor.geojson'),
+      lineTypes(),
+      [section],
+    );
+
+    const owned = borders.filter(
+      (borderFeature) => borderFeature.properties?.geometrySegment === section.id,
+    );
+    expect(owned).toHaveLength(1);
+    expect(owned[0].properties).toMatchObject({
+      kind: 'land-border',
+      geometrySegment: section.id,
+      geometrySource: section.source,
+      geometryReview: section.review,
+    });
+    expect(owned[0].properties?.lineTypeSegment).toBeUndefined();
+    expect((owned[0].geometry as LineString).coordinates).toEqual([
+      [4, 1],
+      [4, 2],
+      [4, 3],
+    ]);
+    for (const borderFeature of borders) {
+      if (borderFeature === owned[0]) continue;
+      expect(borderFeature.properties?.geometrySegment).toBeUndefined();
+    }
+  });
+
+  it('@m1 rejects a geometry section whose endpoints snap to the same vertex', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-geometry-same-'));
+    borderDir = dir;
+    writeGeometryFixture(dir);
+
+    expect(() =>
+      borderFeatures(join(dir, 'country.geojson'), join(dir, 'neighbor.geojson'), lineTypes(), [
+        geometrySection({
+          line: [
+            [4, 1],
+            [4, 1.00001],
+          ],
+        }),
+      ]),
+    ).toThrow(/同一顶点/);
+  });
+
+  it('@m1 rejects a geometry section overlapping a line-type segment', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-geometry-overlap-'));
+    borderDir = dir;
+    writeGeometryFixture(dir);
+
+    expect(() =>
+      borderFeatures(
+        join(dir, 'country.geojson'),
+        join(dir, 'neighbor.geojson'),
+        lineTypes([segment({ adm0_a3: 'IND', from: [4, 0], to: [4, 2] })]),
+        [geometrySection()],
+      ),
+    ).toThrow(/重叠/);
+  });
+
+  it('@m1 rejects a geometry section whose first point is beyond maxSnapKm', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-geometry-snap-'));
+    borderDir = dir;
+    writeGeometryFixture(dir);
+
+    expect(() =>
+      borderFeatures(join(dir, 'country.geojson'), join(dir, 'neighbor.geojson'), lineTypes(), [
+        geometrySection({
+          line: [
+            [4, 8],
+            [4, 3],
+          ],
+        }),
+      ]),
+    ).toThrow(/maxSnapKm/);
   });
 });
 

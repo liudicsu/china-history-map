@@ -788,6 +788,23 @@ function expectMutationError(substring: string, mutate: (input: BasemapInput) =>
   run('preview', checkBasemap(structuredClone(input), { buildKind: 'preview' }));
 }
 
+/**
+ * BM-7 门禁必须在 dev、preview、release 三种 buildKind 下都保持 error 级别；
+ * 变体与 expectMutationError 相同，但额外断言 release。
+ */
+function expectBm7Error(substring: string, mutate: (input: BasemapInput) => void): void {
+  const input = structuredClone(makeValidInput());
+  mutate(input);
+  const run = (label: string, issues: Issue[]) =>
+    expect(
+      issues.some((issue) => issue.level === 'error' && issue.message.includes(substring)),
+      `${substring} — ${label}\n${issues.map((issue) => issue.message).join('\n')}`,
+    ).toBe(true);
+  for (const buildKind of ['dev', 'preview', 'release'] as const) {
+    run(buildKind, checkBasemap(structuredClone(input), { buildKind }));
+  }
+}
+
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
@@ -1112,6 +1129,101 @@ describe('basemap gate fixtures', () => {
     };
     expectMutationError('几何偏离', mutate);
     expectMutationError('仍含被替换的旧国界顶点', mutate);
+    expectBm7Error('仍含被替换的旧国界顶点', mutate);
+  });
+
+  it('@m1 rejects a galwan border segment shifted 0.22 km north', () => {
+    expectBm7Error('BM-7 galwan border 几何偏离标准地图读数', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'galwan',
+      )!;
+      const geometry = feature.geometry as LineString;
+      geometry.coordinates = geometry.coordinates.map(([lon, lat]) => [lon, lat + 0.002]);
+    });
+  });
+
+  it('@m1 rejects a chumar border segment with one middle vertex shifted', () => {
+    expectBm7Error('BM-7 chumar border 几何偏离', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'chumar',
+      )!;
+      const geometry = feature.geometry as LineString;
+      geometry.coordinates = [
+        [90, 10],
+        [95, 10],
+        [100, 10],
+      ];
+      (geometry.coordinates[1] as [number, number])[1] = 10.001;
+    });
+  });
+
+  it('@m1 rejects a zangnan-east border segment shortened to half its length', () => {
+    expectBm7Error('几何偏离', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'zangnan-east',
+      )!;
+      feature.geometry = {
+        type: 'LineString',
+        coordinates: [
+          [70, 10],
+          [75, 10],
+        ],
+      };
+    });
+  });
+
+  it('@m1 rejects a BM-7 border feature with the wrong geometryReview', () => {
+    expectBm7Error('BM-7 galwan geometryReview 错误', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'galwan',
+      )!;
+      (feature.properties as Record<string, unknown>).geometryReview = 'docs/review/basemap.md#bm4';
+    });
+  });
+
+  it('@m1 rejects a BM-7 border feature with the wrong adm0_a3', () => {
+    expectBm7Error('BM-7 galwan adm0_a3 错误', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'galwan',
+      )!;
+      (feature.properties as Record<string, unknown>).adm0_a3 = 'NPL';
+    });
+  });
+
+  it('@m1 catches any old replaced border vertex, not just the first one', () => {
+    expectBm7Error('仍含被替换的旧国界顶点 [75, 12]', (input) => {
+      const section = input.borderGeometry.find((entry) => entry.id === 'zangnan-east')!;
+      section.replaces = [
+        [70, 10],
+        [72, 12],
+        [75, 12],
+        [80, 10],
+      ];
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'zangnan-east',
+      )!;
+      feature.geometry = {
+        type: 'LineString',
+        coordinates: [
+          [70, 10],
+          [75, 12],
+          [80, 10],
+        ],
+      };
+    });
+  });
+
+  it('@m1 accepts a galwan border segment shifted less than the tolerance', () => {
+    const input = structuredClone(makeValidInput());
+    const feature = input.layers.border.features.find(
+      (candidate) => candidate.properties?.geometrySegment === 'galwan',
+    )!;
+    const geometry = feature.geometry as LineString;
+    geometry.coordinates = geometry.coordinates.map(([lon, lat]) => [lon, lat + 0.0003]);
+    const bm7Errors = checkBasemap(input, { buildKind: 'release' }).filter(
+      (issue) => issue.level === 'error' && issue.message.includes('BM-7'),
+    );
+    expect(bm7Errors).toEqual([]);
   });
 
   it('@m1 rejects an unsigned BM-7 section', () => {

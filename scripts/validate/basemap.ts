@@ -1840,12 +1840,13 @@ export function checkBorderGeometry(input: BasemapInput, fail: Fail): void {
 
     const lat0 = referenceLat([section.line, section.replaces]);
     const stale = section.replaces.find(
-      (vertex) => pointToPolylineKm(vertex, section.line, lat0) > OLD_BORDER_MIN_KM,
+      (vertex) =>
+        pointToPolylineKm(vertex, section.line, lat0) > OLD_BORDER_MIN_KM &&
+        borderVertices.some(
+          (borderVertex) => pointDistanceKm(borderVertex, vertex, lat0) < OLD_BORDER_MATCH_KM,
+        ),
     );
-    if (
-      stale &&
-      borderVertices.some((vertex) => pointDistanceKm(vertex, stale, lat0) < OLD_BORDER_MATCH_KM)
-    ) {
+    if (stale) {
       fail(
         borderFile,
         `$.geometrySegment:${id}`,

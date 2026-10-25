@@ -750,3 +750,11 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 正向用例：low + 合法 sidecar；medium/high 指向存在的 review 文件；非谭图 piece 不受检；真实仓库数据返回空。
 - 已获批准并写入文档：`territory-clip-chgis-by-tan.ts` 的 1e-6° 外扩使 fid 19 与谭图 piece 间留约 0.1 m 缝（写入脚本头注释与 DATA §4）；fixture alpha-2 改 931 起（#30 已在 main）。
 - `TerritoryPiece.schema.json` 还有一处 description 变化：「one of the four allowed basemaps」改为「one of the allowed basemaps」。它来自 `schema:gen` 按 `schema/types.ts` 现有注释重新生成，不改任何校验语义。
+
+### BM-7 / CN-1 追加：中印三段国界按标准地图重画（分支 `m1-bm7-borders`，2026-10-25）
+
+- 已做：藏南东段（97.0681°E 27.8473°N → 95.3393°E 28.0365°N）、加勒万（78.6178°E 34.5169°N → 78.1725°E 35.0989°N）、楚玛尔（78.5425°E 32.2770°N → 79.0176°E 32.3575°N）三段国界按 GS(2023)2767号 配准读线重画，GS(2020)4628号 核对；数据 `data-src/basemap/border-geometry.geojson`，方法、残差、两图差异与复现步骤见 `docs/review/basemap.md` §bm7。构建中国面积变化：藏南东段 +228.763 / −182.807 km²，加勒万 +4.104 / −149.893 km²，楚玛尔 +63.693 / −75.751 km²。
+- 门禁（只加不减）：`scripts/validate/basemap.ts` `checkBorderGeometry`，dev/preview/release 均为 ERROR；负向测试见 §bm7。
+- 与上文 BM-7 表、CN-1 的差异：两图读出的国界在这三段与原 ADM2 线只差中位 1–2 km，表中德祖、罗营、南赛、长朗、孔萨、楚玛尔及加勒万河两点重画后仍在国家面外。CN-1 建议的“上述各点须在 CN-XZ／国家面内”门禁与标准地图读数不符，本次未加。
+- 仍开放（待牵头方决定）：① 加勒万河两点与楚玛尔距重画后国界约 4–8 km，小于配准地名点外推误差（2.66–13.10 km），归属不能仅凭本次读数断言，是否需更高精度底图（如分幅标准地图）复核；② CN-1“阻塞任何 v* 发布”是否随本条解除；③ `reviewed: true` 由执行方按 §bm7 核对后填写，是否另需 lead 对照本地叠加图目视签核；④ 藏南 95.34°E 以西与中印西段其余部分（含班公湖一带）未重画，探测偏差中位 1.2–1.7 km、最大 7.3 km，是否纳入后续任务。
+- 标准地图服务系统（bzdt.ch.mnr.gov.cn）2026-10-25 从构建机连接超时（HTTPS 握手中断，HTTP 超时），本次用 bm3a/bm4 已存档的同一批原图。
