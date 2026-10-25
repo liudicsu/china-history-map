@@ -864,7 +864,8 @@ const tanPiece = (
           id: 'tan-atlas-6',
           license: 'LicenseRef-citation-only',
           tracedFrom: 'tan-atlas',
-          locator: 'tan-atlas-6:ccts-wmts=ad1111;z=12;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-fixture-gcp.json;gcp=4;rms_m=1;georef=wmts',
+          locator:
+            'tan-atlas-6:ccts-wmts=ad1111;z=12;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-fixture-gcp.json;gcp=4;rms_m=1;georef=wmts',
         },
       ],
     },
@@ -983,7 +984,9 @@ describe('@m1 territory gate: chuanxia 1111 tan-atlas gap area', () => {
 
   it('@m1 non-tan-atlas pieces are not checked for gaps', () => {
     const geoms = ringAroundHole(0.02);
-    const pieces = geoms.map((g, i) => piece(`piece:nottan-${i}`, 'regime:northern-song', 1111, 1111, g));
+    const pieces = geoms.map((g, i) =>
+      piece(`piece:nottan-${i}`, 'regime:northern-song', 1111, 1111, g),
+    );
     expect(gapErrors({ regimes, pieces, missing: [] })).toEqual([]);
   });
 
@@ -994,7 +997,6 @@ describe('@m1 territory gate: chuanxia 1111 tan-atlas gap area', () => {
     expect(errors).toEqual([]);
   });
 });
-
 
 describe('@m1 territory gate: duplicate geomRef check', () => {
   const pieceWithGeomRef = (

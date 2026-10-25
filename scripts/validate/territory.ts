@@ -646,7 +646,6 @@ function checkPieceOverlaps(pieces: ValidPiece[]): Issue[] {
   return issues;
 }
 
-
 /**
  * 川峡 1111 框内：同政权、覆盖 1111 年、tracedFrom=tan-atlas 的 piece
  * 外扩 PIECE_GAP_BUFFER_DEG 后求并集，框内单块内环面积 > PIECE_GAP_TOLERANCE_KM2 即报错。
@@ -691,20 +690,31 @@ function checkPieceGaps(pieces: ValidPiece[]): Issue[] {
       continue;
     }
     if (!unionGeom) continue;
-    const polygons: JstsGeometry[] = [];
-    const visit = (g: JstsGeometry): void => {
+    // jsts 类型定义未覆盖 Polygon 内环 API，运行时存在这些方法。
+    type PolyLike = JstsGeometry & {
+      getNumGeometries?: () => number;
+      getGeometryN?: (i: number) => PolyLike;
+      getNumInteriorRing?: () => number;
+      getInteriorRingN?: (i: number) => JstsGeometry;
+      getFactory?: () => { createPolygon: (ring: JstsGeometry) => PolyLike };
+      getCentroid: () => { getX: () => number; getY: () => number };
+    };
+    const polygons: PolyLike[] = [];
+    const visit = (g: PolyLike): void => {
       const t = g.getGeometryType();
       if (t === 'Polygon') polygons.push(g);
-      else if (typeof g.getNumGeometries === 'function') {
-        for (let i = 0; i < g.getNumGeometries(); i++) visit(g.getGeometryN(i));
+      else if (typeof g.getNumGeometries === 'function' && typeof g.getGeometryN === 'function') {
+        const n = g.getNumGeometries();
+        for (let i = 0; i < n; i++) visit(g.getGeometryN(i));
       }
     };
-    visit(unionGeom);
+    visit(unionGeom as PolyLike);
     for (const poly of polygons) {
-      const nHoles = poly.getNumInteriorRing();
+      const nHoles = poly.getNumInteriorRing?.() ?? 0;
       for (let i = 0; i < nHoles; i++) {
-        const hole = poly.getInteriorRingN(i);
-        const holePoly = poly.getFactory().createPolygon(hole);
+        const hole = poly.getInteriorRingN?.(i);
+        const holePoly = hole ? poly.getFactory?.().createPolygon(hole) : undefined;
+        if (!holePoly) continue;
         const cx = holePoly.getCentroid().getX();
         const cy = holePoly.getCentroid().getY();
         if (cx < minLon || cx > maxLon || cy < minLat || cy > maxLat) continue;
