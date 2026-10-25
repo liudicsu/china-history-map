@@ -98,6 +98,10 @@
           ],
           "additionalProperties": false
         },
+        "confidenceReview": {
+          "type": "string",
+          "description": "tracedFrom=tan-atlas 的 piece 若 confidence 高于 low，须指向 docs/review/ 下已存在的签核文件（相对路径，不得含 ..；validate/territory.ts 门禁）。"
+        },
         "source": {
           "type": "string",
           "const": "hand-drawn"
@@ -134,7 +138,7 @@
         "vt"
       ],
       "additionalProperties": false,
-      "description": "A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be one of the four allowed basemaps (enforced by validate/schema.ts)."
+      "description": "A hand-drawn piece in `core`. `sources[0].tracedFrom` is required and must be one of the allowed basemaps (enforced by validate/schema.ts)."
     },
     "Year": {
       "type": "number",
@@ -317,6 +321,10 @@
             "status"
           ],
           "additionalProperties": false
+        },
+        "confidenceReview": {
+          "type": "string",
+          "description": "tracedFrom=tan-atlas 的 piece 若 confidence 高于 low，须指向 docs/review/ 下已存在的签核文件（相对路径，不得含 ..；validate/territory.ts 门禁）。"
         },
         "source": {
           "type": "string",
