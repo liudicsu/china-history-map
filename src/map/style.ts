@@ -28,6 +28,13 @@ const DATASETS_PROVINCE = [
 const DATASETS_BORDER = ['geoboundaries-chn-adm2', 'naturalearth', 'bzdt-gs2023-2767'];
 const DATASETS_SAR = ['geoboundaries-chn-adm2'];
 const DATASETS_NATURAL_EARTH = ['naturalearth'];
+// 岛屿代表点来自 1996/2012/2024 领海基线声明、2020 南海岛礁标准名称公告与
+// GS(2023)2767号 标准地图读数，见 docs/review/basemap.md §islands-cn。
+export const DATASETS_ISLAND_POINT = [
+  'prc-baselines',
+  'mnr-mca-2020-scs-names',
+  'bzdt-gs2023-2767',
+];
 // BM-7：邻国面在中印三段按标准地图读数调整。
 const DATASETS_NEIGHBOR = ['naturalearth', 'bzdt-gs2023-2767'];
 const DATASETS_DASH = ['bzdt-gs2023-2767'];
@@ -135,7 +142,7 @@ export function basemapStyle(baseHref: string): StyleSpecification {
         'circle-stroke-color': PALETTE.land,
         'circle-stroke-width': 1,
       },
-      metadata: layerDatasetsMetadata(DATASETS_NATURAL_EARTH),
+      metadata: layerDatasetsMetadata(DATASETS_ISLAND_POINT),
     },
   ];
 

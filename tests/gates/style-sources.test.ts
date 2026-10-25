@@ -266,7 +266,7 @@ describe('@m1 basemap style metadata', () => {
       'border-undetermined-line': ['geoboundaries-chn-adm2', 'naturalearth', 'bzdt-gs2023-2767'],
       'coast-line': ['naturalearth'],
       'dash-line': ['bzdt-gs2023-2767'],
-      'island-point': ['naturalearth'],
+      'island-point': ['prc-baselines', 'mnr-mca-2020-scs-names', 'bzdt-gs2023-2767'],
     };
     for (const [id, ids] of Object.entries(expected)) {
       const layer = style.layers.find((candidate) => candidate.id === id);

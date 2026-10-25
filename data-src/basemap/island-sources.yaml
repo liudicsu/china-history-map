@@ -1,0 +1,282 @@
+# 岛屿代表点来源与标准地名登记（islands.yaml 的 pointRef / name / pointName 只能引用这里登记的条目）。
+# 坐标优先级（docs/review/basemap.md §islands-cn）：
+#   第一档 国家公告坐标：1996、2012、2024 领海基线声明（坐标在 baselines.yaml，这里按 id 登记），
+#     2020 年自然资源部、民政部《关于公布我国南海部分岛礁和海底地理实体标准名称的公告》（25 个岛礁，逐行转录在下）。
+#   第二档 标准地图读数：只用于公告没有公布坐标的标准地名（目前只有东沙岛），配准读数与复现配置在 docs/review/，标准地图图片与矢量不入库。
+# 公告、声明等国家机关行政性质文件依《著作权法》第五条不适用该法，许可记为 PD（负责人已确认）；只录名称与经纬度事实。
+# 度分 → 十进制度保留 6 位小数；门禁（scripts/validate/islands.ts）离线核对：换算一致（≤1e-6°）、快照 sha256、名录文本含所登记的标准地名。
+# 2020 公告表格是图片（gov.cn 表图 692×1199），人工目视转录两遍，并与外交部网站“地图地名相关法律”栏目转载 PDF 的表图逐行比对，25/25 一致；
+#   第 13–25 行（西礁）度分之和与 bm3a 已记录的 西礁 控制点（第 13–25 行平均）一致。只录 25 个岛礁，55 个海底地理实体不录。
+# 1983《我国南海诸岛部分标准地名》与 2012 国海发[2012]13号《钓鱼岛及其部分附属岛屿标准名称》只有名称（后者附位置描述），没有坐标，只用作标准地名依据。
+sources:
+  - id: prc-1996-baselines
+    kind: baselines
+    title: '中华人民共和国政府关于中华人民共和国领海基线的声明'
+    locator: 'data-src/basemap/baselines.yaml declarations[prc-1996-baselines]（mainland、xisha 两组）'
+    license: PD
+    licenseNote: '同 baselines.yaml 与 datasets.json prc-baselines：国家机关行政性质文件，依《著作权法》第五条不适用该法'
+  - id: prc-2012-diaoyu-baselines
+    kind: baselines
+    title: '中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明'
+    locator: 'data-src/basemap/baselines.yaml declarations[prc-2012-diaoyu-baselines]（diaoyu、chiwei 两组）'
+    license: PD
+    licenseNote: '同 baselines.yaml 与 datasets.json prc-baselines：国家机关行政性质文件，依《著作权法》第五条不适用该法'
+  - id: prc-2024-huangyan-baselines
+    kind: baselines
+    title: '中华人民共和国政府关于黄岩岛领海基线的声明'
+    locator: 'data-src/basemap/baselines.yaml declarations[prc-2024-huangyan-baselines]（huangyan 组）'
+    license: PD
+    licenseNote: '同 baselines.yaml 与 datasets.json prc-baselines：国家机关行政性质文件，依《著作权法》第五条不适用该法'
+  - id: mnr-mca-2020-scs-names
+    kind: announcement
+    title: '自然资源部 民政部关于公布我国南海部分岛礁和海底地理实体标准名称的公告'
+    issuer: '自然资源部 民政部'
+    date: 2020-04-19
+    url: https://www.gov.cn/zhengce/zhengceku/2020-04/19/content_5504212.htm
+    retrieved: 2026-10-25
+    sha256: 5fda66974e494260e68646051d20ca1504f439afd3114712cbfaf51502e61f34
+    snapshot: data-src/basemap/declarations/mnr-mca-2020-scs-names.html
+    table:
+      url: https://www.gov.cn/zhengce/zhengceku/2020-04/19/W020221129577921579436.jpg
+      sha256: f3c42d084c311bfc3963f9f02edc6303fce81e6d9ac511c10e4b23c0c80921a3
+      snapshot: data-src/basemap/declarations/mnr-mca-2020-scs-names.table1.jpg
+    crossCheck:
+      url: https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202303/P020230313584749968923.pdf
+      sha256: 43bd92901916fc9718f13f167ca42e8c0314898fb8522a5f1a69b30ac9cbf71c
+      method: '外交部网站“地图地名相关法律”栏目转载全文 PDF，岛礁表为图片；pdfimages 抽出后与 gov.cn 表图逐行目视比对'
+      result: 25/25 行名称与度分一致
+    license: PD
+    licenseNote: '国家机关行政性质文件，依《著作权法》第五条不适用该法；只录标准名称与经纬度事实'
+    method: '表为图片，人工目视转录两遍；汉语拼音列不录'
+    count: 25
+    points:
+      - seq: 1
+        name: '三峙仔'
+        latDM: '北纬16°57.0′'
+        lonDM: '东经112°19.8′'
+        lat: 16.95
+        lon: 112.33
+        archipelago: 西沙群岛
+      - seq: 2
+        name: '金银东岛'
+        latDM: '北纬16°26.6′'
+        lonDM: '东经111°31.7′'
+        lat: 16.443333
+        lon: 111.528333
+        archipelago: 西沙群岛
+      - seq: 3
+        name: '尾峙仔岛'
+        latDM: '北纬16°26.8′'
+        lonDM: '东经111°31.1′'
+        lat: 16.446667
+        lon: 111.518333
+        archipelago: 西沙群岛
+      - seq: 4
+        name: '筐仔北岛'
+        latDM: '北纬16°27.1′'
+        lonDM: '东经111°36.4′'
+        lat: 16.451667
+        lon: 111.606667
+        archipelago: 西沙群岛
+      - seq: 5
+        name: '老粗峙仔岛'
+        latDM: '北纬16°32.5′'
+        lonDM: '东经111°37.2′'
+        lat: 16.541667
+        lon: 111.62
+        archipelago: 西沙群岛
+      - seq: 6
+        name: '银屿东岛'
+        latDM: '北纬16°34.7′'
+        lonDM: '东经111°42.5′'
+        lat: 16.578333
+        lon: 111.708333
+        archipelago: 西沙群岛
+      - seq: 7
+        name: '银屿仔西岛'
+        latDM: '北纬16°35.1′'
+        lonDM: '东经111°41.6′'
+        lat: 16.585
+        lon: 111.693333
+        archipelago: 西沙群岛
+      - seq: 8
+        name: '广金北一岛'
+        latDM: '北纬16°27.3′'
+        lonDM: '东经111°41.9′'
+        lat: 16.455
+        lon: 111.698333
+        archipelago: 西沙群岛
+      - seq: 9
+        name: '广金北二岛'
+        latDM: '北纬16°27.3′'
+        lonDM: '东经111°41.9′'
+        lat: 16.455
+        lon: 111.698333
+        archipelago: 西沙群岛
+      - seq: 10
+        name: '广金西岛'
+        latDM: '北纬16°27.1′'
+        lonDM: '东经111°41.7′'
+        lat: 16.451667
+        lon: 111.695
+        archipelago: 西沙群岛
+      - seq: 11
+        name: '珊瑚东暗沙'
+        latDM: '北纬16°32.0′'
+        lonDM: '东经111°37.7′'
+        lat: 16.533333
+        lon: 111.628333
+        archipelago: 西沙群岛
+      - seq: 12
+        name: '永南暗沙'
+        latDM: '北纬16°27.2′'
+        lonDM: '东经111°39.4′'
+        lat: 16.453333
+        lon: 111.656667
+        archipelago: 西沙群岛
+      - seq: 13
+        name: '西礁东岛'
+        latDM: '北纬8°52.0′'
+        lonDM: '东经112°15.4′'
+        lat: 8.866667
+        lon: 112.256667
+        archipelago: 南沙群岛
+      - seq: 14
+        name: '龙鼻东岛'
+        latDM: '北纬8°51.8′'
+        lonDM: '东经112°15.4′'
+        lat: 8.863333
+        lon: 112.256667
+        archipelago: 南沙群岛
+      - seq: 15
+        name: '西礁西岛'
+        latDM: '北纬8°50.7′'
+        lonDM: '东经112°11.7′'
+        lat: 8.845
+        lon: 112.195
+        archipelago: 南沙群岛
+      - seq: 16
+        name: '龙鼻西岛'
+        latDM: '北纬8°50.7′'
+        lonDM: '东经112°11.8′'
+        lat: 8.845
+        lon: 112.196667
+        archipelago: 南沙群岛
+      - seq: 17
+        name: '龙鼻东礁'
+        latDM: '北纬8°52.1′'
+        lonDM: '东经112°15.5′'
+        lat: 8.868333
+        lon: 112.258333
+        archipelago: 南沙群岛
+      - seq: 18
+        name: '龙鼻南礁'
+        latDM: '北纬8°50.2′'
+        lonDM: '东经112°13.4′'
+        lat: 8.836667
+        lon: 112.223333
+        archipelago: 南沙群岛
+      - seq: 19
+        name: '龙鼻西礁'
+        latDM: '北纬8°51.0′'
+        lonDM: '东经112°11.3′'
+        lat: 8.85
+        lon: 112.188333
+        archipelago: 南沙群岛
+      - seq: 20
+        name: '深圈西礁'
+        latDM: '北纬8°52.0′'
+        lonDM: '东经112°11.9′'
+        lat: 8.866667
+        lon: 112.198333
+        archipelago: 南沙群岛
+      - seq: 21
+        name: '深圈礁'
+        latDM: '北纬8°52.2′'
+        lonDM: '东经112°12.3′'
+        lat: 8.87
+        lon: 112.205
+        archipelago: 南沙群岛
+      - seq: 22
+        name: '深圈东礁'
+        latDM: '北纬8°52.4′'
+        lonDM: '东经112°12.7′'
+        lat: 8.873333
+        lon: 112.211667
+        archipelago: 南沙群岛
+      - seq: 23
+        name: '龙鼻中礁'
+        latDM: '北纬8°52.7′'
+        lonDM: '东经112°13.9′'
+        lat: 8.878333
+        lon: 112.231667
+        archipelago: 南沙群岛
+      - seq: 24
+        name: '龙鼻北礁'
+        latDM: '北纬8°53.0′'
+        lonDM: '东经112°15.2′'
+        lat: 8.883333
+        lon: 112.253333
+        archipelago: 南沙群岛
+      - seq: 25
+        name: '龙鼻西仔礁'
+        latDM: '北纬8°51.6′'
+        lonDM: '东经112°11.5′'
+        lat: 8.86
+        lon: 112.191667
+        archipelago: 南沙群岛
+  - id: cgnc-1983-scs-names
+    kind: names
+    title: '中国地名委员会受权公布我国南海诸岛部分标准地名'
+    date: 1983-04-24
+    url: https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202303/P020230313585088793886.pdf
+    retrieved: 2026-10-25
+    sha256: 1abfc58a1dadec42f257d9386158f7e186d6e6727a8f241490f9e6652a52e5e3
+    text: data-src/basemap/declarations/cgnc-1983-scs-names.txt
+    textSha256: 15f3304eda4e9b00592ab2cc6916db4ca83d544a196b784e5f13eb20abfa6ac7
+    license: PD
+    licenseNote: '国家机关受权公布的标准地名名录，依《著作权法》第五条不适用该法；只录标准名称'
+    method: '外交部网站“地图地名相关法律”栏目转载 PDF，pdftotext -layout 25.03.0 提取文字层；名录没有坐标'
+  - id: soa-2012-diaoyu-names
+    kind: names
+    title: '国家海洋局关于印发《钓鱼岛及其部分附属岛屿标准名称》的通知（国海发[2012]13号）'
+    date: 2012-03-02
+    url: https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/bjhysws_674671/bhflfg/dtdmxgfl/202303/P020230313584328443719.pdf
+    retrieved: 2026-10-25
+    sha256: aa94cb998db7de13fb5adf372d2989320fb84aaa20cf771ae5685937b2c11b3b
+    text: data-src/basemap/declarations/soa-2012-diaoyu-names.txt
+    textSha256: 655c21f8459f291fbdc877f9236c392be77ec3b5f4a9304a70b50570b3821437
+    license: PD
+    licenseNote: '国家机关行政性质文件，依《著作权法》第五条不适用该法；只录标准名称'
+    method: '外交部网站“地图地名相关法律”栏目转载 PDF，pdftotext -layout 25.03.0 提取文字层；名录只有位置描述，没有坐标'
+standardNames:
+  - { name: '钓鱼岛及其附属岛屿', source: prc-2012-diaoyu-baselines, locator: '声明标题' }
+  - { name: '钓鱼岛', source: soa-2012-diaoyu-names, locator: '序号 1' }
+  - { name: '黄尾屿', source: soa-2012-diaoyu-names, locator: '序号 16' }
+  - { name: '赤尾屿', source: prc-2012-diaoyu-baselines, locator: 'chiwei 组基点 1' }
+  - { name: '东沙群岛', source: cgnc-1983-scs-names, locator: '东沙群岛' }
+  - { name: '东沙岛', source: cgnc-1983-scs-names, locator: '东沙群岛' }
+  - { name: '西沙群岛', source: cgnc-1983-scs-names, locator: '西沙群岛' }
+  - { name: '永兴岛', source: cgnc-1983-scs-names, locator: '西沙群岛·宣德群岛' }
+  - { name: '南岛', source: cgnc-1983-scs-names, locator: '西沙群岛·宣德群岛·七连屿' }
+  - { name: '中沙群岛', source: cgnc-1983-scs-names, locator: '中沙群岛' }
+  - { name: '黄岩岛', source: cgnc-1983-scs-names, locator: '中沙群岛' }
+  - { name: '南沙群岛', source: cgnc-1983-scs-names, locator: '南沙群岛' }
+  - { name: '曾母暗沙', source: cgnc-1983-scs-names, locator: '南沙群岛' }
+  - { name: '西礁东岛', source: mnr-mca-2020-scs-names, locator: '岛礁表序号 13' }
+# 第二档：标准地图读数。与 dash9/dash10 相同，许可只在 scripts/validate/datasets.json 的 bzdt-gs2023-2767 中央登记，不进 sources[]。
+standardMapReadouts:
+  - id: bzdt-gs2023-2767-dongsha
+    kind: standard-map
+    title: '标准地图《中国地图》1:740万 对开（界线版 无邻国 线划一），审图号 GS(2023)2767号'
+    dataset: bzdt-gs2023-2767
+    url: http://bzdt.ch.mnr.gov.cn/
+    sha256: f389f709c8e802375b24ab79cb7622d837eced2c073b285c557a2fd2031b2bf2
+    review: docs/review/islands-dongsha-gs2023-2767.json
+    crossCheckReview: docs/review/islands-dongsha-gs2020-4628.json
+    method: '主图东沙岛符号质心像素经海岸线配准（aea25-47，海岸残差中位 1.23 km、P90 4.32 km）换算经纬度，四舍五入到 4 位小数；GS(2020)4628号 交叉读数 116.6686°E 20.7367°N，两图相距约 2.2 km。sha256 为标准地图 JPG 压缩包（docs/review/basemap.md §bm3a 来源表），图片不入库'
+    readouts:
+      - name: '东沙岛'
+        lon: 116.6813
+        lat: 20.7529
+        crossCheck: [116.6686, 20.7367]

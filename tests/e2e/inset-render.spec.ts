@@ -28,7 +28,7 @@ const REQUIRED_INSET_ISLAND_IDS = [
   'huangyan-dao',
   'nansha-qundao',
 ] as const;
-const REQUIRED_MAIN_ISLAND_IDS = ['diaoyu-dao', 'chiwei-yu'] as const;
+const REQUIRED_MAIN_ISLAND_IDS = ['diaoyu-dao', 'huangwei-yu', 'chiwei-yu'] as const;
 
 type MapName = 'main' | 'inset';
 type Expectation = 'land' | 'not-sea' | 'island-dot';

@@ -166,6 +166,7 @@ const FREE_TEXT_KEYS = new Set(['note', 'verifyNote']);
 
 const ISLAND_IDS = [
   'diaoyu-dao',
+  'huangwei-yu',
   'chiwei-yu',
   'huangyan-dao',
   'xisha-qundao',
@@ -703,12 +704,18 @@ function checkIslandExistenceOnly(input: BasemapInput, fail: Fail): void {
         }
       }
     }
-    if (propsOf(feature).verified !== false) {
-      fail(file, `${at}.verified`, `${entry.id}：verified 须为 false`);
-    }
-    const verifyNote = propsOf(feature).verifyNote;
-    if (typeof verifyNote !== 'string' || verifyNote.length === 0) {
-      fail(file, `${at}.verifyNote`, `${entry.id}：verifyNote 须非空`);
+    if (entry.geometry === 'point' && entry.pointKind === 'announcement') {
+      if (propsOf(feature).verified !== true) {
+        fail(file, `${at}.verified`, `${entry.id}：verified 须为 true`);
+      }
+    } else {
+      if (propsOf(feature).verified !== false) {
+        fail(file, `${at}.verified`, `${entry.id}：verified 须为 false`);
+      }
+      const verifyNote = propsOf(feature).verifyNote;
+      if (typeof verifyNote !== 'string' || verifyNote.length === 0) {
+        fail(file, `${at}.verifyNote`, `${entry.id}：verifyNote 须非空`);
+      }
     }
   }
 }

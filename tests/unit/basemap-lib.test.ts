@@ -466,19 +466,25 @@ describe('basemap lib', () => {
     ]);
   });
 
-  it('@m1 real islands.yaml loads with 8 entries including dongsha and nansha points', () => {
+  it('@m1 real islands.yaml loads with 9 entries including dongsha and nansha points', () => {
     const islands = loadIslands();
-    expect(islands).toHaveLength(8);
+    expect(islands).toHaveLength(9);
+    const huangwei = islands.find((entry) => entry.id === 'huangwei-yu');
+    expect(huangwei?.geometry).toBe('point');
+    expect(huangwei?.pointKind).toBe('announcement');
+    expect(huangwei?.pointName).toBe('黄尾屿');
     const dongsha = islands.find((entry) => entry.id === 'dongsha-qundao');
     expect(dongsha?.geometry).toBe('point');
     expect(dongsha?.province).toBe('CN-GD');
-    expect(dongsha?.point).toEqual([116.824787, 20.695042]);
-    expect(dongsha?.pointKind).toBe('ne-reef');
+    expect(dongsha?.point).toEqual([116.6813, 20.7529]);
+    expect(dongsha?.pointKind).toBe('standard-map');
+    expect(dongsha?.pointName).toBe('东沙岛');
     const nansha = islands.find((entry) => entry.id === 'nansha-qundao');
     expect(nansha?.geometry).toBe('point');
     expect(nansha?.province).toBe('CN-HI');
-    expect(nansha?.point).toEqual([114.363007, 10.373216]);
-    expect(nansha?.pointKind).toBe('ne-land');
+    expect(nansha?.point).toEqual([112.256667, 8.866667]);
+    expect(nansha?.pointKind).toBe('announcement');
+    expect(nansha?.pointName).toBe('西礁东岛');
   });
 
   it.each(['lat', 'lon', 'coordinates'])(
@@ -492,6 +498,61 @@ describe('basemap lib', () => {
       expectIslandsError(root, new RegExp(`islands\\[0\\].*${key}`));
     },
   );
+
+  it('@m1 loadIslands rejects an invalid archipelago', () => {
+    const root = makeRoot();
+    const entry = polygonEntry();
+    entry.archipelago = '南沙群岛x';
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /archipelago/);
+  });
+
+  it('@m1 loadIslands rejects an announcement point without pointRef', () => {
+    const root = makeRoot();
+    const entry = pointEntry();
+    entry.pointKind = 'announcement';
+    entry.pointName = '钓鱼岛';
+    entry.verified = true;
+    delete entry.verifyNote;
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /pointRef/);
+  });
+
+  it('@m1 loadIslands rejects an announcement point marked verified false', () => {
+    const root = makeRoot();
+    const entry = pointEntry();
+    entry.pointKind = 'announcement';
+    entry.pointName = '钓鱼岛';
+    entry.pointRef = {
+      source: 'prc-2012-diaoyu-baselines',
+      group: 'diaoyu',
+      seq: 4,
+      name: '钓鱼岛4',
+    };
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /verified: true/);
+  });
+
+  it('@m1 loadIslands rejects a ne-* entry carrying pointRef', () => {
+    const root = makeRoot();
+    const entry = pointEntry();
+    entry.pointRef = { source: 'fixture', seq: 1, name: 'fixture' };
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /pointRef/);
+  });
+
+  it('@m1 loadIslands rejects a none entry carrying pointName', () => {
+    const root = makeRoot();
+    const entry = noneEntry();
+    entry.pointName = '钓鱼岛';
+    writeIslandData(root, { islands: [entry] });
+
+    expectIslandsError(root, /pointName/);
+  });
 
   it('@m1 islandRing returns a closed ring in seq order', () => {
     expect(islandRing(polygonIsland, fixtureBaselines([fixtureGroup(true)]))).toEqual([
