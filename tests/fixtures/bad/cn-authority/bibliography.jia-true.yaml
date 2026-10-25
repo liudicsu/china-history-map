@@ -1,0 +1,9 @@
+- id: fixture-book
+  title: 甲组却标 cnAuthority 为 true 的书目条目
+  author: 佚名
+  publisher: Somewhere Press
+  year: null
+  edition: null
+  kind: secondary
+  group: 甲
+  cnAuthority: true

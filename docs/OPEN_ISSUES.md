@@ -642,3 +642,31 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 数据集归属：样式 `dash-line` 的 `chm:datasets` 由 `naturalearth` 改为 `bzdt-gs2023-2767`（`scripts/validate/datasets.json` 新条目，GS(2023)2767号，交叉核对 GS(2020)4628号）；sidecar `sources` 同步列出。上文“未改”一句所述 `dash-line` 仍列 `naturalearth` 的情况随本条结束。
 - 门禁（只加不减）：每段 `confidence` 必填且只取 `high`/`medium`/`low`；`reviewed: true` 时 `tracedFrom` 须含 `GS(2023)2767号`；`dash` 图层逐段 `confidence` 须与 `dash9.geojson` 一致；sidecar `sources` 须含 `bzdt-gs2023-2767`；`dash-line` 只列 `bzdt-gs2023-2767`。
 - 措辞更正：BM-4 记录（`docs/review/basemap.md` §bm4 表格）曾写帕米尔“9 段虚线”，按 `docs/review/border_dashes.py` 复跑输出（帕米尔处 8 个短分量）更正为 8 段虚线；结论（仅帕米尔一段为未定国界）不变。
+
+## 口径：各时期以中国权威资料为准（ADR 0007，2026-10-25）
+
+- 决定（所有者，经牵头方转达，2026-10-25）：废止「1912 年前以国际学术共识为先」；凡来源冲突或可能触及中国法规（领土、边界、地名、政权定性）之处，各时期一律以中国权威资料为准，非中国观点只作 claims 或注文。见 `docs/adr/0007-cn-authority.md`，逐条审计见 `docs/review/cn-authority-audit.md`。
+- 追加说明：上文 BM-4 关闭条「牵头方代表所有者决定 1912 年后以国内权威资料为准」原文保留；自 2026-10-25 起该口径扩展到所有时期（ADR 0007）。
+- 已改（本 PR）：喀喇汗始年 907 → 840（《中国大百科全书》第三版网络版「喀喇汗王朝」条「建立时间 约840」；上文 RG-16、RG-22 所记「始年取 MVP 起点 907」随之作废，原文保留）；喀喇汗主值 sources 移除 Bosworth（甲组），只留在 claim `karakhanid-end-1211`；纪年 claim `era-ddbc-375-2-end-ddbc` 的 school 由 cn-mainstream 改为 alt（唯一出处为 DDBC 数据集）。
+- 门禁（只加不减）：`scripts/validate/cn-authority.ts`——书目与数据集必须声明 `cnAuthority`；甲组不得为 true；cn-mainstream/cn-official claim 须引 `cnAuthority: true` 来源；有 claims 的政权主值须有 `cnAuthority: true` 来源；政权主值 sources 不得含甲组来源。负例见 `tests/gates/cn-authority.test.ts`。
+
+### CN-1 藏南东段、加勒万河谷、楚玛尔一带国界几何与标准地图冲突（BM-7 升级）
+
+- 阻塞：任何 v* 发布。
+- 现状：BM-7 所列德祖、罗营、南赛、长朗、孔萨、楚玛尔及加勒万河两点在当前国家面外，几何仍取 geoBoundaries ADM2，与国家标准地图冲突。按 ADR 0007 须以标准地图为准；重绘国界几何属大改，本 PR 未动。
+- 建议：lead 排期，按 GS(2023)2767号 配准重绘该段国界与国家面，补门禁断言上述各点在 CN-XZ／国家面内。
+
+### CN-2 喀喇汗止年与定性待核
+
+- 现状：止年 1212 不变。《中国大百科全书》条目正文经字体混淆，本轮只读到年份「1041」「1211」「1212」，读不出文字；魏良弢原书页码仍未核。定性上，DATA §4.1 收录口径与政权表注释把喀喇汗列为「周边国家／周边政权（灰色系）」，data-table 却归「西北」；大百科把该条归在「世界历史·中亚历史·吉尔吉斯斯坦历史」下，搜索引擎摘要作「在中亚地区、中国新疆建立的封建王朝」（原文未能直接读出）。
+- 建议：lead 决定是否把喀喇汗移出「周边国家」措辞和灰色系；读到大百科正文或魏著页码后补止年依据。
+
+### CN-3 纪年底本与越南诸政权待系统对照
+
+- 现状：纪年主值未被 overrides 覆盖处直接取 DDBC（`cnAuthority: false` 的数据集）；静海军、吴朝、十二使君、大瞿越/大越的起讫主要依《大越史记全书》（域外史籍，`cnAuthority: false`），宋史、新五代史、明史只作交叉。本轮未逐条对照中国资料。大瞿越/大越用自称国号（DESIGN §20），宋史作「交阯」。
+- 建议：按方诗铭《中国历史纪年表》系统对照 DDBC 主值；逐条对照宋史卷488、新五代史卷65、明史卷321 与《全书》的年代，冲突处以中国正史为主值、《全书》入 claims；越南政权名称口径由 lead 决定。
+
+### CN-4 吐蕃、古格、喀喇汗疆域几何
+
+- 现状：三者均无疆域几何（古格、喀喇汗在 `territory/missing.yaml`；政权表无吐蕃）。
+- 建议：补几何时依谭其骧《中国历史地图集》及中国资料，不用国际图集；吐蕃若入表（9 世纪前），定性与疆域同此。

@@ -368,7 +368,7 @@ eraYears:
       - id: era-ddbc-375-2-end-ddbc
         field: end
         value: 761-10-23（壬寅）
-        school: cn-mainstream
+        school: alt
         method: recorded
         note: 'DDBC 以九月癸卯（761-10-24）为去上元号之日，上元二年止于壬寅（761-10-23）；本表从《新唐书·肃宗纪》「九月壬寅，大赦，去「上元」號」及陈垣，止于辛丑（761-10-22），元年自壬寅起。'
         sources:

@@ -1,0 +1,10 @@
+- id: fixture-book
+  title: 缺少 cnAuthority 的书目条目
+  author: 佚名
+  publisher: Somewhere Press
+  year: null
+  edition: null
+  kind: secondary
+  group: 甲
+  verified: false
+  verifyNote: '待核实：版次'
