@@ -1103,7 +1103,8 @@ export function checkTerritory(
     }
     for (const [y1, y2] of yearRuns(both)) {
       issues.push({
-        level: 'warn',
+        // release 构建下 piece 与 missing 同年为 ERROR，preview/dev 仍 WARN（牵头方 2026-10-25）。
+        level: options.buildKind === 'release' ? 'error' : 'warn',
         file: life.located.file,
         path: life.located.path,
         message: `政权 ${id} 在 ${y1}–${y2} 年既有 piece 又标了 missing`,

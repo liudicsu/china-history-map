@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stringify } from 'yaml';
+import { parse, stringify } from 'yaml';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   MISSING_FILE,
@@ -219,6 +219,37 @@ describe('@m1 territory gate', () => {
     expect(issues.filter((issue) => issue.level === 'warn').map((issue) => issue.message)).toEqual([
       '政权 regime:a 在 912–918 年既有 piece 又标了 missing',
     ]);
+  });
+
+  it('@m1 piece and missing mark in the same year is an error in release builds and a warn otherwise', () => {
+    const input: TerritoryInput = {
+      regimes: [regime('regime:a', 907, 960)],
+      pieces: [piece('piece:p', 'regime:a', 907, 960)],
+      missing: [mark('regime:a', 912, 918)],
+    };
+    const message = '政权 regime:a 在 912–918 年既有 piece 又标了 missing';
+
+    const release = checkTerritory(input, undefined, { buildKind: 'release' });
+    expect(
+      release.filter((issue) => issue.level === 'error' && issue.message === message),
+    ).toHaveLength(1);
+    expect(release.filter((issue) => issue.level === 'warn' && issue.message === message)).toEqual(
+      [],
+    );
+
+    const preview = checkTerritory(input, undefined, { buildKind: 'preview' });
+    expect(
+      preview.filter((issue) => issue.level === 'warn' && issue.message === message),
+    ).toHaveLength(1);
+    expect(preview.filter((issue) => issue.level === 'error' && issue.message === message)).toEqual(
+      [],
+    );
+
+    const dev = checkTerritory(input);
+    expect(dev.filter((issue) => issue.level === 'warn' && issue.message === message)).toHaveLength(
+      1,
+    );
+    expect(dev.filter((issue) => issue.level === 'error' && issue.message === message)).toEqual([]);
   });
 
   it('@m1 territoryCoverageLevel strict mode always returns error', () => {
@@ -1374,7 +1405,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const sources = p.value.props.sources;
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
-    expect(tanPieces.length).toBe(22);
+    expect(tanPieces.length).toBe(24);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
     expect(checkDuplicateGeomRefs(pieces)).toEqual([]);
   });
@@ -1408,6 +1439,11 @@ describe('@m1 territory gate: integration with real repo data', () => {
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
+  });
+
+  it('@m1 release build on the real repo data returns zero error-level issues', () => {
+    const issues = validateTerritory(repo, { env: { BUILD_KIND: 'release' } });
+    expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
   });
 });
 
@@ -1492,6 +1528,56 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
           e.message.includes('confidence=medium 须为 low；升级须在 confidenceReview 写明'),
         ),
       ).toBe(true);
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it('@m1 moving a real piece onto a missing year errors on release and warns on preview', () => {
+    const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-t5-piece-and-missing-'));
+    const message = /^政权 regime:northern-song 在 1105–1105 年既有 piece 又标了 missing$/;
+    try {
+      cpSync(join(repo, 'data-src', 'regimes'), join(rootDir, 'data-src', 'regimes'), {
+        recursive: true,
+      });
+      const geojsonPath = join(
+        rootDir,
+        'data-src',
+        'regimes',
+        'territory',
+        'pieces-tan-northern-song.geojson',
+      );
+      const geojson = JSON.parse(readFileSync(geojsonPath, 'utf8')) as {
+        features: { properties: { id: string; vf: number; vt: number } }[];
+      };
+      const feature = geojson.features.find(
+        (f) => f.properties.id === 'piece:northern-song-tan-sc3-quzhou-1111',
+      );
+      expect(feature).toBeDefined();
+      if (feature) {
+        feature.properties.vf = 1105;
+        feature.properties.vt = 1105;
+        writeFileSync(geojsonPath, JSON.stringify(geojson), 'utf8');
+      }
+
+      const missing = parse(
+        readFileSync(join(repo, 'data-src', 'regimes', 'territory', 'missing.yaml'), 'utf8'),
+      ) as { regimeId: string; from: number; to: number }[];
+      expect(
+        missing.some(
+          (entry) =>
+            entry.regimeId === 'regime:northern-song' && entry.from <= 1105 && 1105 <= entry.to,
+        ),
+      ).toBe(true);
+
+      const release = validateTerritory(rootDir, { env: { BUILD_KIND: 'release' } });
+      expect(release.some((i) => i.level === 'error' && message.test(i.message))).toBe(true);
+
+      const preview = validateTerritory(rootDir, { env: { BUILD_KIND: 'preview' } });
+      const matching = preview.filter((i) => message.test(i.message));
+      expect(matching.length).toBeGreaterThan(0);
+      expect(matching.every((i) => i.level === 'warn')).toBe(true);
+      expect(preview.filter((i) => i.level === 'error' && message.test(i.message))).toEqual([]);
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
