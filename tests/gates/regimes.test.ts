@@ -18,9 +18,11 @@ import {
   type Located,
   type PendingDynasty,
 } from '../../scripts/lib/regimes';
+import { ROOT_DIR } from '../../scripts/lib/io';
 import {
   calendarYearJdnRange,
   checkDataTableInclusion,
+  checkPeripheralGroupRegion,
   checkDdbcInclusion,
   checkPendingForBuild,
   checkRegime,
@@ -30,6 +32,7 @@ import {
   gregorianCalendarJdn,
   julianCalendarJdn,
   MVP_JDN_RANGE,
+  PERIPHERAL_GROUP,
   pendingBlocksBuild,
   readDdbcDynasties,
   validateRegimes,
@@ -1128,5 +1131,76 @@ describe('@m1 regimes DATA §4.1 table inclusion', () => {
         message: '政权 regime:fixture-alpha 既被政权表收录，又列在 excluded.yaml',
       },
     ]);
+  });
+});
+
+describe('@m1 regimes peripheral group ↔ region overseas', () => {
+  const DATA_TABLE = 'data-src/regimes/data-table.yaml';
+
+  function regimeWithRegion(id: string, region?: string): Located<Record<string, unknown>> {
+    const labels: Record<string, unknown> = { polity: 'kingdom', economy: 'agrarian' };
+    if (region !== undefined) labels.region = region;
+    return located({ id, type: 'regime', labels }, 'data-src/regimes/907-1279.yaml', '$[0]');
+  }
+
+  function tableEntry(regimeId: string, group: string): Located<DataTableEntry> {
+    return located({ regimeId, name: '夹具政权', group }, DATA_TABLE, '$[0]');
+  }
+
+  it('@m1 accepts 周边（灰） with labels.region overseas', () => {
+    const issues = checkPeripheralGroupRegion(
+      [regimeWithRegion('regime:fixture-alpha', 'overseas')],
+      [tableEntry('regime:fixture-alpha', PERIPHERAL_GROUP)],
+    );
+
+    expect(issues).toEqual([]);
+  });
+
+  it('@m1 rejects 周边（灰） with a non-overseas labels.region', () => {
+    const issues = checkPeripheralGroupRegion(
+      [regimeWithRegion('regime:fixture-alpha', 'xiyu')],
+      [tableEntry('regime:fixture-alpha', PERIPHERAL_GROUP)],
+    );
+
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({
+      level: 'error',
+      file: DATA_TABLE,
+      path: '$[0]',
+    });
+    expect(issues[0]?.message).toContain('regime:fixture-alpha');
+    expect(issues[0]?.message).toContain('周边（灰）分组须 labels.region 为 overseas');
+  });
+
+  it('@m1 rejects labels.region overseas in a non-peripheral group', () => {
+    const issues = checkPeripheralGroupRegion(
+      [regimeWithRegion('regime:fixture-alpha', 'overseas')],
+      [tableEntry('regime:fixture-alpha', '西北')],
+    );
+
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({
+      level: 'error',
+      file: DATA_TABLE,
+      path: '$[0]',
+    });
+    expect(issues[0]?.message).toContain('regime:fixture-alpha');
+    expect(issues[0]?.message).toContain('labels.region 为 overseas 的政权须归入 周边（灰） 分组');
+  });
+
+  it('@m1 keeps regime:karakhanid in 西北 rather than 周边（灰）', () => {
+    const regimes = loadRegimes(ROOT_DIR);
+    const table = loadDataTable(ROOT_DIR);
+    expect(regimes.issues).toEqual([]);
+    expect(table.issues).toEqual([]);
+
+    const karakhanid = regimes.items.find((item) => item.value.id === 'regime:karakhanid');
+    const labels = karakhanid?.value.labels as Record<string, unknown> | undefined;
+    expect(labels?.region).toBe('xiyu');
+
+    const entry = table.items.find((item) => item.value.regimeId === 'regime:karakhanid');
+    expect(entry?.value.group).toBe('西北');
+
+    expect(checkPeripheralGroupRegion(regimes.items, table.items)).toEqual([]);
   });
 });

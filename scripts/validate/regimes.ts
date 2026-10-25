@@ -413,6 +413,53 @@ export function checkDataTableInclusion(
   return issues;
 }
 
+export const PERIPHERAL_GROUP = '周边（灰）';
+
+// 依据 DESIGN §13.1：政权色板按地域色系划分，境外诸国统一用灰色；
+// 另见 ADR 0007 / docs/review/cn-authority-audit.md B4：喀喇汗按中国历史上的
+// 少数民族政权归入「西北」，不进入周边灰色系。因此「周边（灰）」分组与
+// labels.region: overseas 必须一一对应。
+export function checkPeripheralGroupRegion(
+  regimes: Located<Record<string, unknown>>[],
+  table: Located<DataTableEntry>[],
+): Issue[] {
+  const issues: Issue[] = [];
+  const regimeById = new Map<string, Located<Record<string, unknown>>>();
+  for (const regime of regimes) {
+    if (typeof regime.value.id === 'string') regimeById.set(regime.value.id, regime);
+  }
+
+  for (const entry of table) {
+    const regime = regimeById.get(entry.value.regimeId);
+    if (regime === undefined) continue;
+
+    const labels = regime.value.labels;
+    const region = isRecord(labels) ? labels.region : undefined;
+    const isOverseas = region === 'overseas';
+    const isPeripheral = entry.value.group === PERIPHERAL_GROUP;
+
+    if (isPeripheral && !isOverseas) {
+      issues.push({
+        level: 'error',
+        file: entry.file,
+        path: entry.path,
+        message: `政权 ${entry.value.regimeId} 属于周边（灰）分组，周边（灰）分组须 labels.region 为 overseas`,
+      });
+    }
+
+    if (isOverseas && !isPeripheral) {
+      issues.push({
+        level: 'error',
+        file: entry.file,
+        path: entry.path,
+        message: `政权 ${entry.value.regimeId} 的 labels.region 为 overseas，labels.region 为 overseas 的政权须归入 周边（灰） 分组`,
+      });
+    }
+  }
+
+  return issues;
+}
+
 export function pendingBlocksBuild(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.BUILD_KIND === 'release' || env.BUILD_KIND === 'preview';
 }
@@ -723,7 +770,10 @@ export function validateRegimes(
   const pendingBuildIssues = checkPendingForBuild(pending.items, options.env ?? process.env);
   const dataTablePath = join(rootDir, DATA_TABLE_FILE);
   const dataTableIssues = existsSync(dataTablePath)
-    ? checkDataTableInclusion(regimes.items, dataTable.items, excluded.items, pending.items)
+    ? [
+        ...checkDataTableInclusion(regimes.items, dataTable.items, excluded.items, pending.items),
+        ...checkPeripheralGroupRegion(regimes.items, dataTable.items),
+      ]
     : [];
 
   const knownRegimeIds = new Set(

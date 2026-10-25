@@ -15,7 +15,7 @@
 
 1. **规则**：自 2026-10-25 起，所有时期（含 1912 年前）的名称、年代、隶属、疆域归属、地名、政权定性、
    国界与岛屿表示，主值（首选说）一律依中国权威资料；来源之间冲突时，中国权威资料优先。
-2. **「中国权威资料」的范围与优先级**（所列顺序是同等可靠时的引用首选次序，用于对外裁决「中国资料 vs 非中国资料」；中国权威资料之间的分歧**不按此顺序机械裁决**，按 DESIGN §19.1 第 2 条以中国大陆主流说为首选、由 lead 定主值，异说入 claims）：
+2. **「中国权威资料」的范围与优先级**（所列顺序是同等可靠时的引用首选次序，用于对外裁决「中国资料 vs 非中国资料」；中国权威资料之间的分歧**不按此顺序机械裁决**，先按下文第 2a 条分领域定主值，2a 未覆盖的再按 DESIGN §19.1 第 2 条以中国大陆主流说为首选、由 lead 定主值，异说入 claims）：
    1. 国家主管部门发布的法定或官方资料：国家标准地图（自然资源部，`bzdt`、`bzdt-gs2023-2767`）、
       《公开地图内容表示规范》（`gongkai-ditu-guifan`）、领海基线声明（`prc-baselines`）、
       民政部及省级民政部门行政区划资料（`mca-xzqh`、`mca-xzqh-jianche`、`fujian-mzt-xzqh-2025`）、
@@ -28,6 +28,13 @@
       只有 `data-src/bibliography.yaml` 中 `cnAuthority: true` 的条目、或 `scripts/validate/datasets.json`
       中 `cnAuthority: true` 的数据集，才算「中国权威资料」。未入书目的资料（例如未登记的辞书）不得作依据，
       须先按 §19.4 入库并核对。
+      2a. **中国资料内部有分歧时的分领域顺序**（所有者决定，2026-10-25 经牵头方转达）：
+   - **纪年**（年号、改元、起讫年月）：以方诗铭《中国历史纪年表》（`fang-shiming-jinianbiao`）为准；
+   - **疆域和地名**：以谭其骧主编《中国历史地图集》（`tan-atlas-5`、`tan-atlas-6` 等）为准；
+   - **国界和岛屿**：以国家公告（领海基线声明、外交部/民政部/自然资源部公告等）及国家标准地图（`bzdt`、`bzdt-gs2023-2767` 等）为准。
+
+   主值取上述依据的读法，其他中国资料的不同读法降为 `claims`（通常 `school: 'alt'`，注明出处）。**只有本轮实际核读到依据原文（原书页码或官方原件）才改主值**；依据原书无法通过合法渠道核读时，维持现值，在 claim 的 note、`docs/review/cn-authority-audit.md` 与 `docs/OPEN_ISSUES.md` 写明「未核原书、待核」，不得凭转引或记忆改值。DDBC 与方诗铭表的系统对照见 `docs/review/ddbc-vs-fang.md`。
+
 3. **非中国权威资料的地位**：§19.4 甲组国际参考、域外史籍（`dayue-shiji-quanshu`《大越史记全书》、
    `goryeosa`《高丽史》，`cnAuthority: false`）、以及非官方数据集（DDBC、Wikidata、Natural Earth、
    geoBoundaries、CHGIS、CBDB 等，`cnAuthority: false`）可以继续使用，但：
@@ -52,6 +59,7 @@
 
 - DESIGN §19.1、§19.4、§20 P2 行、§21 D3 行，DATA §2 `Claim` 注释，STYLE_GUIDE §3，
   `schema/enums.ts` 的 `SCHOOL` 注释与书目分组注释改为引用本 ADR。
+- 第 2a 条（2026-10-25 补入）：纪年→方诗铭、疆域地名→谭图、国界岛屿→国家公告与标准地图；落实情况见 `docs/review/cn-authority-audit.md`（A1、A8、B4、B9、B10）与 `docs/review/ddbc-vs-fang.md`。
 - 已入库数据按 `docs/review/cn-authority-audit.md` 逐条复核：有确切中国依据的已改；无冲突的保持；
   未核到依据的写「待核」，不改数据。
 - 新增书目或数据集时必须填 `cnAuthority`，否则 data:validate 失败。
