@@ -97,7 +97,12 @@ import {
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord, parseDataFileResult } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
-import { containsTaiwanCountryName, isSimplifiedZh, toSimplifiedZh } from '../lib/zh';
+import {
+  containsTaiwanCountryName,
+  isSimplifiedZh,
+  normalizeNameForMatch,
+  toSimplifiedZh,
+} from '../lib/zh';
 import { BASEMAP_SOURCE_IDS, mapAttribution } from '../../src/lib/attribution';
 
 const SIDECAR_FILE = 'public/data/core/basemap.sources.json';
@@ -165,6 +170,20 @@ const GAPS_RESTORED_FILE = `${BASEMAP_BUILD_DIR}/gaps-restored.geojson`;
 const GAPS_RESTORED_MAX_REPORTED = 20;
 /** 自由文本字段（note/verifyNote）是叙述性引注，不参与国名扫描。 */
 const FREE_TEXT_KEYS = new Set(['note', 'verifyNote']);
+/**
+ * 岛屿层（island_point、scs_islands）中，仅 id 为 taiwan-dao、penghu-liedao 的两个要素可含
+ * 标准地名“台湾岛”（不得接“国”）与其 id/复核文件名中的 taiwan-dao 记号；去掉这两种记号后
+ * 剩余文本仍须通过台湾国名扫描。其余层、其余要素不豁免。
+ */
+const TAIWAN_ISLAND_LAYERS = new Set<string>(['island_point', 'scs_islands']);
+const TAIWAN_ISLAND_FEATURE_IDS = new Set<string>(['taiwan-dao', 'penghu-liedao']);
+const TAIWAN_ISLAND_TOKENS = [/台湾岛(?!国)/g, /taiwan-dao/g];
+
+function stripTaiwanIslandTokens(value: string): string {
+  let text = normalizeNameForMatch(value);
+  for (const token of TAIWAN_ISLAND_TOKENS) text = text.replace(token, ' ');
+  return text;
+}
 
 const ISLAND_IDS = [
   'diaoyu-dao',
@@ -176,6 +195,8 @@ const ISLAND_IDS = [
   'zengmu-ansha',
   'dongsha-qundao',
   'nansha-qundao',
+  'taiwan-dao',
+  'penghu-liedao',
 ] as const;
 
 type MapFeature = GeoJsonFeature<Geometry | null>;
@@ -512,10 +533,15 @@ function checkNoTaiwanCountry(layers: Record<BasemapLayer, MapCollection>, fail:
       }
       // 台湾省仅允许在 CN-TW 省要素上以 name_zh:'台湾省' 表述（省份层级，非国家）。
       const allowedTaiwanProvince = layer === 'province' && props.code === TAIWAN_CODE;
+      const allowedTaiwanIsland =
+        TAIWAN_ISLAND_LAYERS.has(layer) &&
+        typeof props.id === 'string' &&
+        TAIWAN_ISLAND_FEATURE_IDS.has(props.id);
       for (const [key, value] of Object.entries(props)) {
         if (typeof value !== 'string' || FREE_TEXT_KEYS.has(key)) continue;
         if (allowedTaiwanProvince && key === 'name_zh' && value === TAIWAN_NAME) continue;
-        if (containsTaiwanCountryName(value)) {
+        const scanned = allowedTaiwanIsland ? stripTaiwanIslandTokens(value) : value;
+        if (containsTaiwanCountryName(scanned)) {
           fail(
             file,
             `${at}.${key}`,

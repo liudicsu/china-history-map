@@ -11,6 +11,7 @@ import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord, parseDataFileResult } from '../lib/io';
 import {
   checkIslandAuthority,
+  checkIslandProvinceLocks,
   checkIslandSourceFiles,
   loadIslandSources,
 } from '../lib/island-sources';
@@ -18,6 +19,40 @@ import { reportIssues, type Issue } from '../lib/issues';
 import { shouldSkip } from './basemap';
 
 const COUNTRY_FILE = join('data-build', 'basemap', 'country.geojson');
+const PROVINCE_FILE = join('data-build', 'basemap', 'province.geojson');
+
+/** 读 data-build 中的面图层；缺失或格式错误记 error 并返回 undefined。 */
+function loadFaces(
+  file: string,
+  issues: Issue[],
+): Feature<Polygon | MultiPolygon, { code?: unknown }>[] | undefined {
+  const path = join(ROOT_DIR, file);
+  if (!existsSync(path)) {
+    issues.push({
+      level: 'error',
+      file,
+      path: '$',
+      message: `缺少 ${file}，先运行 npm run data:build`,
+    });
+    return undefined;
+  }
+  const parsed = parseDataFileResult(path, ROOT_DIR);
+  if (parsed.issue) {
+    issues.push(parsed.issue);
+    return undefined;
+  }
+  if (!isRecord(parsed.data) || !Array.isArray(parsed.data.features)) {
+    issues.push({ level: 'error', file, path: '$', message: `${file} 须为 FeatureCollection` });
+    return undefined;
+  }
+  return parsed.data.features.filter(
+    (feature): feature is Feature<Polygon | MultiPolygon, { code?: unknown }> => {
+      if (!isRecord(feature)) return false;
+      if (!isRecord(feature.geometry)) return false;
+      return feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon';
+    },
+  );
+}
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -66,36 +101,8 @@ export function main(): void {
     });
   }
 
-  const countryPath = join(ROOT_DIR, COUNTRY_FILE);
-  let country: Feature<Polygon | MultiPolygon>[] | undefined;
-  if (!existsSync(countryPath)) {
-    issues.push({
-      level: 'error',
-      file: COUNTRY_FILE,
-      path: '$',
-      message: `缺少 ${COUNTRY_FILE}，先运行 npm run data:build`,
-    });
-  } else {
-    const parsed = parseDataFileResult(countryPath, ROOT_DIR);
-    if (parsed.issue) {
-      issues.push(parsed.issue);
-    } else if (!isRecord(parsed.data) || !Array.isArray(parsed.data.features)) {
-      issues.push({
-        level: 'error',
-        file: COUNTRY_FILE,
-        path: '$',
-        message: 'country.geojson 须为 FeatureCollection',
-      });
-    } else {
-      country = parsed.data.features.filter(
-        (feature): feature is Feature<Polygon | MultiPolygon> => {
-          if (!isRecord(feature)) return false;
-          if (!isRecord(feature.geometry)) return false;
-          return feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon';
-        },
-      );
-    }
-  }
+  const country = loadFaces(COUNTRY_FILE, issues);
+  const province = loadFaces(PROVINCE_FILE, issues);
 
   if (islands && baselines.data && sources && dash9 && country) {
     issues.push(
@@ -108,6 +115,7 @@ export function main(): void {
       }),
     );
   }
+  if (islands && province) issues.push(...checkIslandProvinceLocks(islands, province));
   if (sources) issues.push(...checkIslandSourceFiles(sources, ROOT_DIR));
 
   reportIssues('islands', issues);
