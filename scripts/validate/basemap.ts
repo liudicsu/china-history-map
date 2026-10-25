@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import {
   area,
   bbox,
+  bboxPolygon,
   booleanIntersects,
   booleanPointInPolygon,
   buffer,
@@ -33,8 +34,17 @@ import { PMTiles, type Source } from 'pmtiles';
 import {
   BASEMAP_BUILD_DIR,
   BASEMAP_LAYERS,
+  BORDER_GEOMETRY_FILE,
+  BORDER_GEOMETRY_REQUIRED_IDS,
+  BORDER_GEOMETRY_SOURCE,
   BORDER_KINDS,
   BORDER_LINETYPES_FILE,
+  BORDER_NAMES_FILE,
+  BORDER_NAME_MIN_INSIDE_KM,
+  BORDER_NAME_SOURCE_HOSTS,
+  BM7_GEOREF_MAX_KM,
+  ZANGNAN_REQUIRED_BATCHES,
+  WEST_SECTOR_REQUIRED_SECTIONS,
   DASH10_FILE,
   DASH9_FILE,
   ISLANDS_FILE,
@@ -51,14 +61,18 @@ import {
   buildKindFromEnv,
   dash10Gate,
   dash9Gate,
+  loadBorderGeometry,
   loadBorderLineTypes,
+  loadBorderNames,
   loadDash10,
   loadDash9,
   loadIslands,
   islandRing,
   type BasemapLayer,
+  type BorderGeometrySection,
   type BorderKind,
   type BorderLineTypes,
+  type BorderNames,
   type BuildKind,
   type Dash10Feature,
   type Dash9Feature,
@@ -174,6 +188,9 @@ export interface BasemapInput {
   dash9: Dash9Feature[];
   dash10: Dash10Feature;
   borderLineTypes: BorderLineTypes;
+  borderGeometry: BorderGeometrySection[];
+  borderGeometryReviews: Record<string, string | null>;
+  borderNames: BorderNames;
   pmtilesLayerNames?: string[];
 }
 
@@ -1646,6 +1663,392 @@ function endpointDistanceKm(a: [number, number], b: [number, number]): number {
   return distance(point(a), point(b), { units: 'kilometers' });
 }
 
+/** 重绘国界与标准地图读数的最大允许偏离（km，BM-7）。 */
+export const BORDER_GEOMETRY_TOLERANCE_KM = 0.05;
+
+/** 旧线顶点须离新线超过此距离，才纳入“旧线回潮”检查（km）。 */
+const OLD_BORDER_MIN_KM = 0.5;
+
+/** 旧线顶点在 border 图层中重现的判定距离（km）。 */
+const OLD_BORDER_MATCH_KM = 0.01;
+
+const KM_PER_DEG_LON = 111.32;
+const KM_PER_DEG_LAT = 110.574;
+
+/** Local equirectangular projection around lat0, in km (BM-7 distance model). */
+function projectKm([lon, lat]: [number, number], lat0: number): [number, number] {
+  const cosLat = Math.cos((lat0 * Math.PI) / 180);
+  return [lon * KM_PER_DEG_LON * cosLat, lat * KM_PER_DEG_LAT];
+}
+
+function referenceLat(lines: readonly (readonly [number, number][])[]): number {
+  let sum = 0;
+  let count = 0;
+  for (const line of lines) {
+    for (const [, lat] of line) {
+      sum += lat;
+      count += 1;
+    }
+  }
+  return count === 0 ? 0 : sum / count;
+}
+
+/** Distance (km) from p to segment a–b under the local equirectangular model. */
+function pointToSegmentKm(
+  p: [number, number],
+  a: [number, number],
+  b: [number, number],
+  lat0: number,
+): number {
+  const [px, py] = projectKm(p, lat0);
+  const [ax, ay] = projectKm(a, lat0);
+  const [bx, by] = projectKm(b, lat0);
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lengthSquared = dx * dx + dy * dy;
+  let t = lengthSquared === 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / lengthSquared;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+/** Distance (km) from p to the nearest segment of a polyline. */
+function pointToPolylineKm(
+  p: [number, number],
+  line: readonly [number, number][],
+  lat0: number,
+): number {
+  if (line.length === 0) return Number.POSITIVE_INFINITY;
+  if (line.length === 1) {
+    const [px, py] = projectKm(p, lat0);
+    const [qx, qy] = projectKm(line[0], lat0);
+    return Math.hypot(px - qx, py - qy);
+  }
+  let best = Number.POSITIVE_INFINITY;
+  for (let index = 0; index + 1 < line.length; index += 1) {
+    best = Math.min(best, pointToSegmentKm(p, line[index], line[index + 1], lat0));
+  }
+  return best;
+}
+
+/** Distance (km) between two [lon, lat] points under the local model. */
+function pointDistanceKm(a: [number, number], b: [number, number], lat0: number): number {
+  const [ax, ay] = projectKm(a, lat0);
+  const [bx, by] = projectKm(b, lat0);
+  return Math.hypot(ax - bx, ay - by);
+}
+
+/**
+ * Discrete, symmetric Hausdorff distance (km) between two polylines: every
+ * vertex of either line is measured to the other line's segments with the
+ * local equirectangular model (BM-7).
+ */
+export function polylineHausdorffKm(
+  a: readonly [number, number][],
+  b: readonly [number, number][],
+): number {
+  if (a.length === 0 || b.length === 0) return Number.POSITIVE_INFINITY;
+  const lat0 = referenceLat([a, b]);
+  let forward = 0;
+  for (const vertex of a) {
+    forward = Math.max(forward, pointToPolylineKm(vertex, b, lat0));
+  }
+  let backward = 0;
+  for (const vertex of b) {
+    backward = Math.max(backward, pointToPolylineKm(vertex, a, lat0));
+  }
+  return Math.max(forward, backward);
+}
+
+function featureGeometryVertices(feature: MapFeature): [number, number][] {
+  const geometry = feature.geometry;
+  if (geometry?.type === 'LineString') {
+    return geometry.coordinates as [number, number][];
+  }
+  if (geometry?.type === 'MultiLineString') {
+    return (geometry.coordinates as [number, number][][]).flat();
+  }
+  return [];
+}
+
+function reviewParts(review: string): { path: string; anchor: string } {
+  const hash = review.indexOf('#');
+  return hash < 0
+    ? { path: review, anchor: '' }
+    : { path: review.slice(0, hash), anchor: review.slice(hash + 1) };
+}
+
+function hasReviewAnchor(text: string, anchor: string): boolean {
+  const heading = `## ${anchor}`;
+  return text.split(/\r?\n/).some((line) => line === heading || line.startsWith(`${heading}：`));
+}
+
+/** BM-7 gate: required sections, provenance, review and border-layer redraw consistency. */
+export function checkBorderGeometry(input: BasemapInput, fail: Fail): void {
+  const sectionFile = BORDER_GEOMETRY_FILE;
+  const borderFile = layerFile('border');
+  const sectionsById = new Map(input.borderGeometry.map((section) => [section.id, section]));
+  const borderVertices = input.layers.border.features.flatMap((feature) =>
+    featureGeometryVertices(feature),
+  );
+
+  for (const id of BORDER_GEOMETRY_REQUIRED_IDS) {
+    const section = sectionsById.get(id);
+    if (!section) {
+      fail(sectionFile, `$.features:${id}`, `BM-7 缺少国界段 ${id}`);
+      continue;
+    }
+    const at = `$.features:${id}`;
+    if (section.source !== BORDER_GEOMETRY_SOURCE) {
+      fail(sectionFile, `${at}.source`, `BM-7 ${id} source 须为 ${BORDER_GEOMETRY_SOURCE}`);
+    }
+    if (section.reviewed !== true) {
+      fail(sectionFile, `${at}.reviewed`, `BM-7 ${id} 未签核`);
+    }
+    const { path, anchor } = reviewParts(section.review);
+    const text = input.borderGeometryReviews[path];
+    if (text === undefined || text === null) {
+      fail(sectionFile, `${at}.review`, `BM-7 ${id} review 文件不存在`);
+    } else if (!hasReviewAnchor(text, anchor)) {
+      fail(sectionFile, `${at}.review`, `BM-7 ${id} review 锚点不存在`);
+    }
+    if (!section.tracedFrom.includes('GS(2023)2767号')) {
+      fail(sectionFile, `${at}.tracedFrom`, `BM-7 ${id} tracedFrom 须注明 GS(2023)2767号`);
+    }
+
+    const matches = input.layers.border.features.filter(
+      (feature) => propsOf(feature).geometrySegment === id,
+    );
+    if (matches.length === 0) {
+      fail(borderFile, `$.geometrySegment:${id}`, `BM-7 ${id} border 图层没有该段`);
+      continue;
+    }
+    for (const [index, feature] of matches.entries()) {
+      const props = propsOf(feature);
+      const featureAt = `$.geometrySegment:${id}[${index}]`;
+      if (props.geometrySource !== BORDER_GEOMETRY_SOURCE) {
+        fail(borderFile, featureAt, `BM-7 ${id} geometrySource 错误`);
+      }
+      if (props.geometryReview !== section.review) {
+        fail(borderFile, featureAt, `BM-7 ${id} geometryReview 错误`);
+      }
+      if (props.adm0_a3 !== section.adm0_a3) {
+        fail(borderFile, featureAt, `BM-7 ${id} adm0_a3 错误`);
+      }
+    }
+
+    const redrawn = matches.flatMap((feature) => featureGeometryVertices(feature));
+    if (redrawn.length > 0) {
+      const drift = polylineHausdorffKm(redrawn, section.line);
+      if (drift > BORDER_GEOMETRY_TOLERANCE_KM) {
+        fail(
+          borderFile,
+          `$.geometrySegment:${id}`,
+          `BM-7 ${id} border 几何偏离标准地图读数 ${drift.toFixed(3)} km（容差 ${BORDER_GEOMETRY_TOLERANCE_KM} km）`,
+        );
+      }
+    }
+
+    const lat0 = referenceLat([section.line, section.replaces]);
+    const stale = section.replaces.find(
+      (vertex) =>
+        pointToPolylineKm(vertex, section.line, lat0) > OLD_BORDER_MIN_KM &&
+        borderVertices.some(
+          (borderVertex) => pointDistanceKm(borderVertex, vertex, lat0) < OLD_BORDER_MATCH_KM,
+        ),
+    );
+    if (stale) {
+      fail(
+        borderFile,
+        `$.geometrySegment:${id}`,
+        `BM-7 ${id} border 仍含被替换的旧国界顶点 [${stale[0]}, ${stale[1]}]`,
+      );
+    }
+  }
+}
+
+/** 度分秒（°′″，可选 E/N 尾注）解析：返回十进制度，秒位照文照算（60 允许）。 */
+function dmsToDegrees(dms: string): number | undefined {
+  const match = /^(\d+)°(\d+)′(\d+)″([EN])?$/.exec(dms);
+  if (!match) return undefined;
+  return Number(match[1]) + Number(match[2]) / 60 + Number(match[3]) / 3600;
+}
+
+/** BM-7 地名门（border-names.yaml）：公告来源勾稽、度分秒换算核对、点位归属与藏南框面积。 */
+export function checkBorderNames(input: BasemapInput, fail: Fail): void {
+  const file = BORDER_NAMES_FILE;
+  const names = input.borderNames;
+  const sources = names.sources;
+  const zangnan = names.zangnan;
+  const westSector = names.westSector;
+  const frame = names.zangnanFrame;
+
+  for (const batch of ZANGNAN_REQUIRED_BATCHES) {
+    const matches = sources.filter((source) => source.batch === batch);
+    if (matches.length !== 1) {
+      fail(file, `$.sources:${batch}`, `BM-7 地名 缺少民政部第${batch}批来源`);
+    }
+  }
+
+  const sourceIds = new Set(sources.map((source) => source.id));
+  for (const source of sources) {
+    const at = `$.sources:${source.id}`;
+    let parsed: URL | undefined;
+    try {
+      parsed = new URL(source.url);
+    } catch {
+      parsed = undefined;
+    }
+    if (
+      !parsed ||
+      parsed.protocol !== 'https:' ||
+      !(BORDER_NAME_SOURCE_HOSTS as readonly string[]).includes(parsed.hostname)
+    ) {
+      fail(file, `${at}.url`, `BM-7 地名 ${source.id} url 须为外交部或民政部官网 https 链接`);
+    }
+    if (!/^[0-9a-f]{64}$/.test(source.sha256)) {
+      fail(file, `${at}.sha256`, `BM-7 地名 ${source.id} sha256 格式错误`);
+    }
+    const entries = zangnan.filter((entry) => entry.source === source.id);
+    if (entries.length !== source.count) {
+      fail(
+        file,
+        at,
+        `BM-7 地名 ${source.id} 条目数 ${entries.length} 与公告 ${source.count} 条不符`,
+      );
+    }
+    const seqs = entries.map((entry) => entry.seq).sort((a, b) => a - b);
+    if (seqs.some((seq, index) => seq !== index + 1)) {
+      fail(file, at, `BM-7 地名 ${source.id} 序号不连续`);
+    }
+  }
+
+  const seenIds = new Set<string>();
+  for (const entry of zangnan) {
+    const at = `$.zangnan:${entry.id}`;
+    if (seenIds.has(entry.id)) {
+      fail(file, at, `BM-7 地名 ${entry.id} id 重复`);
+    }
+    seenIds.add(entry.id);
+    if (!sourceIds.has(entry.source)) {
+      fail(file, at, `BM-7 地名 ${entry.id} 来源不是民政部公告`);
+    }
+    if (entry.lonDMS === null) {
+      if (
+        entry.latDMS !== null ||
+        entry.lon !== null ||
+        entry.lat !== null ||
+        entry.position !== '具体位置见附图'
+      ) {
+        fail(file, at, `BM-7 地名 ${entry.id} 无公布坐标却给了经纬度`);
+      }
+      continue;
+    }
+    if (entry.latDMS === null || entry.lon === null || entry.lat === null) {
+      fail(file, at, `BM-7 地名 ${entry.id} 坐标不完整`);
+      continue;
+    }
+    const lonDms = dmsToDegrees(entry.lonDMS);
+    const latDms = dmsToDegrees(entry.latDMS);
+    if (lonDms === undefined || latDms === undefined) {
+      fail(file, at, `BM-7 地名 ${entry.id} 度分秒格式错误`);
+      continue;
+    }
+    if (Math.abs(lonDms - entry.lon) > 1e-6 || Math.abs(latDms - entry.lat) > 1e-6) {
+      fail(file, at, `BM-7 地名 ${entry.id} 经纬度与度分秒不符`);
+    }
+  }
+
+  for (const section of WEST_SECTOR_REQUIRED_SECTIONS) {
+    if (!westSector.some((entry) => entry.section === section)) {
+      fail(file, `$.westSector:${section}`, `BM-7 地名 缺少 ${section} 显示点`);
+    }
+  }
+  for (const entry of westSector) {
+    const at = `$.westSector:${entry.id}`;
+    const reasonFilled = entry.reason.trim() !== '';
+    if (entry.sourceRef.trim() === '') {
+      fail(file, at, `BM-7 地名 ${entry.id} 缺少 sourceRef`);
+    }
+    const shiftKm = pointDistanceKm(entry.sourcePoint, entry.point, entry.point[1]);
+    if (shiftKm > BM7_GEOREF_MAX_KM) {
+      fail(
+        file,
+        at,
+        `BM-7 地名 ${entry.id} 移动 ${shiftKm.toFixed(2)} km，超过配准误差上限 ${BM7_GEOREF_MAX_KM} km`,
+      );
+    }
+    const samePoint =
+      entry.point[0] === entry.sourcePoint[0] && entry.point[1] === entry.sourcePoint[1];
+    if (!entry.moved) {
+      if (!samePoint) {
+        fail(file, at, `BM-7 地名 ${entry.id} moved=false 但点位与原点不同`);
+      }
+      if (!reasonFilled) {
+        fail(file, at, `BM-7 地名 ${entry.id} 移动点须写明原因`);
+      }
+    } else if (!reasonFilled || samePoint) {
+      fail(file, at, `BM-7 地名 ${entry.id} 移动点须写明原因`);
+    }
+  }
+
+  if (frame.toleranceKm2 <= 0 || frame.toleranceKm2 > 50) {
+    fail(file, '$.zangnanFrame', 'BM-7 藏南框 toleranceKm2 须在 (0, 50] 内');
+  }
+
+  const country = polygonFeatures(input.layers.country)[0];
+  if (!country) return;
+
+  const rings = polygonParts(country).flat();
+  const provinces = polygonFeatures(input.layers.province);
+  const neighbors = polygonFeatures(input.layers.neighbor);
+  const checkPlaced = (
+    id: string,
+    name: string,
+    at: string,
+    provinceCode: string,
+    lonLat: [number, number],
+  ): void => {
+    if (!booleanPointInPolygon(lonLat, country)) {
+      fail(file, at, `BM-7 地名 ${id} ${name} 不在中国面内`);
+    } else {
+      const insideKm = Math.min(...rings.map((ring) => pointToPolylineKm(lonLat, ring, lonLat[1])));
+      if (insideKm < BORDER_NAME_MIN_INSIDE_KM) {
+        fail(
+          file,
+          at,
+          `BM-7 地名 ${id} ${name} 距国界 ${insideKm.toFixed(2)} km，须在内侧且 ≥ ${BORDER_NAME_MIN_INSIDE_KM} km`,
+        );
+      }
+    }
+    const province = provinces.find((candidate) => propsOf(candidate).code === provinceCode);
+    if (!province || !booleanPointInPolygon(lonLat, province)) {
+      fail(file, at, `BM-7 地名 ${id} ${name} 不在省面 ${provinceCode} 内`);
+    }
+    if (neighbors.some((neighbor) => booleanPointInPolygon(lonLat, neighbor))) {
+      fail(file, at, `BM-7 地名 ${id} ${name} 落在邻国面内`);
+    }
+  };
+
+  for (const entry of zangnan) {
+    if (entry.lon === null || entry.lat === null) continue;
+    checkPlaced(entry.id, entry.name, `$.zangnan:${entry.id}`, 'CN-XZ', [entry.lon, entry.lat]);
+  }
+  for (const entry of westSector) {
+    checkPlaced(entry.id, entry.name, `$.westSector:${entry.id}`, entry.province, entry.point);
+  }
+
+  const frameBox = bboxPolygon(frame.bbox);
+  const shared = intersect(polygonCollection([frameBox, country]));
+  const frameAreaKm2 = shared ? area(shared) / 1e6 : 0;
+  if (Math.abs(frameAreaKm2 - frame.chinaAreaKm2) > frame.toleranceKm2) {
+    fail(
+      file,
+      '$.zangnanFrame',
+      `BM-7 藏南框内中国面面积 ${frameAreaKm2.toFixed(1)} km² 与记录 ${frame.chinaAreaKm2} km² 相差超过 ${frame.toleranceKm2} km²`,
+    );
+  }
+}
+
 function checkBorderLayer(
   country: PolygonFeature | undefined,
   layers: Record<BasemapLayer, MapCollection>,
@@ -2245,6 +2648,8 @@ export function checkBasemap(
     checkProvinceCoverage(country, polygonFeatures(input.layers.province), fail);
   }
   checkBorderLayer(country, input.layers, input.borderLineTypes, fail);
+  checkBorderGeometry(input, fail);
+  checkBorderNames(input, fail);
   checkDashLayer(input.layers.dash, input.dash9, input.dash10, fail);
   checkSidecar(input.sidecar, input.dash9, input.dash10, fail);
   checkGapSummary(input.sidecar, polygonFeatures(input.layers.province), fail);
@@ -2438,6 +2843,42 @@ export async function loadBasemapInput(
     });
   }
 
+  let borderGeometry: BorderGeometrySection[] | undefined;
+  try {
+    borderGeometry = loadBorderGeometry(root);
+  } catch (error) {
+    issues.push({
+      level: 'error',
+      file: BORDER_GEOMETRY_FILE,
+      path: '$',
+      message: errorMessage(error),
+    });
+  }
+
+  let borderNames: BorderNames | undefined;
+  try {
+    borderNames = loadBorderNames(root);
+  } catch (error) {
+    issues.push({
+      level: 'error',
+      file: BORDER_NAMES_FILE,
+      path: '$',
+      message: errorMessage(error),
+    });
+  }
+
+  const borderGeometryReviews: Record<string, string | null> = {};
+  if (borderGeometry) {
+    for (const section of borderGeometry) {
+      const reviewFile = reviewParts(section.review).path;
+      if (Object.prototype.hasOwnProperty.call(borderGeometryReviews, reviewFile)) continue;
+      const filePath = join(root, reviewFile);
+      borderGeometryReviews[reviewFile] = existsSync(filePath)
+        ? readFileSync(filePath, 'utf8')
+        : null;
+    }
+  }
+
   const sidecar = readDataFile(root, SIDECAR_FILE);
   if (sidecar.issue) issues.push(sidecar.issue);
 
@@ -2445,7 +2886,15 @@ export async function loadBasemapInput(
   if (pmtiles.issue) issues.push(pmtiles.issue);
 
   if (issues.length > 0) return { issues };
-  if (!baselines.data || !dash9 || !dash10 || !borderLineTypes || sidecar.data === undefined) {
+  if (
+    !baselines.data ||
+    !dash9 ||
+    !dash10 ||
+    !borderLineTypes ||
+    !borderGeometry ||
+    !borderNames ||
+    sidecar.data === undefined
+  ) {
     return { issues };
   }
   return {
@@ -2457,6 +2906,9 @@ export async function loadBasemapInput(
       dash9,
       dash10,
       borderLineTypes,
+      borderGeometry,
+      borderGeometryReviews,
+      borderNames,
       pmtilesLayerNames: pmtiles.names,
     },
     issues,

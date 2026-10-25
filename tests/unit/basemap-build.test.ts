@@ -1,13 +1,15 @@
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { Feature, FeatureCollection, LineString, Polygon } from 'geojson';
-import { area, booleanPointInPolygon, centroid, point } from '@turf/turf';
+import type { Feature, FeatureCollection, LineString, MultiPolygon, Polygon } from 'geojson';
+import { area, booleanPointInPolygon, centroid, featureCollection, point, union } from '@turf/turf';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  applyBorderGeometry,
   assignProvince,
   assignOrphanProvince,
   borderFeatures,
+  borderGeometryRegion,
   countInteriorRings,
   dashEnclosure,
   finalizeValidityFeatures,
@@ -23,13 +25,18 @@ import {
   type NeIslandLandInput,
 } from '../../scripts/build/basemap';
 import {
+  BORDER_GEOMETRY_REQUIRED_IDS,
+  BORDER_GEOMETRY_SOURCE,
   DASH10_FILE,
   DASH9_FILE,
   GAP_EPSILON_M2,
+  loadBorderGeometry,
   loadBorderLineTypes,
   loadDash10,
   loadDash9,
+  parseBorderGeometry,
   parseBorderLineTypes,
+  type BorderGeometrySection,
   type BorderLineTypeSegment,
   type BorderLineTypes,
 } from '../../scripts/lib/basemap';
@@ -712,6 +719,84 @@ describe('basemap borderFeatures', () => {
     );
   }
 
+  /** 国家矩形 [0,4]×[0,4]，东边 5 个顶点均与邻国 IND 共享，形成连续段。 */
+  function writeGeometryFixture(dir: string): void {
+    const countryRing = [
+      [0, 0],
+      [4, 0],
+      [4, 1],
+      [4, 2],
+      [4, 3],
+      [4, 4],
+      [0, 4],
+      [0, 0],
+    ];
+    writeFileSync(
+      join(dir, 'country.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { id: 'country:china', name_zh: '中国' },
+            geometry: { type: 'Polygon', coordinates: [countryRing] },
+          },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(dir, 'neighbor.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { adm0_a3: 'IND', name_zh: 'IND' },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [4, 0],
+                  [8, 0],
+                  [8, 4],
+                  [4, 4],
+                  [4, 3],
+                  [4, 2],
+                  [4, 1],
+                  [4, 0],
+                ],
+              ],
+            },
+          },
+        ],
+      }),
+    );
+  }
+
+  const geometrySection = (
+    overrides: Partial<BorderGeometrySection> = {},
+  ): BorderGeometrySection => ({
+    id: 'galwan',
+    adm0_a3: 'IND',
+    province: 'CN-XZ',
+    source: BORDER_GEOMETRY_SOURCE,
+    tracedFrom: 'GS(2023)2767号 fixture',
+    crossCheck: 'GS(2020)4628号',
+    reviewed: true,
+    review: 'docs/review/basemap.md#bm7',
+    checkedOn: '2026-10-25',
+    line: [
+      [4, 1],
+      [4, 2],
+      [4, 3],
+    ],
+    replaces: [
+      [4, 1],
+      [4, 3],
+    ],
+    ...overrides,
+  });
+
   it('keeps border runs inside a single country ring and covers both shared edges', () => {
     borderDir = mkdtempSync(join(tmpdir(), 'basemap-border-'));
     const countryRings: number[][][] = [
@@ -974,6 +1059,90 @@ describe('basemap borderFeatures', () => {
       ),
     ).toThrow(/两个不同连续段/);
   });
+
+  it('@m1 emits exactly one geometrySegment feature with the section provenance', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-geometry-'));
+    borderDir = dir;
+    writeGeometryFixture(dir);
+    const section = geometrySection();
+
+    const borders = borderFeatures(
+      join(dir, 'country.geojson'),
+      join(dir, 'neighbor.geojson'),
+      lineTypes(),
+      [section],
+    );
+
+    const owned = borders.filter(
+      (borderFeature) => borderFeature.properties?.geometrySegment === section.id,
+    );
+    expect(owned).toHaveLength(1);
+    expect(owned[0].properties).toMatchObject({
+      kind: 'land-border',
+      geometrySegment: section.id,
+      geometrySource: section.source,
+      geometryReview: section.review,
+    });
+    expect(owned[0].properties?.lineTypeSegment).toBeUndefined();
+    expect((owned[0].geometry as LineString).coordinates).toEqual([
+      [4, 1],
+      [4, 2],
+      [4, 3],
+    ]);
+    for (const borderFeature of borders) {
+      if (borderFeature === owned[0]) continue;
+      expect(borderFeature.properties?.geometrySegment).toBeUndefined();
+    }
+  });
+
+  it('@m1 rejects a geometry section whose endpoints snap to the same vertex', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-geometry-same-'));
+    borderDir = dir;
+    writeGeometryFixture(dir);
+
+    expect(() =>
+      borderFeatures(join(dir, 'country.geojson'), join(dir, 'neighbor.geojson'), lineTypes(), [
+        geometrySection({
+          line: [
+            [4, 1],
+            [4, 1.00001],
+          ],
+        }),
+      ]),
+    ).toThrow(/同一顶点/);
+  });
+
+  it('@m1 rejects a geometry section overlapping a line-type segment', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-geometry-overlap-'));
+    borderDir = dir;
+    writeGeometryFixture(dir);
+
+    expect(() =>
+      borderFeatures(
+        join(dir, 'country.geojson'),
+        join(dir, 'neighbor.geojson'),
+        lineTypes([segment({ adm0_a3: 'IND', from: [4, 0], to: [4, 2] })]),
+        [geometrySection()],
+      ),
+    ).toThrow(/重叠/);
+  });
+
+  it('@m1 rejects a geometry section whose first point is beyond maxSnapKm', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basemap-border-geometry-snap-'));
+    borderDir = dir;
+    writeGeometryFixture(dir);
+
+    expect(() =>
+      borderFeatures(join(dir, 'country.geojson'), join(dir, 'neighbor.geojson'), lineTypes(), [
+        geometrySection({
+          line: [
+            [4, 8],
+            [4, 3],
+          ],
+        }),
+      ]),
+    ).toThrow(/maxSnapKm/);
+  });
 });
 
 describe('basemap parseBorderLineTypes (@m1)', () => {
@@ -1041,6 +1210,166 @@ describe('basemap parseBorderLineTypes (@m1)', () => {
     expect(pamir!.kind).toBe('undetermined-border');
     expect(lineTypes.source.primary).toContain('GS(2023)2767');
     expect(lineTypes.maxSnapKm).toBeGreaterThan(0);
+  });
+});
+
+describe('basemap border geometry (@m1)', () => {
+  const geometryFeature = (id: string): Record<string, unknown> => ({
+    type: 'Feature',
+    properties: {
+      id,
+      adm0_a3: 'IND',
+      province: 'CN-XZ',
+      source: BORDER_GEOMETRY_SOURCE,
+      tracedFrom: 'GS(2023)2767号 fixture',
+      crossCheck: 'GS(2020)4628号',
+      reviewed: true,
+      review: 'docs/review/basemap.md#bm7',
+      checkedOn: '2026-10-25',
+      replaces: [
+        [80, 30],
+        [80, 32],
+      ],
+      line: [
+        [80, 30],
+        [81, 31],
+        [80, 32],
+      ],
+    },
+    geometry: {
+      type: 'LineString',
+      coordinates: [
+        [80, 30],
+        [81, 31],
+        [80, 32],
+      ],
+    },
+  });
+
+  it('loads the real border geometry with exactly the required signed sections', () => {
+    const sections = loadBorderGeometry();
+    expect(sections.map((section) => section.id).sort()).toEqual(
+      [...BORDER_GEOMETRY_REQUIRED_IDS].sort(),
+    );
+    for (const section of sections) {
+      expect(section.source).toBe(BORDER_GEOMETRY_SOURCE);
+      expect(section.reviewed).toBe(true);
+    }
+  });
+
+  it('rejects a line whose first point differs from replaces', () => {
+    const data = {
+      type: 'FeatureCollection',
+      features: [geometryFeature('zangnan-east')],
+    };
+    (
+      (data.features[0] as { geometry: LineString }).geometry.coordinates[0] as [number, number]
+    )[0] = 80.1;
+    expect(() => parseBorderGeometry(data, ROOT_DIR)).toThrow(/line 首点与 replaces 首点不一致/);
+  });
+
+  it('rejects duplicate section ids', () => {
+    const data = {
+      type: 'FeatureCollection',
+      features: [geometryFeature('zangnan-east'), geometryFeature('zangnan-east')],
+    };
+    expect(() => parseBorderGeometry(data, ROOT_DIR)).toThrow(/id 重复：zangnan-east/);
+  });
+
+  it('rejects a non-LineString section geometry', () => {
+    const feature = geometryFeature('zangnan-east');
+    feature.geometry = { type: 'Point', coordinates: [80, 31] };
+    expect(() =>
+      parseBorderGeometry({ type: 'FeatureCollection', features: [feature] }, ROOT_DIR),
+    ).toThrow(/须为至少含 2 个坐标的 LineString/);
+  });
+
+  it('reroutes a unit and its neighbour without changing their combined area', () => {
+    const unit: Feature<Polygon> = {
+      type: 'Feature',
+      properties: { code: 'CN-XZ', name_zh: '西藏' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [79, 30],
+            [80, 30],
+            [80, 40],
+            [79, 40],
+            [79, 30],
+          ],
+        ],
+      },
+    };
+    const neighbour: Feature<Polygon> = {
+      type: 'Feature',
+      properties: { adm0_a3: 'IND' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [80, 30],
+            [81, 30],
+            [81, 40],
+            [80, 40],
+            [80, 30],
+          ],
+        ],
+      },
+    };
+    const section: BorderGeometrySection = {
+      id: 'bm7-fixture',
+      adm0_a3: 'IND',
+      province: 'CN-XZ',
+      source: BORDER_GEOMETRY_SOURCE,
+      tracedFrom: 'GS(2023)2767号 fixture',
+      crossCheck: 'GS(2020)4628号',
+      reviewed: true,
+      review: 'docs/review/basemap.md#bm7',
+      checkedOn: '2026-10-25',
+      replaces: [
+        [80, 30],
+        [80, 35],
+        [80, 40],
+      ],
+      line: [
+        [80, 30],
+        [80.5, 32.5],
+        [80, 35],
+        [79.5, 37.5],
+        [80, 40],
+      ],
+    };
+
+    const region = borderGeometryRegion(section);
+    expect(region).not.toBeNull();
+    expect(area({ type: 'Feature', properties: {}, geometry: region! })).toBeGreaterThan(0);
+
+    const result = applyBorderGeometry(
+      [unit],
+      [neighbour],
+      [section],
+      new Map([['CN-XZ', '西藏']]),
+    );
+    expect(result.summaries).toHaveLength(1);
+    expect(result.summaries[0].gainedKm2).toBeGreaterThan(0);
+    expect(result.summaries[0].lostKm2).toBeGreaterThan(0);
+
+    const unionArea = (features: Feature<Polygon | MultiPolygon>[]): number => {
+      if (features.length === 1) return area(features[0]);
+      const merged = union(featureCollection(features));
+      expect(merged).not.toBeNull();
+      return area(merged!);
+    };
+    const before = area(unit) + area(neighbour);
+    const after =
+      unionArea(result.units as Feature<Polygon | MultiPolygon>[]) +
+      unionArea(result.neighbours as Feature<Polygon | MultiPolygon>[]);
+    expect(Math.abs(after - before) / before).toBeLessThan(1e-6);
+
+    const gained = result.units.find((feature) => feature.properties?.gap === 'bm7:bm7-fixture');
+    expect(gained).toBeDefined();
+    expect(gained!.properties!.gap).toBe('bm7:bm7-fixture');
   });
 });
 
