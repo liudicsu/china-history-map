@@ -26,10 +26,7 @@ import {
   type Place,
   type TribalRecord,
 } from '../lib/regimes';
-import {
-  expectedClippedByTanYear,
-  type TanYearMeta,
-} from '../build/territory-clip-chgis-by-tan';
+import { expectedClippedByTanYear, type TanYearMeta } from '../build/territory-clip-chgis-by-tan';
 
 export interface TerritoryInput {
   regimes: Located<Record<string, unknown>>[];
@@ -458,7 +455,6 @@ function validateGcpSidecar(
   else if (typeof sidecar.layer === 'string' && locatorLayer !== sidecar.layer)
     mismatch(`locator ccts-wmts (${locatorLayer}) 与 layer (${sidecar.layer}) 不一致`);
 }
-
 
 /**
  * 凡按 `territory-clip-chgis-by-tan` 规则应被裁的 CHGIS piece，必须带

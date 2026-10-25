@@ -1830,10 +1830,7 @@ describe('@m1 territory gate: checkClippedByTanYear', () => {
     sources: [{ tracedFrom: 'tan-atlas', locator: 'x' }],
   });
 
-  const chgis = (
-    year: number,
-    clippedByTanYear?: number,
-  ): Located<PieceRecord> =>
+  const chgis = (year: number, clippedByTanYear?: number): Located<PieceRecord> =>
     located({
       id: `piece:chgis-${year}`,
       type: 'territory-piece',

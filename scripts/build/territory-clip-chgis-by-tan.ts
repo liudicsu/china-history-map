@@ -163,7 +163,9 @@ export interface TanYearMeta {
  * 由匹配到的谭图年段推出 `clippedByTanYear`。当前仓库谭图均为单年 1111；
  * 若匹配到多个不同单年则抛错（需人工分年）。
  */
-export function clippedByTanYearFromMatches(matches: readonly { vf: number; vt: number }[]): number {
+export function clippedByTanYearFromMatches(
+  matches: readonly { vf: number; vt: number }[],
+): number {
   if (matches.length === 0) {
     throw new Error('clippedByTanYearFromMatches: 无匹配谭图');
   }
