@@ -958,4 +958,6 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 遗留：本 PR 为北批利州路组；峡路组施州、云安军、大宁监下一个 PR 描；播/珍/承/遵义军和南平军以东黔州地带按 TR-20 追记放在北批之后。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
 - `tests/gates/territory.test.ts` 真实数据谭图 piece 计数 49 → 54。
 - 负向测试（`/tmp` 临时副本以 `BUILD_KIND=release` 跑 `data:validate`，未提交，以 fid 72 興元府、fid 74 巴州为对象）：base 0 ERROR；平移副本重叠（shiftcopy）3、外扩 3%（expand）2、dupid 1、dupfid 1、medium 1、删 sidecar 1、改 rms 2 条 ERROR，均 exit=1。
+- 牵头方拍板（川峡-9 追记）① 三泉縣地单列一块小面：按谭图独立黑线描，属北宋，层级标「直属京县」；备注写明大安军至道三年（997）废、绍兴三年（1133）复军，并逐字引《宋史》卷089 大安軍条。见 TR-22。
+- 牵头方拍板（川峡-9 追记）② 興州（利州路）补描。见 TR-22。
 - 编号说明：本条为 TR-21；若合并时编号冲突，本条顺延改号，内容不变。
