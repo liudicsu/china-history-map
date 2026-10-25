@@ -779,6 +779,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 负向测试（合并 main b5b3d85 后，`/workspace` 下临时副本以 `BUILD_KIND=release` 跑 `data:validate`，未提交）：广安军东移 0.05° 复制一块（fid 99）→ 报与果州、渠州、广安军相交（3 条 ERROR）；梁山军外扩 0.01° → 报与达州、万州、忠州、渠州相交（4 条 ERROR）；广安军 id 改成与梁山军相同 → 报 id 重复（1 条 ERROR）；广安军 sidecar `rms_m` 改大 1 m → TR-13 T10 报 sidecar 与残差 RMS 不符、与 locator 不符（2 条 ERROR）；删梁山军 sidecar → 报不存在（1 条）；广安军 `confidence` 改 medium → T9 报须为 low（1 条）；还原后 territory 0 error。
 - 遗留：普/资/昌/荣/叙/泸/嘉/邛/雅/黎/茂/威/简州、怀安军、恭州、蓬/巴/集/壁/洋/文/龙州、兴元府、施州、云安军、大宁监、南平军等仍未描（见 TR-10、TR-12 遗留）。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
 - 复审补充（2026-10-25）：`tests/gates/territory.test.ts` 真实数据谭图 piece 计数 24 → 26（#33 写死的数，随 fid 45、46 更新）。同 PR 按牵头方要求顺带：① `data-src/lint/terms.yaml` 的 `交趾` 词条加逐处白名单 `allow`（只豁免 `907-1279.yaml` 中 `regime:dai-viet` 的 `altNames[].name` = 交趾；按 file + 顶层 id + 去下标 path + 完整值匹配；其他位置仍报 WARN，有测试），见 STYLE_GUIDE §5.1；`wikisource-locators.generated.yaml` 的 `$[620].heading`（生成物，维基文库章节标题原文）仍报 1 条 WARN，未处理。② DATA §4.1 静海军/交州行核实栏「吴朝」改「交州吴氏」。
+- 牵头方决定（2026-10-25）：新明县 claim 随 M2 县级数据迁移；首批县级数据直接进 quotes/cnAuthority 门禁。
 
 ### BM-7 / CN-1 追加：中印三段国界按标准地图重画（分支 `m1-bm7-borders`，2026-10-25）
 
@@ -796,6 +797,31 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 标准地图服务系统（bzdt.ch.mnr.gov.cn）2026-10-25 15:41（UTC+8）从构建机仍不可达（HTTPS：TLS 握手 unexpected eof；HTTP：20 s 超时）。本次核对用已存档的 GS(2023)2767号、GS(2020)4628号 原图，未取新图。
 - 仍开放：① 民政部第五批（第580号，2025-05-11，27 条）、第六批（2026-04-10，23 条）已在外交部网站发布，本次未转录（不在牵头方指定的 2017/2021/2023/2024 范围），是否补录待定；② `LAND_POINTS` 中的“达旺 [91.86, 27.59]”为中文名、在面内，未改，是否换成民政部标准名（如第一批“乌间岭”）待牵头方决定；③ 藏南框面积锁定值随国界走向改动须同步更新。
 - 编号说明：origin/main 3ae56ed 已有 TR-14（川峡续描四），本条续为 TR-15；若合并时已有他支（如川峡续描五）占用 TR-15，本条顺延改号，内容不变。
+
+### TR-16 川峡续描五：怀安军、简州、普州、蓬州；广安军后名宁西军；生成文件逐处白名单按 key 定位（分支 `m1-territory-chuanxia-5`，2026-10-25）
+
+- 现状：同 TR-14 方法描北宋 1111 年怀安军、简州、普州、蓬州：CCTS WMTS `ad1111` **z12**（怀安军、简州用 `wbasin_z12_mosaic.png`，tiles x0/y0 = 3222/1663；普州用 `nan_z12_mosaic.png`，3238/1670；蓬州用新建 `peng_z12_mosaic.png`，3255/1660，tiles x 3255–3266、y 1660–1678，3072×4864 px，因 cx4 马赛克不到蓬州北界；马赛克仅在 `data-cache`，不进 git），手置种点逐点贴最近灰色府州界 / 金棕路界墨迹（snap ≤ 60 px），**非**自动 hull/flood；`tracedFrom: tan-atlas`，`confidence: low`；id 前缀 `piece:northern-song-tan-sc5-*-1111`（简州、蓬州用 `jianzhou-jian`、`pengzhou-peng`，避开已有 `sc2-jianzhou`（剑州）、`sc2-pengzhou`（彭州））；sidecar `upstream/tan-atlas/ad1111-{huaianjun,jianzhou-jian,puzhou,pengzhou-peng}-gcp.json`（`rms_m` = 种点→墨迹 snap RMS，可由 `residuals` 复算）。fid 稳定追加（全仓最大 fid 46 → 47–50），原 26 个谭图 feature 字节不变。新面先按已入库谭图面与 1111 年 CHGIS piece 裁切（eps 1e-6°）。
+- 已入库（fid / 名 / 种点数 / RMS / 裁切后面积）：
+  - 47 怀安军 / 82 / 155.8 m / 1460.2 km²（描 1469.0 km²，被成都府、梓州、汉州裁去 8.849 km²；外环 44 贴墨、37 在相邻面边上）。
+  - 48 简州 / 81 / 104.8 m / 2545.3 km²（描 2546.8，被成都府、梓州、怀安军裁去 1.468；57 贴墨、40 在邻边）。
+  - 49 普州 / 105 / 101.0 m / 4618.2 km²（描 4627.2，被梓州、遂州、简州裁去 9.044；78 贴墨、38 在邻边）。
+  - 50 蓬州 / 93 / 131.1 m / 3509.4 km²（描 3522.6，被果州、阆州、达州（0 面积）、渠州裁去 13.254；57 贴墨、52 在邻边）。
+  - 四块均无未贴墨种点，裁后无丢弃碎片；单点最大 snap 466.6 / 438.4 / 294.3 / 488.1 m。怀安军东北段、普州东南段初读偏差大（单点 697 m、836 m），在 1.2–1.5 倍放大图上复读后入库（怀安 RMS 244.9 → 155.8 m，普州 146.4 → 101.0 m）。面积为 emit 时球面面积；turf 复算 1456.9 / 2540.1 / 4608.1 / 3500.7 km²（算法差异 < 0.3%）。
+- 门禁与几何：同政权 1111 年 piece 两两相交面积 0（> 0 者无）；与 CHGIS 1111 piece 相交 0（四块 `against_chgis_area_km2` = 0）。已重跑 `npm run territory:clip-chgis-by-tan`：「no CHGIS piece needed clipping」，`pieces-chgis-northern-song.geojson` 字节不变（sha256 `b587582813176b4ce67017943fc5c63dead8c91dcb50a82bc18c804ba7b83a5a`）。北宋 1111 tan+CHGIS 并集 > 100 km² 内环与 main 相同（2 处：约 108.56°E 29.81°N 122 km²、约 120.73°E 31.91°N 383 km²，均非本 PR 范围）。接缝细缝（1e-5° 外扩求并集，104.0–107.2°E / 29.9–31.9°N）：main 122 个约 54.8 km² → 本 PR 171 个约 84.4 km²；新增最大两处 5.08 km²（约 105.08°E 30.49°N，梓州面在此取直线截弦未贴墨，普州沿墨）、4.64 km²（约 106.36°E 31.21°N，果州面截弦，蓬州沿墨）。细缝来自邻面取样，未改已入库面、未用 hull/flood 填。
+- 治所核验（CHGIS 1111 县点，全部与预期一致，`validation.discrepancies` 为空）：
+  - 怀安军：军点、金水、金堂在内；阳安（简州）、灵泉、铜山等在外。
+  - 简州：州点（同阳安县点）、平泉在内；资阳（资州）、灵泉、金水、仁寿（陵井监）、乐至（普州）在外。
+  - 普州：州点（同安岳县点）、安居、乐至在内；资州、大足（昌州）等在外。
+  - 蓬州：州点、蓬池、仪陇（CHGIS 名「仪隆县」）、伏虞、营山在内；相如在外（《宋史》相如宝祐六年始来隶，1111 年属果州）。
+- 文献：《宋史》卷八十九 地理五（维基文库 `宋史/卷089`，revid 1875817，已对本地冻结文本逐字核）：怀安军「縣二」金水、金堂；简州「縣二」阳安、平泉；普州「縣三」安岳、安居、乐至；蓬州「縣四」蓬池、仪陇、营山、伏虞。中华书局点校本页码未核。
+- **广安军后名宁西军**：`data-src/wikisource-books.yaml` 宋史下新增 `卷089`（revid 1875817，sha256 `57b0d7d6…28d9`，`data:pin-sha` 取得，与本地冻结文本一致）；`wikisource-locators.generated.yaml` 按 `data:index -- --book=宋史` 重生（1429 → 1507 条，只增不删）。原文（卷089 潼川府路）：「寧西軍，本廣安軍，同下州。」「咸淳二年，改軍名。」咸淳二年 = 1266（DDBC 年号 era_id 518，咸淳二年正月朔 JD 2183502），月份原文未载。记在 `ad1111-guanganjun-gcp.json` 的 `laterNames`（`from: 1266`，两条 `songshi-wikisource` 引文 + locator `宋史·卷089·地理五·潼川府路·寧西軍`，`pageVerified: false`）；1111 年 piece 名称仍为广安军，不改。**放法理由**：`TerritoryPiece` 手描 piece `additionalProperties: false`，仓库无府州级 UnitVersion / 改名实体，sidecar 为最贴近的已有位置；data:validate 不读此字段，不进构建产物，随 M2 府州级数据迁移。**待牵头方决定**是否接受。
+- **生成文件逐处白名单**：`scripts/validate/style-lint.ts` 的 `allow` 条目新增 `key`（顶层字段等值定位，`id` 与 `key` 二选一；`key` 须为非空、值全为字符串的对象，否则条目作废、词条照常 WARN）。`terms.yaml` `交趾` 加一条：`file: data-src/wikisource-locators.generated.yaml`、`key: {book: 宋史, wikisourceTitle: 宋史/卷488}`、`path: heading`、`value: 交趾`。重生后该记录由 `$[620]` 移到 `$[698]`，按 key 仍命中；style-lint 只剩伪齐、伪楚 2 条 WARN。见 STYLE_GUIDE §5.1。测试（`tests/gates/style-lint.test.ts` 4 条 @m1）：真实文件该记录存在且无 heading WARN；下标漂移（$[0]、$[3]）仍命中；负例——错 wikisourceTitle、chapter 字段、值「交趾傳」、其他文件、book「宋史X」均仍 WARN；loader 负例——id+key 同在、空 key、非字符串值、缺 reason 均作废。变异测试（every→some、key 恒真、loader 放过双键 / 空 key、去 path / value / file 比较）均被杀。
+- 负向测试（`/tmp` 临时副本以 `BUILD_KIND=release` 跑 `data:validate`，未提交）：普州东移 0.05° 复制一块（fid 99）→ 与梓州、遂州、普州相交（3 ERROR）；蓬州外扩 0.01° → 与果州、阆州、达州、渠州相交（4 ERROR）；简州 id 改成怀安军 → id 重复（1）；简州 fid 改 47 → geomRef 重复（1）；怀安军 `confidence` 改 medium → 须为 low（1）；删普州 sidecar → 不存在（1）；蓬州 sidecar `rms_m` +1 → 与残差 RMS、与 locator 不符（2）；还原后 territory 0 error。
+- `tests/gates/territory.test.ts` 真实数据谭图 piece 计数 26 → 30。
+- 遗留（1111 年名，据《宋史》卷089 订正 TR-14 列表）：资/昌/荣/戎/泸/嘉/邛/雅/黎/茂/威州、陵井监、恭州、巴/洋/文/龙州、兴元府、施州、云安军、大宁监、南平军、溱州等仍未描。订正：戎州政和四年（1114）始改叙州；集州、壁州熙宁五年（1072）已废入巴州，1111 年不单列；陵州熙宁五年废为陵井监，宣和四年（1122）改仙井监；溱州大观二年（1108）置、宣和二年（1120）废，补列。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
+- 编号说明：分支内原写作 TR-15；合并 origin/main（#35 已以 TR-15 记 BM-7 追加）后顺延为 TR-16。
+- 牵头方拍板（2026-10-25）：③ 格式错误的 style-lint `allow` 条目改报 **ERROR**（不再静默作废）。覆盖以下情况：条目非对象；file/path/value/reason 缺失、非字符串或为空串；id 与 key 同时出现或都没有；id 非字符串或为空串；key 非对象、为空对象、值非字符串或为空串；`allow` 不是列表。这类条目仍不生效，正确条目照常豁免；每种情况各有正向和负向测试。上文「条目作废、词条照常 WARN」改为「报 ERROR 且条目不生效、词条照常 WARN」。① 宁西军 `laterNames` 放在 sidecar，M2 再迁，已确认；④ 编号 TR-16 已确认。② 川峡描完后做拓扑清理与缝隙门禁，留给后续 PR，本 PR 不做。
+- `accept:m1` 中 vitest 的「238 skipped / 9 todo」不是本 PR 新增，在 main addef0f 上数字相同、逐文件清单相同：238 条来自 `-t "@m1"` 名称过滤（@m0 193、无标签 40、@m2+ 4），另有 1 条是 `src/lib/era/era.test.ts:189` 的 `it.skipIf(process.env.ERA_MVP_STRICT !== '1')`；9 条 todo 是 `tests/accept/territory.test.ts:114,141–148` 的 `it.todo`（PR9 待做）。以往汇报只报了 e2e 的「3 skipped」（`tests/e2e/inset.spec.ts:52,65` 按设备 `test.skip`）。
 
 ### TR-18 岛屿代表点改用国家公告坐标（分支 `m1-islands-cn`，2026-10-25）
 
