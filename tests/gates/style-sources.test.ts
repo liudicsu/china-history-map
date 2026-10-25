@@ -253,12 +253,17 @@ describe('@m1 basemap style metadata', () => {
 
   it('@m1 maps each layer to the corrected DATA §1.3 datasets', () => {
     const expected: Record<string, string[]> = {
-      'neighbor-fill': ['naturalearth'],
-      'country-fill': ['geoboundaries-chn-adm2', 'naturalearth'],
-      'province-line': ['geoboundaries-chn-adm2', 'naturalearth', 'prc-baselines'],
+      'neighbor-fill': ['naturalearth', 'bzdt-gs2023-2767'],
+      'country-fill': ['geoboundaries-chn-adm2', 'naturalearth', 'bzdt-gs2023-2767'],
+      'province-line': [
+        'geoboundaries-chn-adm2',
+        'naturalearth',
+        'prc-baselines',
+        'bzdt-gs2023-2767',
+      ],
       'sar-line': ['geoboundaries-chn-adm2'],
-      'border-line': ['geoboundaries-chn-adm2', 'naturalearth'],
-      'border-undetermined-line': ['geoboundaries-chn-adm2', 'naturalearth'],
+      'border-line': ['geoboundaries-chn-adm2', 'naturalearth', 'bzdt-gs2023-2767'],
+      'border-undetermined-line': ['geoboundaries-chn-adm2', 'naturalearth', 'bzdt-gs2023-2767'],
       'coast-line': ['naturalearth'],
       'dash-line': ['bzdt-gs2023-2767'],
       'island-point': ['naturalearth'],

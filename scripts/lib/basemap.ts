@@ -50,6 +50,15 @@ export const DASH10_FILE = join('data-src', 'basemap', 'dash10.geojson');
 /** Committed border line-type file (BM-4), relative to ROOT_DIR. */
 export const BORDER_LINETYPES_FILE = join('data-src', 'basemap', 'border-linetypes.yaml');
 
+/** Committed border geometry file (BM-7), relative to ROOT_DIR. */
+export const BORDER_GEOMETRY_FILE = join('data-src', 'basemap', 'border-geometry.geojson');
+
+/** Source id for border geometry (BM-7). */
+export const BORDER_GEOMETRY_SOURCE = 'bzdt-gs2023-2767';
+
+/** Required border geometry section ids (BM-7). */
+export const BORDER_GEOMETRY_REQUIRED_IDS = ['zangnan-east', 'galwan', 'chumar'] as const;
+
 /** Border kinds: undetermined segments are cut out of land-border runs by config. */
 export const BORDER_KINDS = ['land-border', 'undetermined-border'] as const;
 
@@ -792,6 +801,11 @@ function parseBorderPoint(value: unknown, file: string, path: string): [number, 
   return [lon, lat];
 }
 
+/** True when both positions have identical coordinates. */
+function samePoint(a: [number, number], b: [number, number]): boolean {
+  return a[0] === b[0] && a[1] === b[1];
+}
+
 /** Parse and structurally validate border-linetypes.yaml; throws on the first bad value. */
 export function parseBorderLineTypes(data: unknown, file = BORDER_LINETYPES_FILE): BorderLineTypes {
   if (!isRecord(data)) throw borderError(file, '', '顶层必须是对象');
@@ -868,6 +882,175 @@ export function loadBorderLineTypes(root: string = ROOT_DIR): BorderLineTypes {
   const result = parseDataFileResult(join(root, BORDER_LINETYPES_FILE), root);
   if (result.issue) throw new Error(`${BORDER_LINETYPES_FILE}: ${result.issue.message}`);
   return parseBorderLineTypes(result.data, BORDER_LINETYPES_FILE);
+}
+
+/** One border geometry section (BM-7): new line L and the old chain it replaces. */
+export interface BorderGeometrySection {
+  id: string;
+  adm0_a3: string;
+  province: string;
+  source: string;
+  tracedFrom: string;
+  crossCheck: string;
+  reviewed: boolean;
+  review: string;
+  checkedOn: string;
+  replaces: [number, number][];
+  line: [number, number][];
+}
+
+function borderGeometryError(file: string, path: string, message: string): Error {
+  const where = path === '' ? `${file}:` : `${file}: ${path}`;
+  return new Error(`${where} ${message}`);
+}
+
+/** Parse and structurally validate border-geometry.geojson; throws on the first bad value. */
+export function parseBorderGeometry(
+  data: unknown,
+  root: string,
+  file = BORDER_GEOMETRY_FILE,
+): BorderGeometrySection[] {
+  if (!isRecord(data)) throw borderGeometryError(file, '', '顶层必须是对象');
+  if (data.type !== 'FeatureCollection')
+    throw borderGeometryError(file, '', '必须是 FeatureCollection');
+  if (!Array.isArray(data.features) || data.features.length === 0) {
+    throw borderGeometryError(file, 'features', '必须为非空数组');
+  }
+
+  const sections: BorderGeometrySection[] = [];
+  const seenIds = new Set<string>();
+
+  data.features.forEach((feature, index) => {
+    const at = `features[${index}]`;
+    if (!isRecord(feature)) throw borderGeometryError(file, at, '必须是对象');
+    if (!isRecord(feature.properties)) throw borderGeometryError(file, at, '缺少 properties');
+    const properties = feature.properties;
+    const geometry = feature.geometry;
+
+    const id = properties.id;
+    if (!nonEmptyString(id)) throw borderGeometryError(file, `${at}.id`, '须有非空字符串 id');
+    if (seenIds.has(id)) throw borderGeometryError(file, `${at}.id`, `id 重复：${id}`);
+    seenIds.add(id);
+
+    const adm0_a3 = properties.adm0_a3;
+    if (typeof adm0_a3 !== 'string' || !/^[A-Z]{3}$/.test(adm0_a3)) {
+      throw borderGeometryError(
+        file,
+        `${at}.adm0_a3`,
+        `必须为 3 个大写字母，实际 ${JSON.stringify(adm0_a3 ?? null)}`,
+      );
+    }
+
+    const province = properties.province;
+    if (typeof province !== 'string' || !/^CN-[A-Z]{2}$/.test(province)) {
+      throw borderGeometryError(
+        file,
+        `${at}.province`,
+        `必须为 CN-xx 形式，实际 ${JSON.stringify(province ?? null)}`,
+      );
+    }
+
+    for (const key of ['source', 'tracedFrom', 'crossCheck', 'review', 'checkedOn'] as const) {
+      if (!nonEmptyString(properties[key])) {
+        throw borderGeometryError(file, `${at}.${key}`, '须为非空字符串');
+      }
+    }
+
+    const reviewed = properties.reviewed;
+    if (typeof reviewed !== 'boolean') {
+      throw borderGeometryError(file, `${at}.reviewed`, '必须为布尔值');
+    }
+
+    if (
+      !isRecord(geometry) ||
+      geometry.type !== 'LineString' ||
+      !Array.isArray(geometry.coordinates) ||
+      geometry.coordinates.length < 2
+    ) {
+      throw borderGeometryError(file, `${at}.geometry`, '须为至少含 2 个坐标的 LineString');
+    }
+    const line: [number, number][] = [];
+    geometry.coordinates.forEach((coord, coordIndex) => {
+      if (
+        !Array.isArray(coord) ||
+        coord.length !== 2 ||
+        !coord.every((value) => typeof value === 'number' && Number.isFinite(value))
+      ) {
+        throw borderGeometryError(
+          file,
+          `${at}.geometry.coordinates[${coordIndex}]`,
+          '须为 [lon, lat] 有限数值对',
+        );
+      }
+      const [lon, lat] = coord as [number, number];
+      if (lon < -180 || lon > 180 || lat < -90 || lat > 90) {
+        throw borderGeometryError(
+          file,
+          `${at}.geometry.coordinates[${coordIndex}]`,
+          `坐标越界：[${lon}, ${lat}]（经度 -180..180，纬度 -90..90）`,
+        );
+      }
+      line.push([lon, lat]);
+    });
+
+    const replaces = properties.replaces;
+    if (!Array.isArray(replaces) || replaces.length < 2) {
+      throw borderGeometryError(file, `${at}.replaces`, '须为至少含 2 个坐标的数组');
+    }
+    const replacesCoords: [number, number][] = [];
+    replaces.forEach((coord, coordIndex) => {
+      if (
+        !Array.isArray(coord) ||
+        coord.length !== 2 ||
+        !coord.every((value) => typeof value === 'number' && Number.isFinite(value))
+      ) {
+        throw borderGeometryError(
+          file,
+          `${at}.replaces[${coordIndex}]`,
+          '须为 [lon, lat] 有限数值对',
+        );
+      }
+      const [lon, lat] = coord as [number, number];
+      if (lon < -180 || lon > 180 || lat < -90 || lat > 90) {
+        throw borderGeometryError(
+          file,
+          `${at}.replaces[${coordIndex}]`,
+          `坐标越界：[${lon}, ${lat}]（经度 -180..180，纬度 -90..90）`,
+        );
+      }
+      replacesCoords.push([lon, lat]);
+    });
+
+    if (!samePoint(line[0], replacesCoords[0])) {
+      throw borderGeometryError(file, `${at}`, 'line 首点与 replaces 首点不一致（逐位相等）');
+    }
+    if (!samePoint(line[line.length - 1], replacesCoords[replacesCoords.length - 1])) {
+      throw borderGeometryError(file, `${at}`, 'line 末点与 replaces 末点不一致（逐位相等）');
+    }
+
+    sections.push({
+      id,
+      adm0_a3,
+      province,
+      source: properties.source as string,
+      tracedFrom: properties.tracedFrom as string,
+      crossCheck: properties.crossCheck as string,
+      reviewed,
+      review: properties.review as string,
+      checkedOn: properties.checkedOn as string,
+      replaces: replacesCoords,
+      line,
+    });
+  });
+
+  return sections;
+}
+
+/** Read border-geometry.geojson from a data root and validate it. */
+export function loadBorderGeometry(root: string = ROOT_DIR): BorderGeometrySection[] {
+  const result = parseDataFileResult(join(root, BORDER_GEOMETRY_FILE), root);
+  if (result.issue) throw new Error(`${BORDER_GEOMETRY_FILE}: ${result.issue.message}`);
+  return parseBorderGeometry(result.data, root, BORDER_GEOMETRY_FILE);
 }
 
 /** How far the dash10 gate enforcement goes: release fails, preview warns, dev does nothing. */

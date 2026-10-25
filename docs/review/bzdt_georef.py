@@ -19,6 +19,9 @@ CONFIG keys
   bins         number of polyline vertices per stroke (default 5)
   trim         percent of coast pixels kept per ICP step (default 90)
   points       optional {name: [x, y]} pixels converted to lon/lat with each fit
+  coastNearPx  optional: keep only coast pixels within this many pixels of the
+               reference coast under the initial similarity fit of the controls
+               (drops inland rivers/lakes drawn in the coast colour, BM-7)
 Environment: NE_DIR (default data-raw/naturalearth/v5.1.1/).
 
 For each projection: similarity ICP (30 steps) then affine ICP (60 steps)
@@ -102,16 +105,20 @@ def run(P, controls):
     cpx = np.array([c['px'] for c in controls], float)
     cll = np.array([P(*c['lonlat']) for c in controls], float)
     M = fit(cpx, cll, np.ones(len(cpx)), affine=False)
+    Cr = C
+    if cfg.get('coastNearPx'):
+        d0, _ = tree.query(apply(M, C))
+        Cr = C[d0 <= float(cfg['coastNearPx']) * np.sqrt(abs(np.linalg.det(M[:2])))]
     for it in range(90):
         affine = it >= 30
-        proj = apply(M, C)
+        proj = apply(M, Cr)
         d, j = tree.query(proj)
         keep = d <= np.percentile(d, TRIM)
-        src = np.r_[C[keep], cpx]
+        src = np.r_[Cr[keep], cpx]
         dst = np.r_[R[j[keep]], cll]
         wts = np.r_[np.ones(keep.sum()), np.full(len(cpx), CW)]
         M = fit(src, dst, wts, affine)
-    proj = apply(M, C)
+    proj = apply(M, Cr)
     d, _ = tree.query(proj)
     dk = np.sort(d)[: int(len(d) * TRIM / 100)]
     cres = np.hypot(*(apply(M, cpx) - cll).T) if len(cpx) else np.array([])
@@ -172,12 +179,13 @@ for name, ps in cfg['projections'].items():
         loo.append(float(np.hypot(*(q - np.array(P(*ctrl[k]['lonlat']))))) / 1000)
     kmpx = float(np.sqrt(abs(np.linalg.det(M[:2]))) / 1000)
     fs = {'M': M.tolist(), 'kmPerPx': kmpx, 'scale': kmpx * 1000 / (0.0254 / 300),
-          'coastKm': {'median': float(np.median(dk) / 1000), 'p90': float(np.percentile(dk, 90) / 1000), 'max': float(dk.max() / 1000)},
+          'coastKm': {'median': float(np.median(dk) / 1000), 'p90': float(np.percentile(dk, 90) / 1000), 'max': float(dk.max() / 1000),
+                      'rms': float(np.sqrt(np.mean(dk ** 2)) / 1000)},
           'controlsKm': {c['name']: float(v / 1000) for c, v in zip(ctrl, cres)},
           'leaveOneOutKm': {c['name']: v for c, v in zip(ctrl, loo)},
           'strokes': [{'n': st['n'], 'px': st['px'], 'lonlat': [[round(float(a), 4), round(float(b_), 4)] for a, b_ in px2ll(P, M, st['px'])]} for st in strokes]}
     fs['points'] = {k: [round(float(v), 4) for v in px2ll(P, M, [xy])[0]] for k, xy in cfg.get('points', {}).items()}
     out['fits'][name] = fs
-    print(name, 'coast km med %.2f p90 %.2f' % (fs['coastKm']['median'], fs['coastKm']['p90']), 'scale 1:%.0f' % fs['scale'],
+    print(name, 'coast km med %.2f p90 %.2f rms %.2f' % (fs['coastKm']['median'], fs['coastKm']['p90'], fs['coastKm']['rms']), 'scale 1:%.0f' % fs['scale'],
           'ctrl', {k: round(v, 1) for k, v in fs['controlsKm'].items()}, 'loo', {k: round(v, 1) for k, v in fs['leaveOneOutKm'].items()}, fs['points'])
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
