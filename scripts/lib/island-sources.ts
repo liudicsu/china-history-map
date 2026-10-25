@@ -6,11 +6,12 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { booleanPointInPolygon, pointToPolygonDistance } from '@turf/turf';
+import { booleanPointInPolygon, distance, pointToPolygonDistance } from '@turf/turf';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import type { BaselinesFile } from './baselines';
 import {
   ISLANDS_FILE,
+  SCS_ARCHIPELAGOS,
   islandRing,
   type Dash9Feature,
   type IslandEntry,
@@ -91,6 +92,12 @@ export const SCS_MAINLAND_SEQ_FROM = 40;
 export const SCS_MAINLAND_SEQ_TO = 23;
 export const ISLAND_COORD_TOLERANCE_DEG = 1e-6;
 export const BASELINE_RING_TOLERANCE_KM = 0.05;
+export const HOMONYM_DISTANCE_KM = 50;
+
+export const BASELINE_GROUP_ARCHIPELAGO: Readonly<Record<string, ScsArchipelago>> = {
+  'prc-1996-baselines/xisha': '西沙群岛',
+  'prc-2024-huangyan-baselines/huangyan': '中沙群岛',
+};
 
 export interface IslandSourceTable {
   url: string;
@@ -505,6 +512,14 @@ export function checkIslandAuthority(input: {
   };
   const sourceFile = ISLAND_SOURCES_FILE;
   const islandFile = ISLANDS_FILE;
+  const checkArchipelago = (entry: IslandEntry, expected: ScsArchipelago | undefined) => {
+    const at = `$.islands:${entry.id}`;
+    if (expected === undefined) {
+      if (entry.archipelago !== undefined) err(islandFile, at, '群岛归属与公告不符');
+    } else if (entry.archipelago !== expected) {
+      err(islandFile, at, '群岛归属与公告不符');
+    }
+  };
   const { islands, baselines, sources, dash9, country } = input;
   const sourcesById = new Map<string, IslandSource>();
   const baselinesById = new Map(baselines.declarations.map((item) => [item.id, item]));
@@ -574,7 +589,7 @@ export function checkIslandAuthority(input: {
         if (lon !== undefined && Math.abs(lon - point.lon) > ISLAND_COORD_TOLERANCE_DEG) {
           err(sourceFile, `${path}.lon`, `度分换算不符：应为 ${lon.toFixed(6)}`);
         }
-        if (!(SCS_ARCHIPELAGO_VALUES as readonly string[]).includes(point.archipelago)) {
+        if (!(SCS_ARCHIPELAGOS as readonly string[]).includes(point.archipelago)) {
           err(sourceFile, `${path}.archipelago`, 'archipelago 须为南海四群岛之一');
         }
       }
@@ -647,7 +662,7 @@ export function checkIslandAuthority(input: {
     }
   }
 
-  for (const archipelago of SCS_ARCHIPELAGO_VALUES) {
+  for (const archipelago of SCS_ARCHIPELAGOS) {
     if (!islands.some((entry) => entry.point && entry.archipelago === archipelago)) {
       err(islandFile, `$.islands:${archipelago}`, `南海四群岛缺少代表点：${archipelago}`);
     }
@@ -665,6 +680,17 @@ export function checkIslandAuthority(input: {
     }
     if (entry.pointName !== undefined && !standardNameSet.has(entry.pointName)) {
       err(islandFile, at, '不是登记的中国标准地名');
+    }
+    const appliedArchipelago = new Set<ScsArchipelago | undefined>();
+    const applyArchipelago = (expected: ScsArchipelago | undefined) => {
+      if (appliedArchipelago.has(expected)) return;
+      appliedArchipelago.add(expected);
+      checkArchipelago(entry, expected);
+    };
+    if (entry.geometry === 'baseline-polygon' && entry.baselines) {
+      applyArchipelago(
+        BASELINE_GROUP_ARCHIPELAGO[`${entry.baselines.declaration}/${entry.baselines.group}`],
+      );
     }
     if (!entry.point) continue;
     if (entry.pointKind !== 'announcement' && entry.pointKind !== 'standard-map') {
@@ -684,6 +710,15 @@ export function checkIslandAuthority(input: {
     if (!source) {
       err(islandFile, at, '代表点来源未登记');
       continue;
+    }
+
+    if (entry.pointKind === 'announcement') {
+      if (source.kind === 'baselines') {
+        applyArchipelago(BASELINE_GROUP_ARCHIPELAGO[`${source.id}/${pointRef.group ?? ''}`]);
+      } else if (source.kind === 'announcement') {
+        const point = announcementPoint(source, pointRef.seq);
+        if (point) applyArchipelago(point.archipelago);
+      }
     }
 
     if (entry.pointKind === 'announcement') {
@@ -751,20 +786,32 @@ export function checkIslandAuthority(input: {
       if (entry.verified !== false) {
         err(islandFile, at, '标准地图读数须标 verified: false 待核');
       }
-      const announced = [
-        ...sources.sources.flatMap((item) =>
-          item.kind === 'announcement' ? item.points.map((point) => point.name) : [],
-        ),
-        ...baselines.declarations.flatMap((declaration) =>
-          declaration.groups
-            .filter(
-              (group) => !(declaration.id === 'prc-1996-baselines' && group.id === 'mainland'),
-            )
-            .flatMap((group) => group.points.map((point) => baseName(point.name))),
-        ),
-      ];
-      if (entry.pointName !== undefined && announced.includes(entry.pointName)) {
-        err(islandFile, at, '已有公告坐标，不得用标准地图读数');
+      if (entry.pointName !== undefined) {
+        const announcedPoints: { name: string; coordinates: [number, number] }[] = [
+          ...sources.sources.flatMap((item) =>
+            item.kind === 'announcement'
+              ? item.points.map((point) => ({
+                  name: point.name,
+                  coordinates: [point.lon, point.lat] as [number, number],
+                }))
+              : [],
+          ),
+          ...baselines.declarations.flatMap((declaration) =>
+            declaration.groups.flatMap((group) =>
+              group.points.map((point) => ({
+                name: baseName(point.name),
+                coordinates: [point.lon, point.lat] as [number, number],
+              })),
+            ),
+          ),
+        ];
+        const homonym = announcedPoints.some(
+          (point) =>
+            point.name === entry.pointName &&
+            distance(entry.point!, point.coordinates, { units: 'kilometers' }) <=
+              HOMONYM_DISTANCE_KM,
+        );
+        if (homonym) err(islandFile, at, '已有公告坐标，不得用标准地图读数');
       }
     }
   }
@@ -812,8 +859,6 @@ export function checkIslandAuthority(input: {
 
   return issues;
 }
-
-const SCS_ARCHIPELAGO_VALUES = ['东沙群岛', '西沙群岛', '中沙群岛', '南沙群岛'] as const;
 
 /** 南海断续线展示环：dash 段按 SCS_DASH_ORDER 串联，再沿大陆领海基点 40→23 闭合。 */
 export function scsDisplayRing(

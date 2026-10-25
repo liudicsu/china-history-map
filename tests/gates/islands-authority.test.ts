@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { booleanPointInPolygon, point, polygon } from '@turf/turf';
 import { afterEach, describe, expect, it } from 'vitest';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { loadDash9, loadIslands } from '../../scripts/lib/basemap';
 import { loadBaselines } from '../../scripts/lib/baselines';
 import {
@@ -278,6 +279,155 @@ describe('@m1 island authority', () => {
     const issues = checkIslandSourceFiles(sources, root);
     expect(
       issues.some((issue) => issue.message.includes('与复核记录不符')),
+      issues.map((issue) => issue.message).join('\n'),
+    ).toBe(true);
+  });
+
+  it('@m1 rejects a standard-map readout placed inside sources[]', () => {
+    const root = makeRoot();
+    const relative = 'data-src/basemap/island-sources.yaml';
+    const target = join(root, relative);
+    mkdirSync(dirname(target), { recursive: true });
+    const data = parseYaml(readFileSync(join(ROOT_DIR, relative), 'utf8')) as {
+      sources: unknown[];
+      standardMapReadouts: unknown[];
+    };
+    data.sources.push(data.standardMapReadouts.shift());
+    writeFileSync(target, stringifyYaml(data));
+    expect(() => loadIslandSources(root)).toThrow(/standardMapReadouts/);
+  });
+
+  it('@m1 reports a drifted diaoyu point for every BUILD_KIND', () => {
+    const original = process.env.BUILD_KIND;
+    try {
+      for (const kind of ['dev', 'preview', 'release']) {
+        process.env.BUILD_KIND = kind;
+        const values = structuredClone(islands);
+        island(values, 'diaoyu-dao').point![0] += 0.001;
+        const issues = authority({ islands: values });
+        expect(
+          issues.some(
+            (issue) => issue.level === 'error' && issue.message.includes('与公告坐标不符'),
+          ),
+          `${kind}\n${issues.map((issue) => `${issue.path} ${issue.message}`).join('\n')}`,
+        ).toBe(true);
+      }
+    } finally {
+      if (original === undefined) delete process.env.BUILD_KIND;
+      else process.env.BUILD_KIND = original;
+    }
+  });
+
+  it('@m1 allows the real Fujian homonym without a nearby Dongsha announcement point', () => {
+    const values = structuredClone(islands);
+    const entry = island(values, 'dongsha-qundao');
+    entry.pointKind = 'standard-map';
+    entry.pointName = '东沙岛';
+    expect(authority({ islands: values })).toEqual([]);
+  });
+
+  it('@m1 rejects a standard-map Dongsha point next to the Fujian homonym', () => {
+    const values = structuredClone(islands);
+    island(values, 'dongsha-qundao').point = [120.405, 26.156667];
+    const sourceValues = cloneSources();
+    const map = sourceValues.sources.find((item) => item.kind === 'standard-map');
+    if (!map || map.kind !== 'standard-map') throw new Error('缺少标准地图来源');
+    const readout = map.readouts.find((item) => item.name === '东沙岛');
+    if (!readout) throw new Error('缺少东沙岛读数');
+    readout.lon = 120.405;
+    readout.lat = 26.156667;
+    expectKeyword('已有公告坐标，不得用标准地图读数', () =>
+      authority({ islands: values, sources: sourceValues }),
+    );
+  });
+
+  it('@m1 rejects a nansha archipelago that contradicts the announcement', () => {
+    const values = structuredClone(islands);
+    island(values, 'nansha-qundao').archipelago = '西沙群岛';
+    expectKeyword('群岛归属与公告不符', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects an xisha archipelago that contradicts the baseline group', () => {
+    const values = structuredClone(islands);
+    island(values, 'xisha-qundao').archipelago = '南沙群岛';
+    expectKeyword('群岛归属与公告不符', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects a huangyan entry without an archipelago', () => {
+    const values = structuredClone(islands);
+    delete island(values, 'huangyan-dao').archipelago;
+    expectKeyword('群岛归属与公告不符', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects an archipelago on a diaoyu entry', () => {
+    const values = structuredClone(islands);
+    island(values, 'diaoyu-dao').archipelago = '东沙群岛';
+    expectKeyword('群岛归属与公告不符', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects a 2020 announcement row whose archipelago contradicts the island entry', () => {
+    const values = cloneSources();
+    announcementSource(values, 'mnr-mca-2020-scs-names').points.find(
+      (entry) => entry.seq === 13,
+    )!.archipelago = '西沙群岛';
+    expectKeyword('群岛归属与公告不符', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a 2020 announcement with a missing row', () => {
+    const values = cloneSources();
+    announcementSource(values, 'mnr-mca-2020-scs-names').points.pop();
+    expectKeyword('条目数与公告不符', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a 2020 announcement row whose name changed', () => {
+    const values = cloneSources();
+    announcementSource(values, 'mnr-mca-2020-scs-names').points.find(
+      (entry) => entry.seq === 13,
+    )!.name = '西礁东屿';
+    expectKeyword('代表点名称与公告不符', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a 2020 announcement latDM that no longer matches lat', () => {
+    const values = cloneSources();
+    announcementSource(values, 'mnr-mca-2020-scs-names').points.find(
+      (entry) => entry.seq === 13,
+    )!.latDM = '北纬8°52.5′';
+    expectKeyword('度分换算不符', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a non-https or non-government 2020 announcement url', () => {
+    const values = cloneSources();
+    const source = announcementSource(values, 'mnr-mca-2020-scs-names');
+    source.url = 'http://www.gov.cn/x';
+    expectKeyword('来源 url 须为国家机关官网 https 链接', () => authority({ sources: values }));
+    source.url = 'https://example.com/x';
+    expectKeyword('来源 url 须为国家机关官网 https 链接', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a malformed 2020 announcement sha256', () => {
+    const values = cloneSources();
+    announcementSource(values, 'mnr-mca-2020-scs-names').sha256 = 'abc';
+    expectKeyword('sha256 格式错误', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a registered 2020 snapshot sha256 that differs from the file', () => {
+    const values = cloneSources();
+    announcementSource(values, 'mnr-mca-2020-scs-names').sha256 = '0'.repeat(64);
+    const issues = checkIslandSourceFiles(values, ROOT_DIR);
+    expect(
+      issues.some((issue) => issue.message.includes('快照 sha256 不符')),
+      issues.map((issue) => issue.message).join('\n'),
+    ).toBe(true);
+  });
+
+  it('@m1 rejects a registered cgnc-1983 text sha256 that differs from the file', () => {
+    const values = cloneSources();
+    const source = values.sources.find((item) => item.id === 'cgnc-1983-scs-names');
+    if (!source || source.kind !== 'names') throw new Error('缺少 1983 名称来源');
+    source.textSha256 = '0'.repeat(64);
+    const issues = checkIslandSourceFiles(values, ROOT_DIR);
+    expect(
+      issues.some((issue) => issue.message.includes('快照 sha256 不符')),
       issues.map((issue) => issue.message).join('\n'),
     ).toBe(true);
   });
