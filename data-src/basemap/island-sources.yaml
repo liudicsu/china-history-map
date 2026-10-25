@@ -10,24 +10,6 @@
 #   archipelago 表中未写：按 1983 名录的上级地名判定（金银岛、银屿、广金岛、筐仔沙洲、七连屿 → 西沙群岛；西礁 → 南沙群岛），与坐标位置一致。
 # 1983《我国南海诸岛部分标准地名》与 2012 国海发[2012]13号《钓鱼岛及其部分附属岛屿标准名称》只有名称（后者附位置描述），没有坐标，只用作标准地名依据。
 sources:
-  - id: prc-1996-baselines
-    kind: baselines
-    title: '中华人民共和国政府关于中华人民共和国领海基线的声明'
-    locator: 'data-src/basemap/baselines.yaml declarations[prc-1996-baselines]（mainland、xisha 两组）'
-    license: PD
-    licenseNote: '同 baselines.yaml 与 datasets.json prc-baselines：国家机关行政性质文件，依《著作权法》第五条不适用该法'
-  - id: prc-2012-diaoyu-baselines
-    kind: baselines
-    title: '中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明'
-    locator: 'data-src/basemap/baselines.yaml declarations[prc-2012-diaoyu-baselines]（diaoyu、chiwei 两组）'
-    license: PD
-    licenseNote: '同 baselines.yaml 与 datasets.json prc-baselines：国家机关行政性质文件，依《著作权法》第五条不适用该法'
-  - id: prc-2024-huangyan-baselines
-    kind: baselines
-    title: '中华人民共和国政府关于黄岩岛领海基线的声明'
-    locator: 'data-src/basemap/baselines.yaml declarations[prc-2024-huangyan-baselines]（huangyan 组）'
-    license: PD
-    licenseNote: '同 baselines.yaml 与 datasets.json prc-baselines：国家机关行政性质文件，依《著作权法》第五条不适用该法'
   - id: mnr-mca-2020-scs-names
     kind: announcement
     title: '自然资源部 民政部关于公布我国南海部分岛礁和海底地理实体标准名称的公告'
@@ -250,6 +232,24 @@ sources:
     license: PD
     licenseNote: '国家机关行政性质文件，依《著作权法》第五条不适用该法；只录标准名称'
     method: '外交部网站“地图地名相关法律”栏目转载 PDF，pdftotext -layout 25.03.0 提取文字层；名录只有位置描述，没有坐标'
+# 领海基线声明：坐标逐点转录在 baselines.yaml（门禁 scripts/validate/baselines.ts），许可在 scripts/validate/datasets.json 的 prc-baselines 中央登记，
+# 与 standardMapReadouts 一样不进 sources[]（sources[] 的每个 id 须在 datasets.json 有自己的登记，见 scripts/validate/refs.ts）。
+baselineDeclarations:
+  - id: prc-1996-baselines
+    kind: baselines
+    dataset: prc-baselines
+    title: '中华人民共和国政府关于中华人民共和国领海基线的声明'
+    locator: 'data-src/basemap/baselines.yaml declarations[prc-1996-baselines]（mainland、xisha 两组）'
+  - id: prc-2012-diaoyu-baselines
+    kind: baselines
+    dataset: prc-baselines
+    title: '中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明'
+    locator: 'data-src/basemap/baselines.yaml declarations[prc-2012-diaoyu-baselines]（diaoyu、chiwei 两组）'
+  - id: prc-2024-huangyan-baselines
+    kind: baselines
+    dataset: prc-baselines
+    title: '中华人民共和国政府关于黄岩岛领海基线的声明'
+    locator: 'data-src/basemap/baselines.yaml declarations[prc-2024-huangyan-baselines]（huangyan 组）'
 standardNames:
   - { name: '钓鱼岛及其附属岛屿', source: prc-2012-diaoyu-baselines, locator: '声明标题' }
   - { name: '钓鱼岛', source: soa-2012-diaoyu-names, locator: '序号 1' }

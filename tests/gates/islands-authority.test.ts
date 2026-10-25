@@ -10,10 +10,11 @@ import {
   checkIslandAuthority,
   checkIslandSourceFiles,
   loadIslandSources,
+  REQUIRED_ISLANDS,
   scsDisplayRing,
   type IslandSourcesFile,
 } from '../../scripts/lib/island-sources';
-import { ROOT_DIR } from '../../scripts/lib/io';
+import { ROOT_DIR, isRecord } from '../../scripts/lib/io';
 
 const islands = loadIslands();
 const baselines = loadBaselines();
@@ -39,6 +40,23 @@ function copy(relative: string, root: string): void {
 
 function cloneSources(): IslandSourcesFile {
   return structuredClone(sources);
+}
+
+interface IslandSourcesYaml {
+  sources: unknown[];
+  baselineDeclarations: unknown[];
+  standardMapReadouts?: unknown[];
+}
+
+function writeIslandSourcesYaml(mutate: (data: IslandSourcesYaml) => void): string {
+  const root = makeRoot();
+  const relative = 'data-src/basemap/island-sources.yaml';
+  const target = join(root, relative);
+  mkdirSync(dirname(target), { recursive: true });
+  const data = parseYaml(readFileSync(join(ROOT_DIR, relative), 'utf8')) as IslandSourcesYaml;
+  mutate(data);
+  writeFileSync(target, stringifyYaml(data));
+  return root;
 }
 
 function authority(
@@ -75,6 +93,20 @@ function island(values: typeof islands, id: string) {
   const entry = values.find((item) => item.id === id);
   if (!entry) throw new Error(`缺少岛屿 ${id}`);
   return entry;
+}
+
+function point2020(values: IslandSourcesFile, seq: number) {
+  const entry = announcementSource(values, 'mnr-mca-2020-scs-names').points.find(
+    (item) => item.seq === seq,
+  );
+  if (!entry) throw new Error(`缺少 2020 公告行 ${seq}`);
+  return entry;
+}
+
+function standardMapSource(values: IslandSourcesFile) {
+  const source = values.sources.find((item) => item.kind === 'standard-map');
+  if (!source || source.kind !== 'standard-map') throw new Error('缺少标准地图来源');
+  return source;
 }
 
 afterEach(() => {
@@ -430,6 +462,182 @@ describe('@m1 island authority', () => {
       issues.some((issue) => issue.message.includes('快照 sha256 不符')),
       issues.map((issue) => issue.message).join('\n'),
     ).toBe(true);
+  });
+
+  it('@m1 rejects a missing 2020 row even when count is changed to match', () => {
+    const values = cloneSources();
+    const source = announcementSource(values, 'mnr-mca-2020-scs-names');
+    source.points.pop();
+    source.count = 24;
+    expectKeyword('条目数与公告不符', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a 2020 row 20 lonDM changed together with lon', () => {
+    const values = cloneSources();
+    const entry = point2020(values, 20);
+    entry.lonDM = '东经112°12.9′';
+    entry.lon = 112.215;
+    expectKeyword('公告转录与锁定值不符', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a 2020 row 8 name changed', () => {
+    const values = cloneSources();
+    point2020(values, 8).name = '广金北三岛';
+    expectKeyword('公告转录与锁定值不符', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a duplicate 2020 row seq', () => {
+    const values = cloneSources();
+    point2020(values, 2).seq = 13;
+    expectKeyword('序号不连续', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a duplicate 2020 row name', () => {
+    const values = cloneSources();
+    point2020(values, 3).name = point2020(values, 2).name;
+    expectKeyword('名称重复', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a malformed 2020 row latDM', () => {
+    const values = cloneSources();
+    point2020(values, 13).latDM = '北纬8°60.0′';
+    expectKeyword('度分格式错误', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a malformed 2020 row lonDM', () => {
+    const values = cloneSources();
+    point2020(values, 13).lonDM = 'E112°15.4′';
+    expectKeyword('度分格式错误', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a non-https 2020 table url', () => {
+    const values = cloneSources();
+    announcementSource(values, 'mnr-mca-2020-scs-names').table!.url = 'http://www.gov.cn/x';
+    expectKeyword('来源 url 须为国家机关官网 https 链接', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a non-government 2020 crossCheck url', () => {
+    const values = cloneSources();
+    announcementSource(values, 'mnr-mca-2020-scs-names').crossCheck!.url = 'https://example.com/x';
+    expectKeyword('来源 url 须为国家机关官网 https 链接', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a wikisource cgnc-1983 url', () => {
+    const values = cloneSources();
+    const source = values.sources.find((item) => item.id === 'cgnc-1983-scs-names');
+    if (!source || source.kind !== 'names') throw new Error('缺少 1983 名称来源');
+    source.url = 'https://zh.wikisource.org/x';
+    expectKeyword('不得以维基类网站为来源', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects malformed 2020 table, crossCheck and names sha256', () => {
+    const tableValues = cloneSources();
+    announcementSource(tableValues, 'mnr-mca-2020-scs-names').table!.sha256 = 'xyz';
+    expectKeyword('sha256 格式错误', () => authority({ sources: tableValues }));
+
+    const crossValues = cloneSources();
+    announcementSource(crossValues, 'mnr-mca-2020-scs-names').crossCheck!.sha256 = 'xyz';
+    expectKeyword('sha256 格式错误', () => authority({ sources: crossValues }));
+
+    const namesValues = cloneSources();
+    const names = namesValues.sources.find((item) => item.id === 'cgnc-1983-scs-names');
+    if (!names || names.kind !== 'names') throw new Error('缺少 1983 名称来源');
+    names.textSha256 = 'xyz';
+    expectKeyword('sha256 格式错误', () => authority({ sources: namesValues }));
+  });
+
+  it('@m1 rejects an incomplete standard-map source url', () => {
+    const values = cloneSources();
+    standardMapSource(values).url = 'https://example.com/';
+    expectKeyword('标准地图来源登记不完整', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects an empty standard-map readout list', () => {
+    const values = cloneSources();
+    standardMapSource(values).readouts = [];
+    expectKeyword('标准地图来源登记不完整', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a crossCheck review record that disagrees with the readout', () => {
+    const root = makeRoot();
+    const map = standardMapSource(sources);
+    copy(map.review, root);
+    if (!map.crossCheckReview) throw new Error('缺少交叉复核文件');
+    copy(map.crossCheckReview, root);
+    const reviewPath = join(root, map.crossCheckReview);
+    const review = JSON.parse(readFileSync(reviewPath, 'utf8')) as {
+      result: Record<string, unknown>;
+    };
+    review.result['东沙岛'] = [0, 0];
+    writeFileSync(reviewPath, `${JSON.stringify(review)}\n`);
+    const issues = checkIslandSourceFiles(sources, root);
+    expect(
+      issues.some((issue) => issue.message.includes('与复核记录不符')),
+      issues.map((issue) => issue.message).join('\n'),
+    ).toBe(true);
+  });
+
+  it.each(REQUIRED_ISLANDS.map((entry) => [entry.id, entry.name] as const))(
+    '@m1 rejects a missing required island %s',
+    (id, name) => {
+      const values = structuredClone(islands).filter((entry) => entry.id !== id);
+      expectKeyword(`必备岛屿缺失：${name}（${id}）`, () => authority({ islands: values }));
+    },
+  );
+
+  it('@m1 rejects a huangyan name that is the archipelago standard name', () => {
+    const values = structuredClone(islands);
+    island(values, 'huangyan-dao').name = '中沙群岛';
+    expectKeyword('必备岛屿名称须为 黄岩岛', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects a zengmu entry without the required archipelago', () => {
+    const values = structuredClone(islands);
+    delete island(values, 'zengmu-ansha').archipelago;
+    expectKeyword('必备岛屿群岛归属须为 南沙群岛', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects a yongxing entry with the wrong archipelago', () => {
+    const values = structuredClone(islands);
+    island(values, 'yongxing-dao').archipelago = '南沙群岛';
+    expectKeyword('必备岛屿群岛归属须为 西沙群岛', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects a chiwei entry tagged with a South China Sea archipelago', () => {
+    const values = structuredClone(islands);
+    island(values, 'chiwei-yu').archipelago = '东沙群岛';
+    expectKeyword('必备岛屿不得标南海群岛归属', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects a baseline declaration placed inside sources', () => {
+    const root = writeIslandSourcesYaml((data) => {
+      const declaration = data.baselineDeclarations.shift();
+      if (declaration === undefined) throw new Error('缺少基线声明');
+      data.sources.push(declaration);
+    });
+    expect(() => loadIslandSources(root)).toThrow(/baselineDeclarations/);
+  });
+
+  it('@m1 rejects a baseline declaration not registered as prc-baselines', () => {
+    const root = writeIslandSourcesYaml((data) => {
+      const declaration = data.baselineDeclarations[0];
+      if (!isRecord(declaration)) throw new Error('缺少基线声明');
+      declaration.dataset = 'wikidata';
+    });
+    expect(() => loadIslandSources(root)).toThrow(/prc-baselines/);
+  });
+
+  it('@m1 rejects missing standardMapReadouts', () => {
+    const root = writeIslandSourcesYaml((data) => {
+      delete data.standardMapReadouts;
+    });
+    expect(() => loadIslandSources(root)).toThrow(/standardMapReadouts/);
+  });
+
+  it('@m1 rejects a huangyan entry whose standard name is missing', () => {
+    const values = cloneSources();
+    values.standardNames = values.standardNames.filter((entry) => entry.name !== '黄岩岛');
+    expectKeyword('不是登记的中国标准地名', () => authority({ sources: values }));
   });
 });
 

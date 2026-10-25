@@ -44,8 +44,15 @@ function isLocator(value: unknown): boolean {
 function hasLocator(node: Record<string, unknown>): boolean {
   if (isLocator(node.locator)) return true;
   if (isRecord(node.source) && isLocator(node.source.locator)) return true;
-  if (Array.isArray(node.sources)) {
-    return node.sources.some((source) => isRecord(source) && isLocator(source.locator));
+  // 顶层来源登记既可能是 sources[]，也可能是 baselineDeclarations[]（领海基线声明）。
+  for (const key of ['sources', 'baselineDeclarations']) {
+    const registry = node[key];
+    if (
+      Array.isArray(registry) &&
+      registry.some((source) => isRecord(source) && isLocator(source.locator))
+    ) {
+      return true;
+    }
   }
   return false;
 }

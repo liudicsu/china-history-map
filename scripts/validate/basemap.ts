@@ -653,8 +653,8 @@ function checkIslandBaselinePolygons(
 
 /**
  * 存在性断言（只断言要素存在与所属省份，不断言几何位置）：`none` 条目
- * geometry 须为 null；`point` 条目 geometry 须为 Point。两类条目都得有
- * verified: false 且非空 verifyNote。
+ * geometry 须为 null；`point` 条目 geometry 须为 Point。announcement 的
+ * point 条目须 verified: true；其余条目仍须 verified: false 且非空 verifyNote。
  */
 function checkIslandExistenceOnly(input: BasemapInput, fail: Fail): void {
   const file = layerFile('scs_islands');

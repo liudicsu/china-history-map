@@ -72,19 +72,34 @@ export interface RequiredIsland {
   name: string;
   pointName?: string;
   needsPoint: boolean;
+  archipelago?: ScsArchipelago;
 }
 
 export const REQUIRED_ISLANDS: readonly RequiredIsland[] = [
   { id: 'diaoyu-dao', name: '钓鱼岛及其附属岛屿', pointName: '钓鱼岛', needsPoint: true },
   { id: 'huangwei-yu', name: '黄尾屿', pointName: '黄尾屿', needsPoint: true },
   { id: 'chiwei-yu', name: '赤尾屿', pointName: '赤尾屿', needsPoint: true },
-  { id: 'huangyan-dao', name: '黄岩岛', pointName: '黄岩岛', needsPoint: true },
-  { id: 'xisha-qundao', name: '西沙群岛', needsPoint: true },
-  { id: 'dongsha-qundao', name: '东沙群岛', needsPoint: true },
-  { id: 'nansha-qundao', name: '南沙群岛', needsPoint: true },
-  { id: 'yongxing-dao', name: '永兴岛', needsPoint: false },
-  { id: 'zengmu-ansha', name: '曾母暗沙', needsPoint: false },
+  {
+    id: 'huangyan-dao',
+    name: '黄岩岛',
+    pointName: '黄岩岛',
+    needsPoint: true,
+    archipelago: '中沙群岛',
+  },
+  { id: 'xisha-qundao', name: '西沙群岛', needsPoint: true, archipelago: '西沙群岛' },
+  { id: 'dongsha-qundao', name: '东沙群岛', needsPoint: true, archipelago: '东沙群岛' },
+  { id: 'nansha-qundao', name: '南沙群岛', needsPoint: true, archipelago: '南沙群岛' },
+  { id: 'yongxing-dao', name: '永兴岛', needsPoint: false, archipelago: '西沙群岛' },
+  { id: 'zengmu-ansha', name: '曾母暗沙', needsPoint: false, archipelago: '南沙群岛' },
 ];
+
+/** 公告逐行转录锁定：条数与转录行快照（按 yaml 中顺序）。 */
+export const ANNOUNCEMENT_LOCKS: Readonly<Record<string, { count: number; rowsSha256: string }>> = {
+  'mnr-mca-2020-scs-names': {
+    count: 25,
+    rowsSha256: '271f09d6648e471f856d928c7ae7bae81b77a293067fed8202f22ffd71af8a68',
+  },
+};
 
 /** 南海断续线展示环的 dash 段顺序。 */
 export const SCS_DASH_ORDER = [1, 2, 4, 6, 7, 9, 8, 5, 3] as const;
@@ -125,6 +140,7 @@ export interface IslandAnnouncementPoint {
 export interface IslandBaselinesSource {
   id: string;
   kind: 'baselines';
+  dataset: string;
   title: string;
   locator: string;
 }
@@ -391,12 +407,10 @@ export function loadIslandSources(root: string = ROOT_DIR): IslandSourcesFile {
     if (!isRecord(raw)) throw sourcesError(path, '必须是对象');
     const kind = raw.kind;
     if (kind === 'baselines') {
-      return {
-        id: stringField(raw, 'id', path),
-        kind: 'baselines' as const,
-        title: stringField(raw, 'title', path),
-        locator: stringField(raw, 'locator', path),
-      };
+      throw sourcesError(
+        `${path}.kind`,
+        'baselines 须放在顶层 baselineDeclarations，不得放进 sources',
+      );
     }
     if (kind === 'announcement') return parseAnnouncementSource(raw, path);
     if (kind === 'names') return parseNamesSource(raw, path);
@@ -405,11 +419,35 @@ export function loadIslandSources(root: string = ROOT_DIR): IslandSourcesFile {
     }
     throw sourcesError(`${path}.kind`, '必须是 baselines/announcement/names 之一');
   });
+  // 领海基线声明与标准地图读数一样只引用 datasets.json 的中央登记（许可在那里），
+  // 不进 sources[]（sources[] 条目须自带 license，见 scripts/validate/licenses.ts）。
+  const rawBaselines = data.baselineDeclarations;
+  if (!Array.isArray(rawBaselines) || rawBaselines.length === 0) {
+    throw sourcesError('baselineDeclarations', '须存在且为非空数组');
+  }
+  for (const [index, raw] of rawBaselines.entries()) {
+    const path = `baselineDeclarations[${index}]`;
+    if (!isRecord(raw)) throw sourcesError(path, '必须是对象');
+    if (raw.kind !== 'baselines') {
+      throw sourcesError(`${path}.kind`, '须为 baselines（dataset 须为 prc-baselines）');
+    }
+    if (raw.dataset !== 'prc-baselines') {
+      throw sourcesError(`${path}.dataset`, '须为 prc-baselines');
+    }
+    sources.push({
+      id: stringField(raw, 'id', path),
+      kind: 'baselines',
+      dataset: stringField(raw, 'dataset', path),
+      title: stringField(raw, 'title', path),
+      locator: stringField(raw, 'locator', path),
+    });
+  }
+
   // 标准地图读数与 dash9/dash10 一样只引用 datasets.json 的中央登记（许可在那里），
   // 不进 sources[]（sources[] 条目须自带 license，见 scripts/validate/licenses.ts）。
-  const rawReadouts = data.standardMapReadouts ?? [];
-  if (!Array.isArray(rawReadouts)) {
-    throw sourcesError('standardMapReadouts', '必须是数组');
+  const rawReadouts = data.standardMapReadouts;
+  if (!Array.isArray(rawReadouts) || rawReadouts.length === 0) {
+    throw sourcesError('standardMapReadouts', '须存在且为非空数组');
   }
   for (const [index, raw] of rawReadouts.entries()) {
     const path = `standardMapReadouts[${index}]`;
@@ -570,6 +608,17 @@ export function checkIslandAuthority(input: {
       if (source.points.length !== source.count) {
         err(sourceFile, at, `条目数与公告不符：${source.points.length} ≠ ${source.count}`);
       }
+      const lock = ANNOUNCEMENT_LOCKS[source.id];
+      if (!lock) {
+        err(sourceFile, at, '公告未锁定');
+      } else {
+        if (source.count !== lock.count || source.points.length !== lock.count) {
+          err(sourceFile, at, '条目数与公告不符');
+        }
+        if (announcementRowsSha256(source.points) !== lock.rowsSha256) {
+          err(sourceFile, at, '公告转录与锁定值不符');
+        }
+      }
       const seqs = source.points.map((point) => point.seq).sort((a, b) => a - b);
       if (seqs.some((seq, index) => seq !== index + 1)) {
         err(sourceFile, at, '序号不连续');
@@ -653,6 +702,13 @@ export function checkIslandAuthority(input: {
     }
     if (entry.name !== required.name) {
       err(islandFile, at, `必备岛屿名称须为 ${required.name}`);
+    }
+    if (required.archipelago !== undefined) {
+      if (entry.archipelago !== required.archipelago) {
+        err(islandFile, at, `必备岛屿群岛归属须为 ${required.archipelago}`);
+      }
+    } else if (entry.archipelago !== undefined) {
+      err(islandFile, at, '必备岛屿不得标南海群岛归属');
     }
     if (required.needsPoint && !entry.point) {
       err(islandFile, at, '必备岛屿缺少代表点');
@@ -901,6 +957,18 @@ export function scsDisplayRing(
 /** SHA-256 helper over raw bytes. */
 function sha256(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** 公告逐行转录快照（按 yaml 中顺序），用于锁定人工转录结果。 */
+function announcementRowsSha256(points: readonly IslandAnnouncementPoint[]): string {
+  const rows = points.map((point) => [
+    point.seq,
+    point.name,
+    point.latDM,
+    point.lonDM,
+    point.archipelago,
+  ]);
+  return createHash('sha256').update(JSON.stringify(rows), 'utf8').digest('hex');
 }
 
 /** Offline file/snapshot checks (C1–C3). */
