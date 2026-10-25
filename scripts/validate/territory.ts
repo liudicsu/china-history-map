@@ -26,6 +26,10 @@ import {
   type Place,
   type TribalRecord,
 } from '../lib/regimes';
+import {
+  expectedClippedByTanYear,
+  type TanYearMeta,
+} from '../build/territory-clip-chgis-by-tan';
 
 export interface TerritoryInput {
   regimes: Located<Record<string, unknown>>[];
@@ -453,6 +457,53 @@ function validateGcpSidecar(
     mismatch('对应的 locator 缺少 ccts-wmts');
   else if (typeof sidecar.layer === 'string' && locatorLayer !== sidecar.layer)
     mismatch(`locator ccts-wmts (${locatorLayer}) 与 layer (${sidecar.layer}) 不一致`);
+}
+
+
+/**
+ * 凡按 `territory-clip-chgis-by-tan` 规则应被裁的 CHGIS piece，必须带
+ * `clippedByTanYear` 且等于裁切所用谭图年（现为 1111）。缺或错 → ERROR。
+ * 仅检查 sources[0].tracedFrom === 'chgis'；谭图 / 南唐 / wudai 等不受此字段约束。
+ */
+export function checkClippedByTanYear(pieces: Located<PieceRecord>[]): Issue[] {
+  const issues: Issue[] = [];
+  const tanMeta: TanYearMeta[] = [];
+  for (const located of pieces) {
+    const props = located.value.props;
+    const sources = Array.isArray(props.sources) ? props.sources : [];
+    const first = isRecord(sources[0]) ? sources[0] : undefined;
+    if (first?.tracedFrom !== 'tan-atlas') continue;
+    const { regimeId, vf, vt } = props;
+    if (typeof regimeId === 'string' && isInt(vf) && isInt(vt)) {
+      tanMeta.push({ regimeId, vf, vt });
+    }
+  }
+
+  for (const located of pieces) {
+    const props = located.value.props;
+    const sources = Array.isArray(props.sources) ? props.sources : [];
+    const first = isRecord(sources[0]) ? sources[0] : undefined;
+    if (first?.tracedFrom !== 'chgis') continue;
+    const { id, regimeId, vf, vt } = props;
+    if (!(typeof id === 'string' && typeof regimeId === 'string' && isInt(vf) && isInt(vt))) {
+      continue;
+    }
+    const expected = expectedClippedByTanYear(regimeId, vf, vt, tanMeta);
+    if (expected === null) continue;
+    const actual = props.clippedByTanYear;
+    if (actual !== expected) {
+      issues.push({
+        level: 'error',
+        file: located.file,
+        path: located.path,
+        message:
+          actual === undefined
+            ? `CHGIS piece ${id} 已被谭图年 ${expected} 裁切，须有 clippedByTanYear: ${expected}`
+            : `CHGIS piece ${id} 的 clippedByTanYear=${String(actual)} 与裁切所用谭图年 ${expected} 不符`,
+      });
+    }
+  }
+  return issues;
 }
 
 export function checkTanAtlasPieces(pieces: Located<PieceRecord>[], rootDir: string): Issue[] {
@@ -1313,6 +1364,7 @@ export function validateTerritory(
     },
   );
   const tanIssues = checkTanAtlasPieces(pieces.items, rootDir);
+  const clippedByTanYearIssues = checkClippedByTanYear(pieces.items);
   return [
     ...regimes.issues,
     ...pieces.issues,
@@ -1322,6 +1374,7 @@ export function validateTerritory(
     ...tribal.issues,
     ...territoryIssues,
     ...tanIssues,
+    ...clippedByTanYearIssues,
   ];
 }
 

@@ -3,6 +3,8 @@ import jsts from 'jsts';
 import {
   CLIP_NEIGHBOR_CHGIS_YEARS,
   clipChgisByTan,
+  clippedByTanYearFromMatches,
+  expectedClippedByTanYear,
   tanAppliesToChgisYear,
   type PieceCollection,
   type PieceFeature,
@@ -80,6 +82,7 @@ describe('clipChgisByTan', () => {
     expect(report[0]!.fid).toBe(19);
     expect(report[0]!.removedDeg2).toBeCloseTo(0.5, 9);
     expect(report[0]!.removedKm2).toBeGreaterThan(0);
+    expect(clipped.properties.clippedByTanYear).toBe(1111);
     expect(overlapArea(clipped.geometry, tan.features[0]!.geometry)).toBeLessThanOrEqual(
       PIECE_OVERLAP_TOLERANCE_DEG2,
     );
@@ -89,14 +92,17 @@ describe('clipChgisByTan', () => {
 
   it('with neighborYears empty: keeps other years and regimes alone', () => {
     const { collection: out } = clipChgisByTan(chgis, tan, { neighborChgisYears: [] });
-    expect(out.features.map((f) => f.properties)).toEqual(chgis.features.map((f) => f.properties));
+    expect(out.features[0]!.properties.clippedByTanYear).toBe(1111);
     expect(out.features[1]).toBe(chgis.features[1]);
+    expect(out.features[1]!.properties.clippedByTanYear).toBeUndefined();
   });
 
   it('with default neighbor years: also clips listed neighbor CHGIS years', () => {
     const { collection: out, report } = clipChgisByTan(chgis, tan);
     expect(report.map((r) => r.id).sort()).toEqual(['piece:chgis-1100', 'piece:chgis-1111']);
     const clipped1100 = out.features[1]!;
+    expect(clipped1100.properties.clippedByTanYear).toBe(1111);
+    expect(out.features[0]!.properties.clippedByTanYear).toBe(1111);
     expect(overlapArea(clipped1100.geometry, tan.features[0]!.geometry)).toBeLessThanOrEqual(
       PIECE_OVERLAP_TOLERANCE_DEG2,
     );
@@ -121,5 +127,26 @@ describe('clipChgisByTan', () => {
       feature('piece:tan-1111', 'regime:song', 1111, 1111, 25, square(99, 29, 3)),
     );
     expect(() => clipChgisByTan(covered, cover)).toThrow(/为空/);
+  });
+});
+
+describe('expectedClippedByTanYear / clippedByTanYearFromMatches', () => {
+  const tanMeta = [{ regimeId: 'regime:song', vf: 1111, vt: 1111 }];
+
+  it('returns 1111 for same-year and listed neighbor years', () => {
+    expect(expectedClippedByTanYear('regime:song', 1111, 1111, tanMeta)).toBe(1111);
+    expect(expectedClippedByTanYear('regime:song', 1100, 1100, tanMeta)).toBe(1111);
+    expect(expectedClippedByTanYear('regime:song', 1000, 1000, tanMeta)).toBe(1111);
+  });
+
+  it('returns null when no Tan match (other regime or non-neighbor year)', () => {
+    expect(expectedClippedByTanYear('regime:liao', 1111, 1111, tanMeta)).toBeNull();
+    expect(expectedClippedByTanYear('regime:song', 1050, 1050, tanMeta, [])).toBeNull();
+  });
+
+  it('clippedByTanYearFromMatches requires a single Tan year', () => {
+    expect(clippedByTanYearFromMatches([{ vf: 1111, vt: 1111 }])).toBe(1111);
+    expect(() => clippedByTanYearFromMatches([])).toThrow(/无匹配/);
+    expect(() => clippedByTanYearFromMatches([{ vf: 1100, vt: 1120 }])).toThrow(/非单年/);
   });
 });

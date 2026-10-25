@@ -1090,5 +1090,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 
 ### TR-29 CHGIS `clippedByTanYear` 标记与门禁（分支 `m1-chgis-clipped-by-tan-year`，2026-10-26）
 
-- 交付：被 `territory-clip-chgis-by-tan` 裁过的 CHGIS piece properties 补 `clippedByTanYear`；schema/门禁；**不改几何**（WIP）。
+- 交付：被 `territory-clip-chgis-by-tan` 裁过的 CHGIS piece properties 补 `clippedByTanYear: 1111`；`HandDrawnTerritoryPiece` / TerritoryPiece schema；门禁 `checkClippedByTanYear`；**不改几何**。
+- 本轮：fid 15–20（年 1000/1040/1080/1100/1111/1126）仅补 properties；脚本今后裁切/幂等补字段自动写入。南唐 / `pieces-chgis-wudai.geojson` 不动。
+- 门禁：`sources[0].tracedFrom === 'chgis'` 且按脚本规则应被裁 → 必须有字段且值 = 所用谭图年；缺或错 → ERROR。谭图面不要求此字段。
 - 编号说明：本条为 TR-29；若合并时编号冲突，本条顺延改号，内容不变。
