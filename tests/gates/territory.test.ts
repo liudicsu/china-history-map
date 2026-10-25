@@ -1405,7 +1405,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const sources = p.value.props.sources;
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
-    expect(tanPieces.length).toBe(44);
+    expect(tanPieces.length).toBe(46);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
     expect(checkDuplicateGeomRefs(pieces)).toEqual([]);
   });
