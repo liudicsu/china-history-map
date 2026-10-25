@@ -825,5 +825,34 @@
         }
       ]
     }
+  ],
+  "laterNames": [
+    {
+      "name": "宁西军",
+      "nameOriginal": "寧西軍",
+      "from": 1266,
+      "fromBasis": "《宋史》原文「咸淳二年，改軍名」（宋度宗咸淳二年）；公元年按 DDBC 时间权威库（data-raw/ddbc/time.sqlite，t_era_names「咸淳」era_id 518：咸淳二年正月首日 JD 2183502，即 1266 年）换算，月份原文未载",
+      "note": "广安军后期改名宁西军。1111 年仍名广安军，本 piece（只覆盖 1111 年）的名称不变；此条只作后期名记录，不进构建产物、不改 piece。放 sidecar 的理由同 claims：TerritoryPiece 手描 piece additionalProperties:false，仓库尚无州军级 UnitVersion/改名实体，待 M2 迁入。原文已对本地冻结的维基文库文本（data-raw/wikisource/宋史/卷089.txt，revid 1875817，sha256 见 wikisource-books.yaml）逐字核对；中华书局点校本页码未核。",
+      "sources": [
+        {
+          "id": "songshi-wikisource",
+          "license": "PD",
+          "kind": "primary",
+          "locator": "宋史·卷089·地理五·潼川府路·寧西軍",
+          "textBasis": "wikisource@1875817",
+          "pageVerified": false,
+          "quote": "寧西軍，本廣安軍，同下州。"
+        },
+        {
+          "id": "songshi-wikisource",
+          "license": "PD",
+          "kind": "primary",
+          "locator": "宋史·卷089·地理五·潼川府路·寧西軍",
+          "textBasis": "wikisource@1875817",
+          "pageVerified": false,
+          "quote": "咸淳二年，改軍名。"
+        }
+      ]
+    }
   ]
 }

@@ -15,10 +15,11 @@ import { collectStringEntries, type StringEntry } from '../lib/values';
 
 export interface StyleAllow {
   file: string;
-  id: string;
   path: string;
   value: string;
   reason: string;
+  id?: string;
+  key?: Record<string, string>;
 }
 
 export interface StyleTerm {
@@ -63,22 +64,36 @@ export function loadTermsWithIssues(
       if (Array.isArray(entry.allow)) {
         term.allow = entry.allow
           .filter((a): a is StyleAllow => {
+            if (
+              !isRecord(a) ||
+              typeof a.file !== 'string' ||
+              typeof a.path !== 'string' ||
+              typeof a.value !== 'string' ||
+              typeof a.reason !== 'string'
+            ) {
+              return false;
+            }
+            const hasId = a.id !== undefined;
+            const hasKey = a.key !== undefined;
+            if (hasId === hasKey) return false;
+            if (hasId) return typeof a.id === 'string';
             return (
-              isRecord(a) &&
-              typeof a.file === 'string' &&
-              typeof a.id === 'string' &&
-              typeof a.path === 'string' &&
-              typeof a.value === 'string' &&
-              typeof a.reason === 'string'
+              isRecord(a.key) &&
+              Object.keys(a.key).length > 0 &&
+              Object.values(a.key).every((value) => typeof value === 'string')
             );
           })
-          .map((a) => ({
-            file: a.file,
-            id: a.id,
-            path: a.path,
-            value: a.value,
-            reason: a.reason,
-          }));
+          .map((a) => {
+            const allow: StyleAllow = {
+              file: a.file,
+              path: a.path,
+              value: a.value,
+              reason: a.reason,
+            };
+            if (typeof a.id === 'string') allow.id = a.id;
+            else if (a.key) allow.key = a.key;
+            return allow;
+          });
       }
       if (term.term.length === 0) return [];
       return [term];
@@ -193,18 +208,26 @@ function findMatches(text: string, term: StyleTerm, order: number): Match[] {
 }
 
 /**
- * Pinpoint allowlist: a term is skipped only when file, top-level record id,
- * index-free field path and the full string value all match one `allow` entry.
- * Other terms are still checked at that location.
+ * Pinpoint allowlist: a term is skipped only when file, index-free field path
+ * and the full string value match one `allow` entry, plus either the top-level
+ * record id or every key field value. Other terms are still checked there.
  */
 function isAllowed(term: StyleTerm, text: string, context?: LintContext): boolean {
   if (!context || !term.allow) return false;
   return term.allow.some(
     (allow) =>
       context.file === allow.file &&
-      context.id === allow.id &&
       context.normPath === allow.path &&
-      text === allow.value,
+      text === allow.value &&
+      ((allow.id !== undefined && context.id === allow.id) ||
+        (allow.key !== undefined &&
+          Object.entries(allow.key).every(([key, value]) => {
+            const recordValue = context.record?.[key];
+            return (
+              (typeof recordValue === 'string' || typeof recordValue === 'number') &&
+              String(recordValue) === value
+            );
+          }))),
   );
 }
 
@@ -212,6 +235,7 @@ export interface LintContext {
   file: string;
   id?: string;
   normPath: string;
+  record?: Record<string, unknown>;
 }
 
 export function lintValue(
@@ -332,18 +356,18 @@ function buildContextForDataFile(
   if (!topLevelIndexMatch) return undefined;
   const topLevelIndex = Number(topLevelIndexMatch[1]);
   const topLevelEntry = data[topLevelIndex];
-  if (!topLevelEntry || typeof topLevelEntry !== 'object' || topLevelEntry === null)
-    return undefined;
-  const id = (topLevelEntry as Record<string, unknown>).id;
-  if (typeof id !== 'string') return undefined;
+  if (!isRecord(topLevelEntry)) return undefined;
+  const id = topLevelEntry.id;
 
   const normPath = entry.path.replace(/^\$\[\d+\]\.?/, '').replace(/\[\d+\]/g, '[]');
 
-  return {
+  const context: LintContext = {
     file: normalizeFilePath(filePath),
-    id,
     normPath,
+    record: topLevelEntry,
   };
+  if (typeof id === 'string') context.id = id;
+  return context;
 }
 
 function normalizeFilePath(filePath: string): string {

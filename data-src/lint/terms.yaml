@@ -1,6 +1,6 @@
 # 用语黑名单，依据 docs/STYLE_GUIDE.md（§1–§5）。
 # term 为字面量或以 / 包裹的 JS 正则（无 flags）；except 列出豁免字段，quote 中的原典原文照录但须注明出处。
-# allow 为逐处白名单（file + 顶层 id + 去下标 path + 完整 value 全同才豁免该词条），见 STYLE_GUIDE §5.1。
+# allow 为逐处白名单（file + 去下标 path + 完整 value 全同，且顶层 id 或 key 等值才豁免该词条；id 与 key 二选一），见 STYLE_GUIDE §5.1。
 # level: error 阻断 CI；warn 只报告。
 
 # —— STYLE_GUIDE §5 词表（原样复制） ——
@@ -86,6 +86,11 @@
       path: altNames[].name
       value: 交趾
       reason: 设计内历史异名（kind alias），主名从《宋史》作交阯/安南（ADR 0007，审计 B10）；只豁免此一处
+    - file: data-src/wikisource-locators.generated.yaml
+      key: { book: 宋史, wikisourceTitle: 宋史/卷488 }
+      path: heading
+      value: 交趾
+      reason: 维基文库《宋史》卷488 外国四 交阯传的章节标题原文（生成文件，按 book+wikisourceTitle 定位，不用数组下标）；只豁免此一处
 
 # —— STYLE_GUIDE §2 领土与主权 ——
 - term: 殖民地
