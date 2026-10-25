@@ -77,7 +77,7 @@
   except: [quote]
 - term: 交趾
   level: warn
-  suggest: 968–1054 大瞿越、1054 起大越（宋人称“交趾”）
+  suggest: 交阯（《宋史》写法）/安南（南宋起）；自称大瞿越、大越作别名（ADR 0007，审计 B10）
   except: [quote]
 
 # —— STYLE_GUIDE §2 领土与主权 ——

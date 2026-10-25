@@ -226,12 +226,12 @@ regimes:
     startJdn: 2131264
     endJdn: 2131497
   - id: regime:jinghai
-    name: 静海军（曲氏、杨廷艺、矫公羡）
+    name: 静海军（曲氏、杨廷艺、皎公羡）
     lifespanFrom: pr16
     start: 907
     end: 938
   - id: regime:ngo
-    name: 吴朝（吴权）
+    name: 交州吴氏（吴权）
     lifespanFrom: pr16
     start: 939
     end: 965
@@ -241,7 +241,7 @@ regimes:
     start: 965
     end: 968
   - id: regime:dai-viet
-    name: 大瞿越/大越
+    name: 交阯/安南
     lifespanFrom: pr16
     start: 968
     end: 1400
