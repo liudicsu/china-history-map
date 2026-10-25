@@ -6,6 +6,8 @@
  *   7 位小数后出现与 Tan 的细缝重叠（残差须 ≤ scripts/validate/territory.ts 的
  *   PIECE_OVERLAP_TOLERANCE_DEG2）。外扩在 CHGIS 与 Tan 的共享边界留下约 1e-6°
  *   （约 0.1 m）的缝，7 位小数舍入位移（≤ 5e-8°）不足以穿过它。
+ *   该 1e-6° 外扩与约 0.1 m 的缝已获牵头方批准（2026-10-25），见 docs/DATA.md §4
+ *   「同政权同年重叠与 CHGIS 裁切」；不要为消缝而去掉外扩。
  * - 输出前坐标舍入到 7 位小数（高于 CHGIS piece 的 4 位、Tan piece 的 6 位），
  *   并按仓库 prettier 配置格式化；两遍运行字节一致（幂等）。
  *   scripts/build/territory-chgis-dissolve.ts 重新 dissolve 后也会调用本脚本。
