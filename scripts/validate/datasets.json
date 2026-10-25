@@ -1,21 +1,26 @@
 {
   "tgaz": {
+    "cnAuthority": false,
     "license": "CC-BY-NC-4.0",
     "url": "https://chgis.hudci.org/tgaz/"
   },
   "tgaz-api": {
+    "cnAuthority": false,
     "license": "CC-BY-NC-4.0",
     "url": "https://chgis.hudci.org/tgaz/placename/json/"
   },
   "cbdb": {
+    "cnAuthority": false,
     "license": "CC-BY-NC-SA-4.0",
     "url": "https://projects.iq.harvard.edu/cbdb"
   },
   "ddbc-time": {
+    "cnAuthority": false,
     "license": "CC-BY-SA-3.0",
     "url": "https://github.com/DILA-edu/Authority-Databases"
   },
   "chgis-v6": {
+    "cnAuthority": false,
     "license": "LicenseRef-CHGIS-EULA",
     "url": "https://dataverse.harvard.edu/api/access/datafile/2966510",
     "version": "6",
@@ -25,10 +30,12 @@
     "note": "CHGIS V6 府州级时序面；仅个人本地使用，原始层不得再分发；sha256/bytes 由 data:pin-sha 按字节计算"
   },
   "osm": {
+    "cnAuthority": false,
     "license": "ODbL-1.0",
     "url": "https://www.openstreetmap.org/copyright"
   },
   "naturalearth": {
+    "cnAuthority": false,
     "license": "PD",
     "url": "https://www.naturalearthdata.com/",
     "version": "5.1.1",
@@ -38,6 +45,7 @@
     "fetch": "scripts/fetch/naturalearth.ts"
   },
   "geoboundaries-chn-adm2": {
+    "cnAuthority": false,
     "license": "PDDL-1.0",
     "url": "https://www.geoboundaries.org/",
     "version": "9469f09592ced973a3448cf66b6100b741b64c0d",
@@ -53,10 +61,12 @@
     "note": "上游授权存疑（标 PDDL 1.0，实为国家基础地理信息 1:400 万县界，经无 LICENSE 的个人仓库转发），所有者 2026-10-22 决定接受风险，可进入 release 数据；见 DATA §13 L10"
   },
   "modood": {
+    "cnAuthority": false,
     "license": "WTFPL",
     "url": "https://github.com/modood/Administrative-divisions-of-China"
   },
   "chgis-v6": {
+    "cnAuthority": false,
     "license": "LicenseRef-CHGIS-EULA",
     "url": "https://doi.org/10.7910/DVN/I0Q7SM",
     "doi": "10.7910/DVN/I0Q7SM",
@@ -66,52 +76,64 @@
     "note": "CHGIS V6 时序「府」级点/面（Harvard Dataverse 2966510，学术用途条款）；仅个人本地使用，几何作北宋疆域骨架（territory-piece tracedFrom），不对外分发"
   },
   "wikidata": {
+    "cnAuthority": false,
     "license": "CC0-1.0",
     "url": "https://www.wikidata.org/"
   },
   "maddison-2023": {
+    "cnAuthority": false,
     "license": "CC-BY-4.0",
     "url": "https://www.rug.nl/ggdc/historicaldevelopment/maddison/"
   },
   "greatwallarchive": {
+    "cnAuthority": false,
     "license": "CC-BY-4.0",
     "url": "https://www.greatwallarchive.com/"
   },
   "ge-2013": {
+    "cnAuthority": false,
     "license": "PD",
     "url": "https://www.ncei.noaa.gov/"
   },
   "bai-kung-2011": {
+    "cnAuthority": false,
     "license": "CC0-1.0",
     "url": "https://doi.org/10.1007/s11459-011-0133-5"
   },
   "reaches": {
+    "cnAuthority": false,
     "license": "PD",
     "url": "https://www.ncei.noaa.gov/"
   },
   "gpih": {
+    "cnAuthority": false,
     "license": "unknown",
     "url": "https://www.gpih.ucdavis.edu/",
     "clearance": null,
     "note": "CITATION-ONLY；DATA §13 L5 关闭前 release 构建失败"
   },
   "iish-hpw": {
+    "cnAuthority": false,
     "license": "CC-BY-SA-4.0",
     "url": "https://www.iisg.nl/hpw/"
   },
   "mapterhorn": {
+    "cnAuthority": false,
     "license": "LicenseRef-Copernicus-DEM",
     "url": "https://tiles.mapterhorn.com/"
   },
   "copernicus-glo30": {
+    "cnAuthority": false,
     "license": "LicenseRef-Copernicus-DEM",
     "url": "https://www.copernicus.eu/en/access-data/copernicus-services/catalogue"
   },
   "hydrosheds": {
+    "cnAuthority": false,
     "license": "CC-BY-4.0",
     "url": "https://www.hydrosheds.org/"
   },
   "bzdt-gs2023-2767": {
+    "cnAuthority": true,
     "kind": "primary",
     "license": "LicenseRef-bzdt-standard-map",
     "url": "http://bzdt.ch.mnr.gov.cn/",
@@ -119,6 +141,7 @@
     "note": "自然资源部标准地图服务系统《中国地图》1:740万 对开（界线版 无邻国 线划一），审图号 GS(2023)2767号：南海断续线第 1–9 段读自其南海诸岛附图（1:1480万），第 10 段读自主图；交叉核对 GS(2020)4628号（1:1100万）。只取配准读出的端点坐标，标准地图图片与矢量不入库；本仓库仅供个人本地使用（ADR 0006）。依据与复现见 docs/review/basemap.md §bm3a、§dash10"
   },
   "prc-baselines": {
+    "cnAuthority": true,
     "license": "PD",
     "url": "https://www.mfa.gov.cn/ziliao_674904/tytj_674911/tyfg_674913/200904/t20090409_9866755.shtml",
     "kind": "primary",
@@ -126,6 +149,7 @@
     "note": "中华人民共和国政府领海基线声明（政府声明）：本项目只取声明原文中的基点名称、序号与经纬度（事实与名录），不使用、不复制任何地图图像。逐点转录见 data-src/basemap/baselines.yaml（1996、2012、2024 声明）；政府声明按《著作权法》第五条不受著作权保护，许可记为 PD（负责人已确认，2026-10-23）"
   },
   "fujian-mzt-xzqh-2025": {
+    "cnAuthority": true,
     "license": "PD",
     "url": "https://mzt.fujian.gov.cn/gk/zcfg/gfxwj/202507/t20250718_6968735.htm",
     "kind": "primary",
