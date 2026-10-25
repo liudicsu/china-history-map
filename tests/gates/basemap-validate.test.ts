@@ -608,6 +608,34 @@ function islandsFixture(): IslandEntry[] {
       verified: false,
       verifyNote: '代表点：测试用',
     },
+    {
+      id: 'taiwan-dao',
+      name: '台湾岛',
+      province: 'CN-TW',
+      geometry: 'point',
+      point: [120.9572, 23.7631],
+      pointKind: 'standard-map',
+      pointName: '台湾岛',
+      pointRef: { source: 'bzdt-gs2023-2767-taiwan', name: '台湾岛' },
+      pointSource:
+        '标准地图主图注记“台湾岛”读数（docs/review/islands-taiwan-dao-gs2023-2767.json）：测试用',
+      verified: false,
+      verifyNote: '待核：测试用',
+    },
+    {
+      id: 'penghu-liedao',
+      name: '澎湖列岛',
+      province: 'CN-TW',
+      geometry: 'point',
+      point: [119.5872, 23.5814],
+      pointKind: 'standard-map',
+      pointName: '澎湖列岛',
+      pointRef: { source: 'bzdt-gs2023-2767-taiwan', name: '澎湖列岛' },
+      pointSource:
+        '标准地图主图注记“澎湖列岛”读数（docs/review/islands-taiwan-dao-gs2023-2767.json）：测试用',
+      verified: false,
+      verifyNote: '待核：测试用',
+    },
   ];
 }
 
@@ -726,6 +754,8 @@ function scsIslandFeatures(): Feature[] {
     'zengmu-ansha': 'CN-HI',
     'dongsha-qundao': 'CN-GD',
     'nansha-qundao': 'CN-HI',
+    'taiwan-dao': 'CN-TW',
+    'penghu-liedao': 'CN-TW',
   };
   const polygons = ISLAND_GROUPS.map((island) => {
     const points = groupPoints(island);
@@ -753,7 +783,13 @@ function scsIslandFeatures(): Feature[] {
       verifyNote: '未核实：测试用',
     },
   }));
-  const pointEntries = ['huangwei-yu', 'dongsha-qundao', 'nansha-qundao'].map((id) => {
+  const pointEntries = [
+    'huangwei-yu',
+    'dongsha-qundao',
+    'nansha-qundao',
+    'taiwan-dao',
+    'penghu-liedao',
+  ].map((id) => {
     const entry = islandsFixture().find((item) => item.id === id)!;
     return {
       type: 'Feature' as const,
@@ -1784,6 +1820,48 @@ describe('basemap gate fixtures', () => {
       });
     },
   );
+
+  it('@m1 allows the standard name 台湾岛 and the taiwan-dao token on the taiwan-dao/penghu-liedao island features only', () => {
+    const input = structuredClone(makeValidInput());
+    for (const layer of ['scs_islands', 'island_point'] as const) {
+      for (const feature of input.layers[layer].features) {
+        const props = feature.properties as Record<string, unknown>;
+        if (props.id === 'taiwan-dao') props.name_zh = '台湾岛';
+        if (props.id === 'penghu-liedao') {
+          props.pointSource =
+            '主图注记“澎湖列岛”（docs/review/islands-taiwan-dao-gs2023-2767.json）';
+        }
+      }
+    }
+    expect(checkBasemap(input)).toEqual([]);
+  });
+
+  it.each([
+    ['taiwan-dao', 'name_zh', '台湾'],
+    ['taiwan-dao', 'name_zh', '台湾岛国'],
+    ['taiwan-dao', 'name_zh', '臺灣'],
+    ['taiwan-dao', 'pointSource', '台湾岛（Taiwan）'],
+    ['taiwan-dao', 'pointSource', '台湾岛 中华民国'],
+    ['penghu-liedao', 'pointSource', '台湾澎湖'],
+    ['nansha-qundao', 'pointSource', '台湾岛'],
+    ['huangwei-yu', 'id', 'taiwan-dao-x'],
+  ] as const)(
+    '@m1 still rejects %s scs_islands %s %s (the 台湾岛 exemption is narrow)',
+    (id, key, value) => {
+      expectMutationError('台湾国名表述', (input) => {
+        const feature = input.layers.scs_islands.features.find(
+          (candidate) => candidate.properties?.id === id,
+        );
+        (feature!.properties as Record<string, unknown>)[key] = value;
+      });
+    },
+  );
+
+  it('@m1 rejects 台湾岛 outside the island layers (neighbour)', () => {
+    expectMutationError('台湾国名表述', (input) => {
+      (input.layers.neighbor.features[0].properties as Record<string, unknown>).name_zh = '台湾岛';
+    });
+  });
 
   it('@m1 rejects 臺灣省 on a non-CN-TW province name_zh', () => {
     expectMutationError('台湾国名表述', (input) => {

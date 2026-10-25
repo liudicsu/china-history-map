@@ -34,7 +34,11 @@ import {
   loadDash9,
 } from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
-import { checkIslandAuthority, loadIslandSources } from '../../scripts/lib/island-sources';
+import {
+  checkIslandAuthority,
+  checkIslandProvinceLocks,
+  loadIslandSources,
+} from '../../scripts/lib/island-sources';
 import { checkNumbers } from '../../scripts/validate/numbers';
 import { basemapStyle } from '../../src/map/style';
 
@@ -119,21 +123,51 @@ describe('@m1 built basemap', () => {
     }
   });
 
-  it('@m1 keeps yongxing-dao and zengmu-ansha as existence-only unverified features', async () => {
+  it('@m1 renders 永兴岛、曾母暗沙、台湾岛、澎湖列岛 as verified:false standard-map points (TR-18 ②③)', async () => {
     const input = await loadBuilt();
-    for (const id of ['yongxing-dao', 'zengmu-ansha']) {
+    for (const id of ['yongxing-dao', 'zengmu-ansha', 'taiwan-dao', 'penghu-liedao']) {
       const entry = input.islands.find((item) => item.id === id);
       expect(entry, id).toBeDefined();
-      expect(entry!.geometry, id).toBe('none');
+      expect(entry!.geometry, id).toBe('point');
+      expect(entry!.pointKind, id).toBe('standard-map');
       expect(entry!.verified, id).toBe(false);
-      const feature = input.layers.scs_islands.features.find(
-        (candidate) => prop(candidate, 'id') === id,
-      );
-      const props = (feature?.properties ?? {}) as Record<string, unknown>;
-      expect(feature?.geometry, id).toBeNull();
-      expect(props.verified, id).toBe(false);
-      expect(String(props.verifyNote ?? ''), id).not.toBe('');
+      for (const layer of ['scs_islands', 'island_point'] as const) {
+        const feature = input.layers[layer].features.find(
+          (candidate) => prop(candidate, 'id') === id,
+        );
+        const props = (feature?.properties ?? {}) as Record<string, unknown>;
+        expect(feature?.geometry?.type, `${layer} ${id}`).toBe('Point');
+        expect((feature!.geometry as { coordinates: number[] }).coordinates, id).toEqual(
+          entry!.point,
+        );
+        if (layer === 'scs_islands') {
+          expect(props.verified, `${layer} ${id}`).toBe(false);
+          expect(String(props.verifyNote ?? ''), id).not.toBe('');
+        } else {
+          expect(props.kind, `${layer} ${id}`).toBe('standard-map');
+        }
+      }
     }
+  });
+
+  it('@m1 keeps 台湾岛 and 澎湖列岛 inside the built CN-TW face and fails when moved (TR-18 ③)', async () => {
+    const input = await loadBuilt();
+    const province = input.layers.province.features as Parameters<
+      typeof checkIslandProvinceLocks
+    >[1];
+    expect(checkIslandProvinceLocks(input.islands, province)).toEqual([]);
+    const moved = (id: string, coordinates: [number, number]) => {
+      const islands = structuredClone(input.islands);
+      islands.find((entry) => entry.id === id)!.point = coordinates;
+      return checkIslandProvinceLocks(islands, province).map((issue) => issue.message);
+    };
+    // 厦门本岛、金门（大金门）、台湾海峡中线附近海面、台湾以东海面。
+    expect(moved('taiwan-dao', [118.1, 24.48])).toEqual(['代表点须在 CN-TW 面内（实际：CN-FJ）']);
+    expect(moved('penghu-liedao', [118.35, 24.45])).toEqual([
+      '代表点须在 CN-TW 面内（实际：CN-FJ）',
+    ]);
+    expect(moved('penghu-liedao', [119.0, 23.6])).toEqual(['代表点须在 CN-TW 面内（实际：无）']);
+    expect(moved('taiwan-dao', [122.5, 23.5])).toEqual(['代表点须在 CN-TW 面内（实际：无）']);
   });
 
   it('@m1 has 9 hand-drawn dash segments plus a reviewed dash:10 LineString', async () => {

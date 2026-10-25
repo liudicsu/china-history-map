@@ -2,12 +2,12 @@
 # 坐标优先级（docs/review/basemap.md §islands-cn）：
 #   第一档 国家公告坐标：1996、2012、2024 领海基线声明（坐标在 baselines.yaml，这里按 id 登记），
 #     2020 年自然资源部、民政部《关于公布我国南海部分岛礁和海底地理实体标准名称的公告》（25 个岛礁，逐行转录在下）。
-#   第二档 标准地图读数：只用于公告没有公布坐标的标准地名（目前只有东沙岛），配准读数与复现配置在 docs/review/，标准地图图片与矢量不入库。
+#   第二档 标准地图读数：只用于公告没有公布坐标的标准地名（东沙岛、永兴岛、曾母暗沙；台湾岛、澎湖列岛的名称与读数均取自标准地图注记），配准读数与复现配置在 docs/review/，标准地图图片与矢量不入库。
 # 公告、声明等国家机关行政性质文件依《著作权法》第五条不适用该法，许可记为 PD（负责人已确认）；只录名称与经纬度事实。
 # 度分 → 十进制度保留 6 位小数；门禁（scripts/validate/islands.ts）离线核对：换算一致（≤1e-6°）、快照 sha256、名录文本含所登记的标准地名。
 # 2020 公告表格是图片（gov.cn 表图 692×1199），人工目视转录两遍，并与外交部网站“地图地名相关法律”栏目转载 PDF 的表图逐行比对，25/25 一致；
 #   第 13–25 行（西礁）度分之和与 bm3a 已记录的 西礁 控制点（第 13–25 行平均）一致。只录 25 个岛礁，55 个海底地理实体不录。
-#   archipelago 表中未写：按 1983 名录的上级地名判定（金银岛、银屿、广金岛、筐仔沙洲、七连屿 → 西沙群岛；西礁 → 南沙群岛），与坐标位置一致。
+#   archipelago 表中未写，属推定（TR-18 ④）：按 1983 名录的上级地名判定（金银岛、银屿、广金岛、筐仔沙洲、七连屿 → 西沙群岛；西礁 → 南沙群岛），与坐标位置一致。
 # 1983《我国南海诸岛部分标准地名》与 2012 国海发[2012]13号《钓鱼岛及其部分附属岛屿标准名称》只有名称（后者附位置描述），没有坐标，只用作标准地名依据。
 sources:
   - id: mnr-mca-2020-scs-names
@@ -265,6 +265,8 @@ standardNames:
   - { name: '南沙群岛', source: cgnc-1983-scs-names, locator: '南沙群岛' }
   - { name: '曾母暗沙', source: cgnc-1983-scs-names, locator: '南沙群岛' }
   - { name: '西礁东岛', source: mnr-mca-2020-scs-names, locator: '岛礁表序号 13' }
+  - { name: '台湾岛', source: bzdt-gs2023-2767-taiwan, locator: '主图注记“台湾岛”' }
+  - { name: '澎湖列岛', source: bzdt-gs2023-2767-taiwan, locator: '主图注记“澎湖列岛”' }
 # 第二档：标准地图读数。与 dash9/dash10 相同，许可只在 scripts/validate/datasets.json 的 bzdt-gs2023-2767 中央登记，不进 sources[]。
 standardMapReadouts:
   - id: bzdt-gs2023-2767-dongsha
@@ -281,3 +283,39 @@ standardMapReadouts:
         lon: 116.6813
         lat: 20.7529
         crossCheck: [116.6686, 20.7367]
+  - id: bzdt-gs2023-2767-scs-inset
+    kind: standard-map
+    title: '标准地图《中国地图》1:740万 对开（界线版 无邻国 线划一），审图号 GS(2023)2767号，南海诸岛附图 1:1480万'
+    dataset: bzdt-gs2023-2767
+    url: http://bzdt.ch.mnr.gov.cn/
+    sha256: f389f709c8e802375b24ab79cb7622d837eced2c073b285c557a2fd2031b2bf2
+    review: docs/review/islands-scs-inset-gs2023-2767.json
+    crossCheckReview: docs/review/islands-scs-inset-gs2020-4628.json
+    method: '南海诸岛附图上永兴岛（青色 22 px）、曾母暗沙（品红 84 px）符号质心像素，按 bm3a 附图配准（附图海岸线 + 6 个公告坐标控制点，lcc5-20，海岸残差中位 2.21 km、P90 6.53 km）换算经纬度，四舍五入到 4 位小数；GS(2020)4628号 附图交叉读数相距 永兴岛约 1.8 km、曾母暗沙约 3.9 km。曾母暗沙在最南控制点以南，属外推。sha256 为标准地图 JPG 压缩包，图片不入库'
+    readouts:
+      - name: '永兴岛'
+        lon: 112.3323
+        lat: 16.7919
+        crossCheck: [112.3257, 16.8071]
+      - name: '曾母暗沙'
+        lon: 112.0718
+        lat: 3.8148
+        crossCheck: [112.1064, 3.8117]
+  - id: bzdt-gs2023-2767-taiwan
+    kind: standard-map
+    title: '标准地图《中国地图》1:740万 对开（界线版 无邻国 线划一），审图号 GS(2023)2767号'
+    dataset: bzdt-gs2023-2767
+    url: http://bzdt.ch.mnr.gov.cn/
+    sha256: f389f709c8e802375b24ab79cb7622d837eced2c073b285c557a2fd2031b2bf2
+    review: docs/review/islands-taiwan-dao-gs2023-2767.json
+    crossCheckReview: docs/review/islands-taiwan-dao-gs2020-4628.json
+    method: '主图注记“台湾岛”所指岛屿海岸线、注记“澎湖列岛”所指岛群中最大岛屿轮廓，各取围成区域面积质心像素，按东沙岛同一主图配准（aea25-47，海岸残差中位 1.23 km、P90 4.32 km）换算经纬度，四舍五入到 4 位小数；GS(2020)4628号 交叉读数相距 台湾岛约 2.1 km、澎湖列岛约 1.3 km。两图均未注记金门、马祖（只画无名岛屿轮廓），故不设金门、马祖读数。sha256 为标准地图 JPG 压缩包，图片不入库'
+    readouts:
+      - name: '台湾岛'
+        lon: 120.9572
+        lat: 23.7631
+        crossCheck: [120.9684, 23.7477]
+      - name: '澎湖列岛'
+        lon: 119.5872
+        lat: 23.5814
+        crossCheck: [119.5847, 23.5696]
