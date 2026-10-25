@@ -364,6 +364,11 @@ export interface HandDrawnTerritoryPiece extends TerritoryPieceBase {
   geomRef: { pkg: 'core'; fid: number };
   /** 行政层级（可选，枚举见 TerritoryAdminLevel）；谭图 piece 须与 sidecar admin_level 一致。 */
   adminLevel?: TerritoryAdminLevel;
+  /**
+   * 若本 piece 曾被 `territory-clip-chgis-by-tan` 按谭图墨线裁过，记裁切所用谭图年
+   * （现为 1111）。门禁：凡脚本规则下应被裁的 CHGIS 面必须有此字段且值正确（TR-29）。
+   */
+  clippedByTanYear?: Year;
 }
 
 /** A piece dissolved from administrative units, stored in `admin`. */

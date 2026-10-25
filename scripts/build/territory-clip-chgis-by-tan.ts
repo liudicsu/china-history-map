@@ -153,6 +153,69 @@ export function tanAppliesToChgisYear(
   return chgisVf === chgisVt && neighborChgisYears.includes(chgisVf);
 }
 
+export interface TanYearMeta {
+  regimeId: string;
+  vf: number;
+  vt: number;
+}
+
+/**
+ * 由匹配到的谭图年段推出 `clippedByTanYear`。当前仓库谭图均为单年 1111；
+ * 若匹配到多个不同单年则抛错（需人工分年）。
+ */
+export function clippedByTanYearFromMatches(
+  matches: readonly { vf: number; vt: number }[],
+): number {
+  if (matches.length === 0) {
+    throw new Error('clippedByTanYearFromMatches: 无匹配谭图');
+  }
+  const years = new Set<number>();
+  for (const match of matches) {
+    if (match.vf !== match.vt) {
+      throw new Error(
+        `clippedByTanYearFromMatches: 谭图年段 ${match.vf}–${match.vt} 非单年，无法写入 clippedByTanYear`,
+      );
+    }
+    years.add(match.vf);
+  }
+  if (years.size !== 1) {
+    throw new Error(
+      `clippedByTanYearFromMatches: 匹配到多个谭图年 ${[...years].sort((a, b) => a - b).join(',')}`,
+    );
+  }
+  return [...years][0]!;
+}
+
+/** 若该 CHGIS 年片按脚本规则会被谭图裁切，返回所用谭图年；否则 null。 */
+export function expectedClippedByTanYear(
+  regimeId: string,
+  chgisVf: number,
+  chgisVt: number,
+  tanMeta: readonly TanYearMeta[],
+  neighborChgisYears: readonly number[] = CLIP_NEIGHBOR_CHGIS_YEARS,
+): number | null {
+  const matches = tanMeta.filter(
+    (candidate) =>
+      candidate.regimeId === regimeId &&
+      tanAppliesToChgisYear(candidate.vf, candidate.vt, chgisVf, chgisVt, neighborChgisYears),
+  );
+  if (matches.length === 0) return null;
+  return clippedByTanYearFromMatches(matches);
+}
+
+function withClippedByTanYear(
+  feature: PieceFeature,
+  props: Record<string, unknown>,
+  tanYear: number,
+): PieceFeature {
+  if (props.clippedByTanYear === tanYear) return feature;
+  return {
+    type: 'Feature',
+    properties: { ...props, clippedByTanYear: tanYear },
+    geometry: feature.geometry,
+  };
+}
+
 export function clipChgisByTan(
   chgis: PieceCollection,
   tan: PieceCollection,
@@ -217,6 +280,7 @@ export function clipChgisByTan(
       features.push(feature);
       continue;
     }
+    const tanYear = clippedByTanYearFromMatches(matches);
     const source = read(geometry, `CHGIS piece ${id}`);
     let unionRaw = matches[0]!.jsts;
     for (const candidate of matches.slice(1)) {
@@ -225,7 +289,8 @@ export function clipChgisByTan(
 
     const removed = source.intersection(unionRaw);
     if (removed.isEmpty() || removed.getArea() <= 0) {
-      features.push(feature);
+      // 已无重叠：不改几何，仍确保 properties 带裁切标记（幂等补字段）。
+      features.push(withClippedByTanYear(feature, props, tanYear));
       continue;
     }
     const removedDeg2 = removed.getArea();
@@ -242,7 +307,11 @@ export function clipChgisByTan(
       new jsts.io.GeoJSONWriter().write(clipped) as ReportPolygonGeometry,
       id,
     );
-    features.push({ type: 'Feature', properties: feature.properties, geometry: outGeometry });
+    features.push({
+      type: 'Feature',
+      properties: { ...props, clippedByTanYear: tanYear },
+      geometry: outGeometry,
+    });
     report.push({ id, fid: fidOf(props), removedDeg2, removedKm2 });
   }
 

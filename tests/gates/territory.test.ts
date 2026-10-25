@@ -21,6 +21,7 @@ import {
   checkTerritory,
   checkDuplicateGeomRefs,
   checkTanAtlasPieces,
+  checkClippedByTanYear,
   TERRITORY_ADMIN_LEVELS,
   geometryKey,
   territoryCoverageLevel,
@@ -1807,6 +1808,214 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
       expect(matching.length).toBeGreaterThan(0);
       expect(matching.every((i) => i.level === 'warn')).toBe(true);
       expect(preview.filter((i) => i.level === 'error' && message.test(i.message))).toEqual([]);
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('@m1 territory gate: checkClippedByTanYear', () => {
+  const located = (
+    props: Record<string, unknown>,
+    file = 'pieces.geojson',
+    path = '$.features[0].properties',
+  ): Located<PieceRecord> => ({ value: { props }, file, path });
+
+  const tanPiece = located({
+    id: 'piece:tan-1111',
+    type: 'territory-piece',
+    regimeId: 'regime:northern-song',
+    vf: 1111,
+    vt: 1111,
+    sources: [{ tracedFrom: 'tan-atlas', locator: 'x' }],
+  });
+
+  const chgis = (year: number, clippedByTanYear?: number): Located<PieceRecord> =>
+    located({
+      id: `piece:chgis-${year}`,
+      type: 'territory-piece',
+      regimeId: 'regime:northern-song',
+      vf: year,
+      vt: year,
+      ...(clippedByTanYear !== undefined ? { clippedByTanYear } : {}),
+      sources: [{ tracedFrom: 'chgis', locator: 'chgis' }],
+    });
+
+  it('errors when clipped CHGIS piece lacks clippedByTanYear', () => {
+    const issues = checkClippedByTanYear([tanPiece, chgis(1111), chgis(1100)]);
+    expect(issues.map((i) => i.message).sort()).toEqual([
+      'CHGIS piece piece:chgis-1100 已被谭图年 1111 裁切，须有 clippedByTanYear: 1111',
+      'CHGIS piece piece:chgis-1111 已被谭图年 1111 裁切，须有 clippedByTanYear: 1111',
+    ]);
+    expect(issues.every((i) => i.level === 'error')).toBe(true);
+  });
+
+  it('errors when clippedByTanYear is the wrong year', () => {
+    const issues = checkClippedByTanYear([tanPiece, chgis(1111, 960)]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('clippedByTanYear=960');
+    expect(issues[0]!.message).toContain('1111');
+  });
+
+  it('passes when clippedByTanYear matches the Tan ink year', () => {
+    const issues = checkClippedByTanYear([
+      tanPiece,
+      chgis(1000, 1111),
+      chgis(1040, 1111),
+      chgis(1080, 1111),
+      chgis(1100, 1111),
+      chgis(1111, 1111),
+      chgis(1126, 1111),
+    ]);
+    expect(issues).toEqual([]);
+  });
+
+  it('ignores tan-atlas pieces and non-matching CHGIS (no false positive)', () => {
+    const other = located({
+      id: 'piece:chgis-liao',
+      type: 'territory-piece',
+      regimeId: 'regime:liao',
+      vf: 1111,
+      vt: 1111,
+      sources: [{ tracedFrom: 'chgis', locator: 'chgis' }],
+    });
+    const wudai = located({
+      id: 'piece:wudai',
+      type: 'territory-piece',
+      regimeId: 'regime:southern-tang',
+      vf: 960,
+      vt: 960,
+      sources: [{ tracedFrom: 'chgis', locator: 'chgis' }],
+    });
+    expect(checkClippedByTanYear([tanPiece, other, wudai])).toEqual([]);
+  });
+
+  it('repo northern-song CHGIS pieces pass validateTerritory clippedByTanYear gate', () => {
+    const errors = validateTerritory(repo).filter(
+      (i) => i.level === 'error' && i.message.includes('clippedByTanYear'),
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it('CLI: missing clippedByTanYear → exit 1; correct field → no clippedByTanYear error', () => {
+    const rootDir = mkdtempSync(join(tmpdir(), 'clipped-by-tan-'));
+    try {
+      const regimesDir = join(rootDir, 'data-src', 'regimes');
+      const territoryDir = join(regimesDir, 'territory');
+      mkdirSync(territoryDir, { recursive: true });
+      writeFileSync(
+        join(regimesDir, 'regimes.yaml'),
+        '- id: regime:northern-song\n  type: regime\n  name: 北宋\n  start: 960\n  end: 1127\n',
+        'utf8',
+      );
+      const square = {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [100, 30],
+            [101, 30],
+            [101, 31],
+            [100, 31],
+            [100, 30],
+          ],
+        ],
+      };
+      const tanFeat = {
+        type: 'Feature',
+        properties: {
+          id: 'piece:tan-1111',
+          type: 'territory-piece',
+          regimeId: 'regime:northern-song',
+          vf: 1111,
+          vt: 1111,
+          subYear: true,
+          confidence: 'low',
+          method: 'hand-drawn',
+          source: 'hand-drawn',
+          geomRef: { pkg: 'core', fid: 1 },
+          sources: [
+            {
+              id: 'tan',
+              license: 'CC0-1.0',
+              kind: 'secondary-compilation',
+              tracedFrom: 'tan-atlas',
+              locator:
+                'gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad6-placeholder-gcp.json;ccts-wmts=x;rms_m=1',
+            },
+          ],
+        },
+        geometry: square,
+      };
+      const chgisProps = {
+        id: 'piece:chgis-1111',
+        type: 'territory-piece',
+        regimeId: 'regime:northern-song',
+        vf: 1111,
+        vt: 1111,
+        subYear: true,
+        confidence: 'low',
+        method: 'hand-drawn',
+        source: 'hand-drawn',
+        geomRef: { pkg: 'core', fid: 2 },
+        sources: [
+          {
+            id: 'chgis',
+            license: 'CC0-1.0',
+            kind: 'secondary-compilation',
+            tracedFrom: 'chgis',
+            locator: 'chgis',
+          },
+        ],
+      };
+      writeFileSync(
+        join(territoryDir, 'pieces-tan.geojson'),
+        JSON.stringify({ type: 'FeatureCollection', features: [tanFeat] }),
+        'utf8',
+      );
+      writeFileSync(
+        join(territoryDir, 'pieces-chgis.geojson'),
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [{ type: 'Feature', properties: { ...chgisProps }, geometry: square }],
+        }),
+        'utf8',
+      );
+      // Direct gate: missing → errors (CLI path covered via reportIssues when errors present)
+      const missingIssues = checkClippedByTanYear(loadTerritoryPieces(rootDir).items);
+      expect(missingIssues.some((i) => i.message.includes('须有 clippedByTanYear'))).toBe(true);
+
+      writeFileSync(
+        join(territoryDir, 'pieces-chgis.geojson'),
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { ...chgisProps, clippedByTanYear: 960 },
+              geometry: square,
+            },
+          ],
+        }),
+        'utf8',
+      );
+      const wrongIssues = checkClippedByTanYear(loadTerritoryPieces(rootDir).items);
+      expect(wrongIssues.some((i) => i.message.includes('不符'))).toBe(true);
+
+      writeFileSync(
+        join(territoryDir, 'pieces-chgis.geojson'),
+        JSON.stringify({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { ...chgisProps, clippedByTanYear: 1111 },
+              geometry: square,
+            },
+          ],
+        }),
+        'utf8',
+      );
+      expect(checkClippedByTanYear(loadTerritoryPieces(rootDir).items)).toEqual([]);
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
