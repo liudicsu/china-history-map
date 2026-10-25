@@ -43,6 +43,8 @@ import {
   BORDER_NAME_MIN_INSIDE_KM,
   BORDER_NAME_SOURCE_HOSTS,
   BM7_GEOREF_MAX_KM,
+  ZANGNAN_BATCH_COUNTS,
+  ZANGNAN_BATCH_SHA256,
   ZANGNAN_REQUIRED_BATCHES,
   WEST_SECTOR_REQUIRED_SECTIONS,
   DASH10_FILE,
@@ -217,6 +219,7 @@ export const LAND_POINTS: readonly LandPoint[] = [
       'Natural Earth 5.1.1 ne_10m_admin_1_states_provinces 要素 TW-KIN（ne_id 1159315205）label point（PD）',
     province: 'CN-FJ',
   },
+  // “达旺”为我国通用汉语名：民政部第一至六批藏南公告无对应该地的标准名（docs/review/basemap.md §bm7-names）。
   { name: '达旺', lonLat: [91.86, 27.59], source: 'docs/DATA.md §1.3' },
   { name: '阿克赛钦', lonLat: [79.5, 35.3], source: 'docs/DATA.md §1.3' },
   {
@@ -1907,6 +1910,24 @@ export function checkBorderNames(input: BasemapInput, fail: Fail): void {
     }
     if (!/^[0-9a-f]{64}$/.test(source.sha256)) {
       fail(file, `${at}.sha256`, `BM-7 地名 ${source.id} sha256 格式错误`);
+    } else if (
+      ZANGNAN_BATCH_SHA256[source.batch] !== undefined &&
+      source.sha256 !== ZANGNAN_BATCH_SHA256[source.batch]
+    ) {
+      fail(
+        file,
+        `${at}.sha256`,
+        `BM-7 地名 ${source.id} 第${source.batch}批 sha256 与已核原件不符`,
+      );
+    }
+    if (!(ZANGNAN_REQUIRED_BATCHES as readonly number[]).includes(source.batch)) {
+      fail(file, at, `BM-7 地名 ${source.id} 第${source.batch}批不在已核批次清单内`);
+    } else if (source.count !== ZANGNAN_BATCH_COUNTS[source.batch]) {
+      fail(
+        file,
+        at,
+        `BM-7 地名 ${source.id} 第${source.batch}批公告条数 ${source.count} 与已核 ${ZANGNAN_BATCH_COUNTS[source.batch]} 条不符`,
+      );
     }
     const entries = zangnan.filter((entry) => entry.source === source.id);
     if (entries.length !== source.count) {
