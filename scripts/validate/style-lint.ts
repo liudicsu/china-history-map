@@ -15,10 +15,11 @@ import { collectStringEntries, type StringEntry } from '../lib/values';
 
 export interface StyleAllow {
   file: string;
-  id: string;
   path: string;
   value: string;
   reason: string;
+  id?: string;
+  key?: Record<string, string>;
 }
 
 export interface StyleTerm {
@@ -39,51 +40,102 @@ interface Match {
 
 export interface TermsLoadResult {
   terms: StyleTerm[];
-  issue?: Issue;
+  issues: Issue[];
+}
+
+function checkAllowEntry(a: unknown): string | null {
+  if (!isRecord(a)) return '条目不是对象';
+  for (const field of ['file', 'path', 'value', 'reason'] as const) {
+    const value = a[field];
+    if (typeof value !== 'string' || value.length === 0) return `${field} 必须是非空字符串`;
+  }
+  const hasId = a.id !== undefined;
+  const hasKey = a.key !== undefined;
+  if (hasId && hasKey) return 'id 与 key 二选一，不能同时出现';
+  if (!hasId && !hasKey) return '缺少 id 或 key（二选一）';
+  if (hasId) {
+    const id = a.id;
+    if (typeof id !== 'string' || id.length === 0) return 'id 必须是非空字符串';
+    return null;
+  }
+  const key = a.key;
+  if (!isRecord(key)) return 'key 必须是非空对象（不能是数组、null 或其他类型）';
+  const pairs = Object.entries(key);
+  if (pairs.length === 0) return 'key 不能是空对象';
+  if (!pairs.every(([, value]) => typeof value === 'string' && value.length > 0))
+    return 'key 的所有值都必须是非空字符串';
+  return null;
 }
 
 export function loadTermsWithIssues(
   filePath: string = join(ROOT_DIR, 'data-src', 'lint', 'terms.yaml'),
 ): TermsLoadResult {
-  if (!existsSync(filePath)) return { terms: [] };
+  if (!existsSync(filePath)) return { terms: [], issues: [] };
   const result = parseDataFileResult(filePath);
-  if (result.issue) return { terms: [], issue: result.issue };
+  if (result.issue) return { terms: [], issues: [result.issue] };
   const parsed = result.data;
-  if (!Array.isArray(parsed)) return { terms: [] };
+  if (!Array.isArray(parsed)) {
+    return {
+      terms: [],
+      issues: [
+        { level: 'error', file: displayPath(filePath), path: '$', message: '词条表顶层必须是列表' },
+      ],
+    };
+  }
 
-  return {
-    terms: parsed.flatMap((entry) => {
-      if (!isRecord(entry) || typeof entry.term !== 'string') return [];
-      const level = entry.level === 'warn' ? 'warn' : 'error';
-      const term: StyleTerm = { term: entry.term, level };
-      if (typeof entry.suggest === 'string') term.suggest = entry.suggest;
-      if (Array.isArray(entry.except)) {
-        term.except = entry.except.filter((value): value is string => typeof value === 'string');
-      }
+  const terms: StyleTerm[] = [];
+  const issues: Issue[] = [];
+  parsed.forEach((entry, termIndex) => {
+    if (!isRecord(entry) || typeof entry.term !== 'string') return;
+    const level = entry.level === 'warn' ? 'warn' : 'error';
+    const term: StyleTerm = { term: entry.term, level };
+    if (typeof entry.suggest === 'string') term.suggest = entry.suggest;
+    if (Array.isArray(entry.except)) {
+      term.except = entry.except.filter((value): value is string => typeof value === 'string');
+    }
+    if (entry.allow !== undefined) {
       if (Array.isArray(entry.allow)) {
-        term.allow = entry.allow
-          .filter((a): a is StyleAllow => {
-            return (
-              isRecord(a) &&
-              typeof a.file === 'string' &&
-              typeof a.id === 'string' &&
-              typeof a.path === 'string' &&
-              typeof a.value === 'string' &&
-              typeof a.reason === 'string'
-            );
-          })
-          .map((a) => ({
-            file: a.file,
-            id: a.id,
-            path: a.path,
-            value: a.value,
-            reason: a.reason,
-          }));
+        const allows: StyleAllow[] = [];
+        entry.allow.forEach((allowEntry, allowIndex) => {
+          const failure = checkAllowEntry(allowEntry);
+          if (failure === null) {
+            if (!isRecord(allowEntry)) return;
+            const allow: StyleAllow = {
+              file: allowEntry.file as string,
+              path: allowEntry.path as string,
+              value: allowEntry.value as string,
+              reason: allowEntry.reason as string,
+            };
+            if (typeof allowEntry.id === 'string' && allowEntry.id.length > 0) {
+              allow.id = allowEntry.id;
+            } else {
+              allow.key = allowEntry.key as Record<string, string>;
+            }
+            allows.push(allow);
+          } else {
+            issues.push({
+              level: 'error',
+              file: displayPath(filePath),
+              path: `$[${termIndex}].allow[${allowIndex}]`,
+              message: `词条「${entry.term}」的 allow 条目格式错误：${failure}`,
+            });
+          }
+        });
+        term.allow = allows;
+      } else {
+        issues.push({
+          level: 'error',
+          file: displayPath(filePath),
+          path: `$[${termIndex}].allow`,
+          message: `词条「${entry.term}」的 allow 必须是列表`,
+        });
       }
-      if (term.term.length === 0) return [];
-      return [term];
-    }),
-  };
+    }
+    if (term.term.length === 0) return;
+    terms.push(term);
+  });
+
+  return { terms, issues };
 }
 
 export function loadTerms(
@@ -193,18 +245,26 @@ function findMatches(text: string, term: StyleTerm, order: number): Match[] {
 }
 
 /**
- * Pinpoint allowlist: a term is skipped only when file, top-level record id,
- * index-free field path and the full string value all match one `allow` entry.
- * Other terms are still checked at that location.
+ * Pinpoint allowlist: a term is skipped only when file, index-free field path
+ * and the full string value match one `allow` entry, plus either the top-level
+ * record id or every key field value. Other terms are still checked there.
  */
 function isAllowed(term: StyleTerm, text: string, context?: LintContext): boolean {
   if (!context || !term.allow) return false;
   return term.allow.some(
     (allow) =>
       context.file === allow.file &&
-      context.id === allow.id &&
       context.normPath === allow.path &&
-      text === allow.value,
+      text === allow.value &&
+      ((allow.id !== undefined && context.id === allow.id) ||
+        (allow.key !== undefined &&
+          Object.entries(allow.key).every(([key, value]) => {
+            const recordValue = context.record?.[key];
+            return (
+              (typeof recordValue === 'string' || typeof recordValue === 'number') &&
+              String(recordValue) === value
+            );
+          }))),
   );
 }
 
@@ -212,6 +272,7 @@ export interface LintContext {
   file: string;
   id?: string;
   normPath: string;
+  record?: Record<string, unknown>;
 }
 
 export function lintValue(
@@ -332,18 +393,18 @@ function buildContextForDataFile(
   if (!topLevelIndexMatch) return undefined;
   const topLevelIndex = Number(topLevelIndexMatch[1]);
   const topLevelEntry = data[topLevelIndex];
-  if (!topLevelEntry || typeof topLevelEntry !== 'object' || topLevelEntry === null)
-    return undefined;
-  const id = (topLevelEntry as Record<string, unknown>).id;
-  if (typeof id !== 'string') return undefined;
+  if (!isRecord(topLevelEntry)) return undefined;
+  const id = topLevelEntry.id;
 
   const normPath = entry.path.replace(/^\$\[\d+\]\.?/, '').replace(/\[\d+\]/g, '[]');
 
-  return {
+  const context: LintContext = {
     file: normalizeFilePath(filePath),
-    id,
     normPath,
+    record: topLevelEntry,
   };
+  if (typeof id === 'string') context.id = id;
+  return context;
 }
 
 function normalizeFilePath(filePath: string): string {
@@ -406,7 +467,7 @@ export function styleLintFilePaths(rootDir: string = ROOT_DIR): string[] {
 export function main(): void {
   const termsResult = loadTermsWithIssues();
   const terms = termsResult.terms;
-  const issues: Issue[] = termsResult.issue ? [termsResult.issue] : [];
+  const issues: Issue[] = [...termsResult.issues];
   issues.push(
     ...styleLintFilePaths().flatMap((filePath) =>
       lintFile(filePath, terms).map((issue) => ({
