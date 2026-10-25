@@ -1081,5 +1081,8 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 
 ### TR-28 CHGIS 邻年裁切扩展（分支 `m1-chgis-clip-neighbor-years`，2026-10-26）
 
-- 交付：`docs/review/chgis-clip-neighbor-years.md` + 脚本邻年配置（WIP）。
+- 交付：`docs/review/chgis-clip-neighbor-years.md` + `scripts/build/territory-clip-chgis-by-tan.ts` 邻年配置（选项 A 已落地）。
+- 规则：同政权且（`[vf,vt]` 相交 **或** CHGIS 单年 ∈ `CLIP_NEIGHBOR_CHGIS_YEARS` = 1000/1040/1080/1100/1126）时，用谭图并集裁 CHGIS；谭图不改。默认启用；`neighborChgisYears: []` 可关。
+- 本轮：fid 15/16/17/18/20 各减 ≈18 521 km²（turf）；fid 19 未再减（幂等）。sha `f4505047…` → `471d0165…`。`pieces-chgis-wudai.geojson` / 谭图字节不变。
+- 限制：邻年≠1111 真实疆域；1111 墨线裁邻年是近似，待分年谭图后替换。不描辽金西夏；南唐 P0 仍 blocked。
 - 编号说明：本条为 TR-28；若合并时编号冲突，本条顺延改号，内容不变。
