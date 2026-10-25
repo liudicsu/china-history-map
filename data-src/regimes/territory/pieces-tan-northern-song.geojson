@@ -2553,7 +2553,7 @@
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
             "tracedFrom": "tan-atlas",
-            "locator": "tan-atlas-6:ccts-wmts=ad1111;z=12;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-qianzhou-gcp.json;gcp=164;rms_m=77.1;georef=wmts-tile-schema-epsg4326;region=黔州"
+            "locator": "tan-atlas-6:ccts-wmts=ad1111;z=12;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-qianzhou-gcp.json;gcp=164;rms_m=80.5;georef=wmts-tile-schema-epsg4326;region=黔州"
           }
         ]
       },

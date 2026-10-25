@@ -4,7 +4,7 @@
   "zoom": 12,
   "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
   "gcp_count": 164,
-  "rms_m": 77.1,
+  "rms_m": 80.5,
   "gcp_kind": "hand-placed seed vertices snapped to nearest gray 府州界 / gold 路界 ink pixel (rms_m = seed→ink snap RMS)",
   "mosaic": {
     "tiles_x0": 3265,
@@ -923,9 +923,9 @@
       "snapped": true
     },
     {
-      "from": [107.602501, 29.782556],
+      "from": [107.603874, 29.784939],
       "to": [107.602501, 29.782556],
-      "snap_m": 0.0,
+      "snap_m": 296.4,
       "snapped": true
     },
     {
