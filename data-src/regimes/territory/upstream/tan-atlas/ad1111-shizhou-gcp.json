@@ -3,7 +3,7 @@
   "atlas": "谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111",
   "zoom": 12,
   "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
-  "gcp_count": 336,
+  "gcp_count": 334,
   "rms_m": 44.9,
   "gcp_kind": "hand-placed seed vertices snapped to nearest gray 府州界 / gold 路界 ink pixel (rms_m = seed→ink snap RMS)",
   "mosaic": {
@@ -2089,18 +2089,6 @@
       "snapped": true
     },
     {
-      "from": [108.719673, 30.517611],
-      "to": [108.71933, 30.517611],
-      "snap_m": 32.9,
-      "snapped": true
-    },
-    {
-      "from": [108.721733, 30.513766],
-      "to": [108.721046, 30.513766],
-      "snap_m": 65.8,
-      "snapped": true
-    },
-    {
       "from": [108.72757, 30.509625],
       "to": [108.72757, 30.509625],
       "snap_m": 0.0,
@@ -2128,17 +2116,17 @@
     ]
   },
   "clip": {
-    "clipped_area_km2": 2.345,
-    "area_km2_final": 17878.8,
-    "area_km2_traced": 17881.2,
+    "clipped_area_km2": 2.855,
+    "area_km2_final": 17879.2,
+    "area_km2_traced": 17882.0,
     "dropped_parts": 0,
     "against": [
       "piece:northern-song-tan-sc2-zhongzhou-1111",
       "piece:northern-song-tan-sc2-qianzhou-1111"
     ],
     "eps_deg": 1e-6,
-    "against_chgis_area_km2": 17478.635,
-    "vertices_on_ink": 263,
+    "against_chgis_area_km2": 17478.657,
+    "vertices_on_ink": 261,
     "vertices_from_clip": 94
   }
 }

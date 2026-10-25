@@ -8045,7 +8045,7 @@
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
             "tracedFrom": "tan-atlas",
-            "locator": "tan-atlas-6:ccts-wmts=ad1111;z=12;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-shizhou-gcp.json;gcp=336;rms_m=44.9;georef=wmts-tile-schema-epsg4326;region=施州"
+            "locator": "tan-atlas-6:ccts-wmts=ad1111;z=12;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-shizhou-gcp.json;gcp=334;rms_m=44.9;georef=wmts-tile-schema-epsg4326;region=施州"
           }
         ]
       },
@@ -8314,10 +8314,8 @@
             [108.698117, 30.583729],
             [108.709716, 30.564035],
             [108.715896, 30.530919],
-            [108.715913, 30.530856],
-            [108.71933, 30.517611],
-            [108.721046, 30.513766],
-            [108.72755, 30.509637],
+            [108.719561, 30.517563],
+            [108.721627, 30.513767],
             [108.72757, 30.509624],
             [108.742332, 30.511695],
             [108.767394, 30.527073],
