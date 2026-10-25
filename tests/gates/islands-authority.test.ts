@@ -6,12 +6,16 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { loadDash9, loadIslands } from '../../scripts/lib/basemap';
 import { loadBaselines } from '../../scripts/lib/baselines';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import {
   checkIslandAuthority,
+  checkIslandProvinceLocks,
   checkIslandSourceFiles,
+  ISLAND_PROVINCE_LOCKS,
   loadIslandSources,
   REQUIRED_ISLANDS,
   scsDisplayRing,
+  STANDARD_MAP_CROSSCHECK_MAX_KM,
   type IslandSourcesFile,
 } from '../../scripts/lib/island-sources';
 import { ROOT_DIR, isRecord } from '../../scripts/lib/io';
@@ -59,6 +63,39 @@ function writeIslandSourcesYaml(mutate: (data: IslandSourcesYaml) => void): stri
   return root;
 }
 
+/**
+ * 合成的台湾、福建省面（仅供本单测；真实 province.geojson 的省级锁定见 tests/accept/basemap.test.ts）。
+ * 台湾面覆盖台湾岛与澎湖，福建面覆盖金门、厦门一带。
+ */
+const SYNTHETIC_TW: Feature<Polygon, { code: string }> = polygon(
+  [
+    [
+      [119.3, 21.8],
+      [122.1, 21.8],
+      [122.1, 25.4],
+      [119.3, 25.4],
+      [119.3, 21.8],
+    ],
+  ],
+  { code: 'CN-TW' },
+);
+const SYNTHETIC_FJ: Feature<Polygon, { code: string }> = polygon(
+  [
+    [
+      [117.0, 23.5],
+      [119.25, 23.5],
+      [119.25, 27.0],
+      [117.0, 27.0],
+      [117.0, 23.5],
+    ],
+  ],
+  { code: 'CN-FJ' },
+);
+const SYNTHETIC_PROVINCES: Feature<Polygon | MultiPolygon, { code?: unknown }>[] = [
+  SYNTHETIC_TW,
+  SYNTHETIC_FJ,
+];
+
 function authority(
   values: {
     islands?: typeof islands;
@@ -71,7 +108,7 @@ function authority(
     baselines: values.baselines ?? baselinesData,
     sources: values.sources ?? sources,
     dash9,
-    country: [],
+    country: [SYNTHETIC_TW],
   });
 }
 
@@ -238,6 +275,13 @@ describe('@m1 island authority', () => {
   it('@m1 rejects an xisha entry without archipelago', () => {
     const values = structuredClone(islands);
     delete island(values, 'xisha-qundao').archipelago;
+    expectKeyword('必备岛屿群岛归属须为 西沙群岛', () => authority({ islands: values }));
+  });
+
+  it('@m1 rejects 西沙群岛 without any point once both xisha and yongxing lose it', () => {
+    const values = structuredClone(islands);
+    delete island(values, 'xisha-qundao').archipelago;
+    delete island(values, 'yongxing-dao').archipelago;
     expectKeyword('南海四群岛缺少代表点：西沙群岛', () => authority({ islands: values }));
   });
 
@@ -641,6 +685,206 @@ describe('@m1 island authority', () => {
   });
 });
 
+function standardMapSourceById(values: IslandSourcesFile, id: string) {
+  const source = values.sources.find((item) => item.id === id);
+  if (!source || source.kind !== 'standard-map') throw new Error(`缺少标准地图来源 ${id}`);
+  return source;
+}
+
+function readout(values: IslandSourcesFile, id: string, name: string) {
+  const entry = standardMapSourceById(values, id).readouts.find((item) => item.name === name);
+  if (!entry) throw new Error(`缺少读数 ${name}`);
+  return entry;
+}
+
+const STANDARD_MAP_POINTS = [
+  ['yongxing-dao', 'bzdt-gs2023-2767-scs-inset', '永兴岛'],
+  ['zengmu-ansha', 'bzdt-gs2023-2767-scs-inset', '曾母暗沙'],
+  ['taiwan-dao', 'bzdt-gs2023-2767-taiwan', '台湾岛'],
+  ['penghu-liedao', 'bzdt-gs2023-2767-taiwan', '澎湖列岛'],
+] as const;
+
+describe('@m1 TR-18 standard-map points (永兴岛、曾母暗沙、台湾岛、澎湖列岛)', () => {
+  it('@m1 locks 台湾岛 and 澎湖列岛 to CN-TW and accepts the real points on synthetic faces', () => {
+    expect(ISLAND_PROVINCE_LOCKS).toEqual({ 'taiwan-dao': 'CN-TW', 'penghu-liedao': 'CN-TW' });
+    expect(checkIslandProvinceLocks(islands, SYNTHETIC_PROVINCES)).toEqual([]);
+  });
+
+  it.each(STANDARD_MAP_POINTS)(
+    '@m1 %s is a verified:false standard-map point equal to its readout',
+    (id, sourceId, name) => {
+      const entry = island(islands, id);
+      expect(entry.pointKind).toBe('standard-map');
+      expect(entry.verified).toBe(false);
+      expect(entry.pointName).toBe(name);
+      expect(entry.pointRef).toEqual({ source: sourceId, name });
+      const value = readout(sources, sourceId, name);
+      expect(entry.point).toEqual([value.lon, value.lat]);
+    },
+  );
+
+  it.each(STANDARD_MAP_POINTS)('@m1 rejects a deleted %s point', (id) => {
+    const values = structuredClone(islands);
+    delete island(values, id).point;
+    expectKeyword('必备岛屿缺少代表点', () => authority({ islands: values }));
+  });
+
+  it.each(STANDARD_MAP_POINTS)('@m1 rejects a renamed %s point', (id, _sourceId, name) => {
+    const values = structuredClone(islands);
+    island(values, id).pointName = `${name}X`;
+    expectKeyword(`代表点须为 ${name}`, () => authority({ islands: values }));
+  });
+
+  it.each(STANDARD_MAP_POINTS)('@m1 rejects a renamed %s entry', (id, _sourceId, name) => {
+    const values = structuredClone(islands);
+    island(values, id).name = `${name}X`;
+    expectKeyword(`必备岛屿名称须为 ${name}`, () => authority({ islands: values }));
+  });
+
+  it.each(STANDARD_MAP_POINTS)(
+    '@m1 rejects a %s pointRef that names another readout',
+    (id, sourceId) => {
+      const values = structuredClone(islands);
+      const other = STANDARD_MAP_POINTS.find((item) => item[1] === sourceId && item[0] !== id)!;
+      island(values, id).pointRef = { source: sourceId, name: other[2] };
+      expectKeyword('读数', () => authority({ islands: values }));
+    },
+  );
+
+  it.each(STANDARD_MAP_POINTS)('@m1 rejects a %s point that drifts from its readout', (id) => {
+    const values = structuredClone(islands);
+    island(values, id).point![0] += 0.01;
+    expectKeyword('与标准地图读数不符', () => authority({ islands: values }));
+  });
+
+  it.each(STANDARD_MAP_POINTS)(
+    '@m1 rejects a %s readout whose GS(2020)4628 cross value is beyond the threshold',
+    (_id, sourceId, name) => {
+      const values = cloneSources();
+      const value = readout(values, sourceId, name);
+      // 纬度 0.05° ≈ 5.6 km，超过 STANDARD_MAP_CROSSCHECK_MAX_KM。
+      value.crossCheck = [value.lon, value.lat + 0.05];
+      expect(STANDARD_MAP_CROSSCHECK_MAX_KM).toBe(5);
+      expectKeyword(`超过 ${STANDARD_MAP_CROSSCHECK_MAX_KM} km`, () =>
+        authority({ sources: values }),
+      );
+    },
+  );
+
+  it.each(STANDARD_MAP_POINTS)(
+    '@m1 rejects a wrong %s readout (point and readout moved together beyond the cross value)',
+    (id, sourceId, name) => {
+      const values = cloneSources();
+      const value = readout(values, sourceId, name);
+      value.lat += 0.1;
+      const islandValues = structuredClone(islands);
+      island(islandValues, id).point = [value.lon, value.lat];
+      expectKeyword('超过 5 km', () => authority({ islands: islandValues, sources: values }));
+    },
+  );
+
+  it.each(STANDARD_MAP_POINTS)(
+    '@m1 rejects a %s readout without a cross value',
+    (_id, sourceId, name) => {
+      const values = cloneSources();
+      delete readout(values, sourceId, name).crossCheck;
+      expectKeyword('标准地图读数须有交叉读数', () => authority({ sources: values }));
+    },
+  );
+
+  it('@m1 rejects a standard-map source without a crossCheck review', () => {
+    const values = cloneSources();
+    delete standardMapSourceById(values, 'bzdt-gs2023-2767-taiwan').crossCheckReview;
+    expectKeyword('交叉复核记录', () => authority({ sources: values }));
+  });
+
+  it.each(STANDARD_MAP_POINTS)(
+    '@m1 rejects a %s review record that disagrees with the readout',
+    (_id, sourceId, name) => {
+      const root = makeRoot();
+      const map = standardMapSourceById(sources, sourceId);
+      copy(map.review, root);
+      copy(map.crossCheckReview!, root);
+      const reviewPath = join(root, map.review);
+      const review = JSON.parse(readFileSync(reviewPath, 'utf8')) as {
+        result: Record<string, [number, number]>;
+      };
+      review.result[name] = [review.result[name]![0] + 0.001, review.result[name]![1]];
+      writeFileSync(reviewPath, `${JSON.stringify(review)}\n`);
+      const issues = checkIslandSourceFiles(
+        { ...sources, sources: [map] },
+        root,
+      );
+      expect(issues.map((issue) => issue.message)).toContain('与复核记录不符');
+    },
+  );
+
+  it('@m1 rejects a standard name whose standard-map source has no such readout', () => {
+    const values = cloneSources();
+    standardMapSourceById(values, 'bzdt-gs2023-2767-taiwan').readouts = standardMapSourceById(
+      values,
+      'bzdt-gs2023-2767-taiwan',
+    ).readouts.filter((item) => item.name !== '澎湖列岛');
+    expectKeyword('标准地名在来源中找不到', () => authority({ sources: values }));
+  });
+
+  it('@m1 rejects a 台湾岛 point that falls outside the country face and the SCS display ring', () => {
+    const values = structuredClone(islands);
+    island(values, 'taiwan-dao').point = [123.0, 23.7];
+    expectKeyword('不在中国面或南海断续线展示范围内', () => authority({ islands: values }));
+  });
+
+  it.each([
+    ['taiwan-dao', [118.1, 24.5], 'CN-FJ'],
+    ['penghu-liedao', [118.35, 24.45], 'CN-FJ'],
+    ['taiwan-dao', [123.0, 23.7], '无'],
+    ['penghu-liedao', [119.0, 23.0], '无'],
+  ] as const)(
+    '@m1 rejects %s moved to %j (in %s, not CN-TW)',
+    (id, coordinates, actual) => {
+      const values = structuredClone(islands);
+      island(values, id).point = [coordinates[0], coordinates[1]];
+      const issues = checkIslandProvinceLocks(values, SYNTHETIC_PROVINCES);
+      expect(issues.map((issue) => issue.message)).toEqual([
+        `代表点须在 CN-TW 面内（实际：${actual}）`,
+      ]);
+    },
+  );
+
+  it.each(['taiwan-dao', 'penghu-liedao'])(
+    '@m1 rejects a %s point whose province lock is switched to CN-FJ',
+    (id) => {
+      const issues = checkIslandProvinceLocks(islands, SYNTHETIC_PROVINCES, {
+        ...ISLAND_PROVINCE_LOCKS,
+        [id]: 'CN-FJ',
+      });
+      expect(issues.map((issue) => issue.message)).toEqual([
+        '代表点须在 CN-FJ 面内（实际：CN-TW）',
+      ]);
+    },
+  );
+
+  it.each(['taiwan-dao', 'penghu-liedao'])(
+    '@m1 rejects a deleted or missing %s for the province lock',
+    (id) => {
+      const missing = structuredClone(islands).filter((entry) => entry.id !== id);
+      expect(checkIslandProvinceLocks(missing, SYNTHETIC_PROVINCES)).toHaveLength(1);
+      const noPoint = structuredClone(islands);
+      delete island(noPoint, id).point;
+      expect(checkIslandProvinceLocks(noPoint, SYNTHETIC_PROVINCES)[0]!.message).toContain(
+        '省级锁定岛屿缺少代表点',
+      );
+    },
+  );
+
+  it('@m1 rejects province locks when the CN-TW face is missing', () => {
+    expect(checkIslandProvinceLocks(islands, [SYNTHETIC_FJ]).map((i) => i.message)).toEqual([
+      '省级面缺失：CN-TW',
+      '省级面缺失：CN-TW',
+    ]);
+  });
+});
+
 describe('@m1 scsDisplayRing', () => {
   const ring = scsDisplayRing(dash9, baselinesData);
   const display = polygon([ring]);
@@ -650,6 +894,8 @@ describe('@m1 scsDisplayRing', () => {
     [112.256667, 8.866667],
     [112.3375, 16.834167],
     [117.718333, 15.121667],
+    [112.3323, 16.7919],
+    [112.0718, 3.8148],
   ])('@m1 contains [%s, %s]', (lon, lat) => {
     expect(booleanPointInPolygon(point([lon, lat]), display)).toBe(true);
   });

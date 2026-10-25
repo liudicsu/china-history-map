@@ -22,12 +22,12 @@
   "chgis-v6": {
     "cnAuthority": false,
     "license": "LicenseRef-CHGIS-EULA",
-    "url": "https://dataverse.harvard.edu/api/access/datafile/2966510",
-    "version": "6",
+    "url": "https://doi.org/10.7910/DVN/I0Q7SM",
     "doi": "10.7910/DVN/I0Q7SM",
+    "version": "v6",
     "archive": "data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json",
     "fetch": "scripts/fetch/chgis-v6.ts",
-    "note": "CHGIS V6 府州级时序面；仅个人本地使用，原始层不得再分发；sha256/bytes 由 data:pin-sha 按字节计算"
+    "note": "CHGIS V6 时序「府」级点/面（Harvard Dataverse 2966510，学术用途条款）；仅个人本地使用，几何作北宋疆域骨架（territory-piece tracedFrom），不对外分发"
   },
   "osm": {
     "cnAuthority": false,
@@ -64,16 +64,6 @@
     "cnAuthority": false,
     "license": "WTFPL",
     "url": "https://github.com/modood/Administrative-divisions-of-China"
-  },
-  "chgis-v6": {
-    "cnAuthority": false,
-    "license": "LicenseRef-CHGIS-EULA",
-    "url": "https://doi.org/10.7910/DVN/I0Q7SM",
-    "doi": "10.7910/DVN/I0Q7SM",
-    "version": "v6",
-    "archive": "data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json",
-    "fetch": "scripts/fetch/chgis-v6.ts",
-    "note": "CHGIS V6 时序「府」级点/面（Harvard Dataverse 2966510，学术用途条款）；仅个人本地使用，几何作北宋疆域骨架（territory-piece tracedFrom），不对外分发"
   },
   "wikidata": {
     "cnAuthority": false,

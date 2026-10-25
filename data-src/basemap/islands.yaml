@@ -5,7 +5,8 @@
 #     南沙群岛取 2020 公告中最近的“岛”（不取暗礁）。
 #   pointKind: standard-map —— 标准地图读数，只允许用于公告没有公布坐标的标准地名，verified: false 待核。
 # name、pointName 只用 island-sources.yaml standardNames 中的中国标准地名；archipelago 标明南海四群岛归属。
-# 永兴岛、曾母暗沙没有公布坐标（1983 名录只有名称）→ verified: false、无坐标，只断言存在（docs/OPEN_ISSUES.md）。
+# 永兴岛、曾母暗沙没有公布坐标（1983 名录只有名称）→ 标准地图 GS(2023)2767号 南海诸岛附图读数，verified: false（TR-18 ②）。
+# 台湾岛、澎湖列岛 → 标准地图 GS(2023)2767号 主图注记读数，verified: false，省份按 ISLAND_PROVINCE_LOCKS 锁定（TR-18 ③）。
 islands:
   - id: diaoyu-dao
     name: '钓鱼岛及其附属岛屿'
@@ -67,18 +68,26 @@ islands:
     name: '永兴岛'
     province: CN-HI
     archipelago: 西沙群岛
-    geometry: none
-    feature: yongxing-dao
+    geometry: point
+    point: [112.3323, 16.7919]
+    pointKind: standard-map
+    pointName: '永兴岛'
+    pointRef: { source: bzdt-gs2023-2767-scs-inset, name: '永兴岛' }
+    pointSource: '标准地图 GS(2023)2767号 南海诸岛附图永兴岛符号配准读数（docs/review/islands-scs-inset-gs2023-2767.json）；永兴岛没有公告坐标，第二档来源，GS(2020)4628号 交叉读数相距约 1.8 km'
     verified: false
-    verifyNote: '未核实：非领海基点，1983 年《我国南海诸岛部分标准地名》只有名称、没有坐标；只断言要素存在，不断言位置'
+    verifyNote: '待核：永兴岛没有国家公告坐标（1983 名录只有名称），代表点为标准地图附图读数（1:1480万，配准误差 km 级）'
   - id: zengmu-ansha
     name: '曾母暗沙'
     province: CN-HI
     archipelago: 南沙群岛
-    geometry: none
-    feature: zengmu-ansha
+    geometry: point
+    point: [112.0718, 3.8148]
+    pointKind: standard-map
+    pointName: '曾母暗沙'
+    pointRef: { source: bzdt-gs2023-2767-scs-inset, name: '曾母暗沙' }
+    pointSource: '标准地图 GS(2023)2767号 南海诸岛附图曾母暗沙符号配准读数（docs/review/islands-scs-inset-gs2023-2767.json）；曾母暗沙没有公告坐标，第二档来源，GS(2020)4628号 交叉读数相距约 3.9 km'
     verified: false
-    verifyNote: '未核实：非领海基点，1983 年《我国南海诸岛部分标准地名》只有名称、没有坐标；只断言要素存在，不断言位置'
+    verifyNote: '待核：曾母暗沙没有国家公告坐标（1983 名录只有名称），代表点为标准地图附图读数；位于最南控制点 西礁 以南约 5°，属外推，投影间分散约 0.4°，误差可达数十 km'
   - id: dongsha-qundao
     name: '东沙群岛'
     province: CN-GD
@@ -102,3 +111,25 @@ islands:
     pointRef: { source: mnr-mca-2020-scs-names, seq: 13, name: '西礁东岛' }
     pointSource: '2020 年自然资源部、民政部《关于公布我国南海部分岛礁和海底地理实体标准名称的公告》岛礁表第 13 行 西礁东岛（东经112°15.4′ 北纬8°52.0′），该公告南沙 13 个岛礁中距原 NE 太平岛代表点最近的“岛”；太平岛本身没有公布坐标'
     verified: true
+  - id: taiwan-dao
+    name: '台湾岛'
+    province: CN-TW
+    geometry: point
+    point: [120.9572, 23.7631]
+    pointKind: standard-map
+    pointName: '台湾岛'
+    pointRef: { source: bzdt-gs2023-2767-taiwan, name: '台湾岛' }
+    pointSource: '标准地图 GS(2023)2767号 主图注记“台湾岛”所指岛屿海岸线围成区域的面积质心配准读数（docs/review/islands-taiwan-dao-gs2023-2767.json）；第二档来源，GS(2020)4628号 交叉读数相距约 2.1 km'
+    verified: false
+    verifyNote: '待核：标准地图读数（配准误差 km 级）；省份归属 CN-TW 按标准地图注记“台湾省”与本站 CN-TW 省面锁定'
+  - id: penghu-liedao
+    name: '澎湖列岛'
+    province: CN-TW
+    geometry: point
+    point: [119.5872, 23.5814]
+    pointKind: standard-map
+    pointName: '澎湖列岛'
+    pointRef: { source: bzdt-gs2023-2767-taiwan, name: '澎湖列岛' }
+    pointSource: '标准地图 GS(2023)2767号 主图注记“澎湖列岛”所指岛群中最大岛屿轮廓围成区域的面积质心配准读数（docs/review/islands-taiwan-dao-gs2023-2767.json）；第二档来源，GS(2020)4628号 交叉读数相距约 1.3 km'
+    verified: false
+    verifyNote: '待核：标准地图读数（配准误差 km 级）；该岛图上无单独注记，点名取岛群注记“澎湖列岛”；省份归属 CN-TW 按标准地图与本站 CN-TW 省面锁定'

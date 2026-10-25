@@ -73,6 +73,8 @@ export interface RequiredIsland {
   pointName?: string;
   needsPoint: boolean;
   archipelago?: ScsArchipelago;
+  /** 代表点须为该标准地图读数来源（pointKind: standard-map）。 */
+  standardMapSource?: string;
 }
 
 export const REQUIRED_ISLANDS: readonly RequiredIsland[] = [
@@ -89,9 +91,50 @@ export const REQUIRED_ISLANDS: readonly RequiredIsland[] = [
   { id: 'xisha-qundao', name: '西沙群岛', needsPoint: true, archipelago: '西沙群岛' },
   { id: 'dongsha-qundao', name: '东沙群岛', needsPoint: true, archipelago: '东沙群岛' },
   { id: 'nansha-qundao', name: '南沙群岛', needsPoint: true, archipelago: '南沙群岛' },
-  { id: 'yongxing-dao', name: '永兴岛', needsPoint: false, archipelago: '西沙群岛' },
-  { id: 'zengmu-ansha', name: '曾母暗沙', needsPoint: false, archipelago: '南沙群岛' },
+  {
+    id: 'yongxing-dao',
+    name: '永兴岛',
+    pointName: '永兴岛',
+    needsPoint: true,
+    archipelago: '西沙群岛',
+    standardMapSource: 'bzdt-gs2023-2767-scs-inset',
+  },
+  {
+    id: 'zengmu-ansha',
+    name: '曾母暗沙',
+    pointName: '曾母暗沙',
+    needsPoint: true,
+    archipelago: '南沙群岛',
+    standardMapSource: 'bzdt-gs2023-2767-scs-inset',
+  },
+  {
+    id: 'taiwan-dao',
+    name: '台湾岛',
+    pointName: '台湾岛',
+    needsPoint: true,
+    standardMapSource: 'bzdt-gs2023-2767-taiwan',
+  },
+  {
+    id: 'penghu-liedao',
+    name: '澎湖列岛',
+    pointName: '澎湖列岛',
+    needsPoint: true,
+    standardMapSource: 'bzdt-gs2023-2767-taiwan',
+  },
 ];
+
+/**
+ * 代表点省级归属锁定（TR-18 ③）：逐点按标准地图实际注记的归属锁定，
+ * 代表点须落在 data-build/basemap/province.geojson 中该 code 的面内。
+ * 标准地图未注记金门、马祖，不设代表点（见 island-sources.yaml bzdt-gs2023-2767-taiwan）。
+ */
+export const ISLAND_PROVINCE_LOCKS: Readonly<Record<string, string>> = {
+  'taiwan-dao': 'CN-TW',
+  'penghu-liedao': 'CN-TW',
+};
+
+/** 标准地图读数与 GS(2020)4628号 交叉读数的最大允许距离（km）。 */
+export const STANDARD_MAP_CROSSCHECK_MAX_KM = 5;
 
 /** 公告逐行转录锁定：条数与转录行快照（按 yaml 中顺序）。 */
 export const ANNOUNCEMENT_LOCKS: Readonly<Record<string, { count: number; rowsSha256: string }>> = {
@@ -662,6 +705,26 @@ export function checkIslandAuthority(input: {
             readout.name.length > 0 && Number.isFinite(readout.lon) && Number.isFinite(readout.lat),
         );
       if (!complete) err(sourceFile, at, '标准地图来源登记不完整');
+      if (source.crossCheckReview === undefined) {
+        err(sourceFile, `${at}.crossCheckReview`, '标准地图读数须有 GS(2020)4628号 交叉复核记录');
+      }
+      for (const readout of source.readouts) {
+        const path = `${at}.readouts:${readout.name}`;
+        if (!readout.crossCheck) {
+          err(sourceFile, path, '标准地图读数须有交叉读数');
+          continue;
+        }
+        const km = distance([readout.lon, readout.lat], readout.crossCheck, {
+          units: 'kilometers',
+        });
+        if (!(km <= STANDARD_MAP_CROSSCHECK_MAX_KM)) {
+          err(
+            sourceFile,
+            path,
+            `交叉读数相距 ${km.toFixed(2)} km，超过 ${STANDARD_MAP_CROSSCHECK_MAX_KM} km`,
+          );
+        }
+      }
     }
   }
 
@@ -690,6 +753,10 @@ export function checkIslandAuthority(input: {
       if (!source.points.some((point) => point.name === entry.name)) {
         err(sourceFile, at, '标准地名在来源中找不到');
       }
+    } else if (source.kind === 'standard-map') {
+      if (!source.readouts.some((readout) => readout.name === entry.name)) {
+        err(sourceFile, at, '标准地名在来源中找不到');
+      }
     }
   }
 
@@ -715,6 +782,15 @@ export function checkIslandAuthority(input: {
     }
     if (required.pointName !== undefined && entry.pointName !== required.pointName) {
       err(islandFile, at, `代表点须为 ${required.pointName}`);
+    }
+    if (
+      required.standardMapSource !== undefined &&
+      entry.point !== undefined &&
+      (entry.pointKind !== 'standard-map' ||
+        entry.pointRef?.source !== required.standardMapSource ||
+        entry.pointRef?.name !== required.pointName)
+    ) {
+      err(islandFile, at, `代表点须为 ${required.standardMapSource} 的“${required.pointName}”读数`);
     }
   }
 
@@ -1054,5 +1130,44 @@ export function checkIslandSourceFiles(
     }
   }
 
+  return issues;
+}
+
+/**
+ * 代表点省级归属门（TR-18 ③，纯函数）：ISLAND_PROVINCE_LOCKS 中每个岛须存在、有代表点，
+ * 且代表点落在锁定 code 的省级面内。
+ */
+export function checkIslandProvinceLocks(
+  islands: IslandEntry[],
+  province: Feature<Polygon | MultiPolygon, { code?: unknown }>[],
+  locks: Readonly<Record<string, string>> = ISLAND_PROVINCE_LOCKS,
+): Issue[] {
+  const issues: Issue[] = [];
+  const err = (path: string, message: string) => {
+    issues.push({ level: 'error', file: ISLANDS_FILE, path, message });
+  };
+  for (const [id, code] of Object.entries(locks)) {
+    const at = `$.islands:${id}`;
+    const entry = islands.find((item) => item.id === id);
+    if (!entry?.point) {
+      err(at, `省级锁定岛屿缺少代表点（须在 ${code} 面内）`);
+      continue;
+    }
+    const location = {
+      type: 'Feature' as const,
+      properties: {},
+      geometry: { type: 'Point' as const, coordinates: entry.point },
+    };
+    const faces = province.filter((feature) => feature.properties?.code === code);
+    if (faces.length === 0) {
+      err(at, `省级面缺失：${code}`);
+      continue;
+    }
+    if (!faces.some((feature) => booleanPointInPolygon(location, feature))) {
+      const actual = province.find((feature) => booleanPointInPolygon(location, feature));
+      const actualCode = actual ? String(actual.properties?.code) : '无';
+      err(at, `代表点须在 ${code} 面内（实际：${actualCode}）`);
+    }
+  }
   return issues;
 }

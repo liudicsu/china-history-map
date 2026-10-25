@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { area, pointOnFeature } from '@turf/turf';
+import { area, booleanPointInPolygon, pointOnFeature } from '@turf/turf';
 import type { Feature, FeatureCollection, LineString, MultiPolygon, Point, Polygon } from 'geojson';
 import { findTile, PMTiles, zxyToTileId, type Source } from 'pmtiles';
 
@@ -31,9 +31,16 @@ const REQUIRED_INSET_ISLAND_IDS = [
 const REQUIRED_MAIN_ISLAND_IDS = ['diaoyu-dao', 'chiwei-yu'] as const;
 // 黄尾屿（2012 钓鱼岛领海基线基点 8）与钓鱼岛代表点相距约 30 km，主图默认缩放（3.5 / 移动端 2.8）下
 // 屏幕距离只有 2–3 px，小于圆点半径（约 3.6 px）加 1 px 描边，3×3 采样窗会落在钓鱼岛点的浅色描边上。
-// 这是两点重叠，不是缺点：仅当它在主图上确实与另一岛屿点相距 < ISLAND_OVERLAP_PX 时跳过，否则照常检查。
-const MAIN_OVERLAPPING_ISLAND_IDS: readonly string[] = ['huangwei-yu'];
-const ISLAND_OVERLAP_PX = 6;
+// 因此默认视图不在主图上采样黄尾屿；它在下面专门的测试里、在 HUANGWEI_VIEW_ZOOM 下无条件检查
+// （两端都必须被检查且通过，且与钓鱼岛点的屏幕距离 ≥ HUANGWEI_MIN_SEPARATION_PX），不设任何跳过（TR-18 ⑥）。
+const HUANGWEI_ID = 'huangwei-yu';
+const DIAOYU_ID = 'diaoyu-dao';
+const HUANGWEI_VIEW_ZOOM = 7;
+const HUANGWEI_VIEW_CENTER: [number, number] = [123.6, 25.85];
+const HUANGWEI_MIN_SEPARATION_PX = 12;
+const MAIN_DEFAULT_VIEW_EXCLUDED_ISLAND_IDS: readonly string[] = [HUANGWEI_ID];
+// 主图台湾陆地采样点须避开岛屿圆点（taiwan-dao 代表点在台湾岛中部），并离省界留出余量。
+const TAIWAN_LAND_MARGIN_DEG = 0.2;
 
 type MapName = 'main' | 'inset';
 type Expectation = 'land' | 'not-sea' | 'island-dot';
@@ -142,6 +149,52 @@ function provincePoint(
   return largestPartPoint(parts);
 }
 
+/**
+ * 台湾陆地采样点：在 CN-TW 最大部件内按 0.05° 网格搜索，要求以 ±TAIWAN_LAND_MARGIN_DEG
+ * 为半边长的方框四角与中心都在面内，取离全部岛屿代表点最远的点（避开 taiwan-dao 圆点）。
+ */
+function taiwanLandPoint(
+  collection: FeatureCollection<Polygon | MultiPolygon>,
+  avoid: readonly [number, number][],
+): [number, number] {
+  const parts: Polygon[] = [];
+  for (const feature of collection.features) {
+    if (feature.properties?.code !== TAIWAN_CODE) continue;
+    parts.push(...polygonParts(feature.geometry));
+  }
+  if (parts.length === 0) throw new Error(`No province geometry for ${TAIWAN_CODE}`);
+  let largest = parts[0];
+  for (const part of parts) if (area(part) > area(largest)) largest = part;
+  const ring = largest.coordinates[0];
+  const lons = ring.map((coordinate) => coordinate[0]);
+  const lats = ring.map((coordinate) => coordinate[1]);
+  const inside = (lng: number, lat: number) =>
+    booleanPointInPolygon([lng, lat], { type: 'Feature', geometry: largest, properties: {} });
+  const m = TAIWAN_LAND_MARGIN_DEG;
+  let best: [number, number] | null = null;
+  let bestScore = -1;
+  for (let lng = Math.min(...lons); lng <= Math.max(...lons); lng += 0.05) {
+    for (let lat = Math.min(...lats); lat <= Math.max(...lats); lat += 0.05) {
+      if (
+        !inside(lng, lat) ||
+        !inside(lng - m, lat - m) ||
+        !inside(lng + m, lat - m) ||
+        !inside(lng - m, lat + m) ||
+        !inside(lng + m, lat + m)
+      ) {
+        continue;
+      }
+      const score = Math.min(...avoid.map(([x, y]) => Math.hypot(x - lng, y - lat)));
+      if (score > bestScore) {
+        bestScore = score;
+        best = [lng, lat];
+      }
+    }
+  }
+  if (!best) throw new Error('No Taiwan land sample point with the required margin');
+  return best;
+}
+
 function dashMidpoints(features: readonly Feature<LineString | null>[]): DashSample[] {
   const samples: DashSample[] = [];
   for (const feature of features) {
@@ -191,13 +244,17 @@ function loadSampleData(): SampleData {
     Point,
     { id?: string }
   >;
+  const islandSamples = islandPoints(islands.features);
   sampleDataCache = {
-    taiwan: provincePoint(province, TAIWAN_CODE),
+    taiwan: taiwanLandPoint(
+      province,
+      islandSamples.map((island) => island.lngLat),
+    ),
     hainan: provincePoint(province, HAINAN_CODE),
     sichuan: provincePoint(province, SICHUAN_CODE),
     tibet: provincePoint(province, TIBET_CODE),
     dashes: dashMidpoints(dash.features),
-    islands: islandPoints(islands.features),
+    islands: islandSamples,
   };
   return sampleDataCache;
 }
@@ -226,11 +283,7 @@ async function samplePixels(
   points: readonly PageSamplePoint[],
 ): Promise<SampleResult[]> {
   const placements = await page.evaluate(
-    (input: {
-      pts: readonly PageSamplePoint[];
-      overlapIds: readonly string[];
-      overlapPx: number;
-    }): Placement[] => {
+    (input: { pts: readonly PageSamplePoint[] }): Placement[] => {
       const pts = input.pts;
       return pts.map((point) => {
         const maps = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps;
@@ -250,22 +303,6 @@ async function samplePixels(
         const y = rect.top + px.y;
         if (px.x < 0 || px.y < 0 || px.x >= rect.width || px.y >= rect.height) {
           return skipped('outside canvas rect');
-        }
-        if (
-          point.map === 'main' &&
-          point.expect === 'island-dot' &&
-          point.islandId !== undefined &&
-          input.overlapIds.includes(point.islandId)
-        ) {
-          let nearest = Number.POSITIVE_INFINITY;
-          for (const other of pts) {
-            if (other === point || other.map !== 'main' || other.expect !== 'island-dot') continue;
-            const otherPx = map.project(other.lngLat);
-            nearest = Math.min(nearest, Math.hypot(otherPx.x - px.x, otherPx.y - px.y));
-          }
-          if (nearest < input.overlapPx) {
-            return skipped(`overlaps another island dot (${nearest.toFixed(1)} px)`);
-          }
         }
         const canvas = map.getCanvas();
         const container = map.getCanvasContainer();
@@ -299,7 +336,7 @@ async function samplePixels(
         return { label: point.label, expect: point.expect, x, y, skipped: false, reason: null };
       });
     },
-    { pts: points, overlapIds: MAIN_OVERLAPPING_ISLAND_IDS, overlapPx: ISLAND_OVERLAP_PX },
+    { pts: points },
   );
 
   const png = await page.screenshot({
@@ -470,8 +507,11 @@ function insetDashPoints(data: SampleData): PageSamplePoint[] {
   }));
 }
 
-function islandDotPoints(islands: readonly IslandSample[]): PageSamplePoint[] {
-  return islands.flatMap((island) => [
+function islandDotPoints(
+  islands: readonly IslandSample[],
+  mainExcluded: readonly string[] = [],
+): PageSamplePoint[] {
+  return islands.flatMap((island): PageSamplePoint[] => [
     {
       label: `inset 岛屿 ${island.id} dot`,
       map: 'inset',
@@ -479,14 +519,55 @@ function islandDotPoints(islands: readonly IslandSample[]): PageSamplePoint[] {
       expect: 'island-dot',
       islandId: island.id,
     },
-    {
-      label: `main 岛屿 ${island.id} dot`,
-      map: 'main',
-      lngLat: island.lngLat,
-      expect: 'island-dot',
-      islandId: island.id,
-    },
+    ...(mainExcluded.includes(island.id)
+      ? []
+      : [
+          {
+            label: `main 岛屿 ${island.id} dot`,
+            map: 'main' as const,
+            lngLat: island.lngLat,
+            expect: 'island-dot' as const,
+            islandId: island.id,
+          },
+        ]),
   ]);
+}
+
+function islandSample(data: SampleData, id: string): IslandSample {
+  const island = data.islands.find((item) => item.id === id);
+  if (!island) throw new Error(`island_point.geojson must contain ${id}`);
+  return island;
+}
+
+function huangweiViewPath(): string {
+  return `./?z=${HUANGWEI_VIEW_ZOOM}&c=${HUANGWEI_VIEW_CENTER.join(',')}`;
+}
+
+async function mainPixelDistance(
+  page: Page,
+  a: [number, number],
+  b: [number, number],
+): Promise<number> {
+  return page.evaluate(
+    (input: { a: [number, number]; b: [number, number] }) => {
+      const main = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps?.main;
+      if (!main) throw new Error('main map missing');
+      const pa = main.project(input.a);
+      const pb = main.project(input.b);
+      return Math.hypot(pa.x - pb.x, pa.y - pb.y);
+    },
+    { a, b },
+  );
+}
+
+function huangweiDotPoints(data: SampleData): PageSamplePoint[] {
+  return [HUANGWEI_ID, DIAOYU_ID].map((id) => ({
+    label: `main 岛屿 ${id} dot @z${HUANGWEI_VIEW_ZOOM}`,
+    map: 'main',
+    lngLat: islandSample(data, id).lngLat,
+    expect: 'island-dot',
+    islandId: id,
+  }));
 }
 
 function requireIslandIds(data: SampleData, ids: readonly string[]): void {
@@ -562,7 +643,7 @@ test('@m1 main map and inset render land and dash pixels', async ({ page, isMobi
   requireIslandIds(data, [
     ...REQUIRED_INSET_ISLAND_IDS,
     ...REQUIRED_MAIN_ISLAND_IDS,
-    ...MAIN_OVERLAPPING_ISLAND_IDS,
+    HUANGWEI_ID,
   ]);
   await page.goto(viewPath(isMobile));
   await expect(page.getByTestId('map-view')).toBeVisible();
@@ -576,7 +657,7 @@ test('@m1 main map and inset render land and dash pixels', async ({ page, isMobi
     { label: 'inset 台湾 land', map: 'inset', lngLat: data.taiwan, expect: 'land' },
     { label: 'inset 海南 land', map: 'inset', lngLat: data.hainan, expect: 'land' },
     ...insetDashPoints(data),
-    ...islandDotPoints(data.islands),
+    ...islandDotPoints(data.islands, MAIN_DEFAULT_VIEW_EXCLUDED_ISLAND_IDS),
   ];
 
   const requireChecked = ['main 四川 land', 'inset 海南 land'];
@@ -584,6 +665,71 @@ test('@m1 main map and inset render land and dash pixels', async ({ page, isMobi
   requireChecked.push(...requiredIslandDotLabels(isMobile));
   await expectRendered(page, points, requireChecked, 5);
   expect(await page.getByTestId('map-view').getAttribute('data-map-error')).toBeNull();
+});
+
+test('@m1 黄尾屿 dot is checked apart from 钓鱼岛 at a separating zoom (no skip)', async ({
+  page,
+}) => {
+  const data = loadSampleData();
+  requireIslandIds(data, [HUANGWEI_ID, DIAOYU_ID]);
+  await page.goto(huangweiViewPath());
+  await expect(page.getByTestId('map-view')).toBeVisible();
+  await waitForMapsIdle(page);
+
+  const separation = await mainPixelDistance(
+    page,
+    islandSample(data, HUANGWEI_ID).lngLat,
+    islandSample(data, DIAOYU_ID).lngLat,
+  );
+  console.log(
+    `黄尾屿–钓鱼岛 main z${HUANGWEI_VIEW_ZOOM} 屏幕距离 ${separation.toFixed(1)} px（${test.info().project.name}）`,
+  );
+  expect(separation).toBeGreaterThanOrEqual(HUANGWEI_MIN_SEPARATION_PX);
+
+  const points = huangweiDotPoints(data);
+  await expectRendered(
+    page,
+    points,
+    points.map((point) => point.label),
+    0,
+  );
+  expect(await page.getByTestId('map-view').getAttribute('data-map-error')).toBeNull();
+});
+
+test('@m1 黄尾屿 check fails when its dot is missing', async ({ page }) => {
+  const data = loadSampleData();
+  // 数据里缺黄尾屿：requireIslandIds 必须失败。
+  const withoutHuangwei: SampleData = {
+    ...data,
+    islands: data.islands.filter((island) => island.id !== HUANGWEI_ID),
+  };
+  expect(() => requireIslandIds(withoutHuangwei, [HUANGWEI_ID])).toThrow();
+
+  // 渲染里缺黄尾屿：过滤掉该圆点后，黄尾屿采样必须被检查且失败，钓鱼岛照常通过。
+  await page.goto(huangweiViewPath());
+  await expect(page.getByTestId('map-view')).toBeVisible();
+  await waitForMapsIdle(page);
+  await page.evaluate((id: string) => {
+    const main = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps?.main as
+      | (ChmMapLike & { setFilter(layer: string, filter: unknown): void })
+      | undefined;
+    if (!main) throw new Error('main map missing');
+    main.setFilter('island-point', ['!=', ['get', 'id'], id]);
+  }, HUANGWEI_ID);
+  await waitForMapsIdle(page);
+
+  const points = huangweiDotPoints(data);
+  const [huangweiLabel, diaoyuLabel] = points.map((point) => point.label);
+  let last: SampleResult[] = [];
+  await expect
+    .poll(
+      async () => {
+        last = await samplePixels(page, points);
+        return last.map((result) => `${result.label}:${result.skipped}:${result.ok}`);
+      },
+      { timeout: 15_000, intervals: [250, 500, 1000] },
+    )
+    .toEqual([`${huangweiLabel}:false:false`, `${diaoyuLabel}:false:true`]);
 });
 
 test('@m1 render check fails when one basemap tile is empty', async ({ page, isMobile }) => {
