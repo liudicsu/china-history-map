@@ -1,0 +1,53 @@
+{
+  "image": "map_rgb.png",
+  "crop": [4300, 1000, 7000, 5500],
+  "coastColor": "pale",
+  "coastLL": [107.9, 17.5, 124.35, 41.5],
+  "coastExclude": [
+    [119.0, 17.0, 123.0, 20.5],
+    [123.2, 24.0, 126.0, 30.0]
+  ],
+  "controls": [
+    {
+      "name": "init-sanya",
+      "px": [4717, 5265],
+      "lonlat": [109.5, 18.25],
+      "source": "init only (weight 0)"
+    },
+    {
+      "name": "init-dandong",
+      "px": [6055, 2535],
+      "lonlat": [124.38, 40.13],
+      "source": "init only (weight 0)"
+    },
+    {
+      "name": "init-taiwan-n",
+      "px": [6035, 4352],
+      "lonlat": [121.537, 25.297],
+      "source": "init only (weight 0)"
+    }
+  ],
+  "ctrlWeight": 0,
+  "projections": {
+    "aea25-47": "+proj=aea +lat_1=25 +lat_2=47 +lat_0=0 +lon_0=110 +ellps=WGS84",
+    "lcc25-47": "+proj=lcc +lat_1=25 +lat_2=47 +lat_0=0 +lon_0=110 +ellps=WGS84"
+  },
+  "dashWindow": [0, 0, 10, 10],
+  "trim": 90,
+  "coastNearPx": 25,
+  "note": "岛屿第二档交叉核对：GS(2020)4628号《中国地图》1:1100万 4开主图上东沙岛符号（蓝色 8 px 质心），配准同 bm7-main-gs2020-4628.json。与 GS(2023)2767号读数相距约 2.2 km。",
+  "points": {
+    "东沙岛 symbol (blue, 8 px centroid)": [5537.5, 4947.0]
+  },
+  "result": {
+    "projection": "aea25-47",
+    "东沙岛": [116.6686, 20.7367],
+    "coastKm": {
+      "median": 1.61,
+      "p90": 9.19,
+      "rms": 4.75
+    },
+    "scale": 10907399,
+    "lcc25-47 东沙岛": [116.6648, 20.8472]
+  }
+}

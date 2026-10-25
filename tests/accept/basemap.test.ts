@@ -34,6 +34,7 @@ import {
   loadDash9,
 } from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
+import { checkIslandAuthority, loadIslandSources } from '../../scripts/lib/island-sources';
 import { checkNumbers } from '../../scripts/validate/numbers';
 import { basemapStyle } from '../../src/map/style';
 
@@ -389,6 +390,7 @@ describe('@m1 built basemap', () => {
     expect(actual).toEqual(expected);
     for (const id of [
       'diaoyu-dao',
+      'huangwei-yu',
       'chiwei-yu',
       'huangyan-dao',
       'xisha-qundao',
@@ -396,6 +398,43 @@ describe('@m1 built basemap', () => {
       'nansha-qundao',
     ]) {
       expect(actual, `island_point 应包含 ${id}`).toContain(id);
+    }
+  });
+
+  it('@m1 passes the island authority gate against the built country face', async () => {
+    const input = await loadBuilt();
+    const country = input.layers.country.features.filter(
+      (feature) =>
+        feature.geometry?.type === 'Polygon' || feature.geometry?.type === 'MultiPolygon',
+    ) as GeoJsonFeature<Polygon>[];
+    const issues = checkIslandAuthority({
+      islands: input.islands,
+      baselines: input.baselines,
+      sources: loadIslandSources(),
+      dash9: input.dash9,
+      country,
+    });
+    expect(
+      issues,
+      issues.map((issue) => `${issue.file}:${issue.path} ${issue.message}`).join('\n'),
+    ).toEqual([]);
+  });
+
+  it('@m1 keeps every island_point coordinate equal to its islands.yaml point', async () => {
+    const input = await loadBuilt();
+    const byId = new Map(
+      input.islands.filter((entry) => entry.point).map((entry) => [entry.id, entry]),
+    );
+    for (const feature of input.layers.island_point.features) {
+      const id = prop(feature, 'id');
+      expect(typeof id).toBe('string');
+      const entry = byId.get(id as string);
+      expect(entry, `${id} 应在 islands.yaml 中带 point`).toBeDefined();
+      expect(feature.geometry?.type).toBe('Point');
+      const coordinates = (feature.geometry as unknown as { coordinates: [number, number] })
+        .coordinates;
+      expect(coordinates[0]).toBeCloseTo(entry!.point![0], 9);
+      expect(coordinates[1]).toBeCloseTo(entry!.point![1], 9);
     }
   });
 

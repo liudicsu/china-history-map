@@ -1,73 +1,104 @@
-# 本站自建岛屿要素（DATA §1.3）。坐标只来自 baselines.yaml 或 Natural Earth 5.1.1
-# 推导的代表点（point + pointSource），禁止凭记忆填写。pointKind 标明代表点来源
-# 类型（ne-land 为 NE 陆地面、ne-reef 为 NE 礁线）。
-# 永兴岛、曾母暗沙不是领海基点，没有可用的官方坐标出处 → verified: false、无坐标，只断言存在（docs/OPEN_ISSUES.md）。
+# 本站自建岛屿要素（DATA §1.3）。岛面只由 baselines.yaml 的基点围成；代表点（point）只取
+# island-sources.yaml 登记的来源，禁止凭记忆或外国资料填写（docs/review/basemap.md §islands-cn）：
+#   pointKind: announcement —— 国家公告坐标（领海基线声明基点或 2020 南海岛礁标准名称公告），
+#     point 须与 pointRef 所指原文度分换算一致（≤1e-6°）；代表点取该岛/群岛已公布坐标中距原 NE 代表点最近的一点，
+#     南沙群岛取 2020 公告中最近的“岛”（不取暗礁）。
+#   pointKind: standard-map —— 标准地图读数，只允许用于公告没有公布坐标的标准地名，verified: false 待核。
+# name、pointName 只用 island-sources.yaml standardNames 中的中国标准地名；archipelago 标明南海四群岛归属。
+# 永兴岛、曾母暗沙没有公布坐标（1983 名录只有名称）→ verified: false、无坐标，只断言存在（docs/OPEN_ISSUES.md）。
 islands:
   - id: diaoyu-dao
-    name: '钓鱼岛及其附属岛屿（钓鱼岛、黄尾屿、南小岛、北小岛、南屿、北屿、飞屿）'
+    name: '钓鱼岛及其附属岛屿'
     province: CN-TW
     geometry: baseline-polygon
     baselines: { declaration: prc-2012-diaoyu-baselines, group: diaoyu }
-    point: [123.528412, 25.765712]
-    pointKind: ne-land
-    pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 1440 号要素（3.524 km²，与 ne_10m_admin_0_countries_chn 的 CHN 岛面同形）的 turf pointOnFeature；该岛面距 ISLAND_ASSERT_POINTS 中钓鱼岛 Wikidata P625 点约 4.0 km（NE 概化位移），是基线组 diaoyu 内最大的 NE 岛面'
+    point: [123.458333, 25.745]
+    pointKind: announcement
+    pointName: '钓鱼岛'
+    pointRef: { source: prc-2012-diaoyu-baselines, group: diaoyu, seq: 4, name: '钓鱼岛4' }
+    pointSource: '2012 年《中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明》基点 钓鱼岛4（北纬25°44.7′ 东经123°27.5′），钓鱼岛 1–4 号基点中距原 NE 代表点最近者'
+    verified: true
+  - id: huangwei-yu
+    name: '黄尾屿'
+    province: CN-TW
+    geometry: point
+    point: [123.69, 25.923333]
+    pointKind: announcement
+    pointName: '黄尾屿'
+    pointRef: { source: prc-2012-diaoyu-baselines, group: diaoyu, seq: 8, name: '黄尾屿' }
+    pointSource: '2012 年《中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明》基点 黄尾屿（北纬25°55.4′ 东经123°41.4′）；岛面属 diaoyu-dao 基线面，这里只补显示点'
     verified: true
   - id: chiwei-yu
     name: '赤尾屿'
     province: CN-TW
     geometry: baseline-polygon
     baselines: { declaration: prc-2012-diaoyu-baselines, group: chiwei }
-    point: [124.567068, 25.89643]
-    pointKind: ne-land
-    pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 1446 号要素（0.082 km²）的 turf pointOnFeature；该岛面是距 ISLAND_ASSERT_POINTS 中赤尾屿 Wikidata P625 点最近的 NE 陆地（约 2.8 km，NE 概化位移），在 chiwei 基线面之外'
+    point: [124.561667, 25.921667]
+    pointKind: announcement
+    pointName: '赤尾屿'
+    pointRef: { source: prc-2012-diaoyu-baselines, group: chiwei, seq: 1, name: '赤尾屿' }
+    pointSource: '2012 年《中华人民共和国政府关于钓鱼岛及其附属岛屿领海基线的声明》基点 赤尾屿（北纬25°55.3′ 东经124°33.7′）'
     verified: true
   - id: huangyan-dao
     name: '黄岩岛'
     province: CN-HI
+    archipelago: 中沙群岛
     geometry: baseline-polygon
     baselines: { declaration: prc-2024-huangyan-baselines, group: huangyan }
-    point: [117.753774, 15.152226]
-    pointKind: ne-land
-    pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 886 号要素（0.098 km²，与 ne_10m_admin_0_countries_chn 的 SCR“Scarborough Reef”/NAME_ZH 黄岩岛 面同形）的 turf pointOnFeature'
+    point: [117.718333, 15.121667]
+    pointKind: announcement
+    pointName: '黄岩岛'
+    pointRef: { source: prc-2024-huangyan-baselines, group: huangyan, seq: 7, name: '黄岩岛7' }
+    pointSource: '2024 年《中华人民共和国政府关于黄岩岛领海基线的声明》基点 黄岩岛7（北纬15°07.3′ 东经117°43.1′），15 个基点中距原 NE 代表点最近者'
     verified: true
   - id: xisha-qundao
     name: '西沙群岛'
     province: CN-HI
+    archipelago: 西沙群岛
     geometry: baseline-polygon
     baselines: { declaration: prc-1996-baselines, group: xisha }
-    point: [112.331594, 16.831326]
-    pointKind: ne-land
-    pointSource: 'Natural Earth 5.1.1 ne_10m_admin_0_countries_chn 第 9 号要素（CHN）第 62 个部件（0.983 km²，永兴岛；距永兴岛 Wikidata P625 点 279 m）的 turf pointOnFeature'
+    point: [112.341667, 16.948333]
+    pointKind: announcement
+    pointName: '南岛'
+    pointRef: { source: prc-1996-baselines, group: xisha, seq: 28, name: '南岛' }
+    pointSource: '1996 年《中华人民共和国政府关于中华人民共和国领海基线的声明》西沙群岛基点 南岛（北纬16°56.9′ 东经112°20.5′），西沙已公布坐标（1996 基点 28 个、2020 公告 12 个）中距原 NE 永兴岛代表点最近者；永兴岛本身没有公布坐标'
     verified: true
   - id: yongxing-dao
     name: '永兴岛'
     province: CN-HI
+    archipelago: 西沙群岛
     geometry: none
     feature: yongxing-dao
     verified: false
-    verifyNote: '未核实：非领海基点，待所有者指定民政部或自然资源部标准地名文件；只断言要素存在，不断言位置'
+    verifyNote: '未核实：非领海基点，1983 年《我国南海诸岛部分标准地名》只有名称、没有坐标；只断言要素存在，不断言位置'
   - id: zengmu-ansha
     name: '曾母暗沙'
     province: CN-HI
+    archipelago: 南沙群岛
     geometry: none
     feature: zengmu-ansha
     verified: false
-    verifyNote: '未核实：非领海基点，待所有者指定民政部或自然资源部标准地名文件；只断言要素存在，不断言位置'
+    verifyNote: '未核实：非领海基点，1983 年《我国南海诸岛部分标准地名》只有名称、没有坐标；只断言要素存在，不断言位置'
   - id: dongsha-qundao
-    name: '东沙群岛（代表点）'
+    name: '东沙群岛'
     province: CN-GD
+    archipelago: 东沙群岛
     geometry: point
-    pointKind: ne-reef
-    point: [116.824787, 20.695042]
-    pointSource: 'Natural Earth 5.1.1 ne_10m_reefs 第 113 号要素（无名环礁线，bbox 116.74319,20.602438,116.906384,20.787646）的外包框中心；NE 无东沙岛陆地面，按位置判读为东沙环礁，待所有者核对（OPEN_ISSUES BM-8）'
+    point: [116.6813, 20.7529]
+    pointKind: standard-map
+    pointName: '东沙岛'
+    pointRef: { source: bzdt-gs2023-2767-dongsha, name: '东沙岛' }
+    pointSource: '标准地图 GS(2023)2767号 主图东沙岛符号配准读数（docs/review/islands-dongsha-gs2023-2767.json）；东沙岛没有公告坐标，第二档来源，GS(2020)4628号 交叉读数相距约 2.2 km'
     verified: false
-    verifyNote: '代表点：NE 5.1.1 无东沙岛陆地面，取 ne_10m_reefs 环礁线外包框中心；只断言要素存在与所属省份，不断言岛形'
+    verifyNote: '待核：东沙岛没有国家公告坐标，代表点为标准地图读数（配准误差 km 级）'
   - id: nansha-qundao
     name: '南沙群岛'
     province: CN-HI
+    archipelago: 南沙群岛
     geometry: point
-    pointKind: ne-land
-    point: [114.363007, 10.373216]
-    pointSource: 'Natural Earth 5.1.1 ne_10m_admin_0_countries_chn 第 9 号要素（CHN）第 54 个部件（0.745 km²，含太平岛 Wikidata P625 点 114.36333055555555/10.3749）的 turf pointOnFeature'
-    verified: false
-    verifyNote: '未核实：南沙群岛无领海基线公告，代表点取 NE 太平岛岛面；待官方地名/坐标出处（docs/OPEN_ISSUES.md）'
+    point: [112.256667, 8.866667]
+    pointKind: announcement
+    pointName: '西礁东岛'
+    pointRef: { source: mnr-mca-2020-scs-names, seq: 13, name: '西礁东岛' }
+    pointSource: '2020 年自然资源部、民政部《关于公布我国南海部分岛礁和海底地理实体标准名称的公告》岛礁表第 13 行 西礁东岛（东经112°15.4′ 北纬8°52.0′），该公告南沙 13 个岛礁中距原 NE 太平岛代表点最近的“岛”；太平岛本身没有公布坐标'
+    verified: true

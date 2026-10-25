@@ -168,6 +168,7 @@ const FREE_TEXT_KEYS = new Set(['note', 'verifyNote']);
 
 const ISLAND_IDS = [
   'diaoyu-dao',
+  'huangwei-yu',
   'chiwei-yu',
   'huangyan-dao',
   'xisha-qundao',
@@ -655,8 +656,8 @@ function checkIslandBaselinePolygons(
 
 /**
  * 存在性断言（只断言要素存在与所属省份，不断言几何位置）：`none` 条目
- * geometry 须为 null；`point` 条目 geometry 须为 Point。两类条目都得有
- * verified: false 且非空 verifyNote。
+ * geometry 须为 null；`point` 条目 geometry 须为 Point。announcement 的
+ * point 条目须 verified: true；其余条目仍须 verified: false 且非空 verifyNote。
  */
 function checkIslandExistenceOnly(input: BasemapInput, fail: Fail): void {
   const file = layerFile('scs_islands');
@@ -706,12 +707,18 @@ function checkIslandExistenceOnly(input: BasemapInput, fail: Fail): void {
         }
       }
     }
-    if (propsOf(feature).verified !== false) {
-      fail(file, `${at}.verified`, `${entry.id}：verified 须为 false`);
-    }
-    const verifyNote = propsOf(feature).verifyNote;
-    if (typeof verifyNote !== 'string' || verifyNote.length === 0) {
-      fail(file, `${at}.verifyNote`, `${entry.id}：verifyNote 须非空`);
+    if (entry.geometry === 'point' && entry.pointKind === 'announcement') {
+      if (propsOf(feature).verified !== true) {
+        fail(file, `${at}.verified`, `${entry.id}：verified 须为 true`);
+      }
+    } else {
+      if (propsOf(feature).verified !== false) {
+        fail(file, `${at}.verified`, `${entry.id}：verified 须为 false`);
+      }
+      const verifyNote = propsOf(feature).verifyNote;
+      if (typeof verifyNote !== 'string' || verifyNote.length === 0) {
+        fail(file, `${at}.verifyNote`, `${entry.id}：verifyNote 须非空`);
+      }
     }
   }
 }

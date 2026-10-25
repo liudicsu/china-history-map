@@ -375,8 +375,19 @@ export const FUJIAN_MINOR_ISLAND_ANCHORS: readonly MinorIslandAnchor[] = [
   },
 ];
 
-/** Kind of Natural Earth source used for an island representative point. */
-export type IslandPointKind = 'ne-land' | 'ne-reef';
+export const SCS_ARCHIPELAGOS = ['东沙群岛', '西沙群岛', '中沙群岛', '南沙群岛'] as const;
+export type ScsArchipelago = (typeof SCS_ARCHIPELAGOS)[number];
+
+/** Kind of source used for an island representative point. */
+export type IslandPointKind = 'ne-land' | 'ne-reef' | 'announcement' | 'standard-map';
+
+/** A reference to one published coordinate (baseline point or 2020 announcement row). */
+export interface IslandPointRef {
+  source: string;
+  group?: string;
+  seq?: number;
+  name: string;
+}
 
 /** One committed island entry; coordinates come only from baselines.yaml, except point entries. */
 export interface IslandEntry {
@@ -391,6 +402,9 @@ export interface IslandEntry {
   point?: [number, number];
   pointSource?: string;
   pointKind?: IslandPointKind;
+  archipelago?: ScsArchipelago;
+  pointName?: string;
+  pointRef?: IslandPointRef;
 }
 
 /** One hand-drawn dash-line feature (segments 1–9). */
@@ -434,7 +448,80 @@ function nonEmptyString(value: unknown): value is string {
 }
 
 function isPointKind(value: unknown): value is IslandPointKind {
-  return value === 'ne-land' || value === 'ne-reef';
+  return (
+    value === 'ne-land' ||
+    value === 'ne-reef' ||
+    value === 'announcement' ||
+    value === 'standard-map'
+  );
+}
+
+function isScsArchipelago(value: unknown): value is ScsArchipelago {
+  return (SCS_ARCHIPELAGOS as readonly unknown[]).includes(value);
+}
+
+/** Parse and validate the optional archipelago / pointName / pointRef triple. */
+function parsePointMetadata(
+  raw: Record<string, unknown>,
+  index: number,
+  pointKind: IslandPointKind,
+): { archipelago?: ScsArchipelago; pointName?: string; pointRef?: IslandPointRef } {
+  const result: {
+    archipelago?: ScsArchipelago;
+    pointName?: string;
+    pointRef?: IslandPointRef;
+  } = {};
+
+  if (Object.prototype.hasOwnProperty.call(raw, 'archipelago')) {
+    if (!isScsArchipelago(raw.archipelago)) {
+      throw islandsError(
+        index,
+        `archipelago 须为 ${SCS_ARCHIPELAGOS.join('、')} 之一，实际 ${JSON.stringify(raw.archipelago ?? null)}`,
+      );
+    }
+    result.archipelago = raw.archipelago;
+  }
+
+  const hasPointName = Object.prototype.hasOwnProperty.call(raw, 'pointName');
+  const hasPointRef = Object.prototype.hasOwnProperty.call(raw, 'pointRef');
+  if (pointKind !== 'announcement' && pointKind !== 'standard-map') {
+    if (hasPointName || hasPointRef) {
+      throw islandsError(index, 'pointKind 为 ne-* 时不得有 pointName/pointRef');
+    }
+    return result;
+  }
+
+  if (!nonEmptyString(raw.pointName)) {
+    throw islandsError(index, 'announcement/standard-map 条目须有非空字符串 pointName');
+  }
+  if (!isRecord(raw.pointRef)) {
+    throw islandsError(index, 'announcement/standard-map 条目须有对象 pointRef');
+  }
+  const pointRef = raw.pointRef;
+  if (!nonEmptyString(pointRef.source) || !nonEmptyString(pointRef.name)) {
+    throw islandsError(index, 'pointRef 须有非空字符串 source/name');
+  }
+  if (Object.prototype.hasOwnProperty.call(pointRef, 'group') && !nonEmptyString(pointRef.group)) {
+    throw islandsError(index, 'pointRef.group 若有须为非空字符串');
+  }
+  if (Object.prototype.hasOwnProperty.call(pointRef, 'seq')) {
+    if (typeof pointRef.seq !== 'number' || !Number.isInteger(pointRef.seq) || pointRef.seq < 1) {
+      throw islandsError(index, 'pointRef.seq 若有须为正整数');
+    }
+  }
+
+  result.pointName = raw.pointName;
+  result.pointRef = {
+    source: pointRef.source,
+    name: pointRef.name,
+    ...(Object.prototype.hasOwnProperty.call(pointRef, 'group')
+      ? { group: pointRef.group as string }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(pointRef, 'seq')
+      ? { seq: pointRef.seq as number }
+      : {}),
+  };
+  return result;
 }
 
 /**
@@ -458,7 +545,10 @@ function parseIslandPoint(
     throw islandsError(index, '须有非空 pointSource');
   }
   if (!isPointKind(raw.pointKind)) {
-    throw islandsError(index, "pointKind 必须为 'ne-land' 或 'ne-reef'");
+    throw islandsError(
+      index,
+      "pointKind 必须为 'ne-land'、'ne-reef'、'announcement' 或 'standard-map'",
+    );
   }
   return {
     point: [point[0] as number, point[1] as number],
@@ -520,6 +610,7 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
         throw islandsError(index, 'baseline-polygon 条目须 verified: true');
       }
       const { point, pointSource, pointKind } = parseIslandPoint(raw, index);
+      const metadata = parsePointMetadata(raw, index, pointKind);
       return {
         id,
         name,
@@ -530,6 +621,42 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
         point,
         pointSource,
         pointKind,
+        ...metadata,
+      };
+    }
+
+    if (geometry === 'point') {
+      const { point, pointSource, pointKind } = parseIslandPoint(raw, index);
+      const metadata = parsePointMetadata(raw, index, pointKind);
+      if (pointKind === 'announcement') {
+        if (verified !== true) {
+          throw islandsError(index, 'announcement 的 point 条目须 verified: true');
+        }
+        if (
+          Object.prototype.hasOwnProperty.call(raw, 'verifyNote') &&
+          !nonEmptyString(raw.verifyNote)
+        ) {
+          throw islandsError(index, 'announcement 的 point 条目 verifyNote 若有须为非空字符串');
+        }
+      } else {
+        if (verified !== false) throw islandsError(index, `${geometry} 条目须 verified: false`);
+        if (!nonEmptyString(raw.verifyNote)) {
+          throw islandsError(index, `${geometry} 条目须有非空 verifyNote`);
+        }
+      }
+      return {
+        id,
+        name,
+        province,
+        verified,
+        geometry,
+        ...(Object.prototype.hasOwnProperty.call(raw, 'verifyNote')
+          ? { verifyNote: raw.verifyNote as string }
+          : {}),
+        point,
+        pointSource,
+        pointKind,
+        ...metadata,
       };
     }
 
@@ -538,27 +665,19 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
       throw islandsError(index, `${geometry} 条目须有非空 verifyNote`);
     }
 
-    if (geometry === 'point') {
-      const { point, pointSource, pointKind } = parseIslandPoint(raw, index);
-      return {
-        id,
-        name,
-        province,
-        verified,
-        geometry,
-        verifyNote: raw.verifyNote,
-        point,
-        pointSource,
-        pointKind,
-      };
-    }
-
     if (
       Object.prototype.hasOwnProperty.call(raw, 'point') ||
       Object.prototype.hasOwnProperty.call(raw, 'pointKind')
     ) {
       throw islandsError(index, 'none 条目不得有 point/pointKind');
     }
+    if (
+      Object.prototype.hasOwnProperty.call(raw, 'pointRef') ||
+      Object.prototype.hasOwnProperty.call(raw, 'pointName')
+    ) {
+      throw islandsError(index, 'none 条目不得有 pointRef/pointName');
+    }
+    const metadata = parsePointMetadata(raw, index, 'ne-land');
     if (!nonEmptyString(raw.feature)) {
       throw islandsError(index, 'none 条目须有字符串 feature');
     }
@@ -570,6 +689,7 @@ export function loadIslands(root: string = ROOT_DIR): IslandEntry[] {
       geometry,
       feature: raw.feature,
       verifyNote: raw.verifyNote,
+      ...metadata,
     };
   });
 }

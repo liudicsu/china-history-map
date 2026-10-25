@@ -519,6 +519,23 @@ function islandsFixture(): IslandEntry[] {
       pointSource: 'Natural Earth 5.1.1 ne_10m_minor_islands 第 1440 号要素：测试用',
     },
     {
+      id: 'huangwei-yu',
+      name: '黄尾屿',
+      province: 'CN-TW',
+      geometry: 'point',
+      point: groupPoints(ISLAND_GROUPS[0])[7],
+      pointKind: 'announcement',
+      pointName: '黄尾屿',
+      pointRef: {
+        source: 'prc-2012-diaoyu-baselines',
+        group: 'diaoyu',
+        seq: 8,
+        name: '黄尾屿',
+      },
+      pointSource: '2012 年钓鱼岛基线声明基点 黄尾屿：测试用',
+      verified: true,
+    },
+    {
       id: 'chiwei-yu',
       name: '赤尾屿',
       province: 'CN-TW',
@@ -701,6 +718,7 @@ function baselinesFixture(): BaselinesFile {
 function scsIslandFeatures(): Feature[] {
   const provinceById: Record<string, string> = {
     'diaoyu-dao': 'CN-TW',
+    'huangwei-yu': 'CN-TW',
     'chiwei-yu': 'CN-TW',
     'huangyan-dao': 'CN-HI',
     'xisha-qundao': 'CN-HI',
@@ -735,7 +753,7 @@ function scsIslandFeatures(): Feature[] {
       verifyNote: '未核实：测试用',
     },
   }));
-  const pointEntries = ['dongsha-qundao', 'nansha-qundao'].map((id) => {
+  const pointEntries = ['huangwei-yu', 'dongsha-qundao', 'nansha-qundao'].map((id) => {
     const entry = islandsFixture().find((item) => item.id === id)!;
     return {
       type: 'Feature' as const,
@@ -747,8 +765,8 @@ function scsIslandFeatures(): Feature[] {
         id,
         name_zh: id,
         province: provinceById[id],
-        verified: false,
-        verifyNote: '代表点：测试用',
+        verified: entry.verified,
+        ...(entry.verifyNote !== undefined ? { verifyNote: entry.verifyNote } : {}),
       },
     };
   });
@@ -2254,6 +2272,12 @@ describe('basemap gate fixtures', () => {
           ],
         ],
       };
+    });
+  });
+
+  it('@m1 rejects an announcement point entry whose feature is verified false', () => {
+    expectMutationError('verified 须为 true', (input) => {
+      (scsFeature(input, 'huangwei-yu').properties as { verified: boolean }).verified = false;
     });
   });
 

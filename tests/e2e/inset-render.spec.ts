@@ -29,6 +29,11 @@ const REQUIRED_INSET_ISLAND_IDS = [
   'nansha-qundao',
 ] as const;
 const REQUIRED_MAIN_ISLAND_IDS = ['diaoyu-dao', 'chiwei-yu'] as const;
+// 黄尾屿（2012 钓鱼岛领海基线基点 8）与钓鱼岛代表点相距约 30 km，主图默认缩放（3.5 / 移动端 2.8）下
+// 屏幕距离只有 2–3 px，小于圆点半径（约 3.6 px）加 1 px 描边，3×3 采样窗会落在钓鱼岛点的浅色描边上。
+// 这是两点重叠，不是缺点：仅当它在主图上确实与另一岛屿点相距 < ISLAND_OVERLAP_PX 时跳过，否则照常检查。
+const MAIN_OVERLAPPING_ISLAND_IDS: readonly string[] = ['huangwei-yu'];
+const ISLAND_OVERLAP_PX = 6;
 
 type MapName = 'main' | 'inset';
 type Expectation = 'land' | 'not-sea' | 'island-dot';
@@ -38,6 +43,7 @@ interface PageSamplePoint {
   map: MapName;
   lngLat: [number, number];
   expect: Expectation;
+  islandId?: string;
 }
 
 interface Placement {
@@ -219,58 +225,82 @@ async function samplePixels(
   page: Page,
   points: readonly PageSamplePoint[],
 ): Promise<SampleResult[]> {
-  const placements = await page.evaluate((pts: readonly PageSamplePoint[]): Placement[] => {
-    return pts.map((point) => {
-      const maps = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps;
-      const map = maps?.[point.map];
-      const skipped = (reason: string): Placement => ({
-        label: point.label,
-        expect: point.expect,
-        x: 0,
-        y: 0,
-        skipped: true,
-        reason,
-      });
-      if (!map) return skipped(`${point.map} map not ready`);
-      const px = map.project(point.lngLat);
-      const rect = map.getCanvas().getBoundingClientRect();
-      const x = rect.left + px.x;
-      const y = rect.top + px.y;
-      if (px.x < 0 || px.y < 0 || px.x >= rect.width || px.y >= rect.height) {
-        return skipped('outside canvas rect');
-      }
-      const canvas = map.getCanvas();
-      const container = map.getCanvasContainer();
-      if (point.expect === 'land' || point.expect === 'island-dot') {
-        const cx = Math.round(x);
-        const cy = Math.round(y);
-        for (let dy = -1; dy <= 1; dy += 1) {
-          for (let dx = -1; dx <= 1; dx += 1) {
-            const sampleX = cx + dx;
-            const sampleY = cy + dy;
-            if (
-              sampleX < 0 ||
-              sampleY < 0 ||
-              sampleX >= window.innerWidth ||
-              sampleY >= window.innerHeight
-            ) {
-              return skipped('sample window outside viewport');
-            }
-            const sampleEl = document.elementFromPoint(sampleX + 0.5, sampleY + 0.5);
-            if (sampleEl !== canvas && !(sampleEl && container.contains(sampleEl))) {
-              return skipped('covered by another element');
-            }
+  const placements = await page.evaluate(
+    (input: {
+      pts: readonly PageSamplePoint[];
+      overlapIds: readonly string[];
+      overlapPx: number;
+    }): Placement[] => {
+      const pts = input.pts;
+      return pts.map((point) => {
+        const maps = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps;
+        const map = maps?.[point.map];
+        const skipped = (reason: string): Placement => ({
+          label: point.label,
+          expect: point.expect,
+          x: 0,
+          y: 0,
+          skipped: true,
+          reason,
+        });
+        if (!map) return skipped(`${point.map} map not ready`);
+        const px = map.project(point.lngLat);
+        const rect = map.getCanvas().getBoundingClientRect();
+        const x = rect.left + px.x;
+        const y = rect.top + px.y;
+        if (px.x < 0 || px.y < 0 || px.x >= rect.width || px.y >= rect.height) {
+          return skipped('outside canvas rect');
+        }
+        if (
+          point.map === 'main' &&
+          point.expect === 'island-dot' &&
+          point.islandId !== undefined &&
+          input.overlapIds.includes(point.islandId)
+        ) {
+          let nearest = Number.POSITIVE_INFINITY;
+          for (const other of pts) {
+            if (other === point || other.map !== 'main' || other.expect !== 'island-dot') continue;
+            const otherPx = map.project(other.lngLat);
+            nearest = Math.min(nearest, Math.hypot(otherPx.x - px.x, otherPx.y - px.y));
+          }
+          if (nearest < input.overlapPx) {
+            return skipped(`overlaps another island dot (${nearest.toFixed(1)} px)`);
           }
         }
-      } else {
-        const el = document.elementFromPoint(x, y);
-        if (el !== canvas && !(el && container.contains(el))) {
-          return skipped('covered by another element');
+        const canvas = map.getCanvas();
+        const container = map.getCanvasContainer();
+        if (point.expect === 'land' || point.expect === 'island-dot') {
+          const cx = Math.round(x);
+          const cy = Math.round(y);
+          for (let dy = -1; dy <= 1; dy += 1) {
+            for (let dx = -1; dx <= 1; dx += 1) {
+              const sampleX = cx + dx;
+              const sampleY = cy + dy;
+              if (
+                sampleX < 0 ||
+                sampleY < 0 ||
+                sampleX >= window.innerWidth ||
+                sampleY >= window.innerHeight
+              ) {
+                return skipped('sample window outside viewport');
+              }
+              const sampleEl = document.elementFromPoint(sampleX + 0.5, sampleY + 0.5);
+              if (sampleEl !== canvas && !(sampleEl && container.contains(sampleEl))) {
+                return skipped('covered by another element');
+              }
+            }
+          }
+        } else {
+          const el = document.elementFromPoint(x, y);
+          if (el !== canvas && !(el && container.contains(el))) {
+            return skipped('covered by another element');
+          }
         }
-      }
-      return { label: point.label, expect: point.expect, x, y, skipped: false, reason: null };
-    });
-  }, points);
+        return { label: point.label, expect: point.expect, x, y, skipped: false, reason: null };
+      });
+    },
+    { pts: points, overlapIds: MAIN_OVERLAPPING_ISLAND_IDS, overlapPx: ISLAND_OVERLAP_PX },
+  );
 
   const png = await page.screenshot({
     type: 'png',
@@ -447,12 +477,14 @@ function islandDotPoints(islands: readonly IslandSample[]): PageSamplePoint[] {
       map: 'inset',
       lngLat: island.lngLat,
       expect: 'island-dot',
+      islandId: island.id,
     },
     {
       label: `main 岛屿 ${island.id} dot`,
       map: 'main',
       lngLat: island.lngLat,
       expect: 'island-dot',
+      islandId: island.id,
     },
   ]);
 }
@@ -527,7 +559,11 @@ function rangeOverlaps(rangeHeader: string | undefined, tile: TileByteRange): bo
 
 test('@m1 main map and inset render land and dash pixels', async ({ page, isMobile }) => {
   const data = loadSampleData();
-  requireIslandIds(data, [...REQUIRED_INSET_ISLAND_IDS, ...REQUIRED_MAIN_ISLAND_IDS]);
+  requireIslandIds(data, [
+    ...REQUIRED_INSET_ISLAND_IDS,
+    ...REQUIRED_MAIN_ISLAND_IDS,
+    ...MAIN_OVERLAPPING_ISLAND_IDS,
+  ]);
   await page.goto(viewPath(isMobile));
   await expect(page.getByTestId('map-view')).toBeVisible();
   await expect(page.getByTestId('scs-inset')).toBeVisible();

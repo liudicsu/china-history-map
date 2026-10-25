@@ -98,6 +98,7 @@ import {
   restoredIslandReport,
 } from './basemap-gap-report';
 import { loadBaselines } from '../lib/baselines';
+import { checkIslandAuthority, loadIslandSources } from '../lib/island-sources';
 import type { BaselinesFile } from '../lib/baselines';
 import {
   countInteriorHoles,
@@ -1557,6 +1558,7 @@ function islandPointFeatures(islands: readonly IslandEntry[]): Feature<Point>[] 
         name_zh: shortIslandName(entry.name),
         province: entry.province,
         kind: entry.pointKind,
+        ...(entry.pointName !== undefined ? { pointName: entry.pointName } : {}),
       },
       geometry: point(entry.point).geometry,
     });
@@ -1596,9 +1598,11 @@ function islandFeatures(
           id: entry.id,
           name_zh: entry.name,
           province: entry.province,
-          verified: false,
-          verifyNote: entry.verifyNote ?? '',
+          verified: entry.verified,
+          ...(entry.verifyNote !== undefined ? { verifyNote: entry.verifyNote } : {}),
           pointSource: entry.pointSource ?? '',
+          pointKind: entry.pointKind,
+          ...(entry.pointName !== undefined ? { pointName: entry.pointName } : {}),
         },
         geometry: point(entry.point).geometry,
       });
@@ -3509,6 +3513,22 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     const countryFinalFeature = countryFinal
       ? boxFeature(requirePolygon(countryFinal.geometry, '国家多边形'))
       : null;
+    const islandSources = loadIslandSources(root);
+    const islandAuthorityIssues = checkIslandAuthority({
+      islands,
+      baselines: baselinesResult.data,
+      sources: islandSources,
+      dash9,
+      country: countryFinalFeature ? [countryFinalFeature] : [],
+    }).filter((issue) => issue.level === 'error');
+    if (islandAuthorityIssues.length > 0) {
+      throw new Error(
+        '岛屿门禁失败：\n' +
+          islandAuthorityIssues
+            .map((issue) => `${issue.file}:${issue.path} ${issue.message}`)
+            .join('\n'),
+      );
+    }
     const provinceFinal = readFeatureCollection(join(buildDir, 'province.geojson'));
     for (const assertPoint of ISLAND_ASSERT_POINTS) {
       const center = point([assertPoint.lon, assertPoint.lat]);
