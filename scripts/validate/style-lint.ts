@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { extname, isAbsolute, join, relative } from 'node:path';
 import { isMain } from '../lib/cli';
 import {
   ROOT_DIR,
@@ -13,11 +13,20 @@ import {
 import { reportIssues, type Issue } from '../lib/issues';
 import { collectStringEntries, type StringEntry } from '../lib/values';
 
+export interface StyleAllow {
+  file: string;
+  id: string;
+  path: string;
+  value: string;
+  reason: string;
+}
+
 export interface StyleTerm {
   term: string;
   level: 'error' | 'warn';
   suggest?: string;
   except?: string[];
+  allow?: StyleAllow[];
 }
 
 interface Match {
@@ -50,6 +59,26 @@ export function loadTermsWithIssues(
       if (typeof entry.suggest === 'string') term.suggest = entry.suggest;
       if (Array.isArray(entry.except)) {
         term.except = entry.except.filter((value): value is string => typeof value === 'string');
+      }
+      if (Array.isArray(entry.allow)) {
+        term.allow = entry.allow
+          .filter((a): a is StyleAllow => {
+            return (
+              isRecord(a) &&
+              typeof a.file === 'string' &&
+              typeof a.id === 'string' &&
+              typeof a.path === 'string' &&
+              typeof a.value === 'string' &&
+              typeof a.reason === 'string'
+            );
+          })
+          .map((a) => ({
+            file: a.file,
+            id: a.id,
+            path: a.path,
+            value: a.value,
+            reason: a.reason,
+          }));
       }
       if (term.term.length === 0) return [];
       return [term];
@@ -163,7 +192,34 @@ function findMatches(text: string, term: StyleTerm, order: number): Match[] {
   return matches;
 }
 
-export function lintValue(text: string, fieldPath: string, terms: StyleTerm[]): Issue[] {
+/**
+ * Pinpoint allowlist: a term is skipped only when file, top-level record id,
+ * index-free field path and the full string value all match one `allow` entry.
+ * Other terms are still checked at that location.
+ */
+function isAllowed(term: StyleTerm, text: string, context?: LintContext): boolean {
+  if (!context || !term.allow) return false;
+  return term.allow.some(
+    (allow) =>
+      context.file === allow.file &&
+      context.id === allow.id &&
+      context.normPath === allow.path &&
+      text === allow.value,
+  );
+}
+
+export interface LintContext {
+  file: string;
+  id?: string;
+  normPath: string;
+}
+
+export function lintValue(
+  text: string,
+  fieldPath: string,
+  terms: StyleTerm[],
+  context?: LintContext,
+): Issue[] {
   if (isExemptPath(fieldPath)) return [];
 
   const keyMatch = fieldPath.match(/([^.[\]]+)(?:\[\d+\])?$/);
@@ -173,6 +229,7 @@ export function lintValue(text: string, fieldPath: string, terms: StyleTerm[]): 
   const matches: Match[] = [];
   for (const [order, term] of terms.entries()) {
     if (term.except?.includes(key)) continue;
+    if (isAllowed(term, text, context)) continue;
     for (const match of findMatches(text, term, order)) {
       if (!isAttributionExempt(text, match, spans)) matches.push(match);
     }
@@ -252,10 +309,46 @@ function extractTsxStrings(text: string): StringEntry[] {
   return entries;
 }
 
-function lintEntries(entries: StringEntry[], file: string, terms: StyleTerm[]): Issue[] {
-  return entries.flatMap((entry) =>
-    lintValue(entry.value, entry.path, terms).map((issue) => ({ ...issue, file })),
-  );
+function lintEntries(
+  entries: StringEntry[],
+  file: string,
+  terms: StyleTerm[],
+  getContext?: (entry: StringEntry, data: unknown, filePath: string) => LintContext | undefined,
+  data?: unknown,
+): Issue[] {
+  return entries.flatMap((entry) => {
+    const context = getContext?.(entry, data, file);
+    return lintValue(entry.value, entry.path, terms, context).map((issue) => ({ ...issue, file }));
+  });
+}
+
+function buildContextForDataFile(
+  entry: StringEntry,
+  data: unknown,
+  filePath: string,
+): LintContext | undefined {
+  if (!Array.isArray(data)) return undefined;
+  const topLevelIndexMatch = entry.path.match(/^\$\[(\d+)\]/);
+  if (!topLevelIndexMatch) return undefined;
+  const topLevelIndex = Number(topLevelIndexMatch[1]);
+  const topLevelEntry = data[topLevelIndex];
+  if (!topLevelEntry || typeof topLevelEntry !== 'object' || topLevelEntry === null)
+    return undefined;
+  const id = (topLevelEntry as Record<string, unknown>).id;
+  if (typeof id !== 'string') return undefined;
+
+  const normPath = entry.path.replace(/^\$\[\d+\]\.?/, '').replace(/\[\d+\]/g, '[]');
+
+  return {
+    file: normalizeFilePath(filePath),
+    id,
+    normPath,
+  };
+}
+
+function normalizeFilePath(filePath: string): string {
+  const rel = isAbsolute(filePath) ? relative(ROOT_DIR, filePath) : filePath;
+  return rel.split('\\').join('/');
 }
 
 export function lintYamlText(
@@ -265,7 +358,9 @@ export function lintYamlText(
 ): Issue[] {
   const result = parseTextResult(text, file, '.yaml');
   if (result.issue) return [result.issue];
-  return lintEntries(collectStringEntries(result.data), file, terms);
+  const data = result.data;
+  const entries = collectStringEntries(data);
+  return lintEntries(entries, file, terms, buildContextForDataFile, data);
 }
 
 export function lintFile(filePath: string, terms: StyleTerm[] = loadTerms()): Issue[] {
@@ -283,7 +378,9 @@ export function lintFile(filePath: string, terms: StyleTerm[] = loadTerms()): Is
   }
   const result = parseDataFileResult(filePath);
   if (result.issue) return [result.issue];
-  return lintEntries(collectStringEntries(result.data), filePath, terms);
+  const data = result.data;
+  const entries = collectStringEntries(data);
+  return lintEntries(entries, filePath, terms, buildContextForDataFile, data);
 }
 
 /**
