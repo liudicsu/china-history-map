@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import jsts from 'jsts';
+import type { JstsGeometry } from 'jsts';
 import { MVP_RANGE } from '../../src/config';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
@@ -135,6 +137,100 @@ export function geometryKey(piece: PieceRecord): string | undefined {
     return `geometry:${sha256}`;
   }
   return undefined;
+}
+
+/**
+ * 同政权、[vf,vt] 相交的两块 piece 允许的最大相交面积。
+ * 单位：平方度（经纬度坐标 EPSG:4326 下的平面面积，deg²），不是 km²。
+ * 1e-9 deg² 在 30°N 约合 1e-5 km²（约 10 m²），与描图时 1e-6° 的裁切 eps、
+ * 7 位小数坐标舍入同一量级；超过即视为真实重叠。
+ */
+export const PIECE_OVERLAP_TOLERANCE_DEG2 = 1e-9;
+
+type Bbox = [number, number, number, number];
+
+function polygonalBbox(geometry: unknown): Bbox | undefined {
+  if (!isRecord(geometry)) return undefined;
+  if (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon') return undefined;
+  const bbox: Bbox = [Infinity, Infinity, -Infinity, -Infinity];
+  const visit = (value: unknown): void => {
+    if (!Array.isArray(value)) return;
+    if (value.length >= 2 && typeof value[0] === 'number' && typeof value[1] === 'number') {
+      bbox[0] = Math.min(bbox[0], value[0]);
+      bbox[1] = Math.min(bbox[1], value[1]);
+      bbox[2] = Math.max(bbox[2], value[0]);
+      bbox[3] = Math.max(bbox[3], value[1]);
+      return;
+    }
+    for (const item of value) visit(item);
+  };
+  visit(geometry.coordinates);
+  return Number.isFinite(bbox[0]) ? bbox : undefined;
+}
+
+function fidLabel(piece: ValidPiece): string {
+  const geomRef = piece.located.value.props.geomRef;
+  return isRecord(geomRef) && isInt(geomRef.fid) ? `fid ${geomRef.fid}` : 'fid 无';
+}
+
+/** 同政权同年 piece 两两不重叠（相交面积 > PIECE_OVERLAP_TOLERANCE_DEG2 即报错）。 */
+function checkPieceOverlaps(pieces: ValidPiece[]): Issue[] {
+  const issues: Issue[] = [];
+  const reader = new jsts.io.GeoJSONReader();
+  const candidates: { piece: ValidPiece; bbox: Bbox; geometry: unknown; jsts?: JstsGeometry }[] =
+    [];
+  for (const piece of pieces) {
+    if (piece.vf > piece.vt) continue;
+    const geometry = piece.located.value.geometry;
+    const bbox = polygonalBbox(geometry);
+    if (bbox) candidates.push({ piece, bbox, geometry });
+  }
+  const read = (entry: (typeof candidates)[number]): JstsGeometry => {
+    entry.jsts ??= reader.read(entry.geometry);
+    return entry.jsts;
+  };
+  for (let i = 0; i < candidates.length; i++) {
+    const a = candidates[i]!;
+    for (let j = i + 1; j < candidates.length; j++) {
+      const b = candidates[j]!;
+      if (a.piece.regimeId !== b.piece.regimeId) continue;
+      const from = Math.max(a.piece.vf, b.piece.vf);
+      const to = Math.min(a.piece.vt, b.piece.vt);
+      if (from > to) continue;
+      if (
+        a.bbox[0] > b.bbox[2] ||
+        b.bbox[0] > a.bbox[2] ||
+        a.bbox[1] > b.bbox[3] ||
+        b.bbox[1] > a.bbox[3]
+      ) {
+        continue;
+      }
+      let area: number;
+      try {
+        area = read(a).intersection(read(b)).getArea();
+      } catch (error) {
+        issues.push({
+          level: 'error',
+          file: b.piece.located.file,
+          path: b.piece.located.path,
+          message: `piece ${a.piece.id} 与 ${b.piece.id} 无法求交（几何无效？）：${error instanceof Error ? error.message : String(error)}`,
+        });
+        continue;
+      }
+      if (area <= PIECE_OVERLAP_TOLERANCE_DEG2) continue;
+      const lat =
+        ((Math.max(a.bbox[1], b.bbox[1]) + Math.min(a.bbox[3], b.bbox[3])) / 2) * (Math.PI / 180);
+      const km2 = area * 111.32 * 111.32 * Math.cos(lat);
+      const years = from === to ? `${from}` : `${from}–${to}`;
+      issues.push({
+        level: 'error',
+        file: b.piece.located.file,
+        path: b.piece.located.path,
+        message: `同政权同年 piece 重叠：${a.piece.id}（${fidLabel(a.piece)}）与 ${b.piece.id}（${fidLabel(b.piece)}）在 ${years} 年相交 ${area.toExponential(3)} deg²（约 ${km2.toFixed(3)} km²），容差 ${PIECE_OVERLAP_TOLERANCE_DEG2} deg²`,
+      });
+    }
+  }
+  return issues;
 }
 
 export function checkTerritory(
@@ -677,6 +773,8 @@ export function checkTerritory(
       if (!exemplars.has(piece.regimeId)) exemplars.set(piece.regimeId, piece);
     }
   }
+
+  issues.push(...checkPieceOverlaps(validPieces));
 
   return issues;
 }

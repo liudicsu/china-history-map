@@ -1,0 +1,495 @@
+{
+  "layer": "ad1111",
+  "atlas": "谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111",
+  "zoom": 12,
+  "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
+  "gcp_count": 60,
+  "rms_m": 273.8,
+  "gcp_kind": "hand-placed seed vertices snapped to nearest gray 府州界 / gold 路界 ink pixel (rms_m = seed→ink snap RMS)",
+  "mosaic": {
+    "tiles_x0": 3238,
+    "tiles_y0": 1670,
+    "file": "nan_z12_mosaic.png"
+  },
+  "seat_checks": [
+    {
+      "name": "果州",
+      "chgis": [106.110086, 30.809054],
+      "expected_inside": true,
+      "inside": true,
+      "ring_dist_m": 16324.2,
+      "nearest_boundary_ink_m": 17176.4
+    },
+    {
+      "name": "西充县",
+      "chgis": [105.879822, 31.001413],
+      "expected_inside": true,
+      "inside": true,
+      "ring_dist_m": 15665.3,
+      "nearest_boundary_ink_m": 12289.0
+    },
+    {
+      "name": "相如县",
+      "chgis": [106.377358, 31.032854],
+      "expected_inside": null,
+      "inside": true,
+      "ring_dist_m": 7528.6,
+      "nearest_boundary_ink_m": 6703.5
+    },
+    {
+      "name": "新明县",
+      "chgis": [105.988565, 30.451487],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 3012.4,
+      "nearest_boundary_ink_m": 2413.0
+    },
+    {
+      "name": "蓬溪县",
+      "chgis": [105.720538, 30.777807],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 6601.2,
+      "nearest_boundary_ink_m": 6736.9
+    },
+    {
+      "name": "岳池县",
+      "chgis": [106.429069, 30.545353],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 16499.3,
+      "nearest_boundary_ink_m": 2664.2
+    },
+    {
+      "name": "东关县",
+      "chgis": [105.654472, 31.101088],
+      "expected_inside": null,
+      "inside": true,
+      "ring_dist_m": 1166.7,
+      "nearest_boundary_ink_m": 1113.7
+    },
+    {
+      "name": "新井县",
+      "chgis": [105.93893, 31.34023],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 14168.0,
+      "nearest_boundary_ink_m": 16343.2
+    },
+    {
+      "name": "南部县",
+      "chgis": [106.062859, 31.352797],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 20272.3,
+      "nearest_boundary_ink_m": null
+    },
+    {
+      "name": "蓬池县",
+      "chgis": [106.502716, 31.262466],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 14343.1,
+      "nearest_boundary_ink_m": 14812.6
+    },
+    {
+      "name": "营山县",
+      "chgis": [106.562988, 31.079538],
+      "expected_inside": false,
+      "inside": false,
+      "ring_dist_m": 6452.6,
+      "nearest_boundary_ink_m": 7054.3
+    }
+  ],
+  "seat_to_ring_rms_m": 15998.1,
+  "trace_method": "manual ring on ad1111 z12：北以金色路界（利州路/梓州路），东、南、西以灰色府州界墨迹手置顶点，逐点 snap≤60px",
+  "residuals": [
+    {
+      "from": [105.705643, 31.230417],
+      "to": [105.705643, 31.228069],
+      "snap_m": 261.2,
+      "snapped": true
+    },
+    {
+      "from": [105.822716, 31.226601],
+      "to": [105.822716, 31.226601],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [105.869408, 31.20781],
+      "to": [105.869064, 31.206635],
+      "snap_m": 134.6,
+      "snapped": true
+    },
+    {
+      "from": [105.931892, 31.183728],
+      "to": [105.931892, 31.183728],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [105.963135, 31.150238],
+      "to": [105.963478, 31.150826],
+      "snap_m": 73.1,
+      "snapped": true
+    },
+    {
+      "from": [105.994377, 31.119676],
+      "to": [105.994377, 31.119676],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [106.041069, 31.100864],
+      "to": [106.040039, 31.0991],
+      "snap_m": 219.3,
+      "snapped": true
+    },
+    {
+      "from": [106.088104, 31.11027],
+      "to": [106.088791, 31.107919],
+      "snap_m": 269.5,
+      "snapped": true
+    },
+    {
+      "from": [106.158142, 31.132901],
+      "to": [106.158829, 31.131138],
+      "snap_m": 206.7,
+      "snapped": true
+    },
+    {
+      "from": [106.259766, 31.146419],
+      "to": [106.259766, 31.144656],
+      "snap_m": 196.0,
+      "snapped": true
+    },
+    {
+      "from": [106.283112, 31.15964],
+      "to": [106.283112, 31.159934],
+      "snap_m": 32.7,
+      "snapped": true
+    },
+    {
+      "from": [106.314354, 31.194301],
+      "to": [106.314354, 31.194301],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [106.342506, 31.219848],
+      "to": [106.342506, 31.219848],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [106.368942, 31.190483],
+      "to": [106.369629, 31.190777],
+      "snap_m": 73.0,
+      "snapped": true
+    },
+    {
+      "from": [106.384392, 31.156996],
+      "to": [106.384392, 31.156996],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [106.400185, 31.117031],
+      "to": [106.403618, 31.118207],
+      "snap_m": 352.0,
+      "snapped": true
+    },
+    {
+      "from": [106.462669, 31.063522],
+      "to": [106.461296, 31.061169],
+      "snap_m": 292.5,
+      "snapped": true
+    },
+    {
+      "from": [106.517258, 31.02999],
+      "to": [106.516914, 31.029696],
+      "snap_m": 46.3,
+      "snapped": true
+    },
+    {
+      "from": [106.556053, 30.9885],
+      "to": [106.553307, 30.987028],
+      "snap_m": 308.7,
+      "snapped": true
+    },
+    {
+      "from": [106.595192, 30.967306],
+      "to": [106.594162, 30.964951],
+      "snap_m": 279.7,
+      "snapped": true
+    },
+    {
+      "from": [106.634331, 30.929617],
+      "to": [106.635361, 30.930795],
+      "snap_m": 163.7,
+      "snapped": true
+    },
+    {
+      "from": [106.681023, 30.87895],
+      "to": [106.680336, 30.87836],
+      "snap_m": 92.7,
+      "snapped": true
+    },
+    {
+      "from": [106.688919, 30.849479],
+      "to": [106.683426, 30.850953],
+      "snap_m": 549.4,
+      "snapped": true
+    },
+    {
+      "from": [106.681023, 30.822653],
+      "to": [106.682739, 30.824717],
+      "snap_m": 282.0,
+      "snapped": true
+    },
+    {
+      "from": [106.634331, 30.82],
+      "to": [106.635704, 30.817051],
+      "snap_m": 353.1,
+      "snapped": true
+    },
+    {
+      "from": [106.603088, 30.80909],
+      "to": [106.605148, 30.807321],
+      "snap_m": 278.2,
+      "snapped": true
+    },
+    {
+      "from": [106.579399, 30.768979],
+      "to": [106.580772, 30.768684],
+      "snap_m": 135.2,
+      "snapped": true
+    },
+    {
+      "from": [106.556053, 30.744786],
+      "to": [106.558456, 30.743016],
+      "snap_m": 302.5,
+      "snapped": true
+    },
+    {
+      "from": [106.501465, 30.717931],
+      "to": [106.501465, 30.716751],
+      "snap_m": 131.3,
+      "snapped": true
+    },
+    {
+      "from": [106.431427, 30.717931],
+      "to": [106.431427, 30.717931],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [106.368942, 30.735344],
+      "to": [106.368942, 30.734754],
+      "snap_m": 65.6,
+      "snapped": true
+    },
+    {
+      "from": [106.283112, 30.728851],
+      "to": [106.283112, 30.727966],
+      "snap_m": 98.4,
+      "snapped": true
+    },
+    {
+      "from": [106.259766, 30.722063],
+      "to": [106.260796, 30.720588],
+      "snap_m": 191.4,
+      "snapped": true
+    },
+    {
+      "from": [106.243973, 30.704649],
+      "to": [106.245346, 30.704058],
+      "snap_m": 146.8,
+      "snapped": true
+    },
+    {
+      "from": [106.236076, 30.675125],
+      "to": [106.239166, 30.674534],
+      "snap_m": 302.7,
+      "snapped": true
+    },
+    {
+      "from": [106.220627, 30.621368],
+      "to": [106.226807, 30.6193],
+      "snap_m": 634.5,
+      "snapped": true
+    },
+    {
+      "from": [106.197281, 30.578519],
+      "to": [106.198654, 30.577337],
+      "snap_m": 185.9,
+      "snapped": true
+    },
+    {
+      "from": [106.158142, 30.560783],
+      "to": [106.161919, 30.556053],
+      "snap_m": 638.3,
+      "snapped": true
+    },
+    {
+      "from": [106.11145, 30.540678],
+      "to": [106.11454, 30.536242],
+      "snap_m": 575.2,
+      "snapped": true
+    },
+    {
+      "from": [106.041069, 30.493651],
+      "to": [106.042099, 30.490693],
+      "snap_m": 343.4,
+      "snapped": true
+    },
+    {
+      "from": [105.994377, 30.483],
+      "to": [105.994377, 30.482705],
+      "snap_m": 32.9,
+      "snapped": true
+    },
+    {
+      "from": [105.955238, 30.484184],
+      "to": [105.955238, 30.484776],
+      "snap_m": 65.8,
+      "snapped": true
+    },
+    {
+      "from": [105.908546, 30.507259],
+      "to": [105.907516, 30.505484],
+      "snap_m": 220.6,
+      "snapped": true
+    },
+    {
+      "from": [105.869408, 30.540678],
+      "to": [105.865288, 30.537721],
+      "snap_m": 513.6,
+      "snapped": true
+    },
+    {
+      "from": [105.838165, 30.581179],
+      "to": [105.837479, 30.580884],
+      "snap_m": 73.5,
+      "snapped": true
+    },
+    {
+      "from": [105.814819, 30.628163],
+      "to": [105.813446, 30.628163],
+      "snap_m": 131.4,
+      "snapped": true
+    },
+    {
+      "from": [105.79937, 30.675125],
+      "to": [105.799713, 30.675125],
+      "snap_m": 32.8,
+      "snapped": true
+    },
+    {
+      "from": [105.791473, 30.742131],
+      "to": [105.79422, 30.742131],
+      "snap_m": 262.5,
+      "snapped": true
+    },
+    {
+      "from": [105.783577, 30.80909],
+      "to": [105.786667, 30.80909],
+      "snap_m": 295.1,
+      "snapped": true
+    },
+    {
+      "from": [105.768127, 30.855963],
+      "to": [105.769157, 30.856553],
+      "snap_m": 118.2,
+      "snapped": true
+    },
+    {
+      "from": [105.736885, 30.896333],
+      "to": [105.736542, 30.896038],
+      "snap_m": 46.3,
+      "snapped": true
+    },
+    {
+      "from": [105.705643, 30.923138],
+      "to": [105.705643, 30.923138],
+      "snap_m": 0.0,
+      "snapped": true
+    },
+    {
+      "from": [105.658951, 30.949936],
+      "to": [105.659637, 30.950819],
+      "snap_m": 118.0,
+      "snapped": true
+    },
+    {
+      "from": [105.626335, 30.968189],
+      "to": [105.625992, 30.967895],
+      "snap_m": 46.3,
+      "snapped": true
+    },
+    {
+      "from": [105.583076, 30.98379],
+      "to": [105.583763, 30.984673],
+      "snap_m": 118.0,
+      "snapped": true
+    },
+    {
+      "from": [105.570717, 31.01116],
+      "to": [105.570374, 31.01116],
+      "snap_m": 32.7,
+      "snapped": true
+    },
+    {
+      "from": [105.619812, 31.084694],
+      "to": [105.622215, 31.083224],
+      "snap_m": 281.2,
+      "snapped": true
+    },
+    {
+      "from": [105.643158, 31.117031],
+      "to": [105.649338, 31.113798],
+      "snap_m": 689.5,
+      "snapped": true
+    },
+    {
+      "from": [105.666504, 31.150238],
+      "to": [105.67234, 31.147594],
+      "snap_m": 628.5,
+      "snapped": true
+    },
+    {
+      "from": [105.690193, 31.197238],
+      "to": [105.693626, 31.196357],
+      "snap_m": 340.9,
+      "snapped": true
+    }
+  ],
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描；禁自动 hull/flood，顶点均为手置后贴墨。与 CHGIS 不一致按谭图墨线：CHGIS 蓬州相如县点（ring 内 7.5km）与梓州东关县点（ring 内 1.2km，近界）落在谭图果州墨线范围内，未改线。",
+  "region": "果州（梓州路）",
+  "validation": {
+    "seat_inside": true,
+    "expected_checks_ok": true,
+    "discrepancies": ["相如县", "东关县"],
+    "neighbors_outside": [
+      "阆州（新井/南部）",
+      "蓬州（蓬池/营山）",
+      "广安军（岳池）",
+      "合州（新明）",
+      "遂州（蓬溪）",
+      "梓州（东关）"
+    ]
+  },
+  "clip": {
+    "clipped_area_km2": 11.473,
+    "area_km2_final": 4942.8,
+    "area_km2_traced": 4954.3,
+    "dropped_parts": 0,
+    "against": [
+      "piece:northern-song-tan-sc-zizhou-1111",
+      "piece:northern-song-tan-sc2-langzhou-1111",
+      "piece:northern-song-tan-sc2-suizhou-1111"
+    ],
+    "eps_deg": 1e-6
+  }
+}

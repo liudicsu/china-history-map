@@ -12,6 +12,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
+import { runTerritoryClipChgisByTan } from './territory-clip-chgis-by-tan';
 import { CHGIS_ARCHIVE_DIR, CHGIS_FILE, CHGIS_OUT_DIR } from '../tools/pin-dataset-sha';
 
 export const KEY_YEARS = [1000, 1040, 1080, 1100, 1111, 1126] as const;
@@ -206,6 +207,7 @@ export async function runTerritoryChgisDissolve(rootDir: string = ROOT_DIR): Pro
   await writeFile(join(rootDir, PIECES_OUT), `${JSON.stringify(collection, null, 2)}\n`, 'utf8');
   console.log(`wrote ${PIECES_OUT} (${features.length} pieces)`);
   await rm(tmpDir, { recursive: true, force: true });
+  await runTerritoryClipChgisByTan(rootDir);
 }
 
 if (isMain(import.meta.url)) {
