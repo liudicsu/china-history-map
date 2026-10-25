@@ -1,0 +1,13 @@
+{
+  "source": "bzdt-gs2023-2767",
+  "tracedFrom": "GS(2023)2767号《中国地图 1:740万 对开（界线版 无邻国 线划一）》",
+  "fitNote": "Albers 等积圆锥 25°/47° 全海岸线配准（海岸线残差中位 1.23 km，P90 4.32 km），国界黑线中心最小代价路径",
+  "crossCheck": "GS(2020)4628号",
+  "review": "docs/review/basemap.md#bm7",
+  "checkedOn": "2026-10-25",
+  "sections": {
+    "zangnan-east": { "province": "CN-XZ" },
+    "galwan": { "province": "CN-XJ" },
+    "chumar": { "province": "CN-XZ" }
+  }
+}

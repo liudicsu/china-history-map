@@ -9,15 +9,19 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
+import { area, bboxPolygon } from '@turf/turf';
 import {
   BASEMAP_LAYERS,
+  BORDER_GEOMETRY_SOURCE,
   ISLANDS_FILE,
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
   FUJIAN_MINOR_ISLAND_ANCHORS,
   type BasemapLayer,
+  type BorderGeometrySection,
   type Dash9Feature,
   type BorderLineTypes,
+  type BorderNames,
   type IslandEntry,
 } from '../../scripts/lib/basemap';
 import {
@@ -30,6 +34,7 @@ import {
   checkBasemap,
   checkGapsRestored,
   loadBasemapInput,
+  polylineHausdorffKm,
   shouldSkip,
   type BasemapInput,
 } from '../../scripts/validate/basemap';
@@ -104,6 +109,8 @@ function collection(features: Feature[]): FeatureCollection {
 function countryRing(): [number, number][] {
   return [
     [70, 10],
+    [80, 10],
+    [90, 10],
     [100, 10],
     [140, 10],
     [140, 55],
@@ -237,6 +244,168 @@ function borderLineTypesFixture(): BorderLineTypes {
         tracedFrom: '测试：邻国 MNG 南缘（端点恰为要素首尾顶点）',
       },
     ],
+  };
+}
+
+const BM7_REVIEW = 'docs/review/basemap.md#bm7';
+
+function borderGeometryFixture(): BorderGeometrySection[] {
+  const base = {
+    adm0_a3: 'MNG',
+    source: BORDER_GEOMETRY_SOURCE,
+    tracedFrom: 'GS(2023)2767号 fixture tracedFrom',
+    crossCheck: 'GS(2020)4628号',
+    reviewed: true,
+    review: BM7_REVIEW,
+    checkedOn: '2026-10-25',
+  };
+  return [
+    {
+      ...base,
+      id: 'zangnan-east',
+      province: 'CN-XZ',
+      line: [
+        [70, 10],
+        [80, 10],
+      ],
+      replaces: [
+        [70, 10],
+        [75, 12],
+        [80, 10],
+      ],
+    },
+    {
+      ...base,
+      id: 'galwan',
+      province: 'CN-XJ',
+      line: [
+        [80, 10],
+        [90, 10],
+      ],
+      replaces: [
+        [80, 10],
+        [85, 12],
+        [90, 10],
+      ],
+    },
+    {
+      ...base,
+      id: 'chumar',
+      province: 'CN-XZ',
+      line: [
+        [90, 10],
+        [100, 10],
+      ],
+      replaces: [
+        [90, 10],
+        [95, 12],
+        [100, 10],
+      ],
+    },
+  ];
+}
+
+function borderGeometryProps(id: string): Record<string, unknown> {
+  return borderProps('land-border', {
+    geometrySegment: id,
+    geometrySource: BORDER_GEOMETRY_SOURCE,
+    geometryReview: BM7_REVIEW,
+  });
+}
+
+/** border-names.yaml fixture: 民政部 4 批公告（counts 2/2/1/1）与加勒万/楚玛尔显示点。 */
+function borderNamesFixture(): BorderNames {
+  const source = (id: string, batch: number, count: number) => ({
+    id,
+    batch,
+    notice: `民政部公告第${batch}号（fixture）`,
+    title: `民政部关于增补藏南地区公开使用地名（第${batch}批）的公告（fixture）`,
+    date: '2026-01-01',
+    count,
+    url: `https://www.fmprc.gov.cn/x/b${batch}.pdf`,
+    retrieved: '2026-10-25',
+    sha256: 'a'.repeat(64),
+    method: 'fixture：测试用',
+  });
+  const named = (
+    id: string,
+    sourceId: string,
+    seq: number,
+    lonDMS: string,
+    latDMS: string,
+    lon: number,
+    lat: number,
+  ) => ({
+    id,
+    source: sourceId,
+    seq,
+    name: `藏南地名${seq}`,
+    roman: `Zangnan ${seq}`,
+    kind: null,
+    county: null,
+    lonDMS,
+    latDMS,
+    lon,
+    lat,
+  });
+  return {
+    sources: [
+      source('mca-f1', 1, 2),
+      source('mca-f2', 2, 2),
+      source('mca-f3', 3, 1),
+      source('mca-f4', 4, 1),
+    ],
+    zangnan: [
+      named('mca-f1-1', 'mca-f1', 1, '74°30′00″', '45°06′36″', 74.5, 45.11),
+      {
+        id: 'mca-f1-2',
+        source: 'mca-f1',
+        seq: 2,
+        name: '藏南河流',
+        roman: 'Zangnan He',
+        kind: '河流',
+        county: null,
+        lonDMS: null,
+        latDMS: null,
+        lon: null,
+        lat: null,
+        position: '具体位置见附图',
+      },
+      named('mca-f2-1', 'mca-f2', 1, '74°36′00″E', '45°12′00″N', 74.6, 45.2),
+      named('mca-f2-2', 'mca-f2', 2, '74°42′00″', '45°18′00″', 74.7, 45.3),
+      named('mca-f3-1', 'mca-f3', 1, '74°48′00″', '45°24′00″', 74.8, 45.4),
+      named('mca-f4-1', 'mca-f4', 1, '74°54′00″', '45°30′00″', 74.9, 45.5),
+    ],
+    westSector: [
+      {
+        id: 'galwan-w',
+        name: '加勒万河谷',
+        section: 'galwan',
+        province: 'CN-XJ',
+        sourceRef: 'Wikidata fixture P625，检索 2026-10-25：测试用',
+        sourcePoint: [129.38, 25],
+        point: [129.5, 25],
+        moved: true,
+        reason: '原点在重画国界外约 12 km，小于配准外推误差上限（fixture）',
+      },
+      {
+        id: 'chumar-w',
+        name: '楚玛尔',
+        section: 'chumar',
+        province: 'CN-XZ',
+        sourceRef: 'Wikidata fixture P625，检索 2026-10-25：测试用',
+        sourcePoint: [74.1, 44.05],
+        point: [74.1, 44.05],
+        moved: false,
+        reason: '原点已在国家面内，不动（fixture）',
+      },
+    ],
+    zangnanFrame: {
+      bbox: [72, 40, 76, 44],
+      chinaAreaKm2: area(bboxPolygon([72, 40, 76, 44] as [number, number, number, number])) / 1e6,
+      toleranceKm2: 20,
+      note: '藏南框（fixture）：框内中国面面积须等于本值 ± toleranceKm2',
+    },
   };
 }
 
@@ -646,18 +815,28 @@ function makeValidInput(): BasemapInput {
         [140, -10],
         [140, 10],
         [100, 10],
+        [90, 10],
+        [80, 10],
         [70, 10],
         [60, 10],
       ]),
     ]),
     border: collection([
-      lineFeature(borderProps('land-border'), [
+      lineFeature(borderGeometryProps('zangnan-east'), [
         [70, 10],
-        [100, 10],
+        [80, 10],
       ]),
       lineFeature(borderProps('undetermined-border', { lineTypeSegment: 'pamir' }), [
         [100, 10],
         [140, 10],
+      ]),
+      lineFeature(borderGeometryProps('galwan'), [
+        [80, 10],
+        [90, 10],
+      ]),
+      lineFeature(borderGeometryProps('chumar'), [
+        [90, 10],
+        [100, 10],
       ]),
     ]),
     dash: collection(dashFeatures()),
@@ -682,6 +861,11 @@ function makeValidInput(): BasemapInput {
       properties: { id: 'dash:10', method: 'hand-drawn', reviewed: false },
     },
     borderLineTypes: borderLineTypesFixture(),
+    borderGeometry: borderGeometryFixture(),
+    borderGeometryReviews: {
+      'docs/review/basemap.md': '# 底图终检\n\n## bm7：测试\n\nfixture review\n',
+    },
+    borderNames: borderNamesFixture(),
     pmtilesLayerNames: [...BASEMAP_LAYERS],
   };
 }
@@ -701,6 +885,23 @@ function expectMutationError(substring: string, mutate: (input: BasemapInput) =>
     ).toBe(true);
   run('默认（dev）', checkBasemap(input));
   run('preview', checkBasemap(structuredClone(input), { buildKind: 'preview' }));
+}
+
+/**
+ * BM-7 门禁必须在 dev、preview、release 三种 buildKind 下都保持 error 级别；
+ * 变体与 expectMutationError 相同，但额外断言 release。
+ */
+function expectBm7Error(substring: string, mutate: (input: BasemapInput) => void): void {
+  const input = structuredClone(makeValidInput());
+  mutate(input);
+  const run = (label: string, issues: Issue[]) =>
+    expect(
+      issues.some((issue) => issue.level === 'error' && issue.message.includes(substring)),
+      `${substring} — ${label}\n${issues.map((issue) => issue.message).join('\n')}`,
+    ).toBe(true);
+  for (const buildKind of ['dev', 'preview', 'release'] as const) {
+    run(buildKind, checkBasemap(structuredClone(input), { buildKind }));
+  }
 }
 
 afterEach(() => {
@@ -1015,6 +1216,217 @@ describe('basemap gate fixtures', () => {
       (input.layers.border.features[0].properties as Record<string, unknown>).lineTypeSegment =
         'pamir';
     });
+  });
+
+  it('@m1 rejects an old replaced border line put back into the border layer', () => {
+    const mutate = (input: BasemapInput) => {
+      const section = input.borderGeometry.find((entry) => entry.id === 'zangnan-east')!;
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'zangnan-east',
+      )!;
+      feature.geometry = { type: 'LineString', coordinates: structuredClone(section.replaces) };
+    };
+    expectMutationError('几何偏离', mutate);
+    expectMutationError('仍含被替换的旧国界顶点', mutate);
+    expectBm7Error('仍含被替换的旧国界顶点', mutate);
+  });
+
+  it('@m1 rejects a galwan border segment shifted 0.22 km north', () => {
+    expectBm7Error('BM-7 galwan border 几何偏离标准地图读数', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'galwan',
+      )!;
+      const geometry = feature.geometry as LineString;
+      geometry.coordinates = geometry.coordinates.map(([lon, lat]) => [lon, lat + 0.002]);
+    });
+  });
+
+  it('@m1 rejects a chumar border segment with one middle vertex shifted', () => {
+    expectBm7Error('BM-7 chumar border 几何偏离', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'chumar',
+      )!;
+      const geometry = feature.geometry as LineString;
+      geometry.coordinates = [
+        [90, 10],
+        [95, 10],
+        [100, 10],
+      ];
+      (geometry.coordinates[1] as [number, number])[1] = 10.001;
+    });
+  });
+
+  it('@m1 rejects a zangnan-east border segment shortened to half its length', () => {
+    expectBm7Error('几何偏离', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'zangnan-east',
+      )!;
+      feature.geometry = {
+        type: 'LineString',
+        coordinates: [
+          [70, 10],
+          [75, 10],
+        ],
+      };
+    });
+  });
+
+  it('@m1 rejects a BM-7 border feature with the wrong geometryReview', () => {
+    expectBm7Error('BM-7 galwan geometryReview 错误', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'galwan',
+      )!;
+      (feature.properties as Record<string, unknown>).geometryReview = 'docs/review/basemap.md#bm4';
+    });
+  });
+
+  it('@m1 rejects a BM-7 border feature with the wrong adm0_a3', () => {
+    expectBm7Error('BM-7 galwan adm0_a3 错误', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'galwan',
+      )!;
+      (feature.properties as Record<string, unknown>).adm0_a3 = 'NPL';
+    });
+  });
+
+  it('@m1 catches any old replaced border vertex, not just the first one', () => {
+    expectBm7Error('仍含被替换的旧国界顶点 [75, 12]', (input) => {
+      const section = input.borderGeometry.find((entry) => entry.id === 'zangnan-east')!;
+      section.replaces = [
+        [70, 10],
+        [72, 12],
+        [75, 12],
+        [80, 10],
+      ];
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'zangnan-east',
+      )!;
+      feature.geometry = {
+        type: 'LineString',
+        coordinates: [
+          [70, 10],
+          [75, 12],
+          [80, 10],
+        ],
+      };
+    });
+  });
+
+  it('@m1 accepts a galwan border segment shifted less than the tolerance', () => {
+    const input = structuredClone(makeValidInput());
+    const feature = input.layers.border.features.find(
+      (candidate) => candidate.properties?.geometrySegment === 'galwan',
+    )!;
+    const geometry = feature.geometry as LineString;
+    geometry.coordinates = geometry.coordinates.map(([lon, lat]) => [lon, lat + 0.0003]);
+    const bm7Errors = checkBasemap(input, { buildKind: 'release' }).filter(
+      (issue) => issue.level === 'error' && issue.message.includes('BM-7'),
+    );
+    expect(bm7Errors).toEqual([]);
+  });
+
+  it('@m1 rejects an unsigned BM-7 section', () => {
+    expectMutationError('BM-7 galwan 未签核', (input) => {
+      input.borderGeometry.find((entry) => entry.id === 'galwan')!.reviewed = false;
+    });
+  });
+
+  it('@m1 rejects a missing BM-7 review file', () => {
+    expectMutationError('BM-7 zangnan-east review 文件不存在', (input) => {
+      input.borderGeometryReviews = {};
+    });
+  });
+
+  it('@m1 rejects a BM-7 review without the required anchor', () => {
+    expectMutationError('BM-7 zangnan-east review 锚点不存在', (input) => {
+      input.borderGeometryReviews = {
+        'docs/review/basemap.md': '# 底图终检\n\n## bm4：别的锚点\n',
+      };
+    });
+  });
+
+  it('@m1 rejects a BM-7 section with the wrong source', () => {
+    expectMutationError('BM-7 chumar source 须为 bzdt-gs2023-2767', (input) => {
+      input.borderGeometry.find((entry) => entry.id === 'chumar')!.source = 'naturalearth';
+    });
+  });
+
+  it('@m1 rejects a BM-7 border feature with the wrong geometrySource', () => {
+    expectMutationError('BM-7 chumar geometrySource 错误', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'chumar',
+      )!;
+      (feature.properties as Record<string, unknown>).geometrySource = 'naturalearth';
+    });
+  });
+
+  it('@m1 rejects a BM-7 section whose tracedFrom lacks the map number', () => {
+    expectMutationError('BM-7 galwan tracedFrom 须注明 GS(2023)2767号', (input) => {
+      input.borderGeometry.find((entry) => entry.id === 'galwan')!.tracedFrom = 'fixture';
+    });
+  });
+
+  it('@m1 rejects a missing required BM-7 section', () => {
+    expectMutationError('BM-7 缺少国界段 galwan', (input) => {
+      input.borderGeometry = input.borderGeometry.filter((entry) => entry.id !== 'galwan');
+    });
+  });
+
+  it('@m1 rejects a BM-7 section absent from the border layer', () => {
+    expectMutationError('BM-7 chumar border 图层没有该段', (input) => {
+      const feature = input.layers.border.features.find(
+        (candidate) => candidate.properties?.geometrySegment === 'chumar',
+      )!;
+      delete (feature.properties as Record<string, unknown>).geometrySegment;
+    });
+  });
+
+  it('@m1 reports BM-7 errors on a release build as well', () => {
+    const input = structuredClone(makeValidInput());
+    input.borderGeometry.find((entry) => entry.id === 'zangnan-east')!.reviewed = false;
+    const errors = checkBasemap(input, { buildKind: 'release' }).filter(
+      (issue) => issue.level === 'error',
+    );
+    expect(errors.some((issue) => issue.message.includes('BM-7 zangnan-east 未签核'))).toBe(true);
+  });
+
+  it('@m1 measures the symmetric polyline Hausdorff distance in kilometres', () => {
+    expect(
+      polylineHausdorffKm(
+        [
+          [0, 0],
+          [0.01, 0],
+        ],
+        [
+          [0, 0],
+          [0.01, 0],
+        ],
+      ),
+    ).toBe(0);
+    expect(
+      polylineHausdorffKm(
+        [
+          [0, 0],
+          [0.01, 0],
+        ],
+        [
+          [0, 0.01],
+          [0.01, 0.01],
+        ],
+      ),
+    ).toBeCloseTo(1.10574, 3);
+    expect(
+      polylineHausdorffKm(
+        [
+          [0, 0.01],
+          [0.01, 0.01],
+        ],
+        [
+          [0, 0],
+          [0.01, 0],
+        ],
+      ),
+    ).toBeCloseTo(1.10574, 3);
   });
 
   it('@m1 rejects a dash layer missing dash:4', () => {
@@ -2189,6 +2601,154 @@ describe('basemap gate fixtures', () => {
   it('@m1 rejects a sidecar validity.countryHolesAfter that is not 0', () => {
     expectMutationError('validity.countryHolesAfter 须为 0', (input) => {
       (input.sidecar as { validity: { countryHolesAfter: number } }).validity.countryHolesAfter = 1;
+    });
+  });
+});
+
+describe('BM-7 地名', () => {
+  // 三种 buildKind（dev/preview/release）均须报 error：expectBm7Error。
+  const zangnanEntry = (input: BasemapInput, id: string) =>
+    input.borderNames.zangnan.find((entry) => entry.id === id)!;
+  const westEntry = (input: BasemapInput, id: string) =>
+    input.borderNames.westSector.find((entry) => entry.id === id)!;
+
+  it('@m1 rejects a zangnan point moved outside the country face', () => {
+    expectBm7Error('不在中国面内', (input) => {
+      zangnanEntry(input, 'mca-f1-1').lon = 69;
+    });
+  });
+
+  it('@m1 rejects a zangnan point closer than 1 km to the border', () => {
+    expectBm7Error('须在内侧且', (input) => {
+      zangnanEntry(input, 'mca-f1-1').lon = 70.004;
+    });
+  });
+
+  it('@m1 rejects a zangnan point outside the CN-XZ province face', () => {
+    expectBm7Error('不在省面 CN-XZ 内', (input) => {
+      zangnanEntry(input, 'mca-f1-1').lon = 79.5;
+    });
+  });
+
+  it('@m1 rejects a country cut along a McMahon-like line inside the zangnan frame', () => {
+    expectBm7Error('藏南框内中国面面积', (input) => {
+      (input.layers.country.features[0].geometry as Polygon).coordinates = [
+        ringOf([
+          [70, 10],
+          [72, 10],
+          [72, 42],
+          [76, 42],
+          [76, 10],
+          [140, 10],
+          [140, 55],
+          [70, 55],
+        ]),
+      ];
+    });
+  });
+
+  it('@m1 rejects a zangnanFrame tolerance outside (0, 50]', () => {
+    expectBm7Error('toleranceKm2 须在 (0, 50] 内', (input) => {
+      input.borderNames.zangnanFrame.toleranceKm2 = 1000;
+    });
+  });
+
+  it('@m1 rejects a zangnan point whose lon drifts 0.01 from the published DMS', () => {
+    expectBm7Error('经纬度与度分秒不符', (input) => {
+      const entry = zangnanEntry(input, 'mca-f1-1');
+      entry.lon = (entry.lon as number) + 0.01;
+    });
+  });
+
+  it('@m1 rejects a source whose entry count no longer matches its公告 count', () => {
+    expectBm7Error('条目数', (input) => {
+      input.borderNames.zangnan = input.borderNames.zangnan.filter(
+        (entry) => entry.id !== 'mca-f4-1',
+      );
+    });
+  });
+
+  it('@m1 rejects a source whose entry seqs leave a gap', () => {
+    expectBm7Error('序号不连续', (input) => {
+      zangnanEntry(input, 'mca-f4-1').seq = 2;
+    });
+  });
+
+  it('@m1 rejects a missing batch-3 source', () => {
+    expectBm7Error('缺少民政部第3批来源', (input) => {
+      input.borderNames.sources = input.borderNames.sources.filter((source) => source.batch !== 3);
+    });
+  });
+
+  it('@m1 rejects a source url that is not an official https link', () => {
+    expectBm7Error('url 须为外交部或民政部官网', (input) => {
+      input.borderNames.sources[0].url = 'http://www.fmprc.gov.cn/x/b1.pdf';
+    });
+    expectBm7Error('url 须为外交部或民政部官网', (input) => {
+      input.borderNames.sources[1].url = 'https://en.wikipedia.org/wiki/Foo.pdf';
+    });
+  });
+
+  it('@m1 rejects a source with a malformed sha256', () => {
+    expectBm7Error('sha256 格式错误', (input) => {
+      input.borderNames.sources[0].sha256 = 'deadbeef';
+    });
+  });
+
+  it('@m1 rejects a zangnan entry sourced outside the MCA announcements', () => {
+    expectBm7Error('来源不是民政部公告', (input) => {
+      zangnanEntry(input, 'mca-f4-1').source = 'wikidata';
+    });
+  });
+
+  it('@m1 rejects a no-coordinate entry that was given coordinates', () => {
+    expectBm7Error('无公布坐标却给了经纬度', (input) => {
+      zangnanEntry(input, 'mca-f1-2').lon = 74.5;
+    });
+  });
+
+  it('@m1 rejects a westSector point moved beyond the georeferencing cap', () => {
+    expectBm7Error('超过配准误差上限', (input) => {
+      westEntry(input, 'galwan-w').point = [129.58, 25];
+    });
+  });
+
+  it('@m1 rejects a westSector point left outside the country face', () => {
+    expectBm7Error('不在中国面内', (input) => {
+      westEntry(input, 'galwan-w').point = [69.9, 25];
+    });
+  });
+
+  it('@m1 rejects a moved westSector point without a reason', () => {
+    expectBm7Error('移动点须写明原因', (input) => {
+      westEntry(input, 'galwan-w').reason = '  ';
+    });
+  });
+
+  it('@m1 rejects an unmoved westSector point whose position drifted', () => {
+    expectBm7Error('moved=false 但点位与原点不同', (input) => {
+      westEntry(input, 'chumar-w').point = [74.2, 44.05];
+    });
+  });
+
+  it('@m1 rejects a removed chumar display point', () => {
+    expectBm7Error('缺少 chumar 显示点', (input) => {
+      input.borderNames.westSector = input.borderNames.westSector.filter(
+        (entry) => entry.section !== 'chumar',
+      );
+    });
+  });
+
+  it('@m1 rejects a zangnan point covered by a neighbour face', () => {
+    expectBm7Error('落在邻国面内', (input) => {
+      input.layers.neighbor.features.push(
+        polygonFeature({ adm0_a3: 'IND', name_zh: '印度' }, [
+          [74.4, 44.9],
+          [74.6, 44.9],
+          [74.6, 45.15],
+          [74.4, 45.15],
+        ]) as Feature,
+      );
     });
   });
 });

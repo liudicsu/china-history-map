@@ -41,6 +41,7 @@ import {
   pointToLineDistance,
   pointToPolygonDistance,
   polygonToLine,
+  rewind,
   union,
 } from '@turf/turf';
 import type {
@@ -74,10 +75,12 @@ import {
   assertDash9Releasable,
   buildKindFromEnv,
   islandRing,
+  loadBorderGeometry,
   loadBorderLineTypes,
   loadDash10,
   loadDash9,
   loadIslands,
+  type BorderGeometrySection,
   type BorderKind,
   type BorderLineTypeSegment,
   type BorderLineTypes,
@@ -166,6 +169,263 @@ function boxFeature(geometry: BoxGeometry): BoxFeature {
   return { type: 'Feature', properties: {}, geometry };
 }
 
+/**
+ * Build the region R between the new line and the replaced chain (BM-7).
+ * The data file shares every crossing of `line` and `replaces` as an exact
+ * vertex of both (pre-noded by docs/review/bm7_emit.py), so R is split at the
+ * shared vertices into simple rings: line[a..b] + reverse(replaces[c..d]).
+ * Parts only touch at shared vertices; stretches where both lines coincide
+ * (zero area) are skipped.
+ */
+export function borderGeometryRegion(section: BorderGeometrySection): BoxGeometry | null {
+  const key = (p: Position): string => `${p[0]},${p[1]}`;
+  const replacesIndex = new Map<string, number>();
+  section.replaces.forEach((p, i) => {
+    if (!replacesIndex.has(key(p))) replacesIndex.set(key(p), i);
+  });
+  const shared: [number, number][] = [];
+  section.line.forEach((p, i) => {
+    const j = replacesIndex.get(key(p));
+    if (j !== undefined) shared.push([i, j]);
+  });
+  const last = shared[shared.length - 1];
+  if (
+    shared.length < 2 ||
+    shared[0][0] !== 0 ||
+    shared[0][1] !== 0 ||
+    last[0] !== section.line.length - 1 ||
+    last[1] !== section.replaces.length - 1
+  ) {
+    throw new Error(`BM-7 ${section.id}：line 与 replaces 的首尾顶点必须相同`);
+  }
+  const parts: Position[][][] = [];
+  for (let k = 0; k + 1 < shared.length; k += 1) {
+    const [la, ra] = shared[k];
+    const [lb, rb] = shared[k + 1];
+    if (rb <= ra) {
+      throw new Error(`BM-7 ${section.id}：line 与 replaces 共享顶点顺序不一致`);
+    }
+    const ring: Position[] = [
+      ...section.line.slice(la, lb + 1),
+      ...section.replaces.slice(ra, rb).reverse(),
+    ];
+    if (ring.length < 4) continue;
+    const polygon: Polygon = { type: 'Polygon', coordinates: [ring] };
+    if (area({ type: 'Feature', properties: {}, geometry: polygon }) < 1) continue;
+    const rewound = rewind(
+      { type: 'Feature', properties: {}, geometry: polygon },
+      { reverse: false },
+    ) as Feature<Polygon>;
+    parts.push(rewound.geometry.coordinates);
+  }
+  if (parts.length === 0) return null;
+  if (parts.length === 1) return { type: 'Polygon', coordinates: parts[0] };
+  return { type: 'MultiPolygon', coordinates: parts };
+}
+
+/** Apply border geometry sections to units and neighbours (BM-7). */
+export function applyBorderGeometry(
+  units: Feature[],
+  neighbours: Feature[],
+  sections: BorderGeometrySection[],
+  provinceNames: ReadonlyMap<string, string>,
+): {
+  units: Feature[];
+  neighbours: Feature[];
+  summaries: { id: string; gainedKm2: number; lostKm2: number }[];
+} {
+  const summaries: { id: string; gainedKm2: number; lostKm2: number }[] = [];
+  let updatedUnits = [...units];
+  let updatedNeighbours = [...neighbours];
+
+  // Collect all section vertices (line + replaces) for final snapping
+  const sectionVertices: Position[] = [];
+  for (const section of sections) {
+    sectionVertices.push(...section.line);
+    sectionVertices.push(...section.replaces);
+  }
+
+  for (const section of sections) {
+    const region = borderGeometryRegion(section);
+    if (!region) {
+      summaries.push({ id: section.id, gainedKm2: 0, lostKm2: 0 });
+      continue;
+    }
+
+    const regionFeature = boxFeature(region);
+    const regionBbox = bboxOf(regionFeature);
+
+    // Find intersecting units (before adding gain)
+    const intersectingUnits = updatedUnits.filter((unit) => {
+      if (!unit.geometry) return false;
+      return (
+        bboxesIntersect(bboxOf(unit.geometry), regionBbox) && booleanIntersects(unit, regionFeature)
+      );
+    });
+
+    // China gains: R - (union of intersecting units)
+    let unionOfUnits: BoxGeometry | null = null;
+    if (intersectingUnits.length === 1) {
+      unionOfUnits = requirePolygon(intersectingUnits[0].geometry, 'unit');
+    } else if (intersectingUnits.length > 1) {
+      const unitGeoms = intersectingUnits.map((u) =>
+        boxFeature(requirePolygon(u.geometry, 'unit')),
+      );
+      const unionResult = union(featureCollection(unitGeoms as Feature<Polygon | MultiPolygon>[]));
+      if (unionResult) {
+        unionOfUnits = requirePolygon(unionResult.geometry, 'union');
+      }
+    }
+    const gainGeometry = unionOfUnits
+      ? difference(
+          featureCollection([regionFeature, boxFeature(unionOfUnits)] as Feature<
+            Polygon | MultiPolygon
+          >[]),
+        )
+      : regionFeature;
+    let gainedKm2 = 0;
+    if (gainGeometry && gainGeometry.geometry) {
+      const gainGeom = makeValid(
+        requirePolygon(gainGeometry.geometry, `BM-7 ${section.id} gain`),
+        `BM-7 ${section.id} gain`,
+      );
+      const gainAreaM2 = area({ type: 'Feature', properties: {}, geometry: gainGeom });
+      gainedKm2 = Math.round((gainAreaM2 / 1e6) * 1000) / 1000;
+      if (gainAreaM2 > 0) {
+        const nameZh = provinceNames.get(section.province);
+        if (!nameZh)
+          throw new Error(
+            `BM-7 ${section.id}: province ${section.province} not found in provinceNames`,
+          );
+        const gainFeature: Feature = {
+          type: 'Feature',
+          properties: {
+            code: section.province,
+            name_zh: nameZh,
+            land: 1,
+            gap: `bm7:${section.id}`,
+          },
+          geometry: gainGeom,
+        };
+        updatedUnits.push(gainFeature);
+      }
+    }
+
+    // China loses: each intersecting unit - R (skip the gain feature just added)
+    let lostKm2 = 0;
+    const remainingUnits: Feature[] = [];
+    for (const unit of updatedUnits) {
+      if (!unit.geometry) {
+        remainingUnits.push(unit);
+        continue;
+      }
+      const unitGap = featureProp(unit, 'gap');
+      if (unitGap === `bm7:${section.id}`) {
+        remainingUnits.push(unit);
+        continue;
+      }
+      if (
+        !bboxesIntersect(bboxOf(unit.geometry), regionBbox) ||
+        !booleanIntersects(unit, regionFeature)
+      ) {
+        remainingUnits.push(unit);
+        continue;
+      }
+      const diff = difference(
+        featureCollection([unit, regionFeature] as Feature<Polygon | MultiPolygon>[]),
+      );
+      if (!diff || !diff.geometry) {
+        // Unit completely removed
+        const unitArea = area(unit);
+        lostKm2 += unitArea / 1e6;
+        continue;
+      }
+      const newGeom = makeValid(
+        requirePolygon(diff.geometry, `BM-7 ${section.id} unit diff`),
+        `BM-7 ${section.id} unit diff`,
+      );
+      const newArea = area({ type: 'Feature', properties: {}, geometry: newGeom });
+      const oldArea = area(unit);
+      lostKm2 += (oldArea - newArea) / 1e6;
+      remainingUnits.push({ ...unit, geometry: newGeom });
+    }
+    updatedUnits = remainingUnits;
+    lostKm2 = Math.round(lostKm2 * 1000) / 1000;
+
+    // Neighbour: union with R
+    const neighbourIndex = updatedNeighbours.findIndex(
+      (n) => featureProp(n, 'adm0_a3') === section.adm0_a3,
+    );
+    if (neighbourIndex < 0) {
+      throw new Error(`BM-7 ${section.id}: neighbour ${section.adm0_a3} not found`);
+    }
+    const neighbour = updatedNeighbours[neighbourIndex];
+    const neighbourUnion = union(
+      featureCollection([neighbour, regionFeature] as Feature<Polygon | MultiPolygon>[]),
+    );
+    if (!neighbourUnion) {
+      throw new Error(`BM-7 ${section.id}: neighbour union failed`);
+    }
+    // R can cross the old line more than once: part of it is on the neighbour
+    // side (China gains it) and part on the China side (China loses it). Union
+    // alone would leave the gain area on both sides; subtract China's gain from
+    // the neighbour so the redraw only transfers land.
+    let neighbourGeometry = requirePolygon(neighbourUnion.geometry, `BM-7 ${section.id} neighbour`);
+    if (gainGeometry?.geometry) {
+      const adjusted = difference(
+        featureCollection([
+          boxFeature(neighbourGeometry),
+          gainGeometry as Feature<Polygon | MultiPolygon>,
+        ]),
+      );
+      if (!adjusted?.geometry) {
+        throw new Error(`BM-7 ${section.id}: neighbour loses its entire area to China`);
+      }
+      neighbourGeometry = requirePolygon(adjusted.geometry, `BM-7 ${section.id} neighbour diff`);
+    }
+    updatedNeighbours[neighbourIndex] = {
+      ...neighbour,
+      geometry: makeValid(neighbourGeometry, `BM-7 ${section.id} neighbour`),
+    };
+
+    summaries.push({ id: section.id, gainedKm2, lostKm2 });
+  }
+
+  // Snap 1e-7-scale drift (mapshaper/turf rounding) back onto the exact
+  // section vertices, only for features near a section.
+  const tol = 1e-6;
+  const sectionBbox = expandedBbox(
+    bboxOf({ type: 'MultiPoint', coordinates: sectionVertices }),
+    0.01,
+  );
+  const snapFeature = (feature: Feature): Feature => {
+    const geometry = feature.geometry;
+    if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon'))
+      return feature;
+    if (!bboxesIntersect(bboxOf(geometry), sectionBbox)) return feature;
+    const snapped = snapToVertices(geometry, sectionVertices, tol);
+    if (!snapped) throw new Error('BM-7：吸附后要素几何退化为空');
+    return { ...feature, geometry: snapped };
+  };
+  updatedUnits = updatedUnits.map(snapFeature);
+  updatedNeighbours = updatedNeighbours.map(snapFeature);
+
+  // Unit boundaries that end on a new line leave T-junction vertices on it
+  // after `unit − R`; the dissolved country keeps them, so the neighbour ring
+  // must carry them too or borderFeatures() splits the vertex-matched run.
+  for (const section of sections) {
+    const onLine = unitVerticesOnLine(updatedUnits, section.line);
+    if (onLine.length === 0) continue;
+    updatedNeighbours = updatedNeighbours.map((neighbour) => {
+      if (featureProp(neighbour, 'adm0_a3') !== section.adm0_a3) return neighbour;
+      const geometry = requirePolygon(neighbour.geometry, `邻国 ${section.adm0_a3}`);
+      return { ...neighbour, geometry: insertVerticesOnEdges(geometry, onLine) };
+    });
+  }
+
+  return { units: updatedUnits, neighbours: updatedNeighbours, summaries };
+}
+
 function featureProp(feature: Feature, key: string): unknown {
   const properties = feature.properties as Record<string, unknown> | null | undefined;
   return properties?.[key];
@@ -243,6 +503,133 @@ function linePositions(geometry: Geometry | null): Position[] {
     return geometry.geometries.flatMap((child) => linePositions(child));
   }
   return [];
+}
+
+const ON_SEGMENT_EPS = 1e-9;
+
+/** Distance (degrees) from p to segment ab and the parameter t of its foot. */
+function pointSegment(p: Position, a: Position, b: Position): { d: number; t: number } {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2;
+  const c = Math.max(0, Math.min(1, t));
+  return { d: Math.hypot(p[0] - (a[0] + c * dx), p[1] - (a[1] + c * dy)), t };
+}
+
+/** Unit vertices lying on (but not at a vertex of) a BM-7 line. */
+export function unitVerticesOnLine(
+  units: readonly Feature[],
+  line: readonly Position[],
+): Position[] {
+  const lineBbox = expandedBbox(bboxOf({ type: 'LineString', coordinates: [...line] }), 1e-6);
+  const lineKeys = new Set(line.map((p) => `${p[0]},${p[1]}`));
+  const found = new Map<string, Position>();
+  for (const unit of units) {
+    const geometry = unit.geometry;
+    if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) continue;
+    if (!bboxesIntersect(bboxOf(geometry), lineBbox)) continue;
+    for (const p of polygonPositions(geometry)) {
+      const key = `${p[0]},${p[1]}`;
+      if (lineKeys.has(key) || found.has(key) || !bboxContains(lineBbox, p)) continue;
+      for (let i = 0; i + 1 < line.length; i += 1) {
+        const { d, t } = pointSegment(p, line[i], line[i + 1]);
+        if (d <= ON_SEGMENT_EPS && t > 0 && t < 1) {
+          found.set(key, [p[0], p[1]]);
+          break;
+        }
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+/** Insert each point into every ring edge it lies on (ordered along the edge). */
+export function insertVerticesOnEdges(
+  geometry: BoxGeometry,
+  points: readonly Position[],
+): BoxGeometry {
+  const insertRing = (ring: Position[]): Position[] => {
+    const out: Position[] = [];
+    for (let i = 0; i < ring.length; i += 1) {
+      out.push(ring[i]);
+      if (i + 1 >= ring.length) break;
+      const hits: { t: number; p: Position }[] = [];
+      for (const p of points) {
+        const { d, t } = pointSegment(p, ring[i], ring[i + 1]);
+        if (d <= ON_SEGMENT_EPS && t > 0 && t < 1) hits.push({ t, p });
+      }
+      hits.sort((x, y) => x.t - y.t).forEach((hit) => out.push(hit.p));
+    }
+    return out;
+  };
+  if (geometry.type === 'Polygon')
+    return { type: 'Polygon', coordinates: geometry.coordinates.map(insertRing) };
+  return {
+    type: 'MultiPolygon',
+    coordinates: geometry.coordinates.map((polygon) => polygon.map(insertRing)),
+  };
+}
+
+/**
+ * Snap vertices of a geometry to a set of reference vertices within tolerance.
+ * Pure function for testing: replaces any vertex within |dlon|,|dlat| <= tol
+ * of a reference vertex with that reference vertex's exact coordinates.
+ * Then removes consecutive duplicate vertices and ensures rings are closed.
+ * Rings with fewer than 4 vertices are discarded.
+ */
+export function snapToVertices(
+  geometry: BoxGeometry,
+  vertices: readonly Position[],
+  tol: number,
+): BoxGeometry | null {
+  if (!vertices.length) return geometry;
+
+  const vertexList = [...vertices];
+
+  function snapPosition(pos: Position): Position {
+    for (const ref of vertexList) {
+      if (Math.abs(pos[0] - ref[0]) <= tol && Math.abs(pos[1] - ref[1]) <= tol) {
+        return ref;
+      }
+    }
+    return pos;
+  }
+
+  function processRing(ring: Position[]): Position[] {
+    const snapped = ring.map(snapPosition);
+    const deduped: Position[] = [];
+    for (const pos of snapped) {
+      const last = deduped[deduped.length - 1];
+      if (!last || last[0] !== pos[0] || last[1] !== pos[1]) {
+        deduped.push(pos);
+      }
+    }
+    if (deduped.length >= 2) {
+      const first = deduped[0];
+      const last = deduped[deduped.length - 1];
+      if (first[0] !== last[0] || first[1] !== last[1]) {
+        deduped.push([first[0], first[1]]);
+      }
+    }
+    return deduped.length >= 4 ? deduped : [];
+  }
+
+  // An outer ring that collapses drops the whole polygon (its holes must not
+  // become outer rings).
+  const processPolygon = (polygon: Position[][]): Position[][] => {
+    const rings = polygon.map(processRing);
+    if (rings[0] === undefined || rings[0].length === 0) return [];
+    return rings.filter((r) => r.length > 0);
+  };
+  if (geometry.type === 'Polygon') {
+    const rings = processPolygon(geometry.coordinates);
+    if (rings.length === 0) return null;
+    return { type: 'Polygon', coordinates: rings };
+  }
+  const polygons = geometry.coordinates.map(processPolygon).filter((polygon) => polygon.length > 0);
+  if (polygons.length === 0) return null;
+  return { type: 'MultiPolygon', coordinates: polygons };
 }
 
 /** Every interior ring of a (Multi)Polygon, as a hole polygon feature. */
@@ -2345,7 +2732,17 @@ async function assignGapParts(
 interface BorderCut {
   from: number;
   to: number;
-  segment: BorderLineTypeSegment;
+  segment:
+    | BorderLineTypeSegment
+    | {
+        id: string;
+        adm0_a3: string;
+        kind: 'land-border';
+        from: [number, number];
+        to: [number, number];
+        tracedFrom: string;
+      };
+  geometrySegment?: BorderGeometrySection;
 }
 
 /** 大圆距离（km），用于把 segment 端点吸附到边界连续段顶点上。 */
@@ -2356,6 +2753,7 @@ function vertexDistanceKm(a: [number, number], b: [number, number]): number {
 /**
  * 把同一 run 上的 line-type 切分（按 from 升序、不重叠）拆成 land-border /
  * undetermined-border 交替的要素：侧段共享端点，少于 2 个顶点的侧段丢弃。
+ * 若 cut 带有 geometrySegment，则该段额外带 geometrySegment/geometrySource/geometryReview 属性。
  */
 function borderCutFeatures(
   adm0_a3: string,
@@ -2365,7 +2763,12 @@ function borderCutFeatures(
 ): Feature[] {
   const sorted = [...cuts].sort((a, b) => a.from - b.from);
   const features: Feature[] = [];
-  const push = (kind: BorderKind, coordinates: Position[], lineTypeSegment?: string) => {
+  const push = (
+    kind: BorderKind,
+    coordinates: Position[],
+    lineTypeSegment?: string,
+    geometrySegment?: BorderGeometrySection,
+  ) => {
     if (coordinates.length < 2) return;
     const properties: Record<string, unknown> = {
       kind,
@@ -2374,6 +2777,11 @@ function borderCutFeatures(
       lineTypeSource,
     };
     if (lineTypeSegment !== undefined) properties.lineTypeSegment = lineTypeSegment;
+    if (geometrySegment) {
+      properties.geometrySegment = geometrySegment.id;
+      properties.geometrySource = geometrySegment.source;
+      properties.geometryReview = geometrySegment.review;
+    }
     features.push({
       type: 'Feature',
       properties,
@@ -2383,7 +2791,13 @@ function borderCutFeatures(
   let cursor = 0;
   for (const cut of sorted) {
     if (cut.from > cursor) push('land-border', run.slice(cursor, cut.from + 1));
-    push(cut.segment.kind, run.slice(cut.from, cut.to + 1), cut.segment.id);
+    // BM-7 段是 land-border，不带 lineTypeSegment（BM-4 门禁只允许 undetermined-border 携带）。
+    push(
+      cut.segment.kind,
+      run.slice(cut.from, cut.to + 1),
+      cut.geometrySegment ? undefined : cut.segment.id,
+      cut.geometrySegment,
+    );
     cursor = cut.to;
   }
   if (cursor < run.length - 1) push('land-border', run.slice(cursor));
@@ -2394,6 +2808,7 @@ export function borderFeatures(
   countryPath: string,
   neighborPath: string,
   lineTypes: BorderLineTypes,
+  geometrySections: readonly BorderGeometrySection[] = [],
 ): Feature[] {
   const countryFc = readFeatureCollection(countryPath);
   const neighborsFc = readFeatureCollection(neighborPath);
@@ -2495,6 +2910,74 @@ export function borderFeatures(
       if (cut.from < other.to && cut.to > other.from) {
         throw new Error(
           `border-linetypes segment ${segment.id}：与 segment ${other.segment.id} 在同一边界连续段上重叠`,
+        );
+      }
+    }
+    existing.push(cut);
+    cutsByRun.set(from.runIndex, existing);
+  }
+
+  // BM-7: add geometry sections as cuts
+  for (const section of geometrySections) {
+    const candidates: { run: Position[]; runIndex: number }[] = [];
+    runs.forEach((entry, runIndex) => {
+      if (entry.adm0_a3 === section.adm0_a3) candidates.push({ run: entry.run, runIndex });
+    });
+    if (candidates.length === 0) {
+      throw new Error(`BM-7 ${section.id}：没有 adm0_a3 为 ${section.adm0_a3} 的边界连续段`);
+    }
+    const nearest = (value: [number, number]): { runIndex: number; vertex: number; km: number } => {
+      let best: { runIndex: number; vertex: number; km: number } | undefined;
+      for (const candidate of candidates) {
+        candidate.run.forEach((position, vertex) => {
+          const km = vertexDistanceKm(value, position as [number, number]);
+          if (best === undefined || km < best.km) {
+            best = { runIndex: candidate.runIndex, vertex, km };
+          }
+        });
+      }
+      return best as { runIndex: number; vertex: number; km: number };
+    };
+    const from = nearest(section.line[0]);
+    if (from.km > lineTypes.maxSnapKm) {
+      throw new Error(
+        `BM-7 ${section.id}：from 距最近 adm0_a3 ${section.adm0_a3} ` +
+          `边界顶点 ${from.km.toFixed(3)} km，超过 maxSnapKm ${lineTypes.maxSnapKm} km`,
+      );
+    }
+    const to = nearest(section.line[section.line.length - 1]);
+    if (to.km > lineTypes.maxSnapKm) {
+      throw new Error(
+        `BM-7 ${section.id}：to 距最近 adm0_a3 ${section.adm0_a3} ` +
+          `边界顶点 ${to.km.toFixed(3)} km，超过 maxSnapKm ${lineTypes.maxSnapKm} km`,
+      );
+    }
+    if (from.runIndex !== to.runIndex) {
+      throw new Error(
+        `BM-7 ${section.id}：from 与 to 吸附到 adm0_a3 ${section.adm0_a3} 的两个不同连续段`,
+      );
+    }
+    if (from.vertex === to.vertex) {
+      throw new Error(`BM-7 ${section.id}：from 和 to 吸附到同一顶点，切不出 geometry segment`);
+    }
+    const cut = {
+      from: Math.min(from.vertex, to.vertex),
+      to: Math.max(from.vertex, to.vertex),
+      segment: {
+        id: section.id,
+        adm0_a3: section.adm0_a3,
+        kind: 'land-border' as const,
+        from: section.line[0],
+        to: section.line[section.line.length - 1],
+        tracedFrom: section.tracedFrom,
+      },
+      geometrySegment: section,
+    };
+    const existing = cutsByRun.get(from.runIndex) ?? [];
+    for (const other of existing) {
+      if (cut.from < other.to && cut.to > other.from) {
+        throw new Error(
+          `BM-7 ${section.id}：与 ${other.geometrySegment ? `geometry segment ${other.geometrySegment.id}` : `line-type segment ${other.segment.id}`} 在同一边界连续段上重叠`,
         );
       }
     }
@@ -2916,6 +3399,37 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
       ...minorIslandSelection.features,
       ...neIslands.features,
     ]);
+
+    // BM-7：按标准地图读数重绘国界段（zangnan-east、galwan、chumar），见 docs/review/basemap.md#bm7
+    const bm7GeometrySections = loadBorderGeometry(root);
+    const assignedForBm7 = readFeatureCollection(join(tmpDir, 'adm2-assigned.geojson'));
+    const neighboursForBm7 = readFeatureCollection(join(tmpDir, 'neighbors-updated.geojson'));
+    const provinceNamesForBm7 = new Map<string, string>();
+    for (const feature of assignedForBm7.features) {
+      const code = featureProp(feature, 'code');
+      const nameZh = featureProp(feature, 'name_zh');
+      if (typeof code === 'string' && typeof nameZh === 'string') {
+        provinceNamesForBm7.set(code, nameZh);
+      }
+    }
+    const {
+      units: bm7Units,
+      neighbours: bm7Neighbours,
+      summaries: bm7Summaries,
+    } = applyBorderGeometry(
+      assignedForBm7.features,
+      neighboursForBm7.features,
+      bm7GeometrySections,
+      provinceNamesForBm7,
+    );
+    for (const summary of bm7Summaries) {
+      console.log(
+        `basemap: BM-7 ${summary.id} 中国 +${summary.gainedKm2.toFixed(3)} km² / −${summary.lostKm2.toFixed(3)} km²`,
+      );
+    }
+    writeGeoJson(join(tmpDir, 'adm2-assigned.geojson'), bm7Units);
+    writeGeoJson(join(tmpDir, 'neighbors-updated.geojson'), bm7Neighbours);
+
     // 修复拼合后的回绕，并把仍被围合的内陆水域并入相邻单元。
     const holesAfterRestore = await fillInteriorHoles(
       root,
@@ -3059,12 +3573,14 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     );
 
     // [6/11] 边界线（country 边界与邻国顶点重合的连续段，BM-4：再按 border-linetypes
-    // 逐段切出 undetermined-border，其余为 land-border）
+    // 逐段切出 undetermined-border，其余为 land-border；BM-7：再切出 geometry segments）
     const borderLineTypes = loadBorderLineTypes(root);
+    const geometrySections = loadBorderGeometry(root);
     const borders = borderFeatures(
       join(buildDir, 'country.geojson'),
       join(buildDir, 'neighbor.geojson'),
       borderLineTypes,
+      geometrySections,
     );
     writeGeoJson(join(buildDir, 'border.geojson'), borders);
     const bordersByAdm0 = new Map<string, number>();
@@ -3079,9 +3595,13 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
     const undeterminedCount = borders.filter(
       (feature) => featureProp(feature, 'kind') === 'undetermined-border',
     ).length;
+    const geometrySegmentCount = borders.filter(
+      (feature) => featureProp(feature, 'geometrySegment') !== undefined,
+    ).length;
     console.log(
       `[basemap 6/11] borders ${borders.length} 段（${borderCounts}）` +
-        `，undetermined-border ${undeterminedCount} 段（border-linetypes）`,
+        `，undetermined-border ${undeterminedCount} 段（border-linetypes）` +
+        `，BM-7 geometrySegment ${geometrySegmentCount} 段`,
     );
 
     // [7/11] 断续线（步骤 5 已算好，供九段线闭合面使用）
@@ -3157,7 +3677,8 @@ export async function runBasemapBuild(options: BasemapBuildOptions = {}): Promis
         id: 'bzdt-gs2023-2767',
         license: 'LicenseRef-bzdt-standard-map',
         kind: 'primary',
-        locator: 'data-src/basemap/dash9.geojson; data-src/basemap/dash10.geojson',
+        locator:
+          'data-src/basemap/dash9.geojson; data-src/basemap/dash10.geojson; data-src/basemap/border-geometry.geojson',
         crossCheck: 'GS(2020)4628号',
       },
       {

@@ -16,12 +16,20 @@ export const PALETTE = {
 export const BASEMAP_PMTILES_PATH = 'data/core/basemap.pmtiles';
 
 // DATA §1.3：land 面为 ADM2 dissolve 与 NE 补齐的缺口（马祖/烈屿/乌丘），不含基线面。
-const DATASETS_LAND = ['geoboundaries-chn-adm2', 'naturalearth'];
+const DATASETS_LAND = ['geoboundaries-chn-adm2', 'naturalearth', 'bzdt-gs2023-2767'];
 // 省界由中国面（ADM2）、NE 补齐的缺口与基线面（prc-baselines）生成。
-const DATASETS_PROVINCE = ['geoboundaries-chn-adm2', 'naturalearth', 'prc-baselines'];
-const DATASETS_BORDER = ['geoboundaries-chn-adm2', 'naturalearth'];
+const DATASETS_PROVINCE = [
+  'geoboundaries-chn-adm2',
+  'naturalearth',
+  'prc-baselines',
+  'bzdt-gs2023-2767',
+];
+// BM-7：国界、国家面与省界在中印三段（藏南东段、加勒万、楚玛尔）取 GS(2023)2767号 读数。
+const DATASETS_BORDER = ['geoboundaries-chn-adm2', 'naturalearth', 'bzdt-gs2023-2767'];
 const DATASETS_SAR = ['geoboundaries-chn-adm2'];
 const DATASETS_NATURAL_EARTH = ['naturalearth'];
+// BM-7：邻国面在中印三段按标准地图读数调整。
+const DATASETS_NEIGHBOR = ['naturalearth', 'bzdt-gs2023-2767'];
 const DATASETS_DASH = ['bzdt-gs2023-2767'];
 
 /**
@@ -49,7 +57,7 @@ export function basemapStyle(baseHref: string): StyleSpecification {
       source: 'basemap',
       'source-layer': 'neighbor',
       paint: { 'fill-color': PALETTE.land, 'fill-opacity': 0.6 },
-      metadata: layerDatasetsMetadata(DATASETS_NATURAL_EARTH),
+      metadata: layerDatasetsMetadata(DATASETS_NEIGHBOR),
     },
     {
       id: 'country-fill',
