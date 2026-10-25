@@ -1,15 +1,23 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
-import { describe, expect, it } from 'vitest';
-import { MISSING_FILE, type CapitalPoint, type Located } from '../../scripts/lib/regimes';
+import { afterAll, describe, expect, it } from 'vitest';
+import {
+  MISSING_FILE,
+  type CapitalPoint,
+  type Located,
+  type PieceRecord,
+  loadTerritoryPieces,
+} from '../../scripts/lib/regimes';
 import {
   PIECE_OVERLAP_TOLERANCE_DEG2,
   checkTerritory,
+  checkDuplicateGeomRefs,
+  checkTanAtlasPieces,
   geometryKey,
   territoryCoverageLevel,
   territoryStrictForBuild,
@@ -313,11 +321,6 @@ describe('@m1 territory gate', () => {
       'pieces.geojson',
     ],
     [
-      'shared-geomref-across-regimes',
-      /piece piece:fixture-aa（政权 regime:fixture-alpha）与 piece piece:fixture-bb（政权 regime:fixture-beta）共用同一几何（借用其他政权的面）/,
-      'pieces.yaml',
-    ],
-    [
       'subyear-uncovered',
       /政权 regime:fixture-alpha 在 1127–1127 年存续，但既没有疆域 piece/,
       'regimes.yaml',
@@ -367,6 +370,14 @@ describe('@m1 territory gate', () => {
     [
       'duplicate-place-name',
       /地点 settlement:fixture-b 与 settlement:fixture-a 名称相同，需在 distinctFrom 说明差异/,
+    ],
+    [
+      'shared-geomref-across-regimes',
+      /piece piece:fixture-aa（政权 regime:fixture-alpha）与 piece piece:fixture-bb（政权 regime:fixture-beta）共用同一几何（借用其他政权的面）/,
+    ],
+    [
+      'shared-geomref-across-regimes',
+      /geomRef 重复：piece piece:fixture-bb.*与 piece piece:fixture-aa.*使用同一 core fid 1/,
     ],
   ];
 
@@ -777,5 +788,698 @@ describe('@m1 territory gate: same-regime same-year pieces must not overlap', ()
       issue.message.includes('同政权同年 piece 重叠'),
     );
     expect(errors).toEqual([]);
+  });
+});
+
+describe('@m1 territory gate: duplicate geomRef check', () => {
+  const pieceWithGeomRef = (
+    id: string,
+    regimeId: string,
+    vf: number,
+    vt: number,
+    pkg: string,
+    fid: number,
+  ): Located<PieceRecord> => ({
+    value: {
+      props: {
+        id,
+        type: 'territory-piece',
+        regimeId,
+        vf,
+        vt,
+        confidence: 'low',
+        method: 'hand-drawn',
+        source: 'hand-drawn',
+        geomRef: { pkg, fid },
+        sources: [{ id: 's', license: 'CC0-1.0', tracedFrom: 'naturalearth', locator: 'x#1' }],
+        aiGenerated: true,
+      },
+    },
+    file: 'pieces.geojson',
+    path: '$.features[0].properties',
+  });
+
+  it('@m1 duplicate fid: two pieces same regime with same geomRef pkg and fid → error', () => {
+    const issues = checkDuplicateGeomRefs([
+      pieceWithGeomRef('piece:a-1', 'regime:a', 907, 960, 'core', 7),
+      pieceWithGeomRef('piece:a-2', 'regime:a', 907, 960, 'core', 7),
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.level).toBe('error');
+    expect(issues[0]?.message).toMatch(
+      /geomRef 重复：piece piece:a-2.*与 piece piece:a-1.*使用同一 core fid 7/,
+    );
+  });
+
+  it('@m1 duplicate fid: two pieces with fid 7 and 8 → no duplicate error', () => {
+    const issues = checkDuplicateGeomRefs([
+      pieceWithGeomRef('piece:a-1', 'regime:a', 907, 960, 'core', 7),
+      pieceWithGeomRef('piece:a-2', 'regime:a', 907, 960, 'core', 8),
+    ]);
+    expect(issues.filter((i) => i.message.includes('geomRef 重复'))).toHaveLength(0);
+  });
+
+  it('@m1 duplicate fid: same fid different pkg (core vs admin) → no duplicate error', () => {
+    const issues = checkDuplicateGeomRefs([
+      pieceWithGeomRef('piece:a-1', 'regime:a', 907, 960, 'core', 7),
+      pieceWithGeomRef('piece:a-2', 'regime:a', 907, 960, 'admin', 7),
+    ]);
+    expect(issues.filter((i) => i.message.includes('geomRef 重复'))).toHaveLength(0);
+  });
+
+  it('@m1 duplicate fid: same pkg:fid across different regimes → error', () => {
+    const issues = checkDuplicateGeomRefs([
+      pieceWithGeomRef('piece:a-1', 'regime:a', 907, 960, 'core', 7),
+      pieceWithGeomRef('piece:b-1', 'regime:b', 907, 960, 'core', 7),
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toMatch(
+      /geomRef 重复：piece piece:b-1.*与 piece piece:a-1.*使用同一 core fid 7/,
+    );
+  });
+
+  it('@m1 duplicate fid: piece without geomRef does not trigger error', () => {
+    const issues = checkDuplicateGeomRefs([
+      pieceWithGeomRef('piece:a-1', 'regime:a', 907, 960, 'core', 7),
+      piece('piece:a-2', 'regime:a', 907, 960),
+    ]);
+    expect(issues.filter((i) => i.message.includes('geomRef 重复'))).toHaveLength(0);
+  });
+});
+
+describe('@m1 territory gate: tan-atlas piece confidenceReview and sidecar', () => {
+  const rootDir = mkdtempSync(join(tmpdir(), 'tan-atlas-test-'));
+  const regimesDir = join(rootDir, 'data-src', 'regimes');
+  const territoryDir = join(regimesDir, 'territory');
+  const upstreamDir = join(territoryDir, 'upstream', 'tan-atlas');
+  const reviewDir = join(rootDir, 'docs', 'review');
+  const pieceFile = join(territoryDir, 'pieces-tan-test.geojson');
+  const regimesFile = join(regimesDir, 'regimes.yaml');
+
+  const square = (x0: number, y0: number, size: number) => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [x0, y0],
+        [x0 + size, y0],
+        [x0 + size, y0 + size],
+        [x0, y0 + size],
+        [x0, y0],
+      ],
+    ],
+  });
+
+  const baseTanPiece = (id: string, confidence: string, confidenceReview?: string) => ({
+    type: 'Feature',
+    properties: {
+      id,
+      type: 'territory-piece',
+      regimeId: 'regime:test',
+      vf: 1111,
+      vt: 1111,
+      subYear: true,
+      confidence,
+      method: 'hand-drawn',
+      source: 'hand-drawn',
+      aiGenerated: true,
+      geomRef: { pkg: 'core', fid: 999 },
+      sources: [
+        {
+          id: 'tan-atlas-6',
+          license: 'LicenseRef-citation-only',
+          kind: 'secondary-compilation',
+          tracedFrom: 'tan-atlas',
+          locator:
+            'tan-atlas-6:ccts-wmts=ad1111;z=11;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json;gcp=3;rms_m=1000.0;georef=wmts-tile-schema-epsg4326;region=测试',
+        },
+      ],
+      ...(confidenceReview ? { confidenceReview } : {}),
+    },
+    geometry: square(100, 30, 1),
+  });
+
+  const validSidecar = {
+    layer: 'ad1111',
+    atlas: '谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111',
+    zoom: 11,
+    georef: 'WMTS Web Mercator tile schema → EPSG:4326',
+    gcp_count: 3,
+    rms_m: 1000.0,
+    residuals: [
+      { from: [100, 30], to: [100.1, 30.1], snap_m: 1000.0, snapped: true },
+      { from: [101, 30], to: [101.1, 30.1], snap_m: 1000.0, snapped: true },
+      { from: [100, 31], to: [100.1, 31.1], snap_m: 1000.0, snapped: true },
+    ],
+  };
+
+  const writeFiles = (
+    pieceConfidence: string,
+    pieceConfidenceReview?: string,
+    sidecarOverride?: Record<string, unknown>,
+    gcpFileName = 'ad1111-test-gcp.json',
+  ) => {
+    mkdirSync(upstreamDir, { recursive: true });
+    mkdirSync(reviewDir, { recursive: true });
+    writeFileSync(
+      regimesFile,
+      '- id: regime:test\n  type: regime\n  name: 测试\n  start: 907\n  end: 960\n',
+      'utf8',
+    );
+    writeFileSync(
+      pieceFile,
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [baseTanPiece('piece:test', pieceConfidence, pieceConfidenceReview)],
+      }),
+      'utf8',
+    );
+    writeFileSync(
+      join(upstreamDir, gcpFileName),
+      JSON.stringify({ ...validSidecar, ...sidecarOverride }),
+      'utf8',
+    );
+  };
+
+  const loadPieces = () => loadTerritoryPieces(rootDir).items;
+
+  afterAll(() => rmSync(rootDir, { recursive: true, force: true }));
+  it('@m1 tan piece confidence low with valid sidecar → no errors', () => {
+    writeFiles('low');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    expect(issues.filter((i) => i.level === 'error')).toEqual([]);
+  });
+
+  it('@m1 tan piece medium without confidenceReview → error', () => {
+    writeFiles('medium');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(
+      errors.some((e) =>
+        e.message.includes('confidence=medium 须为 low；升级须在 confidenceReview 写明'),
+      ),
+    ).toBe(true);
+  });
+
+  it('@m1 tan piece medium with confidenceReview pointing to non-existent docs/review/x.md → error', () => {
+    writeFiles('medium', 'docs/review/x.md');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('confidenceReview 指向的文件不存在'))).toBe(true);
+  });
+
+  it('@m1 tan piece medium with docs/review/../README.md → error (.. segment)', () => {
+    writeFiles('medium', 'docs/review/../README.md');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('confidenceReview 不得包含 .. 段'))).toBe(true);
+  });
+
+  it('@m1 tan piece medium with absolute path → error', () => {
+    writeFiles('medium', '/absolute/path/review.md');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('confidenceReview 须为相对路径'))).toBe(true);
+  });
+
+  it('@m1 tan piece medium with path outside docs/review/ that exists → error', () => {
+    writeFileSync(join(rootDir, 'some-other-file.md'), 'content', 'utf8');
+    writeFiles('medium', 'some-other-file.md');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('confidenceReview 须位于 docs/review/ 下'))).toBe(
+      true,
+    );
+  });
+
+  it('@m1 tan piece medium with existing docs/review/ok.md → no errors', () => {
+    writeFileSync(join(reviewDir, 'ok.md'), 'review content', 'utf8');
+    writeFiles('medium', 'docs/review/ok.md');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    expect(issues.filter((i) => i.level === 'error')).toEqual([]);
+  });
+
+  it('@m1 tan piece high with valid review → no errors', () => {
+    writeFileSync(join(reviewDir, 'high-review.md'), 'review content', 'utf8');
+    writeFiles('high', 'docs/review/high-review.md');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    expect(issues.filter((i) => i.level === 'error')).toEqual([]);
+  });
+
+  it('@m1 tan piece low with confidenceReview still validates path rules', () => {
+    writeFiles('low', 'docs/review/../bad.md');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('confidenceReview 不得包含 .. 段'))).toBe(true);
+  });
+});
+
+describe('@m1 territory gate: tan-atlas sidecar validation', () => {
+  const rootDir = mkdtempSync(join(tmpdir(), 'tan-sidecar-test-'));
+  const regimesDir = join(rootDir, 'data-src', 'regimes');
+  const territoryDir = join(regimesDir, 'territory');
+  const upstreamDir = join(territoryDir, 'upstream', 'tan-atlas');
+  const pieceFile = join(territoryDir, 'pieces-tan-test.geojson');
+  const regimesFile = join(regimesDir, 'regimes.yaml');
+
+  const square = (x0: number, y0: number, size: number) => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [x0, y0],
+        [x0 + size, y0],
+        [x0 + size, y0 + size],
+        [x0, y0 + size],
+        [x0, y0],
+      ],
+    ],
+  });
+
+  const baseTanPiece = (id: string, locatorGcpFile: string) => ({
+    type: 'Feature',
+    properties: {
+      id,
+      type: 'territory-piece',
+      regimeId: 'regime:test',
+      vf: 1111,
+      vt: 1111,
+      subYear: true,
+      confidence: 'low',
+      method: 'hand-drawn',
+      source: 'hand-drawn',
+      aiGenerated: true,
+      geomRef: { pkg: 'core', fid: 999 },
+      sources: [
+        {
+          id: 'tan-atlas-6',
+          license: 'LicenseRef-citation-only',
+          kind: 'secondary-compilation',
+          tracedFrom: 'tan-atlas',
+          locator: `tan-atlas-6:ccts-wmts=ad1111;z=11;gcpFile=${locatorGcpFile};gcp=3;rms_m=1000.0;georef=wmts-tile-schema-epsg4326;region=测试`,
+        },
+      ],
+    },
+    geometry: square(100, 30, 1),
+  });
+
+  const validSidecar = {
+    layer: 'ad1111',
+    atlas: '谭其骧《中国历史地图集》第六册 via CCTS WMTS ad1111',
+    zoom: 11,
+    georef: 'WMTS Web Mercator tile schema → EPSG:4326',
+    gcp_count: 3,
+    rms_m: 1000.0,
+    residuals: [
+      { from: [100, 30], to: [100.1, 30.1], snap_m: 1000.0, snapped: true },
+      { from: [101, 30], to: [101.1, 30.1], snap_m: 1000.0, snapped: true },
+      { from: [100, 31], to: [100.1, 31.1], snap_m: 1000.0, snapped: true },
+    ],
+  };
+
+  const writeFiles = (
+    locatorGcpFile: string,
+    sidecarOverride?: Record<string, unknown>,
+    gcpFileName?: string,
+  ) => {
+    mkdirSync(upstreamDir, { recursive: true });
+    writeFileSync(
+      regimesFile,
+      '- id: regime:test\n  type: regime\n  name: 测试\n  start: 907\n  end: 960\n',
+      'utf8',
+    );
+    writeFileSync(
+      pieceFile,
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [baseTanPiece('piece:test', locatorGcpFile)],
+      }),
+      'utf8',
+    );
+    const actualGcpFile = gcpFileName ?? locatorGcpFile.replace(/^.*\//, '');
+    writeFileSync(
+      join(upstreamDir, actualGcpFile),
+      JSON.stringify({ ...validSidecar, ...sidecarOverride }),
+      'utf8',
+    );
+  };
+
+  const loadPieces = () => loadTerritoryPieces(rootDir).items;
+
+  afterAll(() => rmSync(rootDir, { recursive: true, force: true }));
+  it('@m1 sidecar deleted → error', () => {
+    writeFiles('data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json');
+    // Delete the sidecar
+    const sidecarPath = join(upstreamDir, 'ad1111-test-gcp.json');
+    rmSync(sidecarPath, { force: true });
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    expect(issues.map((e) => [e.level, e.message])).toEqual([
+      [
+        'error',
+        '谭图 piece piece:test 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json 不存在',
+      ],
+    ]);
+  });
+
+  it('@m1 sidecar with bad JSON → parse error', () => {
+    writeFiles('data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json');
+    writeFileSync(join(upstreamDir, 'ad1111-test-gcp.json'), '{not json', 'utf8');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('JSON 解析失败'))).toBe(true);
+  });
+
+  it('@m1 sidecar valid JSON but missing residuals → error', () => {
+    writeFiles('data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json', {
+      residuals: undefined,
+    });
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('residuals 必须为非空数组'))).toBe(true);
+  });
+
+  it('@m1 sidecar gcp_count mismatch → error', () => {
+    writeFiles('data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json', {
+      gcp_count: 5,
+    });
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(
+      errors.some((e) => e.message.includes('gcp_count') && e.message.includes('不一致')),
+    ).toBe(true);
+  });
+
+  it('@m1 sidecar rms mismatch → error', () => {
+    // 3 snapped residuals with snap_m=1000, so rms should be 1000.0
+    // But we set rms_m to 2000.0
+    writeFiles('data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json', {
+      rms_m: 2000.0,
+    });
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('rms_m') && e.message.includes('不一致'))).toBe(
+      true,
+    );
+  });
+
+  it('@m1 sidecar zoom / layer disagreeing with locator z / ccts-wmts → errors', () => {
+    writeFiles('data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json', {
+      zoom: 12,
+      layer: 'ad1112',
+    });
+    const messages = checkTanAtlasPieces(loadPieces(), rootDir).map((i) => i.message);
+    expect(messages).toEqual([
+      '谭图 piece piece:test 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json zoom (12) 与 locator z (11) 不一致',
+      '谭图 piece piece:test 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json locator ccts-wmts (ad1111) 与 layer (ad1112) 不一致',
+    ]);
+  });
+
+  it('@m1 sidecar valid JSON but wrong top-level shape / bad residual item → errors', () => {
+    writeFiles('data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json');
+    writeFileSync(join(upstreamDir, 'ad1111-test-gcp.json'), '[1, 2, 3]', 'utf8');
+    expect(checkTanAtlasPieces(loadPieces(), rootDir).map((i) => i.message)).toEqual([
+      '谭图 piece piece:test 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json 顶层必须是对象',
+    ]);
+    writeFiles('data-src/regimes/territory/upstream/tan-atlas/ad1111-test-gcp.json', {
+      residuals: [
+        { from: [100, 30], to: [100.1, 30.1], snap_m: 1000.0, snapped: true },
+        { from: [101, 30], to: [101.1, 30.1], snap_m: 1000.0, snapped: true },
+        { from: [100], to: [100.1, 31.1], snap_m: -1, snapped: 'yes' },
+      ],
+    });
+    const messages = checkTanAtlasPieces(loadPieces(), rootDir).map((i) => i.message);
+    expect(messages.some((m) => m.endsWith('residuals[2].from 必须为 [有限lng, 有限lat]'))).toBe(
+      true,
+    );
+    expect(messages.some((m) => m.endsWith('residuals[2].snap_m 必须为 >=0 的有限数字'))).toBe(
+      true,
+    );
+    expect(messages.some((m) => m.endsWith('residuals[2].snapped 必须为布尔值'))).toBe(true);
+  });
+
+  it('@m1 locator without gcpFile → error', () => {
+    const pieceNoGcpFile = {
+      type: 'Feature',
+      properties: {
+        id: 'piece:test',
+        type: 'territory-piece',
+        regimeId: 'regime:test',
+        vf: 1111,
+        vt: 1111,
+        subYear: true,
+        confidence: 'low',
+        method: 'hand-drawn',
+        source: 'hand-drawn',
+        aiGenerated: true,
+        geomRef: { pkg: 'core', fid: 999 },
+        sources: [
+          {
+            id: 'tan-atlas-6',
+            license: 'LicenseRef-citation-only',
+            kind: 'secondary-compilation',
+            tracedFrom: 'tan-atlas',
+            locator:
+              'tan-atlas-6:ccts-wmts=ad1111;z=11;gcp=3;rms_m=1000.0;georef=wmts-tile-schema-epsg4326;region=测试',
+          },
+        ],
+      },
+      geometry: square(100, 30, 1),
+    };
+    mkdirSync(upstreamDir, { recursive: true });
+    writeFileSync(
+      regimesFile,
+      '- id: regime:test\n  type: regime\n  name: 测试\n  start: 907\n  end: 960\n',
+      'utf8',
+    );
+    writeFileSync(
+      pieceFile,
+      JSON.stringify({ type: 'FeatureCollection', features: [pieceNoGcpFile] }),
+      'utf8',
+    );
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('locator 缺少 gcpFile'))).toBe(true);
+  });
+
+  it('@m1 gcpFile with .. → error', () => {
+    const gcpFile = 'data-src/regimes/territory/upstream/tan-atlas/../ad1111-test-gcp.json';
+    writeFiles(gcpFile, {}, 'ad1111-test-gcp.json');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('gcpFile 不得包含 .. 段'))).toBe(true);
+  });
+
+  it('@m1 gcpFile not matching expected pattern → error', () => {
+    const gcpFile = 'data-src/regimes/territory/upstream/tan-atlas/bad-name.json';
+    writeFiles(gcpFile, {}, 'bad-name.json');
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors.some((e) => e.message.includes('gcpFile 路径不符合预期格式'))).toBe(true);
+  });
+});
+
+describe('@m1 territory gate: non-tan pieces not checked by checkTanAtlasPieces', () => {
+  const rootDir = mkdtempSync(join(tmpdir(), 'non-tan-test-'));
+  const regimesDir = join(rootDir, 'data-src', 'regimes');
+  const territoryDir = join(regimesDir, 'territory');
+  const pieceFile = join(territoryDir, 'pieces-pd-test.geojson');
+  const regimesFile = join(regimesDir, 'regimes.yaml');
+
+  const square = (x0: number, y0: number, size: number) => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [x0, y0],
+        [x0 + size, y0],
+        [x0 + size, y0 + size],
+        [x0, y0 + size],
+        [x0, y0],
+      ],
+    ],
+  });
+
+  const pdPiece = {
+    type: 'Feature',
+    properties: {
+      id: 'piece:pd-test',
+      type: 'territory-piece',
+      regimeId: 'regime:test',
+      vf: 1111,
+      vt: 1111,
+      subYear: true,
+      confidence: 'high',
+      method: 'hand-drawn',
+      source: 'hand-drawn',
+      aiGenerated: true,
+      geomRef: { pkg: 'core', fid: 999 },
+      sources: [
+        {
+          id: 'pd-historic-map-1',
+          license: 'CC0-1.0',
+          kind: 'secondary-compilation',
+          tracedFrom: 'pd-historic-map',
+          locator: 'pd-historic-map-1:some-locator',
+        },
+      ],
+    },
+    geometry: square(100, 30, 1),
+  };
+
+  const loadPieces = () => loadTerritoryPieces(rootDir).items;
+
+  afterAll(() => rmSync(rootDir, { recursive: true, force: true }));
+  mkdirSync(territoryDir, { recursive: true });
+  writeFileSync(
+    regimesFile,
+    '- id: regime:test\n  type: regime\n  name: 测试\n  start: 907\n  end: 960\n',
+    'utf8',
+  );
+  writeFileSync(
+    pieceFile,
+    JSON.stringify({ type: 'FeatureCollection', features: [pdPiece] }),
+    'utf8',
+  );
+  it('@m1 non-tan piece (tracedFrom pd-historic-map) is not checked by checkTanAtlasPieces', () => {
+    const issues = checkTanAtlasPieces(loadPieces(), rootDir);
+    expect(issues.filter((i) => i.level === 'error')).toEqual([]);
+  });
+});
+
+describe('@m1 territory gate: integration with real repo data', () => {
+  it('@m1 validateTerritory(repo root) has zero error-level issues containing 谭图 piece or geomRef 重复', () => {
+    const issues = validateTerritory(repo);
+    const tanErrors = issues.filter(
+      (i) =>
+        i.level === 'error' &&
+        (i.message.includes('谭图 piece') || i.message.includes('geomRef 重复')),
+    );
+    expect(tanErrors).toEqual([]);
+  });
+
+  it('@m1 checkTanAtlasPieces on real pieces returns []', () => {
+    const pieces = loadTerritoryPieces(repo).items;
+    const tanPieces = pieces.filter((p) => {
+      const sources = p.value.props.sources;
+      return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
+    });
+    expect(tanPieces.length).toBe(22);
+    expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
+    expect(checkDuplicateGeomRefs(pieces)).toEqual([]);
+  });
+
+  it('@m1 duplicate fid in copied real data → geomRef 重复 error', () => {
+    const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-dup-'));
+    try {
+      cpSync(join(repo, 'data-src', 'regimes'), join(rootDir, 'data-src', 'regimes'), {
+        recursive: true,
+      });
+      const geojsonPath = join(
+        rootDir,
+        'data-src/regimes/territory/pieces-tan-northern-song.geojson',
+      );
+      const geojson = JSON.parse(readFileSync(geojsonPath, 'utf8')) as {
+        features: { properties: { id: string; geomRef: { pkg: string; fid: number } } }[];
+      };
+      const jingzhao = geojson.features.find(
+        (f) => f.properties.id === 'piece:northern-song-tan-jingzhao-1111',
+      );
+      expect(jingzhao?.properties.geomRef.fid).toBe(22);
+      if (jingzhao) jingzhao.properties.geomRef.fid = 21;
+      writeFileSync(geojsonPath, JSON.stringify(geojson), 'utf8');
+      const errors = validateTerritory(rootDir).filter(
+        (i) => i.level === 'error' && i.message.startsWith('geomRef 重复'),
+      );
+      expect(errors).toHaveLength(1);
+      expect(errors[0]?.message).toMatch(
+        /^geomRef 重复：piece piece:northern-song-tan-jingzhao-1111（.*）与 piece piece:northern-song-tan-henanfu-1111（.*）使用同一 core fid 21$/,
+      );
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('@m1 territory gate: integration negative with copied real data', () => {
+  it('@m1 delete one real sidecar → validateTerritory reports sidecar error', () => {
+    const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-1-'));
+    const realRegimes = join(repo, 'data-src', 'regimes');
+    const copiedRegimes = join(rootDir, 'data-src', 'regimes');
+    try {
+      cpSync(realRegimes, copiedRegimes, { recursive: true });
+      const sidecarPath = join(
+        rootDir,
+        'data-src',
+        'regimes',
+        'territory',
+        'upstream',
+        'tan-atlas',
+        'ad1111-henanfu-gcp.json',
+      );
+      rmSync(sidecarPath, { force: true });
+      const issues = validateTerritory(rootDir);
+      const errors = issues.filter((i) => i.level === 'error' && i.message.includes('谭图 piece'));
+      expect(errors.map((e) => e.message)).toEqual([
+        '谭图 piece piece:northern-song-tan-henanfu-1111 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-henanfu-gcp.json 不存在',
+      ]);
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it('@m1 overwrite sidecar with bad JSON → parse error reported', () => {
+    const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-2-'));
+    const realRegimes = join(repo, 'data-src', 'regimes');
+    const copiedRegimes = join(rootDir, 'data-src', 'regimes');
+    try {
+      cpSync(realRegimes, copiedRegimes, { recursive: true });
+      const sidecarPath = join(
+        rootDir,
+        'data-src',
+        'regimes',
+        'territory',
+        'upstream',
+        'tan-atlas',
+        'ad1111-henanfu-gcp.json',
+      );
+      writeFileSync(sidecarPath, '{not json', 'utf8');
+      const issues = validateTerritory(rootDir);
+      const errors = issues.filter((i) => i.level === 'error' && i.message.includes('谭图 piece'));
+      expect(errors.some((e) => e.message.includes('JSON 解析失败'))).toBe(true);
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it('@m1 set one tan feature confidence to medium in copied geojson → error', () => {
+    const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-3-'));
+    const realRegimes = join(repo, 'data-src', 'regimes');
+    const copiedRegimes = join(rootDir, 'data-src', 'regimes');
+    try {
+      cpSync(realRegimes, copiedRegimes, { recursive: true });
+      // Modify the geojson to set confidence to medium
+      const geojsonPath = join(
+        rootDir,
+        'data-src',
+        'regimes',
+        'territory',
+        'pieces-tan-northern-song.geojson',
+      );
+      const geojson = JSON.parse(readFileSync(geojsonPath, 'utf8')) as {
+        features: Array<{ properties: { id: string; confidence: string } }>;
+      };
+      const feature = geojson.features.find(
+        (f) => f.properties.id === 'piece:northern-song-tan-henanfu-1111',
+      );
+      expect(feature).toBeDefined();
+      if (feature) feature.properties.confidence = 'medium';
+      writeFileSync(geojsonPath, JSON.stringify(geojson), 'utf8');
+      const issues = validateTerritory(rootDir);
+      const errors = issues.filter((i) => i.level === 'error' && i.message.includes('谭图 piece'));
+      expect(
+        errors.some((e) =>
+          e.message.includes('confidence=medium 须为 low；升级须在 confidenceReview 写明'),
+        ),
+      ).toBe(true);
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
   });
 });

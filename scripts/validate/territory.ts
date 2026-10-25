@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { isAbsolute, join, resolve } from 'node:path';
 import jsts from 'jsts';
 import type { JstsGeometry } from 'jsts';
 import { MVP_RANGE } from '../../src/config';
@@ -137,6 +139,365 @@ export function geometryKey(piece: PieceRecord): string | undefined {
     return `geometry:${sha256}`;
   }
   return undefined;
+}
+
+export function checkDuplicateGeomRefs(pieces: Located<PieceRecord>[]): Issue[] {
+  const issues: Issue[] = [];
+  const firstSeen = new Map<string, { id: string; file: string; pkg: string; fid: number }>();
+  for (const located of pieces) {
+    const geomRef = located.value.props.geomRef;
+    if (
+      isRecord(geomRef) &&
+      typeof geomRef.pkg === 'string' &&
+      geomRef.pkg.length > 0 &&
+      isInt(geomRef.fid)
+    ) {
+      const key = `${geomRef.pkg}:${geomRef.fid}`;
+      const existing = firstSeen.get(key);
+      if (existing) {
+        issues.push({
+          level: 'error',
+          file: located.file,
+          path: located.path,
+          message: `geomRef 重复：piece ${located.value.props.id}（${located.file}）与 piece ${existing.id}（${existing.file}）使用同一 ${geomRef.pkg} fid ${geomRef.fid}`,
+        });
+      } else {
+        firstSeen.set(key, {
+          id: located.value.props.id as string,
+          file: located.file,
+          pkg: geomRef.pkg,
+          fid: geomRef.fid,
+        });
+      }
+    }
+  }
+  return issues;
+}
+
+/** 谭图 piece 的 gcp sidecar 目录（相对仓库根）；locator 的 gcpFile 必须指向此目录。 */
+export const TAN_ATLAS_SIDECAR_DIR = 'data-src/regimes/territory/upstream/tan-atlas/';
+/** sidecar rms_m 与 snapped 残差 RMS 的允许差（米）：rms_m 记到 0.1 m，舍入误差 ≤ 0.05 m。 */
+const RMS_TOLERANCE_M = 0.05 + 1e-9;
+
+/**
+ * 解析谭图 locator：`<sourceId>:k=v;k=v;...`。首段冒号前是来源前缀，冒号后的
+ * `k=v`（如 `ccts-wmts=ad1111`）与其余各段一样计入。
+ */
+function parseLocatorKeyValues(locator: string): Map<string, string> {
+  const result = new Map<string, string>();
+  const parts = locator.split(';');
+  const colon = parts[0].indexOf(':');
+  parts[0] = colon >= 0 ? parts[0].slice(colon + 1) : '';
+  for (const part of parts) {
+    const eq = part.indexOf('=');
+    if (eq > 0) result.set(part.slice(0, eq), part.slice(eq + 1));
+  }
+  return result;
+}
+
+function validateReviewPath(
+  reviewPath: string,
+  rootDir: string,
+  pieceId: string,
+  confidence: string,
+  issues: Issue[],
+  file: string,
+  path: string,
+): void {
+  const prefix = `谭图 piece ${pieceId} confidence=${confidence}`;
+  if (!reviewPath || reviewPath.trim().length === 0) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} 须为 low；升级须在 confidenceReview 写明 docs/review/ 下的签核文件`,
+    });
+    return;
+  }
+  const stripped = reviewPath.split('#')[0];
+  if (isAbsolute(stripped)) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} confidenceReview 须为相对路径`,
+    });
+    return;
+  }
+  if (stripped.split(/[\\/]/).includes('..')) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} confidenceReview 不得包含 .. 段`,
+    });
+    return;
+  }
+  if (!stripped.startsWith('docs/review/')) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} confidenceReview 须位于 docs/review/ 下`,
+    });
+    return;
+  }
+  const fullPath = resolve(rootDir, stripped);
+  if (!existsSync(fullPath)) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} confidenceReview 指向的文件不存在：${stripped}`,
+    });
+    return;
+  }
+}
+
+function validateGcpSidecar(
+  gcpFile: string,
+  locatorValues: Map<string, string>,
+  rootDir: string,
+  pieceId: string,
+  issues: Issue[],
+  file: string,
+  path: string,
+): void {
+  const prefix = `谭图 piece ${pieceId} 的 gcp sidecar ${gcpFile}`;
+  if (!existsSync(join(rootDir, gcpFile))) {
+    issues.push({ level: 'error', file, path, message: `${prefix} 不存在` });
+    return;
+  }
+  let sidecar: unknown;
+  try {
+    const content = readFileSync(join(rootDir, gcpFile), 'utf8');
+    sidecar = JSON.parse(content);
+  } catch (error) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} JSON 解析失败：${error instanceof Error ? error.message : String(error)}`,
+    });
+    return;
+  }
+  if (!isRecord(sidecar)) {
+    issues.push({ level: 'error', file, path, message: `${prefix} 顶层必须是对象` });
+    return;
+  }
+  if (typeof sidecar.layer !== 'string' || sidecar.layer.trim().length === 0) {
+    issues.push({ level: 'error', file, path, message: `${prefix} layer 必须为非空字符串` });
+  }
+  if (typeof sidecar.atlas !== 'string' || sidecar.atlas.trim().length === 0) {
+    issues.push({ level: 'error', file, path, message: `${prefix} atlas 必须为非空字符串` });
+  }
+  if (typeof sidecar.georef !== 'string' || sidecar.georef.trim().length === 0) {
+    issues.push({ level: 'error', file, path, message: `${prefix} georef 必须为非空字符串` });
+  }
+  if (!isInt(sidecar.zoom)) {
+    issues.push({ level: 'error', file, path, message: `${prefix} zoom 必须为整数` });
+  }
+  if (!isInt(sidecar.gcp_count) || sidecar.gcp_count < 1) {
+    issues.push({ level: 'error', file, path, message: `${prefix} gcp_count 必须为 >=1 的整数` });
+  }
+  if (typeof sidecar.rms_m !== 'number' || !Number.isFinite(sidecar.rms_m) || sidecar.rms_m < 0) {
+    issues.push({ level: 'error', file, path, message: `${prefix} rms_m 必须为 >=0 的有限数字` });
+  }
+  if (!Array.isArray(sidecar.residuals) || sidecar.residuals.length === 0) {
+    issues.push({ level: 'error', file, path, message: `${prefix} residuals 必须为非空数组` });
+    return;
+  }
+  let snappedCount = 0;
+  let snapSumSq = 0;
+  for (let i = 0; i < sidecar.residuals.length; i++) {
+    const r = sidecar.residuals[i];
+    if (!isRecord(r)) {
+      issues.push({ level: 'error', file, path, message: `${prefix} residuals[${i}] 必须为对象` });
+      continue;
+    }
+    if (
+      !Array.isArray(r.from) ||
+      r.from.length !== 2 ||
+      typeof r.from[0] !== 'number' ||
+      typeof r.from[1] !== 'number' ||
+      !Number.isFinite(r.from[0]) ||
+      !Number.isFinite(r.from[1])
+    ) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `${prefix} residuals[${i}].from 必须为 [有限lng, 有限lat]`,
+      });
+    }
+    if (
+      !Array.isArray(r.to) ||
+      r.to.length !== 2 ||
+      typeof r.to[0] !== 'number' ||
+      typeof r.to[1] !== 'number' ||
+      !Number.isFinite(r.to[0]) ||
+      !Number.isFinite(r.to[1])
+    ) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `${prefix} residuals[${i}].to 必须为 [有限lng, 有限lat]`,
+      });
+    }
+    const snapM = r.snap_m;
+    const snapMValid = typeof snapM === 'number' && Number.isFinite(snapM) && snapM >= 0;
+    if (!snapMValid) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `${prefix} residuals[${i}].snap_m 必须为 >=0 的有限数字`,
+      });
+    }
+    const snapped = r.snapped;
+    const snappedValid = typeof snapped === 'boolean';
+    if (!snappedValid) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `${prefix} residuals[${i}].snapped 必须为布尔值`,
+      });
+    }
+    if (snappedValid && snapped === true && snapMValid) {
+      snappedCount++;
+      snapSumSq += (snapM as number) * (snapM as number);
+    }
+  }
+  if (isInt(sidecar.gcp_count) && sidecar.gcp_count !== snappedCount) {
+    issues.push({
+      level: 'error',
+      file,
+      path,
+      message: `${prefix} gcp_count (${sidecar.gcp_count}) 与 snapped 残差数 (${snappedCount}) 不一致`,
+    });
+  }
+  if (typeof sidecar.rms_m === 'number' && Number.isFinite(sidecar.rms_m) && snappedCount > 0) {
+    const calcRms = Math.sqrt(snapSumSq / snappedCount);
+    if (Math.abs(calcRms - sidecar.rms_m) > RMS_TOLERANCE_M) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `${prefix} rms_m (${sidecar.rms_m}) 与 snapped 残差 RMS (${calcRms.toFixed(2)}) 相差超过 ${RMS_TOLERANCE_M} m`,
+      });
+    }
+  }
+  // locator 与 sidecar 必须逐项一致；locator 缺项或非数字同样是 ERROR（不放过）。
+  const locatorInt = (key: string): number | undefined => {
+    const raw = locatorValues.get(key);
+    return raw !== undefined && /^\d+$/.test(raw) ? Number(raw) : undefined;
+  };
+  const locatorNumber = (key: string): number | undefined => {
+    const raw = locatorValues.get(key);
+    return raw !== undefined && /^\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : undefined;
+  };
+  const mismatch = (message: string) =>
+    issues.push({ level: 'error', file, path, message: `${prefix} ${message}` });
+  const locatorZ = locatorInt('z');
+  if (locatorZ === undefined) mismatch('对应的 locator 缺少整数 z');
+  else if (isInt(sidecar.zoom) && locatorZ !== sidecar.zoom)
+    mismatch(`zoom (${sidecar.zoom}) 与 locator z (${locatorZ}) 不一致`);
+  const locatorGcp = locatorInt('gcp');
+  if (locatorGcp === undefined) mismatch('对应的 locator 缺少整数 gcp');
+  else if (isInt(sidecar.gcp_count) && locatorGcp !== sidecar.gcp_count)
+    mismatch(`locator gcp (${locatorGcp}) 与 gcp_count (${sidecar.gcp_count}) 不一致`);
+  const locatorRms = locatorNumber('rms_m');
+  if (locatorRms === undefined) mismatch('对应的 locator 缺少数值 rms_m');
+  else if (typeof sidecar.rms_m === 'number' && locatorRms !== sidecar.rms_m)
+    mismatch(`locator rms_m (${locatorRms}) 与 rms_m (${sidecar.rms_m}) 不一致`);
+  const locatorLayer = locatorValues.get('ccts-wmts');
+  if (locatorLayer === undefined || locatorLayer.length === 0)
+    mismatch('对应的 locator 缺少 ccts-wmts');
+  else if (typeof sidecar.layer === 'string' && locatorLayer !== sidecar.layer)
+    mismatch(`locator ccts-wmts (${locatorLayer}) 与 layer (${sidecar.layer}) 不一致`);
+}
+
+export function checkTanAtlasPieces(pieces: Located<PieceRecord>[], rootDir: string): Issue[] {
+  const issues: Issue[] = [];
+  for (const located of pieces) {
+    const props = located.value.props;
+    const sources = Array.isArray(props.sources) ? props.sources : [];
+    const first = isRecord(sources[0]) ? sources[0] : undefined;
+    if (first?.tracedFrom !== 'tan-atlas') continue;
+    const id = props.id as string;
+    const confidence = props.confidence as string;
+    const file = located.file;
+    const path = located.path;
+    if (confidence !== 'low') {
+      const confidenceReview = props.confidenceReview;
+      if (typeof confidenceReview !== 'string') {
+        issues.push({
+          level: 'error',
+          file,
+          path,
+          message: `谭图 piece ${id} confidence=${confidence} 须为 low；升级须在 confidenceReview 写明 docs/review/ 下的签核文件`,
+        });
+      } else {
+        validateReviewPath(confidenceReview, rootDir, id, confidence, issues, file, path);
+      }
+    } else if (typeof props.confidenceReview === 'string') {
+      validateReviewPath(props.confidenceReview, rootDir, id, confidence, issues, file, path);
+    }
+    const locator = first?.locator;
+    if (!nonEmptyString(locator)) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `谭图 piece ${id} 缺少 sources[0].locator，无法定位 gcp sidecar`,
+      });
+      continue;
+    }
+    const locatorValues = parseLocatorKeyValues(locator);
+    const gcpFile = locatorValues.get('gcpFile');
+    if (!gcpFile) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `谭图 piece ${id} 的 locator 缺少 gcpFile`,
+      });
+      continue;
+    }
+    if (isAbsolute(gcpFile)) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `谭图 piece ${id} 的 gcpFile 须为相对路径`,
+      });
+      continue;
+    }
+    if (gcpFile.split(/[\\/]/).includes('..')) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `谭图 piece ${id} 的 gcpFile 不得包含 .. 段`,
+      });
+      continue;
+    }
+    const expectedPattern =
+      /^data-src\/regimes\/territory\/upstream\/tan-atlas\/ad\d+-[a-z0-9-]+-gcp\.json$/;
+    if (!expectedPattern.test(gcpFile)) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `谭图 piece ${id} 的 gcpFile 路径不符合预期格式：${gcpFile}`,
+      });
+      continue;
+    }
+    validateGcpSidecar(gcpFile, locatorValues, rootDir, id, issues, file, path);
+  }
+  return issues;
 }
 
 /**
@@ -774,6 +1135,8 @@ export function checkTerritory(
     }
   }
 
+  issues.push(...checkDuplicateGeomRefs(input.pieces));
+
   issues.push(...checkPieceOverlaps(validPieces));
 
   return issues;
@@ -790,6 +1153,25 @@ export function validateTerritory(
   const capitals = loadCapitals(rootDir);
   const places = loadPlaces(rootDir);
   const tribal = loadTribalAreas(rootDir);
+  const territoryIssues = checkTerritory(
+    {
+      regimes: regimes.items,
+      pieces: pieces.items,
+      missing: missing.items,
+      capitals: capitals.items,
+      places: places.items,
+      tribal: tribal.items,
+    },
+    undefined,
+    {
+      strictCoverage: options.strictCoverage === true || buildStrict,
+      requireNonEmptyLayer:
+        options.strictCoverage === true || (buildStrict && regimes.items.length > 0),
+      strictCapitals: buildStrict,
+      buildKind: buildStrict && options.env ? options.env.BUILD_KIND : undefined,
+    },
+  );
+  const tanIssues = checkTanAtlasPieces(pieces.items, rootDir);
   return [
     ...regimes.issues,
     ...pieces.issues,
@@ -797,24 +1179,8 @@ export function validateTerritory(
     ...capitals.issues,
     ...places.issues,
     ...tribal.issues,
-    ...checkTerritory(
-      {
-        regimes: regimes.items,
-        pieces: pieces.items,
-        missing: missing.items,
-        capitals: capitals.items,
-        places: places.items,
-        tribal: tribal.items,
-      },
-      undefined,
-      {
-        strictCoverage: options.strictCoverage === true || buildStrict,
-        requireNonEmptyLayer:
-          options.strictCoverage === true || (buildStrict && regimes.items.length > 0),
-        strictCapitals: buildStrict,
-        buildKind: buildStrict && options.env ? options.env.BUILD_KIND : undefined,
-      },
-    ),
+    ...territoryIssues,
+    ...tanIssues,
   ];
 }
 
