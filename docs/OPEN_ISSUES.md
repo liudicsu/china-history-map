@@ -994,4 +994,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 遗留：播/珍/承/遵义军/黔州地带下一个 PR；秦鳳/永興軍路、金州、吐蕃诸部不在本阶段。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
 - `tests/gates/territory.test.ts` 真实数据谭图 piece 计数 54 → 59。
 - 负向测试（`/tmp` 临时副本以 `BUILD_KIND=release` 跑 `data:validate`，未提交）：以 fid 79 施州、fid 77 大寧監为对象：base 0 ERROR；平移副本重叠（shiftcopy）6、外环放大 3%（expand）5、重复 id（dupid）1、重复 fid（dupfid）1、confidence 改 medium 1、删 sidecar 1、篡改 sidecar `rms_m` 2。层级字段以 fid 76 三泉縣、fid 75 興州为对象：base 0；piece `adminLevel` 写错为 `prefecture`（lvlbad）8（schema 6 + 门禁枚举 1 + 不一致 1）；删 piece `adminLevel`（lvldel）1（不一致）；删 sidecar `admin_level`（sclvldel）1（不一致）；sidecar `admin_level` 写错（sclvlbad）2（枚举 + 不一致）；给興州误加 `adminLevel`（lvlother）1（不一致）。均为非零退出。
+- 牵头方拍板（川峡-10 追记，2026-10-26）① 施州西侧 fid 19 的 5 块残片（约 146.4 km²）不并入施州，按谭图墨线归忠州、黔州；川峡-10 重描忠州（fid 40）、黔州（fid 42），保持原 id/fid，只换几何与 sidecar，并按 TR-10 再裁 fid 19。见 TR-23。
+- 牵头方拍板（川峡-10 追记，2026-10-26）② 施州东伸舌形区（约 110.3–110.9°E）接受按谭图归施州，不单独复核；留到 CHGIS 与谭图交叉核对阶段，以归州、峡州一侧对照。
+- 牵头方拍板（川峡-10 追记，2026-10-26）③ `adminLevel` 枚举方案（`capital-direct-county` + sidecar `admin_level` 双向一致门禁）已接受。
 - 编号说明：本条为 TR-22；若合并时编号冲突，本条顺延改号，内容不变。
