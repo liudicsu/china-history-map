@@ -884,3 +884,4 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - `tests/gates/territory.test.ts` 真实数据谭图 piece 计数 30 → 42。
 - 遗留（1111 年名）：泸州（含淯井监，熙宁八年置、隶泸州）、纯州（大观二年 1108 建、宣和三年 1121 废）、滋州（大观三年 1109 建、宣和三年废）、昌州，以及恭州、巴/洋/文/龙州、兴元府、施州、云安军、大宁监、南平军、溱州等仍未描；纯州、滋州在图上的范围待下一 PR 核。以上均为 WMTS 栅格示意，非纸质第六册扫描，待纸本复核后重描；勿升 medium/high。
 - 编号说明：TR-18 已被 #39 占用，本条为 TR-19；若合并时编号冲突，本条顺延改号，内容不变。
+- 负向测试结果（补记，以 fid 59 资州、fid 60 荣州为对象）：base 0 ERROR；shiftcopy 3、expand 5、dupid 1、dupfid 1、medium 1、删 sidecar 1、改 rms 2 条 ERROR，均 exit=1。
