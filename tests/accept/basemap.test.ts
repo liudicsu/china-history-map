@@ -30,6 +30,7 @@ import {
   ISLAND_ASSERT_POINTS,
   PRC_BASELINES_NOTE,
   FUJIAN_XZQH_NOTE,
+  loadBorderNames,
   loadDash9,
 } from '../../scripts/lib/basemap';
 import { ROOT_DIR } from '../../scripts/lib/io';
@@ -465,6 +466,34 @@ describe('@m1 built basemap', () => {
       expect(shared, `${id} 与 land 交叠面积应 > 0`).toBeGreaterThan(0);
       expect(shared / area(baseline), `${id} 被 land 覆盖比例应 ≤ 5%`).toBeLessThanOrEqual(0.05);
     }
+  });
+});
+
+describe('@m1 border names (BM-7 地名)', () => {
+  it('@m1 lists the four MCA zangnan batches with counts 6/15/11/30', () => {
+    const names = loadBorderNames();
+    expect(names.sources.map((source) => source.batch).sort(), '公告批次').toEqual([1, 2, 3, 4]);
+    expect(
+      names.sources.map((source) => source.count),
+      '各公告条目数',
+    ).toEqual([6, 15, 11, 30]);
+  });
+
+  it('@m1 has 62 zangnan names, 54 of them with published coordinates', () => {
+    const names = loadBorderNames();
+    expect(names.zangnan, '藏南地名总数').toHaveLength(62);
+    expect(
+      names.zangnan.filter((entry) => entry.lon !== null && entry.lat !== null),
+      '公布经纬度的地名数',
+    ).toHaveLength(54);
+  });
+
+  it('@m1 keeps 3 galwan and 1 chumar west-sector display points', () => {
+    const names = loadBorderNames();
+    const galwan = names.westSector.filter((entry) => entry.section === 'galwan');
+    const chumar = names.westSector.filter((entry) => entry.section === 'chumar');
+    expect(galwan, '加勒万显示点').toHaveLength(3);
+    expect(chumar, '楚玛尔显示点').toHaveLength(1);
   });
 });
 

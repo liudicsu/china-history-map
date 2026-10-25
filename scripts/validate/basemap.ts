@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import {
   area,
   bbox,
+  bboxPolygon,
   booleanIntersects,
   booleanPointInPolygon,
   buffer,
@@ -38,6 +39,12 @@ import {
   BORDER_GEOMETRY_SOURCE,
   BORDER_KINDS,
   BORDER_LINETYPES_FILE,
+  BORDER_NAMES_FILE,
+  BORDER_NAME_MIN_INSIDE_KM,
+  BORDER_NAME_SOURCE_HOSTS,
+  BM7_GEOREF_MAX_KM,
+  ZANGNAN_REQUIRED_BATCHES,
+  WEST_SECTOR_REQUIRED_SECTIONS,
   DASH10_FILE,
   DASH9_FILE,
   ISLANDS_FILE,
@@ -56,6 +63,7 @@ import {
   dash9Gate,
   loadBorderGeometry,
   loadBorderLineTypes,
+  loadBorderNames,
   loadDash10,
   loadDash9,
   loadIslands,
@@ -64,6 +72,7 @@ import {
   type BorderGeometrySection,
   type BorderKind,
   type BorderLineTypes,
+  type BorderNames,
   type BuildKind,
   type Dash10Feature,
   type Dash9Feature,
@@ -181,6 +190,7 @@ export interface BasemapInput {
   borderLineTypes: BorderLineTypes;
   borderGeometry: BorderGeometrySection[];
   borderGeometryReviews: Record<string, string | null>;
+  borderNames: BorderNames;
   pmtilesLayerNames?: string[];
 }
 
@@ -1856,6 +1866,189 @@ export function checkBorderGeometry(input: BasemapInput, fail: Fail): void {
   }
 }
 
+/** 度分秒（°′″，可选 E/N 尾注）解析：返回十进制度，秒位照文照算（60 允许）。 */
+function dmsToDegrees(dms: string): number | undefined {
+  const match = /^(\d+)°(\d+)′(\d+)″([EN])?$/.exec(dms);
+  if (!match) return undefined;
+  return Number(match[1]) + Number(match[2]) / 60 + Number(match[3]) / 3600;
+}
+
+/** BM-7 地名门（border-names.yaml）：公告来源勾稽、度分秒换算核对、点位归属与藏南框面积。 */
+export function checkBorderNames(input: BasemapInput, fail: Fail): void {
+  const file = BORDER_NAMES_FILE;
+  const names = input.borderNames;
+  const sources = names.sources;
+  const zangnan = names.zangnan;
+  const westSector = names.westSector;
+  const frame = names.zangnanFrame;
+
+  for (const batch of ZANGNAN_REQUIRED_BATCHES) {
+    const matches = sources.filter((source) => source.batch === batch);
+    if (matches.length !== 1) {
+      fail(file, `$.sources:${batch}`, `BM-7 地名 缺少民政部第${batch}批来源`);
+    }
+  }
+
+  const sourceIds = new Set(sources.map((source) => source.id));
+  for (const source of sources) {
+    const at = `$.sources:${source.id}`;
+    let parsed: URL | undefined;
+    try {
+      parsed = new URL(source.url);
+    } catch {
+      parsed = undefined;
+    }
+    if (
+      !parsed ||
+      parsed.protocol !== 'https:' ||
+      !(BORDER_NAME_SOURCE_HOSTS as readonly string[]).includes(parsed.hostname)
+    ) {
+      fail(file, `${at}.url`, `BM-7 地名 ${source.id} url 须为外交部或民政部官网 https 链接`);
+    }
+    if (!/^[0-9a-f]{64}$/.test(source.sha256)) {
+      fail(file, `${at}.sha256`, `BM-7 地名 ${source.id} sha256 格式错误`);
+    }
+    const entries = zangnan.filter((entry) => entry.source === source.id);
+    if (entries.length !== source.count) {
+      fail(
+        file,
+        at,
+        `BM-7 地名 ${source.id} 条目数 ${entries.length} 与公告 ${source.count} 条不符`,
+      );
+    }
+    const seqs = entries.map((entry) => entry.seq).sort((a, b) => a - b);
+    if (seqs.some((seq, index) => seq !== index + 1)) {
+      fail(file, at, `BM-7 地名 ${source.id} 序号不连续`);
+    }
+  }
+
+  const seenIds = new Set<string>();
+  for (const entry of zangnan) {
+    const at = `$.zangnan:${entry.id}`;
+    if (seenIds.has(entry.id)) {
+      fail(file, at, `BM-7 地名 ${entry.id} id 重复`);
+    }
+    seenIds.add(entry.id);
+    if (!sourceIds.has(entry.source)) {
+      fail(file, at, `BM-7 地名 ${entry.id} 来源不是民政部公告`);
+    }
+    if (entry.lonDMS === null) {
+      if (
+        entry.latDMS !== null ||
+        entry.lon !== null ||
+        entry.lat !== null ||
+        entry.position !== '具体位置见附图'
+      ) {
+        fail(file, at, `BM-7 地名 ${entry.id} 无公布坐标却给了经纬度`);
+      }
+      continue;
+    }
+    if (entry.latDMS === null || entry.lon === null || entry.lat === null) {
+      fail(file, at, `BM-7 地名 ${entry.id} 坐标不完整`);
+      continue;
+    }
+    const lonDms = dmsToDegrees(entry.lonDMS);
+    const latDms = dmsToDegrees(entry.latDMS);
+    if (lonDms === undefined || latDms === undefined) {
+      fail(file, at, `BM-7 地名 ${entry.id} 度分秒格式错误`);
+      continue;
+    }
+    if (Math.abs(lonDms - entry.lon) > 1e-6 || Math.abs(latDms - entry.lat) > 1e-6) {
+      fail(file, at, `BM-7 地名 ${entry.id} 经纬度与度分秒不符`);
+    }
+  }
+
+  for (const section of WEST_SECTOR_REQUIRED_SECTIONS) {
+    if (!westSector.some((entry) => entry.section === section)) {
+      fail(file, `$.westSector:${section}`, `BM-7 地名 缺少 ${section} 显示点`);
+    }
+  }
+  for (const entry of westSector) {
+    const at = `$.westSector:${entry.id}`;
+    const reasonFilled = entry.reason.trim() !== '';
+    if (entry.sourceRef.trim() === '') {
+      fail(file, at, `BM-7 地名 ${entry.id} 缺少 sourceRef`);
+    }
+    const shiftKm = pointDistanceKm(entry.sourcePoint, entry.point, entry.point[1]);
+    if (shiftKm > BM7_GEOREF_MAX_KM) {
+      fail(
+        file,
+        at,
+        `BM-7 地名 ${entry.id} 移动 ${shiftKm.toFixed(2)} km，超过配准误差上限 ${BM7_GEOREF_MAX_KM} km`,
+      );
+    }
+    const samePoint =
+      entry.point[0] === entry.sourcePoint[0] && entry.point[1] === entry.sourcePoint[1];
+    if (!entry.moved) {
+      if (!samePoint) {
+        fail(file, at, `BM-7 地名 ${entry.id} moved=false 但点位与原点不同`);
+      }
+      if (!reasonFilled) {
+        fail(file, at, `BM-7 地名 ${entry.id} 移动点须写明原因`);
+      }
+    } else if (!reasonFilled || samePoint) {
+      fail(file, at, `BM-7 地名 ${entry.id} 移动点须写明原因`);
+    }
+  }
+
+  if (frame.toleranceKm2 <= 0 || frame.toleranceKm2 > 50) {
+    fail(file, '$.zangnanFrame', 'BM-7 藏南框 toleranceKm2 须在 (0, 50] 内');
+  }
+
+  const country = polygonFeatures(input.layers.country)[0];
+  if (!country) return;
+
+  const rings = polygonParts(country).flat();
+  const provinces = polygonFeatures(input.layers.province);
+  const neighbors = polygonFeatures(input.layers.neighbor);
+  const checkPlaced = (
+    id: string,
+    name: string,
+    at: string,
+    provinceCode: string,
+    lonLat: [number, number],
+  ): void => {
+    if (!booleanPointInPolygon(lonLat, country)) {
+      fail(file, at, `BM-7 地名 ${id} ${name} 不在中国面内`);
+    } else {
+      const insideKm = Math.min(...rings.map((ring) => pointToPolylineKm(lonLat, ring, lonLat[1])));
+      if (insideKm < BORDER_NAME_MIN_INSIDE_KM) {
+        fail(
+          file,
+          at,
+          `BM-7 地名 ${id} ${name} 距国界 ${insideKm.toFixed(2)} km，须在内侧且 ≥ ${BORDER_NAME_MIN_INSIDE_KM} km`,
+        );
+      }
+    }
+    const province = provinces.find((candidate) => propsOf(candidate).code === provinceCode);
+    if (!province || !booleanPointInPolygon(lonLat, province)) {
+      fail(file, at, `BM-7 地名 ${id} ${name} 不在省面 ${provinceCode} 内`);
+    }
+    if (neighbors.some((neighbor) => booleanPointInPolygon(lonLat, neighbor))) {
+      fail(file, at, `BM-7 地名 ${id} ${name} 落在邻国面内`);
+    }
+  };
+
+  for (const entry of zangnan) {
+    if (entry.lon === null || entry.lat === null) continue;
+    checkPlaced(entry.id, entry.name, `$.zangnan:${entry.id}`, 'CN-XZ', [entry.lon, entry.lat]);
+  }
+  for (const entry of westSector) {
+    checkPlaced(entry.id, entry.name, `$.westSector:${entry.id}`, entry.province, entry.point);
+  }
+
+  const frameBox = bboxPolygon(frame.bbox);
+  const shared = intersect(polygonCollection([frameBox, country]));
+  const frameAreaKm2 = shared ? area(shared) / 1e6 : 0;
+  if (Math.abs(frameAreaKm2 - frame.chinaAreaKm2) > frame.toleranceKm2) {
+    fail(
+      file,
+      '$.zangnanFrame',
+      `BM-7 藏南框内中国面面积 ${frameAreaKm2.toFixed(1)} km² 与记录 ${frame.chinaAreaKm2} km² 相差超过 ${frame.toleranceKm2} km²`,
+    );
+  }
+}
+
 function checkBorderLayer(
   country: PolygonFeature | undefined,
   layers: Record<BasemapLayer, MapCollection>,
@@ -2456,6 +2649,7 @@ export function checkBasemap(
   }
   checkBorderLayer(country, input.layers, input.borderLineTypes, fail);
   checkBorderGeometry(input, fail);
+  checkBorderNames(input, fail);
   checkDashLayer(input.layers.dash, input.dash9, input.dash10, fail);
   checkSidecar(input.sidecar, input.dash9, input.dash10, fail);
   checkGapSummary(input.sidecar, polygonFeatures(input.layers.province), fail);
@@ -2661,6 +2855,18 @@ export async function loadBasemapInput(
     });
   }
 
+  let borderNames: BorderNames | undefined;
+  try {
+    borderNames = loadBorderNames(root);
+  } catch (error) {
+    issues.push({
+      level: 'error',
+      file: BORDER_NAMES_FILE,
+      path: '$',
+      message: errorMessage(error),
+    });
+  }
+
   const borderGeometryReviews: Record<string, string | null> = {};
   if (borderGeometry) {
     for (const section of borderGeometry) {
@@ -2686,6 +2892,7 @@ export async function loadBasemapInput(
     !dash10 ||
     !borderLineTypes ||
     !borderGeometry ||
+    !borderNames ||
     sidecar.data === undefined
   ) {
     return { issues };
@@ -2701,6 +2908,7 @@ export async function loadBasemapInput(
       borderLineTypes,
       borderGeometry,
       borderGeometryReviews,
+      borderNames,
       pmtilesLayerNames: pmtiles.names,
     },
     issues,

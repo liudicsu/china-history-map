@@ -53,6 +53,28 @@ export const BORDER_LINETYPES_FILE = join('data-src', 'basemap', 'border-linetyp
 /** Committed border geometry file (BM-7), relative to ROOT_DIR. */
 export const BORDER_GEOMETRY_FILE = join('data-src', 'basemap', 'border-geometry.geojson');
 
+/** Committed border names file (BM-7 地名), relative to ROOT_DIR. */
+export const BORDER_NAMES_FILE = join('data-src', 'basemap', 'border-names.yaml');
+
+/** 民政部藏南地名公告批次（第一至四批）都必须在场且恰各一份。 */
+export const ZANGNAN_REQUIRED_BATCHES = [1, 2, 3, 4] as const;
+
+/** 地名点距国界的最小内侧距离（km）。 */
+export const BORDER_NAME_MIN_INSIDE_KM = 1;
+
+/** Max georeferencing extrapolation error of the GS(2023)2767 fit at map place points. */
+export const BM7_GEOREF_MAX_KM = 13.1;
+
+/** 允许的公告原文挂在官网 https 链接的主机名（外交部或民政部）。 */
+export const BORDER_NAME_SOURCE_HOSTS = [
+  'www.fmprc.gov.cn',
+  'www.mfa.gov.cn',
+  'www.mca.gov.cn',
+] as const;
+
+/** westSector 各段必须至少有一个显示点。 */
+export const WEST_SECTOR_REQUIRED_SECTIONS = ['galwan', 'chumar'] as const;
+
 /** Source id for border geometry (BM-7). */
 export const BORDER_GEOMETRY_SOURCE = 'bzdt-gs2023-2767';
 
@@ -1051,6 +1073,315 @@ export function loadBorderGeometry(root: string = ROOT_DIR): BorderGeometrySecti
   const result = parseDataFileResult(join(root, BORDER_GEOMETRY_FILE), root);
   if (result.issue) throw new Error(`${BORDER_GEOMETRY_FILE}: ${result.issue.message}`);
   return parseBorderGeometry(result.data, root, BORDER_GEOMETRY_FILE);
+}
+
+/** One 民政部公告 source for 藏南 standard names (BM-7 地名). */
+export interface BorderNameSource {
+  id: string;
+  batch: number;
+  notice: string;
+  title: string;
+  date: string;
+  count: number;
+  url: string;
+  retrieved: string;
+  sha256: string;
+  method: string;
+}
+
+/** One 藏南 standard name: published DMS/decimal coordinates, or 附图 only. */
+export interface ZangnanName {
+  id: string;
+  source: string;
+  seq: number;
+  name: string;
+  roman: string;
+  kind: string | null;
+  county: string | null;
+  lonDMS: string | null;
+  latDMS: string | null;
+  lon: number | null;
+  lat: number | null;
+  position?: string;
+}
+
+/** One 加勒万/楚玛尔 display point with its foreign source point (BM-7). */
+export interface WestSectorPoint {
+  id: string;
+  name: string;
+  section: string;
+  province: string;
+  sourceRef: string;
+  sourcePoint: [number, number];
+  point: [number, number];
+  moved: boolean;
+  reason: string;
+}
+
+/** 藏南框面积锁定：框内中国面面积须等于 chinaAreaKm2 ± toleranceKm2（国界退回非法麦克马洪线一类改动会被拦下）。 */
+export interface ZangnanFrame {
+  bbox: [number, number, number, number];
+  chinaAreaKm2: number;
+  toleranceKm2: number;
+  note: string;
+}
+
+/** Parsed border-names.yaml: sources, 藏南 names, west-sector points and the frame. */
+export interface BorderNames {
+  sources: BorderNameSource[];
+  zangnan: ZangnanName[];
+  westSector: WestSectorPoint[];
+  zangnanFrame: ZangnanFrame;
+}
+
+function borderNamesError(file: string, path: string, message: string): Error {
+  const where = path === '' ? `${file}:` : `${file}: ${path}`;
+  return new Error(`${where} ${message}`);
+}
+
+function nameStringField(
+  raw: Record<string, unknown>,
+  key: string,
+  file: string,
+  path: string,
+): string {
+  const value = raw[key];
+  if (typeof value !== 'string') {
+    throw borderNamesError(
+      file,
+      `${path}.${key}`,
+      `须为字符串，实际 ${JSON.stringify(value ?? null)}`,
+    );
+  }
+  return value;
+}
+
+function nameNullableStringField(
+  raw: Record<string, unknown>,
+  key: string,
+  file: string,
+  path: string,
+): string | null {
+  const value = raw[key];
+  if (value === null) return null;
+  if (typeof value !== 'string') {
+    throw borderNamesError(
+      file,
+      `${path}.${key}`,
+      `须为字符串或 null，实际 ${JSON.stringify(value ?? null)}`,
+    );
+  }
+  return value;
+}
+
+function nameNullableNumberField(
+  raw: Record<string, unknown>,
+  key: string,
+  file: string,
+  path: string,
+): number | null {
+  const value = raw[key];
+  if (value === null) return null;
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw borderNamesError(
+      file,
+      `${path}.${key}`,
+      `须为有限数值或 null，实际 ${JSON.stringify(value ?? null)}`,
+    );
+  }
+  return value;
+}
+
+function nameDateField(
+  raw: Record<string, unknown>,
+  key: string,
+  file: string,
+  path: string,
+): string {
+  const value = raw[key];
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  throw borderNamesError(
+    file,
+    `${path}.${key}`,
+    `须为 YYYY-MM-DD 日期，实际 ${JSON.stringify(value ?? null)}`,
+  );
+}
+
+function nameLonLatField(
+  raw: Record<string, unknown>,
+  key: string,
+  file: string,
+  path: string,
+): [number, number] {
+  const value = raw[key];
+  if (
+    !Array.isArray(value) ||
+    value.length !== 2 ||
+    !value.every((number) => typeof number === 'number' && Number.isFinite(number))
+  ) {
+    throw borderNamesError(
+      file,
+      `${path}.${key}`,
+      `须为有限的 [lon, lat] 坐标，实际 ${JSON.stringify(value ?? null)}`,
+    );
+  }
+  return [value[0] as number, value[1] as number];
+}
+
+/** Parse and structurally validate border-names.yaml; throws on the first bad value. */
+export function parseBorderNames(data: unknown, file: string = BORDER_NAMES_FILE): BorderNames {
+  if (!isRecord(data)) throw borderNamesError(file, '', '顶层必须是对象');
+  if (!Array.isArray(data.sources)) throw borderNamesError(file, 'sources', '必须为数组');
+  const sources = data.sources.map((raw, index) => {
+    if (!isRecord(raw)) throw borderNamesError(file, `sources[${index}]`, '必须是对象');
+    const path = `sources[${index}]`;
+    const batch = raw.batch;
+    if (typeof batch !== 'number' || !Number.isInteger(batch) || batch < 1) {
+      throw borderNamesError(file, `${path}.batch`, '须为正整数');
+    }
+    const count = raw.count;
+    if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
+      throw borderNamesError(file, `${path}.count`, '须为非负整数');
+    }
+    for (const key of ['notice', 'title', 'url', 'sha256', 'method'] as const) {
+      nameStringField(raw, key, file, path);
+    }
+    return {
+      id: nameStringField(raw, 'id', file, path),
+      batch,
+      notice: raw.notice as string,
+      title: raw.title as string,
+      date: nameDateField(raw, 'date', file, path),
+      count,
+      url: raw.url as string,
+      retrieved: nameDateField(raw, 'retrieved', file, path),
+      sha256: raw.sha256 as string,
+      method: raw.method as string,
+    } satisfies BorderNameSource;
+  });
+
+  if (!Array.isArray(data.zangnan)) throw borderNamesError(file, 'zangnan', '必须为数组');
+  const zangnan = data.zangnan.map((raw, index) => {
+    if (!isRecord(raw)) throw borderNamesError(file, `zangnan[${index}]`, '必须是对象');
+    const path = `zangnan[${index}]`;
+    const seq = raw.seq;
+    if (typeof seq !== 'number' || !Number.isInteger(seq) || seq < 1) {
+      throw borderNamesError(file, `${path}.seq`, '须为正整数序号');
+    }
+    const entry: ZangnanName = {
+      id: nameStringField(raw, 'id', file, path),
+      source: nameStringField(raw, 'source', file, path),
+      seq,
+      name: nameStringField(raw, 'name', file, path),
+      roman: nameStringField(raw, 'roman', file, path),
+      kind: nameNullableStringField(raw, 'kind', file, path),
+      county: nameNullableStringField(raw, 'county', file, path),
+      lonDMS: nameNullableStringField(raw, 'lonDMS', file, path),
+      latDMS: nameNullableStringField(raw, 'latDMS', file, path),
+      lon: nameNullableNumberField(raw, 'lon', file, path),
+      lat: nameNullableNumberField(raw, 'lat', file, path),
+    };
+    if (raw.position !== undefined) {
+      if (typeof raw.position !== 'string') {
+        throw borderNamesError(file, `${path}.position`, '须为字符串');
+      }
+      entry.position = raw.position;
+    }
+    return entry;
+  });
+
+  if (!Array.isArray(data.westSector)) throw borderNamesError(file, 'westSector', '必须为数组');
+  const westSector = data.westSector.map((raw, index) => {
+    if (!isRecord(raw)) throw borderNamesError(file, `westSector[${index}]`, '必须是对象');
+    const path = `westSector[${index}]`;
+    for (const key of ['id', 'name', 'section', 'province', 'sourceRef', 'reason'] as const) {
+      nameStringField(raw, key, file, path);
+    }
+    if (typeof raw.moved !== 'boolean') {
+      throw borderNamesError(
+        file,
+        `${path}.moved`,
+        `须为布尔值，实际 ${JSON.stringify(raw.moved ?? null)}`,
+      );
+    }
+    return {
+      id: raw.id as string,
+      name: raw.name as string,
+      section: raw.section as string,
+      province: raw.province as string,
+      sourceRef: raw.sourceRef as string,
+      sourcePoint: nameLonLatField(raw, 'sourcePoint', file, path),
+      point: nameLonLatField(raw, 'point', file, path),
+      moved: raw.moved,
+      reason: raw.reason as string,
+    } satisfies WestSectorPoint;
+  });
+
+  const frameRaw = data.zangnanFrame;
+  if (!isRecord(frameRaw)) throw borderNamesError(file, 'zangnanFrame', '必须是对象');
+  const bboxValue = frameRaw.bbox;
+  if (
+    !Array.isArray(bboxValue) ||
+    bboxValue.length !== 4 ||
+    !bboxValue.every((number) => typeof number === 'number' && Number.isFinite(number))
+  ) {
+    throw borderNamesError(
+      file,
+      'zangnanFrame.bbox',
+      `须为有限的 [w, s, e, n] 外包框，实际 ${JSON.stringify(bboxValue ?? null)}`,
+    );
+  }
+  const [west, south, east, north] = bboxValue as [number, number, number, number];
+  if (
+    west < -180 ||
+    west > 180 ||
+    south < -90 ||
+    south > 90 ||
+    east < -180 ||
+    east > 180 ||
+    north < -90 ||
+    north > 90
+  ) {
+    throw borderNamesError(
+      file,
+      'zangnanFrame.bbox',
+      `坐标越界：[${west}, ${south}, ${east}, ${north}]（经度 -180..180，纬度 -90..90）`,
+    );
+  }
+  const chinaAreaKm2 = frameRaw.chinaAreaKm2;
+  if (typeof chinaAreaKm2 !== 'number' || !Number.isFinite(chinaAreaKm2) || chinaAreaKm2 < 0) {
+    throw borderNamesError(
+      file,
+      'zangnanFrame.chinaAreaKm2',
+      `须为有限非负数，实际 ${JSON.stringify(chinaAreaKm2 ?? null)}`,
+    );
+  }
+  const toleranceKm2 = frameRaw.toleranceKm2;
+  if (typeof toleranceKm2 !== 'number' || !Number.isFinite(toleranceKm2) || toleranceKm2 < 0) {
+    throw borderNamesError(
+      file,
+      'zangnanFrame.toleranceKm2',
+      `须为有限非负数，实际 ${JSON.stringify(toleranceKm2 ?? null)}`,
+    );
+  }
+  nameStringField(frameRaw, 'note', file, 'zangnanFrame');
+
+  const zangnanFrame: ZangnanFrame = {
+    bbox: [west, south, east, north],
+    chinaAreaKm2,
+    toleranceKm2,
+    note: frameRaw.note as string,
+  };
+
+  return { sources, zangnan, westSector, zangnanFrame };
+}
+
+/** Read border-names.yaml from a data root and validate it. */
+export function loadBorderNames(root: string = ROOT_DIR): BorderNames {
+  const result = parseDataFileResult(join(root, BORDER_NAMES_FILE), root);
+  if (result.issue) throw new Error(`${BORDER_NAMES_FILE}: ${result.issue.message}`);
+  return parseBorderNames(result.data, BORDER_NAMES_FILE);
 }
 
 /** How far the dash10 gate enforcement goes: release fails, preview warns, dev does nothing. */
