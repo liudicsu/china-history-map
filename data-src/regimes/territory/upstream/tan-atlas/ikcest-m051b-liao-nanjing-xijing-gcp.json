@@ -152,7 +152,9 @@
     "subtracted_northern_song_km2": {
       "nanjing": 5660.4,
       "xijing": 3367.7
-    }
+    },
+    "nanjing_sheet_margin_removed_km2": 603,
+    "nanjing_sheet_margin_note": "南京道东南角（约 119.36–119.53°E, 39.35–39.84°N）原先误收了图廓内框与外图廓之间的白边（⑥ 图廓号处）和榆关以南的海面；已按 z9 拼图上的内框线与海岸线手工扣除，约 603 km²"
   },
   "pieces": [
     {
