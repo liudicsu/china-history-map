@@ -109,14 +109,15 @@
           "m0525:麟州·晋宁军": 2651.62,
           "fid143": 28.1,
           "fid144": 4.06,
-          "fid145": 7.2
+          "fid145": 7.2,
+          "fid159": 2.4
         },
         "clips_km2": {
           "fid91": 328.7
         },
         "dropped_lt1km2": 0.43,
         "gap_filled_km2": 145.35,
-        "final_km2": 3290.5,
+        "final_km2": 3288.0,
         "linzhou_north_to_m0525_km2": 1033.9,
         "tr39_seam_filled_km2": 120.35,
         "boundary_ruled_gain_km2": {
@@ -158,6 +159,13 @@
       "linzhou_north": {
         "moved_92_to_137_km2": 34.89,
         "withheld_in92_km2": 0.0
+      },
+      "hebei": {
+        "method": "CCTS ad1111 z12 河北新面（fid 159 起）层级高于 ikcest z9，按 ADR 0007 第 7 条本面与之重叠处让出（subtracted_km2 的 fid159+ 键）；裁前几何留 school:source claim（-pre-tr40-hb）",
+        "ceded_km2": {
+          "fid159": 2.404
+        },
+        "dropped_km2": 0.041
       }
     }
   },

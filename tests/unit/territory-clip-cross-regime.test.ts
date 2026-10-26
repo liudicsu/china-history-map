@@ -126,7 +126,8 @@ describe('@m1 territory-clip-cross-regime (TR-33)', () => {
   it('@m1 clip list (TR-36/37): 吴越 955/960 by 南唐, 成德 920 by 义武, 北宋 CHGIS 六年片 (1100/1111/1126 + 辽五道)', () => {
     expect(CROSS_REGIME_CLIPS.map((c) => [c.targetId, c.tanIds.length, c.tr ?? 'TR-33'])).toEqual([
       ['piece:western-xia-tan-m0538-1111', 0, 'TR-38'],
-      ['piece:khitan-liao-tan-m051b-xijing-1111', 0, 'TR-39'],
+      ['piece:khitan-liao-tan-m051b-xijing-1111', 0, 'TR-39 / TR-40'],
+      ['piece:khitan-liao-tan-m051b-nanjing-1111', 0, 'TR-40'],
       ['piece:chgis-wuyue-955', 1, 'TR-33'],
       ['piece:chgis-wuyue-960', 1, 'TR-33'],
       ['piece:chgis-chengde-920', 1, 'TR-36'],
@@ -140,9 +141,13 @@ describe('@m1 territory-clip-cross-regime (TR-33)', () => {
     expect(CROSS_REGIME_CLIPS[0]!.tanIdPattern?.source).toBe(
       '^piece:northern-song-tan-m05(?:25|26|1b)-',
     );
-    // TR-39：辽西京道 fid 86 由 CCTS ad1111 z12 河东路面（fid 138–158）反裁
+    // TR-39：辽西京道 fid 86 由 CCTS ad1111 z12 河东路面（fid 138–158）反裁；
+    // TR-40：河北路面（fid 159 起）一并反裁 86，并单独反裁辽南京道 fid 85
     expect(CROSS_REGIME_CLIPS[1]!.tanIdPattern?.source).toBe(
-      '^piece:northern-song-tan-hd-[a-z-]+-1111$',
+      '^piece:northern-song-tan-h[db]-[a-z-]+-1111$',
+    );
+    expect(CROSS_REGIME_CLIPS[2]!.tanIdPattern?.source).toBe(
+      '^piece:northern-song-tan-hb-[a-z-]+-1111$',
     );
     for (const c of CROSS_REGIME_CLIPS.filter((x) => x.targetId.startsWith('piece:northern-song')))
       expect(c.sameRegimeTanFile).toBe(

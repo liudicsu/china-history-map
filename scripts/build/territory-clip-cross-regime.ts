@@ -101,7 +101,15 @@ export const LIAO_XIJING_1111_ID = 'piece:khitan-liao-tan-m051b-xijing-1111';
 export const LIAO_CLAIMS =
   'data-src/regimes/territory/upstream/tan-atlas/claims/pieces-tan-liao-claims.geojson';
 export const LIAO_XIJING_SONG_HEDONG_REASON =
-  '谭图 RMS 低者优先裁切前：辽 m051b 西京道谭图面（RMS 2199.1 m）裁前几何；宋辽河东段以 CCTS ad1111 z12 河东路面（顶点贴墨 RMS 约 21 m，WMTS 瓦片坐标网原生地理参考）为准，重叠处按 ADR 0007 让给北宋';
+  '谭图 RMS 低者优先裁切前：辽 m051b 西京道谭图面（RMS 2199.1 m）裁前几何；宋辽河东段以 CCTS ad1111 z12 河东路面（顶点贴墨 RMS 约 21 m，WMTS 瓦片坐标网原生地理参考）为准，重叠处按 ADR 0007 让给北宋；TR-40 起河北西路真定府 / 定州西北段同样以 CCTS ad1111 z12 河北面为准（ADR 0007 第 7 条：CCTS z12 层级高于 ikcest z9）';
+
+/** TR-40：北宋 1111 河北西路 / 东路 CCTS ad1111 z12 谭图面（fid 159 起）。 */
+export const SONG_1111_HEBEI_CCTS_PATTERN = /^piece:northern-song-tan-hb-[a-z-]+-1111$/;
+/** TR-40：辽西京道 fid 86 由河东（TR-39）与河北（TR-40）两批 CCTS ad1111 z12 面共同反裁。 */
+export const SONG_1111_HEDONG_HEBEI_CCTS_PATTERN = /^piece:northern-song-tan-h[db]-[a-z-]+-1111$/;
+export const LIAO_NANJING_1111_ID = 'piece:khitan-liao-tan-m051b-nanjing-1111';
+export const LIAO_NANJING_SONG_HEBEI_REASON =
+  '谭图组装优先级裁切前：辽 m051b 南京道谭图面（ikcest z9，RMS 2199.1 m）裁前几何；宋辽河北段（白沟 / 界河一线）以 CCTS ad1111 z12 河北路面（顶点贴墨，WMTS 瓦片坐标网原生地理参考）为准，按 ADR 0007 第 7 条先比底图层级（CCTS z12 > ikcest z9），重叠处让给北宋';
 
 /** 辽五道 1111 谭图面（fid 84–88）。 */
 export const LIAO_1111_TAN_IDS: readonly string[] = [
@@ -114,10 +122,11 @@ export const LIAO_1111_TAN_IDS: readonly string[] = [
 
 /**
  * 同政权谭图北宋面（TR-37）裁 CHGIS 北宋的统一说明，拼在各年 reason 后。
- * TR-40：写明 TR-39 的 CCTS ad1111 河东 21 块也参与裁切（clippedBy / 面积早已含之，此前只是文案未提）。
+ * TR-40：写明 TR-39 的 CCTS ad1111 河东 21 块也参与裁切（clippedBy / 面积早已含之，此前只是文案未提）；
+ * 河北西路 / 东路 CCTS ad1111 z12 面（fid 159 起）入库后同样参与裁切，文案随之补上。
  */
 const SONG_TAN_SAME_REGIME =
-  '同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
+  '同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39；CCTS ad1111 z12 河北路面，TR-40）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
 
 export function songNeighborReason(year: number): string {
   return `谭图优先裁切前：CHGIS V6 北宋 ${year} 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），${SONG_TAN_SAME_REGIME}`;
@@ -144,16 +153,28 @@ export const CROSS_REGIME_CLIPS: readonly CrossRegimeClip[] = [
     reason: XIA_SONG_1111_REASON,
     tr: 'TR-38',
   },
-  // TR-39：宋辽河东段以 RMS 较低的 CCTS ad1111 z12 河东路面为准，反裁辽西京道 fid 86。
+  // TR-39：宋辽河东段以 RMS 较低的 CCTS ad1111 z12 河东路面为准，反裁辽西京道 fid 86；
+  // TR-40：河北西路真定府 / 定州（CCTS ad1111 z12，fid 159 起）也参与反裁。
   {
     targetFile: LIAO_TAN,
     targetId: LIAO_XIJING_1111_ID,
     tanFile: SONG_TAN,
     tanIds: [],
-    tanIdPattern: SONG_1111_HEDONG_CCTS_PATTERN,
+    tanIdPattern: SONG_1111_HEDONG_HEBEI_CCTS_PATTERN,
     claimsFile: LIAO_CLAIMS,
     reason: LIAO_XIJING_SONG_HEDONG_REASON,
-    tr: 'TR-39',
+    tr: 'TR-39 / TR-40',
+  },
+  // TR-40：宋辽河北段以 CCTS ad1111 z12 河北路面为准（层级高于 ikcest z9），反裁辽南京道 fid 85。
+  {
+    targetFile: LIAO_TAN,
+    targetId: LIAO_NANJING_1111_ID,
+    tanFile: SONG_TAN,
+    tanIds: [],
+    tanIdPattern: SONG_1111_HEBEI_CCTS_PATTERN,
+    claimsFile: LIAO_CLAIMS,
+    reason: LIAO_NANJING_SONG_HEBEI_REASON,
+    tr: 'TR-40',
   },
   ...[955, 960].map((year) => ({
     targetFile: WUDAI_CHGIS,
