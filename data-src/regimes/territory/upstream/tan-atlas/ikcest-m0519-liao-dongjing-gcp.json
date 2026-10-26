@@ -85,7 +85,7 @@
     "method": "ribbon-centreline nearest-marker split on the z7 mosaic (z7 is the zoom that covers the whole 东京道 sheet in a bounded number of tiles); neatline polygon mask + 3 hand barriers (NW / SW neatline gaps, ribbon gap near 泰州); 库页岛 (pink on the sheet) kept as a second polygon part; label 阿 bridged on its north tip",
     "simplify_px": 1.5,
     "coordinate_decimals": 7,
-    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every regime:northern-song piece covering 1111 (CHGIS fid 19 + 谭图 fid 21–83) subtracted (北宋主值不动); parts < 1 km² dropped",
+    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every Tan-atlas regime:northern-song piece covering 1111 (谭图 fid 21–83) subtracted (北宋主值不动); CHGIS 北宋 fid 19 is no longer subtracted — since TR-36 the CHGIS face is clipped by these Liao faces instead (ADR 0007 谭图优先; pre-clip geometry kept as a school:source claim); parts < 1 km² dropped",
     "subtracted_northern_song_km2": {
       "dongjing": 0.0
     }

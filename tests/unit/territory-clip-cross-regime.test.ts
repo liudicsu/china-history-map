@@ -112,6 +112,26 @@ describe('@m1 territory-clip-cross-regime (TR-33)', () => {
     expect(() => clipCrossRegime(files, [clip])).toThrow(/为空/);
   });
 
+  it('@m1 custom reason / tr (TR-36) go into the note; claims FC is named after its file', () => {
+    const { files } = clipCrossRegime(inputs(), [
+      { ...clip, reason: '同源裁切前：测试理由', tr: 'TR-36' },
+    ]);
+    const c = (files.get('t.geojson')!.features[0]!.properties.claims as { note: string }[])[0]!;
+    expect(c.note).toMatch(
+      /^同源裁切前：测试理由，已减去 piece:tan-y 重叠部分约 [\d.]+ km²（TR-36）$/,
+    );
+    expect(files.get(clip.claimsFile)!.name).toBe('c');
+  });
+
+  it('@m1 clip list (TR-36): 吴越 955/960 by 南唐, 成德 920 by 义武, 北宋 CHGIS 1111 by 辽五道', () => {
+    expect(CROSS_REGIME_CLIPS.map((c) => [c.targetId, c.tanIds.length, c.tr ?? 'TR-33'])).toEqual([
+      ['piece:chgis-wuyue-955', 1, 'TR-33'],
+      ['piece:chgis-wuyue-960', 1, 'TR-33'],
+      ['piece:chgis-chengde-920', 1, 'TR-36'],
+      ['piece:northern-song-chgis-1111', 5, 'TR-36'],
+    ]);
+  });
+
   it('@m1 repo data is already at the clipped fixed point', () => {
     const rels = new Set(
       CROSS_REGIME_CLIPS.flatMap((c) => [c.targetFile, c.tanFile, c.claimsFile]),

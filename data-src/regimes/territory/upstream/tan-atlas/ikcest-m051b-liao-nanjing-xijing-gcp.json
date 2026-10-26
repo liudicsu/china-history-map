@@ -148,10 +148,10 @@
     "method": "ribbon-centreline nearest-marker split on the z9 mosaic (南京道 / 西京道 cells assigned by hand); boundary on the ribbon medial line; holes filled",
     "simplify_px": 1.5,
     "coordinate_decimals": 7,
-    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every regime:northern-song piece covering 1111 (CHGIS fid 19 + 谭图 fid 21–83) subtracted (北宋主值不动); parts < 1 km² dropped",
+    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every Tan-atlas regime:northern-song piece covering 1111 (谭图 fid 21–83) subtracted (北宋主值不动); CHGIS 北宋 fid 19 is no longer subtracted — since TR-36 the CHGIS face is clipped by these Liao faces instead (ADR 0007 谭图优先; pre-clip geometry kept as a school:source claim); parts < 1 km² dropped",
     "subtracted_northern_song_km2": {
-      "nanjing": 5660.4,
-      "xijing": 3367.7
+      "nanjing": 0.0,
+      "xijing": 0.0
     },
     "nanjing_sheet_margin_removed_km2": 603,
     "nanjing_sheet_margin_note": "南京道东南角（约 119.36–119.53°E, 39.35–39.84°N）原先误收了图廓内框与外图廓之间的白边（⑥ 图廓号处）和榆关以南的海面；已按 z9 拼图上的内框线与海岸线手工扣除，约 603 km²"
