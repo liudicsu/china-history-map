@@ -1346,6 +1346,149 @@ function checkPieceGaps(pieces: ValidPiece[]): Issue[] {
   return issues;
 }
 
+/**
+ * 北方 1111 谭图接缝（TR-39）：川峡框以北、辽宋夏交界一带，北宋 / 辽 / 西夏 1111 谭图面
+ * （tracedFrom = tan-atlas）并集做 2 km 闭运算（圆角，正弦等积投影 km 平面），闭运算多出的每块缝：
+ * 面积 > {@link NORTH_1111_SEAM_GAP_TOLERANCE_KM2}、平均宽（2A/L）≥ {@link NORTH_1111_SEAM_HAIRLINE_M}
+ * 且贴着 ≥ 2 块谭图面即 ERROR。平均宽 < 200 m 的整条接缝发丝缝不计（同 TR-38 拼装规则）。
+ * 阈值与跨政权重叠上限 1 km² 一致；只许收紧。
+ */
+export const NORTH_1111_SEAM_BBOX = [100.0, 34.5, 116.0, 42.5] as const;
+export const NORTH_1111_SEAM_GAP_TOLERANCE_KM2 = 1;
+export const NORTH_1111_SEAM_HAIRLINE_M = 200;
+export const NORTH_1111_SEAM_CLOSING_KM = 2;
+const NORTH_1111_SEAM_REGIMES = [
+  'regime:northern-song',
+  'regime:khitan-liao',
+  'regime:western-xia',
+];
+const SINU_LON0 = 108;
+const KM_PER_DEG = 111.32;
+
+function projectSinusoidalKm(coordinates: unknown): unknown {
+  if (!Array.isArray(coordinates)) return coordinates;
+  if (
+    coordinates.length >= 2 &&
+    typeof coordinates[0] === 'number' &&
+    typeof coordinates[1] === 'number'
+  ) {
+    const [lon, lat] = coordinates as [number, number];
+    return [(lon - SINU_LON0) * KM_PER_DEG * Math.cos((lat * Math.PI) / 180), lat * KM_PER_DEG];
+  }
+  return coordinates.map(projectSinusoidalKm);
+}
+
+export interface North1111SeamGap {
+  km2: number;
+  widthM: number;
+  lon: number;
+  lat: number;
+  pieceIds: string[];
+}
+
+export function north1111SeamGaps(pieces: ValidPiece[]): North1111SeamGap[] {
+  const year = 1111;
+  const [minLon, minLat, maxLon, maxLat] = NORTH_1111_SEAM_BBOX;
+  const reader = new jsts.io.GeoJSONReader();
+  const writer = new jsts.io.GeoJSONWriter();
+  const rect = (a: number, b: number, c: number, d: number): JstsGeometry =>
+    reader.read({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [a, b],
+          [c, b],
+          [c, d],
+          [a, d],
+          [a, b],
+        ],
+      ],
+    });
+  const raw: { id: string; bbox: Bbox; g: JstsGeometry }[] = [];
+  for (const piece of pieces) {
+    if (piece.vf > year || piece.vt < year) continue;
+    if (!NORTH_1111_SEAM_REGIMES.includes(piece.regimeId)) continue;
+    const props = piece.located.value.props;
+    const first = Array.isArray(props.sources) ? props.sources[0] : undefined;
+    if (!isRecord(first) || first.tracedFrom !== 'tan-atlas') continue;
+    const bbox = polygonalBbox(piece.located.value.geometry);
+    if (!bbox || bbox[0] > maxLon || bbox[2] < minLon || bbox[1] > maxLat || bbox[3] < minLat)
+      continue;
+    raw.push({ id: piece.id, bbox, g: reader.read(piece.located.value.geometry) });
+  }
+  type PolyLike = JstsGeometry & {
+    getNumGeometries: () => number;
+    getGeometryN: (i: number) => PolyLike;
+    getLength: () => number;
+    getCentroid: () => { getX: () => number; getY: () => number };
+    distance: (other: JstsGeometry) => number;
+  };
+  const out: North1111SeamGap[] = [];
+  const r = NORTH_1111_SEAM_CLOSING_KM;
+  // 1°×1° 分块求闭运算（每块外扩 MARGIN°，远大于 2 km），缝按质心归属所在块，避免整幅大面求差过慢。
+  const MARGIN = 0.15;
+  for (let lon = minLon; lon < maxLon; lon += 1) {
+    for (let lat = minLat; lat < maxLat; lat += 1) {
+      const ex: Bbox = [lon - MARGIN, lat - MARGIN, lon + 1 + MARGIN, lat + 1 + MARGIN];
+      const exGeom = rect(...ex);
+      const local: { id: string; g: JstsGeometry }[] = [];
+      for (const p of raw) {
+        if (p.bbox[0] > ex[2] || p.bbox[2] < ex[0] || p.bbox[1] > ex[3] || p.bbox[3] < ex[1])
+          continue;
+        const clipped = p.g.intersection(exGeom);
+        if (clipped.isEmpty()) continue;
+        const gj = writer.write(clipped) as { type: string; coordinates: unknown };
+        // 1e-5 km（1 cm）外扩规整，避免 jsts 拓扑异常；远小于缝隙阈值。
+        const g = reader
+          .read({ type: gj.type, coordinates: projectSinusoidalKm(gj.coordinates) })
+          .buffer(1e-5);
+        local.push({ id: p.id, g });
+      }
+      if (local.length < 2) continue;
+      let union: JstsGeometry = local[0]!.g;
+      for (const p of local.slice(1)) union = union.union(p.g);
+      const closed = union.buffer(r).buffer(-r).difference(union) as PolyLike;
+      const n = closed.getNumGeometries();
+      for (let i = 0; i < n; i++) {
+        const part = closed.getGeometryN(i);
+        if (part.getGeometryType() !== 'Polygon') continue;
+        const km2 = part.getArea();
+        if (km2 < 0.05) continue;
+        const c = part.getCentroid();
+        const cLat = c.getY() / KM_PER_DEG;
+        const cLon = SINU_LON0 + c.getX() / (KM_PER_DEG * Math.cos((cLat * Math.PI) / 180));
+        if (cLon < lon || cLon >= lon + 1 || cLat < lat || cLat >= lat + 1) continue;
+        const pieceIds = local.filter((p) => part.distance(p.g) < 0.01).map((p) => p.id);
+        out.push({
+          km2,
+          widthM: ((2 * km2) / part.getLength()) * 1000,
+          lon: cLon,
+          lat: cLat,
+          pieceIds,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+export function checkNorth1111SeamGaps(pieces: ValidPiece[]): Issue[] {
+  const issues: Issue[] = [];
+  for (const gap of north1111SeamGaps(pieces)) {
+    if (gap.km2 <= NORTH_1111_SEAM_GAP_TOLERANCE_KM2) continue;
+    if (gap.widthM < NORTH_1111_SEAM_HAIRLINE_M) continue;
+    if (gap.pieceIds.length < 2) continue;
+    const at = pieces.find((p) => p.id === gap.pieceIds[0])!;
+    issues.push({
+      level: 'error',
+      file: at.located.file,
+      path: at.located.path,
+      message: `北方 1111 谭图接缝过大（TR-39）：${gap.lon.toFixed(3)}°E, ${gap.lat.toFixed(3)}°N 有 ${NORTH_1111_SEAM_CLOSING_KM} km 闭运算缝约 ${gap.km2.toFixed(2)} km²（平均宽 ${Math.round(gap.widthM)} m），贴着 ${gap.pieceIds.join('、')}；上限 ${NORTH_1111_SEAM_GAP_TOLERANCE_KM2} km²`,
+    });
+  }
+  return issues;
+}
+
 export function checkTerritory(
   input: TerritoryInput,
   range: readonly [number, number] = MVP_RANGE,
@@ -1892,6 +2035,7 @@ export function checkTerritory(
 
   issues.push(...checkPieceOverlaps(validPieces));
   issues.push(...checkPieceGaps(validPieces));
+  issues.push(...checkNorth1111SeamGaps(validPieces));
   issues.push(...checkCrossRegimeOverlaps(validPieces));
 
   return issues;
