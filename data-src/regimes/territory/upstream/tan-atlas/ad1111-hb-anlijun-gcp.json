@@ -3110,7 +3110,7 @@
     "seat_inside": true,
     "expected_checks_ok": true,
     "discrepancies": [],
-    "neighbors_outside": ["卫州", "相州"]
+    "neighbors_outside": ["卫州", "大名府", "相州"]
   },
   "clip": {
     "clipped_area_km2": 0.0,

@@ -3450,7 +3450,7 @@
     "seat_inside": true,
     "expected_checks_ok": true,
     "discrepancies": [],
-    "neighbors_outside": ["保州", "祁州", "顺安军"]
+    "neighbors_outside": ["保州", "河间府", "祁州", "顺安军"]
   },
   "clip": {
     "clipped_area_km2": 0.0,

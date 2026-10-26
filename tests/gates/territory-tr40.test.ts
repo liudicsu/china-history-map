@@ -119,7 +119,9 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
     ] as const) {
       const pre = byId(claims, `${f.properties.id}-pre-tr40`);
       expect(pre.properties.claimOf).toBe(f.properties.id);
-      const delta = km2(f) - km2(pre);
+      // 府州·丰州之后又让给河北真定府约 2.4 km²（TR-40 ⑤，-pre-tr40-hb），量移交时取河北裁切前几何
+      const after = f === ff ? byId(claims, `${FUFENG}-pre-tr40-hb`) : f;
+      const delta = km2(after) - km2(pre);
       expect(Math.abs(delta - sign * MOVED_KM2)).toBeLessThan(0.5);
       const c = f.properties.claims!.find((x) => String(x.id).endsWith('-geometry-pre-tr40'))!;
       expect(c.school).toBe('source');
@@ -155,6 +157,7 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
     );
     expect(notes).toHaveLength(6);
     for (const n of notes) expect(n).toContain('CCTS ad1111 z12 河东 21 块');
+    // 河北路面（fid 159 起）的文案与 clippedBy 见 territory-tr40-hebei.test.ts
   });
 
   it('@m1 negative: lower-RMS lower-tier (ikcest) piece recorded as clipping a CCTS piece → error', () => {

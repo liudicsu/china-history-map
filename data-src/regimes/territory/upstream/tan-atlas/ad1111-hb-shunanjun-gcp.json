@@ -3896,7 +3896,7 @@
     "seat_inside": true,
     "expected_checks_ok": true,
     "discrepancies": [],
-    "neighbors_outside": ["保州", "安肃军", "永宁军"]
+    "neighbors_outside": ["保州", "安肃军", "永宁军", "河间府", "莫州", "雄州"]
   },
   "clip": {
     "clipped_area_km2": 0.002,

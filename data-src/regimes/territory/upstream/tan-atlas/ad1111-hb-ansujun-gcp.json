@@ -2364,7 +2364,7 @@
     "seat_inside": true,
     "expected_checks_ok": true,
     "discrepancies": [],
-    "neighbors_outside": ["保州", "广信军", "顺安军"]
+    "neighbors_outside": ["保州", "广信军", "雄州", "顺安军"]
   },
   "clip": {
     "clipped_area_km2": 0.001,

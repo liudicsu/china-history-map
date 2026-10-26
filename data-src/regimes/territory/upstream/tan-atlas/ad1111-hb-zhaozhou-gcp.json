@@ -9778,7 +9778,7 @@
     "seat_inside": true,
     "expected_checks_ok": true,
     "discrepancies": [],
-    "neighbors_outside": ["洺州", "深州", "真定府", "邢州"]
+    "neighbors_outside": ["冀州", "洺州", "深州", "真定府", "邢州"]
   },
   "clip": {
     "clipped_area_km2": 0.218,

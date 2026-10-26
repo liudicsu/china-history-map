@@ -7438,7 +7438,7 @@
     "seat_inside": true,
     "expected_checks_ok": true,
     "discrepancies": [],
-    "neighbors_outside": ["定州", "真定府", "祁州", "赵州"]
+    "neighbors_outside": ["冀州", "定州", "河间府", "真定府", "祁州", "赵州"]
   },
   "clip": {
     "clipped_area_km2": 0.001,

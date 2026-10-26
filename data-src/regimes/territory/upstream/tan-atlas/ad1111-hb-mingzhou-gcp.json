@@ -7274,7 +7274,7 @@
     "seat_inside": true,
     "expected_checks_ok": true,
     "discrepancies": [],
-    "neighbors_outside": ["相州", "磁州", "赵州", "邢州"]
+    "neighbors_outside": ["冀州", "大名府", "相州", "磁州", "赵州", "邢州"]
   },
   "clip": {
     "clipped_area_km2": 0.0,

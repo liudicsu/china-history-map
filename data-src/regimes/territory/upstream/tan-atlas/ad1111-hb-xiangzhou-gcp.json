@@ -7318,7 +7318,7 @@
     "seat_inside": true,
     "expected_checks_ok": true,
     "discrepancies": [],
-    "neighbors_outside": ["卫州", "安利军", "洺州", "磁州"]
+    "neighbors_outside": ["卫州", "大名府", "安利军", "洺州", "磁州"]
   },
   "clip": {
     "clipped_area_km2": 0.459,
