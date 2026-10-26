@@ -114,7 +114,7 @@
     "coordinate_decimals": 7,
     "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every regime:northern-song piece covering 1111 (CHGIS fid 19 + 谭图 fid 21–83) subtracted (北宋主值不动); parts < 1 km² dropped",
     "subtracted_northern_song_km2": {
-      "zhongjing": -0.0
+      "zhongjing": 0.0
     }
   },
   "pieces": [

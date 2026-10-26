@@ -1643,8 +1643,8 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const sources = p.value.props.sources;
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
-    // 63 川峡 1111 + 2 南唐 m050a（TR-32）+ 5 辽道 1111（TR-34）
-    expect(tanPieces.length).toBe(70);
+    // 63 川峡 1111 + 2 南唐 m050a（TR-32）+ 5 辽道 1111（TR-34）+ 1 西夏 1111（TR-35）
+    expect(tanPieces.length).toBe(71);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
     expect(checkPieceClaims(pieces, repo)).toEqual([]);
     const nantang = pieces.filter((p) =>
@@ -2247,8 +2247,23 @@ describe('@m1 territory gate: ikcest-tan-raster sidecar (TR-32)', () => {
     write({ sheet_year: value });
     expectError('sheet_year');
   });
-});
 
+  it('@m1 inset present but missing used → error (TR-35)', () => {
+    write({ inset: { name: '兴庆府附近' } });
+    expectError('inset');
+  });
+
+  it('@m1 inset used:true → error until separately registered (TR-35)', () => {
+    write({ inset: { name: '兴庆府附近', used: true } });
+    expectError('used:true');
+    expectError('单独配准');
+  });
+
+  it('@m1 inset used:false → no inset error (TR-35)', () => {
+    write({ inset: { name: '兴庆府附近', used: false } });
+    expect(errors().filter((m) => m.includes('inset'))).toEqual([]);
+  });
+});
 describe('@m1 territory gate: piece claims (TR-32)', () => {
   const rootDir = mkdtempSync(join(tmpdir(), 'piece-claims-test-'));
   const territoryDir = join(rootDir, 'data-src', 'regimes', 'territory');
@@ -2743,6 +2758,143 @@ describe('@m1 territory data: 辽 1111 谭图 ikcest 面 (TR-34 ②)', () => {
         .join('\n');
       expect(msgs).toContain('gcp_count (3) 少于 4');
       expect(msgs).toContain('locator gcp (7) 与 gcp_count (3) 不一致');
+      expect(checkTanAtlasPieces([located], repo)).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('@m1 territory data: 西夏 1111 谭图 ikcest 面 (TR-35)', () => {
+  type P = { id: string; regimeId: string; vf: number; vt: number; geomRef?: { fid?: number } };
+  type F = {
+    properties: P & { sources: { locator: string }[]; confidence: string };
+    geometry: unknown;
+  };
+  const feats = (rel: string) =>
+    (
+      JSON.parse(readFileSync(join(repo, 'data-src/regimes/territory', rel), 'utf8')) as {
+        features: F[];
+      }
+    ).features;
+  const xia = feats('pieces-tan-western-xia.geojson');
+  const liao = feats('pieces-tan-liao.geojson');
+  const song = ['pieces-chgis-northern-song.geojson', 'pieces-tan-northern-song.geojson']
+    .flatMap(feats)
+    .filter((f) => f.properties.vf <= 1111 && f.properties.vt >= 1111);
+  const reader = new jsts.io.GeoJSONReader();
+  const writer = new jsts.io.GeoJSONWriter();
+  const overlapKm2 = (a: unknown, b: unknown): number => {
+    const inter = reader.read(a).intersection(reader.read(b));
+    if (inter.isEmpty()) return 0;
+    return (
+      turfArea({ type: 'Feature', properties: null, geometry: writer.write(inter) as never }) / 1e6
+    );
+  };
+  const worstVs = (pieces: F[], others: F[]) => {
+    let worst = { km2: 0, pair: '' };
+    for (const a of pieces)
+      for (const b of others) {
+        const km2 = overlapKm2(a.geometry, b.geometry);
+        if (km2 > worst.km2) worst = { km2, pair: `${a.properties.id} × ${b.properties.id}` };
+      }
+    return worst;
+  };
+
+  it('@m1 fid 91, regime:western-xia, 1111, low, ikcest m0538 locator', () => {
+    expect(xia.map((f) => f.properties.geomRef?.fid)).toEqual([91]);
+    for (const f of xia) {
+      expect(f.properties.regimeId).toBe('regime:western-xia');
+      expect([f.properties.vf, f.properties.vt, f.properties.confidence]).toEqual([
+        1111,
+        1111,
+        'low',
+      ]);
+      expect(f.properties.sources[0]!.locator).toMatch(
+        /^tan-atlas-6:ikcest-tan-raster=m0538;z=9;gcpFile=data-src\/regimes\/territory\/upstream\/tan-atlas\/ikcest-m0538-western-xia-gcp\.json;gcp=10;rms_m=.*;region=西夏$/,
+      );
+    }
+  });
+
+  it('@m1 西夏 1111 vs 北宋 1111 overlap ≤ CROSS_REGIME_OVERLAP_TOLERANCE_KM2', () => {
+    const worst = worstVs(xia, song);
+    expect(worst.km2, worst.pair).toBeLessThanOrEqual(CROSS_REGIME_OVERLAP_TOLERANCE_KM2);
+  });
+
+  it('@m1 西夏 1111 vs 辽 1111 (5 道) overlap ≤ CROSS_REGIME_OVERLAP_TOLERANCE_KM2', () => {
+    expect(liao.length).toBe(5);
+    const worst = worstVs(xia, liao);
+    expect(worst.km2, worst.pair).toBeLessThanOrEqual(CROSS_REGIME_OVERLAP_TOLERANCE_KM2);
+  });
+
+  it('@m1 negative: a 辽 square inside 西夏 near 兴庆府 is caught by the same check', () => {
+    // 兴庆府附近约 106.25E 38.45N，0.1° 方块 ≈ 96 km²
+    const sq = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [106.2, 38.4],
+          [106.3, 38.4],
+          [106.3, 38.5],
+          [106.2, 38.5],
+          [106.2, 38.4],
+        ],
+      ],
+    };
+    expect(overlapKm2(xia[0]!.geometry, sq)).toBeGreaterThan(CROSS_REGIME_OVERLAP_TOLERANCE_KM2);
+  });
+
+  it('@m1 m0538 sidecar: sheet_year 1111 inferred (verified:false), license uncertain, 10 GCP, inset not used', () => {
+    const s = JSON.parse(
+      readFileSync(
+        join(
+          repo,
+          'data-src/regimes/territory/upstream/tan-atlas/ikcest-m0538-western-xia-gcp.json',
+        ),
+        'utf8',
+      ),
+    ) as {
+      sheet_year: { year: number; verified: boolean };
+      gcp_count: number;
+      license: string;
+      residuals: unknown[];
+      inset: { name: string; used: boolean };
+    };
+    expect([s.sheet_year.year, s.sheet_year.verified, s.license]).toEqual([
+      1111,
+      false,
+      'uncertain',
+    ]);
+    expect(s.gcp_count).toBe(10);
+    expect(s.gcp_count).toBeGreaterThanOrEqual(IKCEST_MIN_GCP);
+    expect(s.residuals.length).toBe(s.gcp_count);
+    expect(s.inset.used).toBe(false);
+    expect(s.inset.name).toBe('兴庆府附近');
+  });
+
+  it('@m1 negative: the real 西夏 piece fails T10 when its m0538 sidecar gcp count is tampered', () => {
+    const root = mkdtempSync(join(tmpdir(), 'chm-xia-'));
+    try {
+      const rel = 'data-src/regimes/territory/upstream/tan-atlas/ikcest-m0538-western-xia-gcp.json';
+      mkdirSync(dirname(join(root, rel)), { recursive: true });
+      const s = JSON.parse(readFileSync(join(repo, rel), 'utf8')) as {
+        residuals: unknown[];
+        gcp_count: number;
+      };
+      s.residuals = s.residuals.slice(0, 3);
+      s.gcp_count = 3;
+      writeFileSync(join(root, rel), JSON.stringify(s));
+      const f = xia[0]!;
+      const located = {
+        value: { props: f.properties as unknown as Record<string, unknown>, geometry: f.geometry },
+        file: 'pieces-tan-western-xia.geojson',
+        path: '$.features[0].properties',
+      } as Located<PieceRecord>;
+      const msgs = checkTanAtlasPieces([located], root)
+        .map((i) => i.message)
+        .join('\n');
+      expect(msgs).toContain('gcp_count (3) 少于 4');
+      expect(msgs).toContain('locator gcp (10) 与 gcp_count (3) 不一致');
       expect(checkTanAtlasPieces([located], repo)).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });

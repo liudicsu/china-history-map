@@ -1,0 +1,160 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m0538",
+  "layer": "mp0538",
+  "atlas": "谭其骧《中国历史地图集》第六册 西夏图幅（ikcest-drr 配准栅格 m0538，含「兴庆府附近」插图）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.7 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m0538",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> known seat, 10 GCP, EPSG:3857 metres; translation chosen by leave-one-out RMS)",
+  "retrieved": "2026-10-26",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "西夏图幅（m0538）标题年代注记不在已抓取范围内（只抓疆域所需瓦片），未读到；按谭图第六册辽、北宋时期图组标准年政和元年（1111 年）推断（西夏崇宗贞观十一年）",
+    "year": 1111,
+    "verified": false,
+    "read_from": "none（已抓 z9 范围内无年代注记；附图「兴庆府附近」未使用）"
+  },
+  "offset_km": {
+    "reference": "chgis-v6 prefecture seats (v6_time_pref_pts) + wikidata site coordinates (P625)",
+    "points": 10,
+    "mean": 4.08,
+    "rms": 4.56,
+    "max": 8.48
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [11706544.734, 4583531.375],
+    "x": [1, 0, -141.218708464],
+    "y": [0, 1, -1512.779242178],
+    "compared_rms_m": {
+      "translation": 4395,
+      "similarity": 4212,
+      "affine": 4158
+    },
+    "leave_one_out_rms_m": {
+      "translation": 4884,
+      "similarity": 5178,
+      "affine": 5987
+    }
+  },
+  "gcp_kind": "known seats: raster seat symbol (read at z9 by eye, 1 px ~ 234 m) -> CHGIS v6 pref point (sys_id) or Wikidata site coordinate (wikidata); snap_m = residual after correction (ground metres)",
+  "gcp_count": 10,
+  "rms_m": 4395.1,
+  "residuals": [
+    {
+      "name": "瓜州",
+      "sys_id": 211490,
+      "from": [96.2265, 40.2418],
+      "to": [96.2034, 40.2449],
+      "pre_offset_m": 1992.9,
+      "snap_m": 2385.4,
+      "snapped": true
+    },
+    {
+      "name": "西凉府",
+      "sys_id": 211576,
+      "from": [102.65076, 37.92904],
+      "to": [102.6323, 37.9267],
+      "pre_offset_m": 1641.3,
+      "snap_m": 1774.4,
+      "snapped": true
+    },
+    {
+      "name": "盐州",
+      "sys_id": 211647,
+      "from": [107.56164, 37.58377],
+      "to": [107.6007, 37.5927],
+      "pre_offset_m": 3585.6,
+      "snap_m": 4178.6,
+      "snapped": true
+    },
+    {
+      "name": "保安军",
+      "sys_id": 211636,
+      "from": [108.79211, 36.85325],
+      "to": [108.7643, 36.8217],
+      "pre_offset_m": 4299.5,
+      "snap_m": 3300.9,
+      "snapped": true
+    },
+    {
+      "name": "镇戎军",
+      "sys_id": 211547,
+      "from": [106.24878, 36.00912],
+      "to": [106.28, 36.0069],
+      "pre_offset_m": 2822.4,
+      "snap_m": 3084.6,
+      "snapped": true
+    },
+    {
+      "name": "西宁州",
+      "sys_id": 211584,
+      "from": [101.74713, 36.62435],
+      "to": [101.7852, 36.6185],
+      "pre_offset_m": 3463.2,
+      "snap_m": 3559.7,
+      "snapped": true
+    },
+    {
+      "name": "夏州",
+      "wikidata": "Q897898",
+      "from": [108.91846, 38.05026],
+      "to": [108.84722, 37.99876],
+      "pre_offset_m": 8481.5,
+      "snap_m": 7635.9,
+      "snapped": true
+    },
+    {
+      "name": "黑水镇燕军司",
+      "wikidata": "Q1584528",
+      "from": [101.12091, 41.75083],
+      "to": [101.145, 41.765],
+      "pre_offset_m": 2547.6,
+      "snap_m": 3428.7,
+      "snapped": true
+    },
+    {
+      "name": "定边军",
+      "sys_id": 211419,
+      "from": [107.91321, 36.99817],
+      "to": [107.8504, 36.9902],
+      "pre_offset_m": 5654.4,
+      "snap_m": 5481.1,
+      "snapped": true
+    },
+    {
+      "name": "晋宁军",
+      "sys_id": 211399,
+      "from": [110.43732, 38.05674],
+      "to": [110.4956, 38.0233],
+      "pre_offset_m": 6323.8,
+      "snap_m": 5803.9,
+      "snapped": true
+    }
+  ],
+  "trace": {
+    "method": "ribbon-centreline nearest-marker split on the z9 mosaic: 西夏 lavender + desert-stipple colour classes; inset 「兴庆府附近」 masked; west edge stops at the sheet neatline (~93.0–93.3E)",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every regime:northern-song piece covering 1111 (CHGIS fid 19 + 谭图 fid 21–83) subtracted (北宋主值不动); parts < 1 km² dropped",
+    "subtracted_northern_song_km2": {
+      "xia": 0.0
+    }
+  },
+  "pieces": [
+    {
+      "id": "piece:western-xia-tan-m0538-1111",
+      "vf": 1111,
+      "vt": 1111,
+      "derivation": "sheet year not read; the Tan vol.6 西夏 sheet belongs to the 辽/北宋 group drawn for 政和元年 1111 → key year 1111 (verified:false)"
+    }
+  ],
+  "inset": {
+    "name": "兴庆府附近",
+    "used": false,
+    "note": "附图在主图西南角，颜色分割时已掩掉，未参与描面与配准，故不单独配准"
+  }
+}
