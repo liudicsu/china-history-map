@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import jsts from 'jsts';
 import type { JstsGeometry } from 'jsts';
+import { area as turfArea } from '@turf/turf';
+import type { MultiPolygon, Polygon } from 'geojson';
 import { MVP_RANGE } from '../../src/config';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
@@ -43,7 +45,7 @@ interface RegimeLife {
   located: Located<Record<string, unknown>>;
 }
 
-interface ValidPiece {
+export interface ValidPiece {
   id: string;
   regimeId: string;
   vf: number;
@@ -919,6 +921,141 @@ function checkPieceOverlaps(pieces: ValidPiece[]): Issue[] {
 }
 
 /**
+ * 跨政权重叠门禁（TR-33，牵头方 2026-10-26 ④）：不同政权、年段相交的两块 piece
+ * 相交面积（turf 球面面积）> 此值即 ERROR。单位 km²。
+ */
+export const CROSS_REGIME_OVERLAP_TOLERANCE_KM2 = 1;
+
+/** 「五代南方」范围：至少一块 piece 属于这些政权、且两块年段相交于 907–979。 */
+export const WUDAI_SOUTH_REGIMES: readonly string[] = [
+  'regime:wu-yang',
+  'regime:southern-tang',
+  'regime:wuyue',
+  'regime:min',
+  'regime:yin-min',
+  'regime:qingyuan',
+  'regime:chu-ma',
+  'regime:southern-han',
+  'regime:former-shu',
+  'regime:later-shu',
+  'regime:jingnan',
+];
+export const WUDAI_SOUTH_YEARS = [907, 979] as const;
+
+export interface KnownCrossRegimeOverlap {
+  a: string;
+  b: string;
+  /** 允许的上限（km²）；超过仍 ERROR（棘轮，只许变小）。 */
+  maxKm2: number;
+  note: string;
+}
+
+/**
+ * 门禁上线时已存在、本 PR 不处理的跨政权重叠（棘轮清单）。只能删或调小，不得新增放宽。
+ */
+export const KNOWN_CROSS_REGIME_OVERLAPS: readonly KnownCrossRegimeOverlap[] = [
+  {
+    a: 'piece:chgis-wu-yang-907',
+    b: 'piece:chgis-wuyue-907',
+    maxKm2: 34,
+    note: 'TR-33 遗留：CHGIS 907 吴（杨）与吴越互叠约 33.8 km²，待第五册谭图重描 907 时消解',
+  },
+];
+
+function inCrossRegimeScope(a: ValidPiece, b: ValidPiece, aBbox: Bbox, bBbox: Bbox): string | null {
+  const from = Math.max(a.vf, b.vf);
+  const to = Math.min(a.vt, b.vt);
+  if (from > to) return null;
+  if (
+    (WUDAI_SOUTH_REGIMES.includes(a.regimeId) || WUDAI_SOUTH_REGIMES.includes(b.regimeId)) &&
+    from <= WUDAI_SOUTH_YEARS[1] &&
+    to >= WUDAI_SOUTH_YEARS[0]
+  ) {
+    return '五代南方';
+  }
+  const [minLon, minLat, maxLon, maxLat] = CHUANXIA_1111_BBOX;
+  const inBox = (bbox: Bbox) =>
+    !(bbox[0] > maxLon || bbox[2] < minLon || bbox[1] > maxLat || bbox[3] < minLat);
+  if (from <= 1111 && to >= 1111 && inBox(aBbox) && inBox(bBbox)) return '川峡 1111';
+  return null;
+}
+
+/**
+ * 跨政权重叠（TR-33）：仅查「五代南方」与「川峡 1111」两个范围；相交面积 >
+ * CROSS_REGIME_OVERLAP_TOLERANCE_KM2 即 ERROR，{@link KNOWN_CROSS_REGIME_OVERLAPS}
+ * 内的对按其 maxKm2 放行。
+ */
+export function checkCrossRegimeOverlaps(
+  pieces: ValidPiece[],
+  known: readonly KnownCrossRegimeOverlap[] = KNOWN_CROSS_REGIME_OVERLAPS,
+): Issue[] {
+  const issues: Issue[] = [];
+  const reader = new jsts.io.GeoJSONReader();
+  const writer = new jsts.io.GeoJSONWriter();
+  const candidates: { piece: ValidPiece; bbox: Bbox; geometry: unknown; jsts?: JstsGeometry }[] =
+    [];
+  for (const piece of pieces) {
+    if (piece.vf > piece.vt) continue;
+    const bbox = polygonalBbox(piece.located.value.geometry);
+    if (bbox) candidates.push({ piece, bbox, geometry: piece.located.value.geometry });
+  }
+  const read = (entry: (typeof candidates)[number]): JstsGeometry => {
+    entry.jsts ??= reader.read(entry.geometry);
+    return entry.jsts;
+  };
+  const knownLimit = (x: string, y: string): number | undefined =>
+    known.find((k) => (k.a === x && k.b === y) || (k.a === y && k.b === x))?.maxKm2;
+  for (let i = 0; i < candidates.length; i++) {
+    const a = candidates[i]!;
+    for (let j = i + 1; j < candidates.length; j++) {
+      const b = candidates[j]!;
+      if (a.piece.regimeId === b.piece.regimeId) continue;
+      if (
+        a.bbox[0] > b.bbox[2] ||
+        b.bbox[0] > a.bbox[2] ||
+        a.bbox[1] > b.bbox[3] ||
+        b.bbox[1] > a.bbox[3]
+      ) {
+        continue;
+      }
+      const scope = inCrossRegimeScope(a.piece, b.piece, a.bbox, b.bbox);
+      if (!scope) continue;
+      let km2: number;
+      try {
+        const inter = read(a).intersection(read(b));
+        if (inter.isEmpty()) continue;
+        km2 =
+          turfArea({
+            type: 'Feature',
+            properties: null,
+            geometry: writer.write(inter) as Polygon | MultiPolygon,
+          }) / 1e6;
+      } catch (error) {
+        issues.push({
+          level: 'error',
+          file: b.piece.located.file,
+          path: b.piece.located.path,
+          message: `piece ${a.piece.id} 与 ${b.piece.id} 无法求交（几何无效？）：${error instanceof Error ? error.message : String(error)}`,
+        });
+        continue;
+      }
+      const limit = knownLimit(a.piece.id, b.piece.id) ?? CROSS_REGIME_OVERLAP_TOLERANCE_KM2;
+      if (km2 <= limit) continue;
+      const from = Math.max(a.piece.vf, b.piece.vf);
+      const to = Math.min(a.piece.vt, b.piece.vt);
+      const years = from === to ? `${from}` : `${from}–${to}`;
+      issues.push({
+        level: 'error',
+        file: b.piece.located.file,
+        path: b.piece.located.path,
+        message: `跨政权 piece 重叠（${scope}）：${a.piece.id}（${a.piece.regimeId}）与 ${b.piece.id}（${b.piece.regimeId}）在 ${years} 年相交约 ${km2.toFixed(3)} km²，上限 ${limit} km²`,
+      });
+    }
+  }
+  return issues;
+}
+
+/**
  * 川峡 1111 框内：同政权、覆盖 1111 年、tracedFrom=tan-atlas 的 piece
  * 外扩 PIECE_GAP_BUFFER_DEG 后求并集，框内单块内环面积 > PIECE_GAP_TOLERANCE_KM2 即报错。
  */
@@ -1551,6 +1688,7 @@ export function checkTerritory(
 
   issues.push(...checkPieceOverlaps(validPieces));
   issues.push(...checkPieceGaps(validPieces));
+  issues.push(...checkCrossRegimeOverlaps(validPieces));
 
   return issues;
 }
