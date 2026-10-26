@@ -15,6 +15,7 @@ import {
 const repo = resolve(__dirname, '../..');
 const DIR = 'data-src/regimes/territory';
 const SONG_TAN = `${DIR}/pieces-tan-northern-song.geojson`;
+const SONG_CHGIS = `${DIR}/pieces-chgis-northern-song.geojson`;
 const UP_TAN = `${DIR}/upstream/tan-atlas`;
 const SONG_TAN_CLAIMS = `${UP_TAN}/claims/pieces-tan-northern-song-claims.geojson`;
 const SIDECAR_0525 = `${UP_TAN}/ikcest-m0525-song-yongxingjun-gcp.json`;
@@ -143,6 +144,17 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
     const preclip = ff.properties.claims!.find((x) => String(x.id).endsWith('-geometry-preclip'))!;
     expect(String(preclip.note)).toContain('已按 CCTS ad1111 州界复核');
     expect(String(preclip.note)).not.toContain('待裁');
+  });
+
+  it('@m1 CHGIS 北宋 pre-clip notes name the CCTS 河东 clip (TR-39 pieces)', () => {
+    const fc = read(repo, SONG_CHGIS);
+    const notes = fc.features.flatMap((f) =>
+      (f.properties.claims ?? [])
+        .filter((c) => String(c.id).endsWith('-geometry-preclip'))
+        .map((c) => String(c.note)),
+    );
+    expect(notes).toHaveLength(6);
+    for (const n of notes) expect(n).toContain('CCTS ad1111 z12 河东 21 块');
   });
 
   it('@m1 negative: lower-RMS lower-tier (ikcest) piece recorded as clipping a CCTS piece → error', () => {

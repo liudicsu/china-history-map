@@ -112,9 +112,12 @@ export const LIAO_1111_TAN_IDS: readonly string[] = [
   'piece:khitan-liao-tan-m0517-shangjing-1111',
 ];
 
-/** 同政权谭图北宋面（TR-37）裁 CHGIS 北宋的统一说明，拼在各年 reason 后。 */
+/**
+ * 同政权谭图北宋面（TR-37）裁 CHGIS 北宋的统一说明，拼在各年 reason 后。
+ * TR-40：写明 TR-39 的 CCTS ad1111 河东 21 块也参与裁切（clippedBy / 面积早已含之，此前只是文案未提）。
+ */
 const SONG_TAN_SAME_REGIME =
-  '同政权谭图北宋面（川峡 CCTS 与陕西 / 河东 ikcest 第一批）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
+  '同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
 
 export function songNeighborReason(year: number): string {
   return `谭图优先裁切前：CHGIS V6 北宋 ${year} 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），${SONG_TAN_SAME_REGIME}`;

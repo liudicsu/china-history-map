@@ -38,7 +38,7 @@
             },
             "school": "source",
             "method": "derived",
-            "note": "谭图优先裁切前：CHGIS V6 北宋 1000 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），同政权谭图北宋面（川峡 CCTS 与陕西 / 河东 ikcest 第一批）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 102626.0 km²（TR-37）",
+            "note": "谭图优先裁切前：CHGIS V6 北宋 1000 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 102626.0 km²（TR-37）",
             "sources": [
               {
                 "id": "chgis-v6",
@@ -5909,7 +5909,7 @@
             },
             "school": "source",
             "method": "derived",
-            "note": "谭图优先裁切前：CHGIS V6 北宋 1040 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），同政权谭图北宋面（川峡 CCTS 与陕西 / 河东 ikcest 第一批）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 102772.8 km²（TR-37）",
+            "note": "谭图优先裁切前：CHGIS V6 北宋 1040 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 102772.8 km²（TR-37）",
             "sources": [
               {
                 "id": "chgis-v6",
@@ -11772,7 +11772,7 @@
             },
             "school": "source",
             "method": "derived",
-            "note": "谭图优先裁切前：CHGIS V6 北宋 1080 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），同政权谭图北宋面（川峡 CCTS 与陕西 / 河东 ikcest 第一批）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 102775.2 km²（TR-37）",
+            "note": "谭图优先裁切前：CHGIS V6 北宋 1080 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 102775.2 km²（TR-37）",
             "sources": [
               {
                 "id": "chgis-v6",
@@ -17627,7 +17627,7 @@
             },
             "school": "source",
             "method": "derived",
-            "note": "谭图优先裁切前：CHGIS V6 北宋 1100 裁前几何（含易州 / 蔚州 / 应州一带）；宋辽界 1005–1122 稳定，邻年近似，借 1111 谭图辽五道面裁去（ADR 0007 谭图优先）；同政权谭图北宋面（川峡 CCTS 与陕西 / 河东 ikcest 第一批）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 piece:khitan-liao-tan-m0516-zhongjing-1111、piece:khitan-liao-tan-m051b-nanjing-1111、piece:khitan-liao-tan-m051b-xijing-1111、piece:khitan-liao-tan-m0519-dongjing-1111、piece:khitan-liao-tan-m0517-shangjing-1111、同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 110846.6 km²（TR-37）",
+            "note": "谭图优先裁切前：CHGIS V6 北宋 1100 裁前几何（含易州 / 蔚州 / 应州一带）；宋辽界 1005–1122 稳定，邻年近似，借 1111 谭图辽五道面裁去（ADR 0007 谭图优先）；同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 piece:khitan-liao-tan-m0516-zhongjing-1111、piece:khitan-liao-tan-m051b-nanjing-1111、piece:khitan-liao-tan-m051b-xijing-1111、piece:khitan-liao-tan-m0519-dongjing-1111、piece:khitan-liao-tan-m0517-shangjing-1111、同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 110846.6 km²（TR-37）",
             "sources": [
               {
                 "id": "chgis-v6",
@@ -23414,7 +23414,7 @@
             },
             "school": "source",
             "method": "derived",
-            "note": "谭图优先裁切前：CHGIS V6 北宋 1111 裁前几何（含易州 / 蔚州 / 应州一带，谭图第六册属辽）；按 ADR 0007 谭图（tan-atlas）优先于 CHGIS，以谭图辽五道面裁去；同政权谭图北宋面（川峡 CCTS 与陕西 / 河东 ikcest 第一批）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 piece:khitan-liao-tan-m0516-zhongjing-1111、piece:khitan-liao-tan-m051b-nanjing-1111、piece:khitan-liao-tan-m051b-xijing-1111、piece:khitan-liao-tan-m0519-dongjing-1111、piece:khitan-liao-tan-m0517-shangjing-1111、同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 120848.4 km²（TR-36 / TR-37）",
+            "note": "谭图优先裁切前：CHGIS V6 北宋 1111 裁前几何（含易州 / 蔚州 / 应州一带，谭图第六册属辽）；按 ADR 0007 谭图（tan-atlas）优先于 CHGIS，以谭图辽五道面裁去；同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 piece:khitan-liao-tan-m0516-zhongjing-1111、piece:khitan-liao-tan-m051b-nanjing-1111、piece:khitan-liao-tan-m051b-xijing-1111、piece:khitan-liao-tan-m0519-dongjing-1111、piece:khitan-liao-tan-m0517-shangjing-1111、同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 120848.4 km²（TR-36 / TR-37）",
             "sources": [
               {
                 "id": "chgis-v6",
@@ -29702,7 +29702,7 @@
             },
             "school": "source",
             "method": "derived",
-            "note": "谭图优先裁切前：CHGIS V6 北宋 1126 裁前几何（含易州 / 蔚州 / 应州一带）；该地 1125 年底已入金，不属北宋，邻年近似，借 1111 谭图辽五道面范围裁去后留空，待金 1200 补，不画成辽；同政权谭图北宋面（川峡 CCTS 与陕西 / 河东 ikcest 第一批）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 piece:khitan-liao-tan-m0516-zhongjing-1111、piece:khitan-liao-tan-m051b-nanjing-1111、piece:khitan-liao-tan-m051b-xijing-1111、piece:khitan-liao-tan-m0519-dongjing-1111、piece:khitan-liao-tan-m0517-shangjing-1111、同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 108953.3 km²（TR-37）",
+            "note": "谭图优先裁切前：CHGIS V6 北宋 1126 裁前几何（含易州 / 蔚州 / 应州一带）；该地 1125 年底已入金，不属北宋，邻年近似，借 1111 谭图辽五道面范围裁去后留空，待金 1200 补，不画成辽；同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去，已减去 piece:khitan-liao-tan-m0516-zhongjing-1111、piece:khitan-liao-tan-m051b-nanjing-1111、piece:khitan-liao-tan-m051b-xijing-1111、piece:khitan-liao-tan-m0519-dongjing-1111、piece:khitan-liao-tan-m0517-shangjing-1111、同政权谭图面 30 块（见裁前面 clippedBy） 重叠部分约 108953.3 km²（TR-37）",
             "sources": [
               {
                 "id": "chgis-v6",
