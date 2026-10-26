@@ -211,11 +211,11 @@
       "method": "CCTS ad1111 z12 京东西路新面（fid 193 起）层级高于本面 CCTS z11，按 ADR 0007 第 7 条本面与之重叠处让出；裁前几何留 school:source claim（-pre-tr41-jd）",
       "ceded_km2": {
         "fid200": 8.449,
-        "fid202": 2186.439
+        "fid202": 3663.962
       },
       "dropped_km2": 0,
       "area_km2_pre": 7722.4,
-      "area_km2_post": 5527.4
+      "area_km2_post": 4049.9
     }
   }
 }

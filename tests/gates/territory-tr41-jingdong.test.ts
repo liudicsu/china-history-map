@@ -13,9 +13,9 @@ import {
 } from '../../scripts/validate/territory';
 
 /**
- * TR-41：北宋 1111 京东西路 9 块 CCTS ad1111 z12 谭图面（fid 193–201）与开封府东段 1 块（fid 202，京畿路，z12 细单元 64/52）。
+ * TR-41：北宋 1111 京东西路 9 块 CCTS ad1111 z12 谭图面（fid 193–201）与开封府 z12 部分 1 块（fid 202，京畿路：本马赛克细单元 64/52 + 西缘以外的开封府北部细单元）。
  * 州名据 CCTS 州域注记判读；有 1111 年 CHGIS v6 治所的以治所核对（单州、广济军 CHGIS 无 1111 年治所，仅凭注记）。
- * 面积为入库几何（turf 球面面积，容差 0.5%）。开封府 fid 23（CCTS z11）按层级让出与兴仁府、开封府东段重叠处。
+ * 面积为入库几何（turf 球面面积，容差 0.5%）。开封府 fid 23（CCTS z11）按层级让出与兴仁府、开封府 z12 部分重叠处。
  */
 const repo = resolve(__dirname, '../..');
 const DIR = 'data-src/regimes/territory';
@@ -36,9 +36,9 @@ const JINGDONG_XI: [number, string, string, string, number, [number, number] | n
   [199, 'yunzhou', '郓州', '鄆州', 7932.8, [116.3895, 35.9726]],
   [200, 'xingrenfu', '兴仁府', '興仁府', 3256.2, [115.4318, 35.0412]],
   [201, 'guangjijun', '广济军', '廣濟軍', 925.8, null],
-  [202, 'kaifeng-dong', '开封府', '開封府', 4685.8, null],
+  [202, 'kaifeng-dong', '开封府', '開封府', 6945.8, null],
 ];
-/** 开封府东段（京畿路）：CHGIS 治所在马赛克西缘外，不做内含核对，与无治所的两块分开断言。 */
+/** 开封府 z12 部分（京畿路）：CHGIS 治所在该面南侧河线以南，不做内含核对，与无治所的两块分开断言。 */
 const KAIFENG_DONG = 'piece:northern-song-tan-jd-kaifeng-dong-1111';
 
 interface Feature {
@@ -103,7 +103,7 @@ describe('@m1 territory data: 北宋 1111 京东西路 CCTS ad1111 z12 (TR-41)',
       if (!seat && slug !== 'kaifeng-dong')
         expect(String(sc.trace_method), slug).toContain('无 1111 年有效治所');
       if (slug === 'kaifeng-dong') {
-        expect(String(sc.trace_method)).toContain('马赛克西缘以外');
+        expect(String(sc.trace_method)).toContain('马赛克西缘（114.43°E）');
         expect(String(sc.note)).toContain('京畿路');
       }
     }
@@ -120,7 +120,7 @@ describe('@m1 territory data: 北宋 1111 京东西路 CCTS ad1111 z12 (TR-41)',
     }
   });
 
-  it('@m1 开封府 z11 cedes to 兴仁府 / 开封府东段 z12 (ADR 0007 tier-first), pre-tr41-jd claim kept', () => {
+  it('@m1 开封府 z11 cedes to 兴仁府 / 开封府 z12 部分 z12 (ADR 0007 tier-first), pre-tr41-jd claim kept', () => {
     const kf = byId(song, KAIFENG);
     const c = kf.properties.claims!.find((x) => String(x.id).endsWith('-geometry-pre-tr41-jd'))!;
     expect([c.school, c.method, c.field]).toEqual(['source', 'derived', 'geometry']);
@@ -131,11 +131,11 @@ describe('@m1 territory data: 北宋 1111 京东西路 CCTS ad1111 z12 (TR-41)',
       'piece:northern-song-tan-jd-xingrenfu-1111',
       KAIFENG_DONG,
     ]);
-    expect(Math.abs(km2(pre) - km2(kf) - (8.449 + 2186.439))).toBeLessThan(5);
+    expect(Math.abs(km2(pre) - km2(kf) - (8.449 + 3663.962))).toBeLessThan(5);
     const sc = readJson(repo, `${UP_TAN}/ad1111-kaifeng-gcp.json`);
     expect(((sc.tr41 as Json).jingdong_xi as Json).ceded_km2).toEqual({
       fid200: 8.449,
-      fid202: 2186.439,
+      fid202: 3663.962,
     });
   });
 
@@ -174,10 +174,10 @@ describe('@m1 territory data: 北宋 1111 京东西路 CCTS ad1111 z12 (TR-41)',
     );
   });
 
-  it('@m1 开封府东段 closes the 开封府 z11 / 兴仁府 seam (114.875°E, 34.988°N); without it the gate errors', () => {
+  it('@m1 开封府 z12 部分 closes the 开封府 z11 / 兴仁府 seam (114.875°E, 34.988°N); without it the gate errors', () => {
     const land = loadSeamLand(repo);
     const near = /114\.8\d\d°E, 3[45]\.\d+°N/;
-    // 门禁当初报错时的开封府：z11 面只让出兴仁府、未让开封府东段——用 -pre-tr41-jd 裁前几何（与兴仁府 8.449 km² 重叠不影响此缝）
+    // 门禁当初报错时的开封府：z11 面只让出兴仁府、未让开封府 z12 部分——用 -pre-tr41-jd 裁前几何（与兴仁府 8.449 km² 重叠不影响此缝）
     const preKf = byId(read(repo, SONG_TAN_CLAIMS), `${KAIFENG}-pre-tr41-jd`);
     const pick = (ids: string[]) =>
       ids.map((id) => {
@@ -197,12 +197,16 @@ describe('@m1 territory data: 北宋 1111 京东西路 CCTS ad1111 z12 (TR-41)',
     const pair = [`${KAIFENG}-pre`, 'piece:northern-song-tan-jd-xingrenfu-1111'];
     const without = errors(checkNorth1111SeamGaps(pick(pair), land)).filter((m) => near.test(m));
     expect(without.join('\n')).toMatch(/北方 1111 谭图接缝过大/);
-    const withDong = errors(
-      checkNorth1111SeamGaps(
-        pick([KAIFENG, 'piece:northern-song-tan-jd-xingrenfu-1111', KAIFENG_DONG]),
-        land,
-      ),
-    );
-    expect(withDong.filter((m) => near.test(m))).toEqual([]);
+    // 正向：该处所有 1111 北宋谭图面（含开封府 z12 部分）一起量，两处缝（114.875°E；以及西缘 114.427°E, 35.143°N）都不再报
+    const nearIds = song.features
+      .filter((f) => f.properties.vf === 1111)
+      .filter((f) => {
+        const [x0, y0, x1, y1] = bbox(f as never);
+        return x0 < 115.6 && x1 > 113.6 && y0 < 35.6 && y1 > 34.3;
+      })
+      .map((f) => f.properties.id);
+    expect(nearIds).toContain(KAIFENG_DONG);
+    const withDong = errors(checkNorth1111SeamGaps(pick(nearIds), land));
+    expect(withDong.filter((m) => /114\.[48]\d\d°E, 3[45]\.\d+°N/.test(m))).toEqual([]);
   });
 });
