@@ -197,8 +197,44 @@
       "id": "piece:southern-tang-tan-m050a-960",
       "vf": 960,
       "vt": 960,
-      "derivation": "955 polygon cut along the Yangtze medial line traced on the same mosaic (江北十四州 ceded to 后周 in 958, 显德五年); north part dropped. 汉阳 (north bank opposite 鄂州) dropped with it — unverified"
+      "derivation": "955 polygon cut along the Yangtze medial line traced on the same mosaic (江北十四州 ceded to 后周 in 958, 显德五年); north part dropped. 汉阳 (north bank opposite 鄂州) dropped with it — see checks.hanyang"
     }
   ],
-  "claims_file": "data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson"
+  "claims_file": "data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson",
+  "checks": {
+    "retrieved": "2026-10-26",
+    "hanyang": {
+      "status": "supported",
+      "question": "960 南唐面不含汉阳（江北，鄂州对岸）",
+      "map": {
+        "map_id": "m0505",
+        "page_url": "https://ikcest-drr.data.ac.cn/map/m0505",
+        "zoom": 8,
+        "reading": "m0505（五代北汉图，示 958 年后形势）把「汉阳军」标在后周一侧（绿色），南唐界带沿长江南岸经武昌（鄂州）；m050a z9（954）汉阳无单独注记，只能证明 954 年属鄂州"
+      },
+      "text": [
+        {
+          "source": "新五代史·卷六十·职方考",
+          "quote": "漢陽，故屬鄂州，周置漢陽軍。"
+        },
+        {
+          "source": "宋史·卷八十八·地理四",
+          "quote": "漢陽軍，同下州。"
+        }
+      ],
+      "note": "图、文都指向 958 年后汉阳归后周（汉阳军为周所置）；960 面保持现状（不含汉阳）"
+    },
+    "zhenjiang_jiangyin_river": {
+      "status": "supported",
+      "question": "960 南唐北界在镇江—江阴段取长江中线",
+      "map": {
+        "map_id": "m0505",
+        "zoom": 8,
+        "reading": "m0505 南唐/后周界带沿长江自润州（镇江）向东过常州、江阴一带直到海口；北岸泰州、通州属后周"
+      },
+      "resolution_note": "m0505 最大缩放 z8（约 600 m/px），m050a 最大 z9；江线位置只核到「以江为界」这一级，中线具体走向（沙洲归属）未核，精度以 m050a z9 描线为准",
+      "note": "960 面接受现状，不改几何"
+    },
+    "adjacent_sheets": "ikcest 无单独后周幅；m0505（北汉）覆盖江淮且示 958 年后界线，作为相邻幅使用；m0504（晋汉 949）早于 958，不适用"
+  }
 }
