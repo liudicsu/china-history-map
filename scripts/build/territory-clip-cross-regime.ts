@@ -3,13 +3,19 @@
  * CHGIS 面上与之重叠的部分；裁前 CHGIS 几何移入 claims 文件（沿用 TR-32 claims 机制），
  * 被裁 piece 以 `claims[]` 引用它。只处理 {@link CROSS_REGIME_CLIPS} 显式列出的对。
  *
+ * TR-36（北方门禁）追加两组：谭图辽五道（fid 84–88）裁 CHGIS 北宋 1111（fid 19，易州 / 蔚州 /
+ * 应州一带，ADR 0007 谭图优先）；CHGIS 义武 920 裁 CHGIS 成德 920（同源，按 CHGIS 原面归属，
+ * 理由见 {@link CHENGDE_YIWU_920_REASON}）。北宋 fid 19 须在 `territory:clip-chgis-by-tan`
+ * 之后再跑本脚本（同政权谭图先裁、辽后裁）；若北宋谭图面有变、需先删掉 fid 19 的裁前 claim
+ * 再重跑两脚本，否则会从旧的裁前几何重裁。
+ *
  * 幂等：若 piece 已带裁前 claim，则从 claims 文件里的裁前几何重新裁（不在已裁结果上再裁）；
  * 两遍运行字节一致。`territory:dissolve-wudai` 重新 dissolve 后会调用本脚本。
  * 外扩 / 舍入沿用 territory-clip-chgis-by-tan（CLIP_EPS_DEG、7 位小数）。
  */
 
 import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { area as turfArea } from '@turf/turf';
 import { format, resolveConfig } from 'prettier';
 import jsts from 'jsts';
@@ -27,11 +33,18 @@ export interface CrossRegimeClip {
   /** 被裁的 CHGIS piece 所在文件（相对仓库根）。 */
   targetFile: string;
   targetId: string;
-  /** 谭图主值面所在文件与 id（并集后裁）。 */
+  /** 优先方主值面所在文件与 id（并集后裁）。TR-33/34 为谭图；TR-36 起也可为同源 CHGIS 的优先方。 */
   tanFile: string;
   tanIds: string[];
   /** 裁前几何写入的 claims 文件（须在 data-src/regimes/territory/upstream/ 下）。 */
   claimsFile: string;
+  /**
+   * claim note 的前半句（不含「已减去…」）；缺省为 TR-33 吴越写法
+   * 「谭图优先裁切前：CHGIS 裁前几何；谭图优先」。
+   */
+  reason?: string;
+  /** note 末尾的 TR 编号，缺省 TR-33。 */
+  tr?: string;
 }
 
 const WUDAI_CHGIS = 'data-src/regimes/territory/pieces-chgis-wudai.geojson';
@@ -39,13 +52,53 @@ const WUDAI_TAN = 'data-src/regimes/territory/pieces-tan-wudai.geojson';
 export const WUDAI_CLAIMS =
   'data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson';
 
-export const CROSS_REGIME_CLIPS: readonly CrossRegimeClip[] = [955, 960].map((year) => ({
-  targetFile: WUDAI_CHGIS,
-  targetId: `piece:chgis-wuyue-${year}`,
-  tanFile: WUDAI_TAN,
-  tanIds: [`piece:southern-tang-tan-m050a-${year}`],
-  claimsFile: WUDAI_CLAIMS,
-}));
+const SONG_CHGIS = 'data-src/regimes/territory/pieces-chgis-northern-song.geojson';
+const LIAO_TAN = 'data-src/regimes/territory/pieces-tan-liao.geojson';
+export const SONG_CLAIMS =
+  'data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-northern-song-claims.geojson';
+
+/** 辽五道 1111 谭图面（fid 84–88）。 */
+export const LIAO_1111_TAN_IDS: readonly string[] = [
+  'piece:khitan-liao-tan-m0516-zhongjing-1111',
+  'piece:khitan-liao-tan-m051b-nanjing-1111',
+  'piece:khitan-liao-tan-m051b-xijing-1111',
+  'piece:khitan-liao-tan-m0519-dongjing-1111',
+  'piece:khitan-liao-tan-m0517-shangjing-1111',
+];
+
+export const SONG_LIAO_1111_REASON =
+  '谭图优先裁切前：CHGIS V6 北宋 1111 裁前几何（含易州 / 蔚州 / 应州一带，谭图第六册属辽）；按 ADR 0007 谭图（tan-atlas）优先于 CHGIS，以谭图辽五道面裁去';
+
+export const CHENGDE_YIWU_920_REASON =
+  '同源裁切前：CHGIS V6 成德 920 裁前几何。成德（镇州等）与义武（定州）同为 CHGIS V6 面，原始 CHGIS 镇州 220214 / 深州 220191 与定州 220081 互不重叠，约 85 km² 重叠是 dissolve 时 mapshaper 分别简化公共边界造成的漂移；其中约 63 km²（74%）落在 CHGIS 原定州面内，故按 CHGIS 原面归属保留义武、裁成德（无谭图可依，史实上该线即镇、定二州州界）';
+
+export const CROSS_REGIME_CLIPS: readonly CrossRegimeClip[] = [
+  ...[955, 960].map((year) => ({
+    targetFile: WUDAI_CHGIS,
+    targetId: `piece:chgis-wuyue-${year}`,
+    tanFile: WUDAI_TAN,
+    tanIds: [`piece:southern-tang-tan-m050a-${year}`],
+    claimsFile: WUDAI_CLAIMS,
+  })),
+  {
+    targetFile: WUDAI_CHGIS,
+    targetId: 'piece:chgis-chengde-920',
+    tanFile: WUDAI_CHGIS,
+    tanIds: ['piece:chgis-yiwu-920'],
+    claimsFile: WUDAI_CLAIMS,
+    reason: CHENGDE_YIWU_920_REASON,
+    tr: 'TR-36',
+  },
+  {
+    targetFile: SONG_CHGIS,
+    targetId: 'piece:northern-song-chgis-1111',
+    tanFile: LIAO_TAN,
+    tanIds: [...LIAO_1111_TAN_IDS],
+    claimsFile: SONG_CLAIMS,
+    reason: SONG_LIAO_1111_REASON,
+    tr: 'TR-36',
+  },
+];
 
 export const PRECLIP_SUFFIX = '-preclip';
 
@@ -92,7 +145,7 @@ export function clipCrossRegime(
 
     const claimsFc = out.get(clip.claimsFile) ?? {
       type: 'FeatureCollection' as const,
-      name: 'pieces-chgis-wudai-claims',
+      name: basename(clip.claimsFile).replace(/\.geojson$/, ''),
       features: [],
     };
     out.set(clip.claimsFile, claimsFc);
@@ -153,7 +206,7 @@ export function clipCrossRegime(
       value: { file: clip.claimsFile, pieceId: preId },
       school: 'source',
       method: 'derived',
-      note: `谭图优先裁切前：CHGIS 裁前几何；谭图优先，已减去 ${clip.tanIds.join('、')} 重叠部分约 ${removedKm2.toFixed(1)} km²（TR-33）`,
+      note: `${clip.reason ?? '谭图优先裁切前：CHGIS 裁前几何；谭图优先'}，已减去 ${clip.tanIds.join('、')} 重叠部分约 ${removedKm2.toFixed(1)} km²（${clip.tr ?? 'TR-33'}）`,
       sources,
     };
     const claims = [...existingClaims.filter((c) => !(isRecord(c) && c.id === claimId)), claim];
@@ -180,8 +233,17 @@ export async function runTerritoryClipCrossRegime(rootDir: string = ROOT_DIR): P
     rels.add(c.claimsFile);
   }
   const files = new Map<string, PieceCollection>();
+  const claimsRels = new Set(CROSS_REGIME_CLIPS.map((c) => c.claimsFile));
   for (const rel of rels) {
-    files.set(rel, JSON.parse(await readFile(join(rootDir, rel), 'utf8')) as PieceCollection);
+    let text: string;
+    try {
+      text = await readFile(join(rootDir, rel), 'utf8');
+    } catch (error) {
+      // 新 claims 文件首次生成时尚不存在，由 clipCrossRegime 新建；其余文件缺失照常报错。
+      if (claimsRels.has(rel) && (error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+      throw error;
+    }
+    files.set(rel, JSON.parse(text) as PieceCollection);
   }
   const { files: result, report } = clipCrossRegime(files);
   const written = new Set<string>();
