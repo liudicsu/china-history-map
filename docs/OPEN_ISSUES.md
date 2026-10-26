@@ -1223,3 +1223,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - ⑧ 测试：`tests/gates/territory-tr38.test.ts`（正向：fid 22 不在、claim 在；西夏 claim；麟州治所归属；邻年 note；全部门禁干净。负向：恢复 fid 22、恢复西夏裁前面、另一文件伪造同政权同年重叠、删 fid 111 / 91 / 137 裁前 claim note、#58 式让给 RMS 更高者、邻年 note 缺句——均 ERROR）。
 - 待裁：麟州 / 府州北段分界为治所 Voronoi 估分；西宁州西北 1.41 km² 缝；河东其余（CCTS ad1111）不在本条。
 - 编号说明：本条为 TR-38；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-39 北宋 1111 河东路其余州军：CCTS ad1111 z12 描摹（分支 `m1-song-1111-hedong`，2026-10-26，进行中）
+
+- 进行中：本条随 PR 逐步补全。
