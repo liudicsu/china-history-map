@@ -1,7 +1,8 @@
 /**
  * TR-37（d）：CHGIS 谭图优先裁切的固定顺序编排。谭图面（同政权或跨政权）有增改时，只跑
- * `territory:clip-chgis-by-tan` 或只跑 `territory:clip-cross-regime` 都会留下过期的裁前 claim
- * （后者会从旧裁前几何重裁、note 的 km² 也不再对应）。本脚本按序：
+ * `territory:clip-chgis-by-tan` 会让被裁面与裁前 claim 的 note（km²）对不上；只跑
+ * `territory:clip-cross-regime` 几何虽从 claims 文件里的裁前面重裁、但不写 clippedByTanYear。
+ * 本脚本按序：
  *
  * 1. 删受影响 piece（{@link CROSS_REGIME_CLIPS} 列出的被裁 piece）的旧裁前 claim：
  *    先把裁前几何记下（有 claim 用 claims 文件里的裁前面，无 claim 用当前几何），

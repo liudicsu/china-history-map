@@ -5,9 +5,13 @@
  *
  * TR-36（北方门禁）追加两组：谭图辽五道（fid 84–88）裁 CHGIS 北宋 1111（fid 19，易州 / 蔚州 /
  * 应州一带，ADR 0007 谭图优先）；CHGIS 义武 920 裁 CHGIS 成德 920（同源，按 CHGIS 原面归属，
- * 理由见 {@link CHENGDE_YIWU_920_REASON}）。北宋 fid 19 须在 `territory:clip-chgis-by-tan`
- * 之后再跑本脚本（同政权谭图先裁、辽后裁）；若北宋谭图面有变、需先删掉 fid 19 的裁前 claim
- * 再重跑两脚本，否则会从旧的裁前几何重裁。
+ * 理由见 {@link CHENGDE_YIWU_920_REASON}）。
+ *
+ * TR-37：北宋 CHGIS 六个年片都列入；1100 / 1126 同样用辽 1111 五道面裁易蔚应（1126 留空待金，
+ * 不画成辽，门禁 checkSong1126NotLiao）；`sameRegimeTanFile` 让同政权谭图北宋面（川峡 CCTS、
+ * 陕西 / 河东 ikcest）也并入减去区并记入裁前面 `clippedBy`。可传 `preGeometry` 指定裁前几何。
+ * 北宋这几片必须经 `npm run territory:reclip-chgis`（territory-reclip-chgis.ts）按固定顺序重裁：
+ * 删旧裁前 claim → clip-chgis-by-tan → 本脚本；次序错由 checkCrossRegimeClipConsistency 报错。
  *
  * 幂等：若 piece 已带裁前 claim，则从 claims 文件里的裁前几何重新裁（不在已裁结果上再裁）；
  * 两遍运行字节一致。`territory:dissolve-wudai` 重新 dissolve 后会调用本脚本。
