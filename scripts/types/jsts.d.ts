@@ -18,6 +18,11 @@ declare module 'jsts' {
     getArea(): number;
     isEmpty(): boolean;
     getGeometryType(): string;
+    getEnvelopeInternal(): JstsEnvelope;
+  }
+
+  export interface JstsEnvelope {
+    intersects(other: JstsEnvelope): boolean;
   }
 
   export interface JstsValidationError {
