@@ -22,6 +22,8 @@ import {
   checkDuplicateGeomRefs,
   checkTanAtlasPieces,
   checkClippedByTanYear,
+  checkPieceClaims,
+  IKCEST_MIN_GCP,
   TERRITORY_ADMIN_LEVELS,
   geometryKey,
   territoryCoverageLevel,
@@ -1635,8 +1637,20 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const sources = p.value.props.sources;
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
-    expect(tanPieces.length).toBe(63);
+    // 63 川峡 1111 + 2 南唐 m050a（TR-32）
+    expect(tanPieces.length).toBe(65);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
+    expect(checkPieceClaims(pieces, repo)).toEqual([]);
+    const nantang = pieces.filter((p) =>
+      String(p.value.props.id).startsWith('piece:southern-tang-tan-m050a-'),
+    );
+    expect(nantang.map((p) => p.value.props.geomRef)).toEqual([
+      { pkg: 'core', fid: 8 },
+      { pkg: 'core', fid: 9 },
+    ]);
+    expect(
+      pieces.some((p) => String(p.value.props.id).startsWith('piece:chgis-southern-tang-')),
+    ).toBe(false);
     expect(checkDuplicateGeomRefs(pieces)).toEqual([]);
   });
 
@@ -2019,5 +2033,380 @@ describe('@m1 territory gate: checkClippedByTanYear', () => {
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('@m1 territory gate: ikcest-tan-raster sidecar (TR-32)', () => {
+  const rootDir = mkdtempSync(join(tmpdir(), 'ikcest-sidecar-test-'));
+  const regimesDir = join(rootDir, 'data-src', 'regimes');
+  const territoryDir = join(regimesDir, 'territory');
+  const upstreamDir = join(territoryDir, 'upstream', 'tan-atlas');
+  const pieceFile = join(territoryDir, 'pieces-tan-ikcest-test.geojson');
+  const gcpRel = 'data-src/regimes/territory/upstream/tan-atlas/ikcest-m050a-test-gcp.json';
+  const defaultLocator = `tan-atlas-5:ikcest-tan-raster=m050a;z=9;gcpFile=${gcpRel};gcp=4;rms_m=2000.0;georef=epsg3857-tile-grid-affine;region=测试`;
+
+  const residual = (x: number, y: number) => ({
+    from: [x, y],
+    to: [x + 0.01, y + 0.01],
+    snap_m: 2000.0,
+    snapped: true,
+  });
+  const validSidecar = {
+    basemap: 'ikcest-tan-raster',
+    map_id: 'm050a',
+    layer: 'mp050a',
+    atlas: '谭其骧《中国历史地图集》第五册 via ikcest-drr m050a',
+    service: 'ikcest-drr ArcGIS tile service mp050a',
+    page_url: 'https://ikcest-drr.data.ac.cn/map/m050a',
+    zoom: 9,
+    georef: 'EPSG:3857 tile grid + affine (GCP)',
+    retrieved: '2026-10-26',
+    license: 'uncertain',
+    sheet_year: { label: '保大十二年（954）', year: 954, verified: true },
+    offset_km: { mean: 3.3, rms: 3.5, max: 5.0 },
+    correction: { method: 'affine' },
+    gcp_count: 4,
+    rms_m: 2000.0,
+    residuals: [residual(100, 30), residual(101, 30), residual(100, 31), residual(101, 31)],
+  };
+
+  const write = (
+    sidecarOverride: Record<string, unknown> = {},
+    locator = defaultLocator,
+    gcpFileName = 'ikcest-m050a-test-gcp.json',
+  ) => {
+    mkdirSync(upstreamDir, { recursive: true });
+    writeFileSync(
+      join(regimesDir, 'regimes.yaml'),
+      '- id: regime:test\n  type: regime\n  name: 测试\n  start: 907\n  end: 960\n',
+      'utf8',
+    );
+    writeFileSync(
+      pieceFile,
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {
+              id: 'piece:test-ikcest',
+              type: 'territory-piece',
+              regimeId: 'regime:test',
+              vf: 955,
+              vt: 955,
+              subYear: true,
+              confidence: 'low',
+              method: 'hand-drawn',
+              source: 'hand-drawn',
+              aiGenerated: true,
+              geomRef: { pkg: 'core', fid: 999 },
+              sources: [
+                {
+                  id: 'tan-atlas-5',
+                  license: 'LicenseRef-citation-only',
+                  kind: 'secondary-compilation',
+                  tracedFrom: 'tan-atlas',
+                  locator,
+                },
+              ],
+            },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [100, 30],
+                  [101, 30],
+                  [101, 31],
+                  [100, 31],
+                  [100, 30],
+                ],
+              ],
+            },
+          },
+        ],
+      }),
+      'utf8',
+    );
+    const sidecar: Record<string, unknown> = { ...validSidecar, ...sidecarOverride };
+    for (const [k, v] of Object.entries(sidecarOverride)) if (v === undefined) delete sidecar[k];
+    writeFileSync(join(upstreamDir, gcpFileName), JSON.stringify(sidecar), 'utf8');
+  };
+  const errors = () =>
+    checkTanAtlasPieces(loadTerritoryPieces(rootDir).items, rootDir)
+      .filter((i) => i.level === 'error')
+      .map((i) => i.message);
+  const expectError = (fragment: string) => {
+    const errs = errors();
+    expect(
+      errs.some((m) => m.includes(fragment)),
+      errs.join('\n'),
+    ).toBe(true);
+  };
+
+  afterAll(() => rmSync(rootDir, { recursive: true, force: true }));
+
+  it('@m1 valid ikcest sidecar → no errors', () => {
+    write();
+    expect(errors()).toEqual([]);
+  });
+
+  it('@m1 locator with both ccts-wmts and ikcest-tan-raster → error', () => {
+    write(
+      {},
+      defaultLocator.replace(
+        'ikcest-tan-raster=m050a;',
+        'ikcest-tan-raster=m050a;ccts-wmts=ad1111;',
+      ),
+    );
+    expectError('不得同时含 ccts-wmts 与 ikcest-tan-raster');
+  });
+
+  it('@m1 ikcest gcpFile not matching ikcest-mXXXX-*-gcp.json → error', () => {
+    const bad = 'data-src/regimes/territory/upstream/tan-atlas/ad0955-test-gcp.json';
+    write({}, defaultLocator.replace(gcpRel, bad), 'ad0955-test-gcp.json');
+    expect(errors().length).toBeGreaterThan(0);
+  });
+
+  it('@m1 wrong basemap → error', () => {
+    write({ basemap: 'ccts-wmts' });
+    expectError('basemap');
+  });
+
+  it('@m1 map_id not matching locator → error', () => {
+    write({}, defaultLocator.replace('ikcest-tan-raster=m050a', 'ikcest-tan-raster=m0510'));
+    expectError('与 map_id (m050a) 不一致');
+  });
+
+  it('@m1 map_id not matching file name → error', () => {
+    write(
+      { map_id: 'm0510', layer: 'mp0510', page_url: 'https://ikcest-drr.data.ac.cn/map/m0510' },
+      defaultLocator.replace('=m050a', '=m0510'),
+    );
+    expectError('文件名图号 (m050a) 与 map_id (m0510) 不一致');
+  });
+
+  it('@m1 malformed map_id → error', () => {
+    write({ map_id: 'M50' });
+    expectError('map_id');
+  });
+
+  it('@m1 layer not mp+图号 → error', () => {
+    write({ layer: 'ad0955' });
+    expectError('须为 mp050a');
+  });
+
+  it('@m1 wrong page_url → error', () => {
+    write({ page_url: 'https://example.com/m050a' });
+    expectError('page_url');
+  });
+
+  it(`@m1 fewer than ${IKCEST_MIN_GCP} gcps → error`, () => {
+    write(
+      { gcp_count: 3, residuals: validSidecar.residuals.slice(0, 3) },
+      defaultLocator.replace('gcp=4', 'gcp=3'),
+    );
+    expectError(`少于 ${IKCEST_MIN_GCP}`);
+  });
+
+  it.each(['service', 'license'])('@m1 missing %s → error', (key) => {
+    write({ [key]: undefined });
+    expectError(`${key} 必须为非空字符串`);
+  });
+
+  it('@m1 bad retrieved date → error', () => {
+    write({ retrieved: '26 Oct 2026' });
+    expectError('retrieved 须为 YYYY-MM-DD');
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['negative', { mean: -1, rms: 1, max: 1 }],
+    ['non-numeric', { mean: 1, rms: '3', max: 1 }],
+  ])('@m1 offset_km %s → error', (_label, value) => {
+    write({ offset_km: value });
+    expectError('offset_km');
+  });
+
+  it('@m1 unknown correction.method → error', () => {
+    write({ correction: { method: 'tps' } });
+    expectError('correction.method');
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['non-int year', { label: 'x', year: 954.5, verified: true }],
+    ['verified not bool', { label: 'x', year: 954, verified: 'yes' }],
+    ['empty label', { label: '', year: 954, verified: false }],
+  ])('@m1 sheet_year %s → error', (_label, value) => {
+    write({ sheet_year: value });
+    expectError('sheet_year');
+  });
+});
+
+describe('@m1 territory gate: piece claims (TR-32)', () => {
+  const rootDir = mkdtempSync(join(tmpdir(), 'piece-claims-test-'));
+  const territoryDir = join(rootDir, 'data-src', 'regimes', 'territory');
+  const claimsRel = 'data-src/regimes/territory/upstream/chgis-v6/claims/test-claims.geojson';
+  const poly = {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [100, 30],
+        [101, 30],
+        [101, 31],
+        [100, 31],
+        [100, 30],
+      ],
+    ],
+  };
+  const claim = (over: Record<string, unknown> = {}) => ({
+    id: 'test-geometry-chgis',
+    field: 'geometry',
+    value: { file: claimsRel, pieceId: 'piece:chgis-test' },
+    school: 'alt',
+    method: 'derived',
+    sources: [{ id: 'chgis-v6' }],
+    ...over,
+  });
+  const claimFeature = (over: Record<string, unknown> = {}, geometry: unknown = poly) => ({
+    type: 'Feature',
+    properties: { id: 'piece:chgis-test', claimOf: 'piece:test', ...over },
+    geometry,
+  });
+  const write = (claims: unknown, features: unknown[] = [claimFeature()], raw?: string) => {
+    mkdirSync(join(rootDir, dirname(claimsRel)), { recursive: true });
+    writeFileSync(
+      join(rootDir, claimsRel),
+      raw ?? JSON.stringify({ type: 'FeatureCollection', features }),
+      'utf8',
+    );
+    mkdirSync(territoryDir, { recursive: true });
+    writeFileSync(
+      join(territoryDir, 'pieces-test.geojson'),
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {
+              id: 'piece:test',
+              type: 'territory-piece',
+              regimeId: 'regime:test',
+              vf: 955,
+              vt: 955,
+              claims,
+            },
+            geometry: poly,
+          },
+        ],
+      }),
+      'utf8',
+    );
+  };
+  const errors = () =>
+    checkPieceClaims(loadTerritoryPieces(rootDir).items, rootDir)
+      .filter((i) => i.level === 'error')
+      .map((i) => i.message);
+  const expectError = (fragment: string) => {
+    const errs = errors();
+    expect(
+      errs.some((m) => m.includes(fragment)),
+      errs.join('\n'),
+    ).toBe(true);
+  };
+
+  afterAll(() => rmSync(rootDir, { recursive: true, force: true }));
+
+  it('@m1 valid geometry claim → no errors', () => {
+    write([claim()]);
+    expect(errors()).toEqual([]);
+  });
+
+  it('@m1 claims not an array → error', () => {
+    write({ a: 1 });
+    expectError('claims 必须为数组');
+  });
+
+  it('@m1 duplicate claim id → error', () => {
+    write([claim(), claim()]);
+    expectError('id 重复');
+  });
+
+  it('@m1 empty sources → error', () => {
+    write([claim({ sources: [] })]);
+    expectError('sources 必须为非空数组');
+  });
+
+  it('@m1 field other than geometry → error', () => {
+    write([claim({ field: 'name' })]);
+    expectError('field 只允许 geometry');
+  });
+
+  it('@m1 value missing pieceId → error', () => {
+    write([claim({ value: { file: claimsRel } })]);
+    expectError('value 须为 { file, pieceId }');
+  });
+
+  it('@m1 value.file with .. → error', () => {
+    write([
+      claim({
+        value: {
+          file: 'data-src/regimes/territory/upstream/../x.geojson',
+          pieceId: 'piece:chgis-test',
+        },
+      }),
+    ]);
+    expectError('不含 .. 的相对路径');
+  });
+
+  it('@m1 value.file outside upstream/ → error', () => {
+    write([
+      claim({
+        value: { file: 'data-src/regimes/territory/x.geojson', pieceId: 'piece:chgis-test' },
+      }),
+    ]);
+    expectError('upstream/ 下的 .geojson');
+  });
+
+  it('@m1 value.file does not exist → error', () => {
+    write([
+      claim({
+        value: {
+          file: 'data-src/regimes/territory/upstream/none.geojson',
+          pieceId: 'piece:chgis-test',
+        },
+      }),
+    ]);
+    expectError('value.file 不存在');
+  });
+
+  it('@m1 unparseable claims file → error', () => {
+    write([claim()], [], '{not json');
+    expectError('不是可解析的 FeatureCollection');
+  });
+
+  it('@m1 referenced claim feature missing → error', () => {
+    write([claim({ value: { file: claimsRel, pieceId: 'piece:chgis-other' } })]);
+    expectError('不在');
+  });
+
+  it('@m1 claim feature without polygon geometry → error', () => {
+    write([claim()], [claimFeature({}, { type: 'Point', coordinates: [100, 30] })]);
+    expectError('Polygon/MultiPolygon');
+  });
+
+  it('@m1 claim feature claimOf not pointing back → error', () => {
+    write([claim()], [claimFeature({ claimOf: 'piece:else' })]);
+    expectError('未回指本 piece');
+  });
+
+  it('@m1 claim feature carrying geomRef → error', () => {
+    write([claim()], [claimFeature({ geomRef: { pkg: 'core', fid: 8 } })]);
+    expectError('不得带 geomRef');
+  });
+
+  it('@m1 orphan claim feature not referenced by its claimOf piece → error', () => {
+    write([claim()], [claimFeature(), claimFeature({ id: 'piece:chgis-orphan' })]);
+    expectError('未引用它');
   });
 });

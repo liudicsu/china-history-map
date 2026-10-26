@@ -1068,6 +1068,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 待修优先级（均另 PR）：P0 南唐重描；P1 非 1111 clip 扩展或分年谭图、归/峡续描；P2 五代第五册对照、中原京畿谭图。
 - 编号说明：本条为 TR-26；若合并时编号冲突，本条顺延改号，内容不变。
 - P0 blocked：缺谭图第五册底图（牵头方 2026-10-26：南唐 fid 8/9 主值暂留、不降 claim、不改几何；否决用 ad1111 冒充五代）。
+- 2026-10-26 追加（TR-32，分支 `m1-nantang-tan-m050a`）：底图栏改为 **ikcest-drr 谭图配准栅格 `m050a`**（第五册南唐、吴越幅，`ikcest-tan-raster` + 图号，牵头方接受约 3 km RMS 的 low 底图，每面 gcp sidecar 以 ≥4 个已知治所局部校正）。P0 已解除：南唐 955/960 主值改为谭图 `tan-atlas`/`low` 面（`piece:southern-tang-tan-m050a-955/960`，沿用 fid 8/9），原 CHGIS 面降为 claim。上条「P0 blocked」保留为历史记录。
 
 ### TR-27 辽 / 西夏 / 金 关键年切片计划（分支 `m1-liao-xia-jin-plan`，2026-10-26）
 
@@ -1078,6 +1079,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 批次：B0 交件配准 → B1 辽南京道 → B2 西夏兴庆 → B3 金中都 → B4+ 扩展。第一批描面须计划合入且牵头方确认 + 第六册闭合墨线目视通过。
 - 与 TR-26：南唐 P0 仍 blocked（缺第五册）；否决 ad1111 冒充五代；本计划不描面、不动 CHGIS。
 - 编号说明：本条为 TR-27；若合并时编号冲突，本条顺延改号，内容不变。
+- 2026-10-26 追加（TR-32）：底图栏补充——ikcest-drr 谭图配准栅格（TR-31）可作辽 / 西夏 / 金 `tan-atlas`/`low` 描图底图：辽 `m0516/m0517/m0518/m0519/m051b`、西夏 `m0538`、金 `m053d/m053e/m053f/m0547/m0549/m054a/m054b/m054d/m054f`（金中都路分幅未找到）；访问方式与南唐同（无头浏览器经公开页面、间隔 ≥0.7 s、只拉所需 z9/z10、缓存不进 git、不伪造 Referer），sidecar 规则见 DATA §4 T10。第六册扫描配准仍为首选；本条不启动辽 / 西夏 / 金描面，批次与 fid 规划不变。
 
 ### TR-28 CHGIS 邻年裁切扩展（分支 `m1-chgis-clip-neighbor-years`，2026-10-26）
 
@@ -1105,3 +1107,19 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 建议：分幅可作 `tan-atlas` / `low` 描图参考底图（南唐 P0、辽西夏金）；授权**不确定**、访问受限，落地前须牵头方确认授权与访问方式；sidecar 建议加 `basemap`/`map_id`/`layer`/`offset_km`/`retrieved`/`license`。
 - 与 TR-26 / TR-27：本条不解除南唐 P0 blocked，也不改辽西夏金计划；只提供候选底图证据。
 - 编号说明：本条为 TR-31（TR-30 预留给并行分支）；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-32 南唐 955/960 按 ikcest `m050a` 重描，CHGIS 降为 claim（分支 `m1-nantang-tan-m050a`，2026-10-26）
+
+- 底图：ikcest-drr 谭图配准栅格 **`m050a`**（第五册「南唐 吴越」幅，WMS 层 `mp050a`，EPSG:3857），z9 共取瓦片经公开页面 `https://ikcest-drr.data.ac.cn/map/m050a` 由无头浏览器加载（请求间隔 ≥0.7 s，未伪造 Referer、无脚本直连，缓存仅在 `/workspace/data-cache/ikcest-tan/`，不进 git）；未遇 403 / 限流。授权仍为 `uncertain`（同 TR-31）。
+- 图上年份注记：z9 图幅标题读到「南唐保大十二年、吴越显德元年（954 年）」，sidecar `sheet_year` = 954、`verified: true`；就近挂 **955** 切片。
+- 描面：图上红紫色国界色带取中线（色带掩膜 + 海掩膜 + 9 处手设隔断 + 15 治所内种 / 10 外种分水岭），像素简化 1.5 px（≈390 m）。**960**：同一马赛克上手描长江主泓中线，把 955 面沿江切开、去江北（显德五年 958 割江北十四州予后周）；汉阳（鄂州对岸）随江北一并去掉，**未核**。镇江—江阴段江线不确定约 15 px（≈4 km）。
+- 配准校正：15 个 CHGIS v6 已知州府治所作 GCP（海、楚、寿、江宁、洪、虔、吉、抚、信、歙、建、汀、江、舒、泰），校正前偏差均值 3.35 km / RMS 3.52 / 最大 5.08；**仿射**校正后残差 RMS **2436.8 m**、最大 3728.7 m（洪州），逐点残差见 sidecar `residuals`。留一法 RMS：平移 3603 m、相似 3559 m、仿射 3017 m，故取仿射。
+- 数据：新文件 `pieces-tan-wudai.geojson`：`piece:southern-tang-tan-m050a-955`（fid 8，≈459 323 km²）、`-960`（fid 9，≈295 861 km²），`tracedFrom: tan-atlas`、`confidence: low`；locator `tan-atlas-5:ikcest-tan-raster=m050a;z=9;gcpFile=…/ikcest-m050a-southern-tang-gcp.json;gcp=15;rms_m=2436.8;…`。原 CHGIS 南唐两面（≈58 986 / 55 107 km²，几何字节不变）移到 `upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson`（去 `geomRef`，加 `claimOf` / `demotedFromFid`），主值 piece 以 `claims[]`（`school: alt`、`method: derived`）引用；`territory-chgis-dissolve-wudai.ts` 按 membership `demotedToClaim` 自动分流，其余 12 块 CHGIS fid 不变。新面与旧 CHGIS 面相交 57 122 / 53 958 km²（旧面几乎全在新面内）。
+- 新门禁 / schema：`TerritoryPiece.claims?: Claim[]`；T10 ikcest sidecar 分支与 piece claims 门禁（DATA §4 T10），均有负向测试。
+- 遗留待裁：
+  1. 运行期 fid 按 id 排序重排（`scripts/build/regimes.ts`），新文件插入后五代 CHGIS 块的运行期 fid 与存储 fid 不再一致（存储 fid 全局唯一不变）——是否要求二者一致待定。
+  2. 960 面为 954 图幅派生，非 960 年图幅直描；汉阳归属未核。
+  3. 授权 `uncertain`，上线前须牵头方确认。
+  4. 新南唐面与 CHGIS 吴越 955/960 各重叠约 198 km²（跨政权，现门禁不查）；待吴越按 `m050a` 重描时消解。
+  5. `m0510` 未核（按牵头方 ⑥ 用到时再核）。
+- 编号说明：本条为 TR-32；若合并时编号冲突，本条顺延改号，内容不变。
