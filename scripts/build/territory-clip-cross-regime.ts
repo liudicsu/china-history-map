@@ -23,7 +23,10 @@ import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
 import {
   CLIP_EPS_DEG,
+  CLIP_NEIGHBOR_CHGIS_YEARS,
+  TAN_FILE as SONG_TAN,
   normalizePolygonal,
+  tanAppliesToChgisYear,
   type PieceCollection,
   type PieceFeature,
   type PieceGeometry,
@@ -45,6 +48,22 @@ export interface CrossRegimeClip {
   reason?: string;
   /** note 末尾的 TR 编号，缺省 TR-33。 */
   tr?: string;
+  /**
+   * TR-37：同时减去该文件里与被裁 piece 同政权、年份适用（同年相交或 CHGIS 单年落在
+   * {@link CLIP_NEIGHBOR_CHGIS_YEARS}，规则同 `territory:clip-chgis-by-tan`）的谭图面。
+   * 这样裁前 claim 保存的是「谭图同政权裁切 + 跨政权裁切」之前的 CHGIS 几何，
+   * 被谭图北宋面裁掉的部分也留在 claim 里（ADR 0007）。
+   */
+  sameRegimeTanFile?: string;
+}
+
+export interface ClipCrossRegimeOptions {
+  /**
+   * 指定被裁 piece 的裁前几何（键为 targetId）。`territory:reclip-chgis` 在删旧裁前 claim、
+   * 跑 clip-chgis-by-tan 之前先把裁前几何记下来再传进来；缺省时用 claim 里的裁前面，
+   * 无 claim 时用当前几何。
+   */
+  preGeometry?: ReadonlyMap<string, PieceGeometry>;
 }
 
 const WUDAI_CHGIS = 'data-src/regimes/territory/pieces-chgis-wudai.geojson';
@@ -66,8 +85,19 @@ export const LIAO_1111_TAN_IDS: readonly string[] = [
   'piece:khitan-liao-tan-m0517-shangjing-1111',
 ];
 
-export const SONG_LIAO_1111_REASON =
-  '谭图优先裁切前：CHGIS V6 北宋 1111 裁前几何（含易州 / 蔚州 / 应州一带，谭图第六册属辽）；按 ADR 0007 谭图（tan-atlas）优先于 CHGIS，以谭图辽五道面裁去';
+/** 同政权谭图北宋面（TR-37）裁 CHGIS 北宋的统一说明，拼在各年 reason 后。 */
+const SONG_TAN_SAME_REGIME =
+  '同政权谭图北宋面（川峡 CCTS 与陕西 / 河东 ikcest 第一批）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
+
+export function songNeighborReason(year: number): string {
+  return `谭图优先裁切前：CHGIS V6 北宋 ${year} 裁前几何；邻年借用 1111 谭图北宋面（TR-28 邻年近似），${SONG_TAN_SAME_REGIME}`;
+}
+
+export const SONG_LIAO_1100_REASON = `谭图优先裁切前：CHGIS V6 北宋 1100 裁前几何（含易州 / 蔚州 / 应州一带）；宋辽界 1005–1122 稳定，借 1111 谭图辽五道面裁去（ADR 0007 谭图优先）；${SONG_TAN_SAME_REGIME}`;
+
+export const SONG_JIN_1126_REASON = `谭图优先裁切前：CHGIS V6 北宋 1126 裁前几何（含易州 / 蔚州 / 应州一带）；该地 1125 年底已入金，不属北宋，用 1111 谭图辽五道面范围裁去后留空，待金 1200 补，不画成辽；${SONG_TAN_SAME_REGIME}`;
+
+export const SONG_LIAO_1111_REASON = `谭图优先裁切前：CHGIS V6 北宋 1111 裁前几何（含易州 / 蔚州 / 应州一带，谭图第六册属辽）；按 ADR 0007 谭图（tan-atlas）优先于 CHGIS，以谭图辽五道面裁去；${SONG_TAN_SAME_REGIME}`;
 
 export const CHENGDE_YIWU_920_REASON =
   '同源裁切前：CHGIS V6 成德 920 裁前几何。成德（镇州等）与义武（定州）同为 CHGIS V6 面，原始 CHGIS 镇州 220214 / 深州 220191 与定州 220081 互不重叠，约 85 km² 重叠是 dissolve 时 mapshaper 分别简化公共边界造成的漂移；其中约 63 km²（74%）落在 CHGIS 原定州面内，故按 CHGIS 原面归属保留义武、裁成德（无谭图可依，史实上该线即镇、定二州州界）';
@@ -89,6 +119,28 @@ export const CROSS_REGIME_CLIPS: readonly CrossRegimeClip[] = [
     reason: CHENGDE_YIWU_920_REASON,
     tr: 'TR-36',
   },
+  // 北宋 CHGIS 六个年片（TR-37）：同政权谭图北宋面（含陕西 / 河东 第一批）一律按 ADR 0007 裁，
+  // 裁前几何留 claim；1100 / 1111 / 1126 另用辽 1111 谭图面裁易州 / 蔚州 / 应州一带。
+  ...[1000, 1040, 1080].map((year) => ({
+    targetFile: SONG_CHGIS,
+    targetId: `piece:northern-song-chgis-${year}`,
+    tanFile: SONG_TAN,
+    tanIds: [],
+    claimsFile: SONG_CLAIMS,
+    reason: songNeighborReason(year),
+    tr: 'TR-37',
+    sameRegimeTanFile: SONG_TAN,
+  })),
+  {
+    targetFile: SONG_CHGIS,
+    targetId: 'piece:northern-song-chgis-1100',
+    tanFile: LIAO_TAN,
+    tanIds: [...LIAO_1111_TAN_IDS],
+    claimsFile: SONG_CLAIMS,
+    reason: SONG_LIAO_1100_REASON,
+    tr: 'TR-37',
+    sameRegimeTanFile: SONG_TAN,
+  },
   {
     targetFile: SONG_CHGIS,
     targetId: 'piece:northern-song-chgis-1111',
@@ -96,11 +148,25 @@ export const CROSS_REGIME_CLIPS: readonly CrossRegimeClip[] = [
     tanIds: [...LIAO_1111_TAN_IDS],
     claimsFile: SONG_CLAIMS,
     reason: SONG_LIAO_1111_REASON,
-    tr: 'TR-36',
+    tr: 'TR-36 / TR-37',
+    sameRegimeTanFile: SONG_TAN,
+  },
+  {
+    targetFile: SONG_CHGIS,
+    targetId: 'piece:northern-song-chgis-1126',
+    tanFile: LIAO_TAN,
+    tanIds: [...LIAO_1111_TAN_IDS],
+    claimsFile: SONG_CLAIMS,
+    reason: SONG_JIN_1126_REASON,
+    tr: 'TR-37',
+    sameRegimeTanFile: SONG_TAN,
   },
 ];
 
 export const PRECLIP_SUFFIX = '-preclip';
+
+/** 同政权谭图面与裁前几何相交小于此值（deg²，同 PIECE_OVERLAP_TOLERANCE_DEG2）视为不相交。 */
+const SAME_REGIME_MIN_DEG2 = 1e-9;
 
 export interface CrossClipReport {
   targetId: string;
@@ -113,7 +179,14 @@ function km2(geometry: PieceGeometry): number {
   return turfArea({ type: 'Feature', properties: null, geometry }) / 1e6;
 }
 
-function claimIdFor(targetId: string): string {
+/** note 里「已减去 …」的对象：跨政权 id 逐个列出，同政权谭图面只给块数（id 见 claim 面 clippedBy）。 */
+function clippedByLabel(tanIds: readonly string[], sameIds: readonly string[]): string {
+  const parts = [...tanIds];
+  if (sameIds.length > 0) parts.push(`同政权谭图面 ${sameIds.length} 块（见裁前面 clippedBy）`);
+  return parts.join('、');
+}
+
+export function claimIdFor(targetId: string): string {
   return `${targetId.replace(/^piece:/, '')}-geometry-preclip`;
 }
 
@@ -124,6 +197,7 @@ function claimIdFor(targetId: string): string {
 export function clipCrossRegime(
   files: Map<string, PieceCollection>,
   clips: readonly CrossRegimeClip[] = CROSS_REGIME_CLIPS,
+  options: ClipCrossRegimeOptions = {},
 ): { files: Map<string, PieceCollection>; report: CrossClipReport[] } {
   const out = new Map<string, PieceCollection>();
   for (const [k, v] of files) out.set(k, { ...v, features: [...v.features] });
@@ -157,21 +231,58 @@ export function clipCrossRegime(
 
     // 裁前几何：已有 claim 且 claims 文件里有裁前面 → 用它；否则当前几何即裁前几何。
     const preGeometry =
-      hasClaim && preIndex >= 0
+      options.preGeometry?.get(clip.targetId) ??
+      (hasClaim && preIndex >= 0
         ? (claimsFc.features[preIndex]!.geometry as PieceGeometry)
-        : feature.geometry;
-
-    const tanFc = get(clip.tanFile);
-    let union: ReturnType<typeof reader.read> | undefined;
-    for (const tanId of clip.tanIds) {
-      const tan = tanFc.features.find((f) => f.properties?.id === tanId);
-      if (!tan?.geometry) throw new Error(`找不到谭图 piece ${tanId}`);
-      const g = reader.read(tan.geometry);
-      union = union ? union.union(g) : g;
-    }
-    if (!union) throw new Error(`${clip.targetId}: tanIds 为空`);
+        : feature.geometry);
 
     const source = reader.read(preGeometry);
+    let union: ReturnType<typeof reader.read> | undefined;
+    if (clip.tanIds.length > 0) {
+      const tanFc = get(clip.tanFile);
+      for (const tanId of clip.tanIds) {
+        const tan = tanFc.features.find((f) => f.properties?.id === tanId);
+        if (!tan?.geometry) throw new Error(`找不到谭图 piece ${tanId}`);
+        const g = reader.read(tan.geometry);
+        union = union ? union.union(g) : g;
+      }
+    }
+    // 同政权谭图面（TR-37）：只取与裁前几何真正相交的那些，记入 clippedBy。
+    const sameIds: string[] = [];
+    if (clip.sameRegimeTanFile) {
+      for (const tan of get(clip.sameRegimeTanFile).features) {
+        const tp = tan.properties ?? {};
+        if (!tan.geometry || tp.regimeId !== props.regimeId) continue;
+        if (
+          !tanAppliesToChgisYear(
+            tp.vf as number,
+            tp.vt as number,
+            props.vf as number,
+            props.vt as number,
+            CLIP_NEIGHBOR_CHGIS_YEARS,
+          )
+        )
+          continue;
+        const g = reader.read(tan.geometry);
+        if (!g.intersects(source) || g.intersection(source).getArea() <= SAME_REGIME_MIN_DEG2)
+          continue;
+        sameIds.push(String(tp.id));
+        union = union ? union.union(g) : g;
+      }
+    }
+    if (!union) {
+      if (clip.tanIds.length === 0 && clip.sameRegimeTanFile) {
+        // 只有同政权谭图、且与裁前几何不相交：无需裁切，也不需要裁前 claim。
+        if (hasClaim)
+          throw new Error(
+            `${clip.targetId}: 已无谭图重叠却仍带裁前 claim，请跑 territory:reclip-chgis`,
+          );
+        continue;
+      }
+      throw new Error(`${clip.targetId}: tanIds 为空`);
+    }
+    const clippedBy = [...clip.tanIds, ...sameIds];
+
     const removed = source.intersection(union);
     const removedKm2 = removed.isEmpty() ? 0 : km2(writer.write(removed) as PieceGeometry);
     const clipped = normalizePolygonal(
@@ -192,7 +303,7 @@ export function clipCrossRegime(
         ...preProps,
         id: preId,
         claimOf: clip.targetId,
-        clippedBy: [...clip.tanIds],
+        clippedBy,
       },
       geometry: preGeometry,
     };
@@ -206,7 +317,7 @@ export function clipCrossRegime(
       value: { file: clip.claimsFile, pieceId: preId },
       school: 'source',
       method: 'derived',
-      note: `${clip.reason ?? '谭图优先裁切前：CHGIS 裁前几何；谭图优先'}，已减去 ${clip.tanIds.join('、')} 重叠部分约 ${removedKm2.toFixed(1)} km²（${clip.tr ?? 'TR-33'}）`,
+      note: `${clip.reason ?? '谭图优先裁切前：CHGIS 裁前几何；谭图优先'}，已减去 ${clippedByLabel(clip.tanIds, sameIds)} 重叠部分约 ${removedKm2.toFixed(1)} km²（${clip.tr ?? 'TR-33'}）`,
       sources,
     };
     const claims = [...existingClaims.filter((c) => !(isRecord(c) && c.id === claimId)), claim];
@@ -225,15 +336,27 @@ export function clipCrossRegime(
   return { files: out, report };
 }
 
-export async function runTerritoryClipCrossRegime(rootDir: string = ROOT_DIR): Promise<void> {
+/** 跨政权裁切涉及的全部文件（被裁、谭图、同政权谭图、claims），相对路径。 */
+export function crossRegimeFileRels(clips: readonly CrossRegimeClip[] = CROSS_REGIME_CLIPS): {
+  rels: Set<string>;
+  claimsRels: Set<string>;
+} {
   const rels = new Set<string>();
-  for (const c of CROSS_REGIME_CLIPS) {
+  for (const c of clips) {
     rels.add(c.targetFile);
     rels.add(c.tanFile);
     rels.add(c.claimsFile);
+    if (c.sameRegimeTanFile) rels.add(c.sameRegimeTanFile);
   }
+  return { rels, claimsRels: new Set(clips.map((c) => c.claimsFile)) };
+}
+
+export async function loadCrossRegimeFiles(
+  rootDir: string = ROOT_DIR,
+  clips: readonly CrossRegimeClip[] = CROSS_REGIME_CLIPS,
+): Promise<Map<string, PieceCollection>> {
+  const { rels, claimsRels } = crossRegimeFileRels(clips);
   const files = new Map<string, PieceCollection>();
-  const claimsRels = new Set(CROSS_REGIME_CLIPS.map((c) => c.claimsFile));
   for (const rel of rels) {
     let text: string;
     try {
@@ -245,28 +368,44 @@ export async function runTerritoryClipCrossRegime(rootDir: string = ROOT_DIR): P
     }
     files.set(rel, JSON.parse(text) as PieceCollection);
   }
-  const { files: result, report } = clipCrossRegime(files);
-  const written = new Set<string>();
-  for (const c of CROSS_REGIME_CLIPS) {
-    for (const rel of [c.targetFile, c.claimsFile]) {
-      if (written.has(rel)) continue;
-      written.add(rel);
-      const path = join(rootDir, rel);
-      const config = (await resolveConfig(path)) ?? {};
-      const text = await format(JSON.stringify(result.get(rel)), {
-        ...config,
-        filepath: path,
-        parser: 'json',
-      });
-      await writeFile(path, text, 'utf8');
-      console.log(`wrote ${rel}`);
-    }
+  return files;
+}
+
+/** 按 prettier 写回 `rels` 中的文件（data-src 下的 geojson 受 prettier --check 管辖）。 */
+export async function writeCrossRegimeFiles(
+  rootDir: string,
+  files: ReadonlyMap<string, PieceCollection>,
+  rels: Iterable<string>,
+): Promise<void> {
+  for (const rel of rels) {
+    const fc = files.get(rel);
+    if (!fc) continue;
+    const path = join(rootDir, rel);
+    const config = (await resolveConfig(path)) ?? {};
+    const text = await format(JSON.stringify(fc), { ...config, filepath: path, parser: 'json' });
+    await writeFile(path, text, 'utf8');
+    console.log(`wrote ${rel}`);
   }
+}
+
+export function logCrossClipReport(report: readonly CrossClipReport[]): void {
   for (const r of report) {
     console.log(
       `clip ${r.targetId}: ${r.beforeKm2.toFixed(1)} → ${r.afterKm2.toFixed(1)} km²（减去 ${r.removedKm2.toFixed(1)} km²）`,
     );
   }
+}
+
+export async function runTerritoryClipCrossRegime(rootDir: string = ROOT_DIR): Promise<void> {
+  const files = await loadCrossRegimeFiles(rootDir);
+  const { files: result, report } = clipCrossRegime(files);
+  const out = new Set<string>();
+  for (const c of CROSS_REGIME_CLIPS) {
+    out.add(c.targetFile);
+    out.add(c.claimsFile);
+  }
+  await writeCrossRegimeFiles(rootDir, result, out);
+  logCrossClipReport(report);
 }
 
 if (isMain(import.meta.url)) {

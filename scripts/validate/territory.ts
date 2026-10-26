@@ -29,7 +29,13 @@ import {
   type Place,
   type TribalRecord,
 } from '../lib/regimes';
-import { expectedClippedByTanYear, type TanYearMeta } from '../build/territory-clip-chgis-by-tan';
+import {
+  expectedClippedByTanYear,
+  type PieceCollection,
+  type TanYearMeta,
+} from '../build/territory-clip-chgis-by-tan';
+import { CROSS_REGIME_CLIPS, crossRegimeFileRels } from '../build/territory-clip-cross-regime';
+import { checkCrossRegimeClipConsistency } from '../build/territory-reclip-chgis';
 
 export interface TerritoryInput {
   regimes: Located<Record<string, unknown>>[];
@@ -1737,6 +1743,30 @@ export function checkTerritory(
   return issues;
 }
 
+/**
+ * TR-37（d）门禁：CHGIS 裁前 claim 必须与当前谭图面一致（见 territory-reclip-chgis）。
+ * 仓库里缺被裁文件时（测试夹具）跳过。
+ */
+export function checkCrossRegimeClipClaims(rootDir: string): Issue[] {
+  const { rels, claimsRels } = crossRegimeFileRels(CROSS_REGIME_CLIPS);
+  const files = new Map<string, PieceCollection>();
+  for (const rel of rels) {
+    const path = join(rootDir, rel);
+    if (!existsSync(path)) {
+      if (claimsRels.has(rel)) continue;
+      return [];
+    }
+    files.set(rel, JSON.parse(readFileSync(path, 'utf8')) as PieceCollection);
+  }
+  const file = CROSS_REGIME_CLIPS[0]?.targetFile ?? '';
+  return checkCrossRegimeClipConsistency(files).map((message) => ({
+    level: 'error' as const,
+    file,
+    path: '',
+    message,
+  }));
+}
+
 export function validateTerritory(
   rootDir: string = ROOT_DIR,
   options: { strictCoverage?: boolean; env?: NodeJS.ProcessEnv } = {},
@@ -1769,6 +1799,7 @@ export function validateTerritory(
   const tanIssues = checkTanAtlasPieces(pieces.items, rootDir);
   const clippedByTanYearIssues = checkClippedByTanYear(pieces.items);
   const claimIssues = checkPieceClaims(pieces.items, rootDir);
+  const reclipIssues = checkCrossRegimeClipClaims(rootDir);
   return [
     ...regimes.issues,
     ...pieces.issues,
@@ -1780,6 +1811,7 @@ export function validateTerritory(
     ...tanIssues,
     ...clippedByTanYearIssues,
     ...claimIssues,
+    ...reclipIssues,
   ];
 }
 
