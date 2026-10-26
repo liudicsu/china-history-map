@@ -1643,8 +1643,8 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const sources = p.value.props.sources;
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
-    // 63 川峡 1111 + 2 南唐 m050a（TR-32）+ 5 辽道 + 1 西夏 1111（TR-34）
-    expect(tanPieces.length).toBe(71);
+    // 63 川峡 1111 + 2 南唐 m050a（TR-32）+ 5 辽道 1111（TR-34）
+    expect(tanPieces.length).toBe(70);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
     expect(checkPieceClaims(pieces, repo)).toEqual([]);
     const nantang = pieces.filter((p) =>
@@ -2625,7 +2625,7 @@ describe('@m1 territory gate: cross-regime overlap (TR-33)', () => {
   });
 });
 
-describe('@m1 territory data: 辽 / 西夏 1111 谭图 ikcest 面 (TR-34 ②)', () => {
+describe('@m1 territory data: 辽 1111 谭图 ikcest 面 (TR-34 ②)', () => {
   type P = { id: string; regimeId: string; vf: number; vt: number; geomRef?: { fid?: number } };
   type F = {
     properties: P & { sources: { locator: string }[]; confidence: string };
@@ -2638,7 +2638,6 @@ describe('@m1 territory data: 辽 / 西夏 1111 谭图 ikcest 面 (TR-34 ②)', 
       }
     ).features;
   const liao = feats('pieces-tan-liao.geojson');
-  const xia = feats('pieces-tan-western-xia.geojson');
   const song = ['pieces-chgis-northern-song.geojson', 'pieces-tan-northern-song.geojson']
     .flatMap(feats)
     .filter((f) => f.properties.vf <= 1111 && f.properties.vt >= 1111);
@@ -2662,24 +2661,23 @@ describe('@m1 territory data: 辽 / 西夏 1111 谭图 ikcest 面 (TR-34 ②)', 
     return worst;
   };
 
-  it('@m1 fids 84–88 (辽五道) + 91 (西夏), all 1111, low, ikcest locator', () => {
+  it('@m1 fids 84–88 (辽五道), all 1111, low, ikcest locator', () => {
     expect(liao.map((f) => f.properties.geomRef?.fid)).toEqual([84, 85, 86, 87, 88]);
-    expect(xia.map((f) => f.properties.geomRef?.fid)).toEqual([91]);
-    for (const f of [...liao, ...xia]) {
+    for (const f of liao) {
       expect([f.properties.vf, f.properties.vt, f.properties.confidence]).toEqual([
         1111,
         1111,
         'low',
       ]);
       expect(f.properties.sources[0]!.locator).toMatch(
-        /^tan-atlas-6:ikcest-tan-raster=m05(16|17|19|1b|38);z=\d+;gcpFile=data-src\/regimes\/territory\/upstream\/tan-atlas\/ikcest-m05[0-9a-z]{2}-[a-z-]+-gcp\.json;gcp=\d+;rms_m=/,
+        /^tan-atlas-6:ikcest-tan-raster=m05(16|17|19|1b);z=\d+;gcpFile=data-src\/regimes\/territory\/upstream\/tan-atlas\/ikcest-m05[0-9a-z]{2}-[a-z-]+-gcp\.json;gcp=\d+;rms_m=/,
       );
     }
     expect(song.length).toBeGreaterThan(60);
   });
 
-  it('@m1 辽 / 西夏 1111 vs 北宋 1111 overlap ≤ CROSS_REGIME_OVERLAP_TOLERANCE_KM2', () => {
-    const worst = worstVsSong([...liao, ...xia]);
+  it('@m1 辽 1111 vs 北宋 1111 overlap ≤ CROSS_REGIME_OVERLAP_TOLERANCE_KM2', () => {
+    const worst = worstVsSong(liao);
     expect(worst.km2, worst.pair).toBeLessThanOrEqual(CROSS_REGIME_OVERLAP_TOLERANCE_KM2);
   });
 
@@ -2707,7 +2705,6 @@ describe('@m1 territory data: 辽 / 西夏 1111 谭图 ikcest 面 (TR-34 ②)', 
       'ikcest-m051b-liao-nanjing-xijing-gcp.json',
       'ikcest-m0519-liao-dongjing-gcp.json',
       'ikcest-m0517-liao-shangjing-gcp.json',
-      'ikcest-m0538-western-xia-gcp.json',
     ];
     for (const name of files) {
       const s = JSON.parse(
@@ -2722,10 +2719,11 @@ describe('@m1 territory data: 辽 / 西夏 1111 谭图 ikcest 面 (TR-34 ②)', 
     }
   });
 
-  it('@m1 negative: the real 西夏 piece fails T10 when its sidecar gcp count is tampered', () => {
-    const root = mkdtempSync(join(tmpdir(), 'chm-xia-'));
+  it('@m1 negative: the real 中京道 piece fails T10 when its sidecar gcp count is tampered', () => {
+    const root = mkdtempSync(join(tmpdir(), 'chm-liao-'));
     try {
-      const rel = 'data-src/regimes/territory/upstream/tan-atlas/ikcest-m0538-western-xia-gcp.json';
+      const rel =
+        'data-src/regimes/territory/upstream/tan-atlas/ikcest-m0516-liao-zhongjing-gcp.json';
       mkdirSync(dirname(join(root, rel)), { recursive: true });
       const s = JSON.parse(readFileSync(join(repo, rel), 'utf8')) as {
         residuals: unknown[];
@@ -2734,17 +2732,17 @@ describe('@m1 territory data: 辽 / 西夏 1111 谭图 ikcest 面 (TR-34 ②)', 
       s.residuals = s.residuals.slice(0, 3);
       s.gcp_count = 3;
       writeFileSync(join(root, rel), JSON.stringify(s));
-      const f = xia[0]!;
+      const f = liao[0]!;
       const located = {
         value: { props: f.properties as unknown as Record<string, unknown>, geometry: f.geometry },
-        file: 'pieces-tan-western-xia.geojson',
+        file: 'pieces-tan-liao.geojson',
         path: '$.features[0].properties',
       } as Located<PieceRecord>;
       const msgs = checkTanAtlasPieces([located], root)
         .map((i) => i.message)
         .join('\n');
       expect(msgs).toContain('gcp_count (3) 少于 4');
-      expect(msgs).toContain('locator gcp (10) 与 gcp_count (3) 不一致');
+      expect(msgs).toContain('locator gcp (7) 与 gcp_count (3) 不一致');
       expect(checkTanAtlasPieces([located], repo)).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
