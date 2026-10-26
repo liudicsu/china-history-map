@@ -96,9 +96,10 @@
     "coordinate_decimals": 7,
     "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority ADR 0007 lower RMS first (TR-38): 谭图 1111 CCTS 北宋 pieces fid 21, 23–83 (RMS 12–3237 m) and 辽 84–88 > m0526 (1384 m) > m0525 (1548 m) > m051b (2622 m); CCTS 京兆府 fid 22 (RMS 3923 m, wholly inside the m0525 京兆府 + 耀州 raw cells) retired, its geometry kept as a school:source claim on the m0525 京兆府 piece; 西夏 fid 91 (m0538, RMS 4395 m) no longer takes precedence — it is clipped by these pieces in the repo (CROSS_REGIME_CLIPS, pre-clip geometry kept as a school:source claim); 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
     "gap_fill": {
-      "filled_km2": 225.3,
-      "skipped_km2": 19.0,
-      "skipped_parts": []
+      "filled_km2": 213.2,
+      "skipped_km2": 1.6,
+      "skipped_parts": [],
+      "hairline_skipped_km2": 76.12
     },
     "per_piece_km2": {
       "府州·丰州": {
