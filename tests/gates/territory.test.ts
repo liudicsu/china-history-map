@@ -1661,13 +1661,17 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const sources = p.value.props.sources;
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
-    // 63 川峡 1111 + 2 南唐 m050a（TR-32）+ 5 辽道 1111（TR-34）+ 1 西夏 1111（TR-35）
+    // 62 川峡 1111（京兆府 fid 22 已由 m0525 京兆府取代退役，TR-38）+ 2 南唐 m050a（TR-32）
+    // + 5 辽道 1111（TR-34）+ 1 西夏 1111（TR-35）
     // + 北宋 1111 第一批 ikcest：m0525 永兴军路 21 + m0526 秦凤路 24 + m051b 府州·丰州 1（TR-37）
     const songIkcest = tanPieces.filter((p) =>
       /^piece:northern-song-tan-m05[0-9a-z]{2}-/.test(String(p.value.props.id)),
     );
     expect(songIkcest.length).toBe(46);
-    expect(tanPieces.length).toBe(71 + songIkcest.length);
+    expect(tanPieces.length).toBe(70 + songIkcest.length);
+    expect(
+      pieces.some((p) => (p.value.props.geomRef as { fid?: number } | undefined)?.fid === 22),
+    ).toBe(false);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
     expect(checkPieceClaims(pieces, repo)).toEqual([]);
     const nantang = pieces.filter((p) =>
@@ -1696,18 +1700,19 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const geojson = JSON.parse(readFileSync(geojsonPath, 'utf8')) as {
         features: { properties: { id: string; geomRef: { pkg: string; fid: number } } }[];
       };
-      const jingzhao = geojson.features.find(
-        (f) => f.properties.id === 'piece:northern-song-tan-jingzhao-1111',
+      // fid 22（川峡京兆府）已退役（TR-38），改用开封府 fid 23 撞 fid 21。
+      const kaifeng = geojson.features.find(
+        (f) => f.properties.id === 'piece:northern-song-tan-kaifeng-1111',
       );
-      expect(jingzhao?.properties.geomRef.fid).toBe(22);
-      if (jingzhao) jingzhao.properties.geomRef.fid = 21;
+      expect(kaifeng?.properties.geomRef.fid).toBe(23);
+      if (kaifeng) kaifeng.properties.geomRef.fid = 21;
       writeFileSync(geojsonPath, JSON.stringify(geojson), 'utf8');
       const errors = validateTerritory(rootDir).filter(
         (i) => i.level === 'error' && i.message.startsWith('geomRef 重复'),
       );
       expect(errors).toHaveLength(1);
       expect(errors[0]?.message).toMatch(
-        /^geomRef 重复：piece piece:northern-song-tan-jingzhao-1111（.*）与 piece piece:northern-song-tan-henanfu-1111（.*）使用同一 core fid 21$/,
+        /^geomRef 重复：piece piece:northern-song-tan-kaifeng-1111（.*）与 piece piece:northern-song-tan-henanfu-1111（.*）使用同一 core fid 21$/,
       );
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
