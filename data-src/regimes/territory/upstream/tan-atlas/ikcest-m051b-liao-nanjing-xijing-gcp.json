@@ -1,0 +1,173 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m051b",
+  "layer": "mp051b",
+  "atlas": "谭其骧《中国历史地图集》第六册 辽 南京道、西京道图幅（ikcest-drr 配准栅格 m051b）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.7 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m051b",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> known seat, 11 GCP, EPSG:3857 metres; translation chosen by leave-one-out RMS)",
+  "retrieved": "2026-10-26",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "图幅标题年代注记不在已抓取范围内（只抓疆域所需瓦片），未读到；按谭图第六册辽、北宋时期图组标准年政和元年（1111 年）推断",
+    "year": 1111,
+    "verified": false,
+    "read_from": "none（已抓 z7/z9 范围内无年代注记）"
+  },
+  "offset_km": {
+    "reference": "chgis-v6 prefecture seats (v6_time_pref_pts) + wikidata site coordinates (P625)",
+    "points": 11,
+    "mean": 1.97,
+    "rms": 2.3,
+    "max": 4.64
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [12788192.689, 4865092.067],
+    "x": [1, 0, 445.132121129],
+    "y": [0, 1, -748.211322549],
+    "compared_rms_m": {
+      "translation": 2199,
+      "similarity": 2182,
+      "affine": 2172
+    },
+    "leave_one_out_rms_m": {
+      "translation": 2419,
+      "similarity": 2631,
+      "affine": 2855
+    }
+  },
+  "gcp_kind": "known seats: raster seat symbol (read at z9 by eye, 1 px ~ 234 m) -> CHGIS v6 pref point (sys_id) or Wikidata site coordinate (wikidata); snap_m = residual after correction (ground metres)",
+  "gcp_count": 11,
+  "rms_m": 2199.1,
+  "residuals": [
+    {
+      "name": "析津府",
+      "sys_id": 210409,
+      "from": [116.33148, 39.88024],
+      "to": [116.3494, 39.9196],
+      "pre_offset_m": 4640.1,
+      "snap_m": 5095.0,
+      "snapped": true
+    },
+    {
+      "name": "大同府",
+      "sys_id": 210113,
+      "from": [113.26904, 40.11379],
+      "to": [113.2964, 40.0928],
+      "pre_offset_m": 3300.0,
+      "snap_m": 2659.2,
+      "snapped": true
+    },
+    {
+      "name": "应州",
+      "sys_id": 210109,
+      "from": [113.18939, 39.56124],
+      "to": [113.1824, 39.5602],
+      "pre_offset_m": 611.0,
+      "snap_m": 1050.0,
+      "snapped": true
+    },
+    {
+      "name": "朔州",
+      "sys_id": 210126,
+      "from": [112.40387, 39.32793],
+      "to": [112.4215, 39.3081],
+      "pre_offset_m": 2679.3,
+      "snap_m": 2007.6,
+      "snapped": true
+    },
+    {
+      "name": "易州",
+      "sys_id": 210338,
+      "from": [115.50201, 39.36191],
+      "to": [115.4935, 39.349],
+      "pre_offset_m": 1613.4,
+      "snap_m": 1377.5,
+      "snapped": true
+    },
+    {
+      "name": "涿州",
+      "sys_id": 211380,
+      "from": [115.97168, 39.48285],
+      "to": [115.9772, 39.482],
+      "pre_offset_m": 483.7,
+      "snap_m": 500.5,
+      "snapped": true
+    },
+    {
+      "name": "奉圣州",
+      "sys_id": 210420,
+      "from": [115.21362, 40.39258],
+      "to": [115.2162, 40.3751],
+      "pre_offset_m": 1958.7,
+      "snap_m": 1381.7,
+      "snapped": true
+    },
+    {
+      "name": "儒州",
+      "sys_id": 210421,
+      "from": [115.95245, 40.47829],
+      "to": [115.9654, 40.4582],
+      "pre_offset_m": 2491.5,
+      "snap_m": 1832.1,
+      "snapped": true
+    },
+    {
+      "name": "归化州",
+      "sys_id": 210429,
+      "from": [115.0708, 40.61395],
+      "to": [115.0511, 40.6104],
+      "pre_offset_m": 1711.2,
+      "snap_m": 2010.1,
+      "snapped": true
+    },
+    {
+      "name": "平州",
+      "sys_id": 210435,
+      "from": [118.86383, 39.88656],
+      "to": [118.862, 39.8773],
+      "pre_offset_m": 1042.6,
+      "snap_m": 675.6,
+      "snapped": true
+    },
+    {
+      "name": "丰州",
+      "wikidata": "Q133309274",
+      "from": [111.893, 40.81589],
+      "to": [111.89007, 40.82579],
+      "pre_offset_m": 1129.4,
+      "snap_m": 1767.4,
+      "snapped": true
+    }
+  ],
+  "trace": {
+    "method": "ribbon-centreline nearest-marker split on the z9 mosaic (南京道 / 西京道 cells assigned by hand); boundary on the ribbon medial line; holes filled",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every regime:northern-song piece covering 1111 (CHGIS fid 19 + 谭图 fid 21–83) subtracted (北宋主值不动); parts < 1 km² dropped",
+    "subtracted_northern_song_km2": {
+      "nanjing": 5660.4,
+      "xijing": 3367.7
+    },
+    "nanjing_sheet_margin_removed_km2": 603,
+    "nanjing_sheet_margin_note": "南京道东南角（约 119.36–119.53°E, 39.35–39.84°N）原先误收了图廓内框与外图廓之间的白边（⑥ 图廓号处）和榆关以南的海面；已按 z9 拼图上的内框线与海岸线手工扣除，约 603 km²"
+  },
+  "pieces": [
+    {
+      "id": "piece:khitan-liao-tan-m051b-nanjing-1111",
+      "vf": 1111,
+      "vt": 1111,
+      "derivation": "sheet year not read; Tan vol.6 辽/北宋 sheets are drawn for 政和元年 1111 → key year 1111 (verified:false)"
+    },
+    {
+      "id": "piece:khitan-liao-tan-m051b-xijing-1111",
+      "vf": 1111,
+      "vt": 1111,
+      "derivation": "sheet year not read; Tan vol.6 辽/北宋 sheets are drawn for 政和元年 1111 → key year 1111 (verified:false)"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m0517",
+  "layer": "mp0517",
+  "atlas": "谭其骧《中国历史地图集》第六册 辽 上京道图幅（ikcest-drr 配准栅格 m0517）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.7 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m0517",
+  "zoom": 7,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> known seat, 8 GCP, EPSG:3857 metres; translation chosen by leave-one-out RMS)",
+  "retrieved": "2026-10-26",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "图幅标题年代注记不在已抓取范围内（只抓疆域所需瓦片），未读到；按谭图第六册辽、北宋时期图组标准年政和元年（1111 年）推断",
+    "year": 1111,
+    "verified": false,
+    "read_from": "none（已抓 z7/z9 范围内无年代注记）"
+  },
+  "offset_km": {
+    "reference": "wikidata site coordinates (P625)",
+    "points": 8,
+    "mean": 14.21,
+    "rms": 16.83,
+    "max": 34.9
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [12016206.898, 5431080.542],
+    "x": [1, 0, 1014.617388579],
+    "y": [0, 1, 7036.162052253],
+    "compared_rms_m": {
+      "translation": 15876,
+      "similarity": 15702,
+      "affine": 13239
+    },
+    "leave_one_out_rms_m": {
+      "translation": 18144,
+      "similarity": 20051,
+      "affine": 19718
+    }
+  },
+  "gcp_kind": "known seats: raster seat symbol (read at z7 by eye, 1 px ~ 937 m) -> CHGIS v6 pref point (sys_id) or Wikidata site coordinate (wikidata); snap_m = residual after correction (ground metres)",
+  "gcp_count": 8,
+  "rms_m": 15875.9,
+  "residuals": [
+    {
+      "name": "上京临潢府",
+      "wikidata": "Q133287662",
+      "from": [119.3335, 43.84245],
+      "to": [119.39022, 43.96279],
+      "pre_offset_m": 14132.4,
+      "snap_m": 9150.1,
+      "snapped": true
+    },
+    {
+      "name": "饶州",
+      "wikidata": "Q133305664",
+      "from": [118.45459, 43.28521],
+      "to": [118.19462, 43.2687],
+      "pre_offset_m": 21152.6,
+      "snap_m": 22895.2,
+      "snapped": true
+    },
+    {
+      "name": "中京大定府",
+      "wikidata": "Q133287682",
+      "from": [119.02588, 41.52503],
+      "to": [119.15545, 41.56971],
+      "pre_offset_m": 11881.2,
+      "snap_m": 10036.1,
+      "snapped": true
+    },
+    {
+      "name": "长春州",
+      "wikidata": "Q133238094",
+      "from": [124.28833, 45.45243],
+      "to": [124.34232, 45.41457],
+      "pre_offset_m": 5964.0,
+      "snap_m": 9803.3,
+      "snapped": true
+    },
+    {
+      "name": "高昌",
+      "wikidata": "Q877381",
+      "from": [89.57154, 42.78331],
+      "to": [89.52917, 42.85278],
+      "pre_offset_m": 8467.0,
+      "snap_m": 4925.5,
+      "snapped": true
+    },
+    {
+      "name": "北庭",
+      "wikidata": "Q814907",
+      "from": [89.15406, 44.15068],
+      "to": [89.20408, 44.09633],
+      "pre_offset_m": 7255.0,
+      "snap_m": 11577.8,
+      "snapped": true
+    },
+    {
+      "name": "回鹘牙帐",
+      "wikidata": "Q2475401",
+      "from": [102.55738, 47.48752],
+      "to": [102.65944, 47.43111],
+      "pre_offset_m": 9927.0,
+      "snap_m": 13073.8,
+      "snapped": true
+    },
+    {
+      "name": "黑水镇燕军司",
+      "wikidata": "Q1584528",
+      "from": [101.16211, 41.45096],
+      "to": [101.145, 41.765],
+      "pre_offset_m": 34902.2,
+      "snap_m": 29705.0,
+      "snapped": true
+    }
+  ],
+  "trace": {
+    "method": "ribbon-centreline nearest-marker split on the z7 mosaic (sheet spans ~80–125E); 上京道 extends far west on the sheet (阻卜 etc.) and is traced as drawn",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every regime:northern-song piece covering 1111 (CHGIS fid 19 + 谭图 fid 21–83) subtracted (北宋主值不动); parts < 1 km² dropped",
+    "subtracted_northern_song_km2": {
+      "shangjing": 0.0
+    }
+  },
+  "pieces": [
+    {
+      "id": "piece:khitan-liao-tan-m0517-shangjing-1111",
+      "vf": 1111,
+      "vt": 1111,
+      "derivation": "sheet year not read; Tan vol.6 辽/北宋 sheets are drawn for 政和元年 1111 → key year 1111 (verified:false)"
+    }
+  ]
+}

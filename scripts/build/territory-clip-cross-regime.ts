@@ -151,9 +151,9 @@ export function clipCrossRegime(
       id: claimId,
       field: 'geometry',
       value: { file: clip.claimsFile, pieceId: preId },
-      school: 'alt',
+      school: 'source',
       method: 'derived',
-      note: `CHGIS 裁前几何；谭图优先，已减去 ${clip.tanIds.join('、')} 重叠部分约 ${removedKm2.toFixed(1)} km²（TR-33）`,
+      note: `谭图优先裁切前：CHGIS 裁前几何；谭图优先，已减去 ${clip.tanIds.join('、')} 重叠部分约 ${removedKm2.toFixed(1)} km²（TR-33）`,
       sources,
     };
     const claims = [...existingClaims.filter((c) => !(isRecord(c) && c.id === claimId)), claim];

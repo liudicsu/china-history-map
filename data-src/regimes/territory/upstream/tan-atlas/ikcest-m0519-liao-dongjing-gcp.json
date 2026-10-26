@@ -1,0 +1,149 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m0519",
+  "layer": "mp0519",
+  "atlas": "谭其骧《中国历史地图集》第六册 辽 东京道图幅（ikcest-drr 配准栅格 m0519）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.7 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m0519",
+  "zoom": 7,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> known seat, 4 GCP, EPSG:3857 metres; translation chosen by leave-one-out RMS)",
+  "retrieved": "2026-10-26",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "图幅标题年代注记不在已抓取范围内（只抓疆域所需瓦片），未读到；按谭图第六册辽、北宋时期图组标准年政和元年（1111 年）推断",
+    "year": 1111,
+    "verified": false,
+    "read_from": "none（已抓 z7/z9 范围内无年代注记）"
+  },
+  "offset_km": {
+    "reference": "wikidata site coordinates (P625)",
+    "points": 4,
+    "mean": 7.64,
+    "rms": 7.77,
+    "max": 9.72
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [13925298.031, 5445221.121],
+    "x": [1, 0, 895.934804436],
+    "y": [0, 1, -7352.563588024],
+    "compared_rms_m": {
+      "translation": 5659,
+      "similarity": 3431,
+      "affine": 2182
+    },
+    "leave_one_out_rms_m": {
+      "translation": 7545,
+      "similarity": 7605,
+      "affine": 22357
+    }
+  },
+  "gcp_kind": "known seats: raster seat symbol (read at z7 by eye, 1 px ~ 937 m) -> CHGIS v6 pref point (sys_id) or Wikidata site coordinate (wikidata); snap_m = residual after correction (ground metres)",
+  "gcp_count": 4,
+  "rms_m": 5659.0,
+  "residuals": [
+    {
+      "name": "东京辽阳府",
+      "wikidata": "Q17004054",
+      "from": [123.12378, 41.33145],
+      "to": [123.16889, 41.27667],
+      "pre_offset_m": 7174.0,
+      "snap_m": 3153.4,
+      "snapped": true
+    },
+    {
+      "name": "黄龙府",
+      "wikidata": "Q10895094",
+      "from": [125.1178, 44.46515],
+      "to": [125.16835, 44.4264],
+      "pre_offset_m": 5896.7,
+      "snap_m": 3506.0,
+      "snapped": true
+    },
+    {
+      "name": "泰州",
+      "wikidata": "Q133260993",
+      "from": [122.89307, 45.46013],
+      "to": [122.92561, 45.37595],
+      "pre_offset_m": 9717.1,
+      "snap_m": 4628.1,
+      "snapped": true
+    },
+    {
+      "name": "忽汗城",
+      "wikidata": "Q709753",
+      "from": [129.23767, 44.1428],
+      "to": [129.14167, 44.13056],
+      "pre_offset_m": 7791.1,
+      "snap_m": 9189.3,
+      "snapped": true
+    }
+  ],
+  "trace": {
+    "method": "ribbon-centreline nearest-marker split on the z7 mosaic (z7 is the zoom that covers the whole 东京道 sheet in a bounded number of tiles); neatline polygon mask + 3 hand barriers (NW / SW neatline gaps, ribbon gap near 泰州); 库页岛 (pink on the sheet) kept as a second polygon part; label 阿 bridged on its north tip",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every regime:northern-song piece covering 1111 (CHGIS fid 19 + 谭图 fid 21–83) subtracted (北宋主值不动); parts < 1 km² dropped",
+    "subtracted_northern_song_km2": {
+      "dongjing": 0.0
+    }
+  },
+  "pieces": [
+    {
+      "id": "piece:khitan-liao-tan-m0519-dongjing-1111",
+      "vf": 1111,
+      "vt": 1111,
+      "derivation": "sheet year not read; Tan vol.6 辽/北宋 sheets are drawn for 政和元年 1111 → key year 1111 (verified:false)"
+    }
+  ],
+  "checks": {
+    "retrieved": "2026-10-26",
+    "modern_city_checkpoints": {
+      "note": "not in the fit; modern city symbols on the sheet vs Wikidata, residual after the translation",
+      "points": {
+        "齐齐哈尔市": {
+          "ref": [123.95124, 47.33981],
+          "src": "wikidata:Q205922",
+          "raster_px": [782.5, 2267]
+        },
+        "哈尔滨市": {
+          "ref": [126.633333, 45.75],
+          "src": "wikidata:Q42956",
+          "raster_px": [1031, 2471.5]
+        },
+        "吉林市": {
+          "ref": [126.56157, 43.8461],
+          "src": "wikidata:Q92277",
+          "raster_px": [1015.5, 2713]
+        },
+        "哈巴罗夫斯克（伯力）": {
+          "ref": [135.066667, 48.483333],
+          "src": "wikidata:Q4454",
+          "raster_px": [1800.5, 2103]
+        },
+        "奥哈": {
+          "ref": [142.949167, 53.588889],
+          "src": "wikidata:Q177782",
+          "raster_px": [2506.5, 1365.5]
+        },
+        "丹东市": {
+          "ref": [124.383333, 40.116667],
+          "src": "wikidata:Q75110",
+          "raster_px": [820, 3162.5]
+        },
+        "扎赉特旗": {
+          "ref": [122.90272, 46.72397],
+          "src": "wikidata:Q1025025",
+          "raster_px": [682.5, 2347]
+        },
+        "白城市": {
+          "ref": [122.832, 45.6148],
+          "src": "wikidata:Q92381",
+          "raster_px": [672, 2488.5]
+        }
+      }
+    }
+  }
+}

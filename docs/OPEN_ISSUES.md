@@ -1133,3 +1133,14 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - ③ 授权仍为 `uncertain`。⑤ `m0510` 不阻塞，未核。
 - 待牵头方裁定：(a) 907 吴/吴越 33.8 km² 的棘轮白名单是否接受，还是另开 PR 去裁；(b) 门禁范围何时扩到北方（成德/义武 920 等）；(c) 裁前 claim 用 `school: alt` 是否合适。
 - 编号说明：本条为 TR-33（TR-34 留给并行的辽 / 西夏分支）；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-34 辽 / 西夏 1111 按 ikcest 谭图重描；裁前 / 降级 claim 改 `school: source`（分支 `m1-liao-xia-1111`，2026-10-26；第一 PR：school 裁定 + 辽，西夏下一 PR）
+
+- ① 牵头方裁定（TR-33 待裁 (c)）：`Claim.school` 追加 `source`（原始来源值：更高优先来源替换 / 裁切主值之前的上游原值，不是学说，须带 note），`schema/enums.ts` + 生成的 JSON Schema 同步；`checkPieceClaims` 新增 school 取值校验与「`source` 须带非空 note」。改动的 4 条数据：吴越 955/960 裁前 claim（`chgis-wuyue-<年>-geometry-preclip`，note 前缀「谭图优先裁切前」，由 `territory:clip-cross-regime` 重新生成）；南唐 955/960 CHGIS 降级 claim（note 前缀「谭图优先降级前 CHGIS 原值」）。负向测试：未知 school、缺 school、`source` 无 note / 空白 note；数据测试锁定 4 条 claim 的 school 与 note 前缀。907 吴/吴越 33.8 km² 白名单不动；跨政权重叠门禁不扩到北方。
+- ② 辽五道 1111 谭图面（`pieces-tan-liao.geojson`，`confidence: low`，`tan-atlas-6` + `ikcest-tan-raster=<图号>`，每幅一份 `ikcest-<图号>-<名>-gcp.json`，`license: uncertain`）：
+  - fid / 面积（AEA）：84 中京道 m0516 z9 ≈ 10.2 万 km²；85 南京道 m051b z9 ≈ 4.18 万 km²（2 块；东南角误收的图廓白边与海面约 603 km² 已扣，见 sidecar trace）；86 西京道 m051b z9 ≈ 28.6 万 km²；87 东京道 m0519 z7 ≈ 189 万 km²（含库页岛，2 块）；88 上京道 m0517 z7 ≈ 275 万 km²（图上西至约 80.9°E）。fid 89/90 空号；91 预留给西夏（下一 PR）。
+  - 配准：全部按 LOO 选平移校正。校正后 RMS：m0516 1972 m（7 点）、m051b 2199 m（11 点）、m0519 5659 m（4 点；另 8 个现代城市核对点不进拟合，写进 sidecar `checks`）、m0517 15876 m（8 点，z7，跨 45° 经度）。m0519 / m0517 超出约 3 km 的预期，列待裁。参考点为 CHGIS v6 府州点（`sys_id`）或 Wikidata 遗址坐标（`wikidata`）。
+  - 年份：四幅已抓范围内都没读到图题年代注记，`sheet_year` 记 1111（政和元年，第六册辽、北宋图组惯例）、`verified: false`，挂 1111 切片。
+  - 接缝：重叠按图幅精度裁，优先级为中京 > 南京 > 西京 > 东京 > （西夏 m0538）> 上京。m0517 RMS 约 16 km，与西夏北界互叠约 3.3 万 km²，上京道已先按 m0538 西夏面让出，留给下一 PR 的西夏面，所以 1111 两者之间暂时是空白。合并后的内洞和 2 km 闭运算缝，凡触及两块以上的，归给优先级较低的一侧。最后扣掉所有覆盖 1111 的北宋 piece（CHGIS fid 19 + 谭图 fid 21–83），北宋主值不动：南京道扣 5660 km²、西京道扣 3368 km²，其余扣 0。辽与北宋 1111 的最大相交约 0.003 km²，由数据测试锁定（≤ 1 km²），跨政权门禁本身仍不扩到北方。
+  - 待裁：(a) CHGIS 北宋 1111（fid 19）含易州 / 蔚州 / 应州一带（约 5.3k + 2.0k km²），按谭图这些属辽；本次没有放宽门禁，而是由辽面让出。建议北方门禁 PR 用谭图辽面裁 CHGIS 北宋（preclip claim，`school: source`）；(b) m0517 / m0519 配准误差大；(c) 长春州按塔虎城定位（m0517）；m0519 上泰州标在城四家子；显州、长春州符号不清，未用作 GCP；(d) 觉华岛、长山列岛等小岛未描；大善塔尔岛在图上为白色，已排除；库页岛在图上为辽色，已纳入。
+- ③ 西夏 1111（m0538，fid 91）拆到下一 PR：瓦片已抓，配准 10 点、RMS 4.4 km，面已描好，尚未入库。

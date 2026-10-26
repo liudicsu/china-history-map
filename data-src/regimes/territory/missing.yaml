@@ -187,8 +187,12 @@
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
 - regimeId: regime:khitan-liao
   from: 907
+  to: 1110
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-34）
+- regimeId: regime:khitan-liao
+  from: 1112
   to: 1125
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-34）
 - regimeId: regime:northern-liao
   from: 1122
   to: 1123

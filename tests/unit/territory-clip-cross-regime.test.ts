@@ -69,8 +69,15 @@ describe('@m1 territory-clip-cross-regime (TR-33)', () => {
     const target = files.get('t.geojson')!.features[0]!;
     expect(area(target.geometry)).toBeCloseTo(1, 4);
     expect(target.properties.geomRef).toEqual({ pkg: 'core', fid: 5 });
-    const claims = target.properties.claims as { id: string; value: { pieceId: string } }[];
+    const claims = target.properties.claims as {
+      id: string;
+      value: { pieceId: string };
+      school: string;
+      note: string;
+    }[];
     expect(claims.map((c) => c.id)).toEqual(['chgis-x-geometry-preclip']);
+    expect(claims[0]!.school).toBe('source');
+    expect(claims[0]!.note).toMatch(/^谭图优先裁切前/);
     expect(claims[0]!.value.pieceId).toBe('piece:chgis-x-preclip');
     const pre = files.get(clip.claimsFile)!.features[0]!;
     expect(pre.properties).toMatchObject({ id: 'piece:chgis-x-preclip', claimOf: 'piece:chgis-x' });

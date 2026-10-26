@@ -1639,9 +1639,9 @@
               "file": "data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson",
               "pieceId": "piece:chgis-wuyue-955-preclip"
             },
-            "school": "alt",
+            "school": "source",
             "method": "derived",
-            "note": "CHGIS 裁前几何；谭图优先，已减去 piece:southern-tang-tan-m050a-955 重叠部分约 198.3 km²（TR-33）",
+            "note": "谭图优先裁切前：CHGIS 裁前几何；谭图优先，已减去 piece:southern-tang-tan-m050a-955 重叠部分约 198.3 km²（TR-33）",
             "sources": [
               {
                 "id": "chgis-v6",
@@ -2191,9 +2191,9 @@
               "file": "data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson",
               "pieceId": "piece:chgis-wuyue-960-preclip"
             },
-            "school": "alt",
+            "school": "source",
             "method": "derived",
-            "note": "CHGIS 裁前几何；谭图优先，已减去 piece:southern-tang-tan-m050a-960 重叠部分约 198.2 km²（TR-33）",
+            "note": "谭图优先裁切前：CHGIS 裁前几何；谭图优先，已减去 piece:southern-tang-tan-m050a-960 重叠部分约 198.2 km²（TR-33）",
             "sources": [
               {
                 "id": "chgis-v6",
