@@ -1094,3 +1094,14 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 本轮：fid 15–20（年 1000/1040/1080/1100/1111/1126）仅补 properties；脚本今后裁切/幂等补字段自动写入。南唐 / `pieces-chgis-wudai.geojson` 不动。
 - 门禁：`sources[0].tracedFrom === 'chgis'` 且按脚本规则应被裁 → 必须有字段且值 = 所用谭图年；缺或错 → ERROR。谭图面不要求此字段。
 - 编号说明：本条为 TR-29；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-31 ikcest-drr 谭图配准栅格评估（分支 `eval/ikcest-tan-raster`，2026-10-26）
+
+- 交付：`docs/review/ikcest-tan-raster.md`（**只读评估，零几何**：不改疆域面、clip 年窗、门禁阈值）。
+- 来源：中科院 ikcest-drr（OSGeo 中国 / MapHub 同源）谭图配准栅格；WMS 1.1.1 `https://tile.osgeo.cn/service`，`layers=mp<图号后4位>`，EPSG:3857，256 px，XYZ 网格对齐；全图 z7，道/路分幅 z9–10。瓦片服务有 Referer ACL（直连 403），本评估未伪造 Referer，仅经公开页面在浏览器内取约 300 张样本，不进 git。
+- 图幅：南唐 **`m050a`**（z6–9）；辽 `m0516/m0517/m0518/m0519/m051b`；西夏 `m0538`；金 `m053d/m053e/m053f/m0547/m0549/m054a/m054b/m054d/m054f`；**未找到金中都路分幅**。
+- 偏差：北宋分幅对 CHGIS 11 点均值 2.3 km / RMS 2.9 / 最大 6.9；对 CCTS 12 点均值 2.5 / RMS 2.9 / 最大 5.8；`m0154` z7 全图对 CHGIS 7 点均值 16.6 / 最大 24 km。目视抽样，非严格检验。
+- 分辨率：z7 地面 ≈ 1 km/px，只见路界，**不能描府州界**；分幅 z10 ≈ 125–137 m/px（原生 ≈ 360 m/px）、z9 ≈ 235–281 m/px，可作手描种点参考。
+- 建议：分幅可作 `tan-atlas` / `low` 描图参考底图（南唐 P0、辽西夏金）；授权**不确定**、访问受限，落地前须牵头方确认授权与访问方式；sidecar 建议加 `basemap`/`map_id`/`layer`/`offset_km`/`retrieved`/`license`。
+- 与 TR-26 / TR-27：本条不解除南唐 P0 blocked，也不改辽西夏金计划；只提供候选底图证据。
+- 编号说明：本条为 TR-31（TR-30 预留给并行分支）；若合并时编号冲突，本条顺延改号，内容不变。
