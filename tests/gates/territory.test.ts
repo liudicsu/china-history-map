@@ -360,11 +360,6 @@ describe('@m1 territory gate', () => {
       'missing.yaml',
     ],
     [
-      'shared-geometry-across-regimes',
-      /piece piece:fixture-aa（政权 regime:fixture-alpha）与 piece piece:fixture-bb（政权 regime:fixture-beta）共用同一几何（借用其他政权的面）/,
-      'pieces.geojson',
-    ],
-    [
       'subyear-uncovered',
       /政权 regime:fixture-alpha 在 1127–1127 年存续，但既没有疆域 piece/,
       'regimes.yaml',
@@ -380,6 +375,29 @@ describe('@m1 territory gate', () => {
       expect(issues[0]?.file.endsWith(expectedFile)).toBe(true);
     });
   }
+
+  it('@m1 bad fixture shared-geometry-across-regimes fails with the borrowed-face error and (TR-36 五代北方) the cross-regime overlap error', () => {
+    const issues = validateTerritory(badRoot('shared-geometry-across-regimes'));
+    expect(issues).toHaveLength(2);
+    for (const issue of issues) {
+      expect(issue.level).toBe('error');
+      expect(issue.file.endsWith('pieces.geojson')).toBe(true);
+    }
+    expect(
+      issues.filter((issue) =>
+        /piece piece:fixture-aa（政权 regime:fixture-alpha）与 piece piece:fixture-bb（政权 regime:fixture-beta）共用同一几何（借用其他政权的面）/.test(
+          issue.message,
+        ),
+      ),
+    ).toHaveLength(1);
+    expect(
+      issues.filter((issue) =>
+        /^跨政权 piece 重叠（五代北方）：piece:fixture-aa（regime:fixture-alpha）与 piece:fixture-bb（regime:fixture-beta）在 950–960 年相交/.test(
+          issue.message,
+        ),
+      ),
+    ).toHaveLength(1);
+  });
 
   it('@m1 bad fixture shared-geomref-across-regimes fails with exactly the cross-regime and duplicate-fid errors', () => {
     const issues = validateTerritory(badRoot('shared-geomref-across-regimes'));
@@ -2467,12 +2485,16 @@ describe('@m1 territory data: 谭图优先裁切/降级前的 CHGIS claim 标 sc
       String((c.value as { pieceId?: string } | undefined)?.pieceId).endsWith('-preclip'),
     );
     expect(got.map(({ id }) => id).sort()).toEqual([
+      'piece:chgis-chengde-920',
       'piece:chgis-wuyue-955',
       'piece:chgis-wuyue-960',
     ]);
-    for (const { c } of got) {
+    for (const { id, c } of got) {
       expect(c.school).toBe('source');
-      expect(String(c.note)).toMatch(/^谭图优先裁切前/);
+      // 成德 920 由同源 CHGIS 义武裁（TR-36），其余为谭图优先
+      expect(String(c.note)).toMatch(
+        id === 'piece:chgis-chengde-920' ? /^同源裁切前：CHGIS V6/ : /^谭图优先裁切前/,
+      );
     }
   });
 
@@ -2568,13 +2590,13 @@ describe('@m1 territory gate: cross-regime overlap (TR-33)', () => {
     ).toEqual([]);
   });
 
-  it('@m1 out of scope (northern regimes, 920) → not checked', () => {
-    expect(
-      errs([
-        vp('piece:a', 'regime:chengde', 920, 920, rect(115, 38, 1, 1)),
-        vp('piece:b', 'regime:yiwu', 920, 920, rect(115.5, 38, 1, 1)),
-      ]),
-    ).toEqual([]);
+  it('@m1 五代北方 (成德/义武 920) → checked since TR-36', () => {
+    const issues = errs([
+      vp('piece:a', 'regime:chengde', 920, 920, rect(115, 38, 1, 1)),
+      vp('piece:b', 'regime:yiwu', 920, 920, rect(115.5, 38, 1, 1)),
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('跨政权 piece 重叠（五代北方）');
   });
 
   it('@m1 southern regime vs northern regime in 907–979 → checked', () => {
@@ -2594,11 +2616,20 @@ describe('@m1 territory gate: cross-regime overlap (TR-33)', () => {
     expect(issues[0]!.message).toContain('川峡 1111');
   });
 
-  it('@m1 1111 overlap outside 川峡 bbox → not checked', () => {
+  it('@m1 1111 北宋 × 辽 outside 川峡 bbox → checked as 辽宋夏金 since TR-36', () => {
+    const issues = errs([
+      vp('piece:a', 'regime:northern-song', 1111, 1111, rect(116, 39, 1, 1)),
+      vp('piece:b', 'regime:khitan-liao', 1111, 1111, rect(116.5, 39, 1, 1)),
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('跨政权 piece 重叠（辽宋夏金）');
+  });
+
+  it('@m1 overlap of two non-辽宋夏金 regimes outside 907–979 and 川峡 → not checked', () => {
     expect(
       errs([
-        vp('piece:a', 'regime:northern-song', 1111, 1111, rect(116, 39, 1, 1)),
-        vp('piece:b', 'regime:liao', 1111, 1111, rect(116.5, 39, 1, 1)),
+        vp('piece:a', 'regime:x', 1200, 1200, rect(116, 39, 1, 1)),
+        vp('piece:b', 'regime:y', 1200, 1200, rect(116.5, 39, 1, 1)),
       ]),
     ).toEqual([]);
   });
@@ -2658,7 +2689,7 @@ describe('@m1 territory data: 辽 1111 谭图 ikcest 面 (TR-34 ②)', () => {
     .filter((f) => f.properties.vf <= 1111 && f.properties.vt >= 1111);
   const reader = new jsts.io.GeoJSONReader();
   const writer = new jsts.io.GeoJSONWriter();
-  /** 相交面积 km²（与跨政权门禁同算法：jsts 求交 + turf 球面面积）；门禁本身不扩到北方。 */
+  /** 相交面积 km²（与跨政权门禁同算法：jsts 求交 + turf 球面面积）；TR-36 起门禁本身也查「辽宋夏金」。 */
   const overlapKm2 = (a: unknown, b: unknown): number => {
     const inter = reader.read(a).intersection(reader.read(b));
     if (inter.isEmpty()) return 0;
@@ -2899,5 +2930,185 @@ describe('@m1 territory data: 西夏 1111 谭图 ikcest 面 (TR-35)', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('@m1 territory gate: 北方跨政权重叠 on real data (TR-36)', () => {
+  const realPieces = (): ValidPiece[] =>
+    loadTerritoryPieces(repo).items.map((located) => {
+      const p = located.value.props as { id: string; regimeId: string; vf: number; vt: number };
+      return { id: p.id, regimeId: p.regimeId, vf: p.vf, vt: p.vt, located } as ValidPiece;
+    });
+  const errMsgs = (pieces: ValidPiece[], known = KNOWN_CROSS_REGIME_OVERLAPS) =>
+    checkCrossRegimeOverlaps(pieces, known)
+      .filter((i) => i.level === 'error')
+      .map((i) => i.message);
+  const reader = new jsts.io.GeoJSONReader();
+  const writer = new jsts.io.GeoJSONWriter();
+  const overlapKm2 = (a: unknown, b: unknown): number => {
+    const inter = reader.read(a).intersection(reader.read(b));
+    if (inter.isEmpty()) return 0;
+    return (
+      turfArea({ type: 'Feature', properties: null, geometry: writer.write(inter) as never }) / 1e6
+    );
+  };
+  const claimFeature = (rel: string, pieceId: string) =>
+    (
+      JSON.parse(readFileSync(join(repo, rel), 'utf8')) as {
+        features: { properties: Record<string, unknown>; geometry: unknown }[];
+      }
+    ).features.find((f) => f.properties.id === pieceId)!;
+  const WUDAI_CLAIMS =
+    'data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson';
+  const SONG_CLAIMS =
+    'data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-northern-song-claims.geojson';
+  /** 把真实 piece 的几何换成别的（如裁前 claim 面）。 */
+  const withGeometry = (pieces: ValidPiece[], id: string, geometry: unknown): ValidPiece[] =>
+    pieces.map((p) =>
+      p.id === id
+        ? { ...p, located: { ...p.located, value: { ...p.located.value, geometry } } }
+        : p,
+    );
+
+  it('@m1 real data: no 五代北方 / 辽宋夏金 overlap above 1 km² and none whitelisted', () => {
+    const pieces = realPieces();
+    expect(errMsgs(pieces)).toEqual([]);
+    // 去掉棘轮清单只剩 907 吴/吴越（南方）一条，北方没有任何 > 1 km² 的对
+    const bare = errMsgs(pieces, []);
+    expect(bare).toHaveLength(1);
+    expect(bare[0]).toContain('piece:chgis-wuyue-907');
+  });
+
+  it('@m1 whitelist: maxKm2 = ceil(current) (ratchet can only shrink); new entries ≤ 10 km²', () => {
+    const byId = new Map(realPieces().map((p) => [p.id, p.located.value.geometry]));
+    for (const k of KNOWN_CROSS_REGIME_OVERLAPS) {
+      const km2 = overlapKm2(byId.get(k.a), byId.get(k.b));
+      expect(k.maxKm2, `${k.a} × ${k.b} = ${km2}`).toBe(Math.ceil(km2));
+      if (k.a !== 'piece:chgis-wu-yang-907') expect(k.maxKm2).toBeLessThanOrEqual(10);
+    }
+  });
+
+  it('@m1 negative ①: a non-whitelisted 北宋 1111 square inside 南京道 → error (辽宋夏金)', () => {
+    // 析津府（116.4E 39.9N）附近 0.1° 方块 ≈ 95 km²，挂到北宋 CHGIS 1111 名下
+    const sq = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [116.35, 39.85],
+          [116.45, 39.85],
+          [116.45, 39.95],
+          [116.35, 39.95],
+          [116.35, 39.85],
+        ],
+      ],
+    };
+    const fake: ValidPiece = {
+      id: 'piece:fake-song-in-nanjing-1111',
+      regimeId: 'regime:northern-song',
+      vf: 1111,
+      vt: 1111,
+      located: {
+        file: 'fake.geojson',
+        path: '$.fake',
+        value: { props: { id: 'piece:fake-song-in-nanjing-1111' }, geometry: sq },
+      },
+    };
+    const msgs = errMsgs([...realPieces(), fake]);
+    expect(msgs).toHaveLength(1);
+    expect(msgs[0]).toContain('（辽宋夏金）');
+    expect(msgs[0]).toContain('piece:khitan-liao-tan-m051b-nanjing-1111');
+  });
+
+  it('@m1 negative ①: restoring the 成德 920 pre-clip geometry → error (五代北方 ≈ 85 km²)', () => {
+    const pre = claimFeature(WUDAI_CLAIMS, 'piece:chgis-chengde-920-preclip');
+    const msgs = errMsgs(withGeometry(realPieces(), 'piece:chgis-chengde-920', pre.geometry));
+    expect(msgs).toHaveLength(1);
+    expect(msgs[0]).toContain('（五代北方）');
+    expect(msgs[0]).toMatch(/piece:chgis-yiwu-920.*相交约 8[45]\.\d+ km²，上限 1 km²/);
+  });
+
+  it('@m1 negative ①: restoring the 北宋 CHGIS 1111 pre-clip geometry → errors vs 辽 南京道 / 西京道', () => {
+    const pre = claimFeature(SONG_CLAIMS, 'piece:northern-song-chgis-1111-preclip');
+    const msgs = errMsgs(
+      withGeometry(realPieces(), 'piece:northern-song-chgis-1111', pre.geometry),
+    );
+    expect(msgs.join('\n')).toContain('piece:khitan-liao-tan-m051b-nanjing-1111');
+    expect(msgs.join('\n')).toContain('piece:khitan-liao-tan-m051b-xijing-1111');
+    for (const m of msgs) expect(m).toContain('（辽宋夏金）');
+  });
+
+  it('@m1 negative ②: lowering a whitelist cap below the current value → error', () => {
+    const lowered = KNOWN_CROSS_REGIME_OVERLAPS.map((k) => ({ ...k, maxKm2: k.maxKm2 - 1 }));
+    const msgs = errMsgs(realPieces(), lowered);
+    expect(msgs).toHaveLength(KNOWN_CROSS_REGIME_OVERLAPS.length);
+    expect(msgs[0]).toContain('上限 33 km²');
+  });
+
+  describe('@m1 negative ③: deleting the note of a pre-clip claim → error', () => {
+    const cases: [string, string][] = [
+      ['pieces-chgis-northern-song.geojson', 'piece:northern-song-chgis-1111'],
+      ['pieces-chgis-wudai.geojson', 'piece:chgis-chengde-920'],
+    ];
+    for (const [file, id] of cases) {
+      it(`@m1 ${id}`, () => {
+        const root = mkdtempSync(join(tmpdir(), 'chm-tr36-note-'));
+        try {
+          const dir = 'data-src/regimes/territory';
+          cpSync(join(repo, dir), join(root, dir), { recursive: true });
+          const path = join(root, dir, file);
+          const fc = JSON.parse(readFileSync(path, 'utf8')) as {
+            features: { properties: { id: string; claims?: Record<string, unknown>[] } }[];
+          };
+          const f = fc.features.find((x) => x.properties.id === id)!;
+          const c = f.properties.claims!.find((x) => String(x.id).endsWith('-geometry-preclip'))!;
+          expect(c.school).toBe('source');
+          expect(checkPieceClaims(loadTerritoryPieces(root).items, root)).toEqual([]);
+          delete c.note;
+          writeFileSync(path, JSON.stringify(fc));
+          const msgs = checkPieceClaims(loadTerritoryPieces(root).items, root)
+            .filter((i) => i.level === 'error')
+            .map((i) => i.message);
+          expect(msgs).toHaveLength(1);
+          expect(msgs[0]).toContain('school=source（原始来源值）须写 note');
+        } finally {
+          rmSync(root, { recursive: true, force: true });
+        }
+      });
+    }
+  });
+
+  it('@m1 data: 北宋 CHGIS 1111 pre-clip claim (CHGIS V6, ADR 0007, clipped by 辽五道)', () => {
+    const fc = JSON.parse(
+      readFileSync(
+        join(repo, 'data-src/regimes/territory/pieces-chgis-northern-song.geojson'),
+        'utf8',
+      ),
+    ) as {
+      features: {
+        properties: { id: string; geomRef: { fid: number }; claims?: Record<string, unknown>[] };
+      }[];
+    };
+    const f = fc.features.find((x) => x.properties.id === 'piece:northern-song-chgis-1111')!;
+    expect(f.properties.geomRef.fid).toBe(19);
+    const claims = f.properties.claims ?? [];
+    expect(claims.map((c) => c.id)).toEqual(['northern-song-chgis-1111-geometry-preclip']);
+    const c = claims[0]!;
+    expect([c.field, c.school, c.method]).toEqual(['geometry', 'source', 'derived']);
+    expect(String(c.note)).toMatch(/^谭图优先裁切前：CHGIS V6 北宋 1111/);
+    expect(String(c.note)).toContain('ADR 0007');
+    expect(c.value).toEqual({
+      file: SONG_CLAIMS,
+      pieceId: 'piece:northern-song-chgis-1111-preclip',
+    });
+    const pre = claimFeature(SONG_CLAIMS, 'piece:northern-song-chgis-1111-preclip');
+    expect(pre.properties.claimOf).toBe('piece:northern-song-chgis-1111');
+    expect(pre.properties.geomRef).toBeUndefined();
+    expect(pre.properties.clippedBy).toEqual([
+      'piece:khitan-liao-tan-m0516-zhongjing-1111',
+      'piece:khitan-liao-tan-m051b-nanjing-1111',
+      'piece:khitan-liao-tan-m051b-xijing-1111',
+      'piece:khitan-liao-tan-m0519-dongjing-1111',
+      'piece:khitan-liao-tan-m0517-shangjing-1111',
+    ]);
   });
 });

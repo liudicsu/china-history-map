@@ -959,6 +959,23 @@ export const WUDAI_SOUTH_REGIMES: readonly string[] = [
 ];
 export const WUDAI_SOUTH_YEARS = [907, 979] as const;
 
+/**
+ * 「五代北方」（TR-36）：共同年份落在 907–979、且不属「五代南方」的其余任意两政权
+ * （成德 / 义武 / 北汉 / 中原五代 / 契丹等），不限地域。
+ */
+export const WUDAI_NORTH_YEARS = WUDAI_SOUTH_YEARS;
+
+/**
+ * 「辽宋夏金」（TR-36）：至少一块 piece 属辽 / 西夏 / 北宋 / 金，且年段相交即查，不限年份与地域
+ * （现有数据：北宋 CHGIS 1000/1040/1080/1100/1111/1126、北宋谭图 1111、辽五道 1111、西夏 1111）。
+ */
+export const LIAO_SONG_XIA_JIN_REGIMES: readonly string[] = [
+  'regime:khitan-liao',
+  'regime:western-xia',
+  'regime:northern-song',
+  'regime:jin',
+];
+
 export interface KnownCrossRegimeOverlap {
   a: string;
   b: string;
@@ -969,6 +986,9 @@ export interface KnownCrossRegimeOverlap {
 
 /**
  * 门禁上线时已存在、本 PR 不处理的跨政权重叠（棘轮清单）。只能删或调小，不得新增放宽。
+ * TR-36 裁定：> 10 km² 的逐个裁掉；1–10 km² 的才可进本表，maxKm2 取当时实测值向上取整。
+ * 北方扩范围时实测：成德/义武 920 85.2 km²、北宋 CHGIS 1111 × 辽 9019 km²（谭图辽面恢复后）
+ * 均已裁掉，北方无 1–10 km² 的对，故本表仍只有 907 吴/吴越 一条。
  */
 export const KNOWN_CROSS_REGIME_OVERLAPS: readonly KnownCrossRegimeOverlap[] = [
   {
@@ -994,11 +1014,18 @@ function inCrossRegimeScope(a: ValidPiece, b: ValidPiece, aBbox: Bbox, bBbox: Bb
   const inBox = (bbox: Bbox) =>
     !(bbox[0] > maxLon || bbox[2] < minLon || bbox[1] > maxLat || bbox[3] < minLat);
   if (from <= 1111 && to >= 1111 && inBox(aBbox) && inBox(bBbox)) return '川峡 1111';
+  if (from <= WUDAI_NORTH_YEARS[1] && to >= WUDAI_NORTH_YEARS[0]) return '五代北方';
+  if (
+    LIAO_SONG_XIA_JIN_REGIMES.includes(a.regimeId) ||
+    LIAO_SONG_XIA_JIN_REGIMES.includes(b.regimeId)
+  ) {
+    return '辽宋夏金';
+  }
   return null;
 }
 
 /**
- * 跨政权重叠（TR-33）：仅查「五代南方」与「川峡 1111」两个范围；相交面积 >
+ * 跨政权重叠（TR-33；TR-36 扩到「五代北方」「辽宋夏金」）：只查这四个范围；相交面积 >
  * CROSS_REGIME_OVERLAP_TOLERANCE_KM2 即 ERROR，{@link KNOWN_CROSS_REGIME_OVERLAPS}
  * 内的对按其 maxKm2 放行。
  */
