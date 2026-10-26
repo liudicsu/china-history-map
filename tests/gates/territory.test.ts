@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, stringify } from 'yaml';
+import jsts from 'jsts';
+import { area as turfArea } from '@turf/turf';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   MISSING_FILE,
@@ -1641,8 +1643,8 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const sources = p.value.props.sources;
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
-    // 63 川峡 1111 + 2 南唐 m050a（TR-32）
-    expect(tanPieces.length).toBe(65);
+    // 63 川峡 1111 + 2 南唐 m050a（TR-32）+ 5 辽道 + 1 西夏 1111（TR-34）
+    expect(tanPieces.length).toBe(71);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
     expect(checkPieceClaims(pieces, repo)).toEqual([]);
     const nantang = pieces.filter((p) =>
@@ -2620,5 +2622,132 @@ describe('@m1 territory gate: cross-regime overlap (TR-33)', () => {
         .map((i) => i.message)
         .join('\n'),
     ).toContain('piece:chgis-wuyue-907');
+  });
+});
+
+describe('@m1 territory data: 辽 / 西夏 1111 谭图 ikcest 面 (TR-34 ②)', () => {
+  type P = { id: string; regimeId: string; vf: number; vt: number; geomRef?: { fid?: number } };
+  type F = {
+    properties: P & { sources: { locator: string }[]; confidence: string };
+    geometry: unknown;
+  };
+  const feats = (rel: string) =>
+    (
+      JSON.parse(readFileSync(join(repo, 'data-src/regimes/territory', rel), 'utf8')) as {
+        features: F[];
+      }
+    ).features;
+  const liao = feats('pieces-tan-liao.geojson');
+  const xia = feats('pieces-tan-western-xia.geojson');
+  const song = ['pieces-chgis-northern-song.geojson', 'pieces-tan-northern-song.geojson']
+    .flatMap(feats)
+    .filter((f) => f.properties.vf <= 1111 && f.properties.vt >= 1111);
+  const reader = new jsts.io.GeoJSONReader();
+  const writer = new jsts.io.GeoJSONWriter();
+  /** 相交面积 km²（与跨政权门禁同算法：jsts 求交 + turf 球面面积）；门禁本身不扩到北方。 */
+  const overlapKm2 = (a: unknown, b: unknown): number => {
+    const inter = reader.read(a).intersection(reader.read(b));
+    if (inter.isEmpty()) return 0;
+    return (
+      turfArea({ type: 'Feature', properties: null, geometry: writer.write(inter) as never }) / 1e6
+    );
+  };
+  const worstVsSong = (pieces: F[]) => {
+    let worst = { km2: 0, pair: '' };
+    for (const a of pieces)
+      for (const b of song) {
+        const km2 = overlapKm2(a.geometry, b.geometry);
+        if (km2 > worst.km2) worst = { km2, pair: `${a.properties.id} × ${b.properties.id}` };
+      }
+    return worst;
+  };
+
+  it('@m1 fids 84–88 (辽五道) + 91 (西夏), all 1111, low, ikcest locator', () => {
+    expect(liao.map((f) => f.properties.geomRef?.fid)).toEqual([84, 85, 86, 87, 88]);
+    expect(xia.map((f) => f.properties.geomRef?.fid)).toEqual([91]);
+    for (const f of [...liao, ...xia]) {
+      expect([f.properties.vf, f.properties.vt, f.properties.confidence]).toEqual([
+        1111,
+        1111,
+        'low',
+      ]);
+      expect(f.properties.sources[0]!.locator).toMatch(
+        /^tan-atlas-6:ikcest-tan-raster=m05(16|17|19|1b|38);z=\d+;gcpFile=data-src\/regimes\/territory\/upstream\/tan-atlas\/ikcest-m05[0-9a-z]{2}-[a-z-]+-gcp\.json;gcp=\d+;rms_m=/,
+      );
+    }
+    expect(song.length).toBeGreaterThan(60);
+  });
+
+  it('@m1 辽 / 西夏 1111 vs 北宋 1111 overlap ≤ CROSS_REGIME_OVERLAP_TOLERANCE_KM2', () => {
+    const worst = worstVsSong([...liao, ...xia]);
+    expect(worst.km2, worst.pair).toBeLessThanOrEqual(CROSS_REGIME_OVERLAP_TOLERANCE_KM2);
+  });
+
+  it('@m1 negative: a 北宋 1111 square inside 南京道 is caught by the same check', () => {
+    // 南京道析津府（幽州，116.4E 39.9N）附近 0.1° 方块 ≈ 95 km²
+    const sq = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [116.35, 39.85],
+          [116.45, 39.85],
+          [116.45, 39.95],
+          [116.35, 39.95],
+          [116.35, 39.85],
+        ],
+      ],
+    };
+    const nanjing = liao.find((f) => f.properties.id.includes('nanjing'))!;
+    expect(overlapKm2(nanjing.geometry, sq)).toBeGreaterThan(CROSS_REGIME_OVERLAP_TOLERANCE_KM2);
+  });
+
+  it('@m1 sidecars: sheet_year 1111 inferred (verified:false), ≥4 GCP, license uncertain', () => {
+    const files = [
+      'ikcest-m0516-liao-zhongjing-gcp.json',
+      'ikcest-m051b-liao-nanjing-xijing-gcp.json',
+      'ikcest-m0519-liao-dongjing-gcp.json',
+      'ikcest-m0517-liao-shangjing-gcp.json',
+      'ikcest-m0538-western-xia-gcp.json',
+    ];
+    for (const name of files) {
+      const s = JSON.parse(
+        readFileSync(join(repo, 'data-src/regimes/territory/upstream/tan-atlas', name), 'utf8'),
+      ) as { sheet_year: { year: number; verified: boolean }; gcp_count: number; license: string };
+      expect([s.sheet_year.year, s.sheet_year.verified, s.license]).toEqual([
+        1111,
+        false,
+        'uncertain',
+      ]);
+      expect(s.gcp_count).toBeGreaterThanOrEqual(IKCEST_MIN_GCP);
+    }
+  });
+
+  it('@m1 negative: the real 西夏 piece fails T10 when its sidecar gcp count is tampered', () => {
+    const root = mkdtempSync(join(tmpdir(), 'chm-xia-'));
+    try {
+      const rel = 'data-src/regimes/territory/upstream/tan-atlas/ikcest-m0538-western-xia-gcp.json';
+      mkdirSync(dirname(join(root, rel)), { recursive: true });
+      const s = JSON.parse(readFileSync(join(repo, rel), 'utf8')) as {
+        residuals: unknown[];
+        gcp_count: number;
+      };
+      s.residuals = s.residuals.slice(0, 3);
+      s.gcp_count = 3;
+      writeFileSync(join(root, rel), JSON.stringify(s));
+      const f = xia[0]!;
+      const located = {
+        value: { props: f.properties as unknown as Record<string, unknown>, geometry: f.geometry },
+        file: 'pieces-tan-western-xia.geojson',
+        path: '$.features[0].properties',
+      } as Located<PieceRecord>;
+      const msgs = checkTanAtlasPieces([located], root)
+        .map((i) => i.message)
+        .join('\n');
+      expect(msgs).toContain('gcp_count (3) 少于 4');
+      expect(msgs).toContain('locator gcp (10) 与 gcp_count (3) 不一致');
+      expect(checkTanAtlasPieces([located], repo)).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
