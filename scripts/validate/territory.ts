@@ -1472,8 +1472,20 @@ function checkPieceGaps(pieces: ValidPiece[]): Issue[] {
  * 面积 > {@link NORTH_1111_SEAM_GAP_TOLERANCE_KM2}、平均宽（2A/L）≥ {@link NORTH_1111_SEAM_HAIRLINE_M}
  * 且贴着 ≥ 2 块谭图面即 ERROR。平均宽 < 200 m 的整条接缝发丝缝不计（同 TR-38 拼装规则）。
  * 阈值与跨政权重叠上限 1 km² 一致；只许收紧。
+ *
+ * TR-41（裁定 TR-40 待裁 (c)）：窗口东扩到海岸（123°E）。{@link NORTH_1111_SEAM_LAND_ONLY_FROM_LON}
+ * 以东的 1° 块只计**陆地**上的缝：闭运算缝先与底图陆地层（`data-build/basemap/land.geojson`，
+ * `npm run data:build` 生成）求交，海面部分不计（谭图海湾与海岸之间的闭运算"缝"是海）。陆地层缺失时
+ * 整块缝照计（更严，不放宽）。116°E 以西各块与 TR-39 完全相同，不裁海。
  */
-export const NORTH_1111_SEAM_BBOX = [100.0, 34.5, 116.0, 42.5] as const;
+export const NORTH_1111_SEAM_BBOX = [100.0, 34.5, 123.0, 42.5] as const;
+export const NORTH_1111_SEAM_LAND_ONLY_FROM_LON = 116.0;
+export const NORTH_1111_SEAM_LAND_FILE = 'data-build/basemap/land.geojson';
+/** 陆地层几何（GeoJSON Polygon / MultiPolygon，经纬度）。 */
+export interface SeamLand {
+  type: string;
+  coordinates: unknown;
+}
 export const NORTH_1111_SEAM_GAP_TOLERANCE_KM2 = 1;
 export const NORTH_1111_SEAM_HAIRLINE_M = 200;
 export const NORTH_1111_SEAM_CLOSING_KM = 2;
@@ -1504,9 +1516,35 @@ export interface North1111SeamGap {
   lon: number;
   lat: number;
   pieceIds: string[];
+  /** 该缝所在块是否已按陆地层裁去海面（TR-41）；false 表示整块缝照计。 */
+  landOnly: boolean;
 }
 
-export function north1111SeamGaps(pieces: ValidPiece[]): North1111SeamGap[] {
+/** 读陆地层（TR-41）；文件缺失或格式不对返回 null（缝照整块计，更严）。 */
+export function loadSeamLand(rootDir: string): SeamLand | null {
+  const path = join(rootDir, NORTH_1111_SEAM_LAND_FILE);
+  if (!existsSync(path)) return null;
+  try {
+    const fc = JSON.parse(readFileSync(path, 'utf8')) as unknown;
+    if (!isRecord(fc) || !Array.isArray(fc.features)) return null;
+    const polys: unknown[] = [];
+    for (const f of fc.features) {
+      if (!isRecord(f) || !isRecord(f.geometry)) continue;
+      const g = f.geometry;
+      if (g.type === 'Polygon' && Array.isArray(g.coordinates)) polys.push(g.coordinates);
+      else if (g.type === 'MultiPolygon' && Array.isArray(g.coordinates))
+        polys.push(...(g.coordinates as unknown[]));
+    }
+    return polys.length > 0 ? { type: 'MultiPolygon', coordinates: polys } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function north1111SeamGaps(
+  pieces: ValidPiece[],
+  land: SeamLand | null = null,
+): North1111SeamGap[] {
   const year = 1111;
   const [minLon, minLat, maxLon, maxLat] = NORTH_1111_SEAM_BBOX;
   const reader = new jsts.io.GeoJSONReader();
@@ -1545,6 +1583,7 @@ export function north1111SeamGaps(pieces: ValidPiece[]): North1111SeamGap[] {
   };
   const out: North1111SeamGap[] = [];
   const r = NORTH_1111_SEAM_CLOSING_KM;
+  const landG: JstsGeometry | null = land ? reader.read(land).buffer(0) : null;
   // 1°×1° 分块求闭运算（每块外扩 MARGIN°，远大于 2 km），缝按质心归属所在块，避免整幅大面求差过慢。
   const MARGIN = 0.15;
   for (let lon = minLon; lon < maxLon; lon += 1) {
@@ -1567,7 +1606,17 @@ export function north1111SeamGaps(pieces: ValidPiece[]): North1111SeamGap[] {
       if (local.length < 2) continue;
       let union: JstsGeometry = local[0]!.g;
       for (const p of local.slice(1)) union = union.union(p.g);
-      const closed = union.buffer(r).buffer(-r).difference(union) as PolyLike;
+      let closed = union.buffer(r).buffer(-r).difference(union) as PolyLike;
+      const landOnly = landG !== null && lon >= NORTH_1111_SEAM_LAND_ONLY_FROM_LON;
+      if (landOnly) {
+        const landLocal = landG.intersection(exGeom);
+        if (landLocal.isEmpty()) continue;
+        const gj = writer.write(landLocal) as { type: string; coordinates: unknown };
+        const landKm = reader
+          .read({ type: gj.type, coordinates: projectSinusoidalKm(gj.coordinates) })
+          .buffer(0);
+        closed = closed.intersection(landKm) as PolyLike;
+      }
       const n = closed.getNumGeometries();
       for (let i = 0; i < n; i++) {
         const part = closed.getGeometryN(i);
@@ -1585,6 +1634,7 @@ export function north1111SeamGaps(pieces: ValidPiece[]): North1111SeamGap[] {
           lon: cLon,
           lat: cLat,
           pieceIds,
+          landOnly,
         });
       }
     }
@@ -1592,9 +1642,12 @@ export function north1111SeamGaps(pieces: ValidPiece[]): North1111SeamGap[] {
   return out;
 }
 
-export function checkNorth1111SeamGaps(pieces: ValidPiece[]): Issue[] {
+export function checkNorth1111SeamGaps(
+  pieces: ValidPiece[],
+  land: SeamLand | null = null,
+): Issue[] {
   const issues: Issue[] = [];
-  for (const gap of north1111SeamGaps(pieces)) {
+  for (const gap of north1111SeamGaps(pieces, land)) {
     if (gap.km2 <= NORTH_1111_SEAM_GAP_TOLERANCE_KM2) continue;
     if (gap.widthM < NORTH_1111_SEAM_HAIRLINE_M) continue;
     if (gap.pieceIds.length < 2) continue;
@@ -1603,7 +1656,7 @@ export function checkNorth1111SeamGaps(pieces: ValidPiece[]): Issue[] {
       level: 'error',
       file: at.located.file,
       path: at.located.path,
-      message: `北方 1111 谭图接缝过大（TR-39）：${gap.lon.toFixed(3)}°E, ${gap.lat.toFixed(3)}°N 有 ${NORTH_1111_SEAM_CLOSING_KM} km 闭运算缝约 ${gap.km2.toFixed(2)} km²（平均宽 ${Math.round(gap.widthM)} m），贴着 ${gap.pieceIds.join('、')}；上限 ${NORTH_1111_SEAM_GAP_TOLERANCE_KM2} km²`,
+      message: `北方 1111 谭图接缝过大（TR-39）：${gap.lon.toFixed(3)}°E, ${gap.lat.toFixed(3)}°N 有 ${NORTH_1111_SEAM_CLOSING_KM} km 闭运算缝约 ${gap.km2.toFixed(2)} km²（平均宽 ${Math.round(gap.widthM)} m），贴着 ${gap.pieceIds.join('、')}；上限 ${NORTH_1111_SEAM_GAP_TOLERANCE_KM2} km²${gap.landOnly ? '（只计陆地，TR-41）' : gap.lon >= NORTH_1111_SEAM_LAND_ONLY_FROM_LON ? `（缺陆地层 ${NORTH_1111_SEAM_LAND_FILE}，海面未裁去，先运行 npm run data:build）` : ''}`,
     });
   }
   return issues;
@@ -1617,6 +1670,8 @@ export function checkTerritory(
     requireNonEmptyLayer?: boolean;
     strictCapitals?: boolean;
     buildKind?: string;
+    /** 接缝门禁 116°E 以东只计陆地用的陆地层（TR-41）；缺省整块缝照计。 */
+    land?: SeamLand | null;
   } = {},
 ): Issue[] {
   const [lo, hi] = range;
@@ -2155,7 +2210,7 @@ export function checkTerritory(
 
   issues.push(...checkPieceOverlaps(validPieces));
   issues.push(...checkPieceGaps(validPieces));
-  issues.push(...checkNorth1111SeamGaps(validPieces));
+  issues.push(...checkNorth1111SeamGaps(validPieces, options.land ?? null));
   issues.push(...checkCrossRegimeOverlaps(validPieces));
 
   return issues;
@@ -2263,6 +2318,7 @@ export function validateTerritory(
         options.strictCoverage === true || (buildStrict && regimes.items.length > 0),
       strictCapitals: buildStrict,
       buildKind: buildStrict && options.env ? options.env.BUILD_KIND : undefined,
+      land: loadSeamLand(rootDir),
     },
   );
   const tanIssues = checkTanAtlasPieces(pieces.items, rootDir);
