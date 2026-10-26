@@ -540,6 +540,17 @@ function validateIkcestSidecarFields(
     typeof sheetYear.verified !== 'boolean'
   )
     mismatch('sheet_year 须为 { label 非空串, year 整数, verified 布尔 }');
+  // 图幅附图（如 m0538「兴庆府附近」）：用到须单独配准；未用须写 used:false（TR-35）
+  if ('inset' in sidecar) {
+    const inset = sidecar.inset;
+    if (!isRecord(inset) || !nonEmptyString(inset.name) || typeof inset.used !== 'boolean') {
+      mismatch('inset 须为 { name 非空串, used 布尔 }；用到附图时须单独配准，未用则 used:false');
+    } else if (inset.used === true) {
+      mismatch(
+        `inset 「${inset.name}」标记 used:true，但本门禁要求附图单独配准（另开 gcp sidecar）；当前未实现，请先 used:false 或提交附图配准`,
+      );
+    }
+  }
 }
 
 /**
