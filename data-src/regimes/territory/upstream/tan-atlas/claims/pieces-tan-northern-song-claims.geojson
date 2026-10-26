@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "name": "pieces-tan-northern-song-claims",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "piece:northern-song-tan-jingzhao-1111-preclip",
+        "type": "territory-piece",
+        "regimeId": "regime:northern-song",
+        "vf": 1111,
+        "vt": 1111,
+        "subYear": true,
+        "confidence": "low",
+        "method": "hand-drawn",
+        "source": "hand-drawn",
+        "aiGenerated": true,
+        "sources": [
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "tracedFrom": "tan-atlas",
+            "locator": "tan-atlas-6:ccts-wmts=ad1111;z=11;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-jingzhao-gcp.json;gcp=17;rms_m=3922.6;georef=wmts-tile-schema-epsg4326;region=京兆府"
+          }
+        ],
+        "claimOf": "piece:northern-song-tan-m0525-jingzhaofu-1111",
+        "clippedBy": [
+          "piece:northern-song-tan-m0525-jingzhaofu-1111",
+          "piece:northern-song-tan-m0525-yaozhou-1111"
+        ],
+        "retiredFid": 22
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [108.55247497558594, 34.54803060369504],
+            [108.68980407714844, 34.60130597076945],
+            [108.84635925292969, 34.64494643103254],
+            [109.02900695800781, 34.705589668021496],
+            [109.15260314941406, 34.69028716896821],
+            [109.28306579589844, 34.593938100854906],
+            [109.35035705566406, 34.48001949679153],
+            [109.35722351074219, 34.350231634450665],
+            [109.33799743652344, 34.1524326652063],
+            [109.21302795410156, 34.08895563209636],
+            [109.11758422851562, 34.01471017372669],
+            [108.91914367675781, 34.045881931057465],
+            [108.80104064941406, 34.049282486402646],
+            [108.62045288085938, 34.109358964167406],
+            [108.54080200195312, 34.23291247504211],
+            [108.48175048828125, 34.28618784211653],
+            [108.47969055175781, 34.51402505024328],
+            [108.55247497558594, 34.54803060369504]
+          ]
+        ]
+      }
+    }
+  ]
+}

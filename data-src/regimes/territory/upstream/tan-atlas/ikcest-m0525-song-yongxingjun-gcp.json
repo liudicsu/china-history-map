@@ -172,65 +172,76 @@
     }
   ],
   "trace": {
-    "method": "watershed split on the z9 mosaic (distance-transform mode): 州/军 boundary dash-dot lines + 路界 ribbons as barriers, one marker per 治所 (seat read on the sheet, extra px seeds where the cell is long); cells vectorised with 1.5 px simplification, holes filled; the cell east of the Yellow River at 河东路西缘 is 麟州·晋宁军 (河东路 on 谭图, drawn on this sheet)",
+    "method": "watershed split on the z9 mosaic (distance-transform mode): 州/军 boundary dash-dot lines + 路界 ribbons as barriers, one marker per 治所 (seat read on the sheet, extra px seeds where the cell is long); cells vectorised with 1.5 px simplification, holes filled; the cell west of the Yellow River (黄河以西) at 河东路西缘 is 麟州·晋宁军 (河东路 on 谭图, drawn on this sheet)",
     "simplify_px": 1.5,
     "coordinate_decimals": 7,
-    "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority existing 谭图 1111 pieces (北宋 fid 21–83, 辽 84–88, 西夏 91) > m0525 > m0526 > m051b; 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
+    "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority ADR 0007 lower RMS first (TR-38): 谭图 1111 CCTS 北宋 pieces fid 21, 23–83 (RMS 12–3237 m) and 辽 84–88 > m0526 (1384 m) > m0525 (1548 m) > m051b (2622 m); CCTS 京兆府 fid 22 (RMS 3923 m, wholly inside the m0525 京兆府 + 耀州 raw cells) retired, its geometry kept as a school:source claim on the m0525 京兆府 piece; 西夏 fid 91 (m0538, RMS 4395 m) no longer takes precedence — it is clipped by these pieces in the repo (CROSS_REGIME_CLIPS, pre-clip geometry kept as a school:source claim); 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
     "gap_fill": {
-      "filled_km2": 50.5,
-      "skipped_km2": 21.0,
+      "filled_km2": 225.3,
+      "skipped_km2": 19.0,
       "skipped_parts": []
     },
     "per_piece_km2": {
       "麟州·晋宁军": {
         "raw_km2": 5711.7,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 557.7
         },
-        "dropped_lt1km2": -0.02,
+        "dropped_lt1km2": 0.0,
         "gap_filled_km2": 16.96,
-        "final_km2": 5171.0
+        "final_km2": 5728.7
       },
       "绥德军": {
         "raw_km2": 11531.8,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 504.1
         },
-        "dropped_lt1km2": 0.06,
-        "final_km2": 11027.6
+        "dropped_lt1km2": 0.0,
+        "gap_filled_km2": 29.4,
+        "final_km2": 11561.2
       },
       "定边军": {
         "raw_km2": 1682.7,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 442.9
         },
-        "dropped_lt1km2": 0.02,
-        "final_km2": 1239.8
+        "dropped_lt1km2": 0.0,
+        "final_km2": 1682.7
       },
       "保安军": {
         "raw_km2": 4889.4,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 222.6
         },
-        "dropped_lt1km2": -0.05,
-        "final_km2": 4666.8
+        "dropped_lt1km2": 0.0,
+        "final_km2": 4889.4
       },
       "延安府": {
         "raw_km2": 14841.7,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 892.9
         },
-        "dropped_lt1km2": 0.03,
+        "dropped_lt1km2": 0.01,
         "gap_filled_km2": 0.15,
-        "final_km2": 13948.9
+        "final_km2": 14841.9
       },
       "环州": {
         "raw_km2": 8499.1,
         "subtracted_km2": {
+          "m0526:怀德军": 229.3,
+          "m0526:镇戎军": 131.2,
+          "m0526:原州": 300.6
+        },
+        "clips_km2": {
           "fid91": 1006.6
         },
-        "dropped_lt1km2": 0.04,
-        "final_km2": 7492.5
+        "dropped_lt1km2": -0.04,
+        "final_km2": 7838.1
       },
       "丹州": {
         "raw_km2": 4287.9,
@@ -241,10 +252,13 @@
       "庆州": {
         "raw_km2": 10635.2,
         "subtracted_km2": {
+          "m0526:原州": 222.6
+        },
+        "clips_km2": {
           "fid91": 119.2
         },
-        "dropped_lt1km2": 0.03,
-        "final_km2": 10516.0
+        "dropped_lt1km2": 0.0,
+        "final_km2": 10412.6
       },
       "鄜州": {
         "raw_km2": 6268.4,
@@ -254,9 +268,12 @@
       },
       "宁州": {
         "raw_km2": 4489.8,
-        "subtracted_km2": {},
-        "dropped_lt1km2": 0.0,
-        "final_km2": 4489.8
+        "subtracted_km2": {
+          "m0526:原州": 39.9,
+          "m0526:泾州": 117.8
+        },
+        "dropped_lt1km2": -0.06,
+        "final_km2": 4332.1
       },
       "坊州": {
         "raw_km2": 4058.7,
@@ -272,9 +289,12 @@
       },
       "邠州": {
         "raw_km2": 4239.0,
-        "subtracted_km2": {},
-        "dropped_lt1km2": 0.0,
-        "final_km2": 4239.0
+        "subtracted_km2": {
+          "m0526:泾州": 105.3,
+          "m0526:凤翔府": 190.9
+        },
+        "dropped_lt1km2": 0.08,
+        "final_km2": 3942.7
       },
       "河中府": {
         "raw_km2": 5174.8,
@@ -290,11 +310,12 @@
       },
       "耀州": {
         "raw_km2": 5233.4,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "supersedes_retired_km2": {
           "fid22": 403.2
         },
-        "dropped_lt1km2": 0.04,
-        "final_km2": 4830.2
+        "dropped_lt1km2": 0.0,
+        "final_km2": 5233.4
       },
       "陕州": {
         "raw_km2": 6226.4,
@@ -317,11 +338,14 @@
       "京兆府": {
         "raw_km2": 19901.8,
         "subtracted_km2": {
-          "fid22": 4361.2,
-          "fid73": 115.9
+          "fid73": 115.9,
+          "m0526:凤翔府": 481.9
         },
-        "dropped_lt1km2": 0.04,
-        "final_km2": 15424.7
+        "supersedes_retired_km2": {
+          "fid22": 4361.2
+        },
+        "dropped_lt1km2": -0.06,
+        "final_km2": 19304.1
       },
       "商州": {
         "raw_km2": 16500.9,
@@ -330,16 +354,12 @@
         "final_km2": 16500.9
       }
     },
-    "pending_review": [
-      "麟州·晋宁军：被既有 / 先排图幅面扣去 fid91 557.7 km²（图幅间界线差异，待裁）",
-      "绥德军：被既有 / 先排图幅面扣去 fid91 504.1 km²（图幅间界线差异，待裁）",
-      "定边军：被既有 / 先排图幅面扣去 fid91 442.9 km²（图幅间界线差异，待裁）",
-      "保安军：被既有 / 先排图幅面扣去 fid91 222.6 km²（图幅间界线差异，待裁）",
-      "延安府：被既有 / 先排图幅面扣去 fid91 892.9 km²（图幅间界线差异，待裁）",
-      "环州：被既有 / 先排图幅面扣去 fid91 1006.6 km²（图幅间界线差异，待裁）",
-      "庆州：被既有 / 先排图幅面扣去 fid91 119.2 km²（图幅间界线差异，待裁）",
-      "耀州：被既有 / 先排图幅面扣去 fid22 403.2 km²（图幅间界线差异，待裁）",
-      "京兆府：被既有 / 先排图幅面扣去 fid22 4361.2 km²、fid73 115.9 km²（图幅间界线差异，待裁）"
+    "rms_resolved": [
+      "环州：按 RMS 低者优先让给 m0526:怀德军 229.3 km²、m0526:镇戎军 131.2 km²、m0526:原州 300.6 km²",
+      "庆州：按 RMS 低者优先让给 m0526:原州 222.6 km²",
+      "宁州：按 RMS 低者优先让给 m0526:原州 39.9 km²、m0526:泾州 117.8 km²",
+      "邠州：按 RMS 低者优先让给 m0526:泾州 105.3 km²、m0526:凤翔府 190.9 km²",
+      "京兆府：按 RMS 低者优先让给 fid73 115.9 km²、m0526:凤翔府 481.9 km²"
     ]
   },
   "pieces": [
