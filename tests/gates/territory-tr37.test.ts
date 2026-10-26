@@ -24,6 +24,8 @@ const SONG_TAN = `${DIR}/pieces-tan-northern-song.geojson`;
 const UP_TAN = `${DIR}/upstream/tan-atlas`;
 const SIDECAR_0525 = `${UP_TAN}/ikcest-m0525-song-yongxingjun-gcp.json`;
 const SIDECAR_0526 = `${UP_TAN}/ikcest-m0526-song-qinfeng-gcp.json`;
+const SIDECAR_051B = `${UP_TAN}/ikcest-m051b-song-fuzhou-fengzhou-gcp.json`;
+const FUFENG = 'piece:northern-song-tan-m051b-fuzhou-fengzhou-1111';
 const SONG_CLAIMS = `${DIR}/upstream/chgis-v6/claims/pieces-chgis-northern-song-claims.geojson`;
 
 interface Fc {
@@ -274,6 +276,58 @@ describe('@m1 territory gate: 北宋 1111 第一批 negatives (TR-37)', () => {
         expect(msgs.join('\n')).toMatch(
           /piece:northern-song-chgis-1111 claims\[0\]\.school=source（原始来源值）须写 note/,
         );
+      },
+    );
+  });
+});
+
+describe('@m1 territory data: 北宋 1111 第一批 河东 府州·丰州 (ikcest m051b, TR-37)', () => {
+  it('@m1 fid 137, sidecar on the 辽 m051b sheet: ≥4 GCP, RMS ≤ 5 km, sheet year unread → 1111 verified:false', () => {
+    const f = read(repo, SONG_TAN).features.find((x) => x.properties.id === FUFENG)!;
+    expect((f.properties.geomRef as { fid: number }).fid).toBe(137);
+    const loc = (f.properties.sources as { locator: string }[])[0]!.locator;
+    expect(loc).toContain(`gcpFile=${SIDECAR_051B};`);
+    expect(loc).toContain('region=府州·丰州');
+    const sc = JSON.parse(readFileSync(join(repo, SIDECAR_051B), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    expect(sc.gcp_count as number).toBeGreaterThanOrEqual(4);
+    expect(sc.rms_m as number).toBeLessThanOrEqual(5000);
+    expect(sc.sheet_year).toMatchObject({ year: 1111, verified: false });
+  });
+
+  it('@m1 negative: 府州·丰州 pushed > 1 km² into 辽 西京道 → cross-regime overlap error', () => {
+    withCopy(
+      (root) => {
+        const other = read(root, LIAO_TAN).features.find(
+          (x) => x.properties.id === 'piece:khitan-liao-tan-m051b-xijing-1111',
+        )!;
+        const at = pointOnFeature(other as never).geometry.coordinates;
+        const fc = read(root, SONG_TAN);
+        fc.features.find((x) => x.properties.id === FUFENG)!.geometry = square(at, 0.1);
+        writeFileSync(join(root, SONG_TAN), JSON.stringify(fc));
+      },
+      (root) => {
+        const msgs = errors(checkCrossRegimeOverlaps(validPieces(root)));
+        expect(msgs.some((m) => m.includes(FUFENG))).toBe(true);
+      },
+    );
+  });
+
+  it('@m1 negative: 府州·丰州 sidecar gcp_count tampered → tan gate error', () => {
+    withCopy(
+      (root) => {
+        const sc = JSON.parse(readFileSync(join(root, SIDECAR_051B), 'utf8')) as Record<
+          string,
+          unknown
+        >;
+        sc.gcp_count = 3;
+        writeFileSync(join(root, SIDECAR_051B), JSON.stringify(sc));
+      },
+      (root) => {
+        const msgs = errors(checkTanAtlasPieces(loadTerritoryPieces(root).items, root)).join('\n');
+        expect(msgs).toMatch(/gcp_count \(3\) 少于 4/);
       },
     );
   });
