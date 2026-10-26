@@ -255,8 +255,12 @@
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
 - regimeId: regime:western-xia
   from: 1038
+  to: 1110
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-35）
+- regimeId: regime:western-xia
+  from: 1112
   to: 1227
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-35）
 - regimeId: regime:guge
   from: 950
   to: 1630
