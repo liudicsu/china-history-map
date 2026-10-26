@@ -72,10 +72,11 @@ const contains = (f: Feature, pt: number[]) =>
   booleanPointInPolygon(pt as [number, number], f.geometry as never);
 /** 把裁前 claim 面还原成一块正式 piece（去掉 claim 专用字段，补回 geomRef）。 */
 const restoreFromClaim = (pre: Feature, id: string, fid: number): Feature => {
-  const { claimOf: _c, clippedBy: _b, retiredFid: _r, ...props } = pre.properties;
+  const props: Record<string, unknown> = { ...pre.properties };
+  for (const key of ['claimOf', 'clippedBy', 'retiredFid']) delete props[key];
   return {
     type: 'Feature',
-    properties: { ...props, id, geomRef: { pkg: 'core', fid } },
+    properties: { ...props, id, geomRef: { pkg: 'core', fid } } as Feature['properties'],
     geometry: pre.geometry,
   };
 };

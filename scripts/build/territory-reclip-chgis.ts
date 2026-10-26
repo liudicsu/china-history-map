@@ -157,7 +157,7 @@ export function checkCrossRegimeClipConsistency(
       union = union ? union.union(r) : r;
     };
     let neighborYear = false;
-    let patternIds: string[] = [];
+    let patternIds: string[];
     try {
       patternIds = patternTanIds(files.get(clip.tanFile), clip, props);
     } catch (error) {
