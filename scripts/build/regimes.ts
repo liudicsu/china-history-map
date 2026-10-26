@@ -210,15 +210,76 @@ function buildMissingLayer(
   return { features, fidsByMark };
 }
 
+/**
+ * piece 运行时 fid = 文件里存的 `geomRef.fid`（TR-33，牵头方 2026-10-26 ①）。
+ * 此前按 id 排序重新编号，新文件插入后运行时 fid 与存储 fid 漂移；现直接用存储值，
+ * 缺失或非法（非 core / 非 ≥1 整数）即构建失败。存储 fid 全局唯一由 T8 门禁保证。
+ */
+export function storedPieceFid(props: Record<string, unknown>): number {
+  const geomRef = props.geomRef;
+  if (
+    isRecord(geomRef) &&
+    geomRef.pkg === 'core' &&
+    typeof geomRef.fid === 'number' &&
+    Number.isInteger(geomRef.fid) &&
+    geomRef.fid >= 1
+  ) {
+    return geomRef.fid;
+  }
+  throw new Error(
+    `piece ${propId(props)} 缺少合法的存储 fid（geomRef: { pkg: 'core', fid: 正整数 }）；运行时 fid 直接取存储值（TR-33）`,
+  );
+}
+
+/**
+ * 运行时 fid 门禁（TR-33）：piece 图层每个要素的 `fid` 与索引 `geomRef.fid` 都必须等于
+ * 该 piece 文件里存的 `geomRef.fid`，且图层内 fid 不重复。返回问题列表（空 = 通过）。
+ */
+export function checkRuntimePieceFids(
+  input: TerritoryBuildInput,
+  layers: Pick<TerritoryLayers, 'piece'>,
+  index: Pick<TerritoryIndex, 'pieces'>,
+): string[] {
+  const issues: string[] = [];
+  const stored = new Map<string, unknown>();
+  for (const record of input.pieces) {
+    const geomRef = record.props.geomRef;
+    stored.set(propId(record.props), isRecord(geomRef) ? geomRef.fid : undefined);
+  }
+  const seen = new Map<unknown, string>();
+  for (const feature of layers.piece) {
+    const props = feature.properties ?? {};
+    const id = propId(props);
+    const fid = props.fid;
+    if (!stored.has(id)) issues.push(`piece 图层要素 ${id} 不在输入 piece 中`);
+    else if (fid !== stored.get(id))
+      issues.push(`piece ${id} 运行时 fid ${String(fid)} ≠ 存储 fid ${String(stored.get(id))}`);
+    const dup = seen.get(fid);
+    if (dup !== undefined) issues.push(`piece 图层 fid ${String(fid)} 重复：${dup} 与 ${id}`);
+    else seen.set(fid, id);
+  }
+  for (const record of index.pieces) {
+    const id = propId(record);
+    const geomRef = record.geomRef;
+    const fid = isRecord(geomRef) ? geomRef.fid : undefined;
+    if (!stored.has(id)) issues.push(`索引 piece ${id} 不在输入 piece 中`);
+    else if (fid !== stored.get(id))
+      issues.push(
+        `索引 piece ${id} geomRef.fid ${String(fid)} ≠ 存储 fid ${String(stored.get(id))}`,
+      );
+  }
+  return issues;
+}
+
 export function buildTerritoryLayers(
   input: TerritoryBuildInput,
   range: Range = MVP_RANGE,
 ): TerritoryLayers {
-  const piece: Feature[] = selectedPieces(input, range).map((record, index) => {
+  const piece: Feature[] = selectedPieces(input, range).map((record) => {
     const props = record.props;
     const vf = props.vf as number;
     const vt = props.vt as number;
-    const fid = index + 1;
+    const fid = storedPieceFid(props);
     return {
       type: 'Feature',
       geometry: record.geometry as Feature['geometry'],
@@ -285,11 +346,11 @@ export function buildTerritoryIndex(
   layers: TerritoryLayers,
   range: Range = MVP_RANGE,
 ): TerritoryIndex {
-  const pieces = selectedPieces(input, range).map((record, index) => {
-    const fid = index + 1;
+  const pieces = selectedPieces(input, range).map((record) => {
+    const fid = storedPieceFid(record.props);
     const props = { ...record.props };
     // Index entries are TerritoryPiece: hand-drawn → core geomRef (ADR 0002).
-    // Do not leave a bare `fid` (additionalProperties: false).
+    // Do not leave a bare `fid` (additionalProperties: false). fid = 存储值（TR-33）。
     props.geomRef = { pkg: 'core', fid };
     return props;
   });
@@ -435,6 +496,12 @@ export async function runRegimesBuild(options: RegimesBuildOptions = {}): Promis
 
   const layers = buildTerritoryLayers(input);
   const index = buildTerritoryIndex(input, layers);
+  const fidIssues = checkRuntimePieceFids(input, layers, index);
+  if (fidIssues.length > 0) {
+    throw new Error(
+      `运行时 fid 与存储 fid 不一致（TR-33）：\n${fidIssues.slice(0, 20).join('\n')}`,
+    );
+  }
   const counts = {
     piece: layers.piece.length,
     missing: layers.missing.length,

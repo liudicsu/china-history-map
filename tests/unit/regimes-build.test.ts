@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   buildTerritoryIndex,
   buildTerritoryLayers,
+  checkRuntimePieceFids,
   collectTerritorySources,
   runRegimesBuild,
   type TerritoryBuildInput,
@@ -91,11 +92,19 @@ function piece(
       confidence: 'low',
       method: 'hand-drawn',
       source: 'hand-drawn',
+      geomRef: { pkg: 'core', fid: FIXTURE_FIDS[id] ?? 1 },
       ...extra,
     },
     geometry: square(0),
   };
 }
+
+// 夹具存储 fid（TR-33：运行时 fid 直接取存储值）；与旧的按 id 排序编号一致，便于沿用断言。
+const FIXTURE_FIDS: Record<string, number> = {
+  'piece:fx-a-1': 1,
+  'piece:fx-a-2': 2,
+  'piece:fx-b': 3,
+};
 
 function capital(
   id: string,
@@ -519,5 +528,88 @@ describe('@m1 regimes build run', () => {
     expect(existsSync(join(root, 'public', 'data', 'core', 'territory-hand.json'))).toBe(false);
     expect(existsSync(join(root, 'data-build', 'territory', 'piece.geojson'))).toBe(false);
     expect(existsSync(join(root, 'public', 'data', 'core', 'SOURCES.json'))).toBe(false);
+  });
+});
+
+describe('@m1 runtime piece fid = stored fid (TR-33)', () => {
+  const shuffled = () =>
+    baseInput({
+      pieces: [
+        piece('piece:fx-b', 'regime:fx-b', 1127, 1127, {
+          subYear: true,
+          geomRef: { pkg: 'core', fid: 11 },
+        }),
+        piece('piece:fx-a-1', 'regime:fx-a', 907, 930, { geomRef: { pkg: 'core', fid: 42 } }),
+        piece('piece:fx-a-2', 'regime:fx-a', 930, 960, { geomRef: { pkg: 'core', fid: 7 } }),
+      ],
+    });
+
+  it('@m1 layer and index use stored geomRef.fid, not the sorted index', () => {
+    const input = shuffled();
+    const layers = buildTerritoryLayers(input);
+    const index = buildTerritoryIndex(input, layers);
+    expect(layers.piece.map((f) => [f.properties?.id, f.properties?.fid])).toEqual([
+      ['piece:fx-a-1', 42],
+      ['piece:fx-a-2', 7],
+      ['piece:fx-b', 11],
+    ]);
+    expect(index.pieces.map((r) => r.geomRef)).toEqual([
+      { pkg: 'core', fid: 42 },
+      { pkg: 'core', fid: 7 },
+      { pkg: 'core', fid: 11 },
+    ]);
+    expect(checkRuntimePieceFids(input, layers, index)).toEqual([]);
+  });
+
+  it('@m1 gate: layer fid differing from stored fid → issue', () => {
+    const input = shuffled();
+    const layers = buildTerritoryLayers(input);
+    const index = buildTerritoryIndex(input, layers);
+    // 模拟旧行为：按排序重新编号
+    layers.piece.forEach((f, i) => {
+      if (f.properties) f.properties.fid = i + 1;
+    });
+    const issues = checkRuntimePieceFids(input, layers, index);
+    expect(issues.some((m) => m.includes('piece:fx-a-1 运行时 fid 1 ≠ 存储 fid 42'))).toBe(true);
+  });
+
+  it('@m1 gate: index geomRef.fid differing from stored fid → issue', () => {
+    const input = shuffled();
+    const layers = buildTerritoryLayers(input);
+    const index = buildTerritoryIndex(input, layers);
+    index.pieces[2] = { ...index.pieces[2], geomRef: { pkg: 'core', fid: 3 } };
+    const issues = checkRuntimePieceFids(input, layers, index);
+    expect(
+      issues.some((m) => m.includes('索引 piece piece:fx-b geomRef.fid 3 ≠ 存储 fid 11')),
+    ).toBe(true);
+  });
+
+  it('@m1 gate: duplicate runtime fid → issue', () => {
+    const input = shuffled();
+    const layers = buildTerritoryLayers(input);
+    const index = buildTerritoryIndex(input, layers);
+    if (layers.piece[1].properties) layers.piece[1].properties.fid = 42;
+    const issues = checkRuntimePieceFids(input, layers, index);
+    expect(issues.some((m) => m.includes('fid 42 重复'))).toBe(true);
+  });
+
+  it('@m1 gate: layer feature not in input → issue', () => {
+    const input = shuffled();
+    const layers = buildTerritoryLayers(input);
+    const index = buildTerritoryIndex(input, layers);
+    if (layers.piece[0].properties) layers.piece[0].properties.id = 'piece:ghost';
+    expect(checkRuntimePieceFids(input, layers, index).some((m) => m.includes('piece:ghost'))).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    ['missing geomRef', { geomRef: undefined }],
+    ['non-core pkg', { geomRef: { pkg: 'ext', fid: 5 } }],
+    ['fid 0', { geomRef: { pkg: 'core', fid: 0 } }],
+    ['non-integer fid', { geomRef: { pkg: 'core', fid: 1.5 } }],
+  ])('@m1 build rejects piece with %s', (_label, extra) => {
+    const input = baseInput({ pieces: [piece('piece:fx-a-1', 'regime:fx-a', 907, 960, extra)] });
+    expect(() => buildTerritoryLayers(input)).toThrow(/缺少合法的存储 fid/);
   });
 });

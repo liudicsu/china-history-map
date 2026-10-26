@@ -138,6 +138,27 @@ describe('@m1 territory acceptance', () => {
     expect(tang?.endLunar?.month).toBe(4);
     expect(liang?.startLunar?.month).toBe(4);
   });
+  it('@m1 已构建的 territory-hand：运行时 piece fid = 存储 geomRef.fid（TR-33）', () => {
+    const stored = new Map<string, unknown>();
+    for (const item of loadTerritoryPieces(ROOT_DIR).items) {
+      const geomRef = item.value.props.geomRef as { fid?: unknown } | undefined;
+      stored.set(String(item.value.props.id), geomRef?.fid);
+    }
+    const index = JSON.parse(
+      readFileSync(resolve(ROOT_DIR, 'public/data/core/territory-hand.json'), 'utf8'),
+    ) as { pieces: { id: string; geomRef: { fid: number } }[] };
+    const layer = JSON.parse(
+      readFileSync(resolve(ROOT_DIR, 'data-build/territory/piece.geojson'), 'utf8'),
+    ) as { features: { properties: { id: string; fid: number } }[] };
+    expect(index.pieces.length).toBeGreaterThan(0);
+    expect(layer.features.length).toBe(index.pieces.length);
+    const indexMismatch = index.pieces.filter((p) => p.geomRef.fid !== stored.get(p.id));
+    const layerMismatch = layer.features.filter(
+      (f) => f.properties.fid !== stored.get(f.properties.id),
+    );
+    expect(indexMismatch.map((p) => p.id)).toEqual([]);
+    expect(layerMismatch.map((f) => f.properties.id)).toEqual([]);
+  });
   it.todo('@m1 t=1095 有大中国、无大理（PR9）');
   it.todo('@m1 t=1127 无北宋，有南宋（1127 年五月起）与金（PR9）');
   it.todo('@m1 t=1127 有张邦昌楚且带 subYear 角标（PR9）');
