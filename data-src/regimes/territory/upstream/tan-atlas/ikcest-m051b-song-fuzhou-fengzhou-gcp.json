@@ -1,0 +1,129 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m051b",
+  "layer": "mp051b",
+  "atlas": "谭其骧《中国历史地图集》第六册 辽 南京道、西京道图幅（ikcest-drr 配准栅格 m051b）西南角的北宋府州、丰州（河东路北宋图幅 m0521/m0523/m0524 在 ikcest 返回 404）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.7 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m051b",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> known seat, 5 GCP, EPSG:3857 metres; translation chosen by leave-one-out RMS)",
+  "retrieved": "2026-10-26",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "图幅标题年代注记不在已抓取范围内（只抓疆域所需瓦片），未读到；按谭图第六册辽、北宋时期图组标准年政和元年（1111 年）推断",
+    "year": 1111,
+    "verified": false,
+    "read_from": "none（已抓 z7/z9 范围内无年代注记）"
+  },
+  "offset_km": {
+    "reference": "chgis-v6 prefecture seats (v6_time_pref_pts)",
+    "points": 5,
+    "mean": 2.75,
+    "rms": 2.87,
+    "max": 4.1
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [12366765.056, 4719136.812],
+    "x": [1, 0, -839.420879526],
+    "y": [0, 1, -1251.352901906],
+    "compared_rms_m": {
+      "translation": 2622,
+      "similarity": 1908,
+      "affine": 1231
+    },
+    "leave_one_out_rms_m": {
+      "translation": 3278,
+      "similarity": 3468,
+      "affine": 4882
+    }
+  },
+  "gcp_kind": "known seats: raster seat symbol (read at z9 by eye, 1 px ~ 247 m) -> CHGIS v6 pref point (sys_id); snap_m = residual after correction (ground metres)",
+  "gcp_count": 5,
+  "rms_m": 2622.3,
+  "residuals": [
+    {
+      "name": "火山军",
+      "sys_id": 210004,
+      "from": [111.21762, 39.20481],
+      "to": [111.218, 39.168],
+      "pre_offset_m": 4098.4,
+      "snap_m": 3201.9,
+      "snapped": true
+    },
+    {
+      "name": "府州",
+      "sys_id": 211701,
+      "from": [111.07919, 39.05033],
+      "to": [111.071, 39.029],
+      "pre_offset_m": 2478.7,
+      "snap_m": 1404.3,
+      "snapped": true
+    },
+    {
+      "name": "保德军",
+      "sys_id": 210002,
+      "from": [111.0965, 39.00531],
+      "to": [111.084, 39.016],
+      "pre_offset_m": 1607.2,
+      "snap_m": 2203.8,
+      "snapped": true
+    },
+    {
+      "name": "麟州",
+      "sys_id": 211700,
+      "from": [110.49225, 38.92395],
+      "to": [110.482, 38.95],
+      "pre_offset_m": 3032.1,
+      "snap_m": 3879.7,
+      "snapped": true
+    },
+    {
+      "name": "岢岚军",
+      "sys_id": 212202,
+      "from": [111.57715, 38.72624],
+      "to": [111.57, 38.704],
+      "pre_offset_m": 2552.3,
+      "snap_m": 1499.5,
+      "snapped": true
+    }
+  ],
+  "trace": {
+    "method": "watershed split on the z9 mosaic (shared with the Liao 西京道 trace of PR #55): 府州·丰州 cell between the 黄河 and the 宋辽 / 宋夏 border ribbons; seats read by hand (river teal defeats the ring detector) and checked on crosshair tiles",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority existing 谭图 1111 pieces (北宋 fid 21–83, 辽 84–88, 西夏 91) > m0525 > m0526 > m051b; 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
+    "gap_fill": {
+      "filled_km2": 69.2,
+      "skipped_km2": 1.2,
+      "skipped_parts": []
+    },
+    "per_piece_km2": {
+      "府州·丰州": {
+        "raw_km2": 6501.1,
+        "subtracted_km2": {
+          "fid92": 1348.1,
+          "fid91": 328.7,
+          "fid86": 819.8
+        },
+        "dropped_lt1km2": -0.06,
+        "gap_filled_km2": 69.12,
+        "final_km2": 4073.6
+      }
+    },
+    "pending_review": [
+      "府州·丰州：被既有 / 先排图幅面扣去 fid92 1348.1 km²、fid91 328.7 km²、fid86 819.8 km²（图幅间界线差异，待裁）"
+    ]
+  },
+  "pieces": [
+    {
+      "id": "piece:northern-song-tan-m051b-fuzhou-fengzhou-1111",
+      "fid": 137,
+      "region": "府州·丰州",
+      "vf": 1111,
+      "vt": 1111
+    }
+  ]
+}

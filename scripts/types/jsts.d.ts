@@ -13,6 +13,7 @@ declare module 'jsts' {
     buffer(distance: number, quadrantSegments?: number): JstsGeometry;
     difference(other: JstsGeometry): JstsGeometry;
     intersection(other: JstsGeometry): JstsGeometry;
+    intersects(other: JstsGeometry): boolean;
     union(other: JstsGeometry): JstsGeometry;
     getArea(): number;
     isEmpty(): boolean;

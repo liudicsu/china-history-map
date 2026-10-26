@@ -1662,7 +1662,12 @@ describe('@m1 territory gate: integration with real repo data', () => {
       return Array.isArray(sources) && sources[0]?.tracedFrom === 'tan-atlas';
     });
     // 63 川峡 1111 + 2 南唐 m050a（TR-32）+ 5 辽道 1111（TR-34）+ 1 西夏 1111（TR-35）
-    expect(tanPieces.length).toBe(71);
+    // + 北宋 1111 第一批 ikcest：m0525 永兴军路 21 + m0526 秦凤路 24 + m051b 府州·丰州 1（TR-37）
+    const songIkcest = tanPieces.filter((p) =>
+      /^piece:northern-song-tan-m05[0-9a-z]{2}-/.test(String(p.value.props.id)),
+    );
+    expect(songIkcest.length).toBe(46);
+    expect(tanPieces.length).toBe(71 + songIkcest.length);
     expect(checkTanAtlasPieces(pieces, repo)).toEqual([]);
     expect(checkPieceClaims(pieces, repo)).toEqual([]);
     const nantang = pieces.filter((p) =>
@@ -3103,12 +3108,15 @@ describe('@m1 territory gate: 北方跨政权重叠 on real data (TR-36)', () =>
     const pre = claimFeature(SONG_CLAIMS, 'piece:northern-song-chgis-1111-preclip');
     expect(pre.properties.claimOf).toBe('piece:northern-song-chgis-1111');
     expect(pre.properties.geomRef).toBeUndefined();
-    expect(pre.properties.clippedBy).toEqual([
+    // 先辽五道（跨政权），后同政权谭图北宋面（TR-37 sameRegimeTanFile）
+    const clippedBy = pre.properties.clippedBy as string[];
+    expect(clippedBy.slice(0, 5)).toEqual([
       'piece:khitan-liao-tan-m0516-zhongjing-1111',
       'piece:khitan-liao-tan-m051b-nanjing-1111',
       'piece:khitan-liao-tan-m051b-xijing-1111',
       'piece:khitan-liao-tan-m0519-dongjing-1111',
       'piece:khitan-liao-tan-m0517-shangjing-1111',
     ]);
+    for (const id of clippedBy.slice(5)) expect(id).toMatch(/^piece:northern-song-tan-/);
   });
 });

@@ -123,13 +123,22 @@ describe('@m1 territory-clip-cross-regime (TR-33)', () => {
     expect(files.get(clip.claimsFile)!.name).toBe('c');
   });
 
-  it('@m1 clip list (TR-36): 吴越 955/960 by 南唐, 成德 920 by 义武, 北宋 CHGIS 1111 by 辽五道', () => {
+  it('@m1 clip list (TR-36/37): 吴越 955/960 by 南唐, 成德 920 by 义武, 北宋 CHGIS 六年片 (1100/1111/1126 + 辽五道)', () => {
     expect(CROSS_REGIME_CLIPS.map((c) => [c.targetId, c.tanIds.length, c.tr ?? 'TR-33'])).toEqual([
       ['piece:chgis-wuyue-955', 1, 'TR-33'],
       ['piece:chgis-wuyue-960', 1, 'TR-33'],
       ['piece:chgis-chengde-920', 1, 'TR-36'],
-      ['piece:northern-song-chgis-1111', 5, 'TR-36'],
+      ['piece:northern-song-chgis-1000', 0, 'TR-37'],
+      ['piece:northern-song-chgis-1040', 0, 'TR-37'],
+      ['piece:northern-song-chgis-1080', 0, 'TR-37'],
+      ['piece:northern-song-chgis-1100', 5, 'TR-37'],
+      ['piece:northern-song-chgis-1111', 5, 'TR-36 / TR-37'],
+      ['piece:northern-song-chgis-1126', 5, 'TR-37'],
     ]);
+    for (const c of CROSS_REGIME_CLIPS.filter((x) => x.targetId.startsWith('piece:northern-song')))
+      expect(c.sameRegimeTanFile).toBe(
+        'data-src/regimes/territory/pieces-tan-northern-song.geojson',
+      );
   });
 
   it('@m1 repo data is already at the clipped fixed point', () => {

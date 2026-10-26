@@ -29,7 +29,13 @@ import {
   type Place,
   type TribalRecord,
 } from '../lib/regimes';
-import { expectedClippedByTanYear, type TanYearMeta } from '../build/territory-clip-chgis-by-tan';
+import {
+  expectedClippedByTanYear,
+  type PieceCollection,
+  type TanYearMeta,
+} from '../build/territory-clip-chgis-by-tan';
+import { CROSS_REGIME_CLIPS, crossRegimeFileRels } from '../build/territory-clip-cross-regime';
+import { checkCrossRegimeClipConsistency } from '../build/territory-reclip-chgis';
 
 export interface TerritoryInput {
   regimes: Located<Record<string, unknown>>[];
@@ -1737,6 +1743,81 @@ export function checkTerritory(
   return issues;
 }
 
+/**
+ * TR-37（d）门禁：CHGIS 裁前 claim 必须与当前谭图面一致（见 territory-reclip-chgis）。
+ * 仓库里缺被裁文件时（测试夹具）跳过。
+ */
+export function checkCrossRegimeClipClaims(rootDir: string): Issue[] {
+  const { rels, claimsRels } = crossRegimeFileRels(CROSS_REGIME_CLIPS);
+  const files = new Map<string, PieceCollection>();
+  for (const rel of rels) {
+    const path = join(rootDir, rel);
+    if (!existsSync(path)) {
+      if (claimsRels.has(rel)) continue;
+      return [];
+    }
+    files.set(rel, JSON.parse(readFileSync(path, 'utf8')) as PieceCollection);
+  }
+  const file = CROSS_REGIME_CLIPS[0]?.targetFile ?? '';
+  return checkCrossRegimeClipConsistency(files).map((message) => ({
+    level: 'error' as const,
+    file,
+    path: '',
+    message,
+  }));
+}
+
+/** TR-37：北宋 CHGIS 1126 被裁去的易州 / 蔚州 / 应州一带（1125 年底已入金）不得由辽 piece 覆盖。 */
+export const SONG_1126_CLIPPED_ID = 'piece:northern-song-chgis-1126';
+/** 辽 piece 与该区相交超过此值（km²）即 ERROR。 */
+export const SONG_1126_NOT_LIAO_MAX_KM2 = 1;
+
+/**
+ * TR-37（b）门禁：1126 年易蔚应一带「留空，待金 1200 补，不画成辽」。被裁区 = 北宋 CHGIS 1126
+ * 裁前面（claims 文件）− 当前面；任何 1126 年有效的 regime:khitan-liao piece 与之相交
+ * > {@link SONG_1126_NOT_LIAO_MAX_KM2} km² 即报错。找不到 1126 面或其裁前 claim（测试夹具）时跳过。
+ */
+export function checkSong1126NotLiao(pieces: Located<PieceRecord>[], rootDir: string): Issue[] {
+  const target = pieces.find((p) => p.value.props.id === SONG_1126_CLIPPED_ID);
+  if (!target) return [];
+  const claims = Array.isArray(target.value.props.claims) ? target.value.props.claims : [];
+  const claim = claims.find(
+    (c): c is Record<string, unknown> =>
+      isRecord(c) && c.field === 'geometry' && c.school === 'source',
+  );
+  const value = claim && isRecord(claim.value) ? claim.value : undefined;
+  if (!value || typeof value.file !== 'string' || typeof value.pieceId !== 'string') return [];
+  const path = join(rootDir, value.file);
+  if (!existsSync(path)) return [];
+  const fc = JSON.parse(readFileSync(path, 'utf8')) as {
+    features?: { properties?: Record<string, unknown>; geometry?: unknown }[];
+  };
+  const pre = fc.features?.find((f) => f.properties?.id === value.pieceId)?.geometry;
+  if (!pre) return [];
+  const reader = new jsts.io.GeoJSONReader();
+  const writer = new jsts.io.GeoJSONWriter();
+  const clipped = reader.read(pre).difference(reader.read(target.value.geometry));
+  if (clipped.isEmpty()) return [];
+  const issues: Issue[] = [];
+  for (const located of pieces) {
+    const props = located.value.props;
+    if (props.regimeId !== 'regime:khitan-liao' || !located.value.geometry) continue;
+    if (!isInt(props.vf) || !isInt(props.vt) || props.vf > 1126 || props.vt < 1126) continue;
+    const inter = clipped.intersection(reader.read(located.value.geometry));
+    if (inter.isEmpty()) continue;
+    const km2 =
+      turfArea({ type: 'Feature', properties: null, geometry: writer.write(inter) as never }) / 1e6;
+    if (km2 > SONG_1126_NOT_LIAO_MAX_KM2)
+      issues.push({
+        level: 'error',
+        file: located.file,
+        path: located.path,
+        message: `辽 piece ${String(props.id)} 在 1126 年覆盖北宋 CHGIS 1126 被裁去的易州 / 蔚州 / 应州一带约 ${km2.toFixed(1)} km²：该地 1125 年底已入金，留空待金 1200 补，不得画成辽（TR-37）`,
+      });
+  }
+  return issues;
+}
+
 export function validateTerritory(
   rootDir: string = ROOT_DIR,
   options: { strictCoverage?: boolean; env?: NodeJS.ProcessEnv } = {},
@@ -1769,6 +1850,8 @@ export function validateTerritory(
   const tanIssues = checkTanAtlasPieces(pieces.items, rootDir);
   const clippedByTanYearIssues = checkClippedByTanYear(pieces.items);
   const claimIssues = checkPieceClaims(pieces.items, rootDir);
+  const reclipIssues = checkCrossRegimeClipClaims(rootDir);
+  const song1126Issues = checkSong1126NotLiao(pieces.items, rootDir);
   return [
     ...regimes.issues,
     ...pieces.issues,
@@ -1780,6 +1863,8 @@ export function validateTerritory(
     ...tanIssues,
     ...clippedByTanYearIssues,
     ...claimIssues,
+    ...reclipIssues,
+    ...song1126Issues,
   ];
 }
 
