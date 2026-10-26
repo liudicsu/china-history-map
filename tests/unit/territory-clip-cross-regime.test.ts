@@ -1,0 +1,123 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  CROSS_REGIME_CLIPS,
+  clipCrossRegime,
+  type CrossRegimeClip,
+} from '../../scripts/build/territory-clip-cross-regime';
+import type { PieceCollection } from '../../scripts/build/territory-clip-chgis-by-tan';
+import jsts from 'jsts';
+
+const repo = resolve(__dirname, '../..');
+const rect = (x0: number, y0: number, w: number, h: number) => ({
+  type: 'Polygon' as const,
+  coordinates: [
+    [
+      [x0, y0],
+      [x0 + w, y0],
+      [x0 + w, y0 + h],
+      [x0, y0 + h],
+      [x0, y0],
+    ],
+  ],
+});
+const fc = (features: PieceCollection['features']): PieceCollection => ({
+  type: 'FeatureCollection',
+  features,
+});
+const clip: CrossRegimeClip = {
+  targetFile: 't.geojson',
+  targetId: 'piece:chgis-x',
+  tanFile: 'tan.geojson',
+  tanIds: ['piece:tan-y'],
+  claimsFile: 'data-src/regimes/territory/upstream/c.geojson',
+};
+const inputs = () =>
+  new Map<string, PieceCollection>([
+    [
+      't.geojson',
+      fc([
+        {
+          type: 'Feature',
+          properties: {
+            id: 'piece:chgis-x',
+            regimeId: 'regime:x',
+            geomRef: { pkg: 'core', fid: 5 },
+            sources: [{ id: 'chgis-v6' }],
+          },
+          geometry: rect(0, 0, 2, 1),
+        },
+      ]),
+    ],
+    [
+      'tan.geojson',
+      fc([
+        {
+          type: 'Feature',
+          properties: { id: 'piece:tan-y', regimeId: 'regime:y' },
+          geometry: rect(1, 0, 2, 1),
+        },
+      ]),
+    ],
+  ]);
+const area = (g: unknown) => new jsts.io.GeoJSONReader().read(g).getArea();
+
+describe('@m1 territory-clip-cross-regime (TR-33)', () => {
+  it('@m1 clips target by Tan, moves pre-clip geometry into claims, keeps geomRef', () => {
+    const { files, report } = clipCrossRegime(inputs(), [clip]);
+    const target = files.get('t.geojson')!.features[0]!;
+    expect(area(target.geometry)).toBeCloseTo(1, 4);
+    expect(target.properties.geomRef).toEqual({ pkg: 'core', fid: 5 });
+    const claims = target.properties.claims as { id: string; value: { pieceId: string } }[];
+    expect(claims.map((c) => c.id)).toEqual(['chgis-x-geometry-preclip']);
+    expect(claims[0]!.value.pieceId).toBe('piece:chgis-x-preclip');
+    const pre = files.get(clip.claimsFile)!.features[0]!;
+    expect(pre.properties).toMatchObject({ id: 'piece:chgis-x-preclip', claimOf: 'piece:chgis-x' });
+    expect(pre.properties.geomRef).toBeUndefined();
+    expect(pre.geometry).toEqual(rect(0, 0, 2, 1));
+    expect(report[0]!.removedKm2).toBeGreaterThan(0);
+    // 裁后与谭图无重叠
+    const tan = files.get('tan.geojson')!.features[0]!;
+    const r = new jsts.io.GeoJSONReader();
+    expect(r.read(target.geometry).intersection(r.read(tan.geometry)).getArea()).toBe(0);
+  });
+
+  it('@m1 idempotent: second run re-clips from the stored pre-clip geometry', () => {
+    const once = clipCrossRegime(inputs(), [clip]).files;
+    const twice = clipCrossRegime(once, [clip]).files;
+    expect(JSON.stringify([...twice])).toBe(JSON.stringify([...once]));
+    expect(twice.get(clip.claimsFile)!.features).toHaveLength(1);
+  });
+
+  it('@m1 missing target or Tan piece → throws', () => {
+    expect(() => clipCrossRegime(inputs(), [{ ...clip, targetId: 'piece:none' }])).toThrow(
+      /找不到被裁 piece/,
+    );
+    expect(() => clipCrossRegime(inputs(), [{ ...clip, tanIds: ['piece:none'] }])).toThrow(
+      /找不到谭图 piece/,
+    );
+  });
+
+  it('@m1 Tan covering the whole target → throws (empty result needs review)', () => {
+    const files = inputs();
+    files.get('tan.geojson')!.features[0]!.geometry = rect(-1, -1, 5, 5);
+    expect(() => clipCrossRegime(files, [clip])).toThrow(/为空/);
+  });
+
+  it('@m1 repo data is already at the clipped fixed point', () => {
+    const rels = new Set(
+      CROSS_REGIME_CLIPS.flatMap((c) => [c.targetFile, c.tanFile, c.claimsFile]),
+    );
+    const files = new Map<string, PieceCollection>();
+    for (const rel of rels) {
+      files.set(rel, JSON.parse(readFileSync(resolve(repo, rel), 'utf8')) as PieceCollection);
+    }
+    const { files: out } = clipCrossRegime(files);
+    for (const c of CROSS_REGIME_CLIPS) {
+      const before = files.get(c.targetFile)!.features.find((f) => f.properties.id === c.targetId);
+      const after = out.get(c.targetFile)!.features.find((f) => f.properties.id === c.targetId);
+      expect(after).toEqual(before);
+    }
+  });
+});

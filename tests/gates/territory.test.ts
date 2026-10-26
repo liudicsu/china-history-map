@@ -23,6 +23,10 @@ import {
   checkTanAtlasPieces,
   checkClippedByTanYear,
   checkPieceClaims,
+  checkCrossRegimeOverlaps,
+  CROSS_REGIME_OVERLAP_TOLERANCE_KM2,
+  KNOWN_CROSS_REGIME_OVERLAPS,
+  type ValidPiece,
   IKCEST_MIN_GCP,
   TERRITORY_ADMIN_LEVELS,
   geometryKey,
@@ -2408,5 +2412,155 @@ describe('@m1 territory gate: piece claims (TR-32)', () => {
   it('@m1 orphan claim feature not referenced by its claimOf piece → error', () => {
     write([claim()], [claimFeature(), claimFeature({ id: 'piece:chgis-orphan' })]);
     expectError('未引用它');
+  });
+});
+
+describe('@m1 territory gate: cross-regime overlap (TR-33)', () => {
+  // 30°N 附近 1 km ≈ 0.00899° 纬度、≈ 0.01038° 经度
+  const rect = (x0: number, y0: number, w: number, h: number) => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [x0, y0],
+        [x0 + w, y0],
+        [x0 + w, y0 + h],
+        [x0, y0 + h],
+        [x0, y0],
+      ],
+    ],
+  });
+  const vp = (
+    id: string,
+    regimeId: string,
+    vf: number,
+    vt: number,
+    geometry: unknown,
+  ): ValidPiece => ({
+    id,
+    regimeId,
+    vf,
+    vt,
+    located: {
+      file: 'x.geojson',
+      path: `$.${id}`,
+      value: { props: { id, regimeId, vf, vt }, geometry },
+    },
+  });
+  const base = rect(119, 29, 1, 1);
+  // 与 base 东缘重叠 dx 度宽、1° 高的条带
+  const strip = (dx: number) => rect(120 - dx, 29, 1, 1);
+  const errs = (pieces: ValidPiece[], known = KNOWN_CROSS_REGIME_OVERLAPS) =>
+    checkCrossRegimeOverlaps(pieces, known).filter((i) => i.level === 'error');
+
+  it('@m1 tolerance is 1 km²', () => {
+    expect(CROSS_REGIME_OVERLAP_TOLERANCE_KM2).toBe(1);
+  });
+
+  it('@m1 五代南方 cross-regime overlap > 1 km² → error', () => {
+    const issues = errs([
+      vp('piece:a', 'regime:southern-tang', 955, 955, base),
+      vp('piece:b', 'regime:wuyue', 955, 955, strip(0.01)), // ≈ 0.96 km × 111 km
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('跨政权 piece 重叠（五代南方）');
+  });
+
+  it('@m1 五代南方 overlap below 1 km² → ok', () => {
+    // 1e-5° 宽 × 1° 高 ≈ 0.001 km × 111 km ≈ 0.1 km²
+    expect(
+      errs([
+        vp('piece:a', 'regime:southern-tang', 955, 955, base),
+        vp('piece:b', 'regime:wuyue', 955, 955, strip(1e-5)),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('@m1 non-overlapping years → ok', () => {
+    expect(
+      errs([
+        vp('piece:a', 'regime:southern-tang', 955, 955, base),
+        vp('piece:b', 'regime:wuyue', 960, 960, strip(0.5)),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('@m1 same regime is left to the same-regime gate → no cross-regime error', () => {
+    expect(
+      errs([
+        vp('piece:a', 'regime:wuyue', 955, 955, base),
+        vp('piece:b', 'regime:wuyue', 955, 955, strip(0.5)),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('@m1 out of scope (northern regimes, 920) → not checked', () => {
+    expect(
+      errs([
+        vp('piece:a', 'regime:chengde', 920, 920, rect(115, 38, 1, 1)),
+        vp('piece:b', 'regime:yiwu', 920, 920, rect(115.5, 38, 1, 1)),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('@m1 southern regime vs northern regime in 907–979 → checked', () => {
+    const issues = errs([
+      vp('piece:a', 'regime:southern-tang', 955, 955, base),
+      vp('piece:b', 'regime:later-zhou', 955, 955, strip(0.5)),
+    ]);
+    expect(issues).toHaveLength(1);
+  });
+
+  it('@m1 川峡 1111 cross-regime overlap → error', () => {
+    const issues = errs([
+      vp('piece:a', 'regime:northern-song', 1111, 1111, rect(104, 30, 1, 1)),
+      vp('piece:b', 'regime:dali', 1100, 1120, rect(104.5, 30, 1, 1)),
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('川峡 1111');
+  });
+
+  it('@m1 1111 overlap outside 川峡 bbox → not checked', () => {
+    expect(
+      errs([
+        vp('piece:a', 'regime:northern-song', 1111, 1111, rect(116, 39, 1, 1)),
+        vp('piece:b', 'regime:liao', 1111, 1111, rect(116.5, 39, 1, 1)),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('@m1 known pair within its maxKm2 → ok; above → error (ratchet)', () => {
+    const known = [{ a: 'piece:a', b: 'piece:b', maxKm2: 200, note: 't' }];
+    const small = [
+      vp('piece:b', 'regime:wuyue', 907, 907, base),
+      vp('piece:a', 'regime:wu-yang', 907, 907, strip(0.01)),
+    ];
+    expect(errs(small, known)).toEqual([]);
+    const big = [
+      vp('piece:b', 'regime:wuyue', 907, 907, base),
+      vp('piece:a', 'regime:wu-yang', 907, 907, strip(0.1)),
+    ];
+    const issues = errs(big, known);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('上限 200 km²');
+  });
+
+  it('@m1 known list only holds the pre-existing 907 吴/吴越 pair', () => {
+    expect(KNOWN_CROSS_REGIME_OVERLAPS.map((k) => [k.a, k.b, k.maxKm2])).toEqual([
+      ['piece:chgis-wu-yang-907', 'piece:chgis-wuyue-907', 34],
+    ]);
+  });
+
+  it('@m1 real repo data passes the cross-regime gate (五代南方 / 川峡 1111)', () => {
+    const pieces = loadTerritoryPieces(repo).items.map((located) => {
+      const p = located.value.props as { id: string; regimeId: string; vf: number; vt: number };
+      return { id: p.id, regimeId: p.regimeId, vf: p.vf, vt: p.vt, located } as ValidPiece;
+    });
+    expect(errs(pieces)).toEqual([]);
+    // 去掉棘轮清单则 907 吴/吴越 报错，说明门禁确实在查真实数据
+    expect(
+      errs(pieces, [])
+        .map((i) => i.message)
+        .join('\n'),
+    ).toContain('piece:chgis-wuyue-907');
   });
 });
