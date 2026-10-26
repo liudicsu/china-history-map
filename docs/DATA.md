@@ -190,7 +190,7 @@ interface EntityBase {
   review?: { status: 'ai-draft' | 'ai-verified' | 'owner-spot-checked'; verifier?: string; date?: string; evidence?: { sourceId: string; excerptSha256: string }[] };
   wikidata?: string; tags?: string[];
 }
-interface Claim { id: string; field: string; value: unknown; sources: SourceRef[]; school: 'intl-consensus' | 'cn-mainstream' | 'cn-official' | 'alt'; note?: string }   // 口径见 DESIGN §19.1、ADR 0007（各时期以中国权威资料为准，非中国观点只作 claim）；cn-mainstream/cn-official 须引 cnAuthority 来源；1912 后首选说须为 cn-official
+interface Claim { id: string; field: string; value: unknown; sources: SourceRef[]; school: 'intl-consensus' | 'cn-mainstream' | 'cn-official' | 'alt' | 'source'; note?: string }   // 口径见 DESIGN §19.1、ADR 0007（各时期以中国权威资料为准，非中国观点只作 claim）；source = 原始来源值（更高优先来源替换/裁切前的上游原值，如谭图优先裁切/降级前的 CHGIS 面，须写 note，TR-34）；cn-mainstream/cn-official 须引 cnAuthority 来源；1912 后首选说须为 cn-official
 interface HistDate { jdn?: number; y: Year; lunar?: { eraId: string; yearNo: number; month: number; leap?: boolean; day?: number }; precision: 'year'|'month'|'day'|'approx' }
 // 事件日期：core 只存原始农历 + y（自录）；JDN 由运行时读 eras 计算或取自 eras/event-dates.json（§1.2 构建期派生值）；人工录入的 jdn 须在 sources 写明非 DDBC 依据；公历显示：1582-10-15 前用（先天）儒略历，之后格里历；年末事件可能跨入下一公历年（如隆武二年十二月=1647 年 1 月），必须按 JDN 计算
 ```

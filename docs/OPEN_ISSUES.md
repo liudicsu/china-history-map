@@ -1133,3 +1133,8 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - ③ 授权仍为 `uncertain`。⑤ `m0510` 不阻塞，未核。
 - 待牵头方裁定：(a) 907 吴/吴越 33.8 km² 的棘轮白名单是否接受，还是另开 PR 去裁；(b) 门禁范围何时扩到北方（成德/义武 920 等）；(c) 裁前 claim 用 `school: alt` 是否合适。
 - 编号说明：本条为 TR-33（TR-34 留给并行的辽 / 西夏分支）；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-34 辽 / 西夏 1111 按 ikcest 谭图重描；裁前 / 降级 claim 改 `school: source`（分支 `m1-liao-xia-1111`，2026-10-26，进行中）
+
+- ① 牵头方裁定（TR-33 待裁 (c)）：`Claim.school` 追加 `source`（原始来源值：更高优先来源替换 / 裁切主值之前的上游原值，不是学说，须带 note），`schema/enums.ts` + 生成的 JSON Schema 同步；`checkPieceClaims` 新增 school 取值校验与「`source` 须带非空 note」。改动的 4 条数据：吴越 955/960 裁前 claim（`chgis-wuyue-<年>-geometry-preclip`，note 前缀「谭图优先裁切前」，由 `territory:clip-cross-regime` 重新生成）；南唐 955/960 CHGIS 降级 claim（note 前缀「谭图优先降级前 CHGIS 原值」）。负向测试：未知 school、缺 school、`source` 无 note / 空白 note；数据测试锁定 4 条 claim 的 school 与 note 前缀。907 吴/吴越 33.8 km² 白名单不动；跨政权重叠门禁不扩到北方。
+- ② 辽（fid 84 起）/ 西夏面：描图进行中，完成后补记 fid、面积、各图幅 GCP 残差、年份注记、接缝处理与待裁点。

@@ -42,8 +42,9 @@
    - 甲组国际参考不得出现在政权主值的 `sources` 中，只能出现在 `claims` 的 `sources` 中；
    - 数据集可作为不冲突时的数据底本（如 DDBC 纪年表、Wikidata 坐标、NE/geoBoundaries 几何），
      一旦与中国权威资料冲突，从中国权威资料，数据集的值降为 claim 或在 OPEN_ISSUES 记为待改。
-4. **`Claim.school`**：`schema/enums.ts` 的取值（`intl-consensus | cn-mainstream | cn-official | alt`）不变（ADR 0001 冻结 schema，
-   本 ADR 不改 schema）。`cn-mainstream`、`cn-official` 的 claim 必须至少引一条 `cnAuthority: true` 的来源；
+4. **`Claim.school`**：`schema/enums.ts` 的取值为 `intl-consensus | cn-mainstream | cn-official | alt | source`（ADR 0001 冻结 schema，
+   本 ADR 不改 schema；`source` 由 TR-34 按牵头方裁定追加：表示「原始来源值」——更高优先来源替换或裁切主值之前的上游原值
+   （如谭图优先裁切/降级前的 CHGIS 几何），不是一种学说，必须写 note 说明被谁替换/裁切）。`cn-mainstream`、`cn-official` 的 claim 必须至少引一条 `cnAuthority: true` 的来源；
    `intl-consensus` 只用于标注非中国观点的 claim。
 5. **门禁**（`scripts/validate/cn-authority.ts`，测试 `tests/gates/cn-authority.test.ts`）：
    - 每条书目、每个数据集都必须声明布尔 `cnAuthority`；甲组书目不得为 `true`；

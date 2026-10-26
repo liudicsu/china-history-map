@@ -495,7 +495,8 @@
         "intl-consensus",
         "cn-mainstream",
         "cn-official",
-        "alt"
+        "alt",
+        "source"
       ]
     },
     "ClaimMethod": {

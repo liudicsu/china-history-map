@@ -2413,6 +2413,64 @@ describe('@m1 territory gate: piece claims (TR-32)', () => {
     write([claim()], [claimFeature(), claimFeature({ id: 'piece:chgis-orphan' })]);
     expectError('未引用它');
   });
+
+  it('@m1 unknown school → error (TR-34)', () => {
+    write([claim({ school: 'upstream' })]);
+    expectError('school 非法');
+  });
+
+  it('@m1 missing school → error (TR-34)', () => {
+    write([claim({ school: undefined })]);
+    expectError('school 非法');
+  });
+
+  it('@m1 school source without note → error (TR-34)', () => {
+    write([claim({ school: 'source' })]);
+    expectError('school=source');
+    write([claim({ school: 'source', note: '  ' })]);
+    expectError('school=source');
+  });
+
+  it('@m1 school source with note → no errors (TR-34)', () => {
+    write([claim({ school: 'source', note: '谭图优先裁切前：CHGIS 原值' })]);
+    expect(errors()).toEqual([]);
+  });
+});
+
+describe('@m1 territory data: 谭图优先裁切/降级前的 CHGIS claim 标 school=source (TR-34)', () => {
+  const claimsOf = (rel: string) =>
+    (
+      JSON.parse(readFileSync(join(repo, rel), 'utf8')) as {
+        features: { properties: { id: string; claims?: Record<string, unknown>[] } }[];
+      }
+    ).features.flatMap((f) => (f.properties.claims ?? []).map((c) => ({ id: f.properties.id, c })));
+
+  it('@m1 吴越 preclip claims: school source + note 谭图优先裁切前', () => {
+    const got = claimsOf('data-src/regimes/territory/pieces-chgis-wudai.geojson').filter(({ c }) =>
+      String((c.value as { pieceId?: string } | undefined)?.pieceId).endsWith('-preclip'),
+    );
+    expect(got.map(({ id }) => id).sort()).toEqual([
+      'piece:chgis-wuyue-955',
+      'piece:chgis-wuyue-960',
+    ]);
+    for (const { c } of got) {
+      expect(c.school).toBe('source');
+      expect(String(c.note)).toMatch(/^谭图优先裁切前/);
+    }
+  });
+
+  it('@m1 南唐 CHGIS demotion claims: school source + note 谭图优先降级前 CHGIS 原值', () => {
+    const got = claimsOf('data-src/regimes/territory/pieces-tan-wudai.geojson').filter(({ c }) =>
+      /^piece:chgis-southern-tang-/.test(
+        String((c.value as { pieceId?: string } | undefined)?.pieceId),
+      ),
+    );
+    expect(got).toHaveLength(2);
+    for (const { c } of got) {
+      expect(c.school).toBe('source');
+      expect(String(c.note)).toMatch(/^谭图优先降级前 CHGIS 原值/);
+    }
+  });
 });
 
 describe('@m1 territory gate: cross-regime overlap (TR-33)', () => {

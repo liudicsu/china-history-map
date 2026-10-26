@@ -5,6 +5,7 @@ import jsts from 'jsts';
 import type { JstsGeometry } from 'jsts';
 import { area as turfArea } from '@turf/turf';
 import type { MultiPolygon, Polygon } from 'geojson';
+import { SCHOOL, type School } from '../../schema/enums';
 import { MVP_RANGE } from '../../src/config';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
@@ -709,7 +710,8 @@ export const PIECE_CLAIM_DIR = 'data-src/regimes/territory/upstream/';
  * 疆域 piece 的 `claims[]`（TR-32）：`field` 目前只允许 `geometry`；`value` 为
  * `{ file, pieceId }`，file 为 upstream/ 下的相对路径、存在且是 FeatureCollection，
  * 其中 `properties.id === pieceId` 的面存在、为 Polygon/MultiPolygon、`claimOf`
- * 回指本 piece，且不带 geomRef；claim `id` 在本 piece 内唯一、`sources` 非空。
+ * 回指本 piece，且不带 geomRef；claim `id` 在本 piece 内唯一、`sources` 非空；`school` 须为
+ * SCHOOL 之一，`school: 'source'`（谭图优先裁切/降级前的原始来源值，TR-34）须带非空 `note`。
  * 反向：同一 claim 文件里每个带 `claimOf` 的面都必须被所指 piece 引用。
  */
 export function checkPieceClaims(pieces: Located<PieceRecord>[], rootDir: string): Issue[] {
@@ -763,6 +765,10 @@ export function checkPieceClaims(pieces: Located<PieceRecord>[], rootDir: string
       else seen.add(claim.id);
       if (!Array.isArray(claim.sources) || claim.sources.length === 0)
         err(`${at}.sources 必须为非空数组`);
+      if (!SCHOOL.includes(claim.school as School))
+        err(`${at}.school 非法：${JSON.stringify(claim.school)}（取值 ${SCHOOL.join(' | ')}）`);
+      else if (claim.school === 'source' && !nonEmptyString(claim.note))
+        err(`${at}.school=source（原始来源值）须写 note 说明被哪一来源替换/裁切`);
       if (claim.field !== 'geometry') return err(`${at}.field 只允许 geometry`);
       const value = claim.value;
       if (!isRecord(value) || !nonEmptyString(value.file) || !nonEmptyString(value.pieceId))
