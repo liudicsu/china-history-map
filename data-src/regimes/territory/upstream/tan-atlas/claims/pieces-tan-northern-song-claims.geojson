@@ -19592,6 +19592,62 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "piece:northern-song-tan-kaifeng-1111-pre-tr41-jd",
+        "type": "territory-piece",
+        "regimeId": "regime:northern-song",
+        "vf": 1111,
+        "vt": 1111,
+        "subYear": true,
+        "confidence": "low",
+        "method": "hand-drawn",
+        "source": "hand-drawn",
+        "aiGenerated": true,
+        "sources": [
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "tracedFrom": "tan-atlas",
+            "locator": "tan-atlas-6:ccts-wmts=ad1111;z=11;gcpFile=data-src/regimes/territory/upstream/tan-atlas/ad1111-kaifeng-gcp.json;gcp=9;rms_m=2600.8;georef=wmts-tile-schema-epsg4326;region=开封府"
+          }
+        ],
+        "claimOf": "piece:northern-song-tan-kaifeng-1111",
+        "clippedBy": [
+          "piece:northern-song-tan-jd-xingrenfu-1111",
+          "piece:northern-song-tan-jd-kaifeng-dong-1111"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [113.9608383, 35.0575373],
+            [114.15, 35.12],
+            [114.348793, 35.1489429],
+            [114.55, 35.12],
+            [114.75, 35.05],
+            [114.8939896, 34.9734666],
+            [115.0, 34.85],
+            [115.02, 34.7],
+            [114.95, 34.55],
+            [114.85, 34.42],
+            [114.7017288, 34.3415262],
+            [114.5, 34.32],
+            [114.3, 34.35],
+            [114.1, 34.4],
+            [113.9416122, 34.4972544],
+            [113.8811874, 34.6185644],
+            [113.7864304, 34.7235116],
+            [113.8550949, 34.8256377],
+            [113.9271927, 34.9565396],
+            [113.9608383, 35.0575373]
+          ]
+        ]
+      }
     }
   ]
 }

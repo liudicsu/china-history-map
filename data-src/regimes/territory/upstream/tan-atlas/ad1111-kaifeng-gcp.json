@@ -205,5 +205,17 @@
       "snapped": true
     }
   ],
-  "note": "栅格马赛克与瓦片缓存仅在 /workspace/data-cache/ccts-samples/，不进 git"
+  "note": "栅格马赛克与瓦片缓存仅在 /workspace/data-cache/ccts-samples/，不进 git",
+  "tr41": {
+    "jingdong_xi": {
+      "method": "CCTS ad1111 z12 京东西路新面（fid 193 起）层级高于本面 CCTS z11，按 ADR 0007 第 7 条本面与之重叠处让出；裁前几何留 school:source claim（-pre-tr41-jd）",
+      "ceded_km2": {
+        "fid200": 8.449,
+        "fid202": 2186.439
+      },
+      "dropped_km2": 0,
+      "area_km2_pre": 7722.4,
+      "area_km2_post": 5527.4
+    }
+  }
 }

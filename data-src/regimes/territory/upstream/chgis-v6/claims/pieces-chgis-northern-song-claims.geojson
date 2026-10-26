@@ -92,7 +92,13 @@
           "piece:northern-song-tan-hb-qingzhou-hebei-1111",
           "piece:northern-song-tan-hb-yongjingjun-1111",
           "piece:northern-song-tan-hb-xinanjun-1111",
-          "piece:northern-song-tan-hb-baodingjun-1111"
+          "piece:northern-song-tan-hb-baodingjun-1111",
+          "piece:northern-song-tan-jd-yingtianfu-1111",
+          "piece:northern-song-tan-jd-xuzhou-1111",
+          "piece:northern-song-tan-jd-shanzhou-1111",
+          "piece:northern-song-tan-jd-puzhou-jingdong-1111",
+          "piece:northern-song-tan-jd-yunzhou-1111",
+          "piece:northern-song-tan-jd-xingrenfu-1111"
         ]
       },
       "geometry": {
@@ -2341,7 +2347,10 @@
           "piece:northern-song-tan-hb-qingzhou-hebei-1111",
           "piece:northern-song-tan-hb-yongjingjun-1111",
           "piece:northern-song-tan-hb-xinanjun-1111",
-          "piece:northern-song-tan-hb-baodingjun-1111"
+          "piece:northern-song-tan-hb-baodingjun-1111",
+          "piece:northern-song-tan-jd-yingtianfu-1111",
+          "piece:northern-song-tan-jd-xuzhou-1111",
+          "piece:northern-song-tan-jd-shanzhou-1111"
         ]
       },
       "geometry": {
@@ -4571,7 +4580,10 @@
           "piece:northern-song-tan-hb-qingzhou-hebei-1111",
           "piece:northern-song-tan-hb-yongjingjun-1111",
           "piece:northern-song-tan-hb-xinanjun-1111",
-          "piece:northern-song-tan-hb-baodingjun-1111"
+          "piece:northern-song-tan-hb-baodingjun-1111",
+          "piece:northern-song-tan-jd-yingtianfu-1111",
+          "piece:northern-song-tan-jd-xuzhou-1111",
+          "piece:northern-song-tan-jd-shanzhou-1111"
         ]
       },
       "geometry": {
@@ -6797,7 +6809,10 @@
           "piece:northern-song-tan-hb-qingzhou-hebei-1111",
           "piece:northern-song-tan-hb-yongjingjun-1111",
           "piece:northern-song-tan-hb-xinanjun-1111",
-          "piece:northern-song-tan-hb-baodingjun-1111"
+          "piece:northern-song-tan-hb-baodingjun-1111",
+          "piece:northern-song-tan-jd-yingtianfu-1111",
+          "piece:northern-song-tan-jd-xuzhou-1111",
+          "piece:northern-song-tan-jd-shanzhou-1111"
         ]
       },
       "geometry": {
@@ -9091,7 +9106,13 @@
           "piece:northern-song-tan-hb-qingzhou-hebei-1111",
           "piece:northern-song-tan-hb-yongjingjun-1111",
           "piece:northern-song-tan-hb-xinanjun-1111",
-          "piece:northern-song-tan-hb-baodingjun-1111"
+          "piece:northern-song-tan-hb-baodingjun-1111",
+          "piece:northern-song-tan-jd-yingtianfu-1111",
+          "piece:northern-song-tan-jd-xuzhou-1111",
+          "piece:northern-song-tan-jd-shanzhou-1111",
+          "piece:northern-song-tan-jd-puzhou-jingdong-1111",
+          "piece:northern-song-tan-jd-yunzhou-1111",
+          "piece:northern-song-tan-jd-xingrenfu-1111"
         ]
       },
       "geometry": {
@@ -11531,7 +11552,13 @@
           "piece:northern-song-tan-hb-qingzhou-hebei-1111",
           "piece:northern-song-tan-hb-yongjingjun-1111",
           "piece:northern-song-tan-hb-xinanjun-1111",
-          "piece:northern-song-tan-hb-baodingjun-1111"
+          "piece:northern-song-tan-hb-baodingjun-1111",
+          "piece:northern-song-tan-jd-yingtianfu-1111",
+          "piece:northern-song-tan-jd-xuzhou-1111",
+          "piece:northern-song-tan-jd-shanzhou-1111",
+          "piece:northern-song-tan-jd-puzhou-jingdong-1111",
+          "piece:northern-song-tan-jd-yunzhou-1111",
+          "piece:northern-song-tan-jd-xingrenfu-1111"
         ]
       },
       "geometry": {
