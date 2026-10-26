@@ -43,6 +43,7 @@ regimes:
       - { nameCh: 宣州, sysId: 90566 }
       - { nameCh: 洪州, sysId: 97209 }
       - { nameCh: 鄂州, sysId: 97879 }
+    demotedToClaim: piece:southern-tang-tan-m050a-955  # TR-32：主值改谭图第五册 m050a，本面降为 claim
     confidence: low
     sources:
       - id: xin-wudaishi-1974

@@ -1,0 +1,204 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m050a",
+  "layer": "mp050a",
+  "atlas": "谭其骧《中国历史地图集》第五册 南唐、吴越图幅（ikcest-drr 配准栅格 m050a）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.7 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m050a",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local affine correction (raster seat -> CHGIS v6 prefecture seat, 15 GCP, EPSG:3857 metres)",
+  "retrieved": "2026-10-26",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "南唐保大十二年、吴越显德元年（954 年）",
+    "year": 954,
+    "verified": true,
+    "read_from": "z9 图幅标题注记（约 35.36N, 122.5–124.3E）"
+  },
+  "offset_km": {
+    "reference": "chgis-v6 prefecture seats (v6_time_pref_pts)",
+    "points": 15,
+    "mean": 3.35,
+    "rms": 3.52,
+    "max": 5.08
+  },
+  "correction": {
+    "method": "affine",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [13057360.255, 3478169.685],
+    "x": [0.999105573, -0.004206861, 433.217296265],
+    "y": [-0.014000501, 1.008428324, -1032.111096695],
+    "compared_rms_m": {
+      "translation": 3362,
+      "similarity": 3141,
+      "affine": 2437
+    },
+    "leave_one_out_rms_m": {
+      "translation": 3603,
+      "similarity": 3559,
+      "affine": 3017
+    }
+  },
+  "gcp_kind": "prefecture seats: raster seat symbol (read at z9 by eye, 1 px ~ 259 m) -> CHGIS v6 pref point; snap_m = residual after affine correction (ground metres)",
+  "gcp_count": 15,
+  "rms_m": 2436.8,
+  "residuals": [
+    {
+      "name": "海州",
+      "sys_id": 33362,
+      "from": [119.13849, 34.57443],
+      "to": [119.12601, 34.58221],
+      "pre_offset_m": 1434.8,
+      "snap_m": 871.6,
+      "snapped": true
+    },
+    {
+      "name": "楚州",
+      "sys_id": 33354,
+      "from": [119.1687, 33.52308],
+      "to": [119.14111, 33.50279],
+      "pre_offset_m": 3414.9,
+      "snap_m": 2610.3,
+      "snapped": true
+    },
+    {
+      "name": "寿州",
+      "sys_id": 33468,
+      "from": [116.78192, 32.55376],
+      "to": [116.77712, 32.57575],
+      "pre_offset_m": 2489.1,
+      "snap_m": 422.2,
+      "snapped": true
+    },
+    {
+      "name": "江宁府",
+      "sys_id": 32305,
+      "from": [118.81164, 32.04766],
+      "to": [118.76899, 32.05256],
+      "pre_offset_m": 4061.3,
+      "snap_m": 3492.4,
+      "snapped": true
+    },
+    {
+      "name": "洪州",
+      "sys_id": 32588,
+      "from": [115.92499, 28.67131],
+      "to": [115.89772, 28.6749],
+      "pre_offset_m": 2692.8,
+      "snap_m": 3728.7,
+      "snapped": true
+    },
+    {
+      "name": "虔州",
+      "sys_id": 32564,
+      "from": [114.906, 25.86416],
+      "to": [114.93248, 25.847],
+      "pre_offset_m": 3269.0,
+      "snap_m": 597.9,
+      "snapped": true
+    },
+    {
+      "name": "吉州",
+      "sys_id": 32546,
+      "from": [114.9472, 27.12514],
+      "to": [114.97128, 27.10324],
+      "pre_offset_m": 3411.3,
+      "snap_m": 2295.1,
+      "snapped": true
+    },
+    {
+      "name": "抚州",
+      "sys_id": 32534,
+      "from": [116.31775, 28.00895],
+      "to": [116.35134, 27.98478],
+      "pre_offset_m": 4259.7,
+      "snap_m": 2446.7,
+      "snapped": true
+    },
+    {
+      "name": "信州",
+      "sys_id": 32622,
+      "from": [117.93274, 28.48076],
+      "to": [117.96489, 28.45069],
+      "pre_offset_m": 4594.6,
+      "snap_m": 2221.8,
+      "snapped": true
+    },
+    {
+      "name": "歙州",
+      "sys_id": 32450,
+      "from": [118.44635, 29.87399],
+      "to": [118.43395, 29.86577],
+      "pre_offset_m": 1506.9,
+      "snap_m": 2056.0,
+      "snapped": true
+    },
+    {
+      "name": "建州",
+      "sys_id": 32062,
+      "from": [118.33374, 27.08358],
+      "to": [118.32378, 27.03886],
+      "pre_offset_m": 5075.5,
+      "snap_m": 2571.0,
+      "snapped": true
+    },
+    {
+      "name": "汀州",
+      "sys_id": 32041,
+      "from": [116.30676, 25.85675],
+      "to": [116.34954, 25.83338],
+      "pre_offset_m": 5014.0,
+      "snap_m": 2052.7,
+      "snapped": true
+    },
+    {
+      "name": "江州",
+      "sys_id": 32606,
+      "from": [115.99365, 29.69282],
+      "to": [115.98568, 29.72236],
+      "pre_offset_m": 3377.3,
+      "snap_m": 2844.3,
+      "snapped": true
+    },
+    {
+      "name": "舒州",
+      "sys_id": 33499,
+      "from": [116.54571, 30.61427],
+      "to": [116.5672, 30.63035],
+      "pre_offset_m": 2727.0,
+      "snap_m": 2197.8,
+      "snapped": true
+    },
+    {
+      "name": "泰州",
+      "sys_id": 33381,
+      "from": [119.8883, 32.51439],
+      "to": [119.91124, 32.49587],
+      "pre_offset_m": 2981.3,
+      "snap_m": 3270.8,
+      "snapped": true
+    }
+  ],
+  "trace": {
+    "method": "ribbon-centreline watershed on the z9 mosaic: red-violet border ribbon mask, sea mask, 9 hand barriers (Taihu / estuary / label gaps), seeds = 15 seats inside + 10 outside seeds; boundary on the ribbon medial line; holes filled",
+    "simplify_px": 1.5,
+    "simplify_m_approx": 390,
+    "coordinate_decimals": 7
+  },
+  "pieces": [
+    {
+      "id": "piece:southern-tang-tan-m050a-955",
+      "vf": 955,
+      "vt": 955,
+      "derivation": "sheet 954 boundary as traced; nearest key year 955 (before the 956–958 后周 淮南 campaign)"
+    },
+    {
+      "id": "piece:southern-tang-tan-m050a-960",
+      "vf": 960,
+      "vt": 960,
+      "derivation": "955 polygon cut along the Yangtze medial line traced on the same mosaic (江北十四州 ceded to 后周 in 958, 显德五年); north part dropped. 汉阳 (north bank opposite 鄂州) dropped with it — unverified"
+    }
+  ],
+  "claims_file": "data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson"
+}
