@@ -408,9 +408,11 @@ describe('@m1 territory gate: TR-39 negatives on copied real data', () => {
         const msgs = errors(checkTanAssemblyPriority(loadTerritoryPieces(root).items, root)).join(
           '\n',
         );
-        expect(msgs).toContain(`让给 ${FUFENG}（RMS 2622.3 m） 34.89 km²：违反 ADR 0007`);
         expect(msgs).toContain(
-          `让给 ${LIAO_XIJING_1111_ID}（RMS 2199.1 m） 5.5 km²：违反 ADR 0007`,
+          `让给 ${FUFENG}（ikcest z9，RMS 2622.3 m） 34.89 km²：违反 ADR 0007`,
+        );
+        expect(msgs).toContain(
+          `让给 ${LIAO_XIJING_1111_ID}（ikcest z9，RMS 2199.1 m） 5.5 km²：违反 ADR 0007`,
         );
       },
     );

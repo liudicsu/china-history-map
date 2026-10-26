@@ -1244,3 +1244,17 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - (c) 河北 / 京东 / 京西仍为 CHGIS；泽州 / 隆德府东缘对 CHGIS 的单面缝（最大 5.07 km²）待河北路描摹后再看。
   - (d) CHGIS 北宋裁前 note 文案仍写「川峡 CCTS 与陕西 / 河东 ikcest 第一批」，未提 CCTS 河东；`clippedBy` 已含 21 块，数值正确，是否改文案（会改全部六个 note）待定。
 - 编号说明：本条为 TR-39；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-40 ADR 0007 第 7 条（谭图组装先比底图层级）、麟府北段改按同幅州界、河北东西路描摹（分支 `m1-song-1111-hebei`，2026-10-27，进行中）
+
+- 进行中：本条随 PR 逐步补全。
+- ① 裁定 TR-39 待裁 (a)：ADR 0007 新增第 7 条——谭图疆域面组装**先比底图层级**（CCTS ad1111 z12 州界 > CCTS z11 > ikcest z9 > ikcest z7），**同层级内才比 RMS**；理由是 CCTS `rms_m`（顶点→墨线贴合，约 21 m）与 ikcest `rms_m`（治所 LOO 配准，1384–2622 m）不是同一量纲，不能跨层级直接比大小。门禁 `checkTanAssemblyPriority` 改为 `tanSourceTier`（locator 的 `ccts-wmts` / `ikcest-tan-raster` 与 `z=`）后再比 RMS；报错文案带「层级，RMS」。CCTS z11（川峡 3 块：河南府等）排在 z12 之下、ikcest 之上——「同底图 zoom 高者优先」是本条的外推，牵头方若不同意可改排序，现有数据结论不变（库内无 z11 与 z12 互相让出的记录）。
+- ② 顶点来源：程序生成并贴墨的顶点可以接受，但 CCTS sidecar 须记 `vertex_method`（`hand-placed` | `program-generated`）；`program-generated` 的须带 `spot_check`（method / date / sampled / passed / max_px / result）。新门禁 `checkCctsVertexProvenance`：缺 `vertex_method`、程序生成却缺合法 `spot_check`、抽查未通过均 ERROR。84 份 CCTS sidecar 全部补 `vertex_method`（63 份手置：川峡等 z12 60 份、z11 3 份；21 份程序生成：TR-39 河东 fid 138–158）。21 份程序生成的**实际重测**（`/workspace/chm-diag/hb/spotcheck.py`，缓存的 CCTS z12 瓦片）：每块随机抽 30 个入库顶点，量到最近灰 / 金墨像元中心的距离，≤ 3 px 计通过；> 3 px 但到州界墨与河线等距（差 ≤ 3 px，即顶点落在「以河为界」细分单元的中线上）亦计通过并单列为 medial。结果 21 × 30/30 通过；18 块 30 个全在墨上（最大 0.1 m，太原府 30.9 m）；岚州 143 有 6 个 medial（最大 605 m）、火山军 144 5 个（最大 589 m）、保德军 145 5 个（最大 321 m），都在黄河 / 岚漪水河线细分处，截图已人工核看。medial 顶点是否应改贴河线本身，待裁 (a)。
+- ③ 裁定 TR-39 待裁 (b)（麟府北段）：同幅 CCTS ad1111 z12 上**明确绘出**的州界优先于 RMS 与治所 Voronoi 估分。TR-39 留在 fid 92 麟州·晋宁军的 34.89 km²（CCTS 划在府州一侧）移给 fid 137 府州·丰州：fid 92 6989.3 → 6954.4、fid 137 3255.6 → 3290.5 km²（WGS84 椭球）。两面改前几何存为 `school: source` claim（id 以 `-pre-tr40` 结尾，note 写明「同幅明确州界优先于 RMS / 估分」及移交面积）。sidecar 记录：m0525 `per_piece_km2.麟州·晋宁军.boundary_ruled_km2 = { m051b:府州·丰州: 34.89 }` 与 `boundary_ruled_by`（`ccts-wmts=ad1111;z=12` 州界），m051b 对应 `boundary_ruled_gain_km2`；`trace.tr40.linzhou_north` = 移交 34.89、留存 0；`trace.tr39` 原样保留为历史记录；`linzhou_north.method` 与 fid 137 裁前 claim note 由「待裁」改为「已按 CCTS ad1111 州界复核」。门禁：`boundary_ruled_km2` 的键须解析到现存谭图 piece，且须有指向 CCTS 州界的 `boundary_ruled_by`。
+- ④ 裁定 TR-39 待裁 (d)：CHGIS 北宋六个裁前 claim note 改写为「…川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39…」（`SONG_TAN_SAME_REGIME`，跑 `npm run territory:reclip-chgis` 重生成；面积不变，1111 仍裁去 120 848.4 km²）。
+- ⑤ 河北东西路（TR-39 待裁 (c) 所在）：底图 CCTS ad1111 z12，范围约 112.6–118.6°E、34.9–39.2°N（含怀州、卫州）；描摹进度、面积与接缝结果随批次补入本条。
+- 测试：`tests/gates/territory-tr40.test.ts`（层级排序；仓库干净；CCTS sidecar `vertex_method` / `spot_check`；麟府 34.89 移交与 claim；CHGIS note。负向——均 ERROR：低层级低 RMS 的 ikcest 面记成裁 CCTS 面；同层级 RMS 高者优先；`boundary_ruled_km2` 缺 `boundary_ruled_by`；sidecar 缺 `vertex_method`、程序生成缺 `spot_check`、抽查未通过）。`territory-tr38` / `territory-tr39` 报错文案随门禁更新（「层级，RMS」）。
+- 待牵头方裁定：
+  - (a) 岚州 / 火山军 / 保德军 16 个 medial 顶点（落在州界墨与河线中线、离墨 220–605 m）是否改贴河线。
+  - (b) CCTS z11 排在 z12 之下（同底图 zoom 高者优先）这一外推是否认可。
+- 编号说明：本条为 TR-40（TR-30 保留）；若合并时编号冲突，本条顺延改号，内容不变。

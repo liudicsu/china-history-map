@@ -6,6 +6,7 @@
   "gcp_count": 17,
   "rms_m": 3922.6,
   "gcp_kind": "hand seed vertices snapped to nearest admin-boundary / river-edge ink",
+  "vertex_method": "hand-placed",
   "seat_checks": [
     {
       "name": "淳化县",

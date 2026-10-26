@@ -6,6 +6,19 @@
   "gcp_count": 2227,
   "rms_m": 21.6,
   "gcp_kind": "program-generated vertices (pixel corners of the ink-medial cell partition) snapped to nearest gray 府州界 / gold 路界 ink pixel centre (rms_m = vertex→ink snap RMS)",
+  "vertex_method": "program-generated",
+  "spot_check": {
+    "method": "在 CCTS ad1111 z12 缓存瓦片上复测：按 fid 定种随机抽入库几何外环顶点 30 个，量到最近府州界 / 路界墨（灰、金）与河线（蓝）像元中心的距离；≤ max_px 记 on_ink；离墨 > max_px 但到州界墨与到河线之距相差 ≤ max_px（州界墨与河线之间的分区中线，河界条带）记 medial；其余为不合格（TR-40 抽查脚本 /workspace/chm-diag/hb/spotcheck.py，不进 git）",
+    "date": "2026-10-27",
+    "sampled": 30,
+    "passed": 30,
+    "on_ink": 30,
+    "medial": 0,
+    "max_px": 3.0,
+    "median_m": 0.0,
+    "max_m": 0.1,
+    "result": "pass"
+  },
   "mosaic": {
     "tiles_x0": 3296,
     "tiles_y0": 1552,

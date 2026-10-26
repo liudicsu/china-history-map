@@ -720,19 +720,35 @@ export function checkTanAtlasPieces(pieces: Located<PieceRecord>[], rootDir: str
   return issues;
 }
 
+/** ADR 0007 第 7 条（TR-40）：谭图底图层级。数值越小越优先：CCTS（ccts-wmts）高于 ikcest 配准栅格；同类按 zoom 高者优先。 */
+export function tanSourceTier(
+  locator: string,
+): { kind: 'ccts' | 'ikcest'; zoom: number; rank: number } | undefined {
+  const kv = parseLocatorKeyValues(locator);
+  const kind = kv.has('ccts-wmts') ? 'ccts' : kv.has(IKCEST_LOCATOR_KEY) ? 'ikcest' : undefined;
+  if (!kind) return undefined;
+  const raw = kv.get('z');
+  const zoom = raw === undefined || raw === '' ? NaN : Number(raw);
+  if (!Number.isInteger(zoom)) return undefined;
+  return { kind, zoom, rank: (kind === 'ccts' ? 0 : 100) + (30 - zoom) };
+}
+
 /**
- * TR-38 门禁：谭图组装优先级必须服从 ADR 0007「RMS 低者优先」。
+ * TR-38 / TR-40 门禁：谭图组装优先级必须服从 ADR 0007 第 7 条「先比底图层级、同层级才比 RMS」。
  *
- * 背景：#58 组装北宋 1111 第一批时先从新面里减去既有面（「既有面优先」），再入库。重叠只活在
- * 原始描线里，入库几何两两不重叠，同政权重叠门禁（{@link checkPieceOverlaps}，≤1e-9 deg²）无从
- * 触发；但优先级本身违反了 ADR 0007（RMS 3923 m 的 fid 22 压过 1548 m 的 m0525，RMS 4395 m 的
- * 西夏压过陕西诸路）。几何门禁看不到「谁让给谁」，故在 sidecar 的组装记录上补一道门：
+ * 层级（{@link tanSourceTier}）：CCTS ad1111 z12 州界 > CCTS z11 > ikcest z9 > ikcest z7。CCTS
+ * `rms_m` 是顶点→墨线贴合残差，ikcest `rms_m` 是治所 LOO 配准误差，量纲不同，只能在同层级内比较
+ * （TR-40）。背景：#58 组装北宋 1111 第一批时「既有面优先」，入库几何两两不重叠，几何门禁看不到
+ * 「谁让给谁」，故在 sidecar 的组装记录上补一道门：
  *
  * - 带 `trace.per_piece_km2` 的 ikcest sidecar：每块引用该 sidecar 的 piece（按 locator
  *   `region=`）都须有一条记录，记录不得指向不存在的 piece；
  * - `subtracted_km2`（本面让出）的每个键（`fidN` 或 `mXXXX:名`）须解析到现存谭图 piece，
- *   且其 RMS ≤ 本面 RMS；
- * - `clips_km2`（本面在库里裁对方）的每个键须解析到现存谭图 piece，且其 RMS > 本面 RMS；
+ *   且对方层级更高，或同层级且 RMS ≤ 本面 RMS；
+ * - `clips_km2`（本面在库里裁对方）的每个键须解析到现存谭图 piece，且本面层级更高，或同层级且
+ *   RMS 更低；
+ * - `boundary_ruled_km2`（本面按同幅 CCTS 明确州界让出，不受 RMS 约束，ADR 0007 第 7 条）的每个键
+ *   须解析到现存谭图 piece，且记录须带指向 CCTS 州界（含 `ccts-wmts=`）的 `boundary_ruled_by`；
  * - `supersedes_retired_km2` 的 `fidN` 须已退役（库里不得再有该 fid）；
  * - 带 `trace.assembly` 却没有 `per_piece_km2` 的 sidecar，`subtracted_*_km2` 只能全为 0
  *   （有减却不记让给谁，无法核对优先级）。
@@ -742,6 +758,8 @@ export function checkTanAssemblyPriority(pieces: Located<PieceRecord>[], rootDir
   interface TanPiece {
     id: string;
     rms: number;
+    tier: number;
+    tierLabel: string;
     located: Located<PieceRecord>;
   }
   const byFid = new Map<number, TanPiece>();
@@ -754,8 +772,15 @@ export function checkTanAssemblyPriority(pieces: Located<PieceRecord>[], rootDir
     if (first?.tracedFrom !== 'tan-atlas' || !nonEmptyString(first.locator)) continue;
     const kv = parseLocatorKeyValues(first.locator);
     const rms = Number(kv.get('rms_m'));
-    if (typeof props.id !== 'string' || !Number.isFinite(rms)) continue;
-    const entry: TanPiece = { id: props.id, rms, located };
+    const tier = tanSourceTier(first.locator);
+    if (typeof props.id !== 'string' || !Number.isFinite(rms) || !tier) continue;
+    const entry: TanPiece = {
+      id: props.id,
+      rms,
+      tier: tier.rank,
+      tierLabel: `${tier.kind === 'ccts' ? 'CCTS' : 'ikcest'} z${tier.zoom}`,
+      located,
+    };
     const geomRef = props.geomRef;
     if (isRecord(geomRef) && isInt(geomRef.fid)) byFid.set(geomRef.fid, entry);
     const mapId = kv.get(IKCEST_LOCATOR_KEY);
@@ -772,7 +797,13 @@ export function checkTanAssemblyPriority(pieces: Located<PieceRecord>[], rootDir
     const fid = /^fid(\d+)$/.exec(key);
     return fid ? byFid.get(Number(fid[1])) : byRegion.get(key);
   };
-  const fmt = (p: TanPiece) => `${p.id}（RMS ${p.rms} m）`;
+  const fmt = (p: TanPiece) => `${p.id}（${p.tierLabel}，RMS ${p.rms} m）`;
+  /** a 严格优先于 b：层级更高，或同层级 RMS 更低。 */
+  const outranks = (a: TanPiece, b: TanPiece) =>
+    a.tier < b.tier || (a.tier === b.tier && a.rms < b.rms);
+  /** a 不低于 b：层级更高，或同层级 RMS 不高于 b。 */
+  const sameOrHigher = (a: TanPiece, b: TanPiece) =>
+    a.tier < b.tier || (a.tier === b.tier && a.rms <= b.rms);
   for (const [gcpFile, members] of bySidecar) {
     const path = join(rootDir, gcpFile);
     if (!existsSync(path)) continue; // 缺 sidecar 由 checkTanAtlasPieces 报
@@ -835,9 +866,9 @@ export function checkTanAssemblyPriority(pieces: Located<PieceRecord>[], rootDir
             `${fmt(self)} 记录让给 ${key} ${km2} km²，但库里没有该谭图 piece（TR-38）`,
             self.located,
           );
-        else if (winner.rms > self.rms)
+        else if (!sameOrHigher(winner, self))
           err(
-            `${fmt(self)} 让给 ${fmt(winner)} ${km2} km²：违反 ADR 0007 RMS 低者优先（RMS 高的面不得优先，TR-38）`,
+            `${fmt(self)} 让给 ${fmt(winner)} ${km2} km²：违反 ADR 0007 组装优先级（先比底图层级 CCTS z12 > ikcest z9 > z7，同层级才比 RMS；TR-40）`,
             self.located,
           );
       }
@@ -851,9 +882,32 @@ export function checkTanAssemblyPriority(pieces: Located<PieceRecord>[], rootDir
               `${fmt(self)} 记录裁去 ${key} ${km2} km²，但库里没有该谭图 piece（TR-38）`,
               self.located,
             );
-          else if (loser.rms <= self.rms)
+          else if (!outranks(self, loser))
             err(
-              `${fmt(self)} 记录裁去 ${fmt(loser)} ${km2} km²：对方 RMS 不高于本面，按 ADR 0007 不应由本面优先（TR-38）`,
+              `${fmt(self)} 记录裁去 ${fmt(loser)} ${km2} km²：对方层级 / RMS 不低于本面，按 ADR 0007 不应由本面优先（TR-40）`,
+              self.located,
+            );
+        }
+      }
+      const ruled = record.boundary_ruled_km2;
+      if (ruled !== undefined) {
+        const by = record.boundary_ruled_by;
+        const entries = isRecord(ruled) ? Object.entries(ruled) : [];
+        if (!isRecord(ruled))
+          err(`${gcpFile} trace.per_piece_km2.${name}.boundary_ruled_km2 须为对象`, self.located);
+        else if (
+          entries.some(([, v]) => typeof v === 'number' && v > 0) &&
+          !(nonEmptyString(by) && by.includes('ccts-wmts='))
+        )
+          err(
+            `${fmt(self)} 记有 boundary_ruled_km2 却缺指向 CCTS 州界（ccts-wmts=）的 boundary_ruled_by：同幅州界优先于 RMS 须写明依据（ADR 0007 第 7 条，TR-40）`,
+            self.located,
+          );
+        for (const [key, km2] of entries) {
+          if (typeof km2 !== 'number' || km2 <= 0) continue;
+          if (!resolve(key))
+            err(
+              `${fmt(self)} 记录按州界让给 ${key} ${km2} km²，但库里没有该谭图 piece（TR-40）`,
               self.located,
             );
         }
@@ -870,6 +924,72 @@ export function checkTanAssemblyPriority(pieces: Located<PieceRecord>[], rootDir
         }
       }
     }
+  }
+  return issues;
+}
+
+export const CCTS_VERTEX_METHODS = ['hand-placed', 'program-generated'] as const;
+
+/** ADR 0007 第 7 条（TR-40）：CCTS sidecar 须记顶点生成方法；程序生成后贴墨的须记抽查结果。 */
+export function checkCctsVertexProvenance(
+  pieces: Located<PieceRecord>[],
+  rootDir: string,
+): Issue[] {
+  const issues: Issue[] = [];
+  const seen = new Set<string>();
+  for (const located of pieces) {
+    const sources = Array.isArray(located.value.props.sources) ? located.value.props.sources : [];
+    const first = isRecord(sources[0]) ? sources[0] : undefined;
+    if (first?.tracedFrom !== 'tan-atlas' || !nonEmptyString(first.locator)) continue;
+    const kv = parseLocatorKeyValues(first.locator);
+    const gcpFile = kv.get('gcpFile');
+    if (!kv.has('ccts-wmts') || !gcpFile || seen.has(gcpFile)) continue;
+    seen.add(gcpFile);
+    const path = join(rootDir, gcpFile);
+    if (!existsSync(path)) continue; // 缺 sidecar 由 checkTanAtlasPieces 报
+    let sidecar: unknown;
+    try {
+      sidecar = JSON.parse(readFileSync(path, 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!isRecord(sidecar)) continue;
+    const err = (message: string) =>
+      issues.push({ level: 'error', file: located.file, path: located.path, message });
+    const method = sidecar.vertex_method;
+    if (!(CCTS_VERTEX_METHODS as readonly unknown[]).includes(method)) {
+      err(
+        `${gcpFile} 缺 vertex_method（hand-placed | program-generated）：ADR 0007 第 7 条要求 CCTS sidecar 记录顶点生成方法（TR-40）`,
+      );
+      continue;
+    }
+    if (method !== 'program-generated') continue;
+    const s = sidecar.spot_check;
+    const valid =
+      isRecord(s) &&
+      nonEmptyString(s.method) &&
+      typeof s.date === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(s.date) &&
+      isInt(s.sampled) &&
+      s.sampled >= 1 &&
+      isInt(s.passed) &&
+      s.passed >= 0 &&
+      s.passed <= s.sampled &&
+      typeof s.max_px === 'number' &&
+      s.max_px >= 0 &&
+      (s.result === 'pass' || s.result === 'fail');
+    if (!valid) {
+      err(
+        `${gcpFile} vertex_method=program-generated 但缺合法 spot_check（method/date/sampled/passed/max_px/result）：程序生成后贴墨的顶点须记录抽查结果（ADR 0007 第 7 条，TR-40）`,
+      );
+      continue;
+    }
+    const passed = s.passed as number;
+    const sampled = s.sampled as number;
+    if (s.result === 'fail' || passed < sampled)
+      err(
+        `${gcpFile} spot_check 未通过（${passed}/${sampled}）：程序生成顶点抽查不合格不得入库（TR-40）`,
+      );
   }
   return issues;
 }
@@ -2150,6 +2270,7 @@ export function validateTerritory(
   const claimIssues = checkPieceClaims(pieces.items, rootDir);
   const reclipIssues = checkCrossRegimeClipClaims(rootDir);
   const assemblyIssues = checkTanAssemblyPriority(pieces.items, rootDir);
+  const vertexProvenanceIssues = checkCctsVertexProvenance(pieces.items, rootDir);
   const song1126Issues = checkSong1126NotLiao(pieces.items, rootDir);
   return [
     ...regimes.issues,
@@ -2164,6 +2285,7 @@ export function validateTerritory(
     ...claimIssues,
     ...reclipIssues,
     ...assemblyIssues,
+    ...vertexProvenanceIssues,
     ...song1126Issues,
   ];
 }
