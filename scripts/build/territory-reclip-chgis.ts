@@ -151,9 +151,12 @@ export function checkCrossRegimeClipConsistency(
     }
     const preGeometry = claim ? preFeature!.geometry : feature.geometry;
     const source = reader.read(preGeometry);
+    const sourceEnv = source.getEnvelopeInternal();
     let union: ReturnType<typeof reader.read> | undefined;
+    // 只并与裁前面外包框相交的谭图面：source ∩ ∪tan 与不相交者无关，结果不变，省去全国范围的逐个 union。
     const add = (g: unknown) => {
       const r = reader.read(g);
+      if (!sourceEnv.intersects(r.getEnvelopeInternal())) return;
       union = union ? union.union(r) : r;
     };
     let neighborYear = false;
