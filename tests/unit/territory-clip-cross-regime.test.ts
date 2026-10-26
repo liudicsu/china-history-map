@@ -136,7 +136,9 @@ describe('@m1 territory-clip-cross-regime (TR-33)', () => {
       ['piece:northern-song-chgis-1111', 5, 'TR-36 / TR-37'],
       ['piece:northern-song-chgis-1126', 5, 'TR-37'],
     ]);
-    expect(CROSS_REGIME_CLIPS[0]!.tanIdPattern?.source).toBe('^piece:northern-song-tan-m05(?:25|26|1b)-');
+    expect(CROSS_REGIME_CLIPS[0]!.tanIdPattern?.source).toBe(
+      '^piece:northern-song-tan-m05(?:25|26|1b)-',
+    );
     for (const c of CROSS_REGIME_CLIPS.filter((x) => x.targetId.startsWith('piece:northern-song')))
       expect(c.sameRegimeTanFile).toBe(
         'data-src/regimes/territory/pieces-tan-northern-song.geojson',
