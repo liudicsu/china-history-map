@@ -1158,3 +1158,28 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - **(d)** 觉华岛、长山列岛等小岛**暂不描**；大善塔尔岛图上为白已排除。后续 z9 补描 PR 再议。
 - ③ 工具：`build_repo.py` 现自动扣南京道东南角图廓白边/海面（TR-34 e60f5d1），并正确输出西夏 piece + sidecar（含 inset / 西夏 sheet_year 措辞）。脚本在 data-cache，不进 git。
 - 待裁：北方重叠门禁扩到辽夏仍另开 PR；m0538 RMS 4.4 km 超出约 3 km 预期；西夏南缘与北宋 CHGIS 之间的空白由 CHGIS 缺面所致，不在本 PR 补。
+
+### TR-36 跨政权重叠门禁扩到北方（五代北方 / 辽宋夏金）；谭图辽面裁 CHGIS 北宋 1111；义武裁成德 920（分支 `m1-overlap-north`，2026-10-26）
+
+- ① 门禁范围（`checkCrossRegimeOverlaps`，阈值仍 1 km²）：在「五代南方」「川峡 1111」之外新增 **五代北方**（共同年份落在 907–979 的其余任意两政权）与 **辽宋夏金**（任一方属 `regime:khitan-liao` / `western-xia` / `northern-song` / `jin`，年段相交即查，不限年份与地域）。
+- ② 全量清单（main 358f2c9 上，对全部 piece 两两求交，jsts 求交 + turf 面积；北方共 3 对 + TR-34 让位隐去的 1 处）：
+
+  | 年   | 政权对                | piece（存储 fid）                                                                        | 相交 km²                              | 范围     | 裁定                                                     |
+  | ---- | --------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------- | -------- | -------------------------------------------------------- |
+  | 920  | 成德 × 义武           | `piece:chgis-chengde-920`（1）× `piece:chgis-yiwu-920`（14）                             | 85.2                                  | 五代北方 | > 10，裁：义武裁成德（同源，见 ④）                       |
+  | 1111 | 北宋 CHGIS × 辽南京道 | `piece:northern-song-chgis-1111`（19）× `piece:khitan-liao-tan-m051b-nanjing-1111`（85） | 0.003（TR-34 辽面已让出 5660.4，AEA） | 辽宋夏金 | 辽面恢复谭图原面后 > 10，裁：谭图辽裁 CHGIS 北宋（见 ③） |
+  | 1111 | 北宋 CHGIS × 辽西京道 | 19 × `piece:khitan-liao-tan-m051b-xijing-1111`（86）                                     | 0.001（TR-34 让出 3367.7，AEA）       | 辽宋夏金 | 同上                                                     |
+
+  其余北方组合（辽五道之间、辽 × 西夏、西夏 × 北宋、北宋谭图 × 辽、北汉 955/960/978、北宋 CHGIS 1000/1040/1080/1100/1126）相交均 < 1e-6 km²。南方 907 吴/吴越 33.8 km² 不在本条范围，棘轮不动。
+
+- ③ 辽 / 北宋 1111（承接 TR-34 待裁 (a)，ADR 0007 谭图优先）：辽五道重新拼装时不再扣 CHGIS 北宋 fid 19（只扣谭图北宋 fid 21–83），南京道 / 西京道恢复谭图原面（AEA：南京道 42 429.8 → 48 090.2 km²，由 2 块变 1 块；西京道 285 540.0 → 288 907.7 km²；其余三道与西夏几何不变；sidecar `assembly` 与 `subtracted_northern_song_km2` 同步）。再由 `territory:clip-cross-regime` 用辽五道并集裁 fid 19：turf 1 495 664.1 → 1 486 645.1 km²（减 **9019.1 km²**，易州 / 蔚州 / 应州一带），fid 不变；裁前几何存为 claim 面 `piece:northern-song-chgis-1111-preclip`（新文件 `upstream/chgis-v6/claims/pieces-chgis-northern-song-claims.geojson`，`claimOf` + `clippedBy` 列辽五道），主值加 claim `northern-song-chgis-1111-geometry-preclip`（`school: source`、`method: derived`，note 写明来自 CHGIS V6、因 ADR 0007 谭图优先而裁）。拼装脚本在 data-cache（不进 git），本次改动副本 `assemble.py` / `build_repo.py` 见 PR 描述。
+- ④ 成德 / 义武 920（两边同为 CHGIS V6）：原始 CHGIS 镇州 220214、深州 220191 与定州 220081 **互不重叠**，85.2 km² 是 `territory:dissolve-wudai` 用 mapshaper 分别简化两政权公共边界产生的漂移（11 块细条）；其中约 63.4 km²（74%）落在 CHGIS 原定州面内、16.8 km² 在原镇州、5.2 km² 在原深州。按 CHGIS 原面归属多数，保留义武、以义武裁成德：turf 28 116.4 → 28 031.2 km²（减 85.2 km²），fid 1 不变；裁前面 `piece:chgis-chengde-920-preclip` 写入 `pieces-chgis-wudai-claims.geojson`，claim note 前缀「同源裁切前：CHGIS V6」。
+- ⑤ 白名单（`KNOWN_CROSS_REGIME_OVERLAPS`）：北方无 1–10 km² 的对，**不新增条目**；仍只有 907 吴/吴越（上限 34）。数据测试锁定每条 `maxKm2 = ceil(实测)`、非 907 条目 ≤ 10 km²。
+- ⑥ fid：不改已有 fid，本次没有新增 piece（claim 面不占 fid）。
+- ⑦ 测试：门禁单元（五代北方 920 报错、1111 北宋 × 辽 bbox 外按辽宋夏金报错、范围外两政权不查）；真实数据：北方无 > 1 km² 对、清空白名单只剩 907；负向 ① 北宋 1111 方块塞进南京道 / 恢复成德 920 裁前面 / 恢复北宋 1111 裁前面均报错，② 白名单上限各减 1（907 → 33）报错，③ 删去北宋 1111 / 成德 920 裁前 claim 的 note → `checkPieceClaims` 报错；clip 脚本单元（reason / tr 进 note、裁切清单）。坏 fixture `shared-geometry-across-regimes`（950–960 两政权共用一面）现在多报一条五代北方重叠，测试改为断言两条。
+- 待牵头方裁定：
+  - (a) 成德 / 义武按 CHGIS 原面多数归义武是否接受；或改为 dissolve 时两政权共用拓扑简化（`-simplify` 前合并图层），一次消掉 920 与 907 吴/吴越（后者原始 CHGIS 同样零重叠，33.8 km² 也是简化漂移）的重叠。
+  - (b) CHGIS 北宋邻年片 1100 / 1126 仍含易州 / 蔚州 / 应州一带；这些年没有辽 piece，门禁不触发，但与 1111 不一致。是否按辽 1111 面同样裁（邻年近似，类似 TR-28）待定。
+  - (c) 「辽宋夏金」范围按政权而非地域，含北宋南方各路；是否要收窄到北方 bbox。
+  - (d) 北宋 fid 19 的裁前 claim 是同政权谭图裁切（`territory:clip-chgis-by-tan`）之后的几何；若北宋谭图面再变，须先删 fid 19 的裁前 claim，再依次跑 `clip-chgis-by-tan`、`clip-cross-regime`（否则会从旧裁前面重裁，同政权重叠门禁会报出来）。
+- 编号说明：本条为 TR-36（TR-30 预留）；若合并时编号冲突，本条顺延改号，内容不变。
