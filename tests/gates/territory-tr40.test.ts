@@ -2,6 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { area, booleanPointInPolygon, intersect, featureCollection } from '@turf/turf';
 import { loadTerritoryPieces } from '../../scripts/lib/regimes';
 import {
   checkCctsVertexProvenance,
@@ -13,17 +14,32 @@ import {
 /** TR-40：ADR 0007 第 7 条——谭图面组装先比底图层级、后比同层级 RMS；同幅州界优先；CCTS 顶点来源与抽查。 */
 const repo = resolve(__dirname, '../..');
 const DIR = 'data-src/regimes/territory';
+const SONG_TAN = `${DIR}/pieces-tan-northern-song.geojson`;
 const UP_TAN = `${DIR}/upstream/tan-atlas`;
+const SONG_TAN_CLAIMS = `${UP_TAN}/claims/pieces-tan-northern-song-claims.geojson`;
 const SIDECAR_0525 = `${UP_TAN}/ikcest-m0525-song-yongxingjun-gcp.json`;
+const SIDECAR_051B = `${UP_TAN}/ikcest-m051b-song-fuzhou-fengzhou-gcp.json`;
 const SIDECAR_0526 = `${UP_TAN}/ikcest-m0526-song-qinfeng-gcp.json`;
 const SIDECAR_DAIZHOU = `${UP_TAN}/ad1111-daizhou-gcp.json`;
 const SIDECAR_HENANFU = `${UP_TAN}/ad1111-henanfu-gcp.json`;
+const LINZHOU = 'piece:northern-song-tan-m0525-linzhou-jinningjun-1111';
 const FUFENG = 'piece:northern-song-tan-m051b-fuzhou-fengzhou-1111';
 const HENANFU = 'piece:northern-song-tan-henanfu-1111';
 const HUIZHOU_0526 = 'piece:northern-song-tan-m0526-huizhou-1111';
+const LINZHOU_SEAT: [number, number] = [110.482, 38.95];
+const MOVED_KM2 = 34.89;
 
+interface Feature {
+  type?: string;
+  properties: Record<string, unknown> & { id: string; claims?: Record<string, unknown>[] };
+  geometry: unknown;
+}
+interface Fc {
+  features: Feature[];
+}
 type Json = Record<string, unknown>;
 type PerPiece = Record<string, Record<string, unknown>>;
+const read = (root: string, rel: string) => JSON.parse(readFileSync(join(root, rel), 'utf8')) as Fc;
 const readJson = (root: string, rel: string) =>
   JSON.parse(readFileSync(join(root, rel), 'utf8')) as Json;
 const write = (root: string, rel: string, value: unknown) =>
@@ -40,6 +56,8 @@ const withCopy = (mutate: (root: string) => void, fn: (root: string) => void) =>
 };
 const errors = (issues: { level: string; message: string }[]) =>
   issues.filter((i) => i.level === 'error').map((i) => i.message);
+const byId = (fc: Fc, id: string) => fc.features.find((f) => f.properties.id === id)!;
+const km2 = (g: unknown) => area(g as never) / 1e6;
 const perPiece = (sc: Json) => (sc.trace as Json).per_piece_km2 as PerPiece;
 const priority = (root: string) =>
   errors(checkTanAssemblyPriority(loadTerritoryPieces(root).items, root)).join('\n');
@@ -87,6 +105,46 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
     expect(generated).toBeGreaterThanOrEqual(21);
   });
 
+  it('@m1 麟府北段 34.89 km² CCTS-府州 area moved fid 92 → fid 137 (同幅州界优先), pre-change geometry kept as claims', () => {
+    const song = read(repo, SONG_TAN);
+    const claims = read(repo, SONG_TAN_CLAIMS);
+    const lz = byId(song, LINZHOU);
+    const ff = byId(song, FUFENG);
+    expect(booleanPointInPolygon(LINZHOU_SEAT, lz.geometry as never)).toBe(true);
+    expect(booleanPointInPolygon(LINZHOU_SEAT, ff.geometry as never)).toBe(false);
+    for (const [f, sign] of [
+      [lz, -1],
+      [ff, 1],
+    ] as const) {
+      const pre = byId(claims, `${f.properties.id}-pre-tr40`);
+      expect(pre.properties.claimOf).toBe(f.properties.id);
+      const delta = km2(f) - km2(pre);
+      expect(Math.abs(delta - sign * MOVED_KM2)).toBeLessThan(0.5);
+      const c = f.properties.claims!.find((x) => String(x.id).endsWith('-geometry-pre-tr40'))!;
+      expect(c.school).toBe('source');
+      expect(String(c.note)).toContain(`${MOVED_KM2} km²`);
+      expect(String(c.note)).toContain('同幅明确州界优先于 RMS / 估分');
+    }
+    // 移过去的那一块在 TR-40 前属 fid 92、现属 fid 137
+    const pre92 = byId(claims, `${LINZHOU}-pre-tr40`);
+    const moved = intersect(featureCollection([pre92 as never, ff as never]));
+    expect(Math.abs(km2(moved) - MOVED_KM2)).toBeLessThan(0.5);
+    const rec92 = perPiece(readJson(repo, SIDECAR_0525))['麟州·晋宁军']!;
+    expect(rec92.boundary_ruled_km2).toEqual({ 'm051b:府州·丰州': MOVED_KM2 });
+    expect(String(rec92.boundary_ruled_by)).toContain('ccts-wmts=ad1111;z=12');
+    for (const rel of [SIDECAR_0525, SIDECAR_051B]) {
+      const t = readJson(repo, rel).trace as Json;
+      expect(String((t.linzhou_north as Json).method)).toContain('已按 CCTS ad1111 州界复核');
+      expect((t.tr40 as Json).linzhou_north).toEqual({
+        moved_92_to_137_km2: MOVED_KM2,
+        withheld_in92_km2: 0,
+      });
+    }
+    const preclip = ff.properties.claims!.find((x) => String(x.id).endsWith('-geometry-preclip'))!;
+    expect(String(preclip.note)).toContain('已按 CCTS ad1111 州界复核');
+    expect(String(preclip.note)).not.toContain('待裁');
+  });
+
   it('@m1 negative: lower-RMS lower-tier (ikcest) piece recorded as clipping a CCTS piece → error', () => {
     withCopy(
       (root) => {
@@ -129,6 +187,21 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
           `让给 ${FUFENG}（ikcest z9，RMS 2622.3 m） 3.3 km²：违反 ADR 0007 组装优先级`,
         ),
     );
+  });
+
+  it('@m1 negative: boundary_ruled_km2 without a CCTS boundary_ruled_by → error', () => {
+    for (const by of [undefined, 'ikcest-tan-raster=m051b 治所估分']) {
+      withCopy(
+        (root) => {
+          const sc = readJson(root, SIDECAR_0525);
+          const rec = perPiece(sc)['麟州·晋宁军']!;
+          if (by === undefined) delete rec.boundary_ruled_by;
+          else rec.boundary_ruled_by = by;
+          write(root, SIDECAR_0525, sc);
+        },
+        (root) => expect(priority(root)).toMatch(/boundary_ruled_km2.*boundary_ruled_by/),
+      );
+    }
   });
 
   it('@m1 negative: CCTS sidecar missing vertex_method / spot_check, or failed spot-check → error', () => {
