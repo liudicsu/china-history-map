@@ -185,13 +185,15 @@
     "per_piece_km2": {
       "麟州·晋宁军": {
         "raw_km2": 5711.7,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid143": 23.96
+        },
         "clips_km2": {
           "fid91": 557.7
         },
         "dropped_lt1km2": 0.0,
         "gap_filled_km2": 16.93,
-        "final_km2": 6762.5,
+        "final_km2": 6738.6,
         "linzhou_north_from_m051b_km2": 1033.9
       },
       "绥德军": {
@@ -376,6 +378,9 @@
       },
       "moved_km2": 1033.9,
       "tr": "TR-38"
+    },
+    "tr39": {
+      "method": "CCTS ad1111 z12 河东新面（贴墨 RMS 约 21 m）按 ADR 0007 RMS 低者优先，本 sidecar 各面与之重叠处让出（subtracted_km2 的 fid138+ 键）；TR-39 前几何留 school:source claim"
     }
   },
   "pieces": [
