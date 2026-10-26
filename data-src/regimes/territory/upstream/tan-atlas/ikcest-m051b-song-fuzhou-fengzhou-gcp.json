@@ -94,28 +94,47 @@
     "method": "watershed split on the z9 mosaic (shared with the Liao 西京道 trace of PR #55): 府州·丰州 cell between the 黄河 and the 宋辽 / 宋夏 border ribbons; seats read by hand (river teal defeats the ring detector) and checked on crosshair tiles",
     "simplify_px": 1.5,
     "coordinate_decimals": 7,
-    "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority existing 谭图 1111 pieces (北宋 fid 21–83, 辽 84–88, 西夏 91) > m0525 > m0526 > m051b; 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
+    "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority ADR 0007 lower RMS first (TR-38): 谭图 1111 CCTS 北宋 pieces fid 21, 23–83 (RMS 12–3237 m) and 辽 84–88 > m0526 (1384 m) > m0525 (1548 m) > m051b (2622 m); CCTS 京兆府 fid 22 (RMS 3923 m, wholly inside the m0525 京兆府 + 耀州 raw cells) retired, its geometry kept as a school:source claim on the m0525 京兆府 piece; 西夏 fid 91 (m0538, RMS 4395 m) no longer takes precedence — it is clipped by these pieces in the repo (CROSS_REGIME_CLIPS, pre-clip geometry kept as a school:source claim); 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
     "gap_fill": {
-      "filled_km2": 69.2,
-      "skipped_km2": 1.2,
-      "skipped_parts": []
+      "filled_km2": 213.2,
+      "skipped_km2": 1.6,
+      "skipped_parts": [],
+      "hairline_skipped_km2": 76.12
     },
     "per_piece_km2": {
       "府州·丰州": {
         "raw_km2": 6501.1,
         "subtracted_km2": {
-          "fid92": 1348.1,
-          "fid91": 328.7,
-          "fid86": 819.8
+          "fid86": 819.8,
+          "m0525:麟州·晋宁军": 2524.2
         },
-        "dropped_lt1km2": -0.06,
-        "gap_filled_km2": 69.12,
-        "final_km2": 4073.6
+        "clips_km2": {
+          "fid91": 328.7
+        },
+        "dropped_lt1km2": 0.43,
+        "gap_filled_km2": 145.35,
+        "final_km2": 3302.0,
+        "linzhou_north_to_m0525_km2": 1033.9
       }
     },
-    "pending_review": [
-      "府州·丰州：被既有 / 先排图幅面扣去 fid92 1348.1 km²、fid91 328.7 km²、fid86 819.8 km²（图幅间界线差异，待裁）"
-    ]
+    "rms_resolved": [
+      "府州·丰州：按 RMS 低者优先让给 fid86 819.8 km²、m0525:麟州·晋宁军 2524.2 km²"
+    ],
+    "linzhou_north": {
+      "method": "m0525 图廓止于约 38.97°N（麟州治所北 1–2 km），两幅缓存 z9 瓦片上麟州 / 府州之间均未画州界；图廓以北按麟州 / 府州 / 丰州三治所最近（Voronoi，AEA 平面）估分，府州·丰州面落在麟州一侧的部分并入麟州·晋宁军（估分，待裁）",
+      "seats": {
+        "麟州": [110.482, 38.95],
+        "府州": [111.071, 39.029],
+        "丰州": [110.7868, 39.3532]
+      },
+      "seat_sources": {
+        "麟州": "CHGIS v6 sys_id 211700",
+        "府州": "CHGIS v6 sys_id 211701",
+        "丰州": "m051b 图上 ◎（px 1168,2563，经本幅配准）"
+      },
+      "moved_km2": 1033.9,
+      "tr": "TR-38"
+    }
   },
   "pieces": [
     {

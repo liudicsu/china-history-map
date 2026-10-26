@@ -32,6 +32,7 @@ import {
   PRECLIP_SUFFIX,
   claimIdFor,
   clipCrossRegime,
+  patternTanIds,
   loadCrossRegimeFiles,
   logCrossClipReport,
   writeCrossRegimeFiles,
@@ -108,6 +109,9 @@ function km2(geometry: unknown): number {
   return turfArea({ type: 'Feature', properties: null, geometry } as never) / 1e6;
 }
 
+/** TR-38（f）：用邻年谭图面裁 CHGIS 时，裁前 claim note 必须带的字样。 */
+export const NEIGHBOR_YEAR_NOTE = '邻年近似，借 1111 谭图';
+
 /** 门禁容差：裁前面积 − 当前面积 与 note 所记减去面积之差（km²）。 */
 export const RECLIP_AREA_TOLERANCE_KM2 = 0.5;
 
@@ -152,7 +156,15 @@ export function checkCrossRegimeClipConsistency(
       const r = reader.read(g);
       union = union ? union.union(r) : r;
     };
-    for (const tanId of clip.tanIds) {
+    let neighborYear = false;
+    let patternIds: string[];
+    try {
+      patternIds = patternTanIds(files.get(clip.tanFile), clip, props);
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : String(error));
+      continue;
+    }
+    for (const tanId of [...clip.tanIds, ...patternIds]) {
       const tan = files.get(clip.tanFile)?.features.find((f) => f.properties?.id === tanId);
       if (!tan) errors.push(`${clip.targetId}: 找不到谭图 piece ${tanId}`);
       else add(tan.geometry);
@@ -171,6 +183,8 @@ export function checkCrossRegimeClipConsistency(
           )
         )
           continue;
+        if ((tp.vf as number) > (props.vt as number) || (tp.vt as number) < (props.vf as number))
+          neighborYear = true;
         add(tan.geometry);
       }
     }
@@ -190,6 +204,10 @@ export function checkCrossRegimeClipConsistency(
       errors.push(`${clip.targetId}: 裁前 claim ${claimId} 的 note 缺「重叠部分约 X km²」${hint}`);
       continue;
     }
+    if (neighborYear && !note.includes(NEIGHBOR_YEAR_NOTE))
+      errors.push(
+        `${clip.targetId}: 用邻年谭图面裁切，裁前 claim ${claimId} 的 note 须写明「${NEIGHBOR_YEAR_NOTE}」（TR-38 f）${hint}`,
+      );
     const noted = Number(m[1]);
     if (Math.abs(noted - removedKm2) > Math.max(0.1, removedKm2 * 1e-4))
       errors.push(

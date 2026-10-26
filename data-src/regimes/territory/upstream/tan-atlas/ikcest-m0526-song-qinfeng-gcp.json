@@ -112,38 +112,41 @@
     "method": "watershed split on the z9 mosaic (distance-transform mode), same procedure as m0525; 成州 seeded at its map position (CHGIS 成州 point is misplaced near 礼县)",
     "simplify_px": 1.5,
     "coordinate_decimals": 7,
-    "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority existing 谭图 1111 pieces (北宋 fid 21–83, 辽 84–88, 西夏 91) > m0525 > m0526 > m051b; 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
+    "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority ADR 0007 lower RMS first (TR-38): 谭图 1111 CCTS 北宋 pieces fid 21, 23–83 (RMS 12–3237 m) and 辽 84–88 > m0526 (1384 m) > m0525 (1548 m) > m051b (2622 m); CCTS 京兆府 fid 22 (RMS 3923 m, wholly inside the m0525 京兆府 + 耀州 raw cells) retired, its geometry kept as a school:source claim on the m0525 京兆府 piece; 西夏 fid 91 (m0538, RMS 4395 m) no longer takes precedence — it is clipped by these pieces in the repo (CROSS_REGIME_CLIPS, pre-clip geometry kept as a school:source claim); 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
     "gap_fill": {
-      "filled_km2": 50.5,
-      "skipped_km2": 21.0,
-      "skipped_parts": []
+      "filled_km2": 213.2,
+      "skipped_km2": 1.6,
+      "skipped_parts": [],
+      "hairline_skipped_km2": 76.12
     },
     "per_piece_km2": {
       "会州": {
         "raw_km2": 10148.2,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 920.8
         },
-        "dropped_lt1km2": -0.0,
-        "final_km2": 9227.4
+        "dropped_lt1km2": 0.0,
+        "final_km2": 10148.2
       },
       "西宁州": {
         "raw_km2": 4344.5,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 2.1
         },
-        "dropped_lt1km2": -0.02,
-        "final_km2": 4342.4
+        "dropped_lt1km2": 0.0,
+        "final_km2": 4344.5
       },
       "怀德军": {
         "raw_km2": 7438.6,
-        "subtracted_km2": {
-          "fid91": 630.8,
-          "m0525:环州": 192.0
+        "subtracted_km2": {},
+        "clips_km2": {
+          "fid91": 630.8
         },
-        "dropped_lt1km2": 0.03,
+        "dropped_lt1km2": 0.0,
         "gap_filled_km2": 19.07,
-        "final_km2": 6634.8
+        "final_km2": 7457.7
       },
       "廓州": {
         "raw_km2": 1995.0,
@@ -153,45 +156,42 @@
       },
       "西安州": {
         "raw_km2": 5355.5,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 509.4
         },
-        "dropped_lt1km2": -0.0,
-        "final_km2": 4846.1
+        "dropped_lt1km2": 0.01,
+        "final_km2": 5355.5
       },
       "湟州": {
         "raw_km2": 12300.3,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 1349.5
         },
-        "dropped_lt1km2": -0.03,
-        "final_km2": 10950.8
+        "dropped_lt1km2": 0.0,
+        "final_km2": 12300.3
       },
       "镇戎军": {
         "raw_km2": 4428.2,
-        "subtracted_km2": {
-          "m0525:环州": 131.2
-        },
-        "dropped_lt1km2": -0.04,
-        "final_km2": 4297.0
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.0,
+        "final_km2": 4428.2
       },
       "兰州": {
         "raw_km2": 5768.8,
-        "subtracted_km2": {
+        "subtracted_km2": {},
+        "clips_km2": {
           "fid91": 1099.7
         },
         "dropped_lt1km2": 0.01,
-        "final_km2": 4669.0
+        "final_km2": 5768.8
       },
       "原州": {
         "raw_km2": 5156.5,
-        "subtracted_km2": {
-          "m0525:环州": 300.6,
-          "m0525:庆州": 222.6,
-          "m0525:宁州": 39.9
-        },
-        "dropped_lt1km2": -0.04,
-        "final_km2": 4593.4
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.0,
+        "final_km2": 5156.5
       },
       "积石军": {
         "raw_km2": 9014.0,
@@ -219,12 +219,9 @@
       },
       "泾州": {
         "raw_km2": 3743.0,
-        "subtracted_km2": {
-          "m0525:宁州": 117.8,
-          "m0525:邠州": 105.3
-        },
-        "dropped_lt1km2": 0.03,
-        "final_km2": 3519.9
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.0,
+        "final_km2": 3743.0
       },
       "熙州": {
         "raw_km2": 6360.3,
@@ -248,18 +245,15 @@
         "raw_km2": 14983.5,
         "subtracted_km2": {},
         "dropped_lt1km2": 0.02,
-        "gap_filled_km2": 11.41,
-        "final_km2": 14993.5
+        "final_km2": 14983.5
       },
       "凤翔府": {
         "raw_km2": 11874.1,
         "subtracted_km2": {
-          "fid73": 158.4,
-          "m0525:邠州": 190.9,
-          "m0525:京兆府": 481.9
+          "fid73": 158.4
         },
-        "dropped_lt1km2": -0.04,
-        "final_km2": 11043.0
+        "dropped_lt1km2": -0.01,
+        "final_km2": 11715.8
       },
       "洮州": {
         "raw_km2": 16548.8,
@@ -300,22 +294,14 @@
           "fid76": 71.7
         },
         "dropped_lt1km2": 0.02,
-        "gap_filled_km2": 2.58,
+        "gap_filled_km2": 2.48,
         "final_km2": 13291.5
       }
     },
-    "pending_review": [
-      "会州：被既有 / 先排图幅面扣去 fid91 920.8 km²（图幅间界线差异，待裁）",
-      "怀德军：被既有 / 先排图幅面扣去 fid91 630.8 km²、m0525:环州 192.0 km²（图幅间界线差异，待裁）",
-      "西安州：被既有 / 先排图幅面扣去 fid91 509.4 km²（图幅间界线差异，待裁）",
-      "湟州：被既有 / 先排图幅面扣去 fid91 1349.5 km²（图幅间界线差异，待裁）",
-      "镇戎军：被既有 / 先排图幅面扣去 m0525:环州 131.2 km²（图幅间界线差异，待裁）",
-      "兰州：被既有 / 先排图幅面扣去 fid91 1099.7 km²（图幅间界线差异，待裁）",
-      "原州：被既有 / 先排图幅面扣去 m0525:环州 300.6 km²、m0525:庆州 222.6 km²、m0525:宁州 39.9 km²（图幅间界线差异，待裁）",
-      "泾州：被既有 / 先排图幅面扣去 m0525:宁州 117.8 km²、m0525:邠州 105.3 km²（图幅间界线差异，待裁）",
-      "凤翔府：被既有 / 先排图幅面扣去 fid73 158.4 km²、m0525:邠州 190.9 km²、m0525:京兆府 481.9 km²（图幅间界线差异，待裁）",
-      "凤州：被既有 / 先排图幅面扣去 fid72 128.6 km²、fid73 8.8 km²、fid75 109.8 km²（图幅间界线差异，待裁）",
-      "阶州：被既有 / 先排图幅面扣去 fid26 10.2 km²、fid71 405.5 km²、fid75 75.9 km²、fid76 71.7 km²（图幅间界线差异，待裁）"
+    "rms_resolved": [
+      "凤翔府：按 RMS 低者优先让给 fid73 158.4 km²",
+      "凤州：按 RMS 低者优先让给 fid72 128.6 km²、fid73 8.8 km²、fid75 109.8 km²",
+      "阶州：按 RMS 低者优先让给 fid26 10.2 km²、fid71 405.5 km²、fid75 75.9 km²、fid76 71.7 km²"
     ]
   },
   "pieces": [

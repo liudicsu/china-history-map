@@ -720,6 +720,160 @@ export function checkTanAtlasPieces(pieces: Located<PieceRecord>[], rootDir: str
   return issues;
 }
 
+/**
+ * TR-38 门禁：谭图组装优先级必须服从 ADR 0007「RMS 低者优先」。
+ *
+ * 背景：#58 组装北宋 1111 第一批时先从新面里减去既有面（「既有面优先」），再入库。重叠只活在
+ * 原始描线里，入库几何两两不重叠，同政权重叠门禁（{@link checkPieceOverlaps}，≤1e-9 deg²）无从
+ * 触发；但优先级本身违反了 ADR 0007（RMS 3923 m 的 fid 22 压过 1548 m 的 m0525，RMS 4395 m 的
+ * 西夏压过陕西诸路）。几何门禁看不到「谁让给谁」，故在 sidecar 的组装记录上补一道门：
+ *
+ * - 带 `trace.per_piece_km2` 的 ikcest sidecar：每块引用该 sidecar 的 piece（按 locator
+ *   `region=`）都须有一条记录，记录不得指向不存在的 piece；
+ * - `subtracted_km2`（本面让出）的每个键（`fidN` 或 `mXXXX:名`）须解析到现存谭图 piece，
+ *   且其 RMS ≤ 本面 RMS；
+ * - `clips_km2`（本面在库里裁对方）的每个键须解析到现存谭图 piece，且其 RMS > 本面 RMS；
+ * - `supersedes_retired_km2` 的 `fidN` 须已退役（库里不得再有该 fid）；
+ * - 带 `trace.assembly` 却没有 `per_piece_km2` 的 sidecar，`subtracted_*_km2` 只能全为 0
+ *   （有减却不记让给谁，无法核对优先级）。
+ */
+export function checkTanAssemblyPriority(pieces: Located<PieceRecord>[], rootDir: string): Issue[] {
+  const issues: Issue[] = [];
+  interface TanPiece {
+    id: string;
+    rms: number;
+    located: Located<PieceRecord>;
+  }
+  const byFid = new Map<number, TanPiece>();
+  const byRegion = new Map<string, TanPiece>();
+  const bySidecar = new Map<string, TanPiece[]>();
+  for (const located of pieces) {
+    const props = located.value.props;
+    const sources = Array.isArray(props.sources) ? props.sources : [];
+    const first = isRecord(sources[0]) ? sources[0] : undefined;
+    if (first?.tracedFrom !== 'tan-atlas' || !nonEmptyString(first.locator)) continue;
+    const kv = parseLocatorKeyValues(first.locator);
+    const rms = Number(kv.get('rms_m'));
+    if (typeof props.id !== 'string' || !Number.isFinite(rms)) continue;
+    const entry: TanPiece = { id: props.id, rms, located };
+    const geomRef = props.geomRef;
+    if (isRecord(geomRef) && isInt(geomRef.fid)) byFid.set(geomRef.fid, entry);
+    const mapId = kv.get(IKCEST_LOCATOR_KEY);
+    const region = kv.get('region');
+    const gcpFile = kv.get('gcpFile');
+    if (mapId && region) byRegion.set(`${mapId}:${region}`, entry);
+    if (mapId && region && gcpFile) {
+      const list = bySidecar.get(gcpFile) ?? [];
+      list.push(entry);
+      bySidecar.set(gcpFile, list);
+    }
+  }
+  const resolve = (key: string): TanPiece | undefined => {
+    const fid = /^fid(\d+)$/.exec(key);
+    return fid ? byFid.get(Number(fid[1])) : byRegion.get(key);
+  };
+  const fmt = (p: TanPiece) => `${p.id}（RMS ${p.rms} m）`;
+  for (const [gcpFile, members] of bySidecar) {
+    const path = join(rootDir, gcpFile);
+    if (!existsSync(path)) continue; // 缺 sidecar 由 checkTanAtlasPieces 报
+    let sidecar: unknown;
+    try {
+      sidecar = JSON.parse(readFileSync(path, 'utf8'));
+    } catch {
+      continue;
+    }
+    const trace = isRecord(sidecar) && isRecord(sidecar.trace) ? sidecar.trace : undefined;
+    if (!trace || trace.assembly === undefined) continue;
+    const at = members[0]!.located;
+    const err = (message: string, located: Located<PieceRecord> = at) =>
+      issues.push({ level: 'error', file: located.file, path: located.path, message });
+    const perPiece = trace.per_piece_km2;
+    if (!isRecord(perPiece)) {
+      for (const [key, value] of Object.entries(trace)) {
+        if (!/^subtracted_.*km2$/.test(key) || !isRecord(value)) continue;
+        for (const [name, km2] of Object.entries(value))
+          if (typeof km2 !== 'number' || km2 > 0)
+            err(
+              `${gcpFile} trace.${key}.${name} = ${JSON.stringify(km2)}：组装时减去了别的面却没有 per_piece_km2 记录让给谁，无法按 ADR 0007 核对 RMS 优先级（TR-38）`,
+            );
+      }
+      continue;
+    }
+    const mapId = isRecord(sidecar) && typeof sidecar.map_id === 'string' ? sidecar.map_id : '';
+    const memberIds = new Set<string>();
+    for (const m of members) {
+      const region = parseLocatorKeyValues(
+        String((m.located.value.props.sources as Record<string, unknown>[])[0]!.locator),
+      ).get('region')!;
+      memberIds.add(region);
+      if (!isRecord(perPiece[region]))
+        err(
+          `${gcpFile} trace.per_piece_km2 缺 ${region}（${m.id}）的组装记录：组装 sidecar 须逐块记下让出 / 裁去的面积（TR-38）`,
+          m.located,
+        );
+    }
+    for (const [name, record] of Object.entries(perPiece)) {
+      const self = byRegion.get(`${mapId}:${name}`);
+      if (!self || !memberIds.has(name)) {
+        err(`${gcpFile} trace.per_piece_km2.${name} 找不到对应的谭图 piece（region=${name}）`);
+        continue;
+      }
+      if (!isRecord(record)) continue;
+      const subtracted = record.subtracted_km2;
+      if (!isRecord(subtracted)) {
+        err(
+          `${gcpFile} trace.per_piece_km2.${name} 缺 subtracted_km2（无让出时写 {}）`,
+          self.located,
+        );
+        continue;
+      }
+      for (const [key, km2] of Object.entries(subtracted)) {
+        if (typeof km2 !== 'number' || km2 <= 0) continue;
+        const winner = resolve(key);
+        if (!winner)
+          err(
+            `${fmt(self)} 记录让给 ${key} ${km2} km²，但库里没有该谭图 piece（TR-38）`,
+            self.located,
+          );
+        else if (winner.rms > self.rms)
+          err(
+            `${fmt(self)} 让给 ${fmt(winner)} ${km2} km²：违反 ADR 0007 RMS 低者优先（RMS 高的面不得优先，TR-38）`,
+            self.located,
+          );
+      }
+      const clips = record.clips_km2;
+      if (isRecord(clips)) {
+        for (const [key, km2] of Object.entries(clips)) {
+          if (typeof km2 !== 'number' || km2 <= 0) continue;
+          const loser = resolve(key);
+          if (!loser)
+            err(
+              `${fmt(self)} 记录裁去 ${key} ${km2} km²，但库里没有该谭图 piece（TR-38）`,
+              self.located,
+            );
+          else if (loser.rms <= self.rms)
+            err(
+              `${fmt(self)} 记录裁去 ${fmt(loser)} ${km2} km²：对方 RMS 不高于本面，按 ADR 0007 不应由本面优先（TR-38）`,
+              self.located,
+            );
+        }
+      }
+      const retired = record.supersedes_retired_km2;
+      if (isRecord(retired)) {
+        for (const key of Object.keys(retired)) {
+          const back = resolve(key);
+          if (back)
+            err(
+              `${back.id}（${key}）已由 ${self.id} 取代退役（TR-38），不得恢复：裁前几何只能留作 school:source claim`,
+              back.located,
+            );
+        }
+      }
+    }
+  }
+  return issues;
+}
+
 /** 疆域 piece 几何 claim 文件须位于加载器跳过的 upstream/ 下（否则会被当作 piece 重复加载）。 */
 export const PIECE_CLAIM_DIR = 'data-src/regimes/territory/upstream/';
 
@@ -884,7 +1038,7 @@ function fidLabel(piece: ValidPiece): string {
 }
 
 /** 同政权同年 piece 两两不重叠（相交面积 > PIECE_OVERLAP_TOLERANCE_DEG2 即报错）。 */
-function checkPieceOverlaps(pieces: ValidPiece[]): Issue[] {
+export function checkPieceOverlaps(pieces: ValidPiece[]): Issue[] {
   const issues: Issue[] = [];
   const reader = new jsts.io.GeoJSONReader();
   const candidates: { piece: ValidPiece; bbox: Bbox; geometry: unknown; jsts?: JstsGeometry }[] =
@@ -1851,6 +2005,7 @@ export function validateTerritory(
   const clippedByTanYearIssues = checkClippedByTanYear(pieces.items);
   const claimIssues = checkPieceClaims(pieces.items, rootDir);
   const reclipIssues = checkCrossRegimeClipClaims(rootDir);
+  const assemblyIssues = checkTanAssemblyPriority(pieces.items, rootDir);
   const song1126Issues = checkSong1126NotLiao(pieces.items, rootDir);
   return [
     ...regimes.issues,
@@ -1864,6 +2019,7 @@ export function validateTerritory(
     ...clippedByTanYearIssues,
     ...claimIssues,
     ...reclipIssues,
+    ...assemblyIssues,
     ...song1126Issues,
   ];
 }
