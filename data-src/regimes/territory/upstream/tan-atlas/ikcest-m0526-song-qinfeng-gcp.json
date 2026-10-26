@@ -136,7 +136,8 @@
           "fid91": 2.1
         },
         "dropped_lt1km2": 0.0,
-        "final_km2": 4344.5
+        "final_km2": 4345.9,
+        "tr39_gap_filled_km2": 1.41
       },
       "怀德军": {
         "raw_km2": 7438.6,
@@ -302,7 +303,19 @@
       "凤翔府：按 RMS 低者优先让给 fid73 158.4 km²",
       "凤州：按 RMS 低者优先让给 fid72 128.6 km²、fid73 8.8 km²、fid75 109.8 km²",
       "阶州：按 RMS 低者优先让给 fid26 10.2 km²、fid71 405.5 km²、fid75 75.9 km²、fid76 71.7 km²"
-    ]
+    ],
+    "tr39_xining_gap": {
+      "fid": 114,
+      "gap_aea_km2": 1.413,
+      "width_m": 319,
+      "at": [102.035, 37.037],
+      "added_km2": 1.412,
+      "neighbors": {
+        "fid114": 1384.3,
+        "xia-fid91": 4395.1
+      },
+      "method": "tan-atlas 1111 宋+夏面并集（AEA）2 km 圆角闭运算缝，并入相邻面中 RMS 最低者（ADR 0007）；门禁 checkNorth1111SeamGaps"
+    }
   },
   "pieces": [
     {
