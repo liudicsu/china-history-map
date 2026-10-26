@@ -102,6 +102,13 @@
           "type": "string",
           "description": "tracedFrom=tan-atlas 的 piece 若 confidence 高于 low，须指向 docs/review/ 下已存在的签核文件（相对路径，不得含 ..；validate/territory.ts 门禁）。"
         },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Claim"
+          },
+          "description": "多说并列（DESIGN §19）。疆域 piece 目前只用 `field: 'geometry'`：`value` 为 `{ file, pieceId }`，指向 piece 加载器之外的 claim 几何文件（TR-32：降级的 CHGIS 面）；文件与 pieceId 必须存在、且 claim 面的 `claimOf` 回指本 piece （validate/territory.ts 门禁）。"
+        },
         "source": {
           "type": "string",
           "const": "hand-drawn"
@@ -245,6 +252,61 @@
         "owner-spot-checked"
       ]
     },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "value": {},
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceRef"
+          }
+        },
+        "school": {
+          "$ref": "#/definitions/School"
+        },
+        "method": {
+          "$ref": "#/definitions/ClaimMethod",
+          "description": "How the value was obtained; required by the numbers gate for numeric values (ADR 0005)."
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "field",
+        "value",
+        "sources",
+        "school"
+      ],
+      "additionalProperties": false,
+      "description": "A parallel/contested statement about one field."
+    },
+    "School": {
+      "type": "string",
+      "enum": [
+        "intl-consensus",
+        "cn-mainstream",
+        "cn-official",
+        "alt"
+      ]
+    },
+    "ClaimMethod": {
+      "type": "string",
+      "enum": [
+        "recorded",
+        "derived",
+        "estimated",
+        "pd-historic-map"
+      ]
+    },
     "TerritoryAdminLevel": {
       "type": "string",
       "const": "capital-direct-county",
@@ -338,6 +400,13 @@
         "confidenceReview": {
           "type": "string",
           "description": "tracedFrom=tan-atlas 的 piece 若 confidence 高于 low，须指向 docs/review/ 下已存在的签核文件（相对路径，不得含 ..；validate/territory.ts 门禁）。"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Claim"
+          },
+          "description": "多说并列（DESIGN §19）。疆域 piece 目前只用 `field: 'geometry'`：`value` 为 `{ file, pieceId }`，指向 piece 加载器之外的 claim 几何文件（TR-32：降级的 CHGIS 面）；文件与 pieceId 必须存在、且 claim 面的 `claimOf` 回指本 piece （validate/territory.ts 门禁）。"
         },
         "source": {
           "type": "string",

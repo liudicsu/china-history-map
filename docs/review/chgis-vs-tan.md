@@ -112,3 +112,7 @@
 - 关闭「尚未逐块对照」的文档缺口：对照见本文件；几何待修项进入 TR-26 与上表优先级。
 - CHGIS 是否算中国权威资料：仍按 `datasets.json` `cnAuthority: false` 与 ADR 0007；本报告不重新定性，冲突处继续以谭图为准。
 - B12 审计行可在后续 cn-authority 文档 PR 将「待核」改为「已对照（见 chgis-vs-tan.md / TR-26）」，**本 PR 不改** `cn-authority-audit.md` 正文以免与「只追加 TR-26」范围纠缠（若牵头方要同步改 B12，另指示）。
+
+## 追记（2026-10-26，TR-32）
+
+- fid 8/9 `piece:chgis-southern-tang-955/960` 已降为 claim（`data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson`，几何不变）；主值改为按 ikcest `m050a` 描的 `piece:southern-tang-tan-m050a-955/960`（沿用 fid 8/9，`tan-atlas`/`low`）。上表保留为历史记录。

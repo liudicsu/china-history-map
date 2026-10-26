@@ -346,6 +346,13 @@ export interface TerritoryPieceBase {
   review?: EntityBase['review'];
   /** tracedFrom=tan-atlas 的 piece 若 confidence 高于 low，须指向 docs/review/ 下已存在的签核文件（相对路径，不得含 ..；validate/territory.ts 门禁）。 */
   confidenceReview?: string;
+  /**
+   * 多说并列（DESIGN §19）。疆域 piece 目前只用 `field: 'geometry'`：`value` 为
+   * `{ file, pieceId }`，指向 piece 加载器之外的 claim 几何文件（TR-32：降级的
+   * CHGIS 面）；文件与 pieceId 必须存在、且 claim 面的 `claimOf` 回指本 piece
+   * （validate/territory.ts 门禁）。
+   */
+  claims?: Claim[];
 }
 
 /**

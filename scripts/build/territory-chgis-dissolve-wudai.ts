@@ -6,18 +6,35 @@
  * data-src/regimes/territory/pieces-chgis-wudai.geojson.
  *
  * Does NOT write Song northern-song pieces (owned by chm-terr-song).
+ *
+ * A membership regime with `demotedToClaim: <piece id>` (TR-32) is still
+ * dissolved, but its feature is written to CLAIMS_REL (outside the piece
+ * loader, no geomRef) instead of the piece file; the Tan-atlas piece named
+ * there carries a `claims[]` entry pointing at it. Every feature (demoted or
+ * not) takes its fid from the sorted id list, so the remaining pieces keep
+ * their fids and the Tan piece reuses the demoted fid.
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 
 const MEMBERSHIP_DIR = 'data-src/regimes/territory/membership';
 const OUT_REL = 'data-src/regimes/territory/pieces-chgis-wudai.geojson';
+export const CLAIMS_REL =
+  'data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson';
 const ARCHIVE_REL = 'data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json';
 const SHP_NAME = 'v6_time_pref_pgn_utf_wgs84.shp';
 
@@ -36,6 +53,8 @@ interface RegimeSpec {
   prefs: PrefSpec[];
   confidence?: string;
   sources?: Array<Record<string, unknown>>;
+  /** TR-32: write this face as a geometry claim of the given Tan-atlas piece id. */
+  demotedToClaim?: string;
 }
 
 interface MembershipFile {
@@ -284,6 +303,7 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
   const shp = findShapefile(root);
   const tmpDir = mkdtempSync(join(tmpdir(), 'wudai-dissolve-'));
   const features: GeoJSON.Feature[] = [];
+  const demoted = new Map<string, string>();
   const targetYears = years && years.length > 0 ? years : discoverMembershipYears(root);
   const effectiveYears = targetYears.length > 0 ? targetYears : DEFAULT_YEARS;
 
@@ -305,6 +325,9 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
             tmpDir,
           });
           features.push(feature);
+          if (typeof regime.demotedToClaim === 'string' && regime.demotedToClaim.length > 0) {
+            demoted.set(String(feature.properties?.id), regime.demotedToClaim);
+          }
           console.log(
             `dissolved ${regime.regimeId} @${year} ← ${regime.prefs.map((p) => p.nameCh).join('+')} (${filePath.split('/').pop()})`,
           );
@@ -327,18 +350,39 @@ export function dissolveWudai(root: string = ROOT_DIR, years?: number[]): string
     const ib = String((b.properties as { id: string }).id);
     return ia.localeCompare(ib);
   });
-  // geomRef.fid must match the layer fid that scripts/build/regimes.ts stamps (sort by id, 1..n)
+  // fid = 1-based position in the sorted id list (demoted faces included, so the
+  // remaining pieces keep their fids and the Tan piece reuses the demoted one).
+  const pieces: GeoJSON.Feature[] = [];
+  const claims: GeoJSON.Feature[] = [];
   for (let i = 0; i < merged.length; i++) {
-    const props = merged[i].properties as {
-      geomRef?: { pkg: string; fid: number };
-    };
-    props.geomRef = { pkg: 'core', fid: i + 1 };
+    const props = merged[i].properties as Record<string, unknown>;
+    const claimOf = demoted.get(String(props.id));
+    if (claimOf === undefined) {
+      props.geomRef = { pkg: 'core', fid: i + 1 };
+      pieces.push(merged[i]);
+    } else {
+      delete props.geomRef;
+      props.claimOf = claimOf;
+      props.demotedFromFid = i + 1;
+      claims.push(merged[i]);
+    }
   }
 
   const outPath = join(root, OUT_REL);
-  const fc = { type: 'FeatureCollection', features: merged };
+  const fc = { type: 'FeatureCollection', features: pieces };
   writeFileSync(outPath, JSON.stringify(fc, null, 2) + '\n', 'utf8');
-  console.log(`wrote ${outPath} (${merged.length} features)`);
+  console.log(`wrote ${outPath} (${pieces.length} features)`);
+  if (claims.length > 0) {
+    const claimsPath = join(root, CLAIMS_REL);
+    mkdirSync(dirname(claimsPath), { recursive: true });
+    const claimFc = {
+      type: 'FeatureCollection',
+      name: 'pieces-chgis-wudai-claims',
+      features: claims,
+    };
+    writeFileSync(claimsPath, JSON.stringify(claimFc, null, 2) + '\n', 'utf8');
+    console.log(`wrote ${claimsPath} (${claims.length} demoted CHGIS faces)`);
+  }
   return outPath;
 }
 

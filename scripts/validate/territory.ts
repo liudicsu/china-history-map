@@ -274,6 +274,7 @@ function validateGcpSidecar(
   issues: Issue[],
   file: string,
   path: string,
+  basemap: TanBasemap = 'ccts-wmts',
 ): void {
   const prefix = `谭图 piece ${pieceId} 的 gcp sidecar ${gcpFile}`;
   if (!existsSync(join(rootDir, gcpFile))) {
@@ -449,11 +450,93 @@ function validateGcpSidecar(
   if (locatorRms === undefined) mismatch('对应的 locator 缺少数值 rms_m');
   else if (typeof sidecar.rms_m === 'number' && locatorRms !== sidecar.rms_m)
     mismatch(`locator rms_m (${locatorRms}) 与 rms_m (${sidecar.rms_m}) 不一致`);
+  if (basemap === 'ikcest-tan-raster') {
+    validateIkcestSidecarFields(sidecar, locatorValues.get(IKCEST_LOCATOR_KEY), gcpFile, mismatch);
+    return;
+  }
   const locatorLayer = locatorValues.get('ccts-wmts');
   if (locatorLayer === undefined || locatorLayer.length === 0)
     mismatch('对应的 locator 缺少 ccts-wmts');
   else if (typeof sidecar.layer === 'string' && locatorLayer !== sidecar.layer)
     mismatch(`locator ccts-wmts (${locatorLayer}) 与 layer (${sidecar.layer}) 不一致`);
+}
+
+/** 谭图底图来源：CCTS WMTS（ad1111 等）或 ikcest-drr 配准栅格（TR-31/TR-32）。 */
+type TanBasemap = 'ccts-wmts' | 'ikcest-tan-raster';
+
+/** ikcest 谭图栅格 locator 键（值为图号，如 m050a）。 */
+export const IKCEST_LOCATOR_KEY = 'ikcest-tan-raster';
+/** ikcest 底图约 3 km 绝对偏差，须以 ≥ 4 个已知治所做局部校正（牵头方 2026-10-26）。 */
+export const IKCEST_MIN_GCP = 4;
+const IKCEST_MAP_ID = /^m[0-9a-z]{4}$/;
+const IKCEST_GCP_FILE =
+  /^data-src\/regimes\/territory\/upstream\/tan-atlas\/ikcest-(m[0-9a-z]{4})-[a-z0-9-]+-gcp\.json$/;
+const IKCEST_CORRECTIONS = ['none', 'translation', 'similarity', 'affine'] as const;
+
+function finiteNonNegative(value: unknown): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+/**
+ * ikcest 谭图栅格 sidecar 的额外字段（TR-32）：basemap / map_id / layer / service /
+ * page_url / retrieved / license / offset_km / correction / sheet_year，且 gcp_count ≥ 4、
+ * map_id 与 locator 及文件名一致、layer = `mp` + 图号后 4 位。
+ */
+function validateIkcestSidecarFields(
+  sidecar: Record<string, unknown>,
+  locatorMapId: string | undefined,
+  gcpFile: string,
+  mismatch: (message: string) => void,
+): void {
+  if (sidecar.basemap !== IKCEST_LOCATOR_KEY)
+    mismatch(`basemap (${JSON.stringify(sidecar.basemap)}) 须为 ${IKCEST_LOCATOR_KEY}`);
+  const mapId = sidecar.map_id;
+  if (typeof mapId !== 'string' || !IKCEST_MAP_ID.test(mapId)) {
+    mismatch(`map_id (${JSON.stringify(mapId)}) 须为 m + 4 位图号`);
+  } else {
+    if (locatorMapId !== mapId)
+      mismatch(
+        `locator ${IKCEST_LOCATOR_KEY} (${String(locatorMapId)}) 与 map_id (${mapId}) 不一致`,
+      );
+    const fileMapId = IKCEST_GCP_FILE.exec(gcpFile)?.[1];
+    if (fileMapId !== mapId)
+      mismatch(`文件名图号 (${String(fileMapId)}) 与 map_id (${mapId}) 不一致`);
+    if (sidecar.layer !== `mp${mapId.slice(1)}`)
+      mismatch(`layer (${JSON.stringify(sidecar.layer)}) 须为 mp${mapId.slice(1)}`);
+    if (sidecar.page_url !== `https://ikcest-drr.data.ac.cn/map/${mapId}`)
+      mismatch(`page_url 须为 https://ikcest-drr.data.ac.cn/map/${mapId}`);
+  }
+  if (isInt(sidecar.gcp_count) && sidecar.gcp_count < IKCEST_MIN_GCP)
+    mismatch(
+      `gcp_count (${sidecar.gcp_count}) 少于 ${IKCEST_MIN_GCP}：ikcest 底图须以 ≥${IKCEST_MIN_GCP} 个已知治所做局部校正`,
+    );
+  for (const key of ['service', 'license'] as const) {
+    if (!nonEmptyString(sidecar[key])) mismatch(`${key} 必须为非空字符串`);
+  }
+  if (typeof sidecar.retrieved !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(sidecar.retrieved))
+    mismatch('retrieved 须为 YYYY-MM-DD');
+  const offset = sidecar.offset_km;
+  if (
+    !isRecord(offset) ||
+    !finiteNonNegative(offset.mean) ||
+    !finiteNonNegative(offset.rms) ||
+    !finiteNonNegative(offset.max)
+  )
+    mismatch('offset_km 须为对象，含 >=0 的 mean / rms / max（校正前偏差，km）');
+  const correction = sidecar.correction;
+  if (
+    !isRecord(correction) ||
+    !(IKCEST_CORRECTIONS as readonly unknown[]).includes(correction.method)
+  )
+    mismatch(`correction.method 须为 ${IKCEST_CORRECTIONS.join('/')} 之一`);
+  const sheetYear = sidecar.sheet_year;
+  if (
+    !isRecord(sheetYear) ||
+    !nonEmptyString(sheetYear.label) ||
+    !isInt(sheetYear.year) ||
+    typeof sheetYear.verified !== 'boolean'
+  )
+    mismatch('sheet_year 须为 { label 非空串, year 整数, verified 布尔 }');
 }
 
 /**
@@ -580,8 +663,19 @@ export function checkTanAtlasPieces(pieces: Located<PieceRecord>[], rootDir: str
       });
       continue;
     }
-    const expectedPattern =
-      /^data-src\/regimes\/territory\/upstream\/tan-atlas\/ad\d+-[a-z0-9-]+-gcp\.json$/;
+    const hasIkcest = locatorValues.has(IKCEST_LOCATOR_KEY);
+    if (hasIkcest && locatorValues.has('ccts-wmts')) {
+      issues.push({
+        level: 'error',
+        file,
+        path,
+        message: `谭图 piece ${id} 的 locator 不得同时含 ccts-wmts 与 ${IKCEST_LOCATOR_KEY}`,
+      });
+      continue;
+    }
+    const expectedPattern = hasIkcest
+      ? IKCEST_GCP_FILE
+      : /^data-src\/regimes\/territory\/upstream\/tan-atlas\/ad\d+-[a-z0-9-]+-gcp\.json$/;
     if (!expectedPattern.test(gcpFile)) {
       issues.push({
         level: 'error',
@@ -591,7 +685,125 @@ export function checkTanAtlasPieces(pieces: Located<PieceRecord>[], rootDir: str
       });
       continue;
     }
-    validateGcpSidecar(gcpFile, locatorValues, rootDir, id, props.adminLevel, issues, file, path);
+    validateGcpSidecar(
+      gcpFile,
+      locatorValues,
+      rootDir,
+      id,
+      props.adminLevel,
+      issues,
+      file,
+      path,
+      hasIkcest ? 'ikcest-tan-raster' : 'ccts-wmts',
+    );
+  }
+  return issues;
+}
+
+/** 疆域 piece 几何 claim 文件须位于加载器跳过的 upstream/ 下（否则会被当作 piece 重复加载）。 */
+export const PIECE_CLAIM_DIR = 'data-src/regimes/territory/upstream/';
+
+/**
+ * 疆域 piece 的 `claims[]`（TR-32）：`field` 目前只允许 `geometry`；`value` 为
+ * `{ file, pieceId }`，file 为 upstream/ 下的相对路径、存在且是 FeatureCollection，
+ * 其中 `properties.id === pieceId` 的面存在、为 Polygon/MultiPolygon、`claimOf`
+ * 回指本 piece，且不带 geomRef；claim `id` 在本 piece 内唯一、`sources` 非空。
+ * 反向：同一 claim 文件里每个带 `claimOf` 的面都必须被所指 piece 引用。
+ */
+export function checkPieceClaims(pieces: Located<PieceRecord>[], rootDir: string): Issue[] {
+  const issues: Issue[] = [];
+  const files = new Map<string, Map<string, Record<string, unknown>> | null>();
+  const referenced = new Map<string, Set<string>>();
+  const pieceIds = new Set(
+    pieces.map((p) => p.value.props.id).filter((id): id is string => typeof id === 'string'),
+  );
+  const loadClaimFile = (rel: string): Map<string, Record<string, unknown>> | null => {
+    if (files.has(rel)) return files.get(rel) ?? null;
+    let byId: Map<string, Record<string, unknown>> | null = null;
+    try {
+      const data: unknown = JSON.parse(readFileSync(join(rootDir, rel), 'utf8'));
+      if (isRecord(data) && data.type === 'FeatureCollection' && Array.isArray(data.features)) {
+        byId = new Map();
+        for (const feature of data.features) {
+          if (isRecord(feature) && isRecord(feature.properties)) {
+            const fid = feature.properties.id;
+            if (typeof fid === 'string') byId.set(fid, feature);
+          }
+        }
+      }
+    } catch {
+      byId = null;
+    }
+    files.set(rel, byId);
+    return byId;
+  };
+  for (const located of pieces) {
+    const props = located.value.props;
+    if (props.claims === undefined) continue;
+    const id = String(props.id);
+    const err = (message: string) =>
+      issues.push({
+        level: 'error',
+        file: located.file,
+        path: located.path,
+        message: `piece ${id} ${message}`,
+      });
+    if (!Array.isArray(props.claims)) {
+      err('claims 必须为数组');
+      continue;
+    }
+    const seen = new Set<string>();
+    props.claims.forEach((claim, index) => {
+      const at = `claims[${index}]`;
+      if (!isRecord(claim)) return err(`${at} 必须为对象`);
+      if (!nonEmptyString(claim.id)) err(`${at}.id 必须为非空字符串`);
+      else if (seen.has(claim.id)) err(`${at}.id 重复：${claim.id}`);
+      else seen.add(claim.id);
+      if (!Array.isArray(claim.sources) || claim.sources.length === 0)
+        err(`${at}.sources 必须为非空数组`);
+      if (claim.field !== 'geometry') return err(`${at}.field 只允许 geometry`);
+      const value = claim.value;
+      if (!isRecord(value) || !nonEmptyString(value.file) || !nonEmptyString(value.pieceId))
+        return err(`${at}.value 须为 { file, pieceId }`);
+      const rel = value.file;
+      if (isAbsolute(rel) || rel.split(/[\\/]/).includes('..'))
+        return err(`${at}.value.file 须为不含 .. 的相对路径：${rel}`);
+      if (!rel.startsWith(PIECE_CLAIM_DIR) || !rel.endsWith('.geojson'))
+        return err(`${at}.value.file 须为 ${PIECE_CLAIM_DIR} 下的 .geojson：${rel}`);
+      if (!existsSync(join(rootDir, rel))) return err(`${at}.value.file 不存在：${rel}`);
+      const byId = loadClaimFile(rel);
+      if (!byId) return err(`${at}.value.file 不是可解析的 FeatureCollection：${rel}`);
+      const feature = byId.get(value.pieceId);
+      if (!feature) return err(`${at} 指向的 claim 面 ${value.pieceId} 不在 ${rel}`);
+      const fprops = feature.properties as Record<string, unknown>;
+      const geometry = feature.geometry;
+      if (!isRecord(geometry) || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon'))
+        err(`${at} 指向的 claim 面 ${value.pieceId} 缺少 Polygon/MultiPolygon 几何`);
+      if (fprops.claimOf !== id)
+        err(
+          `${at} 指向的 claim 面 ${value.pieceId} 的 claimOf (${JSON.stringify(fprops.claimOf)}) 未回指本 piece`,
+        );
+      if (fprops.geomRef !== undefined)
+        err(`${at} 指向的 claim 面 ${value.pieceId} 不得带 geomRef（claim 不占 fid）`);
+      if (pieceIds.has(value.pieceId)) err(`${at} 指向的 ${value.pieceId} 仍是加载中的主值 piece`);
+      const set = referenced.get(rel) ?? new Set<string>();
+      set.add(value.pieceId);
+      referenced.set(rel, set);
+    });
+  }
+  for (const [rel, byId] of files) {
+    if (!byId) continue;
+    for (const [fid, feature] of byId) {
+      const fprops = feature.properties as Record<string, unknown>;
+      if (typeof fprops.claimOf !== 'string') continue;
+      if (!referenced.get(rel)?.has(fid))
+        issues.push({
+          level: 'error',
+          file: rel,
+          path: '$',
+          message: `claim 面 ${fid} 的 claimOf=${fprops.claimOf}，但该 piece 的 claims[] 未引用它`,
+        });
+    }
   }
   return issues;
 }
@@ -1374,6 +1586,7 @@ export function validateTerritory(
   );
   const tanIssues = checkTanAtlasPieces(pieces.items, rootDir);
   const clippedByTanYearIssues = checkClippedByTanYear(pieces.items);
+  const claimIssues = checkPieceClaims(pieces.items, rootDir);
   return [
     ...regimes.issues,
     ...pieces.issues,
@@ -1384,6 +1597,7 @@ export function validateTerritory(
     ...territoryIssues,
     ...tanIssues,
     ...clippedByTanYearIssues,
+    ...claimIssues,
   ];
 }
 
