@@ -7,6 +7,7 @@ import {
   booleanPointInPolygon,
   difference,
   featureCollection,
+  intersect,
   pointOnFeature,
 } from '@turf/turf';
 import { loadTerritoryPieces } from '../../scripts/lib/regimes';
@@ -187,14 +188,22 @@ describe('@m1 territory data: 北宋 1111 河东路 CCTS ad1111 z12 (TR-39)', ()
     expect([c.field, c.school, c.method]).toEqual(['geometry', 'source', 'derived']);
     expect(String(c.note)).toContain('ADR 0007');
     expect(String(c.note)).toContain('RMS 2199.1 m');
-    expect(String(c.note)).toMatch(/约 673\.\d km²（TR-39）$/);
+    // TR-40 起河北面（fid 159 起）也参与反裁 86，tr 标为「TR-39 / TR-40」，总减去量见 territory-tr40-hebei
+    expect(String(c.note)).toMatch(/约 \d+\.\d km²（TR-39 \/ TR-40）$/);
     const pre = byId(read(repo, LIAO_CLAIMS), `${LIAO_XIJING_1111_ID}-preclip`);
     expect(pre.properties.claimOf).toBe(LIAO_XIJING_1111_ID);
     const by = pre.properties.clippedBy as string[];
-    expect(by).toHaveLength(21);
-    for (const id of by) expect(id).toMatch(SONG_1111_HEDONG_CCTS_PATTERN);
-    expect(km2(pre) - km2(liao)).toBeGreaterThan(670);
-    expect(km2(pre) - km2(liao)).toBeLessThan(676);
+    const byHedong = by.filter((id) => SONG_1111_HEDONG_CCTS_PATTERN.test(id));
+    expect(byHedong).toHaveLength(21);
+    // 河东 21 块从裁前面里拿走的仍是 TR-39 的约 673 km²（河东面互不重叠，逐块求交相加）
+    const fromHedong = song.features
+      .filter((f) => byHedong.includes(f.properties.id))
+      .reduce((s, f) => {
+        const g = intersect(featureCollection([pre as never, f as never]));
+        return s + (g ? km2(g as never) : 0);
+      }, 0);
+    expect(fromHedong).toBeGreaterThan(670);
+    expect(fromHedong).toBeLessThan(676);
   });
 
   it('@m1 CHGIS 北宋 pre-clip faces list all 21 CCTS 河东 faces in clippedBy', () => {
@@ -408,9 +417,11 @@ describe('@m1 territory gate: TR-39 negatives on copied real data', () => {
         const msgs = errors(checkTanAssemblyPriority(loadTerritoryPieces(root).items, root)).join(
           '\n',
         );
-        expect(msgs).toContain(`让给 ${FUFENG}（RMS 2622.3 m） 34.89 km²：违反 ADR 0007`);
         expect(msgs).toContain(
-          `让给 ${LIAO_XIJING_1111_ID}（RMS 2199.1 m） 5.5 km²：违反 ADR 0007`,
+          `让给 ${FUFENG}（ikcest z9，RMS 2622.3 m） 34.89 km²：违反 ADR 0007`,
+        );
+        expect(msgs).toContain(
+          `让给 ${LIAO_XIJING_1111_ID}（ikcest z9，RMS 2199.1 m） 5.5 km²：违反 ADR 0007`,
         );
       },
     );

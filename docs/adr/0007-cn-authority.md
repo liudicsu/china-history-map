@@ -1,7 +1,7 @@
 # ADR 0007：各时期均以中国权威资料为准
 
 - 状态：已接受（所有者决定，2026-10-25，经牵头方转达）
-- 日期：2026-10-25（生效日）
+- 日期：2026-10-25（生效日）；2026-10-27 补第 7 条（谭图面组装优先级，TR-40）
 - 取代：DESIGN §19.1 原第 1 条「国际学界共识」优先、原第 3 条「1912 年后」才以国内权威来源为准，以及 §21 D3 行「国际共识 → 中国大陆主流 → 多说并列；1912 后用国内权威来源」（下称「旧规则」：1912 年前以国际学术共识为先）
 - 相关：DESIGN §19.1、§19.4、§20、§21；DATA §2（`Claim`）；STYLE_GUIDE §3；ADR 0005（`Claim.method`）；`docs/review/cn-authority-audit.md`
 
@@ -56,6 +56,19 @@
 6. **大改延后**：需要大幅重绘几何（如藏南、加勒万河谷、楚玛尔一带国界走向，或吐蕃、喀喇汗疆域）的，
    不在落实本 ADR 的 PR 里改，先记入审计与 `docs/OPEN_ISSUES.md`，由 lead 排期。
 
+7. **谭图疆域面的组装优先级**（牵头方裁定，2026-10-27，TR-40；修订 TR-38 / TR-39 的「RMS 低者优先」）：
+   同政权谭图面相互重叠、须决定谁让给谁时，**先比底图层级，再比 RMS**：
+   - 层级：CCTS WMTS（`ccts-wmts`，瓦片坐标网原生参考）z12 州界 > ikcest 配准栅格（`ikcest-tan-raster`）z9 > ikcest z7；
+     同一底图类别内 zoom 高者优先（因此 CCTS z11 低于 CCTS z12、高于任何 ikcest 面）。
+   - **RMS 只在同一层级内比较**，不同层级的 RMS 不得互相比较：CCTS sidecar 的 `rms_m` 是顶点→墨线贴合残差（约 20–50 m），
+     ikcest sidecar 的 `rms_m` 是治所留一（LOO）配准误差（千米级），两者不是同一量纲。低层级面即使 RMS 数值更小也不得压过 CCTS 面。
+   - **同幅明确州界优先于 RMS 与估分**：同一 CCTS 图幅上明确画出的州界，优先于按 RMS 的取舍和按治所 Voronoi 等的估分；
+     据此改划的面积记在 sidecar `trace.per_piece_km2.<面>.boundary_ruled_km2`，并在 `boundary_ruled_by` 写明所依 CCTS 图层（含 `ccts-wmts=`），不记入 `subtracted_km2`。
+   - **程序生成后贴墨的顶点可以接受**，前提是 sidecar 记明生成方法与抽查结果：每份 CCTS sidecar 须有 `vertex_method`
+     （`hand-placed` 手置种子点贴墨 | `program-generated` 墨线网络分区等程序生成后贴墨）；`program-generated` 的还须有
+     `spot_check`（`method`、`date`、`sampled`、`passed`、`max_px`、`result`），抽查不合格（`result: fail` 或 `passed < sampled`）不得入库。
+   - 门禁：`checkTanAssemblyPriority`（层级 → RMS；`subtracted_km2` 的让出对象须层级更高或同层级 RMS 不高于本面，`clips_km2` 的对象须层级更低或同层级 RMS 更高；`boundary_ruled_km2` 须有 `boundary_ruled_by`）与 `checkCctsVertexProvenance`（`scripts/validate/territory.ts`，测试 `tests/gates/territory-tr40.test.ts`）。
+
 ## 影响
 
 - DESIGN §19.1、§19.4、§20 P2 行、§21 D3 行，DATA §2 `Claim` 注释，STYLE_GUIDE §3，
@@ -64,3 +77,4 @@
 - 已入库数据按 `docs/review/cn-authority-audit.md` 逐条复核：有确切中国依据的已改；无冲突的保持；
   未核到依据的写「待核」，不改数据。
 - 新增书目或数据集时必须填 `cnAuthority`，否则 data:validate 失败。
+- 第 7 条（2026-10-27 补入，TR-40）：谭图面组装改为「先层级、后同层级 RMS」，同幅明确州界优先于 RMS / 估分（麟府北段 34.89 km² 据此由 fid 92 改归 fid 137）；CCTS sidecar 记顶点生成方法与抽查结果。见 `docs/OPEN_ISSUES.md` TR-40 与 DATA §「谭图 piece 溯源门禁」。

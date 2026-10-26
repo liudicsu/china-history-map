@@ -6,6 +6,7 @@
   "gcp_count": 57,
   "rms_m": 348.3,
   "gcp_kind": "hand-placed seed vertices snapped to nearest gray 府州界 / gold 路界 ink pixel (rms_m = seed→ink snap RMS)",
+  "vertex_method": "hand-placed",
   "mosaic": {
     "tiles_x0": 3241,
     "tiles_y0": 1659,

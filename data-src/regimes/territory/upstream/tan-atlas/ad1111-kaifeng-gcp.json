@@ -6,6 +6,7 @@
   "gcp_count": 9,
   "rms_m": 2600.8,
   "gcp_kind": "hand seed vertices snapped to nearest admin-boundary ink",
+  "vertex_method": "hand-placed",
   "seat_checks": [
     {
       "name": "长垣县",

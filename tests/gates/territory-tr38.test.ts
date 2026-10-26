@@ -271,8 +271,12 @@ describe('@m1 territory gate: TR-38 negatives on copied real data', () => {
         const msgs = errors(checkTanAssemblyPriority(loadTerritoryPieces(root).items, root)).join(
           '\n',
         );
-        expect(msgs).toContain(`让给 ${JINGZHAO}（RMS 1548.2 m） 12.3 km²：违反 ADR 0007`);
-        expect(msgs).toContain(`让给 ${XIA_1111_ID}（RMS 4395.1 m） 4.5 km²：违反 ADR 0007`);
+        expect(msgs).toContain(
+          `让给 ${JINGZHAO}（ikcest z9，RMS 1548.2 m） 12.3 km²：违反 ADR 0007`,
+        );
+        expect(msgs).toContain(
+          `让给 ${XIA_1111_ID}（ikcest z9，RMS 4395.1 m） 4.5 km²：违反 ADR 0007`,
+        );
       },
     );
   });
