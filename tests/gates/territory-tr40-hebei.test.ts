@@ -184,7 +184,9 @@ describe('@m1 territory data: 北宋 1111 河北西路 / 东路 CCTS ad1111 z12 
     expect(String(c.note)).toContain('真定府（fid 159）2.404 km²');
     const pre = byId(read(repo, SONG_TAN_CLAIMS), `${FUFENG}-pre-tr40-hb`);
     expect(pre.properties.claimOf).toBe(FUFENG);
-    expect(Math.abs(km2(pre) - km2(ff) - 2.445)).toBeLessThan(0.05);
+    // 其后府州·丰州又因火山军 / 保德军州界改贴河线（TR-40 (a)）有进出，取 -pre-tr40a 几何量河北让出
+    const postHb = byId(read(repo, SONG_TAN_CLAIMS), `${FUFENG}-pre-tr40a`);
+    expect(Math.abs(km2(pre) - km2(postHb) - 2.445)).toBeLessThan(0.05);
     const tr40 = (readJson(repo, SIDECAR_051B).trace as Json).tr40 as Json;
     expect((tr40.hebei as Json).ceded_km2).toEqual({ fid159: 2.404 });
   });

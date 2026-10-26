@@ -64,9 +64,9 @@ const HEDONG: readonly [number, string, number][] = [
   [140, 'ninghuajun', 1724.7],
   [141, 'kelanjun', 1705.8],
   [142, 'xianzhou', 1463.8],
-  [143, 'lanzhou-yifang', 5618.5],
-  [144, 'huoshanjun', 846.6],
-  [145, 'baodejun', 1101.2],
+  [143, 'lanzhou-yifang', 5609.3], // TR-40 (a) 河线贴合后（原 5618.5）
+  [144, 'huoshanjun', 852.9], // TR-40 (a)（原 846.6）
+  [145, 'baodejun', 1096.8], // TR-40 (a)（原 1101.2）
   [146, 'taiyuanfu', 15549.6],
   [147, 'shizhou-lishi', 5341.1],
   [148, 'xizhou', 9340.7],
