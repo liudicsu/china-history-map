@@ -5,7 +5,7 @@ import jsts from 'jsts';
 import type { JstsGeometry } from 'jsts';
 import { area as turfArea } from '@turf/turf';
 import type { MultiPolygon, Polygon } from 'geojson';
-import { SCHOOL, type School } from '../../schema/enums';
+import { SCHOOL, type School } from '../../schema/school';
 import { MVP_RANGE } from '../../src/config';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
