@@ -1,0 +1,491 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m0526",
+  "layer": "mp0526",
+  "atlas": "谭其骧《中国历史地图集》第六册 北宋 秦凤路图幅（ikcest-drr 配准栅格 m0526）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.7 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m0526",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> known seat, 7 GCP, EPSG:3857 metres; translation chosen by leave-one-out RMS)",
+  "retrieved": "2026-10-26",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "政和元年（1111年）",
+    "year": 1111,
+    "verified": true,
+    "read_from": "z7 图廓内左下角年代注记（2026-10-26 读）"
+  },
+  "offset_km": {
+    "reference": "chgis-v6 prefecture seats (v6_time_pref_pts)",
+    "points": 7,
+    "mean": 1.52,
+    "rms": 1.6,
+    "max": 2.27
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [11803768.029, 4171321.524],
+    "x": [1, 0, -896.378473172],
+    "y": [0, 1, -409.870786341],
+    "compared_rms_m": {
+      "translation": 1384,
+      "similarity": 1100,
+      "affine": 1064
+    },
+    "leave_one_out_rms_m": {
+      "translation": 1615,
+      "similarity": 1562,
+      "affine": 1966
+    }
+  },
+  "gcp_kind": "known seats: raster seat symbol (read at z9 by eye, 1 px ~ 247 m) -> CHGIS v6 pref point (sys_id); snap_m = residual after correction (ground metres)",
+  "gcp_count": 7,
+  "rms_m": 1384.3,
+  "residuals": [
+    {
+      "name": "德顺军",
+      "sys_id": 211806,
+      "from": [105.74478, 35.52552],
+      "to": [105.727, 35.521],
+      "pre_offset_m": 1687.5,
+      "snap_m": 897.3,
+      "snapped": true
+    },
+    {
+      "name": "熙州",
+      "sys_id": 211759,
+      "from": [103.84387, 35.38927],
+      "to": [103.859, 35.377],
+      "pre_offset_m": 1937.4,
+      "snap_m": 2343.8,
+      "snapped": true
+    },
+    {
+      "name": "陇州",
+      "sys_id": 211668,
+      "from": [106.87967, 34.89269],
+      "to": [106.855, 34.895],
+      "pre_offset_m": 2266.7,
+      "snap_m": 1628.8,
+      "snapped": true
+    },
+    {
+      "name": "秦州",
+      "sys_id": 211601,
+      "from": [105.73626, 34.59071],
+      "to": [105.717, 34.585],
+      "pre_offset_m": 1876.4,
+      "snap_m": 1069.9,
+      "snapped": true
+    },
+    {
+      "name": "岷州",
+      "sys_id": 211530,
+      "from": [104.02185, 34.43025],
+      "to": [104.03, 34.436],
+      "pre_offset_m": 985.1,
+      "snap_m": 1780.7,
+      "snapped": true
+    },
+    {
+      "name": "邠州",
+      "sys_id": 211470,
+      "from": [108.08624, 35.04551],
+      "to": [108.078, 35.04],
+      "pre_offset_m": 969.8,
+      "snap_m": 278.7,
+      "snapped": true
+    },
+    {
+      "name": "宁州",
+      "sys_id": 211821,
+      "from": [107.93271, 35.50205],
+      "to": [107.923, 35.501],
+      "pre_offset_m": 887.2,
+      "snap_m": 263.8,
+      "snapped": true
+    }
+  ],
+  "trace": {
+    "method": "watershed split on the z9 mosaic (distance-transform mode), same procedure as m0525; 成州 seeded at its map position (CHGIS 成州 point is misplaced near 礼县)",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "assembly": "北宋 1111 第一批 assembled together: overlaps resolved by priority existing 谭图 1111 pieces (北宋 fid 21–83, 辽 84–88, 西夏 91) > m0525 > m0526 > m051b; 2 km-closing gaps touching ≥2 pieces (≥1 new) given to the new piece with the longest shared edge; parts < 1 km² dropped",
+    "gap_fill": {
+      "filled_km2": 50.5,
+      "skipped_km2": 21.0,
+      "skipped_parts": []
+    },
+    "per_piece_km2": {
+      "会州": {
+        "raw_km2": 10148.2,
+        "subtracted_km2": {
+          "fid91": 920.8
+        },
+        "dropped_lt1km2": -0.0,
+        "final_km2": 9227.4
+      },
+      "西宁州": {
+        "raw_km2": 4344.5,
+        "subtracted_km2": {
+          "fid91": 2.1
+        },
+        "dropped_lt1km2": -0.02,
+        "final_km2": 4342.4
+      },
+      "怀德军": {
+        "raw_km2": 7438.6,
+        "subtracted_km2": {
+          "fid91": 630.8,
+          "m0525:环州": 192.0
+        },
+        "dropped_lt1km2": 0.03,
+        "gap_filled_km2": 19.07,
+        "final_km2": 6634.8
+      },
+      "廓州": {
+        "raw_km2": 1995.0,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.0,
+        "final_km2": 1995.0
+      },
+      "西安州": {
+        "raw_km2": 5355.5,
+        "subtracted_km2": {
+          "fid91": 509.4
+        },
+        "dropped_lt1km2": -0.0,
+        "final_km2": 4846.1
+      },
+      "湟州": {
+        "raw_km2": 12300.3,
+        "subtracted_km2": {
+          "fid91": 1349.5
+        },
+        "dropped_lt1km2": -0.03,
+        "final_km2": 10950.8
+      },
+      "镇戎军": {
+        "raw_km2": 4428.2,
+        "subtracted_km2": {
+          "m0525:环州": 131.2
+        },
+        "dropped_lt1km2": -0.04,
+        "final_km2": 4297.0
+      },
+      "兰州": {
+        "raw_km2": 5768.8,
+        "subtracted_km2": {
+          "fid91": 1099.7
+        },
+        "dropped_lt1km2": 0.01,
+        "final_km2": 4669.0
+      },
+      "原州": {
+        "raw_km2": 5156.5,
+        "subtracted_km2": {
+          "m0525:环州": 300.6,
+          "m0525:庆州": 222.6,
+          "m0525:宁州": 39.9
+        },
+        "dropped_lt1km2": -0.04,
+        "final_km2": 4593.4
+      },
+      "积石军": {
+        "raw_km2": 9014.0,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.0,
+        "final_km2": 9014.0
+      },
+      "德顺军": {
+        "raw_km2": 6061.1,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.0,
+        "final_km2": 6061.1
+      },
+      "渭州": {
+        "raw_km2": 4916.5,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.01,
+        "final_km2": 4916.5
+      },
+      "河州": {
+        "raw_km2": 9575.8,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.01,
+        "final_km2": 9575.7
+      },
+      "泾州": {
+        "raw_km2": 3743.0,
+        "subtracted_km2": {
+          "m0525:宁州": 117.8,
+          "m0525:邠州": 105.3
+        },
+        "dropped_lt1km2": 0.03,
+        "final_km2": 3519.9
+      },
+      "熙州": {
+        "raw_km2": 6360.3,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.0,
+        "final_km2": 6360.3
+      },
+      "巩州": {
+        "raw_km2": 9677.9,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.01,
+        "final_km2": 9677.9
+      },
+      "陇州": {
+        "raw_km2": 4849.7,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.0,
+        "final_km2": 4849.7
+      },
+      "秦州": {
+        "raw_km2": 14983.5,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.02,
+        "gap_filled_km2": 11.41,
+        "final_km2": 14993.5
+      },
+      "凤翔府": {
+        "raw_km2": 11874.1,
+        "subtracted_km2": {
+          "fid73": 158.4,
+          "m0525:邠州": 190.9,
+          "m0525:京兆府": 481.9
+        },
+        "dropped_lt1km2": -0.04,
+        "final_km2": 11043.0
+      },
+      "洮州": {
+        "raw_km2": 16548.8,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.01,
+        "final_km2": 16548.8
+      },
+      "岷州": {
+        "raw_km2": 15389.7,
+        "subtracted_km2": {},
+        "dropped_lt1km2": 0.01,
+        "final_km2": 15389.7
+      },
+      "成州": {
+        "raw_km2": 3507.4,
+        "subtracted_km2": {
+          "fid75": 23.8
+        },
+        "dropped_lt1km2": -0.01,
+        "final_km2": 3483.6
+      },
+      "凤州": {
+        "raw_km2": 8682.0,
+        "subtracted_km2": {
+          "fid72": 128.6,
+          "fid73": 8.8,
+          "fid75": 109.8
+        },
+        "dropped_lt1km2": 0.07,
+        "final_km2": 8434.7
+      },
+      "阶州": {
+        "raw_km2": 13852.4,
+        "subtracted_km2": {
+          "fid26": 10.2,
+          "fid71": 405.5,
+          "fid75": 75.9,
+          "fid76": 71.7
+        },
+        "dropped_lt1km2": 0.02,
+        "gap_filled_km2": 2.58,
+        "final_km2": 13291.5
+      }
+    },
+    "pending_review": [
+      "会州：被既有 / 先排图幅面扣去 fid91 920.8 km²（图幅间界线差异，待裁）",
+      "怀德军：被既有 / 先排图幅面扣去 fid91 630.8 km²、m0525:环州 192.0 km²（图幅间界线差异，待裁）",
+      "西安州：被既有 / 先排图幅面扣去 fid91 509.4 km²（图幅间界线差异，待裁）",
+      "湟州：被既有 / 先排图幅面扣去 fid91 1349.5 km²（图幅间界线差异，待裁）",
+      "镇戎军：被既有 / 先排图幅面扣去 m0525:环州 131.2 km²（图幅间界线差异，待裁）",
+      "兰州：被既有 / 先排图幅面扣去 fid91 1099.7 km²（图幅间界线差异，待裁）",
+      "原州：被既有 / 先排图幅面扣去 m0525:环州 300.6 km²、m0525:庆州 222.6 km²、m0525:宁州 39.9 km²（图幅间界线差异，待裁）",
+      "泾州：被既有 / 先排图幅面扣去 m0525:宁州 117.8 km²、m0525:邠州 105.3 km²（图幅间界线差异，待裁）",
+      "凤翔府：被既有 / 先排图幅面扣去 fid73 158.4 km²、m0525:邠州 190.9 km²、m0525:京兆府 481.9 km²（图幅间界线差异，待裁）",
+      "凤州：被既有 / 先排图幅面扣去 fid72 128.6 km²、fid73 8.8 km²、fid75 109.8 km²（图幅间界线差异，待裁）",
+      "阶州：被既有 / 先排图幅面扣去 fid26 10.2 km²、fid71 405.5 km²、fid75 75.9 km²、fid76 71.7 km²（图幅间界线差异，待裁）"
+    ]
+  },
+  "pieces": [
+    {
+      "id": "piece:northern-song-tan-m0526-huizhou-1111",
+      "fid": 113,
+      "region": "会州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-xiningzhou-1111",
+      "fid": 114,
+      "region": "西宁州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-huaidejun-1111",
+      "fid": 115,
+      "region": "怀德军",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-kuozhou-1111",
+      "fid": 116,
+      "region": "廓州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-xianzhou-1111",
+      "fid": 117,
+      "region": "西安州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-huangzhou-1111",
+      "fid": 118,
+      "region": "湟州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-zhenrongjun-1111",
+      "fid": 119,
+      "region": "镇戎军",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-lanzhou-1111",
+      "fid": 120,
+      "region": "兰州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-yuanzhou-1111",
+      "fid": 121,
+      "region": "原州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-jishijun-1111",
+      "fid": 122,
+      "region": "积石军",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-deshunjun-1111",
+      "fid": 123,
+      "region": "德顺军",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-weizhou-1111",
+      "fid": 124,
+      "region": "渭州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-hezhou-1111",
+      "fid": 125,
+      "region": "河州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-jingzhou-1111",
+      "fid": 126,
+      "region": "泾州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-xizhou-1111",
+      "fid": 127,
+      "region": "熙州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-gongzhou-1111",
+      "fid": 128,
+      "region": "巩州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-longzhou-1111",
+      "fid": 129,
+      "region": "陇州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-qinzhou-1111",
+      "fid": 130,
+      "region": "秦州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-fengxiangfu-1111",
+      "fid": 131,
+      "region": "凤翔府",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-taozhou-1111",
+      "fid": 132,
+      "region": "洮州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-minzhou-1111",
+      "fid": 133,
+      "region": "岷州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-chengzhou-1111",
+      "fid": 134,
+      "region": "成州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-fengzhou-1111",
+      "fid": 135,
+      "region": "凤州",
+      "vf": 1111,
+      "vt": 1111
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-jiezhou-1111",
+      "fid": 136,
+      "region": "阶州",
+      "vf": 1111,
+      "vt": 1111
+    }
+  ]
+}
