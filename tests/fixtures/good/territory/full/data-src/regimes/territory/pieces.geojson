@@ -20,7 +20,11 @@
             "locator": "fixture#1"
           }
         ],
-        "aiGenerated": true
+        "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 1
+        }
       },
       "geometry": {
         "type": "Polygon",
@@ -69,7 +73,11 @@
             "locator": "fixture#1"
           }
         ],
-        "aiGenerated": true
+        "aiGenerated": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 2
+        }
       },
       "geometry": {
         "type": "Polygon",
@@ -119,7 +127,11 @@
           }
         ],
         "aiGenerated": true,
-        "subYear": true
+        "subYear": true,
+        "geomRef": {
+          "pkg": "core",
+          "fid": 3
+        }
       },
       "geometry": {
         "type": "Polygon",

@@ -32,6 +32,7 @@
     "accept:m1": "npm run accept:m1:vitest && npm run accept:m1:e2e",
     "territory:dissolve-wudai": "tsx scripts/build/territory-chgis-dissolve-wudai.ts",
     "territory:clip-chgis-by-tan": "tsx scripts/build/territory-clip-chgis-by-tan.ts",
+    "territory:clip-cross-regime": "tsx scripts/build/territory-clip-cross-regime.ts",
     "territory:dissolve-chgis": "tsx scripts/build/territory-chgis-dissolve.ts"
   },
   "dependencies": {

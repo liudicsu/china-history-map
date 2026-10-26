@@ -1123,3 +1123,13 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   4. 新南唐面与 CHGIS 吴越 955/960 各重叠约 198 km²（跨政权，现门禁不查）；待吴越按 `m050a` 重描时消解。
   5. `m0510` 未核（按牵头方 ⑥ 用到时再核）。
 - 编号说明：本条为 TR-32；若合并时编号冲突，本条顺延改号，内容不变。
+
+### TR-33 运行时 fid = 存储 fid；跨政权重叠门禁；谭图优先裁 CHGIS 吴越 955/960（分支 `m1-fid-overlap`，2026-10-26）
+
+- ① 运行时 fid：`scripts/build/regimes.ts` 不再按 id 排序重新分配 fid，直接用 piece 的 `geomRef.fid`（`storedPieceFid`：`pkg` 须为 `core`、`fid` 须为正整数，否则构建失败）；`checkRuntimePieceFids` 核对 piece 图层与索引的 fid = 存储 fid、无重复、无幽灵 piece，不一致则 `runRegimesBuild` 抛错。单元负向测试：图层不一致、索引不一致、fid 重复、幽灵 id，以及缺 `geomRef` / 非 core / fid 0 / 非整数时构建拒绝；accept 测试比对已构建的 `territory-hand.json` 与 `piece.geojson`。TR-32 遗留 1 已解决。
+- ④ 谭图优先：新脚本 `scripts/build/territory-clip-cross-regime.ts`（`npm run territory:clip-cross-regime`；`territory-chgis-dissolve-wudai` 跑完后自动调用）用 `piece:southern-tang-tan-m050a-955/960` 裁 `piece:chgis-wuyue-955/960`：955 减 **198.3 km²**、960 减 **198.2 km²**（turf；两面均 62 067.3 → 61 869.1 km²），fid 不变。裁前几何存为 claim 面 `piece:chgis-wuyue-<年>-preclip`（`claimOf` + `clippedBy`，写入 `upstream/chgis-v6/claims/pieces-chgis-wudai-claims.geojson`），主值 piece 加 claim `chgis-wuyue-<年>-geometry-preclip`（`school: alt`、`method: derived`），沿用 TR-32 claims 机制。脚本以存储的裁前几何为起点重裁，幂等（第二次运行字节不变）。TR-32 遗留 4 已解决。
+- 跨政权重叠门禁（`checkCrossRegimeOverlaps`）：同年段内不同政权的 piece 两两相交面积 > **1 km²** 即 ERROR。范围先只放两组：**五代南方**（任一方政权属吴/南唐/吴越/闽/殷/清源/楚/南汉/前蜀/后蜀/荆南，且共同年份落在 907–979）与 **川峡 1111**（共同年份含 1111，且两面 bbox 都与川峡 bbox 相交）；其余组合暂不查。旧数据中 `piece:chgis-wu-yang-907` × `piece:chgis-wuyue-907` 相交 33.8 km²，按棘轮列入 `KNOWN_CROSS_REGIME_OVERLAPS`（上限 34 km²，超出即 ERROR）以免门禁变红；范围外的成德/义武 920（85.2 km²）不报。负向测试：南方超阈值报错、低于阈值放行、北方不报、南方对后周照查、川峡 1111 报错、bbox 外不查、白名单超上限报错、真实数据清空白名单即报 907 对。
+- ② 汉阳 / 江线核查（sidecar `ikcest-m050a-southern-tang-gcp.json` → `checks`）：m050a 只到 z9，且是 954 年图，汉阳没有单独注记；ikcest 没有单独的后周幅，改用相邻的 **`m0505`（北汉图，示 958 年后界线）z8**，同样由无头浏览器经公开页面加载（间隔 ≥0.7 s，28 块瓦片，未遇 403 / 限流，缓存不进 git）。**汉阳**：m0505 把「汉阳军」标在后周一侧，《新五代史·职方考》「漢陽，故屬鄂州，周置漢陽軍」→ `supported`，960 面不含汉阳维持现状。**镇江—江阴江线**：m0505 南唐/后周界沿长江从润州向东过江阴直到海口，北岸泰州、通州属后周 → `supported`；z8（约 600 m/px）只核到「以江为界」这一级，主泓中线走向和沙洲归属未核。960 面不改。
+- ③ 授权仍为 `uncertain`。⑤ `m0510` 不阻塞，未核。
+- 待牵头方裁定：(a) 907 吴/吴越 33.8 km² 的棘轮白名单是否接受，还是另开 PR 去裁；(b) 门禁范围何时扩到北方（成德/义武 920 等）；(c) 裁前 claim 用 `school: alt` 是否合适。
+- 编号说明：本条为 TR-33（TR-34 留给并行的辽 / 西夏分支）；若合并时编号冲突，本条顺延改号，内容不变。

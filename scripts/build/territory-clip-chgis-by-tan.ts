@@ -111,7 +111,7 @@ function flatRingsOf(geometry: ReportPolygonGeometry): number[][][][] {
 
 type ReportPolygonGeometry = { type: string; coordinates?: unknown };
 
-function normalizePolygonal(geometry: ReportPolygonGeometry, id: string): PieceGeometry {
+export function normalizePolygonal(geometry: ReportPolygonGeometry, id: string): PieceGeometry {
   let parts: number[][][][];
   try {
     parts = flatRingsOf(geometry);

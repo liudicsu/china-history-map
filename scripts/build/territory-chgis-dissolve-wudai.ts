@@ -29,6 +29,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { isMain } from '../lib/cli';
+import { runTerritoryClipCrossRegime } from './territory-clip-cross-regime';
 import { ROOT_DIR } from '../lib/io';
 
 const MEMBERSHIP_DIR = 'data-src/regimes/territory/membership';
@@ -393,4 +394,9 @@ if (isMain(import.meta.url)) {
     .slice(2)
     .some((a) => a === '--year' || a === '--years' || a.startsWith('--year='));
   dissolveWudai(ROOT_DIR, hasYearFlag ? parsed : undefined);
+  // TR-33：重新 dissolve 后补做跨政权谭图优先裁切（裁前几何入 claims）。
+  runTerritoryClipCrossRegime().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
 }
