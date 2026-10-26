@@ -1,0 +1,128 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m0516",
+  "layer": "mp0516",
+  "atlas": "谭其骧《中国历史地图集》第六册 辽 中京道图幅（ikcest-drr 配准栅格 m0516）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.7 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m0516",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> known seat, 7 GCP, EPSG:3857 metres; translation chosen by leave-one-out RMS)",
+  "retrieved": "2026-10-26",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "图幅标题年代注记不在已抓取范围内（只抓疆域所需瓦片），未读到；按谭图第六册辽、北宋时期图组标准年政和元年（1111 年）推断",
+    "year": 1111,
+    "verified": false,
+    "read_from": "none（已抓 z7/z9 范围内无年代注记）"
+  },
+  "offset_km": {
+    "reference": "chgis-v6 prefecture seats (v6_time_pref_pts) + wikidata site coordinates (P625)",
+    "points": 7,
+    "mean": 1.74,
+    "rms": 2.08,
+    "max": 3.91
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [13259378.157, 5003174.613],
+    "x": [1, 0, 769.979706673],
+    "y": [0, 1, 326.857586475],
+    "compared_rms_m": {
+      "translation": 1972,
+      "similarity": 1856,
+      "affine": 1760
+    },
+    "leave_one_out_rms_m": {
+      "translation": 2301,
+      "similarity": 2741,
+      "affine": 3539
+    }
+  },
+  "gcp_kind": "known seats: raster seat symbol (read at z9 by eye, 1 px ~ 234 m) -> CHGIS v6 pref point (sys_id) or Wikidata site coordinate (wikidata); snap_m = residual after correction (ground metres)",
+  "gcp_count": 7,
+  "rms_m": 1971.9,
+  "residuals": [
+    {
+      "name": "中京大定府",
+      "wikidata": "Q133287682",
+      "from": [119.17419, 41.57025],
+      "to": [119.15545, 41.56971],
+      "pre_offset_m": 1562.1,
+      "snap_m": 2158.6,
+      "snapped": true
+    },
+    {
+      "name": "兴中府",
+      "wikidata": "Q11092604",
+      "from": [120.44586, 41.58874],
+      "to": [120.45639, 41.57889],
+      "pre_offset_m": 1404.3,
+      "snap_m": 1374.7,
+      "snapped": true
+    },
+    {
+      "name": "宜州",
+      "wikidata": "Q830297",
+      "from": [121.25885, 41.54148],
+      "to": [121.2425, 41.54278],
+      "pre_offset_m": 1369.7,
+      "snap_m": 1940.9,
+      "snapped": true
+    },
+    {
+      "name": "显州",
+      "wikidata": "Q11052683",
+      "from": [121.76147, 41.60517],
+      "to": [121.79483, 41.60405],
+      "pre_offset_m": 2779.5,
+      "snap_m": 2231.7,
+      "snapped": true
+    },
+    {
+      "name": "析津府",
+      "sys_id": 210409,
+      "from": [116.32324, 39.89077],
+      "to": [116.34939, 39.91964],
+      "pre_offset_m": 3912.6,
+      "snap_m": 3387.1,
+      "snapped": true
+    },
+    {
+      "name": "平州",
+      "sys_id": 210435,
+      "from": [118.85834, 39.87813],
+      "to": [118.862, 39.877],
+      "pre_offset_m": 337.3,
+      "snap_m": 467.7,
+      "snapped": true
+    },
+    {
+      "name": "儒州",
+      "sys_id": 210421,
+      "from": [115.9552, 40.45949],
+      "to": [115.965, 40.458],
+      "pre_offset_m": 846.6,
+      "snap_m": 480.8,
+      "snapped": true
+    }
+  ],
+  "trace": {
+    "method": "ribbon-centreline nearest-marker split on the z9 mosaic: 辽 道界 red-violet ribbon mask, land-colour cells, hand barriers at label gaps; boundary on the ribbon medial line; holes filled",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every regime:northern-song piece covering 1111 (CHGIS fid 19 + 谭图 fid 21–83) subtracted (北宋主值不动); parts < 1 km² dropped",
+    "subtracted_northern_song_km2": {
+      "zhongjing": -0.0
+    }
+  },
+  "pieces": [
+    {
+      "id": "piece:khitan-liao-tan-m0516-zhongjing-1111",
+      "vf": 1111,
+      "vt": 1111,
+      "derivation": "sheet year not read; Tan vol.6 辽/北宋 sheets are drawn for 政和元年 1111 → key year 1111 (verified:false)"
+    }
+  ]
+}
