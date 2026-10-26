@@ -51,7 +51,8 @@ const HEBEI: [number, string, string, string, number, [number, number]][] = [
   [175, 'anlijun', '安利军', '安利軍', 1065.4, [114.5969, 35.6843]],
   [176, 'damingfu', '大名府', '大名府', 9655.2, [115.2056, 36.2964]],
   [177, 'kaidefu', '开德府', '開德府', 2586.3, [115.0132, 35.7663]],
-  [178, 'cangzhou', '沧州', '滄州', 12126.3, [117.026, 38.2046]],
+  // TR-41 (c)：沧州并入無棣单元（12126.3 → 13134.8）、清州并入當城寨单元与国界以南窄带（1751.7 → 1905.1），改前几何见 -pre-tr41c claim
+  [178, 'cangzhou', '沧州', '滄州', 13134.8, [117.026, 38.2046]],
   [179, 'jizhou', '冀州', '冀州', 5453.8, [115.5638, 37.566]],
   [180, 'hejianfu', '河间府', '河間府', 6361.2, [116.0855, 38.4357]],
   [181, 'bozhou', '博州', '博州', 3283.1, [115.9721, 36.4537]],
@@ -62,7 +63,7 @@ const HEBEI: [number, string, string, string, number, [number, number]][] = [
   [186, 'dezhou', '德州', '德州', 2663.2, [116.567, 37.3353]],
   [187, 'binzhou', '滨州', '濱州', 3265.0, [117.9616, 37.4798]],
   [188, 'enzhou', '恩州', '恩州', 1866.0, [115.6241, 37.073]],
-  [189, 'qingzhou-hebei', '清州', '清州', 1751.7, [116.8361, 38.5769]],
+  [189, 'qingzhou-hebei', '清州', '清州', 1905.1, [116.8361, 38.5769]],
   [190, 'yongjingjun', '永静军', '永靜軍', 1875.8, [116.5275, 37.8838]],
   [191, 'xinanjun', '信安军', '信安軍', 509.7, [116.6442, 39.1459]],
   [192, 'baodingjun', '保定军', '保定軍', 87.3, [116.3569, 39.0027]],
@@ -160,12 +161,13 @@ describe('@m1 territory data: 北宋 1111 河北西路 / 东路 CCTS ad1111 z12 
     const c85 = nj.properties.claims!.find((c) => String(c.id).endsWith('-geometry-preclip'))!;
     expect([c85.school, c85.method]).toEqual(['source', 'derived']);
     expect(String(c85.note)).toContain('CCTS z12 > ikcest z9');
-    expect(String(c85.note)).toMatch(/约 571\.\d km²（TR-40）$/);
+    // TR-41 (c)：清州取到 CCTS 国界墨后辽 85 多裁约 28 km²（571 → 600）
+    expect(String(c85.note)).toMatch(/约 599\.\d km²（TR-40）$/);
     const pre85 = byId(claims, `${LIAO_NANJING_1111_ID}-preclip`);
     const by85 = pre85.properties.clippedBy as string[];
     expect(by85.length).toBeGreaterThan(0);
     for (const id of by85) expect(id).toMatch(SONG_1111_HEBEI_CCTS_PATTERN);
-    expect(Math.abs(km2(pre85) - km2(nj) - 571)).toBeLessThan(3);
+    expect(Math.abs(km2(pre85) - km2(nj) - 600)).toBeLessThan(3);
 
     const xj = byId(liao, LIAO_XIJING_1111_ID);
     const c86 = xj.properties.claims!.find((c) => String(c.id).endsWith('-geometry-preclip'))!;
