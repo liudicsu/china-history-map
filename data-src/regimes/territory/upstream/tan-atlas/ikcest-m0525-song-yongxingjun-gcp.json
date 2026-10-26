@@ -185,24 +185,32 @@
     "per_piece_km2": {
       "麟州·晋宁军": {
         "raw_km2": 5711.7,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid143": 24.58,
+          "fid147": 37.88,
+          "fid158": 34.47
+        },
         "clips_km2": {
           "fid91": 557.7
         },
         "dropped_lt1km2": 0.0,
         "gap_filled_km2": 16.93,
-        "final_km2": 6762.5,
-        "linzhou_north_from_m051b_km2": 1033.9
+        "final_km2": 6989.3,
+        "linzhou_north_from_m051b_km2": 1033.9,
+        "tr39_seam_filled_km2": 196.28
       },
       "绥德军": {
         "raw_km2": 11531.8,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid147": 11.89,
+          "fid148": 147.37
+        },
         "clips_km2": {
           "fid91": 504.1
         },
         "dropped_lt1km2": 0.0,
         "gap_filled_km2": 29.4,
-        "final_km2": 11561.2
+        "final_km2": 11402.0
       },
       "定边军": {
         "raw_km2": 1682.7,
@@ -224,12 +232,15 @@
       },
       "延安府": {
         "raw_km2": 14841.7,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid148": 124.8,
+          "fid152": 20.3
+        },
         "clips_km2": {
           "fid91": 892.9
         },
         "dropped_lt1km2": 0.01,
-        "final_km2": 14841.7
+        "final_km2": 14696.6
       },
       "环州": {
         "raw_km2": 8499.1,
@@ -246,9 +257,12 @@
       },
       "丹州": {
         "raw_km2": 4287.9,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid151": 0.12,
+          "fid152": 95.0
+        },
         "dropped_lt1km2": 0.0,
-        "final_km2": 4287.9
+        "final_km2": 4192.8
       },
       "庆州": {
         "raw_km2": 10635.2,
@@ -284,9 +298,11 @@
       },
       "解州": {
         "raw_km2": 2854.9,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid151": 225.56
+        },
         "dropped_lt1km2": 0.0,
-        "final_km2": 2854.9
+        "final_km2": 2629.3
       },
       "邠州": {
         "raw_km2": 4239.0,
@@ -299,9 +315,11 @@
       },
       "河中府": {
         "raw_km2": 5174.8,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid151": 155.57
+        },
         "dropped_lt1km2": 0.0,
-        "final_km2": 5174.8
+        "final_km2": 5019.2
       },
       "同州": {
         "raw_km2": 7378.0,
@@ -320,9 +338,12 @@
       },
       "陕州": {
         "raw_km2": 6226.4,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid151": 27.65
+        },
         "dropped_lt1km2": 0.01,
-        "final_km2": 6226.4
+        "final_km2": 6199.7,
+        "tr39_seam_filled_km2": 0.96
       },
       "华州": {
         "raw_km2": 4660.2,
@@ -376,6 +397,17 @@
       },
       "moved_km2": 1033.9,
       "tr": "TR-38"
+    },
+    "tr39": {
+      "method": "CCTS ad1111 z12 河东新面（贴墨 RMS 约 21 m）按 ADR 0007 RMS 低者优先，本 sidecar 各面与之重叠处让出（subtracted_km2 的 fid138+ 键）；TR-39 前几何留 school:source claim",
+      "linzhou_north": {
+        "case": "ccts",
+        "note": "CCTS ad1111 z12 有麟州 / 府州州界，图廓以北（TR-38 治所 Voronoi 估分区）按 CCTS 州界重分",
+        "to92_km2": 127.42,
+        "to137_km2": 0.0,
+        "withheld_in92_km2": 34.89,
+        "zone_km2": 4296.52
+      }
     }
   },
   "pieces": [

@@ -95,6 +95,14 @@ export const SONG_1111_IKCEST_TAN_PATTERN = /^piece:northern-song-tan-m05(?:25|2
 export const XIA_SONG_1111_REASON =
   '谭图 RMS 低者优先裁切前：西夏 m0538 谭图面（RMS 4395.1 m）裁前几何；宋夏交界以 RMS 较低的北宋路幅为准（m0525 永兴军路 1548.2 m、m0526 秦凤路 1384.3 m、m051b 府州·丰州 2622.3 m），重叠处按 ADR 0007 让给北宋';
 
+/** TR-39：北宋 1111 河东路 CCTS ad1111 z12 谭图面（fid 138 起）。 */
+export const SONG_1111_HEDONG_CCTS_PATTERN = /^piece:northern-song-tan-hd-[a-z-]+-1111$/;
+export const LIAO_XIJING_1111_ID = 'piece:khitan-liao-tan-m051b-xijing-1111';
+export const LIAO_CLAIMS =
+  'data-src/regimes/territory/upstream/tan-atlas/claims/pieces-tan-liao-claims.geojson';
+export const LIAO_XIJING_SONG_HEDONG_REASON =
+  '谭图 RMS 低者优先裁切前：辽 m051b 西京道谭图面（RMS 2199.1 m）裁前几何；宋辽河东段以 CCTS ad1111 z12 河东路面（顶点贴墨 RMS 约 21 m，WMTS 瓦片坐标网原生地理参考）为准，重叠处按 ADR 0007 让给北宋';
+
 /** 辽五道 1111 谭图面（fid 84–88）。 */
 export const LIAO_1111_TAN_IDS: readonly string[] = [
   'piece:khitan-liao-tan-m0516-zhongjing-1111',
@@ -132,6 +140,17 @@ export const CROSS_REGIME_CLIPS: readonly CrossRegimeClip[] = [
     claimsFile: XIA_CLAIMS,
     reason: XIA_SONG_1111_REASON,
     tr: 'TR-38',
+  },
+  // TR-39：宋辽河东段以 RMS 较低的 CCTS ad1111 z12 河东路面为准，反裁辽西京道 fid 86。
+  {
+    targetFile: LIAO_TAN,
+    targetId: LIAO_XIJING_1111_ID,
+    tanFile: SONG_TAN,
+    tanIds: [],
+    tanIdPattern: SONG_1111_HEDONG_CCTS_PATTERN,
+    claimsFile: LIAO_CLAIMS,
+    reason: LIAO_XIJING_SONG_HEDONG_REASON,
+    tr: 'TR-39',
   },
   ...[955, 960].map((year) => ({
     targetFile: WUDAI_CHGIS,
