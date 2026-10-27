@@ -1678,7 +1678,16 @@ describe('@m1 territory gate: integration with real repo data', () => {
       /^piece:northern-song-tan-hb-[a-z-]+-1111$/.test(String(p.value.props.id)),
     );
     expect(songHebei.length).toBe(34);
-    expect(tanPieces.length).toBe(70 + songIkcest.length + songHedong.length + songHebei.length);
+    // + 北宋 1111 京东西路 + 开封府 z12 部分 10（fid 193–202）、京西北路 + 开封府西部 10（fid 203–212）、
+    //   京东东路 9（fid 213–221）、京西南路 9（fid 222–230），CCTS ad1111 z12（TR-41）；
+    //   河南府 z11 fid 21 已退役（TR-41），故基数 70 → 69
+    const songJing = tanPieces.filter((p) =>
+      /^piece:northern-song-tan-(jd|jx|jdd|jxn)-[a-z-]+-1111$/.test(String(p.value.props.id)),
+    );
+    expect(songJing.length).toBe(JING_COUNT);
+    expect(tanPieces.length).toBe(
+      69 + songIkcest.length + songHedong.length + songHebei.length + songJing.length,
+    );
     expect(
       pieces.some((p) => (p.value.props.geomRef as { fid?: number } | undefined)?.fid === 22),
     ).toBe(false);
@@ -1721,8 +1730,9 @@ describe('@m1 territory gate: integration with real repo data', () => {
         (i) => i.level === 'error' && i.message.startsWith('geomRef 重复'),
       );
       expect(errors).toHaveLength(1);
+      // 报错按文件顺序：开封府 fid 23 经 TR-41 重写后排在成都府之后
       expect(errors[0]?.message).toMatch(
-        /^geomRef 重复：piece piece:northern-song-tan-kaifeng-1111（.*）与 piece piece:northern-song-tan-sc-chengdu-1111（.*）使用同一 core fid 24$/,
+        /^geomRef 重复：piece piece:northern-song-tan-sc-chengdu-1111（.*）与 piece piece:northern-song-tan-kaifeng-1111（.*）使用同一 core fid 24$/,
       );
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
@@ -3135,3 +3145,6 @@ describe('@m1 territory gate: 北方跨政权重叠 on real data (TR-36)', () =>
     for (const id of clippedBy.slice(5)) expect(id).toMatch(/^piece:northern-song-tan-/);
   });
 });
+
+/** TR-41 京东 / 京西 CCTS z12 面块数（京东西路 10 + 京西北路 10 + 京东东路 9；京西南路入库后 + 9）。 */
+const JING_COUNT = 29;
