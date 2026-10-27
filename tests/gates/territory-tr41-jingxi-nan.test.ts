@@ -1,0 +1,167 @@
+interface Feature {
+  type?: string;
+  properties: Record<string, unknown> & { id: string; claims?: Record<string, unknown>[] };
+  geometry: unknown;
+}
+interface Fc {
+  features: Feature[];
+}
+type Json = Record<string, unknown>;
+const read = (root: string, rel: string) => JSON.parse(readFileSync(join(root, rel), 'utf8')) as Fc;
+const readJson = (root: string, rel: string) =>
+  JSON.parse(readFileSync(join(root, rel), 'utf8')) as Json;
+const withCopy = (mutate: (root: string) => void, fn: (root: string) => void) => {
+  const root = mkdtempSync(join(tmpdir(), 'chm-tr41-jxn-'));
+  try {
+    cpSync(join(repo, DIR), join(root, DIR), { recursive: true });
+    mutate(root);
+    fn(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+};
+const errors = (issues: { level: string; message: string }[]) =>
+  issues.filter((i) => i.level === 'error').map((i) => i.message);
+const byId = (fc: Fc, id: string) => fc.features.find((f) => f.properties.id === id);
+const km2 = (g: unknown) => area(g as never) / 1e6;
+const overlapKm2 = (a: Feature, b: Feature) => {
+  const [ax0, ay0, ax1, ay1] = bbox(a as never);
+  const [bx0, by0, bx1, by1] = bbox(b as never);
+  if (!(ax0 <= bx1 && bx0 <= ax1 && ay0 <= by1 && by0 <= ay1)) return 0;
+  const g = intersect(featureCollection([a as never, b as never]));
+  return g ? km2(g) : 0;
+};
+const fidOf = (f: Feature) => (f.properties.geomRef as { fid: number }).fid;
+const sidecarOf = (slug: string) => `${UP_TAN}/ad1111-jxn-${slug}-gcp.json`;
+const provenance = (root: string) =>
+  errors(checkCctsVertexProvenance(loadTerritoryPieces(root).items, root)).join('\n');
+
+describe('@m1 territory data: 北宋 1111 京西南路 CCTS ad1111 z12 (TR-41)', () => {
+  const song = read(repo, SONG_TAN);
+  const claims = read(repo, SONG_TAN_CLAIMS);
+  const jxn = song.features.filter((f) => JXN.test(f.properties.id));
+
+  it('@m1 9 faces fid 222–230, names / areas / seats as traced', () => {
+    expect(jxn).toHaveLength(9);
+    expect(jxn.map(fidOf).sort((a, b) => a - b)).toEqual(JINGXI_NAN.map((r) => r[0]));
+    for (const [fid, slug, name, label, a, seat] of JINGXI_NAN) {
+      const f = byId(song, jxnId(slug))!;
+      expect(fidOf(f), slug).toBe(fid);
+      const loc = String((f.properties.sources as Json[])[0]!.locator);
+      expect(loc, slug).toContain('ccts-wmts=ad1111;z=12;');
+      expect(loc, slug).toContain(`gcpFile=${sidecarOf(slug)};`);
+      expect(loc, slug).toContain(`region=${label}`);
+      expect(Math.abs(km2(f) - a) / a, slug).toBeLessThan(0.005);
+      if (seat) expect(booleanPointInPolygon(seat, f.geometry as never), `${name}治所`).toBe(true);
+      const sc = readJson(repo, sidecarOf(slug));
+      expect(sc.region, slug).toBe(label);
+      expect((sc.validation as Json).expected_checks_ok, slug).toBe(true);
+      expect(sc.vertex_method, slug).toBe('program-generated');
+      expect(sc.spot_check, slug).toMatchObject({ sampled: 30, passed: 30, result: 'pass' });
+    }
+  });
+
+  it('@m1 唐州 has no CHGIS seat; the sidecar says it was named from the 谭图 label only', () => {
+    const sc = readJson(repo, sidecarOf('tangzhou'));
+    expect(String(sc.trace_method)).toContain('仅凭谭图注记「唐州」判名');
+    expect((sc.seat_checks as Json[]).some((c) => c.expected_inside === true)).toBe(false);
+  });
+
+  it('@m1 京西南路 faces do not overlap each other or other 1111 Song tan faces', () => {
+    const others = song.features.filter(
+      (f) => !JXN.test(f.properties.id) && f.properties.vf === 1111,
+    );
+    for (let i = 0; i < jxn.length; i++) {
+      const a = jxn[i]!;
+      for (const b of [...jxn.slice(i + 1), ...others])
+        expect(overlapKm2(a, b), `${a.properties.id} × ${b.properties.id}`).toBeLessThan(0.01);
+    }
+  });
+
+  it('@m1 ikcest m0525 虢州 / 京兆府 / 商州 cede to z12 faces; pre-tr41-jxn claims kept', () => {
+    const ik = readJson(repo, `${UP_TAN}/ikcest-m0525-song-yongxingjun-gcp.json`);
+    const tr = ((ik.trace as Json).tr41 as Json).jingxi_nan as Json;
+    for (const [id, region, ceded] of IKCEST_CEDED) {
+      const f = byId(song, id)!;
+      const c = f.properties.claims!.find((x) => String(x.id).endsWith('-geometry-pre-tr41-jxn'))!;
+      expect([c.school, c.method, c.field], id).toEqual(['source', 'derived', 'geometry']);
+      expect(String(c.note).length, id).toBeGreaterThan(0);
+      const pre = byId(claims, `${id}-pre-tr41-jxn`)!;
+      expect(pre.properties.claimOf, id).toBe(id);
+      expect(pre.properties.clippedBy, id).toEqual(
+        Object.keys(ceded).map((k) => jxnId(FID_SLUG[k]!)),
+      );
+      const total = Object.values(ceded).reduce((s, v) => s + v, 0);
+      expect(Math.abs(km2(pre) - km2(f) - total), id).toBeLessThan(2);
+      expect((tr.ceded_km2 as Json)[region], id).toEqual(ceded);
+    }
+  });
+
+  it('@m1 real data: claims clean; CHGIS 北宋 1111 demoted pre-clip claim lists the 京西南路 faces', () => {
+    expect(checkPieceClaims(loadTerritoryPieces(repo).items, repo)).toEqual([]);
+    expect(provenance(repo)).toBe('');
+    const ch = read(
+      repo,
+      `${DIR}/upstream/chgis-v6/claims/pieces-chgis-northern-song-claims.geojson`,
+    );
+    const pre = byId(ch, 'piece:northern-song-chgis-1111-preclip')!;
+    const chgis = byId(
+      read(repo, `${DIR}/pieces-chgis-northern-song.geojson`),
+      'piece:northern-song-chgis-1111',
+    )!;
+    const demoted = (
+      chgis.properties.claims as { school: string; note: string; value: { pieceId: string } }[]
+    ).find((c) => c.value.pieceId === pre.properties.id)!;
+    expect(demoted.school).toBe('source');
+    expect(demoted.note.length).toBeGreaterThan(0);
+    const by = (pre.properties.clippedBy as string[]).filter((id) => JXN.test(id)).sort();
+    expect(by).toEqual(CHGIS_CLIPPED.map(jxnId).sort());
+  });
+
+  it('@m1 negative: missing vertex_method, missing spot_check or a failed spot_check on a 京西南路 sidecar is an error', () => {
+    const rel = sidecarOf('xiangzhou');
+    withCopy(
+      (root) => {
+        const sc = readJson(root, rel);
+        delete sc.vertex_method;
+        writeFileSync(join(root, rel), JSON.stringify(sc));
+      },
+      (root) => expect(provenance(root)).toMatch(/ad1111-jxn-xiangzhou-gcp\.json 缺 vertex_method/),
+    );
+    withCopy(
+      (root) => {
+        const sc = readJson(root, rel);
+        delete sc.spot_check;
+        writeFileSync(join(root, rel), JSON.stringify(sc));
+      },
+      (root) => expect(provenance(root)).toContain('ad1111-jxn-xiangzhou-gcp.json'),
+    );
+    withCopy(
+      (root) => {
+        const sc = readJson(root, rel);
+        sc.spot_check = { ...(sc.spot_check as Json), passed: 29, result: 'fail' };
+        writeFileSync(join(root, rel), JSON.stringify(sc));
+      },
+      (root) =>
+        expect(provenance(root)).toMatch(
+          /ad1111-jxn-xiangzhou-gcp\.json spot_check 未通过（29\/30）/,
+        ),
+    );
+  });
+
+  it('@m1 negative: a pre-tr41-jxn claim whose claimOf dangles is an error', () => {
+    withCopy(
+      (root) => {
+        const fc = read(root, SONG_TAN_CLAIMS);
+        byId(fc, `${IKCEST_CEDED[2]![0]}-pre-tr41-jxn`)!.properties.claimOf =
+          'piece:northern-song-tan-m0525-no-such-1111';
+        writeFileSync(join(root, SONG_TAN_CLAIMS), JSON.stringify(fc));
+      },
+      (root) =>
+        expect(errors(checkPieceClaims(loadTerritoryPieces(root).items, root))).not.toEqual([]),
+    );
+  });
+});
+
+/** CHGIS v6 北宋 1111 裁前 claim 的 clippedBy 中的京西南路批面。 */
+const CHGIS_CLIPPED = ['__FILL__'];

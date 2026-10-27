@@ -362,28 +362,34 @@
       "虢州": {
         "raw_km2": 6875.1,
         "subtracted_km2": {
-          "fid203": 215.95
+          "fid203": 215.95,
+          "fid223": 128.23
         },
         "dropped_lt1km2": 0.0,
-        "final_km2": 6659.1
+        "final_km2": 6530.9
       },
       "京兆府": {
         "raw_km2": 19901.8,
         "subtracted_km2": {
           "fid73": 115.9,
-          "m0526:凤翔府": 481.9
+          "m0526:凤翔府": 481.9,
+          "fid225": 279.5
         },
         "supersedes_retired_km2": {
           "fid22": 4361.2
         },
         "dropped_lt1km2": -0.06,
-        "final_km2": 19304.1
+        "final_km2": 19024.6
       },
       "商州": {
         "raw_km2": 16500.9,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid223": 71.46,
+          "fid225": 194.05,
+          "fid227": 234.51
+        },
         "dropped_lt1km2": 0.01,
-        "final_km2": 16500.9
+        "final_km2": 16000.9
       }
     },
     "rms_resolved": [
@@ -449,6 +455,27 @@
         "dropped_km2": {
           "陕州": 0.011,
           "虢州": 0
+        }
+      },
+      "jingxi_nan": {
+        "method": "CCTS ad1111 z12 京西南路批新面（fid 222 起）层级高于 ikcest z9，按 ADR 0007 第 7 条本面与之重叠处让出（subtracted_km2 的 fid222+ 键）；裁前几何留 school:source claim（-pre-tr41-jxn）",
+        "ceded_km2": {
+          "虢州": {
+            "fid223": 128.226
+          },
+          "京兆府": {
+            "fid225": 279.504
+          },
+          "商州": {
+            "fid223": 71.464,
+            "fid225": 194.053,
+            "fid227": 234.51
+          }
+        },
+        "dropped_km2": {
+          "虢州": 0,
+          "京兆府": 0,
+          "商州": 0
         }
       }
     }
