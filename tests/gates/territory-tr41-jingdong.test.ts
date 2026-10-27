@@ -131,7 +131,9 @@ describe('@m1 territory data: 北宋 1111 京东西路 CCTS ad1111 z12 (TR-41)',
       'piece:northern-song-tan-jd-xingrenfu-1111',
       KAIFENG_DONG,
     ]);
-    expect(Math.abs(km2(pre) - km2(kf) - (8.449 + 3663.962))).toBeLessThan(5);
+    // TR-41 京西北路批又让出郑州 / 开封府西部：本批让出量以京西北路裁前几何（-pre-tr41-jx）为基准
+    const preJx = byId(read(repo, SONG_TAN_CLAIMS), `${KAIFENG}-pre-tr41-jx`);
+    expect(Math.abs(km2(pre) - km2(preJx) - (8.449 + 3663.962))).toBeLessThan(5);
     const sc = readJson(repo, `${UP_TAN}/ad1111-kaifeng-gcp.json`);
     expect(((sc.tr41 as Json).jingdong_xi as Json).ceded_km2).toEqual({
       fid200: 8.449,

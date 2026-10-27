@@ -1710,19 +1710,19 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const geojson = JSON.parse(readFileSync(geojsonPath, 'utf8')) as {
         features: { properties: { id: string; geomRef: { pkg: string; fid: number } } }[];
       };
-      // fid 22（川峡京兆府）已退役（TR-38），改用开封府 fid 23 撞 fid 21。
+      // fid 22（川峡京兆府，TR-38）、fid 21（z11 河南府，TR-41）已退役，改用开封府 fid 23 撞成都府 fid 24。
       const kaifeng = geojson.features.find(
         (f) => f.properties.id === 'piece:northern-song-tan-kaifeng-1111',
       );
       expect(kaifeng?.properties.geomRef.fid).toBe(23);
-      if (kaifeng) kaifeng.properties.geomRef.fid = 21;
+      if (kaifeng) kaifeng.properties.geomRef.fid = 24;
       writeFileSync(geojsonPath, JSON.stringify(geojson), 'utf8');
       const errors = validateTerritory(rootDir).filter(
         (i) => i.level === 'error' && i.message.startsWith('geomRef 重复'),
       );
       expect(errors).toHaveLength(1);
       expect(errors[0]?.message).toMatch(
-        /^geomRef 重复：piece piece:northern-song-tan-kaifeng-1111（.*）与 piece piece:northern-song-tan-henanfu-1111（.*）使用同一 core fid 21$/,
+        /^geomRef 重复：piece piece:northern-song-tan-kaifeng-1111（.*）与 piece piece:northern-song-tan-sc-chengdu-1111（.*）使用同一 core fid 24$/,
       );
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
@@ -1749,13 +1749,13 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
         'territory',
         'upstream',
         'tan-atlas',
-        'ad1111-henanfu-gcp.json',
+        'ad1111-kaifeng-gcp.json',
       );
       rmSync(sidecarPath, { force: true });
       const issues = validateTerritory(rootDir);
       const errors = issues.filter((i) => i.level === 'error' && i.message.includes('谭图 piece'));
       expect(errors.map((e) => e.message)).toEqual([
-        '谭图 piece piece:northern-song-tan-henanfu-1111 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-henanfu-gcp.json 不存在',
+        '谭图 piece piece:northern-song-tan-kaifeng-1111 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-kaifeng-gcp.json 不存在',
       ]);
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
@@ -1775,7 +1775,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
         'territory',
         'upstream',
         'tan-atlas',
-        'ad1111-henanfu-gcp.json',
+        'ad1111-kaifeng-gcp.json',
       );
       writeFileSync(sidecarPath, '{not json', 'utf8');
       const issues = validateTerritory(rootDir);
@@ -1804,7 +1804,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
         features: Array<{ properties: { id: string; confidence: string } }>;
       };
       const feature = geojson.features.find(
-        (f) => f.properties.id === 'piece:northern-song-tan-henanfu-1111',
+        (f) => f.properties.id === 'piece:northern-song-tan-kaifeng-1111',
       );
       expect(feature).toBeDefined();
       if (feature) feature.properties.confidence = 'medium';

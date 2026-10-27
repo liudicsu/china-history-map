@@ -1277,7 +1277,16 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 跑 `npm run territory:reclip-chgis`：CHGIS 北宋 1111 裁去量 → 220 469.9 km²（1 495 664.1 → 1 275 194.1）；兖州 / 济州 / 广济军一带 CHGIS 1111 本无府州面，谭图面补空，故不在 CHGIS 裁前 claim `clippedBy` 内。
   - 测试：`tests/gates/territory-tr41-jingdong.test.ts`（正向：10 块 fid / 州名 / 注记 / 面积 / 治所 / sidecar；互不重叠且不叠其他 1111 北宋谭图面；开封府 z11 让出与 claim；claims 干净、CHGIS 裁前 claim 含 6 块京东西路面；两处缝已闭。负向——均 ERROR：sidecar 删 `spot_check`、抽查 29/30；用开封府裁前几何即重现 114.875°E 缝）。
 - ⑤ opencode：`deepseek-v4.1-flash-free` 写接缝门禁陆地段超时（600 s，无产出）；`glm-5.3-flash-free` 亦超时但留有 diff（`/workspace/chm-diag/jg/oc/wt`），已逐行审阅，未采用（门禁实现为本分支自写）；其余代码与数据为本分支自写。
-- 待办（本条进行中）：京东东路、京西北路、京西南路（CCTS z12 瓦片仍在抓取）；怀州南缘对 CHGIS 京西余面的单面缝 4.39 / 1.38 km²（TR-40 待裁 (d)）待京西路描摹后闭合。
+- ⑥ 京西北路（CCTS ad1111 z12，马赛克 x 3309–3367、y 1611–1667，约 110.9–116.0°E、31.7–35.8°N）：做法同 ④（细单元、只在同一粗单元内并；115 条注记人工转录，#50「汝州」压在河南府 / 汝州界墨上按残注记不计）。10 块（fid 203–212，`vertex_method: program-generated`，抽查 10 × 30/30 全在墨上、0 medial，最大 13.6 m），治所全部在面内（颍昌府以 CHGIS 许州点 sys_id 210741 核对，CHGIS 1110–1233 名「许州」，谭图 1111 注记「潁昌府」，以谭图定名）：
+  - 京西北路 9 块：河南府 16 417.9、孟州 2 955.1、郑州 3 940.3、颍昌府 7 207.9、汝州 9 713.4、陈州 6 346.9、蔡州 16 038.3、颍州 7 789.3、信阳军 5 018.5 km²（合计 75 427.6）。与已入库河东 / 河北 z12 面（fid 151、153、163）重叠处同层级先入库者优先让出。
+  - **河南府 z11 面 fid 21 退役**：该面（手置，rms 3 236.9 m，4 123.2 km²）整块落在新 z12 面内（河南府 4 048.799、孟州 35.548、汝州 38.835 km²），按 ADR 0007 第 7 条（z12 > z11）整块退役，fid 21 不复用（先例 TR-38 fid 22）；原几何留 `piece:northern-song-tan-henanfu-1111-retired-tr41-jx` claim（`claimOf` 新河南府 fid 203，`school: source`），sidecar `ad1111-henanfu-gcp.json` 保留并记 `tr41.jingxi_bei.retired: true`。原以 fid 21 / 河南府为样本的门禁负向测试（geomRef 重复、sidecar 缺失 / 坏 JSON、confidence、TR-40 RMS 让出与 `vertex_method`）改用开封府 fid 23（重复 fid 撞成都府 fid 24）。
+  - ikcest z9 陕州 fid 108 让出 146.817、虢州 fid 110 让出 215.95 km²（给河南府），改前几何留 `-pre-tr41-jx` claim，sidecar `ikcest-m0525-song-yongxingjun-gcp.json` 记 `trace.tr41.jingxi_bei.ceded_km2`（按州分键）。
+  - 开封府西部 z12 1 块（fid 212，京畿路，1 474.6 km²）：入库后门禁报开封府 z11 面（fid 23）与 z12 郑州之间 113.831°E, 34.688°N 缝 35.51 km²（平均宽 589 m）——z11 面西缘为手置粗线，未贴 z12 郑州 / 开封府界墨。按 ADR 0007 第 7 条取 z12 开封府细单元 63（注记 #36 / #37「開封府」）与 59（无注记，含 CHGIS 开封府治所 sys_id 210727）入面；阈值未动。开封府 z11 面让出郑州 10.642、开封府西部 1 358.25 km²（4 049.9 → 2 681.0 km²），改前几何留 `-pre-tr41-jx` claim，sidecar 记 `tr41.jingxi_bei`。
+  - TR-40 待裁 (d) 怀州南缘单面缝 4.39 / 1.38 km²：京西北路面入库后门禁不再报，已闭合。
+  - 跑 `npm run territory:reclip-chgis`：CHGIS 北宋 1111 裁去量 228 454.2 km²（1 495 664.1 → 1 267 209.8）；裁前 claim `clippedBy` 新增河南府、孟州、陈州、蔡州、颍州、信阳军 6 块。`data:validate` 通过。
+  - 测试：`tests/gates/territory-tr41-jingxi.test.ts`（正向：10 块 fid / 州名 / 注记 / 面积 / 治所 / sidecar；互不重叠且不叠其他 1111 北宋谭图面；fid 21 退役与 claim；开封府 z11、陕州、虢州让出与 claim；claims 干净、CHGIS 裁前 claim 含 6 块。负向——均 ERROR：退役 claim 的 `claimOf` 改回已退役 id、sidecar 删 `spot_check`、抽查 29/30；用开封府裁前几何即重现 113.831°E 缝）。
+  - 未判：滑州——本马赛克内无注记、CHGIS v6 无 1111 年治所，未描（属京西北路，待京西北路东北角另取窗口或牵头方裁定）。
+- 待办（本条进行中）：京东东路、京西南路。
 - 待牵头方裁定：
-  - (a) 开封府现为 z12（北部 + 东部，fid 202）与 z11（河线以南，fid 23）两块；是否待京西北路马赛克到齐后把开封府整块改描为 z12 并退役 fid 23。
+  - (a) 开封府现为 z12（北部 + 东部 fid 202、西部 fid 212）与 z11（中南部，fid 23，2 681.0 km²）三块；是否把开封府余下部分也改描为 z12 并退役 fid 23。
   - (b) 「不跨粗单元并」是否回溯用于河北 / 河东批（两批未按此规则重跑核查）。

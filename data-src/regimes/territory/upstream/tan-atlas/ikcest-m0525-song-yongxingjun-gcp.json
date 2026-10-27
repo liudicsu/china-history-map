@@ -346,10 +346,11 @@
       "陕州": {
         "raw_km2": 6226.4,
         "subtracted_km2": {
-          "fid151": 27.65
+          "fid151": 27.65,
+          "fid203": 146.82
         },
         "dropped_lt1km2": 0.01,
-        "final_km2": 6199.7,
+        "final_km2": 6052.9,
         "tr39_seam_filled_km2": 0.96
       },
       "华州": {
@@ -360,9 +361,11 @@
       },
       "虢州": {
         "raw_km2": 6875.1,
-        "subtracted_km2": {},
+        "subtracted_km2": {
+          "fid203": 215.95
+        },
         "dropped_lt1km2": 0.0,
-        "final_km2": 6875.1
+        "final_km2": 6659.1
       },
       "京兆府": {
         "raw_km2": 19901.8,
@@ -429,6 +432,23 @@
         },
         "ceded_km2": {
           "fid143": 2.906
+        }
+      }
+    },
+    "tr41": {
+      "jingxi_bei": {
+        "method": "CCTS ad1111 z12 京西北路批新面（fid 203 起）层级高于 ikcest z9，按 ADR 0007 第 7 条本面与之重叠处让出（subtracted_km2 的 fid203+ 键）；裁前几何留 school:source claim（-pre-tr41-jx）",
+        "ceded_km2": {
+          "陕州": {
+            "fid203": 146.817
+          },
+          "虢州": {
+            "fid203": 215.95
+          }
+        },
+        "dropped_km2": {
+          "陕州": 0.011,
+          "虢州": 0
         }
       }
     }

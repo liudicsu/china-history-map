@@ -216,6 +216,16 @@
       "dropped_km2": 0,
       "area_km2_pre": 7722.4,
       "area_km2_post": 4049.9
+    },
+    "jingxi_bei": {
+      "method": "CCTS ad1111 z12 京西北路批新面（fid 203 起）层级高于本面 CCTS z11，按 ADR 0007 第 7 条本面与之重叠处让出；裁前几何留 school:source claim（-pre-tr41-jx）",
+      "ceded_km2": {
+        "fid205": 10.642,
+        "fid212": 1358.25
+      },
+      "dropped_km2": 0.056,
+      "area_km2_pre": 4049.9,
+      "area_km2_post": 2681.0
     }
   }
 }

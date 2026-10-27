@@ -22,10 +22,11 @@ const SIDECAR_0525 = `${UP_TAN}/ikcest-m0525-song-yongxingjun-gcp.json`;
 const SIDECAR_051B = `${UP_TAN}/ikcest-m051b-song-fuzhou-fengzhou-gcp.json`;
 const SIDECAR_0526 = `${UP_TAN}/ikcest-m0526-song-qinfeng-gcp.json`;
 const SIDECAR_DAIZHOU = `${UP_TAN}/ad1111-daizhou-gcp.json`;
-const SIDECAR_HENANFU = `${UP_TAN}/ad1111-henanfu-gcp.json`;
+/** CCTS z11 手置面：原用河南府 fid 21，TR-41 京西北路 z12 面入库后 fid 21 退役，改用开封府 fid 23。 */
+const SIDECAR_KAIFENG = `${UP_TAN}/ad1111-kaifeng-gcp.json`;
 const LINZHOU = 'piece:northern-song-tan-m0525-linzhou-jinningjun-1111';
 const FUFENG = 'piece:northern-song-tan-m051b-fuzhou-fengzhou-1111';
-const HENANFU = 'piece:northern-song-tan-henanfu-1111';
+const KAIFENG = 'piece:northern-song-tan-kaifeng-1111';
 const HUIZHOU_0526 = 'piece:northern-song-tan-m0526-huizhou-1111';
 const LINZHOU_SEAT: [number, number] = [110.482, 38.95];
 const MOVED_KM2 = 34.89;
@@ -121,7 +122,8 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
       expect(pre.properties.claimOf).toBe(f.properties.id);
       // 府州·丰州之后又让给河北真定府约 2.4 km²（TR-40 ⑤，-pre-tr40-hb），量移交时取河北裁切前几何
       // 两面之后又因岚州 / 火山军 / 保德军州界改贴河线（TR-40 (a)，-pre-tr40a）各有数 km² 进出，量移交时取其前几何
-      const after = f === ff ? byId(claims, `${FUFENG}-pre-tr40-hb`) : byId(claims, `${LINZHOU}-pre-tr40a`);
+      const after =
+        f === ff ? byId(claims, `${FUFENG}-pre-tr40-hb`) : byId(claims, `${LINZHOU}-pre-tr40a`);
       const delta = km2(after) - km2(pre);
       expect(Math.abs(delta - sign * MOVED_KM2)).toBeLessThan(0.5);
       const c = f.properties.claims!.find((x) => String(x.id).endsWith('-geometry-pre-tr40'))!;
@@ -166,13 +168,13 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
       (root) => {
         const sc = readJson(root, SIDECAR_0526);
         const rec = perPiece(sc)['会州']!;
-        rec.clips_km2 = { ...(rec.clips_km2 as Json), fid21: 5.5 };
+        rec.clips_km2 = { ...(rec.clips_km2 as Json), fid23: 5.5 };
         write(root, SIDECAR_0526, sc);
       },
       (root) => {
         const msgs = priority(root);
         expect(msgs).toContain(
-          `${HUIZHOU_0526}（ikcest z9，RMS 1384.3 m） 记录裁去 ${HENANFU}（CCTS z11，RMS 3236.9 m） 5.5 km²`,
+          `${HUIZHOU_0526}（ikcest z9，RMS 1384.3 m） 记录裁去 ${KAIFENG}（CCTS z11，RMS 2600.8 m） 5.5 km²`,
         );
       },
     );
@@ -183,7 +185,7 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
       (root) => {
         const sc = readJson(root, SIDECAR_0526);
         const rec = perPiece(sc)['会州']!;
-        rec.subtracted_km2 = { ...(rec.subtracted_km2 as Json), fid21: 5.5 };
+        rec.subtracted_km2 = { ...(rec.subtracted_km2 as Json), fid23: 5.5 };
         write(root, SIDECAR_0526, sc);
       },
       (root) => expect(priority(root)).toBe(''),
@@ -223,9 +225,9 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
   it('@m1 negative: CCTS sidecar missing vertex_method / spot_check, or failed spot-check → error', () => {
     const cases: [string, (sc: Json) => void, RegExp][] = [
       [
-        SIDECAR_HENANFU,
+        SIDECAR_KAIFENG,
         (sc) => delete sc.vertex_method,
-        /ad1111-henanfu-gcp\.json 缺 vertex_method/,
+        /ad1111-kaifeng-gcp\.json 缺 vertex_method/,
       ],
       [
         SIDECAR_DAIZHOU,

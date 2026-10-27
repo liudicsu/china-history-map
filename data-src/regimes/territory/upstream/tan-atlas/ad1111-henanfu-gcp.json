@@ -234,5 +234,18 @@
   "validation": {
     "seat_inside": true,
     "neighbors_outside": ["孟州", "汝州", "怀州"]
+  },
+  "tr41": {
+    "jingxi_bei": {
+      "retired": true,
+      "retired_by": "piece:northern-song-tan-jx-henanfu-1111",
+      "method": "整块落在 CCTS ad1111 z12 京西北路批新面（fid 203–212，含京畿路开封府西部 fid 212）内，按 ADR 0007 第 7 条（z12 > z11）退役；本 sidecar 只为退役 claim 的 locator 留存",
+      "ceded_km2": {
+        "fid203": 4048.799,
+        "fid204": 35.548,
+        "fid207": 38.835
+      },
+      "area_km2_pre": 4123.2
+    }
   }
 }
