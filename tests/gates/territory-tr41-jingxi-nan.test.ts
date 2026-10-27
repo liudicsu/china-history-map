@@ -1,3 +1,70 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { area, bbox, booleanPointInPolygon, featureCollection, intersect } from '@turf/turf';
+import { loadTerritoryPieces } from '../../scripts/lib/regimes';
+import { checkCctsVertexProvenance, checkPieceClaims } from '../../scripts/validate/territory';
+
+/**
+ * TR-41：北宋 1111 京西南路 9 块 CCTS ad1111 z12 谭图面（fid 222–230）。
+ * 州名据 CCTS 州域注记判读，并以 1111 年 CHGIS v6 治所核对（唐州无 CHGIS 治所点，仅凭谭图注记判名）。
+ * 面积为入库几何（turf 球面面积，容差 0.5%）。ikcest m0525 z9 虢州 / 京兆府 / 商州让出与新面重叠处；
+ * 川峡 hand-placed 面（达州 / 洋州 / 大寧監 / 夔州）补上与新面之间的缝（tr41_jxn_seam_fill）。
+ */
+const repo = resolve(__dirname, '../..');
+const DIR = 'data-src/regimes/territory';
+const SONG_TAN = `${DIR}/pieces-tan-northern-song.geojson`;
+const UP_TAN = `${DIR}/upstream/tan-atlas`;
+const SONG_TAN_CLAIMS = `${UP_TAN}/claims/pieces-tan-northern-song-claims.geojson`;
+const JXN = /^piece:northern-song-tan-jxn-[a-z-]+-1111$/;
+const jxnId = (slug: string) => `piece:northern-song-tan-jxn-${slug}-1111`;
+
+/** [fid, slug, 州名, 谭图注记, km², CHGIS v6 1111 治所 [lon, lat] | null]。 */
+const JINGXI_NAN: [number, string, string, string, number, [number, number] | null][] = [
+  [222, 'xiangzhou', '襄州', '襄州', 10854.3, [112.1587, 32.0265]],
+  [223, 'dengzhou-jingxi', '邓州', '鄧州', 18817.2, [112.0802, 32.6833]],
+  [224, 'suizhou', '随州', '隨州', 11843.0, [113.3698, 31.7151]],
+  [225, 'jinzhou', '金州', '金州', 20627.9, [109.022, 32.6993]],
+  [226, 'fangzhou', '房州', '房州', 17362.5, [110.7272, 32.059]],
+  [227, 'junzhou', '均州', '均州', 9646.0, [111.1656, 32.6682]],
+  [228, 'yingzhou-jingxi', '郢州', '郢州', 7435.5, [112.5893, 31.1698]],
+  [229, 'tangzhou', '唐州', '唐州', 8909.6, null],
+  [230, 'guanghuajun', '光化军', '光化軍', 2288.3, [111.6238, 32.4627]],
+];
+const FID_SLUG: Record<string, string> = Object.fromEntries(
+  JINGXI_NAN.map(([fid, slug]) => [`fid${fid}`, slug]),
+);
+/** ikcest m0525 z9 面让给 z12 新面的面积（km²，sidecar trace.tr41.jingxi_nan.ceded_km2）。 */
+const IKCEST_CEDED: [string, string, Record<string, number>][] = [
+  ['piece:northern-song-tan-m0525-guozhou-1111', '虢州', { fid223: 128.226 }],
+  ['piece:northern-song-tan-m0525-jingzhaofu-1111', '京兆府', { fid225: 279.504 }],
+  [
+    'piece:northern-song-tan-m0525-shangzhou-1111',
+    '商州',
+    { fid223: 71.464, fid225: 194.053, fid227: 234.51 },
+  ],
+];
+/** 川峡 hand-placed 面补缝（sidecar tr41_jxn_seam_fill.added_km2）。 */
+const SEAM_FILLED: [string, string, number][] = [
+  ['piece:northern-song-tan-sc2-dazhou-1111', 'dazhou', 19.482],
+  ['piece:northern-song-tan-sc8-yangzhou-xingdao-1111', 'yangzhou-xingdao', 8.442],
+  ['piece:northern-song-tan-sc9-daning-1111', 'daning', 4.95],
+  ['piece:northern-song-tan-sc-kuizhou-1111', 'kuizhou', 0.244],
+];
+/** CHGIS 北宋 1111 裁前 claim 的 clippedBy 中京西南路面（实测 reclip）。 */
+/** 实测（2026-10-27 重裁）：9 州军全部落在 CHGIS 1111 预裁面上，均进 clippedBy；1111 重裁 1 495 664.1 → 1 199 696.6 km²。 */
+const CHGIS_CLIPPED: string[] = [
+  'dengzhou-jingxi',
+  'fangzhou',
+  'guanghuajun',
+  'jinzhou',
+  'junzhou',
+  'suizhou',
+  'tangzhou',
+  'xiangzhou',
+  'yingzhou-jingxi',
+];
 interface Feature {
   type?: string;
   properties: Record<string, unknown> & { id: string; claims?: Record<string, unknown>[] };
@@ -97,6 +164,21 @@ describe('@m1 territory data: 北宋 1111 京西南路 CCTS ad1111 z12 (TR-41)',
     }
   });
 
+  it('@m1 川峡 hand-placed faces filled the seam to the 京西南路 ink edge; pre-tr41-jxn claims kept', () => {
+    for (const [id, slug, added] of SEAM_FILLED) {
+      const f = byId(song, id)!;
+      const sc = readJson(repo, `${UP_TAN}/ad1111-${slug}-gcp.json`);
+      const fill = sc.tr41_jxn_seam_fill as Json;
+      expect(fill.added_km2, id).toBe(added);
+      expect(fill.claim, id).toBe(`${id}-pre-tr41-jxn`);
+      const pre = byId(claims, `${id}-pre-tr41-jxn`)!;
+      expect(pre.properties.claimOf, id).toBe(id);
+      expect(Math.abs(km2(f) - km2(pre) - added), id).toBeLessThan(0.5);
+      const c = f.properties.claims!.find((x) => String(x.id).endsWith('-geometry-pre-tr41-jxn'))!;
+      expect([c.school, c.method, c.field], id).toEqual(['source', 'derived', 'geometry']);
+    }
+  });
+
   it('@m1 real data: claims clean; CHGIS 北宋 1111 demoted pre-clip claim lists the 京西南路 faces', () => {
     expect(checkPieceClaims(loadTerritoryPieces(repo).items, repo)).toEqual([]);
     expect(provenance(repo)).toBe('');
@@ -162,6 +244,3 @@ describe('@m1 territory data: 北宋 1111 京西南路 CCTS ad1111 z12 (TR-41)',
     );
   });
 });
-
-/** CHGIS v6 北宋 1111 裁前 claim 的 clippedBy 中的京西南路批面。 */
-const CHGIS_CLIPPED = ['__FILL__'];

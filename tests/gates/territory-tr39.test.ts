@@ -16,6 +16,8 @@ import {
   checkCrossRegimeClipClaims,
   checkCrossRegimeOverlaps,
   checkNorth1111SeamGaps,
+  loadSeamLand,
+  loadSeamTanSea,
   checkPieceClaims,
   checkPieceOverlaps,
   checkTanAssemblyPriority,
@@ -261,7 +263,10 @@ describe('@m1 territory data: 北宋 1111 河东路 CCTS ad1111 z12 (TR-39)', ()
 
   it('@m1 real data: north 1111 seam gate clean; no 岚 / 石 neck gap > 1 km²', () => {
     const pieces = validPieces(repo);
-    expect(errors(checkNorth1111SeamGaps(pieces))).toEqual([]);
+    // 与 data:validate 同口径：116°E 以东只计陆地，海面 = 底图海 ∪ 谭图 z12 海（TR-41 胶州湾裁定）
+    expect(
+      errors(checkNorth1111SeamGaps(pieces, loadSeamLand(repo), loadSeamTanSea(repo))),
+    ).toEqual([]);
     const lanShi = north1111SeamGaps(pieces).filter(
       (g) => g.pieceIds.includes(LANZHOU) || g.pieceIds.includes(SHIZHOU),
     );

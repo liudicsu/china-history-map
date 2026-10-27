@@ -1215,5 +1215,21 @@
     "expected_checks_ok": true,
     "discrepancies": ["大昌县(参考:1111 隶属待考)"],
     "neighbors_outside": ["大宁监", "云安军", "施州", "归州", "万州"]
+  },
+  "tr41_jxn_seam_fill": {
+    "ruling": "TR-41 京西南路（川峡 1111 缝隙门禁 checkPieceGaps，容差 0.05 km² 不变）",
+    "date": "2026-10-27",
+    "neighbors": ["jxn"],
+    "holes": 10,
+    "area_km2_pre": 6780.9,
+    "area_km2_post": 6781.1,
+    "added_km2": 0.244,
+    "holes_over_tolerance": [
+      [110.107, 31.4553, 0.0523],
+      [110.1244, 31.3979, 0.1007]
+    ],
+    "method": "川峡框内 1111 北宋谭图面并集（外扩 1e-5°）内环中贴京西南路新面者：逐个在 CCTS z12 瓦片上沿京西南路一侧共边取 60 点，查 3 px 内有灰 / 金墨（143/143 个缝京西南路一侧全部贴墨，本面一侧为手放顶点直线弦、离墨）→ 缝属本面一侧，整块并入本面；同贴两块川峡面的缝按两面边界顶点 Voronoi 最近划分；并入后 1e-7° 取整并减去其他 1111 谭图面（脚本 /workspace/chm-diag/jg/jxn/gap/inkcheck.py、apply_seam.py，不进 git）",
+    "why": "本面为 hand-placed 顶点（直线弦），京西南路面为 program-generated 贴墨顶点（spot_check 30/30）；两面之间的缝在路界墨线本面一侧，按墨线归本面；不新造边界，新边即京西南路面已贴墨的边",
+    "claim": "piece:northern-song-tan-sc-kuizhou-1111-pre-tr41-jxn"
   }
 }
