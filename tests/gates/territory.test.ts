@@ -1831,6 +1831,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     }
   });
 
+  // box 慢：复制整份 regimes + 两次 validateTerritory 可超 gates 默认 300s；同 TR-39 reclip fixed-point 的 per-test timeout 写法，只加长本条。
   it('@m1 moving a real piece onto a missing year errors on release and warns on preview', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-t5-piece-and-missing-'));
     const message = /^政权 regime:northern-song 在 1105–1105 年既有 piece 又标了 missing$/;
@@ -1879,7 +1880,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 });
 
 describe('@m1 territory gate: checkClippedByTanYear', () => {
@@ -3146,5 +3147,5 @@ describe('@m1 territory gate: 北方跨政权重叠 on real data (TR-36)', () =>
   });
 });
 
-/** TR-41 京东 / 京西 CCTS z12 面块数（京东西路 10 + 京西北路 10 + 京东东路 9；京西南路入库后 + 9）。 */
-const JING_COUNT = 29;
+/** TR-41 京东 / 京西 CCTS z12 面块数（京东西路 10 + 京西北路 10 + 京东东路 9 + 京西南路 9 = 38；fid 193–230）。 */
+const JING_COUNT = 38;
