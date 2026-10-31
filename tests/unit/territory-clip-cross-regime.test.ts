@@ -170,5 +170,6 @@ describe('@m1 territory-clip-cross-regime (TR-33)', () => {
       expect(after).toEqual(before);
     }
     // 全库重裁一遍（TR-39 起辽西京道要与 21 块河东面求差），单跑约 9 s，超过 unit 默认 5 s。
-  }, 120_000);
+    // box 慢 / 与其它 vitest 争用时可超 120 s；只加长本条 timeout，断言不变。
+  }, 600_000);
 });
