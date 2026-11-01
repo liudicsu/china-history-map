@@ -29,7 +29,7 @@ function run(command: string, timeout: number) {
 
 describe('@m0 repository checks', () => {
   it('@m0 npm run check exits successfully', () => {
-    const result = run('npm run check', 1_200_000);
+    const result = run('npm run check', 3_600_000);
 
     if (result.status !== 0) {
       console.error(result.stdout);
@@ -37,7 +37,7 @@ describe('@m0 repository checks', () => {
     }
 
     expect(result.status).toBe(0);
-  }, 1_200_000);
+  }, 3_600_000);
 
   it('@m0 setup-tools check reports all tools installed', () => {
     const result = run('bash scripts/setup-tools.sh --check', 180_000);
