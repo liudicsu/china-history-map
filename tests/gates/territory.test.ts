@@ -1706,6 +1706,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
     expect(checkDuplicateGeomRefs(pieces)).toEqual([]);
   });
 
+  // box 慢：复制整份 regimes + validateTerritory 可超 gates 默认 300s；同 missing-year / TR-39 fixed-point 的 per-test timeout，只加长本条。
   it('@m1 duplicate fid in copied real data → geomRef 重复 error', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-dup-'));
     try {
@@ -1737,7 +1738,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 
   it('@m1 release build on the real repo data returns zero error-level issues', () => {
     const issues = validateTerritory(repo, { env: { BUILD_KIND: 'release' } });
@@ -1796,6 +1797,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     }
   });
 
+  // box 慢：复制整份 regimes + validateTerritory 可超 gates 默认 300s；同 missing-year / TR-39 fixed-point 的 per-test timeout，只加长本条。
   it('@m1 set one tan feature confidence to medium in copied geojson → error', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-3-'));
     const realRegimes = join(repo, 'data-src', 'regimes');
@@ -1829,7 +1831,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 
   // box 慢：复制整份 regimes + 两次 validateTerritory 可超 gates 默认 300s；同 TR-39 reclip fixed-point 的 per-test timeout 写法，只加长本条。
   it('@m1 moving a real piece onto a missing year errors on release and warns on preview', () => {
