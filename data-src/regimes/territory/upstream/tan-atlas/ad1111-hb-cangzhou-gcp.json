@@ -16,8 +16,9 @@
     "medial": 0,
     "max_px": 3.0,
     "median_m": 0.0,
-    "max_m": 0.1,
-    "result": "pass"
+    "max_m": 21.3,
+    "result": "pass",
+    "rechecked": "2026-10-27 TR-41 (c) 并入未描单元后重测（同一抽样规则；新增部分见 tr41_merge）"
   },
   "mosaic": {
     "tiles_x0": 3326,
@@ -12940,7 +12941,7 @@
       "snapped": true
     }
   ],
-  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描。谭图注记「滄州」（河北东路）；CCTS 细单元 27,62,65,79,109。",
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描。谭图注记「滄州」（河北东路）；CCTS 细单元 27,62,65,79,109。 TR-41：并入未描「無棣」单元（+1008.5 km²，见 tr41_merge）。",
   "region": "滄州",
   "validation": {
     "seat_inside": true,
@@ -12950,12 +12951,29 @@
   },
   "clip": {
     "clipped_area_km2": 0.0,
-    "area_km2_final": 12126.3,
+    "area_km2_final": 13134.8,
     "area_km2_traced": 12126.3,
     "dropped_parts": 0,
     "against": [],
     "eps_deg": 1e-6,
     "vertices_on_ink": 1988,
     "vertices_from_clip": 0
+  },
+  "tr41_merge": {
+    "ruling": "TR-41（裁定 TR-40 待裁 (c)）",
+    "date": "2026-10-27",
+    "cell": "無棣",
+    "cell_at": "117.755°E, 37.845°N",
+    "cell_km2": 1009.4,
+    "tiles": "x 3384–3401、y 1566–1591（coast12.txt，239 张）",
+    "cells": "hbe#6 無棣单元 1009.4 km²",
+    "tier": "ccts-wmts=ad1111;z=12",
+    "method": "在 CCTS z12 瓦片上取「有图（alpha > 0）且不在任何 1111 谭图面内」的连通区（5×5 开运算去发丝），rasterio 矢量化 → 0.5 px 简化 → 每个顶点贴最近灰 / 金墨像元中心（≤ 6 px）；与原面合并后减去其他北宋谭图面，并以 ≤ 2 px 闭运算补开运算留下的边缘缝（限单元 4e-4° 缓冲内）（脚本 /workspace/chm-diag/jg/c/uncov.py、cellpoly.py、fixc.py、apply_c.py，不进 git）",
+    "why": "该单元在黄河东流以南、棣州 / 滨州以北，内有县名注记「無棣」、无棕色州域注记、无 CHGIS 府州治所；共边：沧州 79.6 km、棣州 41.7 km、滨州 41.1 km，按 TR-40 同一规则并入共边最长的沧州（《宋史·地理志》沧州领无棣县，与此一致）。TR-40 时该单元贴缺抓瓦片（x 3389–3401、y 1566–1591 一带，按 z9 透明预判跳过）未并，州界止于缺图边（117.8612°E 一线直线段 22.7 km）；本次重抓 239 张 z12 瓦片（间隔 ≥ 0.7 s，全部 200，未遇 403/429；18 张有图、221 张透明即海面），海岸取 CCTS z12 海岸墨，故仍为 CCTS z12 层级，无需降用 ikcest z9",
+    "vertices_new": 2489,
+    "vertices_snapped": 1398,
+    "area_km2_pre": 12126.3,
+    "area_km2_post": 13134.8,
+    "added_km2": 1008.5
   }
 }

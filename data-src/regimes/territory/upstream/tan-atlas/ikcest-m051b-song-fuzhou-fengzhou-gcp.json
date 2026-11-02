@@ -108,8 +108,8 @@
           "fid86": 819.8,
           "m0525:麟州·晋宁军": 2651.62,
           "fid143": 28.1,
-          "fid144": 4.06,
-          "fid145": 7.2,
+          "fid144": 10.36,
+          "fid145": 8.81,
           "fid159": 2.4
         },
         "clips_km2": {
@@ -117,11 +117,14 @@
         },
         "dropped_lt1km2": 0.43,
         "gap_filled_km2": 145.35,
-        "final_km2": 3288.0,
+        "final_km2": 3286.1,
         "linzhou_north_to_m0525_km2": 1033.9,
         "tr39_seam_filled_km2": 120.35,
         "boundary_ruled_gain_km2": {
           "m0525:麟州·晋宁军": 34.89
+        },
+        "river_snap_gain_km2": {
+          "fid145": 5.999
         }
       }
     },
@@ -166,6 +169,16 @@
           "fid159": 2.404
         },
         "dropped_km2": 0.041
+      },
+      "river_snap": {
+        "method": "TR-40 待裁 (a) 牵头方裁定（2026-10-27）：图上州界沿河而行处（州界符号让河线、平行画在一侧），州界取河线本身：CCTS 河东面让出的河界条带并入本面（river_snap_gain_km2），其新占处本面按第 7 条让出（subtracted_km2 的 fid143–145 键增量）；裁前几何留 school:source claim（-pre-tr40a）",
+        "gain_km2": {
+          "fid145": 5.999
+        },
+        "ceded_km2": {
+          "fid144": 6.3,
+          "fid145": 1.613
+        }
       }
     }
   },

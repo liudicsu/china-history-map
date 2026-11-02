@@ -15,9 +15,10 @@
     "on_ink": 30,
     "medial": 0,
     "max_px": 3.0,
-    "median_m": 0.0,
-    "max_m": 0.1,
-    "result": "pass"
+    "median_m": 0.1,
+    "max_m": 62.8,
+    "result": "pass",
+    "rechecked": "2026-10-27 TR-41 (c) 并入未描单元后重测（同一抽样规则；新增部分见 tr41_merge）"
   },
   "mosaic": {
     "tiles_x0": 3326,
@@ -4666,7 +4667,7 @@
       "snapped": true
     }
   ],
-  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描。谭图注记「清州」（河北东路）；CCTS 细单元 29,32,60。",
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描。谭图注记「清州」（河北东路）；CCTS 细单元 29,32,60。 TR-41：并入未描「當城寨」单元（+153.4 km²，见 tr41_merge）。",
   "region": "清州",
   "validation": {
     "seat_inside": true,
@@ -4676,12 +4677,29 @@
   },
   "clip": {
     "clipped_area_km2": 0.0,
-    "area_km2_final": 1751.7,
+    "area_km2_final": 1905.1,
     "area_km2_traced": 1751.7,
     "dropped_parts": 0,
     "against": [],
     "eps_deg": 1e-6,
     "vertices_on_ink": 643,
     "vertices_from_clip": 0
+  },
+  "tr41_merge": {
+    "ruling": "TR-41（裁定 TR-40 待裁 (c)）",
+    "date": "2026-10-27",
+    "cell": "當城寨",
+    "cell_at": "116.942°E, 39.097°N",
+    "cell_km2": 152.1,
+    "tiles": "TR-40 河北马赛克既有瓦片",
+    "cells": "hbe#2 當城寨单元 124.4 km² + qr#7 国界以南窄带 27.7 km²",
+    "tier": "ccts-wmts=ad1111;z=12",
+    "method": "在 CCTS z12 瓦片上取「有图（alpha > 0）且不在任何 1111 谭图面内」的连通区（5×5 开运算去发丝），rasterio 矢量化 → 0.5 px 简化 → 每个顶点贴最近灰 / 金墨像元中心（≤ 6 px）；与原面合并后减去其他北宋谭图面，并以 ≤ 2 px 闭运算补开运算留下的边缘缝（限单元 4e-4° 缓冲内）（脚本 /workspace/chm-diag/jg/c/uncov.py、cellpoly.py、fixc.py、apply_c.py，不进 git）",
+    "why": "该单元在黄河北流西岸、信安军以东、辽南京道 fid 85（ikcest z9）南缘以南，内有寨名注记「當城寨」、无棕色州域注记、无 CHGIS 府州治所；共边：清州 31.5 km、信安军 19.9 km、辽 85 15.4 km，按 TR-40 同一规则并入共边最长的清州。TR-40 时该细单元向北连到 CCTS 宋辽国界墨，质心落在辽 85 面内按「界河以北不并」未并；本次一并取到 CCTS 宋辽国界墨：该单元北侧、辽 85（ikcest z9）南缘与 CCTS z12 国界墨之间另有一条 27.7 km² 窄带（117.012°E, 39.154°N，北界国界墨 42.0 km，与清州共边 14.1 km、信安军 2.7 km），CCTS 画在国界以南即宋境，按 ADR 0007 层级（CCTS z12 > ikcest z9）归清州，辽 85 由 clip-cross-regime（TR-40 反裁项）裁去",
+    "vertices_new": 1377,
+    "vertices_snapped": 630,
+    "area_km2_pre": 1751.7,
+    "area_km2_post": 1905.1,
+    "added_km2": 153.4
   }
 }

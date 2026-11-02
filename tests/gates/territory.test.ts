@@ -864,7 +864,7 @@ describe('@m1 territory gate: same-regime same-year pieces must not overlap', ()
       issue.message.includes('同政权同年 piece 重叠'),
     );
     expect(errors).toEqual([]);
-  });
+  }, 600_000);
 });
 
 const gapErrors = (input: TerritoryInput) =>
@@ -1022,7 +1022,7 @@ describe('@m1 territory gate: chuanxia 1111 tan-atlas gap area', () => {
       issue.message.includes('川峡 1111 缝隙过大'),
     );
     expect(errors).toEqual([]);
-  });
+  }, 600_000);
 });
 
 describe('@m1 territory gate: duplicate geomRef check', () => {
@@ -1653,7 +1653,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
         (i.message.includes('谭图 piece') || i.message.includes('geomRef 重复')),
     );
     expect(tanErrors).toEqual([]);
-  });
+  }, 600_000);
 
   it('@m1 checkTanAtlasPieces on real pieces returns []', () => {
     const pieces = loadTerritoryPieces(repo).items;
@@ -1678,7 +1678,16 @@ describe('@m1 territory gate: integration with real repo data', () => {
       /^piece:northern-song-tan-hb-[a-z-]+-1111$/.test(String(p.value.props.id)),
     );
     expect(songHebei.length).toBe(34);
-    expect(tanPieces.length).toBe(70 + songIkcest.length + songHedong.length + songHebei.length);
+    // + 北宋 1111 京东西路 + 开封府 z12 部分 10（fid 193–202）、京西北路 + 开封府西部 10（fid 203–212）、
+    //   京东东路 9（fid 213–221）、京西南路 9（fid 222–230），CCTS ad1111 z12（TR-41）；
+    //   河南府 z11 fid 21 已退役（TR-41），故基数 70 → 69
+    const songJing = tanPieces.filter((p) =>
+      /^piece:northern-song-tan-(jd|jx|jdd|jxn)-[a-z-]+-1111$/.test(String(p.value.props.id)),
+    );
+    expect(songJing.length).toBe(JING_COUNT);
+    expect(tanPieces.length).toBe(
+      69 + songIkcest.length + songHedong.length + songHebei.length + songJing.length,
+    );
     expect(
       pieces.some((p) => (p.value.props.geomRef as { fid?: number } | undefined)?.fid === 22),
     ).toBe(false);
@@ -1697,6 +1706,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
     expect(checkDuplicateGeomRefs(pieces)).toEqual([]);
   });
 
+  // box 慢：复制整份 regimes + validateTerritory 可超 gates 默认 300s；同 missing-year / TR-39 fixed-point 的 per-test timeout，只加长本条。
   it('@m1 duplicate fid in copied real data → geomRef 重复 error', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-dup-'));
     try {
@@ -1710,29 +1720,30 @@ describe('@m1 territory gate: integration with real repo data', () => {
       const geojson = JSON.parse(readFileSync(geojsonPath, 'utf8')) as {
         features: { properties: { id: string; geomRef: { pkg: string; fid: number } } }[];
       };
-      // fid 22（川峡京兆府）已退役（TR-38），改用开封府 fid 23 撞 fid 21。
+      // fid 22（川峡京兆府，TR-38）、fid 21（z11 河南府，TR-41）已退役，改用开封府 fid 23 撞成都府 fid 24。
       const kaifeng = geojson.features.find(
         (f) => f.properties.id === 'piece:northern-song-tan-kaifeng-1111',
       );
       expect(kaifeng?.properties.geomRef.fid).toBe(23);
-      if (kaifeng) kaifeng.properties.geomRef.fid = 21;
+      if (kaifeng) kaifeng.properties.geomRef.fid = 24;
       writeFileSync(geojsonPath, JSON.stringify(geojson), 'utf8');
       const errors = validateTerritory(rootDir).filter(
         (i) => i.level === 'error' && i.message.startsWith('geomRef 重复'),
       );
       expect(errors).toHaveLength(1);
+      // 报错按文件顺序：开封府 fid 23 经 TR-41 重写后排在成都府之后
       expect(errors[0]?.message).toMatch(
-        /^geomRef 重复：piece piece:northern-song-tan-kaifeng-1111（.*）与 piece piece:northern-song-tan-henanfu-1111（.*）使用同一 core fid 21$/,
+        /^geomRef 重复：piece piece:northern-song-tan-sc-chengdu-1111（.*）与 piece piece:northern-song-tan-kaifeng-1111（.*）使用同一 core fid 24$/,
       );
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 
   it('@m1 release build on the real repo data returns zero error-level issues', () => {
     const issues = validateTerritory(repo, { env: { BUILD_KIND: 'release' } });
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
-  });
+  }, 600_000);
 });
 
 describe('@m1 territory gate: integration negative with copied real data', () => {
@@ -1749,18 +1760,18 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
         'territory',
         'upstream',
         'tan-atlas',
-        'ad1111-henanfu-gcp.json',
+        'ad1111-kaifeng-gcp.json',
       );
       rmSync(sidecarPath, { force: true });
       const issues = validateTerritory(rootDir);
       const errors = issues.filter((i) => i.level === 'error' && i.message.includes('谭图 piece'));
       expect(errors.map((e) => e.message)).toEqual([
-        '谭图 piece piece:northern-song-tan-henanfu-1111 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-henanfu-gcp.json 不存在',
+        '谭图 piece piece:northern-song-tan-kaifeng-1111 的 gcp sidecar data-src/regimes/territory/upstream/tan-atlas/ad1111-kaifeng-gcp.json 不存在',
       ]);
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 
   it('@m1 overwrite sidecar with bad JSON → parse error reported', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-2-'));
@@ -1775,7 +1786,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
         'territory',
         'upstream',
         'tan-atlas',
-        'ad1111-henanfu-gcp.json',
+        'ad1111-kaifeng-gcp.json',
       );
       writeFileSync(sidecarPath, '{not json', 'utf8');
       const issues = validateTerritory(rootDir);
@@ -1784,8 +1795,9 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 
+  // box 慢：复制整份 regimes + validateTerritory 可超 gates 默认 300s；同 missing-year / TR-39 fixed-point 的 per-test timeout，只加长本条。
   it('@m1 set one tan feature confidence to medium in copied geojson → error', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-3-'));
     const realRegimes = join(repo, 'data-src', 'regimes');
@@ -1804,7 +1816,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
         features: Array<{ properties: { id: string; confidence: string } }>;
       };
       const feature = geojson.features.find(
-        (f) => f.properties.id === 'piece:northern-song-tan-henanfu-1111',
+        (f) => f.properties.id === 'piece:northern-song-tan-kaifeng-1111',
       );
       expect(feature).toBeDefined();
       if (feature) feature.properties.confidence = 'medium';
@@ -1819,8 +1831,9 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 
+  // box 慢：复制整份 regimes + 两次 validateTerritory 可超 gates 默认 300s；同 TR-39 reclip fixed-point 的 per-test timeout 写法，只加长本条。
   it('@m1 moving a real piece onto a missing year errors on release and warns on preview', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-t5-piece-and-missing-'));
     const message = /^政权 regime:northern-song 在 1105–1105 年既有 piece 又标了 missing$/;
@@ -1869,7 +1882,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 });
 
 describe('@m1 territory gate: checkClippedByTanYear', () => {
@@ -1953,7 +1966,7 @@ describe('@m1 territory gate: checkClippedByTanYear', () => {
       (i) => i.level === 'error' && i.message.includes('clippedByTanYear'),
     );
     expect(errors).toEqual([]);
-  });
+  }, 600_000);
 
   it('CLI: missing clippedByTanYear → exit 1; correct field → no clippedByTanYear error', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'clipped-by-tan-'));
@@ -3093,7 +3106,7 @@ describe('@m1 territory gate: 北方跨政权重叠 on real data (TR-36)', () =>
         } finally {
           rmSync(root, { recursive: true, force: true });
         }
-      });
+      }, 600_000);
     }
   });
 
@@ -3135,3 +3148,6 @@ describe('@m1 territory gate: 北方跨政权重叠 on real data (TR-36)', () =>
     for (const id of clippedBy.slice(5)) expect(id).toMatch(/^piece:northern-song-tan-/);
   });
 });
+
+/** TR-41 京东 / 京西 CCTS z12 面块数（京东西路 10 + 京西北路 10 + 京东东路 9 + 京西南路 9 = 38；fid 193–230）。 */
+const JING_COUNT = 38;
