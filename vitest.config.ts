@@ -25,7 +25,8 @@ export default defineConfig({
           name: 'gates',
           include: ['tests/gates/**/*.test.ts'],
           environment: 'node',
-          testTimeout: 300_000,
+          // box 慢：真数据 integration / integration-neg 可超 300s（lead 裁定：只动 gates，断言不变）
+          testTimeout: 600_000,
         },
       },
       {

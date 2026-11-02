@@ -864,7 +864,7 @@ describe('@m1 territory gate: same-regime same-year pieces must not overlap', ()
       issue.message.includes('同政权同年 piece 重叠'),
     );
     expect(errors).toEqual([]);
-  });
+  }, 600_000);
 });
 
 const gapErrors = (input: TerritoryInput) =>
@@ -1022,7 +1022,7 @@ describe('@m1 territory gate: chuanxia 1111 tan-atlas gap area', () => {
       issue.message.includes('川峡 1111 缝隙过大'),
     );
     expect(errors).toEqual([]);
-  });
+  }, 600_000);
 });
 
 describe('@m1 territory gate: duplicate geomRef check', () => {
@@ -1653,7 +1653,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
         (i.message.includes('谭图 piece') || i.message.includes('geomRef 重复')),
     );
     expect(tanErrors).toEqual([]);
-  });
+  }, 600_000);
 
   it('@m1 checkTanAtlasPieces on real pieces returns []', () => {
     const pieces = loadTerritoryPieces(repo).items;
@@ -1743,7 +1743,7 @@ describe('@m1 territory gate: integration with real repo data', () => {
   it('@m1 release build on the real repo data returns zero error-level issues', () => {
     const issues = validateTerritory(repo, { env: { BUILD_KIND: 'release' } });
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
-  });
+  }, 600_000);
 });
 
 describe('@m1 territory gate: integration negative with copied real data', () => {
@@ -1771,7 +1771,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 
   it('@m1 overwrite sidecar with bad JSON → parse error reported', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-2-'));
@@ -1795,7 +1795,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
-  });
+  }, 600_000);
 
   // box 慢：复制整份 regimes + validateTerritory 可超 gates 默认 300s；同 missing-year / TR-39 fixed-point 的 per-test timeout，只加长本条。
   it('@m1 set one tan feature confidence to medium in copied geojson → error', () => {
@@ -1966,7 +1966,7 @@ describe('@m1 territory gate: checkClippedByTanYear', () => {
       (i) => i.level === 'error' && i.message.includes('clippedByTanYear'),
     );
     expect(errors).toEqual([]);
-  });
+  }, 600_000);
 
   it('CLI: missing clippedByTanYear → exit 1; correct field → no clippedByTanYear error', () => {
     const rootDir = mkdtempSync(join(tmpdir(), 'clipped-by-tan-'));
@@ -3106,7 +3106,7 @@ describe('@m1 territory gate: 北方跨政权重叠 on real data (TR-36)', () =>
         } finally {
           rmSync(root, { recursive: true, force: true });
         }
-      });
+      }, 600_000);
     }
   });
 
