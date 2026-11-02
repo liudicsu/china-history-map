@@ -99,7 +99,15 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
       if (sc.vertex_method !== 'program-generated') continue;
       generated += 1;
       const s = sc.spot_check as Json;
-      expect(s, rel).toMatchObject({ result: 'pass', date: '2026-10-27', max_px: 3 });
+      expect(s, rel).toMatchObject({ result: 'pass', max_px: 3 });
+      const date = String(s.date);
+      expect(date, rel).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), rel).toBe(date);
+      expect(
+        // 「今天」取最东时区（UTC+14），免得 CST 凌晨写的日期在 UTC CI 上误判为未来
+        date <= new Date(Date.now() + 14 * 3600_000).toISOString().slice(0, 10),
+        `${rel} spot_check.date ${date} 晚于今天`,
+      ).toBe(true);
       expect(s.passed, rel).toBe(s.sampled);
       expect(s.sampled as number, rel).toBeGreaterThanOrEqual(30);
       expect(String(sc.gcp_kind), rel).toMatch(/^program-generated/);
