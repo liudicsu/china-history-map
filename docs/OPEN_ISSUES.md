@@ -1323,4 +1323,3 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - ⑦ 测试：`tests/gates/territory-tr42-huainan.test.ts`；`territory.test.ts` 谭图计数 +21 `hn-`。
 - ⑧ 本批代码与数据全部为本分支自写（opencode 不可用）。
 - 待牵头方裁定：无新增待裁（涟水军单列已按确认执行）。编号说明：本条为 TR-42；若合并时编号冲突，本条顺延改号，内容不变。
-
