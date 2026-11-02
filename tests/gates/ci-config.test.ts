@@ -610,8 +610,8 @@ describe('ci-config gate', () => {
         const timeout = job['timeout-minutes'];
         expect(typeof timeout, `${name}#${jobName}`).toBe('number');
         expect(Number(timeout), `${name}#${jobName}`).toBeGreaterThan(0);
-        // jobs.ci raised to 180 (Accept M1 Vitest ~73min); keep ceiling aligned with ci.yml
-        expect(Number(timeout), `${name}#${jobName}`).toBeLessThanOrEqual(180);
+        // jobs.ci raised to 300 (run 41383363938 Accept milestone headroom); keep ceiling aligned with ci.yml
+        expect(Number(timeout), `${name}#${jobName}`).toBeLessThanOrEqual(300);
       }
     }
   });
@@ -648,9 +648,9 @@ describe('ci-config gate', () => {
     }
   });
 
-  it('@m1 ci job has 180 minutes, browsers-extra and qa set timeout-minutes', () => {
+  it('@m1 ci job has 300 minutes, browsers-extra and qa set timeout-minutes', () => {
     const jobs = jobsOf(readWorkflow('ci.yml'));
-    expect(jobs.ci['timeout-minutes']).toBe(180);
+    expect(jobs.ci['timeout-minutes']).toBe(300);
     expect(typeof jobs['browsers-extra']['timeout-minutes']).toBe('number');
     expect(typeof jobs.qa['timeout-minutes']).toBe('number');
   });
