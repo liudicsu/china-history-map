@@ -16,11 +16,14 @@
 
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
-import { area as turfArea } from '@turf/turf';
 import jsts from 'jsts';
 import {
+  CLIP_BUFFER_GROWTH_MAX_KM2,
+  CLIP_ROUNDING_DRIFT_MAX_KM2,
   CLIP_NEIGHBOR_CHGIS_YEARS,
   CHGIS_FILE,
+  clipSourceByTanUnion,
+  exactSphericalAreaKm2,
   TAN_FILE,
   clipChgisByTan,
   tanAppliesToChgisYear,
@@ -105,10 +108,6 @@ export function reclipChgis(
   return { files: step3.files, report: step3.report, removedClaims: step1.removed };
 }
 
-function km2(geometry: unknown): number {
-  return turfArea({ type: 'Feature', properties: null, geometry } as never) / 1e6;
-}
-
 /** TR-38（f）：用邻年谭图面裁 CHGIS 时，裁前 claim note 必须带的字样。 */
 export const NEIGHBOR_YEAR_NOTE = '邻年近似，借 1111 谭图';
 
@@ -124,10 +123,10 @@ export const RECLIP_AREA_TOLERANCE_KM2 = 0.5;
 export function checkCrossRegimeClipConsistency(
   files: ReadonlyMap<string, PieceCollection>,
   clips: readonly CrossRegimeClip[] = CROSS_REGIME_CLIPS,
+  opts: { epsDeg?: number; roundDigits?: number } = {},
 ): string[] {
   const errors: string[] = [];
   const reader = new jsts.io.GeoJSONReader();
-  const writer = new jsts.io.GeoJSONWriter();
   const hint = '（按固定顺序重跑 npm run territory:reclip-chgis）';
   for (const clip of clips) {
     const target = files.get(clip.targetFile);
@@ -191,8 +190,18 @@ export function checkCrossRegimeClipConsistency(
         add(tan.geometry);
       }
     }
-    const inter = union ? source.intersection(union) : undefined;
-    const removedKm2 = inter && !inter.isEmpty() ? km2(writer.write(inter)) : 0;
+    // TR-43：用与裁切同一 helper 从裁前原始输入重算未舍入的裁后几何与应减面积（校验只读到写出的
+    // 已舍入文件，故在此重算）；所有比对面积均取舍入前的值。
+    const same = union ? clipSourceByTanUnion(source, union, clip.targetId, opts) : undefined;
+    const removedKm2 = same ? same.removedKm2 : 0;
+    if (same && same.bufferGrowthKm2 > CLIP_BUFFER_GROWTH_MAX_KM2)
+      errors.push(
+        `${clip.targetId}: 谭图并集外扩前后减去面积差 ${same.bufferGrowthKm2.toFixed(3)} km² 超过保护上限 ${CLIP_BUFFER_GROWTH_MAX_KM2} km²（CLIP_EPS_DEG 异常？）`,
+      );
+    if (same && Math.abs(same.roundingDriftKm2) > CLIP_ROUNDING_DRIFT_MAX_KM2)
+      errors.push(
+        `${clip.targetId}: 裁后几何舍入漂移 ${same.roundingDriftKm2.toFixed(3)} km² 超过保护上限 ${CLIP_ROUNDING_DRIFT_MAX_KM2} km²（舍入位数异常？）`,
+      );
     if (!claim) {
       if (removedKm2 > RECLIP_AREA_TOLERANCE_KM2)
         errors.push(
@@ -212,11 +221,25 @@ export function checkCrossRegimeClipConsistency(
         `${clip.targetId}: 用邻年谭图面裁切，裁前 claim ${claimId} 的 note 须写明「${NEIGHBOR_YEAR_NOTE}」（TR-38 f）${hint}`,
       );
     const noted = Number(m[1]);
-    if (Math.abs(noted - removedKm2) > Math.max(0.1, removedKm2 * 1e-4))
+    // note 记的是 turf 口径（展示用），与 turf 应减比对。
+    const removedTurfKm2 = same ? same.removedTurfKm2 : 0;
+    if (Math.abs(noted - removedTurfKm2) > Math.max(0.1, removedTurfKm2 * 1e-4))
       errors.push(
-        `${clip.targetId}: 裁前 claim note 记减去约 ${noted.toFixed(1)} km²，按当前谭图面重算为 ${removedKm2.toFixed(1)} km²（claim 已过期）${hint}`,
+        `${clip.targetId}: 裁前 claim note 记减去约 ${noted.toFixed(1)} km²，按当前谭图面重算为 ${removedTurfKm2.toFixed(1)} km²（claim 已过期）${hint}`,
       );
-    const diff = km2(preGeometry) - km2(feature.geometry);
+    // 当前文件须就是同一 helper 的舍入输出（否则未重裁 / 次序错）。
+    if (
+      same &&
+      Math.abs(exactSphericalAreaKm2(feature.geometry) - same.clippedRoundedKm2) >
+        RECLIP_AREA_TOLERANCE_KM2
+    )
+      errors.push(
+        `${clip.targetId}: 当前面积 ${exactSphericalAreaKm2(feature.geometry).toFixed(1)} km² 与按当前谭图面重裁的 ${same.clippedRoundedKm2.toFixed(1)} km² 不符（裁切次序错或未重裁）${hint}`,
+      );
+    // TR-43：加减守恒一律用精确球面积分（turf.area 对切分不可加）。
+    const diff =
+      exactSphericalAreaKm2(preGeometry) -
+      (same ? same.clippedRawKm2 : exactSphericalAreaKm2(feature.geometry));
     if (Math.abs(diff - removedKm2) > RECLIP_AREA_TOLERANCE_KM2)
       errors.push(
         `${clip.targetId}: 裁前面积 − 当前面积 = ${diff.toFixed(1)} km²，与应减去的 ${removedKm2.toFixed(1)} km² 不符（裁切次序错或未重裁）${hint}`,

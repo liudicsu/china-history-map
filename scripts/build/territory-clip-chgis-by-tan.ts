@@ -90,12 +90,12 @@ function isInt(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value);
 }
 
-function roundPosition(position: number[]): number[] {
-  return position.map((value) => Math.round(value * CLIP_ROUND_FACTOR) / CLIP_ROUND_FACTOR);
+function roundPosition(position: number[], factor: number = CLIP_ROUND_FACTOR): number[] {
+  return position.map((value) => Math.round(value * factor) / factor);
 }
 
-function roundRing(ring: number[][]): number[][] {
-  return ring.map(roundPosition);
+function roundRing(ring: number[][], factor: number = CLIP_ROUND_FACTOR): number[][] {
+  return ring.map((position) => roundPosition(position, factor));
 }
 
 /** jsts 多边形结果 → 展平后的多边形外壳坐标数组（每个元素 = Polygon 的 rings）。 */
@@ -111,7 +111,11 @@ function flatRingsOf(geometry: ReportPolygonGeometry): number[][][][] {
 
 type ReportPolygonGeometry = { type: string; coordinates?: unknown };
 
-export function normalizePolygonal(geometry: ReportPolygonGeometry, id: string): PieceGeometry {
+export function normalizePolygonal(
+  geometry: ReportPolygonGeometry,
+  id: string,
+  factor: number = CLIP_ROUND_FACTOR,
+): PieceGeometry {
   let parts: number[][][][];
   try {
     parts = flatRingsOf(geometry);
@@ -121,7 +125,7 @@ export function normalizePolygonal(geometry: ReportPolygonGeometry, id: string):
     });
   }
   const rounded = parts
-    .map((rings) => rings.map(roundRing))
+    .map((rings) => rings.map((ring) => roundRing(ring, factor)))
     .filter((rings) => rings.length > 0 && rings.every((ring) => ring.length >= 4));
   if (rounded.length === 0) {
     throw new Error(`${id}: 减去 Tan 后 CHGIS piece 为空，需要人工核对`);
@@ -129,6 +133,142 @@ export function normalizePolygonal(geometry: ReportPolygonGeometry, id: string):
   return rounded.length === 1
     ? { type: 'Polygon', coordinates: rounded[0] as Polygon['coordinates'] }
     : { type: 'MultiPolygon', coordinates: rounded as MultiPolygon['coordinates'] };
+}
+
+/** 保护上限（TR-43）：裁切外扩 CLIP_EPS_DEG 后，减去面积比未外扩时多出的部分（km²）。 */
+export const CLIP_BUFFER_GROWTH_MAX_KM2 = 5;
+/** 保护上限（TR-43）：同一被裁 piece，写出用的舍入裁后面积与未舍入裁后面积之差的绝对值（km²）。 */
+export const CLIP_ROUNDING_DRIFT_MAX_KM2 = 0.5;
+
+/**
+ * 精确球面积分所用球半径（m），与 turf.area 一致（@turf/helpers earthRadius = 6371008.8），
+ * 便于两种口径直接比较。
+ */
+export const EXACT_AREA_EARTH_RADIUS_M = 6371008.8;
+
+function exactRingM2(ring: readonly (readonly number[])[]): number {
+  let sum = 0;
+  for (let i = 0; i + 1 < ring.length; i++) {
+    const l1 = (ring[i]![0]! * Math.PI) / 180;
+    const l2 = (ring[i + 1]![0]! * Math.PI) / 180;
+    const f1 = (ring[i]![1]! * Math.PI) / 180;
+    const f2 = (ring[i + 1]![1]! * Math.PI) / 180;
+    const dl = l2 - l1;
+    const df = f2 - f1;
+    // 沿经纬度直线段 λ(φ) 线性：∫ sinφ dλ = Δλ/Δφ · (cosφ1 − cosφ2)；Δφ→0 时取 sinφ1 · Δλ。
+    sum += Math.abs(df) < 1e-15 ? dl * Math.sin(f1) : (dl / df) * (Math.cos(f1) - Math.cos(f2));
+  }
+  return Math.abs(sum) * EXACT_AREA_EARTH_RADIUS_M * EXACT_AREA_EARTH_RADIUS_M;
+}
+
+/**
+ * TR-43：球面上「经纬度直线段」围成区域的解析面积（km²），按 ∮ sinφ dλ 的格林积分逐边求和。
+ * 与 turf.area 不同，它对边的切分严格可加（在一条边中间插点不改变结果），因此
+ * reclip 守恒门禁（裁前、裁后、应减、外扩增量、舍入漂移）一律用它。
+ *
+ * 口径分工：展示、已入库 claim note 里的「约 X km²」以及其它按面积断言的 gate 仍用 turf.area；
+ * 只有「裁前 − 裁后 ≈ 应减」这类加减守恒比对用本函数。同半径下两者绝对值相差约 3e-7
+ * 相对（北宋 1111 裁前面 turf 1 495 664.13、精确 1 495 664.6 km²），差异来自 turf 每边
+ * 的 (sinφ1 + sinφ2) 梯形近似；该近似在裁切插入交点后不可加，正是旧门禁约 −0.2 km² 残差的来源。
+ * 接受 Polygon / MultiPolygon / GeometryCollection（非面成员忽略）。
+ */
+export function exactSphericalAreaKm2(geometry: { type: string; coordinates?: unknown }): number {
+  if (geometry.type === 'Polygon') {
+    const rings = geometry.coordinates as number[][][];
+    if (rings.length === 0) return 0;
+    let m2 = exactRingM2(rings[0]!);
+    for (const hole of rings.slice(1)) m2 -= exactRingM2(hole);
+    return m2 / 1e6;
+  }
+  if (geometry.type === 'MultiPolygon')
+    return (geometry.coordinates as number[][][][]).reduce(
+      (t, coordinates) => t + exactSphericalAreaKm2({ type: 'Polygon', coordinates }),
+      0,
+    );
+  if (geometry.type === 'GeometryCollection')
+    return ((geometry as { geometries?: { type: string }[] }).geometries ?? []).reduce(
+      (t, g) => t + exactSphericalAreaKm2(g),
+      0,
+    );
+  return 0;
+}
+
+function jstsExactKm2(geometry: JstsGeometry): number {
+  if (geometry.isEmpty()) return 0;
+  return exactSphericalAreaKm2(
+    new jsts.io.GeoJSONWriter().write(geometry) as { type: string; coordinates?: unknown },
+  );
+}
+
+function jstsTurfKm2(geometry: JstsGeometry): number {
+  if (geometry.isEmpty()) return 0;
+  return (
+    turfArea({
+      type: 'Feature',
+      properties: null,
+      geometry: new jsts.io.GeoJSONWriter().write(geometry),
+    } as never) / 1e6
+  );
+}
+
+export interface TanClipResult {
+  /** 未舍入的裁后几何 source − buffer(union, eps)。 */
+  clippedRaw: JstsGeometry;
+  /** 写出用的裁后几何（clippedRaw 按 roundDigits 位舍入，默认 7 位）。 */
+  clipped: PieceGeometry;
+  /** 未舍入裁后面积（km²，精确球面积分）。 */
+  clippedRawKm2: number;
+  /** 舍入后裁后面积（km²，精确球面积分）。 */
+  clippedRoundedKm2: number;
+  /** 舍入漂移 = clippedRoundedKm2 − clippedRawKm2（km²）。 */
+  roundingDriftKm2: number;
+  /** 与裁切同口径的应减面积：未舍入 source ∩ buffer(union, eps)（km²，精确球面积分）。 */
+  removedKm2: number;
+  /** 未外扩口径的应减面积：未舍入 source ∩ union（km²，精确球面积分），仅供保护断言比对。 */
+  removedRawKm2: number;
+  /** 未外扩 source ∩ union 的 turf.area（km²）：与 TR-43 前同口径，仅供展示与 claim note「约 X km²」，已有数值不变。 */
+  removedTurfKm2: number;
+  /** 外扩带来的额外减去面积 = removedKm2 − removedRawKm2（km²）。 */
+  bufferGrowthKm2: number;
+}
+
+/**
+ * TR-43：裁切与门禁共用的 helper——谭图并集先外扩 eps 再减。所有校验面积都在舍入前的几何上
+ * 计算；7 位舍入只用于写出文件（clipped），其漂移另行受 {@link CLIP_ROUNDING_DRIFT_MAX_KM2} 约束。
+ */
+export function clipSourceByTanUnion(
+  source: JstsGeometry,
+  union: JstsGeometry,
+  id: string,
+  opts: { epsDeg?: number; roundDigits?: number } = {},
+): TanClipResult {
+  const epsDeg = opts.epsDeg ?? CLIP_EPS_DEG;
+  const factor = opts.roundDigits === undefined ? CLIP_ROUND_FACTOR : 10 ** opts.roundDigits;
+  const buffered = union.buffer(epsDeg, 4);
+  const clippedRaw = source.difference(buffered);
+  const clipped = normalizePolygonal(
+    new jsts.io.GeoJSONWriter().write(clippedRaw) as ReportPolygonGeometry,
+    id,
+    factor,
+  );
+  const clippedRawKm2 = jstsExactKm2(clippedRaw);
+  const clippedRoundedKm2 = exactSphericalAreaKm2(clipped);
+  const removed = source.intersection(buffered);
+  const removedKm2 = jstsExactKm2(removed);
+  const rawRemoved = source.intersection(union);
+  const removedRawKm2 = jstsExactKm2(rawRemoved);
+  const removedTurfKm2 = jstsTurfKm2(rawRemoved);
+  return {
+    clippedRaw,
+    clipped,
+    clippedRawKm2,
+    clippedRoundedKm2,
+    roundingDriftKm2: clippedRoundedKm2 - clippedRawKm2,
+    removedKm2,
+    removedRawKm2,
+    removedTurfKm2,
+    bufferGrowthKm2: removedKm2 - removedRawKm2,
+  };
 }
 
 function fidOf(props: Record<string, unknown>): number | string {
@@ -302,11 +442,7 @@ export function clipChgisByTan(
       }) / 1e6;
 
     // 外扩后再减：在 7 位舍入的抖动下仍保证与 Tan 零重叠（Tan win，且幂等）。
-    const clipped = source.difference(unionRaw.buffer(CLIP_EPS_DEG, 4));
-    const outGeometry = normalizePolygonal(
-      new jsts.io.GeoJSONWriter().write(clipped) as ReportPolygonGeometry,
-      id,
-    );
+    const outGeometry = clipSourceByTanUnion(source, unionRaw, id).clipped;
     features.push({
       type: 'Feature',
       properties: { ...props, clippedByTanYear: tanYear },

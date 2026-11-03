@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import jsts from 'jsts';
+import { area as turfArea } from '@turf/turf';
 import {
   CHGIS_FILE,
+  CLIP_BUFFER_GROWTH_MAX_KM2,
+  CLIP_ROUNDING_DRIFT_MAX_KM2,
+  EXACT_AREA_EARTH_RADIUS_M,
+  exactSphericalAreaKm2,
   TAN_FILE,
   clipChgisByTan,
   type PieceCollection,
@@ -147,5 +152,94 @@ describe('@m1 territory-reclip-chgis (TR-37)', () => {
 
   it('@m1 overlap with Tan but no preclip claim is rejected', () => {
     expect(checkCrossRegimeClipConsistency(fixture(), clips).join('\n')).toMatch(/没有裁前 claim/);
+  });
+
+  it('@m1 TR-43: gate compares unrounded exact areas from the shared clip helper', () => {
+    const { files, report } = reclipChgis(fixture(), clips);
+    expect(checkCrossRegimeClipConsistency(files, clips)).toEqual([]);
+    const e = report.find((x) => x.targetId === TARGET)!.exact!;
+    expect(Math.abs(e.beforeKm2 - e.afterRawKm2 - e.removedKm2)).toBeLessThan(1e-4);
+    expect(Math.abs(e.afterRoundedKm2 - e.afterRawKm2)).toBeLessThan(CLIP_ROUNDING_DRIFT_MAX_KM2);
+    expect(e.removedKm2 - e.removedRawKm2).toBeGreaterThanOrEqual(0);
+    expect(e.removedKm2 - e.removedRawKm2).toBeLessThan(CLIP_BUFFER_GROWTH_MAX_KM2);
+  });
+
+  it('@m1 TR-43: exactSphericalAreaKm2 is additive under a diagonal cut (turf is not)', () => {
+    // 大四边形（底边斜）沿斜线 (112.5,22.5)-(115,45) 切成两块；切点在原斜底边中点，
+    // 两块的底边是原边被切分后的两段——turf 的逐边近似在此不可加，精确积分可加。
+    const whole = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [100, 20],
+          [125, 25],
+          [125, 45],
+          [100, 45],
+          [100, 20],
+        ],
+      ],
+    };
+    const a = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [100, 20],
+          [112.5, 22.5],
+          [115, 45],
+          [100, 45],
+          [100, 20],
+        ],
+      ],
+    };
+    const b = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [112.5, 22.5],
+          [125, 25],
+          [125, 45],
+          [115, 45],
+          [112.5, 22.5],
+        ],
+      ],
+    };
+    const exactRes =
+      exactSphericalAreaKm2(whole) - exactSphericalAreaKm2(a) - exactSphericalAreaKm2(b);
+    expect(Math.abs(exactRes)).toBeLessThan(1e-4);
+    const t = (g: typeof whole) =>
+      turfArea({ type: 'Feature', properties: null, geometry: g }) / 1e6;
+    // 仅记录 turf 的不可加性，不断言。
+    console.log(
+      `TR-43 turf 切分残差 ${(t(whole) - t(a) - t(b)).toFixed(3)} km²；精确 ${exactRes.toExponential(2)} km²`,
+    );
+  });
+
+  it('@m1 TR-43: exactSphericalAreaKm2 matches R²·Δλ·(sinφ2−sinφ1) on a graticule rectangle', () => {
+    // 半径 R = EXACT_AREA_EARTH_RADIUS_M = 6371008.8 m（与 turf earthRadius 一致）。
+    const R = EXACT_AREA_EARTH_RADIUS_M;
+    expect(R).toBe(6371008.8);
+    const rad = Math.PI / 180;
+    const analytic = (R * R * (10 * rad) * (Math.sin(40 * rad) - Math.sin(30 * rad))) / 1e6;
+    expect(Math.abs(exactSphericalAreaKm2(rect(110, 30, 10, 10)) - analytic)).toBeLessThan(1e-6);
+  });
+
+  it('@m1 TR-43 negative: an inflated eps trips the buffer-growth guard', () => {
+    const { files } = reclipChgis(fixture(), clips);
+    expect(checkCrossRegimeClipConsistency(files, clips, { epsDeg: 0.05 }).join('\n')).toMatch(
+      /外扩.*保护上限/,
+    );
+  });
+
+  it('@m1 TR-43 negative: 3-digit rounding trips the rounding-drift guard', () => {
+    const input = fixture();
+    input.set(
+      'liao.geojson',
+      fc([piece('piece:liao-a', 'regime:khitan-liao', rect(2.6004, 0, 1.3996, 1))]),
+    );
+    const { files } = reclipChgis(input, clips);
+    expect(checkCrossRegimeClipConsistency(files, clips)).toEqual([]);
+    expect(checkCrossRegimeClipConsistency(files, clips, { roundDigits: 3 }).join('\n')).toMatch(
+      /舍入漂移.*保护上限/,
+    );
   });
 });
