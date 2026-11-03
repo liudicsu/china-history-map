@@ -139,7 +139,7 @@ describe('@m1 territory gate: TR-37 negatives on copied real data', () => {
       (root) => {
         const msgs = errors(checkCrossRegimeClipClaims(root));
         expect(msgs.join('\n')).toMatch(
-          /piece:northern-song-chgis-1126: 裁前面积 − 当前面积 = 0\.0 km²/,
+          /piece:northern-song-chgis-1126: 当前面积 \d+\.\d km² 与按当前谭图面重裁的 \d+\.\d km² 不符/,
         );
       },
     );
