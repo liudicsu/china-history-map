@@ -1703,6 +1703,11 @@ describe('@m1 territory gate: integration with real repo data', () => {
       /^piece:northern-song-tan-lz-[a-z-]+-1111$/.test(String(p.value.props.id)),
     );
     expect(songLiangzhe.length).toBe(14);
+    // + 北宋 1111 江南东路 10 + 江南西路 10 CCTS ad1111 z12（fid 266–285，TR-44）
+    const songJiangnan = tanPieces.filter((p) =>
+      /^piece:northern-song-tan-jn-[a-z-]+-1111$/.test(String(p.value.props.id)),
+    );
+    expect(songJiangnan.length).toBe(20);
     expect(tanPieces.length).toBe(
       69 +
         songIkcest.length +
@@ -1710,7 +1715,8 @@ describe('@m1 territory gate: integration with real repo data', () => {
         songHebei.length +
         songJing.length +
         songHuainan.length +
-        songLiangzhe.length,
+        songLiangzhe.length +
+        songJiangnan.length,
     );
     expect(
       pieces.some((p) => (p.value.props.geomRef as { fid?: number } | undefined)?.fid === 22),
