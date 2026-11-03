@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+  readFileSync,
+  readdirSync,
+  cpSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -1690,13 +1698,19 @@ describe('@m1 territory gate: integration with real repo data', () => {
       /^piece:northern-song-tan-hn-[a-z-]+-1111$/.test(String(p.value.props.id)),
     );
     expect(songHuainan.length).toBe(21);
+    // + 北宋 1111 两浙路 CCTS ad1111 z12（fid 252 起，TR-43）
+    const songLiangzhe = tanPieces.filter((p) =>
+      /^piece:northern-song-tan-lz-[a-z-]+-1111$/.test(String(p.value.props.id)),
+    );
+    expect(songLiangzhe.length).toBe(14);
     expect(tanPieces.length).toBe(
       69 +
         songIkcest.length +
         songHedong.length +
         songHebei.length +
         songJing.length +
-        songHuainan.length,
+        songHuainan.length +
+        songLiangzhe.length,
     );
     expect(
       pieces.some((p) => (p.value.props.geomRef as { fid?: number } | undefined)?.fid === 22),
@@ -1843,55 +1857,69 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
     }
   }, 600_000);
 
-  // box 慢：复制整份 regimes + 两次 validateTerritory 可超 gates 默认 300s；同 TR-39 reclip fixed-point 的 per-test timeout 写法，只加长本条。
-  it('@m1 moving a real piece onto a missing year errors on release and warns on preview', () => {
+  // T5（piece 与 missing 同年）只看同一政权的 piece 显示年份与 missing 标记。复制的 regimes 只保留
+  // 被移动的北宋谭图 piece（其余 pieces-*.geojson 清空 features），其余门禁在缩减数据上报的
+  // 无关错误不影响断言；对照组同样缩减但不移动，证明这条错误由移动引起而非缩减造成。
+  // CI run 41572950928 中整份数据跑两遍 validateTerritory 约 616s 超时，故缩减。
+  const T5_PIECE_ID = 'piece:northern-song-tan-sc3-quzhou-1111';
+  const T5_MESSAGE = /^政权 regime:northern-song 在 1105–1105 年既有 piece 又标了 missing$/;
+  const withReducedT5Copy = (move: boolean, fn: (rootDir: string) => void) => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-t5-piece-and-missing-'));
-    const message = /^政权 regime:northern-song 在 1105–1105 年既有 piece 又标了 missing$/;
     try {
       cpSync(join(repo, 'data-src', 'regimes'), join(rootDir, 'data-src', 'regimes'), {
         recursive: true,
       });
-      const geojsonPath = join(
-        rootDir,
-        'data-src',
-        'regimes',
-        'territory',
-        'pieces-tan-northern-song.geojson',
-      );
-      const geojson = JSON.parse(readFileSync(geojsonPath, 'utf8')) as {
-        features: { properties: { id: string; vf: number; vt: number } }[];
-      };
-      const feature = geojson.features.find(
-        (f) => f.properties.id === 'piece:northern-song-tan-sc3-quzhou-1111',
-      );
-      expect(feature).toBeDefined();
-      if (feature) {
-        feature.properties.vf = 1105;
-        feature.properties.vt = 1105;
-        writeFileSync(geojsonPath, JSON.stringify(geojson), 'utf8');
+      const territoryDir = join(rootDir, 'data-src', 'regimes', 'territory');
+      for (const name of readdirSync(territoryDir)) {
+        if (!/^pieces-.*\.geojson$/.test(name)) continue;
+        const path = join(territoryDir, name);
+        const geojson = JSON.parse(readFileSync(path, 'utf8')) as {
+          features: { properties: { id: string; vf: number; vt: number } }[];
+        };
+        geojson.features = geojson.features.filter((f) => f.properties.id === T5_PIECE_ID);
+        const feature = geojson.features[0];
+        if (name === 'pieces-tan-northern-song.geojson') expect(feature).toBeDefined();
+        if (feature && move) {
+          feature.properties.vf = 1105;
+          feature.properties.vt = 1105;
+        }
+        writeFileSync(path, JSON.stringify(geojson), 'utf8');
       }
-
-      const missing = parse(
-        readFileSync(join(repo, 'data-src', 'regimes', 'territory', 'missing.yaml'), 'utf8'),
-      ) as { regimeId: string; from: number; to: number }[];
+      const missing = parse(readFileSync(join(territoryDir, 'missing.yaml'), 'utf8')) as {
+        regimeId: string;
+        from: number;
+        to: number;
+      }[];
       expect(
         missing.some(
           (entry) =>
             entry.regimeId === 'regime:northern-song' && entry.from <= 1105 && 1105 <= entry.to,
         ),
       ).toBe(true);
-
-      const release = validateTerritory(rootDir, { env: { BUILD_KIND: 'release' } });
-      expect(release.some((i) => i.level === 'error' && message.test(i.message))).toBe(true);
-
-      const preview = validateTerritory(rootDir, { env: { BUILD_KIND: 'preview' } });
-      const matching = preview.filter((i) => message.test(i.message));
-      expect(matching.length).toBeGreaterThan(0);
-      expect(matching.every((i) => i.level === 'warn')).toBe(true);
-      expect(preview.filter((i) => i.level === 'error' && message.test(i.message))).toEqual([]);
+      fn(rootDir);
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }
+  };
+
+  it('@m1 moving a real piece onto a missing year errors on release and warns on preview', () => {
+    withReducedT5Copy(true, (rootDir) => {
+      const release = validateTerritory(rootDir, { env: { BUILD_KIND: 'release' } });
+      expect(release.some((i) => i.level === 'error' && T5_MESSAGE.test(i.message))).toBe(true);
+
+      const preview = validateTerritory(rootDir, { env: { BUILD_KIND: 'preview' } });
+      const matching = preview.filter((i) => T5_MESSAGE.test(i.message));
+      expect(matching.length).toBeGreaterThan(0);
+      expect(matching.every((i) => i.level === 'warn')).toBe(true);
+      expect(preview.filter((i) => i.level === 'error' && T5_MESSAGE.test(i.message))).toEqual([]);
+    });
+  }, 600_000);
+
+  it('@m1 control: same reduced copy without moving the piece has no piece/missing overlap', () => {
+    withReducedT5Copy(false, (rootDir) => {
+      const release = validateTerritory(rootDir, { env: { BUILD_KIND: 'release' } });
+      expect(release.filter((i) => /既有 piece 又标了 missing/.test(i.message))).toEqual([]);
+    });
   }, 600_000);
 });
 

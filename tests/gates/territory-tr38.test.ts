@@ -188,7 +188,11 @@ describe('@m1 territory gate: TR-38 negatives on copied real data', () => {
       },
       (root) => {
         const reclip = errors(checkCrossRegimeClipClaims(root)).join('\n');
-        expect(reclip).toMatch(new RegExp(`${XIA_1111_ID}: 裁前面积 − 当前面积 = 0\\.0 km²`));
+        expect(reclip).toMatch(
+          new RegExp(
+            `${XIA_1111_ID}: 当前面积 \\d+\\.\\d km² 与按当前谭图面重裁的 \\d+\\.\\d km² 不符`,
+          ),
+        );
         const cross = errors(checkCrossRegimeOverlaps(validPieces(root)));
         expect(
           cross.some((m) => m.includes(XIA_1111_ID) && m.includes('northern-song-tan-m05')),

@@ -26,10 +26,10 @@ import jsts from 'jsts';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR, isRecord } from '../lib/io';
 import {
-  CLIP_EPS_DEG,
   CLIP_NEIGHBOR_CHGIS_YEARS,
   TAN_FILE as SONG_TAN,
-  normalizePolygonal,
+  clipSourceByTanUnion,
+  exactSphericalAreaKm2,
   tanAppliesToChgisYear,
   type PieceCollection,
   type PieceFeature,
@@ -126,7 +126,7 @@ export const LIAO_1111_TAN_IDS: readonly string[] = [
  * 河北西路 / 东路 CCTS ad1111 z12 面（fid 159 起）入库后同样参与裁切，文案随之补上。
  */
 const SONG_TAN_SAME_REGIME =
-  '同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39；CCTS ad1111 z12 河北路面，TR-40；CCTS ad1111 z12 京东 / 京西路面，TR-41；CCTS ad1111 z12 淮南东 / 西路面，TR-42）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
+  '同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39；CCTS ad1111 z12 河北路面，TR-40；CCTS ad1111 z12 京东 / 京西路面，TR-41；CCTS ad1111 z12 淮南东 / 西路面，TR-42；CCTS ad1111 z12 两浙路面，TR-43）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
 
 export function songNeighborReason(year: number): string {
   return `谭图优先裁切前：CHGIS V6 北宋 ${year} 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），${SONG_TAN_SAME_REGIME}`;
@@ -268,6 +268,15 @@ const SAME_REGIME_MIN_DEG2 = 1e-9;
 export interface CrossClipReport {
   targetId: string;
   removedKm2: number;
+  /** 未外扩口径的减去面积（km²，TR-43 保护断言对照）。 */
+  /** TR-43：守恒比对用的精确球面积分面积（km²）。 */
+  exact?: {
+    beforeKm2: number;
+    afterRawKm2: number;
+    afterRoundedKm2: number;
+    removedKm2: number;
+    removedRawKm2: number;
+  };
   beforeKm2: number;
   afterKm2: number;
 }
@@ -312,7 +321,6 @@ export function clipCrossRegime(
     return fc;
   };
   const reader = new jsts.io.GeoJSONReader();
-  const writer = new jsts.io.GeoJSONWriter();
   const report: CrossClipReport[] = [];
 
   for (const clip of clips) {
@@ -394,15 +402,10 @@ export function clipCrossRegime(
     }
     const clippedBy = [...clip.tanIds, ...patternIds, ...sameIds];
 
-    const removed = source.intersection(union);
-    const removedKm2 = removed.isEmpty() ? 0 : km2(writer.write(removed) as PieceGeometry);
-    const clipped = normalizePolygonal(
-      writer.write(source.difference(union.buffer(CLIP_EPS_DEG, 4))) as {
-        type: string;
-        coordinates?: unknown;
-      },
-      clip.targetId,
-    );
+    // TR-43：裁切与门禁共用同口径 helper（外扩 eps 后减，减去面积同样按外扩 + 7 位舍入计）。
+    const r = clipSourceByTanUnion(source, union, clip.targetId);
+    const { clipped } = r;
+    const removedKm2 = r.removedTurfKm2;
 
     // claims 文件：写入 / 更新裁前面（claimOf 回指被裁 piece，不带 geomRef）。
     const { geomRef: _g, claims: _c, ...preProps } = props;
@@ -440,6 +443,13 @@ export function clipCrossRegime(
     report.push({
       targetId: clip.targetId,
       removedKm2,
+      exact: {
+        beforeKm2: exactSphericalAreaKm2(preGeometry),
+        afterRawKm2: r.clippedRawKm2,
+        afterRoundedKm2: r.clippedRoundedKm2,
+        removedKm2: r.removedKm2,
+        removedRawKm2: r.removedRawKm2,
+      },
       beforeKm2: km2(preGeometry),
       afterKm2: km2(clipped),
     });

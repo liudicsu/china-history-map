@@ -362,7 +362,11 @@ describe('@m1 territory gate: TR-39 negatives on copied real data', () => {
       },
       (root) => {
         const reclip = errors(checkCrossRegimeClipClaims(root)).join('\n');
-        expect(reclip).toMatch(new RegExp(`${CHGIS_1111}: 裁前面积 − 当前面积 = 0\\.0 km²`));
+        expect(reclip).toMatch(
+          new RegExp(
+            `${CHGIS_1111}: 当前面积 \\d+\\.\\d km² 与按当前谭图面重裁的 \\d+\\.\\d km² 不符`,
+          ),
+        );
         const overlap = errors(checkPieceOverlaps(validPieces(root)));
         expect(overlap.some((m) => m.includes(CHGIS_1111) && m.includes(DAIZHOU))).toBe(true);
       },

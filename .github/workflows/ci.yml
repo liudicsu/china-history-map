@@ -188,8 +188,16 @@ jobs:
 
       - name: Accept milestone (chromium only)
         if: steps.milestone.outputs.n != ''
+        # run 41590191974: this step re-ran the exact `accept:m1:vitest` command already run by
+        # "Accept M1 (Vitest only, no browsers)" (~110 min; gates/territory.test.ts alone ~52 min with
+        # no per-file output) and hit the 300-min job cap before reaching Playwright. Skip the duplicate for m1.
+        timeout-minutes: 60
         run: |
-          npx vitest run --project accept --project gates -t "@m${{ steps.milestone.outputs.n }}" --passWithNoTests
+          if [[ "${{ steps.milestone.outputs.n }}" != "1" ]]; then
+            npx vitest run --project accept --project gates -t "@m${{ steps.milestone.outputs.n }}" --passWithNoTests
+          else
+            echo "::notice::@m1 Vitest already ran in 'Accept M1 (Vitest only, no browsers)'; running Playwright only"
+          fi
           npx playwright test --grep @m${{ steps.milestone.outputs.n }} --project=chromium --pass-with-no-tests
 
   browsers-extra:
