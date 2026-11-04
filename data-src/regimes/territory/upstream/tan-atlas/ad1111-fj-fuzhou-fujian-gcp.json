@@ -35679,7 +35679,8 @@
       "over_1km2": [],
       "note": "福建 1111 缝隙：本面与已入库邻面之间、碰到本面的内环（0.04–5 km²）填入本面（共享边最长者），已有面不动；本批单处均 < 0.1 km²（TR-46 gapfill.py）"
     },
-    "area_km2_after_gapfill_turf": 22721.4
+    "area_km2_after_gapfill_turf": 22721.4,
+    "area_km2_after_islands_turf": 22765.8
   },
   "grid_edge_check": {
     "method": "沿 z12 瓦片网格线（经线 / 墨卡托行线）的轴向边长度；off_ink 为其中离墨线 >3 px 的部分（TR-46 /workspace/chm-diag/fj/gridedge.py）",
@@ -35687,5 +35688,15 @@
     "off_ink_km": 0.0,
     "limit_km": 1.0,
     "result": "pass"
-  }
+  },
+  "islands_added": [
+    {
+      "name": "琅岐岛",
+      "to": "福州（闽县/长乐一带，lead 裁定）",
+      "outline_source": "GS 海岸线（geoBoundaries CHN 陆地面 data-build/basemap/land.geojson，来源国家测绘地理信息局）与已入库面之差中含 119.61°E 26.09°N 的分量",
+      "area_km2_turf": 44.4,
+      "ruling": "lead 裁定（2026-11-04，TR-47 附带）；轮廓不自描，非谭图墨线",
+      "basis": "《宋史》卷八十九《地理志五》福建路、《元丰九域志》卷九福建路；见 docs/OPEN_ISSUES.md「福建路 1111 海岛归属待定」"
+    }
+  ]
 }

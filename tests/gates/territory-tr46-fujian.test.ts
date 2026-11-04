@@ -11,7 +11,8 @@ import { checkCctsVertexProvenance, checkPieceClaims } from '../../scripts/valid
  * 泉州、南剑州、漳州、汀州、邵武军、兴化军，共 8 州军，名单据 CCTS 州域注记与《宋史·地理志》，均有 CHGIS 1111 治所。
  * 与两浙 / 江南已入库面重叠处按已入库面优先让出（sidecar clip.ceded_to_existing_km2），与其间的缝（>0.04 km²）填入本面
  * （clip.gap_filled_km2）。海岛：谭图标「泉州」的金门、标「福州」的海坛（平潭）随本州；闽江南台岛两岸皆福州并入福州；
- * 其余无注记海岛（厦门岛、东山岛、南日岛等）不描，仍由 CHGIS 余面覆盖；澎湖谭图注记「流求」，不描。
+ * 厦门岛→泉州、东山岛→漳州、南日岛→兴化军、琅岐→福州为 lead 裁定（TR-47 附带，轮廓取 CHGIS 余面分量或 GS 海岸线）；
+ * 其余无注记海岛不描；澎湖谭图注记「流求」，不描。
  * 自检：每面沿 z12 瓦片网格线的轴向边 < 1 km，spot_check 30/30。
  */
 const repo = resolve(__dirname, '../..');
@@ -23,14 +24,14 @@ const fjId = (slug: string) => `piece:northern-song-tan-fj-${slug}-1111`;
 
 /** [fid, slug, 州名, 谭图注记, km²（turf）, CHGIS v6 1111 治所] */
 export const FUJIAN: [number, string, string, string, number, [number, number]][] = [
-  [309, 'fuzhou-fujian', '福州', '福州', 22721.4, [119.10218714616221, 26.387648151056105]],
+  [309, 'fuzhou-fujian', '福州', '福州', 22765.8, [119.10218714616221, 26.387648151056105]],
   [310, 'jianzhou', '建州', '建州', 18265.9, [118.25276857910927, 27.48108202375502]],
-  [311, 'quanzhou-fujian', '泉州', '泉州', 12371.2, [118.12938225637527, 25.210673999153798]],
+  [311, 'quanzhou-fujian', '泉州', '泉州', 12479.8, [118.12938225637527, 25.210673999153798]],
   [312, 'nanjian', '南剑州', '南劍州', 18486.4, [118.0638500409836, 26.333562139383332]],
-  [313, 'zhangzhou', '漳州', '漳州', 17905.8, [117.47732370500785, 24.71751537710589]],
+  [313, 'zhangzhou', '漳州', '漳州', 18155.9, [117.47732370500785, 24.71751537710589]],
   [314, 'tingzhou', '汀州', '汀州', 19125.9, [116.5732174861524, 25.568902069885535]],
   [315, 'shaowu', '邵武军', '邵武軍', 7987.4, [117.41747364164422, 27.24695501527117]],
-  [316, 'xinghua', '兴化军', '興化軍', 3632.2, [118.79582453522744, 25.432522668599812]],
+  [316, 'xinghua', '兴化军', '興化軍', 3677.4, [118.79582453522744, 25.432522668599812]],
 ];
 
 interface Feature {
@@ -126,6 +127,11 @@ describe('@m1 territory data: 北宋 1111 福建路 CCTS ad1111 z12 (TR-46)', ()
       booleanPointInPolygon(p, byId(song, fjId(slug))!.geometry as never);
     expect(inFace('quanzhou-fujian', [118.393, 24.454])).toBe(true);
     expect(inFace('fuzhou-fujian', [119.81, 25.522])).toBe(true);
+    // lead 裁定（TR-47 附带）：厦门岛→泉州、东山岛→漳州、南日岛→兴化军、琅岐→福州
+    expect(inFace('quanzhou-fujian', [118.12, 24.48])).toBe(true);
+    expect(inFace('zhangzhou', [117.42, 23.68])).toBe(true);
+    expect(inFace('xinghua', [119.48, 25.22])).toBe(true);
+    expect(inFace('fuzhou-fujian', [119.61, 26.09])).toBe(true);
     for (const [, slug] of FUJIAN) expect(inFace(slug, [119.58, 23.57]), slug).toBe(false);
     const clip = readJson(repo, sidecarOf('tingzhou')).clip as Json;
     const ceded = clip.ceded_to_existing_km2 as Record<string, number>;
