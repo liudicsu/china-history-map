@@ -126,7 +126,7 @@ export const LIAO_1111_TAN_IDS: readonly string[] = [
  * 河北西路 / 东路 CCTS ad1111 z12 面（fid 159 起）入库后同样参与裁切，文案随之补上。
  */
 const SONG_TAN_SAME_REGIME =
-  '同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39；CCTS ad1111 z12 河北路面，TR-40；CCTS ad1111 z12 京东 / 京西路面，TR-41；CCTS ad1111 z12 淮南东 / 西路面，TR-42；CCTS ad1111 z12 两浙路面，TR-43；CCTS ad1111 z12 江南东 / 西路面，TR-44；CCTS ad1111 z12 荆湖南 / 北路面，TR-45）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
+  '同政权谭图北宋面（川峡 CCTS、陕西 / 河东 ikcest 第一批与 CCTS ad1111 z12 河东 21 块，TR-39；CCTS ad1111 z12 河北路面，TR-40；CCTS ad1111 z12 京东 / 京西路面，TR-41；CCTS ad1111 z12 淮南东 / 西路面，TR-42；CCTS ad1111 z12 两浙路面，TR-43；CCTS ad1111 z12 江南东 / 西路面，TR-44；CCTS ad1111 z12 荆湖南 / 北路面，TR-45；CCTS ad1111 z12 福建路面，TR-46）与 CHGIS 冲突处亦按 ADR 0007 谭图优先裁去';
 
 export function songNeighborReason(year: number): string {
   return `谭图优先裁切前：CHGIS V6 北宋 ${year} 裁前几何；邻年近似，借 1111 谭图北宋面（TR-28），${SONG_TAN_SAME_REGIME}`;
