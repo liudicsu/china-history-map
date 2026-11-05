@@ -223,7 +223,6 @@
           "piece:northern-song-tan-gn-he-1111",
           "piece:northern-song-tan-gn-gui-1111",
           "piece:northern-song-tan-gn-rong-1111",
-          "piece:northern-song-tan-gn-rongz-1111",
           "piece:northern-song-tan-gn-zhao-1111",
           "piece:northern-song-tan-gn-wu-1111",
           "piece:northern-song-tan-gn-teng-1111",
@@ -238,7 +237,8 @@
           "piece:northern-song-tan-gn-qiong-1111",
           "piece:northern-song-tan-gn-changhua-1111",
           "piece:northern-song-tan-gn-wanan-1111",
-          "piece:northern-song-tan-gn-zhuya-1111"
+          "piece:northern-song-tan-gn-zhuya-1111",
+          "piece:northern-song-tan-gn-ping-1111"
         ]
       },
       "geometry": {
@@ -2615,7 +2615,6 @@
           "piece:northern-song-tan-gn-he-1111",
           "piece:northern-song-tan-gn-gui-1111",
           "piece:northern-song-tan-gn-rong-1111",
-          "piece:northern-song-tan-gn-rongz-1111",
           "piece:northern-song-tan-gn-zhao-1111",
           "piece:northern-song-tan-gn-wu-1111",
           "piece:northern-song-tan-gn-teng-1111",
@@ -2630,7 +2629,8 @@
           "piece:northern-song-tan-gn-qiong-1111",
           "piece:northern-song-tan-gn-changhua-1111",
           "piece:northern-song-tan-gn-wanan-1111",
-          "piece:northern-song-tan-gn-zhuya-1111"
+          "piece:northern-song-tan-gn-zhuya-1111",
+          "piece:northern-song-tan-gn-ping-1111"
         ]
       },
       "geometry": {
@@ -4988,7 +4988,6 @@
           "piece:northern-song-tan-gn-he-1111",
           "piece:northern-song-tan-gn-gui-1111",
           "piece:northern-song-tan-gn-rong-1111",
-          "piece:northern-song-tan-gn-rongz-1111",
           "piece:northern-song-tan-gn-zhao-1111",
           "piece:northern-song-tan-gn-wu-1111",
           "piece:northern-song-tan-gn-teng-1111",
@@ -5003,7 +5002,8 @@
           "piece:northern-song-tan-gn-qiong-1111",
           "piece:northern-song-tan-gn-changhua-1111",
           "piece:northern-song-tan-gn-wanan-1111",
-          "piece:northern-song-tan-gn-zhuya-1111"
+          "piece:northern-song-tan-gn-zhuya-1111",
+          "piece:northern-song-tan-gn-ping-1111"
         ]
       },
       "geometry": {
@@ -7357,7 +7357,6 @@
           "piece:northern-song-tan-gn-he-1111",
           "piece:northern-song-tan-gn-gui-1111",
           "piece:northern-song-tan-gn-rong-1111",
-          "piece:northern-song-tan-gn-rongz-1111",
           "piece:northern-song-tan-gn-xiang-1111",
           "piece:northern-song-tan-gn-zhao-1111",
           "piece:northern-song-tan-gn-wu-1111",
@@ -7374,7 +7373,8 @@
           "piece:northern-song-tan-gn-qiong-1111",
           "piece:northern-song-tan-gn-changhua-1111",
           "piece:northern-song-tan-gn-wanan-1111",
-          "piece:northern-song-tan-gn-zhuya-1111"
+          "piece:northern-song-tan-gn-zhuya-1111",
+          "piece:northern-song-tan-gn-ping-1111"
         ]
       },
       "geometry": {
@@ -9799,7 +9799,6 @@
           "piece:northern-song-tan-gn-he-1111",
           "piece:northern-song-tan-gn-gui-1111",
           "piece:northern-song-tan-gn-rong-1111",
-          "piece:northern-song-tan-gn-rongz-1111",
           "piece:northern-song-tan-gn-xiang-1111",
           "piece:northern-song-tan-gn-zhao-1111",
           "piece:northern-song-tan-gn-wu-1111",
@@ -9816,7 +9815,8 @@
           "piece:northern-song-tan-gn-qiong-1111",
           "piece:northern-song-tan-gn-changhua-1111",
           "piece:northern-song-tan-gn-wanan-1111",
-          "piece:northern-song-tan-gn-zhuya-1111"
+          "piece:northern-song-tan-gn-zhuya-1111",
+          "piece:northern-song-tan-gn-ping-1111"
         ]
       },
       "geometry": {
@@ -12387,7 +12387,6 @@
           "piece:northern-song-tan-gn-he-1111",
           "piece:northern-song-tan-gn-gui-1111",
           "piece:northern-song-tan-gn-rong-1111",
-          "piece:northern-song-tan-gn-rongz-1111",
           "piece:northern-song-tan-gn-xiang-1111",
           "piece:northern-song-tan-gn-zhao-1111",
           "piece:northern-song-tan-gn-wu-1111",
@@ -12404,7 +12403,8 @@
           "piece:northern-song-tan-gn-qiong-1111",
           "piece:northern-song-tan-gn-changhua-1111",
           "piece:northern-song-tan-gn-wanan-1111",
-          "piece:northern-song-tan-gn-zhuya-1111"
+          "piece:northern-song-tan-gn-zhuya-1111",
+          "piece:northern-song-tan-gn-ping-1111"
         ]
       },
       "geometry": {

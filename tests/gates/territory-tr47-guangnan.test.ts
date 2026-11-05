@@ -8,7 +8,7 @@ import { checkCctsVertexProvenance, checkPieceClaims } from '../../scripts/valid
 
 /**
  * TR-47：北宋 1111 广南东 / 西路（fid 317–356）CCTS ad1111 z12 谭图面，共 40 州军
- * （东路 14 + 西路 26；平州未描，见 OPEN_ISSUES）。名单据 CCTS 州域注记与《宋史·地理志》卷 90。
+ * （东路 14 + 西路 26；平州见 TR-48 fid 357）。名单据 CCTS 州域注记与《宋史·地理志》卷 90。
  * 与已入库面重叠处按已入库面优先让出；与邻路缝（>0.04 km² 且 <5 km²）填入本面。
  * 邕州西缘 V3268 空纸阶梯边以东向贴墨差集切除（不西扩并羁縻）。
  * 新州 / 南恩州 / 钦州 raw≥1 且 off-ink=0（墨恰沿瓦片行，同 TR-45 辰州），sidecar grid_edge_check 记 pass。
@@ -41,7 +41,7 @@ export const GUANGNAN: [number, string, string, string, number, [number, number]
   [332, 'gui', '桂州', '桂州', 16227.4, [110.2863, 25.2801]],
   [333, 'rong', '容州', '容州', 6334.7, [110.551, 22.8636]],
   [334, 'yong', '邕州', '邕州', 18467.4, [108.3121, 22.8061]],
-  [335, 'rongz', '融州', '融州', 15897.8, [109.2485, 25.0654]],
+  [335, 'rongz', '融州', '融州', 11411.2, [109.2485, 25.0654]], // TR-48 让出平州后
   [336, 'xiang', '象州', '象州', 6453.9, [109.6825, 23.9581]],
   [337, 'zhao', '昭州', '昭州', 9417.0, [110.6465, 24.6357]],
   [338, 'wu', '梧州', '梧州', 4585.0, [111.3086, 23.4869]],
@@ -108,7 +108,9 @@ describe('@m1 territory data: 北宋 1111 广南东/西路 CCTS ad1111 z12 (TR-4
   const gn = song.features.filter((f) => GN.test(f.properties.id));
 
   it('@m1 Guangnan faces fid/names/areas/seats as traced', () => {
-    expect(gn.length).toBe(GUANGNAN.length);
+    // TR-48 另增平州 fid 357；本闸只断言 TR-47 的 40 面
+    const gn40 = gn.filter((f) => f.properties.id !== 'piece:northern-song-tan-gn-ping-1111');
+    expect(gn40.length).toBe(GUANGNAN.length);
     for (const [fid, slug, name, label, a, seat] of GUANGNAN) {
       const f = byId(song, gnId(slug))!;
       expect(fidOf(f), slug).toBe(fid);
