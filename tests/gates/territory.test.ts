@@ -1718,6 +1718,11 @@ describe('@m1 territory gate: integration with real repo data', () => {
       /^piece:northern-song-tan-fj-[a-z-]+-1111$/.test(String(p.value.props.id)),
     );
     expect(songFujian.length).toBe(8);
+    // + 北宋 1111 广南东/西路 40 州军 CCTS ad1111 z12（fid 317–356，TR-47）
+    const songGuangnan = tanPieces.filter((p) =>
+      /^piece:northern-song-tan-gn-[a-z-]+-1111$/.test(String(p.value.props.id)),
+    );
+    expect(songGuangnan.length).toBe(40);
     expect(tanPieces.length).toBe(
       69 +
         songIkcest.length +
@@ -1728,7 +1733,8 @@ describe('@m1 territory gate: integration with real repo data', () => {
         songLiangzhe.length +
         songJiangnan.length +
         songJinghu.length +
-        songFujian.length,
+        songFujian.length +
+        songGuangnan.length,
     );
     expect(
       pieces.some((p) => (p.value.props.geomRef as { fid?: number } | undefined)?.fid === 22),

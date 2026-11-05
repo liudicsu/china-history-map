@@ -18805,7 +18805,8 @@
       "over_1km2": [],
       "note": "福建 1111 缝隙：本面与已入库邻面之间、碰到本面的内环（0.04–5 km²）填入本面（共享边最长者），已有面不动；本批单处均 < 0.1 km²（TR-46 gapfill.py）"
     },
-    "area_km2_after_gapfill_turf": 17905.8
+    "area_km2_after_gapfill_turf": 17905.8,
+    "area_km2_after_islands_turf": 18155.9
   },
   "grid_edge_check": {
     "method": "沿 z12 瓦片网格线（经线 / 墨卡托行线）的轴向边长度；off_ink 为其中离墨线 >3 px 的部分（TR-46 /workspace/chm-diag/fj/gridedge.py）",
@@ -18813,5 +18814,15 @@
     "off_ink_km": 0.0,
     "limit_km": 1.0,
     "result": "pass"
-  }
+  },
+  "islands_added": [
+    {
+      "name": "东山岛",
+      "to": "漳州漳浦县（lead 裁定）",
+      "outline_source": "CHGIS v6 1111 余面中含 117.42°E 23.68°N 的岛屿多边形分量，原样挖出",
+      "area_km2_turf": 250.1,
+      "ruling": "lead 裁定（2026-11-04，TR-47 附带）；轮廓不自描，非谭图墨线",
+      "basis": "《宋史》卷八十九《地理志五》福建路、《元丰九域志》卷九福建路；见 docs/OPEN_ISSUES.md「福建路 1111 海岛归属待定」"
+    }
+  ]
 }
