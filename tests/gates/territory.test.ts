@@ -1718,11 +1718,11 @@ describe('@m1 territory gate: integration with real repo data', () => {
       /^piece:northern-song-tan-fj-[a-z-]+-1111$/.test(String(p.value.props.id)),
     );
     expect(songFujian.length).toBe(8);
-    // + 北宋 1111 广南东/西路 40 州军 CCTS ad1111 z12（fid 317–356，TR-47）
+    // + 北宋 1111 广南东/西路 40 州军 CCTS ad1111 z12（fid 317–356，TR-47）+ 平州 fid 357（TR-48）
     const songGuangnan = tanPieces.filter((p) =>
       /^piece:northern-song-tan-gn-[a-z-]+-1111$/.test(String(p.value.props.id)),
     );
-    expect(songGuangnan.length).toBe(40);
+    expect(songGuangnan.length).toBe(41);
     expect(tanPieces.length).toBe(
       69 +
         songIkcest.length +

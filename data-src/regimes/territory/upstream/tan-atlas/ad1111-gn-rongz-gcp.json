@@ -8,16 +8,17 @@
   "gcp_kind": "program-generated vertices (pixel corners of the ink/river-medial fine-cell partition) snapped to nearest gray 府州界 / gold 路界 / blue river ink pixel centre (rms_m = vertex→ink snap RMS)",
   "vertex_method": "program-generated",
   "spot_check": {
-    "method": "在 CCTS ad1111 z12 缓存瓦片上复测：按 fid 定种随机抽入库几何外环顶点 30 个，量到最近府州界 / 路界墨（灰、金）与河线（蓝）像元中心的距离；≤ max_px 记 on_ink；离墨 > max_px 但到州界墨与到河线之距相差 ≤ max_px 记 medial；其余不合格（TR-47 抽查 /workspace/chm-diag/gn/spotcheck.py）",
-    "date": "2026-11-05",
+    "method": "在 CCTS ad1111 z12 缓存瓦片上复测：按 fid 定种随机抽入库几何外环顶点 30 个，量到最近府州界 / 路界墨（灰、金）与河线（蓝）像元中心的距离；≤ max_px 记 on_ink（TR-48 /workspace/chm-diag/gn/spotcheck.py）",
+    "seed_fid": 335,
     "sampled": 30,
     "passed": 30,
     "on_ink": 30,
     "medial": 0,
-    "max_px": 3.0,
     "median_m": 0.0,
-    "max_m": 5.8,
-    "result": "pass"
+    "max_m": 0.1,
+    "max_px": 3.0,
+    "result": "pass",
+    "date": "2026-11-05"
   },
   "mosaic": {
     "tiles_x0": 3268,
@@ -10469,7 +10470,7 @@
       "snapped": true
     }
   ],
-  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描。谭图注记「融州」（广南西路）；CCTS 细单元 gn01:6,8,10。",
+  "note": "栅格马赛克仅在 /workspace/data-cache/ccts-samples/ad1111-mosaic/，不进 git；非纸质第六册扫描。谭图注记「融州」（广南西路）；CCTS 细单元 gn01:8,10（cell6 改归 TR-48 平州）。",
   "region": "融州",
   "validation": {
     "seat_inside": true,
@@ -10479,7 +10480,7 @@
   },
   "clip": {
     "clipped_area_km2": 1.001,
-    "area_km2_final": 15897.8,
+    "area_km2_final": 11387.9,
     "area_km2_traced": 15898.8,
     "dropped_parts": 0,
     "against": [
@@ -10495,7 +10496,7 @@
     "vertices_from_clip": 478
   },
   "grid_edge_check": {
-    "method": "沿 z12 瓦片网格线（经线 / 墨卡托行线）的轴向边长度；off_ink 为其中离墨线 >3 px 的部分（TR-47 /workspace/chm-diag/gn/gridedge.py）",
+    "method": "沿 z12 瓦片网格线（经线 / 墨卡托行线）的轴向边长度；off_ink 为其中离墨线 >3 px 的部分（TR-48 /workspace/chm-diag/gn/gridedge.py）",
     "raw_km": 0.0,
     "off_ink_km": 0.0,
     "limit_km": 1.0,
@@ -10503,5 +10504,15 @@
   },
   "gap_filled_km2": 0.05,
   "gap_filled_parts": [0.05],
-  "area_km2_after_gapfill_turf": 15897.8
+  "area_km2_after_gapfill_turf": 11387.9,
+  "tr48": {
+    "pingzhou": {
+      "method": "CCTS ad1111 z12 平州新面（fid 357，原 gn01f cell6）层级让出；裁前几何 -pre-tr48-pz",
+      "ceded_km2": {
+        "fid357": 4509.942
+      },
+      "area_km2_pre": 15897.8,
+      "area_km2_post": 11387.9
+    }
+  }
 }
