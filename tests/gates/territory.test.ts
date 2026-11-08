@@ -1723,8 +1723,9 @@ describe('@m1 territory gate: integration with real repo data', () => {
       /^piece:northern-song-tan-gn-[a-z-]+-1111$/.test(String(p.value.props.id)),
     );
     expect(songGuangnan.length).toBe(41);
+    // 基数 69 → 71：TR-50 辽 m0518 上京 / 东京 z9 新增 fid 89 / 90（辽 5 → 7 块），此前漏改
     expect(tanPieces.length).toBe(
-      69 +
+      71 +
         songIkcest.length +
         songHedong.length +
         songHebei.length +

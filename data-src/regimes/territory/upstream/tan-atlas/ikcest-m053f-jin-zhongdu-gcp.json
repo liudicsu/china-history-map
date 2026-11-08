@@ -1,0 +1,350 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m053f",
+  "layer": "mp053f",
+  "atlas": "谭其骧《中国历史地图集》第六册 金图组「中都路 河北东路 河北西路 大名府路」（ikcest-drr 配准栅格 m053f）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser (capture3.mjs), >=0.75 s apart, no forged Referer, no direct download, cache not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m053f",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> CHGIS v6 seat point, 17 GCP, EPSG:3857 metres; model chosen by leave-one-out RMS, simpler model kept unless a more complex one is <0.95x its LOO)",
+  "retrieved": "2026-11-08",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "图幅内（已抓 z8 全幅 / z9 北部）未见年代注记；谭图第六册编例「分幅图金八幅以大定二十九年（1189年）建制为准」（总图另有 1142 / 1208 两幅）→ 1189",
+    "year": 1189,
+    "verified": false,
+    "read_from": "编例原文据网上转录 http://www.guoxue123.cn/other/map/zgmap/012.htm （非官方影印，未见纸本）；图上州级配置与《金史·地理志》中都路相合：遂州（泰和四年 1204 废、贞祐二年复）在、安州治葛城（大定二十八年 1188 徙），霸州益津县大定二十九年置"
+  },
+  "offset_km": {
+    "reference": "chgis-v6 prefecture / county seat points (v6_time_pref_pts / v6_time_cnty_pts, point geometry of the WGS84 shapefile)",
+    "points": 17,
+    "mean": 0.97,
+    "rms": 1.08,
+    "max": 2.04
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [12909800.221, 4744473.204],
+    "x": [1, 0, -104.411580009],
+    "y": [0, 1, -70.2982904],
+    "compared_rms_m": {
+      "translation": 1080,
+      "similarity": 1055,
+      "affine": 1042
+    },
+    "leave_one_out_rms_m": {
+      "translation": 1148,
+      "similarity": 1165,
+      "affine": 1232
+    },
+    "selection": "由简到繁：复杂模型 LOO 须 < 0.95×当前模型 LOO 才替换；translation LOO 1147.6 m 本即最低（similarity 1164.7 / affine 1231.5）→ translation。rms_m 为拟合残差 RMS（1080.1 m），与 LOO 分列，不混用"
+  },
+  "gcp_kind": "known seats: raster seat ring symbol (centred at z9 by ring template ±3 px after visual pick, 1 px ≈ 236 m ground) -> CHGIS v6 point (sys_id); snap_m = residual after correction (ground metres). 中都城方形符号不作 GCP（大兴府 CHGIS 府点 210395 为 1215 起记录）",
+  "gcp_count": 17,
+  "rms_m": 1080.1,
+  "residuals": [
+    {
+      "name": "涿州",
+      "sys_id": 211380,
+      "chgis_record": "涿州 pref 769–1235（PRES_LOC 今河北省涿州市）",
+      "from": [115.97717, 39.48284],
+      "to": [115.9772, 39.482],
+      "pre_offset_m": 94.1,
+      "snap_m": 92.1,
+      "snapped": true
+    },
+    {
+      "name": "易州",
+      "sys_id": 210338,
+      "chgis_record": "易州 pref 758–1240（今河北易县驻地易州镇）",
+      "from": [115.49377, 39.35341],
+      "to": [115.4935, 39.349],
+      "pre_offset_m": 491.9,
+      "snap_m": 440.7,
+      "snapped": true
+    },
+    {
+      "name": "雄州",
+      "sys_id": 210273,
+      "chgis_record": "雄州 pref 959–1240（今河北雄县驻地雄州镇）",
+      "from": [116.10077, 38.98076],
+      "to": [116.0934, 38.9755],
+      "pre_offset_m": 865.8,
+      "snap_m": 769.2,
+      "snapped": true
+    },
+    {
+      "name": "安州",
+      "sys_id": 210276,
+      "chgis_record": "安州 pref 1129–1207（今河北安新县驻地西南安州镇）",
+      "from": [115.80688, 38.87179],
+      "to": [115.817, 38.8747],
+      "pre_offset_m": 934.7,
+      "snap_m": 1030.2,
+      "snapped": true
+    },
+    {
+      "name": "保州",
+      "sys_id": 210266,
+      "chgis_record": "保州 pref 981–1240（今河北保定市治）",
+      "from": [115.50476, 38.86751],
+      "to": [115.5021, 38.8557],
+      "pre_offset_m": 1335.1,
+      "snap_m": 1269.1,
+      "snapped": true
+    },
+    {
+      "name": "安肃州",
+      "sys_id": 210270,
+      "chgis_record": "安肃州 pref 1151–1240（今河北徐水县驻地安肃镇）",
+      "from": [115.66955, 39.01705],
+      "to": [115.6501, 39.0201],
+      "pre_offset_m": 1716.4,
+      "snap_m": 1649.2,
+      "snapped": true
+    },
+    {
+      "name": "遂州",
+      "sys_id": 210271,
+      "chgis_record": "遂州 pref 1129–1240（今河北徐水县驻地安肃镇西遂城乡）",
+      "from": [115.53222, 39.04052],
+      "to": [115.5341, 39.0491],
+      "pre_offset_m": 968.9,
+      "snap_m": 1038.7,
+      "snapped": true
+    },
+    {
+      "name": "平州",
+      "sys_id": 210435,
+      "chgis_record": "平州 pref 758–1214（今河北卢龙县治）",
+      "from": [118.85834, 39.87813],
+      "to": [118.862, 39.8773],
+      "pre_offset_m": 326.3,
+      "snap_m": 395.0,
+      "snapped": true
+    },
+    {
+      "name": "蓟州",
+      "sys_id": 88213,
+      "chgis_record": "渔阳县 cnty 581–1367（蓟州倚郭；今天津蓟县）",
+      "from": [117.39715, 40.03603],
+      "to": [117.4018, 40.0439],
+      "pre_offset_m": 961.8,
+      "snap_m": 1045.0,
+      "snapped": true
+    },
+    {
+      "name": "河间府",
+      "sys_id": 210307,
+      "chgis_record": "河间府 pref 1108–1264（今河北河间县驻地）",
+      "from": [116.07879, 38.42777],
+      "to": [116.0855, 38.4357],
+      "pre_offset_m": 1058.5,
+      "snap_m": 1150.2,
+      "snapped": true
+    },
+    {
+      "name": "莫州",
+      "sys_id": 88024,
+      "chgis_record": "莫州 pref 1073–1264（今河北任丘市治）",
+      "from": [116.09527, 38.70909],
+      "to": [116.104, 38.6921],
+      "pre_offset_m": 2037.7,
+      "snap_m": 2019.4,
+      "snapped": true
+    },
+    {
+      "name": "清州",
+      "sys_id": 210332,
+      "chgis_record": "清州 pref 1107–1229（今河北青县驻地青州镇）",
+      "from": [116.82861, 38.57823],
+      "to": [116.8361, 38.5769],
+      "pre_offset_m": 668.3,
+      "snap_m": 739.2,
+      "snapped": true
+    },
+    {
+      "name": "定州",
+      "sys_id": 87860,
+      "chgis_record": "定州 pref 1129–1208（今河北定州市）",
+      "from": [114.9884, 38.51594],
+      "to": [114.975, 38.5201],
+      "pre_offset_m": 1255.9,
+      "snap_m": 1203.0,
+      "snapped": true
+    },
+    {
+      "name": "祁州",
+      "sys_id": 210275,
+      "chgis_record": "祁州 pref 1004–1215（今河北无极县驻地）",
+      "from": [115.30975, 38.41486],
+      "to": [115.3168, 38.4117],
+      "pre_offset_m": 708.4,
+      "snap_m": 757.2,
+      "snapped": true
+    },
+    {
+      "name": "蠡州",
+      "sys_id": 87707,
+      "chgis_record": "蠡州 pref 1151–1237（今河北省蠡县）",
+      "from": [115.58716, 38.48584],
+      "to": [115.5702, 38.4898],
+      "pre_offset_m": 1541.7,
+      "snap_m": 1481.0,
+      "snapped": true
+    },
+    {
+      "name": "奉圣州",
+      "sys_id": 210420,
+      "chgis_record": "奉圣州 pref 937–1208（今河北涿鹿县治）",
+      "from": [115.21087, 40.37794],
+      "to": [115.2162, 40.3751],
+      "pre_offset_m": 551.0,
+      "snap_m": 592.3,
+      "snapped": true
+    },
+    {
+      "name": "宣德州",
+      "sys_id": 210424,
+      "chgis_record": "宣德州 pref 1168–1214（今河北宣化县治）",
+      "from": [115.06256, 40.60978],
+      "to": [115.0511, 40.6104],
+      "pre_offset_m": 970.8,
+      "snap_m": 897.5,
+      "snapped": true
+    }
+  ],
+  "gcp_source_checks": {
+    "site_identification": "治所认定依 CHGIS V6（复旦大学中国历史地理研究所 / 哈佛，谭图团队延续数据）时序府州 / 县点及其 PRES_LOC 今地说明，并与《金史·地理志》中都路 / 河北东西路州名对照；未逐点查国家级文保名录",
+    "coordinate_precision": "坐标为 CHGIS 点几何（PRES_LOC 多为今县 / 镇驻地，属今地近似点，非遗址实测），不得当作遗址测绘精度；未做国内官方点坐标核对",
+    "note": "蓟州用倚郭渔阳县点（88213），其余 16 点为府州点；河间府 / 莫州 / 清州 / 定州 / 祁州 / 蠡州 / 奉圣州 / 宣德州 8 点在中都路外，仅作配准控制"
+  },
+  "trace": {
+    "method": "two-step on the m053f z9 mosaic (12445171 / 5165920 merc origin, 3072×2048 px, 305.748 m/px): (1) assignment — marker watershed (skimage) on a ridge map = dark navy boundary ink (250−45·d) ∪ magenta hatched band|ink dilated 6 px (plateau 160) ∪ coast ring, sea masked; 14 unit seed sets + 22 outside seeds (neighbouring 路 / sea / sheet edge); (2) 色带中线 — pixels of the pure magenta band (closing 5 / opening 3 / ≥150 px / closing 9) take the label of the nearest non-band pixel (TR-34 / TR-50 ribbon-centreline rule; the band is not followed along its edge even where the 路界 ink sits on one band margin); 1 px void enclave filled; 14 regions coverage-simplified together (1.5 px, shared edges kept)",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "centreline_vs_ink_px_delta_pct": {
+      "max_abs": 0.79,
+      "note": "步骤 (2) 相对步骤 (1)（墨线 / 带内分水岭）逐州面积变化 ≤0.79%（安州 +0.79%、保州 −0.66%），共 9777 px 改属"
+    },
+    "spot": {
+      "vertices": 2670,
+      "on_band_le_1_5px": 1846,
+      "on_coast_le_1_5px": 424,
+      "other_le_4px_to_band_ink_coast": 394,
+      "max_px": 6,
+      "band_mask_missed_vertices": 124,
+      "note": "other 400 个顶点：色带压河 / 浅色致 pink 掩膜漏检段，边界取步骤 (1) 带内脊线，距 色带|墨|海岸 ≤4 px 者 394，最大 6 px（≈1.4 km 地面）"
+    },
+    "coverage": "仅中都路（1 府 13 州）1189 源面；同幅河北东 / 西路、大名府路及金其余诸路未描",
+    "area_km2": {
+      "大兴府": 14874.6,
+      "通州": 1389.3,
+      "顺州": 4224.2,
+      "蓟州": 8241.4,
+      "平州": 5931.3,
+      "滦州": 3467.3,
+      "涿州": 4778.5,
+      "易州": 5132.5,
+      "雄州": 1312.2,
+      "霸州": 2219.6,
+      "保州": 1418.8,
+      "安州": 1011.1,
+      "遂州": 429.0,
+      "安肃州": 430.3
+    },
+    "area_total_km2": 54860.1,
+    "neighbours_1189": "源面不进发布层，不参与任何年份的跨政权重叠 / 裁切；CROSS_REGIME_CLIPS 无金条目（未改）"
+  },
+  "pieces": [],
+  "note": "TR-51 目标年为金 1200；负责人 2026-11-08 选方案 (a)：1200 发布层暂空，missing 按 main。本图幅为 1189 断面（编例转录：分幅图金八幅以大定二十九年建制为准），14 面作 1189 源资产存于 source_file，不是发布层 piece、无 fid；1189→1200 依据与缺口见 docs/review/tr51/year-1200-evidence.md",
+  "source_features": [
+    {
+      "id": "source:jin-tan-m053f-daxing-1189",
+      "region": "大兴府",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-tongzhou-1189",
+      "region": "通州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-shunzhou-1189",
+      "region": "顺州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-jizhou-1189",
+      "region": "蓟州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-pingzhou-1189",
+      "region": "平州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-luanzhou-1189",
+      "region": "滦州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-zhuozhou-1189",
+      "region": "涿州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-yizhou-1189",
+      "region": "易州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-xiongzhou-1189",
+      "region": "雄州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-bazhou-1189",
+      "region": "霸州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-baozhou-1189",
+      "region": "保州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-anzhou-1189",
+      "region": "安州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-suizhou-1189",
+      "region": "遂州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    },
+    {
+      "id": "source:jin-tan-m053f-ansuzhou-1189",
+      "region": "安肃州",
+      "sourceYear": 1189,
+      "releaseLayer": false
+    }
+  ],
+  "source_file": "data-src/regimes/territory/upstream/tan-atlas/source/jin-m053f-zhongdu-1189.geojson"
+}
