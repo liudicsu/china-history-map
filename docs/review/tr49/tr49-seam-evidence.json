@@ -1,0 +1,315 @@
+{
+  "basemap": "CCTS 谭图 ad1111（政和元年）WMTS z12；墨掩膜 灰/金/蓝阈值，2×2 maxpool 后 4 连通非墨图斑",
+  "gate_before_reclip_tr49": {
+    "1": {
+      "centroid": [102.321, 35.439],
+      "bbox": [102.2868, 35.4102, 102.339, 35.4573],
+      "km2_gate": 7.95,
+      "mean_width_m": 970,
+      "touching": ["northern-song-tan-m0526-jishijun", "northern-song-tan-m0526-hezhou"],
+      "gap_ring_ink_3px": {
+        "gold": 231,
+        "gray": 0,
+        "blue": 0,
+        "none": 69
+      },
+      "missing_tiles": 0,
+      "units": [
+        {
+          "unit_px": 45040,
+          "unit_km2": 174.7,
+          "gap_share_of_gap": 0.894,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {},
+          "uncovered_share": 1.0,
+          "xia_preclip_share": 0.0
+        }
+      ]
+    },
+    "2": {
+      "centroid": [105.996, 36.98],
+      "bbox": [104.85, 36.3502, 106.15, 37.0323],
+      "km2_gate": 44.18,
+      "mean_width_m": 212,
+      "touching": [
+        "northern-song-tan-m0526-huizhou",
+        "northern-song-tan-m0526-huaidejun",
+        "northern-song-tan-m0526-xianzhou",
+        "western-xia-tan-m0538"
+      ],
+      "gap_ring_ink_3px": {
+        "gold": 186,
+        "gray": 1,
+        "blue": 0,
+        "none": 113
+      },
+      "missing_tiles": 0,
+      "units": [
+        {
+          "unit_px": 192138,
+          "unit_km2": 721.8,
+          "gap_share_of_gap": 0.974,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {
+            "western-xia-tan-m0538": 0.936
+          },
+          "uncovered_share": 0.064,
+          "xia_preclip_share": 0.936
+        }
+      ]
+    },
+    "3": {
+      "centroid": [108.359, 37.151],
+      "bbox": [107.85, 37.1061, 109.15, 37.578],
+      "km2_gate": 38.18,
+      "mean_width_m": 230,
+      "touching": [
+        "northern-song-tan-m0525-dingbianjun",
+        "northern-song-tan-m0525-baoanjun",
+        "northern-song-tan-m0525-yananfu",
+        "northern-song-tan-m0525-qingzhou",
+        "western-xia-tan-m0538"
+      ],
+      "gap_ring_ink_3px": {
+        "gold": 278,
+        "gray": 0,
+        "blue": 1,
+        "none": 21
+      },
+      "missing_tiles": 0,
+      "units": [
+        {
+          "unit_px": 1790652,
+          "unit_km2": 6612.8,
+          "gap_share_of_gap": 0.953,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {
+            "western-xia-tan-m0538": 0.993
+          },
+          "uncovered_share": 0.007,
+          "xia_preclip_share": 0.993
+        }
+      ]
+    },
+    "4": {
+      "centroid": [110.142, 38.158],
+      "bbox": [109.85, 37.5833, 110.3154, 38.65],
+      "km2_gate": 64.56,
+      "mean_width_m": 221,
+      "touching": [
+        "northern-song-tan-m0525-linzhou-jinningjun",
+        "northern-song-tan-m0525-suidejun",
+        "northern-song-tan-m0525-yananfu",
+        "western-xia-tan-m0538"
+      ],
+      "gap_ring_ink_3px": {
+        "gold": 158,
+        "gray": 0,
+        "blue": 3,
+        "none": 139
+      },
+      "missing_tiles": 0,
+      "units": [
+        {
+          "unit_px": 875263,
+          "unit_km2": 3165.4,
+          "gap_share_of_gap": 0.933,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {
+            "western-xia-tan-m0538": 0.97
+          },
+          "uncovered_share": 0.03,
+          "xia_preclip_share": 0.97
+        },
+        {
+          "unit_px": 39802,
+          "unit_km2": 143.9,
+          "gap_share_of_gap": 0.027,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {
+            "western-xia-tan-m0538": 0.98
+          },
+          "uncovered_share": 0.02,
+          "xia_preclip_share": 0.98
+        }
+      ]
+    },
+    "5": {
+      "centroid": [110.149, 38.512],
+      "bbox": [110.024, 38.35, 110.4557, 38.8444],
+      "km2_gate": 20.92,
+      "mean_width_m": 245,
+      "touching": ["northern-song-tan-m0525-linzhou-jinningjun", "western-xia-tan-m0538"],
+      "gap_ring_ink_3px": {
+        "gold": 269,
+        "gray": 0,
+        "blue": 0,
+        "none": 31
+      },
+      "missing_tiles": 0,
+      "units": [
+        {
+          "unit_px": 436285,
+          "unit_km2": 1557.0,
+          "gap_share_of_gap": 0.802,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {
+            "western-xia-tan-m0538": 0.988
+          },
+          "uncovered_share": 0.012,
+          "xia_preclip_share": 0.988
+        },
+        {
+          "unit_px": 259030,
+          "unit_km2": 924.4,
+          "gap_share_of_gap": 0.153,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {
+            "western-xia-tan-m0538": 0.904
+          },
+          "uncovered_share": 0.096,
+          "xia_preclip_share": 0.904
+        }
+      ]
+    },
+    "6": {
+      "centroid": [110.864, 38.826],
+      "bbox": [110.8463, 38.7987, 110.8943, 38.8511],
+      "km2_gate": 5.38,
+      "mean_width_m": 650,
+      "touching": [
+        "northern-song-tan-m0525-linzhou-jinningjun",
+        "northern-song-tan-m051b-fuzhou-fengzhou"
+      ],
+      "gap_ring_ink_3px": {
+        "gold": 0,
+        "gray": 133,
+        "blue": 0,
+        "none": 167
+      },
+      "missing_tiles": 0,
+      "units": [
+        {
+          "unit_px": 82390,
+          "unit_km2": 292.2,
+          "gap_share_of_gap": 0.983,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {
+            "northern-song-tan-m051b-fuzhou-fengzhou": 0.878
+          },
+          "uncovered_share": 0.122,
+          "xia_preclip_share": 0.0
+        }
+      ]
+    },
+    "7": {
+      "centroid": [110.908, 38.76],
+      "bbox": [110.8793, 38.7449, 110.92, 38.7836],
+      "km2_gate": 4.89,
+      "mean_width_m": 704,
+      "touching": [
+        "northern-song-tan-m0525-linzhou-jinningjun",
+        "northern-song-tan-m051b-fuzhou-fengzhou"
+      ],
+      "gap_ring_ink_3px": {
+        "gold": 0,
+        "gray": 120,
+        "blue": 0,
+        "none": 180
+      },
+      "missing_tiles": 0,
+      "units": [
+        {
+          "unit_px": 56633,
+          "unit_km2": 201.2,
+          "gap_share_of_gap": 0.97,
+          "reaches_window_edge": true,
+          "face_share_of_unit": {
+            "northern-song-tan-m051b-fuzhou-fengzhou": 0.82
+          },
+          "uncovered_share": 0.18,
+          "xia_preclip_share": 0.0
+        }
+      ]
+    }
+  },
+  "xia_fill_ink_after": [
+    {
+      "gate": 2,
+      "fill_km2": 43.722,
+      "bbox": [105.9287, 36.9204, 106.0704, 37.0323],
+      "song_side_gold3": "66/66",
+      "song_side_anyink3": "66/66",
+      "xia_side_anyink3": "9/675",
+      "tiles_x": [3252, 3255],
+      "tiles_y": [1593, 1595],
+      "missing_tiles": 0
+    },
+    {
+      "gate": 3,
+      "fill_km2": 37.833,
+      "bbox": [108.0434, 37.109, 109.3232, 37.6439],
+      "song_side_gold3": "54/54",
+      "song_side_anyink3": "54/54",
+      "xia_side_anyink3": "35/558",
+      "tiles_x": [3276, 3292],
+      "tiles_y": [1584, 1593],
+      "missing_tiles": 0
+    },
+    {
+      "gate": 4,
+      "fill_km2": 96.003,
+      "bbox": [109.9101, 37.9427, 110.2791, 38.468],
+      "song_side_gold3": "139/139",
+      "song_side_anyink3": "139/139",
+      "xia_side_anyink3": "48/1367",
+      "tiles_x": [3298, 3303],
+      "tiles_y": [1572, 1581],
+      "missing_tiles": 0
+    },
+    {
+      "gate": 5,
+      "fill_km2": 12.576,
+      "bbox": [110.355, 38.8088, 110.4604, 38.85],
+      "song_side_gold3": "27/27",
+      "song_side_anyink3": "27/27",
+      "xia_side_anyink3": "4/216",
+      "tiles_x": [3303, 3305],
+      "tiles_y": [1567, 1568],
+      "missing_tiles": 0
+    }
+  ],
+  "concave_seam1": {
+    "gate_km2": 7.97,
+    "width_m": 974,
+    "pieceIds": [
+      "piece:northern-song-tan-m0526-jishijun-1111",
+      "piece:northern-song-tan-m0526-hezhou-1111"
+    ],
+    "tiles": "x3211-3212,y1616",
+    "context_tiles": "x3205-3219,y1607-1624",
+    "unit_km2_in_0.6deg_window": 4203.6,
+    "unit_covered_share": 0.0
+  },
+  "fid137": {
+    "holes": [
+      {
+        "km2": 35.225,
+        "bbox": [110.846, 38.7449, 110.92, 38.8529],
+        "unit_share_137": "82–88%",
+        "label": "府州"
+      },
+      {
+        "km2": 0.506,
+        "bbox": [110.9261, 38.7344, 110.9445, 38.7423],
+        "unit_px_share_137": "518/567"
+      }
+    ],
+    "tiles": "x3308-3310,y1567-1569",
+    "hole_boundary_on_92_or_old137": "100%",
+    "arc_hausdorff_deg": 0.0,
+    "tr40_strip_min_dist_deg": 0.0306,
+    "tr40_overlap_km2": 0.0,
+    "area_km2": [3286.1, 3321.8]
+  }
+}

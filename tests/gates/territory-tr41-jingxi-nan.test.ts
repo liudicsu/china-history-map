@@ -159,7 +159,9 @@ describe('@m1 territory data: 北宋 1111 京西南路 CCTS ad1111 z12 (TR-41)',
         Object.keys(ceded).map((k) => jxnId(FID_SLUG[k]!)),
       );
       const total = Object.values(ceded).reduce((s, v) => s + v, 0);
-      expect(Math.abs(km2(pre) - km2(f) - total), id).toBeLessThan(2);
+      // TR-49：主值已换 CCTS z12 面，TR-41 京西南路让出后的几何留在 -pre-tr49 claim，在其上量
+      const after = byId(claims, `${id}-pre-tr49`) ?? f;
+      expect(Math.abs(km2(pre) - km2(after) - total), id).toBeLessThan(2);
       expect((tr.ceded_km2 as Json)[region], id).toEqual(ceded);
     }
   });

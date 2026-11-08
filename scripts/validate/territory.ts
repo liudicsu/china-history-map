@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import jsts from 'jsts';
 import type { JstsGeometry } from 'jsts';
@@ -475,6 +475,8 @@ type TanBasemap = 'ccts-wmts' | 'ikcest-tan-raster';
 
 /** ikcest 谭图栅格 locator 键（值为图号，如 m050a）。 */
 export const IKCEST_LOCATOR_KEY = 'ikcest-tan-raster';
+/** 谭图 sidecar 目录（locator gcpFile 均指向此处）。 */
+export const TAN_SIDECAR_DIR = 'data-src/regimes/territory/upstream/tan-atlas';
 /** ikcest 底图约 3 km 绝对偏差，须以 ≥ 4 个已知治所做局部校正（牵头方 2026-10-26）。 */
 export const IKCEST_MIN_GCP = 4;
 const IKCEST_MAP_ID = /^m[0-9a-z]{4}$/;
@@ -749,7 +751,8 @@ export function tanSourceTier(
  *   RMS 更低；
  * - `boundary_ruled_km2`（本面按同幅 CCTS 明确州界让出，不受 RMS 约束，ADR 0007 第 7 条）的每个键
  *   须解析到现存谭图 piece，且记录须带指向 CCTS 州界（含 `ccts-wmts=`）的 `boundary_ruled_by`；
- * - `supersedes_retired_km2` 的 `fidN` 须已退役（库里不得再有该 fid）；
+ * - `supersedes_retired_km2` 的 `fidN` 须已退役（库里不得再有该 fid）；取代者升底图后原 sidecar 不再被主
+ *   locator 引用时，按其 school:source 几何 claim 的旧 locator（gcpFile + region）继续核（TR-49）；
  * - 带 `trace.assembly` 却没有 `per_piece_km2` 的 sidecar，`subtracted_*_km2` 只能全为 0
  *   （有减却不记让给谁，无法核对优先级）。
  */
@@ -922,6 +925,82 @@ export function checkTanAssemblyPriority(pieces: Located<PieceRecord>[], rootDir
               back.located,
             );
         }
+      }
+    }
+  }
+  // TR-49：取代者升底图（如 ikcest z9 → CCTS z12）后，原组装 sidecar 不再被任何 piece 的主 locator 引用，
+  // 但退役记录仍有效。证据链：扫 TAN_SIDECAR_DIR 下全部 ikcest-*-gcp.json 的 supersedes_retired_km2；
+  // 无主 locator 成员时，取代者须是**恰好一块** piece，其 school:source 几何 claim 的旧 locator 同时吻合
+  // 该 sidecar 的 gcpFile、map_id（ikcest-tan-raster=）与 region。追溯不到 / 多块冒认 / map_id 不符均 ERROR；
+  // 被退役的 fid 回库无论能否追溯都 ERROR。
+  const claimed = new Map<string, Set<string>>();
+  for (const located of pieces) {
+    const props = located.value.props;
+    if (typeof props.id !== 'string' || !Array.isArray(props.claims)) continue;
+    for (const claim of props.claims) {
+      if (!isRecord(claim) || claim.field !== 'geometry' || claim.school !== 'source') continue;
+      const src =
+        Array.isArray(claim.sources) && isRecord(claim.sources[0]) ? claim.sources[0] : undefined;
+      if (!src || !nonEmptyString(src.locator)) continue;
+      const kv = parseLocatorKeyValues(src.locator);
+      const gcpFile = kv.get('gcpFile');
+      const region = kv.get('region');
+      const mapId = kv.get(IKCEST_LOCATOR_KEY);
+      if (!mapId || !gcpFile || !region) continue;
+      const k = `${gcpFile}|${mapId}|${region}`;
+      const set = claimed.get(k) ?? new Set<string>();
+      set.add(props.id);
+      claimed.set(k, set);
+    }
+  }
+  const dir = join(rootDir, TAN_SIDECAR_DIR);
+  const files = existsSync(dir)
+    ? readdirSync(dir).filter((f) => /^ikcest-.+-gcp\.json$/.test(f))
+    : [];
+  for (const file of files.sort()) {
+    const gcpFile = `${TAN_SIDECAR_DIR}/${file}`;
+    let sidecar: unknown;
+    try {
+      sidecar = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+    } catch {
+      continue;
+    }
+    const perPiece =
+      isRecord(sidecar) && isRecord(sidecar.trace) ? sidecar.trace.per_piece_km2 : undefined;
+    if (!isRecord(perPiece)) continue;
+    const mapId = isRecord(sidecar) && typeof sidecar.map_id === 'string' ? sidecar.map_id : '';
+    const members = bySidecar.get(gcpFile);
+    for (const [name, record] of Object.entries(perPiece)) {
+      if (!isRecord(record) || !isRecord(record.supersedes_retired_km2)) continue;
+      const keys = Object.keys(record.supersedes_retired_km2);
+      if (keys.length === 0) continue;
+      if (members) continue; // 有主 locator 成员：上面的逐 sidecar 循环已核
+      const at: Issue = {
+        level: 'error',
+        file: gcpFile,
+        path: `$.trace.per_piece_km2.${name}`,
+        message: '',
+      };
+      const owners = [...(claimed.get(`${gcpFile}|${mapId}|${name}`) ?? [])];
+      let selfId: string | undefined;
+      if (owners.length === 1) selfId = owners[0];
+      else
+        issues.push({
+          ...at,
+          message:
+            owners.length === 0
+              ? `${gcpFile} trace.per_piece_km2.${name} 记有退役 ${keys.join(' / ')}，但没有 piece 的 school:source 几何 claim 以吻合的旧 locator（${IKCEST_LOCATOR_KEY}=${mapId};gcpFile;region=${name}）指回它：取代者无法追溯（TR-38 / TR-49）`
+              : `${gcpFile} trace.per_piece_km2.${name} 的取代者不唯一：${owners.join('、')} 都以旧 locator 指回 region=${name}（TR-38 / TR-49）`,
+        });
+      for (const key of keys) {
+        const back = resolve(key);
+        if (back)
+          issues.push({
+            level: 'error',
+            file: back.located.file,
+            path: back.located.path,
+            message: `${back.id}（${key}）已由 ${selfId ?? `${gcpFile} 的 ${name}`} 取代退役（TR-38），不得恢复：裁前几何只能留作 school:source claim`,
+          });
       }
     }
   }
@@ -1518,6 +1597,22 @@ export interface North1111SeamGap {
   pieceIds: string[];
   /** 该缝所在块是否已按陆地层裁去海面（TR-41）；false 表示整块缝照计。 */
   landOnly: boolean;
+  /** 缝多边形（经纬度，正弦投影反算；TR-49 凹角记录按它比对）。 */
+  geometry: Polygon;
+}
+
+function unprojectSinusoidalKm(coordinates: unknown): unknown {
+  if (!Array.isArray(coordinates)) return coordinates;
+  if (
+    coordinates.length >= 2 &&
+    typeof coordinates[0] === 'number' &&
+    typeof coordinates[1] === 'number'
+  ) {
+    const [x, y] = coordinates as [number, number];
+    const lat = y / KM_PER_DEG;
+    return [SINU_LON0 + x / (KM_PER_DEG * Math.cos((lat * Math.PI) / 180)), lat];
+  }
+  return coordinates.map(unprojectSinusoidalKm);
 }
 
 /** 读陆地层（TR-41）；文件缺失或格式不对返回 null（缝照整块计，更严）。 */
@@ -1780,6 +1875,7 @@ export function north1111SeamGaps(
         const cLon = SINU_LON0 + c.getX() / (KM_PER_DEG * Math.cos((cLat * Math.PI) / 180));
         if (cLon < lon || cLon >= lon + 1 || cLat < lat || cLat >= lat + 1) continue;
         const pieceIds = local.filter((p) => part.distance(p.g) < 0.01).map((p) => p.id);
+        const pj = writer.write(part) as { coordinates: unknown };
         out.push({
           km2,
           widthM: ((2 * km2) / part.getLength()) * 1000,
@@ -1787,6 +1883,10 @@ export function north1111SeamGaps(
           lat: cLat,
           pieceIds,
           landOnly,
+          geometry: {
+            type: 'Polygon',
+            coordinates: unprojectSinusoidalKm(pj.coordinates) as Polygon['coordinates'],
+          },
         });
       }
     }
@@ -1794,17 +1894,146 @@ export function north1111SeamGaps(
   return out;
 }
 
+/**
+ * TR-49 宋界外凹角裁定（负责人 2026-11-07）：北宋外界（CCTS ad1111 z12 金色国界墨）的凹角被 2 km 闭运算
+ * 桥接成"缝"、而缝内是图上宋界外区域时，可按逐条记录认定为闭运算误报。只证宋界外，不声称无政权归属。
+ * 记录层 {@link NORTH_1111_SEAM_CONCAVE_FILE}，每条须：
+ * 1. 稳定 id、kind = 'song-exterior-concave'、year = 1111、绑定 ≥ 2 块北宋谭图面（pieceIds 与 fids 逐一对应、
+ *    piece 存在且 fid 吻合）、sources[0].locator 指向 CCTS ad1111 z12；
+ * 2. geometry 为本轮实测的闭运算缝 Polygon 本身（bbox 只作索引），面积 ≤ maxKm2 ≤ {@link NORTH_1111_SEAM_CONCAVE_MAX_KM2}，
+ *    且不压任何绑定面（≤ {@link NORTH_1111_SEAM_CONCAVE_MATCH_TOL_KM2} km²）；
+ * 3. 只放行贴着**恰好**这些 piece、面积 ≤ maxKm2、落在记录多边形外 ≤ {@link NORTH_1111_SEAM_CONCAVE_MATCH_TOL_KM2} km²、
+ *    且记录多边形落在该缝外 ≤ {@link NORTH_1111_SEAM_CONCAVE_SLACK_KM2} km²（双向绑定；maxKm2 不得比多边形宽出 1% 以上）
+ *    的那一块缝；超出多边形 / 面积上限、他年 / 他 fid、缺来源即照常 ERROR；记录不合格不生效且报 ERROR；
+ *    记录没有吻合的缝（失效匹配）也报 ERROR。全局阈值不变。
+ */
+export const NORTH_1111_SEAM_CONCAVE_FILE =
+  'data-src/regimes/territory/upstream/tan-atlas/north-1111-seam-exterior-concave.json';
+export const NORTH_1111_SEAM_CONCAVE_MAX_KM2 = 10;
+export const NORTH_1111_SEAM_CONCAVE_MATCH_TOL_KM2 = 0.01;
+/** 记录 polygon 须就是实测缝：polygon 落在吻合缝外的面积上限（双向绑定，防「放大 polygon 盖住邻缝」）。 */
+export const NORTH_1111_SEAM_CONCAVE_SLACK_KM2 = 0.05;
+export interface SeamConcaveRecord {
+  properties: Record<string, unknown>;
+  geometry: unknown;
+}
+
+/** 读宋界外凹角记录层（TR-49）；文件缺失返回 null。格式错由 {@link checkNorth1111SeamGaps} 报。 */
+export function loadSeamConcave(rootDir: string): SeamConcaveRecord[] | null {
+  const path = join(rootDir, NORTH_1111_SEAM_CONCAVE_FILE);
+  if (!existsSync(path)) return null;
+  const fc = JSON.parse(readFileSync(path, 'utf8')) as unknown;
+  const features = isRecord(fc) && Array.isArray(fc.features) ? fc.features : [];
+  return features.map((f) => ({
+    properties: isRecord(f) && isRecord(f.properties) ? f.properties : {},
+    geometry: isRecord(f) ? f.geometry : undefined,
+  }));
+}
+
+function validSeamConcave(
+  pieces: ValidPiece[],
+  concave: SeamConcaveRecord[] | null,
+): {
+  valid: { id: string; pieceIds: string[]; maxKm2: number; g: JstsGeometry }[];
+  issues: Issue[];
+} {
+  const issues: Issue[] = [];
+  const valid: { id: string; pieceIds: string[]; maxKm2: number; g: JstsGeometry }[] = [];
+  if (!concave) return { valid, issues };
+  const reader = new jsts.io.GeoJSONReader();
+  const writer = new jsts.io.GeoJSONWriter();
+  const seen = new Set<string>();
+  concave.forEach((rec, i) => {
+    const p = rec.properties;
+    const label = typeof p.id === 'string' ? p.id : `features[${i}]`;
+    const bad = (why: string) =>
+      issues.push({
+        level: 'error',
+        file: NORTH_1111_SEAM_CONCAVE_FILE,
+        path: `$.features[${i}]`,
+        message: `宋界外凹角记录（TR-49）${label}：${why}；该记录不生效`,
+      });
+    if (typeof p.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id))
+      return bad('id 须为稳定的小写 kebab-case 字符串');
+    if (seen.has(p.id)) return bad('id 重复');
+    seen.add(p.id);
+    if (p.kind !== 'song-exterior-concave')
+      return bad(`kind = ${JSON.stringify(p.kind)}，须为 'song-exterior-concave'`);
+    if (p.year !== 1111) return bad(`year = ${JSON.stringify(p.year)}，本门禁只认已核的 1111`);
+    const ids = Array.isArray(p.pieceIds) ? p.pieceIds : [];
+    const fids = Array.isArray(p.fids) ? p.fids : [];
+    if (ids.length < 2 || ids.length !== fids.length || ids.some((x) => typeof x !== 'string'))
+      return bad('pieceIds 须为 ≥ 2 个 piece id，且与 fids 逐一对应');
+    for (let k = 0; k < ids.length; k++) {
+      const piece = pieces.find((q) => q.id === ids[k]);
+      if (!piece || piece.vf > 1111 || piece.vt < 1111 || piece.regimeId !== 'regime:northern-song')
+        return bad(`${String(ids[k])} 不是 1111 年北宋面`);
+      const geomRef = piece.located.value.props.geomRef;
+      const fid = isRecord(geomRef) ? geomRef.fid : undefined;
+      if (fid !== fids[k])
+        return bad(`${String(ids[k])} 的 fid 为 ${String(fid)}，记录写 ${String(fids[k])}`);
+    }
+    const src = Array.isArray(p.sources) && isRecord(p.sources[0]) ? p.sources[0] : undefined;
+    if (!src || typeof src.locator !== 'string' || !src.locator.includes('ccts-wmts=ad1111;z=12;'))
+      return bad('缺 sources[0].locator（须指向 CCTS ad1111 z12 原图证据）');
+    const maxKm2 = p.maxKm2;
+    if (
+      typeof maxKm2 !== 'number' ||
+      !(maxKm2 > NORTH_1111_SEAM_GAP_TOLERANCE_KM2) ||
+      maxKm2 > NORTH_1111_SEAM_CONCAVE_MAX_KM2
+    )
+      return bad(
+        `maxKm2 须为 (${NORTH_1111_SEAM_GAP_TOLERANCE_KM2}, ${NORTH_1111_SEAM_CONCAVE_MAX_KM2}] 内的数`,
+      );
+    const geom = rec.geometry;
+    if (!isRecord(geom) || geom.type !== 'Polygon')
+      return bad('geometry 须为闭运算缝 Polygon 本身');
+    const g = reader.read(geom).buffer(0);
+    const a = km2Of(g, writer);
+    if (a > maxKm2) return bad(`多边形 ${a.toFixed(3)} km² 超过 maxKm2 ${maxKm2}`);
+    if (maxKm2 > a * 1.01 + NORTH_1111_SEAM_CONCAVE_MATCH_TOL_KM2)
+      return bad(`maxKm2 ${maxKm2} 比多边形 ${a.toFixed(3)} km² 宽出 > 1%：上限须按本轮实测缝取`);
+    for (const id of ids as string[]) {
+      const piece = pieces.find((q) => q.id === id)!;
+      const ov = km2Of(g.intersection(reader.read(piece.located.value.geometry).buffer(0)), writer);
+      if (ov > NORTH_1111_SEAM_CONCAVE_MATCH_TOL_KM2)
+        return bad(`多边形压在 ${id} 上 ${ov.toFixed(3)} km²：凹角缝须在面外`);
+    }
+    valid.push({ id: p.id, pieceIds: [...(ids as string[])].sort(), maxKm2, g });
+  });
+  return { valid, issues };
+}
+
 export function checkNorth1111SeamGaps(
   pieces: ValidPiece[],
   land: SeamLand | null = null,
   tanSea: SeamTanSea | null = null,
+  concave: SeamConcaveRecord[] | null = null,
 ): Issue[] {
   const applied = applySeamTanSea(land, tanSea);
-  const issues: Issue[] = [...applied.issues];
+  const records = validSeamConcave(pieces, concave);
+  const issues: Issue[] = [...applied.issues, ...records.issues];
+  const used = new Set<string>();
+  const reader = new jsts.io.GeoJSONReader();
+  const writer = new jsts.io.GeoJSONWriter();
   for (const gap of north1111SeamGaps(pieces, land, applied.sea)) {
     if (gap.km2 <= NORTH_1111_SEAM_GAP_TOLERANCE_KM2) continue;
     if (gap.widthM < NORTH_1111_SEAM_HAIRLINE_M) continue;
     if (gap.pieceIds.length < 2) continue;
+    const ids = [...gap.pieceIds].sort().join('|');
+    const rec = records.valid.find((r) => {
+      if (r.pieceIds.join('|') !== ids || gap.km2 > r.maxKm2) return false;
+      const gg = reader.read(gap.geometry).buffer(0);
+      const out = km2Of(gg.difference(r.g), writer);
+      const slack = km2Of(r.g.difference(gg), writer);
+      return (
+        out <= NORTH_1111_SEAM_CONCAVE_MATCH_TOL_KM2 && slack <= NORTH_1111_SEAM_CONCAVE_SLACK_KM2
+      );
+    });
+    if (rec) {
+      used.add(rec.id);
+      continue;
+    }
     const at = pieces.find((p) => p.id === gap.pieceIds[0])!;
     issues.push({
       level: 'error',
@@ -1813,6 +2042,14 @@ export function checkNorth1111SeamGaps(
       message: `北方 1111 谭图接缝过大（TR-39）：${gap.lon.toFixed(3)}°E, ${gap.lat.toFixed(3)}°N 有 ${NORTH_1111_SEAM_CLOSING_KM} km 闭运算缝约 ${gap.km2.toFixed(2)} km²（平均宽 ${Math.round(gap.widthM)} m），贴着 ${gap.pieceIds.join('、')}；上限 ${NORTH_1111_SEAM_GAP_TOLERANCE_KM2} km²${gap.landOnly ? (applied.sea ? '（只计陆地，海面 = 底图海 ∪ 谭图 z12 海，TR-41）' : '（只计陆地，TR-41）') : gap.lon >= NORTH_1111_SEAM_LAND_ONLY_FROM_LON ? `（缺陆地层 ${NORTH_1111_SEAM_LAND_FILE}，海面未裁去，先运行 npm run data:build）` : ''}`,
     });
   }
+  for (const r of records.valid)
+    if (!used.has(r.id))
+      issues.push({
+        level: 'error',
+        file: NORTH_1111_SEAM_CONCAVE_FILE,
+        path: '$',
+        message: `宋界外凹角记录（TR-49）${r.id} 失效：没有贴着恰好 ${r.pieceIds.join('、')}、面积 ≤ ${r.maxKm2} km² 且落在记录多边形内的闭运算缝（缝已变 / 已消失 / 超出多边形）；须按原图重核后更新或删除`,
+      });
   return issues;
 }
 
@@ -1828,6 +2065,8 @@ export function checkTerritory(
     land?: SeamLand | null;
     /** 谭图 CCTS z12 海面层（TR-41 胶州湾裁定）；缺省只用底图海岸线。 */
     tanSea?: SeamTanSea | null;
+    /** 宋界外凹角记录层（TR-49）；缺省无记录（凹角缝照常 ERROR）。 */
+    seamConcave?: SeamConcaveRecord[] | null;
   } = {},
 ): Issue[] {
   const [lo, hi] = range;
@@ -2366,7 +2605,14 @@ export function checkTerritory(
 
   issues.push(...checkPieceOverlaps(validPieces));
   issues.push(...checkPieceGaps(validPieces));
-  issues.push(...checkNorth1111SeamGaps(validPieces, options.land ?? null, options.tanSea ?? null));
+  issues.push(
+    ...checkNorth1111SeamGaps(
+      validPieces,
+      options.land ?? null,
+      options.tanSea ?? null,
+      options.seamConcave ?? null,
+    ),
+  );
   issues.push(...checkCrossRegimeOverlaps(validPieces));
 
   return issues;
@@ -2476,6 +2722,7 @@ export function validateTerritory(
       buildKind: buildStrict && options.env ? options.env.BUILD_KIND : undefined,
       land: loadSeamLand(rootDir),
       tanSea: loadSeamTanSea(rootDir),
+      seamConcave: loadSeamConcave(rootDir),
     },
   );
   const tanIssues = checkTanAtlasPieces(pieces.items, rootDir);
