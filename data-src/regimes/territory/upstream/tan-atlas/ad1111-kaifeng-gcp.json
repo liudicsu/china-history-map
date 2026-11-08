@@ -227,5 +227,16 @@
       "area_km2_pre": 4049.9,
       "area_km2_post": 2681.0
     }
+  },
+  "tr53": {
+    "huazhou": {
+      "method": "CCTS ad1111 z12 新面滑州（fid 358）层级高于本面 CCTS z11，按 ADR 0007 第 7 条本面与之重叠处让出（差集对象为滑州面外扩 eps 1e-6°）；裁前几何留 school:source claim（-pre-tr53）",
+      "ceded_km2": {
+        "fid358": 3.019
+      },
+      "dropped_km2": 0,
+      "area_km2_pre": 2681.7,
+      "area_km2_post": 2678.7
+    }
   }
 }

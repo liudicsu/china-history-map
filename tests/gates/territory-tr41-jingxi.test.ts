@@ -83,7 +83,9 @@ const provenance = (root: string) =>
 describe('@m1 territory data: 北宋 1111 京西北路 CCTS ad1111 z12 (TR-41)', () => {
   const song = read(repo, SONG_TAN);
   const claims = read(repo, SONG_TAN_CLAIMS);
-  const jx = song.features.filter((f) => JX.test(f.properties.id));
+  // TR-53 滑州（fid 358，同 jx- 前缀）不属 TR-41 京西北路批，另见 territory-tr53.test.ts
+  const TR53 = new Set(['piece:northern-song-tan-jx-huazhou-1111']);
+  const jx = song.features.filter((f) => JX.test(f.properties.id) && !TR53.has(f.properties.id));
 
   it('@m1 10 faces fid 203–212, names / areas / seats as traced', () => {
     expect(jx).toHaveLength(10);
@@ -107,7 +109,7 @@ describe('@m1 territory data: 北宋 1111 京西北路 CCTS ad1111 z12 (TR-41)',
 
   it('@m1 京西北路 faces do not overlap each other or other 1111 Song tan faces', () => {
     const others = song.features.filter(
-      (f) => !JX.test(f.properties.id) && f.properties.vf === 1111,
+      (f) => (!JX.test(f.properties.id) || TR53.has(f.properties.id)) && f.properties.vf === 1111,
     );
     for (let i = 0; i < jx.length; i++) {
       const a = jx[i]!;
@@ -155,7 +157,12 @@ describe('@m1 territory data: 北宋 1111 京西北路 CCTS ad1111 z12 (TR-41)',
       expect(pre.properties.clippedBy, id).toEqual(by);
       // 京西南路（TR-41 ⑧）随后又从虢州让出给邓州：京西北路让出量在 -pre-tr41-jxn 几何上量（量的仍是当时的移交）
       // TR-49：陕 / 虢主值已换 CCTS z12 面，TR-41 后几何留在 -pre-tr49 claim
-      const after = byId(claims, `${id}-pre-tr41-jxn`) ?? byId(claims, `${id}-pre-tr49`) ?? f;
+      // TR-53：开封府 z11 又让出滑州 3.019 km²，TR-41 后几何留在 -pre-tr53 claim
+      const after =
+        byId(claims, `${id}-pre-tr41-jxn`) ??
+        byId(claims, `${id}-pre-tr49`) ??
+        byId(claims, `${id}-pre-tr53`) ??
+        f;
       expect(Math.abs(km2(pre) - km2(after) - ceded), id).toBeLessThan(2);
     }
     const kf = readJson(repo, `${UP_TAN}/ad1111-kaifeng-gcp.json`);
@@ -178,7 +185,9 @@ describe('@m1 territory data: 北宋 1111 京西北路 CCTS ad1111 z12 (TR-41)',
       `${DIR}/upstream/chgis-v6/claims/pieces-chgis-northern-song-claims.geojson`,
     );
     const pre = byId(ch, 'piece:northern-song-chgis-1111-preclip')!;
-    const by = (pre.properties.clippedBy as string[]).filter((id) => JX.test(id)).sort();
+    const by = (pre.properties.clippedBy as string[])
+      .filter((id) => JX.test(id) && !TR53.has(id))
+      .sort();
     expect(by).toEqual(CHGIS_CLIPPED.map(jxId).sort());
   });
 
