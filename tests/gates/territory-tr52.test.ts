@@ -149,6 +149,9 @@ const box = (
       ],
     ],
   });
+/** 线段 seg 未被 boundary 精确覆盖的长度（JTS 精确叠置差集，无缓冲、无采样） */
+const uncoveredLength = (seg: JstsGeometry, boundary: JstsGeometry): number =>
+  jx(seg.difference(boundary)).getLength();
 const isLiao1111 = (p: ValidPiece) =>
   p.regimeId === 'regime:khitan-liao' && p.vf <= 1111 && 1111 <= p.vt;
 /**
@@ -201,18 +204,9 @@ const crackIssues = (now87: unknown, now88: unknown, others: ValidPiece[]): stri
       const k = jx(c).getCoordinate();
       pts.push([k.x, k.y]);
     } else if (dim === 1) {
-      // 线段只许是与其他辽 piece 共边（辽内部），且不长于南口门。jsts 对 1e-12° 缓冲做差不稳，改为逐点量距：
-      // 线上每个顶点与相邻顶点中点到其他辽 piece 边界的距离都须 ≤ 1e-9°
-      const cs = jx(c).getCoordinates();
-      const probes: Pos[] = cs.flatMap((k, i) =>
-        i + 1 < cs.length
-          ? [[k.x, k.y] as Pos, [(k.x + cs[i + 1]!.x) / 2, (k.y + cs[i + 1]!.y) / 2] as Pos]
-          : [[k.x, k.y] as Pos],
-      );
-      const onOther = probes.every(
-        (q) => jx(J({ type: 'Point', coordinates: q })).distance(otherBoundary) <= 1e-9,
-      );
-      if (!onOther || jx(c).getLength() > 5e-7) issues.push('outer-contact-segment');
+      // 线段只许与其他辽 piece 边界精确共边（辽内部），且不长于南口门：按其他边界精确差集，残段长度必须为 0
+      if (uncoveredLength(c, otherBoundary) > 0 || jx(c).getLength() > 5e-7)
+        issues.push('outer-contact-segment');
     } else issues.push('outer-contact-area');
   }
   const ptKeys = pts.map(key).sort();
@@ -518,5 +512,99 @@ describe('@m1 TR-52 闭合的旧内部裂缝 H（负责人裁定：有限内部�
       located: { value: { geometry: geomOf(gain.buffer(1e-7)), props: {} } },
     } as unknown as ValidPiece;
     expect(crackIssues(now87, now88, [...all, fake])).toEqual(['overlap:piece:fake-over-crack']);
+  });
+
+  it('negative (fold): a boundary through the segment ends and midpoint that folds away in between does not cover it', () => {
+    const seg = J({
+      type: 'LineString',
+      coordinates: [
+        [0, 0],
+        [1, 0],
+      ],
+    });
+    const fold = J({
+      type: 'LineString',
+      coordinates: [
+        [0, 0],
+        [0.25, 1e-7],
+        [0.5, 0],
+        [0.75, 1e-7],
+        [1, 0],
+      ],
+    });
+    // 顶点 + 中点采样会误判为共边（三个探点距离都为 0）
+    for (const q of [
+      [0, 0],
+      [0.5, 0],
+      [1, 0],
+    ] as Pos[])
+      expect(jx(J({ type: 'Point', coordinates: q })).distance(fold)).toBe(0);
+    expect(uncoveredLength(seg, fold)).toBeCloseTo(1, 12);
+  });
+
+  it('negative (near): a boundary 1e-10° off and parallel is near but not coincident', () => {
+    const seg = J({
+      type: 'LineString',
+      coordinates: [
+        [0, 0],
+        [1, 0],
+      ],
+    });
+    const near = J({
+      type: 'LineString',
+      coordinates: [
+        [0, 1e-10],
+        [1, 1e-10],
+      ],
+    });
+    expect(jx(J({ type: 'Point', coordinates: [0.5, 0] })).distance(near)).toBeLessThanOrEqual(
+      1e-9,
+    );
+    expect(uncoveredLength(seg, near)).toBeCloseTo(1, 12);
+    // 对照：真正共线共边（端点不必是对方顶点）残段为 0
+    const same = J({
+      type: 'LineString',
+      coordinates: [
+        [-1, 0],
+        [0.3, 0],
+        [2, 0],
+      ],
+    });
+    expect(uncoveredLength(seg, same)).toBe(0);
+  });
+
+  it('real data: the south-mouth segment is exactly covered by other Liao boundaries; only the 2 archived points remain', () => {
+    const others = all.filter((p) => isLiao1111(p) && p.id !== SJ7 && p.id !== DJ7);
+    const otherU = others.map((p) => J(p.located.value.geometry)).reduce((u, g) => u.union(g));
+    const oldU = J(pre(DJ7).geometry).union(J(pre(SJ7).geometry));
+    const gain = J(now87).union(J(now88)).difference(oldU);
+    const chains = J(crackFeature('tr52-old-chain-fid88').geometry).union(
+      J(crackFeature('tr52-old-chain-fid87').geometry),
+    );
+    const contact = gain.intersection(jx(oldU.union(otherU)).getBoundary().difference(chains));
+    const lines = parts(contact).filter((c) => jx(c).getDimension() === 1);
+    const points = parts(contact).filter((c) => jx(c).getDimension() === 0);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const l of lines) expect(uncoveredLength(l, jx(otherU).getBoundary())).toBe(0);
+    // 精确扣除其他辽 piece 边界后，剩下的只有存档两点
+    const ob = jx(otherU).getBoundary();
+    // GeometryCollection 不能直接做叠置：逐分量精确差集
+    const rest = parts(contact)
+      .map((c) => c.difference(ob))
+      .filter((c) => !c.isEmpty());
+    expect(rest.flatMap(parts).every((c) => jx(c).getDimension() === 0)).toBe(true);
+    expect(
+      rest
+        .flatMap(parts)
+        .map((c) => key([jx(c).getCoordinate().x, jx(c).getCoordinate().y]))
+        .sort(),
+    ).toEqual(
+      (
+        crackFeature('tr52-crack-H').properties as { outer_contact: { points: Pos[] } }
+      ).outer_contact.points
+        .map(key)
+        .sort(),
+    );
+    expect(points).toHaveLength(2);
   });
 });
