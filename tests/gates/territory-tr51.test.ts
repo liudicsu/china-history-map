@@ -1,0 +1,303 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { area, booleanPointInPolygon, featureCollection, intersect, union } from '@turf/turf';
+import { describe, expect, it } from 'vitest';
+import {
+  loadCapitals,
+  loadMissingMarks,
+  loadPlaces,
+  loadRegimes,
+  loadTerritoryPieces,
+  loadTribalAreas,
+} from '../../scripts/lib/regimes';
+import {
+  IKCEST_MIN_GCP,
+  checkTanAtlasPieces,
+  checkTerritory,
+} from '../../scripts/validate/territory';
+
+/**
+ * TR-51：目标为金 1200（负责人 2026-11-08 裁定维持）。谭图第六册 m053f「中都路 河北东路 河北西路 大名府路」
+ * 只有 1189 断面（编例：分幅图金八幅以大定二十九年建制为准），描出的中都路 14 面（大兴府 + 13 州）只作
+ * **1189 源几何**存于 upstream（piece 加载器不读），sourceYear=1189、releaseLayer=false、无 fid；发布层仍无金面，
+ * missing 仍为 1115–1234 全段。1189→1200 依据与缺口（大兴府 1198 置盈州等）见 docs/review/tr51/year-1200-evidence.md。
+ * 负例证明：把源面不经裁定直接塞进发布层（1189 或 1200）会被 release 门禁拦下。
+ */
+const repo = resolve(__dirname, '../..');
+const DIR = 'data-src/regimes/territory';
+const UP = `${DIR}/upstream/tan-atlas`;
+const SOURCE = `${UP}/source/jin-m053f-zhongdu-1189.geojson`;
+const SIDECAR = `${UP}/ikcest-m053f-jin-zhongdu-gcp.json`;
+const MISSING = `${DIR}/missing.yaml`;
+const EVIDENCE = 'docs/review/tr51/year-1200-evidence.md';
+const UNITS = [
+  ['daxing', '大兴府'],
+  ['tongzhou', '通州'],
+  ['shunzhou', '顺州'],
+  ['jizhou', '蓟州'],
+  ['pingzhou', '平州'],
+  ['luanzhou', '滦州'],
+  ['zhuozhou', '涿州'],
+  ['yizhou', '易州'],
+  ['xiongzhou', '雄州'],
+  ['bazhou', '霸州'],
+  ['baozhou', '保州'],
+  ['anzhou', '安州'],
+  ['suizhou', '遂州'],
+  ['ansuzhou', '安肃州'],
+] as const;
+const sid = (k: string) => `source:jin-tan-m053f-${k}-1189`;
+type Json = Record<string, unknown>;
+interface Feature {
+  type: 'Feature';
+  properties: Json & { id: string; sources: Json[] };
+  geometry: unknown;
+}
+const read = (root: string, rel: string) =>
+  JSON.parse(readFileSync(join(root, rel), 'utf8')) as { features: Feature[] } & Json;
+const readJson = (root: string, rel: string) =>
+  JSON.parse(readFileSync(join(root, rel), 'utf8')) as Json;
+const byId = (fc: { features: Feature[] }, id: string) => {
+  const f = fc.features.find((x) => x.properties.id === id);
+  if (!f) throw new Error(`missing ${id}`);
+  return f;
+};
+const km2 = (g: unknown) => area(g as never) / 1e6;
+const errors = (xs: { level: string; message: string }[]) =>
+  xs.filter((x) => x.level === 'error').map((x) => x.message);
+const jinPieces = (root: string) =>
+  loadTerritoryPieces(root).items.filter(
+    (x) => (x.value.props as { regimeId: string }).regimeId === 'regime:jin',
+  );
+const jinTerritoryErrors = (root: string) =>
+  errors(
+    checkTerritory(
+      {
+        regimes: loadRegimes(root).items,
+        pieces: jinPieces(root),
+        missing: loadMissingMarks(root).items,
+        capitals: loadCapitals(root).items,
+        places: loadPlaces(root).items,
+        tribal: loadTribalAreas(root).items,
+      },
+      undefined,
+      { buildKind: 'release' },
+    ),
+  ).filter((m) => m.includes('regime:jin') || m.includes('piece:jin-'));
+const withCopy = (mutate: (root: string) => void, fn: (root: string) => void) => {
+  const root = mkdtempSync(join(tmpdir(), 'chm-tr51-'));
+  try {
+    // 政权表在 data-src/regimes/*.yaml：整目录拷贝，missing / piece 校验才找得到 regime:jin
+    cpSync(join(repo, 'data-src/regimes'), join(root, 'data-src/regimes'), { recursive: true });
+    mutate(root);
+    fn(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+};
+/** 不经裁定把 1189 源面改写成发布层 piece（负例用）：年份 year，fid 从 900 起占位。 */
+const promote = (root: string, year: number) => {
+  const src = read(root, SOURCE);
+  const features = src.features.map((f, i) => ({
+    type: 'Feature',
+    properties: {
+      id: `piece:jin-tan-m053f-${String(f.properties.id).split('-')[3]}-${year}`,
+      type: 'territory-piece',
+      regimeId: 'regime:jin',
+      vf: year,
+      vt: year,
+      subYear: true,
+      confidence: 'low',
+      method: 'hand-drawn',
+      source: 'hand-drawn',
+      aiGenerated: true,
+      geomRef: { pkg: 'core', fid: 900 + i },
+      sources: f.properties.sources,
+    },
+    geometry: f.geometry,
+  }));
+  writeFileSync(
+    join(root, `${DIR}/pieces-tan-jin.geojson`),
+    JSON.stringify({ type: 'FeatureCollection', features }),
+  );
+};
+const src = read(repo, SOURCE);
+const side = readJson(repo, SIDECAR);
+
+describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () => {
+  it('release layer has no 金 piece in any year; missing still covers 1115–1234 incl. 1200', () => {
+    expect(jinPieces(repo)).toEqual([]);
+    const marks = loadMissingMarks(repo)
+      .items.map((x) => x.value)
+      .filter((m) => m.regimeId === 'regime:jin')
+      .map((m) => [m.from, m.to]);
+    expect(marks).toEqual([[1115, 1234]]);
+    expect(jinTerritoryErrors(repo)).toEqual([]);
+  });
+
+  it('source file: 14 中都路 faces, sourceYear 1189, releaseLayer false, no fid, cite the m053f z9 sidecar', () => {
+    expect(src.features.map((f) => f.properties.id)).toEqual(UNITS.map(([k]) => sid(k)));
+    const rms = side.rms_m as number;
+    for (const [k, zh] of UNITS) {
+      const p = byId(src, sid(k)).properties;
+      expect([p.sourceYear, p.releaseLayer, p.region, p.regimeId]).toEqual([
+        1189,
+        false,
+        zh,
+        'regime:jin',
+      ]);
+      expect(p.geomRef).toBeUndefined();
+      expect(p.vf).toBeUndefined();
+      expect(p.sources[0]!.locator).toBe(
+        `tan-atlas-6:ikcest-tan-raster=m053f;z=9;gcpFile=${SIDECAR};gcp=17;rms_m=${rms};georef=epsg3857-tile-grid-translation-seats;region=${zh}`,
+      );
+    }
+    expect(side.pieces).toEqual([]);
+    expect((side.source_features as Json[]).map((x) => x.id)).toEqual(UNITS.map(([k]) => sid(k)));
+    expect(side.source_file).toBe(SOURCE);
+  });
+
+  it('sheet year 1189 from the 编例 (unverified on the sheet); RMS recomputed; LOO kept apart from RMS', () => {
+    expect(side.sheet_year).toMatchObject({ year: 1189, verified: false });
+    expect(String((side.sheet_year as Json).label)).toContain('大定二十九年');
+    const res = side.residuals as { snap_m: number; snapped: boolean; sys_id: number }[];
+    expect(res.length).toBe(side.gcp_count);
+    expect(res.length).toBeGreaterThanOrEqual(IKCEST_MIN_GCP);
+    expect(res.every((r) => r.snapped && Number.isInteger(r.sys_id))).toBe(true);
+    const calc = Math.sqrt(res.reduce((s, r) => s + r.snap_m ** 2, 0) / res.length);
+    expect(Math.abs(calc - (side.rms_m as number))).toBeLessThanOrEqual(0.05);
+    const corr = side.correction as { method: string; leave_one_out_rms_m: Record<string, number> };
+    const loo = corr.leave_one_out_rms_m;
+    expect(corr.method).toBe('translation');
+    expect(loo.similarity!).toBeGreaterThanOrEqual(loo.translation! * 0.95);
+    expect(loo.affine!).toBeGreaterThanOrEqual(loo.translation! * 0.95);
+    expect(side.rms_m).not.toBe(loo.translation);
+    const checks = side.gcp_source_checks as Json;
+    expect(String(checks.site_identification)).toContain('CHGIS');
+    expect(String(checks.coordinate_precision)).toContain('非遗址实测');
+  });
+
+  it('GCP seats in their own face; 8 control seats outside 中都路; 金中都 in 大兴府', () => {
+    const at = (k: string, p: number[]) =>
+      booleanPointInPolygon(p, byId(src, sid(k)).geometry as never);
+    const res = side.residuals as { name: string; to: number[] }[];
+    const to = (n: string) => res.find((r) => r.name === n)!.to;
+    let own = 0;
+    for (const [k, zh] of UNITS) {
+      if (!res.some((r) => r.name === zh)) continue;
+      expect(at(k, to(zh)), zh).toBe(true);
+      own++;
+    }
+    expect(own).toBe(9);
+    for (const n of ['河间府', '莫州', '清州', '定州', '祁州', '蠡州', '奉圣州', '宣德州'])
+      expect(
+        UNITS.some(([k]) => at(k, to(n))),
+        n,
+      ).toBe(false);
+    expect(at('daxing', [116.33333, 39.86667])).toBe(true);
+  });
+
+  it('source faces tile without overlap; union is one hole-free polygon; area matches the sidecar', () => {
+    for (let i = 0; i < src.features.length; i++)
+      for (let j = i + 1; j < src.features.length; j++) {
+        const x = intersect(featureCollection([src.features[i], src.features[j]] as never)) as {
+          geometry: unknown;
+        } | null;
+        expect(x ? km2(x.geometry) : 0, `${i}/${j}`).toBeLessThan(0.01);
+      }
+    const u = union(featureCollection(src.features as never)) as {
+      geometry: { type: string; coordinates: unknown[] };
+    };
+    expect(u.geometry.type).toBe('Polygon');
+    expect(u.geometry.coordinates.length).toBe(1);
+    const sum = src.features.reduce((s, f) => s + km2(f.geometry), 0);
+    const rec = (side.trace as Json).area_total_km2 as number;
+    expect(Math.abs(sum - rec) / rec).toBeLessThan(0.005);
+  });
+
+  it('1200 evidence file lists the checked sources and the gaps (盈州 1198, 北部七州, CHGIS 推定, 外缘)', () => {
+    const t = readFileSync(join(repo, EVIDENCE), 'utf8');
+    for (const s of ['承安三年', '盈州', 'G1', 'G2', 'G3', 'G4', 'CHGIS', '1208', '未见变更'])
+      expect(t, s).toContain(s);
+  });
+
+  it('control: promoted fixtures are otherwise valid (load / sidecar / overlap clean), so negatives fail for the stated reason only', () => {
+    for (const year of [1189, 1200]) {
+      withCopy(
+        (root) => promote(root, year),
+        (root) => {
+          const loaded = loadTerritoryPieces(root);
+          expect(loaded.issues).toEqual([]);
+          expect(jinPieces(root).length).toBe(14);
+          expect(errors(checkTanAtlasPieces(loaded.items, root))).toEqual([]);
+          expect(jinTerritoryErrors(root)).toEqual([
+            `政权 regime:jin 在 ${year}–${year} 年既有 piece 又标了 missing`,
+          ]);
+        },
+      );
+    }
+  });
+
+  it('negative: promoting the 1189 source faces to 1200 pieces collides with missing in release', () => {
+    withCopy(
+      (root) => promote(root, 1200),
+      (root) => {
+        expect(jinTerritoryErrors(root).join('\n')).toContain(
+          '政权 regime:jin 在 1200–1200 年既有 piece 又标了 missing',
+        );
+      },
+    );
+  });
+
+  it('negative: promoting them as 1189 pieces without splitting missing also fails', () => {
+    withCopy(
+      (root) => promote(root, 1189),
+      (root) => {
+        expect(jinTerritoryErrors(root).join('\n')).toContain(
+          '政权 regime:jin 在 1189–1189 年既有 piece 又标了 missing',
+        );
+      },
+    );
+  });
+
+  it('negative: a promoted piece past the 金 end year (1235) is out of the regime life', () => {
+    withCopy(
+      (root) => promote(root, 1235),
+      (root) => {
+        expect(jinTerritoryErrors(root).join('\n')).toContain('的存续区间为 [1115, 1234]');
+      },
+    );
+  });
+
+  it('negative: once cited by a piece, a tampered sidecar (rms / GCP count / sheet_year) fails the gate', () => {
+    const mutated = (edit: (s: Json) => void, needle: string) =>
+      withCopy(
+        (root) => {
+          promote(root, 1189);
+          const s = readJson(root, SIDECAR);
+          edit(s);
+          writeFileSync(join(root, SIDECAR), JSON.stringify(s));
+        },
+        (root) => {
+          const msgs = errors(checkTanAtlasPieces(loadTerritoryPieces(root).items, root));
+          expect(msgs.join('\n')).toContain(needle);
+        },
+      );
+    mutated((s) => {
+      s.rms_m = 900;
+    }, 'rms_m (900)');
+    mutated((s) => {
+      s.residuals = (s.residuals as unknown[]).slice(0, 3);
+      s.gcp_count = 3;
+    }, `少于 ${IKCEST_MIN_GCP}`);
+    mutated((s) => {
+      delete (s.sheet_year as Json).verified;
+    }, 'sheet_year 须为');
+  });
+
+  it('missing.yaml text keeps the single 金 mark (no silent split)', () => {
+    const t = readFileSync(join(repo, MISSING), 'utf8');
+    expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1115\n {2}to: 1234\n/);
+  });
+});
