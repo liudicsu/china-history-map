@@ -100,6 +100,35 @@
         "after": 1853950.156
       },
       "note": "TR-50：ikcest m0518「临潢府附近」z9（RMS 4567.8 m，层级高于本幅 z7）图廓窗口内的上京道 / 东京道改由 fid 89 / 90 承担，本面减去该窗口；旧几何见 -pre-tr50 claim，记录见 ikcest-m0518-liao-linhuang-gcp.json trace.per_piece_km2；其中 59.149 km²（m0518 中京 | 东京色带西半幅）按负责人 2026-11-08 色带中线裁定归中京道 fid 84"
+    },
+    "tr52": {
+      "note": "TR-52（负责人 2026-11-08 裁定）：CCTS ad1111 只作上京 | 东京道内部共界补充依据；fid 87 / 88 主 locator 仍为第六册 m0519 / m0517 sidecar（层级 ikcest z7 不变），sheet_year 1111 verified:false 原样保留。只替换 87 | 88 共弧并衔接 m0518 图廓窗口 W 边，不生成整环、不改辽外界。",
+      "transfer_km2": {
+        "fid87_to_fid88": 17502.852,
+        "fid88_to_fid87": 12.889,
+        "hairline_closed_km2": 0.0315,
+        "hairline_note": "旧 87 / 88 两条共界链相距约 2–8e-7°（TR-34 组装舍入），union 中留约 3 cm 宽发丝缝（31 527 m²，全部在旧缝 1e-6° 缓冲内）；改同弧后闭合。辽外界顶点 1997 个全部保留，old − new = 2e-16 deg²"
+      },
+      "area_km2_wgs84": {
+        "fid88": {
+          "before": 2581701.776,
+          "after": 2599191.742
+        },
+        "fid87": {
+          "before": 1853950.156,
+          "after": 1836460.218
+        }
+      },
+      "claims": [
+        "khitan-liao-tan-m0517-shangjing-1111-geometry-pre-tr52",
+        "khitan-liao-tan-m0519-dongjing-1111-geometry-pre-tr52"
+      ],
+      "open": [
+        "W 边 Q–P0 2.69 km 两源错位未接（见 junctions.south）",
+        "北端 CCTS 三岔点以北 / 以西的辽外界仍为 z7（m0517 / m0519），未改",
+        "m0518 图廓内 20 km 旧带中，除本共弧外的其他边（外缘 / 中京 | 上京 等）未动"
+      ],
+      "arc": "同一共弧，完整记录见 data-src/regimes/territory/upstream/tan-atlas/ikcest-m0517-liao-shangjing-gcp.json trace.tr52"
     }
   },
   "pieces": [

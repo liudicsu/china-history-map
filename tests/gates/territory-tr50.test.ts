@@ -132,14 +132,19 @@ describe('@m1 TR-50 辽 1111 m0518 临潢府附近 z9', () => {
       expect(pf.properties.claimOf).toBe(id);
       pre[id] = km2(pf.geometry);
     }
-    expect(km2(byId(liao, SJ7).geometry)).toBeLessThan(pre[SJ7]!);
-    expect(km2(byId(liao, DJ7).geometry)).toBeLessThan(pre[DJ7]!);
+    // TR-52 起 fid 87 / 88 的共弧已改（另有 -pre-tr52 claim = 本批 TR-50 产出）；本用例只核 TR-50 自身，
+    // 87 / 88 取 TR-50 产出几何（TR-52 自身守恒见 territory-tr52.test.ts，同一 0.05 km² 容差）
+    const tr50Out = (id: string) =>
+      claims.features.find((x) => x.properties.id === `${id}-pre-tr52`)?.geometry ??
+      byId(liao, id).geometry;
+    expect(km2(tr50Out(SJ7))).toBeLessThan(pre[SJ7]!);
+    expect(km2(tr50Out(DJ7))).toBeLessThan(pre[DJ7]!);
     // 中京道只多出色带西半幅 59.149 km²（WGS84 椭球记录；turf 球面差 ≤ 0.5%）
     const gained = km2(byId(liao, ZJ).geometry) - pre[ZJ]!;
     expect(
       Math.abs(gained - ((side.trace as Json).zhongjing_side_to_fid84_km2 as number)) / 59.149,
     ).toBeLessThan(0.005);
-    const now = [ZJ, SJ7, DJ7, SJ, DJ].reduce((s, id) => s + km2(byId(liao, id).geometry), 0);
+    const now = [ZJ, SJ7, DJ7, SJ, DJ].reduce((s, id) => s + km2(tr50Out(id)), 0);
     const before = pre[ZJ]! + pre[SJ7]! + pre[DJ7]!;
     expect(Math.abs(now - before)).toBeLessThanOrEqual(0.05);
     expect(errors(checkPieceClaims(loadTerritoryPieces(repo).items, repo))).toEqual([]);
