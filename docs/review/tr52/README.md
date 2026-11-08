@@ -1,6 +1,6 @@
 # TR-52 辽 1111 上京 | 东京道共弧（CCTS ad1111 z10）
 
-只替换 fid 88（m0517 上京道 z7）与 fid 87（m0519 东京道 z7）的共界：范围是 m0518 图廓窗口 W 以北、含图廓内 20 km 旧带，约 45.24–53.48°N。辽外界不变；union 只多出旧 87 / 88 两链间一条平均宽 2.6 cm 的内部裂缝（精确球面积 31 424.5 m²，负责人裁定允许闭合，存档见 `upstream/tan-atlas/tr52-liao-1111-seam-crack.geojson`）。完整记录见 `data-src/regimes/territory/upstream/tan-atlas/ikcest-m0517-liao-shangjing-gcp.json` 的 `trace.tr52`，汇总见 `docs/OPEN_ISSUES.md` TR-52。
+只替换 fid 88（m0517 上京道 z7）与 fid 87（m0519 东京道 z7）的共界：范围是 m0518 图廓窗口 W 以北、含图廓内 20 km 旧带，约 45.24–53.48°N。辽外界不变；union 只多出旧 87 / 88 两链间一条平均宽 2.6 cm 的内部裂缝（精确球面积 31 424.5 m²，负责人裁定允许闭合，存档见 `upstream/tan-atlas/tr52-liao-1111-seam-crack.geojson`）。外界唯一例外（负责人裁定，只限此 H：1111、fid 87 / 88、≤ 0.0315 km²）：H 与真实辽外界在北口门两端点 (121.5311782, 53.4275477)、(121.5311774, 53.4275479) 零维相接（口门宽 5.8 cm）；没有正长度接触段，没有外部新增面积，走廊外外界 Hausdorff 0。南口门 3.1 cm 与 fid 89 边界重合，属辽内部相邻。完整记录见 `data-src/regimes/territory/upstream/tan-atlas/ikcest-m0517-liao-shangjing-gcp.json` 的 `trace.tr52`，汇总见 `docs/OPEN_ISSUES.md` TR-52。
 
 | 图                                 | 内容                                                                                                                      |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |

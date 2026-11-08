@@ -107,10 +107,58 @@ const crackFeature = (id: string) => {
   if (!f) throw new Error(`missing ${id}`);
   return f;
 };
+/** jsts 2.7 运行时有、但 scripts/types/jsts.d.ts 未声明的几个方法（只在本测试用） */
+interface JX {
+  getBoundary(): JstsGeometry;
+  getDimension(): number;
+  getLength(): number;
+  getNumGeometries(): number;
+  getGeometryN(i: number): JstsGeometry;
+  getCoordinate(): { x: number; y: number };
+  getCoordinates(): { x: number; y: number }[];
+  distance(other: JstsGeometry): number;
+}
+const jx = (g: JstsGeometry) => g as unknown as JX & JstsGeometry;
+const hausdorff = (a: JstsGeometry, b: JstsGeometry): number =>
+  (
+    jsts as unknown as {
+      algorithm: {
+        distance: { DiscreteHausdorffDistance: { distance(a: unknown, b: unknown): number } };
+      };
+    }
+  ).algorithm.distance.DiscreteHausdorffDistance.distance(a, b);
+const parts = (g: JstsGeometry): JstsGeometry[] => {
+  const n = jx(g).getNumGeometries();
+  if (g.isEmpty()) return [];
+  if (n === 1 && !/Collection|Multi/.test(g.getGeometryType())) return [g];
+  return Array.from({ length: n }, (_, i) => jx(g).getGeometryN(i)).flatMap(parts);
+};
+const box = (
+  e: { getMinX(): number; getMinY(): number; getMaxX(): number; getMaxY(): number },
+  pad: number,
+) =>
+  J({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [e.getMinX() - pad, e.getMinY() - pad],
+        [e.getMaxX() + pad, e.getMinY() - pad],
+        [e.getMaxX() + pad, e.getMaxY() + pad],
+        [e.getMinX() - pad, e.getMaxY() + pad],
+        [e.getMinX() - pad, e.getMinY() - pad],
+      ],
+    ],
+  });
+const isLiao1111 = (p: ValidPiece) =>
+  p.regimeId === 'regime:khitan-liao' && p.vf <= 1111 && 1111 <= p.vt;
 /**
  * 当前 87 | 88 相对 -pre-tr52 的增益分类：增益 H = union(now) − union(pre) 只能是存档的旧内部裂缝——
  * 落在两条旧共界链各 1e-6° 缓冲的交集内、宽 < 8e-7°、精确面积 ≤ 0.0315 km²、与存档 H 一致、
- * 不与任何其他 piece 有面积相交；union 不得让出（精确 ≤ 1e-6 km²）。返回违例列表（空 = 合规）。
+ * 不与任何其他 piece 有面积相交；union 不得让出（精确 ≤ 1e-6 km²）。
+ * 外界（负责人裁定的唯一例外：H 与真实辽外界只许存档的两个零维端点相接）：真实辽外界 = 全部辽 1111
+ * piece（87 / 88 取 -pre-tr52）并集边界去掉两条旧链；H ∩ 它的点只能是存档两点，线段只能落在其他辽
+ * piece 的边界上（南口门与 fid 89 相邻，属辽内部）；走廊外新旧全辽边界 Hausdorff 必须为 0。
+ * 返回违例列表（空 = 合规）。
  */
 const crackIssues = (now87: unknown, now88: unknown, others: ValidPiece[]): string[] => {
   const issues: string[] = [];
@@ -119,9 +167,9 @@ const crackIssues = (now87: unknown, now88: unknown, others: ValidPiece[]): stri
   const gain = newU.difference(oldU);
   if (exJ(oldU.difference(newU)) > 1e-6) issues.push('loss');
   if (exJ(gain) > CRACK_MAX_KM2) issues.push('excess');
-  const corridor = J(crackFeature('tr52-old-chain-fid88').geometry)
-    .buffer(CHAIN_BUFFER_DEG)
-    .intersection(J(crackFeature('tr52-old-chain-fid87').geometry).buffer(CHAIN_BUFFER_DEG));
+  const chain88 = J(crackFeature('tr52-old-chain-fid88').geometry);
+  const chain87 = J(crackFeature('tr52-old-chain-fid87').geometry);
+  const corridor = chain88.buffer(CHAIN_BUFFER_DEG).intersection(chain87.buffer(CHAIN_BUFFER_DEG));
   if (gain.difference(corridor).getArea() > 1e-14) issues.push('outside-crack');
   if (!gain.buffer(-CRACK_HALF_WIDTH_DEG).isEmpty()) issues.push('too-wide');
   const archived = J(crackFeature('tr52-crack-H').geometry);
@@ -132,6 +180,50 @@ const crackIssues = (now87: unknown, now88: unknown, others: ValidPiece[]): stri
     const g = J(p.located.value.geometry);
     if (!g.getEnvelopeInternal().intersects(gain.getEnvelopeInternal())) continue;
     if (g.intersection(gain).getArea() > 0) issues.push(`overlap:${p.id}`);
+  }
+  // —— 真实辽外界 ——
+  const liaoOthers = others.filter((p) => isLiao1111(p) && p.id !== SJ7 && p.id !== DJ7);
+  const otherU = liaoOthers.reduce<JstsGeometry | null>((u, p) => {
+    const g = J(p.located.value.geometry);
+    return u ? u.union(g) : g;
+  }, null)!;
+  const oldFull = oldU.union(otherU);
+  const newFull = newU.union(otherU);
+  const outer = jx(oldFull).getBoundary().difference(chain88.union(chain87));
+  const contact = gain.intersection(outer);
+  const allowed = (crackFeature('tr52-crack-H').properties.outer_contact as { points: Pos[] })
+    .points;
+  const pts: Pos[] = [];
+  const otherBoundary = jx(otherU).getBoundary();
+  for (const c of parts(contact)) {
+    const dim = jx(c).getDimension();
+    if (dim === 0) {
+      const k = jx(c).getCoordinate();
+      pts.push([k.x, k.y]);
+    } else if (dim === 1) {
+      // 线段只许是与其他辽 piece 共边（辽内部），且不长于南口门。jsts 对 1e-12° 缓冲做差不稳，改为逐点量距：
+      // 线上每个顶点与相邻顶点中点到其他辽 piece 边界的距离都须 ≤ 1e-9°
+      const cs = jx(c).getCoordinates();
+      const probes: Pos[] = cs.flatMap((k, i) =>
+        i + 1 < cs.length
+          ? [[k.x, k.y] as Pos, [(k.x + cs[i + 1]!.x) / 2, (k.y + cs[i + 1]!.y) / 2] as Pos]
+          : [[k.x, k.y] as Pos],
+      );
+      const onOther = probes.every(
+        (q) => jx(J({ type: 'Point', coordinates: q })).distance(otherBoundary) <= 1e-9,
+      );
+      if (!onOther || jx(c).getLength() > 5e-7) issues.push('outer-contact-segment');
+    } else issues.push('outer-contact-area');
+  }
+  const ptKeys = pts.map(key).sort();
+  if (ptKeys.join(';') !== allowed.map(key).sort().join(';')) issues.push('outer-contact-points');
+  // 走廊外新旧全辽边界：只在改动范围（新旧 87 ∪ 88 对称差外包框 + 0.05°）内比，范围外两边 piece 原样
+  const changed = newU.difference(oldU).union(oldU.difference(newU));
+  if (!changed.isEmpty()) {
+    const win = box(changed.getEnvelopeInternal() as never, 0.05).difference(corridor);
+    const ob = jx(oldFull).getBoundary().intersection(win);
+    const nb = jx(newFull).getBoundary().intersection(win);
+    if (hausdorff(ob, nb) > 1e-9) issues.push('outer-hausdorff');
   }
   return issues;
 };
@@ -304,7 +396,7 @@ describe('@m1 TR-52 辽 1111 上京 | 东京道共弧（CCTS ad1111 z10 补充�
   });
 });
 
-describe('@m1 TR-52 闭合的旧内部裂缝 H（负责人裁定：有限内部旧裂缝修复，外界不变）', () => {
+describe('@m1 TR-52 闭合的旧内部裂缝 H（负责人裁定：有限内部旧裂缝修复；外界只许存档两零维端点例外）', () => {
   const all = validPieces(repo);
   const now87 = byId(liao, DJ7).geometry;
   const now88 = byId(liao, SJ7).geometry;
@@ -334,6 +426,53 @@ describe('@m1 TR-52 闭合的旧内部裂缝 H（负责人裁定：有限内部�
     expect(exJ(gain)).toBeGreaterThan(0.031);
   });
 
+  it('real data: H meets the real Liao outer boundary only at the two archived zero-dimensional points; outer Hausdorff 0', () => {
+    const h = crackFeature('tr52-crack-H').properties as Json & {
+      year: number;
+      fids: number[];
+      outer_contact: { points: Pos[]; dimension: number };
+      mouths: {
+        north: { coords: Pos[]; width_m: number };
+        south: { coords: Pos[]; width_m: number };
+      };
+    };
+    // 例外只限本档案：1111、fid 87 / 88、0.0315 km²
+    expect(h.year).toBe(1111);
+    expect(h.fids).toEqual([87, 88]);
+    expect(h.outer_contact.dimension).toBe(0);
+    expect(h.outer_contact.points).toHaveLength(2);
+    // 两端点 = 北口门两端 = 两条旧链的北端
+    expect(h.outer_contact.points.map(key).sort()).toEqual(h.mouths.north.coords.map(key).sort());
+    const ends = [crackFeature('tr52-old-chain-fid88'), crackFeature('tr52-old-chain-fid87')].map(
+      (f) => {
+        const c = (f.geometry as { coordinates: Pos[] }).coordinates;
+        return [key(c[0]!), key(c[c.length - 1]!)];
+      },
+    );
+    for (const p of h.outer_contact.points)
+      expect(
+        ends.some((e) => e.includes(key(p))),
+        key(p),
+      ).toBe(true);
+    expect(h.mouths.north.width_m).toBeLessThan(0.1);
+    expect(h.mouths.south.width_m).toBeLessThan(0.1);
+    const issues = crackIssues(now87, now88, all);
+    expect(issues).not.toContain('outer-contact-points');
+    expect(issues).not.toContain('outer-contact-segment');
+    expect(issues).not.toContain('outer-hausdorff');
+    expect(issues).toEqual([]);
+  });
+
+  it('negative (outward at the mouth): a 3e-6° wedge past the north mouth breaks the outer boundary', () => {
+    const [p, q] = (crackFeature('tr52-crack-H').properties as { outer_contact: { points: Pos[] } })
+      .outer_contact.points as [Pos, Pos];
+    const apex: Pos = [(p[0] + q[0]) / 2 - 3e-6, (p[1] + q[1]) / 2 + 3e-6];
+    const wedge = J({ type: 'Polygon', coordinates: [[p, apex, q, p]] }).buffer(0);
+    const issues = crackIssues(now87, geomOf(J(now88).union(wedge)), all);
+    expect(issues).toContain('outer-hausdorff');
+    expect(issues).toContain('not-archived-crack');
+  });
+
   it('negative (wrong place): a 3 cm strip of the same order along the outer 上京道 edge is not the crack', () => {
     const outer = (now88 as { coordinates: Pos[][] }).coordinates[0]!;
     const strip = J(lineString(outer.slice(0, 40)).geometry).buffer(3e-7);
@@ -341,6 +480,9 @@ describe('@m1 TR-52 闭合的旧内部裂缝 H（负责人裁定：有限内部�
     const issues = crackIssues(now87, moved, all);
     expect(issues).toContain('outside-crack');
     expect(issues).toContain('not-archived-crack');
+    // 与真实外界有正长度接触段、外界 Hausdorff > 0
+    expect(issues).toContain('outer-contact-segment');
+    expect(issues).toContain('outer-hausdorff');
   });
 
   it('negative (out of bounds): a small bump past the Liao outer boundary is rejected', () => {
@@ -349,6 +491,7 @@ describe('@m1 TR-52 闭合的旧内部裂缝 H（负责人裁定：有限内部�
     const issues = crackIssues(now87, geomOf(J(now88).union(bump)), all);
     expect(issues).toContain('outside-crack');
     expect(issues).toContain('too-wide');
+    expect(issues).toContain('outer-hausdorff');
   });
 
   it('negative (excess): growing 87 by 1e-6° everywhere exceeds the 0.0315 km² cap', () => {

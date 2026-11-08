@@ -133,7 +133,9 @@ describe('@m1 TR-50 辽 1111 m0518 临潢府附近 z9', () => {
       pre[id] = km2(pf.geometry);
     }
     // TR-52 起 fid 87 / 88 的共弧已改（另有 -pre-tr52 claim = 本批 TR-50 产出）；本用例只核 TR-50 自身，
-    // 87 / 88 取 TR-50 产出几何（TR-52 自身守恒见 territory-tr52.test.ts，同一 0.05 km² 容差）
+    // 87 / 88 取 TR-50 产出几何（历史快照，本用例 0.05 km² 容差不变）。TR-52 不用此容差：当前 vs -pre-tr52
+    // 只许闭合存档的内部裂缝 H，精确球面积上限 0.0315 km² 且限位置 / 宽度 / 外界（见 territory-tr52.test.ts）；
+    // 不是把 TR-50 + TR-52 的累计增量放进同一阈值
     const tr50Out = (id: string) =>
       claims.features.find((x) => x.properties.id === `${id}-pre-tr52`)?.geometry ??
       byId(liao, id).geometry;
