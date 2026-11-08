@@ -157,7 +157,12 @@ describe('@m1 territory data: 北宋 1111 京西北路 CCTS ad1111 z12 (TR-41)',
       expect(pre.properties.clippedBy, id).toEqual(by);
       // 京西南路（TR-41 ⑧）随后又从虢州让出给邓州：京西北路让出量在 -pre-tr41-jxn 几何上量（量的仍是当时的移交）
       // TR-49：陕 / 虢主值已换 CCTS z12 面，TR-41 后几何留在 -pre-tr49 claim
-      const after = byId(claims, `${id}-pre-tr41-jxn`) ?? byId(claims, `${id}-pre-tr49`) ?? f;
+      // TR-53：开封府 z11 又让出滑州 3.019 km²，TR-41 后几何留在 -pre-tr53 claim
+      const after =
+        byId(claims, `${id}-pre-tr41-jxn`) ??
+        byId(claims, `${id}-pre-tr49`) ??
+        byId(claims, `${id}-pre-tr53`) ??
+        f;
       expect(Math.abs(km2(pre) - km2(after) - ceded), id).toBeLessThan(2);
     }
     const kf = readJson(repo, `${UP_TAN}/ad1111-kaifeng-gcp.json`);

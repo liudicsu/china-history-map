@@ -5,7 +5,7 @@
   "georef": "WMTS Web Mercator tile schema → EPSG:4326（瓦片坐标网，无仿射改正）",
   "gcp_count": 2940,
   "rms_m": 2.7,
-  "gcp_kind": "程序生成的描图顶点（非独立地面控制点）：京西北路飞地墨线 / 河线中线细单元外环，约 1 px 简化，对 z12 邻面外扩 eps 1e-6° 作差；residuals 为每个顶点到最近府州界（灰）/ 路界（金）/ 河线（蓝）墨像元中心的距离。字段名 gcp_count / rms_m / locator gcp= 沿用既有 CCTS sidecar 格式（validate 要求），此处 gcp_count = 描图顶点数，rms_m = 顶点→墨线的描图几何误差，只说明面边界贴合 CCTS 瓦片上的墨线，不是地理配准精度，不暗示任何定位权威",
+  "gcp_kind": "program-generated trace vertices, NOT independent ground control points (ink/river-medial fine-cell ring, ≈1 px simplified, differenced against z12 neighbours with eps 1e-6°; residual = vertex → nearest gray 府州界 / gold 路界 / blue river ink pixel centre). 程序生成的描图顶点（非独立地面控制点）：京西北路飞地墨线 / 河线中线细单元外环，约 1 px 简化，对 z12 邻面外扩 eps 1e-6° 作差；residuals 为每个顶点到最近府州界（灰）/ 路界（金）/ 河线（蓝）墨像元中心的距离。字段名 gcp_count / rms_m / locator gcp= 沿用既有 CCTS sidecar 格式（validate 要求），此处 gcp_count = 描图顶点数，rms_m = 顶点→墨线的描图几何误差，只说明面边界贴合 CCTS 瓦片上的墨线，不是地理配准精度，不暗示任何定位权威",
   "vertex_method": "program-generated",
   "spot_check": {
     "method": "在 CCTS ad1111 z12 缓存瓦片（tr53 马赛克）上复测：按 fid 358 定种（random.seed(358)）随机抽入库几何外环顶点 30 个，量到最近府州界 / 路界墨（灰、金）与河线（蓝）像元中心的距离；≤ max_px 记 on_ink；其余为不合格（脚本 /workspace/chm-diag-tr53/qa53.py，不进 git）。另沿外环每约 1 px 取样 29570 点全部 ≤ 1.48 px（≤1 px 99.3%）",
