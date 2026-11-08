@@ -3213,5 +3213,5 @@ describe('@m1 territory gate: 北方跨政权重叠 on real data (TR-36)', () =>
   });
 });
 
-/** TR-41 京东 / 京西 CCTS z12 面块数（京东西路 10 + 京西北路 10 + 京东东路 9 + 京西南路 9 = 38；fid 193–230）。 */
-const JING_COUNT = 38;
+/** 京东 / 京西 CCTS z12 面块数：TR-41 京东西路 10 + 京西北路 10 + 京东东路 9 + 京西南路 9 = 38（fid 193–230）；+ TR-53 滑州 1（fid 358）= 39。 */
+const JING_COUNT = 39;
