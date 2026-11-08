@@ -2802,8 +2802,9 @@ describe('@m1 territory data: 辽 1111 谭图 ikcest 面 (TR-34 ②)', () => {
     return worst;
   };
 
-  it('@m1 fids 84–88 (辽五道), all 1111, low, ikcest locator', () => {
-    expect(liao.map((f) => f.properties.geomRef?.fid)).toEqual([84, 85, 86, 87, 88]);
+  // TR-50：m0518「临潢府附近」z9 在图廓内接替上京道 / 东京道 z7 面，新增 fid 89 / 90（辽五道 7 块）。
+  it('@m1 fids 84–90 (辽五道；TR-50 起 m0518 上京 / 东京 z9 两块), all 1111, low, ikcest locator', () => {
+    expect(liao.map((f) => f.properties.geomRef?.fid)).toEqual([84, 85, 86, 87, 88, 89, 90]);
     for (const f of liao) {
       expect([f.properties.vf, f.properties.vt, f.properties.confidence]).toEqual([
         1111,
@@ -2811,7 +2812,7 @@ describe('@m1 territory data: 辽 1111 谭图 ikcest 面 (TR-34 ②)', () => {
         'low',
       ]);
       expect(f.properties.sources[0]!.locator).toMatch(
-        /^tan-atlas-6:ikcest-tan-raster=m05(16|17|19|1b);z=\d+;gcpFile=data-src\/regimes\/territory\/upstream\/tan-atlas\/ikcest-m05[0-9a-z]{2}-[a-z-]+-gcp\.json;gcp=\d+;rms_m=/,
+        /^tan-atlas-6:ikcest-tan-raster=m05(16|17|18|19|1b);z=\d+;gcpFile=data-src\/regimes\/territory\/upstream\/tan-atlas\/ikcest-m05[0-9a-z]{2}-[a-z-]+-gcp\.json;gcp=\d+;rms_m=/,
       );
     }
     expect(song.length).toBeGreaterThan(60);
@@ -2947,8 +2948,8 @@ describe('@m1 territory data: 西夏 1111 谭图 ikcest 面 (TR-35)', () => {
     expect(worst.km2, worst.pair).toBeLessThanOrEqual(CROSS_REGIME_OVERLAP_TOLERANCE_KM2);
   });
 
-  it('@m1 西夏 1111 vs 辽 1111 (5 道) overlap ≤ CROSS_REGIME_OVERLAP_TOLERANCE_KM2', () => {
-    expect(liao.length).toBe(5);
+  it('@m1 西夏 1111 vs 辽 1111 (5 道 7 块，TR-50) overlap ≤ CROSS_REGIME_OVERLAP_TOLERANCE_KM2', () => {
+    expect(liao.length).toBe(7);
     const worst = worstVs(xia, liao);
     expect(worst.km2, worst.pair).toBeLessThanOrEqual(CROSS_REGIME_OVERLAP_TOLERANCE_KM2);
   });
