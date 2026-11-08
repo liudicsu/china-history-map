@@ -20,14 +20,12 @@ const UP_TAN = `${DIR}/upstream/tan-atlas`;
 const SONG_TAN_CLAIMS = `${UP_TAN}/claims/pieces-tan-northern-song-claims.geojson`;
 const SIDECAR_0525 = `${UP_TAN}/ikcest-m0525-song-yongxingjun-gcp.json`;
 const SIDECAR_051B = `${UP_TAN}/ikcest-m051b-song-fuzhou-fengzhou-gcp.json`;
-const SIDECAR_0526 = `${UP_TAN}/ikcest-m0526-song-qinfeng-gcp.json`;
 const SIDECAR_DAIZHOU = `${UP_TAN}/ad1111-daizhou-gcp.json`;
 /** CCTS z11 手置面：原用河南府 fid 21，TR-41 京西北路 z12 面入库后 fid 21 退役，改用开封府 fid 23。 */
 const SIDECAR_KAIFENG = `${UP_TAN}/ad1111-kaifeng-gcp.json`;
 const LINZHOU = 'piece:northern-song-tan-m0525-linzhou-jinningjun-1111';
 const FUFENG = 'piece:northern-song-tan-m051b-fuzhou-fengzhou-1111';
 const KAIFENG = 'piece:northern-song-tan-kaifeng-1111';
-const HUIZHOU_0526 = 'piece:northern-song-tan-m0526-huizhou-1111';
 const LINZHOU_SEAT: [number, number] = [110.482, 38.95];
 const MOVED_KM2 = 34.89;
 
@@ -61,6 +59,16 @@ const errors = (issues: { level: string; message: string }[]) =>
 const byId = (fc: Fc, id: string) => fc.features.find((f) => f.properties.id === id)!;
 const km2 = (g: unknown) => area(g as never) / 1e6;
 const perPiece = (sc: Json) => (sc.trace as Json).per_piece_km2 as PerPiece;
+/** TR-49：仍有 ikcest 组装记录的只剩府州·丰州（RMS 2622.3 m）；层级优先的攻击需要一块 RMS 低于
+ * CCTS z11 开封府（2600.8 m）的 ikcest 面，故在副本里把 fid 137 locator 的 rms_m 设为原 m0526 秦凤路
+ * 的 1384.3 m（门禁只读 locator 的 rms_m 与层级）。 */
+const lowRmsFufeng = (root: string) => {
+  const fc = readJson(root, SONG_TAN) as { features: { properties: Json }[] };
+  const f = fc.features.find((x) => x.properties.id === FUFENG)!;
+  const src = (f.properties.sources as Json[])[0]!;
+  src.locator = String(src.locator).replace(/rms_m=[\d.]+/, 'rms_m=1384.3');
+  write(root, SONG_TAN, fc);
+};
 const priority = (root: string) =>
   errors(checkTanAssemblyPriority(loadTerritoryPieces(root).items, root)).join('\n');
 const provenance = (root: string) =>
@@ -141,8 +149,13 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
     }
     // 移过去的那一块在 TR-40 前属 fid 92、现属 fid 137
     const pre92 = byId(claims, `${LINZHOU}-pre-tr40`);
-    const moved = intersect(featureCollection([pre92 as never, ff as never]));
+    // TR-49：fid 137 又并入 92|137 接缝洞（HEAD 属 fid 92），移交量在 TR-49 前的 137（-pre-tr49，即 TR-40/41 后几何）上量；
+    // 并核现 137 仍完整含这块移交区（TR-40 裁定不被推翻）
+    const ffTr40 = claims.features.find((x) => x.properties.id === `${FUFENG}-pre-tr49`) ?? ff;
+    const moved = intersect(featureCollection([pre92 as never, ffTr40 as never]))!;
     expect(Math.abs(km2(moved) - MOVED_KM2)).toBeLessThan(0.5);
+    const kept = intersect(featureCollection([moved as never, ff as never]));
+    expect(km2(moved) - (kept ? km2(kept) : 0)).toBeLessThan(0.01);
     const rec92 = perPiece(readJson(repo, SIDECAR_0525))['麟州·晋宁军']!;
     expect(rec92.boundary_ruled_km2).toEqual({ 'm051b:府州·丰州': MOVED_KM2 });
     expect(String(rec92.boundary_ruled_by)).toContain('ccts-wmts=ad1111;z=12');
@@ -174,15 +187,16 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
   it('@m1 negative: lower-RMS lower-tier (ikcest) piece recorded as clipping a CCTS piece → error', () => {
     withCopy(
       (root) => {
-        const sc = readJson(root, SIDECAR_0526);
-        const rec = perPiece(sc)['会州']!;
+        lowRmsFufeng(root);
+        const sc = readJson(root, SIDECAR_051B);
+        const rec = perPiece(sc)['府州·丰州']!;
         rec.clips_km2 = { ...(rec.clips_km2 as Json), fid23: 5.5 };
-        write(root, SIDECAR_0526, sc);
+        write(root, SIDECAR_051B, sc);
       },
       (root) => {
         const msgs = priority(root);
         expect(msgs).toContain(
-          `${HUIZHOU_0526}（ikcest z9，RMS 1384.3 m） 记录裁去 ${KAIFENG}（CCTS z11，RMS 2600.8 m） 5.5 km²`,
+          `${FUFENG}（ikcest z9，RMS 1384.3 m） 记录裁去 ${KAIFENG}（CCTS z11，RMS 2600.8 m） 5.5 km²`,
         );
       },
     );
@@ -191,26 +205,28 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
   it('@m1 positive: ikcest piece yielding to a higher-RMS CCTS piece is allowed (tier first)', () => {
     withCopy(
       (root) => {
-        const sc = readJson(root, SIDECAR_0526);
-        const rec = perPiece(sc)['会州']!;
-        rec.subtracted_km2 = { ...(rec.subtracted_km2 as Json), fid23: 5.5 };
-        write(root, SIDECAR_0526, sc);
+        lowRmsFufeng(root);
+        const sc = readJson(root, SIDECAR_051B);
+        const rec = perPiece(sc)['府州·丰州']!;
+        // 仅保留对 CCTS z11 开封(fid23) 的让出：本片 RMS 被压到 1384.3，同层级对西京的原记录会另行违规
+        rec.subtracted_km2 = { fid23: 5.5 };
+        write(root, SIDECAR_051B, sc);
       },
       (root) => expect(priority(root)).toBe(''),
     );
   });
 
-  it('@m1 negative: same tier still decided by RMS (麟州·晋宁军 yielding to higher-RMS 府州·丰州) → error', () => {
+  it('@m1 negative: same tier still decided by RMS (府州·丰州 yielding to higher-RMS 西夏) → error', () => {
     withCopy(
       (root) => {
-        const sc = readJson(root, SIDECAR_0525);
-        const rec = perPiece(sc)['麟州·晋宁军']!;
-        rec.subtracted_km2 = { ...(rec.subtracted_km2 as Json), 'm051b:府州·丰州': 3.3 };
-        write(root, SIDECAR_0525, sc);
+        const sc = readJson(root, SIDECAR_051B);
+        const rec = perPiece(sc)['府州·丰州']!;
+        rec.subtracted_km2 = { ...(rec.subtracted_km2 as Json), fid91: 3.3 };
+        write(root, SIDECAR_051B, sc);
       },
       (root) =>
         expect(priority(root)).toContain(
-          `让给 ${FUFENG}（ikcest z9，RMS 2622.3 m） 3.3 km²：违反 ADR 0007 组装优先级`,
+          `${FUFENG}（ikcest z9，RMS 2622.3 m） 让给 piece:western-xia-tan-m0538-1111（ikcest z9，RMS 4395.1 m） 3.3 km²：违反 ADR 0007 组装优先级`,
         ),
     );
   });
@@ -219,11 +235,13 @@ describe('@m1 territory data: ADR 0007 第 7 条 谭图组装层级优先 (TR-40
     for (const by of [undefined, 'ikcest-tan-raster=m051b 治所估分']) {
       withCopy(
         (root) => {
-          const sc = readJson(root, SIDECAR_0525);
-          const rec = perPiece(sc)['麟州·晋宁军']!;
+          // TR-49：麟州·晋宁军已无 ikcest 组装记录；在府州·丰州记一条无 CCTS 依据的州界改划
+          const sc = readJson(root, SIDECAR_051B);
+          const rec = perPiece(sc)['府州·丰州']!;
+          rec.boundary_ruled_km2 = { fid92: 1.5 };
           if (by === undefined) delete rec.boundary_ruled_by;
           else rec.boundary_ruled_by = by;
-          write(root, SIDECAR_0525, sc);
+          write(root, SIDECAR_051B, sc);
         },
         (root) => expect(priority(root)).toMatch(/boundary_ruled_km2.*boundary_ruled_by/),
       );

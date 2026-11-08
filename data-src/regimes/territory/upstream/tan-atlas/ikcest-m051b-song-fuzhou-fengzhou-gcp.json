@@ -106,7 +106,7 @@
         "raw_km2": 6501.1,
         "subtracted_km2": {
           "fid86": 819.8,
-          "m0525:麟州·晋宁军": 2651.62,
+          "fid92": 2651.62,
           "fid143": 28.1,
           "fid144": 10.36,
           "fid145": 8.81,
@@ -121,7 +121,7 @@
         "linzhou_north_to_m0525_km2": 1033.9,
         "tr39_seam_filled_km2": 120.35,
         "boundary_ruled_gain_km2": {
-          "m0525:麟州·晋宁军": 34.89
+          "fid92": 34.89
         },
         "river_snap_gain_km2": {
           "fid145": 5.999
@@ -180,6 +180,37 @@
           "fid145": 1.613
         }
       }
+    },
+    "tr49": {
+      "method": "TR-49 接缝（负责人裁定 2026-11-07，ADR 0007 第 7 条同幅明确墨线优先）：m0525 升 CCTS z12 后 fid 92 让出、落在本面 CCTS 府州墨线图斑内的封闭空洞（门禁接缝 #6/#7 与其东南阈值以下三角缝）并入本面（与 fid 92 共弧），旧几何留 school:source claim（-pre-tr49）；未动 TR-40 沿河界条带",
+      "evidence": "CCTS 谭图 ad1111（政和元年）WMTS z12 同幅墨线：缓存 /workspace/data-cache/ccts-samples/ad1111-z12-sx 瓦片 x3193–3321 y1561–1654；墨掩膜 灰/金/蓝阈值、2×2 maxpool 后 4 连通非墨图斑；空洞所在图斑 82–88% 属本面，洞内「府州」注记，麟州侧 3 px 内灰色州界墨",
+      "bbox": [110.846, 38.7344, 110.9445, 38.8529],
+      "ink_unit_gain_km2": {
+        "fid92": 35.731
+      },
+      "area_km2": {
+        "before": 3286.1,
+        "after": 3321.8
+      },
+      "holes": [
+        {
+          "gate_seams": [6, 7],
+          "km2": 35.225,
+          "bbox": [110.846, 38.7449, 110.92, 38.8529]
+        },
+        {
+          "gate_seams": [],
+          "km2": 0.506,
+          "bbox": [110.9261, 38.7344, 110.9445, 38.7423],
+          "note": "门禁阈值（1 km²）以下的同类封闭三角缝：SW 边为 fid 92 灰色州界墨，NE 边为本面离墨直弦；图斑 518/567 px（98.7%）属本面"
+        }
+      ],
+      "review": [
+        "docs/review/tr49/README.md",
+        "docs/review/tr49/tr49-seam-evidence.json",
+        "docs/review/tr49/seam6-7-fid137-after.png",
+        "docs/review/tr49/seam6-7-triangle-0p506.png"
+      ]
     }
   },
   "pieces": [

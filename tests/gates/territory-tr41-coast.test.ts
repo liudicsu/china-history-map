@@ -9,6 +9,7 @@ import {
   checkPieceClaims,
   loadSeamLand,
   loadSeamTanSea,
+  loadSeamConcave,
   type ValidPiece,
 } from '../../scripts/validate/territory';
 
@@ -77,9 +78,16 @@ describe('@m1 territory data: 北宋 1111 河北东路沿海接缝（TR-41 (c)�
   it('@m1 real data: seam gate (land-only east of 116°E, sea = basemap ∪ 谭图 z12 sea) and claims are clean', () => {
     const land = loadSeamLand(repo);
     expect(land, 'data-build/basemap/land.geojson（先运行 npm run data:build）').not.toBeNull();
-    expect(errors(checkNorth1111SeamGaps(validPieces(repo), land, loadSeamTanSea(repo)))).toEqual(
-      [],
-    );
+    expect(
+      errors(
+        checkNorth1111SeamGaps(
+          validPieces(repo),
+          land,
+          loadSeamTanSea(repo),
+          loadSeamConcave(repo),
+        ),
+      ),
+    ).toEqual([]);
     expect(checkPieceClaims(loadTerritoryPieces(repo).items, repo)).toEqual([]);
   });
 

@@ -18,6 +18,7 @@ import {
   checkNorth1111SeamGaps,
   loadSeamLand,
   loadSeamTanSea,
+  loadSeamConcave,
   checkPieceClaims,
   checkPieceOverlaps,
   checkTanAssemblyPriority,
@@ -250,22 +251,42 @@ describe('@m1 territory data: 北宋 1111 河东路 CCTS ad1111 z12 (TR-39)', ()
     expect(byId(claims, `${FUFENG}-pre-tr39`).properties.claimOf).toBe(FUFENG);
   });
 
-  it('@m1 西宁缝 merged into fid 114 (RMS 1384.3 < 西夏 4395.1), pre-fill claim kept', () => {
+  it('@m1 西宁缝 merged into fid 114 at TR-39 (RMS 1384.3 < 西夏 4395.1), pre-fill claim kept; TR-49 CCTS 114 leaves it outside, not to 西夏', () => {
     const xn = byId(song, XINING);
     expect(fidOf(xn)).toBe(114);
     const { c } = claimById(xn, /-geometry-pre-tr39$/);
     expect(String(c.note)).toContain('1.413 km²');
     expect(String(c.note)).toContain('ADR 0007');
-    const pre = byId(read(repo, SONG_TAN_CLAIMS), `${XINING}-pre-tr39`);
-    expect(km2(xn) - km2(pre)).toBeGreaterThan(1.3);
-    expect(km2(xn) - km2(pre)).toBeLessThan(1.5);
+    const claims = read(repo, SONG_TAN_CLAIMS);
+    const pre = byId(claims, `${XINING}-pre-tr39`);
+    // TR-49：fid 114 已升 CCTS z12，TR-39 补缝后的几何冻结在 -pre-tr49 claim，补缝量在其上量
+    const atTr39 = byId(claims, `${XINING}-pre-tr49`);
+    expect(km2(atTr39) - km2(pre)).toBeGreaterThan(1.3);
+    expect(km2(atTr39) - km2(pre)).toBeLessThan(1.5);
+    // CCTS 西宁州界在该缝内侧约 4 km（缝已在宋界外、不再是宋夏接缝）：缝条不得落入西夏（西夏须有明确墨线才归属），
+    // 也不回到现几何
+    const strip = difference(featureCollection([atTr39 as never, pre as never]));
+    expect(strip).not.toBeNull();
+    const toXia = intersect(
+      featureCollection([strip as never, byId(read(repo, XIA_TAN), XIA) as never]),
+    );
+    expect(toXia ? km2(toXia as never) : 0).toBeLessThan(0.01);
+    const back = intersect(featureCollection([strip as never, xn as never]));
+    expect(back ? km2(back as never) : 0).toBeLessThan(0.01);
   });
 
   it('@m1 real data: north 1111 seam gate clean; no 岚 / 石 neck gap > 1 km²', () => {
     const pieces = validPieces(repo);
-    // 与 data:validate 同口径：116°E 以东只计陆地，海面 = 底图海 ∪ 谭图 z12 海（TR-41 胶州湾裁定）
+    // 与 data:validate 同口径：116°E 以东只计陆地，海面 = 底图海 ∪ 谭图 z12 海（TR-41 胶州湾裁定）；宋界外凹角按 TR-49 逐条记录
     expect(
-      errors(checkNorth1111SeamGaps(pieces, loadSeamLand(repo), loadSeamTanSea(repo))),
+      errors(
+        checkNorth1111SeamGaps(
+          pieces,
+          loadSeamLand(repo),
+          loadSeamTanSea(repo),
+          loadSeamConcave(repo),
+        ),
+      ),
     ).toEqual([]);
     const lanShi = north1111SeamGaps(pieces).filter(
       (g) => g.pieceIds.includes(LANZHOU) || g.pieceIds.includes(SHIZHOU),
@@ -412,26 +433,30 @@ describe('@m1 territory gate: TR-39 negatives on copied real data', () => {
     );
   });
 
-  it('@m1 negative: 麟州·晋宁军 recorded as yielding to higher-RMS faces → assembly priority error', () => {
+  it('@m1 negative: 府州·丰州 recorded as yielding to higher-RMS faces → assembly priority error', () => {
+    // TR-49：麟州·晋宁军 fid 92 已升 CCTS z12（无 ikcest 组装记录）；同一攻击改在仍为 ikcest 的
+    // 府州·丰州（RMS 2622.3 m）上做：记让给同层级更高 RMS 的西夏（fid91）与辽上京道（区域键）。
     withCopy(
       (root) => {
-        const sc = readJson(root, SIDECAR_0525) as {
+        const sc = readJson(root, SIDECAR_051B) as {
           trace: { per_piece_km2: Record<string, { subtracted_km2: Record<string, number> }> };
         };
-        const rec = sc.trace.per_piece_km2['麟州·晋宁军']!;
-        rec.subtracted_km2 = { ...rec.subtracted_km2, 'm051b:府州·丰州': 34.89, fid86: 5.5 };
-        write(root, SIDECAR_0525, sc);
+        const rec = sc.trace.per_piece_km2['府州·丰州']!;
+        rec.subtracted_km2 = { ...rec.subtracted_km2, 'm0517:上京道': 34.89, fid91: 5.5 };
+        write(root, SIDECAR_051B, sc);
       },
       (root) => {
         const msgs = errors(checkTanAssemblyPriority(loadTerritoryPieces(root).items, root)).join(
           '\n',
         );
         expect(msgs).toContain(
-          `让给 ${FUFENG}（ikcest z9，RMS 2622.3 m） 34.89 km²：违反 ADR 0007`,
+          `让给 piece:khitan-liao-tan-m0517-shangjing-1111（ikcest z7，RMS 15875.9 m） 34.89 km²：违反 ADR 0007`,
         );
         expect(msgs).toContain(
-          `让给 ${LIAO_XIJING_1111_ID}（ikcest z9，RMS 2199.1 m） 5.5 km²：违反 ADR 0007`,
+          `让给 piece:western-xia-tan-m0538-1111（ikcest z9，RMS 4395.1 m） 5.5 km²：违反 ADR 0007`,
         );
+        // 让给更低 RMS 的辽西京道（fid86 819.8，原有记录）不报
+        expect(msgs).not.toContain(`让给 ${LIAO_XIJING_1111_ID}`);
       },
     );
   });

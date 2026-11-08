@@ -1,0 +1,77 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "ruling": "TR-49 宋界外凹角裁定（负责人 2026-11-07）：北宋外界金色国界墨凹角被接缝门禁 2 km 闭运算桥接的误报，逐条按原图证据记录；只证宋界外，不声称无政权归属（其他政权有证据再判）",
+    "gate": "scripts/validate/territory.ts checkNorth1111SeamGaps / validSeamConcave（全局阈值 1 km² / 200 m 不变）",
+    "basemap": "CCTS 谭图 ad1111 WMTS z12"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tr49-song-exterior-concave-jishijun-hezhou-1111",
+        "kind": "song-exterior-concave",
+        "year": 1111,
+        "pieceIds": [
+          "piece:northern-song-tan-m0526-jishijun-1111",
+          "piece:northern-song-tan-m0526-hezhou-1111"
+        ],
+        "fids": [122, 125],
+        "maxKm2": 7.98,
+        "measuredKm2": 7.97,
+        "bbox": [102.2868, 35.4102, 102.339, 35.4573],
+        "sources": [
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "tracedFrom": "tan-atlas",
+            "locator": "tan-atlas-6:ccts-wmts=ad1111;z=12;tiles=x3211-3212,y1616;context=x3205-3219,y1607-1624;region=积石军|河州 宋外界凹角"
+          }
+        ],
+        "evidence": "积石军(fid 122)、河州(fid 125) 两面外缘均贴 CCTS ad1111 z12 金色国界墨（缝缘 3 px 内金色墨 231/300 采样点），两面在凹角尖端沿灰色州界相接；凹角缝所在非墨图斑在 ±0.6° 窗内 ≥ 4 203.6 km²、出窗，宋 / 夏 1111 谭图面覆盖 0%，瓦片 0 缺失、无白底 → 图上宋界外，非两面之间的拓扑裂缝。本记录只放行门禁实测的闭运算凹角 polygon 本身（2026-11-07 实测 7.970 km²），不放行该图斑",
+        "note": "只证宋界外；不声称该区无政权归属",
+        "review": [
+          "docs/review/tr49/README.md",
+          "docs/review/tr49/seam1-concave-detail.png",
+          "docs/review/tr49/seam1-concave-context.png",
+          "docs/review/tr49/tr49-seam-evidence.json"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [102.3222949, 35.4101787],
+            [102.3230476, 35.4135945],
+            [102.3229598, 35.4171025],
+            [102.3220349, 35.4205687],
+            [102.320308, 35.423861],
+            [102.3178449, 35.4268535],
+            [102.3147398, 35.4294321],
+            [102.311111, 35.4314983],
+            [102.3070972, 35.4329732],
+            [102.3028518, 35.4338005],
+            [102.2985368, 35.4339486],
+            [102.2943171, 35.4334119],
+            [102.2903539, 35.4322109],
+            [102.2867986, 35.4303914],
+            [102.3149873, 35.4483647],
+            [102.3273469, 35.4545175],
+            [102.3273469, 35.4545175],
+            [102.3300935, 35.4567548],
+            [102.3362732, 35.4573141],
+            [102.3390197, 35.4550769],
+            [102.3390197, 35.4517209],
+            [102.3342132, 35.4405333],
+            [102.3342132, 35.4405333],
+            [102.3307799, 35.4287845],
+            [102.3225402, 35.4108784],
+            [102.3225402, 35.4108784],
+            [102.3222949, 35.4101787]
+          ]
+        ]
+      }
+    }
+  ]
+}

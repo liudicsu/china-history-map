@@ -1,0 +1,1136 @@
+{
+  "title": "TR-49 外缘接缝修补（release validate 63 错：52 川峡缝 + 11 顶点级重叠）",
+  "found": "2026-11-08 01:05 release validate EXIT=1，63 error / 0 warning（本批新引入；HEAD 通过）",
+  "ruling": "负责人准同幅同年必要接缝最小配套：只改确有变化的 TR-49 面，邻面与 claims 不动",
+  "method": "缝（川峡框 buffer 1e-5° 并集内环 >0.05 km²）并入相邻唯一 TR-49 面，取邻面同一弧；TR-49 面与既有面重叠 >1e-9 deg² 精确减去；7 位网格舍入时离网格交点取不落入任何他面内部的网格点（迭代 2 轮收敛）",
+  "evidence_basis": "两侧同为 CCTS ad1111 z12 同幅墨线描绘（邻面 sc8/sc9/利州/京西南 jxn/河东 hd/京西 jx 均为 ccts-wmts=ad1111;z=12）；neighbour_arc_on_ink / tr49_old_arc_on_ink = 洞边界每 ~30 m 采样点到墨线 ≤3 px 的比例（沿邻面直边插值，含切角）；new_vertex_ink = 新增顶点到墨线距离（≤3 px 比例、中位 / p95 / 最大 m）",
+  "result": {
+    "holes": 52,
+    "gate_km2_sum": 11.25,
+    "filled_km2_sum": 11.573,
+    "changed_faces": 11,
+    "post": {
+      "chuanxia_gaps_gt_0.05": 0,
+      "song_1111_overlaps_gt_1e-9": 0,
+      "north_seam_errors": "1（仅 #1 积石军|河州 7.95 km²，凹角记录覆盖，未变）"
+    }
+  },
+  "scripts": [
+    "/workspace/chm-diag-sx/scripts/gapfix_apply.py",
+    "/workspace/chm-diag-sx/scripts/gapfix_sidecars.py"
+  ],
+  "faces": [
+    {
+      "id": "piece:northern-song-tan-m0525-linzhou-jinningjun-1111",
+      "fid": 92,
+      "area_km2_wgs84": {
+        "before": 6625.868,
+        "after": 6625.868
+      },
+      "old_lost_km2": 0.0001,
+      "holes": [],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-hd-lanzhou-yifang-1111",
+          "fid": 143,
+          "overlap_deg2": 1.208e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 124,
+        "on_ink_le3px": 1.0,
+        "median_m": 15.0,
+        "p95_m": 26.4,
+        "max_m": 74.7
+      },
+      "spot": 30,
+      "grid_raw_km": 0.0,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 16.1,
+      "gcp": 1396
+    },
+    {
+      "id": "piece:northern-song-tan-m0525-suidejun-1111",
+      "fid": 93,
+      "area_km2_wgs84": {
+        "before": 9481.564,
+        "after": 9481.564
+      },
+      "old_lost_km2": 0.0001,
+      "holes": [],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-hd-xizhou-1111",
+          "fid": 148,
+          "overlap_deg2": 1.532e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 79,
+        "on_ink_le3px": 1.0,
+        "median_m": 14.4,
+        "p95_m": 21.4,
+        "max_m": 24.0
+      },
+      "spot": 30,
+      "grid_raw_km": 0.0,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 24.3,
+      "gcp": 940
+    },
+    {
+      "id": "piece:northern-song-tan-m0525-xiezhou-1111",
+      "fid": 103,
+      "area_km2_wgs84": {
+        "before": 2676.311,
+        "after": 2676.311
+      },
+      "old_lost_km2": 0.0001,
+      "holes": [],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-hd-jiangzhou-1111",
+          "fid": 151,
+          "overlap_deg2": 1.219e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 67,
+        "on_ink_le3px": 1.0,
+        "median_m": 14.5,
+        "p95_m": 21.9,
+        "max_m": 23.4
+      },
+      "spot": 30,
+      "grid_raw_km": 0.0,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 24.3,
+      "gcp": 585
+    },
+    {
+      "id": "piece:northern-song-tan-m0525-shanzhou-1111",
+      "fid": 108,
+      "area_km2_wgs84": {
+        "before": 6023.816,
+        "after": 6023.816
+      },
+      "old_lost_km2": 0.0001,
+      "holes": [],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-jx-henanfu-1111",
+          "fid": 203,
+          "overlap_deg2": 1.553e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 83,
+        "on_ink_le3px": 1.0,
+        "median_m": 14.5,
+        "p95_m": 25.4,
+        "max_m": 27.4
+      },
+      "spot": 30,
+      "grid_raw_km": 0.126,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 26.6,
+      "gcp": 834
+    },
+    {
+      "id": "piece:northern-song-tan-m0525-guozhou-1111",
+      "fid": 110,
+      "area_km2_wgs84": {
+        "before": 6494.497,
+        "after": 6494.497
+      },
+      "old_lost_km2": 0.0002,
+      "holes": [],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-jx-henanfu-1111",
+          "fid": 203,
+          "overlap_deg2": 2.237e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 137,
+        "on_ink_le3px": 1.0,
+        "median_m": 15.2,
+        "p95_m": 22.5,
+        "max_m": 31.5
+      },
+      "spot": 30,
+      "grid_raw_km": 0.716,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 19.9,
+      "gcp": 1117
+    },
+    {
+      "id": "piece:northern-song-tan-m0525-jingzhaofu-1111",
+      "fid": 111,
+      "area_km2_wgs84": {
+        "before": 19262.642,
+        "after": 19263.253
+      },
+      "old_lost_km2": 0.0001,
+      "holes": [
+        {
+          "centroid": [108.0298, 33.6767],
+          "bbox": [108.0268, 33.6609, 108.032, 33.6938],
+          "gate_km2": 0.469,
+          "filled_km2": 0.4745,
+          "mean_width_m": 138.0,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 0.622,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [108.722, 33.2887],
+          "bbox": [108.7154, 33.2856, 108.727, 33.2928],
+          "gate_km2": 0.054,
+          "filled_km2": 0.0569,
+          "mean_width_m": 39.0,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-jinzhou-1111",
+              "fid": 225
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [108.8602, 33.2452],
+          "bbox": [108.8553, 33.2387, 108.8642, 33.2524],
+          "gate_km2": 0.076,
+          "filled_km2": 0.0796,
+          "mean_width_m": 45.6,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-jinzhou-1111",
+              "fid": 225
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        }
+      ],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-jxn-jinzhou-1111",
+          "fid": 225,
+          "overlap_deg2": 1.754e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 111,
+        "on_ink_le3px": 1.0,
+        "median_m": 14.9,
+        "p95_m": 22.6,
+        "max_m": 31.9
+      },
+      "spot": 30,
+      "grid_raw_km": 0.0,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 25.7,
+      "gcp": 1058
+    },
+    {
+      "id": "piece:northern-song-tan-m0525-shangzhou-1111",
+      "fid": 112,
+      "area_km2_wgs84": {
+        "before": 15835.943,
+        "after": 15837.011
+      },
+      "old_lost_km2": 0.0002,
+      "holes": [
+        {
+          "centroid": [109.7904, 33.0562],
+          "bbox": [109.7848, 33.0459, 109.792, 33.0675],
+          "gate_km2": 0.057,
+          "filled_km2": 0.0621,
+          "mean_width_m": 23.3,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-jinzhou-1111",
+              "fid": 225
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [109.7939, 33.0272],
+          "bbox": [109.7931, 33.015, 109.7946, 33.0361],
+          "gate_km2": 0.054,
+          "filled_km2": 0.058,
+          "mean_width_m": 24.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-jinzhou-1111",
+              "fid": 225
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [109.7892, 32.9862],
+          "bbox": [109.7869, 32.9725, 109.7912, 33.0004],
+          "gate_km2": 0.087,
+          "filled_km2": 0.0931,
+          "mean_width_m": 30.2,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-jinzhou-1111",
+              "fid": 225
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [109.9637, 32.8921],
+          "bbox": [109.9304, 32.8913, 109.9932, 32.8947],
+          "gate_km2": 0.248,
+          "filled_km2": 0.2602,
+          "mean_width_m": 38.2,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-jinzhou-1111",
+              "fid": 225
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [110.0595, 32.855],
+          "bbox": [110.0421, 32.8447, 110.0799, 32.8633],
+          "gate_km2": 0.231,
+          "filled_km2": 0.2389,
+          "mean_width_m": 53.5,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-jinzhou-1111",
+              "fid": 225
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [110.1819, 33.0984],
+          "bbox": [110.1797, 33.0886, 110.1841, 33.1109],
+          "gate_km2": 0.094,
+          "filled_km2": 0.0988,
+          "mean_width_m": 40.1,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-junzhou-1111",
+              "fid": 227
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [110.592, 33.231],
+          "bbox": [110.5887, 33.2239, 110.5947, 33.2382],
+          "gate_km2": 0.076,
+          "filled_km2": 0.0789,
+          "mean_width_m": 47.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-junzhou-1111",
+              "fid": 227
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [110.5998, 33.1923],
+          "bbox": [110.5985, 33.1728, 110.6, 33.2062],
+          "gate_km2": 0.106,
+          "filled_km2": 0.1127,
+          "mean_width_m": 30.8,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-junzhou-1111",
+              "fid": 227
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [110.6744, 33.1364],
+          "bbox": [110.6674, 33.1278, 110.6812, 33.1452],
+          "gate_km2": 0.062,
+          "filled_km2": 0.066,
+          "mean_width_m": 27.0,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-jxn-junzhou-1111",
+              "fid": 227
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        }
+      ],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-jxn-junzhou-1111",
+          "fid": 227,
+          "overlap_deg2": 2.939e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 333,
+        "on_ink_le3px": 1.0,
+        "median_m": 10.7,
+        "p95_m": 22.6,
+        "max_m": 30.2
+      },
+      "spot": 30,
+      "grid_raw_km": 0.096,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 19.9,
+      "gcp": 1510
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-fengxiangfu-1111",
+      "fid": 131,
+      "area_km2_wgs84": {
+        "before": 11457.875,
+        "after": 11458.841
+      },
+      "old_lost_km2": 0.0001,
+      "holes": [
+        {
+          "centroid": [107.8358, 33.8158],
+          "bbox": [107.7707, 33.7943, 107.8941, 33.8343],
+          "gate_km2": 0.494,
+          "filled_km2": 0.5189,
+          "mean_width_m": 37.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.5712, 33.8638],
+          "bbox": [107.5636, 33.8562, 107.5802, 33.8713],
+          "gate_km2": 0.124,
+          "filled_km2": 0.1286,
+          "mean_width_m": 54.3,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.548, 33.8949],
+          "bbox": [107.5304, 33.8787, 107.5578, 33.923],
+          "gate_km2": 0.12,
+          "filled_km2": 0.1302,
+          "mean_width_m": 22.6,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.4972, 33.9486],
+          "bbox": [107.4821, 33.9434, 107.5117, 33.9508],
+          "gate_km2": 0.108,
+          "filled_km2": 0.1141,
+          "mean_width_m": 34.2,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.4167, 33.9121],
+          "bbox": [107.4125, 33.9052, 107.4235, 33.9174],
+          "gate_km2": 0.071,
+          "filled_km2": 0.0746,
+          "mean_width_m": 42.2,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        }
+      ],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+          "fid": 73,
+          "overlap_deg2": 2.341e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 125,
+        "on_ink_le3px": 1.0,
+        "median_m": 14.1,
+        "p95_m": 22.4,
+        "max_m": 22.4
+      },
+      "spot": 30,
+      "grid_raw_km": 0.57,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 29.5,
+      "gcp": 641
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-chengzhou-1111",
+      "fid": 134,
+      "area_km2_wgs84": {
+        "before": 3478.692,
+        "after": 3478.819
+      },
+      "old_lost_km2": 0.0,
+      "holes": [
+        {
+          "centroid": [106.0151, 33.6116],
+          "bbox": [106.01, 33.6107, 106.0234, 33.6123],
+          "gate_km2": 0.054,
+          "filled_km2": 0.0563,
+          "mean_width_m": 38.9,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [106.0597, 33.613],
+          "bbox": [106.0531, 33.61, 106.0666, 33.6154],
+          "gate_km2": 0.067,
+          "filled_km2": 0.0699,
+          "mean_width_m": 45.2,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        }
+      ],
+      "trimmed_overlaps": [],
+      "new_vertex_ink": {
+        "new_vertices": 33,
+        "on_ink_le3px": 1.0,
+        "median_m": 18.3,
+        "p95_m": 23.1,
+        "max_m": 40.2
+      },
+      "spot": 30,
+      "grid_raw_km": 0.0,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 36.5,
+      "gcp": 324
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-fengzhou-1111",
+      "fid": 135,
+      "area_km2_wgs84": {
+        "before": 8433.814,
+        "after": 8437.322
+      },
+      "old_lost_km2": 0.0002,
+      "holes": [
+        {
+          "centroid": [107.3753, 33.784],
+          "bbox": [107.3694, 33.7772, 107.3796, 33.7882],
+          "gate_km2": 0.064,
+          "filled_km2": 0.0674,
+          "mean_width_m": 42.2,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.3644, 33.7721],
+          "bbox": [107.3588, 33.7657, 107.3684, 33.7761],
+          "gate_km2": 0.056,
+          "filled_km2": 0.0591,
+          "mean_width_m": 38.8,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.3534, 33.7602],
+          "bbox": [107.348, 33.7539, 107.3573, 33.7641],
+          "gate_km2": 0.053,
+          "filled_km2": 0.0556,
+          "mean_width_m": 37.7,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.3019, 33.7097],
+          "bbox": [107.2827, 33.6945, 107.323, 33.7286],
+          "gate_km2": 0.645,
+          "filled_km2": 0.655,
+          "mean_width_m": 120.0,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-yangzhou-xingdao-1111",
+              "fid": 73
+            },
+            {
+              "id": "piece:northern-song-tan-sc8-xingyuanfu-nanzheng-1111",
+              "fid": 72
+            }
+          ],
+          "neighbour_arc_on_ink": 0.701,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [106.5804, 33.5585],
+          "bbox": [106.5587, 33.5529, 106.6014, 33.5623],
+          "gate_km2": 0.609,
+          "filled_km2": 0.6162,
+          "mean_width_m": 136.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-xingyuanfu-nanzheng-1111",
+              "fid": 72
+            }
+          ],
+          "neighbour_arc_on_ink": 0.39,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [106.6203, 33.5589],
+          "bbox": [106.6071, 33.555, 106.6309, 33.5626],
+          "gate_km2": 0.217,
+          "filled_km2": 0.2213,
+          "mean_width_m": 84.8,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-xingyuanfu-nanzheng-1111",
+              "fid": 72
+            }
+          ],
+          "neighbour_arc_on_ink": 0.747,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [106.6524, 33.5404],
+          "bbox": [106.6375, 33.5318, 106.6616, 33.5525],
+          "gate_km2": 0.227,
+          "filled_km2": 0.233,
+          "mean_width_m": 69.8,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-xingyuanfu-nanzheng-1111",
+              "fid": 72
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.072, 33.5474],
+          "bbox": [107.061, 33.5405, 107.0795, 33.5516],
+          "gate_km2": 0.071,
+          "filled_km2": 0.0756,
+          "mean_width_m": 32.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-xingyuanfu-nanzheng-1111",
+              "fid": 72
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [107.168, 33.6271],
+          "bbox": [107.1224, 33.5902, 107.2208, 33.66],
+          "gate_km2": 0.842,
+          "filled_km2": 0.8635,
+          "mean_width_m": 68.3,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-xingyuanfu-nanzheng-1111",
+              "fid": 72
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [106.106, 33.616],
+          "bbox": [106.0932, 33.6062, 106.1136, 33.6203],
+          "gate_km2": 0.258,
+          "filled_km2": 0.2632,
+          "mean_width_m": 92.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 0.867,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [106.1165, 33.5912],
+          "bbox": [106.1139, 33.5812, 106.1183, 33.6054],
+          "gate_km2": 0.122,
+          "filled_km2": 0.1269,
+          "mean_width_m": 48.5,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [106.324, 33.6059],
+          "bbox": [106.3167, 33.6038, 106.3292, 33.6066],
+          "gate_km2": 0.06,
+          "filled_km2": 0.0623,
+          "mean_width_m": 44.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [106.5023, 33.5487],
+          "bbox": [106.4959, 33.5379, 106.5047, 33.556],
+          "gate_km2": 0.204,
+          "filled_km2": 0.2081,
+          "mean_width_m": 91.1,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        }
+      ],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-sc8-xingyuanfu-nanzheng-1111",
+          "fid": 72,
+          "overlap_deg2": 2.108e-9
+        },
+        {
+          "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+          "fid": 75,
+          "overlap_deg2": 1.605e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 252,
+        "on_ink_le3px": 0.996,
+        "median_m": 12.8,
+        "p95_m": 22.5,
+        "max_m": 103.5
+      },
+      "spot": 30,
+      "grid_raw_km": 0.57,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 28.6,
+      "gcp": 618
+    },
+    {
+      "id": "piece:northern-song-tan-m0526-jiezhou-1111",
+      "fid": 136,
+      "area_km2_wgs84": {
+        "before": 12782.835,
+        "after": 12788.128
+      },
+      "old_lost_km2": 0.0003,
+      "holes": [
+        {
+          "centroid": [105.8505, 33.4943],
+          "bbox": [105.844, 33.4881, 105.8571, 33.4998],
+          "gate_km2": 0.074,
+          "filled_km2": 0.0773,
+          "mean_width_m": 41.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.7812, 33.427],
+          "bbox": [105.7681, 33.4206, 105.802, 33.4482],
+          "gate_km2": 0.693,
+          "filled_km2": 0.7022,
+          "mean_width_m": 133.5,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 0.717,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.8351, 33.4205],
+          "bbox": [105.8126, 33.4183, 105.8476, 33.422],
+          "gate_km2": 0.174,
+          "filled_km2": 0.1811,
+          "mean_width_m": 48.3,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.8592, 33.411],
+          "bbox": [105.8479, 33.4027, 105.87, 33.4182],
+          "gate_km2": 0.112,
+          "filled_km2": 0.1171,
+          "mean_width_m": 40.1,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.8926, 33.3939],
+          "bbox": [105.8741, 33.3888, 105.9173, 33.3994],
+          "gate_km2": 0.358,
+          "filled_km2": 0.3668,
+          "mean_width_m": 78.5,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.9586, 33.3482],
+          "bbox": [105.9494, 33.3328, 105.9679, 33.3645],
+          "gate_km2": 0.235,
+          "filled_km2": 0.242,
+          "mean_width_m": 62.7,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.973, 33.3244],
+          "bbox": [105.9681, 33.3153, 105.9794, 33.3326],
+          "gate_km2": 0.071,
+          "filled_km2": 0.0752,
+          "mean_width_m": 33.8,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.9851, 33.2844],
+          "bbox": [105.9824, 33.2735, 105.9946, 33.2952],
+          "gate_km2": 0.25,
+          "filled_km2": 0.2545,
+          "mean_width_m": 92.0,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-xingzhou-shunzheng-1111",
+              "fid": 75
+            }
+          ],
+          "neighbour_arc_on_ink": 0.814,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.9464, 33.214],
+          "bbox": [105.9405, 33.2122, 105.9523, 33.2146],
+          "gate_km2": 0.054,
+          "filled_km2": 0.056,
+          "mean_width_m": 43.1,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-sanquanxian-1111",
+              "fid": 76
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.9802, 33.1149],
+          "bbox": [105.974, 33.1081, 105.9893, 33.1212],
+          "gate_km2": 0.084,
+          "filled_km2": 0.0885,
+          "mean_width_m": 40.6,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc9-sanquanxian-1111",
+              "fid": 76
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.7226, 32.9072],
+          "bbox": [105.7026, 32.8989, 105.7422, 32.9151],
+          "gate_km2": 0.948,
+          "filled_km2": 0.9545,
+          "mean_width_m": 215.7,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc-lizhou-1111",
+              "fid": 26
+            },
+            {
+              "id": "piece:northern-song-tan-sc9-sanquanxian-1111",
+              "fid": 76
+            }
+          ],
+          "neighbour_arc_on_ink": 0.273,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [104.9892, 33.2502],
+          "bbox": [104.9738, 33.2121, 105.0032, 33.2673],
+          "gate_km2": 0.557,
+          "filled_km2": 0.569,
+          "mean_width_m": 83.1,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 0.808,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.0051, 33.1977],
+          "bbox": [105.0046, 33.1858, 105.0053, 33.2036],
+          "gate_km2": 0.056,
+          "filled_km2": 0.0596,
+          "mean_width_m": 30.4,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.005, 33.1403],
+          "bbox": [105.0028, 33.125, 105.0059, 33.1649],
+          "gate_km2": 0.517,
+          "filled_km2": 0.5239,
+          "mean_width_m": 125.9,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 0.761,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [104.9817, 33.0467],
+          "bbox": [104.9656, 33.0244, 104.9935, 33.0664],
+          "gate_km2": 0.387,
+          "filled_km2": 0.3964,
+          "mean_width_m": 74.7,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.0986, 32.8875],
+          "bbox": [105.0818, 32.8801, 105.104, 32.8932],
+          "gate_km2": 0.178,
+          "filled_km2": 0.1835,
+          "mean_width_m": 61.1,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.1621, 32.8702],
+          "bbox": [105.1435, 32.87, 105.1714, 32.8704],
+          "gate_km2": 0.051,
+          "filled_km2": 0.0569,
+          "mean_width_m": 17.8,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.2088, 32.8697],
+          "bbox": [105.1893, 32.8695, 105.2266, 32.8698],
+          "gate_km2": 0.052,
+          "filled_km2": 0.06,
+          "mean_width_m": 13.7,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.5072, 32.9175],
+          "bbox": [105.4927, 32.9161, 105.5204, 32.9182],
+          "gate_km2": 0.172,
+          "filled_km2": 0.1772,
+          "mean_width_m": 60.7,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        },
+        {
+          "centroid": [105.6393, 32.9008],
+          "bbox": [105.6266, 32.898, 105.6515, 32.9029],
+          "gate_km2": 0.147,
+          "filled_km2": 0.1514,
+          "mean_width_m": 56.6,
+          "neighbours": [
+            {
+              "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+              "fid": 71
+            }
+          ],
+          "neighbour_arc_on_ink": 1.0,
+          "tr49_old_arc_on_ink": 1.0
+        }
+      ],
+      "trimmed_overlaps": [
+        {
+          "id": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
+          "fid": 71,
+          "overlap_deg2": 3.804e-9
+        }
+      ],
+      "new_vertex_ink": {
+        "new_vertices": 357,
+        "on_ink_le3px": 1.0,
+        "median_m": 15.6,
+        "p95_m": 22.9,
+        "max_m": 33.3
+      },
+      "spot": 30,
+      "grid_raw_km": 0.0,
+      "grid_off_ink_km": 0.0,
+      "rms_m": 25.4,
+      "gcp": 847
+    }
+  ]
+}

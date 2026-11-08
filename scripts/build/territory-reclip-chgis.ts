@@ -114,6 +114,41 @@ export const NEIGHBOR_YEAR_NOTE = '邻年近似，借 1111 谭图';
 /** 门禁容差：裁前面积 − 当前面积 与 note 所记减去面积之差（km²）。 */
 export const RECLIP_AREA_TOLERANCE_KM2 = 0.5;
 
+/** TR-49：consistency 单次调用内 union 复用的上限（实际不同有序输入只有 [北宋谭图] 与 [辽 1111, 北宋谭图] 两种）。 */
+export const CONSISTENCY_UNION_CACHE_MAX = 2;
+/** 进入缓存键的运算标记：默认 GeoJSONReader 读入、按参与顺序 Geometry.union 左折叠（无数值参数；eps / 舍入在其后）。 */
+export const CONSISTENCY_UNION_OP = 'jsts:GeoJSONReader(default)|Geometry.union left-fold|v1';
+
+/** 测试 / 诊断用：缓存命中计数与逐 clip 结果。 */
+export interface ConsistencyUnionCacheStats {
+  hits: number;
+  misses: number;
+  maxEntries: number;
+  /** 为真时 trace 记录 union 的 GeoJSON 串（只用于小 fixture 逐位比对）。 */
+  traceUnion?: boolean;
+  trace?: {
+    targetId: string;
+    union: string | null;
+    preKm2: number;
+    clippedRawKm2: number | null;
+    clippedRoundedKm2: number | null;
+    removedKm2: number | null;
+    removedRawKm2: number | null;
+    removedTurfKm2: number | null;
+    bufferGrowthKm2: number | null;
+    roundingDriftKm2: number | null;
+  }[];
+}
+
+/**
+ * TR-49：`disabled` 关闭复用（逐位等价对照用）；`stats` 记命中。缓存只存 union 几何，
+ * 不存任何门禁判断；不跨调用、不跨文件突变保留（每次调用新建，调用结束即弃）。
+ */
+export interface ConsistencyUnionCacheOptions {
+  disabled?: boolean;
+  stats?: ConsistencyUnionCacheStats;
+}
+
 /**
  * 门禁（TR-37 d）：对每个 {@link CROSS_REGIME_CLIPS} 被裁 piece，按当前谭图面重算
  * 「裁前 ∩ 谭图并集」的面积，要求：应有裁前 claim 时 claim 在；note 里的「约 X km²」与重算
@@ -124,9 +159,13 @@ export function checkCrossRegimeClipConsistency(
   files: ReadonlyMap<string, PieceCollection>,
   clips: readonly CrossRegimeClip[] = CROSS_REGIME_CLIPS,
   opts: { epsDeg?: number; roundDigits?: number } = {},
+  unionCache: ConsistencyUnionCacheOptions = {},
 ): string[] {
   const errors: string[] = [];
   const reader = new jsts.io.GeoJSONReader();
+  const stats = unionCache.stats;
+  // TR-49：仅本次调用内有效；键 = 运算标记 + 实际参与并集的有序 [id, 几何] 的 JSON 串（严格字符串相等，无哈希碰撞）。
+  const cache = new Map<string, ReturnType<typeof reader.read>>();
   const hint = '（按固定顺序重跑 npm run territory:reclip-chgis）';
   for (const clip of clips) {
     const target = files.get(clip.targetFile);
@@ -153,10 +192,12 @@ export function checkCrossRegimeClipConsistency(
     const sourceEnv = source.getEnvelopeInternal();
     let union: ReturnType<typeof reader.read> | undefined;
     // 只并与裁前面外包框相交的谭图面：source ∩ ∪tan 与不相交者无关，结果不变，省去全国范围的逐个 union。
-    const add = (g: unknown) => {
+    // 先按原顺序收集参与者，再按同一顺序、同一算子左折叠求并（或取本次调用内完全相同有序输入的结果）。
+    const parts: { id: string; geometry: unknown }[] = [];
+    const add = (id: string, g: unknown) => {
       const r = reader.read(g);
       if (!sourceEnv.intersects(r.getEnvelopeInternal())) return;
-      union = union ? union.union(r) : r;
+      parts.push({ id, geometry: g });
     };
     let neighborYear = false;
     let patternIds: string[];
@@ -169,7 +210,7 @@ export function checkCrossRegimeClipConsistency(
     for (const tanId of [...clip.tanIds, ...patternIds]) {
       const tan = files.get(clip.tanFile)?.features.find((f) => f.properties?.id === tanId);
       if (!tan) errors.push(`${clip.targetId}: 找不到谭图 piece ${tanId}`);
-      else add(tan.geometry);
+      else add(tanId, tan.geometry);
     }
     if (clip.sameRegimeTanFile) {
       for (const tan of files.get(clip.sameRegimeTanFile)?.features ?? []) {
@@ -187,12 +228,49 @@ export function checkCrossRegimeClipConsistency(
           continue;
         if ((tp.vf as number) > (props.vt as number) || (tp.vt as number) < (props.vf as number))
           neighborYear = true;
-        add(tan.geometry);
+        add(String(tp.id), tan.geometry);
+      }
+    }
+    if (parts.length > 0) {
+      const key = unionCache.disabled
+        ? undefined
+        : JSON.stringify([CONSISTENCY_UNION_OP, parts.map((p) => [p.id, p.geometry])]);
+      const hit = key === undefined ? undefined : cache.get(key);
+      if (hit) {
+        union = hit;
+        if (stats) stats.hits++;
+      } else {
+        for (const p of parts) {
+          const r = reader.read(p.geometry);
+          union = union ? union.union(r) : r;
+        }
+        if (stats) stats.misses++;
+        if (key !== undefined) {
+          if (cache.size >= CONSISTENCY_UNION_CACHE_MAX) cache.delete(cache.keys().next().value!);
+          cache.set(key, union!);
+          if (stats) stats.maxEntries = Math.max(stats.maxEntries, cache.size);
+        }
       }
     }
     // TR-43：用与裁切同一 helper 从裁前原始输入重算未舍入的裁后几何与应减面积（校验只读到写出的
     // 已舍入文件，故在此重算）；所有比对面积均取舍入前的值。
     const same = union ? clipSourceByTanUnion(source, union, clip.targetId, opts) : undefined;
+    if (stats?.trace)
+      stats.trace.push({
+        targetId: clip.targetId,
+        union:
+          union && stats.traceUnion
+            ? JSON.stringify(new jsts.io.GeoJSONWriter().write(union))
+            : null,
+        preKm2: exactSphericalAreaKm2(preGeometry),
+        clippedRawKm2: same?.clippedRawKm2 ?? null,
+        clippedRoundedKm2: same?.clippedRoundedKm2 ?? null,
+        removedKm2: same?.removedKm2 ?? null,
+        removedRawKm2: same?.removedRawKm2 ?? null,
+        removedTurfKm2: same?.removedTurfKm2 ?? null,
+        bufferGrowthKm2: same?.bufferGrowthKm2 ?? null,
+        roundingDriftKm2: same?.roundingDriftKm2 ?? null,
+      });
     const removedKm2 = same ? same.removedKm2 : 0;
     if (same && same.bufferGrowthKm2 > CLIP_BUFFER_GROWTH_MAX_KM2)
       errors.push(

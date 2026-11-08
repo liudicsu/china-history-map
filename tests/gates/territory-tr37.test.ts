@@ -25,6 +25,7 @@ const UP_TAN = `${DIR}/upstream/tan-atlas`;
 const SIDECAR_0525 = `${UP_TAN}/ikcest-m0525-song-yongxingjun-gcp.json`;
 const SIDECAR_0526 = `${UP_TAN}/ikcest-m0526-song-qinfeng-gcp.json`;
 const SIDECAR_051B = `${UP_TAN}/ikcest-m051b-song-fuzhou-fengzhou-gcp.json`;
+const SIDECAR_SX_HUI = `${UP_TAN}/ad1111-sx-huizhou-gcp.json`;
 const FUFENG = 'piece:northern-song-tan-m051b-fuzhou-fengzhou-1111';
 const SONG_CLAIMS = `${DIR}/upstream/chgis-v6/claims/pieces-chgis-northern-song-claims.geojson`;
 
@@ -170,7 +171,7 @@ const square = (c: number[], d: number) => ({
 describe('@m1 territory data: 北宋 1111 第一批 陕西 (ikcest m0525 / m0526, TR-37)', () => {
   const song = read(repo, SONG_TAN).features.filter((f) => SHAANXI.test(f.properties.id));
 
-  it('@m1 45 州级面, fid 92–136, tan-atlas low, gcpFile → ikcest sidecar', () => {
+  it('@m1 45 州级面, fid 92–136, tan-atlas low；TR-49 gcpFile → CCTS ad1111 z12 sidecar', () => {
     expect(song).toHaveLength(45);
     const fids = song
       .map((f) => (f.properties.geomRef as { fid: number }).fid)
@@ -188,12 +189,19 @@ describe('@m1 territory data: 北宋 1111 第一批 陕西 (ikcest m0525 / m0526
         1111,
         'low',
       ]);
-      const sidecar = f.properties.id.includes('-m0525-') ? SIDECAR_0525 : SIDECAR_0526;
-      expect(p.sources[0]!.locator).toContain(`gcpFile=${sidecar};`);
+      const slug = f.properties.id
+        .split('-tan-')[1]!
+        .replace(/-1111$/, '')
+        .replace(/^m052[56]-/, '');
+      expect(p.sources[0]!.locator).toContain('ccts-wmts=ad1111;z=12;');
+      expect(p.sources[0]!.locator).toContain(`gcpFile=${UP_TAN}/ad1111-sx-${slug}-gcp.json;`);
+      expect(f.properties.claims?.some((c) => String(c.id).endsWith('-geometry-pre-tr49'))).toBe(
+        true,
+      );
     }
   });
 
-  it('@m1 sidecars: ≥4 治所 GCP, RMS ≤ 5 km, sheet year 1111 read from the sheet', () => {
+  it('@m1 historical ikcest sidecars (kept after TR-49): ≥4 治所 GCP, RMS ≤ 5 km, sheet year 1111 read from the sheet', () => {
     for (const rel of [SIDECAR_0525, SIDECAR_0526]) {
       const sc = JSON.parse(readFileSync(join(repo, rel), 'utf8')) as Record<string, unknown> & {
         sheet_year: { year: number; verified: boolean };
@@ -219,23 +227,25 @@ describe('@m1 territory gate: 北宋 1111 第一批 negatives (TR-37)', () => {
   it('@m1 negative: sidecar tamper (rms_m / map_id) → tan gate error', () => {
     withCopy(
       (root) => {
-        const sc = JSON.parse(readFileSync(join(root, SIDECAR_0525), 'utf8')) as Record<
+        // TR-49：陕西 45 面已改指 CCTS sidecar，旧 m0525 / m0526 sidecar 不再被 piece 引用；
+        // 篡改对象改为仍在用的会州 CCTS sidecar（rms_m）与府州·丰州 ikcest m051b sidecar（map_id）。
+        const sc = JSON.parse(readFileSync(join(root, SIDECAR_SX_HUI), 'utf8')) as Record<
           string,
           unknown
         >;
         sc.rms_m = 999;
-        writeFileSync(join(root, SIDECAR_0525), JSON.stringify(sc));
-        const sc2 = JSON.parse(readFileSync(join(root, SIDECAR_0526), 'utf8')) as Record<
+        writeFileSync(join(root, SIDECAR_SX_HUI), JSON.stringify(sc));
+        const sc2 = JSON.parse(readFileSync(join(root, SIDECAR_051B), 'utf8')) as Record<
           string,
           unknown
         >;
         sc2.map_id = 'm0525';
-        writeFileSync(join(root, SIDECAR_0526), JSON.stringify(sc2));
+        writeFileSync(join(root, SIDECAR_051B), JSON.stringify(sc2));
       },
       (root) => {
         const msgs = errors(checkTanAtlasPieces(loadTerritoryPieces(root).items, root)).join('\n');
-        expect(msgs).toMatch(/ikcest-m0525-song-yongxingjun-gcp\.json.*rms_m \(999\)/);
-        expect(msgs).toMatch(/locator ikcest-tan-raster \(m0526\) 与 map_id \(m0525\) 不一致/);
+        expect(msgs).toMatch(/ad1111-sx-huizhou-gcp\.json.*rms_m \(999\)/);
+        expect(msgs).toMatch(/locator ikcest-tan-raster \(m051b\) 与 map_id \(m0525\) 不一致/);
       },
     );
   });

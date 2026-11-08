@@ -25,12 +25,12 @@ const UP_TAN = `${DIR}/upstream/tan-atlas`;
 const SONG_TAN_CLAIMS = `${UP_TAN}/claims/pieces-tan-northern-song-claims.geojson`;
 const XIA_CLAIMS = `${UP_TAN}/claims/pieces-tan-western-xia-claims.geojson`;
 const SIDECAR_0525 = `${UP_TAN}/ikcest-m0525-song-yongxingjun-gcp.json`;
-const SIDECAR_0526 = `${UP_TAN}/ikcest-m0526-song-qinfeng-gcp.json`;
 const JINGZHAO = 'piece:northern-song-tan-m0525-jingzhaofu-1111';
 const OLD22 = 'piece:northern-song-tan-jingzhao-1111';
 const OLD22_PRE = 'piece:northern-song-tan-jingzhao-1111-preclip';
 const LINZHOU = 'piece:northern-song-tan-m0525-linzhou-jinningjun-1111';
 const FUFENG = 'piece:northern-song-tan-m051b-fuzhou-fengzhou-1111';
+const SIDECAR_051B = `${UP_TAN}/ikcest-m051b-song-fuzhou-fengzhou-gcp.json`;
 const FUFENG_PRE = 'piece:northern-song-tan-m051b-fuzhou-fengzhou-1111-preclip';
 /** 麟州治所（新秦，CHGIS v6 / 谭图读点约 110.482°E 38.95°N）。 */
 const LINZHOU_SEAT = [110.482, 38.95];
@@ -265,18 +265,24 @@ describe('@m1 territory gate: TR-38 negatives on copied real data', () => {
   it('@m1 negative: #58-style assembly (low-RMS face yields to higher-RMS) → priority error', () => {
     withCopy(
       (root) => {
-        const sc = readJson(root, SIDECAR_0526) as {
+        // TR-49：m0525 / m0526 面已升 CCTS z12，其 ikcest sidecar 不再被 piece 引用；仍在用的
+        // ikcest 组装 sidecar 只剩 m051b 府州·丰州（RMS 2622.3 m）。同一攻击：低 RMS 面记让给
+        // 同层级（ikcest z9）更高 RMS 面，区域键（m0538:西夏）与 fid 键（fid91）各一。
+        const sc = readJson(root, SIDECAR_051B) as {
           trace: { per_piece_km2: Record<string, { subtracted_km2: Record<string, number> }> };
         };
-        sc.trace.per_piece_km2['秦州']!.subtracted_km2 = { 'm0525:京兆府': 12.3, fid91: 4.5 };
-        write(root, SIDECAR_0526, sc);
+        sc.trace.per_piece_km2['府州·丰州']!.subtracted_km2 = {
+          'm0538:西夏': 12.3,
+          fid91: 4.5,
+        };
+        write(root, SIDECAR_051B, sc);
       },
       (root) => {
         const msgs = errors(checkTanAssemblyPriority(loadTerritoryPieces(root).items, root)).join(
           '\n',
         );
         expect(msgs).toContain(
-          `让给 ${JINGZHAO}（ikcest z9，RMS 1548.2 m） 12.3 km²：违反 ADR 0007`,
+          `${FUFENG}（ikcest z9，RMS 2622.3 m） 让给 ${XIA_1111_ID}（ikcest z9，RMS 4395.1 m） 12.3 km²：违反 ADR 0007`,
         );
         expect(msgs).toContain(
           `让给 ${XIA_1111_ID}（ikcest z9，RMS 4395.1 m） 4.5 km²：违反 ADR 0007`,
@@ -300,5 +306,85 @@ describe('@m1 territory gate: TR-38 negatives on copied real data', () => {
         expect(msgs).toContain(NEIGHBOR_YEAR_NOTE);
       },
     );
+  });
+});
+
+describe('@m1 territory gate: TR-38 retired-fid guard after the superseder left its ikcest sidecar (TR-49)', () => {
+  // 京兆府 / 耀州升 CCTS z12 后，ikcest m0525 sidecar 不再被主 locator 引用；fid22 退役记录靠 school:source
+  // 几何 claim 的旧 locator（ikcest-tan-raster=m0525;gcpFile;region）追溯取代者。只读真实 piece 的深拷贝，sidecar 用仓库原件。
+  const YAOZHOU = 'piece:northern-song-tan-m0525-yaozhou-1111';
+  const base = loadTerritoryPieces(repo).items;
+  const clone = () => structuredClone(base);
+  const props = (items: typeof base, id: string) =>
+    items.find((p) => p.value.props.id === id)!.value.props as Json & { claims: Json[] };
+  const priority = (items: typeof base) => errors(checkTanAssemblyPriority(items, repo));
+  const restore22 = (items: typeof base) => {
+    const fake = structuredClone(items.find((p) => p.value.props.id === JINGZHAO)!);
+    fake.value.props.id = OLD22;
+    fake.value.props.geomRef = { ...(fake.value.props.geomRef as Json), fid: 22 };
+    fake.value.props.claims = []; // 回库的是 fid22 本身，不带京兆府的 claims
+    items.push(fake);
+  };
+  const ikcestClaims = (p: { claims: Json[] }) =>
+    p.claims.filter((c) =>
+      String((c.sources as Json[] | undefined)?.[0]?.locator ?? '').includes(
+        'ikcest-tan-raster=m0525',
+      ),
+    );
+
+  it('@m1 real data: both superseders are traced through exactly one claimed piece; no error', () => {
+    const items = clone();
+    expect(ikcestClaims(props(items, JINGZHAO)).length).toBeGreaterThan(0);
+    expect(ikcestClaims(props(items, YAOZHOU)).length).toBeGreaterThan(0);
+    expect(priority(items)).toEqual([]);
+  });
+
+  it('@m1 negative: fid 22 back in the library → error names the traced superseders', () => {
+    const items = clone();
+    restore22(items);
+    const msgs = priority(items).join('\n');
+    expect(msgs).toContain(`${OLD22}（fid22）已由 ${JINGZHAO} 取代退役（TR-38），不得恢复`);
+    expect(msgs).toContain(`${OLD22}（fid22）已由 ${YAOZHOU} 取代退役（TR-38），不得恢复`);
+  });
+
+  it('@m1 negative: superseder lost its ikcest claim locator → untraceable error (and fid 22 still refused)', () => {
+    const items = clone();
+    const p = props(items, JINGZHAO);
+    p.claims = p.claims.filter((c) => !ikcestClaims(p).includes(c));
+    const msgs = priority(items).join('\n');
+    expect(msgs).toMatch(/per_piece_km2\.京兆府 记有退役 fid22，但没有 piece .*取代者无法追溯/);
+    restore22(items);
+    expect(priority(items).join('\n')).toMatch(/jingzhao-1111（fid22）已由 .*京兆府 取代退役/);
+  });
+
+  it('@m1 negative: forged claim locator (wrong map_id) does not count as a trace', () => {
+    const items = clone();
+    const p = props(items, JINGZHAO);
+    for (const c of ikcestClaims(p)) {
+      const src = (c.sources as Json[])[0]!;
+      src.locator = String(src.locator).replace(
+        'ikcest-tan-raster=m0525',
+        'ikcest-tan-raster=m0526',
+      );
+    }
+    expect(priority(items).join('\n')).toMatch(/per_piece_km2\.京兆府 .*取代者无法追溯/);
+  });
+
+  it('@m1 negative: a second piece forging region=京兆府 on its claim → superseder not unique', () => {
+    const items = clone();
+    const forged = structuredClone(ikcestClaims(props(items, JINGZHAO))[0]!);
+    forged.id = 'forged-geometry-pre-tr49';
+    props(items, YAOZHOU).claims.push(forged);
+    expect(priority(items).join('\n')).toMatch(
+      new RegExp(
+        `per_piece_km2\\.京兆府 的取代者不唯一：.*${YAOZHOU}|per_piece_km2\\.京兆府 的取代者不唯一：.*${JINGZHAO}`,
+      ),
+    );
+  });
+
+  it('@m1 negative: claim not school:source (e.g. alternative) is not evidence', () => {
+    const items = clone();
+    for (const c of ikcestClaims(props(items, YAOZHOU))) c.school = 'alternative';
+    expect(priority(items).join('\n')).toMatch(/per_piece_km2\.耀州 .*取代者无法追溯/);
   });
 });

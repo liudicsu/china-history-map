@@ -142,6 +142,73 @@
     "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every Tan-atlas regime:northern-song piece covering 1111 (谭图 fid 21–83) subtracted (北宋主值不动); CHGIS 北宋 fid 19 is no longer subtracted — since TR-36 the CHGIS face is clipped by these Liao faces instead (ADR 0007 谭图优先; pre-clip geometry kept as a school:source claim); parts < 1 km² dropped",
     "subtracted_northern_song_km2": {
       "xia": 0.0
+    },
+    "tr49": {
+      "method": "TR-49 接缝（负责人裁定 2026-11-07）：宋夏门禁接缝 #2–#5 中落在 CCTS ad1111 z12 同幅西夏墨线图斑（≥90% 属西夏面）内的部分并入西夏裁前面，宋侧共用宋面同一弧；旧裁前面留 school:source claim（-pre-tr49）；宋界外不补进宋",
+      "evidence": "CCTS 谭图 ad1111（政和元年）WMTS z12 同幅墨线：缓存 /workspace/data-cache/ccts-samples/ad1111-z12-sx 瓦片 x3193–3321 y1561–1654；墨掩膜 灰/金/蓝阈值、2×2 maxpool 后 4 连通非墨图斑",
+      "seams": [
+        {
+          "gate": 2,
+          "comp_km2": 44.106,
+          "filled_km2": 43.724,
+          "left_uncovered_km2": 0.383,
+          "units(id,xia_share,km2_in_comp)": [
+            [1, 0.997, 0.262],
+            [2, 0.906, 43.278]
+          ]
+        },
+        {
+          "gate": 3,
+          "comp_km2": 38.684,
+          "filled_km2": 37.841,
+          "left_uncovered_km2": 0.843,
+          "units(id,xia_share,km2_in_comp)": [[1, 0.995, 36.504]]
+        },
+        {
+          "gate": 4,
+          "comp_km2": 109.855,
+          "filled_km2": 108.579,
+          "left_uncovered_km2": 1.273,
+          "units(id,xia_share,km2_in_comp)": [
+            [1, 0.98, 92.225],
+            [2, 0.926, 12.386],
+            [38, 0.992, 1.704]
+          ]
+        },
+        {
+          "gate": 5,
+          "comp_km2": 160.349,
+          "filled_km2": 0.0,
+          "left_uncovered_km2": 143.192,
+          "units(id,xia_share,km2_in_comp)": [
+            [1, 0.899, 140.097],
+            [9, 0.978, 16.723]
+          ],
+          "included_in_gate4_fill_km2": 17.156,
+          "note": "与 #4 同一未覆盖分量；#5 处西夏图斑（97.8%）部分 17.156 km² 已含在 #4 的 108.579 km² 内；分量北段 130.19 km² 所在图斑仅 89.9% 属西夏，不取"
+        }
+      ],
+      "gain_km2": 190.144,
+      "preclip_area_km2": {
+        "before": 677716.3,
+        "after": 677906.4
+      },
+      "not_filled": {
+        "gate1": {
+          "gate": 1,
+          "km2": 7.95,
+          "centroid": [102.3213, 35.4391],
+          "reason": "所在墨线图斑 ≥4203.6 km²（±0.6° 窗内）全未覆盖、出窗，金色国界墨外；宋界外不补进宋、无西夏面"
+        }
+      },
+      "review": [
+        "docs/review/tr49/README.md",
+        "docs/review/tr49/tr49-seam-evidence.json",
+        "docs/review/tr49/seam2-xia-after.png",
+        "docs/review/tr49/seam3-xia-after.png",
+        "docs/review/tr49/seam4-xia-after.png",
+        "docs/review/tr49/seam5-xia-after.png"
+      ]
     }
   },
   "pieces": [

@@ -93,7 +93,7 @@ export const XIA_1111_ID = 'piece:western-xia-tan-m0538-1111';
 export const SONG_1111_IKCEST_TAN_PATTERN = /^piece:northern-song-tan-m05(?:25|26|1b)-/;
 
 export const XIA_SONG_1111_REASON =
-  '谭图 RMS 低者优先裁切前：西夏 m0538 谭图面（RMS 4395.1 m）裁前几何；宋夏交界以 RMS 较低的北宋路幅为准（m0525 永兴军路 1548.2 m、m0526 秦凤路 1384.3 m、m051b 府州·丰州 2622.3 m），重叠处按 ADR 0007 让给北宋';
+  '谭图优先裁切前：西夏 m0538 谭图面（ikcest z9，RMS 4395.1 m）裁前几何；宋夏交界以北宋路幅为准（TR-49 起 m0525 永兴军路 / m0526 秦凤路为 CCTS ad1111 z12，层级高于 ikcest z9；m051b 府州·丰州 ikcest z9 RMS 2622.3 m 低于西夏），重叠处按 ADR 0007 第 7 条让给北宋；TR-49 宋夏接缝 #2–#5 按 CCTS z12 同幅西夏墨线图斑补入裁前面（见 ikcest-m0538 sidecar trace.tr49，原裁前面留 -pre-tr49 claim）';
 
 /** TR-39：北宋 1111 河东路 CCTS ad1111 z12 谭图面（fid 138 起）。 */
 export const SONG_1111_HEDONG_CCTS_PATTERN = /^piece:northern-song-tan-hd-[a-z-]+-1111$/;

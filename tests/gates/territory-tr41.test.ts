@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { area } from '@turf/turf';
+import { area, difference, featureCollection, intersect } from '@turf/turf';
 
 /** TR-41：TR-40 待裁 (a) 裁定——岚州 / 火山军 / 保德军沿河州界改贴河线（-pre-tr40a）。 */
 const repo = resolve(__dirname, '../..');
@@ -80,9 +80,21 @@ describe('@m1 territory data: TR-40 (a) 沿河州界改贴河线 (TR-41)', () =>
   it('@m1 对岸 ikcest 面 92 / 137: strips exchanged, sidecar + claim recorded', () => {
     for (const [id, sidecar, region, pre, post] of NEIGHBOURS) {
       const f = byId(song, id);
-      expect(Math.abs(km2(f) - post) / post, id).toBeLessThan(0.005);
+      // TR-49：fid 92 主值已换 CCTS z12 面、fid 137 并入 92|137 接缝洞；TR-41 河界交换后的几何原样留在 -pre-tr49 claim，在其上量
+      const atTr41 = claims.features.find((x) => x.properties.id === `${id}-pre-tr49`) ?? f;
+      expect(Math.abs(km2(atTr41) - post) / post, id).toBeLessThan(0.005);
       const pc = byId(claims, `${id}-pre-tr40a`);
       expect(Math.abs(km2(pc) - pre) / pre).toBeLessThan(0.005);
+      // TR-49 后现几何仍守 TR-40 (a) 河界：TR-41 换入的条带仍在本面（仅容 ≤0.1 km² 发丝级舍入），
+      // 换出的条带不回到本面
+      const gain = difference(featureCollection([atTr41 as never, pc as never]));
+      const lost = difference(featureCollection([pc as never, atTr41 as never]));
+      expect(gain, id).not.toBeNull();
+      expect(lost, id).not.toBeNull();
+      const gainKept = intersect(featureCollection([gain as never, f as never]));
+      const lostBack = intersect(featureCollection([lost as never, f as never]));
+      expect(km2(gain as never) - (gainKept ? km2(gainKept as never) : 0), id).toBeLessThan(0.1);
+      expect(lostBack ? km2(lostBack as never) : 0, id).toBeLessThan(0.01);
       const c = f.properties.claims!.find((x) => String(x.id).endsWith('-geometry-pre-tr40a'))!;
       expect(c.school).toBe('source');
       expect(String(c.note).length).toBeGreaterThan(20);
