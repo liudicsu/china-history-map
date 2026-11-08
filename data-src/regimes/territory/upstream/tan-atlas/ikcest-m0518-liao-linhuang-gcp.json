@@ -1,0 +1,233 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m0518",
+  "layer": "mp0518",
+  "atlas": "谭其骧《中国历史地图集》第六册 辽 临潢府附近图幅（ikcest-drr 配准栅格 m0518）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.75 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m0518",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid, plus a local translation correction (raster seat -> known seat, 6 GCP, EPSG:3857 metres; translation chosen by leave-one-out RMS)",
+  "retrieved": "2026-11-08",
+  "license": "uncertain",
+  "sheet_year": {
+    "label": "图幅标题「临潢府附近」，内图廓左上角年代注记「天庆元年（1111 年）」",
+    "year": 1111,
+    "verified": true,
+    "read_from": "m0518 z9 拼图（内图廓西北角注记框）"
+  },
+  "offset_km": {
+    "reference": "wikidata site coordinates (P625)",
+    "points": 6,
+    "mean": 3.87,
+    "rms": 4.64,
+    "max": 9.34
+  },
+  "correction": {
+    "method": "translation",
+    "frame": "EPSG:3857 metres, centred on the GCP centroid; x' = a*dx + b*dy + c + cx, y' = d*dx + e*dy + f + cy",
+    "center_merc": [13436915.895, 5373727.148],
+    "x": [1, 0, 233.615144977],
+    "y": [0, 1, -1069.587675098],
+    "compared_rms_m": {
+      "translation": 4568,
+      "similarity": 3602,
+      "affine": 3535
+    },
+    "leave_one_out_rms_m": {
+      "translation": 5481,
+      "similarity": 5407,
+      "affine": 14547
+    },
+    "selection": "near-tie rule: start from translation; a more complex model replaces it only if its leave-one-out RMS is < 0.95 × the current choice (simpler model kept on a near-tie, against over-fitting with 6 GCPs). similarity LOO 5407 m is 1.35% below translation 5481 m (< 5%) → translation; affine 14547 m. Translation is NOT the lowest LOO. Same rule/implementation as m0525 / m0526. Gate threshold applies to rms_m (4567.8 m ≤ 5000 m) only; LOO 5481 m > 5 km."
+  },
+  "gcp_kind": "known seats: raster seat symbol (double ring; centre found by template match within ±9 px of an eye reading at z9 and checked visually, 1 px ~ 221 m at 43.7°N) -> Wikidata site coordinate (wikidata); snap_m = residual after correction (ground metres)",
+  "gcp_count": 6,
+  "rms_m": 4567.8,
+  "residuals": [
+    {
+      "name": "上京临潢府",
+      "wikidata": "Q133287662",
+      "from": [119.4049, 43.97701],
+      "to": [119.39022, 43.96279],
+      "pre_offset_m": 1972.8,
+      "snap_m": 1571.9,
+      "snapped": true
+    },
+    {
+      "name": "祖州",
+      "wikidata": "Q10444608",
+      "from": [119.15222, 43.87414],
+      "to": [119.1248, 43.87673],
+      "pre_offset_m": 2219.1,
+      "snap_m": 2594.7,
+      "snapped": true
+    },
+    {
+      "name": "怀州",
+      "wikidata": "Q11074306",
+      "from": [118.88031, 43.97701],
+      "to": [118.8422, 43.97964],
+      "pre_offset_m": 3066.6,
+      "snap_m": 3391.6,
+      "snapped": true
+    },
+    {
+      "name": "武安州",
+      "wikidata": "Q133305667",
+      "from": [120.22888, 42.2895],
+      "to": [120.22444, 42.31011],
+      "pre_offset_m": 2322.6,
+      "snap_m": 3131.2,
+      "snapped": true
+    },
+    {
+      "name": "懿州",
+      "wikidata": "Q20687905",
+      "from": [122.00317, 42.50855],
+      "to": [122.055, 42.4339],
+      "pre_offset_m": 9342.3,
+      "snap_m": 8563.5,
+      "snapped": true
+    },
+    {
+      "name": "信州",
+      "wikidata": "Q133260992",
+      "from": [124.56573, 43.77506],
+      "to": [124.61115, 43.79542],
+      "pre_offset_m": 4295.6,
+      "snap_m": 4620.0,
+      "snapped": true
+    }
+  ],
+  "gcp_excluded": [
+    {
+      "name": "饶州",
+      "wikidata": "Q133305664",
+      "reason": "参考点旁的治所符号注「临河」（饶州属县），饶州附郭长乐在 ±20 km 内未找到对应符号，不硬配"
+    },
+    {
+      "name": "灵安州",
+      "wikidata": "Q133305663",
+      "reason": "±20 km 内无治所符号"
+    },
+    {
+      "name": "韩州",
+      "wikidata": "Q22079235",
+      "reason": "±20 km 内无治所符号（该城址与谭图 1111 年韩州位置不对应）"
+    },
+    {
+      "name": "豫州",
+      "wikidata": "Q15928003",
+      "reason": "±20 km 内无治所符号"
+    },
+    {
+      "name": "长春州 / 泰州 / 黄龙府",
+      "wikidata": "Q133238094 / Q133260993 / Q10895094",
+      "reason": "落在图廓外"
+    }
+  ],
+  "trace": {
+    "method": "ribbon-centreline nearest-marker split on the z9 mosaic inside the inner neatline (tint mask inset 90 px): red-violet 道界 ribbon mask; cells assigned by hand — 上京道 (main cell, incl. the U-shaped salient around 闾州 / 顺州), 东京道 (main cell + the 懿州 / 顺安 cell, which joins it below the U south of 顺州, outside the inset window), 中京道; ribbon pixels to the nearer side (centreline); the three regions coverage-simplified together (1.5 px, shared edges kept)",
+    "simplify_px": 1.5,
+    "coordinate_decimals": 7,
+    "assembly": "TR-50 within the m0518 window W: T = W − (fid 84 ∪ 85 ∪ 86); m0518 上京道 side → fid 89, 东京道 side → fid 90; parts of T on the m0518 中京道 side but not in fid 84 (59.149 km², 4 slivers, max width 2.25 km) are the western half of the 中京|东京 道界 ribbon (fid 84's m0516 edge runs on the ribbon's west margin, this sheet splits on the centreline); lead ruling 2026-11-08: one convention, the TR-34 ribbon centreline → they go to 中京道 fid 84 (zhongjing_side_to_fid84_km2), sharing one arc with fid 90; no other fid 84 edge is redrawn (old fid 84 kept as -pre-tr50 claim); fid 87 (m0519 z7) and fid 88 (m0517 z7) lose W (ikcest z9 > z7); the Liao 1111 footprint is unchanged except a 0.029 km² slit between the old z7 faces closed inside W",
+    "per_piece_km2": {
+      "上京道": {
+        "subtracted_km2": {
+          "fid84": 1445.615
+        },
+        "clips_km2": {
+          "fid88": 168711.764,
+          "fid87": 6909.058
+        }
+      },
+      "东京道": {
+        "subtracted_km2": {
+          "fid84": 3.899
+        },
+        "clips_km2": {
+          "fid87": 29697.773
+        }
+      }
+    },
+    "zhongjing_side_to_fid84_km2": 59.149,
+    "slit_filled_km2": 0.029,
+    "moved_dongjing_to_shangjing_km2": 6909.058,
+    "moved_shangjing_to_dongjing_km2": 0.0
+  },
+  "pieces": [
+    {
+      "id": "piece:khitan-liao-tan-m0518-shangjing-1111",
+      "vf": 1111,
+      "vt": 1111,
+      "derivation": "sheet year read on the m0518 title block (天庆元年 1111) → key year 1111 (verified:true)"
+    },
+    {
+      "id": "piece:khitan-liao-tan-m0518-dongjing-1111",
+      "vf": 1111,
+      "vt": 1111,
+      "derivation": "sheet year read on the m0518 title block (天庆元年 1111) → key year 1111 (verified:true)"
+    }
+  ],
+  "note": "z9 瓦片仅在 /workspace/data-cache/ikcest-tan/liaoxia/z/m0518/，不进 git（公开页无头浏览器发起请求，≥0.75 s 间隔，无伪造 Referer）。本幅在图廓内替换 TR-34 m0517 上京道 / m0519 东京道 z7 面（旧几何见 -pre-tr50 claim）；图廓外仍为 z7 面。",
+  "gcp_source_checks": {
+    "summary": "Two separate questions. (1) Site identification: each site checked against official listings — State Council notices (国发〔2001〕25号 on gov.cn gongbao + Henan government PDF reprint for the list; 国发〔2006〕19号 list on gov.cn gongbao; 第七批 notice pages on ncha.gov.cn / mct.gov.cn whose list attachment links are dead, entry numbers read from a transcription), the Chifeng 文化和旅游局 national-site list (xls, 2024) and 辽宁省人民政府 辽政发〔2017〕17号 attachment 1 item 50. (2) Coordinate precision: no official point coordinates exist online for these six sites (the listings give only text locations; the Liaoning protection-range entry for 塔营子塔 has no lat/lon). Coordinate values remain Wikidata P625; non-official cross-checks differ by 0.29–0.93 km (上京 inside the 巴林左旗政府 published lat/lon range), far below rms_m 4567.8 m, so no coordinate is revised and the georeference is unchanged. Details: docs/review/tr50/gcp-sources.md.",
+    "sites": [
+      {
+        "name": "上京临潢府",
+        "site": "辽上京遗址",
+        "listing": "1961 第一批（赤峰市文旅局名录 xls 第 6 行；ncha.gov.cn art_2592_51）",
+        "domestic_location": "赤峰市巴林左旗林东镇大新庄村北（赤峰 xls）",
+        "check": "used point (119.39022, 43.96279) inside the published range; 1.8 km from range centre; range precision ≈ ±3 km",
+        "status": "consistent",
+        "official_point_coordinate": null
+      },
+      {
+        "name": "祖州",
+        "site": "祖州城（辽陵及奉陵邑）",
+        "listing": "国发〔1988〕5号 第三批「辽陵及奉陵邑」子项 5-2 祖州城（赤峰 xls）",
+        "domestic_location": "巴林左旗查干哈达苏木石房子嘎查石房子村西 1 公里（赤峰 xls）",
+        "check": "no domestic point coordinate found; wikimapia 43°52′31″N 119°07′46″E is 0.41 km from the used point",
+        "status": "identification confirmed; coordinate precision unverified by domestic source",
+        "official_point_coordinate": null
+      },
+      {
+        "name": "怀州",
+        "site": "怀州城址（怀陵及奉陵邑）",
+        "listing": "国发〔2001〕25号 第五批合并项目 6「怀陵及奉陵邑」5-0000-2-006 归入辽陵及奉陵邑（gov.cn 公报 2001/content_60955 + 河南省政府转载 PDF；赤峰 xls 第 18 行）",
+        "domestic_location": "怀陵在幸福之路苏木北床金沟村、「辽怀州城东北 7 公里」（赤峰 xls）；怀州城本身无官方文字坐标",
+        "check": "no domestic official point; maps4gis (WGS-84) 岗根苏木 118.83855, 43.97906 is 0.29 km from the used point",
+        "status": "identification confirmed; coordinate precision unverified by domestic official source",
+        "official_point_coordinate": null
+      },
+      {
+        "name": "武安州",
+        "site": "武安州遗址",
+        "listing": "国发〔2013〕13号 第七批 7-0074-1-074（赤峰 xls 第 93 行；编号取自转录本，官方附件链接失效）",
+        "domestic_location": "敖汉旗丰收乡白塔子村西侧 50 米（赤峰 xls）",
+        "check": "0.79 km from OSM 白塔子村 centre (used point lies NW of village, consistent with 村西侧); 0.93 km from wantulu 120.2273, 42.3020",
+        "status": "consistent",
+        "official_point_coordinate": null
+      },
+      {
+        "name": "懿州",
+        "site": "塔营子塔 / 懿州城址",
+        "listing": "国发〔2013〕13号 第七批 7-0934-3-232；辽政发〔2017〕17号 附件1 第 50 项",
+        "domestic_location": "保护范围「塔基外墙基外 100 米以内」，无坐标",
+        "check": "0.56 km from OSM 塔营子镇; 0.55 km from wantulu 122.0607, 42.4365. GCP residual 8.56 km is the sheet symbol vs the site, not a coordinate error",
+        "status": "consistent",
+        "official_point_coordinate": null
+      },
+      {
+        "name": "信州",
+        "site": "秦家屯城址",
+        "listing": "国发〔2006〕19号 第六批 Ⅰ-58（gov.cn 公报 2006/content_346203，已核条目）",
+        "domestic_location": "公主岭市秦家屯镇东侧（公主岭市人民政府）",
+        "check": "1.5 km E of OSM 秦家屯镇 point (consistent with 镇东侧); 0.58 km from wantulu, 0.48 km from wikimapia",
+        "status": "consistent; note scholarly dispute: 赵里萌 (吉林大学) argues Liao 信州 = 五家子城址 and 秦家屯 is Jin-built — the GCP measures where 谭图 placed its 信州 symbol (谭图 follows 《怀德县文物志》 = 秦家屯), so the pairing stands for georeferencing",
+        "official_point_coordinate": null
+      }
+    ]
+  }
+}

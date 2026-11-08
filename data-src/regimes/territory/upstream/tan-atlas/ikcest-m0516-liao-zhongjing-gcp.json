@@ -115,6 +115,16 @@
     "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every Tan-atlas regime:northern-song piece covering 1111 (谭图 fid 21–83) subtracted (北宋主值不动); CHGIS 北宋 fid 19 is no longer subtracted — since TR-36 the CHGIS face is clipped by these Liao faces instead (ADR 0007 谭图优先; pre-clip geometry kept as a school:source claim); parts < 1 km² dropped",
     "subtracted_northern_song_km2": {
       "zhongjing": 0.0
+    },
+    "tr50": {
+      "gained_km2": {
+        "from_old_fid87_via_m0518_window": 59.149
+      },
+      "area_km2_wgs84": {
+        "before": 102177.687,
+        "after": 102236.836
+      },
+      "note": "TR-50 负责人裁定（2026-11-08）统一 TR-34 道界色带中线：m0518 z9 上中京 | 东京道界色带西半幅 4 片（121.571–121.764°E / 41.912–42.277°N，最宽 2.25 km，原属 m0519 z7 东京道 fid 87）按 m0518 色带中线并入 fid 84，与 fid 90 共用同一弧；fid 84 其余边界不重描。依据图：docs/review/tr50/tr50-zhongjing-side-remnants.png；旧几何见 -pre-tr50 claim。"
     }
   },
   "pieces": [

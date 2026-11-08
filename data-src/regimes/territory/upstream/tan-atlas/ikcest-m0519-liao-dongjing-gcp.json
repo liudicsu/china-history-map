@@ -88,6 +88,18 @@
     "assembly": "Liao 道 pieces + 西夏 assembled together: overlaps resolved by sheet accuracy priority zhongjing > nanjing > xijing > dongjing > xia > shangjing; union holes and 2 km-closing gaps touching ≥2 pieces given to the lower-priority neighbour; then every Tan-atlas regime:northern-song piece covering 1111 (谭图 fid 21–83) subtracted (北宋主值不动); CHGIS 北宋 fid 19 is no longer subtracted — since TR-36 the CHGIS face is clipped by these Liao faces instead (ADR 0007 谭图优先; pre-clip geometry kept as a school:source claim); parts < 1 km² dropped",
     "subtracted_northern_song_km2": {
       "dongjing": 0.0
+    },
+    "tr50": {
+      "window_ceded_km2": {
+        "fid89": 6909.058,
+        "fid90": 29697.773,
+        "fid84": 59.149
+      },
+      "area_km2_wgs84": {
+        "before": 1890616.129,
+        "after": 1853950.156
+      },
+      "note": "TR-50：ikcest m0518「临潢府附近」z9（RMS 4567.8 m，层级高于本幅 z7）图廓窗口内的上京道 / 东京道改由 fid 89 / 90 承担，本面减去该窗口；旧几何见 -pre-tr50 claim，记录见 ikcest-m0518-liao-linhuang-gcp.json trace.per_piece_km2；其中 59.149 km²（m0518 中京 | 东京色带西半幅）按负责人 2026-11-08 色带中线裁定归中京道 fid 84"
     }
   },
   "pieces": [
