@@ -134,6 +134,123 @@
         "after": 2581701.776
       },
       "note": "TR-50：ikcest m0518「临潢府附近」z9（RMS 4567.8 m，层级高于本幅 z7）图廓窗口内的上京道 / 东京道改由 fid 89 / 90 承担，本面减去该窗口；旧几何见 -pre-tr50 claim，记录见 ikcest-m0518-liao-linhuang-gcp.json trace.per_piece_km2"
+    },
+    "tr52": {
+      "note": "TR-52（负责人 2026-11-08 裁定）：CCTS ad1111 只作上京 | 东京道内部共界补充依据；fid 87 / 88 主 locator 仍为第六册 m0519 / m0517 sidecar（层级 ikcest z7 不变），sheet_year 1111 verified:false 原样保留。只替换 87 | 88 共弧并衔接 m0518 图廓窗口 W 边，不生成整环、不改辽外界。",
+      "basis": {
+        "service": "CCTS WMTS https://gis.sinica.edu.tw/ccts/wmts (GetCapabilities layer ad1111, Title「北宋歷史地圖(N. Song)」, TileMatrixSet GoogleMapsCompatible)",
+        "tile_template": "https://gis.sinica.edu.tw/ccts/file-exists.php?img=ad1111-png-{z}-{x}-{y}",
+        "metadata_page": "https://gis.sinica.edu.tw/showwmts/index.php?l=ad1111&s=ccts（maxzoom 19，bounds 65.266/16.957/145.437/59.376；版權聲明：中央研究院版權所有，非經允許，不得作為商業使用）",
+        "year": "1111 由图层 ID ad1111 与 CCTS 系列命名（ad0741 唐 / ad1208 南宋 / ad1330 元，均为谭图分期标准年）推得；元数据页与 capabilities 无年份字段、无图例（未取得图例）",
+        "basis_scope": "CCTS 自述以谭其骧《中国历史地图集》为本（gis.rchss.sinica.edu.tw/ccts/）；中研院声明矢量化授权，本项目只按公开 WMTS 瓦片描摹，不声称矢量授权",
+        "retrieved": "2026-11-08",
+        "tiles": {
+          "z10": "x 847–866 × y 327–376 中沿线 111 张（ccts z7 金棕/灰墨像元 → z10 瓦片 ±16 px 邻域）",
+          "z8": 42,
+          "z7": "x 103–109 × y 41–47 部分",
+          "z6": "x 50–54 × y 20–23 部分"
+        },
+        "access": "公开静态瓦片 curl，间隔 ≥1 s，无 Referer、无 session；全部 HTTP 200；仅缓存 /workspace/data-cache/ccts-samples/tr52/，不进 git"
+      },
+      "semantics": {
+        "line_class": "金棕 (230,152,0) 线（夹灰 (156,156,156) 段＝与州界重合处），与同层「西京道 | 中京道」等道界同一线类；灰细线为府州 / 部族界",
+        "labels": {
+          "上京道": [106.37, 50.36],
+          "東京道": [126.55, 49.49],
+          "中京道": [117.31, 41.74],
+          "西京道": [112.61, 42.34]
+        },
+        "label_check": "上京道注记在新 fid 88 内、東京道注记在新 fid 87 内；两注记之间只隔本金棕线（z6 概览，红色 (230,76,0) 道名字）",
+        "continuity": "该线向南穿过 W 边与 m0518 z9 已读图题（天庆元年）上京 | 东京道界连续",
+        "m0518_agreement": "W 内 fid 89 | 90 缝对 CCTS 线 20 个纬度采样平均 1.3 km、最大 3.3 km（z7 读数）——为两源误差指标，不作独立权威验证",
+        "evidence_status": {
+          "verified": [
+            "GetCapabilities：ad1111 图层 Title、瓦片模板、GoogleMapsCompatible（已存档，见 basis）",
+            "元数据页 maxzoom 19 / bounds / 版权声明",
+            "同层道名注记「上京道」「東京道」「中京道」「西京道」的位置，及其与本金棕线的相对位置（z6 / z7 瓦片目视，截图见 docs/review/tr52）",
+            "本线南延穿过 W 边后，与 m0518（图题年代已读）上京 | 东京道界连续",
+            "z10 / z11 / z12 线宽恒定（矢量渲染）"
+          ],
+          "not_obtained": [
+            "CCTS 图例 / 线型说明（服务与元数据页均无；「金棕 = 道界」是由同层道名注记分区推断的，不是图例原文）",
+            "图层年份字段（1111 由图层 ID 与系列命名推定）",
+            "逐线属性（WMTS 栅格无属性；未用 CCTS 矢量）"
+          ]
+        }
+      },
+      "arc": {
+        "vertices": 5123,
+        "start": [124.7174835, 45.2391234],
+        "end": [121.67821591087436, 53.47690235713743],
+        "zoom": 10,
+        "ground_m_per_px": "92–108（53–45°N）",
+        "method": "z10 拼图金棕 ∪ 灰墨掩膜 → 2 px 膨胀骨架 → 骨架最短路径（起于 fid 89 | 90 北端最近骨架点）→ 像元中心 → simplify 0.0003°（≈30 m）→ 7 位小数；两端节点见 junctions",
+        "spot": {
+          "vertices": 5121,
+          "within_1px": 1.0,
+          "within_2px": 1.0,
+          "max_px": 1.0,
+          "note": "顶点 → 最近墨像元距离（z10 像元）"
+        },
+        "junctions": {
+          "south": {
+            "point": [124.7174835, 45.2391234],
+            "rule": "CCTS 线与 W 边（fid 87 | 89 水平边 lat 45.2391234）的交点，插在既有水平边上，外界不动",
+            "residual_to_fid89_90_node_km": 2.694,
+            "residual_note": "W 边上 Q（本弧起点）与 fid 89 | 90 北端节点 P0 (124.7518521, 45.2371894 附近) 相距 2.69 km：此段 W 外为 fid 87（东京）、W 内为 fid 89（上京），属 m0518 z9 与 CCTS 两源误差，未用直线硬接"
+          },
+          "north": {
+            "point": [121.67821591087436, 53.47690235713743],
+            "rule": "CCTS 线自南向北第一次与旧辽外界（fid 87 西缘 (121.7036069, 53.4781617)–(121.571771, 53.4716229) 段）明确相交处截止，交点精确落在该段上；不拉直、不外推",
+            "ccts_triple_point_not_used": [121.9805, 53.748],
+            "note": "CCTS 金棕 / 灰三岔点在旧 fid 87 面内约 30 km 东北；其间旧外界为 z7（偏差同量级），本批不改外界，留 OPEN"
+          }
+        }
+      },
+      "transfer_km2": {
+        "fid87_to_fid88": 17502.852,
+        "fid88_to_fid87": 12.889,
+        "hairline_closed_km2": 0.0315,
+        "hairline_note": "旧 87 / 88 两条共界链不共顶点（最小距 2.2e-7°，TR-50 前已如此），union 中留有裂缝 H。改为同弧后闭合。H 的精确 polygon、两条旧链与口门存于 upstream/tan-atlas/tr52-liao-1111-seam-crack.geojson",
+        "exact_spherical": {
+          "fid87_to_fid88": 17446.784,
+          "fid88_to_fid87": 12.854,
+          "crack_closed_m2": 31424.5,
+          "method": "exactSphericalAreaKm2 同式（R=6371008.8 m）；上方 fid87_to_fid88 等为 pyproj WGS84 椭球，仅作展示"
+        }
+      },
+      "area_km2_wgs84": {
+        "fid88": {
+          "before": 2581701.776,
+          "after": 2599191.742
+        },
+        "fid87": {
+          "before": 1853950.156,
+          "after": 1836460.218
+        }
+      },
+      "claims": [
+        "khitan-liao-tan-m0517-shangjing-1111-geometry-pre-tr52",
+        "khitan-liao-tan-m0519-dongjing-1111-geometry-pre-tr52"
+      ],
+      "open": [
+        "W 边 Q–P0 2.69 km 两源错位未接（见 junctions.south）",
+        "北端 CCTS 三岔点以北 / 以西的辽外界仍为 z7（m0517 / m0519），未改",
+        "m0518 图廓内 20 km 旧带中，除本共弧外的其他边（外缘 / 中京 | 上京 等）未动"
+      ],
+      "union_qc": {
+        "old_minus_new_deg2": 2.164e-16,
+        "old_minus_new_note": "平面 2.164e-16 deg²，精确球面积 8.8e-6 m²：北端 N* 插点所在段上的 3 顶点退化三角，属浮点共线噪音，不是让出。pyproj 椭球给出 5584 m² 是数值病态：pyproj 把每条边当测地线，而库内边是经纬度直线；同一段（0.13°、53.5°N）的测地线与经纬度直线之间的透镜面积实测 11 971 m²，三角两边各取透镜的一部分，于是得出非零面积",
+        "new_minus_old_deg2": 3.918339e-6,
+        "new_minus_old_m2_wgs84": 31527.0,
+        "symmetric_difference_deg2": 3.918339e-6,
+        "new_minus_old_location": "全部落在旧 88 共界链与旧 87 共界链各自 1e-6° 缓冲的交集内（缓冲外 0 deg²）；落在 closing(old union, 1e-6°) 之外的仅 4.3e-14 deg²；沿 1204.8 km 平均宽 2.6 cm；旧两链最小距 2.2e-7°、Hausdorff 7.2e-7°",
+        "outer_boundary": "去掉旧共界缓冲（2e-6°）后，新旧 union 边界长度相同（201.138577°）、Hausdorff 0；旧外环非共界顶点 1997/1997 保留",
+        "other_pieces": "全部 pieces 文件、全部年份中，与 H 相交面积 > 0 的 piece：无。只有 fid 89 与 H 以线相接（南口门，面积 0），没有 double count",
+        "old_minus_new_m2_exact_spherical": 8.8e-6,
+        "new_minus_old_m2_exact_spherical": 31424.5,
+        "mouths": "北口门 5.8 cm（N_old_88–N_old_87，朝辽外部的三岔节点）；南口门 3.1 cm（朝 fid 89 W 边）。H 与旧辽外界（去掉两旧链）只在北口门两端点相接（0 维）"
+      }
     }
   },
   "pieces": [
