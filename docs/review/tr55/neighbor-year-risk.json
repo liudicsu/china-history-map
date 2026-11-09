@@ -1,0 +1,38 @@
+[
+  {
+    "id": "piece:northern-song-chgis-1000-preclip",
+    "year": 1000,
+    "raw_intersects_diagnostic_gap": false,
+    "raw_covers_center": false
+  },
+  {
+    "id": "piece:northern-song-chgis-1040-preclip",
+    "year": 1040,
+    "raw_intersects_diagnostic_gap": false,
+    "raw_covers_center": false
+  },
+  {
+    "id": "piece:northern-song-chgis-1080-preclip",
+    "year": 1080,
+    "raw_intersects_diagnostic_gap": false,
+    "raw_covers_center": false
+  },
+  {
+    "id": "piece:northern-song-chgis-1100-preclip",
+    "year": 1100,
+    "raw_intersects_diagnostic_gap": true,
+    "raw_covers_center": false
+  },
+  {
+    "id": "piece:northern-song-chgis-1111-preclip",
+    "year": 1111,
+    "raw_intersects_diagnostic_gap": true,
+    "raw_covers_center": false
+  },
+  {
+    "id": "piece:northern-song-chgis-1126-preclip",
+    "year": 1126,
+    "raw_intersects_diagnostic_gap": true,
+    "raw_covers_center": false
+  }
+]
