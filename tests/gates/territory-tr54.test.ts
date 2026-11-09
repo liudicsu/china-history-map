@@ -232,6 +232,17 @@ describe('@m1 territory data: TR54 夔/施—归四处内部共界', () => {
       30.88,
     );
     expect(third.properties.target_fid).toBe(25);
+    // 第一处北端短臂邻房州226：界型不是全弧夔州路/荆湖北路。
+    // 只归还原归州gapfill中源墨西侧的夔州面积；不得误切或重描房州。
+    const fang = byId(song, 'piece:northern-song-tan-jxn-fangzhou-1111');
+    expect(createHash('sha256').update(JSON.stringify(fang)).digest('hex')).toBe(
+      'c793bf884c90b3031f7dab7e8d98e8f4c6a4f075008fc6451aa0a71f8ba6ed3e',
+    );
+    for (const t of transfers) {
+      expect(J(t.geometry).intersection(J(fang.geometry)).getArea()).toBe(0);
+    }
+    expect(String(sc.line_semantics)).toContain('京西南路');
+    expect(String(sc.line_semantics)).toContain('房州226');
   });
   it('@m1 claims, legacy locator/tier and supplementary source evidence remain complete', () => {
     expect(checkPieceClaims(loadTerritoryPieces(repo).items, repo)).toEqual([]);
