@@ -1231,5 +1231,12 @@
     "method": "川峡框内 1111 北宋谭图面并集（外扩 1e-5°）内环中贴京西南路新面者：逐个在 CCTS z12 瓦片上沿京西南路一侧共边取 60 点，查 3 px 内有灰 / 金墨（143/143 个缝京西南路一侧全部贴墨，本面一侧为手放顶点直线弦、离墨）→ 缝属本面一侧，整块并入本面；同贴两块川峡面的缝按两面边界顶点 Voronoi 最近划分；并入后 1e-7° 取整并减去其他 1111 谭图面（脚本 /workspace/chm-diag/jg/jxn/gap/inkcheck.py、apply_seam.py，不进 git）",
     "why": "本面为 hand-placed 顶点（直线弦），京西南路面为 program-generated 贴墨顶点（spot_check 30/30）；两面之间的缝在路界墨线本面一侧，按墨线归本面；不新造边界，新边即京西南路面已贴墨的边",
     "claim": "piece:northern-song-tan-sc-kuizhou-1111-pre-tr41-jxn"
+  },
+  "tr54": {
+    "method": "本面只有4处共界局部重分配，原主locator与原侧车的残差/种点语义保留；新增描图顶点残差见 supplemental_sidecar，不将旧RMS当新地理精度",
+    "claim": "piece:northern-song-tan-sc-kuizhou-1111-pre-tr54",
+    "supplemental_sidecar": "data-src/regimes/territory/upstream/tan-atlas/ad1111-kuishi-gui-tr54-gcp.json",
+    "seam_archive": "data-src/regimes/territory/upstream/tan-atlas/tr54-kuishi-gui-seam.geojson",
+    "note": "只据同一 CCTS ad1111 z12 路界墨线；三面union不变（浮点残量单列），外环Hausdorff0；既有发丝缝不填补，可能在新面内部保留为细缝/分量隔缝"
   }
 }
