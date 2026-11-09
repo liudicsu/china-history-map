@@ -175,7 +175,10 @@ describe('@m1 territory data: 北宋 1111 京西南路 CCTS ad1111 z12 (TR-41)',
       expect(fill.claim, id).toBe(`${id}-pre-tr41-jxn`);
       const pre = byId(claims, `${id}-pre-tr41-jxn`)!;
       expect(pre.properties.claimOf, id).toBe(id);
-      expect(Math.abs(km2(f) - km2(pre) - added), id).toBeLessThan(0.5);
+      // TR54：夔州后又重分配归州旧gapfill；TR41当时补缝后几何留-pre-tr54。
+      // 容差不变；当前面与TR54转移的完整链另由territory-tr54.test.ts核对。
+      const after = byId(claims, `${id}-pre-tr54`) ?? f;
+      expect(Math.abs(km2(after) - km2(pre) - added), id).toBeLessThan(0.5);
       const c = f.properties.claims!.find((x) => String(x.id).endsWith('-geometry-pre-tr41-jxn'))!;
       expect([c.school, c.method, c.field], id).toEqual(['source', 'derived', 'geometry']);
     }
