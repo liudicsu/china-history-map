@@ -2727,6 +2727,8 @@ export function checkKeyYearBorrows(
       seen.add(year);
     }
     if (borrow.label.trim().length === 0) push('借图须有标注 label（邻年近似说明）');
+    // 政权表里一个借图政权都没有（测试夹具 / 其他时段数据）：配置不适用，跳过政权检查。
+    if (!borrow.regimeIds.some((regimeId) => lives.has(regimeId))) continue;
     for (const regimeId of borrow.regimeIds) {
       const life = lives.get(regimeId);
       if (!life) {

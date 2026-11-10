@@ -226,6 +226,11 @@ describe('@m1 TR-56 validator check for the borrow config', () => {
     expect(checkKeyYearBorrows(regimes, pieces(), [base])).toEqual([]);
   });
 
+  it('@m1 skips the regime checks when none of the borrow regimes is in the regime table', () => {
+    const other = [loc({ id: 'regime:fx', name: '夹具', start: 900, end: 1200 })];
+    expect(checkKeyYearBorrows(other, [], [base])).toEqual([]);
+  });
+
   it('@m1 rejects tanYear among borrow years, duplicates, empty label', () => {
     const bad: KeyYearBorrow = { ...base, years: [1000, 1111, 1000], label: ' ' };
     const messages = checkKeyYearBorrows(regimes, pieces(), [bad]).map((i) => i.message);
