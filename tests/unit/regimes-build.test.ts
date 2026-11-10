@@ -266,7 +266,7 @@ describe('@m1 regimes build layers', () => {
     const layers = buildTerritoryLayers(input);
     const index = buildTerritoryIndex(input, layers);
 
-    for (const layerName of ['piece', 'missing', 'capital', 'tribal'] as const) {
+    for (const layerName of ['piece', 'missing', 'capital', 'tribal', 'borrow'] as const) {
       const fids = layers[layerName].map((feature) => feature.properties?.fid);
       expect(fids.every((fid) => typeof fid === 'number' && fid >= 1)).toBe(true);
       expect(fids).not.toContain(0);
@@ -506,8 +506,8 @@ describe('@m1 regimes build run', () => {
         counts: Record<string, number>;
       };
       expect(sidecar.file).toBe('core/territory-hand.pmtiles');
-      expect(sidecar.layers).toEqual(['piece', 'missing', 'capital', 'tribal']);
-      expect(sidecar.counts).toEqual({ piece: 3, missing: 0, capital: 1, tribal: 1 });
+      expect(sidecar.layers).toEqual(['piece', 'missing', 'capital', 'tribal', 'borrow']);
+      expect(sidecar.counts).toEqual({ piece: 3, missing: 0, capital: 1, tribal: 1, borrow: 0 });
 
       const records = readSourcesRecords(join(coreDir, 'SOURCES.json'));
       expect(records.map((record) => record.file)).toEqual([
