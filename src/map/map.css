@@ -108,3 +108,13 @@
   border-radius: 50%;
   border: 1px solid #3a3226;
 }
+
+.legend-borrow {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  background: rgba(58, 50, 38, 0.12);
+  border: 1px dashed #3a3226;
+}

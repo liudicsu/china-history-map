@@ -13,6 +13,8 @@ export const TERRITORY_INDEX_PATH = 'data/core/territory-hand.json';
 export const TERRITORY_LAYER_IDS = [
   'territory-piece-fill',
   'territory-piece-line',
+  'territory-borrow-fill',
+  'territory-borrow-line',
   'territory-tribal-fill',
   'territory-missing-hatch',
   'territory-missing-ring',
@@ -21,7 +23,14 @@ export const TERRITORY_LAYER_IDS = [
 export const HATCH_MISSING_IMAGE = 'chm-hatch-missing';
 export const HATCH_TRIBAL_IMAGE = 'chm-hatch-tribal';
 
-const PIECE_LAYER_IDS: readonly string[] = ['territory-piece-fill', 'territory-piece-line'];
+const PIECE_LAYER_IDS: readonly string[] = [
+  'territory-piece-fill',
+  'territory-piece-line',
+  'territory-borrow-fill',
+  'territory-borrow-line',
+];
+/** TR-56：借图面（邻年近似、借 1111 谭图）虚线勾边，与本年实有 piece 区分。 */
+export const BORROW_LINE_DASH = [3, 2] as const;
 
 export function yearFilter(t: number): FilterSpecification {
   return [
@@ -80,6 +89,29 @@ export function territoryLayers(
       'source-layer': 'piece',
       filter: pieceFilter(t, hiddenPieceIds),
       paint: { 'line-color': PALETTE.ink, 'line-width': 1.2 },
+      metadata: datasets(DATASETS_NONE),
+    },
+    {
+      // TR-56：离散关键年借 1111 谭图面（邻年近似），只在 borrow 要素自身的 y0 年显示。
+      id: 'territory-borrow-fill',
+      type: 'fill',
+      source: TERRITORY_SOURCE_ID,
+      'source-layer': 'borrow',
+      filter: pieceFilter(t, hiddenPieceIds),
+      paint: { 'fill-color': PALETTE.ink, 'fill-opacity': 0.12 },
+      metadata: datasets(DATASETS_NONE),
+    },
+    {
+      id: 'territory-borrow-line',
+      type: 'line',
+      source: TERRITORY_SOURCE_ID,
+      'source-layer': 'borrow',
+      filter: pieceFilter(t, hiddenPieceIds),
+      paint: {
+        'line-color': PALETTE.ink,
+        'line-width': 1,
+        'line-dasharray': [...BORROW_LINE_DASH],
+      },
       metadata: datasets(DATASETS_NONE),
     },
     {
@@ -227,6 +259,14 @@ export interface TerritoryIndex {
     startLunar?: { month: number; leap?: boolean; eraId?: string; yearNo?: number };
     endLunar?: { month: number; leap?: boolean; eraId?: string; yearNo?: number };
   }[];
+  /** TR-56：借图摘要；旧索引无此字段。 */
+  borrows?: {
+    regimeId: string;
+    tanYear: number;
+    years: number[];
+    label: string;
+    note?: string;
+  }[];
 }
 
 export function aliveInYear(start: number, end: number, t: number): boolean {
@@ -328,6 +368,26 @@ export function missingRegimeIds(index: TerritoryIndex, t: number): string[] {
     if (!ids.includes(mark.regimeId)) ids.push(mark.regimeId);
   }
   return ids;
+}
+
+/** TR-56：本年显示借图面的政权（按索引顺序去重）及其标注。 */
+export function borrowedRegimes(
+  index: TerritoryIndex,
+  t: number,
+): { regimeId: string; name: string; tanYear: number; label: string }[] {
+  const names = new Map(index.regimes.map((regime) => [regime.id, regime.name]));
+  const out: { regimeId: string; name: string; tanYear: number; label: string }[] = [];
+  for (const entry of index.borrows ?? []) {
+    if (!entry.years.includes(t)) continue;
+    if (out.some((item) => item.regimeId === entry.regimeId)) continue;
+    out.push({
+      regimeId: entry.regimeId,
+      name: names.get(entry.regimeId) ?? entry.regimeId,
+      tanYear: entry.tanYear,
+      label: entry.label,
+    });
+  }
+  return out;
 }
 
 export async function loadTerritoryIndex(

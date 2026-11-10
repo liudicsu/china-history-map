@@ -36,6 +36,11 @@ import {
 } from '../build/territory-clip-chgis-by-tan';
 import { CROSS_REGIME_CLIPS, crossRegimeFileRels } from '../build/territory-clip-cross-regime';
 import { checkCrossRegimeClipConsistency } from '../build/territory-reclip-chgis';
+import {
+  KEY_YEAR_BORROWS,
+  isBorrowableTanPiece,
+  type KeyYearBorrow,
+} from '../lib/territory-borrow';
 
 export interface TerritoryInput {
   regimes: Located<Record<string, unknown>>[];
@@ -2693,6 +2698,54 @@ export function checkSong1126NotLiao(pieces: Located<PieceRecord>[], rootDir: st
   return issues;
 }
 
+const KEY_YEAR_BORROW_FILE = 'scripts/lib/territory-borrow.ts';
+
+/**
+ * TR-56 门禁：关键年借图配置自洽——政权存在、借图年为不含 tanYear 的不重复整数、
+ * 政权在 tanYear 存续时必须有可借谭图面（否则配置空转，说明 id 写错或谭图面被删）。
+ */
+export function checkKeyYearBorrows(
+  regimes: Located<Record<string, unknown>>[],
+  pieces: Located<PieceRecord>[],
+  borrows: readonly KeyYearBorrow[] = KEY_YEAR_BORROWS,
+): Issue[] {
+  const issues: Issue[] = [];
+  const push = (message: string) =>
+    issues.push({ level: 'error', file: KEY_YEAR_BORROW_FILE, path: 'KEY_YEAR_BORROWS', message });
+  const lives = new Map<string, { start: number; end: number }>();
+  for (const { value } of regimes) {
+    if (typeof value.id === 'string' && isInt(value.start) && isInt(value.end))
+      lives.set(value.id, { start: value.start, end: value.end });
+  }
+  for (const borrow of borrows) {
+    if (!isInt(borrow.tanYear)) push(`借图 tanYear 须为整数，实为 ${String(borrow.tanYear)}`);
+    const seen = new Set<number>();
+    for (const year of borrow.years) {
+      if (!isInt(year)) push(`借图年须为整数，实为 ${String(year)}`);
+      else if (year === borrow.tanYear) push(`借图年不得含被借年 ${year}`);
+      else if (seen.has(year)) push(`借图年 ${year} 重复`);
+      seen.add(year);
+    }
+    if (borrow.label.trim().length === 0) push('借图须有标注 label（邻年近似说明）');
+    for (const regimeId of borrow.regimeIds) {
+      const life = lives.get(regimeId);
+      if (!life) {
+        push(`借图政权 ${regimeId} 不在政权表中`);
+        continue;
+      }
+      if (!aliveIn(life.start, life.end, borrow.tanYear)) {
+        push(`借图政权 ${regimeId} 在被借年 ${borrow.tanYear} 不存续`);
+        continue;
+      }
+      if (!pieces.some(({ value }) => isBorrowableTanPiece(value, regimeId, borrow.tanYear)))
+        push(
+          `借图政权 ${regimeId} 没有 vf = vt = ${borrow.tanYear} 且 tracedFrom = tan-atlas 的谭图面可借`,
+        );
+    }
+  }
+  return issues;
+}
+
 export function validateTerritory(
   rootDir: string = ROOT_DIR,
   options: { strictCoverage?: boolean; env?: NodeJS.ProcessEnv } = {},
@@ -2732,6 +2785,7 @@ export function validateTerritory(
   const assemblyIssues = checkTanAssemblyPriority(pieces.items, rootDir);
   const vertexProvenanceIssues = checkCctsVertexProvenance(pieces.items, rootDir);
   const song1126Issues = checkSong1126NotLiao(pieces.items, rootDir);
+  const borrowIssues = checkKeyYearBorrows(regimes.items, pieces.items);
   return [
     ...regimes.issues,
     ...pieces.issues,
@@ -2747,6 +2801,7 @@ export function validateTerritory(
     ...assemblyIssues,
     ...vertexProvenanceIssues,
     ...song1126Issues,
+    ...borrowIssues,
   ];
 }
 

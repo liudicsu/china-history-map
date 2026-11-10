@@ -23,6 +23,12 @@ import {
   type TribalRecord,
 } from '../lib/regimes';
 import { upsertSourcesRecords } from '../lib/sources-json';
+import {
+  borrowIndexEntries,
+  buildBorrowFeatures,
+  regimeLives,
+  type BorrowYearsEntry,
+} from '../lib/territory-borrow';
 import { validateTerritory } from '../validate/territory';
 
 type Range = readonly [number, number];
@@ -40,6 +46,8 @@ export interface TerritoryLayers {
   missing: Feature[];
   capital: Feature[];
   tribal: Feature[];
+  /** TR-56：离散关键年借 1111 谭图面（邻年近似），独立 fid 编号。 */
+  borrow: Feature[];
 }
 
 export interface TerritoryMissingEntry {
@@ -71,6 +79,8 @@ export interface TerritoryIndex {
   capitals: Record<string, unknown>[];
   tribal: Record<string, unknown>[];
   regimes: TerritoryRegimeEntry[];
+  /** TR-56：各政权借图的离散年份与标注（`borrow` 图层的说明）。 */
+  borrows: BorrowYearsEntry[];
   clip: { file: string; note: string };
 }
 
@@ -81,7 +91,7 @@ export interface RegimesBuildOptions {
   tippecanoe?: string | null;
 }
 
-const LAYER_NAMES = ['piece', 'missing', 'capital', 'tribal'] as const;
+const LAYER_NAMES = ['piece', 'missing', 'capital', 'tribal', 'borrow'] as const;
 type LayerName = (typeof LAYER_NAMES)[number];
 
 const CLIP_FILE = 'admin/hand-piece-clip.json';
@@ -338,6 +348,7 @@ export function buildTerritoryLayers(
     missing: buildMissingLayer(input, range).features,
     capital,
     tribal,
+    borrow: buildBorrowFeatures(input.pieces, regimeLives(input.regimes), range),
   };
 }
 
@@ -417,6 +428,7 @@ export function buildTerritoryIndex(
     capitals,
     tribal,
     regimes,
+    borrows: borrowIndexEntries(input.pieces, regimeLives(input.regimes), range),
     clip: { file: CLIP_FILE, note: CLIP_NOTE },
   };
 }
@@ -507,6 +519,7 @@ export async function runRegimesBuild(options: RegimesBuildOptions = {}): Promis
     missing: layers.missing.length,
     capital: layers.capital.length,
     tribal: layers.tribal.length,
+    borrow: layers.borrow.length,
   };
   const total = LAYER_NAMES.reduce((sum, layer) => sum + counts[layer], 0);
   if (total === 0) {
