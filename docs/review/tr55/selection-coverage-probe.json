@@ -1,0 +1,76 @@
+{
+  "main": "dc475965cc1d23dff66ceba64f52759eeef580d2",
+  "scope": "read-only bounded OPEN GN3 candidates; diagnostic areas not source geometry",
+  "slices": {
+    "regime:southern-tang": [
+      [955, 955],
+      [960, 960]
+    ],
+    "regime:khitan-liao": [[1111, 1111]],
+    "regime:chengde": [[920, 920]],
+    "regime:chu-ma": [[907, 907]],
+    "regime:northern-han": [
+      [955, 955],
+      [960, 960],
+      [978, 978]
+    ],
+    "regime:southern-han": [
+      [955, 955],
+      [960, 960]
+    ],
+    "regime:wu-yang": [[907, 907]],
+    "regime:wuyue": [
+      [907, 907],
+      [955, 955],
+      [960, 960]
+    ],
+    "regime:yiwu": [[920, 920]],
+    "regime:northern-song": [
+      [1000, 1000],
+      [1040, 1040],
+      [1080, 1080],
+      [1100, 1100],
+      [1111, 1111],
+      [1126, 1126]
+    ],
+    "regime:western-xia": [[1111, 1111]]
+  },
+  "candidates": [
+    {
+      "tag": "GN1",
+      "center": [110.61, 25.28],
+      "covered_by": [],
+      "gap_at_center_km2": 3079.041928861883,
+      "gap_bounds": [110.29501, 24.72017, 110.920887, 25.706042],
+      "closed_in_window": true,
+      "neighbors": [
+        [308, "piece:northern-song-tan-jh-quanzhou-1111"],
+        [332, "piece:northern-song-tan-gn-gui-1111"],
+        [337, "piece:northern-song-tan-gn-zhao-1111"],
+        [19, "piece:northern-song-chgis-1111"]
+      ]
+    },
+    {
+      "tag": "GN2",
+      "center": [107.98, 24.16],
+      "covered_by": [],
+      "gap_at_center_km2": 1076.6941131696185,
+      "gap_bounds": [107.3380897, 24.113784, 108.4637281, 24.277795],
+      "closed_in_window": true,
+      "neighbors": [
+        [334, "piece:northern-song-tan-gn-yong-1111"],
+        [343, "piece:northern-song-tan-gn-yi-1111"],
+        [353, "piece:northern-song-tan-gn-guan-1111"]
+      ]
+    },
+    {
+      "tag": "GN3",
+      "center": [114.13, 24.31],
+      "covered_by": [19],
+      "gap_at_center_km2": null,
+      "gap_bounds": null,
+      "closed_in_window": null,
+      "neighbors": []
+    }
+  ]
+}

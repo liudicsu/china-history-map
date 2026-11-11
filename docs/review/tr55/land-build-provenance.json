@@ -1,0 +1,10 @@
+{
+  "target": "data-build/basemap/land.geojson",
+  "sha256": "c554e2aec36cfb8a35f934a6e62668b94a20fa5aacf7ed60600902f3b583084c",
+  "source": "TR54 same artifact, inherited TR53/TR52 complete basemap build",
+  "source_box_path": "/workspace/chm-tr54/data-build/basemap/land.geojson",
+  "source_commit": "2da2790d9bdc13fe1a134f4b40810feda4b59db4",
+  "base_main": "dc475965cc1d23dff66ceba64f52759eeef580d2",
+  "purpose": "release land/sea gate uses unchanged actual complete basemap, not a dummy land mask or suppressed check",
+  "both_source_and_target_hash_verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "method": "full 329-face 1111 Song union; union of polygon exteriors removes internal holes; only source-window boundary queried, not quadratic global Hausdorff",
+  "old_true_exterior_in_source_window_empty": true,
+  "gain_outside_old_true_exterior_deg2": 0,
+  "gain_contact_true_exterior_empty": true,
+  "old_preserved_exact": true,
+  "conclusion": "pure internal addition; true outer boundary unchanged => Hausdorff 0",
+  "discarded_probe": "initial full-domain Hausdorff O(n*m) was terminated after65s; no validation result claimed; bounded global55 union6.36s EXIT0",
+  "base_tan_sha256": "33b13fc6fc99943c030ab74e1564d55869d3ede2b5c34a83c8c81a89d12be4ee",
+  "archive_sha256": "48b2804b45e4eda8c1234545f6a81ed04d2038dc324003ea5fcf429c036f5171",
+  "note": "proof reused against same full baseline after only source-verified internal cut ink assignment; outside/contact reasserted0",
+  "source_feature_count": 6,
+  "source_features_canonical_sha256": "e1c536887ada460800edddd741203297a699d499372c05ce26112dc0cb37a19a",
+  "archive_sha256_note": "archive_sha256 是证明时（追加实际重裁账本要素前）的整档字节 hash；之后只在末尾追加 chgis_removed_* / song_actual_union_* / neighbor_year_missing_* 账本要素，证明输入改由前 source_feature_count 个要素的 JSON.stringify sha256 绑定。"
+}

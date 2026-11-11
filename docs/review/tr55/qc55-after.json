@@ -1,0 +1,339 @@
+{
+  "stage": "complete source geometry and actual reclip ledger",
+  "method": "independent JSTS + exactSphericalAreaKm2 R6371008.8 lon/lat-line integral",
+  "base": "dc475965cc1d23dff66ceba64f52759eeef580d2",
+  "old_km2": 16260.869513266873,
+  "new_km2": 19553.1551213403,
+  "added_km2": 3292.285608073014,
+  "delta_km2": 3292.2856080734273,
+  "loss_km2": 0,
+  "gain_outside_source_deg2": 0,
+  "new_window_cap_length_deg": 0,
+  "source_cell_km2": 3742.5883935260276,
+  "internal_union_gain_km2": 3078.5475183276612,
+  "true_outer": "global true exterior outside/contact=0 proved separately; hence true outer set unchanged/Hausdorff0",
+  "protected_neighbors": [
+    {
+      "fid": 308,
+      "id": "piece:northern-song-tan-jh-quanzhou-1111",
+      "equal": true,
+      "feature_sha256": "77d462d7bc98c22f564966928d312a66a44cd683c7d7db3fd7fdd52940fd45e9",
+      "old_overlap_deg2": 2.875441048926561e-11,
+      "new_overlap_deg2": 2.875441974905854e-11,
+      "added_overlap_deg2": 0
+    },
+    {
+      "fid": 337,
+      "id": "piece:northern-song-tan-gn-zhao-1111",
+      "equal": true,
+      "feature_sha256": "f33d853e10044fc224ed6aed6de7b7e9ab529c178c0d875a3ac453666990ff96",
+      "old_overlap_deg2": 0,
+      "new_overlap_deg2": 0,
+      "added_overlap_deg2": 0
+    }
+  ],
+  "chgis_before": [
+    {
+      "id": "piece:northern-song-chgis-1000",
+      "fid": 15,
+      "year": 1000,
+      "raw_km2": 1473291.2286483173,
+      "before_km2": 79751.07621267204,
+      "before_feature_sha256": "38b606b7e533fd6a6ec05d2854f9a9c0171fe6d9553728b2ca975a95e754b8f6",
+      "raw_overlap_added_km2": 0,
+      "current_overlap_added_km2": 0,
+      "claim": "piece:northern-song-chgis-1000-preclip"
+    },
+    {
+      "id": "piece:northern-song-chgis-1040",
+      "fid": 16,
+      "year": 1040,
+      "raw_km2": 1467909.367146271,
+      "before_km2": 79750.34997581426,
+      "before_feature_sha256": "85e403f6949084b3d52f8cd1e16b4d350b98b5f5a5b3ac8cec469d2a2cd2018e",
+      "raw_overlap_added_km2": 0,
+      "current_overlap_added_km2": 0,
+      "claim": "piece:northern-song-chgis-1040-preclip"
+    },
+    {
+      "id": "piece:northern-song-chgis-1080",
+      "fid": 17,
+      "year": 1080,
+      "raw_km2": 1468218.1441028377,
+      "before_km2": 80029.14547473239,
+      "before_feature_sha256": "3dabbf3850e2833b8ae432596cbb6e0b1b909ce584ef73721586b95cbb7081a7",
+      "raw_overlap_added_km2": 0,
+      "current_overlap_added_km2": 0,
+      "claim": "piece:northern-song-chgis-1080-preclip"
+    },
+    {
+      "id": "piece:northern-song-chgis-1100",
+      "fid": 18,
+      "year": 1100,
+      "raw_km2": 1478892.822957412,
+      "before_km2": 72824.47160167058,
+      "before_feature_sha256": "23bff6dc5ea13136ffd7e487045498f11207ff7e30ef44963f3438263675c3e7",
+      "raw_overlap_added_km2": 213.74341369530157,
+      "current_overlap_added_km2": 213.7380897454233,
+      "claim": "piece:northern-song-chgis-1100-preclip"
+    },
+    {
+      "id": "piece:northern-song-chgis-1111",
+      "fid": 19,
+      "year": 1111,
+      "raw_km2": 1495664.6457429656,
+      "before_km2": 72821.75764650857,
+      "before_feature_sha256": "86036fcd4b8df2505f7103cd55b76d84896010566899725b2db4704ebc359a53",
+      "raw_overlap_added_km2": 213.74341369530157,
+      "current_overlap_added_km2": 213.7380897454233,
+      "claim": "piece:northern-song-chgis-1111-preclip"
+    },
+    {
+      "id": "piece:northern-song-chgis-1126",
+      "fid": 20,
+      "year": 1126,
+      "raw_km2": 1483555.9491904948,
+      "before_km2": 72821.30261481978,
+      "before_feature_sha256": "60989476e50d5ae5db6ad4e2409663a5d03a59923972676776719c87fe7f1493",
+      "raw_overlap_added_km2": 213.74341369530157,
+      "current_overlap_added_km2": 213.7380897454233,
+      "claim": "piece:northern-song-chgis-1126-preclip"
+    }
+  ],
+  "other_tan_features_equal": true,
+  "reclip_exit": 0,
+  "neighbor_year_rule": [1000, 1040, 1080, 1100, 1126],
+  "chgis_after": [
+    {
+      "year": 1000,
+      "id": "piece:northern-song-chgis-1000",
+      "before_km2": 79751.07621267204,
+      "after_km2": 79751.07618155914,
+      "removed_km2": 0.00004613843316943303,
+      "delta_km2": 0.00003111289697699249,
+      "before_feature_sha256": "38b606b7e533fd6a6ec05d2854f9a9c0171fe6d9553728b2ca975a95e754b8f6",
+      "after_feature_sha256": "581bc005795ef43f99e74f277c5cd682e094e75e6d017bbbdf29da2a8892867c",
+      "feature_equal": false,
+      "raw_preclip_geometry_sha256": "a6f0098f0481ed44843497b54808c5e3dc954d939b9210a92da64c4c3459df25",
+      "raw_preclip_geometry_preserved": true,
+      "raw_claim": "piece:northern-song-chgis-1000-preclip",
+      "clippedByTanYear": 1111,
+      "crumb_only_change": true
+    },
+    {
+      "year": 1040,
+      "id": "piece:northern-song-chgis-1040",
+      "before_km2": 79750.34997581426,
+      "after_km2": 79750.34994470136,
+      "removed_km2": 0.00004613843316943303,
+      "delta_km2": 0.00003111289697699249,
+      "before_feature_sha256": "85e403f6949084b3d52f8cd1e16b4d350b98b5f5a5b3ac8cec469d2a2cd2018e",
+      "after_feature_sha256": "212f7645c5df7bc7c611f8adceea6339a9e870e7484497383c6338c29d105b4a",
+      "feature_equal": false,
+      "raw_preclip_geometry_sha256": "a80aa77f1ca0f7368f3c14f87c62d099488927577687b4c905fe12c5f717d30b",
+      "raw_preclip_geometry_preserved": true,
+      "raw_claim": "piece:northern-song-chgis-1040-preclip",
+      "clippedByTanYear": 1111,
+      "crumb_only_change": true
+    },
+    {
+      "year": 1080,
+      "id": "piece:northern-song-chgis-1080",
+      "before_km2": 80029.14547473239,
+      "after_km2": 80029.14544361949,
+      "removed_km2": 0.00004613843316943303,
+      "delta_km2": 0.00003111289697699249,
+      "before_feature_sha256": "3dabbf3850e2833b8ae432596cbb6e0b1b909ce584ef73721586b95cbb7081a7",
+      "after_feature_sha256": "e3a5d5c46de6e6c8fa6fa120023fb999f61dbf1e6c9b890c94ba9342628ea4c2",
+      "feature_equal": false,
+      "raw_preclip_geometry_sha256": "fa725543c3e152b2d21c34eebc81d47d2707df98910c97e61fe8c381b51cbba6",
+      "raw_preclip_geometry_preserved": true,
+      "raw_claim": "piece:northern-song-chgis-1080-preclip",
+      "clippedByTanYear": 1111,
+      "crumb_only_change": true
+    },
+    {
+      "year": 1100,
+      "id": "piece:northern-song-chgis-1100",
+      "before_km2": 72824.47160167058,
+      "after_km2": 72610.73144856996,
+      "removed_km2": 213.74019049347902,
+      "delta_km2": 213.74015310061804,
+      "before_feature_sha256": "23bff6dc5ea13136ffd7e487045498f11207ff7e30ef44963f3438263675c3e7",
+      "after_feature_sha256": "2f7014ffcf3c6539018d16e66947dc87e21a07d9292412ebb939c717b6e0b9d5",
+      "feature_equal": false,
+      "raw_preclip_geometry_sha256": "bb616e5d25d70f4e600ff3f8078da81cf55abbce0ee41149692dce9db9a296b4",
+      "raw_preclip_geometry_preserved": true,
+      "raw_claim": "piece:northern-song-chgis-1100-preclip",
+      "clippedByTanYear": 1111,
+      "independent_local_chain": {
+        "method": "previous current local CHGIS minus buffer(new Gui contribution, legacy eps1e-6/q4), round7; buffer distributes over union; no full unrelated national reclip repeated",
+        "actual_minus_expected_deg2": 1.831670607338104e-9,
+        "expected_minus_actual_deg2": 9.533602922729864e-10,
+        "actual_minus_expected_km2": 0.00002052393534749924,
+        "expected_minus_actual_km2": 0.00001067493717841374,
+        "raw_source_intersection_km2": 213.7380897454233,
+        "buffered_removed_km2": 213.74013219914752,
+        "buffer_growth_km2": 0.0020424537242149654,
+        "rounding_drift_km2": 3.6310652329341053e-7
+      },
+      "neighbor_missing_km2": 213.74019049347902,
+      "interpretation": "existing TR28 neighbor-year approximation; loss becomes missing, not a different-year Gui transfer"
+    },
+    {
+      "year": 1111,
+      "id": "piece:northern-song-chgis-1111",
+      "before_km2": 72821.75764650857,
+      "after_km2": 72608.017487588,
+      "removed_km2": 213.74019672371597,
+      "delta_km2": 213.74015892056923,
+      "before_feature_sha256": "86036fcd4b8df2505f7103cd55b76d84896010566899725b2db4704ebc359a53",
+      "after_feature_sha256": "09fd30ad39b9d33af31ca5bffea34c798ca6161c90359ea77b722e8cdef17caa",
+      "feature_equal": false,
+      "raw_preclip_geometry_sha256": "7048b6f23c1c50a07f4adcd7f2a77ee53c86e47447425a5580cf77f153efbfd2",
+      "raw_preclip_geometry_preserved": true,
+      "raw_claim": "piece:northern-song-chgis-1111-preclip",
+      "clippedByTanYear": 1111,
+      "independent_local_chain": {
+        "method": "previous current local CHGIS minus buffer(new Gui contribution, legacy eps1e-6/q4), round7; buffer distributes over union; no full unrelated national reclip repeated",
+        "actual_minus_expected_deg2": 1.831670607338104e-9,
+        "expected_minus_actual_deg2": 9.533602922729864e-10,
+        "actual_minus_expected_km2": 0.00002052393534749924,
+        "expected_minus_actual_km2": 0.00001067493717841374,
+        "raw_source_intersection_km2": 213.7380897454233,
+        "buffered_removed_km2": 213.74013219914752,
+        "buffer_growth_km2": 0.0020424537242149654,
+        "rounding_drift_km2": 3.6310652329341053e-7
+      },
+      "neighbor_missing_km2": 0,
+      "interpretation": "CHGIS1111 transferred to existing Gui332; buffer-only area separated"
+    },
+    {
+      "year": 1126,
+      "id": "piece:northern-song-chgis-1126",
+      "before_km2": 72821.30261481978,
+      "after_km2": 72607.56246171916,
+      "removed_km2": 213.74019049347902,
+      "delta_km2": 213.74015310061804,
+      "before_feature_sha256": "60989476e50d5ae5db6ad4e2409663a5d03a59923972676776719c87fe7f1493",
+      "after_feature_sha256": "625e6f94df87bfa380ea88d436ea6888c741c9a3303b4e230fef66766c6eaa86",
+      "feature_equal": false,
+      "raw_preclip_geometry_sha256": "5dda63927303cfe7338da30be665d60f3b7a7436da90cc3455cd5bb41246753f",
+      "raw_preclip_geometry_preserved": true,
+      "raw_claim": "piece:northern-song-chgis-1126-preclip",
+      "clippedByTanYear": 1111,
+      "independent_local_chain": {
+        "method": "previous current local CHGIS minus buffer(new Gui contribution, legacy eps1e-6/q4), round7; buffer distributes over union; no full unrelated national reclip repeated",
+        "actual_minus_expected_deg2": 1.831670607338104e-9,
+        "expected_minus_actual_deg2": 9.533602922729864e-10,
+        "actual_minus_expected_km2": 0.00002052393534749924,
+        "expected_minus_actual_km2": 0.00001067493717841374,
+        "raw_source_intersection_km2": 213.7380897454233,
+        "buffered_removed_km2": 213.74013219914752,
+        "buffer_growth_km2": 0.0020424537242149654,
+        "rounding_drift_km2": 3.6310652329341053e-7
+      },
+      "neighbor_missing_km2": 213.74019049347902,
+      "interpretation": "existing TR28 neighbor-year approximation; loss becomes missing, not a different-year Gui transfer"
+    }
+  ],
+  "actual_years_changed": [1100, 1111, 1126],
+  "chgis1111_transfer_km2": 213.74019672371597,
+  "song_actual_union_gain_km2": 3078.5475183276612,
+  "song_actual_union_loss_km2": 0.0021069669329848253,
+  "song_actual_union_net_delta_km2": 3078.5454113607284,
+  "source_internal_potential_gain_km2": 3078.5475183276612,
+  "true_outer_Hausdorff_deg": 0,
+  "all_other_tan_features_unchanged": true,
+  "canonical_churn": [],
+  "geos": {
+    "canonical_only_churn": [],
+    "chgis_delta": [
+      {
+        "year": 1000,
+        "lost_deg2": 4.3067978785905576e-9,
+        "gain_deg2": 1.3940529519499737e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9,
+        "before_geometry_equal": false
+      },
+      {
+        "year": 1040,
+        "lost_deg2": 4.3067978785905576e-9,
+        "gain_deg2": 1.3940529519499737e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9,
+        "before_geometry_equal": false
+      },
+      {
+        "year": 1080,
+        "lost_deg2": 4.3067978785905576e-9,
+        "gain_deg2": 1.3940529519499737e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9,
+        "before_geometry_equal": false
+      },
+      {
+        "year": 1100,
+        "lost_deg2": 0.01907514769959744,
+        "gain_deg2": 3.3748969142298957e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9,
+        "before_geometry_equal": false
+      },
+      {
+        "year": 1111,
+        "lost_deg2": 0.019075148284423887,
+        "gain_deg2": 3.416628321588995e-9,
+        "loss_outside_window_deg2": 4.89162432511056e-9,
+        "before_geometry_equal": false
+      },
+      {
+        "year": 1126,
+        "lost_deg2": 0.01907514769959744,
+        "gain_deg2": 3.3748969142298957e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9,
+        "before_geometry_equal": false
+      }
+    ],
+    "true_exterior_topologically_equal": true,
+    "true_exterior_Hausdorff_deg": 0,
+    "actual_union_loss_inside_source_window": true,
+    "actual_union_gain_matches_source_potential": true,
+    "crumb_threshold_deg2": 1e-8,
+    "crumbs": [
+      {
+        "year": 1000,
+        "lost_deg2": 4.3067978785905576e-9,
+        "gain_deg2": 1.3940529519499737e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9
+      },
+      {
+        "year": 1040,
+        "lost_deg2": 4.3067978785905576e-9,
+        "gain_deg2": 1.3940529519499737e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9
+      },
+      {
+        "year": 1080,
+        "lost_deg2": 4.3067978785905576e-9,
+        "gain_deg2": 1.3940529519499737e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9
+      },
+      {
+        "year": 1100,
+        "lost_deg2": 0.01907514769959744,
+        "gain_deg2": 3.3748969142298957e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9
+      },
+      {
+        "year": 1111,
+        "lost_deg2": 0.019075148284423887,
+        "gain_deg2": 3.416628321588995e-9,
+        "loss_outside_window_deg2": 4.89162432511056e-9
+      },
+      {
+        "year": 1126,
+        "lost_deg2": 0.01907514769959744,
+        "gain_deg2": 3.3748969142298957e-9,
+        "loss_outside_window_deg2": 4.306797878591091e-9
+      }
+    ]
+  }
+}

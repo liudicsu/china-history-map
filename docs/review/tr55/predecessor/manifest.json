@@ -1,0 +1,16 @@
+[
+  {
+    "file": "data-src/regimes/territory/pieces-chgis-northern-song.geojson",
+    "predecessor_archive": "docs/review/tr55/predecessor/pieces-chgis-northern-song.geojson.gz",
+    "sha256": "8da1c6d79675a75342ae3fa7c227b895136d30b64d2f03c60c18fc0fb2ddeec5",
+    "base": "dc475965cc1d23dff66ceba64f52759eeef580d2",
+    "bytes": 27924690
+  },
+  {
+    "file": "data-src/regimes/territory/upstream/chgis-v6/claims/pieces-chgis-northern-song-claims.geojson",
+    "predecessor_archive": "docs/review/tr55/predecessor/pieces-chgis-northern-song-claims.geojson.gz",
+    "sha256": "2ec4f9d31c3330953710f8f603bc2d93b88208c2b2f533e5c0d013103b44b22b",
+    "base": "dc475965cc1d23dff66ceba64f52759eeef580d2",
+    "bytes": 533036
+  }
+]

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import jsts from 'jsts';
+import { gunzipSync } from 'node:zlib';
 import type { JstsGeometry } from 'jsts';
 import { describe, expect, it } from 'vitest';
 import { exactSphericalAreaKm2 } from '../../scripts/build/territory-clip-chgis-by-tan';
@@ -279,9 +280,17 @@ describe('@m1 territory data: TR54 夔/施—归四处内部共界', () => {
     expect(files.length).toBeGreaterThanOrEqual(8);
     for (const f of files) {
       expect(f.equal, String(f.file)).toBe(true);
-      const hash = createHash('sha256')
-        .update(readFileSync(join(repo, String(f.file))))
-        .digest('hex');
+      // TR55 legitimately re-clips Song CHGIS after this historical TR54 snapshot.
+      // Keep TR54's exact original full-byte hashes against preserved predecessor bytes;
+      // current source→removed/current chains for ALL affected years are tested by TR55.
+      const snapshots = JSON.parse(
+        readFileSync(join(repo, 'docs/review/tr55/predecessor/manifest.json'), 'utf8'),
+      ) as Json[];
+      const predecessor = snapshots.find((m) => m.file === f.file);
+      const bytes = predecessor
+        ? gunzipSync(readFileSync(join(repo, String(predecessor.predecessor_archive))))
+        : readFileSync(join(repo, String(f.file)));
+      const hash = createHash('sha256').update(bytes).digest('hex');
       expect(hash, String(f.file)).toBe(f.sha256);
     }
     expect(files.some((f) => f.file === `${DIR}/pieces-chgis-northern-song.geojson`)).toBe(true);

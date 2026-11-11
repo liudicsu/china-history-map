@@ -13829,5 +13829,11 @@
   },
   "gap_filled_km2": 0.049,
   "gap_filled_parts": [0.049],
-  "area_km2_after_gapfill_turf": 16227.4
+  "area_km2_after_gapfill_turf": 16227.4,
+  "tr55": {
+    "claim": "piece:northern-song-tan-gn-gui-1111-pre-tr55",
+    "supplemental_sidecar": "data-src/regimes/territory/upstream/tan-atlas/ad1111-gn-gui-tr55-gcp.json",
+    "archive": "data-src/regimes/territory/upstream/tan-atlas/tr55-guizhou-east.geojson",
+    "note": "原TR47全部残差/种点/clip数保留为历史主locator语义，本次仅东部源细单元补面，新增描图顶点见补充侧车，非重新定位或整幅升级"
+  }
 }

@@ -1,0 +1,90 @@
+{
+  "canonical_only_churn": [],
+  "chgis_delta": [
+    {
+      "year": 1000,
+      "lost_deg2": 4.3067978785905576e-9,
+      "gain_deg2": 1.3940529519499737e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9,
+      "before_geometry_equal": false
+    },
+    {
+      "year": 1040,
+      "lost_deg2": 4.3067978785905576e-9,
+      "gain_deg2": 1.3940529519499737e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9,
+      "before_geometry_equal": false
+    },
+    {
+      "year": 1080,
+      "lost_deg2": 4.3067978785905576e-9,
+      "gain_deg2": 1.3940529519499737e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9,
+      "before_geometry_equal": false
+    },
+    {
+      "year": 1100,
+      "lost_deg2": 0.01907514769959744,
+      "gain_deg2": 3.3748969142298957e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9,
+      "before_geometry_equal": false
+    },
+    {
+      "year": 1111,
+      "lost_deg2": 0.019075148284423887,
+      "gain_deg2": 3.416628321588995e-9,
+      "loss_outside_window_deg2": 4.89162432511056e-9,
+      "before_geometry_equal": false
+    },
+    {
+      "year": 1126,
+      "lost_deg2": 0.01907514769959744,
+      "gain_deg2": 3.3748969142298957e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9,
+      "before_geometry_equal": false
+    }
+  ],
+  "true_exterior_topologically_equal": true,
+  "true_exterior_Hausdorff_deg": 0,
+  "actual_union_loss_inside_source_window": true,
+  "actual_union_gain_matches_source_potential": true,
+  "crumb_threshold_deg2": 1e-8,
+  "crumbs": [
+    {
+      "year": 1000,
+      "lost_deg2": 4.3067978785905576e-9,
+      "gain_deg2": 1.3940529519499737e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9
+    },
+    {
+      "year": 1040,
+      "lost_deg2": 4.3067978785905576e-9,
+      "gain_deg2": 1.3940529519499737e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9
+    },
+    {
+      "year": 1080,
+      "lost_deg2": 4.3067978785905576e-9,
+      "gain_deg2": 1.3940529519499737e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9
+    },
+    {
+      "year": 1100,
+      "lost_deg2": 0.01907514769959744,
+      "gain_deg2": 3.3748969142298957e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9
+    },
+    {
+      "year": 1111,
+      "lost_deg2": 0.019075148284423887,
+      "gain_deg2": 3.416628321588995e-9,
+      "loss_outside_window_deg2": 4.89162432511056e-9
+    },
+    {
+      "year": 1126,
+      "lost_deg2": 0.01907514769959744,
+      "gain_deg2": 3.3748969142298957e-9,
+      "loss_outside_window_deg2": 4.306797878591091e-9
+    }
+  ]
+}
