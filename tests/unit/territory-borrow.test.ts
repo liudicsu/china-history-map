@@ -8,13 +8,15 @@ import type { PieceRecord } from '../../scripts/lib/regimes';
 import {
   KEY_YEAR_BORROWS,
   KEY_YEAR_BORROW_LABEL,
+  allBorrowRules,
+  borrowCoversYear,
   borrowIndexEntries,
   borrowYearsByRegime,
   buildBorrowFeatures,
   regimeLives,
   type KeyYearBorrow,
 } from '../../scripts/lib/territory-borrow';
-import { checkKeyYearBorrows } from '../../scripts/validate/territory';
+import { checkKeyYearBorrows, checkTerritory } from '../../scripts/validate/territory';
 import { borrowedRegimes, territoryLayers, type TerritoryIndex } from '../../src/map/territory';
 
 /** TR-56 关键年借图：离散年份、按存续裁、本年数据优先。 */
@@ -87,7 +89,7 @@ describe('@m1 TR-56 key-year borrow', () => {
     expect(KEY_YEAR_BORROWS).toHaveLength(1);
     const [borrow] = KEY_YEAR_BORROWS;
     expect(borrow!.tanYear).toBe(1111);
-    expect([...borrow!.years]).toEqual([...CLIP_NEIGHBOR_CHGIS_YEARS]);
+    expect([...(borrow!.years ?? [])]).toEqual([...CLIP_NEIGHBOR_CHGIS_YEARS]);
     expect(borrow!.years).not.toContain(1111);
     expect([...borrow!.regimeIds].sort()).toEqual([LIAO, SONG, XIA].sort());
     expect(borrow!.label).toBe('邻年近似、借 1111 谭图');
@@ -252,5 +254,177 @@ describe('@m1 TR-56 validator check for the borrow config', () => {
     expect(checkKeyYearBorrows(regimes, pieces(), [base]).every((i) => i.level === 'error')).toBe(
       true,
     );
+  });
+});
+
+const WINDOW: KeyYearBorrow = {
+  tanYear: 1111,
+  windows: [{ from: 1101, to: 1110 }],
+  regimeIds: [SONG, LIAO, XIA],
+  label: KEY_YEAR_BORROW_LABEL,
+  note: 'fixture window',
+  tr: 'TR-57',
+};
+
+const MERGED: KeyYearBorrow[] = [...KEY_YEAR_BORROWS, WINDOW];
+
+describe('@m1 TR-57 borrow windows', () => {
+  it('@m1 merges a range window with discrete key years and does not copy 10 yearly faces', () => {
+    const features = buildBorrowFeatures(fixturePieces(), regimeLives(REGIMES), RANGE, MERGED);
+    const songA = features.filter((f) => f.properties.id === 'piece:song-tan-a');
+    const discrete = songA.filter((f) => f.properties.y1 === f.properties.y0 + 1);
+    const ranged = songA.filter((f) => f.properties.y0 === 1101 && f.properties.y1 === 1111);
+    expect(discrete.map((f) => f.properties.y0).sort((a, b) => a - b)).toEqual([
+      1000, 1040, 1080, 1100, 1126,
+    ]);
+    expect(ranged).toHaveLength(1);
+    expect(songA).toHaveLength(6);
+    for (const f of ranged) {
+      expect(f.properties.approx).toBe(KEY_YEAR_BORROW_LABEL);
+      expect(f.properties.borrowedFrom).toBe(1111);
+    }
+    // 1100 stays a single-year feature, not merged into the adjacent window.
+    expect(songA.find((f) => f.properties.y0 === 1100)?.properties.y1).toBe(1101);
+  });
+
+  it('@m1 window years 1105/1110 are covered; 1001/1039/1111/1112/1125 stay empty of the window', () => {
+    const features = buildBorrowFeatures(fixturePieces(), regimeLives(REGIMES), RANGE, MERGED);
+    for (const year of [1101, 1105, 1110]) {
+      expect(
+        features.filter((f) => f.properties.y0 <= year && f.properties.y1 > year).length,
+      ).toBeGreaterThan(0);
+    }
+    for (const year of [1001, 1039, 1111, 1112, 1125, 1127]) {
+      const hits = features.filter((f) => f.properties.y0 <= year && f.properties.y1 > year);
+      if (
+        year === 1111 ||
+        year === 1001 ||
+        year === 1039 ||
+        year === 1112 ||
+        year === 1125 ||
+        year === 1127
+      )
+        expect(hits).toEqual([]);
+    }
+  });
+
+  it('@m1 clips windows to each regime lifespan and still keeps 辽 off 1126', () => {
+    const years = borrowYearsByRegime(WINDOW, fixturePieces(), regimeLives(REGIMES), RANGE);
+    expect(years.get(SONG)).toEqual([1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110]);
+    expect(years.get(LIAO)).toEqual([1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110]);
+    expect(years.get(XIA)).toEqual([1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110]);
+    const late: KeyYearBorrow = { ...WINDOW, windows: [{ from: 1120, to: 1127 }] };
+    const lateYears = borrowYearsByRegime(late, fixturePieces(), regimeLives(REGIMES), RANGE);
+    expect(lateYears.get(SONG)).toEqual([1120, 1121, 1122, 1123, 1124, 1125, 1126, 1127]);
+    expect(lateYears.get(LIAO)).toEqual([1120, 1121, 1122, 1123, 1124, 1125]);
+    expect(lateYears.has(LIAO) && lateYears.get(LIAO)!.includes(1126)).toBe(false);
+  });
+
+  it('@m1 an empty window yields no features; a window must not be merged when clips change mid-range', () => {
+    const empty: KeyYearBorrow = { ...WINDOW, windows: [{ from: 1108, to: 1107 }] };
+    expect(buildBorrowFeatures(fixturePieces(), regimeLives(REGIMES), RANGE, [empty])).toEqual([]);
+
+    const midClip = [
+      ...fixturePieces(),
+      piece('piece:song-chgis-1105', SONG, 1105, 1105, 'chgis', box(20, 10, 22, 12)),
+    ];
+    const features = buildBorrowFeatures(midClip, regimeLives(REGIMES), RANGE, [WINDOW]);
+    const liao = features.filter((f) => f.properties.id === 'piece:liao-tan');
+    // 1105 clips Liao; neighbouring years stay full. Two (or more) ranges, not one 1101–1111.
+    expect(liao.some((f) => f.properties.y0 === 1101 && f.properties.y1 === 1111)).toBe(false);
+    expect(liao.some((f) => f.properties.y0 === 1101 && f.properties.y1 === 1105)).toBe(true);
+    expect(liao.some((f) => f.properties.y0 === 1106 && f.properties.y1 === 1111)).toBe(true);
+    const liao1105 = liao.find((f) => f.properties.y0 <= 1105 && f.properties.y1 > 1105);
+    expect(liao1105!.geometry).not.toEqual(box(0, 10, 21, 20));
+  });
+
+  it('@m1 index lists discrete years and the window side by side; client legend uses the range', () => {
+    const pieces = fixturePieces();
+    const input = { regimes: REGIMES, pieces, missing: [], capitals: [], tribal: [] };
+    const layers = buildTerritoryLayers(input, RANGE, MERGED);
+    const index = buildTerritoryIndex(input, layers, RANGE, MERGED);
+    const song = index.borrows.find((b) => b.regimeId === SONG)!;
+    expect(song.years).toEqual([1000, 1040, 1080, 1100, 1126]);
+    expect(song.windows).toEqual([{ from: 1101, to: 1110 }]);
+    expect(song.tr).toContain('TR-56');
+    expect(song.tr).toContain('TR-57');
+    expect(borrowCoversYear(song, 1105)).toBe(true);
+    expect(borrowCoversYear(song, 1111)).toBe(false);
+
+    const clientIndex = {
+      schema: 'territory-hand/1',
+      range: [907, 1280],
+      pieces: [],
+      missing: [],
+      capitals: [],
+      tribal: [],
+      regimes: REGIMES,
+      borrows: [song],
+    } as unknown as TerritoryIndex;
+    expect(borrowedRegimes(clientIndex, 1105).map((r) => r.name)).toEqual(['北宋']);
+    expect(borrowedRegimes(clientIndex, 1100).map((r) => r.name)).toEqual(['北宋']);
+    expect(borrowedRegimes(clientIndex, 1112)).toEqual([]);
+    expect(borrowedRegimes(clientIndex, 1111)).toEqual([]);
+  });
+
+  it('@m1 validator accepts merged rules and rejects an empty window, a window through 1111, and overlap', () => {
+    const loc = <T>(value: T) => ({ value, file: 'fx', path: '$' });
+    const regimes = REGIMES.map((r) => loc(r as Record<string, unknown>));
+    const pieces = () => fixturePieces().map(loc);
+    expect(checkKeyYearBorrows(regimes, pieces(), MERGED)).toEqual([]);
+
+    const empty: KeyYearBorrow = { ...WINDOW, windows: [{ from: 1108, to: 1107 }] };
+    const through: KeyYearBorrow = { ...WINDOW, windows: [{ from: 1105, to: 1111 }] };
+    const overlapYear: KeyYearBorrow = {
+      ...WINDOW,
+      years: [1105],
+      windows: [{ from: 1101, to: 1110 }],
+    };
+    const overlapWindows: KeyYearBorrow = {
+      ...WINDOW,
+      windows: [
+        { from: 1101, to: 1105 },
+        { from: 1105, to: 1110 },
+      ],
+    };
+    expect(checkKeyYearBorrows(regimes, pieces(), [empty]).map((i) => i.message)).toContain(
+      '借图年段为空（from 1108 > to 1107）',
+    );
+    expect(checkKeyYearBorrows(regimes, pieces(), [through]).map((i) => i.message)).toContain(
+      '借图年段 1105–1111 不得含被借年 1111',
+    );
+    expect(checkKeyYearBorrows(regimes, pieces(), [overlapYear]).map((i) => i.message)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/重叠/)]),
+    );
+    expect(checkKeyYearBorrows(regimes, pieces(), [overlapWindows]).map((i) => i.message)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/重叠/)]),
+    );
+    const shipped = allBorrowRules();
+    expect(shipped.issues).toEqual([]);
+    expect(checkKeyYearBorrows(regimes, pieces(), shipped.rules)).toEqual([]);
+  });
+
+  it('@m1 coverage treats a borrow window as filled, and release forbids borrow + missing', () => {
+    const loc = <T>(value: T, file = 'fx') => ({ value, file, path: '$' });
+    const regimes = REGIMES.map((r) => loc(r as Record<string, unknown>));
+    const pieces = fixturePieces().map((value) => loc(value, 'pieces.geojson'));
+    const uncovered = checkTerritory({ regimes, pieces, missing: [] }, RANGE, {
+      strictCoverage: true,
+      borrows: [WINDOW],
+    });
+    expect(uncovered.filter((i) => /1105/.test(i.message))).toEqual([]);
+
+    const both = checkTerritory(
+      {
+        regimes,
+        pieces,
+        missing: [loc({ regimeId: SONG, from: 1105, to: 1105 }, 'missing.yaml')],
+      },
+      RANGE,
+      { buildKind: 'release', borrows: [WINDOW] },
+    );
+    expect(
+      both.some((i) => i.level === 'error' && /既有 piece 或借图又标了 missing/.test(i.message)),
+    ).toBe(true);
   });
 });

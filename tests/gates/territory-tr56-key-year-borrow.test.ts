@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { MVP_RANGE } from '../../src/config';
 import {
   buildTerritoryIndex,
   buildTerritoryLayers,
@@ -16,14 +17,15 @@ import {
   loadTerritoryPieces,
   loadTribalAreas,
 } from '../../scripts/lib/regimes';
-import { KEY_YEAR_BORROWS } from '../../scripts/lib/territory-borrow';
+import { allBorrowRules } from '../../scripts/lib/territory-borrow';
 import { checkKeyYearBorrows } from '../../scripts/validate/territory';
 
 /**
- * TR-56（负责人裁定 2026-11-10）：北宋关键邻年 1000 / 1040 / 1080 / 1100 / 1126 的宋腹地
- * 曾因 TR-28 邻年裁切只剩约 7–8 万 km² CHGIS 边角而整片空白。现借 1111 谭图北宋 / 辽 / 西夏面
- * 在这五个离散年显示（独立 borrow 图层，标「邻年近似、借 1111 谭图」）。本门禁锁定：
- * 五年宋面回到 1111 谭图主体量级；1111 本身不变；非关键年（1105 等）仍缺数据、无借面。
+ * TR-56（负责人裁定 2026-11-10）+ TR-57（1101–1110 年段，2026-11-12）：
+ * 北宋关键邻年 1000 / 1040 / 1080 / 1100 / 1126 的宋腹地曾因 TR-28 邻年裁切只剩约 7–8 万 km²
+ * CHGIS 边角而整片空白。现借 1111 谭图北宋 / 辽 / 西夏面在这五个离散年以及 TR-57 窗 1101–1110
+ * 显示（独立 borrow 图层，标「邻年近似、借 1111 谭图」）。本门禁锁定：上述年份宋面回到 1111
+ * 谭图主体量级；1111 本身不变、无借面；1001 / 1039 / 1112 / 1125 仍缺数据、无借面。
  */
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
@@ -36,6 +38,7 @@ const SONG_RESIDUAL_MAX_KM2 = 100_000;
 let input: TerritoryBuildInput;
 let layers: TerritoryLayers;
 let index: TerritoryIndex;
+const borrows = allBorrowRules(ROOT_DIR).rules;
 const areaCache = new Map<unknown, number>();
 
 function km2(feature: { geometry: unknown }): number {
@@ -66,8 +69,8 @@ beforeAll(() => {
     capitals: loadCapitals(ROOT_DIR).items.map((i) => i.value),
     tribal: loadTribalAreas(ROOT_DIR).items.map((i) => i.value),
   };
-  layers = buildTerritoryLayers(input);
-  index = buildTerritoryIndex(input, layers);
+  layers = buildTerritoryLayers(input, MVP_RANGE, borrows);
+  index = buildTerritoryIndex(input, layers, MVP_RANGE, borrows);
 }, 120_000);
 
 describe('@m1 TR-56 key-year borrow on repository data', () => {
@@ -76,7 +79,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       checkKeyYearBorrows(
         loadRegimes(ROOT_DIR).items,
         loadTerritoryPieces(ROOT_DIR).items,
-        KEY_YEAR_BORROWS,
+        borrows,
       ),
     ).toEqual([]);
   });
@@ -121,15 +124,34 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     expect(song1111).toBeGreaterThan(SONG_TAN_BODY_MIN_KM2);
   });
 
-  it('@m1 a non-key year like 1105 keeps the missing hatch and gets no borrowed fill', () => {
-    for (const year of [1001, 1039, 1105, 1110, 1112, 1125]) {
-      expect(layers.borrow.filter((f) => f.properties?.y0 === year)).toEqual([]);
+  it('@m1 TR-57 window 1101–1110 has borrow fill and no missing; 1001/1039/1112/1125 stay empty', () => {
+    for (const year of [1105, 1110]) {
+      const borrowed = shown(layers.borrow, SONG, year);
+      expect({ year, count: borrowed.length > 0 }).toEqual({ year, count: true });
+      expect({ year, body: areaOf(borrowed) > SONG_TAN_BODY_MIN_KM2 }).toEqual({
+        year,
+        body: true,
+      });
+      expect(shown(layers.piece, SONG, year)).toEqual([]);
+      const mark = index.missing.find((m) => m.regimeId === SONG && m.from <= year && m.to >= year);
+      expect({ year, missing: mark !== undefined }).toEqual({ year, missing: false });
+    }
+    for (const year of [1001, 1039, 1112, 1125]) {
+      expect(shown(layers.borrow, SONG, year)).toEqual([]);
       expect(shown(layers.piece, SONG, year)).toEqual([]);
       const mark = index.missing.find((m) => m.regimeId === SONG && m.from <= year && m.to >= year);
       expect({ year, missing: mark !== undefined }).toEqual({ year, missing: true });
     }
-    const years = new Set(layers.borrow.map((f) => f.properties?.y0 as number));
-    expect([...years].sort()).toEqual(KEY_YEARS);
+    const starts = new Set(layers.borrow.map((f) => f.properties?.y0 as number));
+    expect([...starts].sort((a, b) => a - b)).toEqual([1000, 1040, 1080, 1100, 1101, 1126]);
+    const windowed = layers.borrow.filter((f) => f.properties?.y0 === 1101);
+    expect(windowed.length).toBeGreaterThan(0);
+    for (const f of windowed) expect(f.properties?.y1).toBe(1111);
+    expect(
+      layers.borrow.filter(
+        (f) => (f.properties?.y0 as number) >= 1102 && (f.properties?.y0 as number) <= 1110,
+      ),
+    ).toEqual([]);
   });
 
   it('@m1 borrows 辽 / 西夏 only within their lifespans and labels the approximation', () => {
@@ -139,8 +161,16 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       [LIAO]: [1000, 1040, 1080, 1100],
       [XIA]: [1040, 1080, 1100, 1126],
     });
+    const byWindow = Object.fromEntries(index.borrows.map((b) => [b.regimeId, b.windows]));
+    expect(byWindow).toEqual({
+      [SONG]: [{ from: 1101, to: 1110 }],
+      [LIAO]: [{ from: 1101, to: 1110 }],
+      [XIA]: [{ from: 1101, to: 1110 }],
+    });
     expect(shown(layers.borrow, LIAO, 1126)).toEqual([]);
     expect(shown(layers.borrow, XIA, 1000)).toEqual([]);
+    expect(shown(layers.borrow, LIAO, 1105).length).toBeGreaterThan(0);
+    expect(shown(layers.borrow, XIA, 1105).length).toBeGreaterThan(0);
     for (const entry of index.borrows) expect(entry.label).toBe('邻年近似、借 1111 谭图');
     for (const f of layers.borrow) {
       expect(f.properties?.approx).toBe('邻年近似、借 1111 谭图');
@@ -157,6 +187,17 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       const ceded = liao1111 - areaOf(shown(layers.borrow, LIAO, year));
       expect(ceded).toBeGreaterThan(7000);
       expect(ceded).toBeLessThan(8000);
+    }
+  });
+
+  it('@m1 1100 and 1126 stay single-year TR-56 features, unchanged by the adjacent window', () => {
+    for (const year of [1100, 1126]) {
+      const hits = shown(layers.borrow, SONG, year);
+      expect(hits.length).toBeGreaterThan(0);
+      expect(hits.every((f) => f.properties?.y0 === year && f.properties?.y1 === year + 1)).toBe(
+        true,
+      );
+      expect(areaOf(hits)).toBeGreaterThan(SONG_TAN_BODY_MIN_KM2);
     }
   });
 

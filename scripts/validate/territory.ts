@@ -38,7 +38,10 @@ import { CROSS_REGIME_CLIPS, crossRegimeFileRels } from '../build/territory-clip
 import { checkCrossRegimeClipConsistency } from '../build/territory-reclip-chgis';
 import {
   KEY_YEAR_BORROWS,
+  borrowYearsByRegime,
   isBorrowableTanPiece,
+  loadBorrowWindows,
+  regimeLives,
   type KeyYearBorrow,
 } from '../lib/territory-borrow';
 
@@ -2072,6 +2075,8 @@ export function checkTerritory(
     tanSea?: SeamTanSea | null;
     /** 宋界外凹角记录层（TR-49）；缺省无记录（凹角缝照常 ERROR）。 */
     seamConcave?: SeamConcaveRecord[] | null;
+    /** TR-56 / TR-57：借图年份视作已覆盖（piece 或借图或 missing）。 */
+    borrows?: readonly KeyYearBorrow[];
   } = {},
 ): Issue[] {
   const [lo, hi] = range;
@@ -2191,6 +2196,29 @@ export function checkTerritory(
           path: located.path,
           message: `piece ${id} 在 ${y1}–${y2} 年显示，但政权 ${regimeId} 的存续区间为 [${life.start}, ${life.end}]`,
         });
+      }
+    }
+  }
+
+  // TR-57：借图年与 piece 一样算已覆盖；release 下不得与 missing 双标。
+  if (options.borrows && options.borrows.length > 0) {
+    const livesForBorrow = regimeLives(input.regimes.map((located) => located.value));
+    const pieceRecords = input.pieces.map((located) => located.value);
+    for (const borrow of options.borrows) {
+      for (const [regimeId, years] of borrowYearsByRegime(
+        borrow,
+        pieceRecords,
+        livesForBorrow,
+        range,
+      )) {
+        let flags = shown.get(regimeId);
+        if (!flags) {
+          flags = new Uint8Array(span);
+          shown.set(regimeId, flags);
+        }
+        for (const year of years) {
+          if (year >= lo && year < hi) flags[year - lo] = 1;
+        }
       }
     }
   }
@@ -2538,7 +2566,7 @@ export function checkTerritory(
         level,
         file: life.located.file,
         path: life.located.path,
-        message: `政权 ${id} 在 ${y1}–${y2} 年存续，但既没有疆域 piece，也没有在 territory/missing.yaml 标 missing`,
+        message: `政权 ${id} 在 ${y1}–${y2} 年存续，但既没有疆域 piece 或借图，也没有在 territory/missing.yaml 标 missing`,
       });
     }
   }
@@ -2577,7 +2605,7 @@ export function checkTerritory(
         level: options.buildKind === 'release' ? 'error' : 'warn',
         file: life.located.file,
         path: life.located.path,
-        message: `政权 ${id} 在 ${y1}–${y2} 年既有 piece 又标了 missing`,
+        message: `政权 ${id} 在 ${y1}–${y2} 年既有 piece 或借图又标了 missing`,
       });
     }
   }
@@ -2701,8 +2729,8 @@ export function checkSong1126NotLiao(pieces: Located<PieceRecord>[], rootDir: st
 const KEY_YEAR_BORROW_FILE = 'scripts/lib/territory-borrow.ts';
 
 /**
- * TR-56 门禁：关键年借图配置自洽——政权存在、借图年为不含 tanYear 的不重复整数、
- * 政权在 tanYear 存续时必须有可借谭图面（否则配置空转，说明 id 写错或谭图面被删）。
+ * TR-56 / TR-57 门禁：借图配置自洽——政权存在、离散年与年段均为不含 tanYear 的不重复整数、
+ * 闭区间、互不重叠、label 非空；政权在 tanYear 存续时必须有可借谭图面。
  */
 export function checkKeyYearBorrows(
   regimes: Located<Record<string, unknown>>[],
@@ -2710,23 +2738,76 @@ export function checkKeyYearBorrows(
   borrows: readonly KeyYearBorrow[] = KEY_YEAR_BORROWS,
 ): Issue[] {
   const issues: Issue[] = [];
-  const push = (message: string) =>
-    issues.push({ level: 'error', file: KEY_YEAR_BORROW_FILE, path: 'KEY_YEAR_BORROWS', message });
+  const pushAt = (file: string, message: string) =>
+    issues.push({
+      level: 'error',
+      file,
+      path: file === KEY_YEAR_BORROW_FILE ? 'KEY_YEAR_BORROWS' : '$',
+      message,
+    });
   const lives = new Map<string, { start: number; end: number }>();
   for (const { value } of regimes) {
     if (typeof value.id === 'string' && isInt(value.start) && isInt(value.end))
       lives.set(value.id, { start: value.start, end: value.end });
   }
+
+  const seenByKey = new Map<string, { kind: string; label: string }>();
   for (const borrow of borrows) {
+    const file = borrow.sourceFile ?? KEY_YEAR_BORROW_FILE;
+    const push = (message: string) => pushAt(file, message);
     if (!isInt(borrow.tanYear)) push(`借图 tanYear 须为整数，实为 ${String(borrow.tanYear)}`);
-    const seen = new Set<number>();
-    for (const year of borrow.years) {
+
+    const seenYears = new Set<number>();
+    for (const year of borrow.years ?? []) {
       if (!isInt(year)) push(`借图年须为整数，实为 ${String(year)}`);
       else if (year === borrow.tanYear) push(`借图年不得含被借年 ${year}`);
-      else if (seen.has(year)) push(`借图年 ${year} 重复`);
-      seen.add(year);
+      else if (seenYears.has(year)) push(`借图年 ${year} 重复`);
+      seenYears.add(year);
     }
-    if (borrow.label.trim().length === 0) push('借图须有标注 label（邻年近似说明）');
+
+    const windows = [...(borrow.windows ?? [])];
+    windows.sort((a, b) => a.from - b.from || a.to - b.to);
+    const covered = new Map<number, string>();
+    for (const year of seenYears) {
+      if (isInt(year)) covered.set(year, `借图年 ${year}`);
+    }
+    let prev: { from: number; to: number } | undefined;
+    for (const window of windows) {
+      const label = `${window.from}–${window.to}`;
+      if (!isInt(window.from) || !isInt(window.to)) {
+        push(`借图年段须为整数闭区间，实为 ${label}`);
+        continue;
+      }
+      if (window.from > window.to) {
+        push(`借图年段为空（from ${window.from} > to ${window.to}）`);
+        continue;
+      }
+      if (window.from <= borrow.tanYear && borrow.tanYear <= window.to)
+        push(`借图年段 ${label} 不得含被借年 ${borrow.tanYear}`);
+      if (prev && window.from <= prev.to) push(`借图年段 ${label} 与 ${prev.from}–${prev.to} 重叠`);
+      prev = window;
+      for (let year = window.from; year <= window.to; year++) {
+        const existing = covered.get(year);
+        if (existing) push(`${existing} 与年段 ${label} 重叠`);
+        else covered.set(year, `借图年段 ${label}`);
+      }
+    }
+
+    if ((borrow.label ?? '').trim().length === 0) push('借图须有标注 label（邻年近似说明）');
+
+    // 跨规则：同一被借年 + 政权不得把同一日历年登记两次。
+    if (isInt(borrow.tanYear)) {
+      for (const regimeId of borrow.regimeIds) {
+        for (const year of covered.keys()) {
+          const key = `${borrow.tanYear}|${regimeId}|${year}`;
+          const earlier = seenByKey.get(key);
+          const label = covered.get(year) ?? `借图年 ${year}`;
+          if (earlier) push(`${label} 与已有 ${earlier.kind} 重叠（${regimeId}）`);
+          else seenByKey.set(key, { kind: label, label });
+        }
+      }
+    }
+
     // 政权表里一个借图政权都没有（测试夹具 / 其他时段数据）：配置不适用，跳过政权检查。
     if (!borrow.regimeIds.some((regimeId) => lives.has(regimeId))) continue;
     for (const regimeId of borrow.regimeIds) {
@@ -2759,6 +2840,8 @@ export function validateTerritory(
   const capitals = loadCapitals(rootDir);
   const places = loadPlaces(rootDir);
   const tribal = loadTribalAreas(rootDir);
+  const loadedWindows = loadBorrowWindows(rootDir);
+  const borrowRules = [...KEY_YEAR_BORROWS, ...loadedWindows.items];
   const territoryIssues = checkTerritory(
     {
       regimes: regimes.items,
@@ -2778,6 +2861,7 @@ export function validateTerritory(
       land: loadSeamLand(rootDir),
       tanSea: loadSeamTanSea(rootDir),
       seamConcave: loadSeamConcave(rootDir),
+      borrows: borrowRules,
     },
   );
   const tanIssues = checkTanAtlasPieces(pieces.items, rootDir);
@@ -2787,7 +2871,7 @@ export function validateTerritory(
   const assemblyIssues = checkTanAssemblyPriority(pieces.items, rootDir);
   const vertexProvenanceIssues = checkCctsVertexProvenance(pieces.items, rootDir);
   const song1126Issues = checkSong1126NotLiao(pieces.items, rootDir);
-  const borrowIssues = checkKeyYearBorrows(regimes.items, pieces.items);
+  const borrowIssues = checkKeyYearBorrows(regimes.items, pieces.items, borrowRules);
   return [
     ...regimes.issues,
     ...pieces.issues,
@@ -2803,6 +2887,7 @@ export function validateTerritory(
     ...assemblyIssues,
     ...vertexProvenanceIssues,
     ...song1126Issues,
+    ...loadedWindows.issues,
     ...borrowIssues,
   ];
 }
