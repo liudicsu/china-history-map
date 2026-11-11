@@ -202,9 +202,9 @@
   to: 1099
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-34）；挖洞排除 TR-56 借图年 1100 与 TR-57 借图窗 1101–1110
 - regimeId: regime:khitan-liao
-  from: 1112
+  from: 1115
   to: 1125
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-34）
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-34）；1112–1114 为 TR-58 借图窗；1115 起金兴，不借 1111 辽面，留缺
 - regimeId: regime:northern-liao
   from: 1122
   to: 1123
@@ -230,9 +230,9 @@
   to: 1099
   note: 关键年骨架以外仍缺面（TR-5/TR-6）；挖洞排除 piece 年 1100；1101–1110 为 TR-57 借图窗，不再标 missing
 - regimeId: regime:northern-song
-  from: 1112
+  from: 1120
   to: 1125
-  note: 关键年骨架以外仍缺面（TR-5/TR-6）；1127 为政权 end 年（闭区间显示，PR20 TR-4）；挖洞排除 piece 年 1126
+  note: 关键年骨架以外仍缺面（TR-5/TR-6）；1112–1119 为 TR-58 借图窗，不再标 missing；1127 为政权 end 年（闭区间显示，PR20 TR-4）；挖洞排除 piece 年 1126
 - regimeId: regime:northern-song
   from: 1127
   to: 1127
@@ -274,9 +274,9 @@
   to: 1099
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-35）；挖洞排除 TR-56 借图年 1100 与 TR-57 借图窗 1101–1110
 - regimeId: regime:western-xia
-  from: 1112
+  from: 1120
   to: 1125
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-35）；挖洞排除 TR-56 借图年 1126
+  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）；1111 有谭图 ikcest 面（TR-35）；1112–1119 为 TR-58 借图窗；挖洞排除 TR-56 借图年 1126
 - regimeId: regime:western-xia
   from: 1127
   to: 1227

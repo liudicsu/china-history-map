@@ -25,7 +25,8 @@ import { checkKeyYearBorrows } from '../../scripts/validate/territory';
  * 北宋关键邻年 1000 / 1040 / 1080 / 1100 / 1126 的宋腹地曾因 TR-28 邻年裁切只剩约 7–8 万 km²
  * CHGIS 边角而整片空白。现借 1111 谭图北宋 / 辽 / 西夏面在这五个离散年以及 TR-57 窗 1101–1110
  * 显示（独立 borrow 图层，标「邻年近似、借 1111 谭图」）。本门禁锁定：上述年份宋面回到 1111
- * 谭图主体量级；1111 本身不变、无借面；1001 / 1039 / 1112 / 1125 仍缺数据、无借面。
+ * 谭图主体量级；1111 本身不变、无借面；1001 / 1039 / 1120 / 1125 仍缺数据、无借面。
+ * TR-58（2026-11-12）：再借 1112–1119（宋、西夏）与 1112–1114（辽；1115 金兴起不借辽面，仍缺）。
  */
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
@@ -124,7 +125,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     expect(song1111).toBeGreaterThan(SONG_TAN_BODY_MIN_KM2);
   });
 
-  it('@m1 TR-57 window 1101–1110 has borrow fill and no missing; 1001/1039/1112/1125 stay empty', () => {
+  it('@m1 TR-57 window 1101–1110 has borrow fill and no missing; 1001/1039/1120/1125 stay empty', () => {
     for (const year of [1105, 1110]) {
       const borrowed = shown(layers.borrow, SONG, year);
       expect({ year, count: borrowed.length > 0 }).toEqual({ year, count: true });
@@ -136,14 +137,14 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       const mark = index.missing.find((m) => m.regimeId === SONG && m.from <= year && m.to >= year);
       expect({ year, missing: mark !== undefined }).toEqual({ year, missing: false });
     }
-    for (const year of [1001, 1039, 1112, 1125]) {
+    for (const year of [1001, 1039, 1120, 1125]) {
       expect(shown(layers.borrow, SONG, year)).toEqual([]);
       expect(shown(layers.piece, SONG, year)).toEqual([]);
       const mark = index.missing.find((m) => m.regimeId === SONG && m.from <= year && m.to >= year);
       expect({ year, missing: mark !== undefined }).toEqual({ year, missing: true });
     }
     const starts = new Set(layers.borrow.map((f) => f.properties?.y0 as number));
-    expect([...starts].sort((a, b) => a - b)).toEqual([1000, 1040, 1080, 1100, 1101, 1126]);
+    expect([...starts].sort((a, b) => a - b)).toEqual([1000, 1040, 1080, 1100, 1101, 1112, 1126]);
     const windowed = layers.borrow.filter((f) => f.properties?.y0 === 1101);
     expect(windowed.length).toBeGreaterThan(0);
     for (const f of windowed) expect(f.properties?.y1).toBe(1111);
@@ -163,9 +164,18 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     });
     const byWindow = Object.fromEntries(index.borrows.map((b) => [b.regimeId, b.windows]));
     expect(byWindow).toEqual({
-      [SONG]: [{ from: 1101, to: 1110 }],
-      [LIAO]: [{ from: 1101, to: 1110 }],
-      [XIA]: [{ from: 1101, to: 1110 }],
+      [SONG]: [
+        { from: 1101, to: 1110 },
+        { from: 1112, to: 1119 },
+      ],
+      [LIAO]: [
+        { from: 1101, to: 1110 },
+        { from: 1112, to: 1114 },
+      ],
+      [XIA]: [
+        { from: 1101, to: 1110 },
+        { from: 1112, to: 1119 },
+      ],
     });
     expect(shown(layers.borrow, LIAO, 1126)).toEqual([]);
     expect(shown(layers.borrow, XIA, 1000)).toEqual([]);
@@ -176,6 +186,48 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       expect(f.properties?.approx).toBe('邻年近似、借 1111 谭图');
       expect(f.properties?.borrowedFrom).toBe(1111);
     }
+  });
+
+  it('@m1 TR-58 window 1112–1119 (宋/西夏) and 1112–1114 (辽) borrow; 1115–1119 辽 and 1120 stay missing', () => {
+    const missingAt = (regimeId: string, year: number) =>
+      index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
+    for (const year of [1112, 1115, 1119]) {
+      for (const regimeId of [SONG, XIA]) {
+        expect({ regimeId, year, borrow: shown(layers.borrow, regimeId, year).length > 0 }).toEqual(
+          {
+            regimeId,
+            year,
+            borrow: true,
+          },
+        );
+        expect({ regimeId, year, missing: missingAt(regimeId, year) }).toEqual({
+          regimeId,
+          year,
+          missing: false,
+        });
+      }
+      expect(areaOf(shown(layers.borrow, SONG, year))).toBeGreaterThan(SONG_TAN_BODY_MIN_KM2);
+    }
+    for (const year of [1112, 1114]) {
+      expect(shown(layers.borrow, LIAO, year).length).toBeGreaterThan(0);
+      expect(missingAt(LIAO, year)).toBe(false);
+    }
+    for (const year of [1115, 1116, 1119]) {
+      expect(shown(layers.borrow, LIAO, year)).toEqual([]);
+      expect(missingAt(LIAO, year)).toBe(true);
+    }
+    for (const regimeId of [SONG, LIAO, XIA]) {
+      expect(shown(layers.borrow, regimeId, 1120)).toEqual([]);
+      expect(missingAt(regimeId, 1120)).toBe(true);
+    }
+    const w = layers.borrow.filter((f) => f.properties?.y0 === 1112);
+    expect(w.length).toBeGreaterThan(0);
+    for (const f of w) expect(f.properties?.y1).toBe(f.properties?.regimeId === LIAO ? 1115 : 1120);
+    expect(
+      layers.borrow.filter(
+        (f) => (f.properties?.y0 as number) >= 1113 && (f.properties?.y0 as number) <= 1125,
+      ),
+    ).toEqual([]);
   });
 
   it('@m1 borrowed 辽 yields to the same-year CHGIS Song residual (no cross-regime double fill)', () => {
