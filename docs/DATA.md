@@ -607,7 +607,7 @@ scripts/
               geoboundaries.ts（CHN ADM2 PDDL）、modood.ts、naturalearth.ts（10m 海岸/湖泊/河流 + 5.1.1 CHN POV 国家与断续线）、wikidata.ts（SPARQL：年号 QID、遗址/关隘/战役初值）
               dataverse.ts（明驿路、茶马、明卫、明清府级面板属性、Bai–Kung、乡试举人、书院）
               econ.ts（Maddison、GPIH、IISH 重试）、env.ts（REACHES、Ge 2013、Zenodo 疫病/旱涝）
-              wikisource.ts（正史食货志/地理志/河渠志、通典、唐六典、《元豐九域志 (金陵書局刊本)》、《攬轡錄》、《南詔野史》、《十國春秋》原文 → 引文校验库 + 户口解析；每页锁定 revision id 写入 MANIFEST；限速缓存）
+              wikisource.ts（正史食货志/地理志/河渠志、通典、唐六典、《元豐九域志 (金陵書局刊本)》、《攬轡錄》、《南詔野史》、《十國春秋》原文 → 引文校验库 + 户口解析；每页锁定 revision id 写入 MANIFEST；去 HTML 后去掉翻页导航箭头再计 sha256；限速缓存）
   build/      basemap.ts（§1.3）、units.ts → clusters.ts → assign.ts（§3.3）→ blocks.ts（dissolve）→ regimes.ts（疆域 piece）
               eras.ts（+ overrides、pre-qin）、water.ts、works.ts、walls.ts、passes.ts、campaigns.ts、graph.ts、offroad.py
               econ.ts、env.ts、search-index.ts、stories.ts、entities.ts（分片）、tiles.sh（tippecanoe → pmtiles）

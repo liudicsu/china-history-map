@@ -669,7 +669,7 @@ describe('wikisource @m0', () => {
 
   it('applies pinned shas while preserving comments and page order', () => {
     const headerLine =
-      '# 每个已锁定 revid 的页面必须带 sha256（去 HTML 后正文的 SHA-256）；缺失或不符时 data:fetch 报错。';
+      '# 每个已锁定 revid 的页面必须带 sha256（去 HTML、去掉维基文库翻页导航箭头后正文的 SHA-256）；缺失或不符时 data:fetch 报错。';
     const oldA = 'a'.repeat(64);
     const oldC = 'c'.repeat(64);
     const newB = 'b'.repeat(64);
