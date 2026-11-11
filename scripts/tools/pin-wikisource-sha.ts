@@ -7,7 +7,7 @@ import { ROOT_DIR } from '../lib/io';
 import { loadBooks, runWikisourceFetch, type FetchBookResult } from '../fetch/wikisource';
 
 const HEADER_LINE_1 =
-  '# 每个已锁定 revid 的页面必须带 sha256（去 HTML 后正文的 SHA-256）；缺失或不符时 data:fetch 报错。';
+  '# 每个已锁定 revid 的页面必须带 sha256（去 HTML、去掉维基文库翻页导航箭头后正文的 SHA-256）；缺失或不符时 data:fetch 报错。';
 const HEADER_LINE_2 =
   '# 生成：npm run data:pin-sha -- --fresh（从维基文库实际抓取的内容计算，禁止手填）。';
 const HEADER = `${HEADER_LINE_1}\n${HEADER_LINE_2}\n`;

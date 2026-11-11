@@ -9,9 +9,9 @@
  * A `.cache-index.json` file inside the output directory remembers the revid,
  * hash and fetch time for every page, so unchanged pages are reused without a
  * request even when only the output directory was restored from CI cache.
- * Every pinned page must carry the SHA-256 of its stripped text. Missing or
- * invalid sha256 is detected for ALL books before any request under the
- * default policy; regenerate with
+ * Every pinned page must carry the SHA-256 of its stripped text (after
+ * navigation-arrow chrome is removed). Missing or invalid sha256 is detected
+ * for ALL books before any request under the default policy; regenerate with
  * `npm run data:pin-sha -- --fresh` after changing revids or stripHtml.
  * HTTP 429/503 responses and network failures are retried with Retry-After or
  * exponential-backoff delays (up to five attempts per page); other statuses
@@ -186,6 +186,44 @@ function removeElementsByClass(html: string, tagName: string, classToken: string
   return output + html.slice(cursor);
 }
 
+/**
+ * Wikisource prev/next navigation arrows. These characters appear only as skin
+ * chrome in the pinned corpus (never mid-line in body text). The set is the
+ * historical ◄► plus the later ←→ / ◀▶ replacements.
+ */
+export const WIKISOURCE_NAV_ARROWS = '◄►←→◀▶';
+
+const NAV_ARROW_CLASS = '[◄►←→◀▶]';
+const ONLY_NAV_ARROWS = new RegExp(`^\\s*${NAV_ARROW_CLASS}+\\s*$`);
+const NAV_LABEL_LINE = new RegExp(
+  `^\\s*${NAV_ARROW_CLASS}*\\s*(?:上一[卷巻頁页]|下一[卷巻頁页])\\s*${NAV_ARROW_CLASS}*\\s*$`,
+);
+const LEADING_NAV_ARROWS = new RegExp(`^\\s*${NAV_ARROW_CLASS}+\\s*`);
+const TRAILING_NAV_ARROWS = new RegExp(`\\s*${NAV_ARROW_CLASS}+\\s*$`);
+
+/**
+ * Drop pure Wikisource navigation chrome before hashing.
+ *
+ * Removes arrow-only lines, "上一卷 / 下一卷" (and 巻/頁/页) label lines, and
+ * leading/trailing navigation arrows on otherwise kept lines (so `卷十七 ◄`
+ * and `卷十七 ←` normalize to the same `卷十七`). Mid-line arrows in body
+ * text are left untouched. Does not rewrite any other characters.
+ */
+export function normalizeNavChrome(text: string): string {
+  const lines = text.split('\n');
+  if (lines.length > 0 && lines[lines.length - 1] === '') {
+    lines.pop();
+  }
+  const kept: string[] = [];
+  for (const line of lines) {
+    if (ONLY_NAV_ARROWS.test(line) || NAV_LABEL_LINE.test(line)) continue;
+    const stripped = line.replace(LEADING_NAV_ARROWS, '').replace(TRAILING_NAV_ARROWS, '');
+    if (stripped.length === 0) continue;
+    kept.push(stripped);
+  }
+  return `${kept.join('\n')}\n`;
+}
+
 /** Strip MediaWiki HTML to readable plain text (no tags, edit links or references). */
 export function stripHtml(html: string): string {
   let text = html;
@@ -204,7 +242,7 @@ export function stripHtml(html: string): string {
     .map((line) => line.replace(/[ \t\u00a0]+/g, ' ').trim())
     .filter((line) => line.length > 0);
 
-  return `${lines.join('\n')}\n`;
+  return normalizeNavChrome(`${lines.join('\n')}\n`);
 }
 
 function safeSegment(value: string): string {
