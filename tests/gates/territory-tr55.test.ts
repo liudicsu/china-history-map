@@ -229,11 +229,24 @@ describe('@m1 TR55 桂州东部同源细单元补面（非旧洞形、非TR52特
     expect(proof.gain_outside_old_true_exterior_deg2).toBe(0);
     expect(proof.gain_contact_true_exterior_empty).toBe(true);
     expect(proof.base_tan_sha256).toBe(inv.base_tan_sha256);
+    // 证明输入：档案前 N 个源要素（重裁后只在末尾追加实际账本要素，见 proof.archive_sha256_note）
+    const arc = read(AR) as { features: Json[] };
+    const n = proof.source_feature_count as number;
+    expect(n).toBe(6);
     expect(
       createHash('sha256')
-        .update(readFileSync(join(root, AR)))
+        .update(JSON.stringify(arc.features.slice(0, n)))
         .digest('hex'),
-    ).toBe(proof.archive_sha256);
+    ).toBe(proof.source_features_canonical_sha256);
+    const LEDGER_KIND =
+      /^(chgis_removed_(1000|1040|1080|1100|1111|1126)|song_actual_union_(gain|loss)|neighbor_year_missing_(1100|1126))$/;
+    const tail = arc.features.slice(n);
+    expect(tail.length).toBe(10);
+    for (const f of tail) {
+      const pr = f.properties as Json;
+      expect(Object.keys(pr).sort()).toEqual(['kind', 'note', 'year']);
+      expect(String(pr.kind)).toMatch(LEDGER_KIND);
+    }
   });
   it('@m1 negative: omitted source cell, shifted/outward/excess gain/overlap and neighbor cuts rejected', () => {
     expect(issues({ ...current, geometry: old.geometry })).toContain('source chain');
