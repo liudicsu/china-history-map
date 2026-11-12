@@ -283,6 +283,22 @@
       wikisourceTitle: 遼史/卷28
       revid: 1748701
       sha256: a25b63d9f8b0f01f3fbcc171e20b469a7405219b8653c406081393cd6a962b38
+    - name: 卷4
+      wikisourceTitle: 遼史/卷4
+      revid: 2325083
+      sha256: be817a48dac9388f679338ce3b48b91caef7bcbba86ee1e3694f595e047a2672
+    - name: 卷27
+      wikisourceTitle: 遼史/卷27
+      revid: 1748689
+      sha256: 69bb82108e39eb59e58ac0bbe01178be370570dc6fe634654b47e1dedafff0e9
+    - name: 卷37
+      wikisourceTitle: 遼史/卷37
+      revid: 1520316
+      sha256: 64cd61e3c88df50c291e4d301b6bb5711d79401eb9dde4d4ab7077dddf17607c
+    - name: 卷39
+      wikisourceTitle: 遼史/卷39
+      revid: 2471873
+      sha256: 7a061129c0b769972c336e175c75bc398bcf0873e5e5f16ec3c38610b271e660
 
 - title: 金史
   wikisourceTitle: 金史
