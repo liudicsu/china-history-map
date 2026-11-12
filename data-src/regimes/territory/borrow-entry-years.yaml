@@ -6,7 +6,8 @@
 # 一面从入宋那年起显示，避免相邻年闪烁。from 取《宋史·地理志》置年或收复年；反复得失、
 # 或 1111 面明显大于初入宋时的，从严取较晚的确定年（少画可以，多画不行）。
 # cite 须钩到 data-src/wikisource-books.yaml 已冻结（revid + sha256）的页面；quote 为该页去繁简标记后的原文。
-# TR-62B：可选 to（出年，半开 [from, to)，to 那年起整面不借）须另带 toCite（同 cite 形状、须已冻结）；to > from。现无行带 to。
+# TR-62B：可选 to（出年，半开 [from, to)，to 那年起整面不借）须另带 toCite（同 cite 形状、须已冻结）；to > from。
+# TR-68：南宋 1225–1233 窗（端平入洛前）内失地 / 被兵 / 争议的 24 面设 to（1225 / 1227 / 1230 / 1231 / 1233），出处为《宋史》卷040–041、《金史》卷17。
 
 - tanYear: 1111
   regimeId: regime:northern-song
@@ -2168,7 +2169,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 近歲北兵再入利、閬，迫近順慶
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：绍定四年（1231）蒙古破蜀口诸郡，卷041 绍定五年「北兵再入利、閬」，1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc-zizhou-1111
@@ -2190,7 +2197,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 近歲北兵再入利、閬，迫近順慶
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：果州（宝庆三年升顺庆府，卷089）；绍定四至五年北兵入利、阆「迫近順慶」，从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc2-hanzhou-1111
@@ -2212,7 +2225,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破蜀口諸郡
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：剑州；绍定四年（1231）「大元兵破蜀口諸郡」，卷041 未逐州列名，利州路诸州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc2-langzhou-1111
@@ -2223,7 +2242,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 近歲北兵再入利、閬，迫近順慶
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：绍定四年（1231）蒙古破蜀口诸郡，卷041 绍定五年「北兵再入利、閬」，1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc2-meizhou-1111
@@ -2432,7 +2457,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破蜀口諸郡
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：蓬州；绍定四年（1231）「大元兵破蜀口諸郡」，卷041 未逐州列名，利州路诸州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc6-weizhou-1111
@@ -2619,7 +2650,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破蜀口諸郡
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：绍定四年（1231）「大元兵破蜀口諸郡」，卷041 未逐州列名，利州路诸州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc8-wenzhou-qushui-1111
@@ -2630,7 +2667,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破蜀口諸郡
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：绍定四年（1231）「大元兵破蜀口諸郡」，卷041 未逐州列名，利州路诸州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc8-xingyuanfu-nanzheng-1111
@@ -2641,7 +2684,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐（绍兴三年金一度入兴元、洋州，旋退，不改隶属）
+  to: 1227
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破關外諸隘，四川制置鄭損棄三關
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐（绍兴三年金一度入兴元、洋州，旋退，不改隶属）；TR-68：宝庆三年（1227）弃三关，三关内侧兴元府从严 1227 起不画（绍定四年 1231「大元兵破武休，入興元」）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc8-yangzhou-xingdao-1111
@@ -2652,7 +2701,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐（绍兴三年金一度入兴元、洋州，旋退，不改隶属）
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破蜀口諸郡
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐（绍兴三年金一度入兴元、洋州，旋退，不改隶属）；TR-68：绍定四年（1231）「大元兵破蜀口諸郡」，卷041 未逐州列名，利州路诸州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc8-bazhou-huacheng-1111
@@ -2663,7 +2718,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破蜀口諸郡
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：绍定四年（1231）「大元兵破蜀口諸郡」，卷041 未逐州列名，利州路诸州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc9-xingzhou-shunzheng-1111
@@ -2674,7 +2735,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1227
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破關外諸隘，四川制置鄭損棄三關
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：沔州（本兴州，卷089）；宝庆三年（1227）弃三关，三关内侧沔州从严 1227 起不画（1231 蒙古又破蜀口）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc9-sanquanxian-1111
@@ -2685,7 +2752,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1231
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破蜀口諸郡
+  note: 川峡四路，建炎元年南宋立国即有，未陷金、伪齐；TR-68：大安军（三泉）；绍定四年（1231）「大元兵破蜀口諸郡」，卷041 未逐州列名，利州路诸州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-sc9-daning-1111
@@ -3136,7 +3209,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1233
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 詔德安三關使彭哲，去年十月北兵至，棄關遁
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-68：德安府（本安州，卷088）；端平元年诏「去年十月北兵至」德安三关、关使弃关，1233 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-fuzhou-jinghu-1111
@@ -3862,7 +3941,13 @@
     page: 卷029
     revid: 2285125
     quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
-  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+  to: 1225
+  toCite:
+    book: 宋史
+    page: 卷040
+    revid: 7908413
+    quote: 京東總管李全自楚州、忠義總轄季先自漣水軍各引兵來援
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画；TR-68：嘉定十二年起李全忠义军据楚州，宋廷实控存疑；正大三年（1226）楚州降金、四年（1227）李全复据之（金史卷17），本窗不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-taizhou-huainan-1111
@@ -3873,7 +3958,13 @@
     page: 卷029
     revid: 2285125
     quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
-  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+  to: 1230
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 李全之叛，淮東提刑司檢法吳澄等出泰州城謁賊
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画；TR-68：绍定三年（1230）十二月李全叛，泰州官吏出城谒贼（卷041 绍定五年诏），1230 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-chuzhou-1111
@@ -3983,7 +4074,13 @@
     page: 卷029
     revid: 2285125
     quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
-  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+  to: 1225
+  toCite:
+    book: 金史
+    page: 卷17
+    revid: 2432675
+    quote: 移剌蒲阿及宋人戰於光州，獲馬數千
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画；TR-68：正大元年金榜谕「更不南伐」后，正大二年（1225）金宋仍战于光州（金史卷17），本窗不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-huangzhou-1111
@@ -4027,7 +4124,13 @@
     page: 卷027
     revid: 2285123
     quote: 以襄陽府、隨、郢、唐、鄧州、信陽軍六郡為襄陽府路
-  note: 京西南路襄阳府路，绍兴四年岳飞复六郡；绍兴和议只割唐、邓（卷029），襄、随、郢留宋，1142 起画（1134–1141 TR-61 窗不画）
+  to: 1233
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 詔德安三關使彭哲，去年十月北兵至，棄關遁
+  note: 京西南路襄阳府路，绍兴四年岳飞复六郡；绍兴和议只割唐、邓（卷029），襄、随、郢留宋，1142 起画（1134–1141 TR-61 窗不画）；TR-68：嘉定十五年「復以隨州三關隸德安府」（卷040）；1233 十月北兵至三关，随州从严 1233 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-yingzhou-jingxi-1111
@@ -4049,7 +4152,13 @@
     page: 卷027
     revid: 2285123
     quote: 王彥復金州，金兵棄均、房去
-  note: 京西南路，绍兴三年金兵弃均、房去，和议后仍属宋，1142 起画
+  to: 1231
+  toCite:
+    book: 金史
+    page: 卷17
+    revid: 2432675
+    quote: 大元進兵嶢峰關，由金州而東
+  note: 京西南路，绍兴三年金兵弃均、房去，和议后仍属宋，1142 起画；TR-68：正大八年（1231）蒙古由金州而东、十二月渡汉江而北（金史卷17），金州以东均州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-fangzhou-1111
@@ -4060,7 +4169,13 @@
     page: 卷027
     revid: 2285123
     quote: 王彥復金州，金兵棄均、房去
-  note: 京西南路，绍兴三年金兵弃均、房去，和议后仍属宋，1142 起画
+  to: 1231
+  toCite:
+    book: 金史
+    page: 卷17
+    revid: 2432675
+    quote: 大元進兵嶢峰關，由金州而東
+  note: 京西南路，绍兴三年金兵弃均、房去，和议后仍属宋，1142 起画；TR-68：正大八年（1231）蒙古由金州而东、十二月渡汉江而北（金史卷17），金州以东房州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-jinzhou-1111
@@ -4071,7 +4186,13 @@
     page: 卷089
     revid: 1875817
     quote: 前宋隸京西南路，惟此一州未沒於金
-  note: 京西南路金州（绍兴十三年隶利州路），惟此一州未没于金；本批与本窗一致 1142 起画，1127–1141 不改 TR-61
+  to: 1231
+  toCite:
+    book: 金史
+    page: 卷17
+    revid: 2432675
+    quote: 大元進兵嶢峰關，由金州而東
+  note: 京西南路金州（绍兴十三年隶利州路），惟此一州未没于金；本批与本窗一致 1142 起画，1127–1141 不改 TR-61；TR-68：正大八年（1231）十一月蒙古「進兵嶢峰關，由金州而東」，1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-jiezhou-1111
@@ -4082,7 +4203,13 @@
     page: 卷030
     revid: 2285126
     quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
-  note: 秦凤路阶州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画
+  to: 1227
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破關外諸隘，四川制置鄭損棄三關
+  note: 秦凤路阶州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-chengzhou-1111
@@ -4093,7 +4220,13 @@
     page: 卷030
     revid: 2285126
     quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
-  note: 秦凤路成州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画
+  to: 1227
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破關外諸隘，四川制置鄭損棄三關
+  note: 秦凤路成州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-fengzhou-1111
@@ -4104,7 +4237,13 @@
     page: 卷030
     revid: 2285126
     quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
-  note: 秦凤路凤州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画
+  to: 1227
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破關外諸隘，四川制置鄭損棄三關
+  note: 秦凤路凤州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-minzhou-1111
@@ -4115,7 +4254,13 @@
     page: 卷030
     revid: 2285126
     quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
-  note: 秦凤路岷州（绍兴十二/十四年改西和州，卷089/卷030；1111 面辖祐川、大潭、长道三县，与西和州三县同），1142 起画
+  to: 1227
+  toCite:
+    book: 宋史
+    page: 卷041
+    revid: 2602329
+    quote: 大元兵破關外諸隘，四川制置鄭損棄三關
+  note: 秦凤路岷州（绍兴十二/十四年改西和州，卷089/卷030；1111 面辖祐川、大潭、长道三县，与西和州三县同），1142 起画；TR-68：西和州；宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-dingzhou-1111
