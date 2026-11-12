@@ -141,7 +141,7 @@ const TR71_EXITS: Readonly<Record<string, number>> = {
   'lz-taizhou-liangzhe': 1276,
   'lz-wenzhou': 1276,
   'lz-chuzhou-liangzhe': 1276,
-  'lz-quzhou': 1276,
+  'lz-quzhou': 1264,
   'jn-jiangning': 1275,
   'jn-xuanzhou': 1275,
   'jn-shezhou': 1275,
@@ -366,7 +366,7 @@ const TR72_JIN_BY_ROAD: readonly string[] = [
   'm0526-weizhou',
   'm0526-zhenrongjun',
 ];
-/** TR-72：南宋 1217–1224 窗内易手、整窗不画的 14 面（金破 / 陷 / 守臣弃城 11 面，叛军入据州城 3 面；巴州只被犯、未载据城，照画）。 */
+/** TR-72：南宋 1217–1224 窗内易手、整窗不画的 15 面（金破 / 陷 / 守臣弃城 11 面，叛军入据州城 3 面，兵乱中守臣弃城 1 面：巴州）。 */
 const TR72_SS_OUT: readonly string[] = [
   'm0526-fengzhou',
   'm0526-minzhou',
@@ -382,6 +382,7 @@ const TR72_SS_OUT: readonly string[] = [
   'sc-lizhou',
   'sc2-suizhou',
   'sc5-puzhou',
+  'sc8-bazhou-huacheng',
 ];
 const tr68Exit = (pieceId: string) =>
   TR68_EXITS[pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '')];
@@ -2460,6 +2461,7 @@ describe('@m1 TR-71 南宋 1236–1277（宋蒙战争期只画核心区 89 面�
       ['元史|卷121|蹴貴州，蹂象州，入靜江府', 1259],
       ['宋史|卷044|詔知賓州呂振龍，知象州奚必勝，兵至聞風先遁', 1259],
       ['宋史|卷045|大元兵破瑞州、臨江軍城，興國、壽昌、洪、撫、全、永、衡諸郡民皆被兵', 1259],
+      ['宋史|卷045|六月甲辰朔，知衢州謝塈因寇焚掠常山縣棄城遁', 1264],
       ['宋史|卷045|詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵', 1259],
       [
         '元史|卷008|丙子，宋權融、宜、欽三州總管岑從毅，沿邊巡檢使、廣西節制軍馬李維屏等，詣雲南行中書省降',
@@ -2493,7 +2495,6 @@ describe('@m1 TR-71 南宋 1236–1277（宋蒙战争期只画核心区 89 面�
       ['宋史|卷047|戊辰，蒲壽庚及知泉州田真子以城降', 1276],
       ['宋史|卷047|是月，福、興化皆降', 1276],
       ['宋史|卷047|英德守臣淩彌堅、徐夢得等亦降', 1276],
-      ['宋史|卷047|衢州守將魏福興出戰福星橋，死', 1276],
       ['宋史|卷047|趙溍遣曾逢龍就熊飛禦大軍于南雄，逢龍戰死', 1276],
       ['宋史|卷047|阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去', 1276],
       ['元史|卷009|丙申，廣南東路廣、連、韶、德慶、惠、潮、南雄、英德等郡皆內附', 1277],
@@ -2691,14 +2692,14 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
     const entries = loadBorrowEntryYears().items;
     expect(entries).toHaveLength(497);
     expect(entries.filter((e) => e.tr === 'TR-72')).toEqual([]);
-    // 南宋子集：白名单 183 面按表序减去 14 面，恰 169 面（巴州只被犯、未载据城，照画）。
+    // 南宋子集：白名单 183 面按表序减去 15 面，恰 168 面（巴州守臣弃城即弃守，不画）。
     const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
     expect(ssRows).toHaveLength(183);
-    expect(TR72_SS_OUT).toHaveLength(14);
-    expect(TR72_SS_OUT).not.toContain('sc8-bazhou-huacheng');
+    expect(TR72_SS_OUT).toHaveLength(15);
+    expect(TR72_SS_OUT).toContain('sc8-bazhou-huacheng');
     for (const s of TR72_SS_OUT) expect(ssRows).toContain(full(s));
     expect(r72[0]!.pieceIds).toEqual(ssRows.filter((id) => !TR72_SS_OUT.includes(short(id))));
-    expect(r72[0]!.pieceIds).toHaveLength(169);
+    expect(r72[0]!.pieceIds).toHaveLength(168);
     // 南宋出年最早 1225（TR-68），本窗内无面退出。
     expect(
       entries.filter((e) => e.regimeId === SS && e.to !== undefined).every((e) => e.to! >= 1225),
