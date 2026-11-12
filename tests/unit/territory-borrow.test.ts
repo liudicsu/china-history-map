@@ -519,7 +519,7 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     expect(messages([{ ...ENTRY, cite: { ...ENTRY.cite, page: '卷999' } }])).toHaveLength(1);
   });
 
-  it('@m1 shipped TR-59: 北宋 four windows around 1000/1040/1080, 27-piece entry table, frozen and valid', () => {
+  it('@m1 shipped TR-59 / TR-60 B: 北宋 windows 960–978 and around 1000/1040/1080, 195-piece entry table, frozen and valid', () => {
     const loaded = loadBorrowWindows();
     expect(loaded.issues).toEqual([]);
     const rule = loaded.items.find((r) => r.tr === 'TR-59');
@@ -532,7 +532,10 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     ]);
     const entries = loadBorrowEntryYears();
     expect(entries.issues).toEqual([]);
-    expect(entries.items).toHaveLength(27);
+    expect(entries.items).toHaveLength(195);
+    const early = loaded.items.find((r) => r.windows?.some((w) => w.from === 960));
+    expect(early?.regimeIds).toEqual([SONG]);
+    expect(early?.windows).toEqual([{ from: 960, to: 978 }]);
     const fromOf = (suffix: string) =>
       entries.items.find((e) => e.pieceId === `piece:northern-song-tan-${suffix}-1111`)?.from;
     expect(fromOf('m0526-xizhou')).toBe(1072);
@@ -541,6 +544,15 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     expect(fromOf('jh-yuanzhou-jinghu')).toBe(1074);
     expect(fromOf('jh-jingzhou-jinghu')).toBe(1103);
     expect(fromOf('gn-ping')).toBe(1105);
+    // TR-60 B 宋初统一进程（《宋史》卷085 序）。
+    expect(fromOf('jh-jiangling')).toBe(963);
+    expect(fromOf('sc-chengdu')).toBe(965);
+    expect(fromOf('gn-guang')).toBe(971);
+    expect(fromOf('jn-jiangning')).toBe(975);
+    expect(fromOf('lz-hangzhou')).toBe(978);
+    expect(fromOf('hd-taiyuanfu')).toBe(979);
+    expect(fromOf('hd-jinningjun-dongan')).toBe(1099);
+    expect(fromOf('kaifeng')).toBeUndefined();
     const all = allBorrowRules();
     expect(all.issues).toEqual([]);
     // 关键年规则与 TR-59 年段挂的是同一张表。
