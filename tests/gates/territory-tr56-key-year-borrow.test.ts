@@ -27,6 +27,8 @@ import { checkKeyYearBorrows } from '../../scripts/validate/territory';
  * 显示（独立 borrow 图层，标「邻年近似、借 1111 谭图」）。本门禁锁定：上述年份宋面回到 1111
  * 谭图主体量级；1111 本身不变、无借面；1001 / 1039 / 1120 / 1125 仍缺数据、无借面。
  * TR-58（2026-11-12）：再借 1112–1119（宋、西夏）与 1112–1114（辽；1115 金兴起不借辽面，仍缺）。
+ * TR-59（2026-11-12）：北宋腹地 979–1099（避开 1000/1040/1080 关键年，分四段），整面排除 25 个
+ * 1099 年后才入宋的沿边府州军（《宋史·地理志》置年），故 1001 / 1039 不再空；978 仍缺。
  */
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
@@ -125,7 +127,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     expect(song1111).toBeGreaterThan(SONG_TAN_BODY_MIN_KM2);
   });
 
-  it('@m1 TR-57 window 1101–1110 has borrow fill and no missing; 1001/1039/1120/1125 stay empty', () => {
+  it('@m1 TR-57 window 1101–1110 has borrow fill and no missing; 978/1120/1125 stay empty', () => {
     for (const year of [1105, 1110]) {
       const borrowed = shown(layers.borrow, SONG, year);
       expect({ year, count: borrowed.length > 0 }).toEqual({ year, count: true });
@@ -137,14 +139,20 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       const mark = index.missing.find((m) => m.regimeId === SONG && m.from <= year && m.to >= year);
       expect({ year, missing: mark !== undefined }).toEqual({ year, missing: false });
     }
-    for (const year of [1001, 1039, 1120, 1125]) {
+    for (const year of [978, 1120, 1125]) {
       expect(shown(layers.borrow, SONG, year)).toEqual([]);
       expect(shown(layers.piece, SONG, year)).toEqual([]);
       const mark = index.missing.find((m) => m.regimeId === SONG && m.from <= year && m.to >= year);
       expect({ year, missing: mark !== undefined }).toEqual({ year, missing: true });
     }
     const starts = new Set(layers.borrow.map((f) => f.properties?.y0 as number));
-    expect([...starts].sort((a, b) => a - b)).toEqual([1000, 1040, 1080, 1100, 1101, 1112, 1126]);
+    const inTr59 = (y: number) => y >= 979 && y <= 1099 && y !== 1000 && y !== 1040 && y !== 1080;
+    expect([...starts].filter((y) => !inTr59(y)).sort((a, b) => a - b)).toEqual([
+      1000, 1040, 1080, 1100, 1101, 1112, 1126,
+    ]);
+    for (const y of [979, 1001, 1041, 1081]) expect(starts.has(y)).toBe(true);
+    for (const f of layers.borrow.filter((x) => inTr59(x.properties?.y0 as number)))
+      expect(f.properties?.regimeId).toBe(SONG);
     const windowed = layers.borrow.filter((f) => f.properties?.y0 === 1101);
     expect(windowed.length).toBeGreaterThan(0);
     for (const f of windowed) expect(f.properties?.y1).toBe(1111);
@@ -167,6 +175,10 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       [SONG]: [
         { from: 1101, to: 1110 },
         { from: 1112, to: 1119 },
+        { from: 979, to: 999 },
+        { from: 1001, to: 1039 },
+        { from: 1041, to: 1079 },
+        { from: 1081, to: 1099 },
       ],
       [LIAO]: [
         { from: 1101, to: 1110 },
@@ -228,6 +240,40 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         (f) => (f.properties?.y0 as number) >= 1113 && (f.properties?.y0 as number) <= 1125,
       ),
     ).toEqual([]);
+  });
+
+  it('@m1 TR-59 Song hinterland 979–1099 borrows without the 25 frontier pieces; 978 stays missing', () => {
+    const rule = borrows.find((b) => b.tr === 'TR-59')!;
+    const excluded = new Set(rule.excludePieceIds);
+    expect(excluded.size).toBe(25);
+    const missingAt = (year: number) =>
+      index.missing.some((m) => m.regimeId === SONG && m.from <= year && m.to >= year);
+    for (const year of [979, 999, 1001, 1039, 1041, 1079, 1081, 1099]) {
+      const borrowed = shown(layers.borrow, SONG, year);
+      const area = areaOf(borrowed);
+      expect({ year, missing: missingAt(year) }).toEqual({ year, missing: false });
+      expect({ year, kept: area > 2_200_000 && area < SONG_TAN_BODY_MIN_KM2 }).toEqual({
+        year,
+        kept: true,
+      });
+      expect(borrowed.filter((f) => excluded.has(f.properties?.id as string))).toEqual([]);
+    }
+    // 关键年仍由 TR-56 全面借（含熙河等），不在本批改动。
+    expect(
+      shown(layers.borrow, SONG, 1080).some((f) => excluded.has(f.properties?.id as string)),
+    ).toBe(true);
+    expect(shown(layers.borrow, SONG, 978)).toEqual([]);
+    expect(missingAt(978)).toBe(true);
+    for (const regimeId of [LIAO, XIA])
+      for (const year of [979, 1039, 1099])
+        expect(
+          layers.borrow.filter(
+            (f) =>
+              f.properties?.regimeId === regimeId &&
+              (f.properties?.y0 as number) <= year &&
+              (f.properties?.y1 as number) > year,
+          ),
+        ).toEqual([]);
   });
 
   it('@m1 borrowed 辽 yields to the same-year CHGIS Song residual (no cross-regime double fill)', () => {

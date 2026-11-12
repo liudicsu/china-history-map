@@ -2829,6 +2829,43 @@ export function checkKeyYearBorrows(
   return issues;
 }
 
+/**
+ * TR-59：excludePieceIds 里的每个 id 都须是本条规则某政权可借的谭图面（防拼错后静默借出整面），
+ * 且不得重复；全部排除等于没有可借面，也报错。
+ */
+export function checkBorrowExcludes(
+  pieces: Located<PieceRecord>[],
+  borrows: readonly KeyYearBorrow[],
+): Issue[] {
+  const issues: Issue[] = [];
+  for (const borrow of borrows) {
+    const ids = borrow.excludePieceIds;
+    if (!ids || ids.length === 0) continue;
+    const file = borrow.sourceFile ?? KEY_YEAR_BORROW_FILE;
+    const push = (message: string) => issues.push({ level: 'error', file, path: '$', message });
+    const donorIds = new Set<string>();
+    for (const regimeId of borrow.regimeIds) {
+      for (const { value } of pieces) {
+        if (
+          isBorrowableTanPiece(value, regimeId, borrow.tanYear) &&
+          typeof value.props.id === 'string'
+        )
+          donorIds.add(value.props.id);
+      }
+    }
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (seen.has(id)) push(`借图排除面 ${id} 重复（${borrow.tr}）`);
+      seen.add(id);
+      if (!donorIds.has(id))
+        push(`借图排除面 ${id} 不是本条规则可借的 ${borrow.tanYear} 谭图面（${borrow.tr}）`);
+    }
+    if (donorIds.size > 0 && [...donorIds].every((id) => seen.has(id)))
+      push(`借图规则 ${borrow.tr} 排除了全部可借面`);
+  }
+  return issues;
+}
+
 export function validateTerritory(
   rootDir: string = ROOT_DIR,
   options: { strictCoverage?: boolean; env?: NodeJS.ProcessEnv } = {},
@@ -2871,7 +2908,10 @@ export function validateTerritory(
   const assemblyIssues = checkTanAssemblyPriority(pieces.items, rootDir);
   const vertexProvenanceIssues = checkCctsVertexProvenance(pieces.items, rootDir);
   const song1126Issues = checkSong1126NotLiao(pieces.items, rootDir);
-  const borrowIssues = checkKeyYearBorrows(regimes.items, pieces.items, borrowRules);
+  const borrowIssues = [
+    ...checkKeyYearBorrows(regimes.items, pieces.items, borrowRules),
+    ...checkBorrowExcludes(pieces.items, borrowRules),
+  ];
   return [
     ...regimes.issues,
     ...pieces.issues,

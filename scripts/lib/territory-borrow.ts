@@ -41,6 +41,11 @@ export interface KeyYearBorrow {
   windows?: readonly BorrowWindow[];
   /** 参与借图的政权。 */
   regimeIds: readonly string[];
+  /**
+   * 本条规则不借的谭图面 piece id（TR-59 起）：该年段这些府州尚未入宋（开边、纳土、建筑），
+   * 整面不借，留给后续按置年的批次；不做几何差集。
+   */
+  excludePieceIds?: readonly string[];
   /** 界面 / 数据里的统一标注。 */
   label: string;
   note: string;
@@ -109,6 +114,18 @@ export function isBorrowableTanPiece(
     props.vt === tanYear &&
     firstTracedFrom(props) === 'tan-atlas' &&
     isRecord(record.geometry)
+  );
+}
+
+/** 一条规则对某政权实际借出的谭图面（去掉 excludePieceIds）。 */
+export function borrowDonors(
+  pieces: readonly PieceRecord[],
+  regimeId: string,
+  borrow: KeyYearBorrow,
+): PieceRecord[] {
+  const excluded = new Set(borrow.excludePieceIds ?? []);
+  return pieces.filter(
+    (p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear) && !excluded.has(propId(p.props)),
   );
 }
 
@@ -343,9 +360,9 @@ export function buildBorrowFeatures(
   for (const borrow of borrows) {
     const byRegime = borrowScheduleByRegime(borrow, pieces, lives, range);
     for (const [regimeId, schedule] of byRegime) {
-      const donors = pieces
-        .filter((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear))
-        .sort((a, b) => propId(a.props).localeCompare(propId(b.props)));
+      const donors = borrowDonors(pieces, regimeId, borrow).sort((a, b) =>
+        propId(a.props).localeCompare(propId(b.props)),
+      );
       for (const year of schedule.years) {
         const natives = nativeOf(year).filter((native) => native.regimeId !== regimeId);
         for (const donor of donors) {
@@ -418,7 +435,7 @@ export function borrowIndexEntries(
         label: borrow.label,
         note: borrow.note,
         tr: borrow.tr,
-        pieceCount: pieces.filter((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear)).length,
+        pieceCount: borrowDonors(pieces, regimeId, borrow).length,
       };
       if (schedule.windows.length > 0) entry.windows = [...schedule.windows];
       const key = `${regimeId}|${borrow.tanYear}`;
@@ -466,7 +483,7 @@ function parseWindow(raw: unknown): BorrowWindow | undefined {
 
 function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | undefined {
   if (!isRecord(raw)) return undefined;
-  const { tanYear, label, note, tr, regimeIds, years, windows } = raw;
+  const { tanYear, label, note, tr, regimeIds, years, windows, excludePieceIds } = raw;
   if (typeof tanYear !== 'number' || typeof label !== 'string' || typeof tr !== 'string')
     return undefined;
   if (!Array.isArray(regimeIds) || regimeIds.some((id) => typeof id !== 'string')) return undefined;
@@ -490,6 +507,11 @@ function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | unde
       parsed.push(value);
     }
     rule.windows = parsed;
+  }
+  if (excludePieceIds !== undefined) {
+    if (!Array.isArray(excludePieceIds) || excludePieceIds.some((id) => typeof id !== 'string'))
+      return undefined;
+    rule.excludePieceIds = excludePieceIds as string[];
   }
   return rule;
 }
@@ -520,7 +542,8 @@ export function loadBorrowWindows(rootDir: string = ROOT_DIR): {
         level: 'error',
         file,
         path: `$[${index}]`,
-        message: '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows',
+        message:
+          '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows；excludePieceIds 须为字符串列表',
       });
       return;
     }

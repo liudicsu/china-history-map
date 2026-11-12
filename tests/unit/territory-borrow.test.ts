@@ -13,10 +13,17 @@ import {
   borrowIndexEntries,
   borrowYearsByRegime,
   buildBorrowFeatures,
+  loadBorrowWindows,
   regimeLives,
   type KeyYearBorrow,
 } from '../../scripts/lib/territory-borrow';
-import { checkKeyYearBorrows, checkTerritory } from '../../scripts/validate/territory';
+import {
+  checkBorrowExcludes,
+  checkKeyYearBorrows,
+  checkTerritory,
+} from '../../scripts/validate/territory';
+import { ROOT_DIR } from '../../scripts/lib/io';
+import { loadTerritoryPieces } from '../../scripts/lib/regimes';
 import { borrowedRegimes, territoryLayers, type TerritoryIndex } from '../../src/map/territory';
 
 /** TR-56 关键年借图：离散年份、按存续裁、本年数据优先。 */
@@ -426,5 +433,90 @@ describe('@m1 TR-57 borrow windows', () => {
     expect(
       both.some((i) => i.level === 'error' && /既有 piece 或借图又标了 missing/.test(i.message)),
     ).toBe(true);
+  });
+});
+
+describe('@m1 TR-59 borrow excludePieceIds (府州子集)', () => {
+  const HINTERLAND: KeyYearBorrow = {
+    tanYear: 1111,
+    windows: [
+      { from: 1001, to: 1039 },
+      { from: 1041, to: 1079 },
+    ],
+    regimeIds: [SONG],
+    excludePieceIds: ['piece:song-tan-b'],
+    label: KEY_YEAR_BORROW_LABEL,
+    note: 'fixture hinterland',
+    tr: 'TR-59',
+  };
+
+  it('@m1 an excluded 1111 piece is not borrowed in the window; the rest is, and key years keep it', () => {
+    const features = buildBorrowFeatures(fixturePieces(), regimeLives(REGIMES), RANGE, [
+      ...KEY_YEAR_BORROWS,
+      HINTERLAND,
+    ]);
+    const inWindow = features.filter(
+      (f) =>
+        f.properties.y0 >= 1001 &&
+        f.properties.y0 <= 1079 &&
+        f.properties.y0 !== 1040 &&
+        f.properties.regimeId === SONG,
+    );
+    expect(inWindow.map((f) => [f.properties.id, f.properties.y0, f.properties.y1])).toEqual([
+      ['piece:song-tan-a', 1001, 1040],
+      ['piece:song-tan-a', 1041, 1080],
+    ]);
+    // TR-56 关键年规则没有排除，1040 仍借 b。
+    const at1040 = features.filter(
+      (f) => f.properties.y0 === 1040 && f.properties.regimeId === SONG,
+    );
+    expect(at1040.map((f) => f.properties.id).sort()).toEqual([
+      'piece:song-tan-a',
+      'piece:song-tan-b',
+    ]);
+    const index = borrowIndexEntries(fixturePieces(), regimeLives(REGIMES), RANGE, [HINTERLAND]);
+    expect(index.find((e) => e.regimeId === SONG)?.pieceCount).toBe(1);
+  });
+
+  it('@m1 validator rejects an unknown, duplicated, or all-excluding excludePieceIds', () => {
+    const loc = <T>(value: T) => ({ value, file: 'fx', path: '$' });
+    const pieces = fixturePieces().map(loc);
+    expect(checkBorrowExcludes(pieces, [HINTERLAND])).toEqual([]);
+    const messages = (rule: KeyYearBorrow) =>
+      checkBorrowExcludes(pieces, [rule]).map((i) => i.message);
+    expect(messages({ ...HINTERLAND, excludePieceIds: ['piece:song-tan-x'] })).toEqual([
+      '借图排除面 piece:song-tan-x 不是本条规则可借的 1111 谭图面（TR-59）',
+    ]);
+    // 同政权 CHGIS 1111 不是可借谭图面，也不能拿来“排除”。
+    expect(messages({ ...HINTERLAND, excludePieceIds: ['piece:song-chgis-1111'] })).toHaveLength(1);
+    expect(
+      messages({ ...HINTERLAND, excludePieceIds: ['piece:song-tan-b', 'piece:song-tan-b'] }),
+    ).toEqual(['借图排除面 piece:song-tan-b 重复（TR-59）']);
+    expect(
+      messages({ ...HINTERLAND, excludePieceIds: ['piece:song-tan-a', 'piece:song-tan-b'] }),
+    ).toEqual(['借图规则 TR-59 排除了全部可借面']);
+  });
+
+  it('@m1 shipped TR-59 rule: 北宋 only, four windows around the 1000/1040/1080 key years, 25 frontier pieces excluded', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const rule = loaded.items.find((r) => r.tr === 'TR-59');
+    expect(rule?.regimeIds).toEqual([SONG]);
+    expect(rule?.windows).toEqual([
+      { from: 979, to: 999 },
+      { from: 1001, to: 1039 },
+      { from: 1041, to: 1079 },
+      { from: 1081, to: 1099 },
+    ]);
+    expect(rule?.excludePieceIds).toHaveLength(25);
+    for (const id of [
+      'piece:northern-song-tan-m0526-xizhou-1111',
+      'piece:northern-song-tan-m0526-lanzhou-1111',
+      'piece:northern-song-tan-m0526-xiningzhou-1111',
+      'piece:northern-song-tan-gn-ping-1111',
+    ])
+      expect(rule?.excludePieceIds).toContain(id);
+    const realPieces = loadTerritoryPieces(ROOT_DIR).items;
+    expect(checkBorrowExcludes(realPieces, loaded.items)).toEqual([]);
   });
 });
