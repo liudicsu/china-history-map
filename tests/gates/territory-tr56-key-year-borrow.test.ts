@@ -47,6 +47,8 @@ import { checkKeyYearBorrows } from '../../scripts/validate/territory';
  * TR-64（2026-11-12）：隆兴和议（《宋史》卷033「地界如紹興之時」、《金史》卷87「歸海、泗、唐、鄧州所侵地」）后
  * 1165–1205（窗 [1165, 1206)）南宋、金各加一条跨政权规则，沿用各自白名单（183 / 119 面），只延长显示窗；1161–1164 战时两边留缺，
  * 1206 开禧北伐开战起留缺（从严）；missing 南宋拆为 1161–1164、1206–1279，金拆为 1115–1141、1161–1164、1206–1234。
+ * TR-65（2026-11-12）：嘉定和议（《金史》卷98「自盱眙至唐、鄧畫界仍舊」）后南宋 1209–1216、金 1209–1210 沿用各自白名单；
+ * 1206–1208 两边留缺；南宋 1217 宋金再战起缺，金 1211 蒙古来侵起缺。
  */
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
@@ -185,7 +187,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     expect(tr57Starts).toEqual([1101, 1103, 1104, 1105, 1108, 1109]);
     expect([...starts].filter(inTr57).sort((a, b) => a - b)).toEqual(tr57Starts);
     expect([...starts].filter((y) => !inTr59(y) && !inTr57(y)).sort((a, b) => a - b)).toEqual([
-      1000, 1040, 1080, 1100, 1112, 1120, 1126, 1127, 1142, 1165,
+      1000, 1040, 1080, 1100, 1112, 1120, 1126, 1127, 1142, 1165, 1209,
     ]);
     for (const y of [960, 963, 965, 971, 975, 978, 979, 1001, 1041, 1081])
       expect(starts.has(y)).toBe(true);
@@ -241,10 +243,12 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         { from: 1127, to: 1141 },
         { from: 1142, to: 1160 },
         { from: 1165, to: 1205 },
+        { from: 1209, to: 1216 },
       ],
       [JIN]: [
         { from: 1142, to: 1160 },
         { from: 1165, to: 1205 },
+        { from: 1209, to: 1210 },
       ],
     });
     expect(shown(layers.borrow, LIAO, 1126)).toEqual([]);
@@ -808,6 +812,77 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         ss: false,
       });
     }
+  });
+
+  it('@m1 TR-65 嘉定和议: 南宋 1209–1216 and 金 1209–1210 keep their whitelists; 1206–1208 both missing; 金 1211+ and 南宋 1217+ missing', () => {
+    const entries = allBorrowRules(ROOT_DIR).entries;
+    const missingAt = (regimeId: string, year: number) =>
+      index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
+    const ids = (regimeId: string, year: number) =>
+      shown(layers.borrow, regimeId, year)
+        .map((f) => f.properties?.id as string)
+        .sort();
+    for (const [regimeId, n, last, after] of [
+      [SS, 183, 1216, [1217, 1218, 1234]],
+      [JIN, 119, 1210, [1211, 1214, 1216, 1234]],
+    ] as const) {
+      const whitelist = entries
+        .filter((e) => e.regimeId === regimeId)
+        .map((e) => e.pieceId)
+        .sort();
+      expect(whitelist).toHaveLength(n);
+      // 正例：窗内每年恰为同一白名单，不闪、不标 missing。
+      for (let year = 1209; year <= last; year++) {
+        expect({ regimeId, year, ids: ids(regimeId, year) }).toEqual({
+          regimeId,
+          year,
+          ids: whitelist,
+        });
+        expect({ regimeId, year, missing: missingAt(regimeId, year) }).toEqual({
+          regimeId,
+          year,
+          missing: false,
+        });
+      }
+      // 窗为一段 [1209, last + 1)。
+      const w = layers.borrow.filter(
+        (f) => f.properties?.regimeId === regimeId && f.properties?.y0 === 1209,
+      );
+      expect(w).toHaveLength(n);
+      for (const f of w) expect([f.properties?.y0, f.properties?.y1]).toEqual([1209, last + 1]);
+      // 负例：1206–1208 与窗后无借面、标 missing。
+      for (const year of [1206, 1207, 1208, ...after]) {
+        expect({ regimeId, year, n: shown(layers.borrow, regimeId, year).length }).toEqual({
+          regimeId,
+          year,
+          n: 0,
+        });
+        expect({ regimeId, year, missing: missingAt(regimeId, year) }).toEqual({
+          regimeId,
+          year,
+          missing: true,
+        });
+      }
+    }
+    // 面积同 1142–1160；1209 / 1210 两边几何重叠只余舍入（< 1 km²）。
+    expect(
+      Math.abs(areaOf(shown(layers.borrow, SS, 1215)) - areaOf(shown(layers.borrow, SS, 1150))),
+    ).toBeLessThan(1);
+    expect(
+      Math.abs(areaOf(shown(layers.borrow, JIN, 1210)) - areaOf(shown(layers.borrow, JIN, 1150))),
+    ).toBeLessThan(1);
+    let overlap = 0;
+    const ss = shown(layers.borrow, SS, 1210);
+    for (const a of shown(layers.borrow, JIN, 1210)) {
+      const ba = bbox(a as never);
+      for (const b of ss) {
+        const bb = bbox(b as never);
+        if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) continue;
+        const x = intersect(featureCollection([a, b] as never));
+        if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
+      }
+    }
+    expect(overlap).toBeLessThan(1);
   });
 
   it('@m1 borrowed 辽 yields to the same-year CHGIS Song residual (no cross-regime double fill)', () => {
