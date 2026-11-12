@@ -61,7 +61,7 @@ import {
  * TR-70（2026-11-13）：南宋 1234–1235（金亡后至宋蒙战争全面展开前）沿用同一白名单，TR-68 已退出的 24 面不画，
  * 襄州、郢州 1235 起退出（《元史》卷002 曲出「遂徇襄、鄧，入郢」）。
  * TR-71（2026-11-13）：南宋 1236–1274、1275–1277 只画核心区 89 面（pieceIds：两浙、江东西、福建、广东西、湖南），
- * 按入境年表 to 逐面退出（邕州 1258；兀良合台过境 16 面 1259；1275 起 22 面、1276 起 39 面、1277 起 4 面、1278 起末 7 面）；
+ * 按入境年表 to 逐面退出（邕州 1258；兀良合台过境 16 面 1259；衢州 1264 守臣弃城；1275 起 22 面、1276 起 38 面、1277 起 4 面、1278 起末 7 面）；
  * 1278–1279 无面可画，留缺。
  */
 /** TR-69：构建与图例统一的借图标注（逐字）。 */
@@ -1141,9 +1141,11 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       expect({ year, ids: ids(year) }).toEqual({ year, ids: expected });
       expect({ year, missing: missingAt(year) }).toEqual({ year, missing: false });
     }
-    expect([1236, 1257, 1258, 1259, 1274, 1275, 1276, 1277].map((y) => ids(y).length)).toEqual([
-      89, 89, 88, 72, 72, 50, 11, 7,
-    ]);
+    expect(
+      [1236, 1257, 1258, 1259, 1263, 1264, 1274, 1275, 1276, 1277].map((y) => ids(y).length),
+    ).toEqual([89, 89, 88, 72, 72, 71, 71, 49, 11, 7]);
+    // 衢州景定五年（1264）守臣弃城即弃守，1264 起不画。
+    expect(exits.get('piece:northern-song-tan-lz-quzhou-1111')).toBe(1264);
     // 两窗各自成段：第一窗 y0 = 1236，y1 = min(1275, to)；第二窗 y0 = 1275，y1 = min(1278, to)。
     const w1 = layers.borrow.filter(
       (f) => f.properties?.regimeId === SS && f.properties?.y0 === 1236,
@@ -1156,7 +1158,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     const w2 = layers.borrow.filter(
       (f) => f.properties?.regimeId === SS && f.properties?.y0 === 1275,
     );
-    expect(w2).toHaveLength(50);
+    expect(w2).toHaveLength(49);
     for (const f of w2) {
       const id = f.properties?.id as string;
       expect({ id, y1: f.properties?.y1 }).toEqual({ id, y1: Math.min(1278, exits.get(id)!) });
@@ -1167,7 +1169,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       expect({ year, missing: missingAt(year) }).toEqual({ year, missing: true });
     }
     // 面积逐段单调递减。
-    const areas = [1235, 1236, 1258, 1259, 1275, 1276, 1277].map((y) =>
+    const areas = [1235, 1236, 1258, 1259, 1264, 1275, 1276, 1277].map((y) =>
       areaOf(shown(layers.borrow, SS, y)),
     );
     for (let i = 1; i < areas.length; i++) expect(areas[i]!).toBeLessThan(areas[i - 1]!);
