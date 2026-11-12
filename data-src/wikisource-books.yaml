@@ -175,6 +175,14 @@
       wikisourceTitle: 宋史/卷085
       revid: 2618630
       sha256: 2c814387202db53c2aa5e9de75c9129fd4818050986e5e74a54fcd737143073a
+    - name: 卷086
+      wikisourceTitle: 宋史/卷086
+      revid: 2057390
+      sha256: 7cfc90ab6cd7b61e2740e88c4d139c51a929ff6ca62ac2bf4b919fa77068308f
+    - name: 卷087
+      wikisourceTitle: 宋史/卷087
+      revid: 2599839
+      sha256: 2de9afee727b4963ff605033bd0972829a2e1dc2aa76cb3203ac4e3d871339e6
     - name: 卷088
       wikisourceTitle: 宋史/卷088
       revid: 1873924
@@ -183,6 +191,10 @@
       wikisourceTitle: 宋史/卷089
       revid: 1875817
       sha256: 0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be
+    - name: 卷090
+      wikisourceTitle: 宋史/卷090
+      revid: 2619985
+      sha256: 164ffca0508749851dd79a6569313e81957445208cf267022d507b4430b82016
     - name: 卷468
       wikisourceTitle: 宋史/卷468
       revid: 1500672

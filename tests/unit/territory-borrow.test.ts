@@ -12,11 +12,22 @@ import {
   borrowCoversYear,
   borrowIndexEntries,
   borrowYearsByRegime,
+  attachEntryYears,
   buildBorrowFeatures,
+  loadBorrowEntryYears,
+  loadBorrowWindows,
   regimeLives,
+  type BorrowEntryYear,
   type KeyYearBorrow,
 } from '../../scripts/lib/territory-borrow';
-import { checkKeyYearBorrows, checkTerritory } from '../../scripts/validate/territory';
+import {
+  checkBorrowEntryYears,
+  checkKeyYearBorrows,
+  checkTerritory,
+  loadFrozenWikisourcePages,
+} from '../../scripts/validate/territory';
+import { ROOT_DIR } from '../../scripts/lib/io';
+import { loadTerritoryPieces } from '../../scripts/lib/regimes';
 import { borrowedRegimes, territoryLayers, type TerritoryIndex } from '../../src/map/territory';
 
 /** TR-56 关键年借图：离散年份、按存续裁、本年数据优先。 */
@@ -426,5 +437,119 @@ describe('@m1 TR-57 borrow windows', () => {
     expect(
       both.some((i) => i.level === 'error' && /既有 piece 或借图又标了 missing/.test(i.message)),
     ).toBe(true);
+  });
+});
+
+describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
+  const HINTERLAND: KeyYearBorrow = {
+    tanYear: 1111,
+    windows: [
+      { from: 1001, to: 1039 },
+      { from: 1041, to: 1079 },
+    ],
+    regimeIds: [SONG],
+    label: KEY_YEAR_BORROW_LABEL,
+    note: 'fixture hinterland',
+    tr: 'TR-59',
+  };
+  const ENTRY: BorrowEntryYear = {
+    tanYear: 1111,
+    regimeId: SONG,
+    pieceId: 'piece:song-tan-b',
+    from: 1050,
+    tr: 'TR-59',
+    cite: { book: '宋史', page: '卷087', revid: 2599839, quote: '熙寧五年收復' },
+    note: '',
+    path: '$[0]',
+  };
+  const rules = attachEntryYears([...KEY_YEAR_BORROWS, HINTERLAND], [ENTRY]);
+  const songRows = () =>
+    buildBorrowFeatures(fixturePieces(), regimeLives(REGIMES), RANGE, rules)
+      .filter((f) => f.properties.regimeId === SONG)
+      .map((f) => [f.properties.id, f.properties.y0, f.properties.y1]);
+
+  it('@m1 a piece is borrowed from its entry year on, in windows and key years alike', () => {
+    const rows = songRows();
+    const shownAt = (year: number) =>
+      rows
+        .filter(([, y0, y1]) => (y0 as number) <= year && year < (y1 as number))
+        .map(([id]) => id)
+        .sort();
+    expect(shownAt(1001)).toEqual(['piece:song-tan-a']);
+    // 关键年 1040 与相邻年段同用入宋年表：b 未入宋，不闪。
+    expect(shownAt(1039)).toEqual(['piece:song-tan-a']);
+    expect(shownAt(1040)).toEqual(['piece:song-tan-a']);
+    expect(shownAt(1041)).toEqual(['piece:song-tan-a']);
+    // 置年前一年无、置年当年有。
+    expect(shownAt(1049)).toEqual(['piece:song-tan-a']);
+    expect(shownAt(1050)).toEqual(['piece:song-tan-a', 'piece:song-tan-b']);
+    expect(shownAt(1079)).toEqual(['piece:song-tan-a', 'piece:song-tan-b']);
+    expect(shownAt(1080)).toEqual(['piece:song-tan-a', 'piece:song-tan-b']);
+    expect(rows).toContainEqual(['piece:song-tan-b', 1050, 1080]);
+    // 没有入宋年表时，关键年照旧借 b（负对照）。
+    const plain = buildBorrowFeatures(fixturePieces(), regimeLives(REGIMES), RANGE, [
+      ...KEY_YEAR_BORROWS,
+      HINTERLAND,
+    ]).filter((f) => f.properties.regimeId === SONG && f.properties.y0 === 1040);
+    expect(plain.map((f) => f.properties.id).sort()).toEqual([
+      'piece:song-tan-a',
+      'piece:song-tan-b',
+    ]);
+  });
+
+  it('@m1 validator rejects an unknown, duplicated, too-late, or unfrozen entry', () => {
+    const loc = <T>(value: T) => ({ value, file: 'fx', path: '$' });
+    const pieces = fixturePieces().map(loc);
+    const frozen = new Map([['宋史\u0000卷087', 2599839]]);
+    const messages = (entries: BorrowEntryYear[]) =>
+      checkBorrowEntryYears(pieces, rules, entries, frozen).map((i) => i.message);
+    expect(messages([ENTRY])).toEqual([]);
+    expect(messages([{ ...ENTRY, pieceId: 'piece:song-tan-x' }])).toEqual([
+      '入宋年表 piece:song-tan-x 不是 regime:northern-song 借图规则可借的 1111 谭图面（TR-59）',
+    ]);
+    // 同政权 CHGIS 1111 不是可借谭图面。
+    expect(messages([{ ...ENTRY, pieceId: 'piece:song-chgis-1111' }])).toHaveLength(1);
+    expect(messages([ENTRY, ENTRY])).toEqual(['入宋年表 piece:song-tan-b 重复（TR-59）']);
+    expect(messages([{ ...ENTRY, from: 1112 }])).toEqual([
+      '入宋年表 piece:song-tan-b 的 from 1112 晚于谭图年 1111（TR-59）',
+    ]);
+    expect(messages([{ ...ENTRY, cite: { ...ENTRY.cite, revid: 1 } }])).toEqual([
+      '入宋年表 piece:song-tan-b 的依据 宋史/卷087@1 未在 wikisource-books.yaml 冻结（TR-59）',
+    ]);
+    expect(messages([{ ...ENTRY, cite: { ...ENTRY.cite, page: '卷999' } }])).toHaveLength(1);
+  });
+
+  it('@m1 shipped TR-59: 北宋 four windows around 1000/1040/1080, 27-piece entry table, frozen and valid', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const rule = loaded.items.find((r) => r.tr === 'TR-59');
+    expect(rule?.regimeIds).toEqual([SONG]);
+    expect(rule?.windows).toEqual([
+      { from: 979, to: 999 },
+      { from: 1001, to: 1039 },
+      { from: 1041, to: 1079 },
+      { from: 1081, to: 1099 },
+    ]);
+    const entries = loadBorrowEntryYears();
+    expect(entries.issues).toEqual([]);
+    expect(entries.items).toHaveLength(27);
+    const fromOf = (suffix: string) =>
+      entries.items.find((e) => e.pieceId === `piece:northern-song-tan-${suffix}-1111`)?.from;
+    expect(fromOf('m0526-xizhou')).toBe(1072);
+    expect(fromOf('m0526-lanzhou')).toBe(1081);
+    expect(fromOf('m0526-xiningzhou')).toBe(1104);
+    expect(fromOf('jh-yuanzhou-jinghu')).toBe(1074);
+    expect(fromOf('jh-jingzhou-jinghu')).toBe(1103);
+    expect(fromOf('gn-ping')).toBe(1105);
+    const all = allBorrowRules();
+    expect(all.issues).toEqual([]);
+    // 关键年规则与 TR-59 年段挂的是同一张表。
+    const keyRule = all.rules.find((r) => r.tr === 'TR-56');
+    const hinterland = all.rules.find((r) => r.tr === 'TR-59');
+    expect(keyRule?.entryYears).toEqual(hinterland?.entryYears);
+    const realPieces = loadTerritoryPieces(ROOT_DIR).items;
+    expect(
+      checkBorrowEntryYears(realPieces, all.rules, entries.items, loadFrozenWikisourcePages()),
+    ).toEqual([]);
   });
 });

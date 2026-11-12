@@ -6,6 +6,8 @@
  *
  * - 不改 piece 的 vf / vt。离散关键年见 `KEY_YEAR_BORROWS`（TR-56）；年段见
  *   `data-src/regimes/territory/borrow-windows.yaml`（TR-57 起，第一窗 1101–1110）。
+ * - 捐面入政权年表 `borrow-entry-years.yaml`（TR-59）：开边、纳土晚于借图年的面，在入宋前整面不借；
+ *   关键年与年段同用一张表，避免相邻年闪烁。
  * - 只借 `vf = vt = tanYear` 且 `sources[0].tracedFrom = 'tan-atlas'` 的谭图面；CHGIS 1111 不借。
  * - 年份按政权存续裁（辽 1125 亡，不借到 1126；西夏 1038 立，不借到 1000）。
  * - 某政权在某借图年已有同年谭图面（将来补了分年谭图）时，该政权该年自动不再借。
@@ -41,6 +43,12 @@ export interface KeyYearBorrow {
   windows?: readonly BorrowWindow[];
   /** 参与借图的政权。 */
   regimeIds: readonly string[];
+  /**
+   * 捐面入政权年表（TR-59，见 `BORROW_ENTRY_YEARS_FILE`）：piece id → 首个显示年（含）。
+   * 借图年 < 该年时此面整面不借（开边、纳土、建筑前尚未入宋）；不做几何差集。
+   * 由 `allBorrowRules` 按 tanYear + 政权挂到每条规则（关键年与年段同用一张表）。
+   */
+  entryYears?: Readonly<Record<string, number>>;
   /** 界面 / 数据里的统一标注。 */
   label: string;
   note: string;
@@ -63,6 +71,19 @@ export const KEY_YEAR_BORROWS: readonly KeyYearBorrow[] = [
 ];
 
 export const BORROW_WINDOWS_FILE = 'data-src/regimes/territory/borrow-windows.yaml';
+export const BORROW_ENTRY_YEARS_FILE = 'data-src/regimes/territory/borrow-entry-years.yaml';
+
+/** 入宋年表一行：某政权某 tanYear 谭图面最早从哪一年起可借，及其文献依据。 */
+export interface BorrowEntryYear {
+  tanYear: number;
+  regimeId: string;
+  pieceId: string;
+  from: number;
+  tr: string;
+  cite: { book: string; page: string; revid: number; quote: string };
+  note: string;
+  path: string;
+}
 
 export interface RegimeLife {
   start: number;
@@ -110,6 +131,21 @@ export function isBorrowableTanPiece(
     firstTracedFrom(props) === 'tan-atlas' &&
     isRecord(record.geometry)
   );
+}
+
+/** 一条规则对某政权可借的谭图面（不论年份；逐年是否显示见 `donorShownIn`）。 */
+export function borrowDonors(
+  pieces: readonly PieceRecord[],
+  regimeId: string,
+  borrow: KeyYearBorrow,
+): PieceRecord[] {
+  return pieces.filter((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear));
+}
+
+/** 捐面在借图年 year 是否已入政权（入宋年表无此面视为一直可借）。 */
+export function donorShownIn(borrow: KeyYearBorrow, donor: PieceRecord, year: number): boolean {
+  const from = borrow.entryYears?.[propId(donor.props)];
+  return from === undefined || year >= from;
 }
 
 function shownIn(record: PieceRecord, year: number): boolean {
@@ -343,12 +379,13 @@ export function buildBorrowFeatures(
   for (const borrow of borrows) {
     const byRegime = borrowScheduleByRegime(borrow, pieces, lives, range);
     for (const [regimeId, schedule] of byRegime) {
-      const donors = pieces
-        .filter((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear))
-        .sort((a, b) => propId(a.props).localeCompare(propId(b.props)));
+      const donors = borrowDonors(pieces, regimeId, borrow).sort((a, b) =>
+        propId(a.props).localeCompare(propId(b.props)),
+      );
       for (const year of schedule.years) {
         const natives = nativeOf(year).filter((native) => native.regimeId !== regimeId);
         for (const donor of donors) {
+          if (!donorShownIn(borrow, donor, year)) continue;
           const geometry = clipAgainstNatives(donor.geometry, natives, reader, writer);
           if (geometry === undefined) continue;
           pushRow(year, year + 1, donor, regimeId, borrow, geometry);
@@ -365,7 +402,9 @@ export function buildBorrowFeatures(
           };
           for (let year = window.from; year <= window.to; year++) {
             const natives = nativeOf(year).filter((native) => native.regimeId !== regimeId);
-            const geometry = clipAgainstNatives(donor.geometry, natives, reader, writer);
+            const geometry = donorShownIn(borrow, donor, year)
+              ? clipAgainstNatives(donor.geometry, natives, reader, writer)
+              : undefined;
             const key = geometry === undefined ? undefined : geometryKey(geometry);
             if (runStart !== undefined && key === runKey) continue;
             if (runStart !== undefined) flush(year);
@@ -418,7 +457,7 @@ export function borrowIndexEntries(
         label: borrow.label,
         note: borrow.note,
         tr: borrow.tr,
-        pieceCount: pieces.filter((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear)).length,
+        pieceCount: borrowDonors(pieces, regimeId, borrow).length,
       };
       if (schedule.windows.length > 0) entry.windows = [...schedule.windows];
       const key = `${regimeId}|${borrow.tanYear}`;
@@ -529,11 +568,92 @@ export function loadBorrowWindows(rootDir: string = ROOT_DIR): {
   return { items, issues };
 }
 
-/** TR-56 离散关键年与 YAML 年段合并后的全部借图规则。 */
+function parseEntryYear(raw: unknown, path: string): BorrowEntryYear | undefined {
+  if (!isRecord(raw)) return undefined;
+  const { tanYear, regimeId, pieceId, from, tr, cite, note } = raw;
+  if (!Number.isInteger(tanYear) || !Number.isInteger(from)) return undefined;
+  if (typeof regimeId !== 'string' || typeof pieceId !== 'string' || typeof tr !== 'string')
+    return undefined;
+  if (!isRecord(cite)) return undefined;
+  const { book, page, revid, quote } = cite;
+  if (typeof book !== 'string' || typeof page !== 'string' || typeof quote !== 'string')
+    return undefined;
+  if (!Number.isInteger(revid) || quote.trim() === '' || tr.trim() === '') return undefined;
+  return {
+    tanYear: tanYear as number,
+    regimeId,
+    pieceId,
+    from: from as number,
+    tr,
+    cite: { book, page, revid: revid as number, quote },
+    note: typeof note === 'string' ? note : '',
+    path,
+  };
+}
+
+/** 读取捐面入政权年表（TR-59）；文件不存在视为空表。 */
+export function loadBorrowEntryYears(rootDir: string = ROOT_DIR): {
+  items: BorrowEntryYear[];
+  issues: Issue[];
+} {
+  const filePath = join(rootDir, BORROW_ENTRY_YEARS_FILE);
+  const file = displayPath(filePath, rootDir);
+  if (!existsSync(filePath)) return { items: [], issues: [] };
+  const result = parseDataFileResult(filePath, rootDir);
+  if (result.issue) return { items: [], issues: [result.issue] };
+  if (result.data === null || result.data === undefined) return { items: [], issues: [] };
+  if (!Array.isArray(result.data)) {
+    return {
+      items: [],
+      issues: [{ level: 'error', file, path: '$', message: `${file} 顶层必须是列表` }],
+    };
+  }
+  const items: BorrowEntryYear[] = [];
+  const issues: Issue[] = [];
+  result.data.forEach((raw, index) => {
+    const entry = parseEntryYear(raw, `$[${index}]`);
+    if (!entry) {
+      issues.push({
+        level: 'error',
+        file,
+        path: `$[${index}]`,
+        message:
+          '入宋年表条目须含整数 tanYear / from、非空 regimeId / pieceId / tr，以及 cite（book、page、整数 revid、非空 quote）',
+      });
+      return;
+    }
+    items.push(entry);
+  });
+  return { items, issues };
+}
+
+/** 把入宋年表按 tanYear + 政权挂到规则上（同一张表同时作用于关键年与年段）。 */
+export function attachEntryYears(
+  rules: readonly KeyYearBorrow[],
+  entries: readonly BorrowEntryYear[],
+): KeyYearBorrow[] {
+  return rules.map((rule) => {
+    const matched = entries.filter(
+      (entry) => entry.tanYear === rule.tanYear && rule.regimeIds.includes(entry.regimeId),
+    );
+    if (matched.length === 0) return rule;
+    const entryYears: Record<string, number> = { ...(rule.entryYears ?? {}) };
+    for (const entry of matched) entryYears[entry.pieceId] = entry.from;
+    return { ...rule, entryYears };
+  });
+}
+
+/** TR-56 离散关键年与 YAML 年段合并、并挂上入宋年表后的全部借图规则。 */
 export function allBorrowRules(rootDir: string = ROOT_DIR): {
   rules: KeyYearBorrow[];
   issues: Issue[];
+  entries: BorrowEntryYear[];
 } {
   const loaded = loadBorrowWindows(rootDir);
-  return { rules: [...KEY_YEAR_BORROWS, ...loaded.items], issues: loaded.issues };
+  const entries = loadBorrowEntryYears(rootDir);
+  return {
+    rules: attachEntryYears([...KEY_YEAR_BORROWS, ...loaded.items], entries.items),
+    issues: [...loaded.issues, ...entries.issues],
+    entries: entries.items,
+  };
 }

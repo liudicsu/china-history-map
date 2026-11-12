@@ -8,7 +8,7 @@ import type { MultiPolygon, Polygon } from 'geojson';
 import { SCHOOL, type School } from '../../schema/school';
 import { MVP_RANGE } from '../../src/config';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, isRecord } from '../lib/io';
+import { ROOT_DIR, isRecord, parseDataFileResult } from '../lib/io';
 import { reportIssues, type Issue, type IssueLevel } from '../lib/issues';
 import {
   ALLOWED_TRACED_FROM,
@@ -37,11 +37,13 @@ import {
 import { CROSS_REGIME_CLIPS, crossRegimeFileRels } from '../build/territory-clip-cross-regime';
 import { checkCrossRegimeClipConsistency } from '../build/territory-reclip-chgis';
 import {
+  BORROW_ENTRY_YEARS_FILE,
   KEY_YEAR_BORROWS,
+  allBorrowRules,
   borrowYearsByRegime,
   isBorrowableTanPiece,
-  loadBorrowWindows,
   regimeLives,
+  type BorrowEntryYear,
   type KeyYearBorrow,
 } from '../lib/territory-borrow';
 
@@ -2829,6 +2831,67 @@ export function checkKeyYearBorrows(
   return issues;
 }
 
+/** 维基文库已冻结页（wikisource-books.yaml 里带 revid + sha256 的页面）：`书名\u0000页名` → revid。 */
+export function loadFrozenWikisourcePages(rootDir: string = ROOT_DIR): Map<string, number> {
+  const frozen = new Map<string, number>();
+  const filePath = join(rootDir, 'data-src/wikisource-books.yaml');
+  if (!existsSync(filePath)) return frozen;
+  const result = parseDataFileResult(filePath, rootDir);
+  if (result.issue || !Array.isArray(result.data)) return frozen;
+  for (const book of result.data) {
+    if (!isRecord(book) || typeof book.title !== 'string' || !Array.isArray(book.pages)) continue;
+    for (const page of book.pages) {
+      if (!isRecord(page) || typeof page.name !== 'string') continue;
+      if (typeof page.revid !== 'number' || typeof page.sha256 !== 'string') continue;
+      frozen.set(`${book.title}\u0000${page.name}`, page.revid);
+    }
+  }
+  return frozen;
+}
+
+/**
+ * TR-59：入宋年表每行的 pieceId 须是本 tanYear 某条借图规则该政权可借的谭图面（防拼错后静默整面借出），
+ * 同一面不得重复；from 不得晚于 tanYear（否则永不借）；依据须钩到已冻结（revid + sha256）的维基文库页。
+ */
+export function checkBorrowEntryYears(
+  pieces: Located<PieceRecord>[],
+  borrows: readonly KeyYearBorrow[],
+  entries: readonly BorrowEntryYear[],
+  frozen: ReadonlyMap<string, number>,
+): Issue[] {
+  const issues: Issue[] = [];
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    const push = (message: string) =>
+      issues.push({ level: 'error', file: BORROW_ENTRY_YEARS_FILE, path: entry.path, message });
+    const key = `${entry.tanYear}|${entry.pieceId}`;
+    if (seen.has(key)) push(`入宋年表 ${entry.pieceId} 重复（${entry.tr}）`);
+    seen.add(key);
+    const ruled = borrows.some(
+      (borrow) => borrow.tanYear === entry.tanYear && borrow.regimeIds.includes(entry.regimeId),
+    );
+    const donor = pieces.some(
+      ({ value }) =>
+        value.props.id === entry.pieceId &&
+        isBorrowableTanPiece(value, entry.regimeId, entry.tanYear),
+    );
+    if (!ruled || !donor)
+      push(
+        `入宋年表 ${entry.pieceId} 不是 ${entry.regimeId} 借图规则可借的 ${entry.tanYear} 谭图面（${entry.tr}）`,
+      );
+    if (entry.from > entry.tanYear)
+      push(
+        `入宋年表 ${entry.pieceId} 的 from ${entry.from} 晚于谭图年 ${entry.tanYear}（${entry.tr}）`,
+      );
+    const revid = frozen.get(`${entry.cite.book}\u0000${entry.cite.page}`);
+    if (revid !== entry.cite.revid)
+      push(
+        `入宋年表 ${entry.pieceId} 的依据 ${entry.cite.book}/${entry.cite.page}@${entry.cite.revid} 未在 wikisource-books.yaml 冻结（${entry.tr}）`,
+      );
+  }
+  return issues;
+}
+
 export function validateTerritory(
   rootDir: string = ROOT_DIR,
   options: { strictCoverage?: boolean; env?: NodeJS.ProcessEnv } = {},
@@ -2840,8 +2903,8 @@ export function validateTerritory(
   const capitals = loadCapitals(rootDir);
   const places = loadPlaces(rootDir);
   const tribal = loadTribalAreas(rootDir);
-  const loadedWindows = loadBorrowWindows(rootDir);
-  const borrowRules = [...KEY_YEAR_BORROWS, ...loadedWindows.items];
+  const loadedWindows = allBorrowRules(rootDir);
+  const borrowRules = loadedWindows.rules;
   const territoryIssues = checkTerritory(
     {
       regimes: regimes.items,
@@ -2871,7 +2934,15 @@ export function validateTerritory(
   const assemblyIssues = checkTanAssemblyPriority(pieces.items, rootDir);
   const vertexProvenanceIssues = checkCctsVertexProvenance(pieces.items, rootDir);
   const song1126Issues = checkSong1126NotLiao(pieces.items, rootDir);
-  const borrowIssues = checkKeyYearBorrows(regimes.items, pieces.items, borrowRules);
+  const borrowIssues = [
+    ...checkKeyYearBorrows(regimes.items, pieces.items, borrowRules),
+    ...checkBorrowEntryYears(
+      pieces.items,
+      borrowRules,
+      loadedWindows.entries,
+      loadFrozenWikisourcePages(rootDir),
+    ),
+  ];
   return [
     ...regimes.issues,
     ...pieces.issues,
