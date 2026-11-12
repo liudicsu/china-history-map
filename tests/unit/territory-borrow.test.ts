@@ -17,6 +17,7 @@ import {
   borrowYearsByRegime,
   attachEntryYears,
   buildBorrowFeatures,
+  checkBorrowPieceIds,
   loadBorrowEntryYears,
   loadBorrowWindows,
   regimeLives,
@@ -121,6 +122,101 @@ const TR68_EXITS: Readonly<Record<string, number>> = {
 const TR70_EXITS: Readonly<Record<string, number>> = {
   'jxn-xiangzhou': 1235,
   'jxn-yingzhou-jingxi': 1235,
+};
+/**
+ * TR-71：南宋 1236–1277 核心区 89 面（两浙、江东西、福建、广东西、湖南）的出年（被兵 / 入元年，见 borrow-entry-years.yaml）。
+ * 池州不在核心区子集内（嘉熙四年「援安慶、池州」，1236–1240 已被兵）。
+ */
+const TR71_EXITS: Readonly<Record<string, number>> = {
+  'lz-hangzhou': 1276,
+  'lz-suzhou-liangzhe': 1275,
+  'lz-runzhou': 1275,
+  'lz-huzhou': 1275,
+  'lz-changzhou': 1275,
+  'lz-xiuzhou': 1276,
+  'lz-yuezhou': 1275,
+  'lz-mingzhou': 1275,
+  'lz-wuzhou': 1276,
+  'lz-muzhou': 1276,
+  'lz-taizhou-liangzhe': 1276,
+  'lz-wenzhou': 1276,
+  'lz-chuzhou-liangzhe': 1276,
+  'lz-quzhou': 1276,
+  'jn-jiangning': 1275,
+  'jn-xuanzhou': 1275,
+  'jn-shezhou': 1275,
+  'jn-raozhou': 1275,
+  'jn-xinzhou-jiangdong': 1275,
+  'jn-taiping': 1275,
+  'jn-guangde': 1275,
+  'jn-nankang': 1259,
+  'jn-jiangzhou': 1259,
+  'jn-hongzhou': 1259,
+  'jn-qianzhou': 1276,
+  'jn-jizhou-jiangxi': 1276,
+  'jn-yuanzhou': 1276,
+  'jn-fuzhou-jiangxi': 1259,
+  'jn-yunzhou': 1259,
+  'jn-nanan': 1276,
+  'jn-linjiang': 1259,
+  'jn-jianchang': 1275,
+  'jn-xingguo': 1259,
+  'jh-tanzhou': 1259,
+  'jh-hengzhou': 1259,
+  'jh-daozhou': 1275,
+  'jh-yongzhou': 1259,
+  'jh-chenzhou': 1275,
+  'jh-shaozhou': 1275,
+  'jh-guiyang': 1275,
+  'jh-wugang': 1275,
+  'jh-quanzhou': 1259,
+  'fj-fuzhou-fujian': 1276,
+  'fj-jianzhou': 1276,
+  'fj-quanzhou-fujian': 1276,
+  'fj-nanjian': 1276,
+  'fj-zhangzhou': 1276,
+  'fj-tingzhou': 1277,
+  'fj-shaowu': 1276,
+  'fj-xinghua': 1276,
+  'gn-guang': 1276,
+  'gn-shao': 1276,
+  'gn-xun': 1276,
+  'gn-chao': 1277,
+  'gn-lian': 1276,
+  'gn-mei': 1276,
+  'gn-nanxiong': 1276,
+  'gn-ying': 1276,
+  'gn-feng': 1276,
+  'gn-duan': 1277,
+  'gn-xin': 1276,
+  'gn-kang': 1277,
+  'gn-nanen': 1276,
+  'gn-hui': 1276,
+  'gn-he': 1276,
+  'gn-gui': 1259,
+  'gn-rong': 1276,
+  'gn-yong': 1258,
+  'gn-rongz': 1275,
+  'gn-xiang': 1259,
+  'gn-zhao': 1276,
+  'gn-wu': 1276,
+  'gn-teng': 1276,
+  'gn-xunz': 1276,
+  'gn-liu': 1259,
+  'gn-guiz': 1259,
+  'gn-yi': 1275,
+  'gn-bin': 1259,
+  'gn-heng': 1276,
+  'gn-hua': 1278,
+  'gn-gao': 1278,
+  'gn-lei': 1278,
+  'gn-qin': 1275,
+  'gn-yulin': 1276,
+  'gn-lianz': 1276,
+  'gn-qiong': 1278,
+  'gn-changhua': 1278,
+  'gn-wanan': 1278,
+  'gn-zhuya': 1278,
 };
 const tr68Exit = (pieceId: string) =>
   TR68_EXITS[pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '')];
@@ -1144,7 +1240,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
           e.to,
         ]),
       ),
-    ).toEqual({ ...TR68_EXITS, ...TR70_EXITS });
+    ).toEqual({ ...TR68_EXITS, ...TR70_EXITS, ...TR71_EXITS });
     for (const e of withTo) expect([e.regimeId, e.toCite !== undefined]).toEqual([SS, true]);
     const exitRules = allBorrowRules().rules.filter((r) => r.exitYears !== undefined);
     expect(exitRules.map((r) => r.tr)).toEqual([
@@ -1154,11 +1250,20 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
       'TR-65',
       'TR-68',
       'TR-70',
+      'TR-71',
     ]);
     for (const r of exitRules) {
       expect(r.regimeIds).toEqual([SS]);
-      expect(r.exitYears).toEqual(Object.fromEntries(withTo.map((e) => [e.pieceId, e.to])));
+      // TR-71 规则只挂核心区子集（pieceIds）的出年，其余规则挂全部出年。
+      const own =
+        r.pieceIds === undefined ? withTo : withTo.filter((e) => r.pieceIds!.includes(e.pieceId));
+      expect(r.exitYears).toEqual(Object.fromEntries(own.map((e) => [e.pieceId, e.to])));
     }
+    expect(
+      Object.keys(exitRules.find((r) => r.tr === 'TR-71')!.exitYears!).map((id) =>
+        id.replace('piece:northern-song-tan-', '').replace(/-1111$/, ''),
+      ),
+    ).toEqual(Object.keys(TR71_EXITS));
   });
 
   it('@m1 validator: to must be later than from, carry its own frozen toCite, and be reachable', () => {
@@ -1825,8 +1930,8 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
       ['金史|卷17|大元進兵嶢峰關，由金州而東', 1231],
       ['宋史|卷041|詔德安三關使彭哲，去年十月北兵至，棄關遁', 1233],
     ]);
-    // TR-70 另加 2 面（to 1235，见下一 describe）；TR-68 本身恰 24 面。
-    expect(entries.filter((e) => e.to !== undefined)).toHaveLength(26);
+    // TR-70 另加 2 面（to 1235）、TR-71 另加核心区 89 面（to 1258–1278），见下两个 describe；TR-68 本身恰 24 面。
+    expect(entries.filter((e) => e.to !== undefined)).toHaveLength(115);
     const withTo = entries.filter((e) => e.to !== undefined && e.to <= 1233);
     expect(withTo).toHaveLength(24);
     for (const e of withTo) {
@@ -1849,13 +1954,13 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
         frozen,
       ),
     ).toEqual([]);
-    // 南宋各窗两两不重叠、按年递增；1217–1224 与 1236 起不在任何窗内（1234–1235 只在 TR-70 窗）。
+    // 南宋各窗两两不重叠、按年递增；1217–1224 与 1278 起不在任何窗内（1234–1235 只在 TR-70 窗，1236–1277 只在 TR-71 窗）。
     const ws = loaded.items
       .filter((r) => r.regimeIds.includes(SS))
       .flatMap((r) => r.windows ?? [])
       .map((w) => [w.from, w.to] as const);
     for (let i = 1; i < ws.length; i++) expect(ws[i]![0]).toBeGreaterThan(ws[i - 1]![1]);
-    for (const y of [1217, 1220, 1224, 1236, 1279])
+    for (const y of [1217, 1220, 1224, 1278, 1279])
       expect({ y, inWindow: ws.some(([f, t]) => f <= y && y <= t) }).toEqual({
         y,
         inWindow: false,
@@ -1971,7 +2076,7 @@ describe('@m1 TR-70 南宋 1234–1235（金亡后至宋蒙战争全面展开前
     expect(frozen.get('宋史\u0000卷041')).toBe(2602329);
     expect(frozen.get('宋史\u0000卷042')).toBe(7908414);
     expect(frozen.get('元史\u0000卷002')).toBe(2259384);
-    const late = entries.filter((e) => e.to !== undefined && e.to > 1233);
+    const late = entries.filter((e) => e.to !== undefined && e.to > 1233 && e.to <= 1235);
     expect(late.map((e) => [e.pieceId, e.from, e.to, e.toCite, e.note.includes('TR-70')])).toEqual(
       ['jxn-xiangzhou', 'jxn-yingzhou-jingxi'].map((id) => [
         `piece:northern-song-tan-${id}-1111`,
@@ -1996,5 +2101,243 @@ describe('@m1 TR-70 南宋 1234–1235（金亡后至宋蒙战争全面展开前
         frozen,
       ),
     ).toEqual([]);
+  });
+});
+
+describe('@m1 TR-71 南宋 1236–1277（宋蒙战争期只画核心区 89 面，逐面出年）', () => {
+  const SS = 'regime:southern-song';
+  const full = (s: string) => `piece:northern-song-tan-${s}-1111`;
+
+  it('@m1 shipped TR-71: one 南宋 rule with 89 core pieceIds, two windows, 89 exit years with frozen toCites', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r71 = loaded.items.filter((r) => r.tr === 'TR-71');
+    expect(r71.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label, r.tanYear])).toEqual([
+      [
+        [SS],
+        SONG,
+        [
+          { from: 1236, to: 1274 },
+          { from: 1275, to: 1277 },
+        ],
+        '近似、借 1111 谭图北宋面（南宋核心区）',
+        1111,
+      ],
+    ]);
+    expect(r71[0]!.pieceIds).toEqual(Object.keys(TR71_EXITS).map(full));
+    // 池州不在子集内；川蜀、京西、淮南、荆湖北诸面一律不在。
+    expect(r71[0]!.pieceIds).not.toContain(full('jn-chizhou'));
+    expect(r71[0]!.pieceIds!.filter((id) => /-(sc|sc\d|jxn|jxb|hn|hb|jhb)-/.test(id))).toEqual([]);
+    const note = r71[0]!.note;
+    for (const q of [
+      '援安慶、池州有功',
+      '詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵',
+      '大元兵破瑞州、臨江軍城，興國、壽昌、洪、撫、全、永、衡諸郡民皆被兵',
+      '詔知賓州呂振龍，知象州奚必勝，兵至聞風先遁',
+      '兀良合帶略地諸蠻，由交趾歷邕、桂，抵潭州',
+      '蹴貴州，蹂象州，入靜江府',
+      '廣南劉雄飛奏橫山之功',
+    ])
+      expect(note).toContain(q);
+    const entries = loadBorrowEntryYears().items;
+    expect(entries).toHaveLength(497);
+    expect(entries.filter((e) => e.tr === 'TR-71')).toEqual([]);
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('宋史\u0000卷044')).toBe(2307562);
+    expect(frozen.get('宋史\u0000卷045')).toBe(2612807);
+    expect(frozen.get('宋史\u0000卷047')).toBe(2642866);
+    expect(frozen.get('元史\u0000卷004')).toBe(2201383);
+    expect(frozen.get('元史\u0000卷008')).toBe(2307786);
+    expect(frozen.get('元史\u0000卷009')).toBe(1812917);
+    expect(frozen.get('元史\u0000卷010')).toBe(2307785);
+    expect(frozen.get('元史\u0000卷059')).toBe(2027255);
+    expect(frozen.get('元史\u0000卷060')).toBe(2258446);
+    expect(frozen.get('元史\u0000卷062')).toBe(2024346);
+    expect(frozen.get('元史\u0000卷063')).toBe(2482963);
+    expect(frozen.get('元史\u0000卷121')).toBe(2190209);
+    // 出年依据：每行 toCite 只引这几句（去 -{x}- 后逐字核过），一句只对应一个出年，且页已冻结。
+    const quotes = new Map<string, number>([
+      ['元史|卷121|戊午，引兵入宋境，其地炎瘴，軍士皆病，遇敵少却', 1258],
+      ['元史|卷004|兀良合帶略地諸蠻，由交趾歷邕、桂，抵潭州', 1259],
+      ['元史|卷121|蹴貴州，蹂象州，入靜江府', 1259],
+      ['宋史|卷044|詔知賓州呂振龍，知象州奚必勝，兵至聞風先遁', 1259],
+      ['宋史|卷045|大元兵破瑞州、臨江軍城，興國、壽昌、洪、撫、全、永、衡諸郡民皆被兵', 1259],
+      ['宋史|卷045|詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵', 1259],
+      [
+        '元史|卷008|丙子，宋權融、宜、欽三州總管岑從毅，沿邊巡檢使、廣西節制軍馬李維屏等，詣雲南行中書省降',
+        1275,
+      ],
+      ['元史|卷008|丙寅，阿剌罕軍次安吉州，宋安撫使趙與可以城降', 1275],
+      ['元史|卷008|大軍次建康府，宋沿江制置使趙溍南走', 1275],
+      [
+        '元史|卷008|敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西',
+        1275,
+      ],
+      ['元史|卷063|宋仍為邵州，又升寶慶府。元至元十二年，立安撫司', 1275],
+      ['宋史|卷047|丙戌，知廣德軍令狐概以城降', 1275],
+      ['宋史|卷047|將兵入衛臨安，道饒州，復取之', 1275],
+      ['宋史|卷047|沿江制置大使趙溍、知鎮江府洪起畏、知寧國府趙與可、知隆興府吳益皆棄城遁', 1275],
+      ['宋史|卷047|知常州趙與鑒聞兵至遁，常民錢訔以城降', 1275],
+      ['宋史|卷047|知平江府潛說友、通判胡玉、林鏜以城降', 1275],
+      ['宋史|卷047|知無爲軍劉權、知太平州孟之縉皆以城降', 1275],
+      ['元史|卷009|乙酉，贛、吉、袁、南安四郡內附', 1276],
+      ['元史|卷009|瑞安府仍為溫州', 1276],
+      ['元史|卷062|宋改南恩州。元至元十三年置南恩路總管府', 1276],
+      ['元史|卷062|宋改梅州。元至元十三年歸附', 1276],
+      ['元史|卷062|宋為博羅郡。元至元十三年，立總管府', 1276],
+      ['元史|卷062|後復為封州。元至元十三年歸附', 1276],
+      ['宋史|卷047|大元使者入臨安府，封府庫', 1276],
+      ['宋史|卷047|大軍圍韶州，守將劉自立以城降', 1276],
+      ['宋史|卷047|己巳，嘉興守劉漢傑以城降', 1276],
+      ['宋史|卷047|平章阿里海牙破嚴關，馬暨退保靜江府', 1276],
+      ['宋史|卷047|廣東經略使徐直諒遣梁雄飛請降于隆興帥府', 1276],
+      ['宋史|卷047|戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降', 1276],
+      ['宋史|卷047|戊辰，蒲壽庚及知泉州田真子以城降', 1276],
+      ['宋史|卷047|是月，福、興化皆降', 1276],
+      ['宋史|卷047|英德守臣淩彌堅、徐夢得等亦降', 1276],
+      ['宋史|卷047|衢州守將魏福興出戰福星橋，死', 1276],
+      ['宋史|卷047|趙溍遣曾逢龍就熊飛禦大軍于南雄，逢龍戰死', 1276],
+      ['宋史|卷047|阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去', 1276],
+      ['元史|卷009|丙申，廣南東路廣、連、韶、德慶、惠、潮、南雄、英德等郡皆內附', 1277],
+      ['元史|卷009|壬寅，廣東肇慶府新封等州皆來降', 1277],
+      ['宋史|卷047|戊申，知潮州馬發及其通判戚繼祖降', 1277],
+      ['宋史|卷047|正月，大軍破汀關', 1277],
+      ['元史|卷010|乙巳，廣南西道宣慰司遣管軍總管崔永、千戶劉潭、王德用招降雷、化、高三州', 1278],
+      ['元史|卷010|南寧、吉（瑞）〔陽〕、萬安三郡內附', 1278],
+      ['元史|卷063|元至元十五年，平章政事阿里海牙南征海外四州', 1278],
+    ]);
+    const late = entries.filter((e) => e.to !== undefined && e.to > 1235);
+    expect(late).toHaveLength(89);
+    expect(
+      Object.fromEntries(
+        late.map((e) => [
+          e.pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, ''),
+          e.to,
+        ]),
+      ),
+    ).toEqual(TR71_EXITS);
+    for (const e of late) {
+      const c = e.toCite!;
+      expect({ id: e.pieceId, to: quotes.get(`${c.book}|${c.page}|${c.quote}`) }).toEqual({
+        id: e.pieceId,
+        to: e.to,
+      });
+      expect(frozen.get(`${c.book}\u0000${c.page}`)).toBe(c.revid);
+      expect([e.regimeId, e.from, e.tr, e.note.includes('TR-71')]).toEqual([
+        SS,
+        1127,
+        'TR-61',
+        true,
+      ]);
+    }
+    const rules = allBorrowRules();
+    expect(rules.issues).toEqual([]);
+    expect(
+      checkBorrowEntryYears(
+        loadTerritoryPieces(ROOT_DIR).items,
+        rules.rules,
+        rules.entries,
+        frozen,
+      ),
+    ).toEqual([]);
+    // 1236–1277 只在 TR-71 窗；1278–1279 不在任何窗。
+    for (const y of [1236, 1258, 1259, 1274, 1275, 1277])
+      expect({
+        y,
+        trs: loaded.items
+          .filter((r) => r.regimeIds.includes(SS))
+          .filter((r) => (r.windows ?? []).some((w) => w.from <= y && y <= w.to))
+          .map((r) => r.tr),
+      }).toEqual({ y, trs: ['TR-71'] });
+  });
+
+  it('@m1 TR-71 fixture: pieceIds limits one cross-regime rule to a subset; other rules still draw the whole whitelist', () => {
+    const LIVES = [...REGIMES, { id: SS, name: '南宋', start: 1127, end: 1279 }];
+    const lives = regimeLives(LIVES as never);
+    const rule = (from: number, to: number, tr: string, pieceIds?: string[]): KeyYearBorrow => ({
+      tanYear: 1111,
+      windows: [{ from, to }],
+      regimeIds: [SS],
+      donorRegimeId: SONG,
+      ...(pieceIds === undefined ? {} : { pieceIds }),
+      label: 'fx',
+      note: 'fx',
+      tr,
+    });
+    const cite = { book: '宋史', page: '卷045', revid: 2612807, quote: 'fx' };
+    const row = (pieceId: string, to?: number): BorrowEntryYear => ({
+      tanYear: 1111,
+      regimeId: SS,
+      pieceId,
+      from: 1127,
+      tr: 'TR-61',
+      cite: { book: '宋史', page: '卷085', revid: 1, quote: 'fx' },
+      ...(to === undefined ? {} : { to, toCite: cite }),
+      note: '',
+      path: '$',
+    });
+    const borrows = attachEntryYears(
+      [rule(1234, 1235, 'TR-70'), rule(1236, 1277, 'TR-71', ['piece:song-tan-a'])],
+      [row('piece:song-tan-a', 1259), row('piece:song-tan-b')],
+    );
+    expect(borrows[1]!.entryYears).toEqual({ 'piece:song-tan-a': 1127 });
+    expect(borrows[1]!.exitYears).toEqual({ 'piece:song-tan-a': 1259 });
+    const fs = buildBorrowFeatures(fixturePieces(), lives, RANGE, borrows);
+    expect(fs.map((f) => [f.properties.id, f.properties.y0, f.properties.y1]).sort()).toEqual([
+      ['piece:song-tan-a', 1234, 1236],
+      ['piece:song-tan-a', 1236, 1259],
+      ['piece:song-tan-b', 1234, 1236],
+    ]);
+    // 子集为空 / 重复 / 未登记 / 同政权规则：校验报错，且不静默放行。
+    const bad = [
+      rule(1236, 1277, 'TR-71', []),
+      rule(1236, 1277, 'TR-71', ['piece:song-tan-a', 'piece:song-tan-a']),
+      rule(1236, 1277, 'TR-71', ['piece:song-tan-x']),
+      {
+        tanYear: 1111,
+        windows: [{ from: 1236, to: 1277 }],
+        regimeIds: [SS],
+        pieceIds: ['piece:song-tan-a'],
+        label: 'fx',
+        note: 'fx',
+        tr: 'TR-71',
+      },
+    ];
+    expect(
+      checkBorrowPieceIds(bad, [row('piece:song-tan-a')]).map((i) => [i.path, i.message]),
+    ).toEqual([
+      ['$[0].pieceIds', 'pieceIds 不得为空列表（TR-71）'],
+      ['$[1].pieceIds', 'pieceIds 重复：piece:song-tan-a（TR-71）'],
+      ['$[2].pieceIds', 'pieceIds 里的 piece:song-tan-x 未在入境年表为该规则政权登记（TR-71）'],
+      ['$[3].pieceIds', 'pieceIds 只用于跨政权规则（须设 donorRegimeId）（TR-71）'],
+    ]);
+    expect(
+      checkBorrowPieceIds(
+        [rule(1236, 1277, 'TR-71', ['piece:song-tan-a'])],
+        [row('piece:song-tan-a')],
+      ),
+    ).toEqual([]);
+  });
+
+  it('@m1 TR-71 loader: pieceIds must be a list of strings', () => {
+    const root = mkdtempSync(join(tmpdir(), 'china-history-map-tr71-'));
+    try {
+      const file = join(root, 'data-src', 'regimes', 'territory', 'borrow-windows.yaml');
+      mkdirSync(dirname(file), { recursive: true });
+      const head =
+        '- tanYear: 1111\n  label: fx\n  tr: TR-71\n  donorRegimeId: regime:northern-song\n  regimeIds: [regime:southern-song]\n  windows:\n    - { from: 1236, to: 1274 }\n';
+      writeFileSync(file, `${head}  pieceIds: [piece:a, piece:b]\n`);
+      expect(loadBorrowWindows(root).items.map((r) => r.pieceIds)).toEqual([
+        ['piece:a', 'piece:b'],
+      ]);
+      writeFileSync(file, `${head}  pieceIds: piece:a\n`);
+      expect(loadBorrowWindows(root).items).toEqual([]);
+      expect(loadBorrowWindows(root).issues).toHaveLength(1);
+      writeFileSync(file, `${head}  pieceIds: [1]\n`);
+      expect(loadBorrowWindows(root).items).toEqual([]);
+      expect(loadBorrowWindows(root).issues).toHaveLength(1);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

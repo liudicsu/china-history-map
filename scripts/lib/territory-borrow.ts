@@ -21,6 +21,8 @@
  * - 跨政权借图（TR-61）：规则设 `donorRegimeId` 时，借的是**另一政权**的谭图面（如南宋借 1111 北宋面），
  *   且只借入境年表里为显示政权登记过的面（白名单，未登记的一律不借，宁少勿多）；同政权规则仍是
  *   「未登记即一直可借」。
+ * - 规则子集（TR-71）：跨政权规则可另设 `pieceIds`，只借白名单里列出的这些面（如宋蒙战争期只画核心区）；
+ *   挂入境年表时其余面不挂到该规则上，故该规则不借；其他规则不受影响。
  * - 借图只是近似，不表示该年疆域与 1111 相同。
  */
 import { existsSync } from 'node:fs';
@@ -54,6 +56,11 @@ export interface KeyYearBorrow {
    * 设了此项的规则只借 `entryYears` 里登记过的面（白名单），未登记的面一律不借。
    */
   donorRegimeId?: string;
+  /**
+   * TR-71：只借白名单里的这部分面（跨政权规则专用，须为入境年表已登记的面、非空、不重复）。
+   * 缺省为整张白名单。用于战时只画有出处证明一直属该政权的核心区面（宁少勿多）。
+   */
+  pieceIds?: readonly string[];
   /**
    * 捐面入政权年表（TR-59，见 `BORROW_ENTRY_YEARS_FILE`）：piece id → 首个显示年（含）。
    * 借图年 < 该年时此面整面不借（开边、纳土、建筑前尚未入宋）；不做几何差集。
@@ -568,11 +575,16 @@ function parseWindow(raw: unknown): BorrowWindow | undefined {
 
 function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | undefined {
   if (!isRecord(raw)) return undefined;
-  const { tanYear, label, note, tr, regimeIds, years, windows, donorRegimeId } = raw;
+  const { tanYear, label, note, tr, regimeIds, years, windows, donorRegimeId, pieceIds } = raw;
   if (typeof tanYear !== 'number' || typeof label !== 'string' || typeof tr !== 'string')
     return undefined;
   if (!Array.isArray(regimeIds) || regimeIds.some((id) => typeof id !== 'string')) return undefined;
   if (donorRegimeId !== undefined && typeof donorRegimeId !== 'string') return undefined;
+  if (
+    pieceIds !== undefined &&
+    (!Array.isArray(pieceIds) || pieceIds.some((id) => typeof id !== 'string'))
+  )
+    return undefined;
   const rule: KeyYearBorrow = {
     tanYear,
     regimeIds: regimeIds as string[],
@@ -582,6 +594,7 @@ function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | unde
     sourceFile,
   };
   if (typeof donorRegimeId === 'string') rule.donorRegimeId = donorRegimeId;
+  if (Array.isArray(pieceIds)) rule.pieceIds = pieceIds as string[];
   if (Array.isArray(years)) {
     if (years.some((year) => typeof year !== 'number')) return undefined;
     rule.years = years as number[];
@@ -625,7 +638,7 @@ export function loadBorrowWindows(rootDir: string = ROOT_DIR): {
         file,
         path: `$[${index}]`,
         message:
-          '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows（donorRegimeId 可选，须为字符串）',
+          '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows（donorRegimeId 可选，须为字符串；pieceIds 可选，须为字符串列表）',
       });
       return;
     }
@@ -707,14 +720,21 @@ export function loadBorrowEntryYears(rootDir: string = ROOT_DIR): {
   return { items, issues };
 }
 
-/** 把入宋年表按 tanYear + 政权挂到规则上（同一张表同时作用于关键年与年段）。 */
+/**
+ * 把入宋年表按 tanYear + 政权挂到规则上（同一张表同时作用于关键年与年段）。
+ * TR-71：规则设了 `pieceIds` 时只挂这些面的行（其余面不挂，跨政权白名单下即不借）。
+ */
 export function attachEntryYears(
   rules: readonly KeyYearBorrow[],
   entries: readonly BorrowEntryYear[],
 ): KeyYearBorrow[] {
   return rules.map((rule) => {
+    const subset = rule.pieceIds === undefined ? undefined : new Set(rule.pieceIds);
     const matched = entries.filter(
-      (entry) => entry.tanYear === rule.tanYear && rule.regimeIds.includes(entry.regimeId),
+      (entry) =>
+        entry.tanYear === rule.tanYear &&
+        rule.regimeIds.includes(entry.regimeId) &&
+        (subset === undefined || subset.has(entry.pieceId)),
     );
     if (matched.length === 0) return rule;
     const entryYears: Record<string, number> = { ...(rule.entryYears ?? {}) };
@@ -729,6 +749,42 @@ export function attachEntryYears(
   });
 }
 
+/**
+ * TR-71：规则子集 `pieceIds` 只用于跨政权规则（同政权规则未登记即可借，子集无从约束）；
+ * 须非空、不重复，且每个 id 都是该规则 tanYear + 政权在入境年表里登记过的面（防拼错后静默少画）。
+ */
+export function checkBorrowPieceIds(
+  rules: readonly KeyYearBorrow[],
+  entries: readonly BorrowEntryYear[],
+): Issue[] {
+  const issues: Issue[] = [];
+  rules.forEach((rule, index) => {
+    if (rule.pieceIds === undefined) return;
+    const push = (message: string) =>
+      issues.push({
+        level: 'error',
+        file: rule.sourceFile ?? BORROW_WINDOWS_FILE,
+        path: `$[${index}].pieceIds`,
+        message: `${message}（${rule.tr}）`,
+      });
+    if (rule.donorRegimeId === undefined) push('pieceIds 只用于跨政权规则（须设 donorRegimeId）');
+    if (rule.pieceIds.length === 0) push('pieceIds 不得为空列表');
+    const seen = new Set<string>();
+    for (const id of rule.pieceIds) {
+      if (seen.has(id)) push(`pieceIds 重复：${id}`);
+      seen.add(id);
+      const registered = entries.some(
+        (entry) =>
+          entry.pieceId === id &&
+          entry.tanYear === rule.tanYear &&
+          rule.regimeIds.includes(entry.regimeId),
+      );
+      if (!registered) push(`pieceIds 里的 ${id} 未在入境年表为该规则政权登记`);
+    }
+  });
+  return issues;
+}
+
 /** TR-56 离散关键年与 YAML 年段合并、并挂上入宋年表后的全部借图规则。 */
 export function allBorrowRules(rootDir: string = ROOT_DIR): {
   rules: KeyYearBorrow[];
@@ -739,7 +795,11 @@ export function allBorrowRules(rootDir: string = ROOT_DIR): {
   const entries = loadBorrowEntryYears(rootDir);
   return {
     rules: attachEntryYears([...KEY_YEAR_BORROWS, ...loaded.items], entries.items),
-    issues: [...loaded.issues, ...entries.issues],
+    issues: [
+      ...loaded.issues,
+      ...entries.issues,
+      ...checkBorrowPieceIds(loaded.items, entries.items),
+    ],
     entries: entries.items,
   };
 }

@@ -199,6 +199,14 @@
       wikisourceTitle: 宋史/卷042
       revid: 7908414
       sha256: b40d34d027adb7ab06b613b1b0cc16352a7415dfa0ce9df20fe77b25bc6f0563
+    - name: 卷044
+      wikisourceTitle: 宋史/卷044
+      revid: 2307562
+      sha256: d7360bcdad01f98ce54a428135bc5edc897c321732b6e7fa12a6bddde6e2a2ff
+    - name: 卷045
+      wikisourceTitle: 宋史/卷045
+      revid: 2612807
+      sha256: db8a017dae3cda58043e08751c1a8ce0d9772d9895ed7a520250df14ae8842f3
     - name: 卷365
       wikisourceTitle: 宋史/卷365
       revid: 2016348
@@ -1097,6 +1105,34 @@
       wikisourceTitle: 元史/卷061
       revid: 2029743
       sha256: 30dd025c0e16905d4f3ae806ae1a2261f82ab593c62edb0f820a3d73b2c2885d
+    - name: 卷008
+      wikisourceTitle: 元史/卷008
+      revid: 2307786
+      sha256: b9b20caf462c7cba5177955b38a754dbaa69f777e40bd35cef6af17073050e42
+    - name: 卷009
+      wikisourceTitle: 元史/卷009
+      revid: 1812917
+      sha256: 672cf0b4004230c1b8aae4dd08de8b0c3629633233bcbd14de2623784a70b426
+    - name: 卷010
+      wikisourceTitle: 元史/卷010
+      revid: 2307785
+      sha256: ff170e29be9dd4652d9d93e89f390bc49a6a9728e491e400719212e6db131c34
+    - name: 卷059
+      wikisourceTitle: 元史/卷059
+      revid: 2027255
+      sha256: d0e897643fadf4007e362e6a394720b40b48c162f3a6825835733b94ff340eeb
+    - name: 卷060
+      wikisourceTitle: 元史/卷060
+      revid: 2258446
+      sha256: 915392982e86d473bb228a843f557e7e52a096986b7f206c022b9023b5c32811
+    - name: 卷062
+      wikisourceTitle: 元史/卷062
+      revid: 2024346
+      sha256: d83ca22399b1b4eb7f73654792778e8397b763ee236e953cb826defc71aa3d0e
+    - name: 卷063
+      wikisourceTitle: 元史/卷063
+      revid: 2482963
+      sha256: 1d64b26bf08d7aa611a22bfd2ead9700514bf205ccd6ec2ef210f42bd4fd4c57
     - name: 卷118
       wikisourceTitle: 元史/卷118
       revid: 2189329
