@@ -5,7 +5,15 @@
  * client-runtime overlay produced in M2.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  writeSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import type { Feature } from 'geojson';
 import { MVP_RANGE } from '../../src/config';
@@ -486,6 +494,30 @@ function writeLayerFile(path: string, features: Feature[]): void {
   writeFileSync(path, `${JSON.stringify({ type: 'FeatureCollection', features }, null, 2)}\n`);
 }
 
+/**
+ * TR-67：逐要素写出 FeatureCollection，不拼整串。借图层（5000+ 要素、每面整份几何）整体
+ * `JSON.stringify(..., null, 2)` 会超出 V8 字符串上限（「Invalid string length」）。
+ * 输出与 `writeLayerFile` 逐字节相同（缩进 2、要素再缩进 4、末尾换行），只是分块写入。
+ */
+export function writeLayerFileStreaming(path: string, features: readonly Feature[]): void {
+  if (features.length === 0) {
+    writeLayerFile(path, []);
+    return;
+  }
+  const fd = openSync(path, 'w');
+  try {
+    writeSync(fd, '{\n  "type": "FeatureCollection",\n  "features": [\n');
+    features.forEach((feature, i) => {
+      // JSON.stringify 会把字符串里的换行转义为 \n，结构换行才是真换行，可安全整体再缩进。
+      const body = JSON.stringify(feature, null, 2).replace(/\n/g, '\n    ');
+      writeSync(fd, `${i === 0 ? '' : ',\n'}    ${body}`);
+    });
+    writeSync(fd, '\n  ]\n}\n');
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export async function runRegimesBuild(options: RegimesBuildOptions = {}): Promise<void> {
   const root = options.root ?? ROOT_DIR;
   const buildDir = options.buildDir ?? join(root, 'data-build');
@@ -539,7 +571,10 @@ export async function runRegimesBuild(options: RegimesBuildOptions = {}): Promis
 
   mkdirSync(layerDir, { recursive: true });
   for (const layer of LAYER_NAMES) {
-    writeLayerFile(join(layerDir, `${layer}.geojson`), layers[layer]);
+    // TR-67：借图层逐要素流式写出（其余层体量小，仍整体写出）。
+    if (layer === 'borrow')
+      writeLayerFileStreaming(join(layerDir, `${layer}.geojson`), layers[layer]);
+    else writeLayerFile(join(layerDir, `${layer}.geojson`), layers[layer]);
   }
 
   const tippecanoe =
