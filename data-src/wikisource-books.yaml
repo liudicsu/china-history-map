@@ -179,6 +179,10 @@
       wikisourceTitle: 宋史/卷030
       revid: 2285126
       sha256: e0d96e56100e456ada4ff79d72c6ba546087cce4a78df77ad003b256bda27e77
+    - name: 卷033
+      wikisourceTitle: 宋史/卷033
+      revid: 7908408
+      sha256: 76b4b09a58f34847a5ea74d55de2301e6431a45bfbdbc4f59459532f6e67f8df
     - name: 卷365
       wikisourceTitle: 宋史/卷365
       revid: 2016348
@@ -319,6 +323,10 @@
       wikisourceTitle: 金史/卷26
       revid: 2606540
       sha256: 88e2d34be6ca9d30f272eff95b8e9dcc8e13d2cc23515e708cb5da0ed521d9bb
+    - name: 卷87
+      wikisourceTitle: 金史/卷87
+      revid: 2432690
+      sha256: c1a3e36485bed3e13fcb4c0f8dbbcf9d4b62488be65ec2450fb957753226b2e4
     - name: 卷4
       wikisourceTitle: 金史/卷4
       revid: 2432655
