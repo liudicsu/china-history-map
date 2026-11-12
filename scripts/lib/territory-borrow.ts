@@ -16,6 +16,9 @@
  *   CHGIS 片已按 TR-28 被同一批谭图面裁过，与借来的面不重叠（门禁 + 测试锁定），不再逐面求差。
  * - 连续年且对他政权本年 piece 的差集不变时，同一捐面输出一条年段要素（半开 [y0, y1)），
  *   不为窗内每一年复制一套面。离散关键年与年段分开输出，即使几何相同也不与邻窗合并。
+ * - 跨政权借图（TR-61）：规则设 `donorRegimeId` 时，借的是**另一政权**的谭图面（如南宋借 1111 北宋面），
+ *   且只借入境年表里为显示政权登记过的面（白名单，未登记的一律不借，宁少勿多）；同政权规则仍是
+ *   「未登记即一直可借」。
  * - 借图只是近似，不表示该年疆域与 1111 相同。
  */
 import { existsSync } from 'node:fs';
@@ -41,8 +44,13 @@ export interface KeyYearBorrow {
   years?: readonly number[];
   /** 借到的闭区间年段（不含 tanYear；按政权存续再裁）。 */
   windows?: readonly BorrowWindow[];
-  /** 参与借图的政权。 */
+  /** 参与借图的政权（借图面以此政权显示）。 */
   regimeIds: readonly string[];
+  /**
+   * 被借谭图面所属政权（TR-61 跨政权借图，如南宋借 1111 北宋面）；缺省为显示政权本身。
+   * 设了此项的规则只借 `entryYears` 里登记过的面（白名单），未登记的面一律不借。
+   */
+  donorRegimeId?: string;
   /**
    * 捐面入政权年表（TR-59，见 `BORROW_ENTRY_YEARS_FILE`）：piece id → 首个显示年（含）。
    * 借图年 < 该年时此面整面不借（开边、纳土、建筑前尚未入宋）；不做几何差集。
@@ -133,19 +141,34 @@ export function isBorrowableTanPiece(
   );
 }
 
+/** 规则里被借谭图面的所属政权：跨政权规则为 `donorRegimeId`，否则为显示政权本身。 */
+export function donorRegimeOf(borrow: KeyYearBorrow, regimeId: string): string {
+  return borrow.donorRegimeId ?? regimeId;
+}
+
 /** 一条规则对某政权可借的谭图面（不论年份；逐年是否显示见 `donorShownIn`）。 */
 export function borrowDonors(
   pieces: readonly PieceRecord[],
   regimeId: string,
   borrow: KeyYearBorrow,
 ): PieceRecord[] {
-  return pieces.filter((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear));
+  const donorRegime = donorRegimeOf(borrow, regimeId);
+  return pieces.filter(
+    (p) =>
+      isBorrowableTanPiece(p, donorRegime, borrow.tanYear) &&
+      // 跨政权借图只借入境年表登记过的面（白名单）。
+      (borrow.donorRegimeId === undefined || borrow.entryYears?.[propId(p.props)] !== undefined),
+  );
 }
 
-/** 捐面在借图年 year 是否已入政权（入宋年表无此面视为一直可借）。 */
+/**
+ * 捐面在借图年 year 是否已入政权：同政权规则下入宋年表无此面视为一直可借；
+ * 跨政权规则（`donorRegimeId`）下未登记的面一律不借。
+ */
 export function donorShownIn(borrow: KeyYearBorrow, donor: PieceRecord, year: number): boolean {
   const from = borrow.entryYears?.[propId(donor.props)];
-  return from === undefined || year >= from;
+  if (from === undefined) return borrow.donorRegimeId === undefined;
+  return year >= from;
 }
 
 function shownIn(record: PieceRecord, year: number): boolean {
@@ -229,8 +252,7 @@ export function borrowScheduleByRegime(
   for (const regimeId of borrow.regimeIds) {
     const life = lives.get(regimeId);
     if (!life) continue;
-    const hasDonor = pieces.some((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear));
-    if (!hasDonor) continue;
+    if (borrowDonors(pieces, regimeId, borrow).length === 0) continue;
     const years = discreteBorrowYears(borrow)
       .filter((year) => yearApplies(year, borrow, pieces, life, range, regimeId))
       .sort((a, b) => a - b);
@@ -505,10 +527,11 @@ function parseWindow(raw: unknown): BorrowWindow | undefined {
 
 function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | undefined {
   if (!isRecord(raw)) return undefined;
-  const { tanYear, label, note, tr, regimeIds, years, windows } = raw;
+  const { tanYear, label, note, tr, regimeIds, years, windows, donorRegimeId } = raw;
   if (typeof tanYear !== 'number' || typeof label !== 'string' || typeof tr !== 'string')
     return undefined;
   if (!Array.isArray(regimeIds) || regimeIds.some((id) => typeof id !== 'string')) return undefined;
+  if (donorRegimeId !== undefined && typeof donorRegimeId !== 'string') return undefined;
   const rule: KeyYearBorrow = {
     tanYear,
     regimeIds: regimeIds as string[],
@@ -517,6 +540,7 @@ function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | unde
     tr,
     sourceFile,
   };
+  if (typeof donorRegimeId === 'string') rule.donorRegimeId = donorRegimeId;
   if (Array.isArray(years)) {
     if (years.some((year) => typeof year !== 'number')) return undefined;
     rule.years = years as number[];
@@ -559,7 +583,8 @@ export function loadBorrowWindows(rootDir: string = ROOT_DIR): {
         level: 'error',
         file,
         path: `$[${index}]`,
-        message: '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows',
+        message:
+          '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows（donorRegimeId 可选，须为字符串）',
       });
       return;
     }

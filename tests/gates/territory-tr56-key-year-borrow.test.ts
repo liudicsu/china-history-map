@@ -33,10 +33,15 @@ import { checkKeyYearBorrows } from '../../scripts/validate/territory';
  * 置年 / 收复年）逐年显示，关键年与年段同用该表：置年前一年无、当年有，相邻年不闪。
  * TR-60 B（2026-11-12）：960–978 宋初统一窗，入宋年表扩至 195 行（荆南湖南 963、后蜀 965、南汉 971、
  * 南唐 975、漳泉吴越 978、北汉 979、晋宁军东面 1099），北宋 960–1126 除 1111 外不再标 missing。
+ * TR-61（2026-11-12）：南宋 1127–1141 跨政权借 1111 谭图北宋面，只借入境年表里南宋白名单 155 面
+ * （两浙、江南、福建、广南、荆湖、川峡未陷之地，1127 起），标「近似、借 1111 谭图北宋面（南宋存地）」；
+ * 两淮、京西、陕西、京东、河北、河东及洞庭三州等不画；1142 起南宋仍缺，金仍缺。
  */
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
 const XIA = 'regime:western-xia';
+const SS = 'regime:southern-song';
+const JIN = 'regime:jin';
 const KEY_YEARS = [1000, 1040, 1080, 1100, 1126];
 /** 1111 谭图北宋面主体约 254.8 万 km²；残片约 7.3–8.0 万 km²。 */
 const SONG_TAN_BODY_MIN_KM2 = 2_400_000;
@@ -148,21 +153,47 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     const starts = new Set(layers.borrow.map((f) => f.properties?.y0 as number));
     // TR-59 腹地窗 979–1099 与 TR-60 B 宋初窗 960–978 都只借宋面，段起点随入宋年变化，单独核。
     const inTr59 = (y: number) => y >= 960 && y <= 1099 && y !== 1000 && y !== 1040 && y !== 1080;
-    expect([...starts].filter((y) => !inTr59(y)).sort((a, b) => a - b)).toEqual([
-      1000, 1040, 1080, 1100, 1101, 1112, 1120, 1126,
+    // TR-57 窗 1101–1110 内的段起点由入境年表推算（TR-59 起关键年与年段共用该表）：
+    // 窗首 1101，加上 1111 入境年表中 from 落在 (1101, 1110] 的入宋年（湟州 / 靖州 1103、廓州 / 西宁州 1104、
+    // 平州 1105、怀德军 / 积石军 / 洮州 / 溱州 / 纯州 / 珍州 / 播州 / 遵义军 1108、滋州 / 承州 1109，见 borrow-entry-years.yaml）。
+    const tr57 = borrows.find((r) => r.tr === 'TR-57')!;
+    expect(tr57.windows).toEqual([{ from: 1101, to: 1110 }]);
+    const w57 = tr57.windows![0]!;
+    const inTr57 = (y: number) => y >= w57.from && y <= w57.to;
+    const tr57Rows = allBorrowRules(ROOT_DIR).entries.filter(
+      (e) => e.tanYear === tr57.tanYear && (tr57.regimeIds?.includes(e.regimeId) ?? true),
+    );
+    const tr57Row = new Map(tr57Rows.map((e) => [`${e.regimeId}|${e.pieceId}`, e]));
+    const tr57Starts = [
+      ...new Set([
+        w57.from,
+        ...tr57Rows.map((e) => e.from).filter((y) => y > w57.from && inTr57(y)),
+      ]),
+    ].sort((a, b) => a - b);
+    // 锚定入境年表：若表中这些行被删改，此处先失败。
+    expect(tr57Starts).toEqual([1101, 1103, 1104, 1105, 1108, 1109]);
+    expect([...starts].filter(inTr57).sort((a, b) => a - b)).toEqual(tr57Starts);
+    expect([...starts].filter((y) => !inTr59(y) && !inTr57(y)).sort((a, b) => a - b)).toEqual([
+      1000, 1040, 1080, 1100, 1112, 1120, 1126, 1127,
     ]);
     for (const y of [960, 963, 965, 971, 975, 978, 979, 1001, 1041, 1081])
       expect(starts.has(y)).toBe(true);
     for (const f of layers.borrow.filter((x) => inTr59(x.properties?.y0 as number)))
       expect(f.properties?.regimeId).toBe(SONG);
-    const windowed = layers.borrow.filter((f) => f.properties?.y0 === 1101);
+    // 窗内每个借面（全境借图）：y0 = max(窗首, 该面入境年)，y1 = 1111（谭图年，有出年则取出年）。
+    const windowed = layers.borrow.filter((f) => inTr57(f.properties?.y0 as number));
     expect(windowed.length).toBeGreaterThan(0);
-    for (const f of windowed) expect(f.properties?.y1).toBe(1111);
-    expect(
-      layers.borrow.filter(
-        (f) => (f.properties?.y0 as number) >= 1102 && (f.properties?.y0 as number) <= 1110,
-      ),
-    ).toEqual([]);
+    for (const f of windowed) {
+      const id = f.properties?.id as string;
+      const regimeId = f.properties?.regimeId as string;
+      const row = tr57Row.get(`${regimeId}|${id}`) as { from: number; to?: number } | undefined;
+      expect({ id, y0: f.properties?.y0, y1: f.properties?.y1 }).toEqual({
+        id,
+        y0: Math.max(w57.from, row?.from ?? w57.from),
+        y1: Math.min(w57.to + 1, row?.to ?? Infinity),
+      });
+    }
+    for (const y of tr57Starts) expect(windowed.some((f) => f.properties?.y0 === y)).toBe(true);
   });
 
   it('@m1 borrows 辽 / 西夏 only within their lifespans and labels the approximation', () => {
@@ -171,6 +202,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       [SONG]: [1000, 1040, 1080, 1100, 1126],
       [LIAO]: [1000, 1040, 1080, 1100],
       [XIA]: [1040, 1080, 1100, 1126],
+      [SS]: [],
     });
     const byWindow = Object.fromEntries(index.borrows.map((b) => [b.regimeId, b.windows]));
     expect(byWindow).toEqual({
@@ -193,14 +225,18 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         { from: 1112, to: 1119 },
         { from: 1120, to: 1125 },
       ],
+      [SS]: [{ from: 1127, to: 1141 }],
     });
     expect(shown(layers.borrow, LIAO, 1126)).toEqual([]);
     expect(shown(layers.borrow, XIA, 1000)).toEqual([]);
     expect(shown(layers.borrow, LIAO, 1105).length).toBeGreaterThan(0);
     expect(shown(layers.borrow, XIA, 1105).length).toBeGreaterThan(0);
-    for (const entry of index.borrows) expect(entry.label).toBe('邻年近似、借 1111 谭图');
+    // TR-61 南宋跨政权借图另有标注（非邻年），其余政权仍为「邻年近似」。
+    const labelOf = (regimeId: unknown) =>
+      regimeId === SS ? '近似、借 1111 谭图北宋面（南宋存地）' : '邻年近似、借 1111 谭图';
+    for (const entry of index.borrows) expect(entry.label).toBe(labelOf(entry.regimeId));
     for (const f of layers.borrow) {
-      expect(f.properties?.approx).toBe('邻年近似、借 1111 谭图');
+      expect(f.properties?.approx).toBe(labelOf(f.properties?.regimeId));
       expect(f.properties?.borrowedFrom).toBe(1111);
     }
   });
@@ -244,7 +280,8 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
   });
 
   it('@m1 TR-59 / TR-60 B Song 960–1126 borrows by entry year', () => {
-    const entries = allBorrowRules(ROOT_DIR).entries;
+    // TR-61 起表内另有南宋白名单行，北宋行仍 195。
+    const entries = allBorrowRules(ROOT_DIR).entries.filter((e) => e.regimeId === SONG);
     expect(entries).toHaveLength(195);
     const fromOf = new Map(entries.map((e) => [e.pieceId, e.from]));
     const donorIds = input.pieces
@@ -294,7 +331,11 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
   });
 
   it('@m1 TR-60 B Song 960–978 follows the 《宋史·地理一》 unification order and yields to same-year natives', () => {
-    const fromOf = new Map(allBorrowRules(ROOT_DIR).entries.map((e) => [e.pieceId, e.from]));
+    const fromOf = new Map(
+      allBorrowRules(ROOT_DIR)
+        .entries.filter((e) => e.regimeId === SONG)
+        .map((e) => [e.pieceId, e.from]),
+    );
     const ids = (year: number) =>
       new Set(shown(layers.borrow, SONG, year).map((f) => f.properties?.id as string));
     const id = (short: string) => `piece:northern-song-tan-${short}-1111`;
@@ -392,6 +433,75 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         .map((f) => f.properties?.id as string)
         .sort();
     expect(ids(1120)).toEqual(ids(1119));
+  });
+
+  it('@m1 TR-61 南宋 1127–1141 borrows only the whitelisted 1111 北宋 faces; 1142 and 金 stay missing', () => {
+    const ssEntries = allBorrowRules(ROOT_DIR).entries.filter((e) => e.regimeId === SS);
+    expect(ssEntries).toHaveLength(155);
+    const whitelist = ssEntries.map((e) => e.pieceId).sort();
+    const missingAt = (regimeId: string, year: number) =>
+      index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
+    const ids = (year: number) =>
+      shown(layers.borrow, SS, year)
+        .map((f) => f.properties?.id as string)
+        .sort();
+    // 正例：窗内每年恰为白名单 155 面，逐年不变（不闪），且不标 missing。
+    for (let year = 1127; year <= 1141; year++) {
+      expect({ year, ids: ids(year) }).toEqual({ year, ids: whitelist });
+      expect({ year, missing: missingAt(SS, year) }).toEqual({ year, missing: false });
+    }
+    // 每面都是北宋 1111 谭图面、窗为一段 [1127, 1142)。
+    const donorIds = new Set(
+      input.pieces
+        .filter((p) => isBorrowableTanPiece(p, SONG, 1111))
+        .map((p) => p.props.id as string),
+    );
+    const ssFeatures = layers.borrow.filter((f) => f.properties?.regimeId === SS);
+    expect(ssFeatures).toHaveLength(155);
+    for (const f of ssFeatures) {
+      expect(donorIds.has(f.properties?.id as string)).toBe(true);
+      expect([f.properties?.y0, f.properties?.y1]).toEqual([1127, 1142]);
+    }
+    // 面积：只画南方未陷之地，约 138 万 km²，远小于 1111 北宋全境（约 255 万）。
+    const area = areaOf(shown(layers.borrow, SS, 1134));
+    expect(area).toBeGreaterThan(1_300_000);
+    expect(area).toBeLessThan(1_450_000);
+    // 负例：两淮、京西南北、陕西秦凤、京东、河北、河东、开封与洞庭三州、观平二州、宣和废州不画。
+    const id = (short: string) => `piece:northern-song-tan-${short}-1111`;
+    const drawn = new Set(ids(1134));
+    for (const short of [
+      'hn-yangzhou',
+      'hn-luzhou',
+      'jxn-xiangzhou',
+      'jx-henanfu',
+      'm0525-jingzhaofu',
+      'm0526-jiezhou',
+      'jd-yingtianfu',
+      'hb-damingfu',
+      'hd-taiyuanfu',
+      'kaifeng',
+      'jh-dingzhou',
+      'jh-lizhou',
+      'jh-yuezhou',
+      'gn-guan',
+      'gn-ping',
+      'sc11-bozhou',
+    ])
+      expect({ short, drawn: drawn.has(id(short)) }).toEqual({ short, drawn: false });
+    for (const short of ['lz-hangzhou', 'jn-jiangning', 'jh-tanzhou', 'sc-chengdu', 'gn-guang'])
+      expect({ short, drawn: drawn.has(id(short)) }).toEqual({ short, drawn: true });
+    // 窗外：1126 南宋未立、1142 起仍缺；北宋 1127 仍缺且不借；金本窗不借、仍缺。
+    expect(shown(layers.borrow, SS, 1126)).toEqual([]);
+    for (const year of [1142, 1161, 1208, 1279]) {
+      expect(shown(layers.borrow, SS, year)).toEqual([]);
+      expect({ year, missing: missingAt(SS, year) }).toEqual({ year, missing: true });
+    }
+    expect(shown(layers.borrow, SONG, 1127)).toEqual([]);
+    expect(missingAt(SONG, 1127)).toBe(true);
+    for (const year of [1127, 1134, 1141]) {
+      expect(shown(layers.borrow, JIN, year)).toEqual([]);
+      expect({ year, missing: missingAt(JIN, year) }).toEqual({ year, missing: true });
+    }
   });
 
   it('@m1 borrowed 辽 yields to the same-year CHGIS Song residual (no cross-regime double fill)', () => {

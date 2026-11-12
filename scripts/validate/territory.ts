@@ -41,6 +41,7 @@ import {
   KEY_YEAR_BORROWS,
   allBorrowRules,
   borrowYearsByRegime,
+  configuredBorrowYears,
   isBorrowableTanPiece,
   regimeLives,
   type BorrowEntryYear,
@@ -2812,6 +2813,31 @@ export function checkKeyYearBorrows(
 
     // 政权表里一个借图政权都没有（测试夹具 / 其他时段数据）：配置不适用，跳过政权检查。
     if (!borrow.regimeIds.some((regimeId) => lives.has(regimeId))) continue;
+    // TR-61 跨政权借图：捐面政权须在被借年存续、有可借谭图面；显示政权须在表中且不是捐面政权；
+    // 白名单（入境年表）为空即整条规则借不到任何面，视为配置错误。
+    if (borrow.donorRegimeId !== undefined) {
+      const donorRegime = borrow.donorRegimeId;
+      const donorLife = lives.get(donorRegime);
+      if (!donorLife) push(`借图捐面政权 ${donorRegime} 不在政权表中`);
+      else if (!aliveIn(donorLife.start, donorLife.end, borrow.tanYear))
+        push(`借图捐面政权 ${donorRegime} 在被借年 ${borrow.tanYear} 不存续`);
+      else if (
+        !pieces.some(({ value }) => isBorrowableTanPiece(value, donorRegime, borrow.tanYear))
+      )
+        push(
+          `借图捐面政权 ${donorRegime} 没有 vf = vt = ${borrow.tanYear} 且 tracedFrom = tan-atlas 的谭图面可借`,
+        );
+      for (const regimeId of borrow.regimeIds) {
+        if (!lives.has(regimeId)) push(`借图政权 ${regimeId} 不在政权表中`);
+        if (regimeId === donorRegime)
+          push(`借图政权 ${regimeId} 与捐面政权相同，不应设 donorRegimeId`);
+      }
+      if (Object.keys(borrow.entryYears ?? {}).length === 0)
+        push(
+          `跨政权借图（${borrow.regimeIds.join(', ')} 借 ${donorRegime}）须在 borrow-entry-years.yaml 逐面登记，现无登记面`,
+        );
+      continue;
+    }
     for (const regimeId of borrow.regimeIds) {
       const life = lives.get(regimeId);
       if (!life) {
@@ -2852,6 +2878,8 @@ export function loadFrozenWikisourcePages(rootDir: string = ROOT_DIR): Map<strin
 /**
  * TR-59：入宋年表每行的 pieceId 须是本 tanYear 某条借图规则该政权可借的谭图面（防拼错后静默整面借出），
  * 同一面不得重复；from 不得晚于 tanYear（否则永不借）；依据须钩到已冻结（revid + sha256）的维基文库页。
+ * TR-61：跨政权规则（`donorRegimeId`）的行，pieceId 须是捐面政权的可借谭图面；同一（政权, 面）不得重复；
+ * from 不得晚于该政权借图规则登记的最后一年（否则永不借）。
  */
 export function checkBorrowEntryYears(
   pieces: Located<PieceRecord>[],
@@ -2864,25 +2892,37 @@ export function checkBorrowEntryYears(
   for (const entry of entries) {
     const push = (message: string) =>
       issues.push({ level: 'error', file: BORROW_ENTRY_YEARS_FILE, path: entry.path, message });
-    const key = `${entry.tanYear}|${entry.pieceId}`;
+    const key = `${entry.tanYear}|${entry.regimeId}|${entry.pieceId}`;
     if (seen.has(key)) push(`入宋年表 ${entry.pieceId} 重复（${entry.tr}）`);
     seen.add(key);
-    const ruled = borrows.some(
+    const rules = borrows.filter(
       (borrow) => borrow.tanYear === entry.tanYear && borrow.regimeIds.includes(entry.regimeId),
     );
-    const donor = pieces.some(
-      ({ value }) =>
-        value.props.id === entry.pieceId &&
-        isBorrowableTanPiece(value, entry.regimeId, entry.tanYear),
-    );
-    if (!ruled || !donor)
+    const crossRules = rules.filter((borrow) => borrow.donorRegimeId !== undefined);
+    const donorRegimes = new Set(rules.map((borrow) => borrow.donorRegimeId ?? entry.regimeId));
+    const donor =
+      donorRegimes.size === 1 &&
+      pieces.some(
+        ({ value }) =>
+          value.props.id === entry.pieceId &&
+          isBorrowableTanPiece(value, [...donorRegimes][0]!, entry.tanYear),
+      );
+    if (rules.length === 0 || !donor)
       push(
         `入宋年表 ${entry.pieceId} 不是 ${entry.regimeId} 借图规则可借的 ${entry.tanYear} 谭图面（${entry.tr}）`,
       );
-    if (entry.from > entry.tanYear)
-      push(
-        `入宋年表 ${entry.pieceId} 的 from ${entry.from} 晚于谭图年 ${entry.tanYear}（${entry.tr}）`,
-      );
+    if (crossRules.length === 0) {
+      if (entry.from > entry.tanYear)
+        push(
+          `入宋年表 ${entry.pieceId} 的 from ${entry.from} 晚于谭图年 ${entry.tanYear}（${entry.tr}）`,
+        );
+    } else {
+      const last = Math.max(...crossRules.flatMap((borrow) => configuredBorrowYears(borrow)));
+      if (!(entry.from <= last))
+        push(
+          `入境年表 ${entry.regimeId} ${entry.pieceId} 的 from ${entry.from} 晚于该政权借图登记的最后一年 ${last}，永不借（${entry.tr}）`,
+        );
+    }
     const revid = frozen.get(`${entry.cite.book}\u0000${entry.cite.page}`);
     if (revid !== entry.cite.revid)
       push(
