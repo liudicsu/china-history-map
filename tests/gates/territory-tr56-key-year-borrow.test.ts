@@ -166,21 +166,47 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     const starts = new Set(layers.borrow.map((f) => f.properties?.y0 as number));
     // TR-59 腹地窗 979–1099 与 TR-60 B 宋初窗 960–978 都只借宋面，段起点随入宋年变化，单独核。
     const inTr59 = (y: number) => y >= 960 && y <= 1099 && y !== 1000 && y !== 1040 && y !== 1080;
-    expect([...starts].filter((y) => !inTr59(y)).sort((a, b) => a - b)).toEqual([
-      1000, 1040, 1080, 1100, 1101, 1112, 1120, 1126, 1127, 1142, 1165, 1209,
+    // TR-57 窗 1101–1110 内的段起点由入境年表推算（TR-59 起关键年与年段共用该表）：
+    // 窗首 1101，加上 1111 入境年表中 from 落在 (1101, 1110] 的入宋年（湟州 / 靖州 1103、廓州 / 西宁州 1104、
+    // 平州 1105、怀德军 / 积石军 / 洮州 / 溱州 / 纯州 / 珍州 / 播州 / 遵义军 1108、滋州 / 承州 1109，见 borrow-entry-years.yaml）。
+    const tr57 = borrows.find((r) => r.tr === 'TR-57')!;
+    expect(tr57.windows).toEqual([{ from: 1101, to: 1110 }]);
+    const w57 = tr57.windows![0]!;
+    const inTr57 = (y: number) => y >= w57.from && y <= w57.to;
+    const tr57Rows = allBorrowRules(ROOT_DIR).entries.filter(
+      (e) => e.tanYear === tr57.tanYear && (tr57.regimeIds?.includes(e.regimeId) ?? true),
+    );
+    const tr57Row = new Map(tr57Rows.map((e) => [`${e.regimeId}|${e.pieceId}`, e]));
+    const tr57Starts = [
+      ...new Set([
+        w57.from,
+        ...tr57Rows.map((e) => e.from).filter((y) => y > w57.from && inTr57(y)),
+      ]),
+    ].sort((a, b) => a - b);
+    // 锚定入境年表：若表中这些行被删改，此处先失败。
+    expect(tr57Starts).toEqual([1101, 1103, 1104, 1105, 1108, 1109]);
+    expect([...starts].filter(inTr57).sort((a, b) => a - b)).toEqual(tr57Starts);
+    expect([...starts].filter((y) => !inTr59(y) && !inTr57(y)).sort((a, b) => a - b)).toEqual([
+      1000, 1040, 1080, 1100, 1112, 1120, 1126, 1127, 1142, 1165, 1209,
     ]);
     for (const y of [960, 963, 965, 971, 975, 978, 979, 1001, 1041, 1081])
       expect(starts.has(y)).toBe(true);
     for (const f of layers.borrow.filter((x) => inTr59(x.properties?.y0 as number)))
       expect(f.properties?.regimeId).toBe(SONG);
-    const windowed = layers.borrow.filter((f) => f.properties?.y0 === 1101);
+    // 窗内每个借面（全境借图）：y0 = max(窗首, 该面入境年)，y1 = 1111（谭图年，有出年则取出年）。
+    const windowed = layers.borrow.filter((f) => inTr57(f.properties?.y0 as number));
     expect(windowed.length).toBeGreaterThan(0);
-    for (const f of windowed) expect(f.properties?.y1).toBe(1111);
-    expect(
-      layers.borrow.filter(
-        (f) => (f.properties?.y0 as number) >= 1102 && (f.properties?.y0 as number) <= 1110,
-      ),
-    ).toEqual([]);
+    for (const f of windowed) {
+      const id = f.properties?.id as string;
+      const regimeId = f.properties?.regimeId as string;
+      const row = tr57Row.get(`${regimeId}|${id}`) as { from: number; to?: number } | undefined;
+      expect({ id, y0: f.properties?.y0, y1: f.properties?.y1 }).toEqual({
+        id,
+        y0: Math.max(w57.from, row?.from ?? w57.from),
+        y1: Math.min(w57.to + 1, row?.to ?? Infinity),
+      });
+    }
+    for (const y of tr57Starts) expect(windowed.some((f) => f.properties?.y0 === y)).toBe(true);
   });
 
   it('@m1 borrows 辽 / 西夏 only within their lifespans and labels the approximation', () => {
