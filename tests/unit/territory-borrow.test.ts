@@ -337,7 +337,8 @@ const TR72_JIN_EXITS: Readonly<Record<string, number>> = {
   'm0526-hezhou': 1227,
   'm0526-taozhou': 1227,
   'm0526-lanzhou': 1215,
-  'hn-lianshuijun': 1220,
+  // TR-75（负责人裁定 04:28）：涟水军首次失守改为泰和五年（1205）「甲申，宋人入漣水縣」。
+  'hn-lianshuijun': 1205,
 };
 /** TR-72：金窗口内无失守实证、不设 to、画至 1233 的 3 面（归德、宿、单）。 */
 const TR72_JIN_NO_TO: readonly string[] = ['jd-yingtianfu', 'jd-shanzhou', 'hn-suzhou-huainan'];
@@ -2946,7 +2947,6 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
       ['元史|卷001|秋，木華黎克岢、嵐、吉、隰等州', 1219],
       ['元史|卷001|進攻絳州，拔其城，屠之', 1219],
       ['元史|卷001|木華黎徇地至真定，武仙出降', 1220],
-      ['金史|卷16|壬子，紅襖賊於忙兒襲據海州', 1220],
       ['元史|卷001|木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州', 1221],
       ['元史|卷001|木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州，進攻延安，不下', 1221],
       ['元史|卷001|金東平行省事忙古棄城遁', 1221],
@@ -2967,6 +2967,7 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
         1233,
       ],
       ['金史|卷18|南面守者棄門，大軍入，與城中軍巷戰，城中軍不能禦', 1234],
+      ['金史|卷12|甲申，宋人入漣水縣', 1205],
     ]);
     const jin = entries.filter((e) => e.regimeId === JIN);
     expect(jin).toHaveLength(119);
@@ -3008,7 +3009,7 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
         1211, 1212, 1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1227, 1231, 1232,
         1233, 1234,
       ].map(left),
-    ).toEqual([111, 111, 65, 62, 59, 54, 53, 47, 44, 42, 32, 24, 18, 16, 8, 4, 3]);
+    ).toEqual([110, 110, 64, 61, 58, 53, 52, 46, 43, 42, 32, 24, 18, 16, 8, 4, 3]);
     expect(
       jin.filter((e) => e.to !== undefined && e.to > 1233).map((e) => short(e.pieceId)),
     ).toEqual(['jx-caizhou']);
@@ -3194,13 +3195,16 @@ describe('@m1 TR-75 南宋 / 金 1161–1164（完颜亮南侵至隆兴和议前
     expect(r75[2]!.pieceIds).toEqual(ssRows.filter((id) => !SS_OUT_B.includes(short(id))));
     expect(r75[3]!.pieceIds).toBeUndefined();
     expect(r75.slice(0, 3).map((r) => r.pieceIds!.length)).toEqual([171, 95, 170]);
-    // 白名单出年都在窗后（南宋 ≥ 1225、金 ≥ 1211），窗内无面按 to 退出。
+    // 白名单出年都在窗后（南宋 ≥ 1225；金除涟水军 1205 外 ≥ 1211），窗内无面按 to 退出。
     expect(
       entries.filter((e) => e.regimeId === SS && e.to !== undefined).every((e) => e.to! >= 1225),
     ).toBe(true);
+    // 金涟水军（TR-75，负责人裁定 04:28）1205 起退出：1161–1164 仍画，1206–1208 金画 118 面。
     expect(
-      entries.filter((e) => e.regimeId === JIN && e.to !== undefined).every((e) => e.to! >= 1211),
-    ).toBe(true);
+      entries
+        .filter((e) => e.regimeId === JIN && e.to !== undefined && e.to < 1211)
+        .map((e) => [short(e.pieceId), e.to, e.toCite?.quote]),
+    ).toEqual([['hn-lianshuijun', 1205, '甲申，宋人入漣水縣']]);
     for (const [i, qs] of [
       [
         0,
