@@ -49,6 +49,8 @@ import { checkKeyYearBorrows } from '../../scripts/validate/territory';
  * 1206 开禧北伐开战起留缺（从严）；missing 南宋拆为 1161–1164、1206–1279，金拆为 1115–1141、1161–1164、1206–1234。
  * TR-65（2026-11-12）：嘉定和议（《金史》卷98「自盱眙至唐、鄧畫界仍舊」）后南宋 1209–1216、金 1209–1210 沿用各自白名单；
  * 1206–1208 两边留缺；南宋 1217 宋金再战起缺，金 1211 蒙古来侵起缺。
+ * TR-66（2026-11-12）：西夏 1127–1204 借本政权 1111 谭图面（单面，核心地带；此后所得西安州、定边军、府州等不画），
+ * 1205 蒙古始攻夏起缺；与同年南宋 / 金借面不重叠。
  */
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
@@ -238,6 +240,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         { from: 1101, to: 1110 },
         { from: 1112, to: 1119 },
         { from: 1120, to: 1125 },
+        { from: 1127, to: 1204 },
       ],
       [SS]: [
         { from: 1127, to: 1141 },
@@ -883,6 +886,49 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       }
     }
     expect(overlap).toBeLessThan(1);
+  });
+
+  it('@m1 TR-66 西夏 1127–1204 borrows its own 1111 face as one segment; 1205 missing; no overlap with 南宋 / 金 borrows', () => {
+    const missingAt = (regimeId: string, year: number) =>
+      index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
+    const xia1111 = input.pieces
+      .filter((p) => p.props.regimeId === XIA && p.props.vf === 1111 && p.props.vt === 1111)
+      .map((p) => p.props.id as string);
+    expect(xia1111).toEqual(['piece:western-xia-tan-m0538-1111']);
+    const w = layers.borrow.filter(
+      (f) => f.properties?.regimeId === XIA && f.properties?.y0 === 1127,
+    );
+    expect(w.map((f) => [f.properties?.id, f.properties?.y1])).toEqual([[xia1111[0], 1205]]);
+    for (const year of [1127, 1146, 1170, 1204]) {
+      expect({ year, ids: shown(layers.borrow, XIA, year).map((f) => f.properties?.id) }).toEqual({
+        year,
+        ids: xia1111,
+      });
+      expect({ year, missing: missingAt(XIA, year) }).toEqual({ year, missing: false });
+    }
+    // 1126 仍为 TR-56 关键年单年段；1205–1227 无借面且标缺。
+    expect(shown(layers.borrow, XIA, 1126).map((f) => f.properties?.y0)).toEqual([1126]);
+    for (const year of [1205, 1209, 1227]) {
+      expect({ year, n: shown(layers.borrow, XIA, year).length }).toEqual({ year, n: 0 });
+      expect({ year, missing: missingAt(XIA, year) }).toEqual({ year, missing: true });
+    }
+    // 面积同 1111 夏面；与同年南宋 / 金借面几何重叠只余舍入（< 1 km²）。
+    const xiaArea = areaOf(shown(layers.borrow, XIA, 1150));
+    expect(Math.abs(xiaArea - areaOf(shown(layers.borrow, XIA, 1126)))).toBeLessThan(1);
+    for (const year of [1127, 1150, 1200, 1204]) {
+      let overlap = 0;
+      const [xia] = shown(layers.borrow, XIA, year);
+      const bx = bbox(xia as never);
+      for (const regimeId of [SS, JIN]) {
+        for (const o of shown(layers.borrow, regimeId, year)) {
+          const bo = bbox(o as never);
+          if (bx[0] > bo[2] || bo[0] > bx[2] || bx[1] > bo[3] || bo[1] > bx[3]) continue;
+          const x = intersect(featureCollection([xia, o] as never));
+          if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
+        }
+      }
+      expect({ year, overlapLt1: overlap < 1 }).toEqual({ year, overlapLt1: true });
+    }
   });
 
   it('@m1 borrowed 辽 yields to the same-year CHGIS Song residual (no cross-regime double fill)', () => {
