@@ -232,7 +232,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
           expect(jinPieces(root).length).toBe(14);
           expect(errors(checkTanAtlasPieces(loaded.items, root))).toEqual([]);
           expect(jinTerritoryErrors(root)).toEqual([
-            `政权 regime:jin 在 ${year}–${year} 年既有 piece 又标了 missing`,
+            `政权 regime:jin 在 ${year}–${year} 年既有 piece 或借图又标了 missing`,
           ]);
         },
       );
@@ -244,7 +244,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       (root) => promote(root, 1200),
       (root) => {
         expect(jinTerritoryErrors(root).join('\n')).toContain(
-          '政权 regime:jin 在 1200–1200 年既有 piece 又标了 missing',
+          '政权 regime:jin 在 1200–1200 年既有 piece 或借图又标了 missing',
         );
       },
     );
@@ -255,7 +255,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       (root) => promote(root, 1189),
       (root) => {
         expect(jinTerritoryErrors(root).join('\n')).toContain(
-          '政权 regime:jin 在 1189–1189 年既有 piece 又标了 missing',
+          '政权 regime:jin 在 1189–1189 年既有 piece 或借图又标了 missing',
         );
       },
     );

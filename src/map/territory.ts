@@ -92,7 +92,7 @@ export function territoryLayers(
       metadata: datasets(DATASETS_NONE),
     },
     {
-      // TR-56：离散关键年借 1111 谭图面（邻年近似），只在 borrow 要素自身的 y0 年显示。
+      // TR-56 / TR-57：借 1111 谭图面（邻年近似），按 y0 ≤ t < y1 显示（含年段）。
       id: 'territory-borrow-fill',
       type: 'fill',
       source: TERRITORY_SOURCE_ID,
@@ -259,11 +259,12 @@ export interface TerritoryIndex {
     startLunar?: { month: number; leap?: boolean; eraId?: string; yearNo?: number };
     endLunar?: { month: number; leap?: boolean; eraId?: string; yearNo?: number };
   }[];
-  /** TR-56：借图摘要；旧索引无此字段。 */
+  /** TR-56 / TR-57：借图摘要；旧索引无此字段。 */
   borrows?: {
     regimeId: string;
     tanYear: number;
     years: number[];
+    windows?: { from: number; to: number }[];
     label: string;
     note?: string;
   }[];
@@ -370,7 +371,18 @@ export function missingRegimeIds(index: TerritoryIndex, t: number): string[] {
   return ids;
 }
 
-/** TR-56：本年显示借图面的政权（按索引顺序去重）及其标注。 */
+function borrowCoversYear(
+  entry: { years?: readonly number[]; windows?: readonly { from: number; to: number }[] },
+  year: number,
+): boolean {
+  if (entry.years?.includes(year)) return true;
+  for (const window of entry.windows ?? []) {
+    if (window.from <= year && year <= window.to) return true;
+  }
+  return false;
+}
+
+/** TR-56 / TR-57：本年显示借图面的政权（按索引顺序去重）及其标注；按离散年或年段判断。 */
 export function borrowedRegimes(
   index: TerritoryIndex,
   t: number,
@@ -378,7 +390,7 @@ export function borrowedRegimes(
   const names = new Map(index.regimes.map((regime) => [regime.id, regime.name]));
   const out: { regimeId: string; name: string; tanYear: number; label: string }[] = [];
   for (const entry of index.borrows ?? []) {
-    if (!entry.years.includes(t)) continue;
+    if (!borrowCoversYear(entry, t)) continue;
     if (out.some((item) => item.regimeId === entry.regimeId)) continue;
     out.push({
       regimeId: entry.regimeId,

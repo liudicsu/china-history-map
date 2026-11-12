@@ -1,35 +1,52 @@
 /**
- * 关键年借图（TR-56，负责人裁定 2026-11-10）：北宋 CHGIS 邻年（1000 / 1040 / 1080 / 1100 / 1126）
- * 已按 TR-28 `CLIP_NEIGHBOR_CHGIS_YEARS` 被 1111 谭图北宋面裁去（「邻年近似，借 1111 谭图」），
- * 但被借的 1111 谭图面只在 1111 年显示，邻年宋腹地因此整片空白。本模块补上「借」的另一半：
- * 在这几个**离散关键年**里把 1111 谭图面作为显式近似（独立 `borrow` 图层）一并显示。
+ * 关键年 / 年段借图（TR-56 / TR-57）：
+ * 北宋 CHGIS 邻年（1000 / 1040 / 1080 / 1100 / 1126）已按 TR-28 被 1111 谭图北宋面裁去
+ * （「邻年近似，借 1111 谭图」），但被借的 1111 谭图面只在 1111 年显示，邻年宋腹地因此整片空白。
+ * 本模块补上「借」的另一半：把 1111 谭图面作为显式近似（独立 `borrow` 图层）显示。
  *
- * - 只借到列出的离散年份，不改 piece 的 vf / vt，不扩成连续年段（1001–1039 等仍是缺数据）。
+ * - 不改 piece 的 vf / vt。离散关键年见 `KEY_YEAR_BORROWS`（TR-56）；年段见
+ *   `data-src/regimes/territory/borrow-windows.yaml`（TR-57 起，第一窗 1101–1110）。
  * - 只借 `vf = vt = tanYear` 且 `sources[0].tracedFrom = 'tan-atlas'` 的谭图面；CHGIS 1111 不借。
  * - 年份按政权存续裁（辽 1125 亡，不借到 1126；西夏 1038 立，不借到 1000）。
  * - 某政权在某借图年已有同年谭图面（将来补了分年谭图）时，该政权该年自动不再借。
  * - 借来的面减去该年**其他政权**的本年实有 piece：本年数据优先于邻年近似，避免跨政权重叠
  *   （现只有辽南京 / 西京道与 CHGIS 北宋 1000 / 1040 / 1080 易蔚应一带约 7431 km²）。同政权本年
  *   CHGIS 片已按 TR-28 被同一批谭图面裁过，与借来的面不重叠（门禁 + 测试锁定），不再逐面求差。
- * - 借图只是近似，不表示该年疆域与 1111 相同；missing.yaml 不改（辽 / 西夏这些年仍标缺数据）。
+ * - 连续年且对他政权本年 piece 的差集不变时，同一捐面输出一条年段要素（半开 [y0, y1)），
+ *   不为窗内每一年复制一套面。离散关键年与年段分开输出，即使几何相同也不与邻窗合并。
+ * - 借图只是近似，不表示该年疆域与 1111 相同。
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import jsts from 'jsts';
 import type { JstsGeometry } from 'jsts';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
-import { isRecord } from './io';
+import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from './io';
+import type { Issue } from './issues';
 import { aliveIn, type PieceRecord } from './regimes';
+
+export interface BorrowWindow {
+  /** 闭区间起点（含）。 */
+  from: number;
+  /** 闭区间终点（含）。显示为半开 [from, to + 1)。 */
+  to: number;
+}
 
 export interface KeyYearBorrow {
   /** 被借谭图面的年份（vf = vt = tanYear）。 */
   tanYear: number;
   /** 借到的离散关键年（不含 tanYear；按政权存续再裁）。 */
-  years: readonly number[];
+  years?: readonly number[];
+  /** 借到的闭区间年段（不含 tanYear；按政权存续再裁）。 */
+  windows?: readonly BorrowWindow[];
   /** 参与借图的政权。 */
   regimeIds: readonly string[];
   /** 界面 / 数据里的统一标注。 */
   label: string;
   note: string;
   tr: string;
+  /** 配置来源文件（年段 YAML）；缺省为本模块里的 KEY_YEAR_BORROWS。 */
+  sourceFile?: string;
 }
 
 export const KEY_YEAR_BORROW_LABEL = '邻年近似、借 1111 谭图';
@@ -45,6 +62,8 @@ export const KEY_YEAR_BORROWS: readonly KeyYearBorrow[] = [
   },
 ];
 
+export const BORROW_WINDOWS_FILE = 'data-src/regimes/territory/borrow-windows.yaml';
+
 export interface RegimeLife {
   start: number;
   end: number;
@@ -54,10 +73,16 @@ export interface BorrowYearsEntry {
   regimeId: string;
   tanYear: number;
   years: number[];
+  windows?: BorrowWindow[];
   label: string;
   note: string;
   tr: string;
   pieceCount: number;
+}
+
+export interface BorrowSchedule {
+  years: number[];
+  windows: BorrowWindow[];
 }
 
 function propId(props: Record<string, unknown>): string {
@@ -92,9 +117,104 @@ function shownIn(record: PieceRecord, year: number): boolean {
   return typeof vf === 'number' && typeof vt === 'number' && aliveIn(vf, vt, year);
 }
 
+export function discreteBorrowYears(borrow: KeyYearBorrow): number[] {
+  return [...(borrow.years ?? [])];
+}
+
+/** 一条规则里离散年与年段展开后的年份（未按存续 / 本年谭图再裁）。 */
+export function configuredBorrowYears(borrow: KeyYearBorrow): number[] {
+  const years = new Set<number>(discreteBorrowYears(borrow));
+  for (const window of borrow.windows ?? []) {
+    if (!Number.isInteger(window.from) || !Number.isInteger(window.to) || window.from > window.to)
+      continue;
+    for (let year = window.from; year <= window.to; year++) years.add(year);
+  }
+  return [...years].sort((a, b) => a - b);
+}
+
+function yearApplies(
+  year: number,
+  borrow: KeyYearBorrow,
+  pieces: readonly PieceRecord[],
+  life: RegimeLife,
+  range: readonly [number, number],
+  regimeId: string,
+): boolean {
+  return (
+    year !== borrow.tanYear &&
+    year >= range[0] &&
+    year < range[1] &&
+    aliveIn(life.start, life.end, year) &&
+    !pieces.some(
+      (p) =>
+        p.props.regimeId === regimeId &&
+        firstTracedFrom(p.props) === 'tan-atlas' &&
+        shownIn(p, year),
+    )
+  );
+}
+
+function clipClosedWindow(
+  from: number,
+  to: number,
+  borrow: KeyYearBorrow,
+  pieces: readonly PieceRecord[],
+  life: RegimeLife,
+  range: readonly [number, number],
+  regimeId: string,
+  exclude: ReadonlySet<number> = new Set(),
+): BorrowWindow[] {
+  const windows: BorrowWindow[] = [];
+  let start: number | undefined;
+  for (let year = from; year <= to; year++) {
+    const ok = !exclude.has(year) && yearApplies(year, borrow, pieces, life, range, regimeId);
+    if (ok) {
+      start ??= year;
+    } else if (start !== undefined) {
+      windows.push({ from: start, to: year - 1 });
+      start = undefined;
+    }
+  }
+  if (start !== undefined) windows.push({ from: start, to });
+  return windows;
+}
+
 /**
- * 某借图规则下，各政权实际借到的年份：列出的年 ∩ 政权存续 ∩ range，
- * 并去掉该政权该年已有本年谭图面的年份。
+ * 某借图规则下，各政权实际借到的离散年与年段：列出的年 / 窗 ∩ 政权存续 ∩ range，
+ * 并去掉该政权该年已有本年谭图面的年份。离散年不并入邻接年段。
+ */
+export function borrowScheduleByRegime(
+  borrow: KeyYearBorrow,
+  pieces: readonly PieceRecord[],
+  lives: ReadonlyMap<string, RegimeLife>,
+  range: readonly [number, number],
+): Map<string, BorrowSchedule> {
+  const out = new Map<string, BorrowSchedule>();
+  for (const regimeId of borrow.regimeIds) {
+    const life = lives.get(regimeId);
+    if (!life) continue;
+    const hasDonor = pieces.some((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear));
+    if (!hasDonor) continue;
+    const years = discreteBorrowYears(borrow)
+      .filter((year) => yearApplies(year, borrow, pieces, life, range, regimeId))
+      .sort((a, b) => a - b);
+    const exclude = new Set(years);
+    const windows: BorrowWindow[] = [];
+    for (const window of borrow.windows ?? []) {
+      if (!Number.isInteger(window.from) || !Number.isInteger(window.to) || window.from > window.to)
+        continue;
+      windows.push(
+        ...clipClosedWindow(window.from, window.to, borrow, pieces, life, range, regimeId, exclude),
+      );
+    }
+    if (years.length === 0 && windows.length === 0) continue;
+    out.set(regimeId, { years, windows });
+  }
+  return out;
+}
+
+/**
+ * 某借图规则下，各政权实际借到的年份（离散年 ∪ 年段展开），供覆盖检查与既有测试使用。
  */
 export function borrowYearsByRegime(
   borrow: KeyYearBorrow,
@@ -103,29 +223,14 @@ export function borrowYearsByRegime(
   range: readonly [number, number],
 ): Map<string, number[]> {
   const out = new Map<string, number[]>();
-  for (const regimeId of borrow.regimeIds) {
-    const life = lives.get(regimeId);
-    if (!life) continue;
-    const hasDonor = pieces.some((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear));
-    if (!hasDonor) continue;
-    const years = borrow.years.filter(
-      (year) =>
-        year !== borrow.tanYear &&
-        year >= range[0] &&
-        year < range[1] &&
-        aliveIn(life.start, life.end, year) &&
-        !pieces.some(
-          (p) =>
-            p.props.regimeId === regimeId &&
-            firstTracedFrom(p.props) === 'tan-atlas' &&
-            shownIn(p, year),
-        ),
+  for (const [regimeId, schedule] of borrowScheduleByRegime(borrow, pieces, lives, range)) {
+    const years = new Set(schedule.years);
+    for (const window of schedule.windows)
+      for (let year = window.from; year <= window.to; year++) years.add(year);
+    out.set(
+      regimeId,
+      [...years].sort((a, b) => a - b),
     );
-    if (years.length > 0)
-      out.set(
-        regimeId,
-        [...years].sort((a, b) => a - b),
-      );
   }
   return out;
 }
@@ -149,9 +254,45 @@ export interface BorrowFeatureProps {
   approx: string;
 }
 
+interface BorrowRow {
+  y0: number;
+  y1: number;
+  id: string;
+  props: Omit<BorrowFeatureProps, 'fid'>;
+  geometry: unknown;
+}
+
+function clipAgainstNatives(
+  donorGeometry: unknown,
+  natives: readonly Native[],
+  reader: { read: (geometry: unknown) => JstsGeometry },
+  writer: { write: (geometry: JstsGeometry) => unknown },
+): unknown | undefined {
+  let geometry: unknown = donorGeometry;
+  let g: JstsGeometry | undefined;
+  for (const native of natives) {
+    const current = g ?? reader.read(donorGeometry);
+    g = current;
+    if (!current.getEnvelopeInternal().intersects(native.geometry.getEnvelopeInternal())) continue;
+    if (!current.intersects(native.geometry)) continue;
+    if (current.intersection(native.geometry).getArea() <= TOUCH_EPS_DEG2) continue;
+    g = current.difference(native.geometry);
+    geometry = writer.write(g);
+  }
+  if (g && g.isEmpty()) return undefined;
+  const type = isRecord(geometry) ? geometry.type : undefined;
+  if (type !== 'Polygon' && type !== 'MultiPolygon') return undefined;
+  return geometry;
+}
+
+function geometryKey(geometry: unknown): string {
+  return JSON.stringify(geometry);
+}
+
 /**
- * 生成 `borrow` 图层：每个（借图年, 谭图面）一个要素，y0 = 年、y1 = 年 + 1，
- * fid 自 1 起本层独立编号（不占用 piece 存储 fid，TR-33 不受影响）。
+ * 生成 `borrow` 图层。离散关键年仍是每个（年, 谭图面）一条，y0 = 年、y1 = 年 + 1；
+ * 年段在差集稳定时每个捐面一条（y0 = from，y1 = to + 1，半开）。fid 自 1 起本层独立编号
+ * （不占用 piece 存储 fid，TR-33 不受影响）。
  */
 export function buildBorrowFeatures(
   pieces: readonly PieceRecord[],
@@ -173,54 +314,77 @@ export function buildBorrowFeatures(
     return list;
   };
 
-  const rows: {
-    year: number;
-    id: string;
-    props: Omit<BorrowFeatureProps, 'fid'>;
-    geometry: unknown;
-  }[] = [];
+  const rows: BorrowRow[] = [];
+  const pushRow = (
+    y0: number,
+    y1: number,
+    donor: PieceRecord,
+    regimeId: string,
+    borrow: KeyYearBorrow,
+    geometry: unknown,
+  ) => {
+    rows.push({
+      y0,
+      y1,
+      id: propId(donor.props),
+      geometry,
+      props: {
+        id: propId(donor.props),
+        regimeId,
+        y0,
+        y1,
+        borrowedFrom: borrow.tanYear,
+        confidence: donor.props.confidence,
+        approx: borrow.label,
+      },
+    });
+  };
+
   for (const borrow of borrows) {
-    const byRegime = borrowYearsByRegime(borrow, pieces, lives, range);
-    for (const [regimeId, years] of byRegime) {
+    const byRegime = borrowScheduleByRegime(borrow, pieces, lives, range);
+    for (const [regimeId, schedule] of byRegime) {
       const donors = pieces
         .filter((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear))
         .sort((a, b) => propId(a.props).localeCompare(propId(b.props)));
-      for (const year of years) {
+      for (const year of schedule.years) {
         const natives = nativeOf(year).filter((native) => native.regimeId !== regimeId);
         for (const donor of donors) {
-          let geometry: unknown = donor.geometry;
-          let g: JstsGeometry | undefined;
-          for (const native of natives) {
-            g ??= reader.read(donor.geometry);
-            if (!g.getEnvelopeInternal().intersects(native.geometry.getEnvelopeInternal()))
+          const geometry = clipAgainstNatives(donor.geometry, natives, reader, writer);
+          if (geometry === undefined) continue;
+          pushRow(year, year + 1, donor, regimeId, borrow, geometry);
+        }
+      }
+      for (const window of schedule.windows) {
+        for (const donor of donors) {
+          let runStart: number | undefined;
+          let runGeom: unknown;
+          let runKey: string | undefined;
+          const flush = (endExclusive: number) => {
+            if (runStart === undefined || runGeom === undefined) return;
+            pushRow(runStart, endExclusive, donor, regimeId, borrow, runGeom);
+          };
+          for (let year = window.from; year <= window.to; year++) {
+            const natives = nativeOf(year).filter((native) => native.regimeId !== regimeId);
+            const geometry = clipAgainstNatives(donor.geometry, natives, reader, writer);
+            const key = geometry === undefined ? undefined : geometryKey(geometry);
+            if (runStart !== undefined && key === runKey) continue;
+            if (runStart !== undefined) flush(year);
+            if (key === undefined) {
+              runStart = undefined;
+              runGeom = undefined;
+              runKey = undefined;
               continue;
-            if (!g.intersects(native.geometry)) continue;
-            if (g.intersection(native.geometry).getArea() <= TOUCH_EPS_DEG2) continue;
-            g = g.difference(native.geometry);
-            geometry = writer.write(g);
+            }
+            runStart = year;
+            runGeom = geometry;
+            runKey = key;
           }
-          if (g && g.isEmpty()) continue;
-          const type = isRecord(geometry) ? geometry.type : undefined;
-          if (type !== 'Polygon' && type !== 'MultiPolygon') continue;
-          rows.push({
-            year,
-            id: propId(donor.props),
-            geometry,
-            props: {
-              id: propId(donor.props),
-              regimeId,
-              y0: year,
-              y1: year + 1,
-              borrowedFrom: borrow.tanYear,
-              confidence: donor.props.confidence,
-              approx: borrow.label,
-            },
-          });
+          if (runStart !== undefined) flush(window.to + 1);
         }
       }
     }
   }
-  rows.sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
+  rows.sort((a, b) => a.y0 - b.y0 || a.y1 - b.y1 || a.id.localeCompare(b.id));
   return rows.map((row, index) => ({
     type: 'Feature' as const,
     geometry: row.geometry as Polygon | MultiPolygon,
@@ -228,28 +392,56 @@ export function buildBorrowFeatures(
   }));
 }
 
-/** 索引用的借图摘要（不算几何）：每政权一条，列出实际借到的年份。 */
+function mergeIndexEntry(target: BorrowYearsEntry, source: BorrowYearsEntry): void {
+  target.years = [...new Set([...target.years, ...source.years])].sort((a, b) => a - b);
+  const windows = [...(target.windows ?? []), ...(source.windows ?? [])];
+  if (windows.length > 0) target.windows = windows;
+  if (source.tr && !target.tr.split(/,\s*/).includes(source.tr))
+    target.tr = `${target.tr}, ${source.tr}`;
+  if (source.note && source.note !== target.note) target.note = `${target.note}；${source.note}`;
+}
+
+/** 索引用的借图摘要（不算几何）：每政权 + tanYear 一条，离散年与年段分列。 */
 export function borrowIndexEntries(
   pieces: readonly PieceRecord[],
   lives: ReadonlyMap<string, RegimeLife>,
   range: readonly [number, number],
   borrows: readonly KeyYearBorrow[] = KEY_YEAR_BORROWS,
 ): BorrowYearsEntry[] {
-  const entries: BorrowYearsEntry[] = [];
+  const merged = new Map<string, BorrowYearsEntry>();
   for (const borrow of borrows) {
-    for (const [regimeId, years] of borrowYearsByRegime(borrow, pieces, lives, range)) {
-      entries.push({
+    for (const [regimeId, schedule] of borrowScheduleByRegime(borrow, pieces, lives, range)) {
+      const entry: BorrowYearsEntry = {
         regimeId,
         tanYear: borrow.tanYear,
-        years,
+        years: [...schedule.years],
         label: borrow.label,
         note: borrow.note,
         tr: borrow.tr,
         pieceCount: pieces.filter((p) => isBorrowableTanPiece(p, regimeId, borrow.tanYear)).length,
-      });
+      };
+      if (schedule.windows.length > 0) entry.windows = [...schedule.windows];
+      const key = `${regimeId}|${borrow.tanYear}`;
+      const existing = merged.get(key);
+      if (existing) mergeIndexEntry(existing, entry);
+      else merged.set(key, entry);
     }
   }
-  return entries.sort((a, b) => a.regimeId.localeCompare(b.regimeId) || a.tanYear - b.tanYear);
+  return [...merged.values()].sort(
+    (a, b) => a.regimeId.localeCompare(b.regimeId) || a.tanYear - b.tanYear,
+  );
+}
+
+/** 索引或配置里该年是否显示借图（离散年或闭区间年段）。 */
+export function borrowCoversYear(
+  entry: { years?: readonly number[]; windows?: readonly BorrowWindow[] },
+  year: number,
+): boolean {
+  if (entry.years?.includes(year)) return true;
+  for (const window of entry.windows ?? []) {
+    if (window.from <= year && year <= window.to) return true;
+  }
+  return false;
 }
 
 /** 从政权表取存续区间（start / end 为整数者）。 */
@@ -263,4 +455,85 @@ export function regimeLives(regimes: readonly Record<string, unknown>[]): Map<st
     lives.set(id, { start, end });
   }
   return lives;
+}
+
+function parseWindow(raw: unknown): BorrowWindow | undefined {
+  if (!isRecord(raw)) return undefined;
+  const { from, to } = raw;
+  if (typeof from !== 'number' || typeof to !== 'number') return undefined;
+  return { from, to };
+}
+
+function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | undefined {
+  if (!isRecord(raw)) return undefined;
+  const { tanYear, label, note, tr, regimeIds, years, windows } = raw;
+  if (typeof tanYear !== 'number' || typeof label !== 'string' || typeof tr !== 'string')
+    return undefined;
+  if (!Array.isArray(regimeIds) || regimeIds.some((id) => typeof id !== 'string')) return undefined;
+  const rule: KeyYearBorrow = {
+    tanYear,
+    regimeIds: regimeIds as string[],
+    label,
+    note: typeof note === 'string' ? note : '',
+    tr,
+    sourceFile,
+  };
+  if (Array.isArray(years)) {
+    if (years.some((year) => typeof year !== 'number')) return undefined;
+    rule.years = years as number[];
+  }
+  if (Array.isArray(windows)) {
+    const parsed: BorrowWindow[] = [];
+    for (const window of windows) {
+      const value = parseWindow(window);
+      if (!value) return undefined;
+      parsed.push(value);
+    }
+    rule.windows = parsed;
+  }
+  return rule;
+}
+
+/** 读取借图年段表；文件不存在视为没有年段（仍可用 KEY_YEAR_BORROWS）。 */
+export function loadBorrowWindows(rootDir: string = ROOT_DIR): {
+  items: KeyYearBorrow[];
+  issues: Issue[];
+} {
+  const filePath = join(rootDir, BORROW_WINDOWS_FILE);
+  const file = displayPath(filePath, rootDir);
+  if (!existsSync(filePath)) return { items: [], issues: [] };
+  const result = parseDataFileResult(filePath, rootDir);
+  if (result.issue) return { items: [], issues: [result.issue] };
+  if (result.data === null || result.data === undefined) return { items: [], issues: [] };
+  if (!Array.isArray(result.data)) {
+    return {
+      items: [],
+      issues: [{ level: 'error', file, path: '$', message: `${file} 顶层必须是列表` }],
+    };
+  }
+  const items: KeyYearBorrow[] = [];
+  const issues: Issue[] = [];
+  result.data.forEach((raw, index) => {
+    const rule = parseBorrowRule(raw, BORROW_WINDOWS_FILE);
+    if (!rule) {
+      issues.push({
+        level: 'error',
+        file,
+        path: `$[${index}]`,
+        message: '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows',
+      });
+      return;
+    }
+    items.push(rule);
+  });
+  return { items, issues };
+}
+
+/** TR-56 离散关键年与 YAML 年段合并后的全部借图规则。 */
+export function allBorrowRules(rootDir: string = ROOT_DIR): {
+  rules: KeyYearBorrow[];
+  issues: Issue[];
+} {
+  const loaded = loadBorrowWindows(rootDir);
+  return { rules: [...KEY_YEAR_BORROWS, ...loaded.items], issues: loaded.issues };
 }

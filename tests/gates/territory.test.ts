@@ -222,7 +222,7 @@ describe('@m1 territory gate', () => {
       issues.some(
         (issue) =>
           issue.level === 'error' &&
-          /政权 regime:a 在 907–910 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/.test(
+          /政权 regime:a 在 907–910 年存续，但既没有疆域 piece 或借图，也没有在 territory\/missing\.yaml 标 missing/.test(
             issue.message,
           ),
       ),
@@ -238,7 +238,7 @@ describe('@m1 territory gate', () => {
     const issues = checkTerritory(input);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(issues.filter((issue) => issue.level === 'warn').map((issue) => issue.message)).toEqual([
-      '政权 regime:a 在 912–918 年既有 piece 又标了 missing',
+      '政权 regime:a 在 912–918 年既有 piece 或借图又标了 missing',
     ]);
   });
 
@@ -248,7 +248,7 @@ describe('@m1 territory gate', () => {
       pieces: [piece('piece:p', 'regime:a', 907, 960)],
       missing: [mark('regime:a', 912, 918)],
     };
-    const message = '政权 regime:a 在 912–918 年既有 piece 又标了 missing';
+    const message = '政权 regime:a 在 912–918 年既有 piece 或借图又标了 missing';
 
     const release = checkTerritory(input, undefined, { buildKind: 'release' });
     expect(
@@ -298,7 +298,7 @@ describe('@m1 territory gate', () => {
     expect(
       issues.some((issue) =>
         issue.message.match(
-          /政权 regime:a 在 907–1125 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+          /政权 regime:a 在 907–1125 年存续，但既没有疆域 piece 或借图，也没有在 territory\/missing\.yaml 标 missing/,
         ),
       ),
     ).toBe(true);
@@ -333,7 +333,7 @@ describe('@m1 territory gate', () => {
     expect(issues).toHaveLength(1);
     expect(issues[0]?.level).toBe('error');
     expect(issues[0]?.message).toMatch(
-      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece 或借图，也没有在 territory\/missing\.yaml 标 missing/,
     );
   });
 
@@ -354,7 +354,7 @@ describe('@m1 territory gate', () => {
     ],
     [
       'regime-uncovered',
-      /政权 regime:fixture-alpha 在 931–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:fixture-alpha 在 931–960 年存续，但既没有疆域 piece 或借图，也没有在 territory\/missing\.yaml 标 missing/,
       'regimes.yaml',
     ],
     [
@@ -714,7 +714,7 @@ describe('territory gate: empty-layer WARN period (check only, intentionally unt
     expect(uncovered).toHaveLength(2);
     expect(uncovered.every((issue) => issue.level === 'warn')).toBe(true);
     expect(uncovered[0]?.message).toMatch(
-      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece 或借图，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(uncovered[1]?.message).toBe(
       '疆域层为空（没有 piece，也没有 missing 标记）：1 个政权的存续年份暂无疆域记录（PR10 起为 ERROR）',
@@ -732,10 +732,10 @@ describe('territory gate: empty-layer WARN period (check only, intentionally unt
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(issues.map((issue) => issue.level)).toEqual(['warn', 'warn', 'warn']);
     expect(issues[0]?.message).toMatch(
-      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:a 在 951–960 年存续，但既没有疆域 piece 或借图，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(issues[1]?.message).toMatch(
-      /政权 regime:b 在 1000–1010 年存续，但既没有疆域 piece，也没有在 territory\/missing\.yaml 标 missing/,
+      /政权 regime:b 在 1000–1010 年存续，但既没有疆域 piece 或借图，也没有在 territory\/missing\.yaml 标 missing/,
     );
     expect(issues[2]).toEqual({
       level: 'warn',
@@ -1887,7 +1887,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
   // 无关错误不影响断言；对照组同样缩减但不移动，证明这条错误由移动引起而非缩减造成。
   // CI run 41572950928 中整份数据跑两遍 validateTerritory 约 616s 超时，故缩减。
   const T5_PIECE_ID = 'piece:northern-song-tan-sc3-quzhou-1111';
-  const T5_MESSAGE = /^政权 regime:northern-song 在 1105–1105 年既有 piece 又标了 missing$/;
+  const T5_MESSAGE = /^政权 regime:northern-song 在 1099–1099 年既有 piece 或借图又标了 missing$/;
   const withReducedT5Copy = (move: boolean, fn: (rootDir: string) => void) => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-t5-piece-and-missing-'));
     try {
@@ -1905,8 +1905,8 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
         const feature = geojson.features[0];
         if (name === 'pieces-tan-northern-song.geojson') expect(feature).toBeDefined();
         if (feature && move) {
-          feature.properties.vf = 1105;
-          feature.properties.vt = 1105;
+          feature.properties.vf = 1099;
+          feature.properties.vt = 1099;
         }
         writeFileSync(path, JSON.stringify(geojson), 'utf8');
       }
@@ -1918,7 +1918,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
       expect(
         missing.some(
           (entry) =>
-            entry.regimeId === 'regime:northern-song' && entry.from <= 1105 && 1105 <= entry.to,
+            entry.regimeId === 'regime:northern-song' && entry.from <= 1099 && 1099 <= entry.to,
         ),
       ).toBe(true);
       fn(rootDir);
@@ -1943,7 +1943,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
   it('@m1 control: same reduced copy without moving the piece has no piece/missing overlap', () => {
     withReducedT5Copy(false, (rootDir) => {
       const release = validateTerritory(rootDir, { env: { BUILD_KIND: 'release' } });
-      expect(release.filter((i) => /既有 piece 又标了 missing/.test(i.message))).toEqual([]);
+      expect(release.filter((i) => /既有 piece 或借图又标了 missing/.test(i.message))).toEqual([]);
     });
   }, 600_000);
 });

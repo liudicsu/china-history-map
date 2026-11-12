@@ -24,10 +24,13 @@ import {
 } from '../lib/regimes';
 import { upsertSourcesRecords } from '../lib/sources-json';
 import {
+  KEY_YEAR_BORROWS,
+  allBorrowRules,
   borrowIndexEntries,
   buildBorrowFeatures,
   regimeLives,
   type BorrowYearsEntry,
+  type KeyYearBorrow,
 } from '../lib/territory-borrow';
 import { validateTerritory } from '../validate/territory';
 
@@ -46,7 +49,7 @@ export interface TerritoryLayers {
   missing: Feature[];
   capital: Feature[];
   tribal: Feature[];
-  /** TR-56：离散关键年借 1111 谭图面（邻年近似），独立 fid 编号。 */
+  /** TR-56 / TR-57：离散关键年与登记年段借 1111 谭图面（邻年近似），独立 fid 编号。 */
   borrow: Feature[];
 }
 
@@ -79,7 +82,7 @@ export interface TerritoryIndex {
   capitals: Record<string, unknown>[];
   tribal: Record<string, unknown>[];
   regimes: TerritoryRegimeEntry[];
-  /** TR-56：各政权借图的离散年份与标注（`borrow` 图层的说明）。 */
+  /** TR-56 / TR-57：各政权借图的离散年份、年段与标注（`borrow` 图层的说明）。 */
   borrows: BorrowYearsEntry[];
   clip: { file: string; note: string };
 }
@@ -284,6 +287,7 @@ export function checkRuntimePieceFids(
 export function buildTerritoryLayers(
   input: TerritoryBuildInput,
   range: Range = MVP_RANGE,
+  borrows: readonly KeyYearBorrow[] = KEY_YEAR_BORROWS,
 ): TerritoryLayers {
   const piece: Feature[] = selectedPieces(input, range).map((record) => {
     const props = record.props;
@@ -348,7 +352,7 @@ export function buildTerritoryLayers(
     missing: buildMissingLayer(input, range).features,
     capital,
     tribal,
-    borrow: buildBorrowFeatures(input.pieces, regimeLives(input.regimes), range),
+    borrow: buildBorrowFeatures(input.pieces, regimeLives(input.regimes), range, borrows),
   };
 }
 
@@ -356,6 +360,7 @@ export function buildTerritoryIndex(
   input: TerritoryBuildInput,
   layers: TerritoryLayers,
   range: Range = MVP_RANGE,
+  borrows: readonly KeyYearBorrow[] = KEY_YEAR_BORROWS,
 ): TerritoryIndex {
   const pieces = selectedPieces(input, range).map((record) => {
     const fid = storedPieceFid(record.props);
@@ -428,7 +433,7 @@ export function buildTerritoryIndex(
     capitals,
     tribal,
     regimes,
-    borrows: borrowIndexEntries(input.pieces, regimeLives(input.regimes), range),
+    borrows: borrowIndexEntries(input.pieces, regimeLives(input.regimes), range, borrows),
     clip: { file: CLIP_FILE, note: CLIP_NOTE },
   };
 }
@@ -506,8 +511,9 @@ export async function runRegimesBuild(options: RegimesBuildOptions = {}): Promis
     tribal: loadTribalAreas(root).items.map((item) => item.value),
   };
 
-  const layers = buildTerritoryLayers(input);
-  const index = buildTerritoryIndex(input, layers);
+  const borrows = allBorrowRules(root).rules;
+  const layers = buildTerritoryLayers(input, MVP_RANGE, borrows);
+  const index = buildTerritoryIndex(input, layers, MVP_RANGE, borrows);
   const fidIssues = checkRuntimePieceFids(input, layers, index);
   if (fidIssues.length > 0) {
     throw new Error(
