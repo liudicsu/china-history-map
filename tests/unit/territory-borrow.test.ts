@@ -218,6 +218,176 @@ const TR71_EXITS: Readonly<Record<string, number>> = {
   'gn-wanan': 1278,
   'gn-zhuya': 1278,
 };
+/**
+ * TR-72：金 1211–1232 窗内 119 面全部按入境年表 to 逐面退出（首次失守年，短 id → 出年；出处见各行 toCite）。
+ */
+const TR72_JIN_EXITS: Readonly<Record<string, number>> = {
+  kaifeng: 1216,
+  'jd-kaifeng-dong': 1216,
+  'jx-kaifeng-xi': 1216,
+  'jd-yingtianfu': 1232,
+  'jd-yanzhou': 1213,
+  'jd-xuzhou': 1215,
+  'jd-jizhou-jingdong': 1213,
+  'jd-shanzhou': 1216,
+  'jd-puzhou-jingdong': 1213,
+  'jd-yunzhou': 1220,
+  'jd-xingrenfu': 1216,
+  'jd-guangjijun': 1216,
+  'jdd-qingzhou': 1213,
+  'jdd-mizhou': 1213,
+  'jdd-qizhou': 1213,
+  'jdd-yizhou': 1213,
+  'jdd-dengzhou': 1213,
+  'jdd-laizhou': 1213,
+  'jdd-weizhou': 1213,
+  'jdd-zizhou': 1213,
+  'jdd-huaiyangjun': 1213,
+  'jx-henanfu': 1216,
+  'jx-mengzhou': 1213,
+  'jx-zhengzhou': 1232,
+  'jx-yingchangfu': 1232,
+  'jx-ruzhou': 1216,
+  'jx-chenzhou': 1216,
+  'jx-caizhou': 1233,
+  'jx-yingzhou': 1216,
+  'jx-huazhou': 1213,
+  'jxn-tangzhou': 1232,
+  'hn-bozhou-huainan': 1216,
+  'hn-suzhou-huainan': 1232,
+  'hb-zhendingfu': 1220,
+  'hb-xiangzhou': 1213,
+  'hb-dingzhou': 1213,
+  'hb-xingzhou': 1213,
+  'hb-huaizhou': 1213,
+  'hb-weizhou': 1213,
+  'hb-mingzhou': 1213,
+  'hb-shenzhou': 1213,
+  'hb-cizhou-hebei': 1213,
+  'hb-qizhou': 1213,
+  'hb-zhaozhou': 1213,
+  'hb-baozhou': 1213,
+  'hb-ansujun': 1213,
+  'hb-yongningjun': 1213,
+  'hb-guangxinjun': 1213,
+  'hb-shunanjun': 1213,
+  'hb-anlijun': 1213,
+  'hb-damingfu': 1215,
+  'hb-kaidefu': 1213,
+  'hb-cangzhou': 1211,
+  'hb-jizhou': 1213,
+  'hb-hejianfu': 1213,
+  'hb-bozhou': 1213,
+  'hb-dizhou': 1213,
+  'hb-mozhou': 1213,
+  'hb-xiongzhou': 1213,
+  'hb-bazhou': 1213,
+  'hb-dezhou': 1213,
+  'hb-binzhou': 1213,
+  'hb-enzhou': 1213,
+  'hb-qingzhou-hebei': 1211,
+  'hb-yongjingjun': 1213,
+  'hb-xinanjun': 1213,
+  'hb-baodingjun': 1213,
+  'hd-taiyuanfu': 1213,
+  'hd-xinzhou': 1211,
+  'hd-pingdingjun': 1216,
+  'hd-fenzhou': 1213,
+  'hd-shizhou-lishi': 1213,
+  'hd-jinningjun-dongan': 1213,
+  'hd-daizhou': 1211,
+  'hd-huoshanjun': 1211,
+  'hd-ninghuajun': 1211,
+  'hd-lanzhou-yifang': 1213,
+  'hd-kelanjun': 1219,
+  'hd-baodejun': 1211,
+  'hd-xianzhou': 1211,
+  'hd-jinzhou-linfen': 1213,
+  'hd-xizhou': 1213,
+  'hd-cizhou': 1213,
+  'hd-jiangzhou': 1218,
+  'hd-zezhou': 1213,
+  'hd-longdefu': 1213,
+  'hd-liaozhou': 1213,
+  'hd-weishengjun': 1213,
+  'm0525-hezhongfu': 1222,
+  'm0525-xiezhou': 1213,
+  'm0525-shanzhou': 1216,
+  'm0525-guozhou': 1216,
+  'm0525-jingzhaofu': 1227,
+  'm0525-tongzhou': 1222,
+  'm0525-yaozhou': 1216,
+  'm0525-huazhou': 1216,
+  'm0525-yananfu': 1216,
+  'm0525-danzhou': 1221,
+  'm0525-baoanjun': 1213,
+  'm0525-suidejun': 1221,
+  'm0525-fuzhou-luojiao': 1221,
+  'm0525-fangzhou': 1216,
+  'm0525-qingzhou': 1213,
+  'm0525-huanzhou': 1213,
+  'm0525-ningzhou': 1213,
+  'm0525-binzhou': 1222,
+  'm0526-yuanzhou': 1222,
+  'm0526-jingzhou': 1222,
+  'm0526-weizhou': 1222,
+  'm0526-deshunjun': 1227,
+  'm0526-zhenrongjun': 1222,
+  'm0526-fengxiangfu': 1222,
+  'm0526-longzhou': 1222,
+  'm0526-xizhou': 1215,
+  'm0526-gongzhou': 1215,
+  'm0526-hezhou': 1227,
+  'm0526-taozhou': 1227,
+  'm0526-lanzhou': 1215,
+  'hn-lianshuijun': 1220,
+};
+/** TR-72：金无本州确年、按该路最早失守年退出的 25 面（note 标「TR-72（按路推定）」）。 */
+const TR72_JIN_BY_ROAD: readonly string[] = [
+  'hb-anlijun',
+  'hb-dezhou',
+  'hb-zhaozhou',
+  'hd-baodejun',
+  'hd-huoshanjun',
+  'hd-ninghuajun',
+  'hd-xianzhou',
+  'hn-bozhou-huainan',
+  'jd-kaifeng-dong',
+  'jd-shanzhou',
+  'jdd-huaiyangjun',
+  'jx-chenzhou',
+  'jx-kaifeng-xi',
+  'jx-yingzhou',
+  'm0525-guozhou',
+  'm0525-huanzhou',
+  'm0525-ningzhou',
+  'm0525-shanzhou',
+  'm0525-xiezhou',
+  'm0525-yaozhou',
+  'm0526-gongzhou',
+  'm0526-lanzhou',
+  'm0526-longzhou',
+  'm0526-weizhou',
+  'm0526-zhenrongjun',
+];
+/** TR-72：南宋 1217–1224 窗内易手、整窗不画的 15 面（金破 / 陷 / 守臣弃城 11 面，境内兵乱 4 面）。 */
+const TR72_SS_OUT: readonly string[] = [
+  'm0526-fengzhou',
+  'm0526-minzhou',
+  'm0526-chengzhou',
+  'm0526-jiezhou',
+  'jxn-junzhou',
+  'hn-guangzhou-huainan',
+  'sc8-xingyuanfu-nanzheng',
+  'sc9-sanquanxian',
+  'sc8-yangzhou-xingdao',
+  'hn-huangzhou',
+  'hn-qizhou-huainan',
+  'sc-lizhou',
+  'sc2-suizhou',
+  'sc5-puzhou',
+  'sc8-bazhou-huacheng',
+];
 const tr68Exit = (pieceId: string) =>
   TR68_EXITS[pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '')];
 
@@ -1240,23 +1410,38 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
           e.to,
         ]),
       ),
-    ).toEqual({ ...TR68_EXITS, ...TR70_EXITS, ...TR71_EXITS });
-    for (const e of withTo) expect([e.regimeId, e.toCite !== undefined]).toEqual([SS, true]);
+    ).toEqual({ ...TR68_EXITS, ...TR70_EXITS, ...TR71_EXITS, ...TR72_JIN_EXITS });
+    // TR-72 起金 119 行也带 to / toCite；其余带 to 的都是南宋行。
+    for (const e of withTo) {
+      const s = e.pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '');
+      expect([s, e.regimeId, e.toCite !== undefined]).toEqual([
+        s,
+        TR72_JIN_EXITS[s] === undefined ? SS : 'regime:jin',
+        true,
+      ]);
+    }
     const exitRules = allBorrowRules().rules.filter((r) => r.exitYears !== undefined);
     expect(exitRules.map((r) => r.tr)).toEqual([
       'TR-61',
       'TR-62',
+      'TR-63',
       'TR-64',
+      'TR-64',
+      'TR-65',
       'TR-65',
       'TR-68',
       'TR-70',
       'TR-71',
+      'TR-72',
+      'TR-72',
     ]);
     for (const r of exitRules) {
-      expect(r.regimeIds).toEqual([SS]);
-      // TR-71 规则只挂核心区子集（pieceIds）的出年，其余规则挂全部出年。
+      expect(r.regimeIds.length).toBe(1);
+      expect([SS, 'regime:jin']).toContain(r.regimeIds[0]);
+      // TR-71 / TR-72 南宋规则只挂子集（pieceIds）的出年，其余规则挂本政权全部出年。
+      const mine = withTo.filter((e) => e.regimeId === r.regimeIds[0]);
       const own =
-        r.pieceIds === undefined ? withTo : withTo.filter((e) => r.pieceIds!.includes(e.pieceId));
+        r.pieceIds === undefined ? mine : mine.filter((e) => r.pieceIds!.includes(e.pieceId));
       expect(r.exitYears).toEqual(Object.fromEntries(own.map((e) => [e.pieceId, e.to])));
     }
     expect(
@@ -1345,7 +1530,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
     }
   });
 
-  it('@m1 shipped TR-62B: 金史地理志卷24–26 frozen; 金 rows only from TR-63, none with an exit year', () => {
+  it('@m1 shipped TR-62B: 金史地理志卷24–26 frozen; 金 rows only from TR-63, exit years only from TR-72', () => {
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('金史\u0000卷24')).toBe(2432662);
     expect(frozen.get('金史\u0000卷25')).toBe(2607110);
@@ -1353,12 +1538,20 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
     // TR-62B 时金无行无规则；TR-63 起金只有 TR-63 的 1142 起白名单，规则 TR-63（1142–1160）、TR-64（1165–1205）、TR-65（1209–1210），同一白名单。
     const entries = loadBorrowEntryYears().items.filter((e) => e.regimeId === JIN);
     expect(new Set(entries.map((e) => e.tr))).toEqual(new Set(['TR-63']));
-    expect(entries.filter((e) => e.to !== undefined || e.toCite !== undefined)).toEqual([]);
+    // TR-72 起金 119 行全部带 to / toCite（1211–1233），出年只来自 TR-72（note 标 TR-72）。
+    expect(entries).toHaveLength(119);
+    for (const e of entries)
+      expect([e.pieceId, e.to, e.toCite !== undefined, e.note.includes('TR-72')]).toEqual([
+        e.pieceId,
+        TR72_JIN_EXITS[e.pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '')],
+        true,
+        true,
+      ]);
     expect(
       loadBorrowWindows()
         .items.filter((r) => r.regimeIds.includes(JIN))
         .map((r) => r.tr),
-    ).toEqual(['TR-63', 'TR-64', 'TR-65']);
+    ).toEqual(['TR-63', 'TR-64', 'TR-65', 'TR-72']);
   });
 });
 
@@ -1486,7 +1679,7 @@ describe('@m1 TR-63 金 1142–1160 绍兴和议窗（跨政权借 1111 北宋�
       expect({ s: short(e), from: e.from, to: e.to, tr: e.tr, book: e.cite.book }).toEqual({
         s: short(e),
         from: 1142,
-        to: undefined,
+        to: TR72_JIN_EXITS[short(e)],
         tr: 'TR-63',
         book: '金史',
       });
@@ -1757,12 +1950,13 @@ describe('@m1 TR-65 嘉定和议（南宋 1209–1216、金 1209–1210，沿用
         frozen,
       ),
     ).toEqual([]);
-    // 各政权借图窗两两不重叠、且按年递增（1206–1208 两边空缺）。
+    // 各政权借图窗按起年排序后两两不重叠（TR-72 南宋 1217–1224 规则排在 TR-71 之后；1206–1208 两边空缺）。
     for (const regimeId of [SS, JIN]) {
       const ws = loaded.items
         .filter((r) => r.regimeIds.includes(regimeId))
         .flatMap((r) => r.windows ?? [])
-        .map((w) => [w.from, w.to] as const);
+        .map((w) => [w.from, w.to] as const)
+        .sort((a, b) => a[0] - b[0]);
       for (let i = 1; i < ws.length; i++) expect(ws[i]![0]).toBeGreaterThan(ws[i - 1]![1]);
       expect(ws.some(([f, t]) => f <= 1207 && 1207 <= t)).toBe(false);
     }
@@ -1931,8 +2125,10 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
       ['宋史|卷041|詔德安三關使彭哲，去年十月北兵至，棄關遁', 1233],
     ]);
     // TR-70 另加 2 面（to 1235）、TR-71 另加核心区 89 面（to 1258–1278），见下两个 describe；TR-68 本身恰 24 面。
-    expect(entries.filter((e) => e.to !== undefined)).toHaveLength(115);
-    const withTo = entries.filter((e) => e.to !== undefined && e.to <= 1233);
+    // TR-72 另加金 119 行（to 1211–1233，金行，不属本窗）。
+    expect(entries.filter((e) => e.to !== undefined)).toHaveLength(234);
+    expect(entries.filter((e) => e.to !== undefined && e.regimeId === JIN)).toHaveLength(119);
+    const withTo = entries.filter((e) => e.regimeId === SS && e.to !== undefined && e.to <= 1233);
     expect(withTo).toHaveLength(24);
     for (const e of withTo) {
       const c = e.toCite!;
@@ -1954,13 +2150,21 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
         frozen,
       ),
     ).toEqual([]);
-    // 南宋各窗两两不重叠、按年递增；1217–1224 与 1278 起不在任何窗内（1234–1235 只在 TR-70 窗，1236–1277 只在 TR-71 窗）。
+    // 南宋各窗按起年排序后两两不重叠；1278 起不在任何窗内（1217–1224 只在 TR-72 窗，1234–1235 只在 TR-70 窗，1236–1277 只在 TR-71 窗）。
     const ws = loaded.items
       .filter((r) => r.regimeIds.includes(SS))
       .flatMap((r) => r.windows ?? [])
-      .map((w) => [w.from, w.to] as const);
+      .map((w) => [w.from, w.to] as const)
+      .sort((a, b) => a[0] - b[0]);
     for (let i = 1; i < ws.length; i++) expect(ws[i]![0]).toBeGreaterThan(ws[i - 1]![1]);
-    for (const y of [1217, 1220, 1224, 1278, 1279])
+    for (const y of [1217, 1220, 1224])
+      expect(
+        loaded.items
+          .filter((r) => r.regimeIds.includes(SS))
+          .filter((r) => (r.windows ?? []).some((w) => w.from <= y && y <= w.to))
+          .map((r) => r.tr),
+      ).toEqual(['TR-72']);
+    for (const y of [1278, 1279])
       expect({ y, inWindow: ws.some(([f, t]) => f <= y && y <= t) }).toEqual({
         y,
         inWindow: false,
@@ -1972,8 +2176,13 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
           .filter((r) => (r.windows ?? []).some((w) => w.from <= y && y <= w.to))
           .map((r) => r.tr),
       ).toEqual(['TR-70']);
-    // 金不受影响：仍无 to 行、无 TR-68 规则。
-    expect(withTo.filter((e) => e.regimeId === JIN)).toEqual([]);
+    // 金不受 TR-68 影响：金行出年只来自 TR-72（note 标 TR-72），无 TR-68 规则。
+    for (const e of entries.filter((x) => x.regimeId === JIN))
+      expect([e.pieceId, e.note.includes('TR-68'), e.note.includes('TR-72')]).toEqual([
+        e.pieceId,
+        false,
+        true,
+      ]);
     expect(r68.some((r) => r.regimeIds.includes(JIN))).toBe(false);
   });
 
@@ -2372,5 +2581,226 @@ describe('@m1 TR-71 南宋 1236–1277（宋蒙战争期只画核心区 89 面�
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('@m1 TR-72 金 1211–1232 逐面首次失守、南宋 1217–1224 只画整窗在宋手之面', () => {
+  const SS = 'regime:southern-song';
+  const JIN = 'regime:jin';
+  const full = (s: string) => `piece:northern-song-tan-${s}-1111`;
+  const short = (id: string) => id.replace('piece:northern-song-tan-', '').replace(/-1111$/, '');
+
+  it('@m1 shipped TR-72: 南宋 rule = whitelist minus 15 changed-hands faces (pieceIds) for 1217–1224; 金 rule 1211–1232 with 119 frozen exit years', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r72 = loaded.items.filter((r) => r.tr === 'TR-72');
+    expect(r72.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label, r.tanYear])).toEqual([
+      [[SS], SONG, [{ from: 1217, to: 1224 }], '近似、借 1111 谭图北宋面（南宋存地）', 1111],
+      [[JIN], SONG, [{ from: 1211, to: 1232 }], '近似、借 1111 谭图北宋面（金地）', 1111],
+    ]);
+    expect(r72[1]!.pieceIds).toBeUndefined();
+    const entries = loadBorrowEntryYears().items;
+    expect(entries).toHaveLength(497);
+    expect(entries.filter((e) => e.tr === 'TR-72')).toEqual([]);
+    // 南宋子集：白名单 183 面按表序减去 15 面，恰 168 面。
+    const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
+    expect(ssRows).toHaveLength(183);
+    expect(TR72_SS_OUT).toHaveLength(15);
+    for (const s of TR72_SS_OUT) expect(ssRows).toContain(full(s));
+    expect(r72[0]!.pieceIds).toEqual(ssRows.filter((id) => !TR72_SS_OUT.includes(short(id))));
+    expect(r72[0]!.pieceIds).toHaveLength(168);
+    // 南宋出年最早 1225（TR-68），本窗内无面退出。
+    expect(
+      entries.filter((e) => e.regimeId === SS && e.to !== undefined).every((e) => e.to! >= 1225),
+    ).toBe(true);
+    for (const q of [
+      '夏四月丁未朔，金人犯光州中渡鎮，執榷場官盛允升殺之',
+      '庚午，迫黃牛堡，統制劉雄棄大散關遁，金人據之',
+      '戊申，金人圍隨州、棗陽軍，遊騎至漢上，均州守臣應謙之棄城走',
+      '丙申，劉昌祖焚西和州遁，守臣楊克家棄城去',
+      '戊戌，金人破西和州',
+      '夏四月甲辰，劉昌祖焚成州遁，守臣羅仲甲棄城去',
+      '階州守臣侯頤棄城去',
+      '甲午，破鳳州，守臣雷雲棄城去，金人夷其城',
+      '二月戊戌朔，金人破光山縣',
+      '丁未，金人破興元府',
+      '辛亥，金人破大安軍，守臣李文子棄城去',
+      '金人犯洋州，守臣蔡晉卿遣兵拒之，不克，洋州破',
+      '丁亥，金人破黃州，淮西提刑、知州事何大節棄城遁死',
+      '己亥，金人陷蘄州，知州事李誠之及其家人、官屬皆死之',
+      '乙亥，興元軍士權興等作亂，犯巴州，守臣秦季槱棄城去',
+      '夏四月庚午，張福入利州，四川制置使聶子述遁',
+      '張福薄遂寧府，潼川府路轉運判官、權府事程遇孫棄城遁',
+      '戊午，福入普州，守臣張已之棄城遁',
+      '金人遂分兵自光州犯黃州之麻城，自濠州犯和州之石磧，自盱眙軍犯滁州之全椒、來安及揚州之天長、真州之六合',
+      '是月，金人迫西和州，尋引兵還',
+    ])
+      expect(r72[0]!.note).toContain(q);
+    for (const q of [
+      '四月，我大元太祖法天啟運驛武皇帝來征',
+      '皆歸大元',
+      '復命木華黎攻密州，屠之',
+      '六月，夏人犯保安州，殺刺史，犯慶陽府，殺同知府事',
+      '是歲，河北郡縣盡拔，唯中都、通、順、真定、清、沃、大名、東平、德、邳、海州十一城不下',
+      '時山東、河北諸郡失守，惟真定、清、沃、大名、東平、徐、邳、海數城僅存而已',
+      '抵汴京而還',
+      '辛亥，大元兵築長壘圍蔡城',
+    ])
+      expect(r72[1]!.note).toContain(q);
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('宋史\u0000卷040')).toBe(7908413);
+    expect(frozen.get('元史\u0000卷001')).toBe(2259382);
+    expect(frozen.get('金史\u0000卷13')).toBe(2432650);
+    expect(frozen.get('金史\u0000卷14')).toBe(2432741);
+    expect(frozen.get('金史\u0000卷15')).toBe(2432740);
+    expect(frozen.get('金史\u0000卷16')).toBe(2432683);
+    expect(frozen.get('金史\u0000卷17')).toBe(2432675);
+    expect(frozen.get('金史\u0000卷18')).toBe(2432702);
+    // 金出年依据：每行 toCite 只引这几句（去 -{x}- 后逐字核过），一句只对应一个出年，且页已冻结。
+    const quotes = new Map<string, number>([
+      ['金史|卷13|南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元', 1211],
+      [
+        '元史|卷001|取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還',
+        1213,
+      ],
+      [
+        '元史|卷001|取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡',
+        1213,
+      ],
+      ['元史|卷001|復命木華黎攻密州，屠之', 1213],
+      ['金史|卷13|六月，夏人犯保安州，殺刺史，犯慶陽府，殺同知府事', 1213],
+      ['金史|卷14|丙午，夏人陷臨洮', 1215],
+      ['金史|卷14|乙巳，大元兵徇大名府', 1215],
+      ['金史|卷14|北兵已逼徐', 1215],
+      ['元史|卷001|抵汴京而還', 1216],
+      ['金史|卷14|丙子，大元兵攻延安', 1216],
+      ['金史|卷14|九月辛巳朔，大元兵攻坊州', 1216],
+      ['金史|卷14|壬申，大元兵進自代州神仙橫城及平定承天鎮諸隘，攻太原府', 1216],
+      ['金史|卷14|大元兵徇汝州', 1216],
+      ['金史|卷14|大元兵攻潼關，西安軍節度使泥旁古蒲魯虎戰沒', 1216],
+      ['金史|卷14|大元兵至澠池', 1216],
+      ['金史|卷14|庚午，大元兵收曹州', 1216],
+      ['金史|卷15|己酉，大元兵徇絳、潞', 1218],
+      ['元史|卷001|秋，木華黎克岢、嵐、吉、隰等州', 1219],
+      ['元史|卷001|木華黎徇地至真定，武仙出降', 1220],
+      ['金史|卷16|壬子，紅襖賊於忙兒襲據海州', 1220],
+      ['金史|卷16|是月，大元木華里國王以兵圍東平', 1220],
+      ['元史|卷001|木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州', 1221],
+      ['金史|卷16|閏月辛巳朔，大元兵徇鄜州', 1221],
+      ['元史|卷001|冬十月，金河中府來附', 1222],
+      ['元史|卷001|木華黎軍克乾、涇、邠、原等州，攻鳳翔不下', 1222],
+      ['金史|卷16|十一月丁未，大元兵徇同州', 1222],
+      ['元史|卷001|三月，破洮、河、西寧二州', 1227],
+      ['金史|卷17|大元兵平德順府', 1227],
+      ['金史|卷17|秋七月，大元兵自鳳翔徇京兆', 1227],
+      ['金史|卷17|乙丑，大元兵攻歸德', 1232],
+      ['金史|卷17|大元兵及兩省軍戰鈞州之三峰山', 1232],
+      ['金史|卷17|大元兵薄鄭州，與白坡兵合，屯軍元帥馬伯堅以城降', 1232],
+      ['金史|卷17|大元兵道唐州', 1232],
+      ['金史|卷18|還至宿州西，遇大元兵', 1232],
+      ['金史|卷18|辛亥，大元兵築長壘圍蔡城', 1233],
+    ]);
+    const jin = entries.filter((e) => e.regimeId === JIN);
+    expect(jin).toHaveLength(119);
+    expect(Object.fromEntries(jin.map((e) => [short(e.pieceId), e.to]))).toEqual(TR72_JIN_EXITS);
+    for (const e of jin) {
+      const c = e.toCite!;
+      expect({ id: e.pieceId, to: quotes.get(`${c.book}|${c.page}|${c.quote}`) }).toEqual({
+        id: e.pieceId,
+        to: e.to,
+      });
+      expect(frozen.get(`${c.book}\u0000${c.page}`)).toBe(c.revid);
+      expect([e.from, e.tr, e.note.includes('TR-72')]).toEqual([1142, 'TR-63', true]);
+    }
+    // 无本州确年、按该路最早失守年退出的 25 面，note 标「按路推定」；其余 94 面不标。
+    expect(
+      jin
+        .filter((e) => e.note.includes('TR-72（按路推定）：'))
+        .map((e) => short(e.pieceId))
+        .sort(),
+    ).toEqual([...TR72_JIN_BY_ROAD].sort());
+    expect(jin.filter((e) => e.note.includes('按路推定'))).toHaveLength(25);
+    // 逐年面数：1211 起 8 面、1213 起 61 面……1233 起末面蔡州。
+    const left = (y: number) => jin.filter((e) => e.to! > y).length;
+    expect(
+      [1211, 1212, 1213, 1215, 1216, 1218, 1219, 1220, 1221, 1222, 1227, 1232, 1233].map(left),
+    ).toEqual([111, 111, 50, 45, 27, 26, 25, 22, 19, 10, 6, 1, 0]);
+    expect(jin.filter((e) => e.to! > 1232).map((e) => short(e.pieceId))).toEqual(['jx-caizhou']);
+    const rules = allBorrowRules();
+    expect(rules.issues).toEqual([]);
+    expect(
+      checkBorrowEntryYears(
+        loadTerritoryPieces(ROOT_DIR).items,
+        rules.rules,
+        rules.entries,
+        frozen,
+      ),
+    ).toEqual([]);
+    // 金 1211–1232、南宋 1217–1224 只在 TR-72 窗；金 1233–1234 不在任何窗。
+    const trsAt = (regimeId: string, y: number) =>
+      loaded.items
+        .filter((r) => r.regimeIds.includes(regimeId))
+        .filter((r) => (r.windows ?? []).some((w) => w.from <= y && y <= w.to))
+        .map((r) => r.tr);
+    for (const y of [1211, 1213, 1216, 1222, 1232])
+      expect({ y, trs: trsAt(JIN, y) }).toEqual({ y, trs: ['TR-72'] });
+    for (const y of [1233, 1234]) expect({ y, trs: trsAt(JIN, y) }).toEqual({ y, trs: [] });
+    for (const y of [1217, 1220, 1224])
+      expect({ y, trs: trsAt(SS, y) }).toEqual({ y, trs: ['TR-72'] });
+  });
+
+  it('@m1 TR-72 fixture: 金 exit years end faces inside the window only; earlier windows untouched; T5 needs the split', () => {
+    const LIVES = [...REGIMES, { id: JIN, name: '金', start: 1115, end: 1234 }];
+    const lives = regimeLives(LIVES as never);
+    const rule = (from: number, to: number, tr: string): KeyYearBorrow => ({
+      tanYear: 1111,
+      windows: [{ from, to }],
+      regimeIds: [JIN],
+      donorRegimeId: SONG,
+      label: 'fx',
+      note: 'fx',
+      tr,
+    });
+    const cite = { book: '金史', page: '卷18', revid: 2432702, quote: '辛亥，大元兵築長壘圍蔡城' };
+    const row = (pieceId: string, to: number): BorrowEntryYear => ({
+      tanYear: 1111,
+      regimeId: JIN,
+      pieceId,
+      from: 1142,
+      tr: 'TR-63',
+      cite: { book: '金史', page: '卷25', revid: 2607110, quote: 'fx' },
+      to,
+      toCite: cite,
+      note: '',
+      path: '$',
+    });
+    const borrows = attachEntryYears(
+      [rule(1209, 1210, 'TR-65'), rule(1211, 1232, 'TR-72')],
+      [row('piece:song-tan-a', 1211), row('piece:song-tan-b', 1233)],
+    );
+    const fs = buildBorrowFeatures(fixturePieces(), lives, RANGE, borrows);
+    // 出年 1211 = 窗首：该面本窗整窗不画，前窗 1209–1210 不变；出年 1233 = 窗末后一年：画满本窗。
+    expect(fs.map((f) => [f.properties.id, f.properties.y0, f.properties.y1]).sort()).toEqual([
+      ['piece:song-tan-a', 1209, 1211],
+      ['piece:song-tan-b', 1209, 1211],
+      ['piece:song-tan-b', 1211, 1233],
+    ]);
+    const loc = <T>(value: T, file = 'fx') => ({ value, file, path: '$' });
+    const regimes = LIVES.map((r) => loc(r as Record<string, unknown>));
+    const pieces = fixturePieces().map((value) => loc(value, 'pieces.geojson'));
+    const t5 = (missing: { regimeId: string; from: number; to: number }[]) =>
+      checkTerritory(
+        { regimes, pieces, missing: missing.map((m) => loc(m, 'missing.yaml')) },
+        RANGE,
+        { buildKind: 'release', borrows },
+      )
+        .filter((i) => i.level === 'error' && /既有 piece 或借图又标了 missing/.test(i.message))
+        .map((i) => i.message);
+    // 负例：金仍标 1211–1234 缺 → 与 TR-72 窗双标。
+    expect(t5([{ regimeId: JIN, from: 1211, to: 1234 }])).toEqual([
+      '政权 regime:jin 在 1211–1232 年既有 piece 或借图又标了 missing',
+    ]);
+    // 正例：只留 1233–1234。
+    expect(t5([{ regimeId: JIN, from: 1233, to: 1234 }])).toEqual([]);
   });
 });

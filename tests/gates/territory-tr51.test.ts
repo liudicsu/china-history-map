@@ -133,18 +133,18 @@ const src = read(repo, SOURCE);
 const side = readJson(repo, SIDECAR);
 
 describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () => {
-  it('release layer has no 金 piece in any year; missing covers 1115–1234 except exactly the 金 borrow windows (1142–1160, 1165–1205, 1209–1210)', () => {
+  it('release layer has no 金 piece in any year; missing covers 1115–1234 except exactly the 金 borrow windows (1142–1160, 1165–1205, 1209–1210, 1211–1232)', () => {
     expect(jinPieces(repo)).toEqual([]);
     const marks = loadMissingMarks(repo)
       .items.map((x) => x.value)
       .filter((m) => m.regimeId === 'regime:jin')
       .map((m) => [m.from, m.to]);
-    // TR-63 / TR-64 / TR-65：金 1142–1160、1165–1205、1209–1210 改为跨政权借图（不标 missing），只在借图窗处拆分。
+    // TR-63 / TR-64 / TR-65 / TR-72：金 1142–1160、1165–1205、1209–1210、1211–1232 改为跨政权借图（不标 missing），只在借图窗处拆分。
     expect(marks).toEqual([
       [1115, 1141],
       [1161, 1164],
       [1206, 1208],
-      [1211, 1234],
+      [1233, 1234],
     ]);
     const jinWindows = allBorrowRules(repo)
       .rules.filter((r) => r.regimeIds.includes('regime:jin'))
@@ -154,6 +154,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       [1142, 1160],
       [1165, 1205],
       [1209, 1210],
+      [1211, 1232],
     ]);
     // 缺口恰好等于借图窗：1115–1234 每年要么 missing、要么在借图窗，二者不重不漏。
     for (let year = 1115; year <= 1234; year++) {
@@ -338,12 +339,12 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     }, 'sheet_year 须为');
   });
 
-  it('missing.yaml text keeps exactly the four 金 marks split at the TR-63 / TR-64 / TR-65 windows (no other silent split)', () => {
+  it('missing.yaml text keeps exactly the four 金 marks split at the TR-63 / TR-64 / TR-65 / TR-72 windows (no other silent split)', () => {
     const t = readFileSync(join(repo, MISSING), 'utf8');
     expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1115\n {2}to: 1141\n/);
     expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1161\n {2}to: 1164\n/);
     expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1206\n {2}to: 1208\n/);
-    expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1211\n {2}to: 1234\n/);
+    expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1233\n {2}to: 1234\n/);
     expect(t.match(/- regimeId: regime:jin\n/g)).toHaveLength(4);
   });
 });
