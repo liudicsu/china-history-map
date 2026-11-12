@@ -163,10 +163,22 @@
       wikisourceTitle: 宋史/卷026
       revid: 2285122
       sha256: 7dda717054e4fc6faff2e2486e33ba801de665ee9ca2d74330013408a601755c
+    - name: 卷027
+      wikisourceTitle: 宋史/卷027
+      revid: 2285123
+      sha256: 6b2469e8780d1a09d80d090902d810938472dc249193040337b23cb485b9c65b
     - name: 卷028
       wikisourceTitle: 宋史/卷028
       revid: 2285124
       sha256: 87f9967ba88b2dce1bd678c8b33a85871ba1abf3a1c9d223de610bbb477319cc
+    - name: 卷029
+      wikisourceTitle: 宋史/卷029
+      revid: 2285125
+      sha256: 1ca2259545cd1acde35cd0a41621321753aeb02a1262e2007f1654ac2118af6c
+    - name: 卷030
+      wikisourceTitle: 宋史/卷030
+      revid: 2285126
+      sha256: e0d96e56100e456ada4ff79d72c6ba546087cce4a78df77ad003b256bda27e77
     - name: 卷365
       wikisourceTitle: 宋史/卷365
       revid: 2016348

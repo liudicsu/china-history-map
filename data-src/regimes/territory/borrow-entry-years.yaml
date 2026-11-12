@@ -1,5 +1,6 @@
 # 借图捐面入政权年表（TR-59；TR-60 B 加宋初统一进程 963–979 入宋各面，依《宋史·地理一》序；
-# TR-61 加南宋跨政权借 1111 北宋面的白名单，regimeId 为 regime:southern-song，未登记的北宋面南宋一律不借）：被借的 1111 谭图面若是开边、纳土、建筑晚于借图年才入宋的府州军，
+# TR-61 加南宋跨政权借 1111 北宋面的白名单，regimeId 为 regime:southern-song，未登记的北宋面南宋一律不借；
+# TR-62 加绍兴和议后（1142 起）南宋所得淮南、襄阳诸州、阶成岷凤、洞庭三州）：被借的 1111 谭图面若是开边、纳土、建筑晚于借图年才入宋的府州军，
 # 借图年 < from 时整面不借（不做几何差集）。关键年（TR-56）与年段（borrow-windows.yaml）同用本表，
 # 一面从入宋那年起显示，避免相邻年闪烁。from 取《宋史·地理志》置年或收复年；反复得失、
 # 或 1111 面明显大于初入宋时的，从严取较晚的确定年（少画可以，多画不行）。
@@ -3839,3 +3840,311 @@
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
   note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-yangzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-chuzhou-chu-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-taizhou-huainan-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-chuzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-zhenzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-tongzhou-huainan-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-gaoyoujun-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-luzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-qizhou-huainan-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-hezhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-shuzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-haozhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-guangzhou-huainan-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-huangzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-hn-wuweijun-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷029
+    revid: 2285125
+    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jxn-xiangzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷027
+    revid: 2285123
+    quote: 以襄陽府、隨、郢、唐、鄧州、信陽軍六郡為襄陽府路
+  note: 京西南路襄阳府路，绍兴四年岳飞复六郡；绍兴和议只割唐、邓（卷029），襄、随、郢留宋，1142 起画（1134–1141 TR-61 窗不画）
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jxn-suizhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷027
+    revid: 2285123
+    quote: 以襄陽府、隨、郢、唐、鄧州、信陽軍六郡為襄陽府路
+  note: 京西南路襄阳府路，绍兴四年岳飞复六郡；绍兴和议只割唐、邓（卷029），襄、随、郢留宋，1142 起画（1134–1141 TR-61 窗不画）
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jxn-yingzhou-jingxi-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷027
+    revid: 2285123
+    quote: 以襄陽府、隨、郢、唐、鄧州、信陽軍六郡為襄陽府路
+  note: 京西南路襄阳府路，绍兴四年岳飞复六郡；绍兴和议只割唐、邓（卷029），襄、随、郢留宋，1142 起画（1134–1141 TR-61 窗不画）
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jxn-junzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷027
+    revid: 2285123
+    quote: 王彥復金州，金兵棄均、房去
+  note: 京西南路，绍兴三年金兵弃均、房去，和议后仍属宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jxn-fangzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷027
+    revid: 2285123
+    quote: 王彥復金州，金兵棄均、房去
+  note: 京西南路，绍兴三年金兵弃均、房去，和议后仍属宋，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jxn-jinzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 前宋隸京西南路，惟此一州未沒於金
+  note: 京西南路金州（绍兴十三年隶利州路），惟此一州未没于金；本批与本窗一致 1142 起画，1127–1141 不改 TR-61
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-m0526-jiezhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷030
+    revid: 2285126
+    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+  note: 秦凤路阶州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-m0526-chengzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷030
+    revid: 2285126
+    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+  note: 秦凤路成州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-m0526-fengzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷030
+    revid: 2285126
+    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+  note: 秦凤路凤州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-m0526-minzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷030
+    revid: 2285126
+    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+  note: 秦凤路岷州（绍兴十二/十四年改西和州，卷089/卷030；1111 面辖祐川、大潭、长道三县，与西和州三县同），1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jh-dingzhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷028
+    revid: 2285124
+    quote: 湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平
+  note: 荆湖北路鼎州，绍兴五年杨幺平、湖湘悉平；为宁少勿多与 TR-61 一致，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jh-lizhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷028
+    revid: 2285124
+    quote: 湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平
+  note: 荆湖北路澧州，绍兴五年杨幺平、湖湘悉平；为宁少勿多与 TR-61 一致，1142 起画
+- tanYear: 1111
+  regimeId: regime:southern-song
+  pieceId: piece:northern-song-tan-jh-yuezhou-1111
+  from: 1142
+  tr: TR-62
+  cite:
+    book: 宋史
+    page: 卷028
+    revid: 2285124
+    quote: 湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平
+  note: 荆湖北路岳州，绍兴五年杨幺平、湖湘悉平；为宁少勿多与 TR-61 一致，1142 起画
