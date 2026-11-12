@@ -519,7 +519,7 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     expect(messages([{ ...ENTRY, cite: { ...ENTRY.cite, page: '卷999' } }])).toHaveLength(1);
   });
 
-  it('@m1 shipped TR-59 / TR-60 B: 北宋 windows 960–978 and around 1000/1040/1080, 195-piece entry table, frozen and valid', () => {
+  it('@m1 shipped TR-59 / TR-60 B: 北宋 windows 960–978 and around 1000/1040/1080, 195-piece 北宋 entry table, frozen and valid', () => {
     const loaded = loadBorrowWindows();
     expect(loaded.issues).toEqual([]);
     const rule = loaded.items.find((r) => r.tr === 'TR-59');
@@ -532,12 +532,16 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     ]);
     const entries = loadBorrowEntryYears();
     expect(entries.issues).toEqual([]);
-    expect(entries.items).toHaveLength(195);
+    // TR-61 起表内另有南宋跨政权白名单 155 行；北宋行仍 195。
+    expect(entries.items).toHaveLength(350);
+    expect(entries.items.filter((e) => e.regimeId === SONG)).toHaveLength(195);
     const early = loaded.items.find((r) => r.windows?.some((w) => w.from === 960));
     expect(early?.regimeIds).toEqual([SONG]);
     expect(early?.windows).toEqual([{ from: 960, to: 978 }]);
     const fromOf = (suffix: string) =>
-      entries.items.find((e) => e.pieceId === `piece:northern-song-tan-${suffix}-1111`)?.from;
+      entries.items.find(
+        (e) => e.regimeId === SONG && e.pieceId === `piece:northern-song-tan-${suffix}-1111`,
+      )?.from;
     expect(fromOf('m0526-xizhou')).toBe(1072);
     expect(fromOf('m0526-lanzhou')).toBe(1081);
     expect(fromOf('m0526-xiningzhou')).toBe(1104);
@@ -563,5 +567,197 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     expect(
       checkBorrowEntryYears(realPieces, all.rules, entries.items, loadFrozenWikisourcePages()),
     ).toEqual([]);
+  });
+});
+
+describe('@m1 TR-61 cross-regime borrow (南宋借 1111 北宋面，白名单)', () => {
+  const SS = 'regime:southern-song';
+  const SS_REGIMES = [...REGIMES, { id: SS, name: '南宋', start: 1127, end: 1279 }];
+  const CROSS: KeyYearBorrow = {
+    tanYear: 1111,
+    windows: [{ from: 1127, to: 1141 }],
+    regimeIds: [SS],
+    donorRegimeId: SONG,
+    label: '近似、借 1111 谭图北宋面（南宋存地）',
+    note: 'fixture cross',
+    tr: 'TR-61',
+  };
+  const ROW: BorrowEntryYear = {
+    tanYear: 1111,
+    regimeId: SS,
+    pieceId: 'piece:song-tan-a',
+    from: 1127,
+    tr: 'TR-61',
+    cite: { book: '宋史', page: '卷085', revid: 2618630, quote: '其所存者' },
+    note: '',
+    path: '$[0]',
+  };
+  const LATE: BorrowEntryYear = { ...ROW, pieceId: 'piece:song-tan-b', from: 1135, path: '$[1]' };
+  const rows = (rules: KeyYearBorrow[], pieces = fixturePieces()) =>
+    buildBorrowFeatures(pieces, regimeLives(SS_REGIMES), RANGE, rules)
+      .filter((f) => f.properties.regimeId === SS)
+      .map((f) => [f.properties.id, f.properties.y0, f.properties.y1]);
+
+  it('@m1 borrows only whitelisted donor pieces of the donor regime, from their entry year', () => {
+    const rules = attachEntryYears([...KEY_YEAR_BORROWS, CROSS], [ROW, LATE]);
+    expect(rows(rules)).toEqual([
+      ['piece:song-tan-a', 1127, 1142],
+      ['piece:song-tan-b', 1135, 1142],
+    ]);
+    // 正对照：只登记 a 时 b 整窗不借（白名单，未登记即不借，与同政权规则相反）。
+    expect(rows(attachEntryYears([CROSS], [ROW]))).toEqual([['piece:song-tan-a', 1127, 1142]]);
+    // 负对照：没有任何登记面 → 南宋一面不借（不得把整个北宋 1111 搬过来）。
+    expect(rows([CROSS])).toEqual([]);
+    // 南宋白名单不影响北宋自己的关键年：1000 年北宋仍借 a、b。
+    const song1000 = buildBorrowFeatures(fixturePieces(), regimeLives(SS_REGIMES), RANGE, rules)
+      .filter((f) => f.properties.regimeId === SONG && f.properties.y0 === 1000)
+      .map((f) => f.properties.id)
+      .sort();
+    expect(song1000).toEqual(['piece:song-tan-a', 'piece:song-tan-b']);
+    // 窗外与政权存续外不借：1126 / 1142 无南宋借面；CHGIS 与他政权谭图面不作捐面。
+    const all = rows(rules);
+    expect(all.every(([, y0, y1]) => (y0 as number) >= 1127 && (y1 as number) <= 1142)).toBe(true);
+    const index = borrowIndexEntries(fixturePieces(), regimeLives(SS_REGIMES), RANGE, rules).find(
+      (e) => e.regimeId === SS,
+    );
+    expect(index?.pieceCount).toBe(2);
+    expect(index?.windows).toEqual([{ from: 1127, to: 1141 }]);
+    expect(index?.label).toBe('近似、借 1111 谭图北宋面（南宋存地）');
+  });
+
+  it('@m1 same-year native pieces of another regime still win over the cross-regime borrow', () => {
+    const pieces = [
+      ...fixturePieces(),
+      piece('piece:jin-1130', 'regime:jin', 1130, 1130, 'chgis', box(0, 0, 5, 10)),
+    ];
+    const lives = regimeLives([...SS_REGIMES, { id: 'regime:jin', start: 1115, end: 1234 }]);
+    const feats = buildBorrowFeatures(pieces, lives, RANGE, attachEntryYears([CROSS], [ROW]));
+    expect(feats.map((f) => [f.properties.y0, f.properties.y1])).toEqual([
+      [1127, 1130],
+      [1130, 1131],
+      [1131, 1142],
+    ]);
+    const clipped = feats.find((f) => f.properties.y0 === 1130)!;
+    expect(exactSphericalAreaKm2(clipped.geometry as never)).toBeLessThan(
+      exactSphericalAreaKm2(feats[0]!.geometry as never) * 0.6,
+    );
+  });
+
+  it('@m1 validator: cross rule needs a living donor regime with pieces, a distinct display regime and a whitelist', () => {
+    const loc = <T>(value: T) => ({ value, file: 'fx', path: '$' });
+    const regimes = SS_REGIMES.map((r) => loc(r as Record<string, unknown>));
+    const pieces = fixturePieces().map(loc);
+    const ok = attachEntryYears([CROSS], [ROW]);
+    expect(checkKeyYearBorrows(regimes, pieces, ok)).toEqual([]);
+    const msgs = (rules: KeyYearBorrow[], ps = pieces) =>
+      checkKeyYearBorrows(regimes, ps, rules).map((i) => i.message);
+    expect(msgs([CROSS])).toEqual([
+      '跨政权借图（regime:southern-song 借 regime:northern-song）须在 borrow-entry-years.yaml 逐面登记，现无登记面',
+    ]);
+    expect(msgs(attachEntryYears([{ ...CROSS, donorRegimeId: 'regime:nope' }], [ROW]))).toEqual([
+      '借图捐面政权 regime:nope 不在政权表中',
+    ]);
+    expect(msgs(attachEntryYears([{ ...CROSS, donorRegimeId: SS }], [ROW]))).toEqual([
+      '借图捐面政权 regime:southern-song 在被借年 1111 不存续',
+      '借图政权 regime:southern-song 与捐面政权相同，不应设 donorRegimeId',
+    ]);
+    const noSong = pieces.filter((p) => p.value.props.regimeId !== SONG);
+    expect(msgs(ok, noSong)).toEqual([
+      '借图捐面政权 regime:northern-song 没有 vf = vt = 1111 且 tracedFrom = tan-atlas 的谭图面可借',
+    ]);
+    // 显示政权（南宋）不在 1111 存续不是错误：跨政权规则不按显示政权查被借年。
+    expect(msgs(ok).some((m) => m.includes('不存续'))).toBe(false);
+  });
+
+  it('@m1 validator: cross entries must name a donor-regime piece, be unique per regime, and enter within the window', () => {
+    const loc = <T>(value: T) => ({ value, file: 'fx', path: '$' });
+    const pieces = fixturePieces().map(loc);
+    const frozen = new Map([
+      ['宋史\u0000卷085', 2618630],
+      ['宋史\u0000卷087', 2599839],
+    ]);
+    const SONG_ROW: BorrowEntryYear = { ...ROW, regimeId: SONG, from: 1050, tr: 'TR-59' };
+    const rules = attachEntryYears([...KEY_YEAR_BORROWS, CROSS], [ROW, SONG_ROW]);
+    const messages = (entries: BorrowEntryYear[]) =>
+      checkBorrowEntryYears(pieces, rules, entries, frozen).map((i) => i.message);
+    // 南宋行 from 1127 晚于 1111 合法；同一面北宋行另计，不算重复。
+    expect(messages([ROW, SONG_ROW])).toEqual([]);
+    expect(messages([ROW, ROW])).toEqual(['入宋年表 piece:song-tan-a 重复（TR-61）']);
+    // 辽谭图面不是南宋规则的捐面（捐面政权为北宋）。
+    expect(messages([{ ...ROW, pieceId: 'piece:liao-tan' }])).toEqual([
+      '入宋年表 piece:liao-tan 不是 regime:southern-song 借图规则可借的 1111 谭图面（TR-61）',
+    ]);
+    expect(messages([{ ...ROW, from: 1142 }])).toEqual([
+      '入境年表 regime:southern-song piece:song-tan-a 的 from 1142 晚于该政权借图登记的最后一年 1141，永不借（TR-61）',
+    ]);
+    expect(messages([{ ...ROW, cite: { ...ROW.cite, revid: 1 } }])).toEqual([
+      '入宋年表 piece:song-tan-a 的依据 宋史/卷085@1 未在 wikisource-books.yaml 冻结（TR-61）',
+    ]);
+    // 同政权规则的 from 上限（≤ 谭图年）不因跨政权规则放宽。
+    expect(messages([{ ...SONG_ROW, from: 1127 }])).toEqual([
+      '入宋年表 piece:song-tan-a 的 from 1127 晚于谭图年 1111（TR-59）',
+    ]);
+  });
+
+  it('@m1 shipped TR-61: 南宋 1127–1141 borrows a 155-piece whitelist of 1111 北宋 faces, frozen and valid', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const rule = loaded.items.find((r) => r.tr === 'TR-61');
+    expect(rule?.regimeIds).toEqual([SS]);
+    expect(rule?.donorRegimeId).toBe(SONG);
+    expect(rule?.windows).toEqual([{ from: 1127, to: 1141 }]);
+    const entries = loadBorrowEntryYears().items.filter((e) => e.regimeId === SS);
+    expect(entries).toHaveLength(155);
+    const short = (e: BorrowEntryYear) =>
+      e.pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '');
+    const shorts = new Set(entries.map(short));
+    for (const e of entries) {
+      expect(e.from).toBe(1127);
+      expect(e.cite).toEqual({
+        book: '宋史',
+        page: '卷085',
+        revid: 2618630,
+        quote: '其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已',
+      });
+    }
+    // 正例：两浙、江南、福建、广南、荆湖、川峡各取代表面。
+    for (const s of ['lz-hangzhou', 'jn-jiangning', 'fj-fuzhou-fujian', 'gn-guang', 'jh-tanzhou'])
+      expect({ s, in: shorts.has(s) }).toEqual({ s, in: true });
+    for (const s of ['sc-chengdu', 'sc8-xingyuanfu-nanzheng', 'jh-jiangling', 'jh-ezhou'])
+      expect({ s, in: shorts.has(s) }).toEqual({ s, in: true });
+    // 负例：淮南、京西、陕西秦凤、京东、河北、河东、开封不入白名单；洞庭三州、观平二州、宣和废州亦不入。
+    for (const s of [...shorts])
+      expect({ s, north: /^(hn|jxn|jx|jd|jdd|hb|hd|m0525|m0526|m051b|kaifeng)-?/.test(s) }).toEqual(
+        {
+          s,
+          north: false,
+        },
+      );
+    for (const s of [
+      'hn-yangzhou',
+      'jxn-xiangzhou',
+      'm0526-jiezhou',
+      'jh-dingzhou',
+      'jh-lizhou',
+      'jh-yuezhou',
+      'gn-guan',
+      'gn-ping',
+      'sc7-qinzhou-qinxi',
+      'sc7-chunzhou-jiuzhi',
+      'sc7-zizhou-chengliu',
+      'sc11-chengzhou',
+      'sc11-bozhou',
+      'sc11-zunyi',
+    ])
+      expect({ s, in: shorts.has(s) }).toEqual({ s, in: false });
+    const all = allBorrowRules();
+    expect(all.issues).toEqual([]);
+    const realPieces = loadTerritoryPieces(ROOT_DIR).items;
+    expect(
+      checkBorrowEntryYears(realPieces, all.rules, all.entries, loadFrozenWikisourcePages()),
+    ).toEqual([]);
+    // 北宋规则不挂南宋行：TR-59 规则的入宋年表里没有 1127。
+    const hinterland = all.rules.find((r) => r.tr === 'TR-59');
+    expect(Object.values(hinterland?.entryYears ?? {}).includes(1127)).toBe(false);
   });
 });
