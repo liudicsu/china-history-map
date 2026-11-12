@@ -853,12 +853,15 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         .sort();
       expect(whitelist).toHaveLength(n);
       expect(ids(regimeId, 1150)).toEqual(whitelist);
-      // 正例：1165–1205 每年恰为同一白名单，不闪、不标 missing；1200（TR-51 目标年）同。
+      // 正例：1165–1205 每年恰为同一白名单（减去入境年表 to ≤ 当年的面：TR-75 起金涟水军 1205 退出），不闪、不标 missing；1200（TR-51 目标年）同。
+      const toOf = new Map(
+        entries.filter((e) => e.regimeId === regimeId).map((e) => [e.pieceId, e.to ?? Infinity]),
+      );
       for (let year = 1165; year <= 1205; year++) {
         expect({ regimeId, year, ids: ids(regimeId, year) }).toEqual({
           regimeId,
           year,
-          ids: whitelist,
+          ids: whitelist.filter((id) => toOf.get(id)! > year),
         });
         expect({ regimeId, year, missing: missingAt(regimeId, year) }).toEqual({
           regimeId,
@@ -871,7 +874,14 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         (f) => f.properties?.regimeId === regimeId && f.properties?.y0 === 1165,
       );
       expect(w).toHaveLength(n);
-      for (const f of w) expect([f.properties?.y0, f.properties?.y1]).toEqual([1165, 1206]);
+      for (const f of w)
+        expect([f.properties?.y0, f.properties?.y1]).toEqual([
+          1165,
+          Math.min(1206, toOf.get(f.properties?.id as string)!),
+        ]);
+      expect(
+        w.filter((f) => f.properties?.y1 !== 1206).map((f) => f.properties?.id as string),
+      ).toEqual(regimeId === JIN ? ['piece:northern-song-tan-hn-lianshuijun-1111'] : []);
       // TR-75 起 1161–1164 战时与 1206–1208 开禧北伐另成段（子集，见 TR-75 用例），不再标 missing；本段不延入这两段。
       for (const year of [1161, 1162, 1163, 1164, 1206, 1207, 1208]) {
         expect({
@@ -934,22 +944,24 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       shown(layers.borrow, regimeId, year)
         .map((f) => f.properties?.id as string)
         .sort();
-    for (const [regimeId, n, last, after] of [
+    for (const [regimeId, n, last, after, gone] of [
       // TR-72 起南宋 1217–1224、金 1211–1233 为借图窗（见 TR-72 用例），TR-70 / TR-71 起南宋 1234–1277 亦然；窗后负例改取南宋 1278、金 1234。
-      [SS, 183, 1216, [1278, 1279]],
-      [JIN, 119, 1210, [1234]],
+      // TR-75：金涟水军面 1205 起按 to 退出，本窗金画 118 面。
+      [SS, 183, 1216, [1278, 1279], []],
+      [JIN, 119, 1210, [1234], ['piece:northern-song-tan-hn-lianshuijun-1111']],
     ] as const) {
       const whitelist = entries
         .filter((e) => e.regimeId === regimeId)
         .map((e) => e.pieceId)
         .sort();
       expect(whitelist).toHaveLength(n);
-      // 正例：窗内每年恰为同一白名单，不闪、不标 missing。
+      // 正例：窗内每年恰为同一白名单（减去已按 to 退出的面），不闪、不标 missing。
+      const live = whitelist.filter((id) => !(gone as readonly string[]).includes(id));
       for (let year = 1209; year <= last; year++) {
         expect({ regimeId, year, ids: ids(regimeId, year) }).toEqual({
           regimeId,
           year,
-          ids: whitelist,
+          ids: live,
         });
         expect({ regimeId, year, missing: missingAt(regimeId, year) }).toEqual({
           regimeId,
@@ -961,7 +973,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       const w = layers.borrow.filter(
         (f) => f.properties?.regimeId === regimeId && f.properties?.y0 === 1209,
       );
-      expect(w).toHaveLength(n);
+      expect(w).toHaveLength(n - gone.length);
       for (const f of w) expect([f.properties?.y0, f.properties?.y1]).toEqual([1209, last + 1]);
       // 负例：窗后无借面、标 missing（1206–1208 见 TR-75 用例）。
       for (const year of [...after]) {
@@ -977,13 +989,15 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         });
       }
     }
-    // 面积同 1142–1160；1209 / 1210 两边几何重叠只余舍入（< 1 km²）。
+    // 面积同 1142–1160（金减去 1205 起退出的涟水军面）；1209 / 1210 两边几何重叠只余舍入（< 1 km²）。
     expect(
       Math.abs(areaOf(shown(layers.borrow, SS, 1215)) - areaOf(shown(layers.borrow, SS, 1150))),
     ).toBeLessThan(1);
-    expect(
-      Math.abs(areaOf(shown(layers.borrow, JIN, 1210)) - areaOf(shown(layers.borrow, JIN, 1150))),
-    ).toBeLessThan(1);
+    const jin1150Live = shown(layers.borrow, JIN, 1150).filter(
+      (f) => f.properties?.id !== 'piece:northern-song-tan-hn-lianshuijun-1111',
+    );
+    expect(jin1150Live).toHaveLength(118);
+    expect(Math.abs(areaOf(shown(layers.borrow, JIN, 1210)) - areaOf(jin1150Live))).toBeLessThan(1);
     let overlap = 0;
     const ss = shown(layers.borrow, SS, 1210);
     for (const a of shown(layers.borrow, JIN, 1210)) {
@@ -1350,7 +1364,10 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         .sort(),
     ).toEqual(['hn-suzhou-huainan', 'jd-shanzhou', 'jd-yingtianfu']);
     const exits = new Map(rows.map((e) => [e.pieceId, e.to ?? 1234]));
-    expect([...exits.values()].every((to) => to >= 1211 && to <= 1234)).toBe(true);
+    // TR-75：涟水军面首次失守改为 1205（泰和五年「宋人入漣水縣」），其余出年都在 1211–1234。
+    expect([...exits.entries()].filter(([, to]) => !(to >= 1211 && to <= 1234))).toEqual([
+      ['piece:northern-song-tan-hn-lianshuijun-1111', 1205],
+    ]);
     const ids = (year: number) =>
       shown(layers.borrow, JIN, year)
         .map((f) => f.properties?.id as string)
@@ -1369,7 +1386,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       1232, 1233,
     ];
     expect(YEARS.map((y) => ids(y).length)).toEqual([
-      119, 111, 111, 65, 62, 59, 54, 53, 47, 44, 42, 32, 24, 18, 16, 8, 4,
+      118, 110, 110, 64, 61, 58, 53, 52, 46, 43, 42, 32, 24, 18, 16, 8, 4,
     ]);
     expect(ids(1233)).toEqual([
       'piece:northern-song-tan-hn-suzhou-huainan-1111',
@@ -1381,7 +1398,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     const w = layers.borrow.filter(
       (f) => f.properties?.regimeId === JIN && f.properties?.y0 === 1211,
     );
-    expect(w).toHaveLength(111);
+    expect(w).toHaveLength(110);
     for (const f of w) {
       const id = f.properties?.id as string;
       expect({ id, y1: f.properties?.y1 }).toEqual({ id, y1: Math.min(1234, exits.get(id)!) });
@@ -1389,7 +1406,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     const w65 = layers.borrow.filter(
       (f) => f.properties?.regimeId === JIN && f.properties?.y0 === 1209,
     );
-    expect(w65).toHaveLength(119);
+    expect(w65).toHaveLength(118);
     for (const f of w65) expect(f.properties?.y1).toBe(1211);
     // 负例：1234 无借面且标 missing。
     expect(shown(layers.borrow, JIN, 1234)).toHaveLength(0);
@@ -1540,14 +1557,22 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
           'sc9-xingzhou-shunzheng',
         ],
       ],
-      [JIN, 1206, 1208, 119, []],
+      // 金 1206–1208 不设 pieceIds，画白名单减去已按 to 退出的涟水军（1205）共 118 面。
+      [JIN, 1206, 1208, 118, []],
     ] as const) {
       const r = rules.rules.find(
         (x) => x.tr === 'TR-75' && x.regimeIds.includes(regimeId) && x.windows?.[0]?.from === from,
       )!;
       expect(r.windows).toEqual([{ from, to }]);
-      const all = whitelist(regimeId);
-      const keep = r.pieceIds === undefined ? all : [...r.pieceIds].sort();
+      const toOf = new Map(
+        rules.entries
+          .filter((e) => e.regimeId === regimeId)
+          .map((e) => [e.pieceId, e.to ?? Infinity]),
+      );
+      const all = whitelist(regimeId).filter((id) => toOf.get(id)! > to);
+      const keep = (r.pieceIds === undefined ? all : [...r.pieceIds].sort()).filter(
+        (id) => toOf.get(id)! > to,
+      );
       expect({ regimeId, from, n: keep.length }).toEqual({ regimeId, from, n });
       expect(all.filter((id) => !keep.includes(id)).map(short)).toEqual([...out]);
       // 正例：窗内每年恰为子集，不闪、不标 missing。
