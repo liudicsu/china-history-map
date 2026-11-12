@@ -1635,3 +1635,66 @@ describe('@m1 TR-65 嘉定和议（南宋 1209–1216、金 1209–1210，沿用
     ).toEqual([]);
   });
 });
+
+describe('@m1 TR-66 西夏 1127–1204（借本政权 1111 谭图面，核心地带）', () => {
+  it('@m1 shipped TR-66: one same-regime rule 1127–1204, no donor, no entry rows, sources frozen', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r66 = loaded.items.filter((r) => r.tr === 'TR-66');
+    expect(r66.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label, r.tanYear])).toEqual([
+      [[XIA], undefined, [{ from: 1127, to: 1204 }], '邻年近似、借 1111 谭图', 1111],
+    ]);
+    const note = r66[0]!.note;
+    for (const q of [
+      '以限楚、夏之封',
+      '自天會議和，八十餘年與夏人未嘗有兵革之事。及貞祐之初，小有侵掠',
+      '皇統六年，以德威城、西安州、定邊軍等沿邊地賜夏國',
+      '歲乙丑，帝征西夏，拔力吉里寨，經落思城，大掠人民及其橐駝而還',
+    ])
+      expect(note).toContain(q);
+    expect(loadBorrowEntryYears().items.filter((e) => e.regimeId === XIA)).toEqual([]);
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('金史\u0000卷134')).toBe(2259610);
+    expect(frozen.get('金史\u0000卷26')).toBe(2606540);
+    expect(frozen.get('宋史\u0000卷486')).toBe(2325721);
+    expect(frozen.get('元史\u0000卷001')).toBe(2259382);
+    // 西夏各借图窗两两不重叠、按年递增，最后一窗止于 1204（1205 蒙古始攻夏）。
+    const ws = loaded.items
+      .filter((r) => r.regimeIds.includes(XIA))
+      .flatMap((r) => r.windows ?? [])
+      .map((w) => [w.from, w.to] as const);
+    for (let i = 1; i < ws.length; i++) expect(ws[i]![0]).toBeGreaterThan(ws[i - 1]![1]);
+    expect(ws.at(-1)).toEqual([1127, 1204]);
+  });
+
+  it('@m1 TR-66 fixture: 西夏 borrows its 1111 face 1127–1204 only; T5 fires if 1127–1204 kept missing', () => {
+    const rule: KeyYearBorrow = {
+      tanYear: 1111,
+      windows: [{ from: 1127, to: 1204 }],
+      regimeIds: [XIA],
+      label: 'fx',
+      note: 'fx',
+      tr: 'TR-66',
+    };
+    const lives = new Map([[XIA, { start: 1038, end: 1227 }]]);
+    const fs = buildBorrowFeatures(fixturePieces(), lives, [1100, 1240], [rule]);
+    expect(
+      fs.map((f) => [f.properties.regimeId, f.properties.id, f.properties.y0, f.properties.y1]),
+    ).toEqual([[XIA, 'piece:xia-tan', 1127, 1205]]);
+    const loc = <T>(value: T, file = 'fx') => ({ value, file, path: '$' });
+    const regimes = REGIMES.map((r) => loc(r as Record<string, unknown>));
+    const pieces = fixturePieces().map((value) => loc(value, 'pieces.geojson'));
+    const t5 = (missing: { regimeId: string; from: number; to: number }[]) =>
+      checkTerritory(
+        { regimes, pieces, missing: missing.map((m) => loc(m, 'missing.yaml')) },
+        RANGE,
+        { buildKind: 'release', borrows: [rule] },
+      )
+        .filter((i) => i.level === 'error' && /既有 piece 或借图又标了 missing/.test(i.message))
+        .map((i) => i.message);
+    expect(t5([{ regimeId: XIA, from: 1127, to: 1227 }])).toEqual([
+      '政权 regime:western-xia 在 1127–1204 年既有 piece 或借图又标了 missing',
+    ]);
+    expect(t5([{ regimeId: XIA, from: 1205, to: 1227 }])).toEqual([]);
+  });
+});
