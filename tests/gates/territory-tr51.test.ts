@@ -11,6 +11,7 @@ import {
   loadTerritoryPieces,
   loadTribalAreas,
 } from '../../scripts/lib/regimes';
+import { allBorrowRules } from '../../scripts/lib/territory-borrow';
 import {
   IKCEST_MIN_GCP,
   checkTanAtlasPieces,
@@ -21,7 +22,7 @@ import {
  * TR-51：目标为金 1200（负责人 2026-11-08 裁定维持）。谭图第六册 m053f「中都路 河北东路 河北西路 大名府路」
  * 只有 1189 断面（编例：分幅图金八幅以大定二十九年建制为准），描出的中都路 14 面（大兴府 + 13 州）只作
  * **1189 源几何**存于 upstream（piece 加载器不读），sourceYear=1189、releaseLayer=false、无 fid；发布层仍无金面，
- * missing 仍为 1115–1234 全段。1189→1200 依据与缺口（大兴府 1198 置盈州等）见 docs/review/tr51/year-1200-evidence.md。
+ * missing 为 1115–1234（TR-63 起只在金借图窗 1142–1160 处拆分，1200 仍缺）。1189→1200 依据与缺口（大兴府 1198 置盈州等）见 docs/review/tr51/year-1200-evidence.md。
  * 负例证明：把源面不经裁定直接塞进发布层（1189 或 1200）会被 release 门禁拦下。
  */
 const repo = resolve(__dirname, '../..');
@@ -126,13 +127,22 @@ const src = read(repo, SOURCE);
 const side = readJson(repo, SIDECAR);
 
 describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () => {
-  it('release layer has no 金 piece in any year; missing still covers 1115–1234 incl. 1200', () => {
+  it('release layer has no 金 piece in any year; missing covers 1115–1234 incl. 1200 except the TR-63 borrow window 1142–1160', () => {
     expect(jinPieces(repo)).toEqual([]);
     const marks = loadMissingMarks(repo)
       .items.map((x) => x.value)
       .filter((m) => m.regimeId === 'regime:jin')
       .map((m) => [m.from, m.to]);
-    expect(marks).toEqual([[1115, 1234]]);
+    // TR-63：金 1142–1160 改为跨政权借图（不标 missing），只在该窗处拆分；1200 仍缺。
+    expect(marks).toEqual([
+      [1115, 1141],
+      [1161, 1234],
+    ]);
+    expect(marks.some(([from, to]) => from! <= 1200 && 1200 <= to!)).toBe(true);
+    const jinWindows = allBorrowRules(repo)
+      .rules.filter((r) => r.regimeIds.includes('regime:jin'))
+      .flatMap((r) => r.windows ?? []);
+    expect(jinWindows).toEqual([{ from: 1142, to: 1160 }]);
     expect(jinTerritoryErrors(repo)).toEqual([]);
   });
 
@@ -296,8 +306,10 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     }, 'sheet_year 须为');
   });
 
-  it('missing.yaml text keeps the single 金 mark (no silent split)', () => {
+  it('missing.yaml text keeps exactly the two 金 marks split at the TR-63 window (no other silent split)', () => {
     const t = readFileSync(join(repo, MISSING), 'utf8');
-    expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1115\n {2}to: 1234\n/);
+    expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1115\n {2}to: 1141\n/);
+    expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1161\n {2}to: 1234\n/);
+    expect(t.match(/- regimeId: regime:jin\n/g)).toHaveLength(2);
   });
 });

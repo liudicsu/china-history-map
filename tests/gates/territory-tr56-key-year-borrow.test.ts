@@ -1,3 +1,4 @@
+import { bbox, featureCollection, intersect } from '@turf/turf';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { MVP_RANGE } from '../../src/config';
 import {
@@ -39,6 +40,10 @@ import { checkKeyYearBorrows } from '../../scripts/validate/territory';
  * TR-62（2026-11-12）：南宋 1142–1160 绍兴和议窗，第二条跨政权规则，同表白名单再加 28 面（1142 起：
  * 淮水以南两淮 15、襄随郢均房金 6、阶成岷凤 4、鼎澧岳 3），共 183 面；跨淮泗寿、淮北亳宿海涟水、割金唐邓、
  * 割半商秦、光化信阳等不画；1161 起南宋仍缺。
+ * TR-63（2026-11-12）：金 1142–1160 第三条跨政权规则，同表金白名单 119 面（《金史·地理志》卷24–26 逐面，
+ * 1142 起），标「近似、借 1111 谭图北宋面（金地）」；与南宋白名单不相交、同年几何重叠只余舍入；
+ * 割半商秦、只割南四十里的邓、跨淮泗寿、宋金冲突的海州、入夏 / 吐蕃及无金史条的沿边面、麟府面、辽故地不画；
+ * 金 missing 拆为 1115–1141 与 1161–1234。
  */
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
@@ -206,6 +211,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       [LIAO]: [1000, 1040, 1080, 1100],
       [XIA]: [1040, 1080, 1100, 1126],
       [SS]: [],
+      [JIN]: [],
     });
     const byWindow = Object.fromEntries(index.borrows.map((b) => [b.regimeId, b.windows]));
     expect(byWindow).toEqual({
@@ -232,14 +238,19 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         { from: 1127, to: 1141 },
         { from: 1142, to: 1160 },
       ],
+      [JIN]: [{ from: 1142, to: 1160 }],
     });
     expect(shown(layers.borrow, LIAO, 1126)).toEqual([]);
     expect(shown(layers.borrow, XIA, 1000)).toEqual([]);
     expect(shown(layers.borrow, LIAO, 1105).length).toBeGreaterThan(0);
     expect(shown(layers.borrow, XIA, 1105).length).toBeGreaterThan(0);
-    // TR-61 南宋跨政权借图另有标注（非邻年），其余政权仍为「邻年近似」。
+    // TR-61 南宋、TR-63 金跨政权借图另有标注（非邻年），其余政权仍为「邻年近似」。
     const labelOf = (regimeId: unknown) =>
-      regimeId === SS ? '近似、借 1111 谭图北宋面（南宋存地）' : '邻年近似、借 1111 谭图';
+      regimeId === SS
+        ? '近似、借 1111 谭图北宋面（南宋存地）'
+        : regimeId === JIN
+          ? '近似、借 1111 谭图北宋面（金地）'
+          : '邻年近似、借 1111 谭图';
     for (const entry of index.borrows) expect(entry.label).toBe(labelOf(entry.regimeId));
     for (const f of layers.borrow) {
       expect(f.properties?.approx).toBe(labelOf(f.properties?.regimeId));
@@ -598,12 +609,101 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       'sc11-bozhou',
     ])
       expect({ short, drawn: drawn.has(id(short)) }).toEqual({ short, drawn: false });
-    // 窗外：1161 起南宋无借面、仍缺；金仍不借、仍缺。
+    // 窗外：1161 起南宋无借面、仍缺（金 1142–1160 借图见 TR-63 用例）。
     for (const year of [1161, 1165, 1208]) {
       expect(shown(layers.borrow, SS, year)).toEqual([]);
       expect({ year, missing: missingAt(SS, year) }).toEqual({ year, missing: true });
     }
-    for (const year of [1142, 1150, 1160]) {
+  });
+
+  it('@m1 TR-63 金 1142–1160 borrows only the 119 金史-whitelisted 1111 北宋 faces; no 南宋 overlap; 1141 / 1161 missing', () => {
+    const entries = allBorrowRules(ROOT_DIR).entries;
+    const jinEntries = entries.filter((e) => e.regimeId === JIN);
+    expect(jinEntries).toHaveLength(119);
+    for (const e of jinEntries)
+      expect([e.from, e.tr, e.cite.book]).toEqual([1142, 'TR-63', '金史']);
+    const whitelist = jinEntries.map((e) => e.pieceId).sort();
+    // 白名单与南宋不相交。
+    const ssIds = new Set(entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId));
+    expect(whitelist.filter((id) => ssIds.has(id))).toEqual([]);
+    const missingAt = (regimeId: string, year: number) =>
+      index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
+    const ids = (regimeId: string, year: number) =>
+      shown(layers.borrow, regimeId, year)
+        .map((f) => f.properties?.id as string)
+        .sort();
+    // 正例：1142–1160 每年恰为白名单 119 面，逐年不变，不标 missing。
+    for (let year = 1142; year <= 1160; year++) {
+      expect({ year, ids: ids(JIN, year) }).toEqual({ year, ids: whitelist });
+      expect({ year, missing: missingAt(JIN, year) }).toEqual({ year, missing: false });
+    }
+    // 窗为一段 [1142, 1161)，全是北宋 1111 谭图面。
+    const donorIds = new Set(
+      input.pieces
+        .filter((p) => isBorrowableTanPiece(p, SONG, 1111))
+        .map((p) => p.props.id as string),
+    );
+    const w = layers.borrow.filter((f) => f.properties?.regimeId === JIN);
+    expect(w).toHaveLength(119);
+    for (const f of w) {
+      expect(donorIds.has(f.properties?.id as string)).toBe(true);
+      expect([f.properties?.y0, f.properties?.y1]).toEqual([1142, 1161]);
+    }
+    // 面积：约 72.2 万 km²（北宋北方故地中能逐面对上金史的部分）。
+    const area = areaOf(shown(layers.borrow, JIN, 1150));
+    expect(area).toBeGreaterThan(700_000);
+    expect(area).toBeLessThan(745_000);
+    // 同年与南宋借面几何重叠只余舍入（< 1 km²）。
+    const ss = shown(layers.borrow, SS, 1150);
+    let overlap = 0;
+    for (const a of shown(layers.borrow, JIN, 1150)) {
+      const ba = bbox(a as never);
+      for (const b of ss) {
+        const bb = bbox(b as never);
+        if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) continue;
+        const x = intersect(featureCollection([a, b] as never));
+        if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
+      }
+    }
+    expect(overlap).toBeLessThan(1);
+    // 正例代表与负例。
+    const id = (short: string) => `piece:northern-song-tan-${short}-1111`;
+    const drawn = new Set(ids(JIN, 1150));
+    for (const short of [
+      'kaifeng',
+      'jd-yingtianfu',
+      'jx-henanfu',
+      'jxn-tangzhou',
+      'hn-bozhou-huainan',
+      'hn-lianshuijun',
+      'hb-damingfu',
+      'hd-taiyuanfu',
+      'm0525-jingzhaofu',
+      'm0526-fengxiangfu',
+      'm0526-lanzhou',
+    ])
+      expect({ short, drawn: drawn.has(id(short)) }).toEqual({ short, drawn: true });
+    for (const short of [
+      'm0525-shangzhou',
+      'm0526-qinzhou',
+      'jxn-dengzhou-jingxi',
+      'hn-sizhou',
+      'hn-shouzhou',
+      'hn-haizhou',
+      'jx-xinyangjun',
+      'm0526-xiningzhou',
+      'm0526-xianzhou',
+      'm0525-dingbianjun',
+      'm0526-huizhou',
+      'm0526-jishijun',
+      'm0525-linzhou-jinningjun',
+      'm051b-fuzhou-fengzhou',
+      'hn-yangzhou',
+      'm0526-jiezhou',
+    ])
+      expect({ short, drawn: drawn.has(id(short)) }).toEqual({ short, drawn: false });
+    // 窗外：1141 / 1161 起金无借面、仍缺；不画伪齐（1130–1137）。
+    for (const year of [1127, 1134, 1137, 1141, 1161, 1189, 1200]) {
       expect(shown(layers.borrow, JIN, year)).toEqual([]);
       expect({ year, missing: missingAt(JIN, year) }).toEqual({ year, missing: true });
     }
