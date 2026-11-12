@@ -1161,7 +1161,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
     expect(frozen.get('金史\u0000卷24')).toBe(2432662);
     expect(frozen.get('金史\u0000卷25')).toBe(2607110);
     expect(frozen.get('金史\u0000卷26')).toBe(2606540);
-    // TR-62B 时金无行无规则；TR-63 起金只有 TR-63 的 1142 起白名单，规则 TR-63（1142–1160）与 TR-64（1165–1205，同一白名单）。
+    // TR-62B 时金无行无规则；TR-63 起金只有 TR-63 的 1142 起白名单，规则 TR-63（1142–1160）、TR-64（1165–1205）、TR-65（1209–1210），同一白名单。
     const entries = loadBorrowEntryYears().items.filter((e) => e.regimeId === JIN);
     expect(new Set(entries.map((e) => e.tr))).toEqual(new Set(['TR-63']));
     expect(entries.filter((e) => e.to !== undefined || e.toCite !== undefined)).toEqual([]);
@@ -1169,7 +1169,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
       loadBorrowWindows()
         .items.filter((r) => r.regimeIds.includes(JIN))
         .map((r) => r.tr),
-    ).toEqual(['TR-63', 'TR-64']);
+    ).toEqual(['TR-63', 'TR-64', 'TR-65']);
   });
 });
 
@@ -1531,6 +1531,107 @@ describe('@m1 TR-64 隆兴和议 1165–1205（南宋、金沿用各自白名单
         rules.entries,
         frozen,
       ),
+    ).toEqual([]);
+  });
+});
+
+describe('@m1 TR-65 嘉定和议（南宋 1209–1216、金 1209–1210，沿用各自白名单）', () => {
+  const SS = 'regime:southern-song';
+  const JIN = 'regime:jin';
+
+  it('@m1 shipped TR-65: two rules (南宋 1209–1216 / 金 1209–1210), same labels, no new rows, sources frozen', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r65 = loaded.items.filter((r) => r.tr === 'TR-65');
+    expect(r65.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label])).toEqual([
+      [[SS], SONG, [{ from: 1209, to: 1216 }], '近似、借 1111 谭图北宋面（南宋存地）'],
+      [[JIN], SONG, [{ from: 1209, to: 1210 }], '近似、借 1111 谭图北宋面（金地）'],
+    ]);
+    for (const r of r65) expect(r.note).toContain('自盱眙至唐、鄧畫界仍舊');
+    expect(r65[0]?.note).toContain('金人犯光州中渡鎮');
+    expect(r65[1]?.note).toContain('我大元太祖法天啟運驛武皇帝來征');
+    const entries = loadBorrowEntryYears().items;
+    expect(entries).toHaveLength(497);
+    expect(entries.filter((e) => e.tr === 'TR-65')).toEqual([]);
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('宋史\u0000卷039')).toBe(7908412);
+    expect(frozen.get('宋史\u0000卷040')).toBe(7908413);
+    expect(frozen.get('金史\u0000卷98')).toBe(2432732);
+    expect(frozen.get('金史\u0000卷13')).toBe(2432650);
+    const rules = allBorrowRules();
+    expect(rules.issues).toEqual([]);
+    expect(
+      checkBorrowEntryYears(
+        loadTerritoryPieces(ROOT_DIR).items,
+        rules.rules,
+        rules.entries,
+        frozen,
+      ),
+    ).toEqual([]);
+    // 各政权借图窗两两不重叠、且按年递增（1206–1208 两边空缺）。
+    for (const regimeId of [SS, JIN]) {
+      const ws = loaded.items
+        .filter((r) => r.regimeIds.includes(regimeId))
+        .flatMap((r) => r.windows ?? [])
+        .map((w) => [w.from, w.to] as const);
+      for (let i = 1; i < ws.length; i++) expect(ws[i]![0]).toBeGreaterThan(ws[i - 1]![1]);
+      expect(ws.some(([f, t]) => f <= 1207 && 1207 <= t)).toBe(false);
+    }
+  });
+
+  it('@m1 T5 / borrow: a 金 missing mark kept at 1209–1210 or a 南宋 one at 1209–1216 collides in release', () => {
+    const loc = <T>(value: T, file = 'fx') => ({ value, file, path: '$' });
+    const LIVES = [
+      ...REGIMES,
+      { id: SS, name: '南宋', start: 1127, end: 1279 },
+      { id: JIN, name: '金', start: 1115, end: 1234 },
+    ];
+    const regimes = LIVES.map((r) => loc(r as Record<string, unknown>));
+    const pieces = fixturePieces().map((value) => loc(value, 'pieces.geojson'));
+    const rule = (regimeId: string, from: number, to: number): KeyYearBorrow => ({
+      tanYear: 1111,
+      windows: [{ from, to }],
+      regimeIds: [regimeId],
+      donorRegimeId: SONG,
+      label: 'fx',
+      note: 'fx',
+      tr: 'TR-65',
+    });
+    const row = (regimeId: string, pieceId: string): BorrowEntryYear => ({
+      tanYear: 1111,
+      regimeId,
+      pieceId,
+      from: 1142,
+      tr: 'TR-63',
+      cite: { book: '金史', page: '卷25', revid: 2607110, quote: 'fx' },
+      note: '',
+      path: '$',
+    });
+    const borrows = attachEntryYears(
+      [rule(SS, 1209, 1216), rule(JIN, 1209, 1210)],
+      [row(SS, 'piece:song-tan-a'), row(JIN, 'piece:song-tan-b')],
+    );
+    const t5 = (missing: { regimeId: string; from: number; to: number }[]) =>
+      checkTerritory(
+        { regimes, pieces, missing: missing.map((m) => loc(m, 'missing.yaml')) },
+        RANGE,
+        { buildKind: 'release', borrows },
+      )
+        .filter((i) => i.level === 'error' && /既有 piece 或借图又标了 missing/.test(i.message))
+        .map((i) => i.message);
+    expect(t5([{ regimeId: JIN, from: 1206, to: 1234 }])).toEqual([
+      '政权 regime:jin 在 1209–1210 年既有 piece 或借图又标了 missing',
+    ]);
+    expect(t5([{ regimeId: SS, from: 1206, to: 1279 }])).toEqual([
+      '政权 regime:southern-song 在 1209–1216 年既有 piece 或借图又标了 missing',
+    ]);
+    expect(
+      t5([
+        { regimeId: JIN, from: 1206, to: 1208 },
+        { regimeId: JIN, from: 1211, to: 1234 },
+        { regimeId: SS, from: 1206, to: 1208 },
+        { regimeId: SS, from: 1217, to: 1279 },
+      ]),
     ).toEqual([]);
   });
 });
