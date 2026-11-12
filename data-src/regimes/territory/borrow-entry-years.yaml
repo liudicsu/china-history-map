@@ -11,6 +11,7 @@
 # TR-70：南宋 1234–1235 窗（金亡后至宋蒙战争全面展开前）内襄州、郢州 2 面设 to 1235（《元史》卷002 太宗七年冬十月曲出「遂徇襄、鄧，入郢」），从严 1235 起不画。
 # TR-72：金 119 行中 116 行设 to（1211–1234，按首次失守：州城被攻破、降附或弃守；兵至、围攻、掠、犯、「抵…而還」不算），出处为《金史》卷13–18、卷115，《元史》卷001–002；无本州确年的 22 面按路推定（toCite 行注、note 标「TR-72（按路推定）」）；归德、宿、单 3 面窗口内无失守实证，不设 to。
 # TR-74：辽本政权 1111 谭图 7 面各设 to（1114 / 1116 / 1117 / 1122，按首次失守：州城被攻破、降附、弃守或被叛军入据；兵至、围攻、「…而還」不算），出处为《遼史》卷27–29（天祚纪）、《金史》卷2（太祖纪）、《宋史》卷022（辅引）；同政权行 from 取各道入辽年（911–938，均早于 1000，关键年 1000/1040/1080/1100 与 TR-57 不变；东京道 to 1114 截去 TR-58 的 1114），属道依《遼史》卷37–39 地理志；上京道、东京道各 2 面未按点位核失守州城所在面，按路推定（note 标「TR-74（按路推定）」）。
+# TR-76：伪齐（regime:liu-qi）1130–1137 跨政权借 1111 北宋面白名单 21 面（京东东路 9、京东西路 9、开封府 3），cite 为《宋史》卷475 刘豫传；无本州确年的 14 面按路推定（note 标「TR-76（按路推定）」）；京西北、河北、宿亳、陕西窗内易手或归属未明，不登记；不设 to（窗止 1137 即齐废）。
 
 - tanYear: 1111
   regimeId: regime:northern-song
@@ -6967,3 +6968,234 @@
     revid: 7906448
     quote: 上至燕京，入自南門
   note: 南京道单面；from 取会同元年（938）石晋献十六州（《遼史》卷4，含幽、薊、涿、檀、順等南京道州），早于 1000；TR-74：1115–1121 南京道无州城失守实证；1122 三月耶律淳于燕自立（北辽，遼史卷29「遂據有燕、雲、平及上京、遼西六路」），同年十二月金入燕京（金史卷2「上至燕京，入自南門」，遼史卷29「十二月，知金主撫定南京」）；宋史卷022 宣和四年九月「己卯，遼將郭藥師以涿、易二州來降」（同在 1122）；1122 起不画
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-qingzhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东东路青州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-mizhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东东路密州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-yizhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东东路沂州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-dengzhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东东路登州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-laizhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东东路莱州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-weizhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东东路潍州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-zizhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东东路淄州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-huaiyangjun-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东东路淮阳军；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jdd-qizhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 子麟爲太中大夫、提領諸路兵馬兼知濟南府
+  note: TR-76：京东东路齐州（济南府）；建炎四年（1130）刘豫即伪位，以子麟兼知济南府，1130 起画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-yunzhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 豫還東平，升爲東京
+  note: TR-76：京东西路郓州（东平府）；建炎四年（1130）刘豫即伪位后还东平、升为东京，1130 起画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-yingtianfu-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 降南京爲歸德府
+  note: TR-76：京东西路应天府（南京）；建炎四年（1130）刘豫降南京为归德府，1130 起画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-xingrenfu-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 復降淮寧、潁昌、順昌、興仁府悉爲州
+  note: TR-76：京东西路兴仁府（曹州）；建炎四年（1130）刘豫降兴仁府为州（同句淮宁、颍昌、顺昌窗内易手，不画），1130 起画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-yanzhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东西路袭庆府（兖州）；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-xuzhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东西路徐州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-jizhou-jingdong-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东西路济州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-shanzhou-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东西路单州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-puzhou-jingdong-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东西路濮州；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-guangjijun-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 乃徙豫知東平府，充京東西、淮南等路安撫使
+  note: TR-76（按路推定）：京东西路广济军；建炎三年（1129）刘豫知东平府「充京東西、淮南等路安撫使」，建炎四年（1130）九月即伪位，取 1130 起画；窗内（1130–1137）宋史卷475、卷026–028 未见本州易手，画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-kaifeng-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 王瓊爲汴京留守
+  note: TR-76：开封府（北宋东京）；建炎四年（1130）刘豫即伪位，以王琼为汴京留守，1130 起画至 1137（齐废）；绍兴三年李横「傳檄諸軍收復東京」未至城下，不算
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jd-kaifeng-dong-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 王瓊爲汴京留守
+  note: TR-76：开封府东部（京东界内开封府县），同开封府面；1130 起画至 1137（齐废）
+- tanYear: 1111
+  regimeId: regime:liu-qi
+  pieceId: piece:northern-song-tan-jx-kaifeng-xi-1111
+  from: 1130
+  tr: TR-76
+  cite:
+    book: 宋史
+    page: 卷475
+    revid: 2004646
+    quote: 王瓊爲汴京留守
+  note: TR-76：开封府西部（京西界内开封府县），同开封府面；1130 起画至 1137（齐废）；绍兴三年牟驼冈之战为兵至，不算
