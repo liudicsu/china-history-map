@@ -295,10 +295,18 @@
       wikisourceTitle: 金史/卷15
       revid: 2432740
       sha256: 19d279f0954980c0b3f06e5191d7fc4fc298f59e160ee3f9bdd4c34d0e5b4509
+    - name: 卷24
+      wikisourceTitle: 金史/卷24
+      revid: 2432662
+      sha256: 47105acb3dd61afb170910e084e8a644e5f1ee4bd3bb628954ceb1134339a324
     - name: 卷25
       wikisourceTitle: 金史/卷25
       revid: 2607110
       sha256: fa0e57ecdfb627fde9bd0dd571d35cf1dfff06b1f3d7088eca5d43b7d723554c
+    - name: 卷26
+      wikisourceTitle: 金史/卷26
+      revid: 2606540
+      sha256: 88e2d34be6ca9d30f272eff95b8e9dcc8e13d2cc23515e708cb5da0ed521d9bb
     - name: 卷4
       wikisourceTitle: 金史/卷4
       revid: 2432655

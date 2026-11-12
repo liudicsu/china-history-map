@@ -4,6 +4,7 @@
 # 一面从入宋那年起显示，避免相邻年闪烁。from 取《宋史·地理志》置年或收复年；反复得失、
 # 或 1111 面明显大于初入宋时的，从严取较晚的确定年（少画可以，多画不行）。
 # cite 须钩到 data-src/wikisource-books.yaml 已冻结（revid + sha256）的页面；quote 为该页去繁简标记后的原文。
+# TR-62B：可选 to（出年，半开 [from, to)，to 那年起整面不借）须另带 toCite（同 cite 形状、须已冻结）；to > from。现无行带 to。
 
 - tanYear: 1111
   regimeId: regime:northern-song

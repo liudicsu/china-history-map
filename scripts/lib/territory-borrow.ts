@@ -16,6 +16,8 @@
  *   CHGIS 片已按 TR-28 被同一批谭图面裁过，与借来的面不重叠（门禁 + 测试锁定），不再逐面求差。
  * - 连续年且对他政权本年 piece 的差集不变时，同一捐面输出一条年段要素（半开 [y0, y1)），
  *   不为窗内每一年复制一套面。离散关键年与年段分开输出，即使几何相同也不与邻窗合并。
+ * - 出年（TR-62B）：入境年表一行可另设 `to`（半开 [from, to)），借图年 ≥ to 时该面整面不借
+ *   （如入金、失陷后不再画）；`to` 须另带冻结出处 `toCite`。未设 `to` 的行行为不变。
  * - 跨政权借图（TR-61）：规则设 `donorRegimeId` 时，借的是**另一政权**的谭图面（如南宋借 1111 北宋面），
  *   且只借入境年表里为显示政权登记过的面（白名单，未登记的一律不借，宁少勿多）；同政权规则仍是
  *   「未登记即一直可借」。
@@ -57,6 +59,11 @@ export interface KeyYearBorrow {
    * 由 `allBorrowRules` 按 tanYear + 政权挂到每条规则（关键年与年段同用一张表）。
    */
   entryYears?: Readonly<Record<string, number>>;
+  /**
+   * 捐面出政权年表（TR-62B，同一张 `borrow-entry-years.yaml` 的可选 `to`）：piece id → 首个不再显示的年。
+   * 显示区间半开 [from, to)：借图年 ≥ 该年时此面整面不借。未登记 `to` 的面不受影响。
+   */
+  exitYears?: Readonly<Record<string, number>>;
   /** 界面 / 数据里的统一标注。 */
   label: string;
   note: string;
@@ -81,14 +88,29 @@ export const KEY_YEAR_BORROWS: readonly KeyYearBorrow[] = [
 export const BORROW_WINDOWS_FILE = 'data-src/regimes/territory/borrow-windows.yaml';
 export const BORROW_ENTRY_YEARS_FILE = 'data-src/regimes/territory/borrow-entry-years.yaml';
 
-/** 入宋年表一行：某政权某 tanYear 谭图面最早从哪一年起可借，及其文献依据。 */
+/** 年表一行的文献依据：须钩到 wikisource-books.yaml 已冻结（revid + sha256）的页面。 */
+export interface BorrowCite {
+  book: string;
+  page: string;
+  revid: number;
+  quote: string;
+}
+
+/**
+ * 入宋年表一行：某政权某 tanYear 谭图面最早从哪一年起可借，及其文献依据。
+ * TR-62B：可选 `to`（出年，半开 [from, to)，to 那年起不再借）与其独立依据 `toCite`。
+ */
 export interface BorrowEntryYear {
   tanYear: number;
   regimeId: string;
   pieceId: string;
   from: number;
+  /** 出年（不含）：借图年 ≥ to 时整面不借。缺省为一直可借。 */
+  to?: number;
   tr: string;
-  cite: { book: string; page: string; revid: number; quote: string };
+  cite: BorrowCite;
+  /** `to` 的依据（与 `cite` 分开写；设了 `to` 必须有）。 */
+  toCite?: BorrowCite;
   note: string;
   path: string;
 }
@@ -162,11 +184,15 @@ export function borrowDonors(
 }
 
 /**
- * 捐面在借图年 year 是否已入政权：同政权规则下入宋年表无此面视为一直可借；
- * 跨政权规则（`donorRegimeId`）下未登记的面一律不借。
+ * 捐面在借图年 year 是否在政权内：同政权规则下入宋年表无此面视为一直可借；
+ * 跨政权规则（`donorRegimeId`）下未登记的面一律不借。登记了出年 `to`（TR-62B）时
+ * 只在 from ≤ year < to 借（半开）。
  */
 export function donorShownIn(borrow: KeyYearBorrow, donor: PieceRecord, year: number): boolean {
-  const from = borrow.entryYears?.[propId(donor.props)];
+  const id = propId(donor.props);
+  const to = borrow.exitYears?.[id];
+  if (to !== undefined && year >= to) return false;
+  const from = borrow.entryYears?.[id];
   if (from === undefined) return borrow.donorRegimeId === undefined;
   return year >= from;
 }
@@ -593,27 +619,41 @@ export function loadBorrowWindows(rootDir: string = ROOT_DIR): {
   return { items, issues };
 }
 
+function parseCite(raw: unknown): BorrowCite | undefined {
+  if (!isRecord(raw)) return undefined;
+  const { book, page, revid, quote } = raw;
+  if (typeof book !== 'string' || typeof page !== 'string' || typeof quote !== 'string')
+    return undefined;
+  if (!Number.isInteger(revid) || quote.trim() === '') return undefined;
+  return { book, page, revid: revid as number, quote };
+}
+
 function parseEntryYear(raw: unknown, path: string): BorrowEntryYear | undefined {
   if (!isRecord(raw)) return undefined;
-  const { tanYear, regimeId, pieceId, from, tr, cite, note } = raw;
+  const { tanYear, regimeId, pieceId, from, to, tr, cite, toCite, note } = raw;
   if (!Number.isInteger(tanYear) || !Number.isInteger(from)) return undefined;
   if (typeof regimeId !== 'string' || typeof pieceId !== 'string' || typeof tr !== 'string')
     return undefined;
-  if (!isRecord(cite)) return undefined;
-  const { book, page, revid, quote } = cite;
-  if (typeof book !== 'string' || typeof page !== 'string' || typeof quote !== 'string')
-    return undefined;
-  if (!Number.isInteger(revid) || quote.trim() === '' || tr.trim() === '') return undefined;
-  return {
+  if (tr.trim() === '') return undefined;
+  const parsedCite = parseCite(cite);
+  if (!parsedCite) return undefined;
+  // TR-62B：to / toCite 可选；写了就须是整数 / 完整依据（是否配对、是否晚于 from 由校验器报）。
+  if (to !== undefined && !Number.isInteger(to)) return undefined;
+  const parsedToCite = toCite === undefined ? undefined : parseCite(toCite);
+  if (toCite !== undefined && !parsedToCite) return undefined;
+  const entry: BorrowEntryYear = {
     tanYear: tanYear as number,
     regimeId,
     pieceId,
     from: from as number,
     tr,
-    cite: { book, page, revid: revid as number, quote },
+    cite: parsedCite,
     note: typeof note === 'string' ? note : '',
     path,
   };
+  if (to !== undefined) entry.to = to as number;
+  if (parsedToCite) entry.toCite = parsedToCite;
+  return entry;
 }
 
 /** 读取捐面入政权年表（TR-59）；文件不存在视为空表。 */
@@ -643,7 +683,7 @@ export function loadBorrowEntryYears(rootDir: string = ROOT_DIR): {
         file,
         path: `$[${index}]`,
         message:
-          '入宋年表条目须含整数 tanYear / from、非空 regimeId / pieceId / tr，以及 cite（book、page、整数 revid、非空 quote）',
+          '入宋年表条目须含整数 tanYear / from、非空 regimeId / pieceId / tr，以及 cite（book、page、整数 revid、非空 quote）；可选整数 to 与同形 toCite',
       });
       return;
     }
@@ -663,8 +703,14 @@ export function attachEntryYears(
     );
     if (matched.length === 0) return rule;
     const entryYears: Record<string, number> = { ...(rule.entryYears ?? {}) };
-    for (const entry of matched) entryYears[entry.pieceId] = entry.from;
-    return { ...rule, entryYears };
+    const exitYears: Record<string, number> = { ...(rule.exitYears ?? {}) };
+    for (const entry of matched) {
+      entryYears[entry.pieceId] = entry.from;
+      if (entry.to !== undefined) exitYears[entry.pieceId] = entry.to;
+    }
+    // 现有表无 to：不挂 exitYears，规则对象与 TR-62B 前逐字段相同。
+    if (Object.keys(exitYears).length === 0) return { ...rule, entryYears };
+    return { ...rule, entryYears, exitYears };
   });
 }
 

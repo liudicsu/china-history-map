@@ -2880,6 +2880,8 @@ export function loadFrozenWikisourcePages(rootDir: string = ROOT_DIR): Map<strin
  * 同一面不得重复；from 不得晚于 tanYear（否则永不借）；依据须钩到已冻结（revid + sha256）的维基文库页。
  * TR-61：跨政权规则（`donorRegimeId`）的行，pieceId 须是捐面政权的可借谭图面；同一（政权, 面）不得重复；
  * from 不得晚于该政权借图规则登记的最后一年（否则永不借）。
+ * TR-62B：可选出年 `to`（半开 [from, to)）须晚于 from，须另带已冻结的 `toCite`（无 to 不得有 toCite）；
+ * 同政权规则 to 须晚于谭图年（谭图年该面本属该政权），跨政权规则 to 须晚于该政权借图登记的第一年（否则永不借）。
  */
 export function checkBorrowEntryYears(
   pieces: Located<PieceRecord>[],
@@ -2928,6 +2930,38 @@ export function checkBorrowEntryYears(
       push(
         `入宋年表 ${entry.pieceId} 的依据 ${entry.cite.book}/${entry.cite.page}@${entry.cite.revid} 未在 wikisource-books.yaml 冻结（${entry.tr}）`,
       );
+    // TR-62B 出年：半开 [from, to)。
+    if (entry.to === undefined) {
+      if (entry.toCite !== undefined)
+        push(`入宋年表 ${entry.pieceId} 有 toCite 但未设 to（${entry.tr}）`);
+      continue;
+    }
+    const to = entry.to;
+    if (!(to > entry.from))
+      push(
+        `入宋年表 ${entry.pieceId} 的 to ${to} 须晚于 from ${entry.from}（半开 [from, to) 为空）（${entry.tr}）`,
+      );
+    if (crossRules.length === 0) {
+      if (!(to > entry.tanYear))
+        push(
+          `入宋年表 ${entry.pieceId} 的 to ${to} 不晚于谭图年 ${entry.tanYear}，与谭图年该面属 ${entry.regimeId} 矛盾（${entry.tr}）`,
+        );
+    } else {
+      const first = Math.min(...crossRules.flatMap((borrow) => configuredBorrowYears(borrow)));
+      if (!(to > first))
+        push(
+          `入境年表 ${entry.regimeId} ${entry.pieceId} 的 to ${to} 不晚于该政权借图登记的第一年 ${first}，永不借（${entry.tr}）`,
+        );
+    }
+    if (entry.toCite === undefined) {
+      push(`入宋年表 ${entry.pieceId} 设了 to ${to} 但缺出年依据 toCite（${entry.tr}）`);
+    } else {
+      const toRevid = frozen.get(`${entry.toCite.book}\u0000${entry.toCite.page}`);
+      if (toRevid !== entry.toCite.revid)
+        push(
+          `入宋年表 ${entry.pieceId} 的出年依据 ${entry.toCite.book}/${entry.toCite.page}@${entry.toCite.revid} 未在 wikisource-books.yaml 冻结（${entry.tr}）`,
+        );
+    }
   }
   return issues;
 }
