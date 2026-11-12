@@ -2205,6 +2205,30 @@ export function checkTerritory(
 
   // TR-57：借图年与 piece 一样算已覆盖；release 下不得与 missing 双标。
   if (options.borrows && options.borrows.length > 0) {
+    // TR-64：跨政权借图窗内，被借政权不得另有本政权 piece（否则该年借图整年让出或与 piece 叠画）；
+    // release 为 ERROR，其余 WARN（同 T5）。须先改借图窗或入境年表再放 piece。
+    for (const borrow of options.borrows) {
+      if (borrow.donorRegimeId === undefined) continue;
+      for (const regimeId of borrow.regimeIds) {
+        const own = shown.get(regimeId);
+        const life = lives.get(regimeId);
+        if (!own || !life) continue;
+        const clash: number[] = [];
+        for (const window of borrow.windows ?? []) {
+          const from = Math.max(window.from, life.start, lo);
+          const to = Math.min(window.to, life.end, hi - 1);
+          for (let year = from; year <= to; year++) if (own[year - lo]) clash.push(year);
+        }
+        for (const [y1, y2] of yearRuns([...new Set(clash)].sort((x, y) => x - y))) {
+          issues.push({
+            level: options.buildKind === 'release' ? 'error' : 'warn',
+            file: life.located.file,
+            path: life.located.path,
+            message: `政权 ${regimeId} 在 ${y1}–${y2} 年有本政权 piece，与跨政权借图窗（${borrow.tr}）冲突`,
+          });
+        }
+      }
+    }
     const livesForBorrow = regimeLives(input.regimes.map((located) => located.value));
     const pieceRecords = input.pieces.map((located) => located.value);
     for (const borrow of options.borrows) {
