@@ -33,42 +33,11 @@
   tr: TR-59
   note: >-
     979–1099 北宋腹地（979 北汉亡，统一基本完成；1000/1040/1080 关键年仍归 TR-56，故分四段）。
-    按《宋史·地理志》（卷 87 陕西、卷 89 川峡、卷 90 广南）置年，整面排除 1099 年以后才收复、建筑或纳土的沿边府州军：
-    鄜延晋宁军（元丰五年收复葭芦砦、元符二年为军；同面麟州随之缺）、绥德军（熙宁二年收复）、定边军（元符二年建筑）；
-    熙河熙州（熙宁五年收复）、河州、岷州（熙宁六年）、巩州（熙宁五年以古渭砦为通远军，面含开边地）、洮州（元符二年得、大观二年收复）、
-    兰州（元丰四年）、会州（元符二年建筑）、西安州（元符二年）、怀德军（绍圣四年建筑平夏城）、
-    湟州（元符二年）、西宁州（元符二年、崇宁三年）、廓州（元符二年）、积石军（大观二年）；
-    川峡南平军（熙宁八年收西番部）、溱州（熙宁七年招纳、大观二年置州）、纯州（大观二年）、滋州（大观三年）、
-    珍州（大观二年献地）、承州（大观三年）、播州、遵义军（大观二年）；广南平州（崇宁四年纳土）。
+    开边、建筑、纳土晚于借图年的沿边府州军（熙河、湟鄯、鄜延、川峡南平军与大观开置诸州、广南平州、荆湖沅州靖州等 27 面）
+    按 borrow-entry-years.yaml 的《宋史·地理志》置年或收复年逐年显示，入宋前整面不借；关键年与年段同用该表。
     其余面按 1111 谭图借出作邻年近似；府州面内的丰州（庆历元年陷、嘉祐七年复建）与鄜延、环庆沿边元符新砦仍随原面显示，
-    不代表该年疆域与 1111 相同；中间置年的分批补入见 TR-60 起。
+    不代表该年疆域与 1111 相同。
   regimeIds: [regime:northern-song]
-  excludePieceIds:
-    - piece:northern-song-tan-m0525-linzhou-jinningjun-1111
-    - piece:northern-song-tan-m0525-suidejun-1111
-    - piece:northern-song-tan-m0525-dingbianjun-1111
-    - piece:northern-song-tan-m0526-huizhou-1111
-    - piece:northern-song-tan-m0526-xiningzhou-1111
-    - piece:northern-song-tan-m0526-huaidejun-1111
-    - piece:northern-song-tan-m0526-kuozhou-1111
-    - piece:northern-song-tan-m0526-xianzhou-1111
-    - piece:northern-song-tan-m0526-huangzhou-1111
-    - piece:northern-song-tan-m0526-lanzhou-1111
-    - piece:northern-song-tan-m0526-jishijun-1111
-    - piece:northern-song-tan-m0526-hezhou-1111
-    - piece:northern-song-tan-m0526-xizhou-1111
-    - piece:northern-song-tan-m0526-gongzhou-1111
-    - piece:northern-song-tan-m0526-taozhou-1111
-    - piece:northern-song-tan-m0526-minzhou-1111
-    - piece:northern-song-tan-sc7-nanpingjun-nanchuan-1111
-    - piece:northern-song-tan-sc7-qinzhou-qinxi-1111
-    - piece:northern-song-tan-sc7-chunzhou-jiuzhi-1111
-    - piece:northern-song-tan-sc7-zizhou-chengliu-1111
-    - piece:northern-song-tan-sc11-zhenzhou-1111
-    - piece:northern-song-tan-sc11-chengzhou-1111
-    - piece:northern-song-tan-sc11-bozhou-1111
-    - piece:northern-song-tan-sc11-zunyi-1111
-    - piece:northern-song-tan-gn-ping-1111
   windows:
     - { from: 979, to: 999 }
     - { from: 1001, to: 1039 }

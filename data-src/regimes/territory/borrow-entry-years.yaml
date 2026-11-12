@@ -1,0 +1,286 @@
+# 借图捐面入政权年表（TR-59）：被借的 1111 谭图面若是开边、纳土、建筑晚于借图年才入宋的府州军，
+# 借图年 < from 时整面不借（不做几何差集）。关键年（TR-56）与年段（borrow-windows.yaml）同用本表，
+# 一面从入宋那年起显示，避免相邻年闪烁。from 取《宋史·地理志》置年或收复年；反复得失、
+# 或 1111 面明显大于初入宋时的，从严取较晚的确定年（少画可以，多画不行）。
+# cite 须钩到 data-src/wikisource-books.yaml 已冻结（revid + sha256）的页面；quote 为该页去繁简标记后的原文。
+
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0525-linzhou-jinningjun-1111
+  from: 1099
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷086
+    revid: 2057390
+    quote: 元符二年，以葭蘆砦爲晉寧軍
+  note: 面含麟州旧宋地与元丰、绍圣、元符新得葭芦一带，从严按元符二年置军起借，此前麟州一带少画
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0525-suidejun-1111
+  from: 1099
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 元符二年，改爲軍
+  note: 熙宁二年收复绥州废为城，元丰七年才并米脂等六城砦；1111 军境大于熙宁所得，从严按元符二年起借
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0525-dingbianjun-1111
+  from: 1099
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 元符二年，環慶路建築定邊城
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-huizhou-1111
+  from: 1099
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 元符二年，始建築
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-xiningzhou-1111
+  from: 1104
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 崇寧三年收復，建隴右都護府
+  note: 元符二年得鄯州、三年弃，从严按崇宁三年收复起借
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-huaidejun-1111
+  from: 1108
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 大觀二年，展城作軍
+  note: 平夏城绍圣四年建筑，1111 军境含大观展城诸砦，从严按大观二年起借
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-kuozhou-1111
+  from: 1104
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 崇寧三年棄之，是年收復
+  note: 元符二年为宁塞城，崇宁三年弃而复得，从严按崇宁三年起借
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-xianzhou-1111
+  from: 1099
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 元符二年，以南牟會新城建爲西安州
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-huangzhou-1111
+  from: 1103
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 建中靖國元年棄之。崇寧二年又復
+  note: 元符二年建湟州、建中靖国元年弃，从严按崇宁二年复得起借
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-lanzhou-1111
+  from: 1081
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 元豐四年收復
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-jishijun-1111
+  from: 1108
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 大觀二年，臧征撲哥以城降
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-hezhou-1111
+  from: 1073
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 河州，上，安鄉郡，軍事。熙寧六年收復
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-xizhou-1111
+  from: 1072
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 熙寧五年收復，始改焉
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-gongzhou-1111
+  from: 1072
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 熙甯五年，以秦州古渭砦爲軍
+  note: 面含秦州旧地，1072 前少画
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-taozhou-1111
+  from: 1108
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 元符二年得之，尋棄不守。大觀二年收復
+  note: 从严按大观二年收复起借
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-m0526-minzhou-1111
+  from: 1073
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷087
+    revid: 2599839
+    quote: 岷州，下，和政郡，團練。熙寧六年收復
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-sc7-nanpingjun-nanchuan-1111
+  from: 1075
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 熙寧八年，收西番部，以恭州南川縣銅佛壩地置軍
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-sc7-qinzhou-qinxi-1111
+  from: 1108
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 大觀二年，別置溱州
+  note: 熙宁七年招纳置砦，从严按大观二年置州起借
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-sc7-chunzhou-jiuzhi-1111
+  from: 1108
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 大觀二年，建純州
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-sc7-zizhou-chengliu-1111
+  from: 1109
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 大觀三年，建滋州
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-sc11-zhenzhou-1111
+  from: 1108
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 大觀二年，大駱解上下族帥獻其地
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-sc11-chengzhou-1111
+  from: 1109
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 大觀三年，酋長獻其地，建爲承州
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-sc11-bozhou-1111
+  from: 1108
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 大觀二年，南平夷人楊文貴等獻其地
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-sc11-zunyi-1111
+  from: 1108
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷089
+    revid: 1875817
+    quote: 大觀二年，播州楊文貴獻其地，建遵義軍
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-gn-ping-1111
+  from: 1105
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷090
+    revid: 2619985
+    quote: 崇甯四年三月，王江古州蠻戸納土
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-jh-yuanzhou-jinghu-1111
+  from: 1074
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷088
+    revid: 1873924
+    quote: 本懿州。熙寧七年收復
+- tanYear: 1111
+  regimeId: regime:northern-song
+  pieceId: piece:northern-song-tan-jh-jingzhou-jinghu-1111
+  from: 1103
+  tr: TR-59
+  cite:
+    book: 宋史
+    page: 卷088
+    revid: 1873924
+    quote: 崇寧二年，改爲靖州
+  note: 熙宁九年收复诚州，元祐二年废为渠阳军、五年复为诚州，反复得失，从严按崇宁二年改靖州起借
