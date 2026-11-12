@@ -1887,7 +1887,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
   // 无关错误不影响断言；对照组同样缩减但不移动，证明这条错误由移动引起而非缩减造成。
   // CI run 41572950928 中整份数据跑两遍 validateTerritory 约 616s 超时，故缩减。
   const T5_PIECE_ID = 'piece:northern-song-tan-sc3-quzhou-1111';
-  const T5_MESSAGE = /^政权 regime:northern-song 在 1124–1124 年既有 piece 或借图又标了 missing$/;
+  const T5_MESSAGE = /^政权 regime:northern-song 在 970–970 年既有 piece 或借图又标了 missing$/;
   const withReducedT5Copy = (move: boolean, fn: (rootDir: string) => void) => {
     const rootDir = mkdtempSync(join(tmpdir(), 'integration-neg-t5-piece-and-missing-'));
     try {
@@ -1905,8 +1905,8 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
         const feature = geojson.features[0];
         if (name === 'pieces-tan-northern-song.geojson') expect(feature).toBeDefined();
         if (feature && move) {
-          feature.properties.vf = 1124;
-          feature.properties.vt = 1124;
+          feature.properties.vf = 970;
+          feature.properties.vt = 970;
         }
         writeFileSync(path, JSON.stringify(geojson), 'utf8');
       }
@@ -1918,7 +1918,7 @@ describe('@m1 territory gate: integration negative with copied real data', () =>
       expect(
         missing.some(
           (entry) =>
-            entry.regimeId === 'regime:northern-song' && entry.from <= 1124 && 1124 <= entry.to,
+            entry.regimeId === 'regime:northern-song' && entry.from <= 970 && 970 <= entry.to,
         ),
       ).toBe(true);
       fn(rootDir);
