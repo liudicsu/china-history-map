@@ -1692,25 +1692,31 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         s,
         drawn: false,
       });
-    // 与同年南宋 / 西夏借面重叠只余舍入（< 1 km²）。
-    for (const [other, year] of [
-      [SS, 1130],
-      [SS, 1137],
-      [XIA, 1134],
-    ] as const) {
+    // 负责人 04:28：1130–1137 每年伪齐面与金、南宋借图（及本年实有 piece）几何重叠恰为 0（turf intersect 无交或面积 0）；西夏抽 1134。
+    const overlapKm2 = (a0: typeof layers.borrow, b0: typeof layers.borrow) => {
       let overlap = 0;
-      const os = shown(layers.borrow, other, year);
-      for (const a of shown(layers.borrow, QI, year)) {
+      for (const a of a0) {
         const ba = bbox(a as never);
-        for (const b of os) {
+        for (const b of b0) {
           const bb = bbox(b as never);
           if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) continue;
           const x = intersect(featureCollection([a, b] as never));
           if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
         }
       }
-      expect({ other, year, overlap: overlap < 1 }).toEqual({ other, year, overlap: true });
+      return overlap;
+    };
+    for (let year = 1130; year <= 1137; year++) {
+      const qi = shown(layers.borrow, QI, year);
+      for (const other of [JIN, SS]) {
+        const os = [...shown(layers.borrow, other, year), ...shown(layers.piece, other, year)];
+        expect({ year, other, overlap: overlapKm2(qi, os) }).toEqual({ year, other, overlap: 0 });
+      }
+      // 金 1115–1141 无借面、无 piece（伪齐期金地不画），南宋为 TR-61 155 面。
+      expect({ year, jin: shown(layers.borrow, JIN, year).length }).toEqual({ year, jin: 0 });
+      expect({ year, ss: shown(layers.borrow, SS, year).length }).toEqual({ year, ss: 155 });
     }
+    expect(overlapKm2(shown(layers.borrow, QI, 1134), shown(layers.borrow, XIA, 1134))).toBe(0);
     // 窗外：1129 未立、1138 已废，不借。
     expect(ids(1129)).toEqual([]);
     expect(ids(1138)).toEqual([]);

@@ -3398,6 +3398,14 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
     const jin = new Set(entries.filter((e) => e.regimeId === 'regime:jin').map((e) => e.pieceId));
     for (const e of qi)
       expect([e.pieceId, ss.has(e.pieceId), jin.has(e.pieceId)]).toEqual([e.pieceId, false, true]);
+    // 负责人 04:28：伪齐与金 / 南宋借图不重叠——金没有任何借图窗与 1130–1137 相交（金 1115–1141 标缺），
+    // 南宋同期只借白名单面（与伪齐 21 面不相交），几何上逐年为 0（tr56 门禁 TR-76 用例逐年算面积锁定）。
+    const winsOf = (regimeId: string) =>
+      loaded.items.filter((r) => r.regimeIds.includes(regimeId)).flatMap((r) => r.windows ?? []);
+    expect(winsOf('regime:jin').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([]);
+    expect(winsOf('regime:southern-song').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([
+      { from: 1127, to: 1141 },
+    ]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷475')).toBe(2004646);
     expect(frozen.get('宋史\u0000卷026')).toBe(2285122);
