@@ -708,7 +708,7 @@ export function attachEntryYears(
       entryYears[entry.pieceId] = entry.from;
       if (entry.to !== undefined) exitYears[entry.pieceId] = entry.to;
     }
-    // 现有表无 to：不挂 exitYears，规则对象与 TR-62B 前逐字段相同。
+    // 该政权无 to 行：不挂 exitYears，规则对象与 TR-62B 前逐字段相同（TR-68 起只有南宋有 to 行）。
     if (Object.keys(exitYears).length === 0) return { ...rule, entryYears };
     return { ...rule, entryYears, exitYears };
   });
