@@ -133,18 +133,18 @@ const src = read(repo, SOURCE);
 const side = readJson(repo, SIDECAR);
 
 describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () => {
-  it('release layer has no 金 piece in any year; missing covers 1115–1234 except exactly the 金 borrow windows (1142–1160, 1165–1205, 1209–1210, 1211–1232)', () => {
+  it('release layer has no 金 piece in any year; missing covers 1115–1234 except exactly the 金 borrow windows (1142–1160, 1165–1205, 1209–1210, 1211–1233)', () => {
     expect(jinPieces(repo)).toEqual([]);
     const marks = loadMissingMarks(repo)
       .items.map((x) => x.value)
       .filter((m) => m.regimeId === 'regime:jin')
       .map((m) => [m.from, m.to]);
-    // TR-63 / TR-64 / TR-65 / TR-72：金 1142–1160、1165–1205、1209–1210、1211–1232 改为跨政权借图（不标 missing），只在借图窗处拆分。
+    // TR-63 / TR-64 / TR-65 / TR-72：金 1142–1160、1165–1205、1209–1210、1211–1233 改为跨政权借图（不标 missing），只在借图窗处拆分。
     expect(marks).toEqual([
       [1115, 1141],
       [1161, 1164],
       [1206, 1208],
-      [1233, 1234],
+      [1234, 1234],
     ]);
     const jinWindows = allBorrowRules(repo)
       .rules.filter((r) => r.regimeIds.includes('regime:jin'))
@@ -154,7 +154,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       [1142, 1160],
       [1165, 1205],
       [1209, 1210],
-      [1211, 1232],
+      [1211, 1233],
     ]);
     // 缺口恰好等于借图窗：1115–1234 每年要么 missing、要么在借图窗，二者不重不漏。
     for (let year = 1115; year <= 1234; year++) {
