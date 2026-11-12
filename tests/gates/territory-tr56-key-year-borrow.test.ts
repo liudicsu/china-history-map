@@ -55,6 +55,7 @@ import {
  * 1206–1208 两边留缺；南宋 1217 宋金再战起缺，金 1211 蒙古来侵起缺。
  * TR-66（2026-11-12）：西夏 1127–1204 借本政权 1111 谭图面（单面，核心地带；此后所得西安州、定边军、府州等不画），
  * 1205 蒙古始攻夏起缺；与同年南宋 / 金借面不重叠。
+ * TR-73（2026-11-13）：西夏 1205–1206 续借同一单面（另一段），1207「克斡羅孩城」夏面首次失城起留缺至 1227。
  * TR-68（2026-11-13）：南宋 1225–1233（金正大元年「更不南伐」后至端平入洛前）沿用南宋白名单 183 面，
  * 24 面按入境年表 to 在窗内逐面退出（光州、楚州 1225；关外四州与沔州、兴元府 1227；泰州 1230；
  * 利州路诸州、果州与金房均 1231；德安府、随州 1233）；1217–1224 宋金再战仍缺。
@@ -206,8 +207,8 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     expect(tr57Starts).toEqual([1101, 1103, 1104, 1105, 1108, 1109]);
     expect([...starts].filter(inTr57).sort((a, b) => a - b)).toEqual(tr57Starts);
     expect([...starts].filter((y) => !inTr59(y) && !inTr57(y)).sort((a, b) => a - b)).toEqual([
-      1000, 1040, 1080, 1100, 1112, 1120, 1126, 1127, 1142, 1165, 1209, 1211, 1217, 1225, 1234,
-      1236, 1275,
+      1000, 1040, 1080, 1100, 1112, 1120, 1126, 1127, 1142, 1165, 1205, 1209, 1211, 1217, 1225,
+      1234, 1236, 1275,
     ]);
     for (const y of [960, 963, 965, 971, 975, 978, 979, 1001, 1041, 1081])
       expect(starts.has(y)).toBe(true);
@@ -261,6 +262,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         { from: 1112, to: 1119, label: B, tr: 'TR-58' },
         { from: 1120, to: 1125, label: B, tr: 'TR-60' },
         { from: 1127, to: 1204, label: B, tr: 'TR-66' },
+        { from: 1205, to: 1206, label: B, tr: 'TR-73' },
       ],
       [SS]: [
         { from: 1127, to: 1141, label: B, tr: 'TR-61' },
@@ -951,7 +953,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     expect(overlap).toBeLessThan(1);
   });
 
-  it('@m1 TR-66 西夏 1127–1204 borrows its own 1111 face as one segment; 1205 missing; no overlap with 南宋 / 金 borrows', () => {
+  it('@m1 TR-66 / TR-73 西夏 1127–1204 and 1205–1206 borrow its own 1111 face as two segments; 1207 missing; no overlap with 南宋 / 金 borrows', () => {
     const missingAt = (regimeId: string, year: number) =>
       index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
     const xia1111 = input.pieces
@@ -969,16 +971,28 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       });
       expect({ year, missing: missingAt(XIA, year) }).toEqual({ year, missing: false });
     }
-    // 1126 仍为 TR-56 关键年单年段；1205–1227 无借面且标缺。
+    // TR-73：1205–1206 同一面另成一段 [1205, 1207)，不标缺。
+    const w73 = layers.borrow.filter(
+      (f) => f.properties?.regimeId === XIA && f.properties?.y0 === 1205,
+    );
+    expect(w73.map((f) => [f.properties?.id, f.properties?.y1])).toEqual([[xia1111[0], 1207]]);
+    for (const year of [1205, 1206]) {
+      expect({ year, ids: shown(layers.borrow, XIA, year).map((f) => f.properties?.id) }).toEqual({
+        year,
+        ids: xia1111,
+      });
+      expect({ year, missing: missingAt(XIA, year) }).toEqual({ year, missing: false });
+    }
+    // 1126 仍为 TR-56 关键年单年段；1207–1227 无借面且标缺。
     expect(shown(layers.borrow, XIA, 1126).map((f) => f.properties?.y0)).toEqual([1126]);
-    for (const year of [1205, 1209, 1227]) {
+    for (const year of [1207, 1209, 1218, 1226, 1227]) {
       expect({ year, n: shown(layers.borrow, XIA, year).length }).toEqual({ year, n: 0 });
       expect({ year, missing: missingAt(XIA, year) }).toEqual({ year, missing: true });
     }
     // 面积同 1111 夏面；与同年南宋 / 金借面几何重叠只余舍入（< 1 km²）。
     const xiaArea = areaOf(shown(layers.borrow, XIA, 1150));
     expect(Math.abs(xiaArea - areaOf(shown(layers.borrow, XIA, 1126)))).toBeLessThan(1);
-    for (const year of [1127, 1150, 1200, 1204]) {
+    for (const year of [1127, 1150, 1200, 1204, 1205, 1206]) {
       let overlap = 0;
       const [xia] = shown(layers.borrow, XIA, year);
       const bx = bbox(xia as never);
