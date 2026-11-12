@@ -67,8 +67,8 @@ import {
  * TR-72（2026-11-13）：金 1211–1233 沿用金白名单 119 面，116 面按入境年表 to 逐面首次失守（州城被攻破、降附或弃守）退出
  * （1211 起 8 面、1213 起 46 面……1233 起开封府 3 面与唐州、1234 起末面蔡州），归德、宿、单 3 面画至 1233，1234 留缺；
  * 南宋 1217–1224 只画整窗在宋手的 168 面（pieceIds，白名单减去窗内易手 15 面，含守臣弃城的巴州）。
- * TR-74（2026-11-13）：辽 1115–1121 借本政权 1111 谭图 7 面，按入境年表 to 逐面首次失守退出（东京道 2 面 1115 即不入窗；
- * 上京道 2 面、中京道 1117；西京道、南京道 1122）：1115–1116 画 5 面、1117–1121 画 2 面，1122–1125 留缺。
+ * TR-74（2026-11-13）：辽 1115–1121 借本政权 1111 谭图 7 面，按入境年表 to 逐面首次失守退出（东京道 2 面 1114，同时截去 TR-58 的 1114；
+ * 中京道 1116；上京道 2 面 1117；西京道、南京道 1122）：1114 画 5 面、1115 画 5 面、1116 画 4 面、1117–1121 画 2 面，1122–1125 留缺。
  */
 /** TR-69：构建与图例统一的借图标注（逐字）。 */
 const BORROW_1111 = '借 1111 谭图（非本年实测）';
@@ -363,12 +363,27 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       expect(shown(layers.borrow, LIAO, year).length).toBeGreaterThan(0);
       expect(missingAt(LIAO, year)).toBe(false);
     }
+    // TR-74 东京道 2 面 to 1114（金克甯江州）：1112–1113 画 7 面，1114 只画其余 5 面。
+    const liaoIds = (year: number) =>
+      shown(layers.borrow, LIAO, year)
+        .map((f) => String(f.properties?.id))
+        .sort();
+    expect(liaoIds(1113)).toHaveLength(7);
+    expect(liaoIds(1114)).toEqual(liaoIds(1113).filter((id) => !id.includes('dongjing')));
+    expect(liaoIds(1114)).toHaveLength(5);
     // TR-74：辽 1115 起为另一段（y0 1115），不再是 TR-58 的延续。
     for (const year of [1115, 1116, 1119])
       for (const f of shown(layers.borrow, LIAO, year)) expect(f.properties?.y0).toBe(1115);
     const w = layers.borrow.filter((f) => f.properties?.y0 === 1112);
     expect(w.length).toBeGreaterThan(0);
-    for (const f of w) expect(f.properties?.y1).toBe(f.properties?.regimeId === LIAO ? 1115 : 1120);
+    for (const f of w)
+      expect(f.properties?.y1).toBe(
+        f.properties?.regimeId !== LIAO
+          ? 1120
+          : String(f.properties?.id).includes('dongjing')
+            ? 1114
+            : 1115,
+      );
     expect(
       layers.borrow.filter(
         (f) =>
@@ -978,13 +993,13 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         'm051b-xijing',
       ].map(P),
     );
-    // 本窗一段 y0 1115，y1 = 出年；东京道 2 面出年 1115，不入窗。
+    // 本窗一段 y0 1115，y1 = 出年；东京道 2 面出年 1114，不入窗。
     const w = layers.borrow.filter(
       (f) => f.properties?.regimeId === LIAO && f.properties?.y0 === 1115,
     );
     expect(w.map((f) => [f.properties?.id, f.properties?.y1]).sort()).toEqual(
       [
-        [P('m0516-zhongjing'), 1117],
+        [P('m0516-zhongjing'), 1116],
         [P('m0517-shangjing'), 1117],
         [P('m0518-shangjing'), 1117],
         [P('m051b-nanjing'), 1122],
@@ -998,15 +1013,17 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       'm051b-nanjing',
       'm051b-xijing',
     ].map(P);
+    const four = five.filter((id) => !id.includes('zhongjing'));
     const two = ['m051b-nanjing', 'm051b-xijing'].map(P);
     const ids = (year: number) =>
       shown(layers.borrow, LIAO, year)
         .map((f) => f.properties?.id)
         .sort();
-    for (const year of [1115, 1116]) {
-      expect({ year, ids: ids(year) }).toEqual({ year, ids: five });
+    // 1115 画 5 面；1116 中京道（叛将张家奴攻陷高州）出，画 4 面。
+    expect(ids(1115)).toEqual(five);
+    expect(ids(1116)).toEqual(four);
+    for (const year of [1115, 1116])
       expect({ year, missing: missingAt(LIAO, year) }).toEqual({ year, missing: false });
-    }
     for (const year of [1117, 1118, 1119, 1120, 1121]) {
       expect({ year, ids: ids(year) }).toEqual({ year, ids: two });
       expect({ year, missing: missingAt(LIAO, year) }).toEqual({ year, missing: false });
@@ -1015,10 +1032,11 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       expect({ year, n: ids(year).length }).toEqual({ year, n: 0 });
       expect({ year, missing: missingAt(LIAO, year) }).toEqual({ year, missing: true });
     }
-    // TR-58 段不变：1114 仍是 7 面、y0 1112。
+    // TR-58 段：1114 只余东京道以外 5 面、y0 1112（东京道 to 1114）。
     expect(shown(layers.borrow, LIAO, 1114).map((f) => f.properties?.y0)).toEqual(
-      Array(7).fill(1112),
+      Array(5).fill(1112),
     );
+    expect(ids(1114)).toEqual(five);
     // 与同年宋 / 西夏借面几何重叠只余舍入（< 1 km²）。
     for (const year of [1115, 1117, 1121]) {
       let overlap = 0;
