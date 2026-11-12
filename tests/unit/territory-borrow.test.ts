@@ -2216,6 +2216,39 @@ describe('@m1 TR-71 南宋 1236–1277（宋蒙战争期只画核心区 89 面�
         ]),
       ),
     ).toEqual(TR71_EXITS);
+    // 无本州确年、按该路元军最早进入年退出的 22 面，note 标「按路推定」；其余 67 面不标。
+    expect(
+      late
+        .filter((e) => e.note.includes('TR-71（按路推定）：'))
+        .map((e) => e.pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, ''))
+        .sort(),
+    ).toEqual(
+      [
+        'lz-yuezhou',
+        'lz-mingzhou',
+        'jn-shezhou',
+        'jn-xinzhou-jiangdong',
+        'jn-jianchang',
+        'jh-daozhou',
+        'jh-chenzhou',
+        'jh-guiyang',
+        'jh-wugang',
+        'gn-lian',
+        'gn-hui',
+        'gn-xin',
+        'gn-he',
+        'gn-rong',
+        'gn-zhao',
+        'gn-wu',
+        'gn-teng',
+        'gn-xunz',
+        'gn-heng',
+        'gn-yulin',
+        'gn-lianz',
+        'fj-zhangzhou',
+      ].sort(),
+    );
+    expect(late.filter((e) => e.note.includes('按路推定'))).toHaveLength(22);
     for (const e of late) {
       const c = e.toCite!;
       expect({ id: e.pieceId, to: quotes.get(`${c.book}|${c.page}|${c.quote}`) }).toEqual({
