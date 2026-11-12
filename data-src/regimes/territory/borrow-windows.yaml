@@ -10,3 +10,21 @@
   regimeIds: [regime:northern-song, regime:khitan-liao, regime:western-xia]
   windows:
     - { from: 1101, to: 1110 }
+- tanYear: 1111
+  label: 邻年近似、借 1111 谭图
+  tr: TR-58
+  note: >-
+    1112–1119 紧接谭图 1111，北宋、西夏全境借图作邻年近似；止于 1119，1120 起方腊、海上之盟、伐辽另批。
+    不表示这些年与 1111 疆域相同（政和末宋夏横山一带仍有小幅进退）。待分年谭图或府州隶属表替换。
+  regimeIds: [regime:northern-song, regime:western-xia]
+  windows:
+    - { from: 1112, to: 1119 }
+- tanYear: 1111
+  label: 邻年近似、借 1111 谭图
+  tr: TR-58
+  note: >-
+    辽只借到 1114：1115 阿骨打称帝建金，同年取黄龙府，1116 取东京道，1111 辽谭图面在 1115 起会把已入金之地画成辽。
+    金无面，1115–1119 辽仍标缺数据（与 TR-37「留空待金，不画成辽」同一原则）。
+  regimeIds: [regime:khitan-liao]
+  windows:
+    - { from: 1112, to: 1114 }
