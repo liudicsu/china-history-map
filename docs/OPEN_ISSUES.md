@@ -1746,7 +1746,7 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - **状态**：~~只记文档，本批不改代码与数据。~~ **已修（TR-69，分支 `m1-borrow-regime-style`，2026-11-13）**：
   - 标注：`src/map/borrow-label.ts` 的 `borrowDisplayLabel(tanYear)` 统一生成「借 1111 谭图（非本年实测）」，构建要素 `approx`、索引 `label` 与图例共用；
     索引 `windows[]` 逐窗携带 `label` 与 `tr`（如西夏 1127–1204 为 TR-66、南宋 1225–1233 为 TR-68），合并多规则不再只留首条标注。
-    `borrow-windows.yaml` 各规则的 `label` / `note` 原样保留（作配置说明，不进索引）；TR-66 note 中「标注沿用西夏既有『邻年近似』，索引每政权只一条标注」描述的是 TR-69 前的行为，未改数据文件。
+    `borrow-windows.yaml` 各规则的 `label` / `note` 原样保留（作配置说明，不进索引）；TR-66 note 原写「标注沿用西夏既有『邻年近似』，索引每政权只一条标注」（TR-69 前的行为），已改为描述按窗标注（只改 note 文本，label 与规则不动）。
   - 图例：按政权分行，「政权：借 1111 谭图（非本年实测），窗起–窗止」（关键离散年不附起止），色块为政权色 + 宣纸色斜线 + 虚线框。
   - 图层：借图面按 `regimeId` 着政权色（`fill-opacity` 0.28）+ 宣纸色 45° 斜线图案层 `territory-borrow-hatch`（`chm-hatch-borrow`，maplibre `fill-pattern`，无新依赖）+ 政权色虚线框（`[3, 2]`）。
     代码原无政权色板，按 DESIGN §13.1 地域色系为有借图的五个政权新定（键为各政权 `colorKey`）：北宋 #8B5A3C、南宋 #3E8A73、辽 #A08040、金 #5F7A8A、西夏 #7A5C8E；
