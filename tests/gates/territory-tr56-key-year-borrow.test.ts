@@ -65,7 +65,7 @@ import {
  * 1278–1279 无面可画，留缺。
  * TR-72（2026-11-13）：金 1211–1233 沿用金白名单 119 面，116 面按入境年表 to 逐面首次失守（州城被攻破、降附或弃守）退出
  * （1211 起 8 面、1213 起 46 面……1233 起开封府 3 面与唐州、1234 起末面蔡州），归德、宿、单 3 面画至 1233，1234 留缺；
- * 南宋 1217–1224 只画整窗在宋手的 169 面（pieceIds，白名单减去窗内易手 14 面）。
+ * 南宋 1217–1224 只画整窗在宋手的 168 面（pieceIds，白名单减去窗内易手 15 面，含守臣弃城的巴州）。
  */
 /** TR-69：构建与图例统一的借图标注（逐字）。 */
 const BORROW_1111 = '借 1111 谭图（非本年实测）';
@@ -1259,14 +1259,14 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     for (let i = 1; i < areas.length; i++) expect(areas[i]!).toBeLessThan(areas[i - 1]!);
   });
 
-  it('@m1 TR-72 南宋 1217–1224: exactly the 169 pieceIds faces every year, each one segment; 14 changed-hands faces not drawn', () => {
+  it('@m1 TR-72 南宋 1217–1224: exactly the 168 pieceIds faces every year, each one segment; 15 changed-hands faces not drawn', () => {
     const missingAt = (year: number) =>
       index.missing.some((m) => m.regimeId === SS && m.from <= year && m.to >= year);
     const rules = allBorrowRules(ROOT_DIR);
     const r72 = rules.rules.find((r) => r.tr === 'TR-72' && r.regimeIds.includes(SS))!;
     expect(r72.windows).toEqual([{ from: 1217, to: 1224 }]);
     const keep = [...(r72.pieceIds ?? [])].sort();
-    expect(keep).toHaveLength(169);
+    expect(keep).toHaveLength(168);
     const all = rules.entries
       .filter((e) => e.regimeId === SS)
       .map((e) => e.pieceId)
@@ -1286,6 +1286,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       'sc-lizhou',
       'sc2-suizhou',
       'sc5-puzhou',
+      'sc8-bazhou-huacheng',
       'sc8-xingyuanfu-nanzheng',
       'sc8-yangzhou-xingdao',
       'sc9-sanquanxian',
@@ -1302,7 +1303,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     const w = layers.borrow.filter(
       (f) => f.properties?.regimeId === SS && f.properties?.y0 === 1217,
     );
-    expect(w).toHaveLength(169);
+    expect(w).toHaveLength(168);
     for (const f of w) expect(f.properties?.y1).toBe(1225);
     expect(ids(1216)).toEqual(all);
     expect(ids(1225)).toHaveLength(181);

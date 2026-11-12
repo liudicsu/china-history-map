@@ -366,7 +366,7 @@ const TR72_JIN_BY_ROAD: readonly string[] = [
   'm0526-weizhou',
   'm0526-zhenrongjun',
 ];
-/** TR-72：南宋 1217–1224 窗内易手、整窗不画的 14 面（金破 / 陷 / 守臣弃城 11 面，叛军入据州城 3 面；巴州只被犯、未载据城，照画）。 */
+/** TR-72：南宋 1217–1224 窗内易手、整窗不画的 15 面（金破 / 陷 / 守臣弃城 11 面，叛军入据州城 3 面，兵乱中守臣弃城 1 面：巴州）。 */
 const TR72_SS_OUT: readonly string[] = [
   'm0526-fengzhou',
   'm0526-minzhou',
@@ -382,6 +382,7 @@ const TR72_SS_OUT: readonly string[] = [
   'sc-lizhou',
   'sc2-suizhou',
   'sc5-puzhou',
+  'sc8-bazhou-huacheng',
 ];
 const tr68Exit = (pieceId: string) =>
   TR68_EXITS[pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '')];
@@ -2608,14 +2609,14 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
     const entries = loadBorrowEntryYears().items;
     expect(entries).toHaveLength(497);
     expect(entries.filter((e) => e.tr === 'TR-72')).toEqual([]);
-    // 南宋子集：白名单 183 面按表序减去 14 面，恰 169 面（巴州只被犯、未载据城，照画）。
+    // 南宋子集：白名单 183 面按表序减去 15 面，恰 168 面（巴州守臣弃城即弃守，不画）。
     const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
     expect(ssRows).toHaveLength(183);
-    expect(TR72_SS_OUT).toHaveLength(14);
-    expect(TR72_SS_OUT).not.toContain('sc8-bazhou-huacheng');
+    expect(TR72_SS_OUT).toHaveLength(15);
+    expect(TR72_SS_OUT).toContain('sc8-bazhou-huacheng');
     for (const s of TR72_SS_OUT) expect(ssRows).toContain(full(s));
     expect(r72[0]!.pieceIds).toEqual(ssRows.filter((id) => !TR72_SS_OUT.includes(short(id))));
-    expect(r72[0]!.pieceIds).toHaveLength(169);
+    expect(r72[0]!.pieceIds).toHaveLength(168);
     // 南宋出年最早 1225（TR-68），本窗内无面退出。
     expect(
       entries.filter((e) => e.regimeId === SS && e.to !== undefined).every((e) => e.to! >= 1225),
