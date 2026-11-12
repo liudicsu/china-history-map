@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   CLIP_NEIGHBOR_CHGIS_YEARS,
@@ -759,5 +762,227 @@ describe('@m1 TR-61 cross-regime borrow (南宋借 1111 北宋面，白名单)',
     // 北宋规则不挂南宋行：TR-59 规则的入宋年表里没有 1127。
     const hinterland = all.rules.find((r) => r.tr === 'TR-59');
     expect(Object.values(hinterland?.entryYears ?? {}).includes(1127)).toBe(false);
+  });
+});
+
+describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
+  const SS = 'regime:southern-song';
+  const JIN = 'regime:jin';
+  const SS_REGIMES = [
+    ...REGIMES,
+    { id: SS, name: '南宋', start: 1127, end: 1279 },
+    { id: JIN, name: '金', start: 1115, end: 1234 },
+  ];
+  // 测试内构造的出年依据（不进 shipped 表）：金史卷25 已在 TR-62B 冻结。
+  const TO_CITE = { book: '金史', page: '卷25', revid: 2607110, quote: 'fixture exit' };
+  const CROSS: KeyYearBorrow = {
+    tanYear: 1111,
+    windows: [{ from: 1127, to: 1141 }],
+    regimeIds: [SS],
+    donorRegimeId: SONG,
+    label: '近似、借 1111 谭图北宋面（南宋存地）',
+    note: 'fixture cross',
+    tr: 'TR-62B',
+  };
+  const A: BorrowEntryYear = {
+    tanYear: 1111,
+    regimeId: SS,
+    pieceId: 'piece:song-tan-a',
+    from: 1127,
+    to: 1135,
+    tr: 'TR-62B',
+    cite: { book: '宋史', page: '卷085', revid: 2618630, quote: '其所存者' },
+    toCite: TO_CITE,
+    note: '',
+    path: '$[0]',
+  };
+  const B: BorrowEntryYear = {
+    tanYear: 1111,
+    regimeId: SS,
+    pieceId: 'piece:song-tan-b',
+    from: 1127,
+    tr: 'TR-62B',
+    cite: A.cite,
+    note: '',
+    path: '$[1]',
+  };
+  const lives = regimeLives(SS_REGIMES);
+  const ssRows = (rules: KeyYearBorrow[], pieces = fixturePieces()) =>
+    buildBorrowFeatures(pieces, lives, RANGE, rules)
+      .filter((f) => f.properties.regimeId === SS)
+      .map((f) => [f.properties.id, f.properties.y0, f.properties.y1]);
+  const shownAt = (rows: unknown[][], year: number) =>
+    rows
+      .filter(([, y0, y1]) => (y0 as number) <= year && year < (y1 as number))
+      .map(([id]) => id)
+      .sort();
+
+  it('@m1 a piece is borrowed only while from ≤ year < to; to-1 has it, to does not', () => {
+    const rules = attachEntryYears([CROSS], [A, B]);
+    expect(rules[0]?.exitYears).toEqual({ 'piece:song-tan-a': 1135 });
+    const rows = ssRows(rules);
+    expect(rows).toEqual([
+      ['piece:song-tan-a', 1127, 1135],
+      ['piece:song-tan-b', 1127, 1142],
+    ]);
+    expect(shownAt(rows, 1127)).toEqual(['piece:song-tan-a', 'piece:song-tan-b']);
+    expect(shownAt(rows, 1134)).toEqual(['piece:song-tan-a', 'piece:song-tan-b']);
+    expect(shownAt(rows, 1135)).toEqual(['piece:song-tan-b']);
+    expect(shownAt(rows, 1141)).toEqual(['piece:song-tan-b']);
+    // 出年不改白名单：pieceCount 仍数登记面。
+    const index = borrowIndexEntries(fixturePieces(), lives, RANGE, rules).find(
+      (e) => e.regimeId === SS,
+    );
+    expect(index?.pieceCount).toBe(2);
+  });
+
+  it('@m1 window runs split at to as well as at native geometry changes', () => {
+    const pieces = [
+      ...fixturePieces(),
+      piece('piece:jin-1130', JIN, 1130, 1130, 'chgis', box(0, 0, 5, 10)),
+    ];
+    const rows = ssRows(attachEntryYears([CROSS], [A]), pieces);
+    // 1130 被金本年面裁小一段；1135 起出年后不再借，不延到窗尾 1142。
+    expect(rows).toEqual([
+      ['piece:song-tan-a', 1127, 1130],
+      ['piece:song-tan-a', 1130, 1131],
+      ['piece:song-tan-a', 1131, 1135],
+    ]);
+    // to 落在窗外（≥ 窗尾 + 1）等于不设 to。
+    const late = ssRows(attachEntryYears([CROSS], [{ ...A, to: 1142 }]), pieces);
+    const none = ssRows(attachEntryYears([CROSS], [{ ...B, pieceId: A.pieceId }]), pieces);
+    expect(late).toEqual(none);
+    expect(late.at(-1)).toEqual(['piece:song-tan-a', 1131, 1142]);
+  });
+
+  it('@m1 to also applies to discrete key years and same-regime windows', () => {
+    const HINTERLAND: KeyYearBorrow = {
+      tanYear: 1111,
+      windows: [{ from: 1101, to: 1110 }],
+      regimeIds: [SONG],
+      label: KEY_YEAR_BORROW_LABEL,
+      note: 'fixture hinterland',
+      tr: 'TR-62B',
+    };
+    // b 1050 入、1120 出（同政权 to 须晚于谭图年 1111）：1100 关键年与 1101–1110 有，1126 关键年无。
+    const row: BorrowEntryYear = {
+      ...A,
+      regimeId: SONG,
+      pieceId: 'piece:song-tan-b',
+      from: 1050,
+      to: 1120,
+    };
+    const rules = attachEntryYears([...KEY_YEAR_BORROWS, HINTERLAND], [row]);
+    const song = buildBorrowFeatures(fixturePieces(), lives, RANGE, rules)
+      .filter((f) => f.properties.regimeId === SONG && f.properties.id === 'piece:song-tan-b')
+      .map((f) => [f.properties.y0, f.properties.y1]);
+    expect(song).toEqual([
+      [1080, 1081],
+      [1100, 1101],
+      [1101, 1111],
+    ]);
+  });
+
+  it('@m1 entries without to behave exactly as before (no exitYears, identical features)', () => {
+    const plain = attachEntryYears([CROSS], [B]);
+    expect(plain[0]).not.toHaveProperty('exitYears');
+    const farTo = attachEntryYears([CROSS], [{ ...B, to: 1300, toCite: TO_CITE }]);
+    expect(buildBorrowFeatures(fixturePieces(), lives, RANGE, farTo)).toEqual(
+      buildBorrowFeatures(fixturePieces(), lives, RANGE, plain),
+    );
+    // shipped 表全部不带 to / toCite，所有规则都不挂 exitYears。
+    const shipped = loadBorrowEntryYears();
+    expect(shipped.issues).toEqual([]);
+    expect(shipped.items.filter((e) => e.to !== undefined || e.toCite !== undefined)).toEqual([]);
+    expect(allBorrowRules().rules.filter((r) => r.exitYears !== undefined)).toEqual([]);
+  });
+
+  it('@m1 validator: to must be later than from, carry its own frozen toCite, and be reachable', () => {
+    const loc = <T>(value: T) => ({ value, file: 'fx', path: '$' });
+    const pieces = fixturePieces().map(loc);
+    const frozen = new Map([
+      ['宋史\u0000卷085', 2618630],
+      ['金史\u0000卷25', 2607110],
+    ]);
+    const rules = attachEntryYears([...KEY_YEAR_BORROWS, CROSS], [A]);
+    const messages = (entries: BorrowEntryYear[]) =>
+      checkBorrowEntryYears(pieces, rules, entries, frozen).map((i) => i.message);
+    // 正例：to 带与 from 分开写的冻结依据。
+    expect(messages([A, B])).toEqual([]);
+    // to ≤ from。
+    expect(messages([{ ...A, to: 1127 }])).toEqual([
+      '入宋年表 piece:song-tan-a 的 to 1127 须晚于 from 1127（半开 [from, to) 为空）（TR-62B）',
+      '入境年表 regime:southern-song piece:song-tan-a 的 to 1127 不晚于该政权借图登记的第一年 1127，永不借（TR-62B）',
+    ]);
+    expect(messages([{ ...A, from: 1130, to: 1129 }])).toEqual([
+      '入宋年表 piece:song-tan-a 的 to 1129 须晚于 from 1130（半开 [from, to) 为空）（TR-62B）',
+    ]);
+    // 缺 toCite（from 的 cite 不顶替出年依据）。
+    const noToCite = { ...A };
+    delete noToCite.toCite;
+    expect(messages([noToCite])).toEqual([
+      '入宋年表 piece:song-tan-a 设了 to 1135 但缺出年依据 toCite（TR-62B）',
+    ]);
+    // toCite 未冻结。
+    expect(messages([{ ...A, toCite: { ...TO_CITE, revid: 1 } }])).toEqual([
+      '入宋年表 piece:song-tan-a 的出年依据 金史/卷25@1 未在 wikisource-books.yaml 冻结（TR-62B）',
+    ]);
+    expect(messages([{ ...A, toCite: { ...TO_CITE, page: '卷99' } }])).toHaveLength(1);
+    // 有 toCite 无 to。
+    expect(messages([{ ...B, toCite: TO_CITE }])).toEqual([
+      '入宋年表 piece:song-tan-b 有 toCite 但未设 to（TR-62B）',
+    ]);
+    // 同政权规则：to 不晚于谭图年即与谭图矛盾。
+    const songRow: BorrowEntryYear = { ...A, regimeId: SONG, from: 1050, to: 1111, tr: 'TR-59' };
+    expect(messages([songRow])).toEqual([
+      '入宋年表 piece:song-tan-a 的 to 1111 不晚于谭图年 1111，与谭图年该面属 regime:northern-song 矛盾（TR-59）',
+    ]);
+    expect(messages([{ ...songRow, to: 1112 }])).toEqual([]);
+  });
+
+  it('@m1 loader parses optional to / toCite and rejects malformed ones', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'chm-tr62b-'));
+    try {
+      const file = join(dir, 'data-src/regimes/territory/borrow-entry-years.yaml');
+      mkdirSync(dirname(file), { recursive: true });
+      const row = (extra: string) =>
+        [
+          '- tanYear: 1111',
+          `  regimeId: ${SS}`,
+          '  pieceId: piece:song-tan-a',
+          '  from: 1127',
+          '  tr: TR-62B',
+          '  cite: { book: 宋史, page: 卷085, revid: 2618630, quote: 其所存者 }',
+          extra,
+        ].join('\n');
+      writeFileSync(
+        file,
+        [
+          row('  to: 1135\n  toCite: { book: 金史, page: 卷25, revid: 2607110, quote: q }'),
+          row('  to: soon'),
+          row('  to: 1135\n  toCite: { book: 金史, page: 卷25, revid: 2607110, quote: "" }'),
+          row(''),
+        ].join('\n'),
+      );
+      const loaded = loadBorrowEntryYears(dir);
+      expect(loaded.issues.map((i) => i.path)).toEqual(['$[1]', '$[2]']);
+      expect(loaded.items.map((e) => [e.path, e.to, e.toCite?.page])).toEqual([
+        ['$[0]', 1135, '卷25'],
+        ['$[3]', undefined, undefined],
+      ]);
+      expect(loaded.items[1]).not.toHaveProperty('to');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('@m1 shipped TR-62B: 金史地理志卷24–26 frozen (for later exits), no 金 rows added', () => {
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('金史\u0000卷24')).toBe(2432662);
+    expect(frozen.get('金史\u0000卷25')).toBe(2607110);
+    expect(frozen.get('金史\u0000卷26')).toBe(2606540);
+    const entries = loadBorrowEntryYears().items;
+    expect(entries.filter((e) => e.regimeId === JIN)).toEqual([]);
+    expect(loadBorrowWindows().items.filter((r) => r.regimeIds.includes(JIN))).toEqual([]);
   });
 });
