@@ -1,6 +1,7 @@
 # 借图捐面入政权年表（TR-59；TR-60 B 加宋初统一进程 963–979 入宋各面，依《宋史·地理一》序；
 # TR-61 加南宋跨政权借 1111 北宋面的白名单，regimeId 为 regime:southern-song，未登记的北宋面南宋一律不借；
-# TR-62 加绍兴和议后（1142 起）南宋所得淮南、襄阳诸州、阶成岷凤、洞庭三州）：被借的 1111 谭图面若是开边、纳土、建筑晚于借图年才入宋的府州军，
+# TR-62 加绍兴和议后（1142 起）南宋所得淮南、襄阳诸州、阶成岷凤、洞庭三州；
+# TR-63 加金 1142 起跨政权借 1111 北宋北方府州面的白名单，regimeId 为 regime:jin，cite 为《金史·地理志》卷24–26）：被借的 1111 谭图面若是开边、纳土、建筑晚于借图年才入宋的府州军，
 # 借图年 < from 时整面不借（不做几何差集）。关键年（TR-56）与年段（borrow-windows.yaml）同用本表，
 # 一面从入宋那年起显示，避免相邻年闪烁。from 取《宋史·地理志》置年或收复年；反复得失、
 # 或 1111 面明显大于初入宋时的，从严取较晚的确定年（少画可以，多画不行）。
@@ -4148,3 +4149,1312 @@
     revid: 2285124
     quote: 湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平
   note: 荆湖北路岳州，绍兴五年杨幺平、湖湘悉平；为宁少勿多与 TR-61 一致，1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-kaifeng-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 開封府，上。
+  note: 南京路开封府（北宋东京）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-kaifeng-dong-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 開封府，上。
+  note: 开封府东部（京东界内开封府县）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-kaifeng-xi-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 開封府，上。
+  note: 开封府西部（京西界内开封府县）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-yingtianfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 歸德府，散，中，宣武軍。
+  note: 京东应天府，金归德府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-yanzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 兗州，中，泰軍節度使。宋襲慶府魯郡
+  note: 京东袭庆府（兖州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-xuzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 徐州，下，武甯軍節度使。宋彭城郡
+  note: 京东徐州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-jizhou-jingdong-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 濟州，中刺史。宋濟陽郡
+  note: 京东济州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-shanzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 單州，中，刺史。宋碭郡
+  note: 京东单州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-puzhou-jingdong-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 濮州，下，刺史。宋濮陽郡
+  note: 京东濮州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-yunzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 東平府，上，天平軍節度。宋東平郡，舊鄆州
+  note: 京东郓州（东平府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-xingrenfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 曹州，中，刺史。宋興仁府濟陰郡彰信軍
+  note: 京东兴仁府（曹州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jd-guangjijun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 定陶本宋廣濟軍
+  note: 京东广济军（金曹州定陶县）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-qingzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 益都府，上，總管府，宋鎮海軍
+  note: 京东东路青州（益都府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-mizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 密州，宋為密州高密郡安化節度
+  note: 京东东路密州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-qizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 濟南府，散，上。宋齊州濟南郡
+  note: 京东东路齐州（济南府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-yizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 沂州，上，防禦。宋琅邪郡
+  note: 京东东路沂州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-dengzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 登州，中，刺史。宋東牟郡
+  note: 京东东路登州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-laizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 萊州，上，定海軍節度。宋軍萊郡
+  note: 京东东路莱州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-weizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 濰州，中，刺史。
+  note: 京东东路潍州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-zizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 淄州，中，刺史。宋淄川郡軍
+  note: 京东东路淄州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jdd-huaiyangjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 邳州，中，刺史。宋淮陽軍
+  note: 京东东路淮阳军（金邳州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-henanfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 河南府，散、中。宋西京河南雒陽郡
+  note: 京西北路河南府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-mengzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 孟州，上。宋濟源郡節度
+  note: 京西北路孟州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-zhengzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 鄭州，中，防禦，宋滎陽郡奉寧軍節度
+  note: 京西北路郑州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-yingchangfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 許州，下，昌武軍節度使。宋潁昌府許昌郡忠武軍
+  note: 京西北路颍昌府（许州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-ruzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 汝州，上，刺史。宋臨汝郡
+  note: 京西北路汝州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-chenzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 陳州，下，防禦使。宋淮甯府淮陽郡鎮安軍
+  note: 京西北路陈州（淮宁府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-caizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 蔡州，中，防禦使。宋汝南郡淮康軍
+  note: 京西北路蔡州（淮北；与淮线自然地球河道比对仅余数十 km² 跨线误差）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-yingzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 潁州，下，防禦。宋順昌府汝陰郡
+  note: 京西北路颍州（顺昌府，淮北）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jx-huazhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 滑州，下，刺史。宋靈河郡武成軍
+  note: 京西北路滑州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-jxn-tangzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 唐州，中，刺史。宋准安郡
+  note: 京西南路唐州，绍兴和议「割唐、鄧二州界之」整州归金（鄧州只割至南四十里，不画）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hn-bozhou-huainan-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 亳州，上，防禦使。宋譙郡集慶軍
+  note: 淮南东路亳州（淮北）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hn-suzhou-huainan-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 宿州，中，防禦。宋符離郡保靜軍節度
+  note: 淮南东路宿州（淮北）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-zhendingfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 真定府，上，總管府，成德軍。宋常山郡鎮州成德軍節度
+  note: 河北西路真定府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-xiangzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 彰德府，散，下。宋相州鄴郡彰德軍節度
+  note: 河北西路相州（彰德府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-dingzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 中山府。宋府，天會七年降為定州博陵郡定武軍節度使
+  note: 河北西路中山府（定州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-xingzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 邢州，上，安國軍節度。宋信德府
+  note: 河北西路邢州（信德府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-huaizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 懷州，上，宋河內郡防禦
+  note: 河北西路怀州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-weizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 衛州，下，河平軍節度。
+  note: 河北西路卫州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-mingzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 洺州，上，防禦，廣平郡。
+  note: 河北西路洺州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-shenzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 深州，上刺史。宋饒陽郡防禦
+  note: 河北东路深州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-cizhou-hebei-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 磁州，中，刺史。宋滏陽郡
+  note: 河北西路磁州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-qizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 祁州，中，刺史。宋蒲陰郡
+  note: 河北西路祁州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-zhaozhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 沃州，上，刺史。宋徽宗升為慶源府趙郡慶源軍
+  note: 河北西路赵州（庆源府，金沃州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-baozhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷24
+    revid: 2432662
+    quote: 保州，中，順天軍節度使。宋舊軍事
+  note: 河北西路保州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-ansujun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷24
+    revid: 2432662
+    quote: 安肅州，下，刺史。宋安肅軍
+  note: 河北西路安肃军；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-yongningjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 蠡州，下，刺史。宋永甯軍
+  note: 河北西路永宁军（金蠡州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-guangxinjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷24
+    revid: 2432662
+    quote: 遂州，下，刺史。宋廣信軍
+  note: 河北西路广信军（金遂州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-shunanjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷24
+    revid: 2432662
+    quote: 安州，下，刺史。宋順安軍治高陽
+  note: 河北西路顺安军（金安州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-anlijun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 浚州，中，防禦。宋大邳郡通利軍
+  note: 河北西路安利军（通利军，金浚州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-damingfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 大名府，上，天雄軍
+  note: 河北东路大名府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-kaidefu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 開州，中，刺史。宋開德府澶淵郡鎮寧軍節度
+  note: 河北东路开德府（金开州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-cangzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 滄州，上，橫海軍節度。宋景城郡
+  note: 河北东路沧州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-jizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 冀州，上。宋信都郡
+  note: 河北东路冀州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-hejianfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 河間府，中，總管府，瀛海軍。宋河間郡瀛海軍
+  note: 河北东路河间府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-bozhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 博州，上防禦。宋博平郡
+  note: 河北东路博州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-dizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 棣州，上，防禦。宋安樂郡
+  note: 河北东路棣州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-mozhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 莫州，下，刺史。宋文安郡軍防禦
+  note: 河北东路莫州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-xiongzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷24
+    revid: 2432662
+    quote: 雄州，中。宋名易陽郡
+  note: 河北东路雄州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-bazhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷24
+    revid: 2432662
+    quote: 霸州，下，刺史。
+  note: 河北东路霸州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-dezhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 德州，上，防禦。宋平原郡軍
+  note: 河北东路德州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-binzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 濱州，中，刺史。宋軍事
+  note: 河北东路滨州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-enzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 恩州，中，刺史。宋清河郡軍事
+  note: 河北东路恩州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-qingzhou-hebei-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 清州，中。宋乾甯郡軍
+  note: 河北东路清州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-yongjingjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 景州，上，刺史。宋永靜軍同下州，治東光
+  note: 河北东路永静军（金景州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-xinanjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷24
+    revid: 2432662
+    quote: 信安軍，大定七年降為信安縣
+  note: 河北东路信安军（大定七年降县，此前为金信安军）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hb-baodingjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷24
+    revid: 2432662
+    quote: 保定宋保定軍
+  note: 河北东路保定军（金雄州保定县）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-taiyuanfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 太原府，上，武勇軍。宋太原郡河東軍節度
+  note: 河东路太原府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-xinzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 忻州，下，刺史。
+  note: 河东路忻州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-pingdingjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 平定州，中，刺史。本宋平定軍
+  note: 河东路平定军；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-fenzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 汾州，上。宋西河郡軍事
+  note: 河东路汾州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-shizhou-lishi-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 石州，上，刺史。舊昌化軍
+  note: 河东路石州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-jinningjun-dongan-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 臨泉宋隸晉寧軍
+  note: 河东路晋宁军河东部分（定胡、临泉，金隶石州；河西葭芦在麟州·晋宁军面内，不画）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-daizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 代州，中。宋雁門郡防禦
+  note: 河东路代州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-huoshanjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 宋舊火山軍
+  note: 河东路火山军（金隩州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-ninghuajun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 寧化州，下，刺史。本寧化軍
+  note: 河东路宁化军；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-lanzhou-yifang-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 嵐州，下，宋舊樓煩郡軍事
+  note: 河东路岚州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-kelanjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 岢嵐州，下，刺史。本宋岢嵐軍
+  note: 河东路岢岚军；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-baodejun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 保德州，下，刺史。本宋保德軍
+  note: 河东路保德军；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-xianzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 管州，下，刺史。本宋憲州靜樂郡
+  note: 河东路宪州（金管州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-jinzhou-linfen-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 平陽府，上。宋平陽郡建雄軍節度
+  note: 河东路晋州（平阳府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-xizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 隰州，上，刺史。宋大寧郡
+  note: 河东路隰州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-cizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 吉州，下，刺史。宋置團練。舊名慈州
+  note: 河东路慈州（金吉州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-jiangzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 絳州，上。宋置絳郡防禦
+  note: 河东路绛州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-zezhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 澤州，上，刺史。宋高平郡
+  note: 河东路泽州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-longdefu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 潞州，上。宋隆德府上黨郡昭德軍節度使
+  note: 河东路隆德府（金潞州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-liaozhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 遼州，中，刺史。宋本樂平郡
+  note: 河东路辽州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hd-weishengjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 沁州，中，刺史錦山郡。宋威勝軍
+  note: 河东路威胜军（金沁州）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-hezhongfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 河中府，散，上。宋河東郡
+  note: 永兴军路河中府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-xiezhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 解州，上，刺史。宋慶成軍防禦
+  note: 永兴军路解州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-shanzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 陝州，下、防禦。宋陝郡保平軍節度
+  note: 永兴军路陕州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-guozhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 虢州，下，刺史。宋虢郡軍事
+  note: 永兴军路虢州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-jingzhaofu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 京兆府，上。宋京兆郡永興軍節度使
+  note: 永兴军路京兆府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-tongzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 同州，中，宋馮翊郡定國節度
+  note: 永兴军路同州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-yaozhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 耀州，上，刺史。宋華原郡感德軍節度
+  note: 永兴军路耀州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-huazhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 華州，中。宋華陰郡鎮潼軍節度
+  note: 永兴军路华州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-yananfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 延安府，下。宋延安郡彰武軍節度使
+  note: 永兴军路延安府；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-danzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 丹州，中，刺史。宋咸甯郡軍事
+  note: 永兴军路丹州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-baoanjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 保安州，下，刺史。宋保安軍
+  note: 永兴军路保安军；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-suidejun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 綏德州，下，刺史。唐綏州，宋綏德軍
+  note: 永兴军路绥德军（金綏德州仍辖米脂等寨）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-fuzhou-luojiao-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 鄜州，下。宋洛交郡康定軍節度
+  note: 永兴军路鄜州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-fangzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 坊州，中，刺史。宋中部郡軍事
+  note: 永兴军路坊州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-qingzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 慶陽府，中。宋安化郡慶陽軍節度
+  note: 永兴军路庆州（庆阳府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-huanzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 環州，上，刺史。宋軍事
+  note: 永兴军路环州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-ningzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 甯州，中，刺史。宋彭原郡興寧軍節度
+  note: 永兴军路宁州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0525-binzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 邠州，中。宋新平郡靜難軍節度使
+  note: 永兴军路邠州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-yuanzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 原州，上，刺史。宋平涼郡軍事
+  note: 秦凤路原州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-jingzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 涇州，中，彰化軍節度使。
+  note: 秦凤路泾州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-weizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 平涼府，散，中。宋渭州
+  note: 秦凤路渭州（平凉府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-deshunjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 德順州，上，刺史。宋德順軍
+  note: 秦凤路德顺军；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-zhenrongjun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 鎮戎州，下，刺史。本鎮戎軍
+  note: 秦凤路镇戎军；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-fengxiangfu-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 鳳翔府，中。宋扶風郡鳳翔軍節度
+  note: 秦凤路凤翔府（和议以大散关为界，关在凤州/凤翔间）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-longzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 隴州，下，宋汧陽郡，防禦
+  note: 秦凤路陇州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-xizhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 臨洮府，中。宋舊熙州臨洮郡鎮洮軍節度
+  note: 熙河路熙州（临洮府）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-gongzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 鞏州，下，節度。宋通遠軍
+  note: 熙河路巩州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-hezhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 河州，下，防禦，宋安鄉郡軍事
+  note: 熙河路河州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-taozhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 洮州，下。宋嘗置團練
+  note: 熙河路洮州（金条「臨宋界」指南与西和州接界）；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-m0526-lanzhou-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷26
+    revid: 2606540
+    quote: 蘭州，上，刺史。宋金城郡軍事
+  note: 熙河路兰州；本条证该府州入金为金府州，金史条文不载入金年，取绍兴和议（皇统元年议、二年成）后 1142 起画
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:northern-song-tan-hn-lianshuijun-1111
+  from: 1142
+  tr: TR-63
+  cite:
+    book: 金史
+    page: 卷25
+    revid: 2607110
+    quote: 漣水本漣水軍，皇統二年降為縣來屬
+  note: 淮南东路涟水军，皇统二年降县隶金海州（明确 1142）
