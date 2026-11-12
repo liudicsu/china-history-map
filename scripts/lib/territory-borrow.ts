@@ -31,6 +31,7 @@ import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from './io';
 import type { Issue } from './issues';
 import { aliveIn, type PieceRecord } from './regimes';
+import { borrowDisplayLabel } from '../../src/map/borrow-label';
 
 export interface BorrowWindow {
   /** 闭区间起点（含）。 */
@@ -120,11 +121,18 @@ export interface RegimeLife {
   end: number;
 }
 
+/** TR-69：索引里的窗自带标注与 TR 号（同一政权多窗各自标注）。 */
+export interface BorrowIndexWindow extends BorrowWindow {
+  label: string;
+  tr: string;
+}
+
 export interface BorrowYearsEntry {
   regimeId: string;
   tanYear: number;
   years: number[];
-  windows?: BorrowWindow[];
+  windows?: BorrowIndexWindow[];
+  /** TR-69：统一为 `借 <tanYear> 谭图（非本年实测）`（规则 label 仍留在配置里作说明）。 */
   label: string;
   note: string;
   tr: string;
@@ -419,7 +427,8 @@ export function buildBorrowFeatures(
         y1,
         borrowedFrom: borrow.tanYear,
         confidence: donor.props.confidence,
-        approx: borrow.label,
+        // TR-69：要素标注与索引一致，统一按窗写「借 1111 谭图（非本年实测）」。
+        approx: borrowDisplayLabel(borrow.tanYear),
       },
     });
   };
@@ -488,7 +497,7 @@ function mergeIndexEntry(target: BorrowYearsEntry, source: BorrowYearsEntry): vo
   if (source.note && source.note !== target.note) target.note = `${target.note}；${source.note}`;
 }
 
-/** 索引用的借图摘要（不算几何）：每政权 + tanYear 一条，离散年与年段分列。 */
+/** 索引用的借图摘要（不算几何）：每政权 + tanYear 一条，离散年与年段分列；TR-69 起每窗自带 label / tr。 */
 export function borrowIndexEntries(
   pieces: readonly PieceRecord[],
   lives: ReadonlyMap<string, RegimeLife>,
@@ -502,12 +511,18 @@ export function borrowIndexEntries(
         regimeId,
         tanYear: borrow.tanYear,
         years: [...schedule.years],
-        label: borrow.label,
+        label: borrowDisplayLabel(borrow.tanYear),
         note: borrow.note,
         tr: borrow.tr,
         pieceCount: borrowDonors(pieces, regimeId, borrow).length,
       };
-      if (schedule.windows.length > 0) entry.windows = [...schedule.windows];
+      if (schedule.windows.length > 0)
+        entry.windows = schedule.windows.map((w) => ({
+          from: w.from,
+          to: w.to,
+          label: borrowDisplayLabel(borrow.tanYear),
+          tr: borrow.tr,
+        }));
       const key = `${regimeId}|${borrow.tanYear}`;
       const existing = merged.get(key);
       if (existing) mergeIndexEntry(existing, entry);

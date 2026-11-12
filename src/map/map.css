@@ -115,6 +115,12 @@
   height: 10px;
   margin-right: 4px;
   vertical-align: -1px;
-  background: rgba(58, 50, 38, 0.12);
+  /* TR-69：底色由行内 style 按政权给，叠宣纸色斜线，与地图借图层一致。 */
+  background-color: #3a3226;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(244, 238, 223, 0.86) 0 1.5px,
+    transparent 1.5px 3px
+  );
   border: 1px dashed #3a3226;
 }
