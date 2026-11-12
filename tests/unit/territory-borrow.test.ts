@@ -1161,7 +1161,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
     expect(frozen.get('金史\u0000卷24')).toBe(2432662);
     expect(frozen.get('金史\u0000卷25')).toBe(2607110);
     expect(frozen.get('金史\u0000卷26')).toBe(2606540);
-    // TR-62B 时金无行无规则；TR-63 起金只有 TR-63 的 1142 起白名单，规则 TR-63（1142–1160）与 TR-64（1165–1206，同一白名单）。
+    // TR-62B 时金无行无规则；TR-63 起金只有 TR-63 的 1142 起白名单，规则 TR-63（1142–1160）与 TR-64（1165–1205，同一白名单）。
     const entries = loadBorrowEntryYears().items.filter((e) => e.regimeId === JIN);
     expect(new Set(entries.map((e) => e.tr))).toEqual(new Set(['TR-63']));
     expect(entries.filter((e) => e.to !== undefined || e.toCite !== undefined)).toEqual([]);
@@ -1377,7 +1377,7 @@ describe('@m1 TR-63 金 1142–1160 绍兴和议窗（跨政权借 1111 北宋�
   });
 });
 
-describe('@m1 TR-64 隆兴和议 1165–1206（南宋、金沿用各自白名单，只延长显示窗）', () => {
+describe('@m1 TR-64 隆兴和议 1165–1205（南宋、金沿用各自白名单，只延长显示窗）', () => {
   const SS = 'regime:southern-song';
   const JIN = 'regime:jin';
   const LIVES = [
@@ -1396,8 +1396,8 @@ describe('@m1 TR-64 隆兴和议 1165–1206（南宋、金沿用各自白名单
   });
   const R62 = rule('TR-62', SS, 1142, 1160);
   const R63 = rule('TR-63', JIN, 1142, 1160);
-  const R64S = rule('TR-64', SS, 1165, 1206);
-  const R64J = rule('TR-64', JIN, 1165, 1206);
+  const R64S = rule('TR-64', SS, 1165, 1205);
+  const R64J = rule('TR-64', JIN, 1165, 1205);
   const SS_ROW: BorrowEntryYear = {
     tanYear: 1111,
     regimeId: SS,
@@ -1422,14 +1422,14 @@ describe('@m1 TR-64 隆兴和议 1165–1206（南宋、金沿用各自白名单
       .filter((f) => f.properties.regimeId === regimeId)
       .map((f) => [f.properties.id, f.properties.y0, f.properties.y1]);
 
-  it('@m1 1142 rows continue into 1165–1206 without new entry rows; 1161–1164 and 1207+ not drawn', () => {
+  it('@m1 1142 rows continue into 1165–1205 without new entry rows; 1161–1164 and 1206+ not drawn', () => {
     expect(rows(ALL(), SS)).toEqual([
       ['piece:song-tan-a', 1142, 1161],
-      ['piece:song-tan-a', 1165, 1207],
+      ['piece:song-tan-a', 1165, 1206],
     ]);
     expect(rows(ALL(), JIN)).toEqual([
       ['piece:song-tan-b', 1142, 1161],
-      ['piece:song-tan-b', 1165, 1207],
+      ['piece:song-tan-b', 1165, 1206],
     ]);
     // 负对照：无 TR-64 规则时 1165 起不画；无白名单行时 TR-64 也不画。
     expect(rows(attachEntryYears([R62, R63], [SS_ROW, JIN_ROW]), JIN)).toEqual([
@@ -1439,12 +1439,12 @@ describe('@m1 TR-64 隆兴和议 1165–1206（南宋、金沿用各自白名单
     const index = borrowIndexEntries(fixturePieces(), regimeLives(LIVES), RANGE, ALL());
     expect(index.find((e) => e.regimeId === JIN)?.windows).toEqual([
       { from: 1142, to: 1160 },
-      { from: 1165, to: 1206 },
+      { from: 1165, to: 1205 },
     ]);
     expect(index.find((e) => e.regimeId === JIN)?.tr).toBe('TR-63, TR-64');
   });
 
-  it('@m1 T5: a 金 / 南宋 missing mark inside 1165–1206 errors in release; marks split at the windows are clean', () => {
+  it('@m1 T5: a 金 / 南宋 missing mark inside 1165–1205 errors in release; marks split at the windows are clean', () => {
     const loc = <T>(value: T, file = 'fx') => ({ value, file, path: '$' });
     const regimes = LIVES.map((r) => loc(r as Record<string, unknown>));
     const pieces = fixturePieces().map((value) => loc(value, 'pieces.geojson'));
@@ -1461,7 +1461,7 @@ describe('@m1 TR-64 隆兴和议 1165–1206（南宋、金沿用各自白名单
         { regimeId: JIN, from: 1115, to: 1141 },
         { regimeId: JIN, from: 1161, to: 1234 },
       ]),
-    ).toEqual(['政权 regime:jin 在 1165–1206 年既有 piece 或借图又标了 missing']);
+    ).toEqual(['政权 regime:jin 在 1165–1205 年既有 piece 或借图又标了 missing']);
     expect(t5([{ regimeId: SS, from: 1200, to: 1200 }])).toEqual([
       '政权 regime:southern-song 在 1200–1200 年既有 piece 或借图又标了 missing',
     ]);
@@ -1469,9 +1469,9 @@ describe('@m1 TR-64 隆兴和议 1165–1206（南宋、金沿用各自白名单
       t5([
         { regimeId: JIN, from: 1115, to: 1141 },
         { regimeId: JIN, from: 1161, to: 1164 },
-        { regimeId: JIN, from: 1207, to: 1234 },
+        { regimeId: JIN, from: 1206, to: 1234 },
         { regimeId: SS, from: 1161, to: 1164 },
-        { regimeId: SS, from: 1207, to: 1279 },
+        { regimeId: SS, from: 1206, to: 1279 },
       ]),
     ).toEqual([]);
   });
@@ -1502,13 +1502,13 @@ describe('@m1 TR-64 隆兴和议 1165–1206（南宋、金沿用各自白名单
     expect(run([], 'release', [WINDOW])).toEqual([]);
   });
 
-  it('@m1 shipped TR-64: two rules 1165–1206 (南宋 / 金, same labels as TR-62 / TR-63), no new rows, sources frozen', () => {
+  it('@m1 shipped TR-64: two rules 1165–1205 (南宋 / 金, same labels as TR-62 / TR-63), no new rows, sources frozen', () => {
     const loaded = loadBorrowWindows();
     expect(loaded.issues).toEqual([]);
     const r64 = loaded.items.filter((r) => r.tr === 'TR-64');
     expect(r64.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label])).toEqual([
-      [[SS], SONG, [{ from: 1165, to: 1206 }], '近似、借 1111 谭图北宋面（南宋存地）'],
-      [[JIN], SONG, [{ from: 1165, to: 1206 }], '近似、借 1111 谭图北宋面（金地）'],
+      [[SS], SONG, [{ from: 1165, to: 1205 }], '近似、借 1111 谭图北宋面（南宋存地）'],
+      [[JIN], SONG, [{ from: 1165, to: 1205 }], '近似、借 1111 谭图北宋面（金地）'],
     ]);
     for (const r of r64) {
       expect(r.note).toContain('地界如紹興之時');

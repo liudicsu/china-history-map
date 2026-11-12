@@ -22,9 +22,9 @@ import {
  * TR-51：目标为金 1200（负责人 2026-11-08 裁定维持）。谭图第六册 m053f「中都路 河北东路 河北西路 大名府路」
  * 只有 1189 断面（编例：分幅图金八幅以大定二十九年建制为准），描出的中都路 14 面（大兴府 + 13 州）只作
  * **1189 源几何**存于 upstream（piece 加载器不读），sourceYear=1189、releaseLayer=false、无 fid；发布层仍无金面，
- * missing 为 1115–1234，TR-63 / TR-64 起只在金借图窗（1142–1160、1165–1206）处拆分，1200 由 TR-64 借 1111 北宋面显示、不再缺。1189→1200 依据与缺口（大兴府 1198 置盈州等）见 docs/review/tr51/year-1200-evidence.md。
+ * missing 为 1115–1234，TR-63 / TR-64 起只在金借图窗（1142–1160、1165–1205）处拆分，1200 由 TR-64 借 1111 北宋面显示、不再缺。1189→1200 依据与缺口（大兴府 1198 置盈州等）见 docs/review/tr51/year-1200-evidence.md。
  * 负例证明：把源面不经裁定直接塞进发布层（1189 或 1200）会被 release 门禁拦下（TR-64 起为「本政权 piece 与跨政权借图窗冲突」；
- * 仍缺的年份如 1210 为 T5）。
+ * 仍缺的年份如 1206 开禧北伐为 T5）。
  */
 const repo = resolve(__dirname, '../..');
 const DIR = 'data-src/regimes/territory';
@@ -133,17 +133,17 @@ const src = read(repo, SOURCE);
 const side = readJson(repo, SIDECAR);
 
 describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () => {
-  it('release layer has no 金 piece in any year; missing covers 1115–1234 except exactly the 金 borrow windows (1142–1160, 1165–1206)', () => {
+  it('release layer has no 金 piece in any year; missing covers 1115–1234 except exactly the 金 borrow windows (1142–1160, 1165–1205)', () => {
     expect(jinPieces(repo)).toEqual([]);
     const marks = loadMissingMarks(repo)
       .items.map((x) => x.value)
       .filter((m) => m.regimeId === 'regime:jin')
       .map((m) => [m.from, m.to]);
-    // TR-63 / TR-64：金 1142–1160、1165–1206 改为跨政权借图（不标 missing），只在借图窗处拆分。
+    // TR-63 / TR-64：金 1142–1160、1165–1205 改为跨政权借图（不标 missing），只在借图窗处拆分。
     expect(marks).toEqual([
       [1115, 1141],
       [1161, 1164],
-      [1207, 1234],
+      [1206, 1234],
     ]);
     const jinWindows = allBorrowRules(repo)
       .rules.filter((r) => r.regimeIds.includes('regime:jin'))
@@ -151,7 +151,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       .map((w) => [w.from, w.to]);
     expect(jinWindows).toEqual([
       [1142, 1160],
-      [1165, 1206],
+      [1165, 1205],
     ]);
     // 缺口恰好等于借图窗：1115–1234 每年要么 missing、要么在借图窗，二者不重不漏。
     for (let year = 1115; year <= 1234; year++) {
@@ -290,12 +290,12 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     );
   });
 
-  it('negative: promoting them into a year 金 is still missing (1210) collides with missing in release (T5)', () => {
+  it('negative: promoting them into a year 金 is still missing (1206) collides with missing in release (T5)', () => {
     withCopy(
-      (root) => promote(root, 1210),
+      (root) => promote(root, 1206),
       (root) => {
         expect(jinTerritoryErrors(root)).toEqual([
-          '政权 regime:jin 在 1210–1210 年既有 piece 或借图又标了 missing',
+          '政权 regime:jin 在 1206–1206 年既有 piece 或借图又标了 missing',
         ]);
       },
     );
@@ -340,7 +340,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     const t = readFileSync(join(repo, MISSING), 'utf8');
     expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1115\n {2}to: 1141\n/);
     expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1161\n {2}to: 1164\n/);
-    expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1207\n {2}to: 1234\n/);
+    expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1206\n {2}to: 1234\n/);
     expect(t.match(/- regimeId: regime:jin\n/g)).toHaveLength(3);
   });
 });
