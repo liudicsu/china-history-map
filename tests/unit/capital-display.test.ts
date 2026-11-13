@@ -200,7 +200,7 @@ describe('@m1 TR-84 legend neighbor grouping (1111 real data)', () => {
     expect(REGIME_REGION).toEqual(fromYaml);
   });
 
-  it('@m1 1111 puts overseas, mobei tribes and xiyu in 周边; 古格 / 交趾 / 大理 stay missing', () => {
+  it('@m1 1111 puts overseas, mobei, xiyu, 古格 and 交阯/安南 in 周边; 大理（后理） stays missing', () => {
     const regimes = loadRegimes().items.flatMap(({ value }) => {
       if (typeof value.id !== 'string' || typeof value.name !== 'string') return [];
       if (typeof value.start !== 'number' || typeof value.end !== 'number') return [];
@@ -241,14 +241,16 @@ describe('@m1 TR-84 legend neighbor grouping (1111 real data)', () => {
       regimes,
       borrows: [],
     } as unknown as TerritoryIndex;
-    expect(
-      paintedRegimes(index, 1111)
-        .map((item) => item.regimeId)
-        .sort(),
-    ).toEqual(['regime:khitan-liao', 'regime:northern-song', 'regime:western-xia']);
+    expect(paintedRegimes(index, 1111).map((item) => [item.regimeId, item.name])).toEqual([
+      ['regime:northern-song', '北宋'],
+      ['regime:khitan-liao', '契丹-辽'],
+      ['regime:western-xia', '西夏'],
+    ]);
     const { neighbors, missing } = legendWithoutTerritoryGroups(index, 1111, displayCapitalName);
     expect(neighbors.map((item) => item.regimeId)).toEqual([
+      'regime:guge',
       'regime:gaochang-uyghur',
+      'regime:dai-viet',
       'regime:tatar',
       'regime:kereit',
       'regime:naiman',
@@ -258,13 +260,11 @@ describe('@m1 TR-84 legend neighbor grouping (1111 real data)', () => {
       'regime:japan',
       'regime:karakhanid',
     ]);
-    expect(missing.map((item) => item.regimeId)).toEqual([
-      'regime:guge',
-      'regime:dai-viet',
-      'regime:later-dali',
-    ]);
+    expect(missing.map((item) => item.regimeId)).toEqual(['regime:later-dali']);
     expect(neighbors.map((item) => item.regimeName)).toEqual([
+      '古格',
       '高昌回鹘',
+      '交阯/安南',
       '塔塔儿',
       '克烈',
       '乃蛮',
@@ -274,17 +274,25 @@ describe('@m1 TR-84 legend neighbor grouping (1111 real data)', () => {
       '日本',
       '喀喇汗',
     ]);
-    expect(missing.map((item) => item.regimeName)).toEqual(['古格', '交阯/安南', '大理（后理）']);
+    expect(missing.map((item) => item.regimeName)).toEqual(['大理（后理）']);
     const html = renderToStaticMarkup(createElement(TerritoryLegend, { index, year: 1111 }));
     expect(html).toContain('周边');
     expect(html).toContain('本年无疆域数据（不是没有政权）');
     expect(html).toContain('大理（后理）：太和城');
-    expect(html).toMatch(
-      /data-testid="territory-legend-neighbors"[\s\S]*data-regime-id="regime:karakhanid"/,
-    );
-    expect(html).not.toMatch(
-      /data-testid="territory-legend-no-territory"[\s\S]*data-regime-id="regime:japan"/,
-    );
+    const neighborsHtml = html.match(
+      /data-testid="territory-legend-neighbors"[\s\S]*?(?=<div data-testid="territory-legend-no-territory"|$)/,
+    )?.[0];
+    const missingHtml = html.match(/data-testid="territory-legend-no-territory"[\s\S]*$/)?.[0];
+    expect(neighborsHtml).toBeDefined();
+    expect(missingHtml).toBeDefined();
+    expect(neighborsHtml).toContain('data-regime-id="regime:guge"');
+    expect(neighborsHtml).toContain('data-regime-id="regime:dai-viet"');
+    expect(neighborsHtml).toContain('data-regime-id="regime:karakhanid"');
+    expect(neighborsHtml).not.toContain('data-regime-id="regime:later-dali"');
+    expect(missingHtml).toContain('data-regime-id="regime:later-dali"');
+    expect(missingHtml).not.toContain('data-regime-id="regime:guge"');
+    expect(missingHtml).not.toContain('data-regime-id="regime:dai-viet"');
+    expect(missingHtml).not.toContain('data-regime-id="regime:japan"');
     expect(html).not.toContain('regime:mongol-yuan');
     expect(html).not.toContain('regime:jin');
   });
