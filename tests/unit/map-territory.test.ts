@@ -14,6 +14,8 @@ import {
   HATCH_TRIBAL_IMAGE,
   TERRITORY_LAYER_IDS,
   aliveInYear,
+  capitalFilter,
+  missingFilter,
   hatchImage,
   loadTerritoryIndex,
   missingRegimeIds,
@@ -22,6 +24,7 @@ import {
   lunarMonthLabel,
   subYearBadges,
   subYearMonths,
+  territoryLayers,
   withTerritory,
   yearFilter,
   type TerritoryIndex,
@@ -399,5 +402,40 @@ describe('@m1 setTerritoryYear', () => {
     expect(setFilterCalls.map(([id]) => id)).toEqual(['territory-piece-fill', 'territory-capital']);
     expect(setFilterCalls[0][1]).toEqual(pieceFilter(1127, ['piece-a']));
     expect(setFilterCalls[1][1]).toEqual(yearFilter(1127));
+  });
+
+  it('@m1 960 hides the Later Zhou Kaifeng capital point', () => {
+    const existing = new Set<string>(['territory-capital']);
+    const setFilterCalls: [string, unknown][] = [];
+    const map = {
+      getLayer: (id: string) => (existing.has(id) ? ({} as never) : undefined),
+      setFilter: (id: string, filter: unknown) => {
+        setFilterCalls.push([id, filter]);
+      },
+    };
+    setTerritoryYear(map as never, 960);
+    expect(setFilterCalls).toEqual([['territory-capital', capitalFilter(960)]]);
+    expect(capitalFilter(960)).toEqual([
+      'all',
+      ['<=', ['get', 'y0'], 960],
+      ['>', ['get', 'y1'], 960],
+      ['!=', ['get', 'id'], 'capital:later-zhou-kaifeng'],
+    ]);
+    expect(capitalFilter(961)).toEqual(yearFilter(961));
+    expect(missingFilter(960)).toEqual([
+      'all',
+      ['<=', ['get', 'y0'], 960],
+      ['>', ['get', 'y1'], 960],
+      ['!=', ['get', 'capitalId'], 'capital:later-zhou-kaifeng'],
+    ]);
+    expect(missingFilter(961)).toEqual(yearFilter(961));
+  });
+
+  it('@m1 initial style also hides Later Zhou Kaifeng at 960', () => {
+    const layers = territoryLayers(960) as unknown as { id: string; filter: unknown }[];
+    const byId = (id: string) => layers.find((layer) => layer.id === id)!;
+    expect(byId('territory-capital').filter).toEqual(capitalFilter(960));
+    expect(byId('territory-missing-hatch').filter).toEqual(missingFilter(960));
+    expect(byId('territory-missing-ring').filter).toEqual(missingFilter(960));
   });
 });
