@@ -77,12 +77,17 @@ const songDonors = (root: string) =>
   loadTerritoryPieces(root).items.filter((x) =>
     isBorrowableTanPiece(x.value, 'regime:northern-song', 1111),
   );
+/** TR-82 / TR-83：1111 谭图辽面。只送北宋捞面时，1116–1141 会被误报为缺覆盖。 */
+const liaoDonors = (root: string) =>
+  loadTerritoryPieces(root).items.filter((x) =>
+    isBorrowableTanPiece(x.value, 'regime:khitan-liao', 1111),
+  );
 const jinTerritoryErrors = (root: string) =>
   errors(
     checkTerritory(
       {
         regimes: loadRegimes(root).items,
-        pieces: [...jinPieces(root), ...songDonors(root)],
+        pieces: [...jinPieces(root), ...songDonors(root), ...liaoDonors(root)],
         missing: loadMissingMarks(root).items,
         capitals: loadCapitals(root).items,
         places: loadPlaces(root).items,
@@ -272,8 +277,10 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
           expect(loaded.issues).toEqual([]);
           expect(jinPieces(root).length).toBe(14);
           expect(errors(checkTanAtlasPieces(loaded.items, root))).toEqual([]);
+          // 1189 / 1200 同落在金借北宋面 TR-64 窗和金借辽面 TR-83 窗，两条都要报。
           expect(jinTerritoryErrors(root)).toEqual([
             `政权 regime:jin 在 ${year}–${year} 年有本政权 piece，与跨政权借图窗（TR-64）冲突`,
+            `政权 regime:jin 在 ${year}–${year} 年有本政权 piece，与跨政权借图窗（TR-83）冲突`,
           ]);
         },
       );
