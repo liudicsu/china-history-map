@@ -115,6 +115,13 @@ const TR68_EXITS: Readonly<Record<string, number>> = {
   'jh-anzhou': 1233,
   'jxn-suizhou': 1233,
 };
+/**
+ * TR-70：南宋 1234–1235 窗内 1235 起退出的 2 面（《元史》卷002 太宗七年冬十月曲出「遂徇襄、鄧，入郢」）。
+ */
+const TR70_EXITS: Readonly<Record<string, number>> = {
+  'jxn-xiangzhou': 1235,
+  'jxn-yingzhou-jingxi': 1235,
+};
 const tr68Exit = (pieceId: string) =>
   TR68_EXITS[pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '')];
 
@@ -920,11 +927,11 @@ describe('@m1 TR-62 南宋 1142–1160 绍兴和议窗（第二条跨政权规�
       e.pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '');
     const cites = new Map<string, string>();
     for (const e of tr62) {
-      // TR-68 起部分 1142 行带出年（1225–1233 窗内退出），其余仍无 to。
+      // TR-68 起部分 1142 行带出年（1225–1233 窗内退出），TR-70 襄、郢 1235 起退出，其余仍无 to。
       expect({ s: short(e), from: e.from, to: e.to }).toEqual({
         s: short(e),
         from: 1142,
-        to: tr68Exit(e.pieceId),
+        to: tr68Exit(e.pieceId) ?? TR70_EXITS[short(e)],
       });
       cites.set(short(e), `${e.cite.page}@${e.cite.revid}`);
     }
@@ -1137,10 +1144,17 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
           e.to,
         ]),
       ),
-    ).toEqual(TR68_EXITS);
+    ).toEqual({ ...TR68_EXITS, ...TR70_EXITS });
     for (const e of withTo) expect([e.regimeId, e.toCite !== undefined]).toEqual([SS, true]);
     const exitRules = allBorrowRules().rules.filter((r) => r.exitYears !== undefined);
-    expect(exitRules.map((r) => r.tr)).toEqual(['TR-61', 'TR-62', 'TR-64', 'TR-65', 'TR-68']);
+    expect(exitRules.map((r) => r.tr)).toEqual([
+      'TR-61',
+      'TR-62',
+      'TR-64',
+      'TR-65',
+      'TR-68',
+      'TR-70',
+    ]);
     for (const r of exitRules) {
       expect(r.regimeIds).toEqual([SS]);
       expect(r.exitYears).toEqual(Object.fromEntries(withTo.map((e) => [e.pieceId, e.to])));
@@ -1811,7 +1825,9 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
       ['金史|卷17|大元進兵嶢峰關，由金州而東', 1231],
       ['宋史|卷041|詔德安三關使彭哲，去年十月北兵至，棄關遁', 1233],
     ]);
-    const withTo = entries.filter((e) => e.to !== undefined);
+    // TR-70 另加 2 面（to 1235，见下一 describe）；TR-68 本身恰 24 面。
+    expect(entries.filter((e) => e.to !== undefined)).toHaveLength(26);
+    const withTo = entries.filter((e) => e.to !== undefined && e.to <= 1233);
     expect(withTo).toHaveLength(24);
     for (const e of withTo) {
       const c = e.toCite!;
@@ -1833,17 +1849,24 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
         frozen,
       ),
     ).toEqual([]);
-    // 南宋各窗两两不重叠、按年递增；1217–1224 与 1234 起不在任何窗内。
+    // 南宋各窗两两不重叠、按年递增；1217–1224 与 1236 起不在任何窗内（1234–1235 只在 TR-70 窗）。
     const ws = loaded.items
       .filter((r) => r.regimeIds.includes(SS))
       .flatMap((r) => r.windows ?? [])
       .map((w) => [w.from, w.to] as const);
     for (let i = 1; i < ws.length; i++) expect(ws[i]![0]).toBeGreaterThan(ws[i - 1]![1]);
-    for (const y of [1217, 1220, 1224, 1234, 1279])
+    for (const y of [1217, 1220, 1224, 1236, 1279])
       expect({ y, inWindow: ws.some(([f, t]) => f <= y && y <= t) }).toEqual({
         y,
         inWindow: false,
       });
+    for (const y of [1234, 1235])
+      expect(
+        loaded.items
+          .filter((r) => r.regimeIds.includes(SS))
+          .filter((r) => (r.windows ?? []).some((w) => w.from <= y && y <= w.to))
+          .map((r) => r.tr),
+      ).toEqual(['TR-70']);
     // 金不受影响：仍无 to 行、无 TR-68 规则。
     expect(withTo.filter((e) => e.regimeId === JIN)).toEqual([]);
     expect(r68.some((r) => r.regimeIds.includes(JIN))).toBe(false);
@@ -1916,6 +1939,62 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
         { regimeId: SS, from: 1217, to: 1224 },
         { regimeId: SS, from: 1234, to: 1279 },
       ]),
+    ).toEqual([]);
+  });
+});
+
+describe('@m1 TR-70 南宋 1234–1235（金亡后至宋蒙战争全面展开前，白名单 + 逐面出年）', () => {
+  const SS = 'regime:southern-song';
+
+  it('@m1 shipped TR-70: one 南宋 rule 1234–1235, no new rows, 襄 / 郢 exit 1235 with a frozen toCite', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r70 = loaded.items.filter((r) => r.tr === 'TR-70');
+    expect(r70.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label, r.tanYear])).toEqual([
+      [[SS], SONG, [{ from: 1234, to: 1235 }], '近似、借 1111 谭图北宋面（南宋存地）', 1111],
+    ]);
+    const note = r70[0]!.note;
+    for (const q of [
+      '史嵩之露佈告金亡',
+      '以趙範爲京河關陝宣撫使、知開封府、東京留守',
+      '曲出圍棗陽，拔之，遂徇襄、鄧，入郢，虜人民牛馬數萬而還',
+      '大元兵連攻洪山',
+      '是月，襄陽北軍主將王旻、李伯淵焚城郭倉庫，相繼降北',
+      '闊端率汪世顯等入蜀，取宋關外數州',
+      '冬十月，闊端入成都',
+    ])
+      expect(note).toContain(q);
+    const entries = loadBorrowEntryYears().items;
+    expect(entries).toHaveLength(497);
+    expect(entries.filter((e) => e.tr === 'TR-70')).toEqual([]);
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('宋史\u0000卷041')).toBe(2602329);
+    expect(frozen.get('宋史\u0000卷042')).toBe(7908414);
+    expect(frozen.get('元史\u0000卷002')).toBe(2259384);
+    const late = entries.filter((e) => e.to !== undefined && e.to > 1233);
+    expect(late.map((e) => [e.pieceId, e.from, e.to, e.toCite, e.note.includes('TR-70')])).toEqual(
+      ['jxn-xiangzhou', 'jxn-yingzhou-jingxi'].map((id) => [
+        `piece:northern-song-tan-${id}-1111`,
+        1142,
+        1235,
+        {
+          book: '元史',
+          page: '卷002',
+          revid: 2259384,
+          quote: '曲出圍棗陽，拔之，遂徇襄、鄧，入郢',
+        },
+        true,
+      ]),
+    );
+    const rules = allBorrowRules();
+    expect(rules.issues).toEqual([]);
+    expect(
+      checkBorrowEntryYears(
+        loadTerritoryPieces(ROOT_DIR).items,
+        rules.rules,
+        rules.entries,
+        frozen,
+      ),
     ).toEqual([]);
   });
 });
