@@ -13,13 +13,22 @@ export function TerritoryLegend({ index, year }: { index: TerritoryIndex | null;
           缺数据（暂无疆域几何，以都城标示）：{missingCount} 个政权
         </div>
       )}
-      {borrowed.length > 0 && (
-        <div data-testid="territory-legend-borrow">
-          <span className="legend-borrow" aria-hidden />
-          {borrowed[0]?.label}（非本年实测，虚线勾边）：
-          {borrowed.map((item) => item.name).join('、')}
+      {/* TR-69：按政权分行，政权色斜线 + 虚线框；标注取本年所在窗。 */}
+      {borrowed.map((item) => (
+        <div
+          key={item.regimeId}
+          data-testid="territory-legend-borrow"
+          data-regime-id={item.regimeId}
+        >
+          <span
+            className="legend-borrow"
+            aria-hidden
+            style={{ backgroundColor: item.color, borderColor: item.color }}
+          />
+          {item.name}：{item.label}
+          {item.window ? `，${item.window.from}–${item.window.to}` : ''}
         </div>
-      )}
+      ))}
       <div>
         <span className="legend-tribal" aria-hidden />
         部族地区（无政权数据）

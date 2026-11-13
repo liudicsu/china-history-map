@@ -7,6 +7,7 @@ import { SubYearBadges } from './SubYearBadges';
 import { TerritoryLegend } from './TerritoryLegend';
 import { hiddenPieceIds, loadHandPieceClip } from './hand-piece-clip';
 import {
+  HATCH_BORROW_IMAGE,
   HATCH_MISSING_IMAGE,
   HATCH_TRIBAL_IMAGE,
   hatchImage,
@@ -96,12 +97,17 @@ export function MapView() {
 
       const activeMap = map;
       activeMap.on('styleimagemissing', (event) => {
-        if (event.id !== HATCH_MISSING_IMAGE && event.id !== HATCH_TRIBAL_IMAGE) return;
+        const kind =
+          event.id === HATCH_MISSING_IMAGE
+            ? 'missing'
+            : event.id === HATCH_TRIBAL_IMAGE
+              ? 'tribal'
+              : event.id === HATCH_BORROW_IMAGE
+                ? 'borrow'
+                : undefined;
+        if (kind === undefined) return;
         if (activeMap.hasImage(event.id)) return;
-        activeMap.addImage(
-          event.id,
-          hatchImage(event.id === HATCH_MISSING_IMAGE ? 'missing' : 'tribal'),
-        );
+        activeMap.addImage(event.id, hatchImage(kind));
       });
 
       map.on('move', () => {

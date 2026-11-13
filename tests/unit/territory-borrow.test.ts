@@ -73,6 +73,8 @@ function piece(
   };
 }
 
+/** TR-69：构建与图例统一的借图标注（逐字）。 */
+const BORROW_1111 = '借 1111 谭图（非本年实测）';
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
 const XIA = 'regime:western-xia';
@@ -166,7 +168,7 @@ describe('@m1 TR-56 key-year borrow', () => {
       expect(f.properties.y1).toBe(f.properties.y0 + 1);
       expect([1000, 1040, 1080, 1100, 1126]).toContain(f.properties.y0);
       expect(f.properties.borrowedFrom).toBe(1111);
-      expect(f.properties.approx).toBe(KEY_YEAR_BORROW_LABEL);
+      expect(f.properties.approx).toBe(BORROW_1111);
     }
   });
 
@@ -253,12 +255,18 @@ describe('@m1 TR-56 client borrow layers and legend', () => {
       tribal: [],
       regimes: REGIMES,
       borrows: [
-        { regimeId: LIAO, tanYear: 1111, years: [1000, 1100], label: KEY_YEAR_BORROW_LABEL },
-        { regimeId: SONG, tanYear: 1111, years: [1000, 1100, 1126], label: KEY_YEAR_BORROW_LABEL },
+        { regimeId: LIAO, tanYear: 1111, years: [1000, 1100], label: BORROW_1111 },
+        { regimeId: SONG, tanYear: 1111, years: [1000, 1100, 1126], label: BORROW_1111 },
       ],
     } as unknown as TerritoryIndex;
-    expect(borrowedRegimes(index, 1100).map((r) => r.name)).toEqual(['辽', '北宋']);
-    expect(borrowedRegimes(index, 1126).map((r) => r.name)).toEqual(['北宋']);
+    // TR-69：每政权一行，带政权色与本行标注；离散关键年无窗。
+    expect(borrowedRegimes(index, 1100)).toEqual([
+      { regimeId: LIAO, name: '辽', tanYear: 1111, label: BORROW_1111, color: '#A08040' },
+      { regimeId: SONG, name: '北宋', tanYear: 1111, label: BORROW_1111, color: '#8B5A3C' },
+    ]);
+    expect(borrowedRegimes(index, 1126)).toEqual([
+      { regimeId: SONG, name: '北宋', tanYear: 1111, label: BORROW_1111, color: '#8B5A3C' },
+    ]);
     expect(borrowedRegimes(index, 1105)).toEqual([]);
     expect(borrowedRegimes(index, 1111)).toEqual([]);
     expect(borrowedRegimes({ ...index, borrows: undefined }, 1100)).toEqual([]);
@@ -327,7 +335,7 @@ describe('@m1 TR-57 borrow windows', () => {
     expect(ranged).toHaveLength(1);
     expect(songA).toHaveLength(6);
     for (const f of ranged) {
-      expect(f.properties.approx).toBe(KEY_YEAR_BORROW_LABEL);
+      expect(f.properties.approx).toBe(BORROW_1111);
       expect(f.properties.borrowedFrom).toBe(1111);
     }
     // 1100 stays a single-year feature, not merged into the adjacent window.
@@ -392,7 +400,8 @@ describe('@m1 TR-57 borrow windows', () => {
     const index = buildTerritoryIndex(input, layers, RANGE, MERGED);
     const song = index.borrows.find((b) => b.regimeId === SONG)!;
     expect(song.years).toEqual([1000, 1040, 1080, 1100, 1126]);
-    expect(song.windows).toEqual([{ from: 1101, to: 1110 }]);
+    expect(song.windows).toEqual([{ from: 1101, to: 1110, label: BORROW_1111, tr: 'TR-57' }]);
+    expect(song.label).toBe(BORROW_1111);
     expect(song.tr).toContain('TR-56');
     expect(song.tr).toContain('TR-57');
     expect(borrowCoversYear(song, 1105)).toBe(true);
@@ -408,8 +417,19 @@ describe('@m1 TR-57 borrow windows', () => {
       regimes: REGIMES,
       borrows: [song],
     } as unknown as TerritoryIndex;
-    expect(borrowedRegimes(clientIndex, 1105).map((r) => r.name)).toEqual(['北宋']);
-    expect(borrowedRegimes(clientIndex, 1100).map((r) => r.name)).toEqual(['北宋']);
+    expect(borrowedRegimes(clientIndex, 1105)).toEqual([
+      {
+        regimeId: SONG,
+        name: '北宋',
+        tanYear: 1111,
+        label: BORROW_1111,
+        window: { from: 1101, to: 1110, tr: 'TR-57' },
+        color: '#8B5A3C',
+      },
+    ]);
+    expect(borrowedRegimes(clientIndex, 1100)).toEqual([
+      { regimeId: SONG, name: '北宋', tanYear: 1111, label: BORROW_1111, color: '#8B5A3C' },
+    ]);
     expect(borrowedRegimes(clientIndex, 1112)).toEqual([]);
     expect(borrowedRegimes(clientIndex, 1111)).toEqual([]);
   });
@@ -657,8 +677,9 @@ describe('@m1 TR-61 cross-regime borrow (南宋借 1111 北宋面，白名单)',
       (e) => e.regimeId === SS,
     );
     expect(index?.pieceCount).toBe(2);
-    expect(index?.windows).toEqual([{ from: 1127, to: 1141 }]);
-    expect(index?.label).toBe('近似、借 1111 谭图北宋面（南宋存地）');
+    expect(index?.windows).toEqual([{ from: 1127, to: 1141, label: BORROW_1111, tr: 'TR-61' }]);
+    // TR-69：索引标注统一为按窗标注；规则 label 仍留在配置里（不进索引）。
+    expect(index?.label).toBe(BORROW_1111);
   });
 
   it('@m1 same-year native pieces of another regime still win over the cross-regime borrow', () => {
@@ -856,8 +877,8 @@ describe('@m1 TR-62 南宋 1142–1160 绍兴和议窗（第二条跨政权规�
       attachEntryYears([R61, R62], [OLD, NEW]),
     ).find((e) => e.regimeId === SS);
     expect(index?.windows).toEqual([
-      { from: 1127, to: 1141 },
-      { from: 1142, to: 1160 },
+      { from: 1127, to: 1141, label: BORROW_1111, tr: 'TR-61' },
+      { from: 1142, to: 1160, label: BORROW_1111, tr: 'TR-62' },
     ]);
     expect(index?.tr).toBe('TR-61, TR-62');
   });
@@ -1276,7 +1297,7 @@ describe('@m1 TR-63 金 1142–1160 绍兴和议窗（跨政权借 1111 北宋�
     const index = borrowIndexEntries(fixturePieces(), regimeLives(LIVES), RANGE, rules).find(
       (e) => e.regimeId === JIN,
     );
-    expect(index?.windows).toEqual([{ from: 1142, to: 1160 }]);
+    expect(index?.windows).toEqual([{ from: 1142, to: 1160, label: BORROW_1111, tr: 'TR-63' }]);
     expect(index?.tr).toBe('TR-63');
   });
 
@@ -1487,8 +1508,8 @@ describe('@m1 TR-64 隆兴和议 1165–1205（南宋、金沿用各自白名单
     expect(rows(attachEntryYears([R64S, R64J], [SS_ROW]), JIN)).toEqual([]);
     const index = borrowIndexEntries(fixturePieces(), regimeLives(LIVES), RANGE, ALL());
     expect(index.find((e) => e.regimeId === JIN)?.windows).toEqual([
-      { from: 1142, to: 1160 },
-      { from: 1165, to: 1205 },
+      { from: 1142, to: 1160, label: BORROW_1111, tr: 'TR-63' },
+      { from: 1165, to: 1205, label: BORROW_1111, tr: 'TR-64' },
     ]);
     expect(index.find((e) => e.regimeId === JIN)?.tr).toBe('TR-63, TR-64');
   });

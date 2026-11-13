@@ -20,6 +20,10 @@ import {
 } from '../../scripts/lib/regimes';
 import { allBorrowRules, isBorrowableTanPiece } from '../../scripts/lib/territory-borrow';
 import { checkKeyYearBorrows } from '../../scripts/validate/territory';
+import {
+  borrowedRegimes,
+  type TerritoryIndex as ClientTerritoryIndex,
+} from '../../src/map/territory';
 
 /**
  * TR-56（负责人裁定 2026-11-10）+ TR-57（1101–1110 年段，2026-11-12）：
@@ -55,6 +59,8 @@ import { checkKeyYearBorrows } from '../../scripts/validate/territory';
  * 24 面按入境年表 to 在窗内逐面退出（光州、楚州 1225；关外四州与沔州、兴元府 1227；泰州 1230；
  * 利州路诸州、果州与金房均 1231；德安府、随州 1233）；1217–1224 宋金再战与 1234 起仍缺。
  */
+/** TR-69：构建与图例统一的借图标注（逐字）。 */
+const BORROW_1111 = '借 1111 谭图（非本年实测）';
 const SONG = 'regime:northern-song';
 const LIAO = 'regime:khitan-liao';
 const XIA = 'regime:western-xia';
@@ -223,57 +229,80 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       [SS]: [],
       [JIN]: [],
     });
+    // TR-69：索引每窗自带标注与 TR 号（同一政权多窗各自标注，不再只留第一条）。
+    const B = BORROW_1111;
     const byWindow = Object.fromEntries(index.borrows.map((b) => [b.regimeId, b.windows]));
     expect(byWindow).toEqual({
       [SONG]: [
-        { from: 1101, to: 1110 },
-        { from: 1112, to: 1119 },
-        { from: 979, to: 999 },
-        { from: 1001, to: 1039 },
-        { from: 1041, to: 1079 },
-        { from: 1081, to: 1099 },
-        { from: 1120, to: 1125 },
-        { from: 960, to: 978 },
+        { from: 1101, to: 1110, label: B, tr: 'TR-57' },
+        { from: 1112, to: 1119, label: B, tr: 'TR-58' },
+        { from: 979, to: 999, label: B, tr: 'TR-59' },
+        { from: 1001, to: 1039, label: B, tr: 'TR-59' },
+        { from: 1041, to: 1079, label: B, tr: 'TR-59' },
+        { from: 1081, to: 1099, label: B, tr: 'TR-59' },
+        { from: 1120, to: 1125, label: B, tr: 'TR-60' },
+        { from: 960, to: 978, label: B, tr: 'TR-60' },
       ],
       [LIAO]: [
-        { from: 1101, to: 1110 },
-        { from: 1112, to: 1114 },
+        { from: 1101, to: 1110, label: B, tr: 'TR-57' },
+        { from: 1112, to: 1114, label: B, tr: 'TR-58' },
       ],
       [XIA]: [
-        { from: 1101, to: 1110 },
-        { from: 1112, to: 1119 },
-        { from: 1120, to: 1125 },
-        { from: 1127, to: 1204 },
+        { from: 1101, to: 1110, label: B, tr: 'TR-57' },
+        { from: 1112, to: 1119, label: B, tr: 'TR-58' },
+        { from: 1120, to: 1125, label: B, tr: 'TR-60' },
+        { from: 1127, to: 1204, label: B, tr: 'TR-66' },
       ],
       [SS]: [
-        { from: 1127, to: 1141 },
-        { from: 1142, to: 1160 },
-        { from: 1165, to: 1205 },
-        { from: 1209, to: 1216 },
-        { from: 1225, to: 1233 },
+        { from: 1127, to: 1141, label: B, tr: 'TR-61' },
+        { from: 1142, to: 1160, label: B, tr: 'TR-62' },
+        { from: 1165, to: 1205, label: B, tr: 'TR-64' },
+        { from: 1209, to: 1216, label: B, tr: 'TR-65' },
+        { from: 1225, to: 1233, label: B, tr: 'TR-68' },
       ],
       [JIN]: [
-        { from: 1142, to: 1160 },
-        { from: 1165, to: 1205 },
-        { from: 1209, to: 1210 },
+        { from: 1142, to: 1160, label: B, tr: 'TR-63' },
+        { from: 1165, to: 1205, label: B, tr: 'TR-64' },
+        { from: 1209, to: 1210, label: B, tr: 'TR-65' },
       ],
     });
     expect(shown(layers.borrow, LIAO, 1126)).toEqual([]);
     expect(shown(layers.borrow, XIA, 1000)).toEqual([]);
     expect(shown(layers.borrow, LIAO, 1105).length).toBeGreaterThan(0);
     expect(shown(layers.borrow, XIA, 1105).length).toBeGreaterThan(0);
-    // TR-61 南宋、TR-63 金跨政权借图另有标注（非邻年），其余政权仍为「邻年近似」。
-    const labelOf = (regimeId: unknown) =>
-      regimeId === SS
+    // 配置规则的说明标注不变：TR-61 南宋、TR-63 金跨政权借图另有标注（非邻年），其余政权为「邻年近似」。
+    const labelOf = (regimeIds: readonly string[]) =>
+      regimeIds.every((r) => r === SS)
         ? '近似、借 1111 谭图北宋面（南宋存地）'
-        : regimeId === JIN
+        : regimeIds.every((r) => r === JIN)
           ? '近似、借 1111 谭图北宋面（金地）'
-          : '邻年近似、借 1111 谭图';
-    for (const entry of index.borrows) expect(entry.label).toBe(labelOf(entry.regimeId));
+          : regimeIds.some((r) => r === SS || r === JIN)
+            ? 'mixed'
+            : '邻年近似、借 1111 谭图';
+    for (const rule of borrows) expect(rule.label).toBe(labelOf(rule.regimeIds));
+    // TR-69：构建出的索引与要素统一按窗标「借 1111 谭图（非本年实测）」（西夏 1204 不再显示「邻年近似」）。
+    for (const entry of index.borrows) {
+      expect(entry.label).toBe(BORROW_1111);
+      expect(entry.windows?.every((w) => w.label === BORROW_1111)).toBe(true);
+    }
     for (const f of layers.borrow) {
-      expect(f.properties?.approx).toBe(labelOf(f.properties?.regimeId));
+      expect(f.properties?.approx).toBe(BORROW_1111);
       expect(f.properties?.borrowedFrom).toBe(1111);
     }
+    const client = { ...index, range: MVP_RANGE } as unknown as ClientTerritoryIndex;
+    expect(borrowedRegimes(client, 1204).map((r) => [r.name, r.label, r.window])).toEqual([
+      ['金', BORROW_1111, { from: 1165, to: 1205, tr: 'TR-64' }],
+      ['南宋', BORROW_1111, { from: 1165, to: 1205, tr: 'TR-64' }],
+      ['西夏', BORROW_1111, { from: 1127, to: 1204, tr: 'TR-66' }],
+    ]);
+    expect(borrowedRegimes(client, 1230).map((r) => [r.name, r.label, r.window])).toEqual([
+      ['南宋', BORROW_1111, { from: 1225, to: 1233, tr: 'TR-68' }],
+    ]);
+    expect(borrowedRegimes(client, 1150).map((r) => [r.name, r.label, r.window])).toEqual([
+      ['金', BORROW_1111, { from: 1142, to: 1160, tr: 'TR-63' }],
+      ['南宋', BORROW_1111, { from: 1142, to: 1160, tr: 'TR-62' }],
+      ['西夏', BORROW_1111, { from: 1127, to: 1204, tr: 'TR-66' }],
+    ]);
   });
 
   it('@m1 TR-58 window 1112–1119 (宋/西夏) and 1112–1114 (辽) borrow; 1115–1119 辽 stays missing', () => {
