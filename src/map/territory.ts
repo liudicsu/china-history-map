@@ -53,15 +53,48 @@ export const BORROW_REGIME_COLORS: Readonly<Record<string, string>> = {
   'liu-qi': '#8A4B55',
 };
 
+/**
+ * TR-84：本年实测与借图共用政权色。上表六色不动；其余为有实测面的十国 / 藩镇，
+ * 按 DESIGN §13.1 地域色系补色（江南青绿、岭南青绿、中原朱赭），两两及与墨 / 朱砂 / 金 / 宣纸
+ * CIEDE2000 ≥ 12（单测锁定）。未列政权仍退回墨色。
+ */
+export const REGIME_COLORS: Readonly<Record<string, string>> = {
+  ...BORROW_REGIME_COLORS,
+  wuyue: '#2B6459',
+  'wu-yang': '#5C9933',
+  'southern-tang': '#1D723F',
+  'chu-ma': '#8DBC2F',
+  'southern-han': '#339299',
+  'northern-han': '#64512B',
+  chengde: '#BC672F',
+  yiwu: '#A49E46',
+};
+
+/** 后周开封都城；960 年与北宋汴梁重叠，阅读层只显示北宋。 */
+export const LATER_ZHOU_KAIFENG_ID = 'capital:later-zhou-kaifeng';
+
+/**
+ * 辽上京临潢府。capitals.yaml 的 to=938 抄自 Wikidata Q4958 P36 的 P582，与史实不符。
+ * 阅读层按《辽史·地理志一》上京为都、至天辅四年（1120）城降显示：918–1119 画出，1120 年起不画。
+ * 不改 yaml（以免与 Wikidata 对年规则及 907-1279.yaml / places.yaml 窗口不一致）；坐标与低置信不变。
+ */
+export const LIAO_SHANGJING_ID = 'capital:khitan-liao-lindong';
+export const LIAO_SHANGJING_DISPLAY_FROM = 918;
+/** 不含端：1120 年（天辅四年城降）及以后不画。 */
+export const LIAO_SHANGJING_DISPLAY_UNTIL = 1120;
+
 export function borrowRegimeColor(regimeId: string): string {
-  return BORROW_REGIME_COLORS[regimeId.replace(/^regime:/, '')] ?? PALETTE.ink;
+  return REGIME_COLORS[regimeId.replace(/^regime:/, '')] ?? PALETTE.ink;
+}
+
+export function regimeColorExpression(): unknown {
+  const cases: string[] = [];
+  for (const [key, color] of Object.entries(REGIME_COLORS)) cases.push(`regime:${key}`, color);
+  return ['match', ['get', 'regimeId'], ...cases, PALETTE.ink];
 }
 
 function borrowColorExpression(): unknown {
-  const cases: string[] = [];
-  for (const [key, color] of Object.entries(BORROW_REGIME_COLORS))
-    cases.push(`regime:${key}`, color);
-  return ['match', ['get', 'regimeId'], ...cases, PALETTE.ink];
+  return regimeColorExpression();
 }
 
 export function yearFilter(t: number): FilterSpecification {
@@ -69,6 +102,43 @@ export function yearFilter(t: number): FilterSpecification {
     'all',
     ['<=', ['get', 'y0'], t],
     ['>', ['get', 'y1'], t],
+  ] as unknown as FilterSpecification;
+}
+
+function capitalYearFilter(t: number): FilterSpecification {
+  if (t !== 960) return yearFilter(t);
+  return [
+    'all',
+    ['<=', ['get', 'y0'], t],
+    ['>', ['get', 'y1'], t],
+    ['!=', ['get', 'id'], LATER_ZHOU_KAIFENG_ID],
+  ] as unknown as FilterSpecification;
+}
+
+/**
+ * 都城年滤；960 年去掉后周开封点，只留北宋。
+ * 辽上京：已建索引 / 瓦片仍是 yaml 的 y1=939，阅读层在 918–1119 额外放出该点。
+ */
+export function capitalFilter(t: number): FilterSpecification {
+  const base = capitalYearFilter(t);
+  if (t >= LIAO_SHANGJING_DISPLAY_FROM && t < LIAO_SHANGJING_DISPLAY_UNTIL) {
+    return [
+      'any',
+      base,
+      ['==', ['get', 'id'], LIAO_SHANGJING_ID],
+    ] as unknown as FilterSpecification;
+  }
+  return base;
+}
+
+/** 缺数据圆斑按 capitalId 关联都城；960 年同样去掉后周开封，避免与北宋叠成两点。 */
+export function missingFilter(t: number): FilterSpecification {
+  if (t !== 960) return yearFilter(t);
+  return [
+    'all',
+    ['<=', ['get', 'y0'], t],
+    ['>', ['get', 'y1'], t],
+    ['!=', ['get', 'capitalId'], LATER_ZHOU_KAIFENG_ID],
   ] as unknown as FilterSpecification;
 }
 
@@ -111,7 +181,7 @@ export function territoryLayers(
       source: TERRITORY_SOURCE_ID,
       'source-layer': 'piece',
       filter: pieceFilter(t, hiddenPieceIds),
-      paint: { 'fill-color': PALETTE.ink, 'fill-opacity': 0.12 },
+      paint: { 'fill-color': borrowColorExpression(), 'fill-opacity': 0.28 },
       metadata: datasets(DATASETS_NONE),
     },
     {
@@ -120,7 +190,7 @@ export function territoryLayers(
       source: TERRITORY_SOURCE_ID,
       'source-layer': 'piece',
       filter: pieceFilter(t, hiddenPieceIds),
-      paint: { 'line-color': PALETTE.ink, 'line-width': 1.2 },
+      paint: { 'line-color': borrowColorExpression(), 'line-width': 1.2 },
       metadata: datasets(DATASETS_NONE),
     },
     {
@@ -173,7 +243,7 @@ export function territoryLayers(
       type: 'symbol',
       source: TERRITORY_SOURCE_ID,
       'source-layer': 'missing',
-      filter: yearFilter(t),
+      filter: missingFilter(t),
       layout: {
         'icon-image': HATCH_MISSING_IMAGE,
         'icon-size': 1,
@@ -187,7 +257,7 @@ export function territoryLayers(
       type: 'circle',
       source: TERRITORY_SOURCE_ID,
       'source-layer': 'missing',
-      filter: yearFilter(t),
+      filter: missingFilter(t),
       paint: {
         'circle-radius': 7,
         'circle-color': 'rgba(0,0,0,0)',
@@ -207,7 +277,7 @@ export function territoryLayers(
       type: 'circle',
       source: TERRITORY_SOURCE_ID,
       'source-layer': 'capital',
-      filter: yearFilter(t),
+      filter: capitalFilter(t),
       paint: {
         'circle-radius': 2.5,
         'circle-color': PALETTE.ink,
@@ -241,7 +311,15 @@ export function setTerritoryYear(
   for (const id of TERRITORY_LAYER_IDS) {
     if (!map.getLayer(id)) continue;
     const isPiece = PIECE_LAYER_IDS.includes(id);
-    map.setFilter(id, isPiece ? pieceFilter(t, hiddenPieceIds) : yearFilter(t));
+    const filter =
+      id === 'territory-capital'
+        ? capitalFilter(t)
+        : id === 'territory-missing-hatch' || id === 'territory-missing-ring'
+          ? missingFilter(t)
+          : isPiece
+            ? pieceFilter(t, hiddenPieceIds)
+            : yearFilter(t);
+    map.setFilter(id, filter);
   }
 }
 
@@ -260,13 +338,13 @@ export function hatchImage(
   kind: 'missing' | 'tribal' | 'borrow',
   size?: number,
 ): { width: number; height: number; data: Uint8Array } {
-  const side = size ?? (kind === 'missing' ? 16 : 8);
+  const side = size ?? (kind === 'borrow' ? 16 : kind === 'missing' ? 16 : 8);
   if (kind === 'borrow') {
-    // 45° 斜线（左下→右上），每 4 像素一条、宽 2 像素；与部族的 (x - y) 反向。
+    // TR-84：加大斜线。45°（左下→右上），默认 16×16，每 8 像素一条、宽 3 像素，便于在分块府州面上辨认。
     const data = new Uint8Array(side * side * 4);
     for (let y = 0; y < side; y += 1) {
       for (let x = 0; x < side; x += 1) {
-        if ((x + y) % 4 >= 2) continue;
+        if ((x + y) % 8 >= 3) continue;
         const offset = (y * side + x) * 4;
         data[offset] = LAND_R;
         data[offset + 1] = LAND_G;
@@ -308,13 +386,23 @@ export interface TerritoryIndex {
   range: [number, number];
   pieces: { id: string; regimeId: string; vf: number; vt: number }[];
   missing: { regimeId: string; from: number; to: number; note?: string; fids: number[] }[];
-  capitals: { id: string; regimeId: string; name: string; from: number; to: number }[];
+  capitals: {
+    id: string;
+    regimeId: string;
+    name: string;
+    from: number;
+    to: number;
+    lng?: number;
+    lat?: number;
+  }[];
   tribal: { id: string; name: string; from: number; to: number }[];
   regimes: {
     id: string;
     name: string;
     start: number;
     end: number;
+    /** 阅读层图例分组用；旧索引可能没有，届时用 legend-groups 的备份表。 */
+    labels?: { region?: string };
     subYear?: boolean;
     startJdn?: number;
     endJdn?: number;
@@ -473,6 +561,87 @@ export function borrowedRegimes(index: TerritoryIndex, t: number): BorrowedRegim
         : {}),
       color: borrowRegimeColor(entry.regimeId),
     });
+  }
+  return out;
+}
+
+export type PaintedKind = 'measured' | 'borrowed';
+
+export interface PaintedRegime {
+  regimeId: string;
+  name: string;
+  color: string;
+  kind: PaintedKind;
+  label?: string;
+  window?: { from: number; to: number; tr?: string };
+}
+
+function pieceAliveInYear(piece: { vf: number; vt: number }, t: number): boolean {
+  return t >= piece.vf && t <= piece.vt;
+}
+
+/**
+ * TR-84：本年已画出的政权（实测 piece 实心，借图斜线）。同一政权若同年既有实测又有借图，只列实测。
+ */
+export function paintedRegimes(index: TerritoryIndex, t: number): PaintedRegime[] {
+  const names = new Map(index.regimes.map((regime) => [regime.id, regime.name]));
+  const borrowed = borrowedRegimes(index, t);
+  const borrowedIds = new Set(borrowed.map((item) => item.regimeId));
+  const measuredIds: string[] = [];
+  for (const piece of index.pieces) {
+    if (!pieceAliveInYear(piece, t)) continue;
+    if (borrowedIds.has(piece.regimeId)) continue;
+    if (!measuredIds.includes(piece.regimeId)) measuredIds.push(piece.regimeId);
+  }
+  const out: PaintedRegime[] = [];
+  for (const regimeId of measuredIds) {
+    out.push({
+      regimeId,
+      name: names.get(regimeId) ?? regimeId,
+      color: borrowRegimeColor(regimeId),
+      kind: 'measured',
+    });
+  }
+  for (const item of borrowed) {
+    out.push({
+      regimeId: item.regimeId,
+      name: item.name,
+      color: item.color,
+      kind: 'borrowed',
+      label: item.label,
+      ...(item.window === undefined ? {} : { window: item.window }),
+    });
+  }
+  return out;
+}
+
+export interface RegimeWithoutTerritory {
+  regimeId: string;
+  regimeName: string;
+  capitals: { id: string; name: string }[];
+}
+
+/**
+ * 该年存续、但没有疆域面（无 piece、无借图）的政权。都城名用调用方给的时称映射。
+ * nameOf 缺省时退回数据 name（测试可注入 displayCapitalName）。
+ */
+export function regimesWithoutTerritory(
+  index: TerritoryIndex,
+  t: number,
+  nameOf: (capital: { id: string; name: string }) => string = (capital) => capital.name,
+): RegimeWithoutTerritory[] {
+  const painted = new Set(paintedRegimes(index, t).map((item) => item.regimeId));
+  const out: RegimeWithoutTerritory[] = [];
+  for (const regime of index.regimes) {
+    if (!aliveInYear(regime.start, regime.end, t)) continue;
+    if (painted.has(regime.id)) continue;
+    const capitals = index.capitals
+      .filter(
+        (capital) => capital.regimeId === regime.id && aliveInYear(capital.from, capital.to, t),
+      )
+      .filter((capital) => !(t === 960 && capital.id === LATER_ZHOU_KAIFENG_ID))
+      .map((capital) => ({ id: capital.id, name: nameOf(capital) }));
+    out.push({ regimeId: regime.id, regimeName: regime.name, capitals });
   }
   return out;
 }

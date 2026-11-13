@@ -84,9 +84,79 @@
 }
 
 .map-overlay-top > * {
+  pointer-events: auto;
   background: rgba(244, 238, 223, 0.9);
   border: 1px solid #3a3226;
   padding: 2px 6px;
+}
+
+.year-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 240px;
+}
+
+.year-control input[type='range'] {
+  flex: 1 1 140px;
+  accent-color: #3a3226;
+}
+
+.year-control input[type='number'] {
+  width: 4.5em;
+  font: inherit;
+  color: #3a3226;
+  background: #f4eedf;
+  border: 1px solid #3a3226;
+  padding: 1px 4px;
+}
+
+.year-control button {
+  font: inherit;
+  color: #3a3226;
+  background: #f4eedf;
+  border: 1px solid #3a3226;
+  padding: 0 6px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.year-control button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.year-control-label {
+  font-variant-numeric: tabular-nums;
+}
+
+.capital-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.capital-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font:
+    11px/14px system-ui,
+    sans-serif;
+  color: #3a3226;
+  text-shadow:
+    0 0 2px #f4eedf,
+    0 0 3px #f4eedf;
+  white-space: nowrap;
+}
+
+.legend-no-territory-list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
 }
 
 .subyear-badges {
@@ -111,16 +181,25 @@
 
 .legend-borrow {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   margin-right: 4px;
-  vertical-align: -1px;
-  /* TR-69：底色由行内 style 按政权给，叠宣纸色斜线，与地图借图层一致。 */
+  vertical-align: -2px;
+  /* TR-84：斜线加大，与地图借图纹理更接近。 */
   background-color: #3a3226;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(244, 238, 223, 0.86) 0 1.5px,
-    transparent 1.5px 3px
+    rgba(244, 238, 223, 0.92) 0 3px,
+    transparent 3px 8px
   );
   border: 1px dashed #3a3226;
+}
+
+.legend-solid {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  border: 1px solid #3a3226;
 }

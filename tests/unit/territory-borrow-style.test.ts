@@ -9,6 +9,7 @@ import { TerritoryLegend } from '../../src/map/TerritoryLegend';
 import { PALETTE } from '../../src/map/style';
 import {
   BORROW_REGIME_COLORS,
+  REGIME_COLORS,
   HATCH_BORROW_IMAGE,
   HATCH_MISSING_IMAGE,
   HATCH_TRIBAL_IMAGE,
@@ -94,18 +95,7 @@ function ciede2000(l1: [number, number, number], l2: [number, number, number]): 
 const COLOR_EXPR = [
   'match',
   ['get', 'regimeId'],
-  'regime:northern-song',
-  '#8B5A3C',
-  'regime:southern-song',
-  '#3E8A73',
-  'regime:khitan-liao',
-  '#A08040',
-  'regime:jin',
-  '#5F7A8A',
-  'regime:western-xia',
-  '#7A5C8E',
-  'regime:liu-qi',
-  '#8A4B55',
+  ...Object.entries(REGIME_COLORS).flatMap(([key, color]) => [`regime:${key}`, color]),
   PALETTE.ink,
 ];
 
@@ -157,6 +147,48 @@ describe('@m1 TR-69 borrow regime palette', () => {
   });
 });
 
+describe('@m1 TR-84 measured and borrowed regimes share the palette', () => {
+  it('@m1 REGIME_COLORS includes the six borrow colours and the extra measured regimes', () => {
+    for (const [key, color] of Object.entries(BORROW_REGIME_COLORS)) {
+      expect(REGIME_COLORS[key]).toBe(color);
+    }
+    expect(REGIME_COLORS.wuyue).toBe('#2B6459');
+    expect(REGIME_COLORS['wu-yang']).toBe('#5C9933');
+    expect(REGIME_COLORS['southern-tang']).toBe('#1D723F');
+    expect(REGIME_COLORS['chu-ma']).toBe('#8DBC2F');
+    expect(REGIME_COLORS['southern-han']).toBe('#339299');
+    expect(REGIME_COLORS['northern-han']).toBe('#64512B');
+    expect(REGIME_COLORS.chengde).toBe('#BC672F');
+    expect(REGIME_COLORS.yiwu).toBe('#A49E46');
+  });
+
+  it('@m1 every REGIME_COLORS pair and pair with ink / select / hover / land is CIEDE2000 ≥ 12', () => {
+    const colors = Object.values(REGIME_COLORS);
+    const others = [PALETTE.ink, PALETTE.select, PALETTE.hover, PALETTE.land];
+    const low: string[] = [];
+    for (let i = 0; i < colors.length; i += 1) {
+      for (const other of [...colors.slice(i + 1), ...others]) {
+        const d = ciede2000(srgbToLab(colors[i]!), srgbToLab(other));
+        if (d < 12) low.push(`${colors[i]}–${other}: ${d.toFixed(1)}`);
+      }
+    }
+    expect(low).toEqual([]);
+  });
+
+  it('@m1 measured piece fill and line use the same regime colour expression as borrow', () => {
+    const layers = territoryLayers(1111) as unknown as Record<string, unknown>[];
+    const byId = (id: string) => layers.find((l) => l.id === id)!;
+    expect(byId('territory-piece-fill').paint).toEqual({
+      'fill-color': COLOR_EXPR,
+      'fill-opacity': 0.28,
+    });
+    expect(byId('territory-piece-line').paint).toEqual({
+      'line-color': COLOR_EXPR,
+      'line-width': 1.2,
+    });
+  });
+});
+
 describe('@m1 TR-69 borrow layers and hatch', () => {
   it('@m1 orders borrow fill, hatch, line together in the territory stack', () => {
     const i = TERRITORY_LAYER_IDS.indexOf('territory-borrow-fill');
@@ -192,12 +224,12 @@ describe('@m1 TR-69 borrow layers and hatch', () => {
   it('@m1 borrow hatch is land-colour 45° stripes, distinct id from missing / tribal', () => {
     expect(new Set([HATCH_BORROW_IMAGE, HATCH_MISSING_IMAGE, HATCH_TRIBAL_IMAGE]).size).toBe(3);
     const { width, height, data } = hatchImage('borrow');
-    expect([width, height, data.length]).toEqual([8, 8, 8 * 8 * 4]);
+    expect([width, height, data.length]).toEqual([16, 16, 16 * 16 * 4]);
     let on = 0;
-    for (let y = 0; y < 8; y += 1) {
-      for (let x = 0; x < 8; x += 1) {
-        const px = [...data.slice((y * 8 + x) * 4, (y * 8 + x) * 4 + 4)];
-        if ((x + y) % 4 < 2) {
+    for (let y = 0; y < 16; y += 1) {
+      for (let x = 0; x < 16; x += 1) {
+        const px = [...data.slice((y * 16 + x) * 4, (y * 16 + x) * 4 + 4)];
+        if ((x + y) % 8 < 3) {
           expect(px).toEqual([0xf4, 0xee, 0xdf, 220]);
           on += 1;
         } else {
@@ -205,7 +237,7 @@ describe('@m1 TR-69 borrow layers and hatch', () => {
         }
       }
     }
-    expect(on).toBe(32);
+    expect(on).toBe(96);
   });
 
   it('@m1 display label is per tan year, verbatim', () => {
