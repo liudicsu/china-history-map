@@ -4584,14 +4584,14 @@
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-shuzhou-1111
-  from: 1142
+  from: 1131
   tr: TR-62
   cite:
     book: 宋史
-    page: 卷029
-    revid: 2285125
-    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
-  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+    page: 卷026
+    revid: 2285122
+    quote: 乙亥，呂頤浩遣將李鑄復舒州
+  note: 淮西，TR-80（负责人 20:00 裁定）：建炎四年「李成入舒州」，绍兴元年（1131）八月「乙亥，呂頤浩遣將李鑄復舒州」（宋史卷026）；卷026–029 此后只有绍兴三年「李通餘黨劉德圍舒州」（围，未陷）、十一年岳飞屯舒州，无陷落记载，from 1142 → 1131（TR-61 窗 1131–1141 起画）；绍兴和议以淮水中流为界，淮南之地归宋
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-haozhou-1111
@@ -4645,20 +4645,20 @@
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-xiangzhou-1111
-  from: 1142
+  from: 1134
   tr: TR-62
   cite:
     book: 宋史
     page: 卷027
     revid: 2285123
-    quote: 以襄陽府、隨、郢、唐、鄧州、信陽軍六郡為襄陽府路
+    quote: 丙寅，李成棄襄陽去，岳飛復取之
   to: 1235
   toCite:
     book: 元史
     page: 卷002
     revid: 2259384
     quote: 曲出圍棗陽，拔之，遂徇襄、鄧，入郢
-  note: 京西南路襄阳府路，绍兴四年岳飞复六郡；绍兴和议只割唐、邓（卷029），襄、随、郢留宋，1142 起画（1134–1141 TR-61 窗不画）；TR-70：端平二年（1235）冬十月蒙古曲出拔枣阳，「遂徇襄、鄧，入郢」（《元史》卷002），襄州境被徇，从严 1235 起不画（1236 三月襄阳北军降北，见《宋史》卷042）
+  note: 京西南路襄阳府路；绍兴三年十月伪齐逼襄阳、李横弃城，TR-80：绍兴四年（1134）五月「李成棄襄陽去，岳飛復取之」（宋史卷027），此后至和议不再失守，from 1142 → 1134（TR-61 窗 1134–1141 起画）；绍兴和议只割唐、邓（卷029），襄、随、郢留宋；TR-70：端平二年（1235）冬十月蒙古曲出拔枣阳，「遂徇襄、鄧，入郢」（《元史》卷002），襄州境被徇，从严 1235 起不画（1236 三月襄阳北军降北，见《宋史》卷042）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-suizhou-1111
@@ -4679,24 +4679,24 @@
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-yingzhou-jingxi-1111
-  from: 1142
+  from: 1134
   tr: TR-62
   cite:
     book: 宋史
     page: 卷027
     revid: 2285123
-    quote: 以襄陽府、隨、郢、唐、鄧州、信陽軍六郡為襄陽府路
+    quote: 岳飛復郢州，斬偽齊守荊超
   to: 1235
   toCite:
     book: 元史
     page: 卷002
     revid: 2259384
     quote: 曲出圍棗陽，拔之，遂徇襄、鄧，入郢
-  note: 京西南路襄阳府路，绍兴四年岳飞复六郡；绍兴和议只割唐、邓（卷029），襄、随、郢留宋，1142 起画（1134–1141 TR-61 窗不画）；TR-70：端平二年（1235）冬十月蒙古曲出拔枣阳，「遂徇襄、鄧，入郢」（《元史》卷002），郢州被入，从严 1235 起不画（1236 三月襄阳北军降北，见《宋史》卷042）
+  note: 京西南路襄阳府路；绍兴三年十月「偽齊陷郢州」，TR-80：绍兴四年（1134）五月「岳飛復郢州，斬偽齊守荊超」（宋史卷027），此后至和议不再失守，from 1142 → 1134（TR-61 窗 1134–1141 起画）；绍兴和议只割唐、邓（卷029），襄、随、郢留宋；TR-70：端平二年（1235）冬十月蒙古曲出拔枣阳，「遂徇襄、鄧，入郢」（《元史》卷002），郢州被入，从严 1235 起不画（1236 三月襄阳北军降北，见《宋史》卷042）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-junzhou-1111
-  from: 1142
+  from: 1133
   tr: TR-62
   cite:
     book: 宋史
@@ -4709,11 +4709,11 @@
     page: 卷17
     revid: 2432675
     quote: 大元進兵嶢峰關，由金州而東
-  note: 京西南路，绍兴三年金兵弃均、房去，和议后仍属宋，1142 起画；TR-68：正大八年（1231）蒙古由金州而东、十二月渡汉江而北（金史卷17），金州以东均州从严 1231 起不画
+  note: 京西南路，TR-80：绍兴三年（1133）五月「王彥復金州，金兵棄均、房去」（宋史卷027），此后至和议不再失守，from 1142 → 1133（TR-61 窗 1133–1141 起画），和议后仍属宋；TR-68：正大八年（1231）蒙古由金州而东、十二月渡汉江而北（金史卷17），金州以东均州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-fangzhou-1111
-  from: 1142
+  from: 1133
   tr: TR-62
   cite:
     book: 宋史
@@ -4726,75 +4726,75 @@
     page: 卷17
     revid: 2432675
     quote: 大元進兵嶢峰關，由金州而東
-  note: 京西南路，绍兴三年金兵弃均、房去，和议后仍属宋，1142 起画；TR-68：正大八年（1231）蒙古由金州而东、十二月渡汉江而北（金史卷17），金州以东房州从严 1231 起不画
+  note: 京西南路，TR-80：绍兴三年（1133）五月「王彥復金州，金兵棄均、房去」（宋史卷027），此后至和议不再失守，from 1142 → 1133（TR-61 窗 1133–1141 起画），和议后仍属宋；TR-68：正大八年（1231）蒙古由金州而东、十二月渡汉江而北（金史卷17），金州以东房州从严 1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jxn-jinzhou-1111
-  from: 1142
+  from: 1133
   tr: TR-62
   cite:
     book: 宋史
-    page: 卷089
-    revid: 1875817
-    quote: 前宋隸京西南路，惟此一州未沒於金
+    page: 卷027
+    revid: 2285123
+    quote: 王彥復金州，金兵棄均、房去
   to: 1231
   toCite:
     book: 金史
     page: 卷17
     revid: 2432675
     quote: 大元進兵嶢峰關，由金州而東
-  note: 京西南路金州（绍兴十三年隶利州路），惟此一州未没于金；本批与本窗一致 1142 起画，1127–1141 不改 TR-61；TR-68：正大八年（1231）十一月蒙古「進兵嶢峰關，由金州而東」，1231 起不画
+  note: 京西南路金州（绍兴十三年隶利州路）；卷089「惟此一州未沒於金」与卷027 绍兴三年正月「金人陷金州」不合，TR-80：按首次收复，绍兴三年（1133）五月「王彥復金州，金兵棄均、房去」（宋史卷027），此后至和议金攻金州均被击退（卷027 绍兴四年「金人攻金州…敗之」），from 1142 → 1133（TR-61 窗 1133–1141 起画）；TR-68：正大八年（1231）十一月蒙古「進兵嶢峰關，由金州而東」，1231 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-jiezhou-1111
-  from: 1142
+  from: 1131
   tr: TR-62
   cite:
     book: 宋史
-    page: 卷030
-    revid: 2285126
-    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+    page: 卷026
+    revid: 2285122
+    quote: 階州統領杜肇復階州
   to: 1227
   toCite:
     book: 宋史
     page: 卷041
     revid: 2602329
     quote: 大元兵破關外諸隘，四川制置鄭損棄三關
-  note: 秦凤路阶州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
+  note: 秦凤路阶州，TR-80：绍兴元年（1131）三月「金人破階州」、四月「階州統領杜肇復階州」（宋史卷026），此后至和议不再失守（绍兴四年金犯宕昌等砦被拒），from 1142 → 1131（TR-61 窗 1131–1141 起画）；绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-chengzhou-1111
-  from: 1142
+  from: 1131
   tr: TR-62
   cite:
     book: 宋史
-    page: 卷030
-    revid: 2285126
-    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+    page: 卷026
+    revid: 2285122
+    quote: 止余階、成、岷、鳳、洮五郡
   to: 1227
   toCite:
     book: 宋史
     page: 卷041
     revid: 2602329
     quote: 大元兵破關外諸隘，四川制置鄭損棄三關
-  note: 秦凤路成州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
+  note: 秦凤路成州，TR-80（负责人 20:00 裁定，据在宋手记载推定）：绍兴元年（1131）六月「時關隴六路盡陷，止余階、成、岷、鳳、洮五郡」（宋史卷026），卷026–029 1131–1141 无本州陷、取、降、弃记载，from 1142 → 1131（TR-61 窗 1131–1141 起画）；绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-fengzhou-1111
-  from: 1142
+  from: 1131
   tr: TR-62
   cite:
     book: 宋史
-    page: 卷030
-    revid: 2285126
-    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+    page: 卷026
+    revid: 2285122
+    quote: 止余階、成、岷、鳳、洮五郡
   to: 1227
   toCite:
     book: 宋史
     page: 卷041
     revid: 2602329
     quote: 大元兵破關外諸隘，四川制置鄭損棄三關
-  note: 秦凤路凤州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
+  note: 秦凤路凤州，TR-80（负责人 20:00 裁定，据在宋手记载推定）：绍兴元年（1131）六月「時關隴六路盡陷，止余階、成、岷、鳳、洮五郡」（宋史卷026），卷026–029 1131–1141 无本州陷、取、降、弃记载；绍兴二年冬「吳璘拔砦棄去」为凤翔府和尚原（卷026「鳳翔之和尚原」），非凤州；绍兴四年「金人犯兩當縣」「犯仙人關」均被击退，非失守，from 1142 → 1131（TR-61 窗 1131–1141 起画）；绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-minzhou-1111
@@ -4815,36 +4815,36 @@
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-dingzhou-1111
-  from: 1142
+  from: 1135
   tr: TR-62
   cite:
     book: 宋史
     page: 卷028
     revid: 2285124
     quote: 湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平
-  note: 荆湖北路鼎州，绍兴五年杨幺平、湖湘悉平；为宁少勿多与 TR-61 一致，1142 起画
+  note: 荆湖北路鼎州，TR-80：绍兴五年（1135）六月杨幺平、「湖湘悉平」（宋史卷028），此后至和议不再失守，from 1142 → 1135（TR-61 窗 1135–1141 起画）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-lizhou-1111
-  from: 1142
+  from: 1136
   tr: TR-62
   cite:
     book: 宋史
     page: 卷028
     revid: 2285124
-    quote: 湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平
-  note: 荆湖北路澧州，绍兴五年杨幺平、湖湘悉平；为宁少勿多与 TR-61 一致，1142 起画
+    quote: 澧州賊徒伍俊殺雷德進，持其首詣鼎州降
+  note: 荆湖北路澧州，建炎四年「鐘相陷澧州」、绍兴元年「劉超入據之」；绍兴五年六月湖湘悉平后，十月始「澧州賊雷德進降」，TR-80：绍兴六年（1136）二月「澧州賊徒伍俊殺雷德進，持其首詣鼎州降」（宋史卷028），从严取 1136，from 1142 → 1136（TR-61 窗 1136–1141 起画）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-yuezhou-1111
-  from: 1142
+  from: 1135
   tr: TR-62
   cite:
     book: 宋史
     page: 卷028
     revid: 2285124
     quote: 湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平
-  note: 荆湖北路岳州，绍兴五年杨幺平、湖湘悉平；为宁少勿多与 TR-61 一致，1142 起画
+  note: 荆湖北路岳州，TR-80：绍兴五年（1135）六月杨幺平、「湖湘悉平」（宋史卷028），此后至和议不再失守，from 1142 → 1135（TR-61 窗 1135–1141 起画）
 - tanYear: 1111
   regimeId: regime:jin
   pieceId: piece:northern-song-tan-kaifeng-1111
