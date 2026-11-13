@@ -7200,3 +7200,58 @@
     revid: 2004646
     quote: 王瓊爲汴京留守
   note: TR-76：开封府西部（京西界内开封府县），同开封府面；1130 起画至 1137（齐废）；绍兴三年牟驼冈之战为兵至，不算
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:khitan-liao-tan-m0519-dongjing-1111
+  from: 1116
+  tr: TR-82
+  cite:
+    book: 金史
+    page: 卷2
+    revid: 7906448
+    quote: 東京州縣及南路系遼女直皆降
+  note: TR-82：辽东京道（m0519 面）入金，收国二年（1116）五月斡鲁等败高永昌后「東京州縣及南路系遼女直皆降」；天庆四年（1114）克甯江州、收国元年（1115）「九月，克黃龍府」只是东京道北缘，本面含哪些州未按点位核，按「拿不准取晚」取 1116（辽 to 1114，1114–1115 两年无人画）；1116 正月至五月东京为高永昌（大渤海）所据，大渤海无几何
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:khitan-liao-tan-m0518-dongjing-1111
+  from: 1116
+  tr: TR-82
+  cite:
+    book: 金史
+    page: 卷2
+    revid: 7906448
+    quote: 東京州縣及南路系遼女直皆降
+  note: TR-82：辽东京道（m0518 辽河一线面）入金，同 m0519 面取收国二年（1116）「東京州縣及南路系遼女直皆降」；天庆四年「完顏婁室克鹹州」等州落在本面与否未按点位核，取晚 1116
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:khitan-liao-tan-m0518-shangjing-1111
+  from: 1120
+  tr: TR-82
+  cite:
+    book: 金史
+    page: 卷2
+    revid: 7906448
+    quote: 留守撻不野以城降
+  note: TR-82：辽上京道（m0518「临潢府附近」面，含上京临潢府）入金，天辅四年（1120）五月攻上京「克其外城，留守撻不野以城降」；天辅元年（1117）「取泰州」，泰州落在本面还是 m0517 面未核，取晚 1120（辽 to 1117，1117–1119 无人画）
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:khitan-liao-tan-m0516-zhongjing-1111
+  from: 1122
+  tr: TR-82
+  cite:
+    book: 金史
+    page: 卷2
+    revid: 7906448
+    quote: 乙亥，取中京，遂下澤州
+  note: TR-82：辽中京道单面入金，天辅六年（1122）正月「乙亥，取中京，遂下澤州」（辽 to 1116 为张家奴叛据高州，1116–1121 无人画）；1123 奚回离保「即箭笴山自立」（辽史卷114），未据州城，不算金失守
+- tanYear: 1111
+  regimeId: regime:jin
+  pieceId: piece:khitan-liao-tan-m051b-nanjing-1111
+  from: 1126
+  tr: TR-82
+  cite:
+    book: 金史
+    page: 卷3
+    revid: 2432693
+    quote: 丙午，郭藥師降，燕山州縣悉平
+  note: TR-82：辽南京道单面入金，取天会三年（1125）十二月「丙午，郭藥師降，燕山州縣悉平」的次年 1126：1122 十二月金入燕京后，1123 燕京及涿、易、檀、顺、景、蓟六州归宋（燕山府路），平、营、滦留金且有张觉之变，1123–1125 一面分属宋金、单面不能拆，故不画；1126 起至 1141 宋未复燕山
