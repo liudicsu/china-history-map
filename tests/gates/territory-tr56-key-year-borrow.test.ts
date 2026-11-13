@@ -309,7 +309,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         { from: 1209, to: 1210, label: B, tr: 'TR-65' },
         { from: 1211, to: 1233, label: B, tr: 'TR-72' },
         { from: 1116, to: 1141, label: B, tr: 'TR-82' },
-        { from: 1127, to: 1141, label: B, tr: '金-1127-1141' },
+        { from: 1127, to: 1141, label: B, tr: 'TR-85' },
         // TR-83：金借辽面接续窗，与金借北宋面各窗对齐（止 1213）。
         { from: 1142, to: 1160, label: B, tr: 'TR-83' },
         { from: 1161, to: 1164, label: B, tr: 'TR-83' },
@@ -728,7 +728,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     }
     expect(shown(layers.borrow, SONG, 1127)).toEqual([]);
     expect(missingAt(SONG, 1127)).toBe(true);
-    // 金本窗另有辽面 5 面（TR-82）与华北北宋面（金-1127-1141），不再标缺。
+    // 金本窗另有辽面 5 面（TR-82）与华北北宋面（TR-85），不再标缺。
     const jinSongN: Record<number, number> = { 1127: 25, 1134: 40, 1141: 40 };
     for (const year of [1127, 1134, 1141]) {
       const jin = shown(layers.borrow, JIN, year).map((f) => String(f.properties?.id));
@@ -934,7 +934,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       'm0526-jiezhou',
     ])
       expect({ short, drawn: drawn.has(id(short)) }).toEqual({ short, drawn: false });
-    // 窗外：1141 前金只借华北提前的白名单面（金-1127-1141；1127 为 25 面，1129 起 40 面），
+    // 窗外：1141 前金只借华北提前的白名单面（TR-85；1127 为 25 面，1129 起 40 面），
     // 其余 79 面（含伪齐故地、陕西）仍不画；1161–1164 见 TR-75、1165–1205 见 TR-64 用例。1115 仍缺。
     const earlyFrom = Object.fromEntries(
       jinEntries.filter((e) => e.from < 1142).map((e) => [e.pieceId, e.from]),
@@ -1906,7 +1906,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     for (let year = 1114; year <= 1141; year++) {
       expect({ year, ids: ids(year) }).toEqual({ year, ids: expected(year) });
       if (year >= 1116 && year <= 1141) {
-        // 辽面逐面入金；1127 起另有华北北宋面（金-1127-1141），不标缺。
+        // 辽面逐面入金；1127 起另有华北北宋面（TR-85），不标缺。
         expect(ids(year).length).toBe(expected(year).length);
         expect({ year, missing: missingAt(JIN, year) }).toEqual({ year, missing: false });
       }

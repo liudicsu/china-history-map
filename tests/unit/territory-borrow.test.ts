@@ -1519,9 +1519,9 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
       'TR-72',
       'TR-72',
       // TR-83 起金借辽面 5 行带 to，TR-82 / TR-83 规则（pieceIds 同为这 5 面）也挂出年。
-      // 金-1127-1141 有 pieceIds（华北 40 面），也挂这些面的出年。
+      // TR-85 有 pieceIds（华北 40 面），也挂这些面的出年。
       'TR-82',
-      '金-1127-1141',
+      'TR-85',
       'TR-83',
     ]);
     // 金借北宋面规则（无 pieceIds 者）按（政权）挂入境年表，也挂上这 5 行辽面出年，但 borrowDonors 只取北宋面，几何不变。
@@ -1652,17 +1652,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
       loadBorrowWindows()
         .items.filter((r) => r.regimeIds.includes(JIN))
         .map((r) => r.tr),
-    ).toEqual([
-      'TR-63',
-      'TR-75',
-      'TR-64',
-      'TR-75',
-      'TR-65',
-      'TR-72',
-      'TR-82',
-      '金-1127-1141',
-      'TR-83',
-    ]);
+    ).toEqual(['TR-63', 'TR-75', 'TR-64', 'TR-75', 'TR-65', 'TR-72', 'TR-82', 'TR-85', 'TR-83']);
   });
 });
 
@@ -3495,7 +3485,7 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
     const jin = new Set(entries.filter((e) => e.regimeId === 'regime:jin').map((e) => e.pieceId));
     for (const e of qi)
       expect([e.pieceId, ss.has(e.pieceId), jin.has(e.pieceId)]).toEqual([e.pieceId, false, true]);
-    // 伪齐与金 / 南宋借图不重叠：金 1130–1137 有辽面 5 面（TR-82）与华北北宋面 40 面（金-1127-1141），
+    // 伪齐与金 / 南宋借图不重叠：金 1130–1137 有辽面 5 面（TR-82）与华北北宋面 40 面（TR-85），
     // 均与伪齐 21 面（京东、开封）不是同一批面；南宋同期白名单与伪齐 21 面不相交。
     // 几何上逐年为 0（tr56 门禁 TR-76 用例逐年算面积锁定）。
     const winsOf = (regimeId: string) =>
@@ -3514,7 +3504,7 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
         .map((r) => [r.tr, r.donorRegimeId]),
     ).toEqual([
       ['TR-82', 'regime:khitan-liao'],
-      ['金-1127-1141', 'regime:northern-song'],
+      ['TR-85', 'regime:northern-song'],
     ]);
     expect(winsOf('regime:southern-song').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([
       { from: 1127, to: 1141 },
@@ -3731,10 +3721,10 @@ describe('@m1 金 1127–1141 华北：借 1111 谭图北宋面 40 面（河北 
   };
   const short = (id: string) => id.replace('piece:northern-song-tan-', '').replace(/-1111$/, '');
 
-  it('@m1 shipped 金-1127-1141: one 金 rule donor 北宋 1127–1141 with 40 pieceIds; 40 TR-63 rows have earlier from and frozen 金史 cites; 忻州 / 宪州 marked 按路推定', () => {
+  it('@m1 shipped TR-85: one 金 rule donor 北宋 1127–1141 with 40 pieceIds; 40 TR-63 rows have earlier from and frozen 金史 cites; 忻州 / 宪州 marked 按路推定', () => {
     const loaded = allBorrowRules();
     expect(loaded.issues).toEqual([]);
-    const rules = loaded.rules.filter((r) => r.tr === '金-1127-1141');
+    const rules = loaded.rules.filter((r) => r.tr === 'TR-85');
     expect(rules).toHaveLength(1);
     const rule = rules[0]!;
     expect({
