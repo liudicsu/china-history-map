@@ -847,7 +847,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     const missingAt = (regimeId: string, year: number) =>
       index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
     const ids = (regimeId: string, year: number) =>
-      shown(layers.borrow, regimeId, year)
+      notLiao(shown(layers.borrow, regimeId, year))
         .map((f) => f.properties?.id as string)
         .sort();
     // 正例：1142–1160 每年恰为白名单 119 面，逐年不变，不标 missing。
@@ -861,7 +861,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         .filter((p) => isBorrowableTanPiece(p, SONG, 1111))
         .map((p) => p.props.id as string),
     );
-    const w = layers.borrow.filter(
+    const w = notLiao(layers.borrow).filter(
       (f) => f.properties?.regimeId === JIN && f.properties?.y0 === 1142,
     );
     expect(w).toHaveLength(119);
@@ -973,7 +973,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         });
       }
       // 窗为一段 [1165, 1206)，与 1142–1160 段分开输出。
-      const w = layers.borrow.filter(
+      const w = notLiao(layers.borrow).filter(
         (f) => f.properties?.regimeId === regimeId && f.properties?.y0 === 1165,
       );
       expect(w).toHaveLength(n);
@@ -1078,7 +1078,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         });
       }
       // 窗为一段 [1209, last + 1)。
-      const w = layers.borrow.filter(
+      const w = notLiao(layers.borrow).filter(
         (f) => f.properties?.regimeId === regimeId && f.properties?.y0 === 1209,
       );
       expect(w).toHaveLength(n - gone.length);
@@ -1507,7 +1507,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       'piece:northern-song-tan-jx-caizhou-1111',
     ]);
     // 窗内借面 y0 = 1211，y1 = min(1234, to)；出年 1211 的 8 面整窗不画；前窗（TR-65 1209–1210）不变。
-    const w = layers.borrow.filter(
+    const w = notLiao(layers.borrow).filter(
       (f) => f.properties?.regimeId === JIN && f.properties?.y0 === 1211,
     );
     expect(w).toHaveLength(110);
@@ -1515,7 +1515,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       const id = f.properties?.id as string;
       expect({ id, y1: f.properties?.y1 }).toEqual({ id, y1: Math.min(1234, exits.get(id)!) });
     }
-    const w65 = layers.borrow.filter(
+    const w65 = notLiao(layers.borrow).filter(
       (f) => f.properties?.regimeId === JIN && f.properties?.y0 === 1209,
     );
     expect(w65).toHaveLength(118);
@@ -1699,7 +1699,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         });
       }
       // 窗为一段 [from, to + 1)，与前后窗分开输出；前后窗仍为整份白名单。
-      const w = layers.borrow.filter(
+      const w = notLiao(layers.borrow).filter(
         (f) => f.properties?.regimeId === regimeId && f.properties?.y0 === from,
       );
       expect(w).toHaveLength(n);
