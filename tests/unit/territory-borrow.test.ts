@@ -2045,13 +2045,16 @@ describe('@m1 TR-66 西夏 1127–1204（借本政权 1111 谭图面，核心地
     expect(frozen.get('金史\u0000卷26')).toBe(2606540);
     expect(frozen.get('宋史\u0000卷486')).toBe(2325721);
     expect(frozen.get('元史\u0000卷001')).toBe(2259382);
-    // 西夏各借图窗两两不重叠、按年递增，最后一窗止于 1204（1205 蒙古始攻夏）。
+    // 西夏各借图窗两两不重叠、按年递增；TR-66 窗止于 1204，TR-73 起最后一窗为续借 1205–1206（1207 夏面首次失城）。
     const ws = loaded.items
       .filter((r) => r.regimeIds.includes(XIA))
       .flatMap((r) => r.windows ?? [])
       .map((w) => [w.from, w.to] as const);
     for (let i = 1; i < ws.length; i++) expect(ws[i]![0]).toBeGreaterThan(ws[i - 1]![1]);
-    expect(ws.at(-1)).toEqual([1127, 1204]);
+    expect(ws.slice(-2)).toEqual([
+      [1127, 1204],
+      [1205, 1206],
+    ]);
   });
 
   it('@m1 TR-66 fixture: 西夏 borrows its 1111 face 1127–1204 only; T5 fires if 1127–1204 kept missing', () => {
@@ -2083,6 +2086,86 @@ describe('@m1 TR-66 西夏 1127–1204（借本政权 1111 谭图面，核心地
       '政权 regime:western-xia 在 1127–1204 年既有 piece 或借图又标了 missing',
     ]);
     expect(t5([{ regimeId: XIA, from: 1205, to: 1227 }])).toEqual([]);
+  });
+});
+
+describe('@m1 TR-73 西夏 1205–1206（续借本政权 1111 单面，1207 首次失城起留缺）', () => {
+  it('@m1 shipped TR-73: one same-regime rule 1205–1206, no donor, no entry rows, exit evidence frozen', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r73 = loaded.items.filter((r) => r.tr === 'TR-73');
+    expect(
+      r73.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label, r.tanYear, r.pieceIds]),
+    ).toEqual([
+      [[XIA], undefined, [{ from: 1205, to: 1206 }], '邻年近似、借 1111 谭图', 1111, undefined],
+    ]);
+    const note = r73[0]!.note;
+    for (const q of [
+      '歲乙丑，帝征西夏，拔力吉里寨，經落思城，大掠人民及其橐駝而還',
+      '開禧二年正月，廢其主純佑自立',
+      '仁孝弟仁友子安全，廢純佑自立，再閱月死于廢所',
+      '二年丁卯秋，再征西夏，克斡羅孩城',
+      '太祖四年，由黑水城北兀剌海西關口入河西',
+      '是月，夏主李晛降',
+    ])
+      expect(note).toContain(q);
+    // 单面不拆：不设入境年表行（单面 to 1207 与窗止 1206 等价）。
+    expect(loadBorrowEntryYears().items.filter((e) => e.regimeId === XIA)).toEqual([]);
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('元史\u0000卷001')).toBe(2259382);
+    expect(frozen.get('元史\u0000卷060')).toBe(2258446);
+    expect(frozen.get('宋史\u0000卷486')).toBe(2325721);
+    expect(frozen.get('金史\u0000卷134')).toBe(2259610);
+    // 紧接 TR-66（1127–1204），1207 起不在任何西夏窗。
+    const trsAt = (y: number) =>
+      loaded.items
+        .filter((r) => r.regimeIds.includes(XIA))
+        .filter((r) => (r.windows ?? []).some((w) => w.from <= y && y <= w.to))
+        .map((r) => r.tr);
+    expect([1204, 1205, 1206, 1207, 1227].map(trsAt)).toEqual([
+      ['TR-66'],
+      ['TR-73'],
+      ['TR-73'],
+      [],
+      [],
+    ]);
+  });
+
+  it('@m1 TR-73 fixture: 西夏 1111 face continues 1205–1206 as its own segment; T5 fires if 1205–1206 kept missing', () => {
+    const rule = (from: number, to: number, tr: string): KeyYearBorrow => ({
+      tanYear: 1111,
+      windows: [{ from, to }],
+      regimeIds: [XIA],
+      label: 'fx',
+      note: 'fx',
+      tr,
+    });
+    const borrows = [rule(1127, 1204, 'TR-66'), rule(1205, 1206, 'TR-73')];
+    const lives = new Map([[XIA, { start: 1038, end: 1227 }]]);
+    const fs = buildBorrowFeatures(fixturePieces(), lives, [1100, 1240], borrows);
+    expect(
+      fs.map((f) => [f.properties.regimeId, f.properties.id, f.properties.y0, f.properties.y1]),
+    ).toEqual([
+      [XIA, 'piece:xia-tan', 1127, 1205],
+      [XIA, 'piece:xia-tan', 1205, 1207],
+    ]);
+    const loc = <T>(value: T, file = 'fx') => ({ value, file, path: '$' });
+    const regimes = REGIMES.map((r) => loc(r as Record<string, unknown>));
+    const pieces = fixturePieces().map((value) => loc(value, 'pieces.geojson'));
+    const t5 = (missing: { regimeId: string; from: number; to: number }[]) =>
+      checkTerritory(
+        { regimes, pieces, missing: missing.map((m) => loc(m, 'missing.yaml')) },
+        RANGE,
+        { buildKind: 'release', borrows },
+      )
+        .filter((i) => i.level === 'error' && /既有 piece 或借图又标了 missing/.test(i.message))
+        .map((i) => i.message);
+    // 负例：仍标 1205–1227 缺 → 与 TR-73 窗双标。
+    expect(t5([{ regimeId: XIA, from: 1205, to: 1227 }])).toEqual([
+      '政权 regime:western-xia 在 1205–1206 年既有 piece 或借图又标了 missing',
+    ]);
+    // 正例：只留 1207–1227。
+    expect(t5([{ regimeId: XIA, from: 1207, to: 1227 }])).toEqual([]);
   });
 });
 
