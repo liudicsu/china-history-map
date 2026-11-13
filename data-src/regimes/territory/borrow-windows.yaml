@@ -1111,7 +1111,7 @@
     南京道 1126：天会三年十二月「丙午，郭藥師降，燕山州縣悉平」（1122 金入燕、1123 燕京六州归宋、平州张觉之变，1123–1125 分属宋金，取宋失燕山的次年）。
     不画：上京道 m0517 面（含西北路招讨司、漠北，1124 耶律大石据可敦城西去，金未实控）；西京道面（1123–1125 朔州等在宋手，天会三年十二月「宗翰下朔州」；
     天会二年「以下寨以北，陰山以南、乙室耶剌部吐祿濼西之地與之」、五年「割地賜夏國」，道内一部入夏，单面不能拆）。
-    各面入金后至 1141 未见金失州城（1124 天祚「取天德、東勝、甯邊、雲內等州」在不画的西京道）。北宋、伪齐故地本窗不画（另批）。
+    各面入金后至 1141 未见金失州城（1124 天祚「取天德、東勝、甯邊、雲內等州」在不画的西京道）。北宋华北（河北、河东有源的 40 面）改由后条「金-1127-1141」窗借 1111 谭图北宋面；陕西与伪齐故地本窗仍不画（见该条少画与开口）。
     不表示这些年与 1111 疆域相同。
   regimeIds: [regime:jin]
   pieceIds:
@@ -1122,6 +1122,63 @@
     - piece:khitan-liao-tan-m051b-nanjing-1111
   windows:
     - { from: 1116, to: 1141 }
+- tanYear: 1111
+  label: 近似、借 1111 谭图北宋面（金地）
+  tr: 金-1127-1141
+  donorRegimeId: regime:northern-song
+  note: >-
+    金 1127–1141 华北：跨政权借 1111 谭图北宋面，只借 pieceIds 所列 40 面（河北有源 21、河东有源 19），入境年表 from
+    取《金史》太宗纪卷3（revid 2432693）本州克 / 取 / 下 / 降之年，或地理志卷24（2432662）/ 卷25（2607110）/ 卷26（2606540）
+    本州天会六年 / 七年建置之年；无本州确年的忻州、宪州按路推定（卷26「天會六年析河東為南、北路」，标「按路推定」）。
+    窗内这些面未见再失守（不设 to；TR-72 出年仍有效）。少画：伪齐曾节制的河北大名、开德、滨、博、棣、德、沧 7 面（1130 齐都大名，先入金后归齐，按不复活不画）；
+    开德且有 1126 下、1128 再取；石州天会五年「戍將烏虎棄城喪師」，按丧失退出、不复活；莫、深、永静、信安、保定、霸与晋宁军河东面无本州确年，不按路硬推。
+    陕西（永兴、秦凤、熙河）不画：本纪明言「所下城邑叛服不常」，天会九年十一月「以陝西地賜齊」，天眷元年「以河南地與宋」、三年「復取河南、陝西地」，整窗易手，且先丧后得不得复活。
+    伪齐故地（京东 18 面、开封 3 面）不画：1130–1137 已由伪齐窗画，废齐后 1138「以河南地與宋」、1140 复取，按不复活不在本窗回绘，1142 起仍由 TR-63 画。
+    京西北、淮南淮北同因河南地与宋而不画。不改西夏 1207–1226，不改已合的辽面（TR-82 / TR-83）。不表示这些年与 1111 疆域相同。
+  regimeIds: [regime:jin]
+  pieceIds:
+    - piece:northern-song-tan-hb-zhendingfu-1111
+    - piece:northern-song-tan-hb-xiangzhou-1111
+    - piece:northern-song-tan-hb-dingzhou-1111
+    - piece:northern-song-tan-hb-xingzhou-1111
+    - piece:northern-song-tan-hb-huaizhou-1111
+    - piece:northern-song-tan-hb-weizhou-1111
+    - piece:northern-song-tan-hb-mingzhou-1111
+    - piece:northern-song-tan-hb-cizhou-hebei-1111
+    - piece:northern-song-tan-hb-qizhou-1111
+    - piece:northern-song-tan-hb-zhaozhou-1111
+    - piece:northern-song-tan-hb-baozhou-1111
+    - piece:northern-song-tan-hb-ansujun-1111
+    - piece:northern-song-tan-hb-yongningjun-1111
+    - piece:northern-song-tan-hb-guangxinjun-1111
+    - piece:northern-song-tan-hb-shunanjun-1111
+    - piece:northern-song-tan-hb-anlijun-1111
+    - piece:northern-song-tan-hb-jizhou-1111
+    - piece:northern-song-tan-hb-hejianfu-1111
+    - piece:northern-song-tan-hb-xiongzhou-1111
+    - piece:northern-song-tan-hb-enzhou-1111
+    - piece:northern-song-tan-hb-qingzhou-hebei-1111
+    - piece:northern-song-tan-hd-taiyuanfu-1111
+    - piece:northern-song-tan-hd-xinzhou-1111
+    - piece:northern-song-tan-hd-pingdingjun-1111
+    - piece:northern-song-tan-hd-fenzhou-1111
+    - piece:northern-song-tan-hd-daizhou-1111
+    - piece:northern-song-tan-hd-huoshanjun-1111
+    - piece:northern-song-tan-hd-ninghuajun-1111
+    - piece:northern-song-tan-hd-lanzhou-yifang-1111
+    - piece:northern-song-tan-hd-kelanjun-1111
+    - piece:northern-song-tan-hd-baodejun-1111
+    - piece:northern-song-tan-hd-xianzhou-1111
+    - piece:northern-song-tan-hd-jinzhou-linfen-1111
+    - piece:northern-song-tan-hd-xizhou-1111
+    - piece:northern-song-tan-hd-cizhou-1111
+    - piece:northern-song-tan-hd-jiangzhou-1111
+    - piece:northern-song-tan-hd-zezhou-1111
+    - piece:northern-song-tan-hd-longdefu-1111
+    - piece:northern-song-tan-hd-liaozhou-1111
+    - piece:northern-song-tan-hd-weishengjun-1111
+  windows:
+    - { from: 1127, to: 1141 }
 - tanYear: 1111
   label: 近似、借 1111 谭图辽面（金地）
   tr: TR-83
