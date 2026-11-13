@@ -859,7 +859,7 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     const entries = loadBorrowEntryYears();
     expect(entries.issues).toEqual([]);
     // TR-61 起表内另有南宋跨政权白名单 155 行，TR-62 再加 28 行，TR-63 加金 119 行，TR-74 加辽同政权 7 行；北宋行仍 195。
-    expect(entries.items).toHaveLength(504);
+    expect(entries.items).toHaveLength(525);
     expect(entries.items.filter((e) => e.regimeId === SONG)).toHaveLength(195);
     const early = loaded.items.find((r) => r.windows?.some((w) => w.from === 960));
     expect(early?.regimeIds).toEqual([SONG]);
@@ -1930,7 +1930,7 @@ describe('@m1 TR-64 隆兴和议 1165–1205（南宋、金沿用各自白名单
       expect(r.note).toContain('歸海、泗、唐、鄧州所侵地');
     }
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(504);
+    expect(entries).toHaveLength(525);
     expect(entries.filter((e) => e.tr === 'TR-64')).toEqual([]);
     expect(entries.filter((e) => e.regimeId === SS)).toHaveLength(183);
     expect(entries.filter((e) => e.regimeId === JIN)).toHaveLength(119);
@@ -1966,7 +1966,7 @@ describe('@m1 TR-65 嘉定和议（南宋 1209–1216、金 1209–1210，沿用
     expect(r65[0]?.note).toContain('金人犯光州中渡鎮');
     expect(r65[1]?.note).toContain('我大元太祖法天啟運驛武皇帝來征');
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(504);
+    expect(entries).toHaveLength(525);
     expect(entries.filter((e) => e.tr === 'TR-65')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷039')).toBe(7908412);
@@ -2360,7 +2360,7 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(504);
+    expect(entries).toHaveLength(525);
     expect(entries.filter((e) => e.tr === 'TR-68')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷040')).toBe(7908413);
@@ -2533,7 +2533,7 @@ describe('@m1 TR-70 南宋 1234–1235（金亡后至宋蒙战争全面展开前
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(504);
+    expect(entries).toHaveLength(525);
     expect(entries.filter((e) => e.tr === 'TR-70')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷041')).toBe(2602329);
@@ -2606,7 +2606,7 @@ describe('@m1 TR-71 南宋 1236–1277（宋蒙战争期只画核心区 89 面�
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(504);
+    expect(entries).toHaveLength(525);
     expect(entries.filter((e) => e.tr === 'TR-71')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷044')).toBe(2307562);
@@ -2857,7 +2857,7 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
     ]);
     expect(r72[1]!.pieceIds).toBeUndefined();
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(504);
+    expect(entries).toHaveLength(525);
     expect(entries.filter((e) => e.tr === 'TR-72')).toEqual([]);
     // 南宋子集：白名单 183 面按表序减去 15 面，恰 168 面（巴州守臣弃城即弃守，不画）。
     const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
@@ -3176,7 +3176,7 @@ describe('@m1 TR-75 南宋 / 金 1161–1164（完颜亮南侵至隆兴和议前
       [[JIN], SONG, [{ from: 1206, to: 1208 }], '近似、借 1111 谭图北宋面（金地）', 1111],
     ]);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(504);
+    expect(entries).toHaveLength(525);
     expect(entries.filter((e) => e.tr === 'TR-75')).toEqual([]);
     const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
     const jinRows = entries.filter((e) => e.regimeId === JIN).map((e) => e.pieceId);
@@ -3325,5 +3325,102 @@ describe('@m1 TR-75 南宋 / 金 1161–1164（完颜亮南侵至隆兴和议前
           n: 1,
         });
     }
+  });
+});
+
+describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封 21 面）', () => {
+  const QI = 'regime:liu-qi';
+
+  it('@m1 shipped TR-76: one cross-regime rule 1130–1137, 21 伪齐 rows from 1130 citing frozen 宋史卷475, no to; 伪齐 no longer missing', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r76 = loaded.items.filter((r) => r.tr === 'TR-76');
+    expect(
+      r76.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label, r.tanYear, r.pieceIds]),
+    ).toEqual([
+      [
+        [QI],
+        SONG,
+        [{ from: 1130, to: 1137 }],
+        '近似、借 1111 谭图北宋面（伪齐地）',
+        1111,
+        undefined,
+      ],
+    ]);
+    for (const q of [
+      '九月戊申，豫即偽位',
+      '十一月丙午，廢豫爲蜀王',
+      '乃徙豫知東平府，充京東西、淮南等路安撫使',
+      '界舊河以南，俾豫統之',
+      '豫還東平，升爲東京',
+      '降南京爲歸德府',
+      '王瓊爲汴京留守',
+      '馮長寧復順昌府',
+      '李橫敗偽齊兵，復汝州',
+      '翟琮入西京，禽偽齊留守孟邦雄',
+      '甲子，李橫復潁昌府',
+      '岳飛及偽齊李成、孔彥舟連戰至蔡州，克之，偽守劉永壽舉城降',
+      '以陝西地賜齊',
+      '洮、岷之地盡歸豫',
+      '節制大名開德府、濮濱博棣德滄等州',
+      '傳檄諸軍收復東京',
+      '兀朮救淮陽，韓世忠引兵歸楚州',
+    ])
+      expect({ q, ok: r76[0]!.note.includes(q) }).toEqual({ q, ok: true });
+    const entries = loadBorrowEntryYears().items;
+    expect(entries).toHaveLength(525);
+    const qi = entries.filter((e) => e.regimeId === QI);
+    expect(qi).toHaveLength(21);
+    expect(entries.filter((e) => e.tr === 'TR-76')).toEqual(qi);
+    for (const e of qi) {
+      expect([e.from, e.to, e.toCite, e.cite.book, e.cite.page, e.cite.revid]).toEqual([
+        1130,
+        undefined,
+        undefined,
+        '宋史',
+        '卷475',
+        2004646,
+      ]);
+      expect(e.note.startsWith('TR-76')).toBe(true);
+    }
+    expect(qi.filter((e) => e.note.startsWith('TR-76（按路推定）'))).toHaveLength(14);
+    const quoteOf = (s: string) =>
+      qi.find((e) => e.pieceId === `piece:northern-song-tan-${s}-1111`)?.cite.quote;
+    expect(quoteOf('jd-yunzhou')).toBe('豫還東平，升爲東京');
+    expect(quoteOf('jd-yingtianfu')).toBe('降南京爲歸德府');
+    expect(quoteOf('jdd-qizhou')).toBe('子麟爲太中大夫、提領諸路兵馬兼知濟南府');
+    for (const s of ['kaifeng', 'jd-kaifeng-dong', 'jx-kaifeng-xi'])
+      expect(quoteOf(s)).toBe('王瓊爲汴京留守');
+    // 伪齐面与南宋白名单不相交；与金白名单同面（金 1142 起才画，窗不重叠）。
+    const ss = new Set(
+      entries.filter((e) => e.regimeId === 'regime:southern-song').map((e) => e.pieceId),
+    );
+    const jin = new Set(entries.filter((e) => e.regimeId === 'regime:jin').map((e) => e.pieceId));
+    for (const e of qi)
+      expect([e.pieceId, ss.has(e.pieceId), jin.has(e.pieceId)]).toEqual([e.pieceId, false, true]);
+    // 负责人 04:28：伪齐与金 / 南宋借图不重叠——金没有任何借图窗与 1130–1137 相交（金 1115–1141 标缺），
+    // 南宋同期只借白名单面（与伪齐 21 面不相交），几何上逐年为 0（tr56 门禁 TR-76 用例逐年算面积锁定）。
+    const winsOf = (regimeId: string) =>
+      loaded.items.filter((r) => r.regimeIds.includes(regimeId)).flatMap((r) => r.windows ?? []);
+    expect(winsOf('regime:jin').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([]);
+    expect(winsOf('regime:southern-song').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([
+      { from: 1127, to: 1141 },
+    ]);
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('宋史\u0000卷475')).toBe(2004646);
+    expect(frozen.get('宋史\u0000卷026')).toBe(2285122);
+    expect(frozen.get('宋史\u0000卷027')).toBe(2285123);
+    expect(frozen.get('宋史\u0000卷028')).toBe(2285124);
+    expect(frozen.get('金史\u0000卷3')).toBe(2432693);
+    const rules = allBorrowRules();
+    expect(rules.issues).toEqual([]);
+    expect(
+      checkBorrowEntryYears(
+        loadTerritoryPieces(ROOT_DIR).items,
+        rules.rules,
+        rules.entries,
+        frozen,
+      ),
+    ).toEqual([]);
   });
 });

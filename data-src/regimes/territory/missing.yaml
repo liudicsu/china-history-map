@@ -233,10 +233,6 @@
   from: 1124
   to: 1218
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
-- regimeId: regime:liu-qi
-  from: 1130
-  to: 1137
-  note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
 - regimeId: regime:zhang-chu
   from: 1127
   to: 1127
