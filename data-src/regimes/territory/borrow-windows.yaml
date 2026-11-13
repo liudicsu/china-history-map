@@ -1122,3 +1122,28 @@
     - piece:khitan-liao-tan-m051b-nanjing-1111
   windows:
     - { from: 1116, to: 1141 }
+- tanYear: 1111
+  label: 近似、借 1111 谭图辽面（金地）
+  tr: TR-83
+  donorRegimeId: regime:khitan-liao
+  note: >-
+    TR-83：TR-82 的 5 个借辽面接进金 1142 以后各窗（与 TR-63 1142–1160、TR-75 1161–1164、TR-64 1165–1205、TR-75 1206–1208、TR-65 1209–1210、TR-72 1211–1233 对齐，
+    1214 起 5 面均已失守，末窗只到 1213），pieceIds 与 TR-82 同；各面出年记在 borrow-entry-years.yaml 的 TR-82 金行 to（按首次失守：攻破、降附、弃守、叛军占城算，兵至、围城、「…而還」不算，失而复得不复活）：
+    东京道 m0518 面 1161（《金史》卷6 正隆六年「咸平府謀克括裏陷韓州，據咸平」）；东京道 m0519 面、上京道 m0518 面 1211（《金史》卷13 大安三年「由臨潢過遼河…皆歸大元」）；
+    南京道面 1211（同条「東過平、灤」，昌平、密云、丰润在本面；中都 1215 晚）；中京道面 1214（《元史》卷001 太祖九年高州降、锦州张鲸自立）。
+    蒲鲜万奴 1215 据东京自立（《元史》卷001「金宣撫蒲鮮萬奴據遼東，僭稱天王」）晚于东京道两面首次失守，不另设出年。
+    仍不画：上京道 m0517 面、西京道面（理由同 TR-82）；金 1142 以后的北宋故地另由 TR-63 等借北宋面，与本窗辽面不重叠。不表示这些年与 1111 疆域相同。
+  regimeIds: [regime:jin]
+  pieceIds:
+    - piece:khitan-liao-tan-m0519-dongjing-1111
+    - piece:khitan-liao-tan-m0518-dongjing-1111
+    - piece:khitan-liao-tan-m0518-shangjing-1111
+    - piece:khitan-liao-tan-m0516-zhongjing-1111
+    - piece:khitan-liao-tan-m051b-nanjing-1111
+  windows:
+    - { from: 1142, to: 1160 }
+    - { from: 1161, to: 1164 }
+    - { from: 1165, to: 1205 }
+    - { from: 1206, to: 1208 }
+    - { from: 1209, to: 1210 }
+    - { from: 1211, to: 1213 }
