@@ -138,7 +138,7 @@ const src = read(repo, SOURCE);
 const side = readJson(repo, SIDECAR);
 
 describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () => {
-  it('release layer has no 金 piece in any year; missing covers 1115–1234 except exactly the 金 borrow windows (1142–1160, 1161–1164, 1165–1205, 1206–1208, 1209–1210, 1211–1233, TR-82 1116–1141)', () => {
+  it('release layer has no 金 piece in any year; missing covers 1115–1234 except exactly the 金 borrow windows (1142–1160, 1161–1164, 1165–1205, 1206–1208, 1209–1210, 1211–1233, TR-82 1116–1141, TR-85 1127–1141)', () => {
     expect(jinPieces(repo)).toEqual([]);
     const marks = loadMissingMarks(repo)
       .items.map((x) => x.value)
@@ -162,6 +162,8 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       [1209, 1210],
       [1211, 1233],
       [1116, 1141],
+      // TR-85：金借华北北宋面 1127–1141（与 TR-82 辽面窗重叠的年份，不改变缺口）。
+      [1127, 1141],
       // TR-83：金借辽面接续窗，与上列金借北宋面各窗重合（止 1213），不改变缺口。
       [1142, 1160],
       [1161, 1164],

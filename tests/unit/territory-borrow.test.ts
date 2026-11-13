@@ -1519,7 +1519,9 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
       'TR-72',
       'TR-72',
       // TR-83 起金借辽面 5 行带 to，TR-82 / TR-83 规则（pieceIds 同为这 5 面）也挂出年。
+      // TR-85 有 pieceIds（华北 40 面），也挂这些面的出年。
       'TR-82',
+      'TR-85',
       'TR-83',
     ]);
     // 金借北宋面规则（无 pieceIds 者）按（政权）挂入境年表，也挂上这 5 行辽面出年，但 borrowDonors 只取北宋面，几何不变。
@@ -1650,7 +1652,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
       loadBorrowWindows()
         .items.filter((r) => r.regimeIds.includes(JIN))
         .map((r) => r.tr),
-    ).toEqual(['TR-63', 'TR-75', 'TR-64', 'TR-75', 'TR-65', 'TR-72', 'TR-82', 'TR-83']);
+    ).toEqual(['TR-63', 'TR-75', 'TR-64', 'TR-75', 'TR-65', 'TR-72', 'TR-82', 'TR-85', 'TR-83']);
   });
 });
 
@@ -1774,19 +1776,22 @@ describe('@m1 TR-63 金 1142–1160 绍兴和议窗（跨政权借 1111 北宋�
     const short = (e: BorrowEntryYear) =>
       e.pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '');
     const revs: Record<string, number> = { 卷24: 2432662, 卷25: 2607110, 卷26: 2606540 };
+    const revsAll: Record<string, number> = { 卷3: 2432693, ...revs };
     for (const e of jin) {
-      expect({ s: short(e), from: e.from, to: e.to, tr: e.tr, book: e.cite.book }).toEqual({
+      expect({ s: short(e), to: e.to, tr: e.tr, book: e.cite.book }).toEqual({
         s: short(e),
-        from: 1142,
         to: TR72_JIN_EXITS[short(e)],
         tr: 'TR-63',
         book: '金史',
       });
+      expect(e.from <= 1142).toBe(true);
       expect({ s: short(e), revid: e.cite.revid }).toEqual({
         s: short(e),
-        revid: revs[e.cite.page],
+        revid: revsAll[e.cite.page],
       });
     }
+    expect(jin.filter((e) => e.from < 1142)).toHaveLength(40);
+    expect(jin.filter((e) => e.from === 1142)).toHaveLength(79);
     const jinShort = new Set(jin.map(short));
     // 与南宋白名单不相交（同年同面不能两属）。
     const ssShort = new Set(all.filter((e) => e.regimeId === SS).map(short));
@@ -3063,16 +3068,20 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
         to: e.to,
       });
       expect(frozen.get(`${c.book}\u0000${c.page}`)).toBe(c.revid);
-      expect([e.from, e.tr, e.note.includes('TR-72')]).toEqual([1142, 'TR-63', true]);
+      expect([e.tr, e.note.includes('TR-72')]).toEqual(['TR-63', true]);
+      expect(e.from <= 1142).toBe(true);
     }
-    // 无本州确年、按该路最早失守实证年退出的 22 面，note 标「按路推定」；其余 97 面不标。
+    // 金 1127–1141 提前了 40 行 from；其余 79 行仍 1142。
+    expect(jin.filter((e) => e.from < 1142)).toHaveLength(40);
+    expect(jin.filter((e) => e.from === 1142)).toHaveLength(79);
+    // 无本州确年、按该路最早失守实证年退出的 22 面，note 标「TR-72（按路推定）」；其余不标此条。
     expect(
       jin
         .filter((e) => e.note.includes('TR-72（按路推定）：'))
         .map((e) => short(e.pieceId))
         .sort(),
     ).toEqual([...TR72_JIN_BY_ROAD].sort());
-    expect(jin.filter((e) => e.note.includes('按路推定'))).toHaveLength(22);
+    expect(jin.filter((e) => e.note.includes('TR-72（按路推定）'))).toHaveLength(22);
     // 逐年面数（未设 to 的 3 面画至窗口末）：1211 起 8 面、1213 起 46 面……1234 起末面蔡州。
     const left = (y: number) => jin.filter((e) => e.to === undefined || e.to > y).length;
     expect(
@@ -3469,20 +3478,21 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
     expect(quoteOf('jdd-qizhou')).toBe('子麟爲太中大夫、提領諸路兵馬兼知濟南府');
     for (const s of ['kaifeng', 'jd-kaifeng-dong', 'jx-kaifeng-xi'])
       expect(quoteOf(s)).toBe('王瓊爲汴京留守');
-    // 伪齐面与南宋白名单不相交；与金白名单同面（金 1142 起才画，窗不重叠）。
+    // 伪齐面与南宋白名单不相交；与金白名单同面（这 21 面仍 1142 起画，与伪齐窗不重叠）。
     const ss = new Set(
       entries.filter((e) => e.regimeId === 'regime:southern-song').map((e) => e.pieceId),
     );
     const jin = new Set(entries.filter((e) => e.regimeId === 'regime:jin').map((e) => e.pieceId));
     for (const e of qi)
       expect([e.pieceId, ss.has(e.pieceId), jin.has(e.pieceId)]).toEqual([e.pieceId, false, true]);
-    // 负责人 04:28：伪齐与金 / 南宋借图不重叠——TR-82 前金没有任何借图窗与 1130–1137 相交（金 1115–1141 标缺）；
-    // TR-82 起金 1116–1141 只借 1111 谭图辽面（捐面辽、pieceIds 5 面），与伪齐 21 面（北宋面）不是同一批面；
-    // 南宋同期只借白名单面（与伪齐 21 面不相交），几何上逐年为 0（tr56 门禁 TR-76 用例逐年算面积锁定）。
+    // 伪齐与金 / 南宋借图不重叠：金 1130–1137 有辽面 5 面（TR-82）与华北北宋面 40 面（TR-85），
+    // 均与伪齐 21 面（京东、开封）不是同一批面；南宋同期白名单与伪齐 21 面不相交。
+    // 几何上逐年为 0（tr56 门禁 TR-76 用例逐年算面积锁定）。
     const winsOf = (regimeId: string) =>
       loaded.items.filter((r) => r.regimeIds.includes(regimeId)).flatMap((r) => r.windows ?? []);
     expect(winsOf('regime:jin').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([
       { from: 1116, to: 1141 },
+      { from: 1127, to: 1141 },
     ]);
     expect(
       loaded.items
@@ -3492,7 +3502,10 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
             r.windows?.some((w) => w.from <= 1137 && w.to >= 1130),
         )
         .map((r) => [r.tr, r.donorRegimeId]),
-    ).toEqual([['TR-82', 'regime:khitan-liao']]);
+    ).toEqual([
+      ['TR-82', 'regime:khitan-liao'],
+      ['TR-85', 'regime:northern-song'],
+    ]);
     expect(winsOf('regime:southern-song').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([
       { from: 1127, to: 1141 },
     ]);
@@ -3651,6 +3664,114 @@ describe('@m1 TR-83 金 1142–1213 接续借 1111 谭图辽面 5 面，逐面�
     expect(frozen.get('金史\u0000卷6')).toBe(2432736);
     expect(frozen.get('金史\u0000卷13')).toBe(2432650);
     expect(frozen.get('元史\u0000卷001')).toBe(2259382);
+    expect(
+      checkBorrowEntryYears(
+        loadTerritoryPieces(ROOT_DIR).items,
+        loaded.rules,
+        loaded.entries,
+        frozen,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('@m1 金 1127–1141 华北：借 1111 谭图北宋面 40 面（河北 21、河东 19），入境年表 from 提前，陕西与伪齐故地不画', () => {
+  const JIN = 'regime:jin';
+  const FROM: Record<string, number> = {
+    'hb-xingzhou': 1125,
+    'hd-daizhou': 1125,
+    'hb-zhendingfu': 1126,
+    'hb-huaizhou': 1126,
+    'hd-taiyuanfu': 1126,
+    'hd-pingdingjun': 1126,
+    'hd-fenzhou': 1126,
+    'hd-liaozhou': 1126,
+    'hd-longdefu': 1126,
+    'hd-weishengjun': 1126,
+    'hd-zezhou': 1126,
+    'hb-guangxinjun': 1127,
+    'hb-hejianfu': 1127,
+    'hb-xiongzhou': 1127,
+    'hb-qizhou': 1127,
+    'hb-yongningjun': 1127,
+    'hb-baozhou': 1127,
+    'hb-shunanjun': 1127,
+    'hb-zhaozhou': 1127,
+    'hd-jiangzhou': 1127,
+    'hd-cizhou': 1127,
+    'hd-kelanjun': 1127,
+    'hd-ninghuajun': 1127,
+    'hd-baodejun': 1127,
+    'hd-huoshanjun': 1127,
+    'hb-enzhou': 1128,
+    'hb-cizhou-hebei': 1128,
+    'hd-jinzhou-linfen': 1128,
+    'hd-xizhou': 1128,
+    'hd-lanzhou-yifang': 1128,
+    'hd-xinzhou': 1128,
+    'hd-xianzhou': 1128,
+    'hb-xiangzhou': 1129,
+    'hb-dingzhou': 1129,
+    'hb-weizhou': 1129,
+    'hb-mingzhou': 1129,
+    'hb-ansujun': 1129,
+    'hb-jizhou': 1129,
+    'hb-qingzhou-hebei': 1129,
+    'hb-anlijun': 1129,
+  };
+  const short = (id: string) => id.replace('piece:northern-song-tan-', '').replace(/-1111$/, '');
+
+  it('@m1 shipped TR-85: one 金 rule donor 北宋 1127–1141 with 40 pieceIds; 40 TR-63 rows have earlier from and frozen 金史 cites; 忻州 / 宪州 marked 按路推定', () => {
+    const loaded = allBorrowRules();
+    expect(loaded.issues).toEqual([]);
+    const rules = loaded.rules.filter((r) => r.tr === 'TR-85');
+    expect(rules).toHaveLength(1);
+    const rule = rules[0]!;
+    expect({
+      tanYear: rule.tanYear,
+      donor: rule.donorRegimeId,
+      regimeIds: rule.regimeIds,
+      windows: rule.windows,
+      n: rule.pieceIds?.length,
+    }).toEqual({
+      tanYear: 1111,
+      donor: 'regime:northern-song',
+      regimeIds: [JIN],
+      windows: [{ from: 1127, to: 1141 }],
+      n: 40,
+    });
+    expect(rule.pieceIds!.map(short).sort()).toEqual(Object.keys(FROM).sort());
+    const rows = loaded.entries.filter(
+      (e) => e.regimeId === JIN && e.tr === 'TR-63' && FROM[short(e.pieceId)] !== undefined,
+    );
+    expect(rows).toHaveLength(40);
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('金史\u0000卷3')).toBe(2432693);
+    expect(frozen.get('金史\u0000卷24')).toBe(2432662);
+    expect(frozen.get('金史\u0000卷25')).toBe(2607110);
+    expect(frozen.get('金史\u0000卷26')).toBe(2606540);
+    for (const e of rows) {
+      const s = short(e.pieceId);
+      expect({ id: s, from: e.from, book: e.cite.book }).toEqual({
+        id: s,
+        from: FROM[s],
+        book: '金史',
+      });
+      expect(frozen.get(`${e.cite.book}\u0000${e.cite.page}`)).toBe(e.cite.revid);
+      expect(e.note.includes('金 1127–1141')).toBe(true);
+    }
+    expect(
+      rows
+        .filter((e) => e.note.includes('金 1127–1141（按路推定）'))
+        .map((e) => short(e.pieceId))
+        .sort(),
+    ).toEqual(['hd-xianzhou', 'hd-xinzhou']);
+    // 未纳入本窗的金史白名单行 from 仍为 1142。
+    const rest = loaded.entries.filter(
+      (e) => e.regimeId === JIN && e.tr === 'TR-63' && FROM[short(e.pieceId)] === undefined,
+    );
+    expect(rest).toHaveLength(79);
+    for (const e of rest) expect(e.from).toBe(1142);
     expect(
       checkBorrowEntryYears(
         loadTerritoryPieces(ROOT_DIR).items,
