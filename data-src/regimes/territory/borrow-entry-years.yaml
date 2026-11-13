@@ -4490,20 +4490,20 @@
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-taizhou-huainan-1111
-  from: 1142
+  from: 1131
   tr: TR-62
   cite:
-    book: 宋史
-    page: 卷029
-    revid: 2285125
-    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
+    book: 建炎以来系年要录
+    page: 卷043
+    revid: 2256549
+    quote: 光世大喜，以榮知泰州
   to: 1230
   toCite:
     book: 宋史
     page: 卷041
     revid: 2602329
     quote: 李全之叛，淮東提刑司檢法吳澄等出泰州城謁賊
-  note: 淮东，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画；TR-68：绍定三年（1230）十二月李全叛，泰州官吏出城谒贼（卷041 绍定五年诏），1230 起不画
+  note: 淮东泰州，TR-81（负责人 20:16 裁定，据金军退走、宋除知州推定）：《要录》卷043 绍兴元年（1131）三月张荣败金于缩头湖，金右监军昌「収餘衆二千，奔楚州」，刘光世「以榮知泰州」（建炎四年十一月「金左監軍昌陷泰州」后首次回宋手），此后至绍兴十一年《要录》《宋史》均无泰州陷落记载，1131 起画（原按绍兴和议 1142 起画）；TR-68：绍定三年（1230）十二月李全叛，泰州官吏出城谒贼（卷041 绍定五年诏），1230 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-chuzhou-1111

@@ -133,6 +133,7 @@ const TR80_FROM: Record<string, number> = {
   'jh-dingzhou': 1135,
   'jh-yuezhou': 1135,
   'jh-lizhou': 1136,
+  'hn-taizhou-huainan': 1131, // TR-81 负责人 20:16：《要录》卷043，据金军退走、宋除知州推定
 };
 
 const TR70_EXITS: Readonly<Record<string, number>> = {
@@ -1240,7 +1241,6 @@ describe('@m1 TR-62 南宋 1142–1160 绍兴和议窗（第二条跨政权规�
         'hn-huangzhou',
         'hn-luzhou',
         'hn-qizhou-huainan',
-        'hn-taizhou-huainan',
         'hn-tongzhou-huainan',
         'hn-wuweijun',
         'hn-yangzhou',
@@ -1273,6 +1273,10 @@ describe('@m1 TR-62 南宋 1142–1160 绍兴和议窗（第二条跨政权规�
     expect(quoteOf('m0526-fengzhou')).toBe('止余階、成、岷、鳳、洮五郡');
     expect(quoteOf('hn-shuzhou')).toBe('乙亥，呂頤浩遣將李鑄復舒州');
     expect(group('卷028@2285124')).toEqual(['jh-dingzhou', 'jh-lizhou', 'jh-yuezhou']);
+    // TR-81：泰州改引《要录》卷043（cite.book 为建炎以来系年要录；group 只按卷@revid 分组）。
+    expect(group('卷043@2256549')).toEqual(['hn-taizhou-huainan']);
+    expect(quoteOf('hn-taizhou-huainan')).toBe('光世大喜，以榮知泰州');
+    expect(tr62.find((e) => short(e) === 'hn-taizhou-huainan')?.cite.book).toBe('建炎以来系年要录');
     // 负例：不在南宋任何一行（整面不画）。
     const all = new Set(ss.map(short));
     for (const s of [
@@ -3445,6 +3449,7 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
     expect(frozen.get('宋史\u0000卷026')).toBe(2285122);
     expect(frozen.get('宋史\u0000卷027')).toBe(2285123);
     expect(frozen.get('宋史\u0000卷028')).toBe(2285124);
+    expect(frozen.get('建炎以来系年要录\u0000卷043')).toBe(2256549);
     expect(frozen.get('金史\u0000卷3')).toBe(2432693);
     const rules = allBorrowRules();
     expect(rules.issues).toEqual([]);
