@@ -3,34 +3,21 @@ import { YEAR_RANGE } from '@/map/url';
 
 export function YearControl({
   year,
-  years,
   onChange,
 }: {
   year: number;
-  years: readonly number[];
   onChange: (year: number) => void;
 }) {
-  const hasIndex = years.length > 0;
-  const sliderIndex = hasIndex ? Math.max(0, years.indexOf(year)) : year - YEAR_RANGE[0];
-  const sliderMax = hasIndex ? years.length - 1 : YEAR_RANGE[1] - YEAR_RANGE[0];
+  const sliderIndex = year - YEAR_RANGE[0];
+  const sliderMax = YEAR_RANGE[1] - YEAR_RANGE[0];
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(year));
 
   const goPrev = () => {
-    if (!hasIndex) {
-      onChange(year - 1);
-      return;
-    }
-    const i = years.indexOf(year);
-    if (i > 0) onChange(years[i - 1]!);
+    if (year > YEAR_RANGE[0]) onChange(year - 1);
   };
   const goNext = () => {
-    if (!hasIndex) {
-      onChange(year + 1);
-      return;
-    }
-    const i = years.indexOf(year);
-    if (i >= 0 && i < years.length - 1) onChange(years[i + 1]!);
+    if (year < YEAR_RANGE[1]) onChange(year + 1);
   };
 
   const commitDraft = (raw: string) => {
@@ -39,8 +26,8 @@ export function YearControl({
     onChange(Number(raw.trim()));
   };
 
-  const atStart = hasIndex ? years[0] === year : year <= YEAR_RANGE[0];
-  const atEnd = hasIndex ? years[years.length - 1] === year : year >= YEAR_RANGE[1];
+  const atStart = year <= YEAR_RANGE[0];
+  const atEnd = year >= YEAR_RANGE[1];
 
   return (
     <div className="year-control" data-testid="year-control">
@@ -56,8 +43,7 @@ export function YearControl({
         aria-valuetext={`${year} 年`}
         onChange={(event) => {
           const i = Number(event.target.value);
-          if (hasIndex) onChange(years[i] ?? year);
-          else onChange(YEAR_RANGE[0] + i);
+          onChange(YEAR_RANGE[0] + i);
         }}
       />
       <input

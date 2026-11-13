@@ -6,8 +6,10 @@ import {
   isCapitalShownInYear,
   visibleCapitals,
 } from '../../src/map/capital-display';
+import { REGIME_REGION, legendWithoutTerritoryGroups } from '../../src/map/legend-groups';
 import { TerritoryLegend } from '../../src/map/TerritoryLegend';
 import { paintedRegimes, type TerritoryIndex } from '../../src/map/territory';
+import { loadCapitals, loadRegimes, loadTerritoryPieces } from '../../scripts/lib/regimes';
 
 describe('@m1 TR-84 capital period names', () => {
   it('@m1 maps modern names to 时称 by id and by name fallback', () => {
@@ -62,6 +64,55 @@ describe('@m1 TR-84 capital period names', () => {
     const shown = visibleCapitals(index, 960);
     expect(shown.map((c) => c.id)).toEqual(['capital:northern-song-bianliang']);
     expect(shown[0]!.name).toBe('汴梁');
+  });
+});
+
+describe('@m1 TR-84 Liao Shangjing display overlay', () => {
+  const shangjing = {
+    id: 'capital:khitan-liao-lindong',
+    regimeId: 'regime:khitan-liao',
+    name: '林东镇',
+    from: 918,
+    to: 938,
+    lng: 119.35664,
+    lat: 43.95736,
+  };
+
+  it('@m1 yaml to stays 938; reading layer shows 960 and 1111, hides from 1120', () => {
+    const record = loadCapitals().items.find(
+      (item) => item.value.id === 'capital:khitan-liao-lindong',
+    )?.value;
+    expect(record).toBeDefined();
+    expect(record!.from).toBe(918);
+    expect(record!.to).toBe(938);
+    expect(record!.lng).toBe(119.35664);
+    expect(record!.lat).toBe(43.95736);
+    expect(record!.confidence).toBe('low');
+    expect(isCapitalShownInYear(record!, 960)).toBe(true);
+    expect(isCapitalShownInYear(record!, 1111)).toBe(true);
+    expect(isCapitalShownInYear(record!, 1119)).toBe(true);
+    expect(isCapitalShownInYear(record!, 1120)).toBe(false);
+    expect(isCapitalShownInYear(record!, 1121)).toBe(false);
+    expect(isCapitalShownInYear(record!, 917)).toBe(false);
+  });
+
+  it('@m1 visibleCapitals at 960 and 1111 includes 上京临潢府, not from 1120', () => {
+    const index = {
+      schema: 'territory-hand/1',
+      range: [907, 1280],
+      pieces: [],
+      missing: [],
+      capitals: [shangjing],
+      tribal: [],
+      regimes: [{ id: 'regime:khitan-liao', name: '契丹-辽', start: 907, end: 1125 }],
+    } as TerritoryIndex;
+    expect(visibleCapitals(index, 960).map((c) => [c.id, c.name])).toEqual([
+      ['capital:khitan-liao-lindong', '上京临潢府'],
+    ]);
+    expect(visibleCapitals(index, 1111).map((c) => [c.id, c.name])).toEqual([
+      ['capital:khitan-liao-lindong', '上京临潢府'],
+    ]);
+    expect(visibleCapitals(index, 1120)).toEqual([]);
   });
 });
 
@@ -120,8 +171,146 @@ describe('@m1 TR-84 legend reading layer', () => {
     expect(html).toContain('data-regime-id="regime:western-xia"');
     expect(html).toContain('本年无疆域数据（不是没有政权）');
     expect(html).toContain('大理（后理）：太和城');
+    expect(html).toContain('周边');
     expect(html).toContain('日本');
+    expect(html).toMatch(
+      /data-testid="territory-legend-neighbors"[\s\S]*data-regime-id="regime:japan"/,
+    );
+    expect(html).not.toMatch(
+      /data-testid="territory-legend-no-territory"[\s\S]*data-regime-id="regime:japan"/,
+    );
+    expect(html).toMatch(
+      /data-testid="territory-legend-no-territory"[\s\S]*data-regime-id="regime:later-dali"/,
+    );
     expect(html).not.toContain('林东镇');
     expect(html).not.toContain('大理市');
+  });
+});
+
+describe('@m1 TR-84 legend neighbor grouping (1111 real data)', () => {
+  it('@m1 REGIME_REGION matches labels.region in 907-1279.yaml', () => {
+    const fromYaml: Record<string, string> = {};
+    for (const { value } of loadRegimes().items) {
+      const id = value.id;
+      const labels = value.labels;
+      if (typeof id !== 'string' || !labels || typeof labels !== 'object') continue;
+      const region = (labels as { region?: unknown }).region;
+      if (typeof region === 'string') fromYaml[id] = region;
+    }
+    expect(REGIME_REGION).toEqual(fromYaml);
+  });
+
+  it('@m1 1111 puts overseas, mobei tribes and xiyu in 周边; 古格 / 交趾 / 大理 stay missing', () => {
+    const regimes = loadRegimes().items.flatMap(({ value }) => {
+      if (typeof value.id !== 'string' || typeof value.name !== 'string') return [];
+      if (typeof value.start !== 'number' || typeof value.end !== 'number') return [];
+      const labels = value.labels;
+      const region =
+        labels &&
+        typeof labels === 'object' &&
+        typeof (labels as { region?: unknown }).region === 'string'
+          ? { labels: { region: (labels as { region: string }).region } }
+          : {};
+      return [{ id: value.id, name: value.name, start: value.start, end: value.end, ...region }];
+    });
+    const pieces = loadTerritoryPieces().items.flatMap(({ value }) => {
+      const id = value.props.id;
+      const regimeId = value.props.regimeId;
+      const vf = value.props.vf;
+      const vt = value.props.vt;
+      if (typeof id !== 'string' || typeof regimeId !== 'string') return [];
+      if (typeof vf !== 'number' || typeof vt !== 'number') return [];
+      return [{ id, regimeId, vf, vt }];
+    });
+    const capitals = loadCapitals().items.map(({ value }) => ({
+      id: value.id,
+      regimeId: value.regimeId,
+      name: value.name,
+      from: value.from,
+      to: value.to,
+      lng: value.lng,
+      lat: value.lat,
+    }));
+    const index = {
+      schema: 'territory-hand/1',
+      range: [907, 1280],
+      pieces,
+      missing: [],
+      capitals,
+      tribal: [],
+      regimes,
+      borrows: [],
+    } as unknown as TerritoryIndex;
+    expect(
+      paintedRegimes(index, 1111)
+        .map((item) => item.regimeId)
+        .sort(),
+    ).toEqual(['regime:khitan-liao', 'regime:northern-song', 'regime:western-xia']);
+    const { neighbors, missing } = legendWithoutTerritoryGroups(index, 1111, displayCapitalName);
+    expect(neighbors.map((item) => item.regimeId)).toEqual([
+      'regime:gaochang-uyghur',
+      'regime:tatar',
+      'regime:kereit',
+      'regime:naiman',
+      'regime:merkit',
+      'regime:ongud',
+      'regime:goryeo',
+      'regime:japan',
+      'regime:karakhanid',
+    ]);
+    expect(missing.map((item) => item.regimeId)).toEqual([
+      'regime:guge',
+      'regime:dai-viet',
+      'regime:later-dali',
+    ]);
+    expect(neighbors.map((item) => item.regimeName)).toEqual([
+      '高昌回鹘',
+      '塔塔儿',
+      '克烈',
+      '乃蛮',
+      '蔑儿乞',
+      '汪古',
+      '高丽',
+      '日本',
+      '喀喇汗',
+    ]);
+    expect(missing.map((item) => item.regimeName)).toEqual(['古格', '交阯/安南', '大理（后理）']);
+    const html = renderToStaticMarkup(createElement(TerritoryLegend, { index, year: 1111 }));
+    expect(html).toContain('周边');
+    expect(html).toContain('本年无疆域数据（不是没有政权）');
+    expect(html).toContain('大理（后理）：太和城');
+    expect(html).toMatch(
+      /data-testid="territory-legend-neighbors"[\s\S]*data-regime-id="regime:karakhanid"/,
+    );
+    expect(html).not.toMatch(
+      /data-testid="territory-legend-no-territory"[\s\S]*data-regime-id="regime:japan"/,
+    );
+    expect(html).not.toContain('regime:mongol-yuan');
+    expect(html).not.toContain('regime:jin');
+  });
+
+  it('@m1 mongol-yuan stays in 本年无疆域数据 despite region=mobei', () => {
+    const index = {
+      schema: 'territory-hand/1',
+      range: [907, 1280],
+      pieces: [],
+      missing: [],
+      capitals: [],
+      tribal: [],
+      regimes: [
+        {
+          id: 'regime:mongol-yuan',
+          name: '大蒙古国/元',
+          start: 1206,
+          end: 1368,
+          labels: { region: 'mobei' },
+        },
+        { id: 'regime:japan', name: '日本', start: 670, end: 1911, labels: { region: 'overseas' } },
+        { id: 'regime:jin', name: '金', start: 1115, end: 1234, labels: { region: 'dongbei' } },
+      ],
+    } as unknown as TerritoryIndex;
+    const { neighbors, missing } = legendWithoutTerritoryGroups(index, 1210);
+    expect(neighbors.map((item) => item.regimeId)).toEqual(['regime:japan']);
+    expect(missing.map((item) => item.regimeId)).toEqual(['regime:mongol-yuan', 'regime:jin']);
   });
 });

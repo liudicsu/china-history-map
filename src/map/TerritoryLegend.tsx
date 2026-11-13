@@ -1,10 +1,25 @@
 import { displayCapitalName } from './capital-display';
-import { paintedRegimes, regimesWithoutTerritory, type TerritoryIndex } from './territory';
+import { legendWithoutTerritoryGroups } from './legend-groups';
+import { paintedRegimes, type RegimeWithoutTerritory, type TerritoryIndex } from './territory';
+
+function regimeList(items: RegimeWithoutTerritory[]) {
+  return (
+    <ul className="legend-no-territory-list">
+      {items.map((item) => (
+        <li key={item.regimeId} data-regime-id={item.regimeId}>
+          {item.capitals.length > 0
+            ? `${item.regimeName}：${item.capitals.map((capital) => capital.name).join('、')}`
+            : item.regimeName}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function TerritoryLegend({ index, year }: { index: TerritoryIndex | null; year: number }) {
   if (index === null) return null;
   const painted = paintedRegimes(index, year);
-  const without = regimesWithoutTerritory(index, year, displayCapitalName);
+  const { neighbors, missing } = legendWithoutTerritoryGroups(index, year, displayCapitalName);
   return (
     <div className="territory-legend" data-testid="territory-legend">
       <div>{year} 年</div>
@@ -39,18 +54,16 @@ export function TerritoryLegend({ index, year }: { index: TerritoryIndex | null;
           </div>
         ),
       )}
-      {without.length > 0 && (
+      {neighbors.length > 0 && (
+        <div data-testid="territory-legend-neighbors">
+          <div>周边</div>
+          {regimeList(neighbors)}
+        </div>
+      )}
+      {missing.length > 0 && (
         <div data-testid="territory-legend-no-territory">
           <div>本年无疆域数据（不是没有政权）</div>
-          <ul className="legend-no-territory-list">
-            {without.map((item) => (
-              <li key={item.regimeId} data-regime-id={item.regimeId}>
-                {item.capitals.length > 0
-                  ? `${item.regimeName}：${item.capitals.map((capital) => capital.name).join('、')}`
-                  : item.regimeName}
-              </li>
-            ))}
-          </ul>
+          {regimeList(missing)}
         </div>
       )}
     </div>

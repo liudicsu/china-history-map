@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { mapAttribution } from '@/lib/attribution';
 import { YearControl } from '@/timeline/YearControl';
-import { indexedYears, snapToIndexedYear } from '@/timeline/years';
+import { clampYear } from '@/timeline/years';
 import { MapAttribution } from './MapAttribution';
 import { ScsInset } from './ScsInset';
 import { SubYearBadges } from './SubYearBadges';
@@ -53,23 +53,13 @@ export function MapView() {
     () => new URL(import.meta.env.BASE_URL, window.location.origin).href,
     [],
   );
-  const years = useMemo(() => (index === null ? [] : indexedYears(index)), [index]);
-  const yearsRef = useRef(years);
-
-  useEffect(() => {
-    yearsRef.current = years;
-  }, [years]);
-
-  const applyYear = useCallback((next: number, writeUrl: boolean, list = yearsRef.current) => {
-    const snapped =
-      list.length > 0
-        ? snapToIndexedYear(next, list)
-        : Math.min(YEAR_RANGE[1], Math.max(YEAR_RANGE[0], next));
-    yearRef.current = snapped;
-    setYearState(snapped);
-    if (writeUrl) replaceYearInLocation(snapped);
+  const applyYear = useCallback((next: number, writeUrl: boolean) => {
+    const clamped = clampYear(next, YEAR_RANGE[0], YEAR_RANGE[1]);
+    yearRef.current = clamped;
+    setYearState(clamped);
+    if (writeUrl) replaceYearInLocation(clamped);
     const current = mapRef.current;
-    if (current) setTerritoryYear(current, snapped, hiddenRef.current);
+    if (current) setTerritoryYear(current, clamped, hiddenRef.current);
   }, []);
 
   const setYear = useCallback(
@@ -196,12 +186,6 @@ export function MapView() {
   }, [baseHref]);
 
   useEffect(() => {
-    if (years.length === 0) return;
-    const snapped = snapToIndexedYear(yearRef.current, years);
-    if (snapped !== yearRef.current) applyYear(snapped, true, years);
-  }, [years, applyYear]);
-
-  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (!params.has('t')) replaceYearInLocation(yearRef.current);
   }, []);
@@ -227,7 +211,7 @@ export function MapView() {
       <div ref={containerRef} className="map-canvas" data-testid="map-canvas" />
       <CapitalLabels map={map} capitals={capitals} />
       <div className="map-overlay-top">
-        <YearControl year={year} years={years} onChange={setYear} />
+        <YearControl year={year} onChange={setYear} />
         <SubYearBadges index={index} year={year} />
         <TerritoryLegend index={index} year={year} />
       </div>

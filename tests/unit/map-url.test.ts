@@ -60,8 +60,10 @@ describe('@m1 parseYearParam', () => {
     expect(YEAR_RANGE).toEqual([907, 1279]);
   });
 
-  it('parses a plain year', () => {
+  it('parses a plain year, including gap years with no territory', () => {
     expect(parseYearParam('?t=1127')).toBe(1127);
+    expect(parseYearParam('?t=1278')).toBe(1278);
+    expect(parseYearParam('?t=1279')).toBe(1279);
   });
 
   it('falls back to the default year when t is missing', () => {

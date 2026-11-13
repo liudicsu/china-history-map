@@ -73,6 +73,16 @@ export const REGIME_COLORS: Readonly<Record<string, string>> = {
 /** 后周开封都城；960 年与北宋汴梁重叠，阅读层只显示北宋。 */
 export const LATER_ZHOU_KAIFENG_ID = 'capital:later-zhou-kaifeng';
 
+/**
+ * 辽上京临潢府。capitals.yaml 的 to=938 抄自 Wikidata Q4958 P36 的 P582，与史实不符。
+ * 阅读层按《辽史·地理志一》上京为都、至天辅四年（1120）城降显示：918–1119 画出，1120 年起不画。
+ * 不改 yaml（以免与 Wikidata 对年规则及 907-1279.yaml / places.yaml 窗口不一致）；坐标与低置信不变。
+ */
+export const LIAO_SHANGJING_ID = 'capital:khitan-liao-lindong';
+export const LIAO_SHANGJING_DISPLAY_FROM = 918;
+/** 不含端：1120 年（天辅四年城降）及以后不画。 */
+export const LIAO_SHANGJING_DISPLAY_UNTIL = 1120;
+
 export function borrowRegimeColor(regimeId: string): string {
   return REGIME_COLORS[regimeId.replace(/^regime:/, '')] ?? PALETTE.ink;
 }
@@ -95,8 +105,7 @@ export function yearFilter(t: number): FilterSpecification {
   ] as unknown as FilterSpecification;
 }
 
-/** 都城年滤；960 年去掉后周开封点，只留北宋。 */
-export function capitalFilter(t: number): FilterSpecification {
+function capitalYearFilter(t: number): FilterSpecification {
   if (t !== 960) return yearFilter(t);
   return [
     'all',
@@ -104,6 +113,22 @@ export function capitalFilter(t: number): FilterSpecification {
     ['>', ['get', 'y1'], t],
     ['!=', ['get', 'id'], LATER_ZHOU_KAIFENG_ID],
   ] as unknown as FilterSpecification;
+}
+
+/**
+ * 都城年滤；960 年去掉后周开封点，只留北宋。
+ * 辽上京：已建索引 / 瓦片仍是 yaml 的 y1=939，阅读层在 918–1119 额外放出该点。
+ */
+export function capitalFilter(t: number): FilterSpecification {
+  const base = capitalYearFilter(t);
+  if (t >= LIAO_SHANGJING_DISPLAY_FROM && t < LIAO_SHANGJING_DISPLAY_UNTIL) {
+    return [
+      'any',
+      base,
+      ['==', ['get', 'id'], LIAO_SHANGJING_ID],
+    ] as unknown as FilterSpecification;
+  }
+  return base;
 }
 
 /** 缺数据圆斑按 capitalId 关联都城；960 年同样去掉后周开封，避免与北宋叠成两点。 */
@@ -376,6 +401,8 @@ export interface TerritoryIndex {
     name: string;
     start: number;
     end: number;
+    /** 阅读层图例分组用；旧索引可能没有，届时用 legend-groups 的备份表。 */
+    labels?: { region?: string };
     subYear?: boolean;
     startJdn?: number;
     endJdn?: number;

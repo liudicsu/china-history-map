@@ -2,68 +2,49 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { YearControl } from '../../src/timeline/YearControl';
-import { indexedYears, snapToIndexedYear } from '../../src/timeline/years';
-import type { TerritoryIndex } from '../../src/map/territory';
+import { clampYear, selectableYears } from '../../src/timeline/years';
+import { YEAR_RANGE } from '../../src/map/url';
 
-describe('@m1 TR-84 indexed years', () => {
-  const index = {
-    schema: 'territory-hand/1',
-    range: [907, 1280],
-    pieces: [
-      { id: 'a', regimeId: 'regime:wuyue', vf: 907, vt: 907 },
-      { id: 'b', regimeId: 'regime:wuyue', vf: 920, vt: 920 },
-      { id: 'c', regimeId: 'regime:northern-song', vf: 1111, vt: 1111 },
-    ],
-    missing: [],
-    capitals: [],
-    tribal: [],
-    regimes: [],
-    borrows: [
-      {
-        regimeId: 'regime:northern-song',
-        tanYear: 1111,
-        years: [1000],
-        windows: [{ from: 960, to: 978 }],
-        label: '借 1111 谭图（非本年实测）',
-      },
-    ],
-  } as unknown as TerritoryIndex;
-
-  it('@m1 collects piece years, borrow key years and inclusive windows', () => {
-    const years = indexedYears(index);
-    expect(years).toContain(907);
-    expect(years).toContain(920);
-    expect(years).toContain(1000);
+describe('@m1 TR-84 selectable years', () => {
+  it('@m1 every year in 907–1279 is selectable, including gap years with no territory', () => {
+    const years = selectableYears();
+    expect(YEAR_RANGE).toEqual([907, 1279]);
+    expect(years[0]).toBe(907);
+    expect(years[years.length - 1]).toBe(1279);
+    expect(years).toHaveLength(1279 - 907 + 1);
+    expect(years).toContain(908);
+    expect(years).toContain(979);
     expect(years).toContain(1111);
-    expect(years).toContain(960);
-    expect(years).toContain(978);
-    expect(years).not.toContain(908);
-    expect(years).not.toContain(979);
-    expect(years).not.toContain(1279);
+    expect(years).toContain(1278);
+    expect(years).toContain(1279);
+    for (let year = 907; year <= 1279; year += 1) {
+      expect(years).toContain(year);
+    }
   });
 
-  it('@m1 snaps to the nearest indexed year, earlier on a tie', () => {
-    const years = [907, 920, 955];
-    expect(snapToIndexedYear(908, years)).toBe(907);
-    expect(snapToIndexedYear(919, years)).toBe(920);
-    expect(snapToIndexedYear(937, years)).toBe(920); // 17 vs 18
-    expect(snapToIndexedYear(937.5, [920, 955])).toBe(920);
-    expect(snapToIndexedYear(800, years)).toBe(907);
-    expect(snapToIndexedYear(1200, years)).toBe(955);
+  it('@m1 does not snap; out-of-range years only clamp to 907..1279', () => {
+    expect(clampYear(1278, YEAR_RANGE[0], YEAR_RANGE[1])).toBe(1278);
+    expect(clampYear(1279, YEAR_RANGE[0], YEAR_RANGE[1])).toBe(1279);
+    expect(clampYear(908, YEAR_RANGE[0], YEAR_RANGE[1])).toBe(908);
+    expect(clampYear(1111, YEAR_RANGE[0], YEAR_RANGE[1])).toBe(1111);
+    expect(clampYear(800, YEAR_RANGE[0], YEAR_RANGE[1])).toBe(907);
+    expect(clampYear(2000, YEAR_RANGE[0], YEAR_RANGE[1])).toBe(1279);
   });
 });
 
 describe('@m1 TR-84 year control', () => {
-  it('@m1 renders a slider, a year field and prev/next, bound to indexed years', () => {
+  it('@m1 renders a slider, a year field and prev/next over the full 907–1279 range', () => {
     const html = renderToStaticMarkup(
-      createElement(YearControl, { year: 1111, years: [907, 1111, 1142], onChange: () => {} }),
+      createElement(YearControl, { year: 1279, onChange: () => {} }),
     );
     expect(html).toContain('data-testid="year-control"');
     expect(html).toContain('aria-label="年份"');
     expect(html).toContain('aria-label="年份数字"');
     expect(html).toContain('aria-label="上一年"');
     expect(html).toContain('aria-label="下一年"');
-    expect(html).toContain('value="1111"');
-    expect(html).toContain('1111 年');
+    expect(html).toContain('value="1279"');
+    expect(html).toContain(`max="${1279 - 907}"`);
+    expect(html).toContain(`value="${1279 - 907}"`);
+    expect(html).toContain('1279 年');
   });
 });

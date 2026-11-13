@@ -416,12 +416,20 @@ describe('@m1 setTerritoryYear', () => {
     setTerritoryYear(map as never, 960);
     expect(setFilterCalls).toEqual([['territory-capital', capitalFilter(960)]]);
     expect(capitalFilter(960)).toEqual([
-      'all',
-      ['<=', ['get', 'y0'], 960],
-      ['>', ['get', 'y1'], 960],
-      ['!=', ['get', 'id'], 'capital:later-zhou-kaifeng'],
+      'any',
+      [
+        'all',
+        ['<=', ['get', 'y0'], 960],
+        ['>', ['get', 'y1'], 960],
+        ['!=', ['get', 'id'], 'capital:later-zhou-kaifeng'],
+      ],
+      ['==', ['get', 'id'], 'capital:khitan-liao-lindong'],
     ]);
-    expect(capitalFilter(961)).toEqual(yearFilter(961));
+    expect(capitalFilter(961)).toEqual([
+      'any',
+      yearFilter(961),
+      ['==', ['get', 'id'], 'capital:khitan-liao-lindong'],
+    ]);
     expect(missingFilter(960)).toEqual([
       'all',
       ['<=', ['get', 'y0'], 960],
@@ -429,6 +437,21 @@ describe('@m1 setTerritoryYear', () => {
       ['!=', ['get', 'capitalId'], 'capital:later-zhou-kaifeng'],
     ]);
     expect(missingFilter(961)).toEqual(yearFilter(961));
+  });
+
+  it('@m1 shows Liao Shangjing in 1111 and 960 even when tile y1 is still 939, not in 1120', () => {
+    expect(capitalFilter(1111)).toEqual([
+      'any',
+      yearFilter(1111),
+      ['==', ['get', 'id'], 'capital:khitan-liao-lindong'],
+    ]);
+    expect(capitalFilter(1119)).toEqual([
+      'any',
+      yearFilter(1119),
+      ['==', ['get', 'id'], 'capital:khitan-liao-lindong'],
+    ]);
+    expect(capitalFilter(1120)).toEqual(yearFilter(1120));
+    expect(capitalFilter(917)).toEqual(yearFilter(917));
   });
 
   it('@m1 initial style also hides Later Zhou Kaifeng at 960', () => {
