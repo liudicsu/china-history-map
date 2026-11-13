@@ -2822,11 +2822,14 @@ export function checkKeyYearBorrows(
 
     if ((borrow.label ?? '').trim().length === 0) push('借图须有标注 label（邻年近似说明）');
 
-    // 跨规则：同一被借年 + 政权不得把同一日历年登记两次。
+    // 跨规则：同一被借年 + 政权 + 捐面政权不得把同一日历年登记两次。
+    // TR-83：同一政权同年可分别借两个捐面政权的面（金 1142 起既借北宋面也借辽面），
+    // 两者白名单（pieceIds / 入境年表）不相交，故键里带上捐面政权。
     if (isInt(borrow.tanYear)) {
       for (const regimeId of borrow.regimeIds) {
+        const donorRegime = borrow.donorRegimeId ?? regimeId;
         for (const year of covered.keys()) {
-          const key = `${borrow.tanYear}|${regimeId}|${year}`;
+          const key = `${borrow.tanYear}|${regimeId}|${donorRegime}|${year}`;
           const earlier = seenByKey.get(key);
           const label = covered.get(year) ?? `借图年 ${year}`;
           if (earlier) push(`${label} 与已有 ${earlier.kind} 重叠（${regimeId}）`);

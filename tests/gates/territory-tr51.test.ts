@@ -22,7 +22,7 @@ import {
  * TR-51：目标为金 1200（负责人 2026-11-08 裁定维持）。谭图第六册 m053f「中都路 河北东路 河北西路 大名府路」
  * 只有 1189 断面（编例：分幅图金八幅以大定二十九年建制为准），描出的中都路 14 面（大兴府 + 13 州）只作
  * **1189 源几何**存于 upstream（piece 加载器不读），sourceYear=1189、releaseLayer=false、无 fid；发布层仍无金面，
- * missing 为 1115–1234，TR-63 / TR-64 起只在金借图窗处拆分（TR-75 起 1142–1233 全为借图窗，只余 1115–1141、1234；TR-82 起 1116–1141 借 1111 辽面，只余 1115、1234），1200 由 TR-64 借 1111 北宋面显示、不再缺。1189→1200 依据与缺口（大兴府 1198 置盈州等）见 docs/review/tr51/year-1200-evidence.md。
+ * missing 为 1115–1234，TR-63 / TR-64 起只在金借图窗处拆分（TR-75 起 1142–1233 全为借图窗，只余 1115–1141、1234；TR-82 起 1116–1141 借 1111 辽面，只余 1115、1234；TR-83 起金借辽面窗另与 1142–1213 各窗重合），1200 由 TR-64 借 1111 北宋面显示、不再缺。1189→1200 依据与缺口（大兴府 1198 置盈州等）见 docs/review/tr51/year-1200-evidence.md。
  * 负例证明：把源面不经裁定直接塞进发布层（1189 或 1200）会被 release 门禁拦下（TR-64 起为「本政权 piece 与跨政权借图窗冲突」；
  * 仍缺的年份如 1115（TR-82 前为 1130 伪齐期，TR-82 起 1116–1141 为借图窗）为 T5）。
  */
@@ -77,12 +77,17 @@ const songDonors = (root: string) =>
   loadTerritoryPieces(root).items.filter((x) =>
     isBorrowableTanPiece(x.value, 'regime:northern-song', 1111),
   );
+/** TR-82 / TR-83：1111 谭图辽面。只送北宋捞面时，1116–1141 会被误报为缺覆盖。 */
+const liaoDonors = (root: string) =>
+  loadTerritoryPieces(root).items.filter((x) =>
+    isBorrowableTanPiece(x.value, 'regime:khitan-liao', 1111),
+  );
 const jinTerritoryErrors = (root: string) =>
   errors(
     checkTerritory(
       {
         regimes: loadRegimes(root).items,
-        pieces: [...jinPieces(root), ...songDonors(root)],
+        pieces: [...jinPieces(root), ...songDonors(root), ...liaoDonors(root)],
         missing: loadMissingMarks(root).items,
         capitals: loadCapitals(root).items,
         places: loadPlaces(root).items,
@@ -157,6 +162,13 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       [1209, 1210],
       [1211, 1233],
       [1116, 1141],
+      // TR-83：金借辽面接续窗，与上列金借北宋面各窗重合（止 1213），不改变缺口。
+      [1142, 1160],
+      [1161, 1164],
+      [1165, 1205],
+      [1206, 1208],
+      [1209, 1210],
+      [1211, 1213],
     ]);
     // 缺口恰好等于借图窗：1115–1234 每年要么 missing、要么在借图窗，二者不重不漏。
     for (let year = 1115; year <= 1234; year++) {
@@ -265,8 +277,10 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
           expect(loaded.issues).toEqual([]);
           expect(jinPieces(root).length).toBe(14);
           expect(errors(checkTanAtlasPieces(loaded.items, root))).toEqual([]);
+          // 1189 / 1200 同落在金借北宋面 TR-64 窗和金借辽面 TR-83 窗，两条都要报。
           expect(jinTerritoryErrors(root)).toEqual([
             `政权 regime:jin 在 ${year}–${year} 年有本政权 piece，与跨政权借图窗（TR-64）冲突`,
+            `政权 regime:jin 在 ${year}–${year} 年有本政权 piece，与跨政权借图窗（TR-83）冲突`,
           ]);
         },
       );
