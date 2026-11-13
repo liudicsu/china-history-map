@@ -876,7 +876,7 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     const entries = loadBorrowEntryYears();
     expect(entries.issues).toEqual([]);
     // TR-61 起表内另有南宋跨政权白名单 155 行，TR-62 再加 28 行，TR-63 加金 119 行，TR-74 加辽同政权 7 行；北宋行仍 195。
-    expect(entries.items).toHaveLength(525);
+    expect(entries.items).toHaveLength(530); // TR-82 起另有金借辽面 5 行（tr TR-82）
     expect(entries.items.filter((e) => e.regimeId === SONG)).toHaveLength(195);
     const early = loaded.items.find((r) => r.windows?.some((w) => w.from === 960));
     expect(early?.regimeIds).toEqual([SONG]);
@@ -1599,7 +1599,9 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
     expect(frozen.get('金史\u0000卷25')).toBe(2607110);
     expect(frozen.get('金史\u0000卷26')).toBe(2606540);
     // TR-62B 时金无行无规则；TR-63 起金只有 TR-63 的 1142 起白名单，规则 TR-63（1142–1160）、TR-64（1165–1205）、TR-65（1209–1210），同一白名单。
-    const entries = loadBorrowEntryYears().items.filter((e) => e.regimeId === JIN);
+    const entries = loadBorrowEntryYears().items.filter(
+      (e) => e.regimeId === JIN && e.tr !== 'TR-82',
+    );
     expect(new Set(entries.map((e) => e.tr))).toEqual(new Set(['TR-63']));
     // TR-72 起金 116 行带 to / toCite（1211–1234），归德、宿、单 3 行不带；出年只来自 TR-72（note 标 TR-72）。
     expect(entries).toHaveLength(119);
@@ -1622,7 +1624,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
       loadBorrowWindows()
         .items.filter((r) => r.regimeIds.includes(JIN))
         .map((r) => r.tr),
-    ).toEqual(['TR-63', 'TR-75', 'TR-64', 'TR-75', 'TR-65', 'TR-72']);
+    ).toEqual(['TR-63', 'TR-75', 'TR-64', 'TR-75', 'TR-65', 'TR-72', 'TR-82']);
   });
 });
 
@@ -1741,7 +1743,7 @@ describe('@m1 TR-63 金 1142–1160 绍兴和议窗（跨政权借 1111 北宋�
     expect(r[0]?.donorRegimeId).toBe(SONG);
     expect(r[0]?.windows).toEqual([{ from: 1142, to: 1160 }]);
     const all = loadBorrowEntryYears().items;
-    const jin = all.filter((e) => e.regimeId === JIN);
+    const jin = all.filter((e) => e.regimeId === JIN && e.tr !== 'TR-82');
     expect(jin).toHaveLength(119);
     const short = (e: BorrowEntryYear) =>
       e.pieceId.replace('piece:northern-song-tan-', '').replace(/-1111$/, '');
@@ -1968,10 +1970,10 @@ describe('@m1 TR-64 隆兴和议 1165–1205（南宋、金沿用各自白名单
       expect(r.note).toContain('歸海、泗、唐、鄧州所侵地');
     }
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(525);
+    expect(entries).toHaveLength(530);
     expect(entries.filter((e) => e.tr === 'TR-64')).toEqual([]);
     expect(entries.filter((e) => e.regimeId === SS)).toHaveLength(183);
-    expect(entries.filter((e) => e.regimeId === JIN)).toHaveLength(119);
+    expect(entries.filter((e) => e.regimeId === JIN && e.tr !== 'TR-82')).toHaveLength(119);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷033')).toBe(7908408);
     expect(frozen.get('金史\u0000卷87')).toBe(2432690);
@@ -2004,7 +2006,7 @@ describe('@m1 TR-65 嘉定和议（南宋 1209–1216、金 1209–1210，沿用
     expect(r65[0]?.note).toContain('金人犯光州中渡鎮');
     expect(r65[1]?.note).toContain('我大元太祖法天啟運驛武皇帝來征');
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(525);
+    expect(entries).toHaveLength(530);
     expect(entries.filter((e) => e.tr === 'TR-65')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷039')).toBe(7908412);
@@ -2398,7 +2400,7 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(525);
+    expect(entries).toHaveLength(530);
     expect(entries.filter((e) => e.tr === 'TR-68')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷040')).toBe(7908413);
@@ -2469,7 +2471,7 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
           .map((r) => r.tr),
       ).toEqual(['TR-70']);
     // 金不受 TR-68 影响：金行出年只来自 TR-72（note 标 TR-72），无 TR-68 规则。
-    for (const e of entries.filter((x) => x.regimeId === JIN))
+    for (const e of entries.filter((x) => x.regimeId === JIN && x.tr !== 'TR-82'))
       expect([e.pieceId, e.note.includes('TR-68'), e.note.includes('TR-72')]).toEqual([
         e.pieceId,
         false,
@@ -2571,7 +2573,7 @@ describe('@m1 TR-70 南宋 1234–1235（金亡后至宋蒙战争全面展开前
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(525);
+    expect(entries).toHaveLength(530);
     expect(entries.filter((e) => e.tr === 'TR-70')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷041')).toBe(2602329);
@@ -2644,7 +2646,7 @@ describe('@m1 TR-71 南宋 1236–1277（宋蒙战争期只画核心区 89 面�
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(525);
+    expect(entries).toHaveLength(530);
     expect(entries.filter((e) => e.tr === 'TR-71')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷044')).toBe(2307562);
@@ -2895,7 +2897,7 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
     ]);
     expect(r72[1]!.pieceIds).toBeUndefined();
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(525);
+    expect(entries).toHaveLength(530);
     expect(entries.filter((e) => e.tr === 'TR-72')).toEqual([]);
     // 南宋子集：白名单 183 面按表序减去 15 面，恰 168 面（巴州守臣弃城即弃守，不画）。
     const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
@@ -3007,7 +3009,7 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
       ['金史|卷18|南面守者棄門，大軍入，與城中軍巷戰，城中軍不能禦', 1234],
       ['金史|卷12|甲申，宋人入漣水縣', 1205],
     ]);
-    const jin = entries.filter((e) => e.regimeId === JIN);
+    const jin = entries.filter((e) => e.regimeId === JIN && e.tr !== 'TR-82');
     expect(jin).toHaveLength(119);
     expect(
       Object.fromEntries(
@@ -3214,10 +3216,13 @@ describe('@m1 TR-75 南宋 / 金 1161–1164（完颜亮南侵至隆兴和议前
       [[JIN], SONG, [{ from: 1206, to: 1208 }], '近似、借 1111 谭图北宋面（金地）', 1111],
     ]);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(525);
+    expect(entries).toHaveLength(530);
     expect(entries.filter((e) => e.tr === 'TR-75')).toEqual([]);
     const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
-    const jinRows = entries.filter((e) => e.regimeId === JIN).map((e) => e.pieceId);
+    // TR-82 的 5 行金借辽面另计（捐面辽，不挂到借北宋面的规则上产生几何）。
+    const jinRows = entries
+      .filter((e) => e.regimeId === JIN && e.tr !== 'TR-82')
+      .map((e) => e.pieceId);
     expect([ssRows.length, jinRows.length]).toEqual([183, 119]);
     for (const [out, rows, n] of [
       [SS_OUT_A, ssRows, 12],
@@ -3406,7 +3411,7 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
     ])
       expect({ q, ok: r76[0]!.note.includes(q) }).toEqual({ q, ok: true });
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(525);
+    expect(entries).toHaveLength(530);
     const qi = entries.filter((e) => e.regimeId === QI);
     expect(qi).toHaveLength(21);
     expect(entries.filter((e) => e.tr === 'TR-76')).toEqual(qi);
@@ -3436,11 +3441,23 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
     const jin = new Set(entries.filter((e) => e.regimeId === 'regime:jin').map((e) => e.pieceId));
     for (const e of qi)
       expect([e.pieceId, ss.has(e.pieceId), jin.has(e.pieceId)]).toEqual([e.pieceId, false, true]);
-    // 负责人 04:28：伪齐与金 / 南宋借图不重叠——金没有任何借图窗与 1130–1137 相交（金 1115–1141 标缺），
+    // 负责人 04:28：伪齐与金 / 南宋借图不重叠——TR-82 前金没有任何借图窗与 1130–1137 相交（金 1115–1141 标缺）；
+    // TR-82 起金 1116–1141 只借 1111 谭图辽面（捐面辽、pieceIds 5 面），与伪齐 21 面（北宋面）不是同一批面；
     // 南宋同期只借白名单面（与伪齐 21 面不相交），几何上逐年为 0（tr56 门禁 TR-76 用例逐年算面积锁定）。
     const winsOf = (regimeId: string) =>
       loaded.items.filter((r) => r.regimeIds.includes(regimeId)).flatMap((r) => r.windows ?? []);
-    expect(winsOf('regime:jin').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([]);
+    expect(winsOf('regime:jin').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([
+      { from: 1116, to: 1141 },
+    ]);
+    expect(
+      loaded.items
+        .filter(
+          (r) =>
+            r.regimeIds.includes('regime:jin') &&
+            r.windows?.some((w) => w.from <= 1137 && w.to >= 1130),
+        )
+        .map((r) => [r.tr, r.donorRegimeId]),
+    ).toEqual([['TR-82', 'regime:khitan-liao']]);
     expect(winsOf('regime:southern-song').filter((w) => w.from <= 1137 && w.to >= 1130)).toEqual([
       { from: 1127, to: 1141 },
     ]);
@@ -3458,6 +3475,73 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
         loadTerritoryPieces(ROOT_DIR).items,
         rules.rules,
         rules.entries,
+        frozen,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('@m1 TR-82 金 1116–1141 跨政权借 1111 谭图辽面（金 1115–1141 第一步，只做辽地）', () => {
+  const JIN = 'regime:jin';
+  const LIAO_ID = LIAO;
+  const liaoShort = (id: string) => id.replace('piece:khitan-liao-tan-', '').replace(/-1111$/, '');
+  it('@m1 shipped TR-82: one 金 rule donor 辽 1116–1141 with 5 pieceIds; 5 金 rows from each 道 降金 year, frozen 金史 卷2 / 卷3; 辽 rows unchanged', () => {
+    const loaded = allBorrowRules();
+    expect(loaded.issues).toEqual([]);
+    const rules = loaded.rules.filter((r) => r.tr === 'TR-82');
+    expect(rules).toHaveLength(1);
+    const rule = rules[0]!;
+    expect(rule.regimeIds).toEqual([JIN]);
+    expect(rule.donorRegimeId).toBe(LIAO_ID);
+    expect(rule.windows).toEqual([{ from: 1116, to: 1141 }]);
+    const FROM: Record<string, number> = {
+      'm0519-dongjing': 1116,
+      'm0518-dongjing': 1116,
+      'm0518-shangjing': 1120,
+      'm0516-zhongjing': 1122,
+      'm051b-nanjing': 1126,
+    };
+    expect([...(rule.pieceIds ?? [])].map(liaoShort).sort()).toEqual(Object.keys(FROM).sort());
+    const rows = loaded.entries.filter((e) => e.tr === 'TR-82');
+    expect(rows).toHaveLength(5);
+    const QUOTE: Record<string, [string, number, string]> = {
+      'm0519-dongjing': ['卷2', 7906448, '東京州縣及南路系遼女直皆降'],
+      'm0518-dongjing': ['卷2', 7906448, '東京州縣及南路系遼女直皆降'],
+      'm0518-shangjing': ['卷2', 7906448, '留守撻不野以城降'],
+      'm0516-zhongjing': ['卷2', 7906448, '乙亥，取中京，遂下澤州'],
+      'm051b-nanjing': ['卷3', 2432693, '丙午，郭藥師降，燕山州縣悉平'],
+    };
+    for (const e of rows) {
+      const s = liaoShort(e.pieceId);
+      expect({ s, regimeId: e.regimeId, from: e.from, to: e.to }).toEqual({
+        s,
+        regimeId: JIN,
+        from: FROM[s],
+        to: undefined,
+      });
+      const [page, revid, quote] = QUOTE[s]!;
+      expect(e.cite).toEqual({ book: '金史', page, revid, quote });
+    }
+    // 不画：上京道 m0517（漠北、西北路）与西京道（1123–1125 朔州在宋、1124 / 1127 割地与夏）。
+    for (const s of ['m0517-shangjing', 'm051b-xijing'])
+      expect(rows.some((e) => liaoShort(e.pieceId) === s)).toBe(false);
+    // 辽本身 7 行（TR-74）不变：同一面辽行与金行按（政权, 面）分键，辽 to 与金 from 不重叠。
+    const liao = loaded.entries.filter((e) => e.regimeId === LIAO_ID);
+    expect(liao).toHaveLength(7);
+    for (const e of rows) {
+      const l = liao.find((x) => x.pieceId === e.pieceId);
+      expect(l?.to).toBeDefined();
+      expect(e.from).toBeGreaterThanOrEqual(l!.to!);
+    }
+    // 金借北宋面的规则（TR-63 等）不因金借辽面而多借：捐面政权只有北宋面。
+    const frozen = loadFrozenWikisourcePages();
+    expect(frozen.get('金史\u0000卷2')).toBe(7906448);
+    expect(frozen.get('金史\u0000卷3')).toBe(2432693);
+    expect(
+      checkBorrowEntryYears(
+        loadTerritoryPieces(ROOT_DIR).items,
+        loaded.rules,
+        loaded.entries,
         frozen,
       ),
     ).toEqual([]);

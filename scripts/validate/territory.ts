@@ -2924,15 +2924,18 @@ export function checkBorrowEntryYears(
     const rules = borrows.filter(
       (borrow) => borrow.tanYear === entry.tanYear && borrow.regimeIds.includes(entry.regimeId),
     );
-    const crossRules = rules.filter((borrow) => borrow.donorRegimeId !== undefined);
-    const donorRegimes = new Set(rules.map((borrow) => borrow.donorRegimeId ?? entry.regimeId));
-    const donor =
-      donorRegimes.size === 1 &&
+    // TR-82：同一政权可有多个捐面政权（金借北宋面与辽面），只看捐面政权确实拥有该面的规则；
+    // 一条都没有时报错，其余检查仍按该政权全部规则（与 TR-82 前相同）。
+    const owning = rules.filter((borrow) =>
       pieces.some(
         ({ value }) =>
           value.props.id === entry.pieceId &&
-          isBorrowableTanPiece(value, [...donorRegimes][0]!, entry.tanYear),
-      );
+          isBorrowableTanPiece(value, borrow.donorRegimeId ?? entry.regimeId, entry.tanYear),
+      ),
+    );
+    const scoped = owning.length > 0 ? owning : rules;
+    const crossRules = scoped.filter((borrow) => borrow.donorRegimeId !== undefined);
+    const donor = owning.length > 0;
     if (rules.length === 0 || !donor)
       push(
         `入宋年表 ${entry.pieceId} 不是 ${entry.regimeId} 借图规则可借的 ${entry.tanYear} 谭图面（${entry.tr}）`,
