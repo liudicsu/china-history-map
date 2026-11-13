@@ -4584,14 +4584,14 @@
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-shuzhou-1111
-  from: 1142
+  from: 1131
   tr: TR-62
   cite:
     book: 宋史
-    page: 卷029
-    revid: 2285125
-    quote: 與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之
-  note: 淮西，绍兴和议（绍兴十一年）以淮水中流为界，淮南之地归宋，1142 起画
+    page: 卷026
+    revid: 2285122
+    quote: 乙亥，呂頤浩遣將李鑄復舒州
+  note: 淮西，TR-80（负责人 20:00 裁定）：建炎四年「李成入舒州」，绍兴元年（1131）八月「乙亥，呂頤浩遣將李鑄復舒州」（宋史卷026）；卷026–029 此后只有绍兴三年「李通餘黨劉德圍舒州」（围，未陷）、十一年岳飞屯舒州，无陷落记载，from 1142 → 1131（TR-61 窗 1131–1141 起画）；绍兴和议以淮水中流为界，淮南之地归宋
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-haozhou-1111
@@ -4764,37 +4764,37 @@
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-chengzhou-1111
-  from: 1142
+  from: 1131
   tr: TR-62
   cite:
     book: 宋史
-    page: 卷030
-    revid: 2285126
-    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+    page: 卷026
+    revid: 2285122
+    quote: 止余階、成、岷、鳳、洮五郡
   to: 1227
   toCite:
     book: 宋史
     page: 卷041
     revid: 2602329
     quote: 大元兵破關外諸隘，四川制置鄭損棄三關
-  note: 秦凤路成州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
+  note: 秦凤路成州，TR-80（负责人 20:00 裁定，据在宋手记载推定）：绍兴元年（1131）六月「時關隴六路盡陷，止余階、成、岷、鳳、洮五郡」（宋史卷026），卷026–029 1131–1141 无本州陷、取、降、弃记载，from 1142 → 1131（TR-61 窗 1131–1141 起画）；绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-fengzhou-1111
-  from: 1142
+  from: 1131
   tr: TR-62
   cite:
     book: 宋史
-    page: 卷030
-    revid: 2285126
-    quote: 以吳璘為檢校少師、階、成、岷、鳳四州經略使
+    page: 卷026
+    revid: 2285122
+    quote: 止余階、成、岷、鳳、洮五郡
   to: 1227
   toCite:
     book: 宋史
     page: 卷041
     revid: 2602329
     quote: 大元兵破關外諸隘，四川制置鄭損棄三關
-  note: 秦凤路凤州，绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界，1142 起画；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
+  note: 秦凤路凤州，TR-80（负责人 20:00 裁定，据在宋手记载推定）：绍兴元年（1131）六月「時關隴六路盡陷，止余階、成、岷、鳳、洮五郡」（宋史卷026），卷026–029 1131–1141 无本州陷、取、降、弃记载；绍兴二年冬「吳璘拔砦棄去」为凤翔府和尚原（卷026「鳳翔之和尚原」），非凤州；绍兴四年「金人犯兩當縣」「犯仙人關」均被击退，非失守，from 1142 → 1131（TR-61 窗 1131–1141 起画）；绍兴十二年吴璘为阶成岷凤四州经略使，和议以大散关为界；TR-68：宝庆三年（1227）蒙古破关外诸隘、四川制置弃三关，关外四州 1227 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-m0526-minzhou-1111

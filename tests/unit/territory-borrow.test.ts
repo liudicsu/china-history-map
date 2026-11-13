@@ -122,6 +122,9 @@ const TR68_EXITS: Readonly<Record<string, number>> = {
 /** TR-80：南宋 TR-62 行按《宋史》本纪明确收复 / 归附年提前 from（此后至绍兴和议无再失守）。 */
 const TR80_FROM: Record<string, number> = {
   'm0526-jiezhou': 1131,
+  'm0526-chengzhou': 1131, // 负责人 20:00：据在宋手记载推定
+  'm0526-fengzhou': 1131, // 同上
+  'hn-shuzhou': 1131, // 负责人 20:00
   'jxn-jinzhou': 1133,
   'jxn-junzhou': 1133,
   'jxn-fangzhou': 1133,
@@ -1197,7 +1200,7 @@ describe('@m1 TR-62 南宋 1142–1160 绍兴和议窗（第二条跨政权规�
     ]);
   });
 
-  it('@m1 shipped TR-62: 28 faces (from 1142, 9 advanced by TR-80) with frozen 宋史 cites; 跨淮 / 淮北 / 割金 / 割半 / 无依据 faces not drawn', () => {
+  it('@m1 shipped TR-62: 28 faces (from 1142, 12 advanced by TR-80) with frozen 宋史 cites; 跨淮 / 淮北 / 割金 / 割半 / 无依据 faces not drawn', () => {
     const loaded = loadBorrowWindows();
     expect(loaded.issues).toEqual([]);
     const r = loaded.items.find((x) => x.tr === 'TR-62');
@@ -1213,7 +1216,7 @@ describe('@m1 TR-62 南宋 1142–1160 绍兴和议窗（第二条跨政权规�
     const cites = new Map<string, string>();
     for (const e of tr62) {
       // TR-68 起部分 1142 行带出年（1225–1233 窗内退出），TR-70 襄、郢 1235 起退出，其余仍无 to。
-      // TR-80：9 面按《宋史》本纪明确收复 / 归附年提前（此后至和议无再失守），落入 TR-61 窗 1127–1141。
+      // TR-80：12 面按《宋史》本纪明确收复 / 归附年提前（此后至和议无再失守），落入 TR-61 窗 1127–1141。
       expect({ s: short(e), from: e.from, to: e.to }).toEqual({
         s: short(e),
         from: TR80_FROM[short(e)] ?? 1142,
@@ -1237,7 +1240,6 @@ describe('@m1 TR-62 南宋 1142–1160 绍兴和议窗（第二条跨政权规�
         'hn-huangzhou',
         'hn-luzhou',
         'hn-qizhou-huainan',
-        'hn-shuzhou',
         'hn-taizhou-huainan',
         'hn-tongzhou-huainan',
         'hn-wuweijun',
@@ -1257,16 +1259,19 @@ describe('@m1 TR-62 南宋 1142–1160 绍兴和议窗（第二条跨政权规�
     );
     // TR-80：金州改引卷027「王彥復金州」（卷089「惟此一州未沒於金」与卷027 绍兴三年「金人陷金州」不合），阶州改引卷026。
     expect(group('卷089@1875817')).toEqual([]);
-    expect(group('卷026@2285122')).toEqual(['m0526-jiezhou']);
-    expect(group('卷030@2285126')).toEqual(
-      ['m0526-chengzhou', 'm0526-fengzhou', 'm0526-minzhou'].sort(),
+    expect(group('卷026@2285122')).toEqual(
+      ['hn-shuzhou', 'm0526-chengzhou', 'm0526-fengzhou', 'm0526-jiezhou'].sort(),
     );
+    expect(group('卷030@2285126')).toEqual(['m0526-minzhou']);
     const quoteOf = (s: string) => tr62.find((e) => short(e) === s)?.cite.quote;
     expect(quoteOf('jxn-xiangzhou')).toBe('丙寅，李成棄襄陽去，岳飛復取之');
     expect(quoteOf('jxn-yingzhou-jingxi')).toBe('岳飛復郢州，斬偽齊守荊超');
     expect(quoteOf('jxn-jinzhou')).toBe('王彥復金州，金兵棄均、房去');
     expect(quoteOf('jh-lizhou')).toBe('澧州賊徒伍俊殺雷德進，持其首詣鼎州降');
     expect(quoteOf('m0526-jiezhou')).toBe('階州統領杜肇復階州');
+    expect(quoteOf('m0526-chengzhou')).toBe('止余階、成、岷、鳳、洮五郡');
+    expect(quoteOf('m0526-fengzhou')).toBe('止余階、成、岷、鳳、洮五郡');
+    expect(quoteOf('hn-shuzhou')).toBe('乙亥，呂頤浩遣將李鑄復舒州');
     expect(group('卷028@2285124')).toEqual(['jh-dingzhou', 'jh-lizhou', 'jh-yuezhou']);
     // 负例：不在南宋任何一行（整面不画）。
     const all = new Set(ss.map(short));
