@@ -1,8 +1,10 @@
 /**
  * TR-84 图例分组。已发布的 territory-hand.json 政权条目不含 labels.region，
  * 故在阅读层备份 907-1279.yaml 的 region，单测与 yaml 对账。
- * 周边：overseas（日本、高丽）、mobei 漠北部族、xiyu 西域（含喀喇汗等）。
+ * 周边：overseas（日本、高丽）、mobei 漠北部族、xiyu 西域（含喀喇汗等），
+ * 以及阅读层例外表中的邻国/边缘政权（交阯/安南、古格）。
  * 蒙古/元虽为 region=mobei，但是中原需要补画的政权，仍留在「本年无疆域数据」。
+ * 大理（后理）是计划补画的核心政权，不进「周边」。
  */
 import {
   regimesWithoutTerritory,
@@ -14,6 +16,12 @@ export const NEIGHBOR_LEGEND_REGIONS = ['overseas', 'mobei', 'xiyu'] as const;
 
 /** 虽属 mobei，仍放「本年无疆域数据」。 */
 export const NEIGHBOR_LEGEND_EXCLUDED_IDS: ReadonlySet<string> = new Set(['regime:mongol-yuan']);
+
+/** yaml region 不是 overseas/mobei/xiyu，但阅读层改入「周边」：邻国交阯/安南、边缘政权古格。 */
+export const NEIGHBOR_LEGEND_INCLUDED_IDS: ReadonlySet<string> = new Set([
+  'regime:dai-viet',
+  'regime:guge',
+]);
 
 export const REGIME_REGION: Readonly<Record<string, string>> = {
   'regime:tang': 'zhongyuan',
@@ -110,6 +118,7 @@ export function isNeighborLegendRegime(regime: {
   labels?: { region?: string };
 }): boolean {
   if (NEIGHBOR_LEGEND_EXCLUDED_IDS.has(regime.id)) return false;
+  if (NEIGHBOR_LEGEND_INCLUDED_IDS.has(regime.id)) return true;
   const region = regimeLegendRegion(regime);
   return region === 'overseas' || region === 'mobei' || region === 'xiyu';
 }
