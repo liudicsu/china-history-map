@@ -911,6 +911,19 @@ describe('DDBC era build helpers', () => {
     expect(far).toMatchObject({ year: 300, mismatch: true, usedGanzhiFallback: false });
   });
 
+  it('reports the 正月 row ganzhi it compared, not the first row of a year spanning two ganzhi years (唐肃宗元年)', () => {
+    // 肃宗元年：renumber-year 把上元二年末的建戌、建亥月（辛丑 761）并入元年，正月为建子月（761-12，壬寅 762）。
+    const xu = dateToJdn(761, 10, 23);
+    const zi = dateToJdn(761, 12, 2);
+    const result = anchorYearForRows([
+      row({ year: 1, month: 9, first: xu, last: xu + 9, ganzhi: ganzhi(761) }),
+      row({ year: 1, month: 10, first: xu + 10, last: zi - 1, ganzhi: ganzhi(761) }),
+      row({ year: 1, month: 1, first: zi, last: zi + 28, ganzhi: ganzhi(762) }),
+    ]);
+    expect(ganzhi(761)).toBe('辛丑');
+    expect(result).toEqual({ year: 762, mismatch: true, usedGanzhiFallback: true, ganzhi: '壬寅' });
+  });
+
   it('falls back to the DDBC ganzhi when a year has no 正月', () => {
     const first = dateToJdn(200, 2, 1);
     const matched = anchorYearForRows([

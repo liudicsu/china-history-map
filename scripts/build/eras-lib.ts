@@ -55,6 +55,8 @@ export interface AnchorResult {
   year: number;
   mismatch: boolean;
   usedGanzhiFallback: boolean;
+  /** 实际用来比对的年干支：有正月取正月行，否则取首月行（一个纪年年跨两个干支年时二者可能不同）。 */
+  ganzhi: string;
 }
 
 const defaultConverter = OpenCC.Converter({ from: 'tw', to: 'cn' });
@@ -137,7 +139,7 @@ export function anchorYearForRows(rows: EraMonthRow[]): AnchorResult {
   if (zheng) {
     const year = fromAstro(jdnToDate(zheng.first).year);
     if (ganzhi(year) === zheng.ganzhi) {
-      return { year, mismatch: false, usedGanzhiFallback: false };
+      return { year, mismatch: false, usedGanzhiFallback: false, ganzhi: zheng.ganzhi };
     }
     // 正月 rule (DATA §5.1) and the DDBC year ganzhi disagree. In DDBC this only happens where
     // 正月 is not the 寅 month (王莽 丑正, 武周 and 唐肃宗 上元二年 子正): their 正月 begins in the
@@ -150,6 +152,7 @@ export function anchorYearForRows(rows: EraMonthRow[]): AnchorResult {
       year: adjacent.length === 1 ? adjacent[0]! : year,
       mismatch: true,
       usedGanzhiFallback: adjacent.length === 1,
+      ganzhi: zheng.ganzhi,
     };
   }
 
@@ -161,10 +164,15 @@ export function anchorYearForRows(rows: EraMonthRow[]): AnchorResult {
   const matching = candidates.filter((year) => ganzhi(year) === earliest.ganzhi);
 
   if (matching.length === 1) {
-    return { year: matching[0]!, mismatch: false, usedGanzhiFallback: true };
+    return {
+      year: matching[0]!,
+      mismatch: false,
+      usedGanzhiFallback: true,
+      ganzhi: earliest.ganzhi,
+    };
   }
 
-  return { year: base, mismatch: true, usedGanzhiFallback: true };
+  return { year: base, mismatch: true, usedGanzhiFallback: true, ganzhi: earliest.ganzhi };
 }
 
 function dedupeMonthsRange(label: string): string {
@@ -438,8 +446,10 @@ export function buildEraTables(
       const anchor = anchorYearForRows(yearRows);
       if (anchor.mismatch) {
         anchorGanzhiMismatch += 1;
+        // 打印实际比对的干支（正月行），不是该年首行：唐肃宗元年经 renumber-year 并入上元二年末的建戌、建亥月（辛丑），
+        // 正月（建子月）行为壬寅，旧写法会误报「辛丑…取 762」。
         warnings.push(
-          `${id} ${ordinal}年: 正月锚定与 DDBC 年干支 ${yearRows[0]?.ganzhi ?? ''} 不符，${
+          `${id} ${ordinal}年: 正月锚定与 DDBC 年干支 ${anchor.ganzhi} 不符，${
             anchor.usedGanzhiFallback ? `按干支取 ${anchor.year}` : `保留 ${anchor.year}`
           }`,
         );
