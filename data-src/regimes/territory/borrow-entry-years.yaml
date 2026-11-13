@@ -2814,7 +2814,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 大元使者入臨安府，封府庫
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐二年（1276）元使入临安府
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-suzhou-liangzhe-1111
@@ -2825,7 +2831,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1275
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 知平江府潛說友、通判胡玉、林鏜以城降
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐元年（1275）知平江府以城降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-runzhou-1111
@@ -2836,7 +2848,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1275
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 沿江制置大使趙溍、知鎮江府洪起畏、知寧國府趙與可、知隆興府吳益皆棄城遁
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐元年（1275）知镇江府洪起畏弃城遁
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-huzhou-1111
@@ -2847,7 +2865,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1275
+  toCite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 丙寅，阿剌罕軍次安吉州，宋安撫使趙與可以城降
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：至元十二年（1275）安吉州以城降（《宋史》卷047 系德祐二年「大元兵入安吉州」，取更早 1275）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-changzhou-1111
@@ -2858,7 +2882,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1275
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 知常州趙與鑒聞兵至遁，常民錢訔以城降
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐元年（1275）常州以城降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-xiuzhou-1111
@@ -2869,7 +2899,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 己巳，嘉興守劉漢傑以城降
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐二年（1276）嘉兴以城降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-yuezhou-1111
@@ -2880,7 +2916,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71（按路推定）：本州无确切入元年（元志绍兴路「至元十三年，改紹興路」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-mingzhou-1111
@@ -2891,7 +2933,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71（按路推定）：本州无确切入元年（元志庆元路「至元十三年，改置宣慰司」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-wuzhou-1111
@@ -2902,7 +2950,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐二年（1276）知婺州降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-muzhou-1111
@@ -2913,7 +2967,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐二年（1276）知建德军降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-taizhou-liangzhe-1111
@@ -2924,7 +2984,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐二年（1276）知台州降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-wenzhou-1111
@@ -2935,7 +3001,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 瑞安府仍為溫州
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：至元十三年（1276）「瑞安府仍為溫州」，元已置州（元志「至元十三年，置溫州路」）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-chuzhou-liangzhe-1111
@@ -2946,7 +3018,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：德祐二年（1276）知处州降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-lz-quzhou-1111
@@ -2957,7 +3035,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1264
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 六月甲辰朔，知衢州謝塈因寇焚掠常山縣棄城遁
+  note: 两浙，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：景定五年（1264）知衢州谢塈因寇弃城遁，守臣弃城即弃守（负责人 03:30 裁定），1264 起不画（此后景炎元年（1276）「衢州守將魏福興出戰福星橋，死」不再作出年）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-jiangning-1111
@@ -2968,7 +3052,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1275
+  toCite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 大軍次建康府，宋沿江制置使趙溍南走
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：至元十二年（1275）大军次建康府，以城降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-xuanzhou-1111
@@ -2979,7 +3069,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 沿江制置大使趙溍、知鎮江府洪起畏、知寧國府趙與可、知隆興府吳益皆棄城遁
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：德祐元年（1275）知宁国府赵与可弃城遁
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-shezhou-1111
@@ -2990,7 +3086,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：本州无确切入元年（元志徽州路「至元十四年，升徽州路」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-chizhou-1111
@@ -3012,7 +3114,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 將兵入衛臨安，道饒州，復取之
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：德祐元年（1275）张世杰入卫「道饒州，復取之」，饶州此前已失，1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-xinzhou-jiangdong-1111
@@ -3023,7 +3131,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：本州无确切入元年（元志信州路「至元十四年，升為路」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-taiping-1111
@@ -3034,7 +3148,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 知無爲軍劉權、知太平州孟之縉皆以城降
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：德祐元年（1275）知太平州以城降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-guangde-1111
@@ -3045,7 +3165,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 丙戌，知廣德軍令狐概以城降
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：德祐元年（1275）知广德军以城降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-nankang-1111
@@ -3056,7 +3182,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-jiangzhou-1111
@@ -3067,7 +3199,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-hongzhou-1111
@@ -3078,7 +3216,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-qianzhou-1111
@@ -3089,7 +3233,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙酉，贛、吉、袁、南安四郡內附
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十三年（1276）赣、吉、袁、南安四郡内附
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-jizhou-jiangxi-1111
@@ -3100,7 +3250,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙酉，贛、吉、袁、南安四郡內附
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十三年（1276）赣、吉、袁、南安四郡内附
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-yuanzhou-1111
@@ -3111,7 +3267,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙酉，贛、吉、袁、南安四郡內附
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十三年（1276）赣、吉、袁、南安四郡内附
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-fuzhou-jiangxi-1111
@@ -3122,7 +3284,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 大元兵破瑞州、臨江軍城，興國、壽昌、洪、撫、全、永、衡諸郡民皆被兵
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）江西、湖南帅司言「洪、撫、全、永、衡諸郡民皆被兵」，系开庆元年（1259）兀良合台过境，按不确定取更早 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-yunzhou-1111
@@ -3133,7 +3301,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-nanan-1111
@@ -3144,7 +3318,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙酉，贛、吉、袁、南安四郡內附
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十三年（1276）赣、吉、袁、南安四郡内附
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-linjiang-1111
@@ -3155,7 +3335,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-jianchang-1111
@@ -3166,7 +3352,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：本州无确切入元年（《元史》卷009 至元十三年「江西隆興、建昌、撫州等郡雖附」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jn-xingguo-1111
@@ -3177,7 +3369,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 江南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-jiangling-1111
@@ -3315,7 +3513,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐（建炎三四年金兵攻掠，旋退，不改隶属）；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-hengzhou-1111
@@ -3326,7 +3530,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-daozhou-1111
@@ -3337,7 +3547,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：本州无确切入元年（元志道州路「至元十三年，置安撫司」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-yongzhou-1111
@@ -3348,7 +3564,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-chenzhou-1111
@@ -3359,7 +3581,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：本州无确切入元年（元志郴州路「至元十三年，置安撫司」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-shaozhou-1111
@@ -3370,7 +3598,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite:
+    book: 元史
+    page: 卷063
+    revid: 2482963
+    quote: 宋仍為邵州，又升寶慶府。元至元十二年，立安撫司
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-71：元志宝庆路「元至元十二年，立安撫司」（1275；《宋史》卷047 德祐二年「寶慶降」，取更早 1275）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-guiyang-1111
@@ -3381,7 +3615,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：本州无确切入元年（元志桂阳路「至元十三年，置安撫司」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-wugang-1111
@@ -3392,7 +3632,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 敕左丞相伯顏率諸將直趨臨安；右丞阿里海牙取湖南；蒙古萬戶宋都帶，漢軍萬戶武秀、張榮實、李恒，兵部尚書呂師夔行都元帥府，取江西
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：本州无确切入元年（元志武冈路「至元十三年，置安撫司」为上限），取元军全面进兵江南之年（至元十二年 / 德祐元年，1275）为最早可能年，从严 1275 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-jh-quanzhou-1111
@@ -3403,7 +3649,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 荆湖南北，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-fj-fuzhou-fujian-1111
@@ -3414,7 +3666,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 福建，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 是月，福、興化皆降
+  note: 福建，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）福州降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-fj-jianzhou-1111
@@ -3425,7 +3683,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 福建，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去
+  note: 福建，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）阿剌罕兵至建宁府
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-fj-quanzhou-fujian-1111
@@ -3436,7 +3700,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 福建，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊辰，蒲壽庚及知泉州田真子以城降
+  note: 福建，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）泉州以城降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-fj-nanjian-1111
@@ -3447,7 +3717,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 福建，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去
+  note: 福建，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）知南剑州弃城去
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-fj-zhangzhou-1111
@@ -3458,7 +3734,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 福建，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去
+  note: 福建，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）元军入福建；漳州降见《元史》卷009 至元十四年「福建漳、泉二郡…皆以城降」，同条泉州《宋史》系景炎元年，取更早 1276
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-fj-tingzhou-1111
@@ -3469,7 +3751,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 福建，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1277
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 正月，大軍破汀關
+  note: 福建，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十四年 / 景炎二年（1277）正月元军破汀关（景炎元年十月文天祥尚入汀州）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-fj-shaowu-1111
@@ -3480,7 +3768,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 福建，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去
+  note: 福建，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）知邵武军弃城去
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-fj-xinghua-1111
@@ -3491,7 +3785,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 福建，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 是月，福、興化皆降
+  note: 福建，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）兴化降（次年陈瓒复据，按首次失守）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-guang-1111
@@ -3502,7 +3802,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 廣東經略使徐直諒遣梁雄飛請降于隆興帥府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）广东经略使请降，梁雄飞徇广州
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-shao-1111
@@ -3513,7 +3819,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 大軍圍韶州，守將劉自立以城降
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）韶州以城降（元志「至元十三年內附」）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-xun-1111
@@ -3524,7 +3836,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷062
+    revid: 2024346
+    quote: 宋為博羅郡。元至元十三年，立總管府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：元志循州「至元十三年，立總管府」（1276；《元史》卷009 至元十四年「知循州劉興以城降」，取更早 1276）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-chao-1111
@@ -3535,7 +3853,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1277
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊申，知潮州馬發及其通判戚繼祖降
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎二年（1277）知潮州降（元志「至元十五年歸附」，按首次失守取 1277）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-lian-1111
@@ -3546,7 +3870,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 廣東經略使徐直諒遣梁雄飛請降于隆興帥府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）广东经略使徐直谅请降（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣南東路廣、連、韶…等郡皆內附」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-mei-1111
@@ -3557,7 +3887,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷062
+    revid: 2024346
+    quote: 宋改梅州。元至元十三年歸附
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：元志梅州「至元十三年歸附」（1276；《宋史》卷047 景炎二年「權知梅州錢榮之以城降」，取更早 1276）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-nanxiong-1111
@@ -3568,7 +3904,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 趙溍遣曾逢龍就熊飛禦大軍于南雄，逢龍戰死
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）元军至南雄，宋将战死
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-ying-1111
@@ -3579,7 +3921,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 英德守臣淩彌堅、徐夢得等亦降
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景炎元年（1276）英德守臣降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-feng-1111
@@ -3590,7 +3938,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷062
+    revid: 2024346
+    quote: 後復為封州。元至元十三年歸附
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：元志封州「至元十三年歸附」（1276）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-duan-1111
@@ -3601,7 +3955,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1277
+  toCite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 壬寅，廣東肇慶府新封等州皆來降
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十四年（1277）肇庆府来降（元志「至元十三年，徇廣東，惟肇慶未附」）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-xin-1111
@@ -3612,7 +3972,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 廣東經略使徐直諒遣梁雄飛請降于隆興帥府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）广东经略使徐直谅请降（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣東肇慶府新封等州皆來降」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-kang-1111
@@ -3623,7 +3989,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1277
+  toCite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 丙申，廣南東路廣、連、韶、德慶、惠、潮、南雄、英德等郡皆內附
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十四年（1277）德庆内附（元志「至元十三年…既取廣州，而德慶未下。十四年，廣西宣慰司以兵取」）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-nanen-1111
@@ -3634,7 +4006,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite:
+    book: 元史
+    page: 卷062
+    revid: 2024346
+    quote: 宋改南恩州。元至元十三年置南恩路總管府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：元志南恩州「至元十三年置南恩路總管府」（1276；《元史》卷009 至元十四年知南恩州以城降，取更早 1276）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-hui-1111
@@ -3645,7 +4023,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 廣東經略使徐直諒遣梁雄飛請降于隆興帥府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）广东经略使徐直谅请降（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣南東路…惠…等郡皆內附」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-he-1111
@@ -3656,7 +4040,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣南西路…賀…皆降」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-gui-1111
@@ -3667,7 +4057,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 元史
+    page: 卷004
+    revid: 2201383
+    quote: 兀良合帶略地諸蠻，由交趾歷邕、桂，抵潭州
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：己未年（1259）兀良合台「由交趾歷邕、桂，抵潭州」（《元史》卷004），从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-rong-1111
@@ -3678,7 +4074,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣南西路…容…皆降」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-yong-1111
@@ -3689,7 +4091,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1258
+  toCite:
+    book: 元史
+    page: 卷121
+    revid: 2190209
+    quote: 戊午，引兵入宋境，其地炎瘴，軍士皆病，遇敵少却
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：戊午年（1258）兀良合台自交趾「引兵入宋境」（《元史》卷121），同年《宋史》卷044 宝祐六年「廣南劉雄飛奏橫山之功」「詔置橫山屯」（横山寨属邕州），邕州 1258 已被兵，从严 1258 起不画（次年「由交趾歷邕、桂」）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-rongz-1111
@@ -3700,7 +4108,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 丙子，宋權融、宜、欽三州總管岑從毅，沿邊巡檢使、廣西節制軍馬李維屏等，詣雲南行中書省降
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十二年（1275）融、宜、钦三州总管诣云南行省降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-xiang-1111
@@ -3711,7 +4125,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-zhao-1111
@@ -3722,7 +4142,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣南西路…昭…皆降」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-wu-1111
@@ -3733,7 +4159,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣南西路…梧…皆降」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-teng-1111
@@ -3744,7 +4176,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（元志藤州「至元十三年，仍行州事」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-xunz-1111
@@ -3755,7 +4193,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（元志浔州路「至元十三年，置安撫司」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-liu-1111
@@ -3766,7 +4210,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷045
+    revid: 2612807
+    quote: 詔全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：景定元年（1260）诏「全、嶽、永、衡、柳、象、瑞、興國、南康、隆興、江州、臨江、潭州諸縣經兵…應開慶元年以前二稅盡除之」，开庆元年（1259）兀良合台自广西北上经湖南、江西被兵，从严 1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-guiz-1111
@@ -3777,7 +4227,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 元史
+    page: 卷121
+    revid: 2190209
+    quote: 蹴貴州，蹂象州，入靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：开庆元年（1259）兀良合台「蹴貴州，蹂象州，入靜江府」（《元史》卷121 兀良合台传），1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-yi-1111
@@ -3788,7 +4244,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 丙子，宋權融、宜、欽三州總管岑從毅，沿邊巡檢使、廣西節制軍馬李維屏等，詣雲南行中書省降
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十二年（1275）融、宜、钦三州总管诣云南行省降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-bin-1111
@@ -3799,7 +4261,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1259
+  toCite:
+    book: 宋史
+    page: 卷044
+    revid: 2307562
+    quote: 詔知賓州呂振龍，知象州奚必勝，兵至聞風先遁
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：开庆元年（1259）「知賓州呂振龍…兵至聞風先遁」（《宋史》卷044），1259 起不画
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-heng-1111
@@ -3810,7 +4278,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣西二十四郡並已內附」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-hua-1111
@@ -3821,7 +4295,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1278
+  toCite:
+    book: 元史
+    page: 卷010
+    revid: 2307785
+    quote: 乙巳，廣南西道宣慰司遣管軍總管崔永、千戶劉潭、王德用招降雷、化、高三州
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十五年（1278）招降雷、化、高三州
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-gao-1111
@@ -3832,7 +4312,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1278
+  toCite:
+    book: 元史
+    page: 卷010
+    revid: 2307785
+    quote: 乙巳，廣南西道宣慰司遣管軍總管崔永、千戶劉潭、王德用招降雷、化、高三州
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十五年（1278）招降雷、化、高三州（《宋史》卷047 祥兴元年「知高州李象祖降」）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-lei-1111
@@ -3843,7 +4329,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1278
+  toCite:
+    book: 元史
+    page: 卷010
+    revid: 2307785
+    quote: 乙巳，廣南西道宣慰司遣管軍總管崔永、千戶劉潭、王德用招降雷、化、高三州
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十五年（1278）招降雷、化、高三州（元志雷州路「至元十五年…雷州歸附」）
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-qin-1111
@@ -3854,7 +4346,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1275
+  toCite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 丙子，宋權融、宜、欽三州總管岑從毅，沿邊巡檢使、廣西節制軍馬李維屏等，詣雲南行中書省降
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十二年（1275）融、宜、钦三州总管诣云南行省降
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-yulin-1111
@@ -3865,7 +4363,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣南西路…欝林…皆降」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-lianz-1111
@@ -3876,7 +4380,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1276
+  toCite: # 按路推定：无本州确年，取该路元军最早进入年
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 平章阿里海牙破嚴關，馬暨退保靜江府
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71（按路推定）：景炎元年（1276）阿里海牙破严关入广西（《宋史》卷047），本州无更早确年（《元史》卷009 至元十四年「廣南西路…廉…皆降」），取 1276 为最早可能年
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-qiong-1111
@@ -3887,7 +4397,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1278
+  toCite:
+    book: 元史
+    page: 卷063
+    revid: 2482963
+    quote: 元至元十五年，平章政事阿里海牙南征海外四州
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：元志雷州路「至元十五年，平章政事阿里海牙南征海外四州」（1278），琼州随海外四州入元
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-changhua-1111
@@ -3898,7 +4414,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1278
+  toCite:
+    book: 元史
+    page: 卷010
+    revid: 2307785
+    quote: 南寧、吉（瑞）〔陽〕、萬安三郡內附
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十五年（1278）南宁军（宋昌化军）内附
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-wanan-1111
@@ -3909,7 +4431,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1278
+  toCite:
+    book: 元史
+    page: 卷010
+    revid: 2307785
+    quote: 南寧、吉（瑞）〔陽〕、萬安三郡內附
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十五年（1278）万安军内附
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-gn-zhuya-1111
@@ -3920,7 +4448,13 @@
     page: 卷085
     revid: 2618630
     quote: 其所存者，兩浙、兩淮、江東西、湖南北、西蜀、福建、廣東、廣西十五路而已
-  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐
+  to: 1278
+  toCite:
+    book: 元史
+    page: 卷010
+    revid: 2307785
+    quote: 南寧、吉（瑞）〔陽〕、萬安三郡內附
+  note: 广南东西，建炎元年南宋立国即有，未陷金、伪齐；TR-71：至元十五年（1278）吉阳军（宋朱崖军）内附
 - tanYear: 1111
   regimeId: regime:southern-song
   pieceId: piece:northern-song-tan-hn-yangzhou-1111
