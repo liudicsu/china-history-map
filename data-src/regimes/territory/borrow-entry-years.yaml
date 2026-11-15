@@ -15,6 +15,7 @@
 # TR-76：伪齐（regime:liu-qi）1130–1137 跨政权借 1111 北宋面白名单 21 面（京东东路 9、京东西路 9、开封府 3），cite 为《宋史》卷475 刘豫传；无本州确年的 14 面按路推定（note 标「TR-76（按路推定）」）；京西北、河北、宿亳、陕西窗内易手或归属未明，不登记；不设 to（窗止 1137 即齐废）。
 # TR-83：金 5 个借辽面（TR-82 登记行）各设 to：东京道 m0518 面 1161（《金史》卷6 括里陷韩州、据咸平）、东京道 m0519 面 / 上京道 m0518 面 / 南京道面 1211（《金史》卷13）、中京道面 1214（《元史》卷001）；按首次失守，失而复得不复活；蒲鲜万奴 1215 据东京晚于首次失守。
 # TR-86：蒙古/元 1211–1233 北方借面，regimeId 为 regime:mongol-yuan，cite 为金该面 toCite（或晚入所据的已冻《元史》《金史》句）；不设 to（由窗 1211–1233 闭合）；无本州确年而该路有归蒙古实证的标「TR-86（按路推定）」；金出年并非归蒙古或年份不定的不画或晚入，见 OPEN_ISSUES TR-86。
+# TR-87：蒙古/元 1234–1259 宋地入元首窗，regimeId 为 regime:mongol-yuan，cite 为已冻《元史》卷002 / 卷003 破城、降附或据守句；不设 to（由窗 1234–1259 闭合）；不照抄南宋出年；掠、攻、不下、而還、残破、经兵、过境不算实控；见 OPEN_ISSUES TR-87。
 
 - tanYear: 1111
   regimeId: regime:northern-song
@@ -8356,3 +8357,136 @@
     revid: 2432650
     quote: 東過平、灤，南至清、滄，由臨潢過遼河
   note: TR-86：；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「東過平、灤，南至清、滄，由臨潢過遼河」）
+
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-caizhou-1111
+  from: 1234
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 城拔，獲承麟，殺之。宋兵取金主餘骨以歸。金亡。
+  note: TR-87：京西北路蔡州（金末都城，金已画出、TR-86 因出年 1234 出窗未画）；1234 起画（金 to 1234，蒙古入境与金出年相接，无重叠；归蒙古依据已冻《元史》卷002 太宗六年「城拔，獲承麟，殺之。宋兵取金主餘骨以歸。金亡。」联兵破城，宋取余骨，本批仍按城拔归蒙古起画，待裁定）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-jiezhou-1111
+  from: 1236
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 闊端率汪世顯等入蜀，取宋關外數州，斬蜀將曹友聞。
+  note: TR-87：秦凤路阶州（关外四州）；1236 起画（宋 to 1227，不取宋出年，改取已冻《元史》卷002 太宗八年「闊端率汪世顯等入蜀，取宋關外數州，斬蜀將曹友聞」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-chengzhou-1111
+  from: 1236
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 闊端率汪世顯等入蜀，取宋關外數州，斬蜀將曹友聞。
+  note: TR-87：秦凤路成州（关外四州）；1236 起画（宋 to 1227，不取宋出年，改取已冻《元史》卷002 太宗八年「取宋關外數州」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-fengzhou-1111
+  from: 1236
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 闊端率汪世顯等入蜀，取宋關外數州，斬蜀將曹友聞。
+  note: TR-87：秦凤路凤州（关外四州）；1236 起画（宋 to 1227，不取宋出年，改取已冻《元史》卷002 太宗八年「取宋關外數州」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-minzhou-1111
+  from: 1236
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 闊端率汪世顯等入蜀，取宋關外數州，斬蜀將曹友聞。
+  note: TR-87：秦凤路岷州（西和州，关外四州）；1236 起画（宋 to 1227，不取宋出年，改取已冻《元史》卷002 太宗八年「取宋關外數州」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-sc-lizhou-1111
+  from: 1253
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷003
+    revid: 2189694
+    quote: 汪田哥修治利州，且屯田，蜀人莫敢侵軼。
+  note: TR-87：利州路利州；1253 起画（宋 to 1231；二年已有「以城利州聞」，改取更明确的已冻《元史》卷003 宪宗三年「汪田哥修治利州，且屯田，蜀人莫敢侵軼」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jxn-junzhou-1111
+  from: 1254
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷003
+    revid: 2189694
+    quote: 均州總管孫嗣遣人齎蠟書降，且乞援，史權以精甲備宋人之要，遂援嗣而來。
+  note: TR-87：京西南路均州；1254 起画（宋 to 1231，不取宋出年「由金州而東」，改取已冻《元史》卷003 宪宗四年「均州總管孫嗣遣人齎蠟書降…遂援嗣而來」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-sc-chengdu-1111
+  from: 1258
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷003
+    revid: 2189694
+    quote: 紐隣留密里火者、劉黑馬等守成都
+  note: TR-87：成都府；1258 起画（不取太宗八年「闊端入成都」，「入」且此后宋曾争蜀，改取已冻《元史》卷003 宪宗八年「紐隣留密里火者、劉黑馬等守成都」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-sc6-yazhou-1111
+  from: 1258
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷003
+    revid: 2189694
+    quote: 攻雅州，拔之。
+  note: TR-87：成都府路雅州；1258 起画（已冻《元史》卷003 宪宗八年「攻雅州，拔之」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-sc8-longzhou-jiangyou-1111
+  from: 1258
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷003
+    revid: 2189694
+    quote: 是月，龍州王知府降。
+  note: TR-87：利州路龙州；1258 起画（宋 to 1231；已冻《元史》卷003 宪宗八年「是月，龍州王知府降」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-sc2-langzhou-1111
+  from: 1258
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷003
+    revid: 2189694
+    quote: 丙辰，進攻（長）〔大〕獲山，守將〔楊〕大淵降，命大淵為四川侍郎，仍以其兵從。
+  note: TR-87：利州路阆州；1258 起画（宋 to 1231；大获山为南宋阆州山城治所，已冻《元史》卷003 宪宗八年「進攻（長）〔大〕獲山，守將〔楊〕大淵降」，晚入；山城是否即本面，待裁定）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-sc2-guozhou-1111
+  from: 1258
+  tr: TR-87
+  cite:
+    book: 元史
+    page: 卷003
+    revid: 2189694
+    quote: 師至青居山，裨將劉淵等殺都統段元鑒降。
+  note: TR-87：潼川府路果州（顺庆府）；1258 起画（宋 to 1231；青居山为南宋顺庆山城治所，已冻《元史》卷003 宪宗八年「師至青居山，裨將劉淵等殺都統段元鑒降」，晚入；山城是否即本面，待裁定）
