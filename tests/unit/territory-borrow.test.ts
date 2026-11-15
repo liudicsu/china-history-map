@@ -4489,10 +4489,20 @@ describe('@m1 TR-92 蒙古/元 1206–1210 漠北', () => {
   const MON = 'regime:mongol-yuan';
   const PIECE = 'piece:mongol-yuan-tan-m053e-1208';
 
-  it('@m1 shipped TR-92: one 1208 measured 漠北 face, no new borrow window or entry row, prior windows unchanged', () => {
+  it('@m1 shipped TR-92: one 1208 measured 漠北 face, same-regime borrow 1209–1368, no entry row, prior windows unchanged', () => {
     const loaded = allBorrowRules();
     expect(loaded.issues).toEqual([]);
-    expect(loaded.rules.filter((r) => r.tr === 'TR-92')).toEqual([]);
+    const rules = loaded.rules.filter((r) => r.tr === 'TR-92');
+    expect(rules).toHaveLength(1);
+    expect(rules[0]).toMatchObject({
+      tanYear: 1208,
+      regimeIds: [MON],
+      windows: [{ from: 1209, to: 1368 }],
+      label: '近似、借 1208 谭图漠北面',
+    });
+    expect(rules[0]?.donorRegimeId).toBeUndefined();
+    // 同政权窗不列 pieceIds（后理 1143–1253 同例；校验器：pieceIds 只用于跨政权规则）。
+    expect(rules[0]?.pieceIds).toBeUndefined();
     expect(loaded.entries.filter((e) => e.tr === 'TR-92')).toEqual([]);
     expect(loaded.entries).toHaveLength(761);
     const pieces = loadTerritoryPieces(ROOT_DIR).items;
@@ -4508,10 +4518,7 @@ describe('@m1 TR-92 蒙古/元 1206–1210 漠北', () => {
       .items.map((x) => x.value)
       .filter((m) => m.regimeId === MON)
       .map((m) => [m.from, m.to]);
-    expect(marks).toEqual([
-      [1206, 1207],
-      [1209, 1210],
-    ]);
+    expect(marks).toEqual([[1206, 1207]]);
     expect(loaded.rules.filter((r) => r.tr === 'TR-86').map((r) => r.windows)).toEqual([
       [{ from: 1211, to: 1233 }],
       [{ from: 1211, to: 1233 }],
