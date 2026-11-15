@@ -2759,6 +2759,16 @@ const KEY_YEAR_BORROW_FILE = 'scripts/lib/territory-borrow.ts';
  * TR-56 / TR-57 门禁：借图配置自洽——政权存在、离散年与年段均为不含 tanYear 的不重复整数、
  * 闭区间、互不重叠、label 非空；政权在 tanYear 存续时必须有可借谭图面。
  */
+/** 未列白名单视为整规则覆盖，与任何同年同捐面规则都算重叠；两边都列了且无交集则不算。 */
+function borrowWhitelistsOverlap(
+  a: readonly string[] | undefined,
+  b: readonly string[] | undefined,
+): boolean {
+  if (!a || !b || a.length === 0 || b.length === 0) return true;
+  const other = new Set(b);
+  return a.some((id) => other.has(id));
+}
+
 export function checkKeyYearBorrows(
   regimes: Located<Record<string, unknown>>[],
   pieces: Located<PieceRecord>[],
@@ -2778,7 +2788,10 @@ export function checkKeyYearBorrows(
       lives.set(value.id, { start: value.start, end: value.end });
   }
 
-  const seenByKey = new Map<string, { kind: string; label: string }>();
+  const seenByKey = new Map<
+    string,
+    { kind: string; label: string; pieceSets: (readonly string[] | undefined)[] }
+  >();
   for (const borrow of borrows) {
     const file = borrow.sourceFile ?? KEY_YEAR_BORROW_FILE;
     const push = (message: string) => pushAt(file, message);
@@ -2825,6 +2838,8 @@ export function checkKeyYearBorrows(
     // 跨规则：同一被借年 + 政权 + 捐面政权不得把同一日历年登记两次。
     // TR-83：同一政权同年可分别借两个捐面政权的面（金 1142 起既借北宋面也借辽面），
     // 两者白名单（pieceIds / 入境年表）不相交，故键里带上捐面政权。
+    // TR-89：同一捐面政权的两条规则若都列了 pieceIds 且互不相交，日历年可以重叠
+    // （已入面续窗与后窗新面并列）。任一方未列白名单，或白名单相交，仍报重叠。
     if (isInt(borrow.tanYear)) {
       for (const regimeId of borrow.regimeIds) {
         const donorRegime = borrow.donorRegimeId ?? regimeId;
@@ -2832,8 +2847,13 @@ export function checkKeyYearBorrows(
           const key = `${borrow.tanYear}|${regimeId}|${donorRegime}|${year}`;
           const earlier = seenByKey.get(key);
           const label = covered.get(year) ?? `借图年 ${year}`;
-          if (earlier) push(`${label} 与已有 ${earlier.kind} 重叠（${regimeId}）`);
-          else seenByKey.set(key, { kind: label, label });
+          if (earlier) {
+            const conflict = earlier.pieceSets.some((prevIds) =>
+              borrowWhitelistsOverlap(prevIds, borrow.pieceIds),
+            );
+            if (conflict) push(`${label} 与已有 ${earlier.kind} 重叠（${regimeId}）`);
+            else earlier.pieceSets.push(borrow.pieceIds);
+          } else seenByKey.set(key, { kind: label, label, pieceSets: [borrow.pieceIds] });
         }
       }
     }
