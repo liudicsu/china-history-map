@@ -6,6 +6,8 @@
 #   B. 维基文库冻结版本史籍原文（quote 可在 data-raw/wikisource 逐字找到）给出年代，
 #      坐标取名称/别名/P1448 旧名与原文地名一致的 Wikidata 条目 P625。
 # 全部 confidence: low：坐标为今地（城市/县）坐标，非当时城址实测；M2 由 admin 治所点替换。
+# TR-95：name 一律用当时称呼（正史地理志/本纪，引文须在已冻结维基文库页逐字找到）；今市县名只进 note，
+#   note 写「今址近似」。查不到可靠时称的保留原名并在 note 标「待核时称」。坐标本批未改。
 # 由 dd ll 的执行代理按上述规则整理（数据录入，非模型生成）；见 PR 说明。
 - id: capital:tang-changan
   regimeId: regime:tang
@@ -16,7 +18,7 @@
   lng: 108.9
   lat: 34.266666666666666
   confidence: low
-  note: Wikidata Q9683（唐朝）P36 首都 Q10923028（唐长安城），限定 P580=618、P582=904；天祐元年迁洛见新唐书·卷010。坐标取 Q10923028 P625（唐长安城遗址范围，今地近似）。
+  note: TR-95 时称不改（已为当时称呼并有正史出处）；坐标今址近似（low）。原注：Wikidata Q9683（唐朝）P36 首都 Q10923028（唐长安城），限定 P580=618、P582=904；天祐元年迁洛见新唐书·卷010。坐标取 Q10923028 P625（唐长安城遗址范围，今地近似）。
   sources:
     - id: wikidata
       kind: dataset
@@ -44,7 +46,7 @@
   lng: 112.45409
   lat: 34.68134
   confidence: low
-  note: 天祐元年（904）正月朱全忠迁唐都于洛阳（新唐书·卷010；旧唐书·卷20上请迁都表）。坐标取 Wikidata Q15931216（隋唐洛阳城遗址）P625，非今洛阳市中心。
+  note: TR-95 时称不改（已为当时称呼并有正史出处）；坐标今址近似（low）。原注：天祐元年（904）正月朱全忠迁唐都于洛阳（新唐书·卷010；旧唐书·卷20上请迁都表）。坐标取 Wikidata Q15931216（隋唐洛阳城遗址）P625，非今洛阳市中心。
   sources:
     - id: xin-tangshu
       kind: primary
@@ -74,7 +76,7 @@
   lng: 114.56507
   lat: 38.14602
   confidence: low
-  note: 王氏世为镇州将、成德军节度使（新五代史·卷39）；镇州即真定（旧五代史·卷45“真定尹、充镇州节度使”）；坐标取 Wikidata Q197678（正定县，P1448 旧名“真定县”至 1721 年）P625，今县城坐标
+  note: TR-95 时称不改（已为当时称呼并有正史出处）；坐标今址近似（low）。原注：王氏世为镇州将、成德军节度使（新五代史·卷39）；镇州即真定（旧五代史·卷45“真定尹、充镇州节度使”）；坐标取 Wikidata Q197678（正定县，P1448 旧名“真定县”至 1721 年）P625，今县城坐标
   sources:
     - id: xin-wudaishi-1974
       kind: primary
@@ -98,14 +100,21 @@
 - id: capital:chu-ma-changsha
   regimeId: regime:chu-ma
   settlementId: settlement:changsha
-  name: 长沙市
+  name: 潭州（长沙府）
   from: 907
   to: 951
   lng: 112.97087
   lat: 28.19874
   confidence: low
-  note: Wikidata Q1192347（马楚）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q174091（长沙市）P625，中国湖南省省会，地级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「潭州（长沙府）」：马殷据潭州；后唐明宗封楚国王后「以潭州為長沙府」（新五代史·卷66）。登记窗 907–951 不拆，显示名并列两称；今湖南长沙市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1192347（马楚）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q174091（长沙市）P625，中国湖南省省会，地级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷66
+      textBasis: wikisource@2031673
+      pageVerified: false
+      quote: 殷以潭州為長沙府，建國承制
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -119,14 +128,35 @@
 - id: capital:dali-dali
   regimeId: regime:dali
   settlementId: settlement:dali
-  name: 大理市
+  name: 大理城
   from: 937
   to: 1094
   lng: 100.30028
   lat: 25.68111
   confidence: low
-  note: Wikidata Q26472（大理国）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q855228（大理市）P625，中国云南省大理州下辖的县级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「大理城」：取《元史》称「大理城」（卷004 宪宗三年「軍薄大理城」、卷061「點蒼山在大理城西」）；即南诏所徙羊苴咩城，段思平「更號大理國」（元史·卷061）；今云南大理市古城一带。坐标今址近似（low），非当时城址实测。原注：Wikidata Q26472（大理国）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q855228（大理市）P625，中国云南省大理州下辖的县级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷061
+      textBasis: wikisource@2029743
+      pageVerified: false
+      quote: 又徙居羊苴（乖）〔咩〕城，即今府治。改號大禮國。其後鄭、趙、楊三氏互相篡奪，至石晉時，段思平更號大理國。
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷061
+      textBasis: wikisource@2029743
+      pageVerified: false
+      quote: 有點蒼山在大理城西
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷004
+      textBasis: wikisource@2201383
+      pageVerified: false
+      quote: 十二月丙辰，軍薄大理城。初，大理主段氏微弱，國事皆決於高祥、高和兄弟。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -140,14 +170,21 @@
 - id: capital:former-shu-chengdu
   regimeId: regime:former-shu
   settlementId: settlement:chengdu
-  name: 成都市
+  name: 成都府
   from: 907
   to: 925
   lng: 104.06333
   lat: 30.66
   confidence: low
-  note: Wikidata Q571453（前蜀）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q30002（成都市）P625，中国四川省省会——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「成都府」：王建即皇帝位，以周博雅「為成都尹」（新五代史·卷63），府名成都府；今四川成都市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q571453（前蜀）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q30002（成都市）P625，中国四川省省会——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷63
+      textBasis: wikisource@1674690
+      pageVerified: false
+      quote: 秋九月己亥，建乃即皇帝位。封其諸子為王，以王宗佶為中書令，韋莊為左散騎常侍判中書門下之事，唐襲為樞密使，鄭騫為御史中丞，張格、王鍇皆為翰林學士，周博雅為成都尹。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -167,8 +204,15 @@
   lng: 126.44
   lat: 37.71
   confidence: low
-  note: Wikidata Q28208（高丽）P36 首都 Q494786，限定 P580=1232、P582=1270；坐标取 Q494786（江華島）P625，Island of Republic of Korea——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「江華島」：名称不改：元史·卷002 太宗四年（1232）「徙居江華島」即当时称；今韩国仁川江华郡。坐标今址近似（low），非当时城址实测。原注：Wikidata Q28208（高丽）P36 首都 Q494786，限定 P580=1232、P582=1270；坐标取 Q494786（江華島）P625，Island of Republic of Korea——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷002
+      textBasis: wikisource@2259384
+      pageVerified: false
+      quote: 高麗叛，殺所置官吏，徙居江華島。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -188,8 +232,22 @@
   lng: 126.974
   lat: 45.501
   confidence: low
-  note: Wikidata Q5066（金朝）P36 首都 Q877229，限定 P580=1115、P582=1153；坐标取 Q877229（會寧府）P625，金朝行政區劃——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「會寧府」：名称不改：《金史·地理志上》「會寧府……太宗以建都，升為府」；太祖时「國初稱為內地」，1115–1122 时称待核时称；今黑龙江哈尔滨市阿城区。坐标今址近似（low），非当时城址实测。原注：Wikidata Q5066（金朝）P36 首都 Q877229，限定 P580=1115、P582=1153；坐标取 Q877229（會寧府）P625，金朝行政區劃——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: jinshi-1975
+      kind: primary
+      license: PD
+      locator: 金史·卷24
+      textBasis: wikisource@2432662
+      pageVerified: false
+      quote: 會寧府，下。初為會寧州，太宗以建都，升為府。
+    - id: jinshi-1975
+      kind: primary
+      license: PD
+      locator: 金史·卷24
+      textBasis: wikisource@2432662
+      pageVerified: false
+      quote: 國初稱為內地，天眷元年號上京。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -203,14 +261,28 @@
 - id: capital:jin-kaifeng-fu
   regimeId: regime:jin
   settlementId: settlement:kaifeng
-  name: 開封府
+  name: 南京（开封府）
   from: 1214
   to: 1232
   lng: 114.34717
   lat: 34.78989
   confidence: low
-  note: Wikidata Q5066（金朝）P36 首都 Q11065738，限定 P580=1214、P582=1232；坐标取 Q11065738（開封府）P625，中國歷史地名——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）；settlementId 已并入 settlement:kaifeng（TR-3，PR10 follow-up）
+  note: TR-95 时称「南京（开封府）」：宣宗所迁为南京开封府：「南京路，國初曰汴京，貞元元年更號南京」「開封府，上。留守司留守帶本府尹」（金史·卷25）；今河南开封市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q5066（金朝）P36 首都 Q11065738，限定 P580=1214、P582=1232；坐标取 Q11065738（開封府）P625，中國歷史地名——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）；settlementId 已并入 settlement:kaifeng（TR-3，PR10 follow-up）
   sources:
+    - id: jinshi-1975
+      kind: primary
+      license: PD
+      locator: 金史·卷25
+      textBasis: wikisource@2607110
+      pageVerified: false
+      quote: 南京路，國初曰汴京，貞元元年更號南京。
+    - id: jinshi-1975
+      kind: primary
+      license: PD
+      locator: 金史·卷25
+      textBasis: wikisource@2607110
+      pageVerified: false
+      quote: 開封府，上。留守司留守帶本府尹，兼本路兵馬都總管。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -224,14 +296,28 @@
 - id: capital:jin-zhongdu
   regimeId: regime:jin
   settlementId: settlement:zhongdu
-  name: 金中都
+  name: 中都（大兴府）
   from: 1153
   to: 1214
   lng: 116.33333
   lat: 39.86667
   confidence: low
-  note: Wikidata Q5066（金朝）P36 首都 Q4515514，限定 P580=1153、P582=1214；坐标取 Q4515514（金中都）P625，金朝都城，今北京——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「中都（大兴府）」：海陵贞元元年定都「遂改為中都」，府曰大兴（金史·卷24）；「金中都」为今人称法，不作显示名；今北京市西南。坐标今址近似（low），非当时城址实测。原注：Wikidata Q5066（金朝）P36 首都 Q4515514，限定 P580=1153、P582=1214；坐标取 Q4515514（金中都）P625，金朝都城，今北京——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: jinshi-1975
+      kind: primary
+      license: PD
+      locator: 金史·卷24
+      textBasis: wikisource@2432662
+      pageVerified: false
+      quote: 海陵貞元元年定都，以燕乃列國之名，不當為京師號，遂改為中都。
+    - id: jinshi-1975
+      kind: primary
+      license: PD
+      locator: 金史·卷24
+      textBasis: wikisource@2432662
+      pageVerified: false
+      quote: 大興府，上。晉幽州，遼會同元年升為南京，府曰幽都，仍號盧龍軍，開泰元年更為永安析津府。天會七年析河北為東、西路時屬河北東路，貞元元年更今名。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -245,14 +331,28 @@
 - id: capital:jingnan-jiangling
   regimeId: regime:jingnan
   settlementId: settlement:jiangling
-  name: 江陵县
+  name: 江陵府
   from: 924
   to: 963
   lng: 112.41094
   lat: 30.03414
   confidence: low
-  note: Wikidata Q1325075（荆南）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q1363632（江陵县）P625，county——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「江陵府」：五代「江陵府曰荊南」（新五代史·卷60）；高季兴「始至，江陵一城而已」（卷69）；今湖北荆州市荆州区（江陵）。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1325075（荆南）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q1363632（江陵县）P625，county——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷60
+      textBasis: wikisource@8730516
+      pageVerified: false
+      quote: 江陵府曰荊南
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷69
+      textBasis: wikisource@1674698
+      pageVerified: false
+      quote: 季興始至，江陵一城而已
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -266,14 +366,28 @@
 - id: capital:khitan-liao-lindong
   regimeId: regime:khitan-liao
   settlementId: settlement:lindong
-  name: 林东镇
+  name: 上京临潢府
   from: 918
   to: 938
   lng: 119.35664
   lat: 43.95736
   confidence: low
-  note: Wikidata Q4958（辽朝）P36 首都 Q11105411，限定 P580=918、P582=938；坐标取 Q11105411（林东镇）P625，中国内蒙古自治区赤峰市巴林左旗下辖镇——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「上京临潢府」：《辽史·地理志一》「上京臨潢府」，神册三年（918）城之名皇都，天显十三年（938）更名上京、府曰临潢；918–937 本称皇都，登记窗 918–938 不拆，按牵头方要求统一显示上京临潢府；今内蒙古巴林左旗林东镇南。坐标今址近似（low），非当时城址实测。原注：Wikidata Q4958（辽朝）P36 首都 Q11105411，限定 P580=918、P582=938；坐标取 Q11105411（林东镇）P625，中国内蒙古自治区赤峰市巴林左旗下辖镇——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: liaoshi-1974
+      kind: primary
+      license: PD
+      locator: 辽史·卷37
+      textBasis: wikisource@1520316
+      pageVerified: false
+      quote: 上京臨潢府，本漢遼東郡西安平之地。
+    - id: liaoshi-1974
+      kind: primary
+      license: PD
+      locator: 辽史·卷37
+      textBasis: wikisource@1520316
+      pageVerified: false
+      quote: 神冊三年城之，名曰皇都。天顯十三年，更名上京，府曰臨潢。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -287,14 +401,35 @@
 - id: capital:later-dali-dali
   regimeId: regime:later-dali
   settlementId: settlement:dali
-  name: 大理市
+  name: 大理城
   from: 1096
   to: 1254
   lng: 100.30028
   lat: 25.68111
   confidence: low
-  note: Wikidata Q26472（大理国）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q855228（大理市）P625，中国云南省大理州下辖的县级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「大理城」：同大理国条：取《元史》「大理城」（卷004、卷061）；今云南大理市古城一带。坐标今址近似（low），非当时城址实测。原注：Wikidata Q26472（大理国）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q855228（大理市）P625，中国云南省大理州下辖的县级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷061
+      textBasis: wikisource@2029743
+      pageVerified: false
+      quote: 又徙居羊苴（乖）〔咩〕城，即今府治。改號大禮國。其後鄭、趙、楊三氏互相篡奪，至石晉時，段思平更號大理國。
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷061
+      textBasis: wikisource@2029743
+      pageVerified: false
+      quote: 有點蒼山在大理城西
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷004
+      textBasis: wikisource@2201383
+      pageVerified: false
+      quote: 十二月丙辰，軍薄大理城。初，大理主段氏微弱，國事皆決於高祥、高和兄弟。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -314,7 +449,7 @@
   lng: 114.345
   lat: 34.795
   confidence: low
-  note: 天福三年（938）冬十月升汴州为东京（新五代史·卷08，同卷载 936 年改元天福）；938 年前未登记。坐标取 Wikidata Q208471（开封市，别名“汴州”）P625，今地坐标
+  note: TR-95 时称不改（已为当时称呼并有正史出处）；坐标今址近似（low）。原注：天福三年（938）冬十月升汴州为东京（新五代史·卷08，同卷载 936 年改元天福）；938 年前未登记。坐标取 Wikidata Q208471（开封市，别名“汴州”）P625，今地坐标
   sources:
     - id: xin-wudaishi-1974
       kind: primary
@@ -337,7 +472,7 @@
   lng: 114.345
   lat: 34.795
   confidence: low
-  note: 开平元年（907）升汴州为开封府、建为东都（新五代史·卷02）；只登记原文直接记载的 907 年，此后迁洛等变动待补。坐标取 Wikidata Q208471（开封市，别名“汴州”）P625，今地坐标
+  note: TR-95 时称不改（已为当时称呼并有正史出处）；坐标今址近似（low）。原注：开平元年（907）升汴州为开封府、建为东都（新五代史·卷02）；只登记原文直接记载的 907 年，此后迁洛等变动待补。坐标取 Wikidata Q208471（开封市，别名“汴州”）P625，今地坐标
   sources:
     - id: xin-wudaishi-1974
       kind: primary
@@ -354,14 +489,21 @@
 - id: capital:later-zhou-kaifeng
   regimeId: regime:later-zhou
   settlementId: settlement:kaifeng
-  name: 開封市
+  name: 开封府（东京）
   from: 951
   to: 960
   lng: 114.345
   lat: 34.795
   confidence: low
-  note: Wikidata Q1154556（後周）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q208471（開封市）P625，中國河南省的地級市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「开封府（东京）」：「梁以汴州為開封府……晉天福三年升為東京。漢、周因之」（新五代史·卷60）；960 年按 DESIGN「年内变动显示变动后状态」只画北宋点；今河南开封市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1154556（後周）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q208471（開封市）P625，中國河南省的地級市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷60
+      textBasis: wikisource@8730516
+      pageVerified: false
+      quote: 汴州，唐故曰宣武軍。梁以汴州為開封府，建為東都。後唐滅梁，復為宣武軍。晉天福三年升為東京。漢、周因之。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -375,14 +517,28 @@
 - id: capital:northern-han-taiyuan
   regimeId: regime:northern-han
   settlementId: settlement:taiyuan
-  name: 太原市
+  name: 太原府
   from: 951
   to: 979
   lng: 112.54245
   lat: 37.87326
   confidence: low
-  note: Wikidata Q1141471（北汉）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q72778（太原市）P625，中国山西省省會，地級市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「太原府」：刘旻「即皇帝位于太原，以子承鈞為太原尹」，宫府在「太原府廨」（新五代史·卷70）；今山西太原市（晋源区古城一带）。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1141471（北汉）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q72778（太原市）P625，中国山西省省會，地級市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷70
+      textBasis: wikisource@1674699
+      pageVerified: false
+      quote: 乃以周廣順元年正月戊寅即皇帝位于太原，以子承鈞為太原尹
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷70
+      textBasis: wikisource@1674699
+      pageVerified: false
+      quote: 而承鈞故執事百司宿衞者皆在太原府廨
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -396,14 +552,21 @@
 - id: capital:northern-song-bianliang
   regimeId: regime:northern-song
   settlementId: settlement:kaifeng
-  name: 汴梁
+  name: 开封府（东京）
   from: 960
   to: 1127
   lng: 114.34028
   lat: 34.79361
   confidence: low
-  note: Wikidata Q319460（北宋）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q7223839（汴梁）P625，北宋首都東京開封府，今開封市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）；settlementId 已并入 settlement:kaifeng（TR-3，PR10 follow-up）
+  note: TR-95 时称「开封府（东京）」：「東京，汴之開封也……宋因周之舊爲都」（宋史·卷085）；原名「汴梁」为俗称，不作显示名；今河南开封市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q319460（北宋）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q7223839（汴梁）P625，北宋首都東京開封府，今開封市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）；settlementId 已并入 settlement:kaifeng（TR-3，PR10 follow-up）
   sources:
+    - id: songshi
+      kind: primary
+      license: PD
+      locator: 宋史·卷085
+      textBasis: wikisource@2618630
+      pageVerified: false
+      quote: 東京，汴之開封也。梁爲東都，後唐罷，晉復爲東京，宋因周之舊爲都
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -417,14 +580,21 @@
 - id: capital:southern-han-guangzhou
   regimeId: regime:southern-han
   settlementId: settlement:guangzhou
-  name: 广州市
+  name: 广州
   from: 917
   to: 971
   lng: 113.26
   lat: 23.13
   confidence: low
-  note: Wikidata Q1198071（南漢）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q16572（广州市）P625，广东省的省会——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「广州」：刘陟「僭號於廣州」（旧五代史·卷135，TR-95 新冻结 revid 2692156）；「兴王府」一称在已冻结正史页未见，待核时称，暂不用；今广东广州市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1198071（南漢）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q16572（广州市）P625，广东省的省会——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: jiu-wudaishi-1976
+      kind: primary
+      license: PD
+      locator: 旧五代史·卷135
+      textBasis: wikisource@2692156
+      pageVerified: false
+      quote: 梁貞明三年八月，陟乃僭號於廣州，國號大漢，偽改元為乾亨。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -444,8 +614,15 @@
   lng: 118.76667
   lat: 32.05
   confidence: low
-  note: Wikidata Q1147043（南宋）P36 首都 Q16510372，限定 P580=1129、P582=1138；坐标取 Q16510372（建康府）P625，南宋时期行政区划——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）；settlementId 已并入 settlement:nanjing（TR-3，PR10 follow-up）
+  note: TR-95 时称「建康府」：名称不改：建炎三年「復爲建康府」（宋史·卷088）；今江苏南京市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1147043（南宋）P36 首都 Q16510372，限定 P580=1129、P582=1138；坐标取 Q16510372（建康府）P625，南宋时期行政区划——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）；settlementId 已并入 settlement:nanjing（TR-3，PR10 follow-up）
   sources:
+    - id: songshi
+      kind: primary
+      license: PD
+      locator: 宋史·卷088
+      textBasis: wikisource@1873924
+      pageVerified: false
+      quote: 江寧府，上，開寶八年，平江南，復爲昇州節度。天禧二年，陞爲建康軍節度。舊領江南東路兵馬鈐轄。建炎元年，爲帥府。三年，復爲建康府
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -465,8 +642,15 @@
   lng: 120.16667
   lat: 30.26667
   confidence: low
-  note: Wikidata Q1147043（南宋）P36 首都 Q15936775，限定 P580=1138、P582=1276；坐标取 Q15936775（临安府）P625，南宋行在——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）；settlementId 已并入 settlement:hangzhou（TR-3，PR10 follow-up）
+  note: TR-95 时称「临安府」：名称不改：「臨安府，大都督府，本杭州」，建炎三年升府（宋史·卷088）；今浙江杭州市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1147043（南宋）P36 首都 Q15936775，限定 P580=1138、P582=1276；坐标取 Q15936775（临安府）P625，南宋行在——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）；settlementId 已并入 settlement:hangzhou（TR-3，PR10 follow-up）
   sources:
+    - id: songshi
+      kind: primary
+      license: PD
+      locator: 宋史·卷088
+      textBasis: wikisource@1873924
+      pageVerified: false
+      quote: 臨安府，大都督府，本杭州，餘杭郡。淳化五年，改甯海軍節度。大觀元年，陞爲帥府。舊領兩浙西路兵馬鈐轄。建炎元年，帶本路安撫使，領杭、湖、嚴、秀四州。三年，陞爲府
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -480,14 +664,35 @@
 - id: capital:southern-tang-nanjing
   regimeId: regime:southern-tang
   settlementId: settlement:nanjing
-  name: 南京市
+  name: 江宁府
   from: 937
   to: 975
   lng: 118.77889
   lat: 32.06083
   confidence: low
-  note: Wikidata Q1326742（南唐）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q16666（南京市）P625，中国江苏省省会，副省级城市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「江宁府」：「楊氏……改為金陵府。南唐李氏又改為江寧府」（元史·卷062）；建隆二年（961）李璟迁南都洪州、同年卒，李煜「嗣立於金陵」（新五代史·卷62），登记窗 937–975 不拆；今江苏南京市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1326742（南唐）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q16666（南京市）P625，中国江苏省省会，副省级城市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷062
+      textBasis: wikisource@2024346
+      pageVerified: false
+      quote: 其後楊氏有其地，改為金陵府。南唐李氏又改為江寧府。
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷62
+      textBasis: wikisource@1674689
+      pageVerified: false
+      quote: 乃升洪州為南昌，建南都。建隆二年，留太子從嘉監國，景遷于南都。
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷62
+      textBasis: wikisource@1674689
+      pageVerified: false
+      quote: 景卒，煜嗣立於金陵。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -501,14 +706,21 @@
 - id: capital:western-liao-balasagun
   regimeId: regime:western-liao
   settlementId: settlement:balasagun
-  name: 八剌沙衮
+  name: 虎思斡耳朵
   from: 1124
   to: 1218
   lng: 75.24842
   lat: 42.74759
   confidence: low
-  note: Wikidata Q862304（西辽）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q1764282（八剌沙衮）P625，ancient Sogdian city in modern-day Kyrgyzstan——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「虎思斡耳朵」：耶律大石「遂建都城，號虎思斡耳朶，改延慶為康國元年」（辽史·卷30）；原名「八剌沙衮」为元代译名，不作显示名；1124–1133 尚未建都，年窗沿用 Wikidata，待裁定；今吉尔吉斯斯坦托克马克附近。坐标今址近似（low），非当时城址实测。原注：Wikidata Q862304（西辽）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q1764282（八剌沙衮）P625，ancient Sogdian city in modern-day Kyrgyzstan——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: liaoshi-1974
+      kind: primary
+      license: PD
+      locator: 辽史·卷30
+      textBasis: wikisource@8737798
+      pageVerified: false
+      quote: 遂建都城，號虎思斡耳朶，改延慶為康國元年。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -522,14 +734,28 @@
 - id: capital:western-xia-yinchuan
   regimeId: regime:western-xia
   settlementId: settlement:yinchuan
-  name: 銀川市
+  name: 兴庆府
   from: 1038
   to: 1227
   lng: 106.225
   lat: 38.485
   confidence: low
-  note: Wikidata Q7427（西夏）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q211243（銀川市）P625，中國寧夏回族自治區首府——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「兴庆府」：德明「城懷遠鎮為興州以居，後升興慶府，又改中興府」（元史·卷060）；《宋史·夏国传》「興州興慶府」（卷485）；后改中兴府年份未核，登记窗 1038–1227 不拆，保守取兴庆府；今宁夏银川市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q7427（西夏）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q211243（銀川市）P625，中國寧夏回族自治區首府——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷060
+      textBasis: wikisource@2258446
+      pageVerified: false
+      quote: 城懷遠鎮為興州以居，後升興慶府，又改中興府。
+    - id: songshi
+      kind: primary
+      license: PD
+      locator: 宋史·卷485
+      textBasis: wikisource@2325722
+      pageVerified: false
+      quote: 興州興慶府七萬人為鎮守
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -543,14 +769,35 @@
 - id: capital:wu-yang-nanjing
   regimeId: regime:wu-yang
   settlementId: settlement:nanjing
-  name: 南京市
+  name: 金陵府
   from: 933
   to: 937
   lng: 118.77889
   lat: 32.06083
   confidence: low
-  note: Wikidata Q1323195（杨吴）P36 首都 Q16666，限定 P580=933、P582=937；坐标取 Q16666（南京市）P625，中国江苏省省会，副省级城市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「金陵府」：杨溥立「改昇州大都督府為金陵府」（新五代史·卷61；元史·卷062「楊氏……改為金陵府」）；同卷大和「五年，建都於金陵。六年閏正月，金陵火，罷建都」，登记窗 933–937 沿用 Wikidata，待裁定；937 年按年内规则只画南唐点；今江苏南京市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1323195（杨吴）P36 首都 Q16666，限定 P580=933、P582=937；坐标取 Q16666（南京市）P625，中国江苏省省会，副省级城市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷61
+      textBasis: wikisource@1674687
+      pageVerified: false
+      quote: 七月，改昇州大都督府為金陵府，拜徐溫金陵尹。
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷61
+      textBasis: wikisource@1674687
+      pageVerified: false
+      quote: 五年，建都於金陵。六年閏正月，金陵火，罷建都
+    - id: yuanshi
+      kind: primary
+      license: PD
+      locator: 元史·卷062
+      textBasis: wikisource@2024346
+      pageVerified: false
+      quote: 其後楊氏有其地，改為金陵府。南唐李氏又改為江寧府。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -564,14 +811,28 @@
 - id: capital:wu-yang-yangzhou
   regimeId: regime:wu-yang
   settlementId: settlement:yangzhou
-  name: 扬州市
+  name: 扬州
   from: 902
   to: 933
   lng: 119.43625
   lat: 32.39117
   confidence: low
-  note: Wikidata Q1323195（杨吴）P36 首都 Q57906，限定 P580=902、P582=933；坐标取 Q57906（扬州市）P625，中国江苏省的地级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「扬州」：杨行密「遂入揚州」，此后以广陵为治（新五代史·卷61）；「江都府」一称在已冻结正史页未见，待核时称；今江苏扬州市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1323195（杨吴）P36 首都 Q57906，限定 P580=902、P582=933；坐标取 Q57906（扬州市）P625，中国江苏省的地级市——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷61
+      textBasis: wikisource@1674687
+      pageVerified: false
+      quote: 行密遂入揚州。
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷61
+      textBasis: wikisource@1674687
+      pageVerified: false
+      quote: 是日城破，執杜洪，斬于廣陵。
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -585,14 +846,21 @@
 - id: capital:wuyue-hangzhou
   regimeId: regime:wuyue
   settlementId: settlement:hangzhou
-  name: 杭州市
+  name: 杭州
   from: 907
   to: 978
   lng: 120.1675
   lat: 30.25
   confidence: low
-  note: Wikidata Q1193822（吳越國）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q4970（杭州市）P625，亞洲城市，中華人民共和國浙江省省會——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
+  note: TR-95 时称「杭州」：钱氏宫室在杭州：「天福六年，杭州大火，燒其宮室迨盡」（新五代史·卷67）；「西府」一称在已冻结正史页未见，待核时称，暂不加；今浙江杭州市。坐标今址近似（low），非当时城址实测。原注：Wikidata Q1193822（吳越國）P36 首都仅一条且无时间限定，按政权存续期整体登记；坐标取 Q4970（杭州市）P625，亞洲城市，中華人民共和國浙江省省會——今地坐标，非当时城址实测（M1 低置信，待 M2 治所点替换）
   sources:
+    - id: xin-wudaishi-1974
+      kind: primary
+      license: PD
+      locator: 新五代史·卷67
+      textBasis: wikisource@1674695
+      pageVerified: false
+      quote: 天福六年，杭州大火，燒其宮室迨盡
     - id: wikidata
       kind: dataset
       license: CC0-1.0
@@ -612,7 +880,7 @@
   lng: 114.98448
   lat: 38.51577
   confidence: low
-  note: 光化三年（900）梁攻定州、王郜遣王处直拒之；后唐以王都为义武军节度使（新五代史·卷39）。坐标取 Wikidata Q645183（定州市，别名“定州”）P625，今地坐标
+  note: TR-95 时称不改（已为当时称呼并有正史出处）；坐标今址近似（low）。原注：光化三年（900）梁攻定州、王郜遣王处直拒之；后唐以王都为义武军节度使（新五代史·卷39）。坐标取 Wikidata Q645183（定州市，别名“定州”）P625，今地坐标
   sources:
     - id: xin-wudaishi-1974
       kind: primary
