@@ -470,7 +470,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     expect(liaoWindows).toEqual([
       ['TR-57', 1101, 1110],
       ['TR-58', 1112, 1114],
-      ['TR-94', 907, 999],
+      ['TR-94', 911, 999],
       ['TR-94', 1001, 1039],
       ['TR-94', 1041, 1079],
       ['TR-94', 1081, 1099],
@@ -481,7 +481,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       const missing = marks.some(([from, to]) => from! <= year && year <= to!);
       const windowed =
         liaoWindows.some(([, from, to]) => from <= year && year <= to) || keyYears.has(year);
-      // 907–910 落在 TR-94 首窗，但入辽年尚未到，无借面，仍标缺；1111 为谭图实测年。
+      // 907–910 不在 TR-94 任何窗内（无已入面），仍标缺；1111 为谭图实测年。
       const lateEmpty = year >= 907 && year <= 910;
       const native = year === 1111;
       expect({ year, missing, windowed, native }).toEqual({
