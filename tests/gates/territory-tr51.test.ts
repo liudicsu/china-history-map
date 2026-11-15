@@ -358,6 +358,40 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     }, 'sheet_year 须为');
   });
 
+  it('missing.yaml 蒙古/元 marks 1206–1210 and 1234–1368; 1211–1233 is the TR-86 window and not missing (T5)', () => {
+    const t = readFileSync(join(repo, MISSING), 'utf8');
+    expect(t).toMatch(/- regimeId: regime:mongol-yuan\n {2}from: 1206\n {2}to: 1210\n/);
+    expect(t).toMatch(/- regimeId: regime:mongol-yuan\n {2}from: 1234\n {2}to: 1368\n/);
+    expect(t.match(/- regimeId: regime:mongol-yuan\n/g)).toHaveLength(2);
+    const marks = loadMissingMarks(repo)
+      .items.map((x) => x.value)
+      .filter((m) => m.regimeId === 'regime:mongol-yuan')
+      .map((m) => [m.from, m.to]);
+    expect(marks).toEqual([
+      [1206, 1210],
+      [1234, 1368],
+    ]);
+    const monWindows = allBorrowRules(repo)
+      .rules.filter((r) => r.regimeIds.includes('regime:mongol-yuan'))
+      .flatMap((r) => r.windows ?? [])
+      .map((w) => [w.from, w.to]);
+    expect(monWindows).toEqual([
+      [1211, 1233],
+      [1211, 1233],
+    ]);
+    expect(
+      allBorrowRules(repo)
+        .rules.filter((r) => r.tr === 'TR-86')
+        .map((r) => r.donorRegimeId)
+        .sort(),
+    ).toEqual(['regime:khitan-liao', 'regime:northern-song']);
+    for (let year = 1206; year <= 1368; year++) {
+      const missing = marks.some(([from, to]) => from! <= year && year <= to!);
+      const borrowed = monWindows.some(([from, to]) => from! <= year && year <= to!);
+      expect({ year, missing, borrowed }).toEqual({ year, missing: !borrowed, borrowed });
+    }
+  });
+
   it('missing.yaml text keeps exactly the two 金 marks split at the TR-63 / TR-64 / TR-65 / TR-72 / TR-75 / TR-82 windows (no other silent split)', () => {
     const t = readFileSync(join(repo, MISSING), 'utf8');
     expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1115\n {2}to: 1115\n/);

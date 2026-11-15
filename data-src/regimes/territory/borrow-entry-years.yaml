@@ -14,6 +14,7 @@
 # TR-75（负责人裁定 04:28）：金涟水军面 to 1220 → 1205（《金史》卷12 泰和五年「甲申，宋人入漣水縣」，按首次失守），TR-64 金窗 1205 起、TR-75 / TR-65 / TR-72 各窗不画该面。
 # TR-76：伪齐（regime:liu-qi）1130–1137 跨政权借 1111 北宋面白名单 21 面（京东东路 9、京东西路 9、开封府 3），cite 为《宋史》卷475 刘豫传；无本州确年的 14 面按路推定（note 标「TR-76（按路推定）」）；京西北、河北、宿亳、陕西窗内易手或归属未明，不登记；不设 to（窗止 1137 即齐废）。
 # TR-83：金 5 个借辽面（TR-82 登记行）各设 to：东京道 m0518 面 1161（《金史》卷6 括里陷韩州、据咸平）、东京道 m0519 面 / 上京道 m0518 面 / 南京道面 1211（《金史》卷13）、中京道面 1214（《元史》卷001）；按首次失守，失而复得不复活；蒲鲜万奴 1215 据东京晚于首次失守。
+# TR-86：蒙古/元 1211–1233 北方借面，regimeId 为 regime:mongol-yuan，cite 为金该面 toCite（或晚入所据的已冻《元史》《金史》句）；不设 to（由窗 1211–1233 闭合）；无本州确年而该路有归蒙古实证的标「TR-86（按路推定）」；金出年并非归蒙古或年份不定的不画或晚入，见 OPEN_ISSUES TR-86。
 
 - tanYear: 1111
   regimeId: regime:northern-song
@@ -7286,3 +7287,1072 @@
     revid: 2432650
     quote: 東過平、灤，南至清、滄，由臨潢過遼河
   note: TR-82：辽南京道单面入金，取天会三年（1125）十二月「丙午，郭藥師降，燕山州縣悉平」的次年 1126：1122 十二月金入燕京后，1123 燕京及涿、易、檀、顺、景、蓟六州归宋（燕山府路），平、营、滦留金且有张觉之变，1123–1125 一面分属宋金、单面不能拆，故不画；1126 起至 1141 宋未复燕山；TR-83：1211 起不画（首次失守：大安三年（1211）十一月「德興府…昌平…豐潤、密雲…東過平、灤…皆歸大元」，昌平、密云、丰润、平、滦属本面；中都本城 1215 失守晚于首次失守，按首次失陷退出）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-kaifeng-1111
+  from: 1233
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷115
+    revid: 2432652
+    quote: 遂遣送二相所佩虎符詣速不泬納款
+  note: TR-86：南京路开封府（北宋东京）；1233 起画（金 to 1233，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂遣送二相所佩虎符詣速不泬納款」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jd-kaifeng-dong-1111
+  from: 1233
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷115
+    revid: 2432652
+    quote: 遂遣送二相所佩虎符詣速不泬納款
+  note: TR-86：开封府东部（京东界内开封府县）；1233 起画（金 to 1233，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂遣送二相所佩虎符詣速不泬納款」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-kaifeng-xi-1111
+  from: 1233
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷115
+    revid: 2432652
+    quote: 遂遣送二相所佩虎符詣速不泬納款
+  note: TR-86：开封府西部（京西界内开封府县）；1233 起画（金 to 1233，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂遣送二相所佩虎符詣速不泬納款」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jd-yanzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东袭庆府（兖州）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jd-jizhou-jingdong-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东济州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jd-puzhou-jingdong-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东濮州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jd-yunzhou-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 金東平行省事忙古棄城遁
+  note: TR-86：京东郓州（东平府）；1221 起画（金 to 1221，蒙古入境与金出年相接，无重叠；归蒙古依据：「金東平行省事忙古棄城遁」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jd-xingrenfu-1111
+  from: 1216
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷14
+    revid: 2432741
+    quote: 庚午，大元兵收曹州
+  note: TR-86：京东兴仁府（曹州）；1216 起画（金 to 1216，蒙古入境与金出年相接，无重叠；归蒙古依据：「庚午，大元兵收曹州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jd-guangjijun-1111
+  from: 1216
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷14
+    revid: 2432741
+    quote: 庚午，大元兵收曹州
+  note: TR-86：京东广济军（金曹州定陶县）；1216 起画（金 to 1216，蒙古入境与金出年相接，无重叠；归蒙古依据：「庚午，大元兵收曹州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jdd-qingzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东东路青州（益都府）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jdd-mizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 復命木華黎攻密州，屠之
+  note: TR-86：京东东路密州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「復命木華黎攻密州，屠之」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jdd-qizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东东路齐州（济南府）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jdd-yizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东东路沂州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jdd-dengzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东东路登州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jdd-laizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东东路莱州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jdd-weizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东东路潍州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jdd-zizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京东东路淄州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-henanfu-1111
+  from: 1231
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 三年辛卯春二月，克鳳翔，攻洛陽、河中諸城，下之
+  note: TR-86：京西北路河南府；1231 起画（金 to 1231，蒙古入境与金出年相接，无重叠；归蒙古依据：「三年辛卯春二月，克鳳翔，攻洛陽、河中諸城，下之」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-mengzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：京西北路孟州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-zhengzhou-1111
+  from: 1232
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷17
+    revid: 2432675
+    quote: 大元兵薄鄭州，與白坡兵合，屯軍元帥馬伯堅以城降
+  note: TR-86：京西北路郑州；1232 起画（金 to 1232，蒙古入境与金出年相接，无重叠；归蒙古依据：「大元兵薄鄭州，與白坡兵合，屯軍元帥馬伯堅以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-yingchangfu-1111
+  from: 1232
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州
+  note: TR-86：京西北路颍昌府（许州）；1232 起画（金 to 1232，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-ruzhou-1111
+  from: 1216
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 拔汝州等郡
+  note: TR-86：京西北路汝州；1216 起画（金 to 1216，蒙古入境与金出年相接，无重叠；归蒙古依据：「拔汝州等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-chenzhou-1111
+  from: 1232
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州
+  note: TR-86：京西北路陈州（淮宁府）；1232 起画（金 to 1232，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-yingzhou-1111
+  from: 1232
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州
+  note: TR-86：京西北路颍州（顺昌府，淮北）；1232 起画（金 to 1232，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jx-huazhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：京西北路滑州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-bozhou-huainan-1111
+  from: 1232
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州
+  note: TR-86：淮南东路亳州（淮北）；1232 起画（金 to 1232，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-zhendingfu-1111
+  from: 1220
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎徇地至真定，武仙出降
+  note: TR-86：河北西路真定府；1220 起画（金 to 1220，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎徇地至真定，武仙出降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-xiangzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路相州（彰德府）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-dingzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路中山府（定州）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-xingzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路邢州（信德府）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-huaizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路怀州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-weizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路卫州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-mingzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路洺州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-shenzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路深州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-cizhou-hebei-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路磁州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-qizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北西路祁州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-baozhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路保州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-ansujun-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路安肃军；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-yongningjun-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北西路永宁军（金蠡州）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-guangxinjun-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86：河北西路广信军（金遂州）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-shunanjun-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北西路顺安军（金安州）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-anlijun-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還
+  note: TR-86（按路推定）：河北西路安利军（通利军，金浚州）；1213 起画（无本州归蒙古确年，按该路归蒙古实证年 1213 起画；归蒙古依据：「取保、遂、安肅、安定、邢、洺、磁、相、衞、輝、懷、孟，掠澤、潞、遼、沁、平陽、太原、吉、隰，拔汾、石、嵐、忻、代、武等州而還」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-damingfu-1111
+  from: 1217
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 冬，克大名府
+  note: TR-86：河北东路大名府；1217 起画（金 to 1217，蒙古入境与金出年相接，无重叠；归蒙古依据：「冬，克大名府」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-kaidefu-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路开德府（金开州）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-cangzhou-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86：河北东路沧州；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-jizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路冀州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-hejianfu-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路河间府；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-bozhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路博州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-dizhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路棣州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-mozhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路莫州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-xiongzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路雄州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-bazhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路霸州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-binzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路滨州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-enzhou-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路恩州；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-qingzhou-hebei-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86：河北东路清州；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-yongjingjun-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路永静军（金景州）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-xinanjun-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路信安军（大定七年降县，此前为金信安军）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hb-baodingjun-1111
+  from: 1213
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡
+  note: TR-86：河北东路保定军（金雄州保定县）；1213 起画（金 to 1213，蒙古入境与金出年相接，无重叠；归蒙古依据：「取雄、霸、莫、安、河間、滄、景、獻、深、祁、蠡、冀、恩、濮、開、滑、博、濟、泰安、濟南、濱、棣、益都、淄、濰、登、萊、沂等郡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-taiyuanfu-1111
+  from: 1218
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷15
+    revid: 2432740
+    quote: 九月乙亥，下太原府
+  note: TR-86：河东路太原府；1218 起画（金 to 1218，蒙古入境与金出年相接，无重叠；归蒙古依据：「九月乙亥，下太原府」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-xinzhou-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86：河东路忻州；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-pingdingjun-1111
+  from: 1218
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷15
+    revid: 2432740
+    quote: 甲寅，權平定州刺史范鐸以棄城伏誅
+  note: TR-86：河东路平定军；1218 起画（金 to 1218，蒙古入境与金出年相接，无重叠；归蒙古依据：「甲寅，權平定州刺史范鐸以棄城伏誅」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-fenzhou-1111
+  from: 1218
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎自西京入河東，克太原、平陽及忻、代、澤、潞、汾、霍等州
+  note: TR-86：1218 起画（金出年 1213 所据为右军「拔汾、石、嵐、忻、代、武等州而還」，「而還」不据为蒙古实控；改取《元史》卷001 太祖十三年木华黎「克太原、平陽及忻、代、澤、潞、汾、霍等州」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-daizhou-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86：河东路代州；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-huoshanjun-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86（按路推定）：河东路火山军（金隩州）；1211 起画（无本州归蒙古确年，按该路归蒙古实证年 1211 起画；归蒙古依据：「南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-ninghuajun-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86（按路推定）：河东路宁化军；1211 起画（无本州归蒙古确年，按该路归蒙古实证年 1211 起画；归蒙古依据：「南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-lanzhou-yifang-1111
+  from: 1219
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 秋，木華黎克岢、嵐、吉、隰等州
+  note: TR-86：1219 起画（金出年 1213 所据为右军「拔汾、石、嵐、忻、代、武等州而還」，「而還」不据为蒙古实控；改取《元史》卷001 太祖十四年「木華黎克岢、嵐、吉、隰等州」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-kelanjun-1111
+  from: 1219
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 秋，木華黎克岢、嵐、吉、隰等州
+  note: TR-86：河东路岢岚军；1219 起画（金 to 1219，蒙古入境与金出年相接，无重叠；归蒙古依据：「秋，木華黎克岢、嵐、吉、隰等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-baodejun-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86（按路推定）：河东路保德军；1211 起画（无本州归蒙古确年，按该路归蒙古实证年 1211 起画；归蒙古依据：「南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-xianzhou-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86（按路推定）：河东路宪州（金管州）；1211 起画（无本州归蒙古确年，按该路归蒙古实证年 1211 起画；归蒙古依据：「南至清、滄，由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-jinzhou-linfen-1111
+  from: 1218
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷15
+    revid: 2432740
+    quote: 癸丑，下平陽
+  note: TR-86：河东路晋州（平阳府）；1218 起画（金 to 1218，蒙古入境与金出年相接，无重叠；归蒙古依据：「癸丑，下平陽」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-xizhou-1111
+  from: 1218
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷15
+    revid: 2432740
+    quote: 戊辰，大元兵收隰州
+  note: TR-86：河东路隰州；1218 起画（金 to 1218，蒙古入境与金出年相接，无重叠；归蒙古依据：「戊辰，大元兵收隰州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-cizhou-1111
+  from: 1219
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 秋，木華黎克岢、嵐、吉、隰等州
+  note: TR-86：河东路慈州（金吉州）；1219 起画（金 to 1219，蒙古入境与金出年相接，无重叠；归蒙古依据：「秋，木華黎克岢、嵐、吉、隰等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-jiangzhou-1111
+  from: 1219
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 進攻絳州，拔其城，屠之
+  note: TR-86：河东路绛州；1219 起画（金 to 1219，蒙古入境与金出年相接，无重叠；归蒙古依据：「進攻絳州，拔其城，屠之」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-zezhou-1111
+  from: 1218
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎自西京入河東，克太原、平陽及忻、代、澤、潞、汾、霍等州
+  note: TR-86：河东路泽州；1218 起画（金 to 1218，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎自西京入河東，克太原、平陽及忻、代、澤、潞、汾、霍等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hd-longdefu-1111
+  from: 1218
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷15
+    revid: 2432740
+    quote: 大元兵收潞州
+  note: TR-86：河东路隆德府（金潞州）；1218 起画（金 to 1218，蒙古入境与金出年相接，无重叠；归蒙古依据：「大元兵收潞州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-hezhongfu-1111
+  from: 1222
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 冬十月，金河中府來附
+  note: TR-86：永兴军路河中府；1222 起画（金 to 1222，蒙古入境与金出年相接，无重叠；归蒙古依据：「冬十月，金河中府來附」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-shanzhou-1111
+  from: 1232
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州
+  note: TR-86：永兴军路陕州；1232 起画（金 to 1232，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-guozhou-1111
+  from: 1232
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷002
+    revid: 2259384
+    quote: 遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州
+  note: TR-86：永兴军路虢州；1232 起画（金 to 1232，蒙古入境与金出年相接，无重叠；归蒙古依据：「遂下商、虢、嵩、汝、陝、洛、許、鄭、陳、亳、潁、壽、睢、永等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-jingzhaofu-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷16
+    revid: 2432683
+    quote: 十二月辛亥朔，以大元兵下潼關、京兆
+  note: TR-86：永兴军路京兆府；1221 起画（金 to 1221，蒙古入境与金出年相接，无重叠；归蒙古依据：「十二月辛亥朔，以大元兵下潼關、京兆」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-tongzhou-1111
+  from: 1222
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷16
+    revid: 2432683
+    quote: 十一月丁未，大元兵徇同州，定國軍節度使李復亨、同知定國軍節度使訛可皆自盡
+  note: TR-86：永兴军路同州；1222 起画（金 to 1222，蒙古入境与金出年相接，无重叠；归蒙古依据：「十一月丁未，大元兵徇同州，定國軍節度使李復亨、同知定國軍節度使訛可皆自盡」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-yaozhou-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷16
+    revid: 2432683
+    quote: 十二月辛亥朔，以大元兵下潼關、京兆
+  note: TR-86（按路推定）：永兴军路耀州；1221 起画（无本州归蒙古确年，按该路归蒙古实证年 1221 起画；归蒙古依据：「十二月辛亥朔，以大元兵下潼關、京兆」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-huazhou-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷16
+    revid: 2432683
+    quote: 十二月辛亥朔，以大元兵下潼關、京兆
+  note: TR-86（按路推定）：永兴军路华州；1221 起画（无本州归蒙古确年，按该路归蒙古实证年 1221 起画；归蒙古依据：「十二月辛亥朔，以大元兵下潼關、京兆」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-danzhou-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州
+  note: TR-86：永兴军路丹州；1221 起画（金 to 1221，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-baoanjun-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州
+  note: TR-86：永兴军路保安军；1221 起画（金 to 1221，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-suidejun-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州
+  note: TR-86：永兴军路绥德军（金綏德州仍辖米脂等寨）；1221 起画（金 to 1221，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-fuzhou-luojiao-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州
+  note: TR-86：永兴军路鄜州；1221 起画（金 to 1221，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-fangzhou-1111
+  from: 1221
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州
+  note: TR-86：永兴军路坊州；1221 起画（金 to 1221，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎出河西，克葭、綏德、保安、鄜、坊、丹等州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0525-binzhou-1111
+  from: 1222
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎軍克乾、涇、邠、原等州，攻鳳翔不下
+  note: TR-86：永兴军路邠州；1222 起画（金 to 1222，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎軍克乾、涇、邠、原等州，攻鳳翔不下」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-yuanzhou-1111
+  from: 1222
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎軍克乾、涇、邠、原等州，攻鳳翔不下
+  note: TR-86：秦凤路原州；1222 起画（金 to 1222，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎軍克乾、涇、邠、原等州，攻鳳翔不下」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-jingzhou-1111
+  from: 1222
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 木華黎軍克乾、涇、邠、原等州，攻鳳翔不下
+  note: TR-86：秦凤路泾州；1222 起画（金 to 1222，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎軍克乾、涇、邠、原等州，攻鳳翔不下」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-deshunjun-1111
+  from: 1227
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷17
+    revid: 2432675
+    quote: 大元兵平德順府
+  note: TR-86：秦凤路德顺军；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；归蒙古依据本纪「大元兵平德順府」，并见已冻《元史》卷121 速不台传「丙戌，攻下撒里畏吾特（勒）〔勤〕、赤閔等部，及德順、鎮戎、蘭、會、洮、河諸州」。兰、会、洮、河为西夏故地，本批不画）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-zhenrongjun-1111
+  from: 1227
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷121
+    revid: 2190209
+    quote: 丙戌，攻下撒里畏吾特（勒）〔勤〕、赤閔等部，及德順、鎮戎、蘭、會、洮、河諸州
+  note: TR-86：秦凤路镇戎军；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；本纪「拔德順等州」之外，取已冻《元史》卷121 速不台传「丙戌，攻下撒里畏吾特（勒）〔勤〕、赤閔等部，及德順、鎮戎、蘭、會、洮、河諸州」。兰、会、洮、河为西夏故地，本批不画）
+
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-fengxiangfu-1111
+  from: 1231
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷17
+    revid: 2432675
+    quote: 大元兵平鳳翔府
+  note: TR-86：秦凤路凤翔府（和议以大散关为界，关在凤州/凤翔间）；1231 起画（金 to 1231，蒙古入境与金出年相接，无重叠；归蒙古依据：「大元兵平鳳翔府」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:khitan-liao-tan-m0519-dongjing-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86：；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:khitan-liao-tan-m0518-shangjing-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 由臨潢過遼河，西南至忻、代，皆歸大元
+  note: TR-86：；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「由臨潢過遼河，西南至忻、代，皆歸大元」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:khitan-liao-tan-m0516-zhongjing-1111
+  from: 1216
+  tr: TR-86
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 張致陷興中府，木華黎討平之
+  note: TR-86：辽中京道面；1216 起画（不取 1214 张鲸「遣使來降」：当年只是锦州降附，1215 四月鲸已谋叛伏诛、弟致据锦州僭号；北京大定府 1215 二月「以城降」，一面不能拆。改取《元史》卷001 十一年丙子春「張致陷興中府，木華黎討平之」）
+
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:khitan-liao-tan-m051b-nanjing-1111
+  from: 1211
+  tr: TR-86
+  cite:
+    book: 金史
+    page: 卷13
+    revid: 2432650
+    quote: 東過平、灤，南至清、滄，由臨潢過遼河
+  note: TR-86：；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「東過平、灤，南至清、滄，由臨潢過遼河」）
