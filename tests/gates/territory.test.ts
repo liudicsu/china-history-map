@@ -292,7 +292,7 @@ describe('@m1 territory gate', () => {
       issues.some(
         (issue) =>
           issue.message ===
-          '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1279 覆盖检查以 ERROR 模式通过',
+          '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1368 覆盖检查以 ERROR 模式通过',
       ),
     ).toBe(true);
     expect(
@@ -315,7 +315,7 @@ describe('@m1 territory gate', () => {
         file: MISSING_FILE,
         path: '$',
         message:
-          '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1279 覆盖检查以 ERROR 模式通过',
+          '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1368 覆盖检查以 ERROR 模式通过',
       },
     ]);
   });

@@ -4634,7 +4634,7 @@ overrides:
       yearNo: 30
   - id: northern-yuan-1368-zhizheng
     op: add-era
-    reason: 洪武元年（至正二十八年，1368）八月庚午（初二，儒略历 1368-09-14，JDN 2220977）徐达入元都（《明史》卷2），元亡；顺帝北走，仍用至正，至正三十年四月丙戌殂于应昌（《元史》卷47）。lead 决定（2026-10-23）：此后的至正归北元，不挂 regime:mongol-yuan；北元在 MVP_RANGE 907–1279 之外，政权表尚无北元，暂记为待归属政权 regime:pending-northern-yuan（见 regime-ids.yaml pendingAttribution 与 OPEN_ISSUES RG-24）。月行照 DDBC 至正（era 633）t_month 52485–52505 的起讫，逐月与陈垣第160页核对（1368 年八月己巳朔 9 月 13 日，1369 年正月丙申朔 2 月 7 日，1370 年四月己未朔 4 月 26 日，均儒略历）；止于 DDBC 至正末行 1370-05-23。
+    reason: 洪武元年（至正二十八年，1368）八月庚午（初二，儒略历 1368-09-14，JDN 2220977）徐达入元都（《明史》卷2），元亡；顺帝北走，仍用至正，至正三十年四月丙戌殂于应昌（《元史》卷47）。lead 决定（2026-10-23）：此后的至正归北元，不挂 regime:mongol-yuan；北元政权表尚未收录；TR-93 滑杆已延至 1368，1368 年内八月庚午后的至正仍挂待归属政权 regime:pending-northern-yuan（见 regime-ids.yaml pendingAttribution 与 OPEN_ISSUES RG-24）。月行照 DDBC 至正（era 633）t_month 52485–52505 的起讫，逐月与陈垣第160页核对（1368 年八月己巳朔 9 月 13 日，1369 年正月丙申朔 2 月 7 日，1370 年四月己未朔 4 月 26 日，均儒略历）；止于 DDBC 至正末行 1370-05-23。
     sources:
       - id: mingshi
         license: PD

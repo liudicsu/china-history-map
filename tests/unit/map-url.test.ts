@@ -55,15 +55,17 @@ describe('@m1 parseViewParams', () => {
 });
 
 describe('@m1 parseYearParam', () => {
-  it('defaults to 1111 and covers 907..1279', () => {
+  it('defaults to 1111 and covers 907..1368', () => {
     expect(DEFAULT_YEAR).toBe(1111);
-    expect(YEAR_RANGE).toEqual([907, 1279]);
+    expect(YEAR_RANGE).toEqual([907, 1368]);
   });
 
   it('parses a plain year, including gap years with no territory', () => {
     expect(parseYearParam('?t=1127')).toBe(1127);
     expect(parseYearParam('?t=1278')).toBe(1278);
     expect(parseYearParam('?t=1279')).toBe(1279);
+    expect(parseYearParam('?t=1280')).toBe(1280);
+    expect(parseYearParam('?t=1368')).toBe(1368);
   });
 
   it('falls back to the default year when t is missing', () => {
@@ -76,9 +78,9 @@ describe('@m1 parseYearParam', () => {
     expect(parseYearParam('?t=1127.5')).toBe(1111);
   });
 
-  it('clamps t to 907..1279', () => {
+  it('clamps t to 907..1368', () => {
     expect(parseYearParam('?t=100')).toBe(907);
-    expect(parseYearParam('?t=2000')).toBe(1279);
+    expect(parseYearParam('?t=2000')).toBe(1368);
   });
 
   it('@m1 withYearParam writes t= and keeps other params', () => {

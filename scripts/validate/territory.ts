@@ -2600,8 +2600,8 @@ export function checkTerritory(
   if (requireNonEmptyLayer && input.pieces.length === 0 && input.missing.length === 0) {
     // release/preview 构建在政权表非空时必须阻断空疆域层；政权表为空时仍可构建。
     const message = options.buildKind
-      ? `BUILD_KIND=${options.buildKind} 构建要求疆域层非空：已有 ${input.regimes.length} 个政权，但没有任何疆域 piece 或 missing 标记（907–1279 覆盖检查在 release/preview 构建中为 ERROR）`
-      : '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1279 覆盖检查以 ERROR 模式通过';
+      ? `BUILD_KIND=${options.buildKind} 构建要求疆域层非空：已有 ${input.regimes.length} 个政权，但没有任何疆域 piece 或 missing 标记（907–1368 覆盖检查在 release/preview 构建中为 ERROR）`
+      : '疆域层为空：验收要求至少有 1 个疆域 piece 或 missing 标记，且 907–1368 覆盖检查以 ERROR 模式通过';
     issues.push({
       level: 'error',
       file: MISSING_FILE,

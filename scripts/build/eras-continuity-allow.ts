@@ -583,7 +583,7 @@ export function matchContinuityAllowlist(
       });
       return;
     }
-    // MVP 范围内（907-01-01 .. 1280-01-01，儒略历）的月表缺口不得列入白名单（须补月行），
+    // MVP 范围内（907-01-01 .. 1369-01-01，儒略历）的月表缺口不得列入白名单（须补月行），
     // 唯一例外是 category 为 no-own-era 的条目。
     const intersectsMvp = gap.to >= MVP_JDN_RANGE[0] && gap.from < MVP_JDN_RANGE[1];
     if (intersectsMvp && ref.entry.category !== 'no-own-era') {
