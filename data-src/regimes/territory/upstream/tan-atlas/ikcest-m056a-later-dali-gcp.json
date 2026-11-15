@@ -1,0 +1,96 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m056a",
+  "layer": "mp056a",
+  "atlas": "谭其骧《中国历史地图集》第六册「大理」图幅（ikcest-drr 配准栅格 m056a；金、南宋时期）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.75 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m056a",
+  "zoom": 9,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid (no affine / translation applied; seat residuals below)",
+  "retrieved": "2026-11-15",
+  "license": "uncertain",
+  "sheet_title": "大理",
+  "sheet_year": {
+    "label": "图幅左下角年款作「反映十二世纪中叶至十三世纪时的情况」，不是单一标准年。1142（绍兴十二年）只作名义年，取「十二世纪中叶」的保守起年，与第六册金、南宋 1142 全图年一致；verified: false。",
+    "year": 1142,
+    "verified": false,
+    "read_from": "m056a z9 左下角：「反映十二世纪中叶至十三世纪时的情况」；图名「大理」在左上角。"
+  },
+  "caption": "反映十二世纪中叶至十三世纪时的情况",
+  "offset_km": {
+    "reference": "modern city / Wikidata site coordinates (P625); 大理、善阐今治与图上历史治所本不完全重合，残差含治所位移，不只是配准误差",
+    "points": 5,
+    "rms": 4.89,
+    "mean": 3.46,
+    "max": 8.28
+  },
+  "correction": {
+    "method": "none",
+    "frame": "EPSG:3857 tile grid as published (no translation)",
+    "note": "永昌、腾冲图上治所与今治几乎重合；大理、善阐残差主要来自今治 vs 历史治所。本批不加平移改正。"
+  },
+  "gcp_kind": "raster seat symbol (read at z9 by eye) -> modern/Wikidata site coordinate; pre_offset_m = ground metres before any correction",
+  "gcp_count": 5,
+  "rms_m": 4889.1,
+  "residuals": [
+    {
+      "name": "大理",
+      "from": [100.217639, 25.685496],
+      "to": [100.30028, 25.68111],
+      "raster_px": [2373, 2541],
+      "pre_offset_m": 8281.3,
+      "reference": "wikidata Q855228 大理市 P625（今治，非太和城遗址；示意）",
+      "snapped": true,
+      "snap_m": 8281.3
+    },
+    {
+      "name": "善阐",
+      "from": [102.763721, 25.045197],
+      "to": [102.833, 25.038],
+      "raster_px": [3300, 2799],
+      "pre_offset_m": 7013.0,
+      "reference": "modern Kunming approx (示意，非善阐城遗址实测)",
+      "snapped": true,
+      "snap_m": 7013.0
+    },
+    {
+      "name": "建昌",
+      "from": [102.25835, 27.884631],
+      "to": [102.264, 27.894],
+      "raster_px": [3116, 1644],
+      "pre_offset_m": 1178.5,
+      "reference": "modern Xichang approx",
+      "snapped": true,
+      "snap_m": 1178.5
+    },
+    {
+      "name": "永昌",
+      "from": [99.157458, 25.114851],
+      "to": [99.161, 25.112],
+      "raster_px": [1987, 2771],
+      "pre_offset_m": 476.3,
+      "reference": "modern Baoshan approx",
+      "snapped": true,
+      "snap_m": 476.3
+    },
+    {
+      "name": "腾冲",
+      "from": [98.492786, 25.017822],
+      "to": [98.49, 25.02],
+      "raster_px": [1745, 2810],
+      "pre_offset_m": 370.1,
+      "reference": "modern Tengchong approx",
+      "snapped": true,
+      "snap_m": 370.1
+    }
+  ],
+  "trace": {
+    "method": "green-fill close (r=10 px) to merge prefecture cells cut by internal purple ink; largest CC; fill small holes; dilate 4 px into purple halo; rasterio.features.shapes exterior; simplify 400 m in EPSG:3857; difference existing Song 嘉州 / 黎州 faces so overlap = 0 (Song geometry not edited)",
+    "area_km2": 694092.2,
+    "vertices": 4886,
+    "overlap_song_before_km2": 16.537,
+    "overlap_after_km2": 0
+  },
+  "pieces": ["piece:later-dali-tan-m056a-1142"]
+}
