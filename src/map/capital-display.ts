@@ -1,9 +1,13 @@
 /**
  * 都城点阅读层。
- * TR-95 起 capitals.yaml 的 name 即当时称呼（正史出处见各条 sources；今市县名只在 note），
+ * TR-95 起 capitals.yaml 的 name 即当时称呼（正史出处见各条 sources；今市县名只在 note / modernName），
  * 显示层不再按 id / 今名做覆盖映射，直接用数据 name。
- * 同城换代当年只画变动后政权的点（960 后周开封 → 北宋、937 杨吴金陵 → 南唐），见 territory.ts
- * SAME_CITY_HANDOVER_HIDDEN。
+ * TR-96：窗跨改名的按时称拆成两条（辽皇都 / 上京临潢府、楚潭州 / 长沙府），仍直接用数据 name。
+ * 同一年不画两点：
+ *   - 同城换代当年只画变动后政权的点（960 后周开封 → 北宋），见 territory.ts SAME_CITY_HANDOVER_HIDDEN；
+ *   - 同政权同年多点（904、1138、1153、1214 等迁都之年）只画 from 较晚的一条，见
+ *     territory.ts sameRegimeSupersededCapitalIds。依据 DESIGN「该年显示变动后状态」。
+ * 悬停 / 点击都城点显示「今址近似」与今地名（capitalHoverLines）。
  *
  * 辽上京：yaml to=938 来自 Wikidata Q4958 P36 限定 P582=938，与《辽史·地理志》上京为都不合。
  * 牵头方要求按史籍把显示窗收到 1120 年城降；改 yaml 的 to 会与文件头「按 Wikidata P580/P582 对年」
@@ -12,20 +16,21 @@
  *   《辽史》卷37 地理志一（wikisource@1520316）：「太宗以皇都為上京」；
  *   「上京臨潢府……神冊三年城之，名曰皇都。天顯十三年，更名上京，府曰臨潢。」
  *   《金史》卷2 太祖纪（wikisource@7906448）天辅四年：「克其外城，留守撻不野以城降」。
- * 显示：918–1119 年画出（时称「上京临潢府」），1120 年及以后不画。坐标、低置信仍用 yaml。
+ * 显示：918–937「皇都」（capital:khitan-liao-huangdu，yaml 原窗），938–1119「上京临潢府」，
+ * 1120 年及以后不画。坐标、低置信仍用 yaml。
  */
 import {
   LATER_ZHOU_KAIFENG_ID,
   LIAO_SHANGJING_DISPLAY_FROM,
   LIAO_SHANGJING_DISPLAY_UNTIL,
   LIAO_SHANGJING_ID,
-  WU_YANG_JINLING_ID,
-  aliveInYear,
-  isCapitalHiddenByHandover,
+  capitalDisplayAlive,
+  hiddenCapitalIds,
   type TerritoryIndex,
 } from './territory';
 
-export { LATER_ZHOU_KAIFENG_ID, LIAO_SHANGJING_ID, WU_YANG_JINLING_ID };
+export { LATER_ZHOU_KAIFENG_ID, LIAO_SHANGJING_ID };
+export { LIAO_SHANGJING_DISPLAY_FROM, LIAO_SHANGJING_DISPLAY_UNTIL };
 
 export interface CapitalRecord {
   id: string;
@@ -35,6 +40,7 @@ export interface CapitalRecord {
   to: number;
   lng?: number;
   lat?: number;
+  modernName?: string;
 }
 
 /** 显示名即数据 name（TR-95：capitals.yaml 已是时称）。 */
@@ -42,13 +48,17 @@ export function displayCapitalName(capital: Pick<CapitalRecord, 'id' | 'name'>):
   return capital.name;
 }
 
-export function isCapitalShownInYear(capital: CapitalRecord, year: number): boolean {
-  if (capital.id === LIAO_SHANGJING_ID) {
-    return year >= LIAO_SHANGJING_DISPLAY_FROM && year < LIAO_SHANGJING_DISPLAY_UNTIL;
-  }
-  if (!aliveInYear(capital.from, capital.to, year)) return false;
-  if (isCapitalHiddenByHandover(capital.id, year)) return false;
-  return true;
+/**
+ * 本年是否画该都城点。peers 为全表（判同政权同年多点）；不传时只按显示窗与同城换代判断。
+ */
+export function isCapitalShownInYear(
+  capital: CapitalRecord,
+  year: number,
+  peers: readonly CapitalRecord[] = [],
+): boolean {
+  if (!capitalDisplayAlive(capital, year)) return false;
+  const all = peers.some((peer) => peer.id === capital.id) ? peers : [...peers, capital];
+  return !hiddenCapitalIds(year, all).includes(capital.id);
 }
 
 export interface VisibleCapital {
@@ -57,21 +67,41 @@ export interface VisibleCapital {
   name: string;
   lng: number;
   lat: number;
+  modernName?: string;
 }
 
-/** 本年应画出的都城点（已滤同城换代当年的旧政权点）；无坐标的不进地图注记。 */
+/** 本年应画出的都城点（已滤同城换代与同政权同年旧点）；无坐标的不进地图注记。 */
 export function visibleCapitals(index: TerritoryIndex, year: number): VisibleCapital[] {
+  const hidden = new Set(hiddenCapitalIds(year, index.capitals));
   const out: VisibleCapital[] = [];
   for (const capital of index.capitals) {
-    if (!isCapitalShownInYear(capital, year)) continue;
+    if (!capitalDisplayAlive(capital, year)) continue;
+    if (hidden.has(capital.id)) continue;
     if (typeof capital.lng !== 'number' || typeof capital.lat !== 'number') continue;
-    out.push({
+    const item: VisibleCapital = {
       id: capital.id,
       regimeId: capital.regimeId,
       name: displayCapitalName(capital),
       lng: capital.lng,
       lat: capital.lat,
-    });
+    };
+    if (typeof capital.modernName === 'string') item.modernName = capital.modernName;
+    out.push(item);
   }
   return out;
+}
+
+/** 坐标精度说明：都城点坐标一律为今址近似（confidence low，非当时城址实测）。 */
+export const CAPITAL_COORD_NOTE = '今址近似';
+
+/** 悬停 / 点击都城点时的说明行：时称、「今址近似」、今地名备注（有则显示）。 */
+export function capitalHoverLines(capital: Pick<CapitalRecord, 'name' | 'modernName'>): string[] {
+  const lines = [capital.name];
+  const modern = capital.modernName?.trim();
+  lines.push(
+    modern !== undefined && modern.length > 0
+      ? `${CAPITAL_COORD_NOTE}（${modern}）`
+      : CAPITAL_COORD_NOTE,
+  );
+  return lines;
 }

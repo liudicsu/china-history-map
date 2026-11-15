@@ -8,7 +8,6 @@ import { normalizeText } from '../../scripts/validate/quotes';
 import { visibleCapitals } from '../../src/map/capital-display';
 import {
   LATER_ZHOU_KAIFENG_ID,
-  WU_YANG_JINLING_ID,
   capitalFilter,
   missingFilter,
   regimesWithoutTerritory,
@@ -45,7 +44,8 @@ const EXPECTED_NAMES: Record<string, string> = {
   'capital:tang-changan': '长安（唐京师）',
   'capital:tang-luoyang': '洛阳（唐东都）',
   'capital:chengde-zhenzhou': '镇州（真定）',
-  'capital:chu-ma-changsha': '潭州（长沙府）',
+  'capital:chu-ma-tanzhou': '潭州',
+  'capital:chu-ma-changsha': '长沙府',
   'capital:dali-dali': '大理城',
   'capital:former-shu-chengdu': '成都府',
   'capital:goryeo-ganghwa': '江華島',
@@ -53,6 +53,7 @@ const EXPECTED_NAMES: Record<string, string> = {
   'capital:jin-kaifeng-fu': '南京（开封府）',
   'capital:jin-zhongdu': '中都（大兴府）',
   'capital:jingnan-jiangling': '江陵府',
+  'capital:khitan-liao-huangdu': '皇都',
   'capital:khitan-liao-lindong': '上京临潢府',
   'capital:later-dali-dali': '大理城',
   'capital:later-jin-bianzhou': '汴州（东京）',
@@ -66,7 +67,6 @@ const EXPECTED_NAMES: Record<string, string> = {
   'capital:southern-tang-nanjing': '江宁府',
   'capital:western-liao-balasagun': '虎思斡耳朵',
   'capital:western-xia-yinchuan': '兴庆府',
-  'capital:wu-yang-nanjing': '金陵府',
   'capital:wu-yang-yangzhou': '扬州',
   'capital:wuyue-hangzhou': '杭州',
   'capital:yiwu-dingzhou': '定州',
@@ -139,7 +139,7 @@ function realIndex(): TerritoryIndex {
 }
 
 describe('@m1 TR-95 capital period names', () => {
-  it('@m1 locks the 28 display names', () => {
+  it('@m1 locks the 29 display names (TR-96: 辽、楚按时称拆窗，杨吴金陵窗删去)', () => {
     expect(Object.fromEntries(capitals.map((capital) => [capital.id, capital.name]))).toEqual(
       EXPECTED_NAMES,
     );
@@ -212,7 +212,7 @@ describe('@m1 TR-95 same-city handover dedupe', () => {
     ]);
   });
 
-  it('@m1 937 Jinling shows exactly one point: Southern Tang', () => {
+  it('@m1 937 Jinling shows exactly one point: Southern Tang (TR-96: 杨吴金陵窗已删)', () => {
     const shown = visibleCapitals(realIndex(), 937).filter(
       (capital) => settlementOf.get(capital.id) === 'settlement:nanjing',
     );
@@ -234,20 +234,17 @@ describe('@m1 TR-95 same-city handover dedupe', () => {
   });
 
   it('@m1 map and missing filters drop the old regime point in the handover year', () => {
-    expect(JSON.stringify(capitalFilter(937))).toContain(
-      JSON.stringify(['!=', ['get', 'id'], WU_YANG_JINLING_ID]),
-    );
-    expect(JSON.stringify(missingFilter(937))).toContain(
-      JSON.stringify(['!=', ['get', 'capitalId'], WU_YANG_JINLING_ID]),
-    );
     expect(JSON.stringify(capitalFilter(960))).toContain(
       JSON.stringify(['!=', ['get', 'id'], LATER_ZHOU_KAIFENG_ID]),
     );
-    expect(JSON.stringify(capitalFilter(936))).not.toContain(WU_YANG_JINLING_ID);
-    expect(JSON.stringify(capitalFilter(938))).not.toContain(WU_YANG_JINLING_ID);
+    expect(JSON.stringify(missingFilter(960))).toContain(
+      JSON.stringify(['!=', ['get', 'capitalId'], LATER_ZHOU_KAIFENG_ID]),
+    );
+    expect(JSON.stringify(capitalFilter(959))).not.toContain(LATER_ZHOU_KAIFENG_ID);
+    expect(JSON.stringify(capitalFilter(937))).not.toContain('capital:wu-yang');
   });
 
-  it('@m1 legend lists only the post-handover capital in 937', () => {
+  it('@m1 legend in 937 lists 杨吴扬州 and 南唐江宁府 (different cities, different regimes)', () => {
     const index = {
       ...realIndex(),
       regimes: [
@@ -262,6 +259,6 @@ describe('@m1 TR-95 same-city handover dedupe', () => {
         item.capitals.map((capital) => capital.name),
       ]),
     );
-    expect(byRegime).toEqual({ 'regime:wu-yang': [], 'regime:southern-tang': ['江宁府'] });
+    expect(byRegime).toEqual({ 'regime:wu-yang': ['扬州'], 'regime:southern-tang': ['江宁府'] });
   });
 });

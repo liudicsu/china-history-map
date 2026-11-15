@@ -290,9 +290,6 @@
   capitals:
     - settlementId: settlement:yangzhou
       from: 902
-      to: 933
-    - settlementId: settlement:nanjing
-      from: 933
       to: 937
   labels: { polity: kingdom, economy: agrarian, region: jiangnan }
   colorKey: wu-yang
@@ -462,6 +459,9 @@
   capitals:
     - settlementId: settlement:changsha
       from: 907
+      to: 926
+    - settlementId: settlement:changsha
+      from: 927
       to: 951
   labels: { polity: kingdom, economy: agrarian, region: jiangnan }
   colorKey: chu-ma
@@ -1650,6 +1650,9 @@
   capitals:
     - settlementId: settlement:lindong
       from: 918
+      to: 937
+    - settlementId: settlement:lindong
+      from: 938
       to: 938
   labels: { polity: dynasty, economy: pastoral, region: dongbei }
   colorKey: khitan-liao
@@ -1985,7 +1988,7 @@
   endEvent: '天禧末，乃蛮王屈出律擒直鲁古而据其位，直鲁古死，辽绝（DATA §4.1 取 1218，原典无年份，见 OPEN_ISSUES）'
   capitals:
     - settlementId: settlement:balasagun
-      from: 1124
+      from: 1134
       to: 1218
   labels: { polity: dynasty, economy: pastoral, region: xiyu }
   colorKey: western-liao

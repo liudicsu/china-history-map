@@ -8,7 +8,7 @@ import { ScsInset } from './ScsInset';
 import { SubYearBadges } from './SubYearBadges';
 import { TerritoryLegend } from './TerritoryLegend';
 import { CapitalLabels } from './CapitalLabels';
-import { visibleCapitals } from './capital-display';
+import { capitalHoverLines, visibleCapitals } from './capital-display';
 import { hiddenPieceIds, loadHandPieceClip } from './hand-piece-clip';
 import {
   HATCH_BORROW_IMAGE,
@@ -38,6 +38,7 @@ export function MapView() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const hiddenRef = useRef<string[]>([]);
+  const capitalsRef = useRef<TerritoryIndex['capitals']>([]);
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [view, setView] = useState<MapViewState>(() => ({
     ...parseViewParams(window.location.search),
@@ -59,7 +60,7 @@ export function MapView() {
     setYearState(clamped);
     if (writeUrl) replaceYearInLocation(clamped);
     const current = mapRef.current;
-    if (current) setTerritoryYear(current, clamped, hiddenRef.current);
+    if (current) setTerritoryYear(current, clamped, hiddenRef.current, capitalsRef.current);
   }, []);
 
   const setYear = useCallback(
@@ -167,6 +168,7 @@ export function MapView() {
     void (async () => {
       const loaded = await loadTerritoryIndex(baseHref);
       if (cancelled) return;
+      capitalsRef.current = loaded?.capitals ?? [];
       setIndex(loaded);
       const clip = await loadHandPieceClip(baseHref, loaded?.pieces.length ?? 0);
       if (cancelled) return;
@@ -175,7 +177,7 @@ export function MapView() {
       if (!current) return;
       const apply = () => {
         if (cancelled) return;
-        setTerritoryYear(current, yearRef.current, hiddenRef.current);
+        setTerritoryYear(current, yearRef.current, hiddenRef.current, capitalsRef.current);
       };
       if (current.isStyleLoaded()) apply();
       else current.once('load', apply);
@@ -184,6 +186,46 @@ export function MapView() {
       cancelled = true;
     };
   }, [baseHref]);
+
+  // TR-96：悬停 / 点击都城点显示时称、「今址近似」与今地名备注。
+  useEffect(() => {
+    if (!map) return;
+    const popup = new maplibregl.Popup({
+      closeButton: false,
+      closeOnClick: false,
+      className: 'capital-popup',
+      offset: 8,
+    });
+    const show = (event: maplibregl.MapLayerMouseEvent) => {
+      const id: unknown = event.features?.[0]?.properties?.id;
+      if (typeof id !== 'string') return;
+      const capital = capitalsRef.current.find((item) => item.id === id);
+      if (!capital || typeof capital.lng !== 'number' || typeof capital.lat !== 'number') return;
+      const node = document.createElement('div');
+      node.dataset.testid = 'capital-popup';
+      node.dataset.capitalId = capital.id;
+      for (const line of capitalHoverLines(capital)) {
+        const row = document.createElement('div');
+        row.textContent = line;
+        node.appendChild(row);
+      }
+      popup.setLngLat([capital.lng, capital.lat]).setDOMContent(node).addTo(map);
+      map.getCanvas().style.cursor = 'pointer';
+    };
+    const hide = () => {
+      popup.remove();
+      map.getCanvas().style.cursor = '';
+    };
+    map.on('mousemove', 'territory-capital', show);
+    map.on('click', 'territory-capital', show);
+    map.on('mouseleave', 'territory-capital', hide);
+    return () => {
+      map.off('mousemove', 'territory-capital', show);
+      map.off('click', 'territory-capital', show);
+      map.off('mouseleave', 'territory-capital', hide);
+      popup.remove();
+    };
+  }, [map]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

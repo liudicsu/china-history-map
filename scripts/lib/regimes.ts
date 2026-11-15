@@ -49,6 +49,7 @@ const CAPITAL_KEYS = new Set([
   'lat',
   'confidence',
   'note',
+  'modernName',
   'sources',
 ]);
 
@@ -127,6 +128,8 @@ export interface CapitalPoint {
   lat: number;
   confidence: string;
   note?: string;
+  /** TR-96：今地名备注（如「今河南开封市」），地图悬停 / 点击都城点时与「今址近似」一并显示。 */
+  modernName?: string;
   sources: Record<string, unknown>[];
 }
 
@@ -731,6 +734,10 @@ export function loadCapitals(rootDir: string = ROOT_DIR): LoadResult<CapitalPoin
       issues.push(fieldIssue(file, index, 'note', 'note 必须是字符串'));
       ok = false;
     }
+    if (raw.modernName !== undefined && !nonEmptyString(raw.modernName)) {
+      issues.push(fieldIssue(file, index, 'modernName', 'modernName 必须是非空字符串'));
+      ok = false;
+    }
     if (!Array.isArray(raw.sources) || !raw.sources.every(isRecord)) {
       issues.push(fieldIssue(file, index, 'sources', 'sources 必须是对象数组'));
       ok = false;
@@ -757,6 +764,7 @@ export function loadCapitals(rootDir: string = ROOT_DIR): LoadResult<CapitalPoin
       sources: raw.sources as Record<string, unknown>[],
     };
     if (typeof raw.note === 'string') value.note = raw.note;
+    if (typeof raw.modernName === 'string') value.modernName = raw.modernName;
 
     located.push({ value, file, path: `$[${index}]` });
   });

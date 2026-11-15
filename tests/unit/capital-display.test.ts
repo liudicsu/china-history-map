@@ -64,18 +64,18 @@ describe('@m1 TR-84 Liao Shangjing display overlay', () => {
     id: 'capital:khitan-liao-lindong',
     regimeId: 'regime:khitan-liao',
     name: '上京临潢府',
-    from: 918,
+    from: 938,
     to: 938,
     lng: 119.35664,
     lat: 43.95736,
   };
 
-  it('@m1 yaml to stays 938; reading layer shows 960 and 1111, hides from 1120', () => {
+  it('@m1 yaml 938–938 (TR-96 split); reading layer shows 938, 960 and 1111, hides 937 and from 1120', () => {
     const record = loadCapitals().items.find(
       (item) => item.value.id === 'capital:khitan-liao-lindong',
     )?.value;
     expect(record).toBeDefined();
-    expect(record!.from).toBe(918);
+    expect(record!.from).toBe(938);
     expect(record!.to).toBe(938);
     expect(record!.lng).toBe(119.35664);
     expect(record!.lat).toBe(43.95736);
@@ -85,7 +85,8 @@ describe('@m1 TR-84 Liao Shangjing display overlay', () => {
     expect(isCapitalShownInYear(record!, 1119)).toBe(true);
     expect(isCapitalShownInYear(record!, 1120)).toBe(false);
     expect(isCapitalShownInYear(record!, 1121)).toBe(false);
-    expect(isCapitalShownInYear(record!, 917)).toBe(false);
+    expect(isCapitalShownInYear(record!, 937)).toBe(false);
+    expect(isCapitalShownInYear(record!, 938)).toBe(true);
   });
 
   it('@m1 visibleCapitals at 960 and 1111 includes 上京临潢府, not from 1120', () => {

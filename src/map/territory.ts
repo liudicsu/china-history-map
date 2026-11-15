@@ -74,17 +74,15 @@ export const REGIME_COLORS: Readonly<Record<string, string>> = {
 
 /** 后周开封都城；960 年与北宋开封府（东京）同城重叠，阅读层只显示北宋。 */
 export const LATER_ZHOU_KAIFENG_ID = 'capital:later-zhou-kaifeng';
-/** 杨吴金陵府都城；937 年与南唐江宁府同城重叠，阅读层只显示南唐。 */
-export const WU_YANG_JINLING_ID = 'capital:wu-yang-nanjing';
 
 /**
  * 同城换代当年不画的旧政权都城点（TR-95）。依据 DESIGN「某年内发生变动 → 该年显示变动后的状态」
  * 与 TASKS 验收「t=960 有北宋无后周」：同一 settlementId 在同一年有两个政权的都城点时，只画本年
- * 变动后（新起）政权的点。capitals.yaml 的 from/to 不改；单测按 capitals.yaml 全表锁定每城每年至多一点。
+ * 变动后（新起）政权的点。TR-96 删去杨吴金陵窗后，937 杨吴扬州与南唐江宁府不同城、不同政权，不再隐藏。
+ * capitals.yaml 的 from/to 不改；单测按 capitals.yaml 全表锁定每城每年至多一点。
  */
 export const SAME_CITY_HANDOVER_HIDDEN: Readonly<Record<string, readonly number[]>> = {
   [LATER_ZHOU_KAIFENG_ID]: [960],
-  [WU_YANG_JINLING_ID]: [937],
 };
 
 export function handoverHiddenCapitalIds(t: number): string[] {
@@ -99,14 +97,61 @@ export function isCapitalHiddenByHandover(id: string, t: number): boolean {
 }
 
 /**
- * 辽上京临潢府。capitals.yaml 的 to=938 抄自 Wikidata Q4958 P36 的 P582，与史实不符。
- * 阅读层按《辽史·地理志一》上京为都、至天辅四年（1120）城降显示：918–1119 画出，1120 年起不画。
+ * 辽上京临潢府（TR-96 起只指 938 年起的「上京临潢府」一条；918–937「皇都」另为
+ * capital:khitan-liao-huangdu）。capitals.yaml 的 to=938 抄自 Wikidata Q4958 P36 的 P582，与史实不符。
+ * 阅读层按《辽史·地理志一》上京为都、至天辅四年（1120）城降显示：938–1119 画出，1120 年起不画。
  * 不改 yaml（以免与 Wikidata 对年规则及 907-1279.yaml / places.yaml 窗口不一致）；坐标与低置信不变。
  */
 export const LIAO_SHANGJING_ID = 'capital:khitan-liao-lindong';
-export const LIAO_SHANGJING_DISPLAY_FROM = 918;
+export const LIAO_SHANGJING_DISPLAY_FROM = 938;
 /** 不含端：1120 年（天辅四年城降）及以后不画。 */
 export const LIAO_SHANGJING_DISPLAY_UNTIL = 1120;
+
+/** 判同年多点只需这几个字段。 */
+export interface CapitalWindow {
+  id: string;
+  regimeId: string;
+  from: number;
+  to: number;
+}
+
+/** 阅读层的都城显示窗：一般即 yaml from–to（含端）；辽上京按 TR-84 延至 1119。 */
+export function capitalDisplayAlive(capital: CapitalWindow, t: number): boolean {
+  if (capital.id === LIAO_SHANGJING_ID) {
+    return t >= LIAO_SHANGJING_DISPLAY_FROM && t < LIAO_SHANGJING_DISPLAY_UNTIL;
+  }
+  return aliveInYear(capital.from, capital.to, t);
+}
+
+/**
+ * 同政权同年多点（TR-96）：迁都 / 改称当年两窗相接（如 904 长安→洛阳、1138 建康→临安、
+ * 1153 会宁→中都、1214 中都→南京），依 DESIGN「该年显示变动后状态」只画 from 较晚（变动后）的一条。
+ * 通用规则，不列手写表；不同政权的都城不算重复。
+ */
+export function sameRegimeSupersededCapitalIds(
+  capitals: readonly CapitalWindow[],
+  t: number,
+): string[] {
+  const alive = capitals.filter((capital) => capitalDisplayAlive(capital, t));
+  return alive
+    .filter((capital) =>
+      alive.some(
+        (other) =>
+          other.id !== capital.id &&
+          other.regimeId === capital.regimeId &&
+          other.from > capital.from,
+      ),
+    )
+    .map((capital) => capital.id)
+    .sort();
+}
+
+/** 本年阅读层不画的都城 id：同城换代（跨政权）∪ 同政权同年多点中的旧点。 */
+export function hiddenCapitalIds(t: number, capitals: readonly CapitalWindow[] = []): string[] {
+  return [
+    ...new Set([...handoverHiddenCapitalIds(t), ...sameRegimeSupersededCapitalIds(capitals, t)]),
+  ].sort();
+}
 
 export function borrowRegimeColor(regimeId: string): string {
   return REGIME_COLORS[regimeId.replace(/^regime:/, '')] ?? PALETTE.ink;
@@ -130,8 +175,12 @@ export function yearFilter(t: number): FilterSpecification {
   ] as unknown as FilterSpecification;
 }
 
-function handoverYearFilter(t: number, key: 'id' | 'capitalId'): FilterSpecification {
-  const hidden = handoverHiddenCapitalIds(t);
+function handoverYearFilter(
+  t: number,
+  key: 'id' | 'capitalId',
+  capitals: readonly CapitalWindow[] = [],
+): FilterSpecification {
+  const hidden = hiddenCapitalIds(t, capitals);
   if (hidden.length === 0) return yearFilter(t);
   return [
     'all',
@@ -141,16 +190,19 @@ function handoverYearFilter(t: number, key: 'id' | 'capitalId'): FilterSpecifica
   ] as unknown as FilterSpecification;
 }
 
-function capitalYearFilter(t: number): FilterSpecification {
-  return handoverYearFilter(t, 'id');
+function capitalYearFilter(t: number, capitals: readonly CapitalWindow[]): FilterSpecification {
+  return handoverYearFilter(t, 'id', capitals);
 }
 
 /**
- * 都城年滤；同城换代当年去掉旧政权点（960 后周开封、937 杨吴金陵），只留变动后政权。
- * 辽上京：已建索引 / 瓦片仍是 yaml 的 y1=939，阅读层在 918–1119 额外放出该点。
+ * 都城年滤；同城换代当年去掉旧政权点（960 后周开封），同政权同年多点去掉旧点（传入 capitals 时），
+ * 只留变动后状态。辽上京：已建索引 / 瓦片仍是 yaml 的 y1=939，阅读层在 938–1119 额外放出该点。
  */
-export function capitalFilter(t: number): FilterSpecification {
-  const base = capitalYearFilter(t);
+export function capitalFilter(
+  t: number,
+  capitals: readonly CapitalWindow[] = [],
+): FilterSpecification {
+  const base = capitalYearFilter(t, capitals);
   if (t >= LIAO_SHANGJING_DISPLAY_FROM && t < LIAO_SHANGJING_DISPLAY_UNTIL) {
     return [
       'any',
@@ -161,9 +213,12 @@ export function capitalFilter(t: number): FilterSpecification {
   return base;
 }
 
-/** 缺数据圆斑按 capitalId 关联都城；同城换代当年同样去掉旧政权点，避免叠成两点。 */
-export function missingFilter(t: number): FilterSpecification {
-  return handoverYearFilter(t, 'capitalId');
+/** 缺数据圆斑按 capitalId 关联都城；同城换代 / 同政权同年多点同样去掉旧点，避免叠成两点。 */
+export function missingFilter(
+  t: number,
+  capitals: readonly CapitalWindow[] = [],
+): FilterSpecification {
+  return handoverYearFilter(t, 'capitalId', capitals);
 }
 
 export function pieceFilter(
@@ -197,6 +252,7 @@ const DATASETS_WIKIDATA: string[] = ['wikidata'];
 export function territoryLayers(
   t: number,
   hiddenPieceIds: readonly string[] = [],
+  capitals: readonly CapitalWindow[] = [],
 ): LayerSpecification[] {
   const layers: unknown[] = [
     {
@@ -267,7 +323,7 @@ export function territoryLayers(
       type: 'symbol',
       source: TERRITORY_SOURCE_ID,
       'source-layer': 'missing',
-      filter: missingFilter(t),
+      filter: missingFilter(t, capitals),
       layout: {
         'icon-image': HATCH_MISSING_IMAGE,
         'icon-size': 1,
@@ -281,7 +337,7 @@ export function territoryLayers(
       type: 'circle',
       source: TERRITORY_SOURCE_ID,
       'source-layer': 'missing',
-      filter: missingFilter(t),
+      filter: missingFilter(t, capitals),
       paint: {
         'circle-radius': 7,
         'circle-color': 'rgba(0,0,0,0)',
@@ -301,7 +357,7 @@ export function territoryLayers(
       type: 'circle',
       source: TERRITORY_SOURCE_ID,
       'source-layer': 'capital',
-      filter: capitalFilter(t),
+      filter: capitalFilter(t, capitals),
       paint: {
         'circle-radius': 2.5,
         'circle-color': PALETTE.ink,
@@ -319,11 +375,12 @@ export function withTerritory(
   baseHref: string,
   t: number,
   hiddenPieceIds: readonly string[] = [],
+  capitals: readonly CapitalWindow[] = [],
 ): StyleSpecification {
   return {
     ...style,
     sources: { ...style.sources, [TERRITORY_SOURCE_ID]: territorySource(baseHref) },
-    layers: [...style.layers, ...territoryLayers(t, hiddenPieceIds)],
+    layers: [...style.layers, ...territoryLayers(t, hiddenPieceIds, capitals)],
   };
 }
 
@@ -331,15 +388,16 @@ export function setTerritoryYear(
   map: Pick<MapLibreMap, 'setFilter' | 'getLayer'>,
   t: number,
   hiddenPieceIds: readonly string[] = [],
+  capitals: readonly CapitalWindow[] = [],
 ): void {
   for (const id of TERRITORY_LAYER_IDS) {
     if (!map.getLayer(id)) continue;
     const isPiece = PIECE_LAYER_IDS.includes(id);
     const filter =
       id === 'territory-capital'
-        ? capitalFilter(t)
+        ? capitalFilter(t, capitals)
         : id === 'territory-missing-hatch' || id === 'territory-missing-ring'
-          ? missingFilter(t)
+          ? missingFilter(t, capitals)
           : isPiece
             ? pieceFilter(t, hiddenPieceIds)
             : yearFilter(t);
@@ -418,6 +476,8 @@ export interface TerritoryIndex {
     to: number;
     lng?: number;
     lat?: number;
+    /** TR-96：今地名备注；旧索引可能没有。 */
+    modernName?: string;
   }[];
   tribal: { id: string; name: string; from: number; to: number }[];
   regimes: {
@@ -655,6 +715,7 @@ export function regimesWithoutTerritory(
   nameOf: (capital: { id: string; name: string }) => string = (capital) => capital.name,
 ): RegimeWithoutTerritory[] {
   const painted = new Set(paintedRegimes(index, t).map((item) => item.regimeId));
+  const hidden = new Set(hiddenCapitalIds(t, index.capitals));
   const out: RegimeWithoutTerritory[] = [];
   for (const regime of index.regimes) {
     if (!aliveInYear(regime.start, regime.end, t)) continue;
@@ -663,7 +724,7 @@ export function regimesWithoutTerritory(
       .filter(
         (capital) => capital.regimeId === regime.id && aliveInYear(capital.from, capital.to, t),
       )
-      .filter((capital) => !isCapitalHiddenByHandover(capital.id, t))
+      .filter((capital) => !hidden.has(capital.id))
       .map((capital) => ({ id: capital.id, name: nameOf(capital) }));
     out.push({ regimeId: regime.id, regimeName: regime.name, capitals });
   }
