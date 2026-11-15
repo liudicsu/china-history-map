@@ -1343,3 +1343,81 @@
     - piece:northern-song-tan-sc2-guozhou-1111
   windows:
     - { from: 1234, to: 1259 }
+- tanYear: 1111
+  label: 近似、借 1111 谭图北宋面（蒙古所得故宋地）
+  tr: TR-88
+  donorRegimeId: regime:northern-song
+  note: >-
+    TR-88：蒙古/元 1260–1276（宋地入元第二窗，襄樊至临安降附）跨政权借 1111 谭图北宋面，只借 pieceIds 所列 68 面。只借金/南宋已画出、且有源证明是被蒙古/大元攻破、降附或弃守的面。不照抄南宋出年：掠、攻、不下、而還、残破、经兵、过境不算实控；年份不定则晚入或不画。窗内收回且有明确出年者可设 to，否则不设 to（由窗闭合）；中途收回而不能定 to 的宁少不画。1260–1272 本窗内无有源起画面。襄阳 1273（吕文焕以城降；樊城同年先拔，无独立面）；复、鄂、汉阳、德安 1274；江淮、京西、荆湖北及沿江、嘉定等 33 面 1275（常州取十一月拔城为终年实控）；潭州 1276 克城，湖南余衡、永、郴、道、全、邵、桂阳、武冈按路推定；临安及两浙建德、婺、处、台、嘉兴，赣吉袁南安，庐、扬、泰、通、高邮，福州、建宁、南剑，韶、英德 1276。不画：泸州（中统二年刘整举城降，至元十五年再克，窗内收回年不明）；饶州（万道同降后张世杰复取，再入年不明）；靖州（康玉降后宋复靖州）；邵武、兴化、泉、漳、汀及温、明、越（二王或后失，或无名降句，或出在 1277）；合州、重庆、静江及广东西大部分；濠、寿、真；随州仅「行隋州事」；衢州 1264 为寇焚掠，不是蒙古。不改几何、已合金/宋/辽/TR-86/TR-87 出入年、西夏 1207–1226 整面禁。不表示这些年与 1111 疆域相同。
+  regimeIds: [regime:mongol-yuan]
+  pieceIds:
+    - piece:northern-song-tan-jxn-xiangzhou-1111
+    - piece:northern-song-tan-jh-fuzhou-jinghu-1111
+    - piece:northern-song-tan-jh-ezhou-1111
+    - piece:northern-song-tan-jh-hanyang-1111
+    - piece:northern-song-tan-jh-anzhou-1111
+    - piece:northern-song-tan-hn-huangzhou-1111
+    - piece:northern-song-tan-hn-qizhou-huainan-1111
+    - piece:northern-song-tan-jn-jiangzhou-1111
+    - piece:northern-song-tan-jn-nankang-1111
+    - piece:northern-song-tan-hn-shuzhou-1111
+    - piece:northern-song-tan-jn-chizhou-1111
+    - piece:northern-song-tan-jn-taiping-1111
+    - piece:northern-song-tan-hn-hezhou-1111
+    - piece:northern-song-tan-jn-jiangning-1111
+    - piece:northern-song-tan-lz-runzhou-1111
+    - piece:northern-song-tan-hn-chuzhou-1111
+    - piece:northern-song-tan-jn-xuanzhou-1111
+    - piece:northern-song-tan-jh-jingmen-1111
+    - piece:northern-song-tan-jh-jiangling-1111
+    - piece:northern-song-tan-jh-xiazhou-1111
+    - piece:northern-song-tan-jh-guizhou-jinghu-1111
+    - piece:northern-song-tan-jh-lizhou-1111
+    - piece:northern-song-tan-jh-dingzhou-1111
+    - piece:northern-song-tan-jxn-yingzhou-jingxi-1111
+    - piece:northern-song-tan-jh-yuezhou-1111
+    - piece:northern-song-tan-sc6-jiazhou-1111
+    - piece:northern-song-tan-jxn-fangzhou-1111
+    - piece:northern-song-tan-jh-chenzhou-jinghu-1111
+    - piece:northern-song-tan-jh-yuanzhou-jinghu-1111
+    - piece:northern-song-tan-lz-changzhou-1111
+    - piece:northern-song-tan-lz-suzhou-liangzhe-1111
+    - piece:northern-song-tan-lz-huzhou-1111
+    - piece:northern-song-tan-jn-hongzhou-1111
+    - piece:northern-song-tan-gn-qin-1111
+    - piece:northern-song-tan-gn-yi-1111
+    - piece:northern-song-tan-gn-rongz-1111
+    - piece:northern-song-tan-hn-wuweijun-1111
+    - piece:northern-song-tan-jn-guangde-1111
+    - piece:northern-song-tan-jh-tanzhou-1111
+    - piece:northern-song-tan-jh-hengzhou-1111
+    - piece:northern-song-tan-jh-yongzhou-1111
+    - piece:northern-song-tan-jh-chenzhou-1111
+    - piece:northern-song-tan-jh-daozhou-1111
+    - piece:northern-song-tan-jh-quanzhou-1111
+    - piece:northern-song-tan-jh-shaozhou-1111
+    - piece:northern-song-tan-jh-guiyang-1111
+    - piece:northern-song-tan-jh-wugang-1111
+    - piece:northern-song-tan-lz-xiuzhou-1111
+    - piece:northern-song-tan-lz-hangzhou-1111
+    - piece:northern-song-tan-lz-muzhou-1111
+    - piece:northern-song-tan-lz-wuzhou-1111
+    - piece:northern-song-tan-lz-chuzhou-liangzhe-1111
+    - piece:northern-song-tan-lz-taizhou-liangzhe-1111
+    - piece:northern-song-tan-jn-linjiang-1111
+    - piece:northern-song-tan-hn-luzhou-1111
+    - piece:northern-song-tan-jn-qianzhou-1111
+    - piece:northern-song-tan-jn-jizhou-jiangxi-1111
+    - piece:northern-song-tan-jn-yuanzhou-1111
+    - piece:northern-song-tan-jn-nanan-1111
+    - piece:northern-song-tan-hn-yangzhou-1111
+    - piece:northern-song-tan-hn-taizhou-huainan-1111
+    - piece:northern-song-tan-hn-tongzhou-huainan-1111
+    - piece:northern-song-tan-hn-gaoyoujun-1111
+    - piece:northern-song-tan-fj-fuzhou-fujian-1111
+    - piece:northern-song-tan-fj-jianzhou-1111
+    - piece:northern-song-tan-fj-nanjian-1111
+    - piece:northern-song-tan-gn-shao-1111
+    - piece:northern-song-tan-gn-ying-1111
+  windows:
+    - { from: 1260, to: 1276 }
