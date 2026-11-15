@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { mapAttribution } from '@/lib/attribution';
+import { useMapCommands } from '@/store/map-commands';
 import { YearControl } from '@/timeline/YearControl';
 import { clampYear } from '@/timeline/years';
 import { MapAttribution } from './MapAttribution';
@@ -226,6 +227,29 @@ export function MapView() {
       popup.remove();
     };
   }, [map]);
+
+  // TR-97：课程面板的跳年 / 飞视野命令；并把当前年份回报给面板（scrub-to-year 题）。
+  useEffect(
+    () =>
+      useMapCommands.subscribe((state, previous) => {
+        const command = state.command;
+        if (!command || command === previous.command) return;
+        if (command.year !== undefined) applyYear(command.year, true);
+        const current = mapRef.current;
+        if (command.camera && current) {
+          current.flyTo({
+            center: command.camera.center,
+            zoom: command.camera.zoom,
+            duration: 1200,
+          });
+        }
+      }),
+    [applyYear],
+  );
+
+  useEffect(() => {
+    useMapCommands.getState().reportYear(year);
+  }, [year]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

@@ -33,6 +33,7 @@ npm-debug.log*
 public/data/core/SOURCES.json
 public/data/core/*.sources.json
 public/data/core/territory-hand.json
+public/data/core/lessons.json
 # derived basemap layers (scripts/build/basemap.ts → scripts/validate/basemap.ts; CI artifact only)
 data-build/
 public/data/eras/*.json

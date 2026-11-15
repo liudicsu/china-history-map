@@ -2186,3 +2186,54 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 写法统一：places `settlement:kaifeng` 938–1127「东京（开封府）」改为「开封府（东京）」，与都城点一致；`settlement:nanjing`「江宁府（建康）」937–1279 拆为南唐「江宁府」937–975（《元史》卷062 revid 2024346「南唐李氏又改為江寧府」）与南宋「建康府」1129–1279（《宋史》卷088 revid 1873924「三年，復爲建康府」）。976–1128 北宋时称（昇州 / 江宁府）本批不录。
 - **测试**：新增 `tests/unit/capital-split.test.ts`，锁以下各点：辽、楚拆窗与登记，杨吴只剩扬州，西辽自 1134 起，904 / 1138 / 1153 / 1214 只画迁后都城，900–1368 每政权每年至多一点，modernName 与悬停文字，places 名称时段，places 引文逐字。`capital-period-names.test.ts` 改为锁 29 条显示名，937 改为两点不同城；`capital-display.test.ts` 辽上京窗改为 938。
 - **仍留**：西夏中兴府改名年、杨吴「江都府」、南汉「兴王府」（通鉴有，正史冻结页无）、吴越「西府」、金会宁 1115–1122 时称，都待核。辽上京登记窗仍是 938，938–1119 的显示靠阅读层，沿 TR-84 裁定不改 yaml。北宋 976–1128 南京地名时段空缺。
+- **牵头方结论（#121 合入 main d137c93 时）**：
+  - 西辽都城取较晚的康国元年 1134（《辽史》卷30 同页两说不合，按「年份不定取晚」），1124–1133 不画都城点。
+  - 西夏不为「中兴府」拆窗，保持「兴庆府」1038–1227，直到查到改名年。
+  - 南唐建隆二年（961）迁南都洪州不加点，937–975 江宁府一窗不变。
+- **留待后面一个小批（时称待核）**：以下各条暂不动，归入同一小批处理。该小批允许按现有 `pin-wikisource-sha` 流程冻结《资治通鉴》相应卷来核，但须与正史对照后再用；TR-97 不做。
+  1. 南汉「兴王府」：正史冻结页无；《资治通鉴》卷270 贞明三年「以廣州為興王府」待冻结后核。
+  2. 吴越「西府」：冻结页只有「東府」，不据东府反推。
+  3. 杨吴「江都府」：升府年在冻结页未见，仍为「扬州（待核时称）」。
+  4. 西夏「中兴府」改名年。
+  5. 金会宁 1115–1122 的时称。
+  6. places 小条：北宋 976–1128 南京（昇州 / 江宁府）名称时段空缺；937 年金陵府 / 江宁府并存的写法待统一。
+
+### TR-97 学习层第一步：课程框架与第一课「1111 辽宋夏并立」（分支 `m1-lesson-1111`，基于 main d137c93，2026-11-16）
+
+- **范围**：BATCH1_REVIEW P0-9 第一步。只做课程框架和第一课；1142 / 1234 / 1279（含崖山点）三课以后单独出题，放进 `data-src/lessons/<id>.yaml` 即可直接加。不动疆域几何、piece vf / vt、借窗、missing、入境年表、都城。
+- **依据的既有设计**：
+  - DESIGN §18 学习层：课属专题之上一层，每题答后显示讲解；题型沿用 MVP 三种 `which-regime` / `name-at-time`（填空，接受繁简异体）/ `scrub-to-year`（容差 ±n）；无账号。
+  - DESIGN §8.2 章节字段：年份 `t`、镜头 `camera { center, zoom }`。
+  - DESIGN §17 C7：课程标 `aiGenerated: true`，面板显示「AI 生成」角标。
+  - TASKS 3.6：类型放在 `schema/`（`schema/lesson.ts` 的 `Lesson` / `LessonQuiz`），前端放 `src/learn/*`，数据放 `data-src/lessons/`。
+  - DATA §1：课程与测验属 core 包，产物 `public/data/core/lessons.json` 在 core 的 `SOURCES.json` 登记来源。
+  - 引文写法与 quotes / locators 门禁相同：`{ quote, locator: { book, page, textBasis: wikisource@<revid> } }`。
+- **与 DESIGN 的差异（负责人本批口径）**：
+  - 本课是「一图 + 四段叙事 + 三题」，不是 DESIGN §18 的「5–8 章、每章 1 题」。框架按一课一图做，多章课以后再扩。
+  - 进度只存 localStorage（`chm.lessons.progress.v1`，每题是否答对、是否完成）。DESIGN §18 的 IndexedDB 笔记、收藏、导出导入，以及深链 `?lesson=`、「复制引用」都没做。
+  - 核对 agent 的 `review/<id>.json`（TASKS 3.7）未跑。课程 yaml 不带 `type` 字段，不进内容实体统计。
+- **数据与门禁**：
+  - `data-src/lessons/liao-song-xia-1111.yaml`：t=1111；镜头中心 [110, 37]，zoom 4.2；叙事四段（三方并立、燕云在辽、宋夏对峙、女直尚未起兵）；地图说明含「图上疆域取自谭图 1111 年图幅」；三题；15 条引文；来源为辽史 / 宋史 / 契丹国志（维基文库公版）、谭图第六册（citation-only）、DDBC（年号换算）。
+  - 校验器 `scripts/validate/lessons.ts`，规则在 `scripts/lib/lessons.ts`：
+    - 引文 revid 须等于 `wikisource-books.yaml` 中锁定的 revid，data-raw 原文 sha256 须等于锁定值，quote 去 `-{x}-` 后须在原文中逐字出现。
+    - 叙事、题干、讲解里的「」短引按繁简归一后，须落在本段 / 本题所引引文之内。
+    - t 与 scrub 答案须在滑杆范围 907–1368 内。
+    - 每题唯一答案：选项互异且 answer 合法；accept 繁简归一后只有一个答案；容差为非负整数。
+    - cite key 须存在，引文不得闲置。
+  - 构建 `scripts/build/lessons.ts`（`data:build -- --only=lessons`，全量 data:build 末尾也跑）：校验不过就不写；产物 gitignore。
+- **新冻结**：《辽史》卷14（`遼史/卷14`，revid 1745954，sha256 `817cf2730313010f2afb0383401b96fdd55c96444b143f1551719e70f380cf34`），用于澶渊议和条。`wikisource-locators.generated.yaml` 用 `data:index -- --book=辽史` 补 1 行，其余行不变。
+- **年号与公元**：政和、天庆、贞观三个年号名都取自冻结页引文。公元换算用 DDBC 月表：宋政和元年、辽天庆元年、夏贞观十一年正月同日开始，均为 1111 年；统和二十二年为 1004，崇宁四年为 1105，天庆二年为 1112，天庆四年为 1114，会同元年为 938。
+- **前端**：
+  - 页头「课程」入口（`LessonMenu`）。打开课程（`LessonPanel`）时，经 `src/store/map-commands.ts` 让滑杆跳到 t 并写 URL，地图 flyTo 到本课视野。
+  - 叙事旁 [n] 点开显示出处卷名、原文和冻结 revid，并链接维基文库 oldid。
+  - 作答即时判对错并显示正确答案、讲解和出处，可「再答一次」。
+  - 「回到 1111 年地图」按钮重放本课视野。
+- **测试**：
+  - `tests/gates/lessons.test.ts`：正例为全部课程 0 error，并锁第一课年份、地图说明、三题答案、引文逐字与 revid。负例逐项报错：改一字、revid 不符、未冻结页、t=906 或答案 1369、答案下标越界、繁简重复选项、accept 两个答案、负容差、未知题型、「」短引不在引文内、未知 cite key、闲置引文、缺 aiGenerated、id 与文件名不符。
+  - `src/learn/grade.test.ts`、`progress.test.ts`、`src/store/map-commands.test.ts`。
+  - e2e `tests/e2e/lesson.spec.ts`：从「课程」打开，滑杆跳 1111，点引文，答错后再答对。需先构建 lessons.json；未加 `@m1` 标签，不改验收范围。
+- **因缺源未写**：
+  - 澶渊誓书「各守疆界」及宋辽具体界线（白沟 / 界河）：冻结页无此原文，课程只写「所许是银绢，没有割地」。
+  - 西夏「贞观十一年」没有直接逐字原文：冻结页只有乾顺改元序列，年次按 DDBC 换算。
+  - 1111 年宋夏具体交兵事件：冻结页里最近的是崇宁四年（1105）「夏人遂入镇戎」和童贯使辽后「请进筑夏国横山」，没有写 1111 年当年的战事。
+- **后续**：1142 / 1234 / 1279 三课；`which-regime` 题在地图上高亮该地；IndexedDB 笔记与导出；`?lesson=` 深链；核对 agent review 覆盖。

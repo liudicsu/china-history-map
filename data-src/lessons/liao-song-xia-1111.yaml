@@ -1,0 +1,131 @@
+# TR-97：第一课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+id: liao-song-xia-1111
+title: 1111 辽宋夏并立
+t: 1111
+camera: { center: [110, 37], zoom: 4.2 }
+aiGenerated: true
+summary: 公元 1111 年，北宋、辽、西夏三方并立。本课看三方年号、宋辽之界、宋夏对峙，以及女直尚未起兵时的北方。
+mapNote: 图上疆域取自谭图 1111 年图幅（谭其骧主编《中国历史地图集》第六册）。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 三方并立
+    text: 公元 1111 年，三个政权各自纪年：北宋是政和元年，辽是天庆元年，西夏崇宗乾顺在位，用贞观年号（这一年是贞观十一年）。这一年宋派郑允中、童贯出使辽，《宋史》记作「政和元年」，《契丹国志》记作「天庆元年」。
+    cites: [song468-zhenghe, qidan10-shiliao, liao27-tianqing, song486-zhenguan]
+  - title: 燕云在辽
+    text: 辽会同元年（938），后晋把幽、蓟等十六州献给辽，辽「升幽州为南京」。辽统和二十二年（1004）冬，辽军「次澶渊」，宋遣曹利用议和，宋方「无还地之意」；最后宋「愿岁输银十万两，绢二十万匹」，辽许和。和议所许是银绢，没有割地。到 1111 年，童贯出使辽，「得燕人马植」，回朝后才有「平燕之谋」——燕地这时仍在辽境。
+    cites:
+      [
+        liao4-shiliuzhou,
+        liao4-nanjing,
+        liao14-chanyuan,
+        liao14-wuhuandi,
+        liao14-qinghe,
+        song468-pingyan,
+      ]
+  - title: 宋夏对峙
+    text: 西北方向，宋与西夏仍在交兵。《宋史·夏国传》记崇宁四年（1105）「夏人遂入镇戎，略数万口」；童贯政和元年使辽回来后，又「请进筑夏国横山」，要把城寨向西夏的横山一带推进。1111 年的宋夏边界，就是这样边打边筑的对峙线。
+    cites: [song486-zhenrong, song468-hengshan]
+  - title: 女直尚未起兵
+    text: 1111 年的图上还没有金。《辽史》记天庆二年（1112）春，天祚帝到混同江钓鱼，「界外生女直酋长在千里内者，以故事皆来朝」。同年阿骨打「遂称兵，先并旁近部族」；到天庆四年（1114）秋七月条，才记他「集女直诸部兵，擒辽障鹰官。及攻甯江州」，与辽正式开战。
+    cites: [liao27-toyuyan, liao27-chengbing, liao27-ningjiang]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 1111 年，幽州属于哪个政权？
+    options: [北宋, 辽, 西夏, 金]
+    answer: 1
+    explanation: 后晋献十六州后，辽「升幽州为南京」。澶渊议和时宋方「无还地之意」，所许只是岁输银绢，没有割地。1111 年童贯「得燕人马植」才有「平燕之谋」，可见幽州仍在辽。
+    cites: [liao4-shiliuzhou, liao4-nanjing, liao14-wuhuandi, song468-pingyan]
+  - id: q2
+    kind: name-at-time
+    prompt: 1111 年（宋政和元年、辽天庆元年），西夏用的是什么年号？（填两个字）
+    accept: [贞观, 貞觀]
+    explanation: 《宋史·夏国传》记乾顺「改元天仪治平四年，天祐民安八年，永安三年，贞观十三年」，按 DDBC 月表，1111 年是贞观十一年。政和是宋的年号，天庆是辽的年号。
+    cites: [song486-zhenguan, song468-zhenghe, liao27-tianqing]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 阿骨打「集女直诸部兵」、进攻宁江州，是在哪一年？把时间轴拖到那一年，再点下方的确认按钮。
+    answer: 1114
+    tolerance: 0
+    explanation: 《辽史·天祚皇帝纪》把这件事系在天庆四年（1114）秋七月条。天庆二年（1112）阿骨打已「称兵，先并旁近部族」，但正式攻辽在天庆四年，所以 1111 年的图上还没有金。
+    cites: [liao27-ningjiang, liao27-chengbing]
+citations:
+  - key: liao27-tianqing
+    label: 《辽史》卷二十七 本纪第二十七 天祚皇帝一
+    quote: 天慶元年春正月，鉤魚於鴨子河。
+    locator: { book: 辽史, page: 卷27, textBasis: wikisource@1748689 }
+  - key: liao27-toyuyan
+    label: 《辽史》卷二十七 本纪第二十七 天祚皇帝一
+    quote: 界外生女直酋長在千里內者，以故事皆來朝
+    locator: { book: 辽史, page: 卷27, textBasis: wikisource@1748689 }
+  - key: liao27-chengbing
+    label: 《辽史》卷二十七 本纪第二十七 天祚皇帝一
+    quote: 遂稱兵，先並旁近部族
+    locator: { book: 辽史, page: 卷27, textBasis: wikisource@1748689 }
+  - key: liao27-ningjiang
+    label: 《辽史》卷二十七 本纪第二十七 天祚皇帝一
+    quote: 集女直諸部兵，擒遼障鷹官。及攻甯江州
+    locator: { book: 辽史, page: 卷27, textBasis: wikisource@1748689 }
+  - key: liao4-shiliuzhou
+    label: 《辽史》卷四 本纪第四
+    quote: 以幽、薊、瀛、莫、涿、檀、順、媯、儒、新、武、雲、應、朔、寰、蔚十六州並圖籍來獻。
+    locator: { book: 辽史, page: 卷4, textBasis: wikisource@2325083 }
+  - key: liao4-nanjing
+    label: 《辽史》卷四 本纪第四
+    quote: 升幽州為南京
+    locator: { book: 辽史, page: 卷4, textBasis: wikisource@2325083 }
+  - key: liao14-chanyuan
+    label: 《辽史》卷十四 本纪第十四
+    quote: 壬申，次澶淵。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-wuhuandi
+    label: 《辽史》卷十四 本纪第十四
+    quote: 癸未，宋復遣曹利用來，以無還地之意
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-qinghe
+    label: 《辽史》卷十四 本纪第十四
+    quote: 戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: song468-zhenghe
+    label: 《宋史》卷四百六十八 列传第二百二十 宦者三（童贯）
+    quote: 政和元年，進檢校太尉，使契丹。
+    locator: { book: 宋史, page: 卷468, textBasis: wikisource@1500672 }
+  - key: song468-pingyan
+    label: 《宋史》卷四百六十八 列传第二百二十 宦者三（童贯）
+    quote: 政和元年，副鄭允中使於遼，得燕人馬植，歸薦諸朝，遂造平燕之謀
+    locator: { book: 宋史, page: 卷468, textBasis: wikisource@1500672 }
+  - key: song468-hengshan
+    label: 《宋史》卷四百六十八 列传第二百二十 宦者三（童贯）
+    quote: 遂請進築夏國橫山
+    locator: { book: 宋史, page: 卷468, textBasis: wikisource@1500672 }
+  - key: song486-zhenguan
+    label: 《宋史》卷四百八十六 列传第二百四十五 外国二（夏国）
+    quote: 改元天儀治平四年，天祐民安八年，永安三年，貞觀十三年
+    locator: { book: 宋史, page: 卷486, textBasis: wikisource@2325721 }
+  - key: song486-zhenrong
+    label: 《宋史》卷四百八十六 列传第二百四十五 外国二（夏国）
+    quote: 夏人遂入鎮戎，略數萬口
+    locator: { book: 宋史, page: 卷486, textBasis: wikisource@2325721 }
+  - key: qidan10-shiliao
+    label: 《契丹国志》卷之十 天祚皇帝上
+    quote: 天慶元年。秋九月，宋遣鄭允中、童貫使遼。
+    locator: { book: 契丹国志, page: 卷十, textBasis: wikisource@2258711 }
+sources:
+  - id: liaoshi-wikisource
+    license: PD
+    kind: primary
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: qidan-guozhi
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 1111 年（政和元年）图幅；本课地图疆域即据此图幅所描各面
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）
