@@ -423,6 +423,13 @@ regimes:
     lifespanFrom: pr16
     start: 1206
     end: 1368
+  - id: regime:ming
+    name: 明
+    # TR-93：DDBC t_dynasty 91 与 MVP_RANGE [907, 1369) 相交，收录最小条目；止年记实际终年 1644，不截成 1368，不用 endBeyondCoverage。
+    ddbcDynastyId: 91
+    lifespanFrom: pr16
+    start: 1368
+    end: 1644
   - id: regime:wang-xiaobo-li-shun
     name: 王小波—李顺（大蜀）
     lifespanFrom: pr16

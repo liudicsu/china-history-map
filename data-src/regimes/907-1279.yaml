@@ -4011,3 +4011,40 @@
           license: LicenseRef-citation-only
           kind: secondary-compilation
           locator: 'Bosworth, The New Islamic Dynasties, Chapter Ten. The Eastern Persian Lands, Transoxania and Khwarazm before the Seljuqs（页码待核）'
+
+# —— TR-93：最小明政权条目（只收政权，不画疆域；DDBC t_dynasty 91 与 MVP_RANGE 相交） ——
+- id: regime:ming
+  type: regime
+  name: 明
+  confidence: medium
+  aiGenerated: true
+  start: 1368
+  end: 1644
+  beginEvent: '洪武元年（1368）春正月乙亥，祀天地於南郊，即皇帝位。定有天下之號曰明，建元洪武。'
+  endEvent: '崇禎十七年（1644）三月丁未，昧爽，內城陷。帝崩於萬歲山。……明亡。'
+  capitals: []
+  labels: { polity: dynasty, economy: agrarian, region: zhongyuan }
+  colorKey: ming
+  ddbcDynastyId: '91'
+  sources:
+    - id: mingshi
+      license: PD
+      kind: primary
+      locator: 明史·卷2
+      textBasis: wikisource@2594615
+      pageVerified: false
+      quote: '洪武元年春正月乙亥，祀天地於南郊，即皇帝位。定有天下之號曰明，建元洪武。'
+    - id: mingshi
+      license: PD
+      kind: primary
+      locator: 明史·卷24
+      textBasis: wikisource@2594640
+      pageVerified: false
+      quote: '丁未，昧爽，內城陷。帝崩於萬歲山'
+    - id: mingshi
+      license: PD
+      kind: primary
+      locator: 明史·卷24
+      textBasis: wikisource@2594640
+      pageVerified: false
+      quote: '明亡。'

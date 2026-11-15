@@ -96,6 +96,7 @@ export const REGIME_REGION: Readonly<Record<string, string>> = {
   'regime:merkit': 'mobei',
   'regime:ongud': 'mobei',
   'regime:mongol-yuan': 'mobei',
+  'regime:ming': 'zhongyuan',
   'regime:wang-xiaobo-li-shun': 'sichuan',
   'regime:wang-ze': 'zhongyuan',
   'regime:nong-zhigao': 'lingnan',
