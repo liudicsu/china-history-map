@@ -233,10 +233,11 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       // 1222 / 1227 / 1231 / 1232 / 1233（1211、1217 已有；裁定后 1214 无新面）。
       // TR-87：宋地入元首窗逐面入境，加段起点 1253 / 1254 / 1258（1234、1236 已有）。
       // TR-88：宋地入元第二窗逐面入境，加段起点 1273 / 1274 / 1276（1275 已有）。
+      // TR-89：TR-87 续窗在 1260 起新段；二王至崖山逐面入境，加段起点 1277 / 1278 / 1279。
       1000, 1040, 1080, 1100, 1112, 1115, 1116, 1120, 1122, 1126, 1127, 1128, 1129, 1130, 1131,
       1133, 1134, 1135, 1136, 1142, 1161, 1165, 1205, 1206, 1209, 1211, 1213, 1216, 1217, 1218,
-      1219, 1220, 1221, 1222, 1225, 1227, 1231, 1232, 1233, 1234, 1236, 1253, 1254, 1258, 1273,
-      1274, 1275, 1276,
+      1219, 1220, 1221, 1222, 1225, 1227, 1231, 1232, 1233, 1234, 1236, 1253, 1254, 1258, 1260,
+      1273, 1274, 1275, 1276, 1277, 1278, 1279,
     ]);
     for (const y of [960, 963, 965, 971, 975, 978, 979, 1001, 1041, 1081])
       expect(starts.has(y)).toBe(true);
@@ -332,6 +333,11 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         { from: 1211, to: 1233, label: B, tr: 'TR-86' },
         { from: 1234, to: 1259, label: B, tr: 'TR-87' },
         { from: 1260, to: 1276, label: B, tr: 'TR-88' },
+        { from: 1277, to: 1279, label: B, tr: 'TR-89' },
+        { from: 1234, to: 1279, label: B, tr: 'TR-89' },
+        { from: 1234, to: 1279, label: B, tr: 'TR-89' },
+        { from: 1260, to: 1279, label: B, tr: 'TR-89' },
+        { from: 1277, to: 1279, label: B, tr: 'TR-89' },
       ],
     });
     expect(shown(layers.borrow, LIAO, 1126)).toEqual([]);
@@ -343,10 +349,14 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       regimeIds,
       tr,
       donorRegimeId,
+      windows,
+      pieceIds,
     }: {
       regimeIds: readonly string[];
       tr: string;
       donorRegimeId?: string;
+      windows?: readonly { from: number; to: number }[];
+      pieceIds?: readonly string[];
     }) =>
       regimeIds.every((r) => r === SS)
         ? tr === 'TR-71'
@@ -359,13 +369,19 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
           : regimeIds.every((r) => r === QI)
             ? '近似、借 1111 谭图北宋面（伪齐地）'
             : regimeIds.every((r) => r === MON)
-              ? tr === 'TR-88'
-                ? '近似、借 1111 谭图北宋面（蒙古所得故宋地）'
-                : tr === 'TR-87'
-                  ? '近似、借 1111 谭图北宋面（蒙古所得故宋地／金末余面）'
-                  : donorRegimeId === LIAO
-                    ? '近似、借 1111 谭图辽面（蒙古所得故金地）'
-                    : '近似、借 1111 谭图北宋面（蒙古所得故金地）'
+              ? tr === 'TR-89'
+                ? donorRegimeId === LIAO
+                  ? '近似、借 1111 谭图辽面（蒙古/元已入面延至 1279）'
+                  : windows?.[0]?.from === 1277 && pieceIds?.length === 45
+                    ? '近似、借 1111 谭图北宋面（蒙古所得故宋地／二王至崖山）'
+                    : '近似、借 1111 谭图北宋面（蒙古/元已入面延至 1279）'
+                : tr === 'TR-88'
+                  ? '近似、借 1111 谭图北宋面（蒙古所得故宋地）'
+                  : tr === 'TR-87'
+                    ? '近似、借 1111 谭图北宋面（蒙古所得故宋地／金末余面）'
+                    : donorRegimeId === LIAO
+                      ? '近似、借 1111 谭图辽面（蒙古所得故金地）'
+                      : '近似、借 1111 谭图北宋面（蒙古所得故金地）'
               : regimeIds.some((r) => r === SS || r === JIN || r === QI || r === MON)
                 ? 'mixed'
                 : '邻年近似、借 1111 谭图';
@@ -420,6 +436,16 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     expect(borrowedRegimes(client, 1276).map((r) => [r.name, r.label, r.window])).toEqual([
       ['大蒙古国/元', BORROW_1111, { from: 1260, to: 1276, tr: 'TR-88' }],
       ['南宋', BORROW_1111, { from: 1275, to: 1277, tr: 'TR-71' }],
+    ]);
+    expect(borrowedRegimes(client, 1277).map((r) => [r.name, r.label, r.window])).toEqual([
+      ['大蒙古国/元', BORROW_1111, { from: 1277, to: 1279, tr: 'TR-89' }],
+      ['南宋', BORROW_1111, { from: 1275, to: 1277, tr: 'TR-71' }],
+    ]);
+    expect(borrowedRegimes(client, 1278).map((r) => [r.name, r.label, r.window])).toEqual([
+      ['大蒙古国/元', BORROW_1111, { from: 1277, to: 1279, tr: 'TR-89' }],
+    ]);
+    expect(borrowedRegimes(client, 1279).map((r) => [r.name, r.label, r.window])).toEqual([
+      ['大蒙古国/元', BORROW_1111, { from: 1277, to: 1279, tr: 'TR-89' }],
     ]);
     // TR-75：1161–1164、1206–1208 两边各借子集 / 白名单。
     expect(borrowedRegimes(client, 1162).map((r) => [r.name, r.label, r.window])).toEqual([
@@ -2242,15 +2268,15 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       index.missing.some((m) => m.regimeId === MON && m.from <= year && year <= m.to);
     const want: Record<number, number> = {
       1233: 97,
-      1234: 1,
-      1235: 1,
-      1236: 5,
-      1252: 5,
-      1253: 6,
-      1254: 7,
-      1257: 7,
-      1258: 12,
-      1259: 12,
+      1234: 98,
+      1235: 98,
+      1236: 102,
+      1252: 102,
+      1253: 103,
+      1254: 104,
+      1257: 104,
+      1258: 109,
+      1259: 109,
     };
     for (const year of Object.keys(want).map(Number)) {
       expect({ year, n: shown(layers.borrow, MON, year).length, missing: missingAt(year) }).toEqual(
@@ -2261,15 +2287,16 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         },
       );
     }
-    // 1234 起 TR-86 窗已闭，本年只有 TR-87 面，不得把 TR-86 97 面带到本窗。
+    // TR-89：1234 起续显 TR-86 已入 97 面，并加上 TR-87 新面。
     const idsAt = (year: number) =>
       shown(layers.borrow, MON, year)
         .map((f) => String(f.properties?.id))
         .sort();
     expect(idsAt(1233)).not.toContain('piece:northern-song-tan-jx-caizhou-1111');
-    expect(idsAt(1234)).toEqual(['piece:northern-song-tan-jx-caizhou-1111']);
+    expect(idsAt(1234)).toContain('piece:northern-song-tan-jx-caizhou-1111');
     expect(shown(layers.borrow, MON, 1233)).toHaveLength(97);
-    expect(shown(layers.borrow, MON, 1234)).toHaveLength(1);
+    expect(shown(layers.borrow, MON, 1234)).toHaveLength(98);
+    expect(idsAt(1234).filter((id) => idsAt(1233).includes(id))).toEqual(idsAt(1233));
     for (let year = 1234; year <= 1259; year++) {
       expect({
         year,
@@ -2298,26 +2325,33 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       shown(layers.borrow, MON, year)
         .map((f) => short(String(f.properties?.id)))
         .sort();
-    expect(ids87(1234)).toEqual(['jx-caizhou']);
-    expect(ids87(1236)).toEqual(
-      ['jx-caizhou', 'm0526-chengzhou', 'm0526-fengzhou', 'm0526-jiezhou', 'm0526-minzhou'].sort(),
-    );
-    expect(ids87(1258)).toEqual(
-      [
-        'jx-caizhou',
-        'jxn-junzhou',
-        'm0526-chengzhou',
-        'm0526-fengzhou',
-        'm0526-jiezhou',
-        'm0526-minzhou',
-        'sc-chengdu',
-        'sc-lizhou',
-        'sc2-guozhou',
-        'sc2-langzhou',
-        'sc6-yazhou',
-        'sc8-longzhou-jiangyou',
-      ].sort(),
-    );
+    expect(ids87(1234)).toHaveLength(98);
+    expect(ids87(1234)).toContain('jx-caizhou');
+    expect(ids87(1236)).toHaveLength(102);
+    for (const id of [
+      'jx-caizhou',
+      'm0526-chengzhou',
+      'm0526-fengzhou',
+      'm0526-jiezhou',
+      'm0526-minzhou',
+    ])
+      expect(ids87(1236)).toContain(id);
+    expect(ids87(1258)).toHaveLength(109);
+    for (const id of [
+      'jx-caizhou',
+      'jxn-junzhou',
+      'm0526-chengzhou',
+      'm0526-fengzhou',
+      'm0526-jiezhou',
+      'm0526-minzhou',
+      'sc-chengdu',
+      'sc-lizhou',
+      'sc2-guozhou',
+      'sc2-langzhou',
+      'sc6-yazhou',
+      'sc8-longzhou-jiangyou',
+    ])
+      expect(ids87(1258)).toContain(id);
     for (const year of [1234, 1236, 1253, 1254, 1258, 1259]) {
       const mon = shown(layers.borrow, MON, year);
       const monIds = new Set(mon.map((f) => String(f.properties?.id)));
@@ -2339,21 +2373,20 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     const missingAt = (year: number) =>
       index.missing.some((m) => m.regimeId === MON && m.from <= year && year <= m.to);
     const want: Record<number, number> = {
-      1259: 12,
-      1260: 0,
-      1272: 0,
-      1273: 1,
-      1274: 5,
-      1275: 38,
-      1276: 68,
-      1277: 0,
+      1259: 109,
+      1260: 109,
+      1272: 109,
+      1273: 110,
+      1274: 114,
+      1275: 147,
+      1276: 177,
     };
     for (const year of Object.keys(want).map(Number)) {
       expect({ year, n: shown(layers.borrow, MON, year).length, missing: missingAt(year) }).toEqual(
         {
           year,
           n: want[year],
-          missing: year >= 1277,
+          missing: false,
         },
       );
     }
@@ -2365,12 +2398,16 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
             .replace(/-1111$/, ''),
         )
         .sort();
-    expect(idsAt(1260)).toEqual([]);
-    expect(idsAt(1273)).toEqual(['jxn-xiangzhou']);
+    expect(idsAt(1260)).toHaveLength(109);
+    expect(idsAt(1260)).toContain('jx-caizhou');
+    expect(idsAt(1260)).not.toContain('jxn-xiangzhou');
+    expect(idsAt(1273)).toHaveLength(110);
+    expect(idsAt(1273)).toContain('jxn-xiangzhou');
+    expect(idsAt(1273)).toContain('jx-caizhou');
     expect(idsAt(1276)).toContain('lz-hangzhou');
     expect(idsAt(1276)).toContain('jxn-xiangzhou');
-    expect(idsAt(1276)).not.toContain('jx-caizhou');
-    expect(shown(layers.borrow, MON, 1276)).toHaveLength(68);
+    expect(idsAt(1276)).toContain('jx-caizhou');
+    expect(shown(layers.borrow, MON, 1276)).toHaveLength(177);
     const overlapKm2 = (a0: typeof layers.borrow, b0: typeof layers.borrow) => {
       let overlap = 0;
       for (const a of a0) {
@@ -2398,10 +2435,83 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         });
       }
     }
-    expect(shown(layers.borrow, MON, 1277)).toEqual([]);
-    expect(missingAt(1277)).toBe(true);
     expect(missingAt(1276)).toBe(false);
     expect(missingAt(1260)).toBe(false);
+    expect(missingAt(1277)).toBe(false);
+  });
+
+  it('@m1 TR-89 蒙古/元 1277–1279：已入面续显并新入 45 面，不标缺，与金 / 南宋 / 西夏 / 伪齐 / 辽无同面双边画', () => {
+    const missingAt = (year: number) =>
+      index.missing.some((m) => m.regimeId === MON && m.from <= year && year <= m.to);
+    const want: Record<number, number> = {
+      1276: 177,
+      1277: 208,
+      1278: 221,
+      1279: 222,
+      1280: 0,
+    };
+    for (const year of Object.keys(want).map(Number)) {
+      expect({ year, n: shown(layers.borrow, MON, year).length, missing: missingAt(year) }).toEqual(
+        {
+          year,
+          n: want[year],
+          missing: year >= 1280,
+        },
+      );
+    }
+    const idsAt = (year: number) =>
+      shown(layers.borrow, MON, year)
+        .map((f) =>
+          String(f.properties?.id)
+            .replace(/^piece:(northern-song-tan-|khitan-liao-tan-)/, '')
+            .replace(/-1111$/, ''),
+        )
+        .sort();
+    expect(idsAt(1277)).toHaveLength(208);
+    expect(idsAt(1277)).toContain('jx-caizhou');
+    expect(idsAt(1277)).toContain('jxn-xiangzhou');
+    expect(idsAt(1277)).toContain('lz-hangzhou');
+    expect(idsAt(1277)).toContain('fj-shaowu');
+    expect(idsAt(1277)).toContain('sc7-gongzhou-ba');
+    expect(idsAt(1277)).not.toContain('sc7-luzhou-luchuan');
+    expect(idsAt(1277)).not.toContain('sc3-hezhou');
+    expect(idsAt(1278)).toContain('sc7-luzhou-luchuan');
+    expect(idsAt(1278)).toContain('gn-guang');
+    expect(idsAt(1278)).toContain('gn-qiong');
+    expect(idsAt(1278)).not.toContain('sc3-hezhou');
+    expect(idsAt(1279)).toContain('sc3-hezhou');
+    expect(idsAt(1279)).toContain('lz-hangzhou');
+    expect(idsAt(1279)).toHaveLength(222);
+    const overlapKm2 = (a0: typeof layers.borrow, b0: typeof layers.borrow) => {
+      let overlap = 0;
+      for (const a of a0) {
+        const ba = bbox(a as never);
+        for (const b of b0) {
+          const bb = bbox(b as never);
+          if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) continue;
+          const x = intersect(featureCollection([a, b] as never));
+          if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
+        }
+      }
+      return overlap;
+    };
+    for (const year of [1277, 1278, 1279]) {
+      const mon = shown(layers.borrow, MON, year);
+      const monIds = new Set(mon.map((f) => String(f.properties?.id)));
+      for (const other of [JIN, SS, XIA, QI, LIAO]) {
+        const os = [...shown(layers.borrow, other, year), ...shown(layers.piece, other, year)];
+        const shared = os.map((f) => String(f.properties?.id)).filter((id) => monIds.has(id));
+        expect({ year, other, shared, overlapLt1: overlapKm2(mon, os) < 1 }).toEqual({
+          year,
+          other,
+          shared: [],
+          overlapLt1: true,
+        });
+      }
+    }
+    expect(shown(layers.borrow, MON, 1280)).toEqual([]);
+    expect(missingAt(1280)).toBe(true);
+    expect(missingAt(1279)).toBe(false);
   });
 
   it('@m1 borrow fids are layer-local 1..n and do not touch stored piece fids', () => {
