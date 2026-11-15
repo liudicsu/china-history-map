@@ -72,8 +72,31 @@ export const REGIME_COLORS: Readonly<Record<string, string>> = {
   yiwu: '#A49E46',
 };
 
-/** 后周开封都城；960 年与北宋汴梁重叠，阅读层只显示北宋。 */
+/** 后周开封都城；960 年与北宋开封府（东京）同城重叠，阅读层只显示北宋。 */
 export const LATER_ZHOU_KAIFENG_ID = 'capital:later-zhou-kaifeng';
+/** 杨吴金陵府都城；937 年与南唐江宁府同城重叠，阅读层只显示南唐。 */
+export const WU_YANG_JINLING_ID = 'capital:wu-yang-nanjing';
+
+/**
+ * 同城换代当年不画的旧政权都城点（TR-95）。依据 DESIGN「某年内发生变动 → 该年显示变动后的状态」
+ * 与 TASKS 验收「t=960 有北宋无后周」：同一 settlementId 在同一年有两个政权的都城点时，只画本年
+ * 变动后（新起）政权的点。capitals.yaml 的 from/to 不改；单测按 capitals.yaml 全表锁定每城每年至多一点。
+ */
+export const SAME_CITY_HANDOVER_HIDDEN: Readonly<Record<string, readonly number[]>> = {
+  [LATER_ZHOU_KAIFENG_ID]: [960],
+  [WU_YANG_JINLING_ID]: [937],
+};
+
+export function handoverHiddenCapitalIds(t: number): string[] {
+  return Object.entries(SAME_CITY_HANDOVER_HIDDEN)
+    .filter(([, years]) => years.includes(t))
+    .map(([id]) => id)
+    .sort();
+}
+
+export function isCapitalHiddenByHandover(id: string, t: number): boolean {
+  return SAME_CITY_HANDOVER_HIDDEN[id]?.includes(t) === true;
+}
 
 /**
  * 辽上京临潢府。capitals.yaml 的 to=938 抄自 Wikidata Q4958 P36 的 P582，与史实不符。
@@ -107,18 +130,23 @@ export function yearFilter(t: number): FilterSpecification {
   ] as unknown as FilterSpecification;
 }
 
-function capitalYearFilter(t: number): FilterSpecification {
-  if (t !== 960) return yearFilter(t);
+function handoverYearFilter(t: number, key: 'id' | 'capitalId'): FilterSpecification {
+  const hidden = handoverHiddenCapitalIds(t);
+  if (hidden.length === 0) return yearFilter(t);
   return [
     'all',
     ['<=', ['get', 'y0'], t],
     ['>', ['get', 'y1'], t],
-    ['!=', ['get', 'id'], LATER_ZHOU_KAIFENG_ID],
+    ...hidden.map((id) => ['!=', ['get', key], id]),
   ] as unknown as FilterSpecification;
 }
 
+function capitalYearFilter(t: number): FilterSpecification {
+  return handoverYearFilter(t, 'id');
+}
+
 /**
- * 都城年滤；960 年去掉后周开封点，只留北宋。
+ * 都城年滤；同城换代当年去掉旧政权点（960 后周开封、937 杨吴金陵），只留变动后政权。
  * 辽上京：已建索引 / 瓦片仍是 yaml 的 y1=939，阅读层在 918–1119 额外放出该点。
  */
 export function capitalFilter(t: number): FilterSpecification {
@@ -133,15 +161,9 @@ export function capitalFilter(t: number): FilterSpecification {
   return base;
 }
 
-/** 缺数据圆斑按 capitalId 关联都城；960 年同样去掉后周开封，避免与北宋叠成两点。 */
+/** 缺数据圆斑按 capitalId 关联都城；同城换代当年同样去掉旧政权点，避免叠成两点。 */
 export function missingFilter(t: number): FilterSpecification {
-  if (t !== 960) return yearFilter(t);
-  return [
-    'all',
-    ['<=', ['get', 'y0'], t],
-    ['>', ['get', 'y1'], t],
-    ['!=', ['get', 'capitalId'], LATER_ZHOU_KAIFENG_ID],
-  ] as unknown as FilterSpecification;
+  return handoverYearFilter(t, 'capitalId');
 }
 
 export function pieceFilter(
@@ -624,8 +646,8 @@ export interface RegimeWithoutTerritory {
 }
 
 /**
- * 该年存续、但没有疆域面（无 piece、无借图）的政权。都城名用调用方给的时称映射。
- * nameOf 缺省时退回数据 name（测试可注入 displayCapitalName）。
+ * 该年存续、但没有疆域面（无 piece、无借图）的政权。都城名取数据 name（TR-95 起 capitals.yaml 即时称）；
+ * nameOf 供调用方注入（如 displayCapitalName）。
  */
 export function regimesWithoutTerritory(
   index: TerritoryIndex,
@@ -641,7 +663,7 @@ export function regimesWithoutTerritory(
       .filter(
         (capital) => capital.regimeId === regime.id && aliveInYear(capital.from, capital.to, t),
       )
-      .filter((capital) => !(t === 960 && capital.id === LATER_ZHOU_KAIFENG_ID))
+      .filter((capital) => !isCapitalHiddenByHandover(capital.id, t))
       .map((capital) => ({ id: capital.id, name: nameOf(capital) }));
     out.push({ regimeId: regime.id, regimeName: regime.name, capitals });
   }

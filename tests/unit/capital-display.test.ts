@@ -12,17 +12,9 @@ import { paintedRegimes, type TerritoryIndex } from '../../src/map/territory';
 import { loadCapitals, loadRegimes, loadTerritoryPieces } from '../../scripts/lib/regimes';
 
 describe('@m1 TR-84 capital period names', () => {
-  it('@m1 maps modern names to 时称 by id and by name fallback', () => {
-    expect(displayCapitalName({ id: 'capital:khitan-liao-lindong', name: '林东镇' })).toBe(
+  it('@m1 display name is the data name (TR-95: capitals.yaml already holds 时称)', () => {
+    expect(displayCapitalName({ id: 'capital:khitan-liao-lindong', name: '上京临潢府' })).toBe(
       '上京临潢府',
-    );
-    expect(displayCapitalName({ id: 'capital:western-xia-yinchuan', name: '銀川市' })).toBe(
-      '兴庆府',
-    );
-    expect(displayCapitalName({ id: 'capital:unknown-dali', name: '大理市' })).toBe('太和城');
-    expect(displayCapitalName({ id: 'capital:wuyue-hangzhou', name: '杭州市' })).toBe('西府杭州');
-    expect(displayCapitalName({ id: 'capital:northern-song-bianliang', name: '汴梁' })).toBe(
-      '汴梁',
     );
     expect(displayCapitalName({ id: 'capital:jin-huining', name: '會寧府' })).toBe('會寧府');
   });
@@ -31,7 +23,7 @@ describe('@m1 TR-84 capital period names', () => {
     const laterZhou = {
       id: 'capital:later-zhou-kaifeng',
       regimeId: 'regime:later-zhou',
-      name: '開封市',
+      name: '开封府（东京）',
       from: 951,
       to: 960,
       lng: 114.3,
@@ -40,7 +32,7 @@ describe('@m1 TR-84 capital period names', () => {
     const song = {
       id: 'capital:northern-song-bianliang',
       regimeId: 'regime:northern-song',
-      name: '汴梁',
+      name: '开封府（东京）',
       from: 960,
       to: 1127,
       lng: 114.3,
@@ -63,7 +55,7 @@ describe('@m1 TR-84 capital period names', () => {
     } as TerritoryIndex;
     const shown = visibleCapitals(index, 960);
     expect(shown.map((c) => c.id)).toEqual(['capital:northern-song-bianliang']);
-    expect(shown[0]!.name).toBe('汴梁');
+    expect(shown[0]!.name).toBe('开封府（东京）');
   });
 });
 
@@ -71,7 +63,7 @@ describe('@m1 TR-84 Liao Shangjing display overlay', () => {
   const shangjing = {
     id: 'capital:khitan-liao-lindong',
     regimeId: 'regime:khitan-liao',
-    name: '林东镇',
+    name: '上京临潢府',
     from: 918,
     to: 938,
     lng: 119.35664,
@@ -130,14 +122,14 @@ describe('@m1 TR-84 legend reading layer', () => {
       {
         id: 'capital:later-dali-dali',
         regimeId: 'regime:later-dali',
-        name: '大理市',
+        name: '大理城',
         from: 1096,
         to: 1254,
       },
       {
         id: 'capital:western-xia-yinchuan',
         regimeId: 'regime:western-xia',
-        name: '銀川市',
+        name: '兴庆府',
         from: 1038,
         to: 1227,
         lng: 106.2,
@@ -170,7 +162,7 @@ describe('@m1 TR-84 legend reading layer', () => {
     expect(html).toContain('data-regime-id="regime:northern-song"');
     expect(html).toContain('data-regime-id="regime:western-xia"');
     expect(html).toContain('本年无疆域数据（不是没有政权）');
-    expect(html).toContain('大理（后理）：太和城');
+    expect(html).toContain('大理（后理）：大理城');
     expect(html).toContain('周边');
     expect(html).toContain('日本');
     expect(html).toMatch(
@@ -278,7 +270,7 @@ describe('@m1 TR-84 legend neighbor grouping (1111 real data)', () => {
     const html = renderToStaticMarkup(createElement(TerritoryLegend, { index, year: 1111 }));
     expect(html).toContain('周边');
     expect(html).toContain('本年无疆域数据（不是没有政权）');
-    expect(html).toContain('大理（后理）：太和城');
+    expect(html).toContain('大理（后理）：大理城');
     const neighborsHtml = html.match(
       /data-testid="territory-legend-neighbors"[\s\S]*?(?=<div data-testid="territory-legend-no-territory"|$)/,
     )?.[0];

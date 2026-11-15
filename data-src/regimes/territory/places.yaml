@@ -6,7 +6,7 @@
   lng: 75.24842
   lat: 42.74759
   confidence: low
-  note: 由 capitals.yaml capital:western-liao-balasagun 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:western-liao-balasagun 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用《辽史》时称「虎思斡耳朵」，原名「八剌沙衮」为元代译名，不作显示名；坐标今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -14,10 +14,17 @@
       locator: Q1764282#P625
       version: revision 2558851341
   names:
-    - name: 八剌沙衮
+    - name: 虎思斡耳朵
       from: 1124
       to: 1218
       sources:
+        - id: liaoshi-1974
+          kind: primary
+          license: PD
+          locator: 辽史·卷30
+          textBasis: wikisource@8737798
+          pageVerified: false
+          quote: 遂建都城，號虎思斡耳朶，改延慶為康國元年。
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -55,7 +62,7 @@
   lng: 112.97087
   lat: 28.19874
   confidence: low
-  note: 由 capitals.yaml capital:chu-ma-changsha 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:chu-ma-changsha 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「潭州（长沙府）」，今名「长沙市」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -63,10 +70,17 @@
       locator: Q174091#P625
       version: revision 2535689527
   names:
-    - name: 长沙市
+    - name: 潭州（长沙府）
       from: 907
       to: 951
       sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷66
+          textBasis: wikisource@2031673
+          pageVerified: false
+          quote: 殷以潭州為長沙府，建國承制
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -76,7 +90,7 @@
   lng: 104.06333
   lat: 30.66
   confidence: low
-  note: 由 capitals.yaml capital:former-shu-chengdu 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:former-shu-chengdu 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「成都府」，今名「成都市」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -84,10 +98,17 @@
       locator: Q30002#P625
       version: revision 2559906829
   names:
-    - name: 成都市
+    - name: 成都府
       from: 907
       to: 925
       sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷63
+          textBasis: wikisource@1674690
+          pageVerified: false
+          quote: 秋九月己亥，建乃即皇帝位。封其諸子為王，以王宗佶為中書令，韋莊為左散騎常侍判中書門下之事，唐襲為樞密使，鄭騫為御史中丞，張格、王鍇皆為翰林學士，周博雅為成都尹。
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -97,7 +118,7 @@
   lng: 100.30028
   lat: 25.68111
   confidence: low
-  note: 由 capitals.yaml capital:dali-dali 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:dali-dali 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「大理城」，今名「大理市」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -105,10 +126,31 @@
       locator: Q855228#P625
       version: revision 2526614980
   names:
-    - name: 大理市
+    - name: 大理城
       from: 937
       to: 1094
       sources:
+        - id: yuanshi
+          kind: primary
+          license: PD
+          locator: 元史·卷061
+          textBasis: wikisource@2029743
+          pageVerified: false
+          quote: 又徙居羊苴（乖）〔咩〕城，即今府治。改號大禮國。其後鄭、趙、楊三氏互相篡奪，至石晉時，段思平更號大理國。
+        - id: yuanshi
+          kind: primary
+          license: PD
+          locator: 元史·卷061
+          textBasis: wikisource@2029743
+          pageVerified: false
+          quote: 有點蒼山在大理城西
+        - id: yuanshi
+          kind: primary
+          license: PD
+          locator: 元史·卷004
+          textBasis: wikisource@2201383
+          pageVerified: false
+          quote: 十二月丙辰，軍薄大理城。初，大理主段氏微弱，國事皆決於高祥、高和兄弟。
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -164,7 +206,7 @@
   lng: 113.26
   lat: 23.13
   confidence: low
-  note: 由 capitals.yaml capital:southern-han-guangzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:southern-han-guangzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「广州」，今名「广州市」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -172,10 +214,17 @@
       locator: Q16572#P625
       version: revision 2541717043
   names:
-    - name: 广州市
+    - name: 广州
       from: 917
       to: 971
       sources:
+        - id: jiu-wudaishi-1976
+          kind: primary
+          license: PD
+          locator: 旧五代史·卷135
+          textBasis: wikisource@2692156
+          pageVerified: false
+          quote: 梁貞明三年八月，陟乃僭號於廣州，國號大漢，偽改元為乾亨。
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -240,7 +289,7 @@
   lng: 112.41094
   lat: 30.03414
   confidence: low
-  note: 由 capitals.yaml capital:jingnan-jiangling 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:jingnan-jiangling 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「江陵府」，今名「江陵县」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -248,10 +297,24 @@
       locator: Q1363632#P625
       version: revision 2526582203
   names:
-    - name: 江陵县
+    - name: 江陵府
       from: 924
       to: 963
       sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷60
+          textBasis: wikisource@8730516
+          pageVerified: false
+          quote: 江陵府曰荊南
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷69
+          textBasis: wikisource@1674698
+          pageVerified: false
+          quote: 季興始至，江陵一城而已
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -353,7 +416,7 @@
   lng: 119.35664
   lat: 43.95736
   confidence: low
-  note: 由 capitals.yaml capital:khitan-liao-lindong 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:khitan-liao-lindong 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「上京临潢府」，今名「林东镇」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -361,10 +424,24 @@
       locator: Q11105411#P625
       version: revision 2523428849
   names:
-    - name: 林东镇
+    - name: 上京临潢府
       from: 918
       to: 938
       sources:
+        - id: liaoshi-1974
+          kind: primary
+          license: PD
+          locator: 辽史·卷37
+          textBasis: wikisource@1520316
+          pageVerified: false
+          quote: 上京臨潢府，本漢遼東郡西安平之地。
+        - id: liaoshi-1974
+          kind: primary
+          license: PD
+          locator: 辽史·卷37
+          textBasis: wikisource@1520316
+          pageVerified: false
+          quote: 神冊三年城之，名曰皇都。天顯十三年，更名上京，府曰臨潢。
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -433,7 +510,7 @@
   lng: 112.54245
   lat: 37.87326
   confidence: low
-  note: 由 capitals.yaml capital:northern-han-taiyuan 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:northern-han-taiyuan 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「太原府」，今名「太原市」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -441,10 +518,24 @@
       locator: Q72778#P625
       version: revision 2526614020
   names:
-    - name: 太原市
+    - name: 太原府
       from: 951
       to: 979
       sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷70
+          textBasis: wikisource@1674699
+          pageVerified: false
+          quote: 乃以周廣順元年正月戊寅即皇帝位于太原，以子承鈞為太原尹
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷70
+          textBasis: wikisource@1674699
+          pageVerified: false
+          quote: 而承鈞故執事百司宿衞者皆在太原府廨
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -454,7 +545,7 @@
   lng: 119.43625
   lat: 32.39117
   confidence: low
-  note: 由 capitals.yaml capital:wu-yang-yangzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:wu-yang-yangzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「扬州」，今名「扬州市」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -462,10 +553,24 @@
       locator: Q57906#P625
       version: revision 2559903587
   names:
-    - name: 扬州市
+    - name: 扬州
       from: 902
       to: 933
       sources:
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷61
+          textBasis: wikisource@1674687
+          pageVerified: false
+          quote: 行密遂入揚州。
+        - id: xin-wudaishi-1974
+          kind: primary
+          license: PD
+          locator: 新五代史·卷61
+          textBasis: wikisource@1674687
+          pageVerified: false
+          quote: 是日城破，執杜洪，斬于廣陵。
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -475,7 +580,7 @@
   lng: 106.225
   lat: 38.485
   confidence: low
-  note: 由 capitals.yaml capital:western-xia-yinchuan 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:western-xia-yinchuan 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「兴庆府」，今名「銀川市」只作坐标说明，今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -483,10 +588,24 @@
       locator: Q211243#P625
       version: revision 2536451355
   names:
-    - name: 銀川市
+    - name: 兴庆府
       from: 1038
       to: 1227
       sources:
+        - id: yuanshi
+          kind: primary
+          license: PD
+          locator: 元史·卷060
+          textBasis: wikisource@2258446
+          pageVerified: false
+          quote: 城懷遠鎮為興州以居，後升興慶府，又改中興府。
+        - id: songshi
+          kind: primary
+          license: PD
+          locator: 宋史·卷485
+          textBasis: wikisource@2325722
+          pageVerified: false
+          quote: 興州興慶府七萬人為鎮守
         - id: wikidata
           kind: dataset
           license: CC0-1.0
@@ -521,7 +640,7 @@
   lng: 116.33333
   lat: 39.86667
   confidence: low
-  note: 由 capitals.yaml capital:jin-zhongdu 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。
+  note: 由 capitals.yaml capital:jin-zhongdu 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「中都（大兴府）」，原名「金中都」为今人称法，不作显示名；坐标今址近似。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -529,10 +648,24 @@
       locator: Q4515514#P625
       version: revision 2516929857
   names:
-    - name: 金中都
+    - name: 中都（大兴府）
       from: 1153
       to: 1214
       sources:
+        - id: jinshi-1975
+          kind: primary
+          license: PD
+          locator: 金史·卷24
+          textBasis: wikisource@2432662
+          pageVerified: false
+          quote: 海陵貞元元年定都，以燕乃列國之名，不當為京師號，遂改為中都。
+        - id: jinshi-1975
+          kind: primary
+          license: PD
+          locator: 金史·卷24
+          textBasis: wikisource@2432662
+          pageVerified: false
+          quote: 大興府，上。晉幽州，遼會同元年升為南京，府曰幽都，仍號盧龍軍，開泰元年更為永安析津府。天會七年析河北為東、西路時屬河北東路，貞元元年更今名。
         - id: wikidata
           kind: dataset
           license: CC0-1.0
