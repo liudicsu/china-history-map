@@ -27,7 +27,7 @@ function aliveIds(year: number): Set<string> {
 }
 
 describe('@m1 territory acceptance', () => {
-  it('@m1 疆域层非空，validateTerritory(ROOT_DIR, { strictCoverage: true }) 无 error：907–1279 逐年覆盖以 ERROR 模式通过（PR10）', () => {
+  it('@m1 疆域层非空，validateTerritory(ROOT_DIR, { strictCoverage: true }) 无 error：907–1368 逐年覆盖以 ERROR 模式通过（PR10）', () => {
     const pieces = loadTerritoryPieces(ROOT_DIR).items.length;
     const marks = loadMissingMarks(ROOT_DIR).items.length;
     expect(pieces + marks).toBeGreaterThan(0);

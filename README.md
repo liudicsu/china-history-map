@@ -9,7 +9,7 @@
 - **学习闭环（轻量）**：一门课 + 三种地图测验（此地此年属谁、此年此地叫什么、拖到某年）+ 本地进度与笔记。
 - **全部文字内容由 AI 生成**，逐条对照所列出处核对，页面标注“AI 生成”。
 
-> 状态：设计 v2.3 完成（用户决定 D1–D8 与两轮复审已纳入，未决项见 docs/research/GAP_RESOLUTION.md 第三节），待实现。**首个版本（MVP）只做 907–1279**（五代十国 → 宋辽夏金 → 蒙元统一前）；V1 覆盖商至 1911；1912 至今为之后的 P2 阶段。
+> 状态：设计 v2.3 完成（用户决定 D1–D8 与两轮复审已纳入，未决项见 docs/research/GAP_RESOLUTION.md 第三节），待实现。**时间轴（`MVP_RANGE`）现开放 907–1368**（原设计纵切片 907–1279，TR-93 延至已画的大蒙古国/元疆域）；V1 覆盖商至 1911；1912 至今为之后的 P2 阶段。
 >
 > - 实现方从这里开始：[docs/TASKS_FOR_OPENCODE.md 的 Start here](docs/TASKS_FOR_OPENCODE.md#start-here先读这一节)
 > - 产品、交互与架构：[docs/DESIGN.md](docs/DESIGN.md)

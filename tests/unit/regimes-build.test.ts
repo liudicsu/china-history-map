@@ -133,7 +133,7 @@ function baseInput(overrides: Partial<TerritoryBuildInput> = {}): TerritoryBuild
     regimes: [
       { id: 'regime:fx-a', name: '夹具甲', start: 907, end: 960 },
       { id: 'regime:fx-b', name: '夹具乙', start: 1127, end: 1127, subYear: true },
-      { id: 'regime:fx-c', name: '夹具丙', start: 1300, end: 1400 },
+      { id: 'regime:fx-c', name: '夹具丙', start: 1370, end: 1400 },
     ],
     pieces: [
       piece('piece:fx-b', 'regime:fx-b', 1127, 1127, { subYear: true }),
@@ -307,7 +307,7 @@ describe('@m1 regimes build layers', () => {
           startJdn: 2135660,
           endJdn: 2136025,
         },
-        { id: 'regime:fx-out', name: '夹具外', start: 1300, end: 1400, subYear: true },
+        { id: 'regime:fx-out', name: '夹具外', start: 1370, end: 1400, subYear: true },
       ],
       capitals: [
         capital('capital:fx-a2', 'regime:fx-a', 910, 915),
@@ -323,7 +323,7 @@ describe('@m1 regimes build layers', () => {
     const index = buildTerritoryIndex(input, layers);
 
     expect(index.schema).toBe('territory-hand/1');
-    expect(index.range).toEqual([907, 1280]);
+    expect(index.range).toEqual([907, 1369]);
     expect(index.clip.file).toBe('admin/hand-piece-clip.json');
 
     expect(index.regimes.map((regime) => regime.id)).toEqual(['regime:fx-a', 'regime:fx-b']);

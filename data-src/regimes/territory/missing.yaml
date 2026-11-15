@@ -404,3 +404,8 @@
   from: 840
   to: 1212
   note: M1 暂无疆域几何（Q5：M1 以缺数据标记 + 都城点为主）
+- regimeId: regime:ming
+  from: 1368
+  to: 1368
+  note: >-
+    TR-93：本批只收政权条目（regime:ming，DDBC t_dynasty 91，起 1368 止 1644），以满足滑杆延至 1368 后该朝与 MVP_RANGE 相交的收录门禁；不画明疆域，疆域待后续谭图批次。

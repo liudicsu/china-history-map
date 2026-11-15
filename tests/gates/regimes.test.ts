@@ -120,6 +120,7 @@ describe('@m1 regimes gate', () => {
   it('@m1 converts Julian calendar dates to JDN', () => {
     expect(julianCalendarJdn(907, 1, 1)).toBe(2052340);
     expect(julianCalendarJdn(1280, 1, 1)).toBe(2188578);
+    expect(julianCalendarJdn(1369, 1, 1)).toBe(2221086);
     expect(julianCalendarJdn(1000, 12, 31)).toBe(2086673);
   });
 
@@ -141,7 +142,7 @@ describe('@m1 regimes gate', () => {
       julianCalendarJdn(MVP_RANGE[1], 1, 1),
     ]);
     expect(MVP_JDN_RANGE[0]).toBe(2052340);
-    expect(MVP_JDN_RANGE[1]).toBe(2188578);
+    expect(MVP_JDN_RANGE[1]).toBe(2221086);
   });
 
   it('@m1 accepts the good fixture with zero issues', () => {

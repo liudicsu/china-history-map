@@ -423,6 +423,13 @@ regimes:
     lifespanFrom: pr16
     start: 1206
     end: 1368
+  - id: regime:ming
+    name: 明
+    # TR-93：DDBC t_dynasty 91 与 MVP_RANGE [907, 1369) 相交，收录最小条目；止年记实际终年 1644，不截成 1368，不用 endBeyondCoverage。
+    ddbcDynastyId: 91
+    lifespanFrom: pr16
+    start: 1368
+    end: 1644
   - id: regime:wang-xiaobo-li-shun
     name: 王小波—李顺（大蜀）
     lifespanFrom: pr16
@@ -463,14 +470,14 @@ regimes:
 noCounterpart:
   - id: regime:local-dashun
     name: 大顺
-    reason: '李自成大顺（1644），在 MVP_RANGE 907–1279 之外，PR #16 政权表无此政权'
+    reason: '李自成大顺（1644），在 MVP_RANGE 907–1368 之外，PR #16 政权表无此政权'
   - id: regime:local-daxi
     name: 大西
-    reason: '张献忠大西（1644），在 MVP_RANGE 907–1279 之外，PR #16 政权表无此政权'
+    reason: '张献忠大西（1644），在 MVP_RANGE 907–1368 之外，PR #16 政权表无此政权'
 # 待归属政权（lead 决定 2026-10-23）：纪年已知但所属政权尚未收入政权表，显式标为“待归属”，不是 allow 豁免。
 # id 必须以 regime:pending- 开头；openIssue 必须是 docs/OPEN_ISSUES.md 中的标题。政权表补入后改用正式 id 并删去本条。
 pendingAttribution:
   - id: regime:pending-northern-yuan
     name: 北元
     openIssue: RG-24 北元政权待 1279–1911 阶段补入政权表
-    reason: '至正二十八年八月庚午（儒略历 1368-09-14）徐达入元都后至至正三十年四月的至正年份，属北元，在 MVP_RANGE 907–1279 之外；PR #16 政权表元止于 1368，无北元条目'
+    reason: '至正二十八年八月庚午（儒略历 1368-09-14）徐达入元都后至至正三十年四月的至正年份，属北元；PR #16 政权表元止于 1368，无北元条目。TR-93 滑杆已延至 1368，1368 年内八月庚午后的至正仍挂 pendingAttribution（见 RG-24），1369–1370 仍在 YEAR_RANGE 之外'
