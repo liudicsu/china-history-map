@@ -1,0 +1,87 @@
+{
+  "basemap": "ikcest-tan-raster",
+  "basemap_publisher": "IKCEST-DRR / OSGeo China (MapHub)",
+  "map_id": "m053e",
+  "layer": "mp053e",
+  "atlas": "谭其骧《中国历史地图集》第六册「金、南宋时期全图」（二），标准年金泰和八年、南宋嘉定元年（1208 年）（ikcest-drr 配准栅格 m053e）",
+  "service": "WMS 1.1.1 https://tile.osgeo.cn/service (EPSG:3857, 256 px, Referer-restricted; tiles requested only by the public page in a headless browser, >=0.75 s apart, no forged Referer, not committed)",
+  "page_url": "https://ikcest-drr.data.ac.cn/map/m053e",
+  "zoom": 7,
+  "georef": "publisher-georeferenced raster on the EPSG:3857 XYZ tile grid (no affine / translation applied; modern-name residuals below)",
+  "retrieved": "2026-11-15",
+  "license": "uncertain",
+  "sheet_title": "金、南宋时期全图",
+  "sheet_year": {
+    "label": "图例左下年款作「金泰和八年，南宋嘉定元年（1208 年）」，是单一标准年（verified: true）。",
+    "year": 1208,
+    "verified": true,
+    "read_from": "m053e z7 图例左下：「金泰和八年，南宋嘉定元年（1208 年）」。"
+  },
+  "caption": "金泰和八年，南宋嘉定元年（1208 年）",
+  "offset_km": {
+    "reference": "modern city / Wikidata site coordinates (P625); 图上◎ / 今居民点为今治符号，残差主要为全图 z7 出版社格网系统偏差（约向东、南十余公里），不只是点位取点误差",
+    "points": 4,
+    "rms": 19.49,
+    "mean": 18.38,
+    "max": 24.96
+  },
+  "correction": {
+    "method": "none",
+    "frame": "EPSG:3857 tile grid as published (no translation)",
+    "note": "四至点残差方向一致（栅格点相对今治略偏西、北，约 12–25 km）。z7 全图约 1.2 km/px，本批不加平移，以免把全图系统偏差当成局部改正。"
+  },
+  "gcp_kind": "raster modern-name symbol (◎ 今首都 / ○ 今其他居民点, read at z7 by eye) -> modern/Wikidata site coordinate; pre_offset_m = ground metres before any correction",
+  "gcp_count": 4,
+  "rms_m": 19486.0,
+  "residuals": [
+    {
+      "name": "乌兰巴托",
+      "from": [106.765139, 48.122102],
+      "to": [106.915, 47.9214],
+      "raster_px": [3062, 1902],
+      "pre_offset_m": 24959.5,
+      "reference": "wikidata Q23430 乌兰巴托 / Ulaanbaatar P625（今治，图上◎为今首都符号）",
+      "snapped": true,
+      "snap_m": 24959.5
+    },
+    {
+      "name": "长春",
+      "from": [125.134279, 43.992816],
+      "to": [125.3235, 43.8171],
+      "raster_px": [4734, 2444],
+      "pre_offset_m": 24743.6,
+      "reference": "wikidata Q92151 长春市 P625（今治，图上◎；在金填色内，用于全图配准核对）",
+      "snapped": true,
+      "snap_m": 24743.6
+    },
+    {
+      "name": "赤塔",
+      "from": [113.411867, 52.126745],
+      "to": [113.501, 52.0339],
+      "raster_px": [3667, 1333],
+      "pre_offset_m": 12002.6,
+      "reference": "wikidata Q8758 赤塔 / Chita P625（今治，图上今其他居民点符号；在蒙古填色北缘）",
+      "snapped": true,
+      "snap_m": 12002.6
+    },
+    {
+      "name": "伊尔库次克",
+      "from": [104.172365, 52.368893],
+      "to": [104.2806, 52.286],
+      "raster_px": [2826, 1297],
+      "pre_offset_m": 11812.2,
+      "reference": "wikidata Q6576 伊尔库茨克 / Irkutsk P625（今治，图上今其他居民点符号作「伊尔库次克」）",
+      "snapped": true,
+      "snap_m": 11812.2
+    }
+  ],
+  "trace": {
+    "method": "cyan-green 蒙古 fill seed-flood on the official z7 mosaic (color rule: greener than 西夏 lavender and not 金/西辽 yellow); close 7 px to seal internal river/label cuts; fill holes; dilate 4 px only into the purple 政权部族界 halo, never into yellow or lavender; largest CC; rasterio.features.shapes exterior; simplify 2000 m in EPSG:3857. Difference existing Jin-displayed 1111 Liao faces piece:khitan-liao-tan-m0518-shangjing-1111 and piece:khitan-liao-tan-m0519-dongjing-1111 so 1208 co-display overlap = 0 (Liao/Jin geometry not edited). Did not difference 1111 西夏 (5.6 km² raw overlap; 西夏 1207–1226 whole-face ban, not co-displayed in 1208) or 上京道 m0517 / 西京道 (金在 1208 不画这些面).",
+    "area_km2": 3852643.6,
+    "vertices": 2254,
+    "overlap_jin_liao_before_km2": 6964.601,
+    "overlap_after_km2": 0,
+    "overlap_xia_1111_km2": 5.614
+  },
+  "pieces": ["piece:mongol-yuan-tan-m053e-1208"]
+}

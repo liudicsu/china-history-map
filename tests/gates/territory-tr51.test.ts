@@ -358,16 +358,20 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     }, 'sheet_year 须为');
   });
 
-  it('missing.yaml 蒙古/元 marks only 1206–1210; 1211–1368 are the TR-86 / TR-87 / TR-88 / TR-89 / TR-90 / TR-91 windows and not missing (T5)', () => {
+  it('missing.yaml 蒙古/元 marks 1206–1207 and 1209–1210; 1208 is the TR-92 measured face; 1211–1368 are the TR-86 / TR-87 / TR-88 / TR-89 / TR-90 / TR-91 windows and not missing (T5)', () => {
     const t = readFileSync(join(repo, MISSING), 'utf8');
-    expect(t).toMatch(/- regimeId: regime:mongol-yuan\n {2}from: 1206\n {2}to: 1210\n/);
+    expect(t).toMatch(/- regimeId: regime:mongol-yuan\n {2}from: 1206\n {2}to: 1207\n/);
+    expect(t).toMatch(/- regimeId: regime:mongol-yuan\n {2}from: 1209\n {2}to: 1210\n/);
     expect(t).not.toMatch(/- regimeId: regime:mongol-yuan\n {2}from: 1280\n {2}to: 1368\n/);
-    expect(t.match(/- regimeId: regime:mongol-yuan\n/g)).toHaveLength(1);
+    expect(t.match(/- regimeId: regime:mongol-yuan\n/g)).toHaveLength(2);
     const marks = loadMissingMarks(repo)
       .items.map((x) => x.value)
       .filter((m) => m.regimeId === 'regime:mongol-yuan')
       .map((m) => [m.from, m.to]);
-    expect(marks).toEqual([[1206, 1210]]);
+    expect(marks).toEqual([
+      [1206, 1207],
+      [1209, 1210],
+    ]);
     const monWindows = allBorrowRules(repo)
       .rules.filter((r) => r.regimeIds.includes('regime:mongol-yuan'))
       .flatMap((r) => r.windows ?? [])
@@ -434,7 +438,13 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     for (let year = 1206; year <= 1368; year++) {
       const missing = marks.some(([from, to]) => from! <= year && year <= to!);
       const borrowed = monWindows.some(([from, to]) => from! <= year && year <= to!);
-      expect({ year, missing, borrowed }).toEqual({ year, missing: !borrowed, borrowed });
+      const native = year === 1208; // TR-92 m053e measured 漠北 face, not a borrow window
+      expect({ year, missing, borrowed, native }).toEqual({
+        year,
+        missing: !borrowed && !native,
+        borrowed,
+        native,
+      });
     }
   });
 

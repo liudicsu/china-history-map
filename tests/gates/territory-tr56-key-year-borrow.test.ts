@@ -2664,6 +2664,47 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     expect(missingAt(MON, 1254)).toBe(false);
   });
 
+  it('@m1 TR-92 蒙古/元 1208 漠北实测面：只画 1208，1206–1207 与 1209–1210 仍缺，不改既有窗', () => {
+    const missingAt = (year: number) =>
+      index.missing.some((m) => m.regimeId === MON && m.from <= year && year <= m.to);
+    const PIECE = 'piece:mongol-yuan-tan-m053e-1208';
+    expect(shown(layers.piece, MON, 1208).map((f) => String(f.properties?.id))).toEqual([PIECE]);
+    expect(shown(layers.borrow, MON, 1208)).toEqual([]);
+    expect(shown(layers.piece, MON, 1206)).toEqual([]);
+    expect(shown(layers.borrow, MON, 1206)).toEqual([]);
+    expect(shown(layers.piece, MON, 1207)).toEqual([]);
+    expect(shown(layers.borrow, MON, 1209)).toEqual([]);
+    expect(shown(layers.borrow, MON, 1210)).toEqual([]);
+    expect(missingAt(1206)).toBe(true);
+    expect(missingAt(1207)).toBe(true);
+    expect(missingAt(1208)).toBe(false);
+    expect(missingAt(1209)).toBe(true);
+    expect(missingAt(1210)).toBe(true);
+    expect(missingAt(1211)).toBe(false);
+    const overlapKm2 = (a0: typeof layers.borrow, b0: typeof layers.borrow) => {
+      let overlap = 0;
+      for (const a of a0) {
+        const ba = bbox(a as never);
+        for (const b of b0) {
+          const bb = bbox(b as never);
+          if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) continue;
+          const x = intersect(featureCollection([a, b] as never));
+          if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
+        }
+      }
+      return overlap;
+    };
+    const mon = [...shown(layers.piece, MON, 1208), ...shown(layers.borrow, MON, 1208)];
+    for (const other of [JIN, SS, XIA, QI, LIAO]) {
+      const os = [...shown(layers.borrow, other, 1208), ...shown(layers.piece, other, 1208)];
+      expect({ other, n: mon.length, overlapLt1: overlapKm2(mon, os) < 1 }).toEqual({
+        other,
+        n: 1,
+        overlapLt1: true,
+      });
+    }
+  });
+
   it('@m1 borrow fids are layer-local 1..n and do not touch stored piece fids', () => {
     expect(layers.borrow.map((f) => f.properties?.fid)).toEqual(layers.borrow.map((_, i) => i + 1));
     for (const f of layers.piece) {
