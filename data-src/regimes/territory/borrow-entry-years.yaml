@@ -16,6 +16,7 @@
 # TR-83：金 5 个借辽面（TR-82 登记行）各设 to：东京道 m0518 面 1161（《金史》卷6 括里陷韩州、据咸平）、东京道 m0519 面 / 上京道 m0518 面 / 南京道面 1211（《金史》卷13）、中京道面 1214（《元史》卷001）；按首次失守，失而复得不复活；蒲鲜万奴 1215 据东京晚于首次失守。
 # TR-86：蒙古/元 1211–1233 北方借面，regimeId 为 regime:mongol-yuan，cite 为金该面 toCite（或晚入所据的已冻《元史》《金史》句）；不设 to（由窗 1211–1233 闭合）；无本州确年而该路有归蒙古实证的标「TR-86（按路推定）」；金出年并非归蒙古或年份不定的不画或晚入，见 OPEN_ISSUES TR-86。
 # TR-87：蒙古/元 1234–1259 宋地入元首窗，regimeId 为 regime:mongol-yuan，cite 为已冻《元史》卷002 / 卷003 破城、降附或据守句；不设 to（由窗 1234–1259 闭合）；不照抄南宋出年；掠、攻、不下、而還、残破、经兵、过境不算实控；见 OPEN_ISSUES TR-87。
+# TR-88：蒙古/元 1260–1276 宋地入元第二窗（襄樊至临安降附），regimeId 为 regime:mongol-yuan，cite 为已冻《元史》卷008 / 卷009 或《宋史》卷047 破城、降附或弃守句；原则上不设 to（由窗 1260–1276 闭合），窗内收回且有明确出年者可设 to；不照抄南宋出年；掠、攻、不下、而還、残破、经兵、过境不算实控；无本州确年而该路有归蒙古实证的标「TR-88（按路推定）」；见 OPEN_ISSUES TR-88。
 
 - tanYear: 1111
   regimeId: regime:northern-song
@@ -8490,3 +8491,752 @@
     revid: 2189694
     quote: 師至青居山，裨將劉淵等殺都統段元鑒降。
   note: TR-87：潼川府路果州（顺庆府）；1258 起画（宋 to 1231；青居山为南宋顺庆山城治所，已冻《元史》卷003 宪宗八年「師至青居山，裨將劉淵等殺都統段元鑒降」，晚入；山城是否即本面，待裁定）
+
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jxn-xiangzhou-1111
+  from: 1273
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋京西安撫使、知襄陽府呂文煥以城降。
+  note: TR-88：京西南路襄州（襄阳府）；1273 起画（宋 to 1235，不取端平「徇襄…而還」及太宗八年来附后十年宋复取，改取已冻《元史》卷008 至元十年「宋京西安撫使、知襄陽府呂文煥以城降」，晚入。樊城同年先拔，1111 无独立樊面，与襄同面）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-fuzhou-jinghu-1111
+  from: 1274
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 軍次復州，宋安撫使翟貴出降。
+  note: TR-88：荆湖北路复州；1274 起画（已冻《元史》卷008 至元十一年十一月「軍次復州，宋安撫使翟貴出降」；十二年四月再书以城降，仍取十一年）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-ezhou-1111
+  from: 1274
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 師次鄂州，宋直祕閣湖北提舉張晏然、權知漢陽軍王儀、知德安府來興國並以城降。
+  note: TR-88：荆湖北路鄂州；1274 起画（已冻《元史》卷008 至元十一年十二月「師次鄂州…張晏然、權知漢陽軍王儀、知德安府來興國並以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-hanyang-1111
+  from: 1274
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 師次鄂州，宋直祕閣湖北提舉張晏然、權知漢陽軍王儀、知德安府來興國並以城降。
+  note: TR-88：荆湖北路汉阳军；1274 起画（已冻《元史》卷008 至元十一年十二月「權知漢陽軍王儀、知德安府來興國並以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-anzhou-1111
+  from: 1274
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 師次鄂州，宋直祕閣湖北提舉張晏然、權知漢陽軍王儀、知德安府來興國並以城降。
+  note: TR-88：荆湖北路德安府（本安州）；1274 起画（宋 to 1233，改取已冻《元史》卷008 至元十一年十二月「知德安府來興國並以城降」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-huangzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 大軍次黃州，宋沿江制置副使、知黃州陳奕以城降
+  note: TR-88：淮南西路黄州；1275 起画（已冻《元史》卷008 至元十二年正月「大軍次黃州，宋沿江制置副使、知黃州陳奕以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-qizhou-huainan-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 師次蘄州，宋安撫使管景模以城降。
+  note: TR-88：淮南西路蕲州；1275 起画（已冻《元史》卷008 至元十二年正月「師次蘄州，宋安撫使管景模以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-jiangzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 大軍次江州，宋江西安撫使、知江州錢真孫及淮西路六安軍曹明以城降。
+  note: TR-88：江南西路江州；1275 起画（宋 to 1259 为开庆经兵，不照抄，改取已冻《元史》卷008 至元十二年正月「知江州錢真孫…以城降」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-nankang-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋知南康軍葉閶以城降。
+  note: TR-88：江南西路南康军；1275 起画（宋 to 1259 为开庆经兵，不照抄，改取已冻《元史》卷008 至元十二年正月「宋知南康軍葉閶以城降」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-shuzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 大軍次安慶府，宋殿前都指揮使、知安慶府范文虎以城降
+  note: TR-88：淮南西路舒州（安庆府）；1275 起画（已冻《元史》卷008 至元十二年二月「大軍次安慶府…范文虎以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-chizhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 大軍次池州，宋權州事趙卯發自經死，都統制張林以城降。
+  note: TR-88：江南东路池州；1275 起画（已冻《元史》卷008 至元十二年二月「大軍次池州…都統制張林以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-taiping-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋江東運判、知太平州孟之縉以城降。
+  note: TR-88：江南东路太平州；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008「知太平州孟之縉以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-hezhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 知和州王（善）〔喜〕以城降。
+  note: TR-88：淮南西路和州；1275 起画（已冻《元史》卷008 至元十二年三月「知和州王（善）〔喜〕以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-jiangning-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 大軍次建康府，宋沿江制置使趙溍南走，都統、權兵馬司事徐王榮、翁福、茅世雄等及鎮軍曹旺以城降。
+  note: TR-88：江南东路江宁府（建康）；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008「大軍次建康府，宋沿江制置使趙溍南走…徐王榮、翁福、茅世雄等及鎮軍曹旺以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-runzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋鎮江府馬軍總管石祖忠以城降。
+  note: TR-88：两浙路润州（镇江府）；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008「宋鎮江府馬軍總管石祖忠以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-chuzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋知滁州王文虎以城降。
+  note: TR-88：淮南东路滁州；1275 起画（已冻《元史》卷008 至元十二年三月「宋知滁州王文虎以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-xuanzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋知寧國府顏紹卿以城降。
+  note: TR-88：江南东路宣州（宁国府）；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008「宋知寧國府顏紹卿以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-jingmen-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 知荊門軍劉懋降。
+  note: TR-88：荆湖北路荆门军；1275 起画（已冻《元史》卷008 至元十二年四月「知荊門軍劉懋降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-jiangling-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋（荊）〔京〕湖制置朱禩孫，湖北制置副使高達，京西湖北提刑青陽夢炎、李湜始出降。阿里海牙入江陵
+  note: TR-88：荆湖北路江陵府；1275 起画（已冻《元史》卷008 至元十二年四月「朱禩孫…高達…始出降。阿里海牙入江陵」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-xiazhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 知峽州趙真、知歸州趙仔、權澧州安撫毛浚、常德府新城總制魯希文、舊城權知府事周公明等，悉以城降。
+  note: TR-88：荆湖北路峡州；1275 起画（已冻《元史》卷008 至元十二年四月「知峽州趙真、知歸州趙仔、權澧州安撫毛浚、常德府新城總制魯希文、舊城權知府事周公明等，悉以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-guizhou-jinghu-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 知峽州趙真、知歸州趙仔、權澧州安撫毛浚、常德府新城總制魯希文、舊城權知府事周公明等，悉以城降。
+  note: TR-88：荆湖北路归州；1275 起画（已冻《元史》卷008 至元十二年四月「知歸州趙仔…悉以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-lizhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 知峽州趙真、知歸州趙仔、權澧州安撫毛浚、常德府新城總制魯希文、舊城權知府事周公明等，悉以城降。
+  note: TR-88：荆湖北路澧州；1275 起画（已冻《元史》卷008 至元十二年四月「權澧州安撫毛浚…悉以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-dingzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 知峽州趙真、知歸州趙仔、權澧州安撫毛浚、常德府新城總制魯希文、舊城權知府事周公明等，悉以城降。
+  note: TR-88：荆湖北路鼎州（常德府）；1275 起画（已冻《元史》卷008 至元十二年四月「常德府新城總制魯希文、舊城權知府事周公明等，悉以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jxn-yingzhou-jingxi-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋郢州安撫趙孟、復州安撫翟貴以城降。
+  note: TR-88：京西南路郢州；1275 起画（宋 to 1235；十一年九月所拔为黄家湾堡，不取作州治，改取已冻《元史》卷008 至元十二年四月「宋郢州安撫趙孟、復州安撫翟貴以城降」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-yuezhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 阿里海牙以世傑招岳州，孟之紹亦以城降。
+  note: TR-88：荆湖北路岳州；1275 起画（高世杰出降后「復據岳州」，同年「孟之紹亦以城降」，取终年实控；已冻《元史》卷008）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-sc6-jiazhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋嘉定安撫使昝萬壽以城降，賜名順。
+  note: TR-88：成都府路嘉州（嘉定府）；1275 起画（已冻《元史》卷008 至元十二年六月「宋嘉定安撫使昝萬壽以城降，賜名順」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jxn-fangzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋知辰州呂文興、黃仙洞行隋州事傅安國、仙人寨行均州事徐鼎、知沅州文用圭、知靖州康玉、知房州李鑑等，皆以城降。
+  note: TR-88：京西南路房州；1275 起画（宋 to 1231，改取已冻《元史》卷008 至元十二年五月「知房州李鑑等，皆以城降」，晚入。同句黄仙洞行隋州事、靖州康玉不取作随、靖整面）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-chenzhou-jinghu-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋知辰州呂文興、黃仙洞行隋州事傅安國、仙人寨行均州事徐鼎、知沅州文用圭、知靖州康玉、知房州李鑑等，皆以城降。
+  note: TR-88：荆湖北路辰州；1275 起画（已冻《元史》卷008 至元十二年五月「宋知辰州呂文興…皆以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-yuanzhou-jinghu-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋知辰州呂文興、黃仙洞行隋州事傅安國、仙人寨行均州事徐鼎、知沅州文用圭、知靖州康玉、知房州李鑑等，皆以城降。
+  note: TR-88：荆湖北路沅州；1275 起画（已冻《元史》卷008 至元十二年五月「知沅州文用圭…皆以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-changzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 伯顏大軍至常州，督諸軍登城，四面並進，拔其城。
+  note: TR-88：两浙路常州；1275 起画（宋 to 1275，与出年相接。春夏钱訔/戴之泰降后刘师勇复取，十一月伯颜「拔其城」，取终年实控，不设 to；已冻《元史》卷008）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-suzhou-liangzhe-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 伯顏次平江府，宋都統王邦傑以城降。
+  note: TR-88：两浙路苏州（平江府）；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008 至元十二年十二月「伯顏次平江府，宋都統王邦傑以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-huzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 阿剌罕軍次安吉州，宋安撫使趙與可以城降。
+  note: TR-88：两浙路湖州（安吉州）；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008 至元十二年十二月「阿剌罕軍次安吉州，宋安撫使趙與可以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-hongzhou-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋都帶等軍次隆興府，宋江西轉運使、知府劉槃以城降。
+  note: TR-88：江南西路洪州（隆兴府）；1275 起画（宋 to 1259 为开庆经兵，不照抄，改取已冻《元史》卷008 至元十二年十一月「軍次隆興府…劉槃以城降」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-gn-qin-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋權融、宜、欽三州總管岑從毅，沿邊巡檢使、廣西節制軍馬李維屏等，詣雲南行中書省降。
+  note: TR-88：广南西路钦州；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008「宋權融、宜、欽三州總管岑從毅…詣雲南行中書省降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-gn-yi-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋權融、宜、欽三州總管岑從毅，沿邊巡檢使、廣西節制軍馬李維屏等，詣雲南行中書省降。
+  note: TR-88：广南西路宜州；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008「宋權融、宜、欽三州總管岑從毅…詣雲南行中書省降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-gn-rongz-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷008
+    revid: 2307786
+    quote: 宋權融、宜、欽三州總管岑從毅，沿邊巡檢使、廣西節制軍馬李維屏等，詣雲南行中書省降。
+  note: TR-88：广南西路融州；1275 起画（宋 to 1275，与出年相接；已冻《元史》卷008「宋權融、宜、欽三州總管岑從毅…詣雲南行中書省降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-wuweijun-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 知無爲軍劉權、知太平州孟之縉皆以城降。
+  note: TR-88：淮南西路无为军；1275 起画（已冻《宋史》卷047「知無爲軍劉權、知太平州孟之縉皆以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-guangde-1111
+  from: 1275
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 丙戌，知廣德軍令狐概以城降。
+  note: TR-88：江南东路广德军；1275 起画（宋 to 1275，与出年相接；已冻《宋史》卷047「丙戌，知廣德軍令狐概以城降」。张世杰遣将進軍广德，不是复取州治，不设 to）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-tanzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88：荆湖南路潭州；1276 起画（宋 to 1259 为开庆经兵，不照抄，改取已冻《元史》卷009 至元十三年正月朔「克潭州，宋安撫使李芾盡室自焚死」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-hengzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88（按路推定）：荆湖南路衡州；1276 起画（宋 to 1259 为开庆经兵，不照抄，克潭州后已冻《元史》卷009「分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十」，与七路余州军相合，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-yongzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88（按路推定）：荆湖南路永州；1276 起画（宋 to 1259 为开庆经兵，不照抄，克潭州后已冻《元史》卷009「分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十」，与七路余州军相合，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-chenzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88（按路推定）：荆湖南路郴州；1276 起画（宋 to 1275，不照抄进兵年，克潭州后已冻《元史》卷009「分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十」，与七路余州军相合，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-daozhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88（按路推定）：荆湖南路道州；1276 起画（宋 to 1275，不照抄进兵年，克潭州后已冻《元史》卷009「分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十」，与七路余州军相合，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-quanzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88（按路推定）：荆湖南路全州；1276 起画（宋 to 1259 为开庆经兵，不照抄，克潭州后已冻《元史》卷009「分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十」，与七路余州军相合，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-shaozhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88（按路推定）：荆湖南路邵州；1276 起画（宋 to 1275，不照抄进兵年，克潭州后已冻《元史》卷009「分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十」，与七路余州军相合，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-guiyang-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88（按路推定）：荆湖南路桂阳军；1276 起画（宋 to 1275，不照抄进兵年，克潭州后已冻《元史》卷009「分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十」，与七路余州军相合，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jh-wugang-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克潭州，宋安撫使李芾盡室自焚死。阿里海牙分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十
+  note: TR-88（按路推定）：荆湖南路武冈军；1276 起画（宋 to 1275，不照抄进兵年，克潭州后已冻《元史》卷009「分遣官屬招徠未附者，旬日間，湖南州郡相繼悉降，得府一、州六、軍二、縣四十」，与七路余州军相合，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-xiuzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 伯顏軍次嘉興府，安撫劉漢傑以城降。
+  note: TR-88：两浙路秀州（嘉兴府）；1276 起画（宋 to 1276，与出年相接；已冻《元史》卷009 至元十三年正月「伯顏軍次嘉興府，安撫劉漢傑以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-hangzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 是日宋文武百司出臨安府，詣行中書省，各以其職來見。行省承制以臨安為兩浙大都督府，都督忙古帶、范文虎入城視事。
+  note: TR-88：两浙路杭州（临安府）；1276 起画（宋 to 1276，与出年相接；已冻《元史》卷009 至元十三年二月「宋文武百司出臨安府…行省承制以臨安為兩浙大都督府…入城視事」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-muzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降。
+  note: TR-88：两浙路睦州（建德军）；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-wuzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降。
+  note: TR-88：两浙路婺州；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「知婺州劉怡、知處州梁椅、知台州楊必大皆降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-chuzhou-liangzhe-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降。
+  note: TR-88：两浙路处州；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「知處州梁椅、知台州楊必大皆降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-lz-taizhou-liangzhe-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 戊子，知建德軍方回、知婺州劉怡、知處州梁椅、知台州楊必大皆降。
+  note: TR-88：两浙路台州；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「知台州楊必大皆降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-linjiang-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 克臨江軍。
+  note: TR-88：江南西路临江军；1276 起画（宋 to 1259 为开庆经兵，不照抄；十二年鲍廉死城空不取作实控，改取已冻《元史》卷009 至元十三年二月「克臨江軍」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-luzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 阿朮遣使報廬州夏貴已降
+  note: TR-88：淮南西路庐州；1276 起画（已冻《元史》卷009 至元十三年二月「淮西制置夏貴以淮西諸郡來降」、三月「阿朮遣使報廬州夏貴已降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-qianzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙酉，贛、吉、袁、南安四郡內附。
+  note: TR-88：江南西路赣州；1276 起画（宋 to 1276，与出年相接；已冻《元史》卷009 至元十三年三月「乙酉，贛、吉、袁、南安四郡內附」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-jizhou-jiangxi-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙酉，贛、吉、袁、南安四郡內附。
+  note: TR-88：江南西路吉州；1276 起画（宋 to 1276，与出年相接；已冻《元史》卷009 至元十三年三月「乙酉，贛、吉、袁、南安四郡內附」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-yuanzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙酉，贛、吉、袁、南安四郡內附。
+  note: TR-88：江南西路袁州；1276 起画（宋 to 1276，与出年相接；已冻《元史》卷009 至元十三年三月「乙酉，贛、吉、袁、南安四郡內附」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-jn-nanan-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙酉，贛、吉、袁、南安四郡內附。
+  note: TR-88：江南西路南安军；1276 起画（宋 to 1276，与出年相接；已冻《元史》卷009 至元十三年三月「乙酉，贛、吉、袁、南安四郡內附」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-yangzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 乙巳，朱煥以揚州降。
+  note: TR-88：淮南东路扬州；1276 起画（已冻《元史》卷009 至元十三年七月「乙巳，朱煥以揚州降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-taizhou-huainan-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 宋泰州守將孫良臣與李庭芝帳下卒劉發、鄭俊開北門以降
+  note: TR-88：淮南东路泰州；1276 起画（宋 to 1230，改取已冻《元史》卷009 至元十三年七月「宋泰州守將孫良臣與李庭芝帳下卒劉發、鄭俊開北門以降」，晚入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-tongzhou-huainan-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 其通、滁、高郵等處相繼來附。
+  note: TR-88：淮南东路通州；1276 起画（已冻《元史》卷009 至元十三年七月「其通、滁、高郵等處相繼來附」。滁州已于十二年以城降，本面取通州）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-hn-gaoyoujun-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 元史
+    page: 卷009
+    revid: 1812917
+    quote: 其通、滁、高郵等處相繼來附。
+  note: TR-88：淮南东路高邮军；1276 起画（已冻《元史》卷009 至元十三年七月「其通、滁、高郵等處相繼來附」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-fj-fuzhou-fujian-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 癸丑，大軍至福安府，知府王剛中以城降。
+  note: TR-88：福建路福州（福安府）；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「癸丑，大軍至福安府，知府王剛中以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-fj-jianzhou-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去。
+  note: TR-88：福建路建州（建宁府）；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-fj-nanjian-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 阿刺罕兵至建寧府，執守臣趙崇釠，知邵武軍趙時賞、知南劍州王積翁皆棄城去。
+  note: TR-88：福建路南剑州；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「知南劍州王積翁皆棄城去」。同句邵武后有宋复取，本批不画邵武）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-gn-shao-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 大軍圍韶州，守將劉自立以城降
+  note: TR-88：广南东路韶州；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「大軍圍韶州，守將劉自立以城降」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-gn-ying-1111
+  from: 1276
+  tr: TR-88
+  cite:
+    book: 宋史
+    page: 卷047
+    revid: 2642866
+    quote: 英德守臣淩彌堅、徐夢得等亦降。
+  note: TR-88：广南东路英州（英德）；1276 起画（宋 to 1276，与出年相接；已冻《宋史》卷047「英德守臣淩彌堅、徐夢得等亦降」）

@@ -895,7 +895,7 @@ describe('@m1 TR-59 borrow entry years (入宋年表)', () => {
     const entries = loadBorrowEntryYears();
     expect(entries.issues).toEqual([]);
     // TR-61 起表内另有南宋跨政权白名单 155 行，TR-62 再加 28 行，TR-63 加金 119 行，TR-74 加辽同政权 7 行；北宋行仍 195。
-    expect(entries.items).toHaveLength(639); // TR-82 起另有金借辽面 5 行（tr TR-82）；TR-86 起另有蒙古/元 97 行；TR-87 起另有蒙古/元 12 行
+    expect(entries.items).toHaveLength(707); // TR-82 起另有金借辽面 5 行（tr TR-82）；TR-86 起另有蒙古/元 97 行；TR-87 起另有蒙古/元 12 行；TR-88 起另有蒙古/元 68 行
     expect(entries.items.filter((e) => e.regimeId === SONG)).toHaveLength(195);
     const early = loaded.items.find((r) => r.windows?.some((w) => w.from === 960));
     expect(early?.regimeIds).toEqual([SONG]);
@@ -2001,7 +2001,7 @@ describe('@m1 TR-64 隆兴和议 1165–1205（南宋、金沿用各自白名单
       expect(r.note).toContain('歸海、泗、唐、鄧州所侵地');
     }
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(639);
+    expect(entries).toHaveLength(707);
     expect(entries.filter((e) => e.tr === 'TR-64')).toEqual([]);
     expect(entries.filter((e) => e.regimeId === SS)).toHaveLength(183);
     expect(entries.filter((e) => e.regimeId === JIN && e.tr !== 'TR-82')).toHaveLength(119);
@@ -2037,7 +2037,7 @@ describe('@m1 TR-65 嘉定和议（南宋 1209–1216、金 1209–1210，沿用
     expect(r65[0]?.note).toContain('金人犯光州中渡鎮');
     expect(r65[1]?.note).toContain('我大元太祖法天啟運驛武皇帝來征');
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(639);
+    expect(entries).toHaveLength(707);
     expect(entries.filter((e) => e.tr === 'TR-65')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷039')).toBe(7908412);
@@ -2433,7 +2433,7 @@ describe('@m1 TR-68 南宋 1225–1233（嘉定战后至端平入洛前，白名
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(639);
+    expect(entries).toHaveLength(707);
     expect(entries.filter((e) => e.tr === 'TR-68')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷040')).toBe(7908413);
@@ -2609,7 +2609,7 @@ describe('@m1 TR-70 南宋 1234–1235（金亡后至宋蒙战争全面展开前
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(639);
+    expect(entries).toHaveLength(707);
     expect(entries.filter((e) => e.tr === 'TR-70')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷041')).toBe(2602329);
@@ -2682,7 +2682,7 @@ describe('@m1 TR-71 南宋 1236–1277（宋蒙战争期只画核心区 89 面�
     ])
       expect(note).toContain(q);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(639);
+    expect(entries).toHaveLength(707);
     expect(entries.filter((e) => e.tr === 'TR-71')).toEqual([]);
     const frozen = loadFrozenWikisourcePages();
     expect(frozen.get('宋史\u0000卷044')).toBe(2307562);
@@ -2933,7 +2933,7 @@ describe('@m1 TR-72 金 1211–1233 逐面首次失守、南宋 1217–1224 只�
     ]);
     expect(r72[1]!.pieceIds).toBeUndefined();
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(639);
+    expect(entries).toHaveLength(707);
     expect(entries.filter((e) => e.tr === 'TR-72')).toEqual([]);
     // 南宋子集：白名单 183 面按表序减去 15 面，恰 168 面（巴州守臣弃城即弃守，不画）。
     const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
@@ -3260,7 +3260,7 @@ describe('@m1 TR-75 南宋 / 金 1161–1164（完颜亮南侵至隆兴和议前
       [[JIN], SONG, [{ from: 1206, to: 1208 }], '近似、借 1111 谭图北宋面（金地）', 1111],
     ]);
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(639);
+    expect(entries).toHaveLength(707);
     expect(entries.filter((e) => e.tr === 'TR-75')).toEqual([]);
     const ssRows = entries.filter((e) => e.regimeId === SS).map((e) => e.pieceId);
     // TR-82 的 5 行金借辽面另计（捐面辽，不挂到借北宋面的规则上产生几何）。
@@ -3455,7 +3455,7 @@ describe('@m1 TR-76 伪齐 1130–1137（跨政权借 1111 北宋京东、开封
     ])
       expect({ q, ok: r76[0]!.note.includes(q) }).toEqual({ q, ok: true });
     const entries = loadBorrowEntryYears().items;
-    expect(entries).toHaveLength(639);
+    expect(entries).toHaveLength(707);
     const qi = entries.filter((e) => e.regimeId === QI);
     expect(qi).toHaveLength(21);
     expect(entries.filter((e) => e.tr === 'TR-76')).toEqual(qi);
@@ -4061,6 +4061,115 @@ describe('@m1 TR-87 蒙古/元 1234–1259 宋地入元首窗', () => {
     expect(notDrawn.filter((s) => drawn.has(s))).toEqual([]);
     const prior = new Set(
       loaded.entries.filter((e) => e.regimeId === MON && e.tr === 'TR-86').map((e) => e.pieceId),
+    );
+    expect(rows.filter((e) => prior.has(e.pieceId)).map((e) => short(e.pieceId))).toEqual([]);
+    expect(
+      checkBorrowEntryYears(
+        loadTerritoryPieces(ROOT_DIR).items,
+        loaded.rules,
+        loaded.entries,
+        frozen,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('@m1 TR-88 蒙古/元 1260–1276 宋地入元第二窗', () => {
+  const MON = 'regime:mongol-yuan';
+  const short = (id: string) =>
+    id.replace(/^piece:(northern-song-tan-|khitan-liao-tan-)/, '').replace(/-1111$/, '');
+
+  it('@m1 shipped TR-88: one rule (donor 北宋 68) 1260–1276, 68 rows, frozen cites, 8 circuit, late entries, no to', () => {
+    const loaded = allBorrowRules();
+    expect(loaded.issues).toEqual([]);
+    const rules = loaded.rules.filter((r) => r.tr === 'TR-88');
+    expect(rules).toHaveLength(1);
+    const rule = rules[0]!;
+    expect({
+      n: rule.pieceIds?.length,
+      windows: rule.windows,
+      regimeIds: rule.regimeIds,
+      donor: rule.donorRegimeId,
+    }).toEqual({
+      n: 68,
+      windows: [{ from: 1260, to: 1276 }],
+      regimeIds: [MON],
+      donor: 'regime:northern-song',
+    });
+    const rows = loaded.entries.filter((e) => e.regimeId === MON && e.tr === 'TR-88');
+    expect(rows).toHaveLength(68);
+    expect(rows.filter((e) => e.to !== undefined || e.toCite !== undefined)).toEqual([]);
+    const byFrom: Record<number, number> = {};
+    for (const e of rows) byFrom[e.from] = (byFrom[e.from] ?? 0) + 1;
+    expect(byFrom).toEqual({ 1273: 1, 1274: 4, 1275: 33, 1276: 30 });
+    const circuit = rows
+      .filter((e) => e.note.includes('TR-88（按路推定）'))
+      .map((e) => short(e.pieceId))
+      .sort();
+    expect(circuit).toEqual(
+      [
+        'jh-chenzhou',
+        'jh-daozhou',
+        'jh-guiyang',
+        'jh-hengzhou',
+        'jh-quanzhou',
+        'jh-shaozhou',
+        'jh-wugang',
+        'jh-yongzhou',
+      ].sort(),
+    );
+    const frozen = loadFrozenWikisourcePages();
+    const xiang = rows.find((e) => short(e.pieceId) === 'jxn-xiangzhou')!;
+    expect({
+      from: xiang.from,
+      page: xiang.cite.page,
+      revid: xiang.cite.revid,
+      quote: xiang.cite.quote,
+    }).toEqual({
+      from: 1273,
+      page: '卷008',
+      revid: 2307786,
+      quote: '宋京西安撫使、知襄陽府呂文煥以城降。',
+    });
+    const linan = rows.find((e) => short(e.pieceId) === 'lz-hangzhou')!;
+    expect({ from: linan.from, page: linan.cite.page, revid: linan.cite.revid }).toEqual({
+      from: 1276,
+      page: '卷009',
+      revid: 1812917,
+    });
+    expect(linan.cite.quote.includes('以臨安為兩浙大都督府')).toBe(true);
+    for (const e of rows) {
+      expect(frozen.get(`${e.cite.book}\u0000${e.cite.page}`)).toBe(e.cite.revid);
+      expect(e.from).toBeGreaterThanOrEqual(1260);
+      expect(e.from).toBeLessThanOrEqual(1276);
+      expect(rule.pieceIds!.includes(e.pieceId)).toBe(true);
+    }
+    const drawn = new Set(rows.map((e) => short(e.pieceId)));
+    const notDrawn = [
+      'sc7-luzhou-luchuan',
+      'jn-raozhou',
+      'jh-jingzhou-jinghu',
+      'jxn-suizhou',
+      'fj-shaowu',
+      'fj-xinghua',
+      'fj-quanzhou-fujian',
+      'fj-zhangzhou',
+      'fj-tingzhou',
+      'lz-wenzhou',
+      'lz-mingzhou',
+      'lz-yuezhou',
+      'lz-quzhou',
+      'hn-haozhou',
+      'hn-yangzhou-skip',
+      'sc3-hezhou',
+      'sc7-gongzhou-ba',
+    ];
+    expect(notDrawn.filter((s) => drawn.has(s))).toEqual([]);
+    expect(drawn.has('hn-yangzhou')).toBe(true);
+    const prior = new Set(
+      loaded.entries
+        .filter((e) => e.regimeId === MON && (e.tr === 'TR-86' || e.tr === 'TR-87'))
+        .map((e) => e.pieceId),
     );
     expect(rows.filter((e) => prior.has(e.pieceId)).map((e) => short(e.pieceId))).toEqual([]);
     expect(
