@@ -1204,3 +1204,127 @@
     - { from: 1206, to: 1208 }
     - { from: 1209, to: 1210 }
     - { from: 1211, to: 1213 }
+- tanYear: 1111
+  label: 近似、借 1111 谭图北宋面（蒙古所得故金地）
+  tr: TR-86
+  donorRegimeId: regime:northern-song
+  note: >-
+    TR-86：蒙古/元 1211–1233（金亡前蒙古所得故金地）跨政权借 1111 谭图北宋面，只借 pieceIds 所列 99 面（另条借辽面 5 面，合计 104）。只借金已画出、且有源证明是被蒙古/大元攻破、降附或弃守的面；入境 from 一般与金该面 to 对齐（金 [from, to) 半开，蒙古该年起画，无重叠）。不照抄金全部 to：涟水军 1205 归宋、熙巩兰 1215 夏人陷临洮、蔡州 1234 出本窗、归德/宿/单窗内无失守、徐州 1232 封仙叛据无随后归蒙古实证、唐州 1233「大元召宋兵攻」归属未明，均不画。延安本州「进攻延安，不下」、庆阳 1230 尚解围、环宁依附庆阳、邳州 1221 尚行省、德州与沃州在「十一城不下」之列且无后年、解州不在 1213「取」列、石州与晋宁军 1213 为「拔…而還」且窗内无后克年，均不画（待裁定）。汾州、岚州金出年 1213 所据为「拔…而還」，改晚入 1218 / 1219（木华黎克汾、克岚）。按路推定面须该路有归蒙古实证，note 标明。不改西夏 1207–1226，不改已合金/宋/辽出入年与几何，不做 1234 起宋地入元、西夏故地、大理。不表示这些年与 1111 疆域相同。
+  regimeIds: [regime:mongol-yuan]
+  pieceIds:
+    - piece:northern-song-tan-kaifeng-1111
+    - piece:northern-song-tan-jd-kaifeng-dong-1111
+    - piece:northern-song-tan-jx-kaifeng-xi-1111
+    - piece:northern-song-tan-jd-yanzhou-1111
+    - piece:northern-song-tan-jd-jizhou-jingdong-1111
+    - piece:northern-song-tan-jd-puzhou-jingdong-1111
+    - piece:northern-song-tan-jd-yunzhou-1111
+    - piece:northern-song-tan-jd-xingrenfu-1111
+    - piece:northern-song-tan-jd-guangjijun-1111
+    - piece:northern-song-tan-jdd-qingzhou-1111
+    - piece:northern-song-tan-jdd-mizhou-1111
+    - piece:northern-song-tan-jdd-qizhou-1111
+    - piece:northern-song-tan-jdd-yizhou-1111
+    - piece:northern-song-tan-jdd-dengzhou-1111
+    - piece:northern-song-tan-jdd-laizhou-1111
+    - piece:northern-song-tan-jdd-weizhou-1111
+    - piece:northern-song-tan-jdd-zizhou-1111
+    - piece:northern-song-tan-jx-henanfu-1111
+    - piece:northern-song-tan-jx-mengzhou-1111
+    - piece:northern-song-tan-jx-zhengzhou-1111
+    - piece:northern-song-tan-jx-yingchangfu-1111
+    - piece:northern-song-tan-jx-ruzhou-1111
+    - piece:northern-song-tan-jx-chenzhou-1111
+    - piece:northern-song-tan-jx-yingzhou-1111
+    - piece:northern-song-tan-jx-huazhou-1111
+    - piece:northern-song-tan-hn-bozhou-huainan-1111
+    - piece:northern-song-tan-hb-zhendingfu-1111
+    - piece:northern-song-tan-hb-xiangzhou-1111
+    - piece:northern-song-tan-hb-dingzhou-1111
+    - piece:northern-song-tan-hb-xingzhou-1111
+    - piece:northern-song-tan-hb-huaizhou-1111
+    - piece:northern-song-tan-hb-weizhou-1111
+    - piece:northern-song-tan-hb-mingzhou-1111
+    - piece:northern-song-tan-hb-shenzhou-1111
+    - piece:northern-song-tan-hb-cizhou-hebei-1111
+    - piece:northern-song-tan-hb-qizhou-1111
+    - piece:northern-song-tan-hb-baozhou-1111
+    - piece:northern-song-tan-hb-ansujun-1111
+    - piece:northern-song-tan-hb-yongningjun-1111
+    - piece:northern-song-tan-hb-guangxinjun-1111
+    - piece:northern-song-tan-hb-shunanjun-1111
+    - piece:northern-song-tan-hb-anlijun-1111
+    - piece:northern-song-tan-hb-damingfu-1111
+    - piece:northern-song-tan-hb-kaidefu-1111
+    - piece:northern-song-tan-hb-cangzhou-1111
+    - piece:northern-song-tan-hb-jizhou-1111
+    - piece:northern-song-tan-hb-hejianfu-1111
+    - piece:northern-song-tan-hb-bozhou-1111
+    - piece:northern-song-tan-hb-dizhou-1111
+    - piece:northern-song-tan-hb-mozhou-1111
+    - piece:northern-song-tan-hb-xiongzhou-1111
+    - piece:northern-song-tan-hb-bazhou-1111
+    - piece:northern-song-tan-hb-binzhou-1111
+    - piece:northern-song-tan-hb-enzhou-1111
+    - piece:northern-song-tan-hb-qingzhou-hebei-1111
+    - piece:northern-song-tan-hb-yongjingjun-1111
+    - piece:northern-song-tan-hb-xinanjun-1111
+    - piece:northern-song-tan-hb-baodingjun-1111
+    - piece:northern-song-tan-hd-taiyuanfu-1111
+    - piece:northern-song-tan-hd-xinzhou-1111
+    - piece:northern-song-tan-hd-pingdingjun-1111
+    - piece:northern-song-tan-hd-fenzhou-1111
+    - piece:northern-song-tan-hd-daizhou-1111
+    - piece:northern-song-tan-hd-huoshanjun-1111
+    - piece:northern-song-tan-hd-ninghuajun-1111
+    - piece:northern-song-tan-hd-lanzhou-yifang-1111
+    - piece:northern-song-tan-hd-kelanjun-1111
+    - piece:northern-song-tan-hd-baodejun-1111
+    - piece:northern-song-tan-hd-xianzhou-1111
+    - piece:northern-song-tan-hd-jinzhou-linfen-1111
+    - piece:northern-song-tan-hd-xizhou-1111
+    - piece:northern-song-tan-hd-cizhou-1111
+    - piece:northern-song-tan-hd-jiangzhou-1111
+    - piece:northern-song-tan-hd-zezhou-1111
+    - piece:northern-song-tan-hd-longdefu-1111
+    - piece:northern-song-tan-hd-liaozhou-1111
+    - piece:northern-song-tan-hd-weishengjun-1111
+    - piece:northern-song-tan-m0525-hezhongfu-1111
+    - piece:northern-song-tan-m0525-shanzhou-1111
+    - piece:northern-song-tan-m0525-guozhou-1111
+    - piece:northern-song-tan-m0525-jingzhaofu-1111
+    - piece:northern-song-tan-m0525-tongzhou-1111
+    - piece:northern-song-tan-m0525-yaozhou-1111
+    - piece:northern-song-tan-m0525-huazhou-1111
+    - piece:northern-song-tan-m0525-danzhou-1111
+    - piece:northern-song-tan-m0525-baoanjun-1111
+    - piece:northern-song-tan-m0525-suidejun-1111
+    - piece:northern-song-tan-m0525-fuzhou-luojiao-1111
+    - piece:northern-song-tan-m0525-fangzhou-1111
+    - piece:northern-song-tan-m0525-binzhou-1111
+    - piece:northern-song-tan-m0526-yuanzhou-1111
+    - piece:northern-song-tan-m0526-jingzhou-1111
+    - piece:northern-song-tan-m0526-weizhou-1111
+    - piece:northern-song-tan-m0526-deshunjun-1111
+    - piece:northern-song-tan-m0526-zhenrongjun-1111
+    - piece:northern-song-tan-m0526-fengxiangfu-1111
+    - piece:northern-song-tan-m0526-longzhou-1111
+    - piece:northern-song-tan-m0526-hezhou-1111
+    - piece:northern-song-tan-m0526-taozhou-1111
+  windows:
+    - { from: 1211, to: 1233 }
+- tanYear: 1111
+  label: 近似、借 1111 谭图辽面（蒙古所得故金地）
+  tr: TR-86
+  donorRegimeId: regime:khitan-liao
+  note: >-
+    TR-86：蒙古/元 1211–1233 跨政权借 1111 谭图辽面，只借 pieceIds 所列 5 面（金 TR-82 / TR-83 已画的故辽面）。东京道 m0519、上京道 m0518、南京道 1211 起画（《金史》卷13 大安三年「由臨潢過遼河…皆歸大元」「東過平、灤」）；中京道 1214 起画（《元史》卷001 太祖九年高州降、锦州张鲸「遣使來降」）。东京道 m0518 金出年 1161 是括里叛据，并非归蒙古，按东京道 1211「過遼河皆歸大元」「東京不守」按路推定 1211 起画（待裁定）。仍不画上京道 m0517、西京道（金未画，不能借）。不改已合金/辽出入年与几何。不表示这些年与 1111 疆域相同。
+  regimeIds: [regime:mongol-yuan]
+  pieceIds:
+    - piece:khitan-liao-tan-m0519-dongjing-1111
+    - piece:khitan-liao-tan-m0518-dongjing-1111
+    - piece:khitan-liao-tan-m0518-shangjing-1111
+    - piece:khitan-liao-tan-m0516-zhongjing-1111
+    - piece:khitan-liao-tan-m051b-nanjing-1111
+  windows:
+    - { from: 1211, to: 1233 }

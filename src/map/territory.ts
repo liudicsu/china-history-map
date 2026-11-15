@@ -39,9 +39,9 @@ const PIECE_LAYER_IDS: readonly string[] = [
 export const BORROW_LINE_DASH = [3, 2] as const;
 
 /**
- * TR-69：借图面按政权着色。代码里原无政权色板，数据只有 `colorKey`；这里只给有借图的六个政权定色，
+ * TR-69：借图面按政权着色。代码里原无政权色板，数据只有 `colorKey`；这里只给有借图的七个政权定色，
  * 键为各政权 `colorKey`（与 regimeId 去掉 `regime:` 前缀相同），按 DESIGN §13.1 地域色系：
- * 北宋中原赭、南宋江南青绿、辽草原土黄褐、金东北青灰、西夏西北紫黛；TR-76 伪齐（刘豫齐，中原）取绛赭 #8A4B55，与北宋赭区分。两两及与墨 / 朱砂 / 金 / 宣纸
+ * 北宋中原赭、南宋江南青绿、辽草原土黄褐、金东北青灰、西夏西北紫黛；TR-76 伪齐（刘豫齐，中原）取绛赭 #8A4B55，与北宋赭区分；TR-86 蒙古/元取漠北苍橄榄 #3E4A32（待牵头方确认色值）。两两及与墨 / 朱砂 / 金 / 宣纸
  * CIEDE2000 ≥ 12（单测锁定）。未列政权退回墨色。
  */
 export const BORROW_REGIME_COLORS: Readonly<Record<string, string>> = {
@@ -51,10 +51,11 @@ export const BORROW_REGIME_COLORS: Readonly<Record<string, string>> = {
   jin: '#5F7A8A',
   'western-xia': '#7A5C8E',
   'liu-qi': '#8A4B55',
+  'mongol-yuan': '#3E4A32',
 };
 
 /**
- * TR-84：本年实测与借图共用政权色。上表六色不动；其余为有实测面的十国 / 藩镇，
+ * TR-84：本年实测与借图共用政权色。上表七色不动；其余为有实测面的十国 / 藩镇，
  * 按 DESIGN §13.1 地域色系补色（江南青绿、岭南青绿、中原朱赭），两两及与墨 / 朱砂 / 金 / 宣纸
  * CIEDE2000 ≥ 12（单测锁定）。未列政权仍退回墨色。
  */
