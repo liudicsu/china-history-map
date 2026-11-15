@@ -445,6 +445,55 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     }
   });
 
+  it('missing.yaml 辽 marks only 907–910 and 1122–1125; TR-94 covers 911–1099 except the TR-56 key years, and later TR-57 / TR-58 / TR-74 windows stay off missing (T5)', () => {
+    const t = readFileSync(join(repo, MISSING), 'utf8');
+    expect(t).toMatch(/- regimeId: regime:khitan-liao\n {2}from: 907\n {2}to: 910\n/);
+    expect(t).toMatch(/- regimeId: regime:khitan-liao\n {2}from: 1122\n {2}to: 1125\n/);
+    expect(t).not.toMatch(/- regimeId: regime:khitan-liao\n {2}from: 907\n {2}to: 999\n/);
+    expect(t).not.toMatch(/- regimeId: regime:khitan-liao\n {2}from: 1001\n {2}to: 1039\n/);
+    expect(t).not.toMatch(/- regimeId: regime:khitan-liao\n {2}from: 1041\n {2}to: 1079\n/);
+    expect(t).not.toMatch(/- regimeId: regime:khitan-liao\n {2}from: 1081\n {2}to: 1099\n/);
+    expect(t.match(/- regimeId: regime:khitan-liao\n/g)).toHaveLength(2);
+    const marks = loadMissingMarks(repo)
+      .items.map((x) => x.value)
+      .filter((m) => m.regimeId === 'regime:khitan-liao')
+      .map((m) => [m.from, m.to]);
+    expect(marks).toEqual([
+      [907, 910],
+      [1122, 1125],
+    ]);
+    const liaoWindows = allBorrowRules(repo)
+      .rules.filter(
+        (r) => r.regimeIds.includes('regime:khitan-liao') && r.donorRegimeId === undefined,
+      )
+      .flatMap((r) => (r.windows ?? []).map((w) => [r.tr, w.from, w.to] as const));
+    expect(liaoWindows).toEqual([
+      ['TR-57', 1101, 1110],
+      ['TR-58', 1112, 1114],
+      ['TR-94', 907, 999],
+      ['TR-94', 1001, 1039],
+      ['TR-94', 1041, 1079],
+      ['TR-94', 1081, 1099],
+      ['TR-74', 1115, 1121],
+    ]);
+    const keyYears = new Set([1000, 1040, 1080, 1100]);
+    for (let year = 907; year <= 1125; year++) {
+      const missing = marks.some(([from, to]) => from! <= year && year <= to!);
+      const windowed =
+        liaoWindows.some(([, from, to]) => from <= year && year <= to) || keyYears.has(year);
+      // 907–910 落在 TR-94 首窗，但入辽年尚未到，无借面，仍标缺；1111 为谭图实测年。
+      const lateEmpty = year >= 907 && year <= 910;
+      const native = year === 1111;
+      expect({ year, missing, windowed, native }).toEqual({
+        year,
+        missing: lateEmpty || (year >= 1122 && year <= 1125),
+        windowed,
+        native,
+      });
+      expect(missing).toBe(!((windowed && !lateEmpty) || native));
+    }
+  });
+
   it('missing.yaml text keeps exactly the two 金 marks split at the TR-63 / TR-64 / TR-65 / TR-72 / TR-75 / TR-82 windows (no other silent split)', () => {
     const t = readFileSync(join(repo, MISSING), 'utf8');
     expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1115\n {2}to: 1115\n/);
