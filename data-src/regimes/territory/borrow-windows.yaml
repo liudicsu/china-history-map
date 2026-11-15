@@ -1321,3 +1321,25 @@
     - piece:khitan-liao-tan-m051b-nanjing-1111
   windows:
     - { from: 1211, to: 1233 }
+- tanYear: 1111
+  label: 近似、借 1111 谭图北宋面（蒙古所得故宋地／金末余面）
+  tr: TR-87
+  donorRegimeId: regime:northern-song
+  note: >-
+    TR-87：蒙古/元 1234–1259（宋地入元首窗，含金亡时尚未入蒙的金末余面）跨政权借 1111 谭图北宋面，只借 pieceIds 所列 12 面。只借金/南宋已画出、且有源证明是被蒙古/大元攻破、降附或弃守（或明文据守）的面。不照抄南宋出年：掠、攻、不下、而還、残破、经兵、过境不算实控；年份不定则晚入或不画。蔡州 1234（金 to 1234，城拔）；关外阶成凤岷 1236（「取宋關外數州」）；利州 1253（修治且屯田）；均州 1254（总管来降）；成都 1258（守成都，不取 1236「入成都」）；雅州 1258（拔之）；龙州 1258（知府降）；阆州 1258（大获山守将降，山城治所）；果州 1258（青居山降，山城治所）。不画：襄郢（1236 拔/来附，1238 宋复取，窗内不能中断则宁少不画）；光随蕲黄（1237 攻下/降而「请和乃还」）；归德、宿、单、唐州（无本窗归蒙古确年）；1258–59 兀良合台过境经兵；合州钓鱼城不克；大理、1227 后西夏故地、1260 起襄樊至崖山。不改几何、已合金/宋/辽出入年、西夏 1207–1266 整面禁。不表示这些年与 1111 疆域相同。
+  regimeIds: [regime:mongol-yuan]
+  pieceIds:
+    - piece:northern-song-tan-jx-caizhou-1111
+    - piece:northern-song-tan-m0526-jiezhou-1111
+    - piece:northern-song-tan-m0526-chengzhou-1111
+    - piece:northern-song-tan-m0526-fengzhou-1111
+    - piece:northern-song-tan-m0526-minzhou-1111
+    - piece:northern-song-tan-sc-lizhou-1111
+    - piece:northern-song-tan-jxn-junzhou-1111
+    - piece:northern-song-tan-sc-chengdu-1111
+    - piece:northern-song-tan-sc6-yazhou-1111
+    - piece:northern-song-tan-sc8-longzhou-jiangyou-1111
+    - piece:northern-song-tan-sc2-langzhou-1111
+    - piece:northern-song-tan-sc2-guozhou-1111
+  windows:
+    - { from: 1234, to: 1259 }
