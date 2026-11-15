@@ -245,6 +245,8 @@ describe('@m1 TR-69 borrow layers and hatch', () => {
 
   it('@m1 display label is per tan year, verbatim', () => {
     expect(borrowDisplayLabel(1111)).toBe('借 1111 谭图（非本年实测）');
+    expect(borrowDisplayLabel(1142)).toBe('借 1142 谭图（非本年实测）');
+    expect(borrowDisplayLabel(1208)).toBe('借 1208 谭图（非本年实测）');
   });
 });
 
