@@ -9737,3 +9737,92 @@
     revid: 2307785
     quote: 合州安撫使王立以城降
   note: TR-89：潼川府路合州；1279 起画（宋表无出年，不在 TR-71 核心区；十四年招张珏不从，改取已冻《元史》卷010 至元十六年正月「合州安撫使王立以城降」，「川蜀以平」，晚入）
+
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-lanzhou-1111
+  from: 1226
+  tr: TR-90
+  cite:
+    book: 元史
+    page: 卷121
+    revid: 2190209
+    quote: 丙戌，攻下撒里畏吾特（勒）〔勤〕、赤閔等部，及德順、鎮戎、蘭、會、洮、河諸州
+  note: TR-90：熙河路兰州；1226 起画（金 to 1215，贞祐三年夏人陷临洮后为西夏故地，本批入元；取已冻《元史》卷121 速不台传「丙戌，攻下…蘭、會、洮、河諸州」。攻下算实控。洮、河因金 to 1227 改取本纪二十二年，本面无金重叠，从丙戌起画）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-huizhou-1111
+  from: 1226
+  tr: TR-90
+  cite:
+    book: 元史
+    page: 卷121
+    revid: 2190209
+    quote: 丙戌，攻下撒里畏吾特（勒）〔勤〕、赤閔等部，及德順、鎮戎、蘭、會、洮、河諸州
+  note: TR-90：秦凤路会州；1226 起画（1111 属北宋，金白名单未收；取已冻《元史》卷121 速不台传「丙戌，攻下…蘭、會、洮、河諸州」。攻下算实控）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-taozhou-1111
+  from: 1227
+  tr: TR-90
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 三月，破洮、河、西寧二州
+  note: TR-90：熙河路洮州；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；速不台传丙戌已列洮、河，因金仍画至 1226，改取已冻《元史》卷001 太祖二十二年三月「破洮、河、西寧二州」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-hezhou-1111
+  from: 1227
+  tr: TR-90
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 三月，破洮、河、西寧二州
+  note: TR-90：熙河路河州；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；速不台传丙戌已列洮、河，因金仍画至 1226，改取已冻《元史》卷001 太祖二十二年三月「破洮、河、西寧二州」。此河州为秦凤/熙河路河州，不是淮南或合州）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-xiningzhou-1111
+  from: 1227
+  tr: TR-90
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 三月，破洮、河、西寧二州
+  note: TR-90：秦凤路西宁州；1227 起画（1111 属北宋，金白名单未收；取已冻《元史》卷001 太祖二十二年三月「破洮、河、西寧二州」。不按西宁扩画湟、廓）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-xizhou-1111
+  from: 1227
+  tr: TR-90
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 二月，破臨洮府
+  note: TR-90：熙河路熙州（临洮府）；1227 起画（金 to 1215，贞祐三年夏人陷临洮后为西夏故地；取已冻《元史》卷001 太祖二十二年二月「破臨洮府」。不按路把巩州算入）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:northern-song-tan-m0526-jishijun-1111
+  from: 1227
+  tr: TR-90
+  cite:
+    book: 元史
+    page: 卷121
+    revid: 2190209
+    quote: 丁亥，從征積石州，先登，拔其城
+  note: TR-90：秦凤路积石军；1227 起画（1111 属北宋，金白名单未收；本纪二十二年春仅作「攻積石州」，攻不算得城，改取已冻《元史》卷121 按竺邇传「丁亥，從征積石州，先登，拔其城」）
+- tanYear: 1111
+  regimeId: regime:mongol-yuan
+  pieceId: piece:western-xia-tan-m0538-1111
+  from: 1227
+  tr: TR-90
+  cite:
+    book: 元史
+    page: 卷001
+    revid: 2259382
+    quote: 夏主李晛降
+  note: TR-90：西夏 1111 谭图单面 m0538；1227 起画（面不可拆，不取二十一年「取甘、肅等州」「攻靈州」提前到 1226，且不得填 1207–1226 整面禁；取已冻《元史》卷001 太祖二十二年六月「夏主李晛降」。不改西夏 1207–1227 missing，不把本面回填这些年）
