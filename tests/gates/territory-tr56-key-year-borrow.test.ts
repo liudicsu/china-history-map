@@ -71,6 +71,8 @@ import {
  * 南宋 1217–1224 只画整窗在宋手的 168 面（pieceIds，白名单减去窗内易手 15 面，含守臣弃城的巴州）。
  * TR-74（2026-11-13）：辽 1115–1121 借本政权 1111 谭图 7 面，按入境年表 to 逐面首次失守退出（东京道 2 面 1114，同时截去 TR-58 的 1114；
  * 中京道 1116；上京道 2 面 1117；西京道、南京道 1122）：1114 画 5 面、1115 画 5 面、1116 画 4 面、1117–1121 画 2 面，1122–1125 留缺。
+ * TR-94（2026-11-16）：辽 907–1099 同政权借同一 7 面，按 TR-74 入辽年晚入，避开 1000/1040/1080 关键年分四段（911–999、1001–1039、1041–1079、1081–1099）；
+ * 907–910 仍缺，911 起 1 面、918 起 3 面、928 起 5 面、938 起七面；1122–1125 仍缺。
  * TR-76（2026-11-13）：伪齐 1130–1137 跨政权借 1111 北宋面白名单 21 面（京东东路 9、京东西路 9、开封府 3），整窗不变，不再标 missing；
  * 京西北、河北、宿亳、陕西不画。与同年南宋（TR-61）、西夏（TR-66）借面不重叠。
  * TR-82（2026-11-13）：金 1116–1141 跨政权借 1111 谭图辽面 5 面（捐面辽），逐面入金：东京道 2 面 1116、上京道 m0518 面 1120、
@@ -207,6 +209,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     }
     const starts = new Set(layers.borrow.map((f) => f.properties?.y0 as number));
     // TR-59 腹地窗 979–1099 与 TR-60 B 宋初窗 960–978 都只借宋面，段起点随入宋年变化，单独核。
+    // TR-94 起辽同政权挖洞窗亦落在这些年，1001 / 1041 / 1081 会同时出现辽面。
     const inTr59 = (y: number) => y >= 960 && y <= 1099 && y !== 1000 && y !== 1040 && y !== 1080;
     // TR-57 窗 1101–1110 内的段起点由入境年表推算（TR-59 起关键年与年段共用该表）：
     // 窗首 1101，加上 1111 入境年表中 from 落在 (1101, 1110] 的入宋年（湟州 / 靖州 1103、廓州 / 西宁州 1104、
@@ -240,15 +243,16 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       // TR-90：西夏故地兰、会 1226 起画；1280 为已入面续窗新段（TR-93 起 MVP 层含 1280–1368）。
       // TR-91：后理同政权借窗 1143–1253，加段起点 1143（1142 已有；1254 蒙古借后理面与 TR-87 均州同年，不另加）。
       // TR-92：漠北同政权续借 1209–1368，MVP 层段起点 1209（已有）。
-      1000, 1040, 1080, 1100, 1112, 1115, 1116, 1120, 1122, 1126, 1127, 1128, 1129, 1130, 1131,
-      1133, 1134, 1135, 1136, 1142, 1143, 1161, 1165, 1205, 1206, 1209, 1211, 1213, 1216, 1217,
-      1218, 1219, 1220, 1221, 1222, 1225, 1226, 1227, 1231, 1232, 1233, 1234, 1236, 1253, 1254,
-      1258, 1260, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280,
+      // TR-94：辽按入辽年晚入，加段起点 911 / 918 / 928 / 938（1001 / 1041 / 1081 已在 TR-59 年段内）。
+      911, 918, 928, 938, 1000, 1040, 1080, 1100, 1112, 1115, 1116, 1120, 1122, 1126, 1127, 1128,
+      1129, 1130, 1131, 1133, 1134, 1135, 1136, 1142, 1143, 1161, 1165, 1205, 1206, 1209, 1211,
+      1213, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1225, 1226, 1227, 1231, 1232, 1233, 1234,
+      1236, 1253, 1254, 1258, 1260, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280,
     ]);
     for (const y of [960, 963, 965, 971, 975, 978, 979, 1001, 1041, 1081])
       expect(starts.has(y)).toBe(true);
     for (const f of layers.borrow.filter((x) => inTr59(x.properties?.y0 as number)))
-      expect(f.properties?.regimeId).toBe(SONG);
+      expect([SONG, LIAO]).toContain(f.properties?.regimeId);
     // 窗内每个借面（全境借图）：y0 = max(窗首, 该面入境年)，y1 = 1111（谭图年，有出年则取出年）。
     const windowed = layers.borrow.filter((f) => inTr57(f.properties?.y0 as number));
     expect(windowed.length).toBeGreaterThan(0);
@@ -297,6 +301,10 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       [LIAO]: [
         { from: 1101, to: 1110, label: B, tr: 'TR-57' },
         { from: 1112, to: 1114, label: B, tr: 'TR-58' },
+        { from: 911, to: 999, label: B, tr: 'TR-94' },
+        { from: 1001, to: 1039, label: B, tr: 'TR-94' },
+        { from: 1041, to: 1079, label: B, tr: 'TR-94' },
+        { from: 1081, to: 1099, label: B, tr: 'TR-94' },
         { from: 1115, to: 1121, label: B, tr: 'TR-74' },
       ],
       [XIA]: [
@@ -631,9 +639,8 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
     for (let year = 960; year <= 1126; year++)
       if (year !== 1111)
         expect({ year, missing: missingAt(year) }).toEqual({ year, missing: false });
-    for (const regimeId of [LIAO, XIA])
-      for (const year of [979, 1039, 1099])
-        expect(shown(layers.borrow, regimeId, year)).toEqual([]);
+    // TR-94 起辽在腹地挖洞年亦借图；西夏这些年仍不借。
+    for (const year of [979, 1039, 1099]) expect(shown(layers.borrow, XIA, year)).toEqual([]);
   });
 
   it('@m1 TR-60 B Song 960–978 follows the 《宋史·地理一》 unification order and yields to same-year natives', () => {
@@ -703,9 +710,9 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
         year,
         native: true,
       });
-    // 宋初窗只借宋，辽、西夏不借。
-    for (const regimeId of [LIAO, XIA])
-      for (const year of [960, 970, 978]) expect(shown(layers.borrow, regimeId, year)).toEqual([]);
+    // 宋初窗本身只借宋；西夏这些年仍不借。辽 960–978 由 TR-94 同政权窗覆盖，不在本条（TR-60 B）规则内。
+    for (const year of [960, 970, 978]) expect(shown(layers.borrow, XIA, year)).toEqual([]);
+    for (const year of [960, 970, 978]) expect(shown(layers.borrow, LIAO, year).length).toBe(7);
   });
 
   it('@m1 TR-60 window 1120–1125 borrows 宋/西夏 1111 in full up to the 1126 key year; 辽 1122 起留缺', () => {
@@ -1286,6 +1293,137 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       }
     }
     expect(overlap).toBeLessThan(1);
+  });
+
+  it('@m1 TR-94 辽 907–1099 borrows its own 1111 faces by TR-74 entry year; 907–910 and 1122–1125 missing; no double draw with 五代 / 北宋', () => {
+    const missingAt = (regimeId: string, year: number) =>
+      index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
+    const P = (k: string) => `piece:khitan-liao-tan-${k}-1111`;
+    const ZHONGJING = [P('m0516-zhongjing')];
+    const SHANGJING = [P('m0516-zhongjing'), P('m0517-shangjing'), P('m0518-shangjing')].sort();
+    const DONGJING = [
+      P('m0516-zhongjing'),
+      P('m0517-shangjing'),
+      P('m0518-dongjing'),
+      P('m0518-shangjing'),
+      P('m0519-dongjing'),
+    ].sort();
+    const SEVEN = [
+      P('m0516-zhongjing'),
+      P('m0517-shangjing'),
+      P('m0518-dongjing'),
+      P('m0518-shangjing'),
+      P('m0519-dongjing'),
+      P('m051b-nanjing'),
+      P('m051b-xijing'),
+    ].sort();
+    const ids = (year: number) =>
+      shown(layers.borrow, LIAO, year)
+        .map((f) => f.properties?.id as string)
+        .sort();
+    const r94 = borrows.filter((r) => r.tr === 'TR-94');
+    expect(
+      r94.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label, r.tanYear, r.pieceIds]),
+    ).toEqual([
+      [
+        [LIAO],
+        undefined,
+        [
+          { from: 911, to: 999 },
+          { from: 1001, to: 1039 },
+          { from: 1041, to: 1079 },
+          { from: 1081, to: 1099 },
+        ],
+        '邻年近似、借 1111 谭图',
+        1111,
+        undefined,
+      ],
+    ]);
+    // 907–910 不在任何窗内（无已入面），仍标缺；911 起按入辽年晚入。
+    for (const year of [907, 908, 909, 910]) {
+      expect({ year, n: ids(year).length, missing: missingAt(LIAO, year) }).toEqual({
+        year,
+        n: 0,
+        missing: true,
+      });
+    }
+    for (const year of [911, 915, 917]) {
+      expect({ year, ids: ids(year), missing: missingAt(LIAO, year) }).toEqual({
+        year,
+        ids: ZHONGJING,
+        missing: false,
+      });
+    }
+    for (const year of [918, 922, 927]) {
+      expect({ year, ids: ids(year), missing: missingAt(LIAO, year) }).toEqual({
+        year,
+        ids: SHANGJING,
+        missing: false,
+      });
+    }
+    for (const year of [928, 933, 937]) {
+      expect({ year, ids: ids(year), missing: missingAt(LIAO, year) }).toEqual({
+        year,
+        ids: DONGJING,
+        missing: false,
+      });
+    }
+    for (const year of [938, 960, 979, 999, 1001, 1039, 1041, 1079, 1081, 1099]) {
+      expect({ year, ids: ids(year), missing: missingAt(LIAO, year) }).toEqual({
+        year,
+        ids: SEVEN,
+        missing: false,
+      });
+    }
+    // 关键年仍归 TR-56，后窗面数不变。
+    for (const year of [1000, 1040, 1080, 1100, 1105, 1110])
+      expect({ year, n: ids(year).length, missing: missingAt(LIAO, year) }).toEqual({
+        year,
+        n: 7,
+        missing: false,
+      });
+    expect(ids(1113)).toEqual(SEVEN);
+    expect(ids(1114)).toHaveLength(5);
+    expect(ids(1115)).toHaveLength(5);
+    expect(ids(1116)).toHaveLength(4);
+    expect(ids(1121)).toHaveLength(2);
+    for (const year of [1122, 1125]) {
+      expect({ year, n: ids(year).length, missing: missingAt(LIAO, year) }).toEqual({
+        year,
+        n: 0,
+        missing: true,
+      });
+    }
+    // 与五代 / 北宋等无同面双边画；几何重叠只余舍入。
+    const others = (year: number) => [
+      ...layers.piece.filter((f) => {
+        const p = f.properties ?? {};
+        return p.regimeId !== LIAO && p.y0 <= year && p.y1 > year;
+      }),
+      ...layers.borrow.filter((f) => {
+        const p = f.properties ?? {};
+        return p.regimeId !== LIAO && p.y0 <= year && p.y1 > year;
+      }),
+    ];
+    for (const year of [911, 918, 928, 938, 947, 960, 979, 1001, 1081, 1099]) {
+      const liao = shown(layers.borrow, LIAO, year);
+      const liaoIds = new Set(liao.map((f) => f.properties?.id as string));
+      const shared = others(year)
+        .map((f) => f.properties?.id as string)
+        .filter((id) => liaoIds.has(id));
+      expect({ year, shared }).toEqual({ year, shared: [] });
+      let overlap = 0;
+      for (const l of liao) {
+        const bl = bbox(l as never);
+        for (const o of others(year)) {
+          const bo = bbox(o as never);
+          if (bl[0] > bo[2] || bo[0] > bl[2] || bl[1] > bo[3] || bo[1] > bl[3]) continue;
+          const x = intersect(featureCollection([l, o] as never));
+          if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
+        }
+      }
+      expect({ year, overlapLt1: overlap < 1 }).toEqual({ year, overlapLt1: true });
+    }
   });
 
   it('@m1 TR-74 辽 1115–1121 borrows its own 1111 faces with per-face exits; 1122–1125 missing; no overlap with 宋 / 西夏 borrows', () => {

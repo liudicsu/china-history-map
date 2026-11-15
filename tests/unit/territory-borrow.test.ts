@@ -1483,7 +1483,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
     // 只有南宋的跨政权规则挂 exitYears，且恰为这 24 面；其余政权规则仍不挂。
     const shipped = loadBorrowEntryYears();
     expect(shipped.issues).toEqual([]);
-    // TR-74 起辽 7 行也带 to / toCite（同政权，挂在辽的 TR-56/57/58/74 规则上），另核见下。
+    // TR-74 起辽 7 行也带 to / toCite（同政权，挂在辽的 TR-56/57/58/74/94 规则上），另核见下。
     const liaoTo = shipped.items.filter(
       (e) => e.regimeId === LIAO && (e.to !== undefined || e.toCite !== undefined),
     );
@@ -1513,7 +1513,7 @@ describe('@m1 TR-62B borrow exit years (出年 to，半开 [from, to))', () => {
     const liaoExitRules = allBorrowRules().rules.filter(
       (r) => r.exitYears !== undefined && r.regimeIds.includes(LIAO),
     );
-    expect(liaoExitRules.map((r) => r.tr)).toEqual(['TR-56', 'TR-57', 'TR-58', 'TR-74']);
+    expect(liaoExitRules.map((r) => r.tr)).toEqual(['TR-56', 'TR-57', 'TR-58', 'TR-94', 'TR-74']);
     for (const r of liaoExitRules)
       expect(r.exitYears).toEqual(Object.fromEntries(liaoTo.map((e) => [e.pieceId, e.to])));
     const exitRules = allBorrowRules().rules.filter(
@@ -2424,6 +2424,66 @@ describe('@m1 TR-74 辽 1115–1121（借本政权 1111 谭图 7 面，逐面首
     ]);
     // 正例：只留 1122–1125。
     expect(t5([{ regimeId: LIAO, from: 1122, to: 1125 }])).toEqual([]);
+  });
+});
+
+describe('@m1 TR-94 辽 907–1099（同政权借 1111 谭图七面，挖关键年，按 TR-74 入辽年晚入）', () => {
+  const P = (k: string) => `piece:khitan-liao-tan-${k}-1111`;
+
+  it('@m1 shipped TR-94: one same-regime rule with four punched windows, no pieceIds; 7 辽 rows unchanged', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r94 = loaded.items.filter((r) => r.tr === 'TR-94');
+    expect(
+      r94.map((r) => [r.regimeIds, r.donorRegimeId, r.windows, r.label, r.tanYear, r.pieceIds]),
+    ).toEqual([
+      [
+        [LIAO],
+        undefined,
+        [
+          { from: 911, to: 999 },
+          { from: 1001, to: 1039 },
+          { from: 1041, to: 1079 },
+          { from: 1081, to: 1099 },
+        ],
+        '邻年近似、借 1111 谭图',
+        1111,
+        undefined,
+      ],
+    ]);
+    const rows = loadBorrowEntryYears().items.filter((e) => e.regimeId === LIAO);
+    expect(rows).toHaveLength(7);
+    expect(rows.map((e) => [e.pieceId, e.tr, e.from, e.to])).toEqual([
+      [P('m0517-shangjing'), 'TR-74', 918, 1117],
+      [P('m0518-shangjing'), 'TR-74', 918, 1117],
+      [P('m0519-dongjing'), 'TR-74', 928, 1114],
+      [P('m0518-dongjing'), 'TR-74', 928, 1114],
+      [P('m0516-zhongjing'), 'TR-74', 911, 1116],
+      [P('m051b-xijing'), 'TR-74', 938, 1122],
+      [P('m051b-nanjing'), 'TR-74', 938, 1122],
+    ]);
+    expect(loadBorrowEntryYears().items).toHaveLength(761);
+    const trsAt = (y: number) =>
+      loaded.items
+        .filter((r) => r.regimeIds.includes(LIAO))
+        .filter((r) => (r.windows ?? []).some((w) => w.from <= y && y <= w.to))
+        .map((r) => r.tr);
+    expect([907, 910, 911, 999, 1000, 1001, 1099, 1100, 1101, 1114, 1115, 1122].map(trsAt)).toEqual(
+      [
+        [],
+        [],
+        ['TR-94'],
+        ['TR-94'],
+        [],
+        ['TR-94'],
+        ['TR-94'],
+        [],
+        ['TR-57'],
+        ['TR-58'],
+        ['TR-74'],
+        [],
+      ],
+    );
   });
 });
 
