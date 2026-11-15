@@ -8114,28 +8114,6 @@
   note: TR-86：河东路隆德府（金潞州）；1218 起画（金 to 1218，蒙古入境与金出年相接，无重叠；归蒙古依据：「大元兵收潞州」）
 - tanYear: 1111
   regimeId: regime:mongol-yuan
-  pieceId: piece:northern-song-tan-hd-liaozhou-1111
-  from: 1214
-  tr: TR-86
-  cite:
-    book: 金史
-    page: 卷14
-    revid: 2432741
-    quote: 乙未，大元兵徇懷州，沁南軍節度使宋扆死之
-  note: TR-86（按路推定）：河东路辽州；1214 起画（无本州归蒙古确年，按该路归蒙古实证年 1214 起画；归蒙古依据：「乙未，大元兵徇懷州，沁南軍節度使宋扆死之」）
-- tanYear: 1111
-  regimeId: regime:mongol-yuan
-  pieceId: piece:northern-song-tan-hd-weishengjun-1111
-  from: 1214
-  tr: TR-86
-  cite:
-    book: 金史
-    page: 卷14
-    revid: 2432741
-    quote: 乙未，大元兵徇懷州，沁南軍節度使宋扆死之
-  note: TR-86（按路推定）：河东路威胜军（金沁州）；1214 起画（无本州归蒙古确年，按该路归蒙古实证年 1214 起画；归蒙古依据：「乙未，大元兵徇懷州，沁南軍節度使宋扆死之」）
-- tanYear: 1111
-  regimeId: regime:mongol-yuan
   pieceId: piece:northern-song-tan-m0525-hezhongfu-1111
   from: 1222
   tr: TR-86
@@ -8301,17 +8279,6 @@
   note: TR-86：秦凤路泾州；1222 起画（金 to 1222，蒙古入境与金出年相接，无重叠；归蒙古依据：「木華黎軍克乾、涇、邠、原等州，攻鳳翔不下」）
 - tanYear: 1111
   regimeId: regime:mongol-yuan
-  pieceId: piece:northern-song-tan-m0526-weizhou-1111
-  from: 1227
-  tr: TR-86
-  cite:
-    book: 金史
-    page: 卷17
-    revid: 2432675
-    quote: 大元兵平德順府
-  note: TR-86（按路推定）：秦凤路渭州（平凉府）；1227 起画（无本州归蒙古确年，按该路归蒙古实证年 1227 起画；归蒙古依据：「大元兵平德順府」）
-- tanYear: 1111
-  regimeId: regime:mongol-yuan
   pieceId: piece:northern-song-tan-m0526-deshunjun-1111
   from: 1227
   tr: TR-86
@@ -8320,18 +8287,19 @@
     page: 卷17
     revid: 2432675
     quote: 大元兵平德順府
-  note: TR-86：秦凤路德顺军；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；归蒙古依据：「大元兵平德順府」）
+  note: TR-86：秦凤路德顺军；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；归蒙古依据本纪「大元兵平德順府」，并见已冻《元史》卷121 速不台传「丙戌，攻下撒里畏吾特（勒）〔勤〕、赤閔等部，及德順、鎮戎、蘭、會、洮、河諸州」。兰、会、洮、河为西夏故地，本批不画）
 - tanYear: 1111
   regimeId: regime:mongol-yuan
   pieceId: piece:northern-song-tan-m0526-zhenrongjun-1111
   from: 1227
   tr: TR-86
   cite:
-    book: 金史
-    page: 卷17
-    revid: 2432675
-    quote: 大元兵平德順府
-  note: TR-86（按路推定）：秦凤路镇戎军；1227 起画（无本州归蒙古确年，按该路归蒙古实证年 1227 起画；归蒙古依据：「大元兵平德順府」）
+    book: 元史
+    page: 卷121
+    revid: 2190209
+    quote: 丙戌，攻下撒里畏吾特（勒）〔勤〕、赤閔等部，及德順、鎮戎、蘭、會、洮、河諸州
+  note: TR-86：秦凤路镇戎军；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；本纪「拔德順等州」之外，取已冻《元史》卷121 速不台传「丙戌，攻下撒里畏吾特（勒）〔勤〕、赤閔等部，及德順、鎮戎、蘭、會、洮、河諸州」。兰、会、洮、河为西夏故地，本批不画）
+
 - tanYear: 1111
   regimeId: regime:mongol-yuan
   pieceId: piece:northern-song-tan-m0526-fengxiangfu-1111
@@ -8345,39 +8313,6 @@
   note: TR-86：秦凤路凤翔府（和议以大散关为界，关在凤州/凤翔间）；1231 起画（金 to 1231，蒙古入境与金出年相接，无重叠；归蒙古依据：「大元兵平鳳翔府」）
 - tanYear: 1111
   regimeId: regime:mongol-yuan
-  pieceId: piece:northern-song-tan-m0526-longzhou-1111
-  from: 1227
-  tr: TR-86
-  cite:
-    book: 金史
-    page: 卷17
-    revid: 2432675
-    quote: 大元兵平德順府
-  note: TR-86（按路推定）：秦凤路陇州；1227 起画（无本州归蒙古确年，按该路归蒙古实证年 1227 起画；归蒙古依据：「大元兵平德順府」）
-- tanYear: 1111
-  regimeId: regime:mongol-yuan
-  pieceId: piece:northern-song-tan-m0526-hezhou-1111
-  from: 1227
-  tr: TR-86
-  cite:
-    book: 元史
-    page: 卷001
-    revid: 2259382
-    quote: 三月，破洮、河、西寧二州
-  note: TR-86：熙河路河州；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；归蒙古依据：「三月，破洮、河、西寧二州」）
-- tanYear: 1111
-  regimeId: regime:mongol-yuan
-  pieceId: piece:northern-song-tan-m0526-taozhou-1111
-  from: 1227
-  tr: TR-86
-  cite:
-    book: 元史
-    page: 卷001
-    revid: 2259382
-    quote: 三月，破洮、河、西寧二州
-  note: TR-86：熙河路洮州（金条「臨宋界」指南与西和州接界）；1227 起画（金 to 1227，蒙古入境与金出年相接，无重叠；归蒙古依据：「三月，破洮、河、西寧二州」）
-- tanYear: 1111
-  regimeId: regime:mongol-yuan
   pieceId: piece:khitan-liao-tan-m0519-dongjing-1111
   from: 1211
   tr: TR-86
@@ -8387,17 +8322,6 @@
     revid: 2432650
     quote: 由臨潢過遼河，西南至忻、代，皆歸大元
   note: TR-86：；1211 起画（金 to 1211，蒙古入境与金出年相接，无重叠；归蒙古依据：「由臨潢過遼河，西南至忻、代，皆歸大元」）
-- tanYear: 1111
-  regimeId: regime:mongol-yuan
-  pieceId: piece:khitan-liao-tan-m0518-dongjing-1111
-  from: 1211
-  tr: TR-86
-  cite:
-    book: 金史
-    page: 卷13
-    revid: 2432650
-    quote: 由臨潢過遼河，西南至忻、代，皆歸大元
-  note: TR-86（按路推定）：辽东京道 m0518 面；金出年 1161 是括里叛据韩州、咸平，并非归蒙古。大安三年（1211）《金史》卷13「由臨潢過遼河…皆歸大元」，同条「未幾，東京不守」为东京道归蒙古之证，本面按路推定 1211 起画（待裁定）
 - tanYear: 1111
   regimeId: regime:mongol-yuan
   pieceId: piece:khitan-liao-tan-m0518-shangjing-1111
@@ -8412,14 +8336,15 @@
 - tanYear: 1111
   regimeId: regime:mongol-yuan
   pieceId: piece:khitan-liao-tan-m0516-zhongjing-1111
-  from: 1214
+  from: 1216
   tr: TR-86
   cite:
     book: 元史
     page: 卷001
     revid: 2259382
-    quote: 錦州張鯨殺其節度使，自立為臨海王
-  note: TR-86：；1214 起画（金 to 1214，蒙古入境与金出年相接，无重叠；归蒙古依据：「錦州張鯨殺其節度使，自立為臨海王」）
+    quote: 張致陷興中府，木華黎討平之
+  note: TR-86：辽中京道面；1216 起画（不取 1214 张鲸「遣使來降」：当年只是锦州降附，1215 四月鲸已谋叛伏诛、弟致据锦州僭号；北京大定府 1215 二月「以城降」，一面不能拆。改取《元史》卷001 十一年丙子春「張致陷興中府，木華黎討平之」）
+
 - tanYear: 1111
   regimeId: regime:mongol-yuan
   pieceId: piece:khitan-liao-tan-m051b-nanjing-1111

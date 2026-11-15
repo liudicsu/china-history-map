@@ -1209,7 +1209,7 @@
   tr: TR-86
   donorRegimeId: regime:northern-song
   note: >-
-    TR-86：蒙古/元 1211–1233（金亡前蒙古所得故金地）跨政权借 1111 谭图北宋面，只借 pieceIds 所列 99 面（另条借辽面 5 面，合计 104）。只借金已画出、且有源证明是被蒙古/大元攻破、降附或弃守的面；入境 from 一般与金该面 to 对齐（金 [from, to) 半开，蒙古该年起画，无重叠）。不照抄金全部 to：涟水军 1205 归宋、熙巩兰 1215 夏人陷临洮、蔡州 1234 出本窗、归德/宿/单窗内无失守、徐州 1232 封仙叛据无随后归蒙古实证、唐州 1233「大元召宋兵攻」归属未明，均不画。延安本州「进攻延安，不下」、庆阳 1230 尚解围、环宁依附庆阳、邳州 1221 尚行省、德州与沃州在「十一城不下」之列且无后年、解州不在 1213「取」列、石州与晋宁军 1213 为「拔…而還」且窗内无后克年，均不画（待裁定）。汾州、岚州金出年 1213 所据为「拔…而還」，改晚入 1218 / 1219（木华黎克汾、克岚）。按路推定面须该路有归蒙古实证，note 标明。不改西夏 1207–1226，不改已合金/宋/辽出入年与几何，不做 1234 起宋地入元、西夏故地、大理。不表示这些年与 1111 疆域相同。
+    TR-86（2026-11-15 12:13 牵头方裁定后）：蒙古/元 1211–1233 跨政权借 1111 谭图北宋面，只借 pieceIds 所列 93 面（另条借辽面 4 面，合计 97）。只借金已画出、且有源证明是被蒙古/大元攻破、降附或弃守的面；入境 from 一般与金该面 to 对齐。不照抄金全部 to。已裁定不画：涟水军 1205 归宋；熙巩兰 1215 归夏（1227 后西夏故地本批不画）；蔡州 1234 出窗；归德/宿/单窗内无失守；延安「进攻延安，不下」；庆阳 1230 尚解围，环宁依附庆阳；邳州 1221 尚行省；德州与沃州在「十一城不下」之列且无后年；解州不在 1213「取」列；石州与晋宁军 1213 为「拔…而還」且窗内无后克年；徐州 1232 封仙叛据无随后归蒙古实证；唐州 1233「大元召宋兵攻」归属未明。另裁定不画辽州、沁州（「沁南军节度使宋扆死之」是怀州衔，1213 对辽、沁只「掠」，兴定元年只「攻沁州」）；不画渭州、陇州（不得把「平德顺府」按路延到平凉/陇州）；河、洮为西夏故地，本批不画。镇戎、德顺 1227 起画（本纪「拔德順等州」「平德順府」，并见已冻《元史》卷121 速不台传「及德順、鎮戎、蘭、會、洮、河諸州」）。汾、岚晚入 1218 / 1219 已准。河东北路火山、宁化、保德、宪 1211 按路推定维持。不改西夏 1207–1226，不改已合金/宋/辽出入年与几何。不表示这些年与 1111 疆域相同。
   regimeIds: [regime:mongol-yuan]
   pieceIds:
     - piece:northern-song-tan-kaifeng-1111
@@ -1287,8 +1287,6 @@
     - piece:northern-song-tan-hd-jiangzhou-1111
     - piece:northern-song-tan-hd-zezhou-1111
     - piece:northern-song-tan-hd-longdefu-1111
-    - piece:northern-song-tan-hd-liaozhou-1111
-    - piece:northern-song-tan-hd-weishengjun-1111
     - piece:northern-song-tan-m0525-hezhongfu-1111
     - piece:northern-song-tan-m0525-shanzhou-1111
     - piece:northern-song-tan-m0525-guozhou-1111
@@ -1304,13 +1302,9 @@
     - piece:northern-song-tan-m0525-binzhou-1111
     - piece:northern-song-tan-m0526-yuanzhou-1111
     - piece:northern-song-tan-m0526-jingzhou-1111
-    - piece:northern-song-tan-m0526-weizhou-1111
     - piece:northern-song-tan-m0526-deshunjun-1111
     - piece:northern-song-tan-m0526-zhenrongjun-1111
     - piece:northern-song-tan-m0526-fengxiangfu-1111
-    - piece:northern-song-tan-m0526-longzhou-1111
-    - piece:northern-song-tan-m0526-hezhou-1111
-    - piece:northern-song-tan-m0526-taozhou-1111
   windows:
     - { from: 1211, to: 1233 }
 - tanYear: 1111
@@ -1318,11 +1312,10 @@
   tr: TR-86
   donorRegimeId: regime:khitan-liao
   note: >-
-    TR-86：蒙古/元 1211–1233 跨政权借 1111 谭图辽面，只借 pieceIds 所列 5 面（金 TR-82 / TR-83 已画的故辽面）。东京道 m0519、上京道 m0518、南京道 1211 起画（《金史》卷13 大安三年「由臨潢過遼河…皆歸大元」「東過平、灤」）；中京道 1214 起画（《元史》卷001 太祖九年高州降、锦州张鲸「遣使來降」）。东京道 m0518 金出年 1161 是括里叛据，并非归蒙古，按东京道 1211「過遼河皆歸大元」「東京不守」按路推定 1211 起画（待裁定）。仍不画上京道 m0517、西京道（金未画，不能借）。不改已合金/辽出入年与几何。不表示这些年与 1111 疆域相同。
+    TR-86（2026-11-15 12:13 牵头方裁定后）：蒙古/元 1211–1233 跨政权借 1111 谭图辽面，只借 pieceIds 所列 4 面。东京道 m0519、上京道 m0518、南京道 1211 起画（《金史》卷13 大安三年「由臨潢過遼河…皆歸大元」「東過平、灤」）。东京道 m0518（咸平、韩州）不画：金 1161 出年并非归蒙古；1211「东京不守」指辽阳 m0519（已另画）；同条之后金仍责授咸平路兵马总管，至宁元年尚诏谕咸平路，故 1211 咸平仍在金手；此后辽东有留哥、万奴，面不可拆，本批留缺。中京道不取 1214 张鲸「遣使來降」（当年只是锦州降附，1215 四月鲸已谋叛伏诛、弟致据锦州僭号；北京大定府 1215 二月「以城降」，一面不能拆），改 1216 起画，据《元史》卷001 十一年丙子春「張致陷興中府，木華黎討平之」。仍不画上京道 m0517、西京道（金未画，不能借）。不改已合金/辽出入年与几何。不表示这些年与 1111 疆域相同。
   regimeIds: [regime:mongol-yuan]
   pieceIds:
     - piece:khitan-liao-tan-m0519-dongjing-1111
-    - piece:khitan-liao-tan-m0518-dongjing-1111
     - piece:khitan-liao-tan-m0518-shangjing-1111
     - piece:khitan-liao-tan-m0516-zhongjing-1111
     - piece:khitan-liao-tan-m051b-nanjing-1111
