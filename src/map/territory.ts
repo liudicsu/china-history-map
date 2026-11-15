@@ -52,12 +52,13 @@ export const BORROW_REGIME_COLORS: Readonly<Record<string, string>> = {
   'western-xia': '#7A5C8E',
   'liu-qi': '#8A4B55',
   'mongol-yuan': '#3E4A32',
+  'later-dali': '#633A58',
 };
 
 /**
- * TR-84：本年实测与借图共用政权色。上表七色不动；其余为有实测面的十国 / 藩镇，
- * 按 DESIGN §13.1 地域色系补色（江南青绿、岭南青绿、中原朱赭），两两及与墨 / 朱砂 / 金 / 宣纸
- * CIEDE2000 ≥ 12（单测锁定）。未列政权仍退回墨色。
+ * TR-84：本年实测与借图共用政权色。上表既有七色不动；TR-91 增 later-dali 西南紫黛 `#633A58`。
+ * 其余为有实测面的十国 / 藩镇，按 DESIGN §13.1 地域色系补色（江南青绿、岭南青绿、中原朱赭、西南紫黛），
+ * 两两及与墨 / 朱砂 / 金 / 宣纸 CIEDE2000 ≥ 12（单测锁定）。未列政权仍退回墨色。
  */
 export const REGIME_COLORS: Readonly<Record<string, string>> = {
   ...BORROW_REGIME_COLORS,

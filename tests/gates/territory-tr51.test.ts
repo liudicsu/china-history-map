@@ -358,7 +358,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     }, 'sheet_year 须为');
   });
 
-  it('missing.yaml 蒙古/元 marks only 1206–1210; 1211–1368 are the TR-86 / TR-87 / TR-88 / TR-89 / TR-90 windows and not missing (T5)', () => {
+  it('missing.yaml 蒙古/元 marks only 1206–1210; 1211–1368 are the TR-86 / TR-87 / TR-88 / TR-89 / TR-90 / TR-91 windows and not missing (T5)', () => {
     const t = readFileSync(join(repo, MISSING), 'utf8');
     expect(t).toMatch(/- regimeId: regime:mongol-yuan\n {2}from: 1206\n {2}to: 1210\n/);
     expect(t).not.toMatch(/- regimeId: regime:mongol-yuan\n {2}from: 1280\n {2}to: 1368\n/);
@@ -386,6 +386,7 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
       [1280, 1368],
       [1226, 1368],
       [1227, 1368],
+      [1254, 1368],
     ]);
     expect(
       allBorrowRules(repo)

@@ -106,7 +106,7 @@ describe('@m1 TR-69 borrow regime palette', () => {
     expect(ciede2000([2.0776, 0.0795, -1.135], [0.9033, -0.0636, -0.5514])).toBeCloseTo(0.9082, 4);
   });
 
-  it('@m1 has exactly the seven borrowing regimes with fixed colours (TR-76 伪齐，TR-86 蒙古/元)', () => {
+  it('@m1 has exactly the eight borrowing regimes with fixed colours (TR-76 伪齐，TR-86 蒙古/元，TR-91 后理)', () => {
     expect(BORROW_REGIME_COLORS).toEqual({
       'northern-song': '#8B5A3C',
       'southern-song': '#3E8A73',
@@ -115,8 +115,10 @@ describe('@m1 TR-69 borrow regime palette', () => {
       'western-xia': '#7A5C8E',
       'liu-qi': '#8A4B55',
       'mongol-yuan': '#3E4A32',
+      'later-dali': '#633A58',
     });
     expect(borrowRegimeColor('regime:western-xia')).toBe('#7A5C8E');
+    expect(borrowRegimeColor('regime:later-dali')).toBe('#633A58');
     expect(borrowRegimeColor('regime:nope')).toBe(PALETTE.ink);
   });
 
@@ -149,7 +151,7 @@ describe('@m1 TR-69 borrow regime palette', () => {
 });
 
 describe('@m1 TR-84 measured and borrowed regimes share the palette', () => {
-  it('@m1 REGIME_COLORS includes the seven borrow colours and the extra measured regimes', () => {
+  it('@m1 REGIME_COLORS includes the eight borrow colours and the extra measured regimes', () => {
     for (const [key, color] of Object.entries(BORROW_REGIME_COLORS)) {
       expect(REGIME_COLORS[key]).toBe(color);
     }
