@@ -56,4 +56,21 @@ describe('lesson progress in localStorage (TR-97)', () => {
     expect(all.a.completed).toBe(true);
     expect(all.b.completed).toBe(false);
   });
+
+  it('records completion per lesson for the three shipped lessons (TR-98)', () => {
+    const storage = memoryStorage();
+    const ids = ['liao-song-xia-1111', 'song-jin-1142', 'caizhou-jin-1234'];
+    for (const quizId of quizIds) recordAnswer('song-jin-1142', quizIds, quizId, true, storage);
+    recordAnswer('caizhou-jin-1234', quizIds, 'q1', true, storage);
+    const all = readProgress(storage);
+    expect(all['song-jin-1142']).toEqual({
+      answers: { q1: true, q2: true, q3: true },
+      completed: true,
+    });
+    expect(all['caizhou-jin-1234']).toEqual({ answers: { q1: true }, completed: false });
+    expect(all['liao-song-xia-1111']).toBeUndefined();
+    expect(Object.keys(JSON.parse(storage.data.get(PROGRESS_KEY) ?? '{}')).sort()).toEqual(
+      ids.filter((id) => id !== 'liao-song-xia-1111').sort(),
+    );
+  });
 });

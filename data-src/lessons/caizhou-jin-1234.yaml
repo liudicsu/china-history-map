@@ -1,0 +1,162 @@
+# TR-98：第三课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表：金天兴二年、宋绍定六年、蒙古太宗五年为 1233 年；天兴三年正月（端平元年正月）始于 1234 年 1 月 31 日（儒略历）。
+id: caizhou-jin-1234
+title: 1234 蔡州：金亡
+t: 1234
+camera: { center: [114.4, 33.0], zoom: 6.2 }
+aiGenerated: true
+summary: 天兴二年（1233），金哀宗逃到蔡州，蒙古与南宋合兵围城；天兴三年（1234）正月城破，哀宗传位后自缢，金亡。本课看金最后一年的经过，以及金亡后宋、蒙古之间再没有金相隔的新格局。
+mapNote: 图上 1234 年的南宋、蒙古疆域，是借谭图（谭其骧主编《中国历史地图集》第六册）1111 年图幅的北宋、辽各面和 1208 年图幅的蒙古漠北面，按各府州入境、出境年拼出的近似，不是 1234 年的实测图幅。金已亡，本年不画金；端平元年宋军进入河南所得州县没有画。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 哀宗奔蔡
+    text: 天兴二年（1233）正月，金哀宗在黄河以北兵败，「夜弃六军渡河」，逃到归德；六月「遂决策迁蔡」，「上入蔡州」。《元史·太宗纪》同样记「金主奔归德」，六月「金主奔蔡，塔察儿率师围之」。《宋史·理宗纪》把「金主奔归德府，寻奔蔡州」概括写在绍定五年（1232）十二月条下，比《金史》《元史》早；本课按《金史·哀宗纪》逐日的记载，以 1233 年为准。
+    cites: [jin18-guide, jin18-qiancai, jin18-rucai, yuan2-guide, yuan2-bencai, song41-bencai]
+  - title: 宋蒙联兵围城
+    text: 九月，蒙古军「筑长垒围蔡城」。十一月，「宋遣其将江海、孟珙帅兵万人，献粮三十万石助大元兵攻蔡」，《元史》也记「冬十一月，宋遣荆鄂都统孟珙以兵粮来助」；《宋史》则把宋军「从大元兵合围金主于蔡州」系在冬十月。十二月，「大元兵决练江，宋兵决柴潭入汝水」，蒙古军先「破外城」，又「堕西城」。
+    cites:
+      [jin18-changlei, jin18-mengong, yuan2-mengong, song41-hewei, jin18-chaitan, jin18-xicheng]
+  - title: 城破金亡
+    text: 天兴三年（1234）正月戊申夜，哀宗召集百官，「传位于东面元帅承麟」，说自己「以肌体肥重，不便鞍马驰突」。次日己酉，「承麟即皇帝位」，礼毕出战时城已破，哀宗「自缢于幽兰轩」，承麟也「为乱兵所害，金亡」。《宋史·理宗纪》记同月戊申传位、己酉「城破，守绪自经死」，《元史·太宗纪》记「金主传位于宗室子承麟，遂自经而焚」，三书相合。
+    cites:
+      [
+        jin18-chuanwei,
+        jin18-feizhong,
+        jin18-jiwei,
+        jin18-ziyi,
+        jin18-jinwang,
+        song41-chengpo,
+        yuan2-chuanwei,
+      ]
+  - title: 宋蒙相邻
+    text: 金亡以后，宋、蒙古之间不再隔着金。宋得到哀宗遗骨，「以灭金获其主完颜守绪遗骨告太庙」；八月又任命赵范「知开封府、东京留守」。蒙古方面，《元史·太宗纪》记这年秋天太宗「议自将伐宋」。从此宋与蒙古直接对峙。
+    cites: [song41-yigu, song41-zhaofan, yuan2-fasong]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 1233 年冬，宋将孟珙带兵到蔡州城下，是帮哪一方作战？
+    options: [金, 蒙古（大元）, 西夏]
+    answer: 1
+    explanation: 《金史·哀宗纪》记「宋遣其将江海、孟珙帅兵万人，献粮三十万石助大元兵攻蔡」，《元史·太宗纪》记「宋遣荆鄂都统孟珙以兵粮来助」。宋军是和蒙古（大元）一起围攻金的。月份上《金史》《元史》作十一月，《宋史·理宗纪》作「冬十月」，两说都在 1233 年冬。
+    cites: [jin18-mengong, yuan2-mengong, song41-hewei]
+  - id: q2
+    kind: name-at-time
+    prompt: 蔡州城破前一夜，金哀宗把皇位传给了谁？（填两个字）
+    accept: [承麟]
+    explanation: 《金史·哀宗纪》记天兴三年正月戊申夜，哀宗「传位于东面元帅承麟」；《宋史》《元史》也都记传位于宗室承麟。次日城破，哀宗自缢，承麟死于乱兵，金亡。
+    cites: [jin18-chuanwei, song41-chengpo, yuan2-chuanwei, jin18-jinwang]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 金哀宗从归德迁到蔡州是在哪一年？把时间轴拖到那一年，再点下方的确认按钮。
+    answer: 1233
+    tolerance: 0
+    explanation: 《金史·哀宗纪》记天兴二年六月「上入蔡州」，《元史·太宗纪》也记太宗五年六月「金主奔蔡」，按 DDBC 月表都是 1233 年。《宋史·理宗纪》把「金主奔归德府，寻奔蔡州」概括在绍定五年（1232）十二月条下，与两书不合；这里以记有日辰的《金史》为准。
+    cites: [jin18-rucai, yuan2-bencai, song41-bencai]
+citations:
+  - key: jin18-guide
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 上以白撒謀，夜棄六軍渡河，與副元帥、合裏合六七人走歸德。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-qiancai
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 遂決策遷蔡，詔蔡、息、陳、潁各以兵來迓。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-rucai
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 己亥，上入蔡州，詔尚書省為書召武仙會兵入援。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-changlei
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 辛亥，大元兵築長壘圍蔡城。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-mengong
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 宋遣其將江海、孟珙帥兵萬人，獻糧三十萬石助大元兵攻蔡。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-chaitan
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 丁丑，大元兵決練江，宋兵決柴潭入汝水。己卯，大元兵破外城
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-xicheng
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 己丑，大元兵墮西城
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-chuanwei
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 戊申，夜，上集百官，傳位於東面元帥承麟，承麟固讓。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-feizhong
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 以肌體肥重，不便鞍馬馳突。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-jiwei
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 己酉，承麟即皇帝位。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-ziyi
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 帝自縊于幽蘭軒。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: jin18-jinwang
+    label: 《金史》卷十八 本纪第十八 哀宗下
+    quote: 末帝為亂兵所害，金亡。
+    locator: { book: 金史, page: 卷18, textBasis: wikisource@2432702 }
+  - key: song41-bencai
+    label: 《宋史》卷四十一 本纪第四十一 理宗一
+    quote: 時宋與大元兵合圍汴京，金主奔歸德府，尋奔蔡州
+    locator: { book: 宋史, page: 卷041, textBasis: wikisource@2602329 }
+  - key: song41-hewei
+    label: 《宋史》卷四十一 本纪第四十一 理宗一
+    quote: 冬十月，江海領襄軍從大元兵合圍金主于蔡州。
+    locator: { book: 宋史, page: 卷041, textBasis: wikisource@2602329 }
+  - key: song41-chengpo
+    label: 《宋史》卷四十一 本纪第四十一 理宗一
+    quote: 戊申，金主完顏守緒傳位於宗室承麟。己酉，城破，守緒自經死，承麟爲亂兵所殺
+    locator: { book: 宋史, page: 卷041, textBasis: wikisource@2602329 }
+  - key: song41-yigu
+    label: 《宋史》卷四十一 本纪第四十一 理宗一
+    quote: 丙戌，以滅金獲其主完顏守緒遺骨告太廟
+    locator: { book: 宋史, page: 卷041, textBasis: wikisource@2602329 }
+  - key: song41-zhaofan
+    label: 《宋史》卷四十一 本纪第四十一 理宗一
+    quote: 乙亥，以趙範爲京河關陝宣撫使、知開封府、東京留守
+    locator: { book: 宋史, page: 卷041, textBasis: wikisource@2602329 }
+  - key: yuan2-guide
+    label: 《元史》卷二 本纪第二 太宗
+    quote: 五年癸巳春正月庚申，金主奔歸德。
+    locator: { book: 元史, page: 卷002, textBasis: wikisource@2259384 }
+  - key: yuan2-bencai
+    label: 《元史》卷二 本纪第二 太宗
+    quote: 六月，金主奔蔡，塔察兒率師圍之。
+    locator: { book: 元史, page: 卷002, textBasis: wikisource@2259384 }
+  - key: yuan2-mengong
+    label: 《元史》卷二 本纪第二 太宗
+    quote: 冬十一月，宋遣荊鄂都統孟珙以兵糧來助。
+    locator: { book: 元史, page: 卷002, textBasis: wikisource@2259384 }
+  - key: yuan2-chuanwei
+    label: 《元史》卷二 本纪第二 太宗
+    quote: 六年甲午春正月，金主傳位于宗室子承麟，遂自經而焚。城拔，獲承麟，殺之。宋兵取金主餘骨以歸。金亡。
+    locator: { book: 元史, page: 卷002, textBasis: wikisource@2259384 }
+  - key: yuan2-fasong
+    label: 《元史》卷二 本纪第二 太宗
+    quote: 是秋，帝在八里里答闌答八思之地，議自將伐宋
+    locator: { book: 元史, page: 卷002, textBasis: wikisource@2259384 }
+sources:
+  - id: jinshi-wikisource
+    license: PD
+    kind: primary
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: yuanshi-wikisource
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图疆域借 1111 年图幅的北宋、辽各面与 1208 年图幅的蒙古漠北面拼出，近似
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）

@@ -18,6 +18,7 @@ import { normalizeText } from '../validate/quotes';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from './io';
 import type { Issue } from './issues';
 import { LESSON_QUIZ_KINDS, type Lesson } from '../../schema/lesson';
+import { sortLessonsByYear } from '../../src/learn/order';
 
 export const LESSON_YEAR_RANGE: readonly [number, number] = [MVP_RANGE[0], MVP_RANGE[1] - 1];
 export const LESSONS_DIR = 'data-src/lessons';
@@ -383,7 +384,7 @@ export interface LoadedLessons {
   issues: Issue[];
 }
 
-/** Parse and validate every lesson under data-src/lessons; only valid lessons are returned. */
+/** Parse and validate every lesson under data-src/lessons; only valid lessons are returned, sorted by year t (TR-98). */
 export function loadLessons(rootDir: string = ROOT_DIR): LoadedLessons {
   const { context, issues } = defaultLessonContext(rootDir);
   const lessons: Lesson[] = [];
@@ -406,5 +407,5 @@ export function loadLessons(rootDir: string = ROOT_DIR): LoadedLessons {
     ids.add(lesson.id);
     lessons.push(lesson);
   }
-  return { lessons, issues };
+  return { lessons: sortLessonsByYear(lessons), issues };
 }

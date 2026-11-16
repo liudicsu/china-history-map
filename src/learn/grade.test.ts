@@ -39,3 +39,44 @@ describe('lesson grading (TR-97)', () => {
     expect(gradeQuiz(q3, { kind: 'which-regime', choice: 1 })).toBe(false);
   });
 });
+
+function loadLesson(file: string): Lesson {
+  return parse(
+    readFileSync(new URL(`../../data-src/lessons/${file}`, import.meta.url), 'utf8'),
+  ) as Lesson;
+}
+
+describe('lesson grading (TR-98: 1142, 1234)', () => {
+  it('lesson 1142: 金 for 唐州, 淮 (not 淮河 / 长江), 1141 only', () => {
+    const [a, b, c] = loadLesson('song-jin-1142.yaml').quiz as [
+      WhichRegimeQuiz,
+      NameAtTimeQuiz,
+      ScrubToYearQuiz,
+    ];
+    const correct = a.options.map((_, choice) => gradeQuiz(a, { kind: 'which-regime', choice }));
+    expect(correct.filter(Boolean)).toHaveLength(1);
+    expect(answerText(a)).toBe('金');
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: ' 淮 ' })).toBe(true);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '淮河' })).toBe(false);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '长江' })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1141 })).toBe(true);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1142 })).toBe(false);
+    expect(answerText(c)).toBe('1141 年');
+  });
+
+  it('lesson 1234: 蒙古（大元）, 承麟, 1233 only', () => {
+    const [a, b, c] = loadLesson('caizhou-jin-1234.yaml').quiz as [
+      WhichRegimeQuiz,
+      NameAtTimeQuiz,
+      ScrubToYearQuiz,
+    ];
+    const correct = a.options.map((_, choice) => gradeQuiz(a, { kind: 'which-regime', choice }));
+    expect(correct.filter(Boolean)).toHaveLength(1);
+    expect(answerText(a)).toBe('蒙古（大元）');
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '承麟' })).toBe(true);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '守绪' })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1233 })).toBe(true);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1232 })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1234 })).toBe(false);
+  });
+});

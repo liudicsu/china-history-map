@@ -33,3 +33,32 @@ test('lesson 1111: open from 课程, jump to 1111, answer a question', async ({ 
   await expect(feedback).toHaveAttribute('data-correct', 'true');
   await expect(feedback).toContainText('答对了');
 });
+
+// TR-98：菜单按年份列出三课；第二课跳 1142、填空答「淮」；第三课跳 1234、选「蒙古（大元）」。
+test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', async ({ page }) => {
+  await page.goto('./?t=1000');
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1000');
+
+  await page.getByTestId('lesson-menu-button').click();
+  const items = page.getByTestId('lesson-menu-list').locator('button');
+  await expect(items).toHaveCount(3);
+  await expect(items.nth(0)).toContainText('1111 辽宋夏并立');
+  await expect(items.nth(1)).toContainText('1142 绍兴和议：宋金划淮');
+  await expect(items.nth(2)).toContainText('1234 蔡州：金亡');
+
+  await page.getByTestId('lesson-open-song-jin-1142').click();
+  await expect(page.getByTestId('lesson-panel')).toBeVisible();
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1142');
+  await expect(page).toHaveURL(/[?&]t=1142(&|$)/);
+  await expect(page.getByTestId('lesson-map-note')).toContainText('不是 1142 年的实测图幅');
+  await page.getByTestId('lesson-quiz-q2-input').fill('淮');
+  await page.getByTestId('lesson-quiz-q2-submit').click();
+  await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
+
+  await page.getByTestId('lesson-menu-button').click();
+  await page.getByTestId('lesson-open-caizhou-jin-1234').click();
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1234');
+  await expect(page.getByTestId('lesson-map-note')).toContainText('金已亡，本年不画金');
+  await page.getByTestId('lesson-quiz-q1-option-1').click();
+  await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
+});

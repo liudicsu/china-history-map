@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { Lesson } from '../../schema/lesson';
+import { sortLessonsByYear } from './order';
 import { readProgress } from './progress';
 
-/** 页头「课程」入口：列出全部课程，点一课即打开。 */
+/** 页头「课程」入口：按年份列出全部课程（TR-98），点一课即打开；已完成的课按 localStorage 分课标记。 */
 export function LessonMenu({
   lessons,
   activeId,
@@ -28,7 +29,7 @@ export function LessonMenu({
       {open ? (
         <ul className="lesson-menu-list" data-testid="lesson-menu-list">
           {lessons.length === 0 ? <li>暂无课程</li> : null}
-          {lessons.map((lesson) => (
+          {sortLessonsByYear(lessons).map((lesson) => (
             <li key={lesson.id}>
               <button
                 type="button"
@@ -40,7 +41,9 @@ export function LessonMenu({
                 }}
               >
                 {lesson.title}
-                {progress[lesson.id]?.completed ? '（已完成）' : ''}
+                {progress[lesson.id]?.completed ? (
+                  <span data-testid={`lesson-done-${lesson.id}`}>（已完成）</span>
+                ) : null}
               </button>
             </li>
           ))}
