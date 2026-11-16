@@ -4712,7 +4712,7 @@ describe('@m1 TR-101 十国同政权借本政权 CHGIS 面（「借 YYYY CHGIS�
         'chgis',
         undefined,
         undefined,
-        [{ from: 938, to: 952 }],
+        [{ from: 908, to: 952 }],
         '邻年近似、借 907 CHGIS',
       ],
       [
@@ -4873,5 +4873,29 @@ describe('@m1 TR-101 十国同政权借本政权 CHGIS 面（「借 YYYY CHGIS�
       allBorrowRules().rules.filter((r) => r.tr === 'TR-100'),
     );
     expect(tanEntries.map((e) => Object.keys(e).includes('source'))).toEqual([false, false]);
+  });
+});
+
+describe('@m1 TR-102 吴越 908–937 借本政权 907 CHGIS 面；杨吴仍标缺', () => {
+  it('@m1 吴越 907 rule is one window 908–952 and 杨吴 908–937 missing carries the ruling text', () => {
+    const rule = loadBorrowWindows().items.find(
+      (r) => r.regimeIds.includes('regime:wuyue') && r.tanYear === 907,
+    )!;
+    expect(rule.source).toBe('chgis');
+    expect(rule.windows).toEqual([{ from: 908, to: 952 }]);
+    expect(rule.note).toContain('「楊渥將周本、陳章圍蘇州」「淮人以為神，遂大敗之，本等走」');
+    const missing = loadMissingMarks().items.map((i) => i.value);
+    const wy = missing.filter((m) => m.regimeId === 'regime:wu-yang');
+    expect(wy.map((m) => [m.from, m.to])).toEqual([
+      [902, 906],
+      [908, 937],
+    ]);
+    expect(wy[1]!.note).toContain('与吴越借面争地（苏常一带），宁少勿多');
+    expect(missing.filter((m) => m.regimeId === 'regime:wuyue').map((m) => [m.from, m.to])).toEqual(
+      [
+        [953, 954],
+        [975, 978],
+      ],
+    );
   });
 });

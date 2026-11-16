@@ -255,6 +255,10 @@
       wikisourceTitle: 宋史/卷451
       revid: 1491442
       sha256: 706b1a8b0afc6d5e194b0733d036435e194884cb4502c54f8e54d44a9c87dd78
+    - name: 卷007
+      wikisourceTitle: 宋史/卷007
+      revid: 7908329
+      sha256: 63f0dd610680e2a04b4efe526c63cc0c6d36c0867e85b961031d75243014b05b
 
 - title: 辽史
   wikisourceTitle: 遼史
