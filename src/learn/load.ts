@@ -22,6 +22,7 @@ export async function loadLessons(
   } catch (error) {
     throw new Error(
       `课程加载失败（${LESSONS_PATH}）：${error instanceof Error ? error.message : String(error)}。请检查本地数据后重试。`,
+      { cause: error },
     );
   }
 }
