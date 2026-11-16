@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRESS_KEY, readProgress, recordAnswer } from './progress';
+import { PROGRESS_KEY, readProgress, recordAnswer, resetLessonProgress } from './progress';
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -125,5 +125,44 @@ describe('TR-103 six lessons retain independent saved progress', () => {
     expect(readProgress(storage)['chenqiao-960']).toBeUndefined();
     expect(recordAnswer('chenqiao-960', quizIds, 'q1', false, storage).completed).toBe(false);
     for (const id of ids.slice(1)) expect(readProgress(storage)[id].completed).toBe(true);
+  });
+});
+
+describe('TR109 explicit current-lesson reset', () => {
+  it('removes only the selected lesson and persists unrelated progress after reload', () => {
+    const storage = memoryStorage();
+    for (const id of ['current', 'other'])
+      for (const q of quizIds) recordAnswer(id, quizIds, q, true, storage);
+    const before = readProgress(storage).other;
+    resetLessonProgress('current', storage);
+    expect(readProgress(memoryStorage(Object.fromEntries(storage.data)))).toEqual({
+      other: before,
+    });
+    expect(recordAnswer('current', quizIds, 'q1', false, storage).completed).toBe(false);
+    expect(readProgress(storage).other).toEqual(before);
+  });
+  it('read/open and later wrong answers never automatically clear completion', () => {
+    const storage = memoryStorage();
+    for (const q of quizIds) recordAnswer('current', quizIds, q, true, storage);
+    const saved = storage.data.get(PROGRESS_KEY);
+    readProgress(storage);
+    readProgress(storage);
+    expect(storage.data.get(PROGRESS_KEY)).toBe(saved);
+    expect(recordAnswer('current', quizIds, 'q1', false, storage).completed).toBe(true);
+  });
+  it('resetting an absent lesson preserves others and tolerates unavailable/corrupt storage', () => {
+    const storage = memoryStorage();
+    recordAnswer('other', ['q1'], 'q1', true, storage);
+    resetLessonProgress('absent', storage);
+    expect(readProgress(storage).other.completed).toBe(true);
+    expect(() => resetLessonProgress('x', null)).not.toThrow();
+    expect(() =>
+      resetLessonProgress('x', {
+        getItem: () => 'bad json',
+        setItem: () => {
+          throw new Error('denied');
+        },
+      }),
+    ).not.toThrow();
   });
 });
