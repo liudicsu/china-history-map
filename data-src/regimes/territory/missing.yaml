@@ -35,16 +35,16 @@
   note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai
 - regimeId: regime:southern-tang
   from: 937
-  to: 954
-  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai；挖洞排除 piece 年 955
+  to: 952
+  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai；TR-100 同政权借 955 谭图面只取 953–954，937–952 不借（保大四年取闽四州、951 取楚及其后弃潭州，952 弃潭州确年无冻结出处），仍标缺
 - regimeId: regime:southern-tang
   from: 956
-  to: 959
-  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai；挖洞排除 piece 年 960
+  to: 957
+  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai；TR-100：956–957 后周征淮南、江北州郡逐年易手，不借 955 / 960 面，仍标缺；958–959 由 TR-100 借 960 谭图面覆盖
 - regimeId: regime:southern-tang
   from: 961
   to: 975
-  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai
+  note: M1 缺几何年份；有 CHGIS dissolve 的年份见 pieces-chgis-wudai；挖洞排除 piece 年 960；TR-100：961–974 借 960 面会与北宋 TR-60 B 借面重叠约 1171–1826 km²（不得重裁），975 宋平江南，仍标缺
 - regimeId: regime:wuyue
   from: 908
   to: 954
