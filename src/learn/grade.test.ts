@@ -80,3 +80,22 @@ describe('lesson grading (TR-98: 1142, 1234)', () => {
     expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1234 })).toBe(false);
   });
 });
+
+describe('lesson grading (TR-99: 1279)', () => {
+  it('lesson 1279: 元, 陆秀夫 (繁简皆可), 1276 only', () => {
+    const [a, b, c] = loadLesson('yashan-song-1279.yaml').quiz as [
+      WhichRegimeQuiz,
+      NameAtTimeQuiz,
+      ScrubToYearQuiz,
+    ];
+    const correct = a.options.map((_, choice) => gradeQuiz(a, { kind: 'which-regime', choice }));
+    expect(correct.filter(Boolean)).toHaveLength(1);
+    expect(answerText(a)).toBe('元');
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '陆秀夫' })).toBe(true);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '陸秀夫' })).toBe(true);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '张世杰' })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1276 })).toBe(true);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1278 })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1279 })).toBe(false);
+  });
+});

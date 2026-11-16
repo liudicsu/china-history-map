@@ -168,16 +168,23 @@ function load(file: string): LessonDoc {
 
 const lesson1142File = 'data-src/lessons/song-jin-1142.yaml';
 const lesson1234File = 'data-src/lessons/caizhou-jin-1234.yaml';
-const allLessonFiles = ['data-src/lessons/liao-song-xia-1111.yaml', lesson1142File, lesson1234File];
+const lesson1279File = 'data-src/lessons/yashan-song-1279.yaml';
+const allLessonFiles = [
+  'data-src/lessons/liao-song-xia-1111.yaml',
+  lesson1142File,
+  lesson1234File,
+  lesson1279File,
+];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships three lessons, built in year order 1111 → 1142 → 1234', () => {
+  it('ships the lessons built in year order 1111 → 1142 → 1234 → 1279 (TR-99 adds 1279)', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
       [1111, 'liao-song-xia-1111'],
       [1142, 'song-jin-1142'],
       [1234, 'caizhou-jin-1234'],
+      [1279, 'yashan-song-1279'],
     ]);
   });
 
@@ -294,6 +301,100 @@ describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
     badInline.paragraphs[2].text = `${String(badInline.paragraphs[2].text)}「承麟即位于汴京」`;
     expect(
       checkLesson(badInline, lesson1234File, context).some((issue) =>
+        issue.message.includes('不在本段所引引文之内'),
+      ),
+    ).toBe(true);
+  });
+});
+
+/**
+ * TR-99：第四课「1279 崖山：宋亡」。
+ * 锁年份、镜头（崖山 / 新会）、三题答案、日期出入的讲解、新冻结页（宋史卷451、元史卷156），
+ * 以及课程只讲崖山、不加都城点或地名点。
+ */
+describe('lessons gate (TR-99: 1279 崖山宋亡)', () => {
+  it('lesson 1279: year, camera on 崖山 / 新会, 3–4 paragraphs, three answers', () => {
+    const data = load(lesson1279File);
+    expect(data.id).toBe('yashan-song-1279');
+    expect(data.title).toBe('1279 崖山：宋亡');
+    expect(data.t).toBe(1279);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 113.05)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(lat - 22.35)).toBeLessThanOrEqual(0.5);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('不是 1279 年的实测图幅');
+    expect(String(data.mapNote)).toContain('图上没有标点');
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('元');
+    expect(q2.accept).toEqual(['陆秀夫', '陸秀夫']);
+    expect(q3.answer).toBe(1276);
+    expect(q3.tolerance).toBe(0);
+  });
+
+  it('lesson 1279: the key events are quoted from the official histories, not paraphrased', () => {
+    const data = load(lesson1279File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('song47-gaoting')).toContain('上傳國璽降');
+    expect(byKey.get('song47-lishi')).toContain('立昰于福州');
+    expect(byKey.get('song47-xiju')).toContain('昺徙居崖山');
+    expect(byKey.get('song47-fuhai')).toContain('乃負昺投海中');
+    expect(byKey.get('song451-fuhai')).toContain('即負王赴海死');
+    expect(byKey.get('song47-songwang')).toContain('宋遂亡');
+    expect(byKey.get('yuan156-fushui')).toContain('嶺海悉平');
+  });
+
+  it('lesson 1279: date conflicts between 宋史 and 元史 are explained in the text', () => {
+    const data = load(lesson1279File);
+    // 祥曦殿上表：宋史辛丑、元史庚子；崖山决战：宋史二王纪癸未、元史张弘范传「明日」（甲申）。
+    expect(String(data.paragraphs[0].text)).toContain('二月庚子');
+    expect(String(data.paragraphs[0].text)).toContain('辛丑');
+    expect(String(data.paragraphs[3].text)).toContain('二月癸未');
+    expect(String(data.paragraphs[3].text)).toContain('「明日」');
+  });
+
+  it('new freezes: 宋史 卷451 and 元史 卷156 are pinned (revid + sha256)', () => {
+    expect(context.pinned.get('宋史\u0000卷451')).toEqual({
+      revid: 1491442,
+      sha256: '706b1a8b0afc6d5e194b0733d036435e194884cb4502c54f8e54d44a9c87dd78',
+    });
+    expect(context.pinned.get('元史\u0000卷156')).toEqual({
+      revid: 2277334,
+      sha256: '590fd34a2270d1c605853080ccd827b10a25e9c975d3c575d6701b819fa59a97',
+    });
+  });
+
+  it('lesson only: no 崖山 capital point or place point is added', () => {
+    for (const file of [
+      'data-src/regimes/territory/capitals.yaml',
+      'data-src/regimes/territory/places.yaml',
+    ]) {
+      const text = readFileSync(join(repo, file), 'utf8');
+      expect(text.includes('崖山') || text.includes('厓山'), file).toBe(false);
+    }
+  });
+
+  it('negative cases on lesson 1279: a changed character or an inline quote not in the citations is caught', () => {
+    const changed = load(lesson1279File);
+    const fuhai = changed.citations.find((item) => item.key === 'song451-fuhai');
+    if (!fuhai) throw new Error('missing song451-fuhai');
+    fuhai.quote = String(fuhai.quote).replace('四十四', '四十三');
+    expect(
+      checkLesson(changed, lesson1279File, context).some((issue) =>
+        issue.message.includes('未在冻结原文中逐字出现'),
+      ),
+    ).toBe(true);
+
+    const badInline = load(lesson1279File);
+    badInline.paragraphs[1].text = `${String(badInline.paragraphs[1].text)}「帝昺即位于福州」`;
+    expect(
+      checkLesson(badInline, lesson1279File, context).some((issue) =>
         issue.message.includes('不在本段所引引文之内'),
       ),
     ).toBe(true);

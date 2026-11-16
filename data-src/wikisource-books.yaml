@@ -251,6 +251,10 @@
       wikisourceTitle: 宋史/卷468
       revid: 1500672
       sha256: 646e3ec9182e266f961a9549787552ad5a499a0b1473177804e7deb9e7403b65
+    - name: 卷451
+      wikisourceTitle: 宋史/卷451
+      revid: 1491442
+      sha256: 706b1a8b0afc6d5e194b0733d036435e194884cb4502c54f8e54d44a9c87dd78
 
 - title: 辽史
   wikisourceTitle: 遼史
@@ -1185,6 +1189,10 @@
       wikisourceTitle: 元史/卷149
       revid: 2189063
       sha256: 20afc4a29877d3b052e19d74b12aded634e90ffc76a0b5b37363c4ade45ef4be
+    - name: 卷156
+      wikisourceTitle: 元史/卷156
+      revid: 2277334
+      sha256: 590fd34a2270d1c605853080ccd827b10a25e9c975d3c575d6701b819fa59a97
 
 - title: 明史
   wikisourceTitle: 明史

@@ -41,10 +41,11 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
 
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(4);
   await expect(items.nth(0)).toContainText('1111 辽宋夏并立');
   await expect(items.nth(1)).toContainText('1142 绍兴和议：宋金划淮');
   await expect(items.nth(2)).toContainText('1234 蔡州：金亡');
+  await expect(items.nth(3)).toContainText('1279 崖山：宋亡');
 
   await page.getByTestId('lesson-open-song-jin-1142').click();
   await expect(page.getByTestId('lesson-panel')).toBeVisible();
@@ -61,4 +62,22 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
   await expect(page.getByTestId('lesson-map-note')).toContainText('金已亡，本年不画金');
   await page.getByTestId('lesson-quiz-q1-option-1').click();
   await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
+});
+
+// TR-99：第四课跳 1279、地图说明不画南宋面，选「元」、填空答「陆秀夫」。
+test('lesson 1279: opens at 1279 and grades the 崖山 questions', async ({ page }) => {
+  await page.goto('./?t=1000');
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1000');
+
+  await page.getByTestId('lesson-menu-button').click();
+  await page.getByTestId('lesson-open-yashan-song-1279').click();
+  await expect(page.getByTestId('lesson-panel')).toBeVisible();
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1279');
+  await expect(page).toHaveURL(/[?&]t=1279(&|$)/);
+  await expect(page.getByTestId('lesson-map-note')).toContainText('不是 1279 年的实测图幅');
+  await page.getByTestId('lesson-quiz-q1-option-1').click();
+  await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
+  await page.getByTestId('lesson-quiz-q2-input').fill('陆秀夫');
+  await page.getByTestId('lesson-quiz-q2-submit').click();
+  await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
 });
