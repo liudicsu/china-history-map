@@ -363,3 +363,55 @@ describe('@m1 TR-99 pending period names', () => {
     expect(capital?.note ?? '').not.toContain('『東府』');
   });
 });
+
+/**
+ * TR-100：places 名称各段为闭区间，同一地点同一年只留一个名称（交界年留当年后生效之名）。
+ * 开封 907/923/938/1127/1153、杭州 1129 原有同年双名，本批收紧前段止年。
+ */
+describe('@m1 TR-100 one place name per year', () => {
+  const places = loadPlaces().items.map(({ value }) => value);
+  const byId = new Map(places.map((place) => [place.id, place]));
+  const segments = (id: string) =>
+    byId.get(id)!.names.map((segment) => [segment.name, segment.from, segment.to]);
+
+  it('@m1 every place in places.yaml has non-overlapping name periods', () => {
+    const overlaps: string[] = [];
+    for (const place of places) {
+      const names = [...place.names].sort((a, b) => a.from - b.from);
+      for (let index = 1; index < names.length; index += 1) {
+        if (names[index]!.from <= names[index - 1]!.to)
+          overlaps.push(`${place.id} ${names[index - 1]!.name}/${names[index]!.name}`);
+      }
+    }
+    expect(overlaps).toEqual([]);
+  });
+
+  it('@m1 settlement:kaifeng keeps the later name in 907 / 923 / 938 / 1127 / 1153', () => {
+    expect(segments('settlement:kaifeng')).toEqual([
+      ['汴州', 780, 906],
+      ['开封府（东都）', 907, 922],
+      ['汴州（宣武军）', 923, 937],
+      ['开封府（东京）', 938, 1126],
+      ['汴京', 1127, 1152],
+      ['南京（开封府）', 1153, 1234],
+    ]);
+    const nameAt = (year: number) =>
+      segments('settlement:kaifeng')
+        .filter(([, from, to]) => Number(from) <= year && year <= Number(to))
+        .map(([name]) => name);
+    expect([907, 923, 938, 1127, 1153].map(nameAt)).toEqual([
+      ['开封府（东都）'],
+      ['汴州（宣武军）'],
+      ['开封府（东京）'],
+      ['汴京'],
+      ['南京（开封府）'],
+    ]);
+  });
+
+  it('@m1 settlement:hangzhou shows only 临安府 in 1129', () => {
+    expect(segments('settlement:hangzhou')).toEqual([
+      ['杭州', 907, 1128],
+      ['临安府', 1129, 1279],
+    ]);
+  });
+});

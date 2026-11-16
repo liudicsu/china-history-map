@@ -4589,3 +4589,71 @@ describe('@m1 TR-92 蒙古/元 1206–1210 漠北', () => {
     ).toEqual([]);
   });
 });
+
+describe('@m1 TR-100 南唐同政权借本政权 955 / 960 谭图面（不跨 951 / 956–958 变动，不与北宋借面重叠）', () => {
+  const ST = 'regime:southern-tang';
+  const TEN = [
+    'regime:wuyue',
+    'regime:southern-han',
+    'regime:chu-ma',
+    'regime:min',
+    'regime:yin-min',
+    'regime:wu-yang',
+    'regime:former-shu',
+    'regime:later-shu',
+    'regime:jingnan',
+    'regime:northern-han',
+  ];
+
+  it('@m1 shipped TR-100: two same-regime 南唐 rules, no pieceIds, no donor, windows 953–954 (955 面) and 958–959 (960 面)', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r100 = loaded.items.filter((r) => r.tr === 'TR-100');
+    expect(
+      r100.map((r) => [r.tanYear, r.regimeIds, r.donorRegimeId, r.pieceIds, r.windows, r.label]),
+    ).toEqual([
+      [955, [ST], undefined, undefined, [{ from: 953, to: 954 }], '邻年近似、借 955 谭图'],
+      [960, [ST], undefined, undefined, [{ from: 958, to: 959 }], '邻年近似、借 960 谭图'],
+    ]);
+    // 十国其余政权没有本政权谭图面（只有 CHGIS 面或无面），本批一律不借。
+    for (const regimeId of TEN)
+      expect(loaded.items.filter((r) => r.regimeIds.includes(regimeId))).toEqual([]);
+    // 不另加入境年表行（同政权、每 tanYear 仅一面）。
+    expect(loadBorrowEntryYears().items.filter((e) => e.regimeId === ST)).toEqual([]);
+    expect(loadBorrowEntryYears().items).toHaveLength(761);
+  });
+
+  it('@m1 南唐 missing drops exactly 953–954 and 958–959; 937–952, 956–957, 961–975 stay missing', () => {
+    const marks = loadMissingMarks()
+      .items.map((x) => x.value)
+      .filter((m) => m.regimeId === ST)
+      .map((m) => [m.from, m.to]);
+    expect(marks).toEqual([
+      [937, 952],
+      [956, 957],
+      [961, 975],
+    ]);
+    const borrowed = new Set([953, 954, 958, 959]);
+    const native = new Set([955, 960]);
+    for (let year = 937; year <= 975; year++) {
+      const missing = marks.some(([from, to]) => from! <= year && year <= to!);
+      expect({ year, missing }).toEqual({
+        year,
+        missing: !borrowed.has(year) && !native.has(year),
+      });
+    }
+  });
+
+  it('@m1 borrow features: 955 面 [953, 955)、960 面 [958, 960)，标注「借 955/960 谭图（非本年实测）」', () => {
+    const pieces = loadTerritoryPieces().items.map((i) => i.value);
+    const rules = allBorrowRules().rules.filter((r) => r.tr === 'TR-100');
+    const lives = regimeLives([{ id: ST, start: 937, end: 975 }]);
+    const features = buildBorrowFeatures(pieces, lives, [907, 980], rules);
+    expect(
+      features.map((f) => [f.properties.id, f.properties.y0, f.properties.y1, f.properties.approx]),
+    ).toEqual([
+      ['piece:southern-tang-tan-m050a-955', 953, 955, '借 955 谭图（非本年实测）'],
+      ['piece:southern-tang-tan-m050a-960', 958, 960, '借 960 谭图（非本年实测）'],
+    ]);
+  });
+});

@@ -289,7 +289,7 @@
   lng: 120.1675
   lat: 30.25
   confidence: low
-  note: 合并原 settlement:hangzhou 与 settlement:linan。坐标取 Q4970（杭州市）P625。
+  note: 合并原 settlement:hangzhou 与 settlement:linan。坐标取 Q4970（杭州市）P625。TR-100：1129 只留当年后生效的「临安府」，「杭州」止于 1128。
   coordSources:
     - id: wikidata
       kind: dataset
@@ -299,7 +299,7 @@
   names:
     - name: 杭州
       from: 907
-      to: 1129
+      to: 1128
       sources:
         - id: songshi
           kind: primary
@@ -379,7 +379,7 @@
   lng: 114.345
   lat: 34.795
   confidence: low
-  note: 合并原 settlement:kaifeng / kaifeng-fu / bianliang（PR 未合并发布，不保留旧 id 别名）。坐标取 Wikidata Q208471（开封市）P625。TR-96：938–1127 名称写法与都城点统一为「开封府（东京）」（原作「东京（开封府）」）。
+  note: 合并原 settlement:kaifeng / kaifeng-fu / bianliang（PR 未合并发布，不保留旧 id 别名）。坐标取 Wikidata Q208471（开封市）P625。TR-96：938–1127 名称写法与都城点统一为「开封府（东京）」（原作「东京（开封府）」）。TR-100：名称各段改为不重叠的闭区间，交界年（907/923/938/1127/1153）只留当年后生效之名。
   coordSources:
     - id: wikidata
       kind: dataset
@@ -389,7 +389,7 @@
   names:
     - name: 汴州
       from: 780
-      to: 907
+      to: 906
       sources:
         - id: xin-wudaishi-1974
           kind: primary
@@ -400,7 +400,7 @@
           quote: 升汴州為開封府，建為東都，以唐東都為西都。
     - name: 开封府（东都）
       from: 907
-      to: 923
+      to: 922
       sources:
         - id: xin-wudaishi-1974
           kind: primary
@@ -418,7 +418,7 @@
           quote: 宜升汴州為開封府，建名東都。
     - name: 汴州（宣武军）
       from: 923
-      to: 938
+      to: 937
       sources:
         - id: xin-wudaishi-1974
           kind: primary
@@ -429,7 +429,7 @@
           quote: 丙辰，復汴州為宣武軍。
     - name: 开封府（东京）
       from: 938
-      to: 1127
+      to: 1126
       sources:
         - id: xin-wudaishi-1974
           kind: primary
@@ -447,7 +447,7 @@
           quote: 東京，汴之開封也。
     - name: 汴京
       from: 1127
-      to: 1153
+      to: 1152
       sources:
         - id: jinshi-1975
           kind: primary

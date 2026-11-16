@@ -494,6 +494,31 @@ describe('@m1 TR-51 金 1200：m053f 1189 源几何（不进发布层）', () =>
     }
   });
 
+  it('missing.yaml 南唐 marks only 937–952, 956–957, 961–975; TR-100 borrows 955 面 953–954 and 960 面 958–959 (T5)', () => {
+    const t = readFileSync(join(repo, MISSING), 'utf8');
+    expect(t).toMatch(/- regimeId: regime:southern-tang\n {2}from: 937\n {2}to: 952\n/);
+    expect(t).toMatch(/- regimeId: regime:southern-tang\n {2}from: 956\n {2}to: 957\n/);
+    expect(t).toMatch(/- regimeId: regime:southern-tang\n {2}from: 961\n {2}to: 975\n/);
+    expect(t.match(/- regimeId: regime:southern-tang\n/g)).toHaveLength(3);
+    const marks = loadMissingMarks(repo)
+      .items.map((x) => x.value)
+      .filter((m) => m.regimeId === 'regime:southern-tang')
+      .map((m) => [m.from, m.to]);
+    const windows = allBorrowRules(repo)
+      .rules.filter((r) => r.regimeIds.includes('regime:southern-tang'))
+      .flatMap((r) => (r.windows ?? []).map((w) => [r.tr, r.tanYear, w.from, w.to] as const));
+    expect(windows).toEqual([
+      ['TR-100', 955, 953, 954],
+      ['TR-100', 960, 958, 959],
+    ]);
+    for (let year = 937; year <= 975; year++) {
+      const missing = marks.some(([from, to]) => from! <= year && year <= to!);
+      const windowed = windows.some(([, , from, to]) => from <= year && year <= to);
+      const native = year === 955 || year === 960;
+      expect({ year, missing }).toEqual({ year, missing: !windowed && !native });
+    }
+  });
+
   it('missing.yaml text keeps exactly the two 金 marks split at the TR-63 / TR-64 / TR-65 / TR-72 / TR-75 / TR-82 windows (no other silent split)', () => {
     const t = readFileSync(join(repo, MISSING), 'utf8');
     expect(t).toMatch(/- regimeId: regime:jin\n {2}from: 1115\n {2}to: 1115\n/);
