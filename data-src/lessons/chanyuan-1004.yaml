@@ -1,0 +1,158 @@
+# TR-102：第五课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表：宋景德元年、辽统和二十二年为 1004 年；该年十一月朔当公历 1004 年 12 月 15 日，十二月朔当 1005 年 1 月 13 日（儒略历）；景德二年、统和二十三年为 1005 年。
+id: chanyuan-1004
+title: 1004 澶渊之盟
+t: 1004
+camera: { center: [115.0, 36.6], zoom: 6 }
+aiGenerated: true
+summary: 宋景德元年、辽统和二十二年（1004）秋冬，辽圣宗和母后率军南下，一路打到黄河北岸的澶州；宋真宗亲征，渡河到澶州北城。两军相持之际，双方使者往来议和，辽方记下宋朝答应每年送银十万两、绢二十万匹，宋辽交换誓书，各自退兵。本课看这场战争和议和的经过，以及两部正史各自的写法。
+mapNote: 图上 1004 年的北宋、辽疆域，是借谭图（谭其骧主编《中国历史地图集》第六册）1111 年图幅的北宋、辽各面，按各府州入境年拼出的近似，不是 1004 年的实测图幅。澶州只在课文里讲，图上没有标点。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 辽军南下
+    text: 统和二十二年（宋景德元年，1004）闰九月己未，辽圣宗「南伐」。《宋史·真宗纪》记辽将挞览「与契丹主及其母并众攻定州，宋兵拒于唐河」。辽军绕过坚城继续南下，《辽史·圣宗纪》记十月丙戌「攻瀛州，不克」；《宋史》把瀛州之战系在十一月，说知州李延渥「率兵败之」，两书月份不同，本课依两书各自所记，不细分日子。宋廷这边，九月丁酉真宗已「召宰相议亲征」。
+    cites: [liao14-nanfa, song7-dingzhou, liao14-yingzhou, song7-yingzhou, song7-qinzheng]
+  - title: 真宗到澶州
+    text: 十一月庚午，「车驾北巡」。辽军前锋到了澶州城北，《宋史》记辽军大帅挞览「耀兵出阵，俄中伏弩死」；《辽史》记壬申辽军「次澶渊」，「萧挞凛中伏弩死」。宋史作挞览、辽史作挞凛，写的是同一个人；《宋史》把他的死排在甲戌之后、丙子之前，《辽史》系在壬申，两书相差两三天，本课只说十一月下旬。丙子，真宗「次澶州，渡河，幸北砦」，登上北城城楼「召诸将抚慰」。按 DDBC 月表，这几天已是公历 1005 年 1 月初，本课仍按年号年记为 1004 年。
+    cites: [song7-beixun, song7-tanlan, liao14-chanyuan, song7-cichan]
+  - title: 谁先求和
+    text: 两部正史对“谁先求和”各说各话。《宋史》说辽方先通过降将王继忠写信「以讲和」，随后「王继忠上言契丹请和」，真宗派曹利用「往答之」。《辽史》则说「宋遣人遗王继忠弓矢，密请求和」，又说「宋遣崇仪副使曹利用请和」，辽派韩杞「持书报聘」。十二月癸未曹利用再到辽营，《辽史》特别记下宋方「无还地之意」。本课按两书原文并列，不判定哪一方先开口。
+    cites: [song7-jianghe, song7-wangda, liao14-xuhe, liao14-qinghe, liao14-huandi]
+  - title: 誓书与岁币
+    text: 十二月戊子，《辽史》记「宋遣李继昌请和，以太后为叔母，愿岁输银十万两，绢二十万匹」，辽「许之」，派丁振「持书报聘」，第二天「诏诸军解严」。《宋史·真宗纪》记的是丙戌派李继昌「使契丹定和」，乙未「契丹使丁振以誓书来」，辛丑把「契丹誓书」颁给河北、河东诸州；本纪没有写银绢数目，数目只见于《辽史》。第二年正月，宋「以契丹讲和，大赦天下」；统和二十三年（1005）十月，《辽史》记「宋岁币始至，后为常」。此后宋辽长期没有大战。
+    cites:
+      [
+        liao14-suishu,
+        liao14-jieyan,
+        song7-dinghe,
+        song7-shishu,
+        song7-banshu,
+        song7-dashe,
+        liao14-suibi,
+      ]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 按《辽史·圣宗纪》，澶渊议和时答应每年送出银十万两、绢二十万匹的是哪一方？
+    options: [辽, 宋, 西夏]
+    answer: 1
+    explanation: 《辽史·圣宗纪》记十二月戊子「宋遣李继昌请和，以太后为叔母，愿岁输银十万两，绢二十万匹」，辽「许之」；次年十月又记「宋岁币始至，后为常」。送银绢的是宋，收的是辽。《宋史·真宗纪》只记交换誓书，没有写数目。西夏到 1038 年才称帝建国。
+    cites: [liao14-suishu, liao14-suibi, song7-shishu]
+  - id: q2
+    kind: name-at-time
+    prompt: 宋真宗派往辽营议和、在两国之间往返的宋朝使臣是谁？（填三个字）
+    accept: [曹利用]
+    explanation: 《宋史·真宗纪》记真宗「命閤门祗候曹利用往答之」，十一月戊寅「曹利用使契丹还」；《辽史·圣宗纪》记「宋遣崇仪副使曹利用请和」，十二月癸未「宋复遣曹利用来」。两书都写出曹利用，只是官名一作閤门祗候、一作崇仪副使。
+    cites: [song7-wangda, song7-caohuan, liao14-qinghe, liao14-huandi]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 按《辽史·圣宗纪》，宋朝的岁币第一次送到辽朝是在哪一年？把时间轴拖到那一年，再点下方的确认按钮。
+    answer: 1005
+    tolerance: 0
+    explanation: 《辽史·圣宗纪》在统和二十三年十月癸卯下记「宋岁币始至，后为常」。统和二十三年按 DDBC 月表为 1005 年，十月相当于公历 1005 年 11 月，是盟约订立后的第二年。
+    cites: [liao14-suibi]
+citations:
+  - key: song7-qinzheng
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 丁酉，召宰相議親征。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-dingzhou
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 撻覽與契丹主及其母并眾攻定州，宋兵拒于唐河，擊其遊騎。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-jianghe
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 契丹駐陽城淀，因王繼忠致書于莫州石普以講和。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-wangda
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 既而王繼忠上言契丹請和，命閤門祗候曹利用往答之。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-yingzhou
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 契丹攻瀛州，知州李延渥率兵敗之，殺傷十餘萬眾，遁去。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-beixun
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 庚午，車駕北巡。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-tanlan
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 契丹兵至澶州北，直犯前軍西陣，其大帥撻覽耀兵出陣，俄中伏弩死。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-cichan
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 丙子，帝次澶州，渡河，幸北砦，御城北樓，召諸將撫慰。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-caohuan
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 戊寅，曹利用使契丹還。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-dinghe
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 遣監西京左藏庫李繼昌使契丹定和，戒諸將勿出兵邀其歸路。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-shishu
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 乙未，契丹使丁振以誓書來。丁酉，契丹兵出塞。戊戌，至自澶州。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-banshu
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 辛丑，錄契丹誓書頒河北、河東諸州。
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: song7-dashe
+    label: 《宋史》卷七 本纪第七 真宗二
+    quote: 二年春正月庚戌朔，以契丹講和，大赦天下
+    locator: { book: 宋史, page: 卷007, textBasis: wikisource@7908329 }
+  - key: liao14-nanfa
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 閏月己未，南伐。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-yingzhou
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 丙戌，攻瀛州，不克。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-xuhe
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 丁卯，南院大王善補奏宋遣人遺王繼忠弓矢，密請求和。詔繼忠與使會，許和。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-chanyuan
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 壬申，次澶淵。蕭撻凜中伏弩死。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-qinghe
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 丁丑，宋遣崇儀副使曹利用請和，即遣飛龍使韓杞持書報聘。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-huandi
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 癸未，宋復遣曹利用來，以無還地之意，遣監門衛大將軍姚柬之持書往報。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-suishu
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-jieyan
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 己丑，詔諸軍解嚴。是月，班師。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+  - key: liao14-suibi
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 癸卯，宋歲幣始至，後為常。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+sources:
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: liaoshi-wikisource
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图疆域借 1111 年图幅的北宋、辽各面按入境年拼出，近似
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）

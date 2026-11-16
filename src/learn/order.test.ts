@@ -10,14 +10,16 @@ const shipped = readdirSync(dir)
   .map((name) => parse(readFileSync(new URL(name, dir), 'utf8')) as Lesson);
 
 describe('lesson menu order (TR-98)', () => {
-  it('lists the four shipped lessons by year, regardless of file order (TR-99 adds 1279)', () => {
+  it('lists the five shipped lessons by year, regardless of file order (TR-99 adds 1279, TR-102 adds 1004)', () => {
     expect(sortLessonsByYear(shipped).map((lesson) => [lesson.t, lesson.id])).toEqual([
+      [1004, 'chanyuan-1004'],
       [1111, 'liao-song-xia-1111'],
       [1142, 'song-jin-1142'],
       [1234, 'caizhou-jin-1234'],
       [1279, 'yashan-song-1279'],
     ]);
     expect(sortLessonsByYear([...shipped].reverse()).map((lesson) => lesson.id)).toEqual([
+      'chanyuan-1004',
       'liao-song-xia-1111',
       'song-jin-1142',
       'caizhou-jin-1234',

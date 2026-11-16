@@ -169,7 +169,9 @@ function load(file: string): LessonDoc {
 const lesson1142File = 'data-src/lessons/song-jin-1142.yaml';
 const lesson1234File = 'data-src/lessons/caizhou-jin-1234.yaml';
 const lesson1279File = 'data-src/lessons/yashan-song-1279.yaml';
+const lesson1004File = 'data-src/lessons/chanyuan-1004.yaml';
 const allLessonFiles = [
+  lesson1004File,
   'data-src/lessons/liao-song-xia-1111.yaml',
   lesson1142File,
   lesson1234File,
@@ -177,10 +179,11 @@ const allLessonFiles = [
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships the lessons built in year order 1111 → 1142 → 1234 → 1279 (TR-99 adds 1279)', () => {
+  it('ships the lessons built in year order 1004 → 1111 → 1142 → 1234 → 1279 (TR-99 adds 1279, TR-102 adds 1004)', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
+      [1004, 'chanyuan-1004'],
       [1111, 'liao-song-xia-1111'],
       [1142, 'song-jin-1142'],
       [1234, 'caizhou-jin-1234'],
@@ -395,6 +398,100 @@ describe('lessons gate (TR-99: 1279 崖山宋亡)', () => {
     badInline.paragraphs[1].text = `${String(badInline.paragraphs[1].text)}「帝昺即位于福州」`;
     expect(
       checkLesson(badInline, lesson1279File, context).some((issue) =>
+        issue.message.includes('不在本段所引引文之内'),
+      ),
+    ).toBe(true);
+  });
+});
+
+/**
+ * TR-102：第五课「1004 澶渊之盟」。
+ * 锁年份、镜头（澶州一带）、三题答案、两史出入的讲解、新冻结页（宋史卷007），以及不加澶州点。
+ */
+describe('lessons gate (TR-102: 1004 澶渊之盟)', () => {
+  it('lesson 1004: year, camera on 澶州, 3–4 paragraphs, three answers', () => {
+    const data = load(lesson1004File);
+    expect(data.id).toBe('chanyuan-1004');
+    expect(data.title).toBe('1004 澶渊之盟');
+    expect(data.t).toBe(1004);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 115.0)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lat - 36.0)).toBeLessThanOrEqual(1);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('不是 1004 年的实测图幅');
+    expect(String(data.mapNote)).toContain('图上没有标点');
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('宋');
+    expect(q2.accept).toEqual(['曹利用']);
+    expect(q3.answer).toBe(1005);
+    expect(q3.tolerance).toBe(0);
+  });
+
+  it('lesson 1004: the oath, the tribute and the 澶州 events are quoted, not paraphrased', () => {
+    const data = load(lesson1004File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('liao14-suishu')).toContain('願歲輸銀十萬兩，絹二十萬匹');
+    expect(byKey.get('song7-cichan')).toContain('帝次澶州');
+    expect(byKey.get('song7-shishu')).toContain('契丹使丁振以誓書來');
+    expect(byKey.get('liao14-chanyuan')).toContain('蕭撻凜中伏弩死');
+    expect(byKey.get('song7-tanlan')).toContain('俄中伏弩死');
+    expect(byKey.get('liao14-suibi')).toContain('宋歲幣始至');
+  });
+
+  it('lesson 1004: conflicts between 宋史 and 辽史 are explained in the text', () => {
+    const data = load(lesson1004File);
+    const text = data.paragraphs.map((item) => String(item.text));
+    // 瀛州：辽史十月丙戌、宋史十一月；挞览之死：辽史壬申、宋史甲戌之后丙子之前；谁先求和两说；银绢数目只见辽史。
+    expect(text[0]).toContain('十月丙戌');
+    expect(text[0]).toContain('十一月');
+    expect(text[1]).toContain('壬申');
+    expect(text[1]).toContain('甲戌之后、丙子之前');
+    expect(text[1]).toContain('公历 1005 年 1 月');
+    expect(text[2]).toContain('不判定哪一方先开口');
+    expect(text[3]).toContain('数目只见于《辽史》');
+  });
+
+  it('new freeze: 宋史 卷007 is pinned (revid 7908329 + sha256)', () => {
+    expect(context.pinned.get('宋史\u0000卷007')).toEqual({
+      revid: 7908329,
+      sha256: '63f0dd610680e2a04b4efe526c63cc0c6d36c0867e85b961031d75243014b05b',
+    });
+  });
+
+  it('lesson only: no 澶州 / 澶渊 capital point or place point is added', () => {
+    for (const file of [
+      'data-src/regimes/territory/capitals.yaml',
+      'data-src/regimes/territory/places.yaml',
+    ]) {
+      const text = readFileSync(join(repo, file), 'utf8');
+      expect(text.includes('澶州') || text.includes('澶淵') || text.includes('澶渊'), file).toBe(
+        false,
+      );
+    }
+  });
+
+  it('negative cases on lesson 1004: a changed amount or an inline quote not in the citations is caught', () => {
+    const changed = load(lesson1004File);
+    const suishu = changed.citations.find((item) => item.key === 'liao14-suishu');
+    if (!suishu) throw new Error('missing liao14-suishu');
+    suishu.quote = String(suishu.quote).replace('十萬兩', '二十萬兩');
+    expect(
+      checkLesson(changed, lesson1004File, context).some((issue) =>
+        issue.message.includes('未在冻结原文中逐字出现'),
+      ),
+    ).toBe(true);
+
+    const badInline = load(lesson1004File);
+    badInline.paragraphs[3].text = `${String(badInline.paragraphs[3].text)}「岁输银三十万两」`;
+    expect(
+      checkLesson(badInline, lesson1004File, context).some((issue) =>
         issue.message.includes('不在本段所引引文之内'),
       ),
     ).toBe(true);
