@@ -53,6 +53,8 @@ export const BORROW_REGIME_COLORS: Readonly<Record<string, string>> = {
   'liu-qi': '#8A4B55',
   'mongol-yuan': '#3E4A32',
   'later-dali': '#633A58',
+  // TR-100：南唐同政权借本政权 955 / 960 谭图面，沿用 TR-84 已定的江南青绿（色值不变，只移入借图色表）。
+  'southern-tang': '#1D723F',
 };
 
 /**
@@ -64,7 +66,6 @@ export const REGIME_COLORS: Readonly<Record<string, string>> = {
   ...BORROW_REGIME_COLORS,
   wuyue: '#2B6459',
   'wu-yang': '#5C9933',
-  'southern-tang': '#1D723F',
   'chu-ma': '#8DBC2F',
   'southern-han': '#339299',
   'northern-han': '#64512B',

@@ -2327,3 +2327,4 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - `tests/gates/territory-tr56-key-year-borrow.test.ts`：南唐逐年借面、借面几何与原面逐字相同、借年与他政权重叠 < 1 km²、961–974 与北宋借面重叠 > 1000 km² 仍标缺、十一政权 907–979 盘点每年恰属一类；label、approx、段起点表加 955 / 960。
   - `tests/gates/territory-tr51.test.ts`：南唐 missing 文本三段，与 TR-100 窗及本有面互补。
   - `tests/unit/capital-period-names.test.ts`：全部地点无同年双名，开封 / 杭州各段逐一锁定。
+- **门禁修正**：rest-stack43 首跑在 vitest-related 失败（`territory-borrow-style` 要求有借图的政权都在借图色表里）。南唐由此成为借图政权，故把 `southern-tang` 从 `REGIME_COLORS` 补充段移入 `BORROW_REGIME_COLORS`，色值仍为 TR-84 已定的 `#1D723F`（不新增颜色，不改其他色）；测试改为九个借图政权。
