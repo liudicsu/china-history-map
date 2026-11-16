@@ -17,6 +17,21 @@ describe('@m1 viewport coverage + 南海诸岛 inset trigger', () => {
     expect(shouldShowScsInset(view)).toBe(true);
   });
 
+  it('TR106: a 360px z2.8 viewport is below the 60% threshold even with ample height', () => {
+    const view = viewportBounds([105, 35], 2.8, 360, 10000);
+    expect(bboxCoverage(view, CHINA_BBOX)).toBeCloseTo(0.5862182885, 9);
+    expect(shouldShowScsInset(view)).toBe(false);
+  });
+
+  it('TR106: narrowing the reference overview preserves longitude coverage by adjusting zoom', () => {
+    const zoom = 2.8 + Math.log2(360 / 390);
+    const reference = viewportBounds([105, 35], 2.8, 390, 664);
+    const narrow = viewportBounds([105, 35], zoom, 360, 664);
+    expect(narrow.east - narrow.west).toBeCloseTo(reference.east - reference.west, 9);
+    expect(bboxCoverage(narrow, CHINA_BBOX)).toBeCloseTo(0.6350698126, 9);
+    expect(shouldShowScsInset(narrow)).toBe(true);
+  });
+
   it('hides the inset at a regional zoom (Hangzhou z8 / 1280x720) with coverage < 0.01', () => {
     const view = viewportBounds([120.16, 30.27], 8, 1280, 720);
     expect(shouldShowScsInset(view)).toBe(false);
