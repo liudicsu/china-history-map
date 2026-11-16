@@ -218,9 +218,12 @@ describe('@m1 TR-96 ⑦ places wording', () => {
     ]);
     expect(names('settlement:kaifeng').map(([name]) => name)).toContain('开封府（东京）');
     expect(names('settlement:kaifeng').map(([name]) => name)).not.toContain('东京（开封府）');
+    // TR-99：937 只留江宁府（金陵府收为 920–936），补北宋昇州 976–1017、江宁府 1127–1128。
     expect(names('settlement:nanjing')).toEqual([
-      ['金陵府', 920, 937],
+      ['金陵府', 920, 936],
       ['江宁府', 937, 975],
+      ['昇州', 976, 1017],
+      ['江宁府', 1127, 1128],
       ['建康府', 1129, 1279],
     ]);
     expect(names('settlement:yangzhou')).toEqual([['扬州', 902, 937]]);

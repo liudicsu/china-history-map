@@ -61,7 +61,7 @@ const EXPECTED_NAMES: Record<string, string> = {
   'capital:later-zhou-kaifeng': '开封府（东京）',
   'capital:northern-han-taiyuan': '太原府',
   'capital:northern-song-bianliang': '开封府（东京）',
-  'capital:southern-han-guangzhou': '广州',
+  'capital:southern-han-guangzhou': '兴王府',
   'capital:southern-song-jiankang': '建康府',
   'capital:southern-song-linan': '临安府',
   'capital:southern-tang-nanjing': '江宁府',
@@ -75,8 +75,8 @@ const EXPECTED_NAMES: Record<string, string> = {
 /** 已冻结正史页未见可靠时称、保留保守名并在 note 标「待核时称」的条目。 */
 const PENDING_PERIOD_NAME = [
   'capital:jin-huining',
-  'capital:southern-han-guangzhou',
   'capital:wu-yang-yangzhou',
+  'capital:western-xia-yinchuan',
   'capital:wuyue-hangzhou',
 ];
 
@@ -260,5 +260,106 @@ describe('@m1 TR-95 same-city handover dedupe', () => {
       ]),
     );
     expect(byRegime).toEqual({ 'regime:wu-yang': ['扬州'], 'regime:southern-tang': ['江宁府'] });
+  });
+});
+
+/**
+ * TR-99 待核时称小批：南汉「兴王府」据新冻结《资治通鉴》卷270 改名（与旧五代史卷135 称帝年对照）；
+ * 吴越「西府」、杨吴「江都府」、西夏「中兴府」改名年、金会宁 1115–1122 时称仍无正史 / 通鉴出处，不改；
+ * places 北宋南京补「昇州」「江宁府」，937 金陵府 / 江宁府不再重叠。
+ */
+describe('@m1 TR-99 pending period names', () => {
+  const byId = new Map(capitals.map((capital) => [capital.id, capital]));
+  const places = new Map(loadPlaces().items.map(({ value }) => [value.id, value]));
+
+  it('@m1 南汉 shows 兴王府 917–971, sourced from 资治通鉴 卷270 (revid 803281) and 旧五代史 卷135', () => {
+    const capital = byId.get('capital:southern-han-guangzhou');
+    expect(capital?.name).toBe('兴王府');
+    expect([capital?.from, capital?.to]).toEqual([917, 971]);
+    const quotes = (capital?.sources ?? []).map((source) => [
+      source.locator,
+      source.textBasis,
+      source.quote,
+    ]);
+    expect(quotes).toContainEqual([
+      '资治通鉴·卷270',
+      'wikisource@803281',
+      '兄隱曰烈宗襄皇帝。以廣州為興王府。',
+    ]);
+    expect(quotes).toContainEqual([
+      '旧五代史·卷135',
+      'wikisource@2692156',
+      '梁貞明三年八月，陟乃僭號於廣州，國號大漢，偽改元為乾亨。',
+    ]);
+    expect(capital?.note ?? '').not.toContain('待核时称');
+    const segments = places
+      .get('settlement:guangzhou')!
+      .names.map((segment) => [segment.name, segment.from, segment.to]);
+    expect(segments).toEqual([['兴王府', 917, 971]]);
+  });
+
+  it('@m1 资治通鉴 卷270 is pinned in wikisource-books.yaml (revid + sha256)', () => {
+    const books = parse(
+      readFileSync(join(ROOT_DIR, 'data-src', 'wikisource-books.yaml'), 'utf8'),
+    ) as { title: string; pages: { name: string; revid?: number; sha256?: string }[] }[];
+    const page = books
+      .find((book) => book.title === '资治通鉴')
+      ?.pages.find((item) => item.name === '卷270');
+    expect(page).toMatchObject({
+      revid: 803281,
+      sha256: '17eab6851eeea3558ef08237ce09779f944f5bef1fdf6e4cc939a6f3b7d3f164',
+    });
+  });
+
+  it('@m1 吴越 / 杨吴 / 西夏 / 金会宁 keep their conservative names (no 正史 or 通鉴 source)', () => {
+    expect(byId.get('capital:wuyue-hangzhou')?.name).toBe('杭州');
+    expect(byId.get('capital:wu-yang-yangzhou')?.name).toBe('扬州');
+    expect(byId.get('capital:western-xia-yinchuan')?.name).toBe('兴庆府');
+    expect(byId.get('capital:jin-huining')?.name).toBe('會寧府');
+    for (const id of [
+      'capital:wuyue-hangzhou',
+      'capital:wu-yang-yangzhou',
+      'capital:western-xia-yinchuan',
+      'capital:jin-huining',
+    ]) {
+      expect(byId.get(id)?.note ?? '', id).toContain('TR-99 复查');
+    }
+    const allNames = capitals.map((capital) => capital.name);
+    for (const unsourced of ['西府', '江都府', '中兴府', '中興府', '皇帝寨']) {
+      expect(
+        allNames.some((name) => name.includes(unsourced)),
+        unsourced,
+      ).toBe(false);
+    }
+  });
+
+  it('@m1 places: 北宋南京 昇州 976–1017 and 江宁府 1127–1128; 937 shows only 江宁府', () => {
+    const segments = places
+      .get('settlement:nanjing')!
+      .names.map((segment) => [segment.name, segment.from, segment.to]);
+    expect(segments).toEqual([
+      ['金陵府', 920, 936],
+      ['江宁府', 937, 975],
+      ['昇州', 976, 1017],
+      ['江宁府', 1127, 1128],
+      ['建康府', 1129, 1279],
+    ]);
+    const at937 = segments.filter(([, from, to]) => Number(from) <= 937 && 937 <= Number(to));
+    expect(at937).toEqual([['江宁府', 937, 975]]);
+  });
+
+  it('@m1 settlement:nanjing has no overlapping name periods (other places listed in OPEN_ISSUES TR-99)', () => {
+    const segments = [...places.get('settlement:nanjing')!.names].sort((a, b) => a.from - b.from);
+    for (let index = 1; index < segments.length; index += 1) {
+      expect(segments[index]!.from > segments[index - 1]!.to, segments[index]!.name).toBe(true);
+    }
+  });
+
+  it('@m1 OPEN_ISSUES quotes 新五代史 卷67 verbatim as 「東府」, not 『東府』', () => {
+    const doc = readFileSync(join(ROOT_DIR, 'docs', 'OPEN_ISSUES.md'), 'utf8');
+    expect(doc).not.toContain('『東府』');
+    expect(doc).toContain('號越州為「東府」');
+    const capital = byId.get('capital:wuyue-hangzhou');
+    expect(capital?.note ?? '').not.toContain('『東府』');
   });
 });

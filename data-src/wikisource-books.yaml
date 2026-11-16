@@ -765,6 +765,10 @@
       wikisourceTitle: 資治通鑑/卷288
       revid: 1769130
       sha256: 33902c43135e4a4b58cb04b3914394e2b4cfa816805db8dcc3f4f2f0f42261a3
+    - name: 卷270
+      wikisourceTitle: 資治通鑑/卷270
+      revid: 803281
+      sha256: 17eab6851eeea3558ef08237ce09779f944f5bef1fdf6e4cc939a6f3b7d3f164
 
 - title: 后汉书
   wikisourceTitle: 後漢書
