@@ -90,3 +90,50 @@ test('TR109 explicit reset clears only this lesson; reload/open/wrong answers ne
   await openLesson(page, other.id, isMobile);
   await expect(page.getByTestId('lesson-completed')).toBeVisible();
 });
+
+for (const fault of ['missing-404', 'http-503', 'network', 'malformed-json']) {
+  test(`TR109 lesson load failure ${fault} is explicit and retry recovers`, async ({
+    page,
+    isMobile,
+  }, info) => {
+    const pattern = '**/data/core/lessons.json';
+    await page.route(pattern, async (route) => {
+      if (fault === 'network') await route.abort('failed');
+      else
+        await route.fulfill({
+          status: fault === 'missing-404' ? 404 : fault === 'http-503' ? 503 : 200,
+          contentType: 'application/json',
+          body: fault === 'malformed-json' ? '{' : '{}',
+        });
+    });
+    await page.goto('./');
+    await expect(page.getByTestId('lesson-load-error')).toContainText('课程加载失败');
+    await expect(page.getByTestId('lesson-load-error')).toContainText('data/core/lessons.json');
+    await activate(page.getByTestId('lesson-menu-button'), isMobile);
+    await expect(page.getByTestId('lesson-menu-list')).not.toContainText('暂无课程');
+    await info.attach(`load-error-${fault}`, {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
+    await page.unroute(pattern);
+    await activate(page.getByTestId('lesson-load-retry'), isMobile);
+    await expect(page.getByTestId('lesson-load-error')).toHaveCount(0);
+    await expect(page.getByTestId('lesson-menu-list').locator('button')).toHaveCount(6);
+    await activate(page.getByTestId('lesson-open-chenqiao-960'), isMobile);
+    await expect(page.getByTestId('lesson-panel').locator('h2')).toContainText('陈桥兵变');
+  });
+}
+
+test('TR109 successful empty lesson data remains distinct from a load error', async ({
+  page,
+  isMobile,
+}) => {
+  await page.route('**/data/core/lessons.json', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{"lessons":[]}' }),
+  );
+  await page.goto('./');
+  await activate(page.getByTestId('lesson-menu-button'), isMobile);
+  await expect(page.getByTestId('lesson-menu-list')).toContainText('暂无课程');
+  await expect(page.getByTestId('lesson-load-error')).toHaveCount(0);
+  await expect(page.getByTestId('lesson-load-retry')).toHaveCount(0);
+});

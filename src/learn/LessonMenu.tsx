@@ -8,10 +8,14 @@ export function LessonMenu({
   lessons,
   activeId,
   onOpen,
+  loading = false,
+  error = null,
 }: {
   lessons: Lesson[];
   activeId: string | null;
   onOpen: (id: string) => void;
+  loading?: boolean;
+  error?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const progress = open ? readProgress() : {};
@@ -28,7 +32,15 @@ export function LessonMenu({
       </button>
       {open ? (
         <ul className="lesson-menu-list" data-testid="lesson-menu-list">
-          {lessons.length === 0 ? <li>暂无课程</li> : null}
+          {lessons.length === 0 ? (
+            <li>
+              {loading
+                ? '课程加载中…'
+                : error
+                  ? '课程加载失败，请使用提示中的重试按钮'
+                  : '暂无课程'}
+            </li>
+          ) : null}
           {sortLessonsByYear(lessons).map((lesson) => (
             <li key={lesson.id}>
               <button

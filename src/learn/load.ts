@@ -1,15 +1,28 @@
 import type { Lesson, LessonsBundle } from '../../schema/lesson';
 import { sortLessonsByYear } from './order';
 
-/** 读取构建产物 data/core/lessons.json（scripts/build/lessons.ts），按年份排序（TR-98）。失败时返回空表。 */
-export async function loadLessons(baseHref: string): Promise<Lesson[]> {
+export const LESSONS_PATH = 'data/core/lessons.json';
+
+/** 正常空数组仍表示暂无课程；传输/解析失败必须由界面明确呈现。 */
+export async function loadLessons(
+  baseHref: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Lesson[]> {
   try {
-    const response = await fetch(new URL('data/core/lessons.json', baseHref));
-    if (!response.ok) return [];
-    const bundle = (await response.json()) as Partial<LessonsBundle>;
-    return Array.isArray(bundle.lessons) ? sortLessonsByYear(bundle.lessons) : [];
-  } catch {
-    return [];
+    const response = await fetchImpl(new URL(LESSONS_PATH, baseHref));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const raw: unknown = await response.json();
+    if (
+      typeof raw !== 'object' ||
+      raw === null ||
+      !Array.isArray((raw as Partial<LessonsBundle>).lessons)
+    )
+      throw new Error('课程数据格式无效');
+    return sortLessonsByYear((raw as LessonsBundle).lessons);
+  } catch (error) {
+    throw new Error(
+      `课程加载失败（${LESSONS_PATH}）：${error instanceof Error ? error.message : String(error)}。请检查本地数据后重试。`,
+    );
   }
 }
 
