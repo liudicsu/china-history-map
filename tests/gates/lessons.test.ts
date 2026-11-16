@@ -170,7 +170,9 @@ const lesson1142File = 'data-src/lessons/song-jin-1142.yaml';
 const lesson1234File = 'data-src/lessons/caizhou-jin-1234.yaml';
 const lesson1279File = 'data-src/lessons/yashan-song-1279.yaml';
 const lesson1004File = 'data-src/lessons/chanyuan-1004.yaml';
+const lesson960File = 'data-src/lessons/chenqiao-960.yaml';
 const allLessonFiles = [
+  lesson960File,
   lesson1004File,
   'data-src/lessons/liao-song-xia-1111.yaml',
   lesson1142File,
@@ -179,10 +181,11 @@ const allLessonFiles = [
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships the lessons built in year order 1004 → 1111 → 1142 → 1234 → 1279 (TR-99 adds 1279, TR-102 adds 1004)', () => {
+  it('ships all six lessons in order 960 → 1004 → 1111 → 1142 → 1234 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
+      [960, 'chenqiao-960'],
       [1004, 'chanyuan-1004'],
       [1111, 'liao-song-xia-1111'],
       [1142, 'song-jin-1142'],
@@ -493,6 +496,69 @@ describe('lessons gate (TR-102: 1004 澶渊之盟)', () => {
     expect(
       checkLesson(badInline, lesson1004File, context).some((issue) =>
         issue.message.includes('不在本段所引引文之内'),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('lessons gate (TR-103: 960 陈桥兵变与北宋建立)', () => {
+  it('locks the founding year, three question kinds/answers, no map point and the distinction from unification', () => {
+    const data = load(lesson960File);
+    expect([data.id, data.title, data.t, data.aiGenerated]).toEqual([
+      'chenqiao-960',
+      '960 陈桥兵变与北宋建立',
+      960,
+      true,
+    ]);
+    expect(data.paragraphs).toHaveLength(4);
+    expect(data.quiz.map((q) => q.kind)).toEqual(['which-regime', 'name-at-time', 'scrub-to-year']);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('宋');
+    expect(q2.accept).toEqual(['赵匡胤', '趙匡胤']);
+    expect([q3.answer, q3.tolerance]).toEqual([979, 0]);
+    expect(String(data.summary)).toContain('建国不等于统一');
+    expect(String(data.mapNote)).toContain('不是 960 年的实测图幅');
+    expect(String(data.mapNote)).toContain('图上没有新增标点');
+    expect(String(data.paragraphs[2].text)).toContain('不能理解为此时已经控制天下');
+    expect(String(data.paragraphs[3].text)).toContain('不能提前放到 960 年');
+    expect(String(data.paragraphs[3].text)).toContain('辽仍然存在');
+    expect(String(q3.explanation)).toContain('答案不是 960');
+  });
+
+  it('only uses already-frozen official histories, with yellow clothes and later conquests quoted exactly', () => {
+    const data = load(lesson960File);
+    expect(
+      data.citations.every((c) => ['宋史', '辽史'].includes((c.locator as { book: string }).book)),
+    ).toBe(true);
+    const byKey = new Map(data.citations.map((c) => [c.key, String(c.quote)]));
+    expect(byKey.get('song1-huangyi')).toContain('有以黃衣加太祖身');
+    expect(byKey.get('song1-guohao')).toContain('定有天下之號曰宋');
+    expect(byKey.get('song1-nantang')).toBe('戊申，賜書南唐。');
+    expect(byKey.get('song3-jiangnan')).toContain('江南平');
+    expect(byKey.get('song4-beihan')).toContain('繼元降，北漢平');
+    expect(String(data.paragraphs[1].text)).toContain('原文写的是黄衣');
+  });
+
+  it('rejects an invented quote, wrong revid, and an unsupported inline unification claim', () => {
+    const invented = load(lesson960File);
+    invented.citations.find((c) => c.key === 'song1-huangyi')!.quote = '有以黃袍加太祖身';
+    expect(
+      checkLesson(invented, lesson960File, context).some((i) =>
+        i.message.includes('未在冻结原文中逐字出现'),
+      ),
+    ).toBe(true);
+    const wrongRevid = load(lesson960File);
+    (wrongRevid.citations[0].locator as Record<string, unknown>).textBasis = 'wikisource@1';
+    expect(
+      checkLesson(wrongRevid, lesson960File, context).some((i) =>
+        i.message.includes('revid 与冻结不一致'),
+      ),
+    ).toBe(true);
+    const unsupported = load(lesson960File);
+    unsupported.paragraphs[2].text += '「建隆元年尽平天下」';
+    expect(
+      checkLesson(unsupported, lesson960File, context).some((i) =>
+        i.message.includes('不在本段所引引文之内'),
       ),
     ).toBe(true);
   });

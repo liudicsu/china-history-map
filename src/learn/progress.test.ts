@@ -88,3 +88,42 @@ describe('lesson progress in localStorage (TR-97)', () => {
     expect(all['caizhou-jin-1234']).toBeUndefined();
   });
 });
+
+describe('TR-103 six lessons retain independent saved progress', () => {
+  const ids = [
+    'chenqiao-960',
+    'chanyuan-1004',
+    'liao-song-xia-1111',
+    'song-jin-1142',
+    'caizhou-jin-1234',
+    'yashan-song-1279',
+  ];
+  it('completing 960 preserves all five older lessons and survives a storage reload', () => {
+    const storage = memoryStorage();
+    ids.slice(1).forEach((id, i) => {
+      recordAnswer(id, quizIds, 'q1', i % 2 === 0, storage);
+      if (i === 0) for (const q of quizIds) recordAnswer(id, quizIds, q, true, storage);
+    });
+    const before = readProgress(storage);
+    recordAnswer('chenqiao-960', quizIds, 'q1', true, storage);
+    recordAnswer('chenqiao-960', quizIds, 'q2', true, storage);
+    expect(recordAnswer('chenqiao-960', quizIds, 'q3', false, storage).completed).toBe(false);
+    for (const id of ids.slice(1)) expect(readProgress(storage)[id]).toEqual(before[id]);
+    expect(recordAnswer('chenqiao-960', quizIds, 'q3', true, storage).completed).toBe(true);
+    const reloaded = readProgress(memoryStorage(Object.fromEntries(storage.data)));
+    expect(Object.keys(reloaded).sort()).toEqual([...ids].sort());
+    expect(reloaded['chenqiao-960']).toEqual({
+      answers: { q1: true, q2: true, q3: true },
+      completed: true,
+    });
+    for (const id of ids.slice(1)) expect(reloaded[id]).toEqual(before[id]);
+  });
+  it('completing each existing lesson cannot complete or answer the new lesson', () => {
+    const storage = memoryStorage();
+    for (const id of ids.slice(1))
+      for (const q of quizIds) recordAnswer(id, quizIds, q, true, storage);
+    expect(readProgress(storage)['chenqiao-960']).toBeUndefined();
+    expect(recordAnswer('chenqiao-960', quizIds, 'q1', false, storage).completed).toBe(false);
+    for (const id of ids.slice(1)) expect(readProgress(storage)[id].completed).toBe(true);
+  });
+});

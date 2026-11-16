@@ -41,13 +41,14 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
 
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  // TR-102：第五课 1004 排在最前，共五课。
-  await expect(items).toHaveCount(5);
-  await expect(items.nth(0)).toContainText('1004 澶渊之盟');
-  await expect(items.nth(1)).toContainText('1111 辽宋夏并立');
-  await expect(items.nth(2)).toContainText('1142 绍兴和议：宋金划淮');
-  await expect(items.nth(3)).toContainText('1234 蔡州：金亡');
-  await expect(items.nth(4)).toContainText('1279 崖山：宋亡');
+  // TR-103：六课按年份排序，960 在最前；已有课程仍可打开。
+  await expect(items).toHaveCount(6);
+  await expect(items.nth(0)).toContainText('960 陈桥兵变与北宋建立');
+  await expect(items.nth(1)).toContainText('1004 澶渊之盟');
+  await expect(items.nth(2)).toContainText('1111 辽宋夏并立');
+  await expect(items.nth(3)).toContainText('1142 绍兴和议：宋金划淮');
+  await expect(items.nth(4)).toContainText('1234 蔡州：金亡');
+  await expect(items.nth(5)).toContainText('1279 崖山：宋亡');
 
   await page.getByTestId('lesson-open-song-jin-1142').click();
   await expect(page.getByTestId('lesson-panel')).toBeVisible();
@@ -99,6 +100,28 @@ test('lesson 1004: opens at 1004 and grades the 澶渊 questions', async ({ page
   await page.getByTestId('lesson-quiz-q1-option-1').click();
   await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
   await page.getByTestId('lesson-quiz-q2-input').fill('曹利用');
+  await page.getByTestId('lesson-quiz-q2-submit').click();
+  await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
+});
+
+// TR-103：第六课开启在 960，区分后周与宋；存储独立性和 979 答案另有单测。
+test('lesson 960: opens at its year, rejects 后周 and grades 赵匡胤', async ({ page }) => {
+  await page.goto('./?t=1000');
+  await page.getByTestId('lesson-menu-button').click();
+  await page.getByTestId('lesson-open-chenqiao-960').click();
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '960');
+  await expect(page).toHaveURL(/[?&]t=960(&|$)/);
+  await expect(page.getByTestId('lesson-panel')).toContainText('建国不等于统一');
+  await expect(page.getByTestId('lesson-map-note')).toContainText('图上没有新增标点');
+  await page.getByTestId('lesson-quiz-q1-option-0').click();
+  await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute(
+    'data-correct',
+    'false',
+  );
+  await page.getByTestId('lesson-quiz-q1-retry').click();
+  await page.getByTestId('lesson-quiz-q1-option-1').click();
+  await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
+  await page.getByTestId('lesson-quiz-q2-input').fill('赵匡胤');
   await page.getByTestId('lesson-quiz-q2-submit').click();
   await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
 });

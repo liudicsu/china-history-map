@@ -99,3 +99,21 @@ describe('lesson grading (TR-99: 1279)', () => {
     expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1279 })).toBe(false);
   });
 });
+
+describe('TR-103 founding is not unification: 960 quiz grading', () => {
+  it('accepts 宋 / 赵匡胤 / 979, rejects 后周 / 赵光义 / 960', () => {
+    const [a, b, c] = loadLesson('chenqiao-960.yaml').quiz as [
+      WhichRegimeQuiz,
+      NameAtTimeQuiz,
+      ScrubToYearQuiz,
+    ];
+    expect(gradeQuiz(a, { kind: 'which-regime', choice: 1 })).toBe(true);
+    expect(gradeQuiz(a, { kind: 'which-regime', choice: 0 })).toBe(false);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '趙匡胤' })).toBe(true);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '赵光义' })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 979 })).toBe(true);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 960 })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 978 })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 980 })).toBe(false);
+  });
+});
