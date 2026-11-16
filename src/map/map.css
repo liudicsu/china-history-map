@@ -212,3 +212,27 @@
   color: #3a3226;
   background: #f4eedf;
 }
+
+/* Narrow screens need two non-overlapping flow rows, not competing absolute corners. */
+@media (max-width: 600px) {
+  .map-view {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .map-overlay-top,
+  .map-corner {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .territory-legend {
+    max-height: 160px;
+    overflow-y: auto;
+  }
+}
