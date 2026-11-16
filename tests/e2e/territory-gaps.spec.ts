@@ -7,6 +7,7 @@ import {
 } from '../../src/map/territory';
 import { allBorrowRules, borrowDonors, donorShownIn } from '../../scripts/lib/territory-borrow';
 import { loadTerritoryPieces } from '../../scripts/lib/regimes';
+import { YEAR_RANGE } from '../../src/map/url';
 
 // Read-only source audit, not geometry generation or browser-state injection.
 const root = process.cwd();
@@ -35,10 +36,17 @@ async function activate(locator: Locator, touch: boolean) {
 async function changeYear(page: Page, year: number) {
   // Keyboard editing of the real control, not a claim of touch dragging.
   const input = page.getByRole('spinbutton', { name: '年份数字' });
-  await input.fill(String(year));
-  await input.press('Enter');
+  const slider = page.getByRole('slider', { name: '年份', exact: true });
+  if (year === YEAR_RANGE[1]) await slider.press('End');
+  else {
+    await input.fill(String(year));
+    await input.press('Enter');
+  }
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', String(year));
-  await expect(page.getByRole('slider', { name: '年份', exact: true })).toHaveValue(String(year));
+  await expect(input).toHaveValue(String(year));
+  await expect(slider).toHaveValue(String(year - YEAR_RANGE[0]));
+  await expect(slider).toHaveAttribute('aria-valuetext', `${year} 年`);
+  await expect(page.getByTestId('territory-legend')).toContainText(`${year} 年`);
 }
 async function reachable(locator: Locator) {
   // Native runner scrolling; no synthetic DOM scrollTop writes.
@@ -88,13 +96,18 @@ async function evidence(page: Page, info: TestInfo, label: string, data: unknown
   await info.attach(label, { body: await page.screenshot(), contentType: 'image/png' });
 }
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, info) => {
   if (process.env.TR110_EXPECT_HEAD) {
     const response = await page.request.get('build-info.json');
     expect(response.ok()).toBe(true);
-    expect(await response.json()).toMatchObject({
+    const buildInfo = await response.json();
+    expect(buildInfo).toMatchObject({
       commit: process.env.TR110_EXPECT_HEAD,
       buildKind: 'release',
+    });
+    await info.attach('bound-release-build-info', {
+      body: JSON.stringify({ url: response.url(), status: response.status(), buildInfo }),
+      contentType: 'application/json',
     });
   }
 });
