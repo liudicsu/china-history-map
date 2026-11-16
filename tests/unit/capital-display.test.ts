@@ -315,3 +315,38 @@ describe('@m1 TR-84 legend neighbor grouping (1111 real data)', () => {
     expect(missing.map((item) => item.regimeId)).toEqual(['regime:mongol-yuan', 'regime:jin']);
   });
 });
+
+describe('@m1 TR-101 legend key distinguishes CHGIS borrows', () => {
+  const index = (source?: 'chgis') =>
+    ({
+      pieces: [],
+      tribal: [],
+      regimes: [{ id: 'regime:wuyue', name: '吴越', start: 907, end: 978 }],
+      borrows: [
+        {
+          regimeId: 'regime:wuyue',
+          tanYear: 907,
+          years: [940],
+          label: source === 'chgis' ? '借 907 CHGIS（非本年实测）' : '借 907 谭图（非本年实测）',
+          ...(source === undefined ? {} : { source }),
+        },
+      ],
+    }) as unknown as TerritoryIndex;
+
+  it('@m1 a CHGIS borrow switches the key text and shows its own label', () => {
+    const html = renderToStaticMarkup(
+      createElement(TerritoryLegend, { index: index('chgis'), year: 940 }),
+    );
+    expect(html).toContain('实心为有依据，斜线为借图（谭图或 CHGIS 邻年面，非本年实测）');
+    expect(html).not.toContain('实心为有依据，斜线为借 1111 谭图');
+    expect(html).toContain('借 907 CHGIS（非本年实测）');
+  });
+
+  it('@m1 without CHGIS borrows the key text is byte-identical to before', () => {
+    const html = renderToStaticMarkup(
+      createElement(TerritoryLegend, { index: index(), year: 940 }),
+    );
+    expect(html).toContain('实心为有依据，斜线为借 1111 谭图');
+    expect(html).not.toContain('CHGIS');
+  });
+});

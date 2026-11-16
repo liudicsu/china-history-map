@@ -42,6 +42,7 @@ import {
   allBorrowRules,
   borrowYearsByRegime,
   configuredBorrowYears,
+  isBorrowablePiece,
   isBorrowableTanPiece,
   regimeLives,
   type BorrowEntryYear,
@@ -2834,6 +2835,12 @@ export function checkKeyYearBorrows(
     }
 
     if ((borrow.label ?? '').trim().length === 0) push('借图须有标注 label（邻年近似说明）');
+    // TR-101：借 CHGIS 面只许同政权整面借，不许跨政权或白名单子集。
+    if (borrow.source === 'chgis') {
+      if (borrow.donorRegimeId !== undefined)
+        push('借 CHGIS 面的规则只许同政权借，不得设 donorRegimeId');
+      if (borrow.pieceIds !== undefined) push('借 CHGIS 面的同政权规则不得列 pieceIds');
+    }
 
     // 跨规则：同一被借年 + 政权 + 捐面政权不得把同一日历年登记两次。
     // TR-83：同一政权同年可分别借两个捐面政权的面（金 1142 起既借北宋面也借辽面），
@@ -2844,7 +2851,7 @@ export function checkKeyYearBorrows(
       for (const regimeId of borrow.regimeIds) {
         const donorRegime = borrow.donorRegimeId ?? regimeId;
         for (const year of covered.keys()) {
-          const key = `${borrow.tanYear}|${regimeId}|${donorRegime}|${year}`;
+          const key = `${borrow.tanYear}|${borrow.source ?? 'tan'}|${regimeId}|${donorRegime}|${year}`;
           const earlier = seenByKey.get(key);
           const label = covered.get(year) ?? `借图年 ${year}`;
           if (earlier) {
@@ -2895,9 +2902,15 @@ export function checkKeyYearBorrows(
         push(`借图政权 ${regimeId} 在被借年 ${borrow.tanYear} 不存续`);
         continue;
       }
-      if (!pieces.some(({ value }) => isBorrowableTanPiece(value, regimeId, borrow.tanYear)))
+      if (
+        !pieces.some(({ value }) =>
+          isBorrowablePiece(value, regimeId, borrow.tanYear, borrow.source),
+        )
+      )
         push(
-          `借图政权 ${regimeId} 没有 vf = vt = ${borrow.tanYear} 且 tracedFrom = tan-atlas 的谭图面可借`,
+          borrow.source === 'chgis'
+            ? `借图政权 ${regimeId} 没有 vf = vt = ${borrow.tanYear} 且 tracedFrom = chgis 的 CHGIS 面可借`
+            : `借图政权 ${regimeId} 没有 vf = vt = ${borrow.tanYear} 且 tracedFrom = tan-atlas 的谭图面可借`,
         );
     }
   }

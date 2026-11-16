@@ -55,6 +55,11 @@ export const BORROW_REGIME_COLORS: Readonly<Record<string, string>> = {
   'later-dali': '#633A58',
   // TR-100：南唐同政权借本政权 955 / 960 谭图面，沿用 TR-84 已定的江南青绿（色值不变，只移入借图色表）。
   'southern-tang': '#1D723F',
+  // TR-101：吴越、楚、南汉、北汉同政权借本政权 CHGIS 面，沿用 TR-84 已定色值（只移入借图色表）。
+  wuyue: '#2B6459',
+  'chu-ma': '#8DBC2F',
+  'southern-han': '#339299',
+  'northern-han': '#64512B',
 };
 
 /**
@@ -64,11 +69,8 @@ export const BORROW_REGIME_COLORS: Readonly<Record<string, string>> = {
  */
 export const REGIME_COLORS: Readonly<Record<string, string>> = {
   ...BORROW_REGIME_COLORS,
-  wuyue: '#2B6459',
+  // 杨吴 TR-101 不借（与吴越 907 CHGIS 面互叠 > 1 km²），留在非借图色。
   'wu-yang': '#5C9933',
-  'chu-ma': '#8DBC2F',
-  'southern-han': '#339299',
-  'northern-han': '#64512B',
   chengde: '#BC672F',
   yiwu: '#A49E46',
 };
@@ -503,6 +505,8 @@ export interface TerritoryIndex {
     windows?: { from: number; to: number; label?: string; tr?: string }[];
     label: string;
     note?: string;
+    /** TR-101：借本政权 CHGIS 面时为 `chgis`；谭图借面无此字段。 */
+    source?: 'chgis';
   }[];
 }
 
@@ -616,6 +620,8 @@ export interface BorrowedRegime {
   /** 本年所在窗；离散关键年为 undefined。 */
   window?: { from: number; to: number; tr?: string };
   color: string;
+  /** TR-101：借本政权 CHGIS 面时为 `chgis`。 */
+  source?: 'chgis';
 }
 
 /**
@@ -645,6 +651,7 @@ export function borrowedRegimes(index: TerritoryIndex, t: number): BorrowedRegim
           }
         : {}),
       color: borrowRegimeColor(entry.regimeId),
+      ...(entry.source === 'chgis' ? { source: 'chgis' as const } : {}),
     });
   }
   return out;
@@ -659,6 +666,8 @@ export interface PaintedRegime {
   kind: PaintedKind;
   label?: string;
   window?: { from: number; to: number; tr?: string };
+  /** TR-101：借本政权 CHGIS 面时为 `chgis`。 */
+  source?: 'chgis';
 }
 
 function pieceAliveInYear(piece: { vf: number; vt: number }, t: number): boolean {
@@ -695,6 +704,7 @@ export function paintedRegimes(index: TerritoryIndex, t: number): PaintedRegime[
       kind: 'borrowed',
       label: item.label,
       ...(item.window === undefined ? {} : { window: item.window }),
+      ...(item.source === undefined ? {} : { source: item.source }),
     });
   }
   return out;

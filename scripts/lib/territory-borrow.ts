@@ -33,7 +33,7 @@ import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from './io';
 import type { Issue } from './issues';
 import { aliveIn, type PieceRecord } from './regimes';
-import { borrowDisplayLabel } from '../../src/map/borrow-label';
+import { borrowDisplayLabel, type BorrowSource } from '../../src/map/borrow-label';
 
 export interface BorrowWindow {
   /** 闭区间起点（含）。 */
@@ -43,8 +43,13 @@ export interface BorrowWindow {
 }
 
 export interface KeyYearBorrow {
-  /** 被借谭图面的年份（vf = vt = tanYear）。 */
+  /** 被借谭图面的年份（vf = vt = tanYear）。TR-101：`source: chgis` 时为被借 CHGIS 面的年份。 */
   tanYear: number;
+  /**
+   * TR-101：被借面的来源。缺省为谭图（tracedFrom = tan-atlas）；`chgis` 只借**同政权**
+   * vf = vt = tanYear、tracedFrom = chgis 的面（不得设 donorRegimeId / pieceIds，不挂入境年表）。
+   */
+  source?: BorrowSource;
   /** 借到的离散关键年（不含 tanYear；按政权存续再裁）。 */
   years?: readonly number[];
   /** 借到的闭区间年段（不含 tanYear；按政权存续再裁）。 */
@@ -144,6 +149,8 @@ export interface BorrowYearsEntry {
   note: string;
   tr: string;
   pieceCount: number;
+  /** TR-101：只在借 CHGIS 面时写 `chgis`；谭图借面不写此字段（索引字节不变）。 */
+  source?: 'chgis';
 }
 
 export interface BorrowSchedule {
@@ -178,6 +185,34 @@ export function isBorrowableTanPiece(
   );
 }
 
+/** TR-101：可借的 CHGIS 面：同政权、vf = vt = year、tracedFrom = chgis、有几何。 */
+export function isBorrowableChgisPiece(
+  record: PieceRecord,
+  regimeId: string,
+  year: number,
+): boolean {
+  const props = record.props;
+  return (
+    props.regimeId === regimeId &&
+    props.vf === year &&
+    props.vt === year &&
+    firstTracedFrom(props) === 'chgis' &&
+    isRecord(record.geometry)
+  );
+}
+
+/** 规则来源对应的可借面判断（缺省谭图）。 */
+export function isBorrowablePiece(
+  record: PieceRecord,
+  regimeId: string,
+  year: number,
+  source: BorrowSource = 'tan',
+): boolean {
+  return source === 'chgis'
+    ? isBorrowableChgisPiece(record, regimeId, year)
+    : isBorrowableTanPiece(record, regimeId, year);
+}
+
 /** 规则里被借谭图面的所属政权：跨政权规则为 `donorRegimeId`，否则为显示政权本身。 */
 export function donorRegimeOf(borrow: KeyYearBorrow, regimeId: string): string {
   return borrow.donorRegimeId ?? regimeId;
@@ -192,7 +227,7 @@ export function borrowDonors(
   const donorRegime = donorRegimeOf(borrow, regimeId);
   return pieces.filter(
     (p) =>
-      isBorrowableTanPiece(p, donorRegime, borrow.tanYear) &&
+      isBorrowablePiece(p, donorRegime, borrow.tanYear, borrow.source) &&
       // 跨政权借图只借入境年表登记过的面（白名单）。
       (borrow.donorRegimeId === undefined || borrow.entryYears?.[propId(p.props)] !== undefined),
   );
@@ -248,7 +283,8 @@ function yearApplies(
     !pieces.some(
       (p) =>
         p.props.regimeId === regimeId &&
-        firstTracedFrom(p.props) === 'tan-atlas' &&
+        // TR-101：借 CHGIS 面的年份只要本政权有任何本年面就不借；谭图规则口径不变。
+        (borrow.source === 'chgis' || firstTracedFrom(p.props) === 'tan-atlas') &&
         shownIn(p, year),
     )
   );
@@ -435,7 +471,7 @@ export function buildBorrowFeatures(
         borrowedFrom: borrow.tanYear,
         confidence: donor.props.confidence,
         // TR-69：要素标注与索引一致，统一按窗写「借 1111 谭图（非本年实测）」。
-        approx: borrowDisplayLabel(borrow.tanYear),
+        approx: borrowDisplayLabel(borrow.tanYear, borrow.source),
       },
     });
   };
@@ -518,19 +554,21 @@ export function borrowIndexEntries(
         regimeId,
         tanYear: borrow.tanYear,
         years: [...schedule.years],
-        label: borrowDisplayLabel(borrow.tanYear),
+        label: borrowDisplayLabel(borrow.tanYear, borrow.source),
         note: borrow.note,
         tr: borrow.tr,
         pieceCount: borrowDonors(pieces, regimeId, borrow).length,
       };
+      if (borrow.source === 'chgis') entry.source = 'chgis';
       if (schedule.windows.length > 0)
         entry.windows = schedule.windows.map((w) => ({
           from: w.from,
           to: w.to,
-          label: borrowDisplayLabel(borrow.tanYear),
+          label: borrowDisplayLabel(borrow.tanYear, borrow.source),
           tr: borrow.tr,
         }));
-      const key = `${regimeId}|${borrow.tanYear}`;
+      // TR-101：同年谭图与 CHGIS 借面分条，不互相合并。
+      const key = `${regimeId}|${borrow.tanYear}|${borrow.source ?? 'tan'}`;
       const existing = merged.get(key);
       if (existing) mergeIndexEntry(existing, entry);
       else merged.set(key, entry);
@@ -575,7 +613,9 @@ function parseWindow(raw: unknown): BorrowWindow | undefined {
 
 function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | undefined {
   if (!isRecord(raw)) return undefined;
-  const { tanYear, label, note, tr, regimeIds, years, windows, donorRegimeId, pieceIds } = raw;
+  const { tanYear, label, note, tr, regimeIds, years, windows, donorRegimeId, pieceIds, source } =
+    raw;
+  if (source !== undefined && source !== 'chgis') return undefined;
   if (typeof tanYear !== 'number' || typeof label !== 'string' || typeof tr !== 'string')
     return undefined;
   if (!Array.isArray(regimeIds) || regimeIds.some((id) => typeof id !== 'string')) return undefined;
@@ -593,6 +633,7 @@ function parseBorrowRule(raw: unknown, sourceFile: string): KeyYearBorrow | unde
     tr,
     sourceFile,
   };
+  if (source === 'chgis') rule.source = 'chgis';
   if (typeof donorRegimeId === 'string') rule.donorRegimeId = donorRegimeId;
   if (Array.isArray(pieceIds)) rule.pieceIds = pieceIds as string[];
   if (Array.isArray(years)) {
@@ -638,7 +679,7 @@ export function loadBorrowWindows(rootDir: string = ROOT_DIR): {
         file,
         path: `$[${index}]`,
         message:
-          '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows（donorRegimeId 可选，须为字符串；pieceIds 可选，须为字符串列表）',
+          '借图年段条目须含整数 tanYear、非空 label / tr / regimeIds，以及 years 或 windows（donorRegimeId 可选，须为字符串；pieceIds 可选，须为字符串列表；source 可选，只能为 chgis）',
       });
       return;
     }
@@ -729,6 +770,8 @@ export function attachEntryYears(
   entries: readonly BorrowEntryYear[],
 ): KeyYearBorrow[] {
   return rules.map((rule) => {
+    // TR-101：借 CHGIS 面的规则不挂入境年表（年表只登记谭图面）。
+    if (rule.source === 'chgis') return rule;
     const subset = rule.pieceIds === undefined ? undefined : new Set(rule.pieceIds);
     const matched = entries.filter(
       (entry) =>

@@ -20,6 +20,9 @@ import {
   checkBorrowPieceIds,
   loadBorrowEntryYears,
   loadBorrowWindows,
+  isBorrowableChgisPiece,
+  isBorrowablePiece,
+  isBorrowableTanPiece,
   regimeLives,
   type BorrowEntryYear,
   type KeyYearBorrow,
@@ -33,6 +36,7 @@ import {
 import { ROOT_DIR } from '../../scripts/lib/io';
 import { loadMissingMarks, loadTerritoryPieces } from '../../scripts/lib/regimes';
 import { borrowedRegimes, territoryLayers, type TerritoryIndex } from '../../src/map/territory';
+import { borrowDisplayLabel } from '../../src/map/borrow-label';
 
 /** TR-56 关键年借图：离散年份、按存续裁、本年数据优先。 */
 function box(x0: number, y0: number, x1: number, y1: number) {
@@ -4615,9 +4619,11 @@ describe('@m1 TR-100 南唐同政权借本政权 955 / 960 谭图面（不跨 95
       [955, [ST], undefined, undefined, [{ from: 953, to: 954 }], '邻年近似、借 955 谭图'],
       [960, [ST], undefined, undefined, [{ from: 958, to: 959 }], '邻年近似、借 960 谭图'],
     ]);
-    // 十国其余政权没有本政权谭图面（只有 CHGIS 面或无面），本批一律不借。
+    // 十国其余政权没有本政权谭图面（只有 CHGIS 面或无面），不借谭图；TR-101 起另有借本政权 CHGIS 面的规则。
     for (const regimeId of TEN)
-      expect(loaded.items.filter((r) => r.regimeIds.includes(regimeId))).toEqual([]);
+      expect(
+        loaded.items.filter((r) => r.regimeIds.includes(regimeId) && r.source !== 'chgis'),
+      ).toEqual([]);
     // 不另加入境年表行（同政权、每 tanYear 仅一面）。
     expect(loadBorrowEntryYears().items.filter((e) => e.regimeId === ST)).toEqual([]);
     expect(loadBorrowEntryYears().items).toHaveLength(761);
@@ -4655,5 +4661,217 @@ describe('@m1 TR-100 南唐同政权借本政权 955 / 960 谭图面（不跨 95
       ['piece:southern-tang-tan-m050a-955', 953, 955, '借 955 谭图（非本年实测）'],
       ['piece:southern-tang-tan-m050a-960', 958, 960, '借 960 谭图（非本年实测）'],
     ]);
+  });
+});
+
+describe('@m1 TR-101 十国同政权借本政权 CHGIS 面（「借 YYYY CHGIS（非本年实测）」）', () => {
+  const R = (id: string) => `regime:${id}`;
+
+  it('@m1 borrowDisplayLabel keeps 谭图 labels byte-identical and marks CHGIS separately', () => {
+    for (const year of [955, 960, 1111, 1142, 1208]) {
+      expect(borrowDisplayLabel(year)).toBe(`借 ${year} 谭图（非本年实测）`);
+      expect(borrowDisplayLabel(year, 'tan')).toBe(`借 ${year} 谭图（非本年实测）`);
+    }
+    expect(borrowDisplayLabel(1111)).toBe('借 1111 谭图（非本年实测）');
+    expect(borrowDisplayLabel(907, 'chgis')).toBe('借 907 CHGIS（非本年实测）');
+  });
+
+  it('@m1 isBorrowableChgisPiece only takes same-regime, vf = vt = year, tracedFrom = chgis faces', () => {
+    const pieces = loadTerritoryPieces().items.map((i) => i.value);
+    const byId = new Map(pieces.map((p) => [p.props.id as string, p]));
+    const wuyue = byId.get('piece:chgis-wuyue-907')!;
+    const tang = byId.get('piece:southern-tang-tan-m050a-955')!;
+    expect(isBorrowableChgisPiece(wuyue, R('wuyue'), 907)).toBe(true);
+    expect(isBorrowableChgisPiece(wuyue, R('wuyue'), 955)).toBe(false);
+    expect(isBorrowableChgisPiece(wuyue, R('wu-yang'), 907)).toBe(false);
+    expect(isBorrowableChgisPiece(tang, R('southern-tang'), 955)).toBe(false);
+    expect(isBorrowableTanPiece(wuyue, R('wuyue'), 907)).toBe(false);
+    expect(isBorrowablePiece(tang, R('southern-tang'), 955)).toBe(true);
+    expect(isBorrowablePiece(tang, R('southern-tang'), 955, 'chgis')).toBe(false);
+    expect(isBorrowablePiece(wuyue, R('wuyue'), 907, 'chgis')).toBe(true);
+  });
+
+  it('@m1 shipped TR-101 rules: same-regime CHGIS windows, no donor / pieceIds / entry years', () => {
+    const loaded = loadBorrowWindows();
+    expect(loaded.issues).toEqual([]);
+    const r101 = loaded.items.filter((r) => r.tr === 'TR-101');
+    expect(
+      r101.map((r) => [
+        r.regimeIds,
+        r.tanYear,
+        r.source,
+        r.donorRegimeId,
+        r.pieceIds,
+        r.windows,
+        r.label,
+      ]),
+    ).toEqual([
+      [
+        [R('wuyue')],
+        907,
+        'chgis',
+        undefined,
+        undefined,
+        [{ from: 938, to: 952 }],
+        '邻年近似、借 907 CHGIS',
+      ],
+      [
+        [R('wuyue')],
+        955,
+        'chgis',
+        undefined,
+        undefined,
+        [{ from: 956, to: 957 }],
+        '邻年近似、借 955 CHGIS',
+      ],
+      [
+        [R('wuyue')],
+        960,
+        'chgis',
+        undefined,
+        undefined,
+        [
+          { from: 958, to: 959 },
+          { from: 961, to: 974 },
+        ],
+        '邻年近似、借 960 CHGIS',
+      ],
+      [
+        [R('chu-ma')],
+        907,
+        'chgis',
+        undefined,
+        undefined,
+        [{ from: 908, to: 950 }],
+        '邻年近似、借 907 CHGIS',
+      ],
+      [
+        [R('northern-han')],
+        955,
+        'chgis',
+        undefined,
+        undefined,
+        [
+          { from: 951, to: 954 },
+          { from: 956, to: 957 },
+        ],
+        '邻年近似、借 955 CHGIS',
+      ],
+      [
+        [R('northern-han')],
+        960,
+        'chgis',
+        undefined,
+        undefined,
+        [{ from: 958, to: 959 }],
+        '邻年近似、借 960 CHGIS',
+      ],
+      [
+        [R('southern-han')],
+        955,
+        'chgis',
+        undefined,
+        undefined,
+        [
+          { from: 951, to: 954 },
+          { from: 956, to: 957 },
+        ],
+        '邻年近似、借 955 CHGIS',
+      ],
+      [
+        [R('southern-han')],
+        960,
+        'chgis',
+        undefined,
+        undefined,
+        [
+          { from: 958, to: 959 },
+          { from: 961, to: 970 },
+        ],
+        '邻年近似、借 960 CHGIS',
+      ],
+    ]);
+    for (const rule of allBorrowRules().rules.filter((r) => r.tr === 'TR-101')) {
+      expect(rule.entryYears).toBeUndefined();
+      expect(rule.exitYears).toBeUndefined();
+    }
+    expect(loadBorrowEntryYears().items).toHaveLength(761);
+    // 杨吴、闽、殷、前蜀、后蜀、荆南无借窗。
+    for (const id of ['wu-yang', 'min', 'yin-min', 'former-shu', 'later-shu', 'jingnan'])
+      expect(loaded.items.filter((r) => r.regimeIds.includes(R(id)))).toEqual([]);
+  });
+
+  it('@m1 validator rejects CHGIS rules with donorRegimeId or pieceIds, and a CHGIS year without a face', () => {
+    const regimes = [
+      { file: 'r.yaml', path: '$', value: { id: R('wuyue'), start: 907, end: 978 } },
+    ];
+    const pieces = loadTerritoryPieces().items.filter((i) => i.value.props.regimeId === R('wuyue'));
+    const base: KeyYearBorrow = {
+      tanYear: 907,
+      source: 'chgis',
+      windows: [{ from: 938, to: 952 }],
+      regimeIds: [R('wuyue')],
+      label: 'x',
+      note: '',
+      tr: 'T',
+    };
+    expect(checkKeyYearBorrows(regimes as never, pieces, [base])).toEqual([]);
+    const msgs = (rule: KeyYearBorrow) =>
+      checkKeyYearBorrows(regimes as never, pieces, [rule]).map((i) => i.message);
+    expect(msgs({ ...base, pieceIds: ['piece:chgis-wuyue-907'] })).toContain(
+      '借 CHGIS 面的同政权规则不得列 pieceIds',
+    );
+    expect(msgs({ ...base, tanYear: 930 })).toContain(
+      '借图政权 regime:wuyue 没有 vf = vt = 930 且 tracedFrom = chgis 的 CHGIS 面可借',
+    );
+    // 不设 source 时仍按谭图口径：吴越没有谭图面。
+    expect(msgs({ ...base, source: undefined })).toContain(
+      '借图政权 regime:wuyue 没有 vf = vt = 907 且 tracedFrom = tan-atlas 的谭图面可借',
+    );
+  });
+
+  it('@m1 a source other than chgis is rejected by the loader', () => {
+    const root = mkdtempSync(join(tmpdir(), 'tr101-'));
+    try {
+      const file = join(root, 'data-src/regimes/territory/borrow-windows.yaml');
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(
+        file,
+        '- tanYear: 907\n  source: hartwell\n  label: x\n  tr: T\n  regimeIds: [regime:wuyue]\n  windows:\n    - { from: 938, to: 952 }\n',
+      );
+      const loaded = loadBorrowWindows(root);
+      expect(loaded.items).toEqual([]);
+      expect(loaded.issues).toHaveLength(1);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('@m1 CHGIS borrow features and index entries carry the CHGIS label; geometry is the source face byte for byte', () => {
+    const pieces = loadTerritoryPieces().items.map((i) => i.value);
+    const rules = allBorrowRules().rules.filter((r) => r.tr === 'TR-101');
+    const lives = regimeLives([
+      { id: R('wuyue'), start: 907, end: 978 },
+      { id: R('chu-ma'), start: 907, end: 951 },
+      { id: R('northern-han'), start: 951, end: 979 },
+      { id: R('southern-han'), start: 917, end: 971 },
+    ]);
+    const features = buildBorrowFeatures(pieces, lives, [907, 980], rules);
+    const byId = new Map(pieces.map((p) => [p.props.id as string, p]));
+    for (const f of features) {
+      expect(f.properties.approx).toBe(`借 ${f.properties.borrowedFrom} CHGIS（非本年实测）`);
+      expect(JSON.stringify(f.geometry)).toBe(JSON.stringify(byId.get(f.properties.id)!.geometry));
+    }
+    const entries = borrowIndexEntries(pieces, lives, [907, 980], rules);
+    expect(entries.every((e) => e.source === 'chgis')).toBe(true);
+    expect(entries.every((e) => e.label === `借 ${e.tanYear} CHGIS（非本年实测）`)).toBe(true);
+    // 谭图规则的索引条目不带 source 字段（字节不变）。
+    const tanEntries = borrowIndexEntries(
+      pieces,
+      regimeLives([{ id: 'regime:southern-tang', start: 937, end: 975 }]),
+      [907, 980],
+      allBorrowRules().rules.filter((r) => r.tr === 'TR-100'),
+    );
+    expect(tanEntries.map((e) => Object.keys(e).includes('source'))).toEqual([false, false]);
   });
 });
