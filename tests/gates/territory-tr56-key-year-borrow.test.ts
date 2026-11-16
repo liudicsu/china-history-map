@@ -3061,7 +3061,7 @@ describe('@m1 TR-100 五代十国早期：南唐同政权借本政权 955 / 960 
     const span = (...ranges: [number, number][]) =>
       ranges.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i));
     expect(borrowedYears).toEqual({
-      'regime:wuyue': span([938, 952], [956, 959], [961, 974]),
+      'regime:wuyue': span([908, 952], [956, 959], [961, 974]),
       'regime:southern-han': span([951, 954], [956, 959], [961, 970]),
       'regime:chu-ma': span([908, 950]),
       [ST]: [953, 954, 958, 959],
@@ -3072,7 +3072,7 @@ describe('@m1 TR-100 五代十国早期：南唐同政权借本政权 955 / 960 
 
 describe('@m1 TR-101 十国同政权借本政权 CHGIS 面', () => {
   const WINDOWS: [string, number, [number, number][]][] = [
-    ['regime:wuyue', 907, [[938, 952]]],
+    ['regime:wuyue', 907, [[908, 952]]],
     ['regime:wuyue', 955, [[956, 957]]],
     [
       'regime:wuyue',
@@ -3165,7 +3165,7 @@ describe('@m1 TR-101 十国同政权借本政权 CHGIS 面', () => {
     const missingAt = (regimeId: string, year: number) =>
       index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
     const cases: [string, number[]][] = [
-      ['regime:wuyue', [908, 937, 953, 954, 975, 977, 978]],
+      ['regime:wuyue', [953, 954, 975, 977, 978]],
       ['regime:wu-yang', [908, 937]],
       ['regime:chu-ma', [951]],
       ['regime:northern-han', [961, 977, 979]],
@@ -3184,5 +3184,47 @@ describe('@m1 TR-101 十国同政权借本政权 CHGIS 面', () => {
           missing: true,
         });
       }
+  });
+});
+
+describe('@m1 TR-102 吴越 908–937 借本政权 907 CHGIS 面', () => {
+  it('@m1 907 is own face for both 吴越 and 杨吴; 908–937 only 吴越 borrows, 杨吴 has no face, overlap < 1 km²', () => {
+    for (const regimeId of ['regime:wuyue', 'regime:wu-yang']) {
+      expect(shown(layers.piece, regimeId, 907).map((f) => f.properties?.id)).toEqual([
+        `piece:chgis-${regimeId.slice('regime:'.length)}-907`,
+      ]);
+      expect(shown(layers.borrow, regimeId, 907)).toEqual([]);
+    }
+    for (let year = 908; year <= 937; year++) {
+      const wu = shown(layers.borrow, 'regime:wuyue', year);
+      expect({ year, ids: wu.map((f) => f.properties?.id) }).toEqual({
+        year,
+        ids: ['piece:chgis-wuyue-907'],
+      });
+      expect([
+        ...shown(layers.piece, 'regime:wu-yang', year),
+        ...shown(layers.borrow, 'regime:wu-yang', year),
+      ]).toEqual([]);
+      const others = [...layers.piece, ...layers.borrow].filter((f) => {
+        const p = f.properties ?? {};
+        return p.regimeId !== 'regime:wuyue' && p.y0 <= year && p.y1 > year;
+      });
+      let overlap = 0;
+      for (const o of others) {
+        const x = intersect(featureCollection([wu[0], o] as never));
+        if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
+      }
+      expect({ year, lt1: overlap < 1 }).toEqual({ year, lt1: true });
+    }
+    // 两 907 本有面互叠（约 33.8 km²）只在 907 本年，非借窗。
+    const face = (id: string) => input.pieces.find((p) => p.props.id === id)!;
+    const x = intersect(
+      featureCollection([
+        { type: 'Feature', properties: {}, geometry: face('piece:chgis-wuyue-907').geometry },
+        { type: 'Feature', properties: {}, geometry: face('piece:chgis-wu-yang-907').geometry },
+      ] as never),
+    );
+    const km2 = exactSphericalAreaKm2(x!.geometry as never);
+    expect(km2 > 30 && km2 < 40).toBe(true);
   });
 });
