@@ -1,56 +1,78 @@
-# 舆图千年 · 交互式中国历史地图
+# 舆图千年 · 个人本地历史学习地图
 
-一个用地图学历史的站点：以现代地理为底、以县为最小单元、从商到清，面向自学者与历史爱好者，任何一个地方、任何一年都能回答“它叫什么、归谁管、周围河渠关隘怎样、经济与军事上意味着什么、从这里去别处怎么走”，并且每个答案都标明来源和可信度。
+当前交付范围是 **907–1368 年时间轴、六课与本地独立学习进度**，面向自学者，仅个人本地运行。六课按年份排列：960 陈桥兵变与北宋建立、1004 澶渊之盟、1111 辽宋夏并立、1142 绍兴和议、1234 蔡州金亡、1279 崖山宋亡。每课三题；本站文字标注 AI 生成，并附已核出处，仍可能有误。
 
-- **五个任务模式**：查地方 · 看时期 · 跟专题 · 算路线 · 对比。全站共用一个时间游标，公元纪年与传统纪年（年号、帝王纪年、并立政权年号、年中改元）双显示。
-- **逐县交互**：每个县、州府都可以悬停、选中和搜索，配有名称谱系泳道、上级阶梯图、边界缩略图序列，并提示同名异地。
-- **河渠、长城、关隘**：分期绘制黄河改道、湖泊与海岸线变迁、历代运河（附开凿年表）；长城按修筑期分段；关隘可用 3D 地形和剖面查看。
-- **路线、经济、环境**：分时代的路网用于路线估算；提供漕运流图、户口、财政、物价卡（多种方法给出区间）、气候与灾害的联动图表。
-- **学习闭环（轻量）**：一门课 + 三种地图测验（此地此年属谁、此年此地叫什么、拖到某年）+ 本地进度与笔记。
-- **全部文字内容由 AI 生成**，逐条对照所列出处核对，页面标注“AI 生成”。
+- 地图显示有依据的历史面、明确标注的借图及缺数据说明；不是每年、每地都已补齐，留空不代表没有政权。都城使用时称并提示「今址近似」。
+- 当前不是商至清全覆盖、逐县查询、路线估算、3D 或五种任务模式的成品；未来规划见 [设计](docs/DESIGN.md)，不应与已交付功能混淆。
+- 三都（和林 / 上都 / 大都）等仍有留缺；已知来源访问受阻与并都展示限制，不以无据补面、编造废止年代来填空。
 
-> 状态：设计 v2.3 完成（用户决定 D1–D8 与两轮复审已纳入，未决项见 docs/research/GAP_RESOLUTION.md 第三节），待实现。**时间轴（`MVP_RANGE`）现开放 907–1368**（原设计纵切片 907–1279，TR-93 延至已画的大蒙古国/元疆域）；V1 覆盖商至 1911；1912 至今为之后的 P2 阶段。
->
-> - 实现方从这里开始：[docs/TASKS_FOR_OPENCODE.md 的 Start here](docs/TASKS_FOR_OPENCODE.md#start-here先读这一节)
-> - 产品、交互与架构：[docs/DESIGN.md](docs/DESIGN.md)
-> - 数据来源、许可、模型与流水线：[docs/DATA.md](docs/DATA.md)
-> - 调研原文：[docs/research/](docs/research/README.md)
-> - 实施任务与验收：[docs/TASKS_FOR_OPENCODE.md](docs/TASKS_FOR_OPENCODE.md)
-> - 用语规范：[docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md)
+## 本地启动：先区分首次构建与已有数据
 
-## 技术栈
+推荐 **Node.js 24**（`.nvmrc` 为 `24`；兼容范围以 `package.json` engines 为准），在仓库根目录运行。依赖、原始数据与生成数据不全随 Git 检出：`data-raw/`、`data-build/` 及主要 `public/data/` 产物是本机缓存。下面是按代码审查整理的准备路径，**不是干净机器现场运行成功的证明**。
 
-Vite + React + TypeScript + MapLibre GL JS 6.x。矢量数据用 PMTiles，地形用 raster-dem，计算放在 Web Worker 里。纯静态站点，**仅个人本地使用**（`npm run local`），不再部署到 GitHub Pages。
+### 首次准备 / 需要重新生成数据
 
-### 干净检出后先构建数据
-
-干净检出（`git clone` 或 `git clean -xfd`）后，使用 **`npm run local`** 一键完成：
+首次安装依赖、工具与下载原始数据需要联网，且受上游访问和许可条件约束。没有完整缓存时，不能只构建前端就得到地图和六课。
 
 ```bash
+nvm use 24                    # 若使用 nvm；也可自行安装 Node 24
 npm ci
-npm run local
+bash scripts/setup-tools.sh   # 依项目脚本准备 tippecanoe / pmtiles 等工具
+# 查看脚本的系统/工具要求与当前安装情况：
+bash scripts/setup-tools.sh --check
+
+BUILD_KIND=release npm run data:fetch
+BUILD_KIND=release npm run data:build
+BUILD_KIND=release npm run data:validate
+npm run local:preview
 ```
 
-`npm run local` 会在 `BUILD_KIND=release` 下依次执行：
+- `data:fetch` 获取维基文库、DDBC、现代底图与 CHGIS 等原始资料；受限来源需满足自身条件。已存在的缓存按各 fetcher 规则复用，不承诺永远免联网。遇访问拒绝先保留证据处理来源条件，不把更换端点当成默认办法；本次未复测已知的维基文库 403。
+- `data:build` 生成 eras、basemap、regimes、lessons；可能耗时较长。首次的工具安装可能需要系统权限，详见 `scripts/setup-tools.sh --help`。资料、缓存或工具缺失时请先补齐，不能靠空数据启动。
+- 原 `npm run local` 仍保留：依次 fetch → 全量 data build → data validate → release 前端构建 → 本地预览。**它不会因为已有最终产物而自动跳过 fetch / data build**；日常启动用下一节的快速入口。
+- 若已有完整 `data-raw/` 而某类生成产物缺失，可按错误提示仅生成对应类别，例如课程：`BUILD_KIND=release npm run data:build -- --only=lessons`；这不是自动下载缺失原文。
 
-1. `data:fetch` — 下载原始数据
-2. `data:build` — 构建数据产物
-3. `data:validate` — 运行所有发布门禁
-4. `build` — 发布构建（无 noindex/横幅）
-5. `vite preview --port 4173 --strictPort` — 本地预览
+### 已有完整生成数据：快速预览
 
-- 所有发布门禁（引文原文、纪元包、底图图层等）**完全保留**，不放宽。
-- 仅需首次运行时联网下载工具与数据；之后缓存复用。
-- 如需单独跑检查：`npm run check`（含 `data:validate`）。
+```bash
+npm run local:preview
+# 默认仅监听本机 http://127.0.0.1:4173/china-history-map/
+# 可选自有端口/外置构建目录：
+npm run local:preview -- --port 4189 --outDir /absolute/path/to/scratch/dist
+```
 
-### 近期疆域数据范围
+此入口只做：**检查当前浏览器实际需要的四份非空产物 → release 前端构建 → 本地 HTTP 预览**。只调用本地 Vite，不调用 `data:fetch`、`data:build`、`npm run local` 或工具安装；不是完整发布门禁的替代，也不会静默启动空课程菜单。
 
-TR55 只补北宋1111桂州东部同源漏收细单元（fid332），不代表全时段补齐；外界与邻州不动，年份由CCTS图层ID推定，描图误差不是地理定位精度。[来源、几何账、邻年风险及历史门禁说明](docs/review/tr55/README.md)。本单州批后转M1整体构建验收/本地可运行交付，不再分批打磨微缝。
+必需产物（相对仓库根目录）：
+
+| 文件                                      | 当前使用位置           | 缓存齐全后的生成命令                                      |
+| ----------------------------------------- | ---------------------- | --------------------------------------------------------- |
+| `public/data/core/basemap.pmtiles`        | 主图与南海附图现代底图 | `BUILD_KIND=release npm run data:build -- --only=basemap` |
+| `public/data/core/territory-hand.pmtiles` | 历史面瓦片             | `BUILD_KIND=release npm run data:build -- --only=regimes` |
+| `public/data/core/territory-hand.json`    | 政权、都城、图例索引   | 同上                                                      |
+| `public/data/core/lessons.json`           | 六课菜单与正文         | `BUILD_KIND=release npm run data:build -- --only=lessons` |
+
+缺失、空文件、非文件或无效 JSON 会列出具体路径并以非零退出，在前端构建前停止；课程数组空缺也会明确报错。JSON 这里只做启动所需的基础检查，完整语义/引文/许可仍由原校验器负责。release 前端还会从仓库内源资料生成 review-summary；请保留正常检出的源码与依赖，不是只拷几份数据就能独立构建前端。当前浏览器不请求 eras 数据包；`admin/hand-piece-clip.json` 为可选策略，加载器允许缺失并回退为空策略，regimes builder 本身也不生成它，故不误列为启动必需项。不能把所有生成文件都当成此入口的硬依赖；许可/来源旁证也应保留在本机。
+
+- 地图运行时使用本地 PMTiles；**出处外链仍需要联网**。完整本机数据不等于所有外链离线可用。
+- 必须保持本地 HTTP 服务器运行；没有安装版离线包或 Service Worker，**不承诺 `file://` 可用**。
+- 仅个人本地使用；含谭图 / CHGIS 的产物不再分发。内部 ADR 不等于上游原许可或授权已清，见下节。
+- 校验入口保持不变：`npm run check`（含 data validate）；快速启动不会绕过或弱化这些门禁。
+
+## 技术与资料
+
+当前前端使用 Vite、React、TypeScript、MapLibre GL JS 与本地 PMTiles。
+
+- [产品与规划](docs/DESIGN.md)
+- [数据、许可与流水线](docs/DATA.md)
+- [实施与验收](docs/TASKS_FOR_OPENCODE.md)
+- [研究原文](docs/research/README.md)
+- [用语规范](docs/STYLE_GUIDE.md)
 
 ## 许可
 
 - **代码**：[MIT](LICENSE)。
-- **数据**：站点是多个数据包的汇编，各包分别按其来源许可发布，不在源数据层合并。详见 [docs/DATA.md §1](docs/DATA.md#1-数据包与许可分层)。
+- **数据**：下列为项目分包标注，各来源限制仍各自适用；不能据此宣称全部上游授权已清。不在源数据层合并。详见 [docs/DATA.md §1](docs/DATA.md#1-数据包与许可分层)。
   - `core`：CC BY-NC 4.0（含现代底图：geoBoundaries CHN ADM2〔PDDL〕与 Natural Earth 中国视角〔PD〕加工）
     - 现代国界、省界与县积木来自 geoBoundaries CHN ADM2（gbOpen，锁定提交 `9469f09`，数据标 PDDL 1.0）。署名：**geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据**。上游授权链存疑，所有者已决定接受此风险（[DATA §13 L10](docs/DATA.md#13-待办许可函与开放问题)）；上游元数据与 CITATION 存档于 `data-src/basemap/upstream/geoboundaries-chn-adm2/`。
     - 海岸线、湖泊、河流、邻国面与南海断续线 9 段来自 Natural Earth 5.1.1（公有领域）。
@@ -61,5 +83,5 @@ TR55 只补北宋1111桂州东部同源漏收细单元（fid332），不代表�
   - `econ-nc`：CC BY-NC-SA 4.0
   - 各包只在浏览器中叠加显示，不合并成同一数据文件；能否合并的矩阵见 [DATA §1.2](docs/DATA.md#12-许可兼容矩阵与-odbl-决定d62026-10-22)。
   - 地形：© Mapterhorn · Copernicus GLO-30 © DLR/Airbus，EU & ESA
-- 本仓库**仅供个人本地使用、不分发**（ADR 0006）。CHGIS / 谭图等来源可按需用于个人本地构建与几何；不公开再分发。
+- 项目按 ADR 0006 **仅供个人本地使用**；含谭图 / CHGIS 等来源的构建产物**不再分发**。ADR 是项目内部决定，不是原权利人的许可，也不能替代上游条款或消除授权链风险。
 - 历史边界、县界和古河道大多是推定、算法生成或示意，不代表精确界线。现代国界按中国标准地图画法绘制（含南海诸岛附图、台湾省、钓鱼岛、藏南、阿克赛钦）。本站未送审、无审图号，**仅个人本地运行**（见 DESIGN §17）。

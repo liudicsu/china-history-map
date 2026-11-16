@@ -34,7 +34,8 @@
     "territory:clip-chgis-by-tan": "tsx scripts/build/territory-clip-chgis-by-tan.ts",
     "territory:clip-cross-regime": "tsx scripts/build/territory-clip-cross-regime.ts",
     "territory:reclip-chgis": "tsx scripts/build/territory-reclip-chgis.ts",
-    "territory:dissolve-chgis": "tsx scripts/build/territory-chgis-dissolve.ts"
+    "territory:dissolve-chgis": "tsx scripts/build/territory-chgis-dissolve.ts",
+    "local:preview": "tsx scripts/local-preview.ts"
   },
   "dependencies": {
     "ajv": "8.20.0",
