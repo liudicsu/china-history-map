@@ -73,4 +73,18 @@ describe('lesson progress in localStorage (TR-97)', () => {
       ids.filter((id) => id !== 'liao-song-xia-1111').sort(),
     );
   });
+
+  it('records completion per lesson with the fourth lesson added (TR-99)', () => {
+    const storage = memoryStorage();
+    for (const quizId of quizIds) recordAnswer('yashan-song-1279', quizIds, quizId, true, storage);
+    recordAnswer('liao-song-xia-1111', quizIds, 'q2', false, storage);
+    const all = readProgress(storage);
+    expect(all['yashan-song-1279']).toEqual({
+      answers: { q1: true, q2: true, q3: true },
+      completed: true,
+    });
+    expect(all['liao-song-xia-1111']).toEqual({ answers: { q2: false }, completed: false });
+    expect(all['song-jin-1142']).toBeUndefined();
+    expect(all['caizhou-jin-1234']).toBeUndefined();
+  });
 });

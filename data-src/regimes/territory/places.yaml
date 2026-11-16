@@ -254,7 +254,7 @@
   lng: 113.26
   lat: 23.13
   confidence: low
-  note: 由 capitals.yaml capital:southern-han-guangzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「广州」，今名「广州市」只作坐标说明，今址近似。）
+  note: 由 capitals.yaml capital:southern-han-guangzhou 提升为地点实体（TR-3）；名称时段暂以都城登记区间为近似。（TR-95：名称改用时称「广州」，今名「广州市」只作坐标说明，今址近似。TR-99：贞明三年（917）刘巖称帝，「以廣州為興王府」（资治通鉴·卷270，revid 803281），与旧五代史卷135 刘陟「梁貞明三年八月……僭號於廣州」同年，名称时段 917–971 改为「兴王府」。）
   coordSources:
     - id: wikidata
       kind: dataset
@@ -262,10 +262,17 @@
       locator: Q16572#P625
       version: revision 2541717043
   names:
-    - name: 广州
+    - name: 兴王府
       from: 917
       to: 971
       sources:
+        - id: zizhi-tongjian
+          kind: primary
+          license: PD
+          locator: 资治通鉴·卷270
+          textBasis: wikisource@803281
+          pageVerified: false
+          quote: 兄隱曰烈宗襄皇帝。以廣州為興王府。
         - id: jiu-wudaishi-1976
           kind: primary
           license: PD
@@ -535,7 +542,7 @@
   lng: 118.77889
   lat: 32.06083
   confidence: low
-  note: 合并原 settlement:nanjing 与 settlement:jiankang（同城不同时期名称）。坐标取 Q16666（南京市）P625。TR-96：名称与都城点写法统一，原「江宁府（建康）」937–1279 拆为南唐「江宁府」937–975（元史·卷062）与南宋「建康府」1129–1279（宋史·卷088「三年，復爲建康府」）；976–1128 北宋时称（昇州 / 江宁府）本批不录，宁缺。
+  note: 合并原 settlement:nanjing 与 settlement:jiankang（同城不同时期名称）。坐标取 Q16666（南京市）P625。TR-96：名称与都城点写法统一，原「江宁府（建康）」937–1279 拆为南唐「江宁府」937–975（元史·卷062）与南宋「建康府」1129–1279（宋史·卷088「三年，復爲建康府」）；976–1128 北宋时称（昇州 / 江宁府）本批不录，宁缺。TR-99：937 年按「该年显示变动后状态」只留南唐「江宁府」，杨吴「金陵府」窗收为 920–936；北宋补「昇州」976–1017（宋史·卷088「開寶八年，平江南，復爲昇州節度。天禧二年，陞爲建康軍節度」，以下一次沿革记事之前一年为止）与「江宁府」1127–1128（同卷「建炎元年，以江寧府、洪州並陞帥府」）；天禧二年（1018）「以昇州為江寧府」只见于续资治通鉴长编四库本卷091 等，正史冻结页无此句，1018–1126 宁缺。
   coordSources:
     - id: wikidata
       kind: dataset
@@ -545,7 +552,7 @@
   names:
     - name: 金陵府
       from: 920
-      to: 937
+      to: 936
       sources:
         - id: xin-wudaishi-1974
           kind: primary
@@ -565,6 +572,28 @@
           textBasis: wikisource@2024346
           pageVerified: false
           quote: 其後楊氏有其地，改為金陵府。南唐李氏又改為江寧府。
+    - name: 昇州
+      from: 976
+      to: 1017
+      sources:
+        - id: songshi
+          kind: primary
+          license: PD
+          locator: 宋史·卷088
+          textBasis: wikisource@1873924
+          pageVerified: false
+          quote: 江寧府，上，開寶八年，平江南，復爲昇州節度。天禧二年，陞爲建康軍節度。
+    - name: 江宁府
+      from: 1127
+      to: 1128
+      sources:
+        - id: songshi
+          kind: primary
+          license: PD
+          locator: 宋史·卷088
+          textBasis: wikisource@1873924
+          pageVerified: false
+          quote: 建炎元年，以江寧府、洪州並陞帥府
     - name: 建康府
       from: 1129
       to: 1279

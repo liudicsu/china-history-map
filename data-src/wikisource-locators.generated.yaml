@@ -1051,6 +1051,27 @@
   revid: 2189063
   heading: 校勘記
   sectionIndex: 8
+- book: 元史
+  chapter: 卷156
+  wikisourceTitle: 元史/卷156
+  page: 卷156
+  revid: 2277334
+  heading: 董文炳<span>〈</span>〔士元　士選〕<span>〉</span><sup><span>[</span>1<span>]</span></sup>
+  sectionIndex: 1
+- book: 元史
+  chapter: 卷156
+  wikisourceTitle: 元史/卷156
+  page: 卷156
+  revid: 2277334
+  heading: 張弘範
+  sectionIndex: 2
+- book: 元史
+  chapter: 卷156
+  wikisourceTitle: 元史/卷156
+  page: 卷156
+  revid: 2277334
+  heading: 校勘記
+  sectionIndex: 3
 - book: 十国春秋
   chapter: 卷001
   wikisourceTitle: 十國春秋/卷001
@@ -6876,6 +6897,104 @@
   heading: 子 雲
   sectionIndex: 1
 - book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 趙良淳
+  sectionIndex: 1
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 徐道隆
+  sectionIndex: 2
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 姜才
+  sectionIndex: 3
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 馬塈
+  sectionIndex: 4
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 密佑
+  sectionIndex: 5
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 張世傑
+  sectionIndex: 6
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 劉師勇
+  sectionIndex: 7
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 陸秀夫
+  sectionIndex: 8
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 劉鼎孫 <span>〈</span>附<span>〉</span>
+  sectionIndex: 9
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 徐應鑣
+  sectionIndex: 10
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 陳文龍
+  sectionIndex: 11
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 鄧得遇
+  sectionIndex: 12
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 張珏
+  sectionIndex: 13
+- book: 宋史
+  chapter: 卷451
+  wikisourceTitle: 宋史/卷451
+  page: 卷451
+  revid: 1491442
+  heading: 趙立  <span>〈</span>附<span>〉</span>
+  sectionIndex: 14
+- book: 宋史
   chapter: 卷468
   wikisourceTitle: 宋史/卷468
   page: 卷468
@@ -12453,6 +12572,27 @@
   page: 卷268
   revid: 2307909
   heading: 太祖神武元聖孝皇帝下乾化三年（癸酉，公元九一三年）
+  sectionIndex: 3
+- book: 资治通鉴
+  chapter: 卷270
+  wikisourceTitle: 資治通鑑/卷270
+  page: 卷270
+  revid: 803281
+  heading: 均王中貞明三年（丁丑，公元九一七年）
+  sectionIndex: 1
+- book: 资治通鉴
+  chapter: 卷270
+  wikisourceTitle: 資治通鑑/卷270
+  page: 卷270
+  revid: 803281
+  heading: 均王中貞明四年（戊寅，公元九一八年）
+  sectionIndex: 2
+- book: 资治通鉴
+  chapter: 卷270
+  wikisourceTitle: 資治通鑑/卷270
+  page: 卷270
+  revid: 803281
+  heading: 均王中貞明五年（己卯，公元九一九年）
   sectionIndex: 3
 - book: 资治通鉴
   chapter: 卷273

@@ -1,0 +1,186 @@
+# TR-99：第四课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表：宋德祐二年、景炎元年、元至元十三年为 1276 年；祥兴元年为 1278 年；祥兴二年、元至元十六年为 1279 年。
+id: yashan-song-1279
+title: 1279 崖山：宋亡
+t: 1279
+camera: { center: [113.05, 22.4], zoom: 7 }
+aiGenerated: true
+summary: 德祐二年（1276），临安向元投降，宋主㬎被送往北方；宋臣带着度宗的两个儿子南走，先后立帝昰、帝昺，在东南沿海继续抗元。祥兴二年（1279）二月，元将张弘范攻破崖山，陆秀夫背着帝昺投海，宋亡。本课看宋最后三年的经过，以及宋亡后南北归元的格局。
+mapNote: 图上 1279 年的元疆域，是借谭图（谭其骧主编《中国历史地图集》第六册）1111 年图幅的北宋、辽、西夏各面，1142 年图幅的大理面和 1208 年图幅的蒙古漠北面，按各地入元年拼出的近似，不是 1279 年的实测图幅。1278 年起南宋已无可画的府州，帝昺君臣转徙海上，图上不画南宋面，只标缺数据；崖山只在课文里讲，图上没有标点。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 临安降元
+    text: 德祐二年（1276）正月甲申，「大元兵至皋亭山，遣监察御史杨应奎上传国玺降」，降表说「谨奉太皇太后命，削去帝号」。甲申是正月十八日，《元史·世祖纪》也说宋母后、幼主「已于正月十八日赍玺绶奉表降附」，两书相合。二月，宋主「率百官拜表祥曦殿，诏谕郡县使降」，元朝使者「入临安府，封府库」。《元史》把祥曦殿上表系在二月庚子，比《宋史·瀛国公纪》的辛丑早一天，本课不细分日子。五月，宋主㬎在上都被「降封开府仪同三司、瀛国公」。
+    cites:
+      [song47-gaoting, song47-xuehao, yuan9-jiangfu, song47-baibiao, yuan9-xiangxi, song47-yingguo]
+  - title: 二王南走
+    text: 临安投降的前一天（正月癸未），宋廷「升封吉王昰为益王，判福州、福建安抚大使；信王昺为广王，判泉州」。元军到皋亭山时，驸马都尉杨镇等「奉之走婺州」，后来二王「遂同走温州，陆秀夫、苏刘义继追及于道」。《元史·董文炳传》从元方记下这件事：张世杰「乃窃宋主弟吉王昰、广王昺南走，而宋主㬎遂降」。这年五月，「宜中等乃立昰于福州，以为宋主，改元景炎」，这就是帝昰；《宋史·陆秀夫传》也说「遂相与立益王于福州」。
+    cites:
+      [song47-erwang-feng, song47-zouwu, song47-zouwen, yuan156-qiezou, song47-lishi, song451-lishi]
+  - title: 移驻崖山
+    text: 元军继续南下，帝昰君臣在福建、广东沿海辗转。景炎二年十二月，「昰至井澳，飓风坏舟，几溺死，遂成疾」。祥兴元年（1278）四月，「昰殂于碙洲」，群臣「又立卫王昺为主，以陆秀夫为左丞相」，这就是帝昺。六月，「昺徙居崖山」；《宋史·张世杰传》写作「徙王新会之厓山」，崖、厓指的是同一处。元朝这边，《元史·张弘范传》记「宋张世杰立广王昺于海上，闽、广响应」，世祖派张弘范南下，「授蒙古汉军都元帅」。
+    cites:
+      [song47-jingao, song47-shibing, song47-libing, song47-xiju, song451-yashan, yuan156-haishang]
+  - title: 崖山破，宋亡
+    text: 祥兴二年（1279，元至元十六年）正月，张弘范的舟师到达崖山。宋军「棋结巨舰千余艘」，用大索连成水寨，「居昺其中」；元军「又出奇兵断其汲路」。二月，元军南北夹攻，宋军溃散，「陆秀夫走卫王舟」，看出大船冲不出去，「乃负昺投海中」，《宋史·陆秀夫传》记他「即负王赴海死，年四十四」。《元史·张弘范传》只说「宋臣抱其主昺赴水死」，又记张弘范「磨崖山之阳，勒石纪功而还」。决战的日子，《宋史·二王纪》系在二月癸未，《元史·张弘范传》说癸未那天元军还在「将战」，「明日」才分兵进攻，相差一天，本课只说二月。《宋史》写到这里，结语是「宋遂亡」。此后「岭海悉平」，原南宋各地都归元朝，南北重新由一个王朝统治。
+    cites:
+      [
+        song47-shuizhai,
+        yuan156-jishui,
+        song47-guiwei,
+        song47-fuhai,
+        song451-fuhai,
+        yuan156-fushui,
+        yuan156-jiangzhan,
+        song47-songwang,
+      ]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 1279 年二月在崖山指挥舟师进攻宋军的张弘范，是哪一方的统帅？
+    options: [宋, 元, 金]
+    answer: 1
+    explanation: 《元史·张弘范传》记至元十五年「宋张世杰立广王昺于海上，闽、广响应」，世祖派张弘范去平定，「授蒙古汉军都元帅」；《宋史·二王纪》也记这年六月「都元帅张弘范、李恒征崖山」。张弘范是元朝的统帅。金在 1234 年已经灭亡。
+    cites: [yuan156-haishang, song47-zhengya]
+  - id: q2
+    kind: name-at-time
+    prompt: 崖山被攻破时，背着帝昺投海的宋朝大臣是谁？（填三个字）
+    accept: [陆秀夫, 陸秀夫]
+    explanation: 《宋史·二王纪》记「陆秀夫走卫王舟」，因大船冲不出去，「乃负昺投海中」；《宋史·陆秀夫传》也说他「即负王赴海死，年四十四」。《元史·张弘范传》只写「宋臣抱其主昺赴水死」，没有写出名字。
+    cites: [song47-fuhai, song451-fuhai, yuan156-fushui]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 宋臣在福州立帝昰为宋主、改元景炎，是在哪一年？把时间轴拖到那一年，再点下方的确认按钮。
+    answer: 1276
+    tolerance: 0
+    explanation: 《宋史·二王纪》记景炎元年五月「宜中等乃立昰于福州，以为宋主，改元景炎」，《宋史·瀛国公纪》在德祐二年五月下也记「是月，陈宜中等立昰于福州」。景炎元年就是德祐二年，按 DDBC 月表为 1276 年，与临安投降同一年。
+    cites: [song47-lishi, song47-shiyue]
+citations:
+  - key: song47-gaoting
+    label: 《宋史》卷四十七 本纪第四十七 瀛国公
+    quote: 甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-xuehao
+    label: 《宋史》卷四十七 本纪第四十七 瀛国公
+    quote: 謹奉太皇太后命，削去帝號，以兩浙、福建、江東西、湖南、二廣、兩淮、四川見存州郡，悉上聖朝
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-baibiao
+    label: 《宋史》卷四十七 本纪第四十七 瀛国公
+    quote: 辛丑，率百官拜表祥曦殿，詔諭郡縣使降。大元使者入臨安府，封府庫
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-yingguo
+    label: 《宋史》卷四十七 本纪第四十七 瀛国公
+    quote: 五月丙申，朝於上都。降封開府儀同三司、瀛國公。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-shiyue
+    label: 《宋史》卷四十七 本纪第四十七 瀛国公
+    quote: 是月，陳宜中等立昰于福州，後二年四月，昰殂於碙洲，陸秀夫等復立衛王昺
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-erwang-feng
+    label: 《宋史》卷四十七 本纪第四十七 瀛国公
+    quote: 癸未，升封吉王昰爲益王，判福州、福建安撫大使；信王昺爲廣王，判泉州兼判南外宗正事。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-zouwu
+    label: 《宋史》卷四十七 二王附
+    quote: 以駙馬都尉楊鎮及楊亮節、俞如珪爲提舉。大元兵至皋亭山，鎮等奉之走婺州。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-zouwen
+    label: 《宋史》卷四十七 二王附
+    quote: 其將張全以兵數十人始追及之，遂同走溫州，陸秀夫、蘇劉義繼追及於道。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-lishi
+    label: 《宋史》卷四十七 二王附 帝昰
+    quote: 五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎，冊楊淑妃爲太后，同聽政。封信王昺爲衛王。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-jingao
+    label: 《宋史》卷四十七 二王附 帝昰
+    quote: 十二月丙子，昰至井澳，颶風壞舟，幾溺死，遂成疾。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-shibing
+    label: 《宋史》卷四十七 二王附 帝昰
+    quote: 四月戊辰，昰殂於碙洲，其臣號之曰端宗。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-libing
+    label: 《宋史》卷四十七 二王附 帝昰
+    quote: 庚午，衆又立衛王昺爲主，以陸秀夫爲左丞相。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-xiju
+    label: 《宋史》卷四十七 二王附 帝昺
+    quote: 己未，昺徙居崖山，升廣州爲翔龍府。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-zhengya
+    label: 《宋史》卷四十七 二王附 帝昺
+    quote: 己卯，都元帥張弘范、李恒征崖山。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-shuizhai
+    label: 《宋史》卷四十七 二王附 帝昺
+    quote: 十六年正月壬戌，張弘範兵至崖山。庚午，李恒兵亦來會。世傑以舟師碇海中，棋結巨艦千餘艘，中艫外舳，貫以大索，四周起樓棚如城堞，居昺其中。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-guiwei
+    label: 《宋史》卷四十七 二王附 帝昺
+    quote: 癸未，有黑氣出山西。李恒乘早潮退攻其北，世傑以淮兵殊死戰。至午潮上，張弘范攻其南，南北受敵，兵士皆疲不能戰。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-fuhai
+    label: 《宋史》卷四十七 二王附 帝昺
+    quote: 陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song47-songwang
+    label: 《宋史》卷四十七 二王附 帝昺
+    quote: 遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。
+    locator: { book: 宋史, page: 卷047, textBasis: wikisource@2642866 }
+  - key: song451-lishi
+    label: 《宋史》卷四百五十一 列传第二百一十 忠义六 陆秀夫
+    quote: 二王走溫州，秀夫與蘇劉義追從之，使人召陳宜中、張世傑等皆至，遂相與立益王於福州。
+    locator: { book: 宋史, page: 卷451, textBasis: wikisource@1491442 }
+  - key: song451-yashan
+    label: 《宋史》卷四百五十一 列传第二百一十 忠义六 张世杰
+    quote: 六月，再決戰雷城下，應科死之。世傑以碙州不可居，徙王新會之厓山。
+    locator: { book: 宋史, page: 卷451, textBasis: wikisource@1491442 }
+  - key: song451-fuhai
+    label: 《宋史》卷四百五十一 列传第二百一十 忠义六 陆秀夫
+    quote: 至元十六年二月，厓山破，秀夫走衛王舟，而世傑、劉義各斷維去，秀夫度不可脫，乃杖劍驅妻子入海，即負王赴海死，年四十四。
+    locator: { book: 宋史, page: 卷451, textBasis: wikisource@1491442 }
+  - key: yuan9-jiangfu
+    label: 《元史》卷九 本纪第九 世祖六
+    quote: 宋母后、幼主暨諸大臣百官，已於正月十八日齎璽綬奉表降附。
+    locator: { book: 元史, page: 卷009, textBasis: wikisource@1812917 }
+  - key: yuan9-xiangxi
+    label: 《元史》卷九 本纪第九 世祖六
+    quote: 庚子，宋主㬎率文武百僚詣祥曦殿，望闕上表，乞為藩輔
+    locator: { book: 元史, page: 卷009, textBasis: wikisource@1812917 }
+  - key: yuan156-qiezou
+    label: 《元史》卷一百五十六 列传第四十三 董文炳
+    quote: 張世傑欲以其主逃之海，文炳繞出臨安城南，戍浙江亭。世傑計不行，乃竊宋主弟吉王昰、廣王昺南走，而宋主㬎遂降。
+    locator: { book: 元史, page: 卷156, textBasis: wikisource@2277334 }
+  - key: yuan156-haishang
+    label: 《元史》卷一百五十六 列传第四十三 张弘范
+    quote: 十五年，宋張世傑立廣王昺于海上，閩、廣響應，俾弘範往平之，授蒙古漢軍都元帥。
+    locator: { book: 元史, page: 卷156, textBasis: wikisource@2277334 }
+  - key: yuan156-jishui
+    label: 《元史》卷一百五十六 列传第四十三 张弘范
+    quote: 辛酉，次崖山。宋軍千餘艘碇海中，建樓櫓其上，隱然堅壁也，弘範引舟師赴之。崖山東西對峙，其北水淺，舟膠，非潮來不可進，乃由山之東轉南入大洋，始得逼其舟，又出奇兵斷其汲路，燒其宮室。
+    locator: { book: 元史, page: 卷156, textBasis: wikisource@2277334 }
+  - key: yuan156-jiangzhan
+    label: 《元史》卷一百五十六 列传第四十三 张弘范
+    quote: 二月癸未，將戰，或請先用砲。弘範曰：「火起則舟散，不如戰也。」明日，四分其軍，軍其東南北三面
+    locator: { book: 元史, page: 卷156, textBasis: wikisource@2277334 }
+  - key: yuan156-fushui
+    label: 《元史》卷一百五十六 列传第四十三 张弘范
+    quote: 頃刻并破七舟，宋師大潰。宋臣抱其主昺赴水死。獲其符璽印章。世傑先遁，李恒追至大洋不及。世傑走交趾，風壞舟，死海陵港。其餘將吏皆降。嶺海悉平，磨崖山之陽，勒石紀功而還。
+    locator: { book: 元史, page: 卷156, textBasis: wikisource@2277334 }
+sources:
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: yuanshi-wikisource
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图疆域借 1111 年图幅的北宋、辽、西夏各面，1142 年图幅的大理面与 1208 年图幅的蒙古漠北面拼出，近似
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）
