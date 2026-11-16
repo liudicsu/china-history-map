@@ -1,0 +1,155 @@
+# TR-98：第二课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表：绍兴十一年十一月为 1141 年 11 月 30 日至 12 月 29 日（儒略历），皇统二年、绍兴十二年为 1142 年。
+id: song-jin-1142
+title: 1142 绍兴和议：宋金划淮
+t: 1142
+camera: { center: [112, 33], zoom: 5 }
+aiGenerated: true
+summary: 绍兴十一年（1141）冬，南宋与金议和，次年完成。本课看和议怎样划界、宋每年交多少银绢、宋金名分，以及和议之后宋金以淮水、大散关为界南北对峙的格局。
+mapNote: 图上 1142 年的金、南宋疆域，是借谭图 1111 年图幅（谭其骧主编《中国历史地图集》第六册）的北宋、辽各面，按各府州入境年拼出的近似，不是 1142 年的实测图幅。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 绍兴十一年冬议和
+    text: 绍兴十一年（1141）秋，金都元帅宗弼领兵「伐宋，渡淮」，又写信责宋，宋回信请求罢兵，宗弼便「以便宜画淮为界」。这年十一月，金派审议使萧毅等随宋使魏良臣南来，《宋史·高宗纪》记「萧毅等入见，始定议和盟誓」，宋随即任命何铸「充金国报谢进誓表使」。宋廷方面，早在绍兴十年（1140）就已是「秦桧专主和议」。岳飞「以恢复为己任，不肯附和议」，《宋史·岳飞传》说「时和议既决，桧患飞异己」；岳飞先下狱，同年十二月，宋廷「赐岳飞死于大理寺」。
+    cites:
+      [
+        jin4-huahuai,
+        song29-xiaoyi,
+        song29-mengshi,
+        song29-shibiao,
+        song29-zhuhe,
+        song365-buken,
+        song365-heyi,
+        song29-yuefei,
+      ]
+  - title: 淮水中流与大散关
+    text: 和约的界线，《宋史》写作「约以淮水中流画疆，割唐、邓二州界之」；《建炎以来系年要录》所录宋方誓书也说「合以淮水中流为界，西有唐、邓二州，割属上国」。东段沿淮水，西段的陕西地界到第二年才分画完毕：绍兴十二年（1142）八月，郑刚中「割商、秦之半畀金国」，「以大散关为界」。
+    cites: [song29-heyicheng, yaolu142-huajiang, song30-sanguan]
+  - title: 岁贡银绢，宋向金称臣
+    text: 宋每年给金的银绢，《宋史》记为「岁奉银二十五万两、绢二十五万匹」，《金史》记为「岁币银、绢二十五万两、匹」，两书数目一致；宋方誓书还约定「自壬戌年为首，每春季差人般送至泗州交纳」。名分上，宋是金的臣属：皇统二年（1142）三月，金派刘筈「以衮冕圭册册宋康王为帝」——宋高宗即位前「进封康王」——四月，金又「以臣宋告中外」。
+    cites:
+      [song29-heyicheng, jin4-caoxun, yaolu142-suigong, jin4-cewei, song24-kangwang, jin4-chensong]
+  - title: 和议之后
+    text: 和议之后，金把宋徽宗等人的灵柩和高宗的母亲送回：绍兴十二年二月「金主许归梓宫及皇太后」，八月「皇太后至」，徽宗等「梓宫至」。同年宋在边上设「淮西、京西、陕西诸路榷场」，与金互市。此后南宋与金以淮水—大散关一线为界南北对峙，使节往来不断，《金史》在此后各年正月都记「宋、高丽、夏遣使来贺」。
+    cites: [song30-zigong, song30-huanchao, song30-quechang, jin4-laihe]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 绍兴和议以后，京西的唐州归哪个政权？
+    options: [南宋, 金, 西夏]
+    answer: 1
+    explanation: 《宋史·高宗纪》记和议「约以淮水中流画疆，割唐、邓二州界之」，宋方誓书也说唐、邓二州「割属上国」。所以和议以后唐州归金。
+    cites: [song29-heyicheng, yaolu142-huajiang]
+  - id: q2
+    kind: name-at-time
+    prompt: 绍兴和议约定，宋金东段以哪条水的「中流」为界？（填一个字：□水）
+    accept: [淮]
+    explanation: 《宋史·高宗纪》记「约以淮水中流画疆」，宋方誓书写作「合以淮水中流为界」。西段陕西地界次年分画，「以大散关为界」。
+    cites: [song29-heyicheng, yaolu142-huajiang, song30-sanguan]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 《宋史·高宗纪》把「与金国和议成」写在哪一年？把时间轴拖到那一年，再点下方的确认按钮。
+    answer: 1141
+    tolerance: 0
+    explanation: 《宋史·高宗纪》把「与金国和议成，立盟书」系在绍兴十一年十一月，按 DDBC 月表是 1141 年。《金史·熙宗纪》则把宋使曹勋来许岁币、「画淮为界」系在皇统二年（1142）二月，把金册封宋帝系在同年三月。两书记的是同一次和议的不同环节：宋方立誓在 1141 年冬，金方受誓、册封在 1142 年春，所以本课地图取和议完成后的 1142 年。
+    cites: [song29-heyicheng, jin4-caoxun, jin4-cewei]
+citations:
+  - key: jin4-huahuai
+    label: 《金史》卷四 本纪第四 熙宗
+    quote: 都元帥宗弼伐宋，渡淮。以書讓宋，宋復書乞罷兵，宗弼以便宜畫淮爲界。
+    locator: { book: 金史, page: 卷4, textBasis: wikisource@2432655 }
+  - key: jin4-caoxun
+    label: 《金史》卷四 本纪第四 熙宗
+    quote: 辛卯，宋使曹勳來許歲幣銀、絹二十五萬兩、匹，畫淮爲界，世世子孫，永守誓言。
+    locator: { book: 金史, page: 卷4, textBasis: wikisource@2432655 }
+  - key: jin4-cewei
+    label: 《金史》卷四 本纪第四 熙宗
+    quote: 丙辰，遣左宣徽使劉筈以袞冕圭冊冊宋康王爲帝。
+    locator: { book: 金史, page: 卷4, textBasis: wikisource@2432655 }
+  - key: jin4-chensong
+    label: 《金史》卷四 本纪第四 熙宗
+    quote: 四月丙寅，以臣宋告中外。
+    locator: { book: 金史, page: 卷4, textBasis: wikisource@2432655 }
+  - key: jin4-laihe
+    label: 《金史》卷四 本纪第四 熙宗
+    quote: 四年正月癸丑朔，宋、高麗、夏遣使來賀。
+    locator: { book: 金史, page: 卷4, textBasis: wikisource@2432655 }
+  - key: song29-xiaoyi
+    label: 《宋史》卷二十九 本纪第二十九 高宗六
+    quote: 辛丑，兀朮遣審議使蕭毅、邢具瞻與魏良臣等偕來。
+    locator: { book: 宋史, page: 卷029, textBasis: wikisource@2285125 }
+  - key: song29-mengshi
+    label: 《宋史》卷二十九 本纪第二十九 高宗六
+    quote: 壬子，蕭毅等入見，始定議和盟誓。
+    locator: { book: 宋史, page: 卷029, textBasis: wikisource@2285125 }
+  - key: song29-shibiao
+    label: 《宋史》卷二十九 本纪第二十九 高宗六
+    quote: 乙卯，以何鑄簽書樞密院事，充金國報謝進誓表使。
+    locator: { book: 宋史, page: 卷029, textBasis: wikisource@2285125 }
+  - key: song29-heyicheng
+    label: 《宋史》卷二十九 本纪第二十九 高宗六
+    quote: 是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。
+    locator: { book: 宋史, page: 卷029, textBasis: wikisource@2285125 }
+  - key: song29-zhuhe
+    label: 《宋史》卷二十九 本纪第二十九 高宗六
+    quote: 時秦檜專主和議，諸大帥皆還鎮。
+    locator: { book: 宋史, page: 卷029, textBasis: wikisource@2285125 }
+  - key: song29-yuefei
+    label: 《宋史》卷二十九 本纪第二十九 高宗六
+    quote: 癸巳，賜岳飛死于大理寺
+    locator: { book: 宋史, page: 卷029, textBasis: wikisource@2285125 }
+  - key: song30-zigong
+    label: 《宋史》卷三十 本纪第三十 高宗七
+    quote: 癸巳，金主許歸梓宮及皇太后，遣何鑄等還。
+    locator: { book: 宋史, page: 卷030, textBasis: wikisource@2285126 }
+  - key: song30-huanchao
+    label: 《宋史》卷三十 本纪第三十 高宗七
+    quote: 壬午，皇太后至，入居慈甯宮。己丑，帝易緦服，奉迎徽宗及顯肅、懿節二後梓宮至
+    locator: { book: 宋史, page: 卷030, textBasis: wikisource@2285126 }
+  - key: song30-quechang
+    label: 《宋史》卷三十 本纪第三十 高宗七
+    quote: 置淮西、京西、陝西諸路榷場。
+    locator: { book: 宋史, page: 卷030, textBasis: wikisource@2285126 }
+  - key: song30-sanguan
+    label: 《宋史》卷三十 本纪第三十 高宗七
+    quote: 是月，鄭剛中分畫陝西地界，割商、秦之半畀金國，存上津、豐陽、天水三縣及隴西成紀餘地，棄和尚、方山二原，以大散關為界。
+    locator: { book: 宋史, page: 卷030, textBasis: wikisource@2285126 }
+  - key: song24-kangwang
+    label: 《宋史》卷二十四 本纪第二十四 高宗一
+    quote: 宣和三年十二月壬子，進封康王。
+    locator: { book: 宋史, page: 卷024, textBasis: wikisource@7908325 }
+  - key: song365-buken
+    label: 《宋史》卷三百六十五 列传第一百二十四 岳飞
+    quote: 又以恢復為己任，不肯附和議。
+    locator: { book: 宋史, page: 卷365, textBasis: wikisource@2016348 }
+  - key: song365-heyi
+    label: 《宋史》卷三百六十五 列传第一百二十四 岳飞
+    quote: 時和議既決，檜患飛異己，乃密奏召三大將論功行賞。
+    locator: { book: 宋史, page: 卷365, textBasis: wikisource@2016348 }
+  - key: yaolu142-huajiang
+    label: 《建炎以来系年要录》卷一百四十二 绍兴十一年十一月（注引《绍兴讲和录》宋方誓书）
+    quote: 契勘今來畫疆，合以淮水中流爲界，西有唐、鄧二州，割屬上國
+    locator: { book: 建炎以来系年要录, page: 卷142, textBasis: wikisource@2330118 }
+  - key: yaolu142-suigong
+    label: 《建炎以来系年要录》卷一百四十二 绍兴十一年十一月（注引《绍兴讲和录》宋方誓书）
+    quote: 所有嵗貢銀絹二十五萬匹兩，自壬戌年爲首，每春季差人般送至泗州交納。
+    locator: { book: 建炎以来系年要录, page: 卷142, textBasis: wikisource@2330118 }
+sources:
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: jinshi-wikisource
+    license: PD
+    kind: primary
+  - id: jianyan-xinian-yaolu
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图疆域借 1111 年（政和元年）图幅的北宋、辽各面拼出，近似
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）

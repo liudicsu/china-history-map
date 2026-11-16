@@ -155,3 +155,147 @@ describe('lessons gate (TR-97)', () => {
     expect(messages(data).some((line) => line.startsWith('$.id'))).toBe(true);
   });
 });
+
+/**
+ * TR-98：第二课「1142 绍兴和议：宋金划淮」、第三课「1234 蔡州：金亡」。
+ * 锁年份、镜头、三题答案、引文逐字与 revid / sha256、日期出入的讲解，以及课程按年份排序。
+ */
+type LessonDoc = Mutable & { t: number; camera: { center: [number, number]; zoom: number } };
+
+function load(file: string): LessonDoc {
+  return parse(readFileSync(join(repo, file), 'utf8')) as LessonDoc;
+}
+
+const lesson1142File = 'data-src/lessons/song-jin-1142.yaml';
+const lesson1234File = 'data-src/lessons/caizhou-jin-1234.yaml';
+const allLessonFiles = ['data-src/lessons/liao-song-xia-1111.yaml', lesson1142File, lesson1234File];
+
+describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
+  it('ships three lessons, built in year order 1111 → 1142 → 1234', () => {
+    const { lessons, issues } = loadLessons(repo);
+    expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
+    expect(lessons.map((item) => [item.t, item.id])).toEqual([
+      [1111, 'liao-song-xia-1111'],
+      [1142, 'song-jin-1142'],
+      [1234, 'caizhou-jin-1234'],
+    ]);
+  });
+
+  it('lesson 1142: year, camera on the 淮河–秦岭 line, 3–4 paragraphs, three answers', () => {
+    const data = load(lesson1142File);
+    expect(data.id).toBe('song-jin-1142');
+    expect(data.title).toBe('1142 绍兴和议：宋金划淮');
+    expect(data.t).toBe(1142);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(lng).toBeGreaterThanOrEqual(106);
+    expect(lng).toBeLessThanOrEqual(120);
+    expect(lat).toBeGreaterThanOrEqual(31.5);
+    expect(lat).toBeLessThanOrEqual(34.5);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('不是 1142 年的实测图幅');
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('金');
+    expect(q2.accept).toEqual(['淮']);
+    expect(q3.answer).toBe(1141);
+    expect(q3.tolerance).toBe(0);
+    // 宋史系和议成于绍兴十一年（1141），金史系受誓、册封于皇统二年（1142）：讲解须写明两说。
+    expect(String(q3.explanation)).toContain('1141');
+    expect(String(q3.explanation)).toContain('皇统二年（1142）');
+  });
+
+  it('lesson 1142: tribute amounts and the 大散关 border are quoted, not paraphrased', () => {
+    const data = load(lesson1142File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('song29-heyicheng')).toContain('歲奉銀二十五萬兩、絹二十五萬匹');
+    expect(byKey.get('jin4-caoxun')).toContain('歲幣銀、絹二十五萬兩、匹');
+    expect(byKey.get('song30-sanguan')).toContain('以大散關為界');
+    expect(byKey.get('jin4-chensong')).toContain('以臣宋告中外');
+    expect(byKey.get('yaolu142-huajiang')).toContain('淮水中流');
+  });
+
+  it('lesson 1234: year, camera on 蔡州, 3–4 paragraphs, three answers, date conflicts explained', () => {
+    const data = load(lesson1234File);
+    expect(data.id).toBe('caizhou-jin-1234');
+    expect(data.title).toBe('1234 蔡州：金亡');
+    expect(data.t).toBe(1234);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 114.4)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lat - 33.0)).toBeLessThanOrEqual(1);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('金已亡，本年不画金');
+    const [q1, q2, q3] = data.quiz;
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    expect((q1.options as string[])[q1.answer as number]).toBe('蒙古（大元）');
+    expect(q2.accept).toEqual(['承麟']);
+    expect(q3.answer).toBe(1233);
+    expect(q3.tolerance).toBe(0);
+    // 宋史把奔蔡概括在绍定五年（1232）十二月、把宋军合围系在冬十月，与金史 / 元史不同：讲解须注明。
+    expect(String(q3.explanation)).toContain('绍定五年（1232）');
+    expect(String(q1.explanation)).toContain('冬十月');
+  });
+
+  it('every citation of every lesson occurs verbatim in its frozen page with the pinned revid and sha256', () => {
+    for (const file of allLessonFiles) {
+      const data = load(file);
+      for (const citation of data.citations) {
+        const locator = citation.locator as { book: string; page: string; textBasis: string };
+        const raw = readFileSync(
+          join(repo, 'data-raw', 'wikisource', locator.book, `${locator.page}.txt`),
+          'utf8',
+        );
+        expect(stripConversionMarkup(raw)).toContain(citation.quote as string);
+        const pinned = context.pinned.get(`${locator.book}\u0000${locator.page}`);
+        expect(pinned?.sha256, `${file} ${locator.book}/${locator.page}`).toMatch(/^[0-9a-f]{64}$/);
+        expect(locator.textBasis).toBe(`wikisource@${pinned?.revid}`);
+      }
+    }
+  });
+
+  it('new freeze: 建炎以来系年要录 卷142 is pinned (revid 2330118 + sha256)', () => {
+    expect(context.pinned.get('建炎以来系年要录\u0000卷142')).toEqual({
+      revid: 2330118,
+      sha256: '96235dc5852c51079d4ba961345a54cef291bec4eb0469835cc239413abf4001',
+    });
+  });
+
+  it('negative cases on the new lessons: a changed character or a wrong revid is caught', () => {
+    const changed = load(lesson1142File);
+    const yaolu = changed.citations.find((item) => item.key === 'yaolu142-suigong');
+    if (!yaolu) throw new Error('missing yaolu142-suigong');
+    yaolu.quote = String(yaolu.quote).replace('泗州', '楚州');
+    expect(
+      checkLesson(changed, lesson1142File, context).some((issue) =>
+        issue.message.includes('未在冻结原文中逐字出现'),
+      ),
+    ).toBe(true);
+
+    const wrongRevid = load(lesson1234File);
+    (wrongRevid.citations[0].locator as Record<string, unknown>).textBasis = 'wikisource@2432701';
+    expect(
+      checkLesson(wrongRevid, lesson1234File, context).some((issue) =>
+        issue.message.includes('revid 与冻结不一致'),
+      ),
+    ).toBe(true);
+
+    const badInline = load(lesson1234File);
+    badInline.paragraphs[2].text = `${String(badInline.paragraphs[2].text)}「承麟即位于汴京」`;
+    expect(
+      checkLesson(badInline, lesson1234File, context).some((issue) =>
+        issue.message.includes('不在本段所引引文之内'),
+      ),
+    ).toBe(true);
+  });
+});
