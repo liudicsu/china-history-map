@@ -1,0 +1,107 @@
+# TR-103：第六课，建国与此后逐步统一须区分；无地图点、无几何变更。
+# citations[].quote 逐字照录冻结页；textBasis 锁定 wikisource@revid。
+id: chenqiao-960
+title: 960 陈桥兵变与北宋建立
+t: 960
+camera: { center: [114.3, 34.9], zoom: 6 }
+aiGenerated: true
+summary: 960 年，后周将领赵匡胤率军出征，在陈桥驿被军士拥立，回到京城即皇帝位，改国号为宋。北宋由此建立，但建国不等于统一：南唐、吴越、北汉等政权当时仍然存在，此后的兼并延续多年。本课把陈桥兵变、政权更替和后来逐步统一的过程分开来看。
+mapNote: 图上 960 年的北宋、辽疆域借自谭图（谭其骧主编《中国历史地图集》第六册）1111 年图幅，按各府州入境年选取，是近似，不是 960 年的实测图幅；部分其他政权使用 CHGIS 本年面。图上未画出的政权可能只是缺少疆域数据，不能据此认为它已经灭亡。北宋建国不等于 960 年已经统一。陈桥驿只在课文里讲，图上没有新增标点。年号与公元换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 后周将领奉命出征
+    text: 赵匡胤原是后周将领。《宋史·太祖纪》记，周世宗任命他为「殿前都点检」，恭帝即位后又改授归德军节度使。显德七年（960）春，史书以「北汉结契丹入寇，命出师御之」交代出征缘由；部队行至陈桥驿。这里要区分当时的身份：赵匡胤出征时还是后周的将领，尚未成为宋朝皇帝。
+    cites: [song1-dianjian, song1-chushi]
+  - title: 陈桥拥立，回京即位
+    text: 按《宋史》的叙述，天将亮时，军校到赵匡胤住处拥立他，「未及对，有以黄衣加太祖身，众皆罗拜，呼万岁」。这就是通常所说的黄袍加身；原文写的是黄衣。赵匡胤随后带兵回京。史书还记下副都指挥使韩通打算抵抗，却被王彦昇杀死；宰相范质等面对持剑军校，也只能下拜。陶穀拿出后周恭帝的禅位制书，赵匡胤在崇元殿「即皇帝位」。因此，不应把这次政权更替理解为没有军队压力的平静交接。
+    cites: [song1-huangyi, song1-hantong, song1-fanzhi, song1-shanwei]
+  - title: 改国号为宋
+    text: 《宋史》在建隆元年正月乙巳下记「大赦，改元，定有天下之号曰宋」。赵匡胤就是宋太祖，960 年是北宋建立之年。原文的天下之号是国号的表述，不能理解为此时已经控制天下；同一段随即记「戊申，赐书南唐」，可见南唐仍是宋朝要往来交涉的政权。本课先看皇位和国号的更替，再看领土变化；这两者不能混为一谈。
+    cites: [song1-guohao, song1-nantang, song1-name]
+  - title: 建国以后，才逐步兼并
+    text: 北宋建立后，南唐、吴越、北汉等政权仍然存在。《宋史·太祖纪》到开宝八年（975）十一月才记「曹彬克昇州，俘其国主煜，江南平」。宋太宗时，太平兴国四年（979）五月又记「继元降，北汉平」。这些都是建国多年的后续事件，不能提前放到 960 年。宋后来逐步结束五代十国的分裂局面，也不等于吞并了所有周边政权；例如辽仍然存在。学习本课时，请把北宋建立和此后逐步统一分开记忆。
+    cites: [song3-jiangnan, song4-beihan, liao14-nanfa]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 陈桥兵变后，赵匡胤建立、以建隆为年号的政权是哪一个？
+    options: [后周, 宋, 南唐]
+    answer: 1
+    explanation: 《宋史》记建隆元年正月「定有天下之号曰宋」，因此答案是宋。赵匡胤出征前是后周将领，即位后建立宋朝；南唐并未在这时灭亡。同段仍记「赐书南唐」。建国不等于当年已统一。
+    cites: [song1-guohao, song1-nantang]
+  - id: q2
+    kind: name-at-time
+    prompt: 陈桥兵变中被军士拥立、后来称宋太祖的人是谁？（填三个字）
+    accept: [赵匡胤, 趙匡胤]
+    explanation: 《宋史·太祖纪》开篇写太祖「讳匡胤，姓赵氏」，即赵匡胤。军士把黄衣加在他身上，随后拥他回京即位。不要把他与后来的宋太宗混淆。
+    cites: [song1-name, song1-huangyi]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 北宋并非在建国当年就灭了北汉。按《宋史·太宗纪》，刘继元投降、北汉灭亡是哪一年？把时间轴拖到那一年，再确认。
+    answer: 979
+    tolerance: 0
+    explanation: 《宋史·太宗纪》在太平兴国四年五月记「继元降，北汉平」。太平兴国四年对应 979 年，比北宋建国的 960 年晚十九年。答案不是 960；这正说明建立北宋与后来逐步统一不是同一件事。
+    cites: [song4-beihan]
+citations:
+  - key: song1-dianjian
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 拜太祖檢校太傅、殿前都點檢，以代永德。恭帝即位，改歸德軍節度、檢校太尉。
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song1-chushi
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 七年春，北漢結契丹入寇，命出師禦之。次陳橋驛
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song1-huangyi
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 未及對，有以黃衣加太祖身，眾皆羅拜，呼萬歲，即掖太祖乘馬。
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song1-hantong
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 副都指揮使韓通謀禦之，王彥昇遽殺通於其第。
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song1-fanzhi
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 質等未及對，列校羅彥瓌按劍厲聲謂質等曰：「我輩無主，今日須得天子。」質等相顧，計無從出，乃降階列拜。
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song1-shanwei
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 翰林承旨陶穀出周恭帝禪位制書於袖中，宣徽使引太祖就庭，北面拜受已，乃掖太祖升崇元殿，服衮冕，即皇帝位。
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song1-guohao
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 建隆元年春正月乙巳，大赦，改元，定有天下之號曰宋。
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song1-nantang
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 戊申，賜書南唐。
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song1-name
+    label: 《宋史》卷一 本纪第一 太祖一
+    quote: 太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也。
+    locator: { book: 宋史, page: 卷001, textBasis: wikisource@2570510 }
+  - key: song3-jiangnan
+    label: 《宋史》卷三 本纪第三 太祖三
+    quote: 乙未，曹彬克昇州，俘其國主煜，江南平
+    locator: { book: 宋史, page: 卷003, textBasis: wikisource@2285055 }
+  - key: song4-beihan
+    label: 《宋史》卷四 本纪第四 太宗一
+    quote: 甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十。
+    locator: { book: 宋史, page: 卷004, textBasis: wikisource@2448003 }
+  - key: liao14-nanfa
+    label: 《辽史》卷十四 本纪第十四 圣宗五
+    quote: 閏月己未，南伐。
+    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
+sources:
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: liaoshi-wikisource
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 北宋、辽借 1111 年图幅并按入境年选取，近似
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）
