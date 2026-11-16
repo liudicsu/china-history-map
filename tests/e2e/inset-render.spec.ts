@@ -90,6 +90,7 @@ interface ChmMapLike {
   getCanvasContainer(): HTMLElement;
   getStyle(): { layers: { id: string; source?: string }[] } | null;
   removeLayer(id: string): void;
+  setLayoutProperty(id: string, property: string, value: string): void;
   getSource(id: string): unknown;
   removeSource(id: string): void;
 }
@@ -684,6 +685,24 @@ function rangeOverlaps(rangeHeader: string | undefined, tile: TileByteRange): bo
   return start <= tileEnd && end >= tile.offset;
 }
 
+// TR-105：这里逐像素验收底图；现行历史疆域着色会覆盖底图原色。
+// 仅隔离历史覆盖层，不放宽颜色容差、不删采样点/负测；真实历史图层另由 territory.spec.ts 验收。
+async function isolateBasemapPixels(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const maps = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps;
+    for (const name of ['main', 'inset'] as const) {
+      const map = maps?.[name];
+      if (!map) continue;
+      for (const layer of map.getStyle()?.layers ?? []) {
+        if (layer.id.startsWith('territory-')) {
+          map.setLayoutProperty(layer.id, 'visibility', 'none');
+        }
+      }
+    }
+  });
+  await waitForMapsIdle(page);
+}
+
 test('@m1 main map and inset render land and dash pixels', async ({ page, isMobile }) => {
   const data = loadSampleData();
   requireIslandIds(data, [...REQUIRED_INSET_ISLAND_IDS, ...REQUIRED_MAIN_ISLAND_IDS, HUANGWEI_ID]);
@@ -691,6 +710,7 @@ test('@m1 main map and inset render land and dash pixels', async ({ page, isMobi
   await expect(page.getByTestId('map-view')).toBeVisible();
   await expect(page.getByTestId('scs-inset')).toBeVisible();
   await waitForMapsIdle(page);
+  await isolateBasemapPixels(page);
 
   const points: PageSamplePoint[] = [
     taiwanLand(data, 'main'),
@@ -809,6 +829,7 @@ test('@m1 render check fails when one basemap tile is empty', async ({ page, isM
   await page.goto(viewPath(isMobile));
   await expect(page.getByTestId('map-view')).toBeVisible();
   await waitForMapsIdle(page);
+  await isolateBasemapPixels(page);
 
   const points: PageSamplePoint[] = [
     { label: 'main 四川 land', map: 'main', lngLat: data.sichuan, expect: 'land' },
@@ -845,6 +866,7 @@ test('@m1 render check fails when the inset basemap source is removed', async ({
   await expect(page.getByTestId('map-view')).toBeVisible();
   await expect(page.getByTestId('scs-inset')).toBeVisible();
   await waitForMapsIdle(page);
+  await isolateBasemapPixels(page);
 
   await page.evaluate(() => {
     const inset = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps?.inset;
@@ -902,6 +924,7 @@ test('@m1 island dot check fails when the island-point layer is removed', async 
   await expect(page.getByTestId('map-view')).toBeVisible();
   await expect(page.getByTestId('scs-inset')).toBeVisible();
   await waitForMapsIdle(page);
+  await isolateBasemapPixels(page);
 
   await page.evaluate(() => {
     const maps = (window as unknown as { __chmMaps?: MapsHook }).__chmMaps;
