@@ -20,8 +20,9 @@ function CitationCard({ citation, index }: { citation: LessonCitation; index: nu
           <>
             {' · '}
             <a href={url} target="_blank" rel="noreferrer">
-              查看原文
+              查看原文（需联网）
             </a>
+            <span data-testid="citation-online-note"> · 外链需联网；上方引文可在本课内阅读。</span>
           </>
         ) : null}
       </div>

@@ -137,3 +137,34 @@ test('TR109 successful empty lesson data remains distinct from a load error', as
   await expect(page.getByTestId('lesson-load-error')).toHaveCount(0);
   await expect(page.getByTestId('lesson-load-retry')).toHaveCount(0);
 });
+
+test('TR109 citation quote stays readable locally when offline and its external link is labelled', async ({
+  page,
+  context,
+  isMobile,
+}, info) => {
+  await page.goto('./');
+  await openLesson(page, 'chenqiao-960', isMobile);
+  await page.waitForLoadState('networkidle');
+  await context.setOffline(true);
+  try {
+    await activate(page.getByTestId('lesson-cite-song1-dianjian').first(), isMobile);
+    const card = page.getByTestId('lesson-citation-song1-dianjian');
+    await expect(card.locator('blockquote')).toContainText('殿前都點檢');
+    await expect(card).toContainText('2570510');
+    await expect(card.getByTestId('citation-online-note')).toContainText('外链需联网');
+    await expect(card.getByRole('link')).toHaveAttribute(
+      'href',
+      'https://zh.wikisource.org/w/index.php?oldid=2570510',
+    );
+    await expect(card.getByRole('link')).toContainText('需联网');
+    await card.scrollIntoViewIfNeeded();
+    await info.attach('local-quote-offline-external-link-labelled', {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
+    // Do not click the external URL or contact any blocked source.
+  } finally {
+    await context.setOffline(false);
+  }
+});
