@@ -18,7 +18,11 @@ import {
   loadTerritoryPieces,
   loadTribalAreas,
 } from '../../scripts/lib/regimes';
-import { allBorrowRules, isBorrowableTanPiece } from '../../scripts/lib/territory-borrow';
+import {
+  allBorrowRules,
+  isBorrowableChgisPiece,
+  isBorrowableTanPiece,
+} from '../../scripts/lib/territory-borrow';
 import { checkKeyYearBorrows } from '../../scripts/validate/territory';
 import {
   borrowedRegimes,
@@ -249,15 +253,22 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       // TR-92：漠北同政权续借 1209–1368，MVP 层段起点 1209（已有）。
       // TR-94：辽按入辽年晚入，加段起点 911 / 918 / 928 / 938（1001 / 1041 / 1081 已在 TR-59 年段内）。
       // TR-100：南唐同政权借 955 面 953–954、960 面 958–959，加段起点 953 / 958。
-      911, 918, 928, 938, 953, 958, 1000, 1040, 1080, 1100, 1112, 1115, 1116, 1120, 1122, 1126,
-      1127, 1128, 1129, 1130, 1131, 1133, 1134, 1135, 1136, 1142, 1143, 1161, 1165, 1205, 1206,
-      1209, 1211, 1213, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1225, 1226, 1227, 1231, 1232,
-      1233, 1234, 1236, 1253, 1254, 1258, 1260, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280,
+      // TR-101：十国借本政权 CHGIS 面，加段起点 908（楚）/ 951（北汉、南汉）/ 956（938、958 已有；961 落在 TR-59 年段内）。
+      908, 911, 918, 928, 938, 951, 953, 956, 958, 1000, 1040, 1080, 1100, 1112, 1115, 1116, 1120,
+      1122, 1126, 1127, 1128, 1129, 1130, 1131, 1133, 1134, 1135, 1136, 1142, 1143, 1161, 1165,
+      1205, 1206, 1209, 1211, 1213, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1225, 1226, 1227,
+      1231, 1232, 1233, 1234, 1236, 1253, 1254, 1258, 1260, 1273, 1274, 1275, 1276, 1277, 1278,
+      1279, 1280,
     ]);
     for (const y of [960, 963, 965, 971, 975, 978, 979, 1001, 1041, 1081])
       expect(starts.has(y)).toBe(true);
+    // TR-101：吴越 961–974、南汉 961–970 借本政权 960 CHGIS 面，段起点 961 亦落在此区间。
     for (const f of layers.borrow.filter((x) => inTr59(x.properties?.y0 as number)))
-      expect([SONG, LIAO]).toContain(f.properties?.regimeId);
+      expect(
+        f.properties?.y0 === 961 && f.properties?.borrowedFrom === 960
+          ? ['regime:wuyue', 'regime:southern-han']
+          : [SONG, LIAO],
+      ).toContain(f.properties?.regimeId);
     // 窗内每个借面（全境借图）：y0 = max(窗首, 该面入境年)，y1 = 1111（谭图年，有出年则取出年）。
     const windowed = layers.borrow.filter((f) => inTr57(f.properties?.y0 as number));
     expect(windowed.length).toBeGreaterThan(0);
@@ -394,6 +405,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       donorRegimeId,
       windows,
       pieceIds,
+      source,
     }: {
       tanYear: number;
       regimeIds: readonly string[];
@@ -401,68 +413,82 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
       donorRegimeId?: string;
       windows?: readonly { from: number; to: number }[];
       pieceIds?: readonly string[];
+      source?: string;
     }) =>
-      regimeIds.every((r) => r === ST)
-        ? `邻年近似、借 ${tanYear} 谭图`
-        : regimeIds.every((r) => r === SS)
-          ? tr === 'TR-71'
-            ? '近似、借 1111 谭图北宋面（南宋核心区）'
-            : '近似、借 1111 谭图北宋面（南宋存地）'
-          : regimeIds.every((r) => r === JIN)
-            ? tr === 'TR-82' || tr === 'TR-83'
-              ? '近似、借 1111 谭图辽面（金地）'
-              : '近似、借 1111 谭图北宋面（金地）'
-            : regimeIds.every((r) => r === QI)
-              ? '近似、借 1111 谭图北宋面（伪齐地）'
-              : regimeIds.every((r) => r === MON)
-                ? tr === 'TR-92'
-                  ? '近似、借 1208 谭图漠北面'
-                  : tr === 'TR-91'
-                    ? '近似、借 1142 谭图后理面（蒙古所得大理故地）'
-                    : tr === 'TR-90'
-                      ? donorRegimeId === LIAO
-                        ? '近似、借 1111 谭图辽面（蒙古/元已入面延至 1368）'
-                        : donorRegimeId === XIA
-                          ? '近似、借 1111 谭图西夏面（蒙古所得西夏故地）'
-                          : windows?.[0]?.from === 1280
-                            ? '近似、借 1111 谭图北宋面（蒙古/元已入面延至 1368）'
-                            : '近似、借 1111 谭图北宋面（蒙古所得西夏故地）'
-                      : tr === 'TR-89'
+      source === 'chgis'
+        ? `邻年近似、借 ${tanYear} CHGIS`
+        : regimeIds.every((r) => r === ST)
+          ? `邻年近似、借 ${tanYear} 谭图`
+          : regimeIds.every((r) => r === SS)
+            ? tr === 'TR-71'
+              ? '近似、借 1111 谭图北宋面（南宋核心区）'
+              : '近似、借 1111 谭图北宋面（南宋存地）'
+            : regimeIds.every((r) => r === JIN)
+              ? tr === 'TR-82' || tr === 'TR-83'
+                ? '近似、借 1111 谭图辽面（金地）'
+                : '近似、借 1111 谭图北宋面（金地）'
+              : regimeIds.every((r) => r === QI)
+                ? '近似、借 1111 谭图北宋面（伪齐地）'
+                : regimeIds.every((r) => r === MON)
+                  ? tr === 'TR-92'
+                    ? '近似、借 1208 谭图漠北面'
+                    : tr === 'TR-91'
+                      ? '近似、借 1142 谭图后理面（蒙古所得大理故地）'
+                      : tr === 'TR-90'
                         ? donorRegimeId === LIAO
-                          ? '近似、借 1111 谭图辽面（蒙古/元已入面延至 1279）'
-                          : windows?.[0]?.from === 1277 && pieceIds?.length === 45
-                            ? '近似、借 1111 谭图北宋面（蒙古所得故宋地／二王至崖山）'
-                            : '近似、借 1111 谭图北宋面（蒙古/元已入面延至 1279）'
-                        : tr === 'TR-88'
-                          ? '近似、借 1111 谭图北宋面（蒙古所得故宋地）'
-                          : tr === 'TR-87'
-                            ? '近似、借 1111 谭图北宋面（蒙古所得故宋地／金末余面）'
-                            : donorRegimeId === LIAO
-                              ? '近似、借 1111 谭图辽面（蒙古所得故金地）'
-                              : '近似、借 1111 谭图北宋面（蒙古所得故金地）'
-                : regimeIds.every((r) => r === DALI)
-                  ? '近似、借 1142 谭图后理面'
-                  : regimeIds.some((r) => r === SS || r === JIN || r === QI || r === MON)
-                    ? 'mixed'
-                    : '邻年近似、借 1111 谭图';
+                          ? '近似、借 1111 谭图辽面（蒙古/元已入面延至 1368）'
+                          : donorRegimeId === XIA
+                            ? '近似、借 1111 谭图西夏面（蒙古所得西夏故地）'
+                            : windows?.[0]?.from === 1280
+                              ? '近似、借 1111 谭图北宋面（蒙古/元已入面延至 1368）'
+                              : '近似、借 1111 谭图北宋面（蒙古所得西夏故地）'
+                        : tr === 'TR-89'
+                          ? donorRegimeId === LIAO
+                            ? '近似、借 1111 谭图辽面（蒙古/元已入面延至 1279）'
+                            : windows?.[0]?.from === 1277 && pieceIds?.length === 45
+                              ? '近似、借 1111 谭图北宋面（蒙古所得故宋地／二王至崖山）'
+                              : '近似、借 1111 谭图北宋面（蒙古/元已入面延至 1279）'
+                          : tr === 'TR-88'
+                            ? '近似、借 1111 谭图北宋面（蒙古所得故宋地）'
+                            : tr === 'TR-87'
+                              ? '近似、借 1111 谭图北宋面（蒙古所得故宋地／金末余面）'
+                              : donorRegimeId === LIAO
+                                ? '近似、借 1111 谭图辽面（蒙古所得故金地）'
+                                : '近似、借 1111 谭图北宋面（蒙古所得故金地）'
+                  : regimeIds.every((r) => r === DALI)
+                    ? '近似、借 1142 谭图后理面'
+                    : regimeIds.some((r) => r === SS || r === JIN || r === QI || r === MON)
+                      ? 'mixed'
+                      : '邻年近似、借 1111 谭图';
     for (const rule of borrows) expect(rule.label).toBe(labelOf(rule));
     // TR-69：构建出的索引与要素统一按窗标「借 1111 谭图（非本年实测）」（西夏 1204 不再显示「邻年近似」）。
     for (const entry of index.borrows) {
       const want =
-        entry.tanYear === 1142
-          ? BORROW_1142
-          : entry.tanYear === 1208
-            ? BORROW_1208
-            : entry.tanYear === 955
-              ? BORROW_955
-              : entry.tanYear === 960
-                ? BORROW_960
-                : BORROW_1111;
+        entry.source === 'chgis'
+          ? `借 ${entry.tanYear} CHGIS（非本年实测）`
+          : entry.tanYear === 1142
+            ? BORROW_1142
+            : entry.tanYear === 1208
+              ? BORROW_1208
+              : entry.tanYear === 955
+                ? BORROW_955
+                : entry.tanYear === 960
+                  ? BORROW_960
+                  : BORROW_1111;
       expect(entry.label).toBe(want);
       expect(entry.windows?.every((w) => w.label === want)).toBe(true);
     }
     for (const f of layers.borrow) {
       const from = f.properties?.borrowedFrom;
+      // TR-101：借本政权 CHGIS 面另标「借 YYYY CHGIS（非本年实测）」。
+      if ((f.properties?.id as string).startsWith('piece:chgis-')) {
+        expect(f.properties?.approx).toBe(`借 ${from} CHGIS（非本年实测）`);
+        expect([907, 955, 960]).toContain(from);
+        expect(f.properties?.id).toBe(
+          `piece:chgis-${(f.properties?.regimeId as string).slice('regime:'.length)}-${from}`,
+        );
+        continue;
+      }
       expect(f.properties?.approx).toBe(
         from === 1142
           ? BORROW_1142
@@ -3003,7 +3029,7 @@ describe('@m1 TR-100 五代十国早期：南唐同政权借本政权 955 / 960 
     }
   });
 
-  it('@m1 inventory 907–979: every alive year of the ten kingdoms is exactly one of own face / borrowed / missing; only 南唐 borrows', () => {
+  it('@m1 inventory 907–979: every alive year of the ten kingdoms is exactly one of own face / borrowed / missing; 南唐 borrows 谭图, TR-101 regimes borrow CHGIS', () => {
     const regimes = [
       'regime:wuyue',
       'regime:southern-han',
@@ -3032,6 +3058,131 @@ describe('@m1 TR-100 五代十国早期：南唐同政权借本政权 955 / 960 
         if (borrowed) (borrowedYears[regimeId] ??= []).push(year);
       }
     }
-    expect(borrowedYears).toEqual({ [ST]: [953, 954, 958, 959] });
+    const span = (...ranges: [number, number][]) =>
+      ranges.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i));
+    expect(borrowedYears).toEqual({
+      'regime:wuyue': span([938, 952], [956, 959], [961, 974]),
+      'regime:southern-han': span([951, 954], [956, 959], [961, 970]),
+      'regime:chu-ma': span([908, 950]),
+      [ST]: [953, 954, 958, 959],
+      'regime:northern-han': span([951, 954], [956, 959]),
+    });
+  });
+});
+
+describe('@m1 TR-101 十国同政权借本政权 CHGIS 面', () => {
+  const WINDOWS: [string, number, [number, number][]][] = [
+    ['regime:wuyue', 907, [[938, 952]]],
+    ['regime:wuyue', 955, [[956, 957]]],
+    [
+      'regime:wuyue',
+      960,
+      [
+        [958, 959],
+        [961, 974],
+      ],
+    ],
+    ['regime:chu-ma', 907, [[908, 950]]],
+    [
+      'regime:northern-han',
+      955,
+      [
+        [951, 954],
+        [956, 957],
+      ],
+    ],
+    ['regime:northern-han', 960, [[958, 959]]],
+    [
+      'regime:southern-han',
+      955,
+      [
+        [951, 954],
+        [956, 957],
+      ],
+    ],
+    [
+      'regime:southern-han',
+      960,
+      [
+        [958, 959],
+        [961, 970],
+      ],
+    ],
+  ];
+  const overlapWithOthers = (regimeId: string, year: number) => {
+    const self = shown(layers.borrow, regimeId, year);
+    const others = [...layers.piece, ...layers.borrow].filter((f) => {
+      const p = f.properties ?? {};
+      return p.regimeId !== regimeId && p.y0 <= year && p.y1 > year;
+    });
+    let overlap = 0;
+    for (const a of self) {
+      const ba = bbox(a as never);
+      for (const o of others) {
+        const bo = bbox(o as never);
+        if (ba[0] > bo[2] || bo[0] > ba[2] || ba[1] > bo[3] || bo[1] > ba[3]) continue;
+        const x = intersect(featureCollection([a, o] as never));
+        if (x) overlap += exactSphericalAreaKm2(x.geometry as never);
+      }
+    }
+    return overlap;
+  };
+
+  it('@m1 each window shows exactly the regime’s own CHGIS face of the source year, geometry byte-identical', () => {
+    for (const [regimeId, from, ranges] of WINDOWS) {
+      const slug = regimeId.slice('regime:'.length);
+      const id = `piece:chgis-${slug}-${from}`;
+      const src = input.pieces.find((p) => p.props.id === id)!;
+      expect(isBorrowableChgisPiece(src, regimeId, from)).toBe(true);
+      for (const [a, b] of ranges)
+        for (let year = a; year <= b; year++) {
+          const feats = shown(layers.borrow, regimeId, year);
+          expect({ year, ids: feats.map((f) => f.properties?.id) }).toEqual({ year, ids: [id] });
+          expect(feats[0]!.properties?.approx).toBe(`借 ${from} CHGIS（非本年实测）`);
+          expect(JSON.stringify(feats[0]!.geometry)).toBe(JSON.stringify(src.geometry));
+        }
+    }
+    const entries = index.borrows.filter((b) => b.source === 'chgis');
+    expect(entries.map((b) => [b.regimeId, b.tanYear, b.label, b.tr])).toEqual(
+      WINDOWS.map(([r, y]) => [r, y, `借 ${y} CHGIS（非本年实测）`, 'TR-101']).sort((x, y) =>
+        `${x[0]}|${x[1]}`.localeCompare(`${y[0]}|${y[1]}`),
+      ),
+    );
+  });
+
+  it('@m1 every borrowed CHGIS year overlaps every other regime (natives and borrows) by < 1 km²', () => {
+    for (const [regimeId, , ranges] of WINDOWS)
+      for (const [a, b] of ranges)
+        for (let year = a; year <= b; year++)
+          expect({ regimeId, year, lt1: overlapWithOthers(regimeId, year) < 1 }).toEqual({
+            regimeId,
+            year,
+            lt1: true,
+          });
+  });
+
+  it('@m1 excluded years stay missing (overlap > 1 km² or regime change)', () => {
+    const missingAt = (regimeId: string, year: number) =>
+      index.missing.some((m) => m.regimeId === regimeId && m.from <= year && m.to >= year);
+    const cases: [string, number[]][] = [
+      ['regime:wuyue', [908, 937, 953, 954, 975, 977, 978]],
+      ['regime:wu-yang', [908, 937]],
+      ['regime:chu-ma', [951]],
+      ['regime:northern-han', [961, 977, 979]],
+      ['regime:southern-han', [917, 950, 971]],
+    ];
+    for (const [regimeId, years] of cases)
+      for (const year of years) {
+        expect({ regimeId, year, borrowed: shown(layers.borrow, regimeId, year).length }).toEqual({
+          regimeId,
+          year,
+          borrowed: 0,
+        });
+        expect({ regimeId, year, missing: missingAt(regimeId, year) }).toEqual({
+          regimeId,
+          year,
+          missing: true,
+        });
+      }
   });
 });

@@ -16,6 +16,11 @@ function regimeList(items: RegimeWithoutTerritory[]) {
   );
 }
 
+/** 图例说明（谭图借面年份逐字不变）。 */
+const LEGEND_KEY = '实心为有依据，斜线为借 1111 谭图';
+/** TR-101：本年有借本政权 CHGIS 面时，说明改写，逐条标注另见「借 YYYY CHGIS（非本年实测）」。 */
+const LEGEND_KEY_WITH_CHGIS = '实心为有依据，斜线为借图（谭图或 CHGIS 邻年面，非本年实测）';
+
 export function TerritoryLegend({ index, year }: { index: TerritoryIndex | null; year: number }) {
   if (index === null) return null;
   const painted = paintedRegimes(index, year);
@@ -23,7 +28,11 @@ export function TerritoryLegend({ index, year }: { index: TerritoryIndex | null;
   return (
     <div className="territory-legend" data-testid="territory-legend">
       <div>{year} 年</div>
-      <div data-testid="territory-legend-key">实心为有依据，斜线为借 1111 谭图</div>
+      <div data-testid="territory-legend-key">
+        {painted.some((item) => item.kind === 'borrowed' && item.source === 'chgis')
+          ? LEGEND_KEY_WITH_CHGIS
+          : LEGEND_KEY}
+      </div>
       {painted.map((item) =>
         item.kind === 'borrowed' ? (
           <div

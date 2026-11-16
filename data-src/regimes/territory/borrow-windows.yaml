@@ -2029,3 +2029,79 @@
   regimeIds: [regime:southern-tang]
   windows:
     - { from: 958, to: 959 }
+- tanYear: 907
+  source: chgis
+  label: 邻年近似、借 907 CHGIS
+  tr: TR-101
+  note: >-
+    TR-101：吴越借本政权 907 CHGIS 面（piece:chgis-wuyue-907，杭、越、湖、苏（含后析秀州）、明诸州）。已冻《新五代史》卷67（revid 1674695）：「蓋自唐乾寧二年為鎮海、鎮東軍節度使兼有兩浙，至皇朝太平興國三年國除，凡八十四年」，兩浙诸州始终属吴越；其后所得福州（同卷「遂取福州而還」）只使本面更小于实有，不跨失地。908–937 不借：与同年杨吴 907 CHGIS 面互叠约 33.8 km²（> 1 km²，两面均不借，见 OPEN_ISSUES TR-101）；953–954 不借：与南唐 TR-100 借 955 谭图面重叠约 98.6 km²。同政权窗不列 pieceIds、不设 donorRegimeId、不挂入境年表；只借本政权 vf = vt = 907、tracedFrom = chgis 的面整面，不插值、不重裁。标注由 borrowDisplayLabel(907, chgis) 作「借 907 CHGIS（非本年实测）」。被借面只含治所一带府州，小于目标年实有疆域（只少画不多画）。不表示这些年与 907 疆域相同。
+  regimeIds: [regime:wuyue]
+  windows:
+    - { from: 938, to: 952 }
+- tanYear: 955
+  source: chgis
+  label: 邻年近似、借 955 CHGIS
+  tr: TR-101
+  note: >-
+    TR-101：吴越借本政权 955 CHGIS 面（piece:chgis-wuyue-955，已按 TR-33 减去南唐 955 谭图面重叠），取较近的 955 面补 956–957。已冻《新五代史》卷67（revid 1674695）：吴越至「太平興國三年，詔俶來朝，俶舉族歸于京師，國除」前无失地。同政权窗不列 pieceIds、不设 donorRegimeId、不挂入境年表；只借本政权 vf = vt = 955、tracedFrom = chgis 的面整面，不插值、不重裁。标注由 borrowDisplayLabel(955, chgis) 作「借 955 CHGIS（非本年实测）」。被借面只含治所一带府州，小于目标年实有疆域（只少画不多画）。不表示这些年与 955 疆域相同。
+  regimeIds: [regime:wuyue]
+  windows:
+    - { from: 956, to: 957 }
+- tanYear: 960
+  source: chgis
+  label: 邻年近似、借 960 CHGIS
+  tr: TR-101
+  note: >-
+    TR-101：吴越借本政权 960 CHGIS 面（piece:chgis-wuyue-960），补 958–959、961–974。已冻《新五代史》卷67（revid 1674695）：「太平興國三年，詔俶來朝，俶舉族歸于京師，國除」（978），故 978 不借；975–977 不借：与同年北宋 TR-60 B 借 1111 谭图面重叠约 1850.8 km²（> 1 km²）。同政权窗不列 pieceIds、不设 donorRegimeId、不挂入境年表；只借本政权 vf = vt = 960、tracedFrom = chgis 的面整面，不插值、不重裁。标注由 borrowDisplayLabel(960, chgis) 作「借 960 CHGIS（非本年实测）」。被借面只含治所一带府州，小于目标年实有疆域（只少画不多画）。不表示这些年与 960 疆域相同。
+  regimeIds: [regime:wuyue]
+  windows:
+    - { from: 958, to: 959 }
+    - { from: 961, to: 974 }
+- tanYear: 907
+  source: chgis
+  label: 邻年近似、借 907 CHGIS
+  tr: TR-101
+  note: >-
+    TR-101：楚借本政权 907 CHGIS 面（piece:chgis-chu-ma-907，潭州一州）。潭州为楚治所，至广顺元年南唐边镐入潭州前始终属楚；楚此后所取桂管诸州只使本面更小于实有。已冻《新五代史》卷66（revid 2031673）：「景遣邊鎬入楚，盡遷馬氏之族于金陵，時周廣順元年也」，按「该年显示变动后状态」951 不借。同政权窗不列 pieceIds、不设 donorRegimeId、不挂入境年表；只借本政权 vf = vt = 907、tracedFrom = chgis 的面整面，不插值、不重裁。标注由 borrowDisplayLabel(907, chgis) 作「借 907 CHGIS（非本年实测）」。被借面只含治所一带府州，小于目标年实有疆域（只少画不多画）。不表示这些年与 907 疆域相同。
+  regimeIds: [regime:chu-ma]
+  windows:
+    - { from: 908, to: 950 }
+- tanYear: 955
+  source: chgis
+  label: 邻年近似、借 955 CHGIS
+  tr: TR-101
+  note: >-
+    TR-101：北汉借本政权 955 CHGIS 面（piece:chgis-northern-han-955，并州一州；955 / 960 / 978 三面几何逐字相同）。已冻《新五代史》卷70（revid 1674699）：「乃以周廣順元年正月戊寅即皇帝位于太原」，太原（并州）自建号即为北汉治所。同政权窗不列 pieceIds、不设 donorRegimeId、不挂入境年表；只借本政权 vf = vt = 955、tracedFrom = chgis 的面整面，不插值、不重裁。标注由 borrowDisplayLabel(955, chgis) 作「借 955 CHGIS（非本年实测）」。被借面只含治所一带府州，小于目标年实有疆域（只少画不多画）。不表示这些年与 955 疆域相同。
+  regimeIds: [regime:northern-han]
+  windows:
+    - { from: 951, to: 954 }
+    - { from: 956, to: 957 }
+- tanYear: 960
+  source: chgis
+  label: 邻年近似、借 960 CHGIS
+  tr: TR-101
+  note: >-
+    TR-101：北汉借本政权 960 CHGIS 面（piece:chgis-northern-han-960）补 958–959。961–977 不借：与同年北宋 TR-60 B 借 1111 谭图面重叠约 82.1 km²（> 1 km²）；979 不借：已冻《新五代史》卷70（revid 1674699）「太平興國四年，王師復北征」「繼元乃降」，按「该年显示变动后状态」979 北汉已亡。同政权窗不列 pieceIds、不设 donorRegimeId、不挂入境年表；只借本政权 vf = vt = 960、tracedFrom = chgis 的面整面，不插值、不重裁。标注由 borrowDisplayLabel(960, chgis) 作「借 960 CHGIS（非本年实测）」。被借面只含治所一带府州，小于目标年实有疆域（只少画不多画）。不表示这些年与 960 疆域相同。
+  regimeIds: [regime:northern-han]
+  windows:
+    - { from: 958, to: 959 }
+- tanYear: 955
+  source: chgis
+  label: 邻年近似、借 955 CHGIS
+  tr: TR-101
+  note: >-
+    TR-101：南汉借本政权 955 CHGIS 面（piece:chgis-southern-han-955，广州一州；955 / 960 两面几何逐字相同）。只从 951 起借：牵头方裁定 917–950 不借，以 951 南汉取楚桂、郴诸州为界（已冻《新五代史》卷65（revid 1674693）「珣等攻桂州及連、宜、嚴、梧、蒙五州，皆克之」「九年冬，又遣內侍潘崇徹攻郴州」「遂取郴州」）；本面只含广州，951 以后只少画。同政权窗不列 pieceIds、不设 donorRegimeId、不挂入境年表；只借本政权 vf = vt = 955、tracedFrom = chgis 的面整面，不插值、不重裁。标注由 borrowDisplayLabel(955, chgis) 作「借 955 CHGIS（非本年实测）」。被借面只含治所一带府州，小于目标年实有疆域（只少画不多画）。不表示这些年与 955 疆域相同。
+  regimeIds: [regime:southern-han]
+  windows:
+    - { from: 951, to: 954 }
+    - { from: 956, to: 957 }
+- tanYear: 960
+  source: chgis
+  label: 邻年近似、借 960 CHGIS
+  tr: TR-101
+  note: >-
+    TR-101：南汉借本政权 960 CHGIS 面（piece:chgis-southern-han-960）补 958–959、961–970。其间宋取郴州（已冻《新五代史》卷65（revid 1674693）「七年，王師南伐，克郴州」）、970 潘美取贺、昭、桂、连、韶诸州，都在广州之外，本面仍小于实有；971 不借：同卷「開寶四年正月，平英、雄二州」「鋹遣其右僕射蕭漼奉表降」。同政权窗不列 pieceIds、不设 donorRegimeId、不挂入境年表；只借本政权 vf = vt = 960、tracedFrom = chgis 的面整面，不插值、不重裁。标注由 borrowDisplayLabel(960, chgis) 作「借 960 CHGIS（非本年实测）」。被借面只含治所一带府州，小于目标年实有疆域（只少画不多画）。不表示这些年与 960 疆域相同。
+  regimeIds: [regime:southern-han]
+  windows:
+    - { from: 958, to: 959 }
+    - { from: 961, to: 970 }
