@@ -19,7 +19,7 @@ paragraphs:
     cites: [song1-guohao, song1-nantang, song1-name]
   - title: 建国以后，才逐步兼并
     text: 北宋建立后，南唐、吴越、北汉等政权仍然存在。《宋史·太祖纪》到开宝八年（975）十一月才记「曹彬克昇州，俘其国主煜，江南平」。宋太宗时，太平兴国四年（979）五月又记「继元降，北汉平」。这些都是建国多年的后续事件，不能提前放到 960 年。宋后来逐步结束五代十国的分裂局面，也不等于吞并了所有周边政权；例如辽仍然存在。学习本课时，请把北宋建立和此后逐步统一分开记忆。
-    cites: [song3-jiangnan, song4-beihan, liao14-nanfa]
+    cites: [song3-jiangnan, song4-beihan]
 quiz:
   - id: q1
     kind: which-regime
@@ -86,15 +86,8 @@ citations:
     label: 《宋史》卷四 本纪第四 太宗一
     quote: 甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十。
     locator: { book: 宋史, page: 卷004, textBasis: wikisource@2448003 }
-  - key: liao14-nanfa
-    label: 《辽史》卷十四 本纪第十四 圣宗五
-    quote: 閏月己未，南伐。
-    locator: { book: 辽史, page: 卷14, textBasis: wikisource@1745954 }
 sources:
   - id: songshi-wikisource
-    license: PD
-    kind: primary
-  - id: liaoshi-wikisource
     license: PD
     kind: primary
   - id: tan-atlas-6

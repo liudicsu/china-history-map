@@ -563,3 +563,20 @@ describe('lessons gate (TR-103: 960 陈桥兵变与北宋建立)', () => {
     ).toBe(true);
   });
 });
+
+describe('TR109 960 citations do not misdate the 1004 southern campaign', () => {
+  it('removes the mismatched reference only from 960, preserving narrative conclusions and the valid 1004 use', () => {
+    const data = load(lesson960File);
+    expect(data.citations.some((c) => c.key === 'liao14-nanfa')).toBe(false);
+    expect(data.paragraphs.some((p) => (p.cites as string[]).includes('liao14-nanfa'))).toBe(false);
+    expect(String(data.paragraphs[3].text)).toContain('辽仍然存在');
+    expect(load(lesson1004File).citations.some((c) => c.key === 'liao14-nanfa')).toBe(true);
+    const wrongReference = load(lesson960File);
+    (wrongReference.paragraphs[3].cites as string[]).push('liao14-nanfa');
+    expect(
+      checkLesson(wrongReference, lesson960File, context).some((i) =>
+        i.message.includes('引用了不存在的引文 key'),
+      ),
+    ).toBe(true);
+  });
+});

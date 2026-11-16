@@ -5,7 +5,7 @@
 export const PROGRESS_KEY = 'chm.lessons.progress.v1';
 
 export interface LessonProgress {
-  /** 题目 id → 最近一次是否答对。 */
+  /** 题目 id → 是否曾经答对（主动重练前累计）。 */
   answers: Record<string, boolean>;
   completed: boolean;
 }
@@ -65,4 +65,20 @@ export function recordAnswer(
     }
   }
   return next;
+}
+
+/** 仅供用户主动「重练本课」调用；其他课程和存储键不变。 */
+export function resetLessonProgress(
+  lessonId: string,
+  storage: StorageLike | null = defaultStorage(),
+): void {
+  const all = readProgress(storage);
+  delete all[lessonId];
+  if (storage) {
+    try {
+      storage.setItem(PROGRESS_KEY, JSON.stringify(all));
+    } catch {
+      /* 与作答保存一致：存储不可写时不让界面崩溃。 */
+    }
+  }
 }

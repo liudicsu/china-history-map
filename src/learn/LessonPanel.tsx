@@ -4,7 +4,7 @@ import { useMapCommands } from '@/store/map-commands';
 import type { Lesson, LessonCitation, LessonQuiz } from '../../schema/lesson';
 import { answerText, gradeQuiz, type QuizResponse } from './grade';
 import { citationUrl } from './load';
-import { readProgress, recordAnswer, type LessonProgress } from './progress';
+import { readProgress, recordAnswer, resetLessonProgress, type LessonProgress } from './progress';
 
 function CitationCard({ citation, index }: { citation: LessonCitation; index: number }) {
   const url = citationUrl(citation.locator.textBasis);
@@ -20,8 +20,9 @@ function CitationCard({ citation, index }: { citation: LessonCitation; index: nu
           <>
             {' · '}
             <a href={url} target="_blank" rel="noreferrer">
-              查看原文
+              查看原文（需联网）
             </a>
+            <span data-testid="citation-online-note"> · 外链需联网；上方引文可在本课内阅读。</span>
           </>
         ) : null}
       </div>
@@ -178,6 +179,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
   const [progress, setProgress] = useState<LessonProgress | undefined>(
     () => readProgress()[lesson.id],
   );
+  const [attempt, setAttempt] = useState(0);
   const numbers = useMemo(
     () => new Map(lesson.citations.map((citation, index) => [citation.key, index + 1])),
     [lesson],
@@ -217,6 +219,20 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
           ×
         </button>
       </div>
+      <div>
+        <button
+          type="button"
+          data-testid="lesson-reset"
+          onClick={() => {
+            resetLessonProgress(lesson.id);
+            setProgress(undefined);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          重练本课
+        </button>{' '}
+        <small>仅清除本课答题进度</small>
+      </div>
       <p className="lesson-summary">{lesson.summary}</p>
       <div className="lesson-map-note" data-testid="lesson-map-note">
         {lesson.mapNote}
@@ -237,7 +253,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
       <ol className="lesson-quiz-list">
         {lesson.quiz.map((quiz, index) => (
           <QuizCard
-            key={quiz.id}
+            key={`${quiz.id}:${attempt}`}
             quiz={quiz}
             number={index + 1}
             year={year}
