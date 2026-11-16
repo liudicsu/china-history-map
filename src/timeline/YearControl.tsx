@@ -56,7 +56,11 @@ export function YearControl({
           setDraft(String(year));
           setEditing(true);
         }}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => {
+          // Enter 提交不移走焦点；下一次输入仍须重新进入草稿编辑态。
+          setEditing(true);
+          setDraft(event.target.value);
+        }}
         onBlur={(event) => commitDraft(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter') commitDraft((event.target as HTMLInputElement).value);

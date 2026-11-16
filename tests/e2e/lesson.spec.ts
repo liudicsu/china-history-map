@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // TR-97：课程入口 → 打开第一课 → 滑杆跳到 1111 → 答题即时判对错并显示讲解。
 // 依赖构建产物 public/data/core/lessons.json（npm run data:build -- --only=lessons）。
@@ -124,4 +124,113 @@ test('lesson 960: opens at its year, rejects 后周 and grades 赵匡胤', async
   await page.getByTestId('lesson-quiz-q2-input').fill('赵匡胤');
   await page.getByTestId('lesson-quiz-q2-submit').click();
   await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
+});
+
+// TR-105：独立于运行时答案表的 UI 验收夹具；不预填 localStorage、不直接调用 grade/progress。
+const SIX_LESSONS = [
+  { id: 'chenqiao-960', year: 960, title: '960 陈桥兵变与北宋建立', name: '赵匡胤', target: 979 },
+  { id: 'chanyuan-1004', year: 1004, title: '1004 澶渊之盟', name: '曹利用', target: 1005 },
+  { id: 'liao-song-xia-1111', year: 1111, title: '1111 辽宋夏并立', name: '贞观', target: 1114 },
+  { id: 'song-jin-1142', year: 1142, title: '1142 绍兴和议：宋金划淮', name: '淮', target: 1141 },
+  { id: 'caizhou-jin-1234', year: 1234, title: '1234 蔡州：金亡', name: '承麟', target: 1233 },
+  { id: 'yashan-song-1279', year: 1279, title: '1279 崖山：宋亡', name: '陆秀夫', target: 1276 },
+] as const;
+
+async function expectLessonYear(page: Page, year: number) {
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', String(year));
+  await expect(page.getByRole('spinbutton', { name: '年份数字' })).toHaveValue(String(year));
+  await expect(page.getByRole('slider', { name: '年份', exact: true })).toHaveAttribute(
+    'aria-valuetext',
+    `${year} 年`,
+  );
+  await expect(page).toHaveURL(new RegExp(`[?&]t=${year}(&|$)`));
+}
+
+async function expectCompletedMenu(page: Page, completed: readonly string[]) {
+  await page.getByTestId('lesson-menu-button').click();
+  const items = page.getByTestId('lesson-menu-list').locator('button');
+  await expect(items).toHaveCount(6);
+  for (const [index, lesson] of SIX_LESSONS.entries()) {
+    await expect(items.nth(index)).toContainText(lesson.title);
+    await expect(page.getByTestId(`lesson-done-${lesson.id}`)).toHaveCount(
+      completed.includes(lesson.id) ? 1 : 0,
+    );
+  }
+}
+
+async function expectQuizFeedback(page: Page, id: string, correct: boolean) {
+  const feedback = page.getByTestId(`lesson-quiz-${id}-feedback`);
+  await expect(feedback).toHaveAttribute('data-correct', String(correct));
+  await expect(feedback).toContainText(correct ? '答对了' : '答错了。正确答案：');
+  // 不是只有红/绿状态：讲解及可展开出处均须存在。
+  await expect(feedback.locator('p')).not.toHaveText('');
+  await expect(feedback.locator('[data-testid^="lesson-cite-"]').first()).toBeVisible();
+}
+
+test('TR105 six lessons: all 18 UI answers, wrong/retry, independent completion and reload', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  await page.goto('./?t=1000');
+  const completed: string[] = [];
+  for (const lesson of SIX_LESSONS) {
+    await test.step(`${lesson.year}: three question kinds, mistakes, retry and completion`, async () => {
+      await expectCompletedMenu(page, completed);
+      await page.getByTestId(`lesson-open-${lesson.id}`).click();
+      await expect(page.getByTestId('lesson-panel')).toHaveAttribute('data-lesson-id', lesson.id);
+      await expectLessonYear(page, lesson.year);
+      const questions = page.locator('.lesson-quiz-list > li');
+      await expect(questions).toHaveCount(3);
+      for (const [index, kind] of ['which-regime', 'name-at-time', 'scrub-to-year'].entries()) {
+        await expect(questions.nth(index)).toHaveAttribute('data-kind', kind);
+      }
+      await expect(page.getByTestId('lesson-completed')).toHaveCount(0);
+
+      await page.getByTestId('lesson-quiz-q1-option-0').click();
+      await expectQuizFeedback(page, 'q1', false);
+      await page.getByTestId('lesson-quiz-q1-retry').click();
+      await page.getByTestId('lesson-quiz-q1-option-1').click();
+      await expectQuizFeedback(page, 'q1', true);
+
+      await page.getByTestId('lesson-quiz-q2-input').fill('错误答案');
+      await page.getByTestId('lesson-quiz-q2-submit').click();
+      await expectQuizFeedback(page, 'q2', false);
+      await page.getByTestId('lesson-quiz-q2-retry').click();
+      await page.getByTestId('lesson-quiz-q2-input').fill(lesson.name);
+      await page.getByTestId('lesson-quiz-q2-submit').click();
+      await expectQuizFeedback(page, 'q2', true);
+      await expect(page.getByTestId('lesson-completed')).toHaveCount(0);
+
+      // 先用可见数字控件定位附近，再用真实 slider 键盘交互逐年移动；不注入 DOM 事件。
+      const number = page.getByRole('spinbutton', { name: '年份数字' });
+      const slider = page.getByRole('slider', { name: '年份', exact: true });
+      await number.fill(String(lesson.target - 2));
+      await number.press('Enter');
+      await slider.press('ArrowRight');
+      await expectLessonYear(page, lesson.target - 1);
+      await page.getByTestId('lesson-quiz-q3-submit').click();
+      await expectQuizFeedback(page, 'q3', false);
+      await expect(page.getByTestId('lesson-completed')).toHaveCount(0);
+      await page.getByTestId('lesson-quiz-q3-retry').click();
+      await slider.press('ArrowRight');
+      await expectLessonYear(page, lesson.target);
+      await page.getByTestId('lesson-quiz-q3-submit').click();
+      await expectQuizFeedback(page, 'q3', true);
+      await expect(page.getByTestId('lesson-completed')).toBeVisible();
+      completed.push(lesson.id);
+    });
+    await test.step(`${lesson.year}: reload preserves only the lessons actually completed`, async () => {
+      await page.reload();
+      await expectCompletedMenu(page, completed);
+      await page.getByTestId(`lesson-open-${lesson.id}`).click();
+      await expectLessonYear(page, lesson.year);
+      await expect(page.getByTestId('lesson-completed')).toBeVisible();
+      await page.getByTestId('lesson-completed').scrollIntoViewIfNeeded();
+      await testInfo.attach(`lesson-${lesson.year}-completed-after-reload`, {
+        body: await page.screenshot(),
+        contentType: 'image/png',
+      });
+      await page.getByRole('button', { name: '关闭课程' }).click();
+    });
+  }
 });
