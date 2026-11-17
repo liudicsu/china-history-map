@@ -41,7 +41,7 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
 
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  // TR-103：六课按年份排序，960 在最前；已有课程仍可打开。
+  // TR-103/TR-112：七课按年份排序，960 在最前，1127 在 1111 与 1142 之间；已有课程仍可打开。
   await expect(items).toHaveCount(7);
   await expect(items.nth(0)).toContainText('960 陈桥兵变与北宋建立');
   await expect(items.nth(1)).toContainText('1004 澶渊之盟');
@@ -105,7 +105,7 @@ test('lesson 1004: opens at 1004 and grades the 澶渊 questions', async ({ page
   await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
 });
 
-// TR-103：第六课开启在 960，区分后周与宋；存储独立性和 979 答案另有单测。
+// TR-103：960 课开启在 960，区分后周与宋；存储独立性和 979 答案另有单测。
 test('lesson 960: opens at its year, rejects 后周 and grades 赵匡胤', async ({ page }) => {
   await page.goto('./?t=1000');
   await page.getByTestId('lesson-menu-button').click();

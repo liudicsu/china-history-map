@@ -1,6 +1,6 @@
 # 舆图千年 · 个人本地历史学习地图
 
-当前交付范围是 **907–1368 年时间轴、六课与本地独立学习进度**，面向自学者，仅个人本地运行。六课按年份排列：960 陈桥兵变与北宋建立、1004 澶渊之盟、1111 辽宋夏并立、1142 绍兴和议、1234 蔡州金亡、1279 崖山宋亡。每课三题；本站文字标注 AI 生成，并附已核出处，仍可能有误。
+当前交付范围是 **907–1368 年时间轴、七课与本地独立学习进度**，面向自学者，仅个人本地运行。七课按年份排列：960 陈桥兵变与北宋建立、1004 澶渊之盟、1111 辽宋夏并立、1127 靖康之变、1142 绍兴和议、1234 蔡州金亡、1279 崖山宋亡。每课三题；本站文字标注 AI 生成，并附已核出处，仍可能有误。
 
 - 地图显示有依据的历史面、明确标注的借图及缺数据说明；不是每年、每地都已补齐，留空不代表没有政权。都城使用时称并提示「今址近似」。
 - 当前不是商至清全覆盖、逐县查询、路线估算、3D 或五种任务模式的成品；未来规划见 [设计](docs/DESIGN.md)，不应与已交付功能混淆。
@@ -12,7 +12,7 @@
 
 ### 首次准备 / 需要重新生成数据
 
-首次安装依赖、工具与下载原始数据需要联网，且受上游访问和许可条件约束。没有完整缓存时，不能只构建前端就得到地图和六课。
+首次安装依赖、工具与下载原始数据需要联网，且受上游访问和许可条件约束。没有完整缓存时，不能只构建前端就得到地图和七课。
 
 ```bash
 nvm use 24                    # 若使用 nvm；也可自行安装 Node 24
@@ -50,7 +50,7 @@ npm run local:preview -- --port 4189 --outDir /absolute/path/to/scratch/dist
 | `public/data/core/basemap.pmtiles`        | 主图与南海附图现代底图 | `BUILD_KIND=release npm run data:build -- --only=basemap` |
 | `public/data/core/territory-hand.pmtiles` | 历史面瓦片             | `BUILD_KIND=release npm run data:build -- --only=regimes` |
 | `public/data/core/territory-hand.json`    | 政权、都城、图例索引   | 同上                                                      |
-| `public/data/core/lessons.json`           | 六课菜单与正文         | `BUILD_KIND=release npm run data:build -- --only=lessons` |
+| `public/data/core/lessons.json`           | 七课菜单与正文         | `BUILD_KIND=release npm run data:build -- --only=lessons` |
 
 缺失、空文件、非文件或无效 JSON 会列出具体路径并以非零退出，在前端构建前停止；课程数组空缺也会明确报错。JSON 这里只做启动所需的基础检查，完整语义/引文/许可仍由原校验器负责。release 前端还会从仓库内源资料生成 review-summary；请保留正常检出的源码与依赖，不是只拷几份数据就能独立构建前端。当前浏览器不请求 eras 数据包；`admin/hand-piece-clip.json` 为可选策略，加载器允许缺失并回退为空策略，regimes builder 本身也不生成它，故不误列为启动必需项。不能把所有生成文件都当成此入口的硬依赖；许可/来源旁证也应保留在本机。
 
