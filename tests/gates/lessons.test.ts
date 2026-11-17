@@ -175,6 +175,7 @@ const lesson1127File = 'data-src/lessons/jingkang-1127.yaml';
 const lesson1161File = 'data-src/lessons/caishi-1161.yaml';
 const lesson1165File = 'data-src/lessons/longxing-1165.yaml';
 const lesson1208File = 'data-src/lessons/jiading-1208.yaml';
+const lesson1276File = 'data-src/lessons/linan-1276.yaml';
 const allLessonFiles = [
   lesson960File,
   lesson1004File,
@@ -185,11 +186,12 @@ const allLessonFiles = [
   lesson1165File,
   lesson1208File,
   lesson1234File,
+  lesson1276File,
   lesson1279File,
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all ten lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1161 → 1165 → 1208 → 1234 → 1279', () => {
+  it('ships all eleven lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1161 → 1165 → 1208 → 1234 → 1276 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
@@ -202,6 +204,7 @@ describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
       [1165, 'longxing-1165'],
       [1208, 'jiading-1208'],
       [1234, 'caizhou-jin-1234'],
+      [1276, 'linan-1276'],
       [1279, 'yashan-song-1279'],
     ]);
   });
@@ -817,6 +820,72 @@ describe('lessons gate (TR-115: 1208 开禧北伐与嘉定和议)', () => {
     );
     for (const item of data.citations) {
       expect(String((item.locator as { page: string }).page)).not.toMatch(/レ|ヲ/);
+    }
+  });
+});
+
+describe('lessons gate (TR-116: 1276 临安降)', () => {
+  it('lesson 1276: year, camera on 临安/两浙, 3–4 paragraphs, three answers, chronology explained', () => {
+    const data = load(lesson1276File);
+    expect(data.id).toBe('linan-1276');
+    expect(data.title).toBe('1276 临安降');
+    expect(data.t).toBe(1276);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 120.17)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(lat - 30.27)).toBeLessThanOrEqual(0.5);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('不是 1276 年的实测图幅');
+    expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
+    expect(String(data.mapNote)).toContain('白名单 89 面');
+    expect(String(data.mapNote)).toContain('白名单 68 面');
+    expect(String(data.mapNote)).toContain('不是按临安出降条款重画');
+    expect(String(data.mapNote)).toContain('不补和林、上都、大都');
+    expect(String(data.summary)).toContain('不是疆域大定');
+    expect(String(data.summary)).toContain('也不是统一');
+    expect(String(data.summary)).not.toMatch(/南宋建立/);
+    const blob = JSON.stringify(data);
+    expect(blob).not.toMatch(/菠 t|苤 t|卷レ|卷ヲ/);
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('大元');
+    expect(q1.answer).toBe(1);
+    expect(q2.accept).toEqual(['瀛国公', '瀛國公']);
+    expect(q3.answer).toBe(1276);
+    expect(q3.tolerance).toBe(0);
+    expect(String(q3.explanation)).toContain('1276 年 1 月 18 日');
+    expect(String(q3.explanation)).toContain('1273');
+    expect(String(q3.explanation)).toContain('1275');
+    expect(String(q3.explanation)).toContain('1279');
+    expect(String(q1.explanation)).toContain('不改几何');
+  });
+
+  it('lesson 1276: surrender, seal and later events are quoted from already-frozen pages', () => {
+    const data = load(lesson1276File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('song47-gaoting')).toContain('皋亭山');
+    expect(byKey.get('song47-gaoting')).toContain('上傳國璽降');
+    expect(byKey.get('song47-xuehao')).toContain('削去帝號');
+    expect(byKey.get('song47-zhaoyu')).toContain('詔諭郡縣使降');
+    expect(byKey.get('yuan8-xiangyang')).toContain('呂文煥以城降');
+    expect(byKey.get('yuan8-dingjia')).toContain('大軍次丁家洲');
+    expect(byKey.get('yuan9-yuxi')).toContain('齎傳國玉璽及降表詣軍前');
+    expect(byKey.get('yuan9-yingguo')).toContain('封瀛國公');
+    expect(byKey.get('song47-shangdu')).toContain('五月丙申，朝於上都');
+    expect(byKey.get('song47-lishi')).toContain('改元景炎');
+    const bases = new Set(
+      data.citations.map((item) => (item.locator as { textBasis: string }).textBasis),
+    );
+    expect(bases).toEqual(
+      new Set(['wikisource@2642866', 'wikisource@2307786', 'wikisource@1812917']),
+    );
+    for (const item of data.citations) {
+      expect(String((item.locator as { page: string }).page)).toMatch(/^卷0(47|08|09)$/);
     }
   });
 });
