@@ -173,6 +173,7 @@ const lesson1004File = 'data-src/lessons/chanyuan-1004.yaml';
 const lesson960File = 'data-src/lessons/chenqiao-960.yaml';
 const lesson1127File = 'data-src/lessons/jingkang-1127.yaml';
 const lesson1161File = 'data-src/lessons/caishi-1161.yaml';
+const lesson1165File = 'data-src/lessons/longxing-1165.yaml';
 const allLessonFiles = [
   lesson960File,
   lesson1004File,
@@ -180,12 +181,13 @@ const allLessonFiles = [
   lesson1127File,
   lesson1142File,
   lesson1161File,
+  lesson1165File,
   lesson1234File,
   lesson1279File,
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all eight lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1161 → 1234 → 1279', () => {
+  it('ships all nine lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1161 → 1165 → 1234 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
@@ -195,6 +197,7 @@ describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
       [1127, 'jingkang-1127'],
       [1142, 'song-jin-1142'],
       [1161, 'caishi-1161'],
+      [1165, 'longxing-1165'],
       [1234, 'caizhou-jin-1234'],
       [1279, 'yashan-song-1279'],
     ]);
@@ -691,6 +694,61 @@ describe('lessons gate (TR-113: 1161 采石之战)', () => {
     );
     expect(bases).toEqual(
       new Set(['wikisource@2315065', 'wikisource@8738104', 'wikisource@2432736']),
+    );
+  });
+});
+
+describe('lessons gate (TR-114: 1165 隆兴和议)', () => {
+  it('lesson 1165: year, camera on 淮海 / 符离, 3–4 paragraphs, three answers, chronology explained', () => {
+    const data = load(lesson1165File);
+    expect(data.id).toBe('longxing-1165');
+    expect(data.title).toBe('1165 隆兴和议：叔侄之国');
+    expect(data.t).toBe(1165);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 117.8)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lat - 33.6)).toBeLessThanOrEqual(1);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('不是 1165 年的实测图幅');
+    expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
+    expect(String(data.mapNote)).toContain('1165–1205');
+    expect(String(data.mapNote)).toContain('恢复整份白名单');
+    expect(String(data.mapNote)).toContain('并不是按海、泗、唐、邓等和议条款重画');
+    expect(String(data.summary)).toContain('不是疆域大定');
+    expect(String(data.summary)).not.toMatch(/南宋建立|重新划定疆域/);
+    expect(JSON.stringify(data)).not.toMatch(/淮汗|淮汉|淮漢/);
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('金');
+    expect(q1.answer).toBe(1);
+    expect(String(q1.explanation)).toContain('不等于本课地图已按海、泗、唐、邓等条款重画');
+    expect(q2.accept).toEqual(['侄']);
+    expect(q3.answer).toBe(1165);
+    expect(q3.tolerance).toBe(0);
+    expect(String(q3.explanation)).toContain('1165 年 1 月 14 日');
+    expect(String(q3.explanation)).toContain('不是仍停留在 1164 年');
+  });
+
+  it('lesson 1165: treaty terms and Wei Qi letter are quoted from already-frozen pages', () => {
+    const data = load(lesson1165File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('song33-zhi')).toContain('得其要約');
+    expect(byKey.get('song33-zhi')).toContain('叔侄之國');
+    expect(byKey.get('song33-zhi')).toContain('地界如紹興之時');
+    expect(byKey.get('song33-fuli')).toContain('符離');
+    expect(byKey.get('jin6-weishu')).toContain('侄宋皇帝');
+    expect(byKey.get('jin6-weishu')).toContain('歲幣二十萬');
+    expect(byKey.get('song32-yihe')).toContain('持檄詣鎮江軍中議和');
+    const bases = new Set(
+      data.citations.map((item) => (item.locator as { textBasis: string }).textBasis),
+    );
+    expect(bases).toEqual(
+      new Set(['wikisource@7908408', 'wikisource@2432736', 'wikisource@2315065']),
     );
   });
 });

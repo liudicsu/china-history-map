@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('TR108 cached local preview serves final HEAD release and eight nonempty lessons', async ({
+test('TR108 cached local preview serves final HEAD release and nine nonempty lessons', async ({
   page,
 }) => {
   test.skip(
@@ -20,7 +20,7 @@ test('TR108 cached local preview serves final HEAD release and eight nonempty le
   await expect(page.getByTestId('ai-notice')).toContainText('仍可能有误');
   await page.getByTestId('lesson-menu-button').click();
   const lessons = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(lessons).toHaveCount(8);
+  await expect(lessons).toHaveCount(9);
   for (const [i, year] of [960, 1004, 1111, 1127, 1142, 1161, 1234, 1279].entries())
     await expect(lessons.nth(i)).toContainText(String(year));
   await lessons.first().click();
