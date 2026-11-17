@@ -130,8 +130,8 @@ describe('@m1 TR-96 ③ 西辽 from 康国元年', () => {
   });
 });
 
-describe('@m1 TR-96 ④ at most one capital point per regime per year', () => {
-  it('@m1 generic rule: the later-starting window wins in an overlap year', () => {
+describe('@m1 TR-96 / TR-111 same-regime capitals: transfer year vs long coexistence', () => {
+  it('@m1 generic rule: a one-year transfer keeps only the later window that year', () => {
     const fixture = [
       { id: 'capital:a-old', regimeId: 'regime:a', from: 900, to: 910 },
       { id: 'capital:a-new', regimeId: 'regime:a', from: 910, to: 920 },
@@ -143,6 +143,38 @@ describe('@m1 TR-96 ④ at most one capital point per regime per year', () => {
     const old = { ...fixture[0]!, name: '旧' };
     expect(isCapitalShownInYear(old, 910, [old, { ...fixture[1]!, name: '新' }])).toBe(false);
     expect(isCapitalShownInYear(old, 909, [old, { ...fixture[1]!, name: '新' }])).toBe(true);
+  });
+
+  it('@m1 TR-111 long coexistence is not reduced to the later-starting capital', () => {
+    const shangdu = {
+      id: 'capital:example-shangdu',
+      regimeId: 'regime:example',
+      from: 1263,
+      to: 1358,
+      name: '上都',
+    };
+    const dadu = {
+      id: 'capital:example-dadu',
+      regimeId: 'regime:example',
+      from: 1272,
+      to: 1368,
+      name: '大都',
+    };
+    const peers = [shangdu, dadu];
+    expect(sameRegimeSupersededCapitalIds(peers, 1263)).toEqual([]);
+    expect(sameRegimeSupersededCapitalIds(peers, 1271)).toEqual([]);
+    expect(sameRegimeSupersededCapitalIds(peers, 1272)).toEqual([]);
+    expect(sameRegimeSupersededCapitalIds(peers, 1358)).toEqual([]);
+    expect(sameRegimeSupersededCapitalIds(peers, 1359)).toEqual([]);
+    for (const year of [1272, 1300, 1358]) {
+      expect(isCapitalShownInYear(shangdu, year, peers), String(year)).toBe(true);
+      expect(isCapitalShownInYear(dadu, year, peers), String(year)).toBe(true);
+    }
+    expect(isCapitalShownInYear(shangdu, 1271, peers)).toBe(true);
+    expect(isCapitalShownInYear(dadu, 1271, peers)).toBe(false);
+    expect(isCapitalShownInYear(shangdu, 1359, peers)).toBe(false);
+    expect(isCapitalShownInYear(dadu, 1359, peers)).toBe(true);
+    // These years are a fixture for the display rule only, not a claim about attested Yuan windows.
   });
 
   it('@m1 迁都之年只画迁后都城（904、1138、1153、1214）', () => {
@@ -164,8 +196,30 @@ describe('@m1 TR-96 ④ at most one capital point per regime per year', () => {
     );
   });
 
-  it('@m1 907–1368 (and 900–906) every regime shows at most one capital point', () => {
+  it('@m1 published data still has only one-year transfers, no long-overlap pair yet', () => {
     const index = realIndex();
+    const overlaps: string[] = [];
+    const capitals = index.capitals;
+    for (let i = 0; i < capitals.length; i += 1) {
+      for (let j = i + 1; j < capitals.length; j += 1) {
+        const left = capitals[i]!;
+        const right = capitals[j]!;
+        if (left.regimeId !== right.regimeId) continue;
+        const from = Math.max(left.from, right.from);
+        const to = Math.min(left.to, right.to);
+        if (from > to) continue;
+        const transfer = (left.to === right.from || right.to === left.from) && from === to;
+        overlaps.push(
+          `${left.id} ${left.from}-${left.to} | ${right.id} ${right.from}-${right.to} ${transfer ? 'transfer' : 'long'}`,
+        );
+        expect({ pair: overlaps[overlaps.length - 1], transfer, from, to }).toMatchObject({
+          transfer: true,
+        });
+      }
+    }
+    expect(overlaps.length).toBeGreaterThan(0);
+    // No 和林 / 上都 / 大都 points are registered; display can show coexistence, data windows are still missing.
+    expect(capitals.some((capital) => /和林|上都|大都/.test(capital.name))).toBe(false);
     for (let year = 900; year <= 1368; year += 1) {
       const seen = new Map<string, string>();
       for (const capital of visibleCapitals(index, year)) {

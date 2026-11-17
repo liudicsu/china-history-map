@@ -127,8 +127,11 @@ export function capitalDisplayAlive(capital: CapitalWindow, t: number): boolean 
 }
 
 /**
- * 同政权同年多点（TR-96）：迁都 / 改称当年两窗相接（如 904 长安→洛阳、1138 建康→临安、
- * 1153 会宁→中都、1214 中都→南京），依 DESIGN「该年显示变动后状态」只画 from 较晚（变动后）的一条。
+ * 同政权同年多点（TR-96 / TR-111）：
+ * 迁都 / 改称当年两窗只在交接年相接（如 904 长安→洛阳、1138 建康→临安、
+ * 1153 会宁→中都、1214 中都→南京；较早窗 to 等于较晚窗 from），依 DESIGN
+ * 「该年显示变动后状态」只画变动后的一条。
+ * 长期并存（两窗交叉多年，例如上都与大都）不再因起始较晚而把另一都藏掉。
  * 通用规则，不列手写表；不同政权的都城不算重复。
  */
 export function sameRegimeSupersededCapitalIds(
@@ -142,7 +145,8 @@ export function sameRegimeSupersededCapitalIds(
         (other) =>
           other.id !== capital.id &&
           other.regimeId === capital.regimeId &&
-          other.from > capital.from,
+          other.from > capital.from &&
+          other.from === capital.to,
       ),
     )
     .map((capital) => capital.id)
@@ -198,8 +202,8 @@ function capitalYearFilter(t: number, capitals: readonly CapitalWindow[]): Filte
 }
 
 /**
- * 都城年滤；同城换代当年去掉旧政权点（960 后周开封），同政权同年多点去掉旧点（传入 capitals 时），
- * 只留变动后状态。辽上京：已建索引 / 瓦片仍是 yaml 的 y1=939，阅读层在 938–1119 额外放出该点。
+ * 都城年滤；同城换代当年去掉旧政权点（960 后周开封），同政权迁都 / 改称交接年去掉旧点（传入 capitals 时），
+ * 只留变动后状态。长期并存的都城都保留。辽上京：已建索引 / 瓦片仍是 yaml 的 y1=939，阅读层在 938–1119 额外放出该点。
  */
 export function capitalFilter(
   t: number,

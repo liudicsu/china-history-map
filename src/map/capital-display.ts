@@ -3,10 +3,11 @@
  * TR-95 起 capitals.yaml 的 name 即当时称呼（正史出处见各条 sources；今市县名只在 note / modernName），
  * 显示层不再按 id / 今名做覆盖映射，直接用数据 name。
  * TR-96：窗跨改名的按时称拆成两条（辽皇都 / 上京临潢府、楚潭州 / 长沙府），仍直接用数据 name。
- * 同一年不画两点：
+ * 同一年如何取舍：
  *   - 同城换代当年只画变动后政权的点（960 后周开封 → 北宋），见 territory.ts SAME_CITY_HANDOVER_HIDDEN；
- *   - 同政权同年多点（904、1138、1153、1214 等迁都之年）只画 from 较晚的一条，见
+ *   - 同政权迁都 / 改称交接年（两窗只在 from/to 相接的那一年重叠）只画变动后的一条，见
  *     territory.ts sameRegimeSupersededCapitalIds。依据 DESIGN「该年显示变动后状态」。
+ *   - TR-111：同一政权长期并存的都城（两窗交叉多年）同时画出，不再只留起始较晚的一条。
  * 悬停 / 点击都城点显示「今址近似」与今地名（capitalHoverLines）。
  *
  * 辽上京：yaml to=938 来自 Wikidata Q4958 P36 限定 P582=938，与《辽史·地理志》上京为都不合。
@@ -70,7 +71,7 @@ export interface VisibleCapital {
   modernName?: string;
 }
 
-/** 本年应画出的都城点（已滤同城换代与同政权同年旧点）；无坐标的不进地图注记。 */
+/** 本年应画出的都城点（已滤同城换代与迁都/改称交接年的旧点；长期并存都保留）；无坐标的不进地图注记。 */
 export function visibleCapitals(index: TerritoryIndex, year: number): VisibleCapital[] {
   const hidden = new Set(hiddenCapitalIds(year, index.capitals));
   const out: VisibleCapital[] = [];
