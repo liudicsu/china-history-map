@@ -41,8 +41,8 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
 
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  // TR-103/TR-114：九课按年份排序，960 在最前，1165 在 1161 与 1234 之间；已有课程仍可打开。
-  await expect(items).toHaveCount(9);
+  // TR-103/TR-115：十课按年份排序，960 在最前，1208 在 1165 与 1234 之间；已有课程仍可打开。
+  await expect(items).toHaveCount(10);
   await expect(items.nth(0)).toContainText('960 陈桥兵变与北宋建立');
   await expect(items.nth(1)).toContainText('1004 澶渊之盟');
   await expect(items.nth(2)).toContainText('1111 辽宋夏并立');
@@ -50,8 +50,9 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
   await expect(items.nth(4)).toContainText('1142 绍兴和议：宋金划淮');
   await expect(items.nth(5)).toContainText('1161 采石之战：完颜亮南侵失败');
   await expect(items.nth(6)).toContainText('1165 隆兴和议：叔侄之国');
-  await expect(items.nth(7)).toContainText('1234 蔡州：金亡');
-  await expect(items.nth(8)).toContainText('1279 崖山：宋亡');
+  await expect(items.nth(7)).toContainText('1208 开禧北伐与嘉定和议');
+  await expect(items.nth(8)).toContainText('1234 蔡州：金亡');
+  await expect(items.nth(9)).toContainText('1279 崖山：宋亡');
 
   await page.getByTestId('lesson-open-song-jin-1142').click();
   await expect(page.getByTestId('lesson-panel')).toBeVisible();
@@ -156,6 +157,13 @@ const RELEASE_LESSONS = [
     name: '侄',
     target: 1165,
   },
+  {
+    id: 'jiading-1208',
+    year: 1208,
+    title: '1208 开禧北伐与嘉定和议',
+    name: '韩侂胄',
+    target: 1208,
+  },
   { id: 'caizhou-jin-1234', year: 1234, title: '1234 蔡州：金亡', name: '承麟', target: 1233 },
   { id: 'yashan-song-1279', year: 1279, title: '1279 崖山：宋亡', name: '陆秀夫', target: 1276 },
 ] as const;
@@ -173,7 +181,7 @@ async function expectLessonYear(page: Page, year: number) {
 async function expectCompletedMenu(page: Page, completed: readonly string[]) {
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(items).toHaveCount(9);
+  await expect(items).toHaveCount(10);
   for (const [index, lesson] of RELEASE_LESSONS.entries()) {
     await expect(items.nth(index)).toContainText(lesson.title);
     await expect(page.getByTestId(`lesson-done-${lesson.id}`)).toHaveCount(
@@ -191,7 +199,7 @@ async function expectQuizFeedback(page: Page, id: string, correct: boolean) {
   await expect(feedback.locator('[data-testid^="lesson-cite-"]').first()).toBeVisible();
 }
 
-test('TR105/TR114 nine lessons: all 27 UI answers, wrong/retry, independent completion and reload', async ({
+test('TR105/TR115 ten lessons: all 30 UI answers, wrong/retry, independent completion and reload', async ({
   page,
 }, testInfo) => {
   test.setTimeout(360_000);

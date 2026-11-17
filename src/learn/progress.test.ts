@@ -89,7 +89,7 @@ describe('lesson progress in localStorage (TR-97)', () => {
   });
 });
 
-describe('TR-103/TR-114 nine lessons retain independent saved progress', () => {
+describe('TR-103/TR-115 ten lessons retain independent saved progress', () => {
   const ids = [
     'chenqiao-960',
     'chanyuan-1004',
@@ -98,10 +98,11 @@ describe('TR-103/TR-114 nine lessons retain independent saved progress', () => {
     'song-jin-1142',
     'caishi-1161',
     'longxing-1165',
+    'jiading-1208',
     'caizhou-jin-1234',
     'yashan-song-1279',
   ];
-  it('completing 960 preserves all eight older lessons and survives a storage reload', () => {
+  it('completing 960 preserves all nine older lessons and survives a storage reload', () => {
     const storage = memoryStorage();
     ids.slice(1).forEach((id, i) => {
       recordAnswer(id, quizIds, 'q1', i % 2 === 0, storage);
