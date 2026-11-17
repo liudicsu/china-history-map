@@ -8,6 +8,7 @@ const LESSONS = [
   { id: 'jingkang-1127', regime: '南宋', year: 1127, name: '楚', target: 1127 },
   { id: 'song-jin-1142', regime: '金', year: 1142, name: '淮', target: 1141 },
   { id: 'caishi-1161', regime: '南宋', year: 1161, name: '虞允文', target: 1161 },
+  { id: 'longxing-1165', regime: '金', year: 1165, name: '侄', target: 1165 },
   { id: 'caizhou-jin-1234', regime: '蒙古（大元）', year: 1234, name: '承麟', target: 1233 },
   { id: 'yashan-song-1279', regime: '元', year: 1279, name: '陆秀夫', target: 1276 },
 ] as const;
@@ -32,7 +33,7 @@ async function fitsPhone(page: Page, locator: Locator) {
 async function menuState(page: Page, done: readonly string[]) {
   await page.getByTestId('lesson-menu-button').tap();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(items).toHaveCount(8);
+  await expect(items).toHaveCount(9);
   for (const [index, lesson] of LESSONS.entries()) {
     await expect(items.nth(index)).toHaveAttribute('data-testid', `lesson-open-${lesson.id}`);
     await expect(items.nth(index)).toContainText(String(lesson.year));
@@ -104,7 +105,7 @@ test('TR106 mobile environment, narrow controls and legend fit the viewport', as
   });
 });
 
-test('TR106/TR113 mobile eight lessons: 24 real UI answers, touch retry and independent reload', async ({
+test('TR106/TR114 mobile nine lessons: 27 real UI answers, touch retry and independent reload', async ({
   page,
 }, testInfo) => {
   test.setTimeout(360_000);

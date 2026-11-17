@@ -1,0 +1,101 @@
+# TR-114：在 1161 与 1234 之间补「隆兴和议」课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表：隆兴二年有闰十一月；十二月整月已是 1165 年 1 月 14 日至 2 月 12 日（儒略历），故本课取 1165 年，不用惯例常用的 1164。乾道元年正月辛亥朔（改元）为 1165 年 2 月 13 日；《金史》大定五年正月己未（魏杞奉国书至）为 1165 年 2 月 21 日。符离之溃在隆兴元年（1163），不是和议本身。
+id: longxing-1165
+title: 1165 隆兴和议：叔侄之国
+t: 1165
+camera: { center: [117.8, 33.6], zoom: 6 }
+aiGenerated: true
+summary: 隆兴元年宋军北伐，五月大溃于符离。此后金求海、泗、唐、邓与岁币，双方往复通问。隆兴二年十二月，宋廷下制，称已得金帅「要约」，约定「为叔侄之国」「岁币减十万之数」「地界如绍兴之时」。按 DDBC 月表，这一十二月已是 1165 年 1 月 14 日至 2 月 12 日（儒略历），不是仍停留在 1164 年。《金史》把宋通问使魏杞奉国书到来系在大定五年正月己未，按月表是 1165 年 2 月 21 日。这是一次议和，不是疆域大定，也不是改元乾道本身，更不是绍兴三十一年军前「持檄诣镇江军中议和」的那次通牒。
+mapNote: 图上 1165 年的南宋、金疆域，是借谭图 1111 年图幅（谭其骧主编《中国历史地图集》第六册）按各府州入境年拼出的近似，不是 1165 年的实测图幅，界面标「借 1111 谭图（非本年实测）」。这一年处在既有的 1165–1205 借图窗里：南宋恢复整份白名单 183 面，金恢复整份白名单 119 面，只是延长显示窗，并不是按海、泗、唐、邓等和议条款重画的本年实测图。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 符离之溃不是和议
+    text: 隆兴元年五月，《宋史·孝宗纪》记李显忠、邵宏渊军「大溃于符离」。这是北伐失败，还没有订立和议。不要把符离之溃写成和议本身。
+    cites: [song33-fuli]
+  - title: 金求四州与岁币，名分未定
+    text: 同年八月，金纥石烈志宁「又以书求海、泗、唐、邓四州地及岁币」。十月，大臣奏金帅书言四事，帝曰「四州地、岁币可与，名分、归正人不可从」。直到隆兴二年八月，宋才遣魏杞等「为金国通问使」。这些都是交涉，不是已经成立的和议。采石之战后、绍兴三十一年十一月戊戌，金都督府曾「持檄诣镇江军中议和」，那只是军前通牒，也不是本课这次和议。
+    cites: [song33-sizhou, song33-sishi, song33-weiqi, song32-yihe]
+  - title: 十二月制书宣布要约，已是 1165 年
+    text: 隆兴二年十一月，宋遣王抃如金帅府，请「正皇帝号，为叔侄之国；易岁贡为岁币，减十万」，并说「誓目大略与绍兴同」。十二月，《宋史》记宋廷下制：「比遣王抃，远抵颍滨，得其要约。」同制写明「正皇帝之称，为叔侄之国，岁币减十万之数，地界如绍兴之时。」按 DDBC 月表，隆兴二年十二月整月已是 1165 年 1 月 14 日至 2 月 12 日（儒略历）。这是宋方宣布已得要约的月份，不是仍在 1164 年，也不要把改元乾道写成和议本身：乾道元年正月辛亥朔才「合祀天地于圜丘，大赦，改元」。
+    cites: [song33-wangbian, song33-zhi, song33-gaiyuan]
+  - title: 金方受书在大定五年正月
+    text: 《金史·世宗纪》记大定五年正月己未，「宋通问使魏杞等以国书来」，书中称「侄宋皇帝」，「再拜奉书于叔大金皇帝」，并记「岁币二十万」。按 DDBC 月表，己未是 1165 年 2 月 21 日。《宋史》在改元之后记「通问使魏杞至燕山」。宋方制书只写「岁币减十万之数」，未在本卷写明减后的实数；《金史》记魏杞所奉为「岁币二十万」。两书记的是同一次和议的不同环节，本课地图取和议条款已经宣布、金方也收到国书的 1165 年。地界「如绍兴之时」，不等于本课地图已按海、泗、唐、邓等条款重画。这是议和，不是疆域大定。
+    cites: [jin6-weishu, song33-yanshan, song33-zhi]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 隆兴和议约定「地界如绍兴之时」之后，京西的唐州归哪个政权？
+    options: [南宋, 金, 西夏]
+    answer: 1
+    explanation: 宋廷十二月制书说「地界如绍兴之时」。按绍兴和议的地界口径，唐、邓已归金，所以这次和议之后唐州仍归金。这是条款，不等于本课地图已按海、泗、唐、邓等条款重画，更不是疆域大定。
+    cites: [song33-zhi]
+  - id: q2
+    kind: name-at-time
+    prompt: 隆兴和议约定宋金名分是叔□之国（填一个字）
+    accept: [侄]
+    explanation: 《宋史·孝宗纪》十二月制书作「为叔侄之国」；《金史·世宗纪》记魏杞所奉国书称「侄宋皇帝」，「再拜奉书于叔大金皇帝」。
+    cites: [song33-zhi, jin6-weishu]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 《宋史·孝宗纪》把宣布「得其要约」、写明「为叔侄之国」的制书系在隆兴二年十二月。按 DDBC 月表，把时间轴拖到这一月已经进入的公元年份，再点下方的确认按钮。
+    answer: 1165
+    tolerance: 0
+    explanation: 隆兴二年十二月整月按 DDBC 月表已是 1165 年 1 月 14 日至 2 月 12 日（儒略历），不是仍停留在 1164 年。《金史·世宗纪》把宋使魏杞奉国书到来系在大定五年正月己未，按月表是 1165 年 2 月 21 日。符离之溃在隆兴元年（1163），改元乾道在乾道元年正月朔，都不要与和议成立的年份混在一起。本课地图取 1165 年。
+    cites: [song33-zhi, jin6-weishu, song33-gaiyuan, song33-fuli]
+citations:
+  - key: song33-fuli
+    label: 《宋史》卷三十三 本纪第三十三 孝宗一
+    quote: 甲寅，李顯忠、邵宏淵軍大潰于符離。
+    locator: { book: 宋史, page: 卷033, textBasis: wikisource@7908408 }
+  - key: song33-sizhou
+    label: 《宋史》卷三十三 本纪第三十三 孝宗一
+    quote: 戊寅，金紇石烈志寧又以書求海、泗、唐、鄧四州地及歲幣。
+    locator: { book: 宋史, page: 卷033, textBasis: wikisource@7908408 }
+  - key: song33-sishi
+    label: 《宋史》卷三十三 本纪第三十三 孝宗一
+    quote: 冬十月戊午朔，大臣奏金帥書言四事，帝曰：「四州地、歲幣可與，名分、歸正人不可從。」
+    locator: { book: 宋史, page: 卷033, textBasis: wikisource@7908408 }
+  - key: song33-weiqi
+    label: 《宋史》卷三十三 本纪第三十三 孝宗一
+    quote: 壬午，遣魏杞等爲金國通問使。
+    locator: { book: 宋史, page: 卷033, textBasis: wikisource@7908408 }
+  - key: song33-wangbian
+    label: 《宋史》卷三十三 本纪第三十三 孝宗一
+    quote: 丙申，遣國信所大通事王抃持周葵書如金帥府，請正皇帝號，爲叔侄之國；易歲貢爲歲幣，減十萬；割商、秦地；歸被俘人，惟叛亡者不與；誓目大略與紹興同。
+    locator: { book: 宋史, page: 卷033, textBasis: wikisource@7908408 }
+  - key: song33-zhi
+    label: 《宋史》卷三十三 本纪第三十三 孝宗一
+    quote: 比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時。
+    locator: { book: 宋史, page: 卷033, textBasis: wikisource@7908408 }
+  - key: song33-gaiyuan
+    label: 《宋史》卷三十三 本纪第三十三 孝宗一
+    quote: 乾道元年春正月辛亥朔，合祀天地於圜丘，大赦，改元。
+    locator: { book: 宋史, page: 卷033, textBasis: wikisource@7908408 }
+  - key: song33-yanshan
+    label: 《宋史》卷三十三 本纪第三十三 孝宗一
+    quote: 通問使魏杞至燕山。
+    locator: { book: 宋史, page: 卷033, textBasis: wikisource@7908408 }
+  - key: jin6-weishu
+    label: 《金史》卷六 本纪第六 世宗上
+    quote: 己未，宋通問使魏杞等以國書來。書不稱「大」，稱「侄宋皇帝」，稱名「再拜奉書于叔大金皇帝」。歲幣二十萬。
+    locator: { book: 金史, page: 卷6, textBasis: wikisource@2432736 }
+  - key: song32-yihe
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 戊戌，金都督府遣人持檄詣鎮江軍中議和。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+sources:
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: jinshi-wikisource
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图上的南宋、金面借 1111 年图幅、按 1165–1205 既有借图窗（整份白名单）绘制，近似，不是按海泗唐邓等条款重画
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）
