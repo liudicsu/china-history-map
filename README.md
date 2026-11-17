@@ -50,7 +50,7 @@ npm run local:preview -- --port 4189 --outDir /absolute/path/to/scratch/dist
 | `public/data/core/basemap.pmtiles`        | 主图与南海附图现代底图 | `BUILD_KIND=release npm run data:build -- --only=basemap` |
 | `public/data/core/territory-hand.pmtiles` | 历史面瓦片             | `BUILD_KIND=release npm run data:build -- --only=regimes` |
 | `public/data/core/territory-hand.json`    | 政权、都城、图例索引   | 同上                                                      |
-| `public/data/core/lessons.json`           | 十一课菜单与正文         | `BUILD_KIND=release npm run data:build -- --only=lessons` |
+| `public/data/core/lessons.json`           | 十一课菜单与正文       | `BUILD_KIND=release npm run data:build -- --only=lessons` |
 
 缺失、空文件、非文件或无效 JSON 会列出具体路径并以非零退出，在前端构建前停止；课程数组空缺也会明确报错。JSON 这里只做启动所需的基础检查，完整语义/引文/许可仍由原校验器负责。release 前端还会从仓库内源资料生成 review-summary；请保留正常检出的源码与依赖，不是只拷几份数据就能独立构建前端。当前浏览器不请求 eras 数据包；`admin/hand-piece-clip.json` 为可选策略，加载器允许缺失并回退为空策略，regimes builder 本身也不生成它，故不误列为启动必需项。不能把所有生成文件都当成此入口的硬依赖；许可/来源旁证也应保留在本机。
 
