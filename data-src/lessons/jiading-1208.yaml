@@ -1,0 +1,177 @@
+# TR-115：在 1165 与 1234 之间补「开禧北伐与嘉定和议」课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表（儒略历）：开禧二年五月「下诏伐金」在 1206 年；开禧三年二月诛吴曦、十一月诛韩侂胄在 1207 年；开禧三年十二月「诏改明年为嘉定元年」已跨入 1208 年年初，但改的是明年。嘉定元年九月「诏以和议成谕天下」整月是 1208 年 10 月 12 日至 11 月 9 日，故本课取 1208 年。人名作韩侂胄。卷次作卷038、卷039。
+id: jiading-1208
+title: 1208 开禧北伐与嘉定和议
+t: 1208
+camera: { center: [118.8, 32.9], zoom: 6 }
+aiGenerated: true
+summary: 开禧二年（1206）五月，宋廷「下诏伐金」，两淮随即成为主战场。开禧三年（1207），安丙等诛吴曦，史弥远等又诛韩侂胄于玉津园。嘉定元年（1208）九月，宋廷「诏以和议成谕天下」；《金史》把「以许宋平，诏中外」写在同年六月。这是一次议和交割，不是疆域大定，也不是改元嘉定本身。
+mapNote: 图上 1208 年的南宋、金疆域，是借谭图 1111 年图幅（谭其骧主编《中国历史地图集》第六册）按各府州入境年拼出的近似，不是 1208 年的实测图幅，界面标「借 1111 谭图（非本年实测）」。这一年处在既有的 1206–1208 借图窗里（开禧北伐、吴曦叛至嘉定和议交割）：南宋只画整窗都在宋手的 170 面，金只画 118 面。窗内按失守口径未画的面，不表示无人或无主。这不是按嘉定和议条款重画的本年实测图。图上若可见蒙古 1208 年谭图面，那是该年实测，不要套借图标签；本课不补和林、上都、大都。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 开禧二年下诏伐金
+    text: 开禧二年五月，《宋史·宁宗纪》记「下诏伐金」，随即「以伐金告于天地、宗庙、社稷」。按 DDBC 月表，这一五月已是 1206 年 6 月 8 日至 7 月 7 日（儒略历），丁亥是 6 月 14 日。《金史·章宗纪》把金朝「以宋叛盟出师」也系在泰和六年五月，并「以征南诏中外」。同年十月，「金人自清河口渡淮，遂围楚州」；十一月又记「濠州、安丰军及边屯皆为金人所破」。两淮是这次战争的主战场。这是开战，还不是和议。
+    cites: [song38-fajin, song38-gaomiao, song38-qinghe, song38-hao, jin12-fansong, jin12-zhaonan]
+  - title: 吴曦之叛不是和议
+    text: 下诏伐金之前，开禧二年四月已记吴曦「遣其客姚淮源献关外四州于金，求封蜀王」。六月纪事末有「金人封吴曦为蜀王」。十二月「吴曦始自称蜀王」——按月表，这一十二月是 1206 年 12 月 31 日至 1207 年 1 月 29 日，自称已经跨进 1207 年。开禧三年正月，「吴曦僭位于兴州」。二月，安丙、李好义、杨巨源等「共诛吴曦」，「四川平」。按月表，二月整月是 1207 年 3 月。《金史》把「蜀国王吴曦为宋臣安丙所杀」系在泰和七年二月。吴曦之叛与被诛是另一件事，不要写成北伐本身，更不是后来的和议条款。
+    cites:
+      [song38-xianzhou, song38-fengwang, song38-zicheng, song38-jianwei, song38-zhuwu, jin12-wusi]
+  - title: 韩侂胄被杀与改元嘉定
+    text: 开禧三年十一月，《宋史》先记韩侂胄「轻启兵端，罢平章军国事」，次日乙亥，史弥远等以密旨命夏震「诛韩侂胄于玉津园」，同条又有「以诛韩侂胄诏天下」。按月表，十一月整月是 1207 年 11 月 22 日至 12 月 20 日，仍是 1207 年。《金史》随后续记「诏完颜匡檄宋，函侂胄首以赎淮南故地」，不要把这条与相邻的罢官纪事误接成一句。十二月「诏改明年为嘉定元年」。十二月已跨到 1208 年年初，但诏文改的是「明年」，不要把改元写成和议成立。
+    cites: [song38-qingqi, song38-zhuhan, song38-zhaotian, song38-gaiyuan, jin12-hanshou]
+  - title: 嘉定元年宣布和议成
+    text: 嘉定元年正月，王柟自河南还，「持金人牒，求韩侂胄首」。三月，再还行在，「议以韩侂胄函首易淮、陕侵地」，宋廷随即「诏枭侂胄首于两淮」。六月，「金人归大散关」，次日「金人归濠州」。九月己未，宋廷「诏以和议成谕天下」。按 DDBC 月表，这一九月已是 1208 年 10 月 12 日至 11 月 9 日。《金史·章宗纪》把「以许宋平，诏中外」写在泰和八年六月，同是 1208 年。已冻的《金史·完颜匡传》记交涉中有「世为伯侄国，增岁币为三十万两、匹」，以及「自盱眙至唐、邓画界仍旧」。这是议和交割，不等于本课地图已按条款重画，更不是疆域大定。
+    cites:
+      [
+        song39-qiuqiu,
+        song39-yidi,
+        song39-xiaoshou,
+        song39-guanguan,
+        song39-guihao,
+        song39-hecheng,
+        jin12-xuping,
+        jin98-bozhi,
+        jin98-huajie,
+      ]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 嘉定元年六月「金人归濠州」之后，濠州归哪个政权？
+    options: [金, 南宋, 西夏]
+    answer: 1
+    explanation: 《宋史·宁宗纪》记嘉定元年六月「金人归濠州」。这是交割记载，不等于本课地图已按和议条款重画，更不是疆域大定。
+    cites: [song39-guihao]
+  - id: q2
+    kind: name-at-time
+    prompt: 开禧三年十一月，史弥远等以密旨命夏震诛于玉津园的宋臣是谁？
+    accept: [韩侂胄]
+    explanation: 《宋史·宁宗纪》记史弥远等以密旨命夏震「诛韩侂胄于玉津园」。不要把这件事写成开禧二年下诏伐金，也不要写成嘉定元年的和议成。
+    cites: [song38-zhuhan]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 《宋史·宁宗纪》把「诏以和议成谕天下」写在嘉定元年九月。按 DDBC 月表，把时间轴拖到这一月已经进入的公元年份，再点下方的确认按钮。
+    answer: 1208
+    tolerance: 0
+    explanation: 嘉定元年九月整月按 DDBC 月表已是 1208 年 10 月 12 日至 11 月 9 日（儒略历）。《金史·章宗纪》把「以许宋平，诏中外」系在泰和八年六月，同是 1208 年。开禧二年五月「下诏伐金」是 1206 年，开禧三年二月诛吴曦、十一月诛韩侂胄是 1207 年，十二月「诏改明年为嘉定元年」只是改元，都不要与和议成的年份混在一起。本课地图取 1208 年。
+    cites: [song39-hecheng, jin12-xuping, song38-fajin, song38-zhuwu, song38-zhuhan, song38-gaiyuan]
+citations:
+  - key: song38-fajin
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 丁亥，下詔伐金。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-gaomiao
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 癸巳，以伐金告於天地、宗廟、社稷。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-qinghe
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 丙子，金人自清河口渡淮，遂圍楚州。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-hao
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 是月，濠州、安豐軍及邊屯皆爲金人所破。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-xianzhou
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 丁丑，吳曦遣其客姚淮源獻關外四州于金，求封蜀王。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-fengwang
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 金人封吳曦爲蜀王。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-zicheng
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 癸酉，吳曦始自稱蜀王。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-jianwei
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 甲午，吳曦僭位於興州。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-zhuwu
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 安丙及興州中軍正將李好義、監四川總領所興州合江倉楊巨源等共誅吳曦，傳首詣行在，獻於廟社，梟三日，四川平。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-qingqi
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 甲戌，詔：韓侂胄輕啟兵端，罷平章軍國事；陳自強阿附充位，罷右丞相。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-zhuhan
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-zhaotian
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 以誅韓侂胄詔天下。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song38-gaiyuan
+    label: 《宋史》卷三十八 本纪第三十八 宁宗二
+    quote: 丁卯，詔改明年爲嘉定元年。
+    locator: { book: 宋史, page: 卷038, textBasis: wikisource@2285218 }
+  - key: song39-qiuqiu
+    label: 《宋史》卷三十九 本纪第三十九 宁宗三
+    quote: 壬午，王柟還自河南，持金人牒，求韓侂胄首。
+    locator: { book: 宋史, page: 卷039, textBasis: wikisource@7908412 }
+  - key: song39-yidi
+    label: 《宋史》卷三十九 本纪第三十九 宁宗三
+    quote: 己丑，王柟自軍前再還行在，議以韓侂胄函首易淮、陝侵地。
+    locator: { book: 宋史, page: 卷039, textBasis: wikisource@7908412 }
+  - key: song39-xiaoshou
+    label: 《宋史》卷三十九 本纪第三十九 宁宗三
+    quote: 辛卯，詔梟侂胄首於兩淮。
+    locator: { book: 宋史, page: 卷039, textBasis: wikisource@7908412 }
+  - key: song39-guanguan
+    label: 《宋史》卷三十九 本纪第三十九 宁宗三
+    quote: 六月庚午，金人歸大散關。
+    locator: { book: 宋史, page: 卷039, textBasis: wikisource@7908412 }
+  - key: song39-guihao
+    label: 《宋史》卷三十九 本纪第三十九 宁宗三
+    quote: 辛未，金人歸濠州。
+    locator: { book: 宋史, page: 卷039, textBasis: wikisource@7908412 }
+  - key: song39-hecheng
+    label: 《宋史》卷三十九 本纪第三十九 宁宗三
+    quote: 己未，詔以和議成諭天下。
+    locator: { book: 宋史, page: 卷039, textBasis: wikisource@7908412 }
+  - key: jin12-fansong
+    label: 《金史》卷十二 本纪第十二 章宗四
+    quote: 丙戌，以宋叛盟出師，告於天地太廟社稷。
+    locator: { book: 金史, page: 卷12, textBasis: wikisource@2432653 }
+  - key: jin12-zhaonan
+    label: 《金史》卷十二 本纪第十二 章宗四
+    quote: 辛卯，以征南詔中外。
+    locator: { book: 金史, page: 卷12, textBasis: wikisource@2432653 }
+  - key: jin12-wusi
+    label: 《金史》卷十二 本纪第十二 章宗四
+    quote: 是月，蜀國王吳曦為宋臣安丙所殺。
+    locator: { book: 金史, page: 卷12, textBasis: wikisource@2432653 }
+  - key: jin12-hanshou
+    label: 《金史》卷十二 本纪第十二 章宗四
+    quote: 詔完顏匡檄宋，函侂胄首以贖淮南故地。
+    locator: { book: 金史, page: 卷12, textBasis: wikisource@2432653 }
+  - key: jin12-xuping
+    label: 《金史》卷十二 本纪第十二 章宗四
+    quote: 癸未，以許宋平，詔中外。
+    locator: { book: 金史, page: 卷12, textBasis: wikisource@2432653 }
+  - key: jin98-bozhi
+    label: 《金史》卷九十八 列传第三十六 完颜匡
+    quote: 世為伯侄國，增歲幣為三十萬兩、匹、犒軍錢三百萬貫
+    locator: { book: 金史, page: 卷98, textBasis: wikisource@2432732 }
+  - key: jin98-huajie
+    label: 《金史》卷九十八 列传第三十六 完颜匡
+    quote: 自盱眙至唐、鄧畫界仍舊
+    locator: { book: 金史, page: 卷98, textBasis: wikisource@2432732 }
+sources:
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: jinshi-wikisource
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图上的南宋、金面借 1111 年图幅、按 1206–1208 既有借图窗现状绘制，近似，不是按嘉定和议条款重画；蒙古 1208 谭图面如可见则为实测，不套借图标签
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）

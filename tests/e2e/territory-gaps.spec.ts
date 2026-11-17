@@ -198,7 +198,7 @@ test('TR110 Jin 1200 is partial borrowed geometry, never mislabeled wholly missi
   });
 });
 
-test('TR110 cached npm entry serves release HTTP inputs and nine lessons without external requests', async ({
+test('TR110 cached npm entry serves release HTTP inputs and ten lessons without external requests', async ({
   page,
 }, info) => {
   const requests: { url: string; method: string; range?: string; status?: number }[] = [];
@@ -241,8 +241,8 @@ test('TR110 cached npm entry serves release HTTP inputs and nine lessons without
   ).toBe(true);
   await activate(page.getByTestId('lesson-menu-button'), !!info.project.use.hasTouch);
   const menu = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(menu).toHaveCount(9);
-  for (const [i, year] of [960, 1004, 1111, 1127, 1142, 1161, 1165, 1234, 1279].entries())
+  await expect(menu).toHaveCount(10);
+  for (const [i, year] of [960, 1004, 1111, 1127, 1142, 1161, 1165, 1208, 1234, 1279].entries())
     await expect(menu.nth(i)).toContainText(String(year));
   await evidence(page, info, 'cached-local-http-release', {
     buildInfo,
@@ -300,7 +300,7 @@ test('TR110 load-error meaning and retry remain reachable with menu open', async
   await activate(retry, !!info.project.use.hasTouch);
   await recovered;
   await expect(banner).toHaveCount(0);
-  await expect(page.getByTestId('lesson-menu-list').locator('button')).toHaveCount(9);
+  await expect(page.getByTestId('lesson-menu-list').locator('button')).toHaveCount(10);
   await evidence(page, info, 'error-menu-real-retry-recovered', {
     retryReach: reach,
     actualRetryHttpStatus: 200,

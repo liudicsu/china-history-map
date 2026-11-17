@@ -174,6 +174,7 @@ const lesson960File = 'data-src/lessons/chenqiao-960.yaml';
 const lesson1127File = 'data-src/lessons/jingkang-1127.yaml';
 const lesson1161File = 'data-src/lessons/caishi-1161.yaml';
 const lesson1165File = 'data-src/lessons/longxing-1165.yaml';
+const lesson1208File = 'data-src/lessons/jiading-1208.yaml';
 const allLessonFiles = [
   lesson960File,
   lesson1004File,
@@ -182,12 +183,13 @@ const allLessonFiles = [
   lesson1142File,
   lesson1161File,
   lesson1165File,
+  lesson1208File,
   lesson1234File,
   lesson1279File,
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all nine lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1161 → 1165 → 1234 → 1279', () => {
+  it('ships all ten lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1161 → 1165 → 1208 → 1234 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
@@ -198,6 +200,7 @@ describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
       [1142, 'song-jin-1142'],
       [1161, 'caishi-1161'],
       [1165, 'longxing-1165'],
+      [1208, 'jiading-1208'],
       [1234, 'caizhou-jin-1234'],
       [1279, 'yashan-song-1279'],
     ]);
@@ -750,5 +753,70 @@ describe('lessons gate (TR-114: 1165 隆兴和议)', () => {
     expect(bases).toEqual(
       new Set(['wikisource@7908408', 'wikisource@2432736', 'wikisource@2315065']),
     );
+  });
+});
+
+describe('lessons gate (TR-115: 1208 开禧北伐与嘉定和议)', () => {
+  it('lesson 1208: year, camera on 两淮, 3–4 paragraphs, three answers, chronology explained', () => {
+    const data = load(lesson1208File);
+    expect(data.id).toBe('jiading-1208');
+    expect(data.title).toBe('1208 开禧北伐与嘉定和议');
+    expect(data.t).toBe(1208);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 118.8)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lat - 32.9)).toBeLessThanOrEqual(1);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('不是 1208 年的实测图幅');
+    expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
+    expect(String(data.mapNote)).toContain('1206–1208');
+    expect(String(data.mapNote)).toContain('不是按嘉定和议条款重画');
+    expect(String(data.mapNote)).toContain('不要套借图标签');
+    expect(String(data.summary)).toContain('不是疆域大定');
+    expect(String(data.summary)).not.toMatch(/南宋建立|重新划定疆域/);
+    const blob = JSON.stringify(data);
+    expect(blob).not.toMatch(/开福|韩佪|韓佪|韩佴|韓佴|卷レ|卷ヲ/);
+    expect(blob).toContain('韩侂胄');
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('南宋');
+    expect(q1.answer).toBe(1);
+    expect(q2.accept).toEqual(['韩侂胄']);
+    expect(q3.answer).toBe(1208);
+    expect(q3.tolerance).toBe(0);
+    expect(String(q3.explanation)).toContain('1208 年 10 月 12 日');
+    expect(String(q3.explanation)).toContain('下诏伐金');
+  });
+
+  it('lesson 1208: war, Wu Xi, Han and the peace are quoted from already-frozen pages', () => {
+    const data = load(lesson1208File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('song38-fajin')).toContain('下詔伐金');
+    expect(byKey.get('song38-zhuwu')).toContain('共誅吳曦');
+    expect(byKey.get('song38-zhuhan')).toContain('韓侂胄');
+    expect(byKey.get('song38-zhuhan')).toContain('玉津園');
+    expect(byKey.get('song39-hecheng')).toContain('詔以和議成諭天下');
+    expect(byKey.get('song39-guihao')).toContain('金人歸濠州');
+    expect(byKey.get('jin12-xuping')).toContain('以許宋平');
+    expect(byKey.get('jin98-huajie')).toContain('自盱眙至唐、鄧畫界仍舊');
+    const bases = new Set(
+      data.citations.map((item) => (item.locator as { textBasis: string }).textBasis),
+    );
+    expect(bases).toEqual(
+      new Set([
+        'wikisource@2285218',
+        'wikisource@7908412',
+        'wikisource@2432653',
+        'wikisource@2432732',
+      ]),
+    );
+    for (const item of data.citations) {
+      expect(String((item.locator as { page: string }).page)).not.toMatch(/レ|ヲ/);
+    }
   });
 });
