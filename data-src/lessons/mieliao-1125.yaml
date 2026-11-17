@@ -1,0 +1,152 @@
+# TR-117：在 1111 与 1127 之间补「灭辽」课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# locator.page 必须与 books.yaml 的 name 逐字相同：辽史用卷27–卷30（不补零），金史用卷2、卷3，宋史用卷022。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表（儒略历），日序用仓库已有的 jdnToDate，不另写公式。天辅二年正月「与宋夹攻」在 1118 年；宣和四年三月「金人来约夹攻」、耶律淳改元建福在 1122 年；燕京交割与张觉之变在 1123 年；保大五年二月 / 天会三年二月天祚被获在 1125 年，故本课取 1125 年。靖康之变另有 1127 年课。人名作天祚、耶律淳、张觉。正文卷次可作卷027、卷028、卷029、卷030、卷022。
+id: mieliao-1125
+title: 1125 灭辽：天祚被俘
+t: 1125
+camera: { center: [114.8, 39.8], zoom: 6 }
+aiGenerated: true
+summary: 金太祖天辅二年（1118）正月，金人回书「今当与宋夹攻」。宣和四年（1122），宋纪又书「金人来约夹攻」，辽人立耶律淳，改元建福，「自此辽国分矣」。宣和五年（1123），金「分割所与燕京六州之地」，宋纪书金人「以誓书及燕京、涿、易、檀、顺、景、蓟州来归」。同年张觉以平州来附，旋被金人索取。保大五年、天会三年（1125）二月，辽史记天祚「为金人完颜娄室等所获」，金史记「娄室获辽主于余睹穀」。这是天祚被获，不是燕京交割，更不是后来的靖康之变。这不是统一，也不是疆域大定。
+mapNote: 图上 1125 年的北宋、西夏疆域，是借谭图 1111 年图幅（谭其骧主编《中国历史地图集》第六册）按既有出入年拼出的近似，不是 1125 年的实测图幅，界面标「借 1111 谭图（非本年实测）」。这一年处在既有的北宋、西夏 TR-60 窗 1120–1125：全境借 1111 谭图作邻年近似；宣和五年所得燕山府路因 1111 谭图无此地、且 1125 复失，本窗不画；云中府路虚设不画。辽在 1122–1125 标缺数据（TR-78，天祚残辽无谭图面，禁止回填），缺面不表示无人或无主，也不表示可回填。金处在既有的 TR-82 窗 1116–1141，白名单 5 面，1125 年实画 4 面：东京道 piece:khitan-liao-tan-m0519-dongjing-1111、piece:khitan-liao-tan-m0518-dongjing-1111（皆 1116 年起画），上京道 piece:khitan-liao-tan-m0518-shangjing-1111（1120 年起画），中京道 piece:khitan-liao-tan-m0516-zhongjing-1111（1122 年起画）。南京道 piece:khitan-liao-tan-m051b-nanjing-1111 自 1126 年起画，本年不画。上京道另一面 piece:khitan-liao-tan-m0517-shangjing-1111、西京道 piece:khitan-liao-tan-m051b-xijing-1111 本条不画。TR-85 华北 40 面窗从 1127 年起，不能当成 1125 已画。这不是按灭辽过程重画的本年实测图。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 与宋夹攻不是灭辽完成
+    text: 金太祖天辅元年十二月，《金史·太祖纪》在十二月纪事后写下，宋使马政以国书来，说「若克辽之后，五代时陷入契丹汉地，愿畀下邑」。按 DDBC 月表，这一十二月整月是 1117 年 12 月 25 日至 1118 年 1 月 23 日（儒略历），已经跨进 1118 年年初，这里只取整月。天辅二年正月，金人回书「所请之地，今当与宋夹攻，得者有之」。正月整月已是 1118 年 1 月 24 日至 2 月 21 日。这是夹攻的约定，还不是燕京交割，更不是天祚被获。宣和四年三月，《宋史·徽宗纪》又记「金人来约夹攻」。按月表，这一三月整月已是 1122 年 4 月 9 日至 5 月 7 日，与天辅二年的回书隔了四年，不要合成一件，也不要写成海上市鹰那条记事。
+    cites: [jin2-yibi, jin2-jiagong, song22-jiagong]
+  - title: 耶律淳北辽与宋师出关
+    text: 宣和四年三月丙子，《宋史·徽宗纪》同条记下「辽人立燕王淳为帝」，又记「金人来约夹攻」，并命童贯为河北、河东路宣抚使，屯兵于边。同年五月，宋纪记下杨可世在兰沟甸被辽人击败，又与辽将萧干战于白沟，败绩。辽史卷030 记保大二年，天祚入夹山后，耶律淳「遂即位。百官上号天锡皇帝，改保大二年为建福元年」，「自此辽国分矣」。按月表，保大二年三月与建福元年三月都在 1122 年。这是北辽另立，不要写成天祚本人已在这一年被获，也不要把后来的燕京交割提前到改元当天。
+    cites: [song22-jiagong, song22-lichun, liao30-jianfu, liao30-fen]
+  - title: 燕京交割与张觉之变
+    text: 燕京一事，宋、金、辽用词不同，这里并列，不折中。《金史·太祖纪》天辅七年二月记「诏平州官与宋使同分割所与燕京六州之地」，同月「改平州为南京，以张觉为留守」。按月表，这一二月整月是 1123 年 2 月 28 日至 3 月 28 日。《宋史·徽宗纪》把「金人遣杨璞以誓书及燕京、涿、易、檀、顺、景、蓟州来归」和「童贯、蔡攸入燕」写在宣和五年四月，整月是 1123 年 4 月 28 日至 5 月 26 日。《辽史·天祚纪》作「以燕空城及涿、易、檀、顺、景、蓟州与宋以塞盟」，这条写在四年春正月之后的夏五月，同段又有「仍称保大三年」和「是月，金主阿骨打死」——阿骨打之死在天辅七年八月，按月表已是 1123 年 8 月 23 日至 9 月 21 日。不把辽书这条五月径定成 1124 年。同年六月，宋纪书「辽人张觉以平州来附」；十一月「金人取平州，张觉走燕山，金人索之甚急，命王安中缢杀，函其首送之」。这是张觉之变，不要写成燕京交割本身，更不是 1125 年的天祚被获。
+    cites:
+      [
+        jin2-fenyan,
+        jin2-zhangjue,
+        song22-laigui,
+        song22-ruyan,
+        liao29-saimeng,
+        liao29-baoda3,
+        liao29-aguda,
+        song22-pingzhou,
+        song22-hanshou,
+      ]
+  - title: 天祚被获
+    text: 保大五年二月，《辽史·天祚纪》记「至应州新城东六十里，为金人完颜娄室等所获」。按月表，保大五年二月整月已是 1125 年 3 月 7 日至 3 月 26 日；原文二月未著朔日，这里不另推无干支的公历日。这是本课主事件，本课年份取 1125 年，不是把夹攻约定或燕京交割提前写进这一年，也不是按习惯年替算。《金史·太宗纪》在天会三年二月记下「娄室获辽主于余睹穀」。金史此条称「辽主」，不把金史原文没有的庙号写进金史引文。天会三年正月癸酉朔见金史，按月表正月三十日、二月 firstJdn 顺推，壬戌是 1125 年 3 月 26 日（儒略历），仍在保大五年二月的末日。两书地作「应州新城东」和「余睹穀」，并列，不折中。辽书记「八月癸卯，至金。丙午，降封海滨王。」金史记「十一月庚辰，以降封辽主为海滨王诏中外。」差三个月，都在 1125 年，同样并列。这不是统一，也不是疆域大定。靖康之变是已有的 1127 年一课，不是本课主题。
+    cites: [liao30-suohuo, jin3-huozhu, liao30-haibin, jin3-fengwang]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 按本课地图，1125 年已经画出的金东京道等面，归哪个政权？
+    options: [辽, 金, 西夏]
+    answer: 1
+    explanation: 金在既有 TR-82 白名单里，东京道两面从 1116 年起画，上京道临潢附近一面从 1120 年起画，中京道从 1122 年起画，1125 年图上这些面是金。南京道从 1126 年起才画，西京道本条不画，不要把本年并未画出的燕山、西京面当成地图答案。辽在 1122–1125 是缺数据，不表示这些面仍画作辽，也不表示可以回填。这不是按灭辽过程重画。不改几何。
+    cites: [jin3-huozhu]
+  - id: q2
+    kind: name-at-time
+    prompt: 保大五年二月，在应州新城东「为金人完颜娄室等所获」的辽帝，史书所称庙号是什么？（填两个字）
+    accept: [天祚]
+    explanation: 《辽史·天祚纪》记保大五年二月，天祚「至应州新城东六十里，为金人完颜娄室等所获」。《金史·太宗纪》同月作「娄室获辽主于余睹穀」。金史此条只称「辽主」，不要把金史原文没有的庙号写进金史引文。地作「应州新城东」和「余睹穀」，并列，不折中。不要写成耶律淳，也不要写成张觉。
+    cites: [liao30-suohuo, jin3-huozhu]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 《辽史·天祚纪》把「为金人完颜娄室等所获」写在保大五年二月，《金史·太宗纪》把「娄室获辽主于余睹穀」写在天会三年二月。按 DDBC 月表，把时间轴拖到这一月已经进入的公元年份，再点下方的确认按钮。
+    answer: 1125
+    tolerance: 0
+    explanation: 保大五年二月整月按 DDBC 月表已是 1125 年 3 月 7 日至 3 月 26 日（儒略历）。天会三年二月壬戌按月表与正月癸酉朔顺推，是 1125 年 3 月 26 日。天辅二年正月「与宋夹攻」在 1118 年，宣和四年「金人来约夹攻」和耶律淳改元建福在 1122 年，燕京交割与张觉之变在 1123 年，靖康之变在 1127 年，都不要与天祚被获的年份混在一起。本课地图取 1125 年。
+    cites: [liao30-suohuo, jin3-huozhu, jin2-jiagong, song22-jiagong, song22-laigui]
+citations:
+  - key: jin2-yibi
+    label: 《金史》卷二 本纪第二 太祖
+    quote: 若克遼之後，五代時陷入契丹漢地，願畀下邑。
+    locator: { book: 金史, page: 卷2, textBasis: wikisource@7906448 }
+  - key: jin2-jiagong
+    label: 《金史》卷二 本纪第二 太祖
+    quote: 所請之地，今當與宋夾攻，得者有之。
+    locator: { book: 金史, page: 卷2, textBasis: wikisource@7906448 }
+  - key: jin2-fenyan
+    label: 《金史》卷二 本纪第二 太祖
+    quote: 戊申，詔平州官與宋使同分割所與燕京六州之地。
+    locator: { book: 金史, page: 卷2, textBasis: wikisource@7906448 }
+  - key: jin2-zhangjue
+    label: 《金史》卷二 本纪第二 太祖
+    quote: 是月，改平州爲南京，以張覺爲留守。
+    locator: { book: 金史, page: 卷2, textBasis: wikisource@7906448 }
+  - key: jin3-huozhu
+    label: 《金史》卷三 本纪第三 太宗
+    quote: 二月壬戌，婁室獲遼主于余睹穀
+    locator: { book: 金史, page: 卷3, textBasis: wikisource@2432693 }
+  - key: jin3-fengwang
+    label: 《金史》卷三 本纪第三 太宗
+    quote: 十一月庚辰，以降封遼主爲海濱王詔中外。
+    locator: { book: 金史, page: 卷3, textBasis: wikisource@2432693 }
+  - key: liao30-jianfu
+    label: 《辽史》卷三十 本纪第三十 天祚皇帝四
+    quote: 遂即位。百官上號天錫皇帝，改保大二年為建福元年
+    locator: { book: 辽史, page: 卷30, textBasis: wikisource@8737798 }
+  - key: liao30-fen
+    label: 《辽史》卷三十 本纪第三十 天祚皇帝四
+    quote: 自此遼國分矣。
+    locator: { book: 辽史, page: 卷30, textBasis: wikisource@8737798 }
+  - key: liao30-suohuo
+    label: 《辽史》卷三十 本纪第三十 天祚皇帝四
+    quote: 二月，至應州新城東六十里，為金人完顏婁室等所獲。
+    locator: { book: 辽史, page: 卷30, textBasis: wikisource@8737798 }
+  - key: liao30-haibin
+    label: 《辽史》卷三十 本纪第三十 天祚皇帝四
+    quote: 八月癸卯，至金。丙午，降封海濱王。
+    locator: { book: 辽史, page: 卷30, textBasis: wikisource@8737798 }
+  - key: liao29-saimeng
+    label: 《辽史》卷二十九 本纪第二十九 天祚皇帝三
+    quote: 以燕空城及涿、易、檀、順、景、薊州與宋以塞盟。
+    locator: { book: 辽史, page: 卷29, textBasis: wikisource@7906191 }
+  - key: liao29-baoda3
+    label: 《辽史》卷二十九 本纪第二十九 天祚皇帝三
+    quote: 仍稱保大三年
+    locator: { book: 辽史, page: 卷29, textBasis: wikisource@7906191 }
+  - key: liao29-aguda
+    label: 《辽史》卷二十九 本纪第二十九 天祚皇帝三
+    quote: 是月，金主阿骨打死。
+    locator: { book: 辽史, page: 卷29, textBasis: wikisource@7906191 }
+  - key: song22-jiagong
+    label: 《宋史》卷二十二 本纪第二十二 徽宗四
+    quote: 金人來約夾攻
+    locator: { book: 宋史, page: 卷022, textBasis: wikisource@2315056 }
+  - key: song22-lichun
+    label: 《宋史》卷二十二 本纪第二十二 徽宗四
+    quote: 遼人立燕王淳為帝。
+    locator: { book: 宋史, page: 卷022, textBasis: wikisource@2315056 }
+  - key: song22-laigui
+    label: 《宋史》卷二十二 本纪第二十二 徽宗四
+    quote: 金人遣楊璞以誓書及燕京、涿、易、檀、順、景、薊州來歸。
+    locator: { book: 宋史, page: 卷022, textBasis: wikisource@2315056 }
+  - key: song22-ruyan
+    label: 《宋史》卷二十二 本纪第二十二 徽宗四
+    quote: 庚子，童貫、蔡攸入燕
+    locator: { book: 宋史, page: 卷022, textBasis: wikisource@2315056 }
+  - key: song22-pingzhou
+    label: 《宋史》卷二十二 本纪第二十二 徽宗四
+    quote: 丙戌，遼人張覺以平州來附。
+    locator: { book: 宋史, page: 卷022, textBasis: wikisource@2315056 }
+  - key: song22-hanshou
+    label: 《宋史》卷二十二 本纪第二十二 徽宗四
+    quote: 是月，金人取平州，張覺走燕山，金人索之甚急，命王安中縊殺，函其首送之。
+    locator: { book: 宋史, page: 卷022, textBasis: wikisource@2315056 }
+sources:
+  - id: liaoshi-wikisource
+    license: PD
+    kind: primary
+  - id: jinshi-wikisource
+    license: PD
+    kind: primary
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图上的北宋、西夏面借 1111 年图幅、按既有 TR-60 窗绘制；金面按既有 TR-82 出入年绘制；辽 1122–1125 缺数据，不回填，近似，不是按灭辽过程重画
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）
