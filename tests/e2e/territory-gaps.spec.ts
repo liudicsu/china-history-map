@@ -242,7 +242,7 @@ test('TR110 cached npm entry serves release HTTP inputs and nine lessons without
   await activate(page.getByTestId('lesson-menu-button'), !!info.project.use.hasTouch);
   const menu = page.getByTestId('lesson-menu-list').locator('button');
   await expect(menu).toHaveCount(9);
-  for (const [i, year] of [960, 1004, 1111, 1127, 1142, 1161, 1234, 1279].entries())
+  for (const [i, year] of [960, 1004, 1111, 1127, 1142, 1161, 1165, 1234, 1279].entries())
     await expect(menu.nth(i)).toContainText(String(year));
   await evidence(page, info, 'cached-local-http-release', {
     buildInfo,
