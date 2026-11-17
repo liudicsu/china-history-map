@@ -172,18 +172,20 @@ const lesson1279File = 'data-src/lessons/yashan-song-1279.yaml';
 const lesson1004File = 'data-src/lessons/chanyuan-1004.yaml';
 const lesson960File = 'data-src/lessons/chenqiao-960.yaml';
 const lesson1127File = 'data-src/lessons/jingkang-1127.yaml';
+const lesson1161File = 'data-src/lessons/caishi-1161.yaml';
 const allLessonFiles = [
   lesson960File,
   lesson1004File,
   'data-src/lessons/liao-song-xia-1111.yaml',
   lesson1127File,
   lesson1142File,
+  lesson1161File,
   lesson1234File,
   lesson1279File,
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all seven lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1234 → 1279', () => {
+  it('ships all eight lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1161 → 1234 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
@@ -192,6 +194,7 @@ describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
       [1111, 'liao-song-xia-1111'],
       [1127, 'jingkang-1127'],
       [1142, 'song-jin-1142'],
+      [1161, 'caishi-1161'],
       [1234, 'caizhou-jin-1234'],
       [1279, 'yashan-song-1279'],
     ]);
@@ -637,6 +640,57 @@ describe('lessons gate (TR-112: 1127 靖康之变)', () => {
         'wikisource@2432693',
         'wikisource@2170913',
       ]),
+    );
+  });
+});
+
+describe('lessons gate (TR-113: 1161 采石之战)', () => {
+  it('lesson 1161: year, camera on 采石 / 长江, 3–4 paragraphs, three answers, chronology explained', () => {
+    const data = load(lesson1161File);
+    expect(data.id).toBe('caishi-1161');
+    expect(data.title).toBe('1161 采石之战：完颜亮南侵失败');
+    expect(data.t).toBe(1161);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 118.5)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lat - 31.8)).toBeLessThanOrEqual(1);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('不是 1161 年的实测图幅');
+    expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
+    expect(String(data.mapNote)).toContain('1161–1164');
+    expect(String(data.mapNote)).toContain('按失守口径未画的面');
+    expect(String(data.summary)).not.toMatch(/疆域大定|隆兴和议完成|重新划定疆域/);
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('南宋');
+    expect(String(q1.explanation)).toContain('不等于宋金疆域就此大定');
+    expect(q2.accept).toEqual(['虞允文']);
+    expect(q3.answer).toBe(1161);
+    expect(q3.tolerance).toBe(0);
+    expect(String(q3.explanation)).toContain('绍兴三十一年');
+    expect(String(q3.explanation)).toContain('不能拖到隔年的隆兴和议');
+  });
+
+  it('lesson 1161: invasion, Caishi, accession and Liang’s death are quoted from already-frozen pages', () => {
+    const data = load(lesson1161File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('song32-caishi')).toContain('東採石');
+    expect(byKey.get('song32-caishi')).toContain('虞允文');
+    expect(byKey.get('song32-shi')).toContain('揚州龜山寺');
+    expect(byKey.get('jin5-yushi')).toContain('瓜洲渡');
+    expect(byKey.get('jin5-liaoyang')).toContain('即位于遼陽');
+    expect(byKey.get('jin6-dading')).toContain('改元大定');
+    expect(byKey.get('song32-gewang')).toContain('葛王褒');
+    const bases = new Set(
+      data.citations.map((item) => (item.locator as { textBasis: string }).textBasis),
+    );
+    expect(bases).toEqual(
+      new Set(['wikisource@2315065', 'wikisource@8738104', 'wikisource@2432736']),
     );
   });
 });

@@ -1,0 +1,127 @@
+# TR-113：在 1142 与 1234 之间补「采石之战」课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表：绍兴三十一年、正隆六年为 1161 年。十月丙午（金世宗即位于辽阳）为 1161 年 10 月 27 日（儒略历），丁未改元大定为 10 月 28 日；十一月丙子（东采石之战）为 11 月 26 日，乙未（金人弑海陵）为 12 月 15 日。隆兴和议不在本年。
+id: caishi-1161
+title: 1161 采石之战：完颜亮南侵失败
+t: 1161
+camera: { center: [118.5, 31.8], zoom: 6 }
+aiGenerated: true
+summary: 绍兴三十一年（1161）秋，金海陵王完颜亮亲自南侵。十月，金世宗已在辽阳即位并改元大定；十一月，虞允文在东采石击退金军渡江，随后完颜亮在扬州一带被部下所杀。这是南侵失败，不是双方疆域就此大定，更不是隔年才订立的隆兴和议。
+mapNote: 图上 1161 年的南宋、金疆域，是借谭图 1111 年图幅（谭其骧主编《中国历史地图集》第六册）按各府州入境年拼出的近似，不是 1161 年的实测图幅，界面标「借 1111 谭图（非本年实测）」。这一年处在既有的 1161–1164 借图窗里：南宋只画整窗都在宋手的 171 面，金只画整窗都在金手的 95 面。窗内按失守口径未画的面，不表示无人或无主。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 完颜亮亲自南侵
+    text: 绍兴三十一年九月，《宋史·高宗纪》记「金主亮」以李通为大都督，「造浮梁于淮水之上，遂自将来攻，兵号百万，远近大震」。《金史·海陵纪》写作「上自将三十二总管兵伐宋，进自寿春」，又说「海陵南伐，天下骚动」。十月，「金人自涡口渡淮」，沿淮诸州告急。这是完颜亮发动的南侵，还没有打到划界或议和。
+    cites: [song32-zilai, jin5-fasong, jin6-nanfa, song32-duhuai]
+  - title: 世宗先在辽阳即位
+    text: 金军还在淮南推进的时候，金朝内部已经换了皇帝。十月丙午（按 DDBC 月表是 1161 年 10 月 27 日），《金史·世宗纪》记完颜雍在东京「即皇帝位」；次日丁未「改元大定」。《金史·海陵纪》把这件事写作「东京留守曹国公乌禄即位于辽阳，改元大定」；《宋史》则系在丁未，称「金人立其东京留守葛王褒为皇帝，改元大定」。东京就是辽阳，两书用的是同一个人的不同称呼。世宗即位发生在采石之战以前，是金朝内部易代，不是宋金重新划定疆域。
+    cites: [jin6-jiwei, jin6-dading, jin5-liaoyang, song32-gewang]
+  - title: 东采石击退渡江，亮死于扬州
+    text: 十一月乙亥，金主亮「临江筑坛，刑马祭天，期以翌日南渡」。丙子（11 月 26 日），虞允文督建康诸军「以舟师拒金主亮于东采石，战胜，却之」；丁丑又在杨林河口「又败之」，「金主亮焚其舟而去」。《金史》不写采石地名，而记海陵「驻军江北」，遣军「先渡江至南岸，失利」，随后移军扬州。乙未（12 月 15 日），《宋史》记「金人弑其主亮于扬州龟山寺」；《金史》记他在「瓜洲渡」准备次日再渡时，「军反，帝遇弑」。采石之战与亮之死是同一年十一月里先后发生的两件事，亮死在扬州、瓜洲一带，不是死在采石战场。戊戌，金都督府派人「持檄诣镇江军中议和」，这只是军前通牒，不能写成隔年才订立的隆兴和议。本课地图取 1161 年，因为南侵、世宗即位、采石之战和亮之死都发生在这一年。
+    cites:
+      [
+        song32-linjiang,
+        song32-caishi,
+        song32-yanglin,
+        jin5-shili,
+        song32-shi,
+        jin5-yushi,
+        song32-yihe,
+      ]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 绍兴三十一年十一月，东采石击退金军渡江之后，长江以南仍是哪个政权？
+    options: [金, 南宋, 西夏]
+    answer: 1
+    explanation: 《宋史·高宗纪》记虞允文在东采石「战胜，却之」，金主亮「焚其舟而去」，金军未能过江，江南仍是南宋。这只说明这次南侵失败，不等于宋金疆域就此大定，更不是后来的隆兴和议。
+    cites: [song32-caishi, song32-yanglin]
+  - id: q2
+    kind: name-at-time
+    prompt: 绍兴三十一年十一月，在东采石督建康诸军、以舟师拒金主亮的宋臣是谁？
+    accept: [虞允文]
+    explanation: 《宋史·高宗纪》记虞允文「以舟师拒金主亮于东采石，战胜，却之」。
+    cites: [song32-caishi]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 《宋史·高宗纪》把东采石之战和「金人弑其主亮」都写在哪一年？把时间轴拖到那一年，再点下方的确认按钮。
+    answer: 1161
+    tolerance: 0
+    explanation: 两件事都系在绍兴三十一年十一月：丙子是东采石之战，乙未是「金人弑其主亮于扬州龟山寺」，按 DDBC 月表分别是 1161 年 11 月 26 日和 12 月 15 日（儒略历）。金世宗在辽阳「即皇帝位」「改元大定」更早，在同年十月，也是 1161 年。不能拖到隔年的隆兴和议。
+    cites: [song32-caishi, song32-shi, jin6-jiwei, jin6-dading]
+citations:
+  - key: song32-zilai
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 是月，金主亮以尚書右丞李通為大都督，造浮梁于淮水之上，遂自將來攻，兵號百萬，遠近大震。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+  - key: song32-duhuai
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 辛丑，金人自渦口渡淮。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+  - key: song32-gewang
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 是日，金人立其東京留守葛王褒為皇帝，改元大定。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+  - key: song32-linjiang
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 乙亥，金主亮臨江築壇，刑馬祭天，期以翌日南渡。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+  - key: song32-caishi
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+  - key: song32-yanglin
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 丁丑，虞允文遣水軍統制盛新以舟師擊金人于楊林河口，又敗之。金主亮焚其舟而去。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+  - key: song32-shi
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 是日，金人弑其主亮於揚州龜山寺。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+  - key: song32-yihe
+    label: 《宋史》卷三十二 本纪第三十二 高宗九
+    quote: 戊戌，金都督府遣人持檄詣鎮江軍中議和。
+    locator: { book: 宋史, page: 卷032, textBasis: wikisource@2315065 }
+  - key: jin5-fasong
+    label: 《金史》卷五 本纪第五 海陵
+    quote: 上自將三十二總管兵伐宋，進自壽春。
+    locator: { book: 金史, page: 卷5, textBasis: wikisource@8738104 }
+  - key: jin5-liaoyang
+    label: 《金史》卷五 本纪第五 海陵
+    quote: 東京留守曹國公烏祿即位于遼陽，改元大定，大赦。
+    locator: { book: 金史, page: 卷5, textBasis: wikisource@8738104 }
+  - key: jin5-shili
+    label: 《金史》卷五 本纪第五 海陵
+    quote: 上駐軍江北。遣武平總管阿鄰先渡江至南岸，失利。
+    locator: { book: 金史, page: 卷5, textBasis: wikisource@8738104 }
+  - key: jin5-yushi
+    label: 《金史》卷五 本纪第五 海陵
+    quote: 甲午，會舟師于瓜洲渡，期以明日渡江。乙未，浙西兵馬都統制完顏元宜等軍反，帝遇弑，崩，年四十。
+    locator: { book: 金史, page: 卷5, textBasis: wikisource@8738104 }
+  - key: jin6-nanfa
+    label: 《金史》卷六 本纪第六 世宗上
+    quote: 海陵南伐，天下騷動。
+    locator: { book: 金史, page: 卷6, textBasis: wikisource@2432736 }
+  - key: jin6-jiwei
+    label: 《金史》卷六 本纪第六 世宗上
+    quote: 於是親告天太祖廟，還禦宣政殿，即皇帝位。
+    locator: { book: 金史, page: 卷6, textBasis: wikisource@2432736 }
+  - key: jin6-dading
+    label: 《金史》卷六 本纪第六 世宗上
+    quote: 丁未，大赦，改元大定。
+    locator: { book: 金史, page: 卷6, textBasis: wikisource@2432736 }
+sources:
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: jinshi-wikisource
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图上的南宋、金面借 1111 年图幅、按 1161–1164 既有借图窗现状绘制，近似
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）
