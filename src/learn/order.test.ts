@@ -10,7 +10,7 @@ const shipped = readdirSync(dir)
   .map((name) => parse(readFileSync(new URL(name, dir), 'utf8')) as Lesson);
 
 describe('lesson menu order (TR-98)', () => {
-  it('十课编年（TR-115 在 1165 与 1234 之间插入 1208）', () => {
+  it('十一课编年（TR-116 在 1234 与 1279 之间插入 1276）', () => {
     expect(sortLessonsByYear(shipped).map((lesson) => [lesson.t, lesson.id])).toEqual([
       [960, 'chenqiao-960'],
       [1004, 'chanyuan-1004'],
@@ -21,6 +21,7 @@ describe('lesson menu order (TR-98)', () => {
       [1165, 'longxing-1165'],
       [1208, 'jiading-1208'],
       [1234, 'caizhou-jin-1234'],
+      [1276, 'linan-1276'],
       [1279, 'yashan-song-1279'],
     ]);
     expect(sortLessonsByYear([...shipped].reverse()).map((lesson) => lesson.id)).toEqual([
@@ -33,6 +34,7 @@ describe('lesson menu order (TR-98)', () => {
       'longxing-1165',
       'jiading-1208',
       'caizhou-jin-1234',
+      'linan-1276',
       'yashan-song-1279',
     ]);
   });

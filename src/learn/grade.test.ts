@@ -117,3 +117,23 @@ describe('TR-103 founding is not unification: 960 quiz grading', () => {
     expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 980 })).toBe(false);
   });
 });
+
+describe('lesson grading (TR-116: 1276)', () => {
+  it('lesson 1276: 大元, 瀛国公 (繁简皆可), 1276 only', () => {
+    const [a, b, c] = loadLesson('linan-1276.yaml').quiz as [
+      WhichRegimeQuiz,
+      NameAtTimeQuiz,
+      ScrubToYearQuiz,
+    ];
+    const correct = a.options.map((_, choice) => gradeQuiz(a, { kind: 'which-regime', choice }));
+    expect(correct.filter(Boolean)).toHaveLength(1);
+    expect(answerText(a)).toBe('大元');
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '瀛国公' })).toBe(true);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '瀛國公' })).toBe(true);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '伯颜' })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1276 })).toBe(true);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1275 })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1273 })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1279 })).toBe(false);
+  });
+});
