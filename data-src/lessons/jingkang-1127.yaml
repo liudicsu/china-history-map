@@ -1,0 +1,152 @@
+# TR-112：在 1111 与 1142 之间补「靖康之变」课。结构见 schema/lesson.ts；校验 scripts/validate/lessons.ts；构建 scripts/build/lessons.ts → public/data/core/lessons.json。
+# 引文（citations[].quote）一律照录已冻结维基文库页原文（去 -{x}- 后逐字），locator.textBasis 必须等于 wikisource-books.yaml 锁定的 revid。
+# 叙事与讲解里的「」短引是对应引文的简体照录，校验器按繁简归一后核对它确在本段所引引文之内。
+# 年号与公元换算按 DDBC 月表：靖康元年十一月为 1126 年 11 月 16 日至 12 月 15 日（儒略历）；元年闰十一月为 1126 年 12 月 16 日至 1127 年 1 月 14 日，闰十一月丙辰（京城陷）为 1127 年 1 月 9 日；二年四月庚申朔金人挟帝北归为 1127 年 5 月 13 日，五月庚寅朔康王即位于南京为 1127 年 6 月 12 日。
+id: jingkang-1127
+title: 1127 靖康之变：开封城破与北宋灭亡
+t: 1127
+camera: { center: [114.3, 34.8], zoom: 6 }
+aiGenerated: true
+summary: 靖康元年十一月金军再围开封，闰十一月丙辰城破（按 DDBC 月表已是 1127 年 1 月）。二年四月徽、钦二帝被俘北迁，北宋灭亡；五月康王在南京即位，改元建炎。这是南宋的开始，不是天下重新统一。
+mapNote: 图上 1127 年看不到北宋的疆域面：这一年是目前唯一仍标缺的北宋年，本课不借面、不补几何。能看到的金、南宋、西夏各面，是借谭图 1111 年图幅（谭其骧主编《中国历史地图集》第六册）按各府州入境年拼出的近似，界面标「借 1111 谭图（非本年实测）」，不是 1127 年的实测图幅。张邦昌所建的楚、西辽，以及金的陕西等地、南宋的两淮等，当年仍无画面。没有画面的地方是暂无可靠依据，不表示无人或无主。年号与公元的换算依据 DDBC 时间规范资料库月表。
+paragraphs:
+  - title: 再围开封与城破
+    text: 靖康元年春，金人已经「犯京师」，后来「金兵退」。同年十一月金军再来，《宋史》记斡离不军「至城下」；《建炎以来系年要录》称为「金之再围城也」。闰十一月丙辰，《宋史·钦宗纪》记「京城陷」，《金史·太宗纪》记「克汴城」，要录说「及午，城陷」。按 DDBC 月表，闰十一月丙辰是 1127 年 1 月 9 日（儒略历）：围城开始于元年十一月，当时还是 1126 年；城破已经进入 1127 年，但《宋史》仍把它写在靖康元年，不是靖康二年。
+    cites:
+      [
+        song24-fanjing,
+        song24-jinbingtui,
+        song23-zhichengxia,
+        yaolu1-zaiwei,
+        song23-xian,
+        jin3-kepian,
+        yaolu1-chengxian,
+      ]
+  - title: 二帝北迁，北宋灭亡
+    text: 城破之后，钦宗「出居青城」。靖康二年二月，金「诏降宋二帝为庶人」；三月「金人立张邦昌为帝，称大楚」，《金史》作「立宋太宰张邦昌为大楚皇帝」。四月庚申朔，《宋史·钦宗纪》记「金人以帝及皇后、皇太子北归」；《高宗纪》分记「徽宗北迁」「钦宗北迁」，《金史》作「宗翰、宗望以宋二帝归」。徽、钦被俘北去，北宋至此灭亡。张邦昌的楚只存在很短时间，图上没有它的疆域面。
+    cites:
+      [
+        jin3-qingcheng,
+        jin3-shuren,
+        song24-danchu,
+        jin3-danchu,
+        song23-beiguei,
+        song24-huizongbei,
+        song24-qinzongbei,
+        jin3-ergui,
+      ]
+  - title: 高宗即位，南宋开始但不是统一
+    text: 五月庚寅朔（按月表是 1127 年 6 月 12 日），《宋史·钦宗纪》记「康王即位于南京」；《高宗纪》记他「即位于府治」，并「改元建炎」。《金史》把同一天写作「宋康王构即位于归德」。南京就是应天府，金人当时也称归德，说的是同一个地方，不是另定一座都城。高宗即位，意味着南宋开始，但不是统一：开封已破，二帝北迁，北方大片地方已不在宋手。本课地图取 1127 年，因为城破、北迁和即位都发生在这一年。
+    cites: [song23-nanjing, song24-jiwei, jin3-guide]
+quiz:
+  - id: q1
+    kind: which-regime
+    prompt: 靖康二年五月，康王在南京（应天府）即位。这一年新起的宋廷是哪个政权？
+    options: [北宋, 南宋, 金]
+    answer: 1
+    explanation: 《宋史·钦宗纪》记「康王即位于南京」；《高宗纪》记即位后「改元建炎」。这是南宋的开始，不是天下重新统一：开封已破，徽、钦北迁，北方大片地方当时已不在宋手。
+    cites: [song23-nanjing, song24-jiwei]
+  - id: q2
+    kind: name-at-time
+    prompt: 金人在靖康二年三月立张邦昌为帝，这个短命政权叫什么？（填一个字：大□）
+    accept: [楚]
+    explanation: 《宋史·高宗纪》记「金人立张邦昌为帝，称大楚」；《金史·太宗纪》记「立宋太宰张邦昌为大楚皇帝」。楚只存在很短时间，图上没有它的疆域面。
+    cites: [song24-danchu, jin3-danchu]
+  - id: q3
+    kind: scrub-to-year
+    prompt: 《宋史·钦宗纪》把「京城陷」写在靖康元年闰十一月丙辰。按 DDBC 月表，把时间轴拖到这一天已经进入的公元年份，再点下方的确认按钮。
+    answer: 1127
+    tolerance: 0
+    explanation: 围城开始于靖康元年十一月（按 DDBC 月表仍是 1126 年）。「京城陷」系在元年闰十一月丙辰，按月表是 1127 年 1 月 9 日（儒略历），不是靖康二年，也不是仍停留在 1126 年。《金史》同日作「克汴城」。二年四月金人挟帝北归，五月康王即位于南京。本课地图取城破、北迁与高宗即位都已发生的 1127 年。
+    cites: [song23-xian, jin3-kepian]
+citations:
+  - key: song23-zhichengxia
+    label: 《宋史》卷二十三 本纪第二十三 钦宗
+    quote: 乙酉，斡離不軍至城下。
+    locator: { book: 宋史, page: 卷023, textBasis: wikisource@2630041 }
+  - key: song23-xian
+    label: 《宋史》卷二十三 本纪第二十三 钦宗
+    quote: 秦元領保甲斬關遁，京城陷。
+    locator: { book: 宋史, page: 卷023, textBasis: wikisource@2630041 }
+  - key: song23-beiguei
+    label: 《宋史》卷二十三 本纪第二十三 钦宗
+    quote: 夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸。
+    locator: { book: 宋史, page: 卷023, textBasis: wikisource@2630041 }
+  - key: song23-nanjing
+    label: 《宋史》卷二十三 本纪第二十三 钦宗
+    quote: 五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝。
+    locator: { book: 宋史, page: 卷023, textBasis: wikisource@2630041 }
+  - key: song24-fanjing
+    label: 《宋史》卷二十四 本纪第二十四 高宗一
+    quote: 靖康元年春正月，金人犯京師，軍於城西北
+    locator: { book: 宋史, page: 卷024, textBasis: wikisource@7908325 }
+  - key: song24-jinbingtui
+    label: 《宋史》卷二十四 本纪第二十四 高宗一
+    quote: 金兵退，復遣給事中王雲使金，以租賦贖三鎮地。
+    locator: { book: 宋史, page: 卷024, textBasis: wikisource@7908325 }
+  - key: song24-danchu
+    label: 《宋史》卷二十四 本纪第二十四 高宗一
+    quote: 三月丁酉，金人立張邦昌為帝，稱大楚。
+    locator: { book: 宋史, page: 卷024, textBasis: wikisource@7908325 }
+  - key: song24-huizongbei
+    label: 《宋史》卷二十四 本纪第二十四 高宗一
+    quote: 丁巳，斡離不退師，徽宗北遷。
+    locator: { book: 宋史, page: 卷024, textBasis: wikisource@7908325 }
+  - key: song24-qinzongbei
+    label: 《宋史》卷二十四 本纪第二十四 高宗一
+    quote: 夏四月，粘罕退師，欽宗北遷。
+    locator: { book: 宋史, page: 卷024, textBasis: wikisource@7908325 }
+  - key: song24-jiwei
+    label: 《宋史》卷二十四 本纪第二十四 高宗一
+    quote: 五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。
+    locator: { book: 宋史, page: 卷024, textBasis: wikisource@7908325 }
+  - key: jin3-kepian
+    label: 《金史》卷三 本纪第三 太宗
+    quote: 丙辰，克汴城。
+    locator: { book: 金史, page: 卷3, textBasis: wikisource@2432693 }
+  - key: jin3-qingcheng
+    label: 《金史》卷三 本纪第三 太宗
+    quote: 辛酉，宋主桓出居青城。
+    locator: { book: 金史, page: 卷3, textBasis: wikisource@2432693 }
+  - key: jin3-shuren
+    label: 《金史》卷三 本纪第三 太宗
+    quote: 二月丙寅，詔降宋二帝爲庶人。
+    locator: { book: 金史, page: 卷3, textBasis: wikisource@2432693 }
+  - key: jin3-danchu
+    label: 《金史》卷三 本纪第三 太宗
+    quote: 三月丁酉，立宋太宰張邦昌爲大楚皇帝。
+    locator: { book: 金史, page: 卷3, textBasis: wikisource@2432693 }
+  - key: jin3-ergui
+    label: 《金史》卷三 本纪第三 太宗
+    quote: 宗翰、宗望以宋二帝歸。
+    locator: { book: 金史, page: 卷3, textBasis: wikisource@2432693 }
+  - key: jin3-guide
+    label: 《金史》卷三 本纪第三 太宗
+    quote: 五月庚寅朔，宋康王構即位于歸德。
+    locator: { book: 金史, page: 卷3, textBasis: wikisource@2432693 }
+  - key: yaolu1-zaiwei
+    label: 《建炎以来系年要录》卷一
+    quote: 金之再圍城也
+    locator: { book: 建炎以来系年要录, page: 卷001, textBasis: wikisource@2170913 }
+  - key: yaolu1-chengxian
+    label: 《建炎以来系年要录》卷一
+    quote: 及午，城陷
+    locator: { book: 建炎以来系年要录, page: 卷001, textBasis: wikisource@2170913 }
+sources:
+  - id: songshi-wikisource
+    license: PD
+    kind: primary
+  - id: jinshi-wikisource
+    license: PD
+    kind: primary
+  - id: jianyan-xinian-yaolu
+    license: PD
+    kind: primary
+  - id: tan-atlas-6
+    license: LicenseRef-citation-only
+    kind: atlas
+    note: 本课地图上能看到的金、南宋、西夏面借 1111 年图幅拼出，近似；北宋 1127 年缺面，本课不借、不补
+  - id: ddbc-time
+    license: CC-BY-SA-3.0
+    kind: dataset
+    note: 年号与公元换算（月表）

@@ -171,23 +171,26 @@ const lesson1234File = 'data-src/lessons/caizhou-jin-1234.yaml';
 const lesson1279File = 'data-src/lessons/yashan-song-1279.yaml';
 const lesson1004File = 'data-src/lessons/chanyuan-1004.yaml';
 const lesson960File = 'data-src/lessons/chenqiao-960.yaml';
+const lesson1127File = 'data-src/lessons/jingkang-1127.yaml';
 const allLessonFiles = [
   lesson960File,
   lesson1004File,
   'data-src/lessons/liao-song-xia-1111.yaml',
+  lesson1127File,
   lesson1142File,
   lesson1234File,
   lesson1279File,
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all six lessons in order 960 → 1004 → 1111 → 1142 → 1234 → 1279', () => {
+  it('ships all seven lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1234 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
       [960, 'chenqiao-960'],
       [1004, 'chanyuan-1004'],
       [1111, 'liao-song-xia-1111'],
+      [1127, 'jingkang-1127'],
       [1142, 'song-jin-1142'],
       [1234, 'caizhou-jin-1234'],
       [1279, 'yashan-song-1279'],
@@ -578,5 +581,62 @@ describe('TR109 960 citations do not misdate the 1004 southern campaign', () => 
         i.message.includes('引用了不存在的引文 key'),
       ),
     ).toBe(true);
+  });
+});
+
+describe('lessons gate (TR-112: 1127 靖康之变)', () => {
+  it('lesson 1127: year, camera on 开封, 3–4 paragraphs, three answers, chronology explained', () => {
+    const data = load(lesson1127File);
+    expect(data.id).toBe('jingkang-1127');
+    expect(data.title).toBe('1127 靖康之变：开封城破与北宋灭亡');
+    expect(data.t).toBe(1127);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 114.3)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lat - 34.8)).toBeLessThanOrEqual(1);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('唯一仍标缺的北宋年');
+    expect(String(data.mapNote)).toContain('不借面');
+    expect(String(data.mapNote)).toContain('不是 1127 年的实测图幅');
+    expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
+    expect(String(data.summary)).not.toMatch(/统一天下|重新统一了/);
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('南宋');
+    expect(String(q1.explanation)).toContain('不是天下重新统一');
+    expect(q2.accept).toEqual(['楚']);
+    expect(q3.answer).toBe(1127);
+    expect(q3.tolerance).toBe(0);
+    expect(String(q3.explanation)).toContain('靖康元年');
+    expect(String(q3.explanation)).toContain('1126');
+    expect(String(q3.explanation)).toContain('不是靖康二年');
+  });
+
+  it('lesson 1127: city fall, captivity and accession are quoted from already-frozen pages', () => {
+    const data = load(lesson1127File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('song23-xian')).toContain('京城陷');
+    expect(byKey.get('jin3-kepian')).toContain('克汴城');
+    expect(byKey.get('song23-beiguei')).toContain('金人以帝及皇后、皇太子北歸');
+    expect(byKey.get('song23-nanjing')).toContain('康王即位于南京');
+    expect(byKey.get('song24-jiwei')).toContain('改元建炎');
+    expect(byKey.get('jin3-guide')).toContain('即位于歸德');
+    expect(byKey.get('song24-danchu')).toContain('稱大楚');
+    const bases = new Set(
+      data.citations.map((item) => (item.locator as { textBasis: string }).textBasis),
+    );
+    expect(bases).toEqual(
+      new Set([
+        'wikisource@2630041',
+        'wikisource@7908325',
+        'wikisource@2432693',
+        'wikisource@2170913',
+      ]),
+    );
   });
 });

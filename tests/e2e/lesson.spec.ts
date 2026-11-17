@@ -42,13 +42,14 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
   // TR-103：六课按年份排序，960 在最前；已有课程仍可打开。
-  await expect(items).toHaveCount(6);
+  await expect(items).toHaveCount(7);
   await expect(items.nth(0)).toContainText('960 陈桥兵变与北宋建立');
   await expect(items.nth(1)).toContainText('1004 澶渊之盟');
   await expect(items.nth(2)).toContainText('1111 辽宋夏并立');
-  await expect(items.nth(3)).toContainText('1142 绍兴和议：宋金划淮');
-  await expect(items.nth(4)).toContainText('1234 蔡州：金亡');
-  await expect(items.nth(5)).toContainText('1279 崖山：宋亡');
+  await expect(items.nth(3)).toContainText('1127 靖康之变：开封城破与北宋灭亡');
+  await expect(items.nth(4)).toContainText('1142 绍兴和议：宋金划淮');
+  await expect(items.nth(5)).toContainText('1234 蔡州：金亡');
+  await expect(items.nth(6)).toContainText('1279 崖山：宋亡');
 
   await page.getByTestId('lesson-open-song-jin-1142').click();
   await expect(page.getByTestId('lesson-panel')).toBeVisible();
@@ -127,10 +128,17 @@ test('lesson 960: opens at its year, rejects 后周 and grades 赵匡胤', async
 });
 
 // TR-105：独立于运行时答案表的 UI 验收夹具；不预填 localStorage、不直接调用 grade/progress。
-const SIX_LESSONS = [
+const RELEASE_LESSONS = [
   { id: 'chenqiao-960', year: 960, title: '960 陈桥兵变与北宋建立', name: '赵匡胤', target: 979 },
   { id: 'chanyuan-1004', year: 1004, title: '1004 澶渊之盟', name: '曹利用', target: 1005 },
   { id: 'liao-song-xia-1111', year: 1111, title: '1111 辽宋夏并立', name: '贞观', target: 1114 },
+  {
+    id: 'jingkang-1127',
+    year: 1127,
+    title: '1127 靖康之变：开封城破与北宋灭亡',
+    name: '楚',
+    target: 1127,
+  },
   { id: 'song-jin-1142', year: 1142, title: '1142 绍兴和议：宋金划淮', name: '淮', target: 1141 },
   { id: 'caizhou-jin-1234', year: 1234, title: '1234 蔡州：金亡', name: '承麟', target: 1233 },
   { id: 'yashan-song-1279', year: 1279, title: '1279 崖山：宋亡', name: '陆秀夫', target: 1276 },
@@ -149,8 +157,8 @@ async function expectLessonYear(page: Page, year: number) {
 async function expectCompletedMenu(page: Page, completed: readonly string[]) {
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(items).toHaveCount(6);
-  for (const [index, lesson] of SIX_LESSONS.entries()) {
+  await expect(items).toHaveCount(7);
+  for (const [index, lesson] of RELEASE_LESSONS.entries()) {
     await expect(items.nth(index)).toContainText(lesson.title);
     await expect(page.getByTestId(`lesson-done-${lesson.id}`)).toHaveCount(
       completed.includes(lesson.id) ? 1 : 0,
@@ -167,13 +175,13 @@ async function expectQuizFeedback(page: Page, id: string, correct: boolean) {
   await expect(feedback.locator('[data-testid^="lesson-cite-"]').first()).toBeVisible();
 }
 
-test('TR105 six lessons: all 18 UI answers, wrong/retry, independent completion and reload', async ({
+test('TR105/TR112 seven lessons: all 21 UI answers, wrong/retry, independent completion and reload', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   await page.goto('./?t=1000');
   const completed: string[] = [];
-  for (const lesson of SIX_LESSONS) {
+  for (const lesson of RELEASE_LESSONS) {
     await test.step(`${lesson.year}: three question kinds, mistakes, retry and completion`, async () => {
       await expectCompletedMenu(page, completed);
       await page.getByTestId(`lesson-open-${lesson.id}`).click();
