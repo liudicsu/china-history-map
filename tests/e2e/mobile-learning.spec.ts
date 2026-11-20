@@ -5,6 +5,7 @@ const LESSONS = [
   { id: 'chenqiao-960', regime: '宋', year: 960, name: '赵匡胤', target: 979 },
   { id: 'chanyuan-1004', regime: '宋', year: 1004, name: '曹利用', target: 1005 },
   { id: 'liao-song-xia-1111', regime: '辽', year: 1111, name: '贞观', target: 1114 },
+  { id: 'mieliao-1125', regime: '金', year: 1125, name: '天祚', target: 1125 },
   { id: 'jingkang-1127', regime: '南宋', year: 1127, name: '楚', target: 1127 },
   { id: 'song-jin-1142', regime: '金', year: 1142, name: '淮', target: 1141 },
   { id: 'caishi-1161', regime: '南宋', year: 1161, name: '虞允文', target: 1161 },
@@ -35,7 +36,7 @@ async function fitsPhone(page: Page, locator: Locator) {
 async function menuState(page: Page, done: readonly string[]) {
   await page.getByTestId('lesson-menu-button').tap();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(items).toHaveCount(11);
+  await expect(items).toHaveCount(12);
   for (const [index, lesson] of LESSONS.entries()) {
     await expect(items.nth(index)).toHaveAttribute('data-testid', `lesson-open-${lesson.id}`);
     await expect(items.nth(index)).toContainText(String(lesson.year));
@@ -107,10 +108,10 @@ test('TR106 mobile environment, narrow controls and legend fit the viewport', as
   });
 });
 
-test('TR106/TR116 mobile eleven lessons: 33 real UI answers, touch retry and independent reload', async ({
+test('TR106/TR117 mobile twelve lessons: 36 real UI answers, touch retry and independent reload', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(420_000);
+  test.setTimeout(480_000);
   await page.goto('./?t=1111&z=2.8&c=105,35');
   const done: string[] = [];
   for (const lesson of LESSONS) {

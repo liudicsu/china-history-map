@@ -176,10 +176,12 @@ const lesson1161File = 'data-src/lessons/caishi-1161.yaml';
 const lesson1165File = 'data-src/lessons/longxing-1165.yaml';
 const lesson1208File = 'data-src/lessons/jiading-1208.yaml';
 const lesson1276File = 'data-src/lessons/linan-1276.yaml';
+const lesson1125File = 'data-src/lessons/mieliao-1125.yaml';
 const allLessonFiles = [
   lesson960File,
   lesson1004File,
   'data-src/lessons/liao-song-xia-1111.yaml',
+  lesson1125File,
   lesson1127File,
   lesson1142File,
   lesson1161File,
@@ -191,13 +193,14 @@ const allLessonFiles = [
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all eleven lessons in order 960 → 1004 → 1111 → 1127 → 1142 → 1161 → 1165 → 1208 → 1234 → 1276 → 1279', () => {
+  it('ships all twelve lessons in order 960 → 1004 → 1111 → 1125 → 1127 → 1142 → 1161 → 1165 → 1208 → 1234 → 1276 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
       [960, 'chenqiao-960'],
       [1004, 'chanyuan-1004'],
       [1111, 'liao-song-xia-1111'],
+      [1125, 'mieliao-1125'],
       [1127, 'jingkang-1127'],
       [1142, 'song-jin-1142'],
       [1161, 'caishi-1161'],
@@ -886,6 +889,96 @@ describe('lessons gate (TR-116: 1276 临安降)', () => {
     );
     for (const item of data.citations) {
       expect(String((item.locator as { page: string }).page)).toMatch(/^卷0(47|08|09)$/);
+    }
+  });
+});
+
+describe('lessons gate (TR-117: 1125 灭辽)', () => {
+  it('lesson 1125: year, camera on 燕云/山西, 3–4 paragraphs, three answers, chronology explained', () => {
+    const data = load(lesson1125File);
+    expect(data.id).toBe('mieliao-1125');
+    expect(data.title).toBe('1125 灭辽：天祚被俘');
+    expect(data.t).toBe(1125);
+    expect(data.aiGenerated).toBe(true);
+    const [lng, lat] = data.camera.center;
+    expect(Math.abs(lng - 114.8)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(lat - 39.8)).toBeLessThanOrEqual(0.5);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    expect(String(data.mapNote)).toContain('不是 1125 年的实测图幅');
+    expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
+    expect(String(data.mapNote)).toContain('禁止回填');
+    expect(String(data.mapNote)).toContain('不是按灭辽过程重画');
+    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0519-dongjing-1111');
+    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0518-dongjing-1111');
+    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0518-shangjing-1111');
+    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0516-zhongjing-1111');
+    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m051b-nanjing-1111');
+    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0517-shangjing-1111');
+    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m051b-xijing-1111');
+    expect(String(data.mapNote)).toContain('实画 4 面');
+    expect(String(data.mapNote)).toContain('从 1127 年起');
+    expect(String(data.summary)).toContain('不是统一');
+    expect(String(data.summary)).toContain('也不是疆域大定');
+    expect(String(data.summary)).not.toMatch(/南宋建立/);
+    const blob = JSON.stringify(data);
+    expect(blob).not.toMatch(/天禸|逸交|菠 t|苤 t|卷レ|卷ヲ/);
+    expect(data.quiz.map((item) => item.kind)).toEqual([
+      'which-regime',
+      'name-at-time',
+      'scrub-to-year',
+    ]);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('金');
+    expect(q1.answer).toBe(1);
+    expect(q2.accept).toEqual(['天祚']);
+    expect(q3.answer).toBe(1125);
+    expect(q3.tolerance).toBe(0);
+    expect(String(q3.explanation)).toContain('1125');
+    expect(String(q3.explanation)).toContain('1118');
+    expect(String(q3.explanation)).toContain('1122');
+    expect(String(q3.explanation)).toContain('1123');
+    expect(String(q3.explanation)).toContain('1127');
+    expect(String(q1.explanation)).toContain('不改几何');
+    expect(String(q1.explanation)).toContain('燕山');
+  });
+
+  it('lesson 1125: capture, cession and earlier events are quoted from already-frozen pages', () => {
+    const data = load(lesson1125File);
+    const byKey = new Map(data.citations.map((item) => [item.key, String(item.quote)]));
+    expect(byKey.get('liao30-suohuo')).toContain('應州新城東');
+    expect(byKey.get('liao30-suohuo')).toContain('完顏婁室');
+    expect(byKey.get('jin3-huozhu')).toContain('獲遼主于余睹穀');
+    expect(byKey.get('jin3-huozhu')).not.toContain('天祚');
+    expect(byKey.get('jin3-fengwang')).toContain('降封遼主爲海濱王詔中外');
+    expect(byKey.get('liao30-haibin')).toContain('降封海濱王');
+    expect(byKey.get('liao30-jianfu')).toContain('改保大二年為建福元年');
+    expect(byKey.get('liao30-fen')).toContain('自此遼國分矣');
+    expect(byKey.get('jin2-jiagong')).toContain('今當與宋夾攻');
+    expect(byKey.get('jin2-fenyan')).toContain('分割所與燕京六州之地');
+    expect(byKey.get('jin2-zhangjue')).toContain('改平州爲南京');
+    expect(byKey.get('song22-jiagong')).toContain('金人來約夾攻');
+    expect(byKey.get('song22-laigui')).toContain('燕京、涿、易、檀、順、景、薊州來歸');
+    expect(byKey.get('song22-hanshou')).toContain('函其首送之');
+    expect(byKey.get('liao29-saimeng')).toContain('與宋以塞盟');
+    expect(byKey.get('liao29-baoda3')).toContain('仍稱保大三年');
+    expect(byKey.get('liao29-aguda')).toContain('金主阿骨打死');
+    const bases = new Set(
+      data.citations.map((item) => (item.locator as { textBasis: string }).textBasis),
+    );
+    expect(bases).toEqual(
+      new Set([
+        'wikisource@7906448',
+        'wikisource@2432693',
+        'wikisource@8737798',
+        'wikisource@7906191',
+        'wikisource@2315056',
+      ]),
+    );
+    for (const item of data.citations) {
+      const page = String((item.locator as { page: string }).page);
+      expect(page).toMatch(/^卷(2|3|29|30|022)$/);
+      expect(page).not.toMatch(/^卷0(27|28|29|30)$/);
     }
   });
 });

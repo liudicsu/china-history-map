@@ -137,3 +137,23 @@ describe('lesson grading (TR-116: 1276)', () => {
     expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1279 })).toBe(false);
   });
 });
+
+describe('lesson grading (TR-117: 1125)', () => {
+  it('lesson 1125: 金, 天祚, 1125 only', () => {
+    const [a, b, c] = loadLesson('mieliao-1125.yaml').quiz as [
+      WhichRegimeQuiz,
+      NameAtTimeQuiz,
+      ScrubToYearQuiz,
+    ];
+    const correct = a.options.map((_, choice) => gradeQuiz(a, { kind: 'which-regime', choice }));
+    expect(correct.filter(Boolean)).toHaveLength(1);
+    expect(answerText(a)).toBe('金');
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '天祚' })).toBe(true);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '耶律淳' })).toBe(false);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '张觉' })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1125 })).toBe(true);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1122 })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1123 })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1127 })).toBe(false);
+  });
+});
