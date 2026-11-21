@@ -177,6 +177,7 @@ const lesson1165File = 'data-src/lessons/longxing-1165.yaml';
 const lesson1208File = 'data-src/lessons/jiading-1208.yaml';
 const lesson1276File = 'data-src/lessons/linan-1276.yaml';
 const lesson1125File = 'data-src/lessons/mieliao-1125.yaml';
+const lesson1215File = 'data-src/lessons/zhongdu-1215.yaml';
 const lesson1227File = 'data-src/lessons/xia-1227.yaml';
 const allLessonFiles = [
   lesson960File,
@@ -188,6 +189,7 @@ const allLessonFiles = [
   lesson1161File,
   lesson1165File,
   lesson1208File,
+  lesson1215File,
   lesson1227File,
   lesson1234File,
   lesson1276File,
@@ -195,7 +197,7 @@ const allLessonFiles = [
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all thirteen lessons in order 960 → 1004 → 1111 → 1125 → 1127 → 1142 → 1161 → 1165 → 1208 → 1227 → 1234 → 1276 → 1279', () => {
+  it('ships all fourteen lessons in order 960 → 1004 → 1111 → 1125 → 1127 → 1142 → 1161 → 1165 → 1208 → 1215 → 1227 → 1234 → 1276 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
@@ -208,6 +210,7 @@ describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
       [1161, 'caishi-1161'],
       [1165, 'longxing-1165'],
       [1208, 'jiading-1208'],
+      [1215, 'zhongdu-1215'],
       [1227, 'xia-1227'],
       [1234, 'caizhou-jin-1234'],
       [1276, 'linan-1276'],
@@ -1071,5 +1074,162 @@ describe('lessons gate (TR-118: 1227 西夏亡)', () => {
     expect(checkLesson(revision, lesson1227File, context).some((i) => i.level === 'error')).toBe(
       true,
     );
+  });
+});
+
+describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
+  it('keeps 1211/1214/1215 separate, with the painted Zhongdu donor and three quiz kinds', () => {
+    const data = load(lesson1215File);
+    expect(checkLesson(data, lesson1215File, context)).toEqual([]);
+    expect([data.id, data.title, data.t, data.aiGenerated]).toEqual([
+      'zhongdu-1215',
+      '1215 中都陷：贞祐南迁之后',
+      1215,
+      true,
+    ]);
+    expect(data.camera.center).toEqual([116.35, 39.9]);
+    expect(data.camera.zoom).toBe(6);
+    expect(data.paragraphs.length).toBeGreaterThanOrEqual(3);
+    expect(data.paragraphs.length).toBeLessThanOrEqual(4);
+    const blob = JSON.stringify(data);
+    for (const phrase of [
+      '2163421',
+      '2163450',
+      '1211 年 2 月 15 日至 3 月 16 日',
+      '2164632',
+      '2164660',
+      '1214 年 6 月 10 日至 7 月 8 日',
+      '2164986',
+      '2165015',
+      '1215 年 5 月 30 日至 6 月 28 日',
+      '承晖死之',
+      '完颜福兴仰药死',
+      '抹撚尽忠弃城走',
+      '明安入守之',
+      '1227',
+      '1234',
+      '二书地名与措辞各自保留',
+      '不另推具体儒略历日',
+      '不是金亡',
+      '不是统一',
+      '不是疆域大定',
+    ])
+      expect(blob).toContain(phrase);
+    expect(blob).not.toMatch(/天禸|逸交|南宋建立/);
+    expect(data.quiz.map((q) => q.kind)).toEqual(['which-regime', 'name-at-time', 'scrub-to-year']);
+    const [q1, q2, q3] = data.quiz;
+    expect(q1.options).toEqual(['金', '蒙古（大元）', '南宋']);
+    expect(q1.answer).toBe(1);
+    expect(String(q1.explanation)).toContain('piece:khitan-liao-tan-m051b-nanjing-1111');
+    expect(String(q1.explanation)).toContain('不按城陷过程在 1215 改画');
+    expect(q2.accept).toEqual(['汴']);
+    expect([q3.answer, q3.tolerance]).toEqual([1215, 0]);
+    const map = String(data.mapNote);
+    for (const phrase of [
+      '南宋 183 面',
+      'TR-65',
+      '1209–1216',
+      '金 58 面',
+      'TR-72',
+      '蒙古／元 53 面',
+      '北宋源 49 面、辽源 3 面',
+      'TR-86',
+      '漠北 1 面借 1208 谭图',
+      'TR-92',
+      '1209–1368',
+      '后理 1 面',
+      'piece:later-dali-tan-m056a-1142',
+      'TR-91',
+      '1143–1253',
+      '295 面',
+      '西夏 1215 年仍标缺数据（1207–1227）',
+      '缺面不表示无人或无主',
+      '禁止回填',
+      '辽 1122–1125',
+      '北宋 1127',
+      '金 1200 未借的 3 面',
+      '明 1368',
+      '不补和林、上都、大都',
+      '不是 1215 年的实测图幅',
+      '借 1111 谭图（非本年实测）',
+      '借 1142 谭图（非本年实测）',
+      '借 1208 谭图（非本年实测）',
+      '不是按贞祐南迁路线或中都陷过程重画',
+      'entry.to 为半开 [from, to)',
+    ])
+      expect(map).toContain(phrase);
+  });
+
+  it('uses only the eight pinned 金史卷14 / 元史卷001 quotes, keeping both fall narratives', () => {
+    const data = load(lesson1215File);
+    const byKey = new Map(data.citations.map((c) => [c.key, String(c.quote)]));
+    expect(byKey.size).toBe(8);
+    expect(byKey.get('yuan1-invasion')).toBe(
+      '二月，帝自將南伐，敗金將定薛於野狐嶺，取大水濼、豐利等縣。',
+    );
+    expect(byKey.get('jin14-move')).toBe('上決意南遷，詔告國內。');
+    expect(byKey.get('jin14-depart')).toBe('壬午，車駕發中都。');
+    expect(byKey.get('jin14-arrive')).toBe('秋七月，車駕至南京。');
+    expect(byKey.get('yuan1-bian')).toBe(
+      '夏五月，金主遷汴，以完顏福興及參政抹撚盡忠輔其太子守忠，留守中都。',
+    );
+    expect(byKey.get('jin14-fall')).toBe(
+      '五月庚申，招撫山西軍民，仍降詔諭之。是日，中都破，尚書右丞相兼都元帥定國公承暉死之。',
+    );
+    expect(byKey.get('yuan1-fall')).toBe(
+      '五月庚申，金中都留守完顏福興仰藥死，抹撚盡忠棄城走，明安入守之。',
+    );
+    expect(byKey.get('yuan1-inventory')).toBe('遣忽都忽等籍中都帑藏。');
+    for (const c of data.citations) {
+      const loc = c.locator as { book: string; page: string; textBasis: string };
+      const jin = loc.book === '金史';
+      expect([loc.book, loc.page]).toEqual(jin ? ['金史', '卷14'] : ['元史', '卷001']);
+      expect(loc.textBasis).toBe(jin ? 'wikisource@2432741' : 'wikisource@2259382');
+      const pin = context.pinned.get(`${loc.book}\u0000${loc.page}`);
+      expect(pin?.sha256, `${loc.book}/${loc.page}`).toBe(
+        jin
+          ? '3bb1a3101e3fe182daad3a24faf32b56af622a016cf09d9810492768d2c3a64c'
+          : 'eafe7174b4d24ede38adcbb4ee7322b8996a2db0221f886405e615d82f70ac4d',
+      );
+      expect(
+        stripConversionMarkup(
+          readFileSync(join(repo, 'data-raw', 'wikisource', loc.book, `${loc.page}.txt`), 'utf8'),
+        ),
+      ).toContain(c.quote);
+    }
+  });
+
+  it('rejects a changed quote, an unfrozen page, a wrong revision and an unsupported inline quote', () => {
+    const changed = load(lesson1215File);
+    const fall = changed.citations.find((c) => c.key === 'jin14-fall');
+    if (!fall) throw new Error('missing jin14-fall');
+    fall.quote = String(fall.quote).replace('中都破', '中都陷');
+    expect(
+      checkLesson(changed, lesson1215File, context).some((i) =>
+        i.message.includes('未在冻结原文中逐字出现'),
+      ),
+    ).toBe(true);
+
+    const page = load(lesson1215File);
+    (page.citations[0].locator as { page: string }).page = '卷99';
+    expect(
+      checkLesson(page, lesson1215File, context).some((i) => i.message.includes('未冻结')),
+    ).toBe(true);
+
+    const revision = load(lesson1215File);
+    (revision.citations[0].locator as { textBasis: string }).textBasis = 'wikisource@1';
+    expect(
+      checkLesson(revision, lesson1215File, context).some((i) =>
+        i.message.includes('revid 与冻结不一致'),
+      ),
+    ).toBe(true);
+
+    const inline = load(lesson1215File);
+    inline.quiz[1].explanation += '「中都于贞祐二年陷落」';
+    expect(
+      checkLesson(inline, lesson1215File, context).some((i) =>
+        i.message.includes('不在本段所引引文之内'),
+      ),
+    ).toBe(true);
   });
 });
