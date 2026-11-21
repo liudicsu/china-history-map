@@ -177,6 +177,7 @@ const lesson1165File = 'data-src/lessons/longxing-1165.yaml';
 const lesson1208File = 'data-src/lessons/jiading-1208.yaml';
 const lesson1276File = 'data-src/lessons/linan-1276.yaml';
 const lesson1125File = 'data-src/lessons/mieliao-1125.yaml';
+const lesson1227File = 'data-src/lessons/xia-1227.yaml';
 const allLessonFiles = [
   lesson960File,
   lesson1004File,
@@ -187,13 +188,14 @@ const allLessonFiles = [
   lesson1161File,
   lesson1165File,
   lesson1208File,
+  lesson1227File,
   lesson1234File,
   lesson1276File,
   lesson1279File,
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all twelve lessons in order 960 → 1004 → 1111 → 1125 → 1127 → 1142 → 1161 → 1165 → 1208 → 1234 → 1276 → 1279', () => {
+  it('ships all thirteen lessons in order 960 → 1004 → 1111 → 1125 → 1127 → 1142 → 1161 → 1165 → 1208 → 1227 → 1234 → 1276 → 1279', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
@@ -206,6 +208,7 @@ describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
       [1161, 'caishi-1161'],
       [1165, 'longxing-1165'],
       [1208, 'jiading-1208'],
+      [1227, 'xia-1227'],
       [1234, 'caizhou-jin-1234'],
       [1276, 'linan-1276'],
       [1279, 'yashan-song-1279'],
@@ -980,5 +983,93 @@ describe('lessons gate (TR-117: 1125 灭辽)', () => {
       expect(page).toMatch(/^卷(2|3|29|30|022)$/);
       expect(page).not.toMatch(/^卷0(27|28|29|30)$/);
     }
+  });
+});
+
+describe('lessons gate (TR-118: 1227 西夏亡)', () => {
+  it('keeps the campaign, succession, surrender and fall separate, with three quiz kinds', () => {
+    const data = load(lesson1227File);
+    expect(checkLesson(data, lesson1227File, context)).toEqual([]);
+    expect(data.id).toBe('xia-1227');
+    expect(data.title).toBe('1227 西夏亡');
+    expect(data.t).toBe(1227);
+    expect(data.aiGenerated).toBe(true);
+    expect(data.camera.center).toEqual([104.5, 38.2]);
+    expect(data.paragraphs).toHaveLength(4);
+    const text = JSON.stringify(data);
+    expect(text).toContain('1226');
+    expect(text).toContain('1227 年 7 月 15 日至 8 月 13 日');
+    expect(text).toContain('不折中');
+    expect(text).toContain('不是统一');
+    expect(text).toContain('不是疆域大定');
+    expect(text).toContain('不把德旺的献宗庙号移给睍');
+    expect(text).not.toMatch(/天禸|逸交|南宋建立/);
+    expect(data.quiz.map((q) => q.kind)).toEqual(['which-regime', 'name-at-time', 'scrub-to-year']);
+    const [q1, q2, q3] = data.quiz;
+    expect((q1.options as string[])[q1.answer as number]).toBe('南宋');
+    expect(q1.answer).toBe(1);
+    expect(q2.accept).toEqual(['睍']);
+    expect(q3.answer).toBe(1227);
+    expect(q3.tolerance).toBe(0);
+    expect(String(q1.explanation)).toContain('不改几何');
+    const map = String(data.mapNote);
+    for (const phrase of [
+      '西夏 1207–1227',
+      '缺面不表示无人或无主',
+      '禁止回填',
+      '南宋 175 面',
+      '金 18 面',
+      '蒙古／元 94 面',
+      '后理 1 面',
+      'TR-91',
+      '1143–1253',
+      '1111 谭图',
+      '1142 谭图',
+      '1208 谭图',
+      '借 1142 谭图（非本年实测）',
+      '不是 1227 年的实测图幅',
+      '不是按灭夏过程重画',
+      '[from, to)',
+    ])
+      expect(map).toContain(phrase);
+  });
+
+  it('uses only pinned Song486/Yuan001, keeping 睍 and 晛 and each timing intact', () => {
+    const data = load(lesson1227File);
+    const quotes = new Map(data.citations.map((c) => [c.key, String(c.quote)]));
+    expect(quotes.get('song486-end')).toBe(
+      '清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡。',
+    );
+    expect(quotes.get('yuan1-surrender')).toBe('是月，夏主李晛降。');
+    for (const c of data.citations) {
+      const loc = c.locator as { book: string; page: string; textBasis: string };
+      expect([
+        ['宋史', '卷486'],
+        ['元史', '卷001'],
+      ]).toContainEqual([loc.book, loc.page]);
+      const pin = context.pinned.get(`${loc.book}\u0000${loc.page}`);
+      expect(loc.textBasis).toBe(`wikisource@${pin?.revid}`);
+      expect(
+        stripConversionMarkup(
+          readFileSync(join(repo, 'data-raw', 'wikisource', loc.book, `${loc.page}.txt`), 'utf8'),
+        ),
+      ).toContain(c.quote);
+    }
+  });
+
+  it('rejects a changed quoted name, a zero-padding mistake, and a wrong pinned revision', () => {
+    const changed = load(lesson1227File);
+    changed.citations[3].quote = String(changed.citations[3].quote).replace('睍', '晛');
+    expect(checkLesson(changed, lesson1227File, context).some((i) => i.level === 'error')).toBe(
+      true,
+    );
+    const page = load(lesson1227File);
+    (page.citations[0].locator as { page: string }).page = '卷1';
+    expect(checkLesson(page, lesson1227File, context).some((i) => i.level === 'error')).toBe(true);
+    const revision = load(lesson1227File);
+    (revision.citations[0].locator as { textBasis: string }).textBasis = 'wikisource@1';
+    expect(checkLesson(revision, lesson1227File, context).some((i) => i.level === 'error')).toBe(
+      true,
+    );
   });
 });

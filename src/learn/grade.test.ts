@@ -157,3 +157,26 @@ describe('lesson grading (TR-117: 1125)', () => {
     expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1127 })).toBe(false);
   });
 });
+
+describe('lesson grading (TR-118: 1227)', () => {
+  it('accepts 南宋 / 宋史用字睍 / 1227, not Xia or a neighbouring event year', () => {
+    const [a, b, c] = loadLesson('xia-1227.yaml').quiz as [
+      WhichRegimeQuiz,
+      NameAtTimeQuiz,
+      ScrubToYearQuiz,
+    ];
+    expect(answerText(a)).toBe('南宋');
+    expect(a.answer).toBe(1);
+    expect(a.options.map((_, choice) => gradeQuiz(a, { kind: 'which-regime', choice }))).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: '睍' })).toBe(true);
+    for (const input of ['晛', '德旺', '献宗'])
+      expect(gradeQuiz(b, { kind: 'name-at-time', input })).toBe(false);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1227 })).toBe(true);
+    for (const year of [1226, 1228, 1234, 1276])
+      expect(gradeQuiz(c, { kind: 'scrub-to-year', year })).toBe(false);
+  });
+});
