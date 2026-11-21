@@ -1160,6 +1160,35 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
       expect(map).toContain(phrase);
   });
 
+  it('distinguishes the TR-82 window endpoint from the Jin piece exit year', () => {
+    const pieceId = 'piece:khitan-liao-tan-m051b-nanjing-1111';
+    const windows = parse(
+      readFileSync(join(repo, 'data-src/regimes/territory/borrow-windows.yaml'), 'utf8'),
+    ) as { tr: string; donorRegimeId?: string; windows: { from: number; to: number }[] }[];
+    const entries = parse(
+      readFileSync(join(repo, 'data-src/regimes/territory/borrow-entry-years.yaml'), 'utf8'),
+    ) as { regimeId: string; pieceId: string; from: number; to?: number; tr: string }[];
+    expect(windows.find((w) => w.tr === 'TR-82')?.windows).toEqual([{ from: 1116, to: 1141 }]);
+    expect(
+      windows.find((w) => w.tr === 'TR-86' && w.donorRegimeId === 'regime:khitan-liao')?.windows,
+    ).toEqual([{ from: 1211, to: 1233 }]);
+    expect(entries.find((e) => e.pieceId === pieceId && e.regimeId === 'regime:jin')).toMatchObject(
+      {
+        from: 1126,
+        to: 1211,
+      },
+    );
+    expect(
+      entries.find((e) => e.pieceId === pieceId && e.regimeId === 'regime:mongol-yuan'),
+    ).toMatchObject({ from: 1211, tr: 'TR-86' });
+    const explanation = String(load(lesson1215File).quiz[0].explanation);
+    expect(explanation).toContain('入出年表中金的 to=1211');
+    expect(explanation).toContain('半开 [from, to) 从 1211 起退出');
+    expect(explanation).toContain('不是 TR-82 窗终点（该窗为 1116–1141）');
+    expect(explanation).toContain('TR-86 相应借辽面窗（1211–1233）与该面 from=1211');
+    expect(explanation).not.toContain('金在 TR-82 窗的 to 为 1211');
+  });
+
   it('uses only the eight pinned 金史卷14 / 元史卷001 quotes, keeping both fall narratives', () => {
     const data = load(lesson1215File);
     const byKey = new Map(data.citations.map((c) => [c.key, String(c.quote)]));
