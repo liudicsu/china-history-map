@@ -8,8 +8,14 @@ import {
 } from '../../src/map/capital-display';
 import { REGIME_REGION, legendWithoutTerritoryGroups } from '../../src/map/legend-groups';
 import { TerritoryLegend } from '../../src/map/TerritoryLegend';
-import { paintedRegimes, type TerritoryIndex } from '../../src/map/territory';
+import {
+  CAPITALS_HIDDEN_WHEN_SITE_REPAINTED,
+  hiddenCapitalIds,
+  paintedRegimes,
+  type TerritoryIndex,
+} from '../../src/map/territory';
 import { loadCapitals, loadRegimes, loadTerritoryPieces } from '../../scripts/lib/regimes';
+import { loadBorrowEntryYears } from '../../scripts/lib/territory-borrow';
 
 describe('@m1 TR-84 capital period names', () => {
   it('@m1 display name is the data name (TR-95: capitals.yaml already holds 时称)', () => {
@@ -348,5 +354,127 @@ describe('@m1 TR-101 legend key distinguishes CHGIS borrows', () => {
     );
     expect(html).toContain('实心为有依据，斜线为借 1111 谭图');
     expect(html).not.toContain('CHGIS');
+  });
+});
+
+describe('TR-120 capital points follow painted land, not closed yaml ends', () => {
+  const allCapitals = loadCapitals().items.map(({ value }) => value);
+  const byId = new Map(allCapitals.map((capital) => [capital.id, capital]));
+  const index = {
+    schema: 'territory-hand/1',
+    range: [907, 1369],
+    pieces: [],
+    missing: [],
+    capitals: allCapitals.map((capital) => ({
+      id: capital.id,
+      regimeId: capital.regimeId,
+      name: capital.name,
+      from: capital.from,
+      to: capital.to,
+      lng: capital.lng,
+      lat: capital.lat,
+    })),
+    tribal: [],
+    regimes: [],
+  } as unknown as TerritoryIndex;
+
+  function shownIds(year: number, regimeId?: string): string[] {
+    return visibleCapitals(index, year)
+      .filter((capital) => regimeId === undefined || capital.regimeId === regimeId)
+      .map((capital) => capital.id)
+      .sort();
+  }
+
+  function paintedByEntry(pieceId: string, regimeId: string, year: number): boolean {
+    const entry = loadBorrowEntryYears().items.find(
+      (item) => item.pieceId === pieceId && item.regimeId === regimeId,
+    );
+    expect(entry, `${regimeId} ${pieceId}`).toBeDefined();
+    if (year < entry!.from) return false;
+    return entry!.to === undefined || year < entry!.to;
+  }
+
+  it('keeps yaml windows closed, including 临安 1138–1276', () => {
+    const linan = byId.get('capital:southern-song-linan');
+    expect(linan).toMatchObject({ from: 1138, to: 1276, name: '临安府' });
+    expect(isCapitalShownInYear(linan!, 1276)).toBe(false);
+  });
+
+  it('1275 still shows the Southern Song Lin’an point on a Song face; 1276 hides the point on a Yuan face', () => {
+    const hangzhou = 'piece:northern-song-tan-lz-hangzhou-1111';
+    expect(paintedByEntry(hangzhou, 'regime:southern-song', 1275)).toBe(true);
+    expect(paintedByEntry(hangzhou, 'regime:mongol-yuan', 1275)).toBe(false);
+    expect(shownIds(1275)).toContain('capital:southern-song-linan');
+    expect(isCapitalShownInYear(byId.get('capital:southern-song-linan')!, 1275, allCapitals)).toBe(
+      true,
+    );
+    expect(paintedByEntry(hangzhou, 'regime:southern-song', 1276)).toBe(false);
+    expect(paintedByEntry(hangzhou, 'regime:mongol-yuan', 1276)).toBe(true);
+    expect(shownIds(1276)).not.toContain('capital:southern-song-linan');
+    expect(isCapitalShownInYear(byId.get('capital:southern-song-linan')!, 1276, allCapitals)).toBe(
+      false,
+    );
+    expect(hiddenCapitalIds(1276, allCapitals)).toContain('capital:southern-song-linan');
+  });
+
+  it('hides every audited capital whose painted site already belongs to another regime', () => {
+    expect(CAPITALS_HIDDEN_WHEN_SITE_REPAINTED).toEqual({
+      'capital:later-zhou-kaifeng': [960],
+      'capital:jingnan-jiangling': [963],
+      'capital:southern-han-guangzhou': [971],
+      'capital:southern-tang-nanjing': [975],
+      'capital:wuyue-hangzhou': [978],
+      'capital:northern-han-taiyuan': [979],
+      'capital:jin-zhongdu': [1211, 1212, 1213, 1214],
+      'capital:western-xia-yinchuan': [1227],
+      'capital:later-dali-dali': [1254],
+      'capital:southern-song-linan': [1276],
+    });
+    const previousYear: Record<string, number> = {
+      'capital:later-zhou-kaifeng': 959,
+      'capital:jingnan-jiangling': 962,
+      'capital:southern-han-guangzhou': 970,
+      'capital:southern-tang-nanjing': 974,
+      'capital:wuyue-hangzhou': 977,
+      'capital:northern-han-taiyuan': 978,
+      'capital:jin-zhongdu': 1210,
+      'capital:western-xia-yinchuan': 1226,
+      'capital:later-dali-dali': 1253,
+      'capital:southern-song-linan': 1275,
+    };
+    for (const [id, years] of Object.entries(CAPITALS_HIDDEN_WHEN_SITE_REPAINTED)) {
+      const capital = byId.get(id)!;
+      expect(isCapitalShownInYear(capital, previousYear[id]!, allCapitals), `${id} previous`).toBe(
+        true,
+      );
+      for (const year of years) {
+        expect(isCapitalShownInYear(capital, year, allCapitals), `${id} ${year}`).toBe(false);
+        expect(shownIds(year)).not.toContain(id);
+      }
+    }
+    // 1214 still shows the later Jin capital; 1211–1213 have no Jin capital on the Yuan Zhongdu face.
+    expect(shownIds(1210, 'regime:jin')).toEqual(['capital:jin-zhongdu']);
+    expect(shownIds(1211, 'regime:jin')).toEqual([]);
+    expect(shownIds(1213, 'regime:jin')).toEqual([]);
+    expect(shownIds(1214, 'regime:jin')).toEqual(['capital:jin-kaifeng-fu']);
+  });
+
+  it('does not hide capitals in missing-data years, and keeps handover / coexistence rules', () => {
+    expect(isCapitalShownInYear(byId.get('capital:western-xia-yinchuan')!, 1226, allCapitals)).toBe(
+      true,
+    );
+    expect(
+      isCapitalShownInYear(byId.get('capital:northern-song-bianliang')!, 1127, allCapitals),
+    ).toBe(true);
+    expect(
+      isCapitalShownInYear(byId.get('capital:western-liao-balasagun')!, 1218, allCapitals),
+    ).toBe(true);
+    expect(isCapitalShownInYear(byId.get('capital:jin-huining')!, 1115, allCapitals)).toBe(true);
+    expect(isCapitalShownInYear(byId.get('capital:later-zhou-kaifeng')!, 960, allCapitals)).toBe(
+      false,
+    );
+    expect(shownIds(960, 'regime:northern-song')).toEqual(['capital:northern-song-bianliang']);
+    expect(shownIds(1153, 'regime:jin')).toEqual(['capital:jin-zhongdu']);
+    expect(shownIds(1138, 'regime:southern-song')).toEqual(['capital:southern-song-linan']);
   });
 });

@@ -153,10 +153,42 @@ export function sameRegimeSupersededCapitalIds(
     .sort();
 }
 
-/** 本年阅读层不画的都城 id：同城换代（跨政权）∪ 同政权同年多点中的旧点。 */
+/**
+ * TR-120：都城点与陆面半开口径对齐。
+ * yaml 的 from/to 仍按史源闭合登记（含端）；入境年表陆面是半开 [from, to)。
+ * 若该年都城按显示窗仍在世，但都城所在已绘陆面已全部改属其他政权，则该年不画该点。
+ * 所在位置没有任何绘面（缺数据）时不因此隐藏：缺面不表示无人或无主。
+ * 本表来自 907–1368 全库审计（见 scratch 审计说明），按同一规则收录全部同类组合，不是只特判临安。
+ * 与同城换代表可重叠（960 后周开封）；不改 yaml 起止，也不改陆面出年。
+ */
+export const CAPITALS_HIDDEN_WHEN_SITE_REPAINTED: Readonly<Record<string, readonly number[]>> = {
+  'capital:later-zhou-kaifeng': [960],
+  'capital:jingnan-jiangling': [963],
+  'capital:southern-han-guangzhou': [971],
+  'capital:southern-tang-nanjing': [975],
+  'capital:wuyue-hangzhou': [978],
+  'capital:northern-han-taiyuan': [979],
+  'capital:jin-zhongdu': [1211, 1212, 1213, 1214],
+  'capital:western-xia-yinchuan': [1227],
+  'capital:later-dali-dali': [1254],
+  'capital:southern-song-linan': [1276],
+};
+
+export function siteRepaintedHiddenCapitalIds(t: number): string[] {
+  return Object.entries(CAPITALS_HIDDEN_WHEN_SITE_REPAINTED)
+    .filter(([, years]) => years.includes(t))
+    .map(([id]) => id)
+    .sort();
+}
+
+/** 本年阅读层不画的都城 id：同城换代 ∪ 同政权交接年旧点 ∪ 所在已绘陆面已改属。 */
 export function hiddenCapitalIds(t: number, capitals: readonly CapitalWindow[] = []): string[] {
   return [
-    ...new Set([...handoverHiddenCapitalIds(t), ...sameRegimeSupersededCapitalIds(capitals, t)]),
+    ...new Set([
+      ...handoverHiddenCapitalIds(t),
+      ...sameRegimeSupersededCapitalIds(capitals, t),
+      ...siteRepaintedHiddenCapitalIds(t),
+    ]),
   ].sort();
 }
 

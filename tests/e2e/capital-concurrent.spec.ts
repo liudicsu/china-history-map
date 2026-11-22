@@ -86,3 +86,18 @@ test('TR111 transfer year still hides the earlier capital after a real year-cont
   await expect(popup).toContainText('今北京市西南');
   await evidence(page, info, 'jin-1153-transfer-only-zhongdu');
 });
+
+test('TR120 year control hides the Lin’an capital once the face is painted as Yuan', async ({
+  page,
+}, info) => {
+  test.setTimeout(60000);
+  await page.goto('./?t=1275&c=120.16667,30.26667&z=7');
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1275');
+  await waitLabel(label(page, 'capital:southern-song-linan'));
+  await expect(label(page, 'capital:southern-song-linan')).toHaveText('临安府');
+  await evidence(page, info, 'linan-1275-southern-song-capital-still-shown');
+  await changeYear(page, 1276);
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1276');
+  await expect(label(page, 'capital:southern-song-linan')).toHaveCount(0);
+  await evidence(page, info, 'linan-1276-capital-hidden-on-yuan-face');
+});
