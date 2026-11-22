@@ -180,3 +180,31 @@ describe('lesson grading (TR-118: 1227)', () => {
       expect(gradeQuiz(c, { kind: 'scrub-to-year', year })).toBe(false);
   });
 });
+
+describe('lesson grading (TR-119: 1215 中都陷)', () => {
+  it('accepts 蒙古（大元） / 汴 / 1215, not 金 or a neighbouring event year', () => {
+    const [a, b, c] = loadLesson('zhongdu-1215.yaml').quiz as [
+      WhichRegimeQuiz,
+      NameAtTimeQuiz,
+      ScrubToYearQuiz,
+    ];
+    expect(a.options).toEqual(['金', '蒙古（大元）', '南宋']);
+    expect(a.answer).toBe(1);
+    expect(a.options.map((_, choice) => gradeQuiz(a, { kind: 'which-regime', choice }))).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(answerText(a)).toBe('蒙古（大元）');
+    expect(String(a.explanation)).toContain('piece:khitan-liao-tan-m051b-nanjing-1111');
+    expect(b.accept).toEqual(['汴']);
+    expect(gradeQuiz(b, { kind: 'name-at-time', input: ' 汴 ' })).toBe(true);
+    for (const input of ['南京', '汴京', '中都', ''])
+      expect(gradeQuiz(b, { kind: 'name-at-time', input })).toBe(false);
+    expect([c.answer, c.tolerance]).toEqual([1215, 0]);
+    expect(gradeQuiz(c, { kind: 'scrub-to-year', year: 1215 })).toBe(true);
+    for (const year of [1211, 1214, 1227, 1234])
+      expect(gradeQuiz(c, { kind: 'scrub-to-year', year })).toBe(false);
+    expect(answerText(c)).toBe('1215 年');
+  });
+});

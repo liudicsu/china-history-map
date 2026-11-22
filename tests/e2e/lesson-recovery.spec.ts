@@ -118,7 +118,7 @@ for (const fault of ['missing-404', 'http-503', 'network', 'malformed-json']) {
     await page.unroute(pattern);
     await activate(page.getByTestId('lesson-load-retry'), isMobile);
     await expect(page.getByTestId('lesson-load-error')).toHaveCount(0);
-    await expect(page.getByTestId('lesson-menu-list').locator('button')).toHaveCount(13);
+    await expect(page.getByTestId('lesson-menu-list').locator('button')).toHaveCount(14);
     await activate(page.getByTestId('lesson-open-chenqiao-960'), isMobile);
     await expect(page.getByTestId('lesson-panel').locator('h2')).toContainText('陈桥兵变');
   });
