@@ -52,7 +52,11 @@ export function displayCapitalName(capital: Pick<CapitalRecord, 'id' | 'name'>):
 }
 
 /**
- * 本年是否画该都城点。peers 为全表（判同政权同年多点）；不传时只按显示窗与同城换代判断。
+ * 本年是否画该都城点。先看显示窗（capitalDisplayAlive，含辽上京显示覆盖），
+ * 再经 hiddenCapitalIds：同城换代、同政权交接年旧点，以及 TR-120
+ * 「所在已绘陆面已改属」表 CAPITALS_HIDDEN_WHEN_SITE_REPAINTED。
+ * peers 为全表，用于判定同政权同年多点；不传或为空时，交接年旧点无法判定，
+ * 但换代隐藏与陆面改属表仍然适用（不是「不传 peers 就只按显示窗与同城换代判断」）。
  */
 export function isCapitalShownInYear(
   capital: CapitalRecord,

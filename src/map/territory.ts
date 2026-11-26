@@ -158,7 +158,7 @@ export function sameRegimeSupersededCapitalIds(
  * yaml 的 from/to 仍按史源闭合登记（含端）；入境年表陆面是半开 [from, to)。
  * 若该年都城按显示窗仍在世，但都城所在已绘陆面已全部改属其他政权，则该年不画该点。
  * 所在位置没有任何绘面（缺数据）时不因此隐藏：缺面不表示无人或无主。
- * 本表来自 907–1368 全库审计（见 scratch 审计说明），按同一规则收录全部同类组合，不是只特判临安。
+ * 本表由 907–1368 全库空间审计核对（scripts/validate/capital-site-repaint.ts），按同一规则收录全部同类组合，不是只特判临安。
  * 与同城换代表可重叠（960 后周开封）；不改 yaml 起止，也不改陆面出年。
  */
 export const CAPITALS_HIDDEN_WHEN_SITE_REPAINTED: Readonly<Record<string, readonly number[]>> = {
