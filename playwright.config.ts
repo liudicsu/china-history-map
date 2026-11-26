@@ -7,6 +7,10 @@ const RELEASE_PORT = 4174;
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // Default 30s is also the hook budget; Playwright 1.64 trace fixture resets to project.timeout,
+  // so body-only test.setTimeout is too late if hooks already exhausted 30s. 120s covers hooks;
+  // long tests still raise further in the test body.
+  timeout: 120_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
