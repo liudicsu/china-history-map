@@ -245,12 +245,18 @@ class MiniWindow {
       focusNode: null,
       removeAllRanges() {},
       addRange() {},
-      getRangeAt() {
+      getRangeAt(): {
+        startOffset: number;
+        endOffset: number;
+        startContainer: null;
+        endContainer: null;
+        toString(): string;
+      } {
         return {
           startOffset: 0,
           endOffset: 0,
-          startContainer: this.document.body,
-          endContainer: this.document.body,
+          startContainer: null,
+          endContainer: null,
           toString() {
             return '';
           },
