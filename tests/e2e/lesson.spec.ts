@@ -213,6 +213,7 @@ async function expectQuizFeedback(page: Page, id: string, correct: boolean) {
   await expect(feedback.locator('[data-testid^="lesson-cite-"]').first()).toBeVisible();
 }
 
+// 480s 的 test.setTimeout 只在 hooks 之后生效；playwright.config.ts 中的项目 timeout 才是 hooks 的预算。
 test('TR105/TR119 fourteen lessons: all 42 UI answers, wrong/retry, independent completion and reload', async ({
   page,
 }, testInfo) => {
