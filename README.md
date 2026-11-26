@@ -41,13 +41,7 @@ npm run local:preview
 npm run local:preview -- --port 4189 --outDir /absolute/path/to/scratch/dist
 ```
 
-本机（box，不是用户电脑）当前交付预览走 allowlisted 的 `npm run local:preview`（`BUILD_KIND=release` 的 Vite 构建 + 预览，不 fetch、不重建数据）：
-
-```bash
-cd /workspace/chm-tr125 && npm run local:preview -- --port 4179 --outDir /workspace/chm-tr125-scratch/dist-delivery-main
-```
-
-地址必须带尾斜：http://127.0.0.1:4179/china-history-map/ 。产物目录是 `/workspace/chm-tr125-scratch/dist-delivery-main`，不要覆盖旧对照目录 `/workspace/chm-tr110-scratch/dist-delivery-main`（其 build-info 仍为 `2f5daf7`），也不要覆盖上一版交付目录 `/workspace/chm-tr121-scratch/dist-delivery-main`（其 build-info 仍为 `5e47bf0`）。预览绑定本分支已提交的完整 HEAD（当前 main `670f69fd38cd644f4c8621cb63dfdcc315773012`，树 `704086448183332a6aaa5f021786df14ff930169`，与 TR-124 HEAD `0630c83^{tree}` 相同，再加上本说明提交），`buildKind=release`。进程与核验记录见仓库外 `/workspace/chm-delivery/LOCAL-START.md`。
+地址必须带尾斜（见上例默认 URL）。
 
 此入口只做：**检查当前浏览器实际需要的四份非空产物 → release 前端构建 → 本地 HTTP 预览**。只调用本地 Vite，不调用 `data:fetch`、`data:build`、`npm run local` 或工具安装；不是完整发布门禁的替代，也不会静默启动空课程菜单。
 

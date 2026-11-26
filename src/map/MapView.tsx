@@ -205,7 +205,7 @@ export function MapView() {
       const node = document.createElement('div');
       node.dataset.testid = 'capital-popup';
       node.dataset.capitalId = capital.id;
-      for (const line of capitalHoverLines(capital)) {
+      for (const line of capitalHoverLines(capital, yearRef.current)) {
         const row = document.createElement('div');
         row.textContent = line;
         node.appendChild(row);

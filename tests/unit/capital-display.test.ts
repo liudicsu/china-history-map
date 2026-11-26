@@ -425,7 +425,7 @@ describe('TR-120 capital points follow painted land, not closed yaml ends', () =
       'capital:southern-tang-nanjing': [975],
       'capital:wuyue-hangzhou': [978],
       'capital:northern-han-taiyuan': [979],
-      'capital:jin-zhongdu': [1211, 1212, 1213, 1214],
+      'capital:jin-zhongdu': [1214],
       'capital:western-xia-yinchuan': [1227],
       'capital:later-dali-dali': [1254],
       'capital:southern-song-linan': [1276],
@@ -452,10 +452,12 @@ describe('TR-120 capital points follow painted land, not closed yaml ends', () =
         expect(shownIds(year)).not.toContain(id);
       }
     }
-    // 1214 still shows the later Jin capital; 1211–1213 have no Jin capital on the Yuan Zhongdu face.
+    // 1210–1213 still show Zhongdu (circuit-face first loss is not the fall of the city).
+    // 1214 hides Zhongdu after the southward move and shows only Kaifeng.
     expect(shownIds(1210, 'regime:jin')).toEqual(['capital:jin-zhongdu']);
-    expect(shownIds(1211, 'regime:jin')).toEqual([]);
-    expect(shownIds(1213, 'regime:jin')).toEqual([]);
+    expect(shownIds(1211, 'regime:jin')).toEqual(['capital:jin-zhongdu']);
+    expect(shownIds(1212, 'regime:jin')).toEqual(['capital:jin-zhongdu']);
+    expect(shownIds(1213, 'regime:jin')).toEqual(['capital:jin-zhongdu']);
     expect(shownIds(1214, 'regime:jin')).toEqual(['capital:jin-kaifeng-fu']);
   });
 
