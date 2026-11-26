@@ -2,7 +2,7 @@
 
 当前交付范围是 **907–1368 年时间轴、十四课与本地独立学习进度**，面向自学者，仅个人本地运行。十四课按年份排列：960 陈桥兵变与北宋建立、1004 澶渊之盟、1111 辽宋夏并立、1125 灭辽：天祚被俘、1127 靖康之变、1142 绍兴和议、1161 采石之战、1165 隆兴和议、1208 开禧北伐与嘉定和议、1215 中都陷：贞祐南迁之后、1227 西夏亡、1234 蔡州金亡、1276 临安降、1279 崖山宋亡。每课三题，共 42 题；本站文字标注 AI 生成，并附已核出处，仍可能有误。
 
-- 地图显示有依据的历史面、明确标注的借图及缺数据说明；不是每年、每地都已补齐，留空不代表没有政权。都城使用时称并提示「今址近似」。
+- 地图显示有依据的历史面、明确标注的借图及缺数据说明；不是每年、每地都已补齐，留空不代表没有政权。都城使用时称并提示「今址近似」。都城 yaml 的起止仍按史源闭合登记；若某年都城仍在显示窗内，但所在已绘陆面已全部改属其他政权（陆面入境年表半开 [from, to)），该年不画该点。缺面不因此隐藏。例如 1275 年仍显示南宋临安点且杭州面为南宋，1276 年该面已改属大元，不再钉南宋临安点。
 - 当前不是商至清全覆盖、逐县查询、路线估算、3D 或五种任务模式的成品；未来规划见 [设计](docs/DESIGN.md)，不应与已交付功能混淆。
 - 三都（和林 / 上都 / 大都）等仍有留缺；已知来源访问受阻与并都展示限制，不以无据补面、编造废止年代来填空。
 
@@ -40,6 +40,14 @@ npm run local:preview
 # 可选自有端口/外置构建目录：
 npm run local:preview -- --port 4189 --outDir /absolute/path/to/scratch/dist
 ```
+
+本机（box，不是用户电脑）当前交付预览走 allowlisted 的 `npm run local:preview`（`BUILD_KIND=release` 的 Vite 构建 + 预览，不 fetch、不重建数据）：
+
+```bash
+cd /workspace/chm-tr121 && npm run local:preview -- --port 4179 --outDir /workspace/chm-tr121-scratch/dist-delivery-main
+```
+
+地址必须带尾斜：http://127.0.0.1:4179/china-history-map/ 。产物目录是 `/workspace/chm-tr121-scratch/dist-delivery-main`，不要覆盖旧对照目录 `/workspace/chm-tr110-scratch/dist-delivery-main`（其 build-info 仍为 `2f5daf7`）。预览绑定本分支已提交的完整 HEAD（当前 main `942b6ec0eff5875a215de2bca01c384c12897788`，树 `f04b394b`，与 `822f1f1` 相同，再加上本说明提交），`buildKind=release`。进程与核验记录见仓库外 `/workspace/chm-delivery/LOCAL-START.md`。
 
 此入口只做：**检查当前浏览器实际需要的四份非空产物 → release 前端构建 → 本地 HTTP 预览**。只调用本地 Vite，不调用 `data:fetch`、`data:build`、`npm run local` 或工具安装；不是完整发布门禁的替代，也不会静默启动空课程菜单。
 
