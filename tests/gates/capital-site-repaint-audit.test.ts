@@ -35,5 +35,31 @@ describe('TR-122 capital site-repaint spatial audit', () => {
         (item) => item.capitalId === 'capital:southern-song-linan' && item.year === 1276,
       ),
     ).toBe(true);
+
+    // 金中都：几何上 1211–1214 所在南京道借面已改属，但 1211–1213 是路级首次失守例外，本城仍持。
+    expect(result.zhongdu[1210]?.displayAlive).toBe(true);
+    expect(result.zhongdu[1210]?.geometricHidden).toBe(false);
+    expect(result.zhongdu[1210]?.expectedHidden).toBe(false);
+    for (const year of [1211, 1212, 1213]) {
+      const row = result.zhongdu[year];
+      expect(row?.displayAlive, `${year} alive`).toBe(true);
+      expect(row?.siteRegimes, `${year} owners`).toEqual(['regime:mongol-yuan']);
+      expect(row?.geometricHidden, `${year} geometric`).toBe(true);
+      expect(row?.expectedHidden, `${year} expected`).toBe(false);
+      expect(
+        result.expected.some(
+          (item) => item.capitalId === 'capital:jin-zhongdu' && item.year === year,
+        ),
+      ).toBe(false);
+    }
+    expect(result.zhongdu[1214]?.displayAlive).toBe(true);
+    expect(result.zhongdu[1214]?.siteRegimes).toEqual(['regime:mongol-yuan']);
+    expect(result.zhongdu[1214]?.geometricHidden).toBe(true);
+    expect(result.zhongdu[1214]?.expectedHidden).toBe(true);
+    expect(
+      result.expected.some(
+        (item) => item.capitalId === 'capital:jin-zhongdu' && item.year === 1214,
+      ),
+    ).toBe(true);
   });
 });

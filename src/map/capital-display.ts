@@ -11,6 +11,7 @@
  *   - TR-120：都城 yaml 起止仍按史源闭合登记；若该年都城仍在显示窗内，但所在已绘陆面
  *     已全部改属其他政权（陆面入境年表半开 [from, to)），则该年不画该点。缺面不因此隐藏。
  * 悬停 / 点击都城点显示「今址近似」与今地名（capitalHoverLines）。
+ * TR-127：1211–1213 年金中都点仍画出时，悬停补一行说明路级首次失守改画面不等于本城已陷。
  *
  * 辽上京：yaml to=938 来自 Wikidata Q4958 P36 限定 P582=938，与《辽史·地理志》上京为都不合。
  * 牵头方要求按史籍把显示窗收到 1120 年城降；改 yaml 的 to 会与文件头「按 Wikidata P580/P582 对年」
@@ -101,8 +102,16 @@ export function visibleCapitals(index: TerritoryIndex, year: number): VisibleCap
 /** 坐标精度说明：都城点坐标一律为今址近似（confidence low，非当时城址实测）。 */
 export const CAPITAL_COORD_NOTE = '今址近似';
 
+/** 金中都 1211–1213：点下南京道借面已按路级首次失守改属，不代表本城已陷。 */
+export const JIN_ZHONGDU_CIRCUIT_FACE_NOTE = '点下的南京道借面已按首次失守改属，不代表中都本城已陷';
+
+export const JIN_ZHONGDU_CIRCUIT_FACE_NOTE_YEARS: readonly number[] = [1211, 1212, 1213];
+
 /** 悬停 / 点击都城点时的说明行：时称、「今址近似」、今地名备注（有则显示）。 */
-export function capitalHoverLines(capital: Pick<CapitalRecord, 'name' | 'modernName'>): string[] {
+export function capitalHoverLines(
+  capital: Pick<CapitalRecord, 'name' | 'modernName'> & { id?: string },
+  year?: number,
+): string[] {
   const lines = [capital.name];
   const modern = capital.modernName?.trim();
   lines.push(
@@ -110,5 +119,13 @@ export function capitalHoverLines(capital: Pick<CapitalRecord, 'name' | 'modernN
       ? `${CAPITAL_COORD_NOTE}（${modern}）`
       : CAPITAL_COORD_NOTE,
   );
+  if (
+    'id' in capital &&
+    capital.id === 'capital:jin-zhongdu' &&
+    year !== undefined &&
+    JIN_ZHONGDU_CIRCUIT_FACE_NOTE_YEARS.includes(year)
+  ) {
+    lines.push(JIN_ZHONGDU_CIRCUIT_FACE_NOTE);
+  }
   return lines;
 }

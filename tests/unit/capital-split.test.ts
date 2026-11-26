@@ -5,6 +5,7 @@ import { ROOT_DIR } from '../../scripts/lib/io';
 import { loadCapitals, loadPlaces, loadRegimes } from '../../scripts/lib/regimes';
 import {
   CAPITAL_COORD_NOTE,
+  JIN_ZHONGDU_CIRCUIT_FACE_NOTE,
   capitalHoverLines,
   isCapitalShownInYear,
   visibleCapitals,
@@ -249,6 +250,25 @@ describe('@m1 TR-96 ⑤ hover / click note', () => {
       (capital) => capital.id === 'capital:northern-song-bianliang',
     );
     expect(capitalHoverLines(shown!)).toEqual(['开封府（东京）', '今址近似（今河南开封市）']);
+    const zhongdu = {
+      id: 'capital:jin-zhongdu',
+      name: '中都（大兴府）',
+      modernName: '今北京市西南',
+    };
+    expect(capitalHoverLines(zhongdu, 1211)).toEqual([
+      '中都（大兴府）',
+      '今址近似（今北京市西南）',
+      JIN_ZHONGDU_CIRCUIT_FACE_NOTE,
+    ]);
+    expect(capitalHoverLines(zhongdu, 1213)).toContain(JIN_ZHONGDU_CIRCUIT_FACE_NOTE);
+    expect(capitalHoverLines(zhongdu, 1210)).toEqual([
+      '中都（大兴府）',
+      '今址近似（今北京市西南）',
+    ]);
+    expect(capitalHoverLines(zhongdu, 1214)).not.toContain(JIN_ZHONGDU_CIRCUIT_FACE_NOTE);
+    expect(capitalHoverLines({ name: '中都（大兴府）', modernName: '今北京市西南' })).not.toContain(
+      JIN_ZHONGDU_CIRCUIT_FACE_NOTE,
+    );
   });
 });
 

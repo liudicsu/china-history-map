@@ -168,7 +168,9 @@ export const CAPITALS_HIDDEN_WHEN_SITE_REPAINTED: Readonly<Record<string, readon
   'capital:southern-tang-nanjing': [975],
   'capital:wuyue-hangzhou': [978],
   'capital:northern-han-taiyuan': [979],
-  'capital:jin-zhongdu': [1211, 1212, 1213, 1214],
+  // 1211–1213 仍画中都点：改属的是整块南京道借面（路级首次失守），本城至 1215 才陷（jin14-fall / yuan1-fall）。
+  // 1214 贞祐南迁，按「该年显示变动后状态」只画南京（开封府），故该年藏点。
+  'capital:jin-zhongdu': [1214],
   'capital:western-xia-yinchuan': [1227],
   'capital:later-dali-dali': [1254],
   'capital:southern-song-linan': [1276],
