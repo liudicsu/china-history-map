@@ -168,6 +168,24 @@ describe('TR-123 YearControl year field', () => {
     expect(submitted).toEqual([]);
   });
 
+  it('restores the current year in the field after Enter or blur discards an illegal draft', () => {
+    const submitted: number[] = [];
+    const view = mountYear(1111, (year) => submitted.push(year));
+    const input = view.number();
+    expect(input.value).toBe('1111');
+    for (const invalid of ['', '   ', '1111.5', 'abc', '1111abc', '+1111', '1e3']) {
+      typeInto(input, invalid);
+      pressEnter(input);
+      expect(input.value, `enter:${JSON.stringify(invalid)}`).toBe('1111');
+      typeInto(input, invalid);
+      act(() => {
+        input.blur();
+      });
+      expect(input.value, `blur:${JSON.stringify(invalid)}`).toBe('1111');
+    }
+    expect(submitted).toEqual([]);
+  });
+
   it('submits trimmed integers on Enter or blur without clamping in YearControl', () => {
     const submitted: number[] = [];
     const view = mountYear(1111, (year) => submitted.push(year));

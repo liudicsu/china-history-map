@@ -24,13 +24,25 @@ async function waitLabel(locator: Locator) {
 }
 
 async function hoverCapitalFromLabel(page: Page, id: string) {
-  const box = await label(page, id).boundingBox();
-  expect(box, id).not.toBeNull();
-  // Label is shifted 8px below the projected point (see CapitalLabels).
-  const x = box!.x + box!.width / 2;
-  const y = box!.y - 8;
-  await page.mouse.move(x, y);
-  return { x, y };
+  const target = label(page, id);
+  await waitLabel(target);
+  // The HTML label can appear before the MapLibre territory-capital circle is
+  // hit-testable, and a single early mousemove will not retrigger. Re-read the
+  // label box, approach the 2.5px point, and confirm the popup; no fixed sleep.
+  let point = { x: 0, y: 0 };
+  const popup = page.getByTestId('capital-popup');
+  await expect(async () => {
+    const box = await target.boundingBox();
+    expect(box, id).not.toBeNull();
+    // Label is shifted 8px below the projected point (see CapitalLabels).
+    const x = box!.x + box!.width / 2;
+    const y = box!.y - 8;
+    point = { x, y };
+    await page.mouse.move(x + 16, y + 16);
+    await page.mouse.move(x, y);
+    await expect(popup).toHaveAttribute('data-capital-id', id, { timeout: 400 });
+  }).toPass({ timeout: 10000, intervals: [150, 250, 400] });
+  return point;
 }
 
 async function evidence(page: Page, info: TestInfo, name: string) {
