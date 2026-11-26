@@ -40,6 +40,10 @@ async function evidence(page: Page, info: TestInfo, name: string) {
 test('TR111 real 今址 hover follows the year control on an existing capital', async ({
   page,
 }, info) => {
+  test.skip(
+    info.project.name === 'narrow-mobile-chromium',
+    'This case checks MapLibre mousemove on territory-capital. 360 Chrome emulation is not a desktop pointer hover; it is also not Safari or a real device. Narrow 360 still checks capital labels in the transfer-year and TR120 Lin’an cases.',
+  );
   test.setTimeout(60000);
   await page.goto('./?t=1111&c=114.34028,34.79361&z=7');
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1111');
@@ -85,4 +89,19 @@ test('TR111 transfer year still hides the earlier capital after a real year-cont
   await expect(popup).toContainText('今址近似');
   await expect(popup).toContainText('今北京市西南');
   await evidence(page, info, 'jin-1153-transfer-only-zhongdu');
+});
+
+test('TR120 year control hides the Lin’an capital once the face is painted as Yuan', async ({
+  page,
+}, info) => {
+  test.setTimeout(60000);
+  await page.goto('./?t=1275&c=120.16667,30.26667&z=7');
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1275');
+  await waitLabel(label(page, 'capital:southern-song-linan'));
+  await expect(label(page, 'capital:southern-song-linan')).toHaveText('临安府');
+  await evidence(page, info, 'linan-1275-southern-song-capital-still-shown');
+  await changeYear(page, 1276);
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1276');
+  await expect(label(page, 'capital:southern-song-linan')).toHaveCount(0);
+  await evidence(page, info, 'linan-1276-capital-hidden-on-yuan-face');
 });
