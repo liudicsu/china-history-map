@@ -144,11 +144,18 @@ export default defineConfig({
         baseURL: `http://localhost:${RELEASE_PORT}/china-history-map/`,
       },
     },
-    // Official 46/6 matrix (npm run e2e:official-chromium / e2e:official-webkit).
-    officialChromiumDesktop,
-    officialChromiumNarrow,
-    officialWebkitDesktop,
-    officialWebkitNarrow,
+    // Official 46/6 matrix is opt-in only: registered when CHM_PREVIEW_OUTDIR is set
+    // (npm run e2e:official-chromium / e2e:official-webkit). Default `npm run e2e`,
+    // pages.yml, and unfiltered accept:* greps keep the four projects above so the
+    // default matrix does not double.
+    ...(officialPreview
+      ? [
+          officialChromiumDesktop,
+          officialChromiumNarrow,
+          officialWebkitDesktop,
+          officialWebkitNarrow,
+        ]
+      : []),
   ],
   webServer: officialPreview ? officialWebServer : defaultWebServers,
 });
