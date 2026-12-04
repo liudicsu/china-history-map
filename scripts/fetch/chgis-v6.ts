@@ -3,7 +3,10 @@
  *
  * sha256/bytes 只从 data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json
  * 读取（由 data:pin-sha -- --fresh 生成）；缺文件就报错并提示先跑 pin。
- * /workspace/data-cache/chgis-v6/ 下已有匹配哈希的 zip 时优先就近拷贝，不再下载。
+ * /workspace/data-cache/chgis-v6/ 下已有匹配哈希的 zip 时优先就近拷贝；
+ * 否则再查可选私有种子 data-src/fetch-frozen/chgis-v6/（EULA 不对外分发，已 gitignore），
+ * 最后才 HTTP（Dataverse）。workspace 缓存的特殊拷贝与 seedDirs 分开，避免缓存 zip
+ * 哈希不符时挡住私有种子。
  */
 
 import { spawnSync } from 'node:child_process';
@@ -135,7 +138,10 @@ export async function runChgisFetch(options?: PinnedDownloadOptions): Promise<vo
     }
   }
 
-  const seedDirs = [CHGIS_CACHE_DIR, join(rootDir, CHGIS_FROZEN_DIR), ...(options?.seedDirs ?? [])];
+  // Workspace cache is handled above (match-only copy). Do not put CHGIS_CACHE_DIR
+  // in seedDirs: pinned-download throws on sha mismatch and would block the private
+  // fetch-frozen seed / HTTP. Order here: private seed, then any test/extra seeds, then HTTP.
+  const seedDirs = [join(rootDir, CHGIS_FROZEN_DIR), ...(options?.seedDirs ?? [])];
   await downloadPinned(
     [pin],
     CHGIS_OUT_DIR,
