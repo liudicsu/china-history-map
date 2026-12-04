@@ -24,6 +24,8 @@
     "baselines:verify": "tsx scripts/verify/baselines-online.ts",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run data:validate",
     "e2e": "playwright test",
+    "e2e:official-chromium": "playwright test tests/e2e/lesson.spec.ts tests/e2e/mobile-learning.spec.ts tests/e2e/local-preview.spec.ts tests/e2e/lesson-recovery.spec.ts tests/e2e/territory-gaps.spec.ts tests/e2e/capital-concurrent.spec.ts --config=playwright.config.ts --project=desktop-chromium --project=narrow-mobile-chromium --workers=1 --retries=0",
+    "e2e:official-webkit": "playwright test tests/e2e/lesson.spec.ts tests/e2e/mobile-learning.spec.ts tests/e2e/local-preview.spec.ts tests/e2e/lesson-recovery.spec.ts tests/e2e/territory-gaps.spec.ts tests/e2e/capital-concurrent.spec.ts --config=playwright.config.ts --project=desktop-webkit --project=narrow-mobile-webkit --workers=1 --retries=0",
     "schema:gen": "tsx scripts/schema-gen.ts",
     "era-expect:xtj": "tsx scripts/tools/gen-era-expect-xtj.ts",
     "accept:m0": "vitest run --project accept --project gates -t \"@m0\" --passWithNoTests && playwright test --grep @m0 --pass-with-no-tests",
