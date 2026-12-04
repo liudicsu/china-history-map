@@ -10,7 +10,7 @@
  * hash and fetch time for every page, so unchanged pages are reused without a
  * request even when only the output directory was restored from CI cache.
  * Every pinned page must carry the SHA-256 of its stripped text (after
- * navigation-arrow chrome is removed). Missing or invalid sha256 is detected
+ * navigation-arrow and #toc chrome are removed). Missing or invalid sha256 is detected
  * for ALL books before any request under the default policy; regenerate with
  * `npm run data:pin-sha -- --fresh` after changing revids or stripHtml.
  * HTTP 429/503 responses and network failures are retried with Retry-After or
@@ -186,6 +186,38 @@ function removeElementsByClass(html: string, tagName: string, classToken: string
   return output + html.slice(cursor);
 }
 
+function removeElementById(html: string, id: string): string {
+  const openPattern = new RegExp(`<([a-z][a-z0-9]*)\\b[^>]*\\bid=["']${id}["'][^>]*>`, 'gi');
+  let output = '';
+  let cursor = 0;
+  let open = openPattern.exec(html);
+
+  while (open) {
+    const tagName = open[1];
+    const tagPattern = new RegExp(`</?${tagName}\\b[^>]*>`, 'gi');
+    output += html.slice(cursor, open.index);
+    tagPattern.lastIndex = openPattern.lastIndex;
+
+    let depth = 1;
+    let end = html.length;
+    let tag = tagPattern.exec(html);
+    while (tag) {
+      depth += tag[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) {
+        end = tagPattern.lastIndex;
+        break;
+      }
+      tag = tagPattern.exec(html);
+    }
+
+    cursor = end;
+    openPattern.lastIndex = end;
+    open = openPattern.exec(html);
+  }
+
+  return output + html.slice(cursor);
+}
+
 /**
  * Wikisource prev/next navigation arrows. These characters appear only as skin
  * chrome in the pinned corpus (never mid-line in body text). The set is the
@@ -229,6 +261,9 @@ export function stripHtml(html: string): string {
   let text = html;
   text = text.replace(/<!--[\s\S]*?-->/g, '');
   text = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  // MediaWiki may inject a table of contents for the same oldid when TOC templates change;
+  // drop #toc so pinned hashes stay stable across skin/chrome drift.
+  text = removeElementById(text, 'toc');
   text = removeElementsByClass(text, 'span', 'mw-editsection');
   text = removeElementsByClass(text, 'sup', 'reference');
   text = removeElementsByClass(text, 'ol', 'references');
