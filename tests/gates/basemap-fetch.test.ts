@@ -363,11 +363,40 @@ describe('basemap fetchers', () => {
     expect(text).toContain('data-src/fetch-frozen/**');
   });
 
-  it('@m1 caches data-raw with the fetch scripts in the CI key', () => {
-    const text = readFileSync(join(ROOT_DIR, '.github/workflows/ci.yml'), 'utf8');
-    const line = text.split(/\r?\n/).find((candidate) => /key:\s*data-raw-/.test(candidate));
+  it('@m1 ci.yml data-raw caches match pages.yml non-CHGIS / CHGIS split', () => {
+    const ci = readFileSync(join(ROOT_DIR, '.github/workflows/ci.yml'), 'utf8');
+    const pages = readFileSync(join(ROOT_DIR, '.github/workflows/pages.yml'), 'utf8');
 
-    expect(line).toBeDefined();
-    expect(line).toContain('scripts/fetch/**');
+    expect(ci).toContain('Cache data-raw (non-CHGIS)');
+    expect(ci).toContain('Cache CHGIS');
+    expect(ci).toContain(
+      "key: data-raw-misc-${{ hashFiles('scripts/fetch/**', 'data-src/wikisource-books.yaml', 'data-src/fetch-frozen/**', 'data-src/wikisource-frozen/**') }}",
+    );
+    expect(ci).toContain(
+      "key: data-raw-chgis-${{ hashFiles('data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json') }}",
+    );
+    expect(ci).toContain('data-raw/wikisource');
+    expect(ci).toContain('data-raw/ddbc');
+    expect(ci).toContain('data-raw/naturalearth');
+    expect(ci).toContain('data-raw/geoboundaries');
+    expect(ci).toContain('data-raw/chgis-v6');
+    // Must not keep the pre-TR-134 monolithic data-raw cache key.
+    expect(ci).not.toMatch(
+      /key:\s*data-raw-\$\{\{ hashFiles\('scripts\/fetch\/\*\*', 'data-src\/wikisource-books\.yaml'\) \}\}/,
+    );
+
+    const miscKey =
+      "data-raw-misc-${{ hashFiles('scripts/fetch/**', 'data-src/wikisource-books.yaml', 'data-src/fetch-frozen/**', 'data-src/wikisource-frozen/**') }}";
+    const chgisKey =
+      "data-raw-chgis-${{ hashFiles('data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json') }}";
+    expect(pages).toContain(miscKey);
+    expect(pages).toContain(chgisKey);
+    expect(ci).toContain(miscKey);
+    expect(ci).toContain(chgisKey);
+
+    // Wikisource-only cache steps also hash the frozen seed tree.
+    expect(ci).toContain(
+      "key: wikisource-${{ hashFiles('data-src/wikisource-books.yaml', 'scripts/fetch/**', 'data-src/wikisource-frozen/**') }}",
+    );
   });
 });
