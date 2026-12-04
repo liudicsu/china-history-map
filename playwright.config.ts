@@ -6,7 +6,8 @@ import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/te
 const RELEASE_PORT = 4174;
 
 // Optional official-matrix override (npm run e2e:official-*): bind a release local:preview.
-// CHM_PREVIEW_PORT / CHM_PREVIEW_OUTDIR are set by those scripts; unset keeps the default servers.
+// Callers (or README) set CHM_PREVIEW_PORT / CHM_PREVIEW_OUTDIR; the npm scripts do not.
+// Unset keeps the default servers.
 const previewPort = Number(process.env.CHM_PREVIEW_PORT || 4173);
 const previewHost = process.env.CHM_PREVIEW_HOST || '127.0.0.1';
 const previewOutDir = process.env.CHM_PREVIEW_OUTDIR;

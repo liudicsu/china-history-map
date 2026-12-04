@@ -249,8 +249,9 @@ describe('ci-config gate', () => {
     );
     expect(cacheIdx).toBeGreaterThanOrEqual(0);
     const cache = steps[cacheIdx].with as Record<string, unknown>;
+    // TR-134: Wikisource-only keys also hash the committed frozen seed tree.
     expect(cache.key).toBe(
-      "wikisource-${{ hashFiles('data-src/wikisource-books.yaml', 'scripts/fetch/**') }}",
+      "wikisource-${{ hashFiles('data-src/wikisource-books.yaml', 'scripts/fetch/**', 'data-src/wikisource-frozen/**') }}",
     );
     expect(cache['restore-keys']).toBeUndefined();
     const runs = steps.map((step) => String(step.run ?? '').trim());
@@ -260,8 +261,14 @@ describe('ci-config gate', () => {
     expect(checkIdx).toBeGreaterThan(fetchIdx);
   });
 
-  it('@m0 every Wikisource/data-raw cache key hashes data-src/wikisource-books.yaml', () => {
-    const keyPattern = /hashFiles\([^)]*'data-src\/wikisource-books\.yaml'/;
+  it('@m0 data-raw caches: misc/wikisource hash books+frozen; CHGIS hashes ARCHIVE only', () => {
+    // TR-132/134 split: redistributable data-raw (misc + Wikisource-only) hash books/frozen
+    // seeds; CHGIS is separate (EULA) and must not require wikisource-books.yaml.
+    const booksPattern = /hashFiles\([^)]*'data-src\/wikisource-books\.yaml'/;
+    const frozenWsPattern = /data-src\/wikisource-frozen\/\*\*/;
+    const fetchFrozenPattern = /data-src\/fetch-frozen\/\*\*/;
+    const chgisArchive =
+      "data-raw-chgis-${{ hashFiles('data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json') }}";
     const cacheSteps: { workflow: string; name: string; with: Record<string, unknown> }[] = [];
     for (const workflow of workflowFiles()) {
       for (const step of collectSteps(readWorkflow(workflow))) {
@@ -279,11 +286,49 @@ describe('ci-config gate', () => {
       cacheSteps.length,
       'data-raw cache steps across ci.yml+pages.yml',
     ).toBeGreaterThanOrEqual(3);
+
+    let sawMisc = 0;
+    let sawChgis = 0;
+    let sawWikisourceOnly = 0;
     for (const { workflow, name, with: cacheWith } of cacheSteps) {
       const label = `${workflow}#${name}`;
-      expect(String(cacheWith.key ?? ''), label).toMatch(keyPattern);
+      const key = String(cacheWith.key ?? '');
       expect(cacheWith['restore-keys'], label).toBeUndefined();
+
+      if (key.startsWith('data-raw-chgis-')) {
+        sawChgis += 1;
+        expect(key, label).toBe(chgisArchive);
+        expect(key, label).not.toMatch(booksPattern);
+        expect(String(cacheWith.path), label).toBe('data-raw/chgis-v6');
+        continue;
+      }
+
+      if (key.startsWith('data-raw-misc-')) {
+        sawMisc += 1;
+        expect(key, label).toMatch(booksPattern);
+        expect(key, label).toMatch(frozenWsPattern);
+        expect(key, label).toMatch(fetchFrozenPattern);
+        expect(String(cacheWith.path), label).toContain('data-raw/wikisource');
+        expect(String(cacheWith.path), label).toContain('data-raw/ddbc');
+        expect(String(cacheWith.path), label).toContain('data-raw/naturalearth');
+        expect(String(cacheWith.path), label).toContain('data-raw/geoboundaries');
+        expect(String(cacheWith.path), label).toContain('data-raw/MANIFEST.json');
+        continue;
+      }
+
+      if (key.startsWith('wikisource-')) {
+        sawWikisourceOnly += 1;
+        expect(key, label).toMatch(booksPattern);
+        expect(key, label).toMatch(frozenWsPattern);
+        expect(String(cacheWith.path), label).toBe('data-raw/wikisource');
+        continue;
+      }
+
+      throw new Error(`${label}: unexpected data-raw cache key ${key}`);
     }
+    expect(sawMisc, 'non-CHGIS misc caches').toBeGreaterThanOrEqual(2); // ci + pages
+    expect(sawChgis, 'CHGIS caches').toBeGreaterThanOrEqual(2); // ci + pages
+    expect(sawWikisourceOnly, 'Wikisource-only caches').toBeGreaterThanOrEqual(2); // ci + browsers-extra
   });
 
   it('@m0 no workflow sets QUOTES_ALLOW_MISSING', () => {
@@ -299,16 +344,23 @@ describe('ci-config gate', () => {
     const steps = collectSteps({ jobs: { build } });
     const runs = steps.map((step) => String(step.run ?? '').trim());
 
-    const cache = steps.find(
-      (step) =>
-        String(step.uses ?? '').startsWith('actions/cache') &&
-        isRecord(step.with) &&
-        step.with.path === 'data-raw',
+    // TR-133/134: pages.yml splits redistributable data-raw from CHGIS (no restore-keys).
+    const misc = steps.find((step) => String(step.name ?? '') === 'Cache data-raw (non-CHGIS)');
+    const chgis = steps.find((step) => String(step.name ?? '') === 'Cache CHGIS');
+    expect(misc).toBeDefined();
+    expect(chgis).toBeDefined();
+    const miscWith = (misc?.with ?? {}) as Record<string, unknown>;
+    const chgisWith = (chgis?.with ?? {}) as Record<string, unknown>;
+    expect(String(miscWith.key)).toBe(
+      "data-raw-misc-${{ hashFiles('scripts/fetch/**', 'data-src/wikisource-books.yaml', 'data-src/fetch-frozen/**', 'data-src/wikisource-frozen/**') }}",
     );
-    expect(cache).toBeDefined();
-    const cacheWith = (cache?.with ?? {}) as Record<string, unknown>;
-    expect(String(cacheWith.key)).toContain('data-src/wikisource-books.yaml');
-    expect(cacheWith['restore-keys']).toBeUndefined();
+    expect(String(chgisWith.key)).toBe(
+      "data-raw-chgis-${{ hashFiles('data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json') }}",
+    );
+    expect(String(miscWith.path)).toContain('data-raw/wikisource');
+    expect(String(chgisWith.path)).toBe('data-raw/chgis-v6');
+    expect(miscWith['restore-keys']).toBeUndefined();
+    expect(chgisWith['restore-keys']).toBeUndefined();
 
     const ancestor = runs.findIndex(
       (run) =>
