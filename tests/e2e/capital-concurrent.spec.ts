@@ -53,8 +53,8 @@ test('TR111 real 今址 hover follows the year control on an existing capital', 
   page,
 }, info) => {
   test.skip(
-    info.project.name === 'narrow-mobile-chromium',
-    'This case checks MapLibre mousemove on territory-capital. 360 Chrome emulation is not a desktop pointer hover; it is also not Safari or a real device. Narrow 360 still checks capital labels in the transfer-year and TR120 Lin’an cases.',
+    info.project.name.startsWith('narrow-mobile-') || info.project.use.isMobile === true,
+    'This case checks MapLibre mousemove on territory-capital. Narrow / mobile emulation is not a desktop pointer hover; it is also not Safari or a real device. Narrow 360 still checks capital labels in the transfer-year and TR120 Lin’an cases.',
   );
   test.setTimeout(60000);
   await page.goto('./?t=1111&c=114.34028,34.79361&z=7');
