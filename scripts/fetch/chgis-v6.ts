@@ -29,6 +29,8 @@ import {
 
 const UNPACKED_DIR = 'unpacked';
 const SHP_NAME = 'v6_time_pref_pgn_utf_wgs84.shp';
+/** Optional private seed (not committed: CHGIS EULA 不对外分发). */
+export const CHGIS_FROZEN_DIR = 'data-src/fetch-frozen/chgis-v6';
 
 export async function readChgisPin(rootDir: string = ROOT_DIR): Promise<PinnedFile> {
   const archivePath = join(rootDir, CHGIS_ARCHIVE_DIR, 'ARCHIVE.json');
@@ -133,6 +135,7 @@ export async function runChgisFetch(options?: PinnedDownloadOptions): Promise<vo
     }
   }
 
+  const seedDirs = [CHGIS_CACHE_DIR, join(rootDir, CHGIS_FROZEN_DIR), ...(options?.seedDirs ?? [])];
   await downloadPinned(
     [pin],
     CHGIS_OUT_DIR,
@@ -144,7 +147,7 @@ export async function runChgisFetch(options?: PinnedDownloadOptions): Promise<vo
       license: 'LicenseRef-CHGIS-EULA',
       note: '个人本地使用；学术用途条款；不对外分发',
     },
-    options,
+    { ...options, rootDir, seedDirs },
   );
 
   await unpackShapefile(target, join(rootDir, CHGIS_OUT_DIR, UNPACKED_DIR));

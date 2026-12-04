@@ -64,13 +64,25 @@ jobs:
         run: bash scripts/setup-tools.sh --check
 
       # No restore-keys: a partial/stale cache must never stand in for the pinned inputs.
-      # Wikisource pins are also satisfied from committed data-src/wikisource-frozen/ when
-      # this cache misses, so template/skin drift on a fixed oldid cannot fail data:fetch.
-      - name: Cache data-raw
+      # Wikisource / DDBC / Natural Earth / geoBoundaries pins are also satisfied from
+      # committed frozen seeds (data-src/wikisource-frozen/, data-src/fetch-frozen/) when
+      # these caches miss. CHGIS is cached separately (EULA: not redistributed in-repo).
+      - name: Cache data-raw (non-CHGIS)
         uses: actions/cache@v4
         with:
-          path: data-raw
-          key: data-raw-${{ hashFiles('scripts/fetch/**', 'data-src/wikisource-books.yaml') }}
+          path: |
+            data-raw/wikisource
+            data-raw/ddbc
+            data-raw/naturalearth
+            data-raw/geoboundaries
+            data-raw/MANIFEST.json
+          key: data-raw-misc-${{ hashFiles('scripts/fetch/**', 'data-src/wikisource-books.yaml', 'data-src/fetch-frozen/**', 'data-src/wikisource-frozen/**') }}
+
+      - name: Cache CHGIS
+        uses: actions/cache@v4
+        with:
+          path: data-raw/chgis-v6
+          key: data-raw-chgis-${{ hashFiles('data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json') }}
 
       - name: Install dependencies
         run: npm ci
