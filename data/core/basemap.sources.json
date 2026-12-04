@@ -1,0 +1,1155 @@
+{
+  "file": "core/basemap.pmtiles",
+  "sources": [
+    {
+      "id": "geoboundaries-chn-adm2",
+      "license": "PDDL-1.0",
+      "version": "9469f09592ced973a3448cf66b6100b741b64c0d",
+      "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/CHN/ADM2/geoBoundaries-CHN-ADM2.geojson",
+      "sha256": "2b68d8a808742fc6d7acd769584db960d8fc2c25b9f1d20e3e98c72e9f1c4d34"
+    },
+    {
+      "id": "naturalearth",
+      "license": "PD",
+      "version": "5.1.1"
+    },
+    {
+      "id": "bzdt-gs2023-2767",
+      "license": "LicenseRef-bzdt-standard-map",
+      "kind": "primary",
+      "locator": "data-src/basemap/dash9.geojson; data-src/basemap/dash10.geojson; data-src/basemap/border-geometry.geojson",
+      "crossCheck": "GS(2020)4628号"
+    },
+    {
+      "id": "prc-baselines",
+      "license": "PD",
+      "kind": "primary",
+      "locator": "data-src/basemap/baselines.yaml",
+      "note": "中华人民共和国政府领海基线声明（政府声明）：本项目只取声明原文中的基点名称、序号与经纬度（事实与名录），不使用、不复制任何地图图像。"
+    },
+    {
+      "id": "fujian-mzt-xzqh-2025",
+      "license": "PD",
+      "kind": "primary",
+      "url": "https://mzt.fujian.gov.cn/gk/zcfg/gfxwj/202507/t20250718_6968735.htm",
+      "locator": "福建省民政厅《福建省行政区划名录及代码（截至2025年6月30日）》泉州市：金门县 350527；福州市：连江县 350122（含马祖乡 350122206）",
+      "retrieved": "2026-10-23",
+      "note": "福建省民政厅公布的行政区划名录文本：本项目只取名录原文中的行政区划名称与代码（金门县 350527 属泉州市，事实与名录），不使用、不复制任何地图图像。"
+    }
+  ],
+  "builtAt": "2026-11-16T15:41:09.651Z",
+  "script": "scripts/build/basemap.ts",
+  "attribution": [
+    "geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据",
+    "Natural Earth（公有领域，v5.1.1）"
+  ],
+  "adm2Variant": "full",
+  "adm2VariantReason": "简化版仅省约 8% 顶点（145,801 对 159,315），拓扑与范围不变（22 段国界融合结果一致）；全量几何是唯一权威边界源（50 m 与点位断言更稳），瓦片端由 tippecanoe 按 zoom 简化。",
+  "layers": [
+    "country",
+    "land",
+    "province",
+    "sar",
+    "neighbor",
+    "border",
+    "dash",
+    "scs_islands",
+    "island_point",
+    "coast"
+  ],
+  "dash9": {
+    "method": "hand-drawn",
+    "reviewed": true
+  },
+  "dash10": {
+    "method": "hand-drawn",
+    "reviewed": true
+  },
+  "validity": {
+    "method": "jsts 2.7.1 IsValidOp 校验；无效面 buffer(0) 修复（面积变化 ≤ max(1000 m², 1e-6)）；修复后国家面内环为被中国陆地围合的水域，按接触省份并入（跨省沿省界 Voronoi 切分）",
+    "repaired": [
+      {
+        "layer": "country",
+        "id": "country:china",
+        "message": "Self-intersection",
+        "coordinate": [
+          108.4777,
+          21.8271
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-LN",
+        "message": "Self-intersection",
+        "coordinate": [
+          121.5904,
+          39.2643
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-HE",
+        "message": "Self-intersection",
+        "coordinate": [
+          117.5173,
+          38.5932
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-TJ",
+        "message": "Self-intersection",
+        "coordinate": [
+          117.5173,
+          38.5932
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-SD",
+        "message": "Self-intersection",
+        "coordinate": [
+          119.9002,
+          37.376
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-JS",
+        "message": "Self-intersection",
+        "coordinate": [
+          119.6644,
+          34.5321
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-SH",
+        "message": "Self-intersection",
+        "coordinate": [
+          121.4242,
+          30.7721
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-ZJ",
+        "message": "Self-intersection",
+        "coordinate": [
+          120.4406,
+          30.3475
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-FJ",
+        "message": "Self-intersection",
+        "coordinate": [
+          118.0247,
+          24.3239
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-GX",
+        "message": "Self-intersection",
+        "coordinate": [
+          108.4777,
+          21.8271
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-TW",
+        "message": "Self-intersection",
+        "coordinate": [
+          120.0676,
+          23.168
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-GD",
+        "message": "Self-intersection",
+        "coordinate": [
+          109.6769,
+          21.6095
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-HI",
+        "message": "Self-intersection",
+        "coordinate": [
+          108.6364,
+          19.2467
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-HK",
+        "message": "Self-intersection",
+        "coordinate": [
+          113.8756,
+          22.2721
+        ]
+      },
+      {
+        "layer": "province",
+        "id": "CN-MO",
+        "message": "Self-intersection",
+        "coordinate": [
+          113.5527,
+          22.1984
+        ]
+      },
+      {
+        "layer": "sar",
+        "id": "CN-HK",
+        "message": "Self-intersection",
+        "coordinate": [
+          113.8756,
+          22.2721
+        ]
+      },
+      {
+        "layer": "sar",
+        "id": "CN-MO",
+        "message": "Self-intersection",
+        "coordinate": [
+          113.5527,
+          22.1984
+        ]
+      },
+      {
+        "layer": "neighbor",
+        "id": "IND",
+        "message": "Ring Self-intersection",
+        "coordinate": [
+          96.1794,
+          28.2106
+        ]
+      }
+    ],
+    "countryHolesFilled": {
+      "count": 9,
+      "areaKm2": 26.04,
+      "holes": [
+        {
+          "centroid": [
+            121.5672,
+            38.9476
+          ],
+          "areaKm2": 0,
+          "code": "CN-LN",
+          "touchingCodes": [
+            "CN-LN"
+          ]
+        },
+        {
+          "centroid": [
+            117.2572,
+            23.6322
+          ],
+          "areaKm2": 0,
+          "code": "CN-FJ",
+          "touchingCodes": [
+            "CN-FJ"
+          ]
+        },
+        {
+          "centroid": [
+            109.4603,
+            21.6557
+          ],
+          "areaKm2": 0,
+          "code": "CN-GX",
+          "touchingCodes": [
+            "CN-GX"
+          ]
+        },
+        {
+          "centroid": [
+            109.7331,
+            21.1549
+          ],
+          "areaKm2": 0,
+          "code": "CN-GD",
+          "touchingCodes": [
+            "CN-GD"
+          ]
+        },
+        {
+          "centroid": [
+            122.2164,
+            36.8754
+          ],
+          "areaKm2": 0,
+          "code": "CN-SD",
+          "touchingCodes": [
+            "CN-SD"
+          ]
+        },
+        {
+          "centroid": [
+            119.0593,
+            25.157
+          ],
+          "areaKm2": 1.192,
+          "code": "CN-FJ",
+          "touchingCodes": [
+            "CN-FJ"
+          ]
+        },
+        {
+          "centroid": [
+            118.0428,
+            24.5407
+          ],
+          "areaKm2": 24.848,
+          "code": "CN-FJ",
+          "touchingCodes": [
+            "CN-FJ"
+          ]
+        },
+        {
+          "centroid": [
+            109.5729,
+            21.76
+          ],
+          "areaKm2": 0,
+          "code": "CN-GX",
+          "touchingCodes": [
+            "CN-GX"
+          ]
+        },
+        {
+          "centroid": [
+            109.5735,
+            18.2462
+          ],
+          "areaKm2": 0,
+          "code": "CN-HI",
+          "touchingCodes": [
+            "CN-HI"
+          ]
+        }
+      ]
+    },
+    "countryHolesAfter": 0
+  },
+  "gaps": {
+    "method": "NE countries_chn（CHN/HKG/MAC/SCR）裁剪后减去 ADM2 陆地∪基线岛面得到缝隙块；接触邻国者归邻国（多国时 Voronoi 切分），沿海且接邻国者 Voronoi 切分，其余按 ADM2 省接触→基线岛→NE admin_1→最近省份归省；切分残片 < 1000 m² 丢弃；国家面内洞填充（面积用 turf area 计算）",
+    "parts": 1272,
+    "toNeighbours": {
+      "count": 386,
+      "areaKm2": 29940.9
+    },
+    "coastalSplit": {
+      "count": 2,
+      "areaKm2ToChina": 195.3,
+      "areaKm2ToNeighbour": 224.3
+    },
+    "restored": {
+      "count": 908,
+      "areaKm2": 15909.7,
+      "byProvince": {
+        "CN-LN": 2025.8,
+        "CN-HE": 780,
+        "CN-TJ": 105.4,
+        "CN-SD": 3910.7,
+        "CN-JS": 1093.4,
+        "CN-SH": 876.1,
+        "CN-ZJ": 2322.9,
+        "CN-FJ": 1002.3,
+        "CN-GD": 2183.6,
+        "CN-GX": 284.8,
+        "CN-HI": 520.6,
+        "CN-TW": 660.5,
+        "CN-HK": 129.3,
+        "CN-MO": 14.3
+      }
+    },
+    "islands": [
+      {
+        "centroid": [
+          112.7837,
+          21.6784
+        ],
+        "areaKm2": 146.896,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          118.5521,
+          39.0079
+        ],
+        "areaKm2": 126.127,
+        "province": "CN-HE",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          122.1027,
+          29.7226
+        ],
+        "areaKm2": 89.24,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          112.587,
+          21.6437
+        ],
+        "areaKm2": 85.772,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.6997,
+          31.3882
+        ],
+        "areaKm2": 77.128,
+        "province": "CN-SH",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.9192,
+          29.1193
+        ],
+        "areaKm2": 72.077,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.8611,
+          30.031
+        ],
+        "areaKm2": 69.267,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          119.5933,
+          23.5626
+        ],
+        "areaKm2": 66.94,
+        "province": "CN-TW",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          113.3806,
+          22.0586
+        ],
+        "areaKm2": 58.134,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          122.3728,
+          29.9051
+        ],
+        "areaKm2": 58.103,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          122.3293,
+          30.4526
+        ],
+        "areaKm2": 57.514,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          113.3087,
+          22.1243
+        ],
+        "areaKm2": 55.182,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.8449,
+          31.3371
+        ],
+        "areaKm2": 53.939,
+        "province": "CN-SH",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.5443,
+          22.0501
+        ],
+        "areaKm2": 48.775,
+        "province": "CN-TW",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          110.5992,
+          20.9302
+        ],
+        "areaKm2": 45.671,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          119.5071,
+          25.2102
+        ],
+        "areaKm2": 45.194,
+        "province": "CN-FJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          122.2783,
+          29.8141
+        ],
+        "areaKm2": 38.379,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          113.504,
+          22.1015
+        ],
+        "areaKm2": 33.487,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          122.3437,
+          30.2538
+        ],
+        "areaKm2": 32.702,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          113.2584,
+          21.9134
+        ],
+        "areaKm2": 31.295,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          110.4487,
+          20.6337
+        ],
+        "areaKm2": 30.304,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.8236,
+          29.1224
+        ],
+        "areaKm2": 29.923,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          113.5311,
+          22.9262
+        ],
+        "areaKm2": 28.359,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.0862,
+          27.9645
+        ],
+        "areaKm2": 28.282,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.1565,
+          27.8407
+        ],
+        "areaKm2": 26.146,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          116.9762,
+          23.5433
+        ],
+        "areaKm2": 22.951,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.9657,
+          29.9304
+        ],
+        "areaKm2": 22.713,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          120.3509,
+          26.954
+        ],
+        "areaKm2": 20.67,
+        "province": "CN-FJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          119.4776,
+          23.5893
+        ],
+        "areaKm2": 19.657,
+        "province": "CN-TW",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          113.6345,
+          22.4175
+        ],
+        "areaKm2": 18.728,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          120.0613,
+          23.4805
+        ],
+        "areaKm2": 18.534,
+        "province": "CN-TW",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.4857,
+          22.6527
+        ],
+        "areaKm2": 16.447,
+        "province": "CN-TW",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          119.5768,
+          23.648
+        ],
+        "areaKm2": 16.279,
+        "province": "CN-TW",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          114.2804,
+          22.0517
+        ],
+        "areaKm2": 15.882,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          109.1102,
+          21.0384
+        ],
+        "areaKm2": 15.414,
+        "province": "CN-GX",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          121.0743,
+          27.4571
+        ],
+        "areaKm2": 13.217,
+        "province": "CN-ZJ",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          120.7413,
+          37.9191
+        ],
+        "areaKm2": 12.489,
+        "province": "CN-SD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          113.7548,
+          21.9884
+        ],
+        "areaKm2": 10.517,
+        "province": "CN-GD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          120.7046,
+          37.9772
+        ],
+        "areaKm2": 5.991,
+        "province": "CN-SD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          120.6161,
+          37.9623
+        ],
+        "areaKm2": 5.637,
+        "province": "CN-SD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          120.8161,
+          38.2993
+        ],
+        "areaKm2": 4.742,
+        "province": "CN-SD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          120.7563,
+          38.1671
+        ],
+        "areaKm2": 4.654,
+        "province": "CN-SD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          115.8242,
+          10.7298
+        ],
+        "areaKm2": 2.391,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          115.8398,
+          10.828
+        ],
+        "areaKm2": 1.848,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          120.9159,
+          38.3874
+        ],
+        "areaKm2": 1.443,
+        "province": "CN-SD",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          114.3642,
+          10.1816
+        ],
+        "areaKm2": 1.264,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          114.2791,
+          11.0454
+        ],
+        "areaKm2": 1.22,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          115.0158,
+          11.1126
+        ],
+        "areaKm2": 1.085,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          114.3767,
+          9.6867
+        ],
+        "areaKm2": 1.076,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          114.4667,
+          10.3732
+        ],
+        "areaKm2": 0.867,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          114.4543,
+          10.3936
+        ],
+        "areaKm2": 0.746,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          114.3632,
+          10.3728
+        ],
+        "areaKm2": 0.745,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          114.0331,
+          10.0162
+        ],
+        "areaKm2": 0.724,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          123.6035,
+          25.7406
+        ],
+        "areaKm2": 0.215,
+        "province": "CN-TW",
+        "method": "baseline-island"
+      },
+      {
+        "centroid": [
+          114.3614,
+          9.7688
+        ],
+        "areaKm2": 0.043,
+        "province": "CN-HI",
+        "method": "nearest-province"
+      },
+      {
+        "centroid": [
+          115.367,
+          10.2386
+        ],
+        "areaKm2": 0.02,
+        "province": "CN-HI",
+        "method": "ne-admin1"
+      },
+      {
+        "centroid": [
+          123.6723,
+          25.9286
+        ],
+        "areaKm2": 0.015,
+        "province": "CN-TW",
+        "method": "baseline-island"
+      }
+    ],
+    "dropped": {
+      "count": 10,
+      "areaM2": 758.5161428107676,
+      "maxAreaM2": 435.1316951364279
+    },
+    "holesFilled": {
+      "count": 5,
+      "areaM2": 78685651.03794351,
+      "inland": {
+        "count": 2,
+        "areaM2": 1491096.2960163625,
+        "holes": [
+          {
+            "centroid": [
+              113.1747,
+              35.3402
+            ],
+            "areaKm2": 0.749,
+            "code": "CN-HA",
+            "touchingCodes": [
+              "CN-HA",
+              "CN-SX"
+            ],
+            "pieces": [
+              {
+                "code": "CN-HA",
+                "areaKm2": 0.655
+              },
+              {
+                "code": "CN-SX",
+                "areaKm2": 0.094
+              }
+            ]
+          },
+          {
+            "centroid": [
+              113.3617,
+              35.2894
+            ],
+            "areaKm2": 0.742,
+            "code": "CN-HA",
+            "touchingCodes": [
+              "CN-HA"
+            ]
+          }
+        ]
+      },
+      "afterRestore": {
+        "count": 3,
+        "areaM2": 77194554.74192715,
+        "holes": [
+          {
+            "centroid": [
+              122.1623,
+              36.9922
+            ],
+            "areaKm2": 8.373,
+            "code": "CN-SD",
+            "touchingCodes": [
+              "CN-SD"
+            ]
+          },
+          {
+            "centroid": [
+              120.2691,
+              30.2599
+            ],
+            "areaKm2": 50.03,
+            "code": "CN-ZJ",
+            "touchingCodes": [
+              "CN-ZJ"
+            ]
+          },
+          {
+            "centroid": [
+              120.2789,
+              27.257
+            ],
+            "areaKm2": 18.792,
+            "code": "CN-FJ",
+            "touchingCodes": [
+              "CN-FJ"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "islandPoints": {
+    "method": "islands.yaml 中每个带 point 的条目生成一个 Point（坐标即 point，来源见 pointSource）",
+    "count": 11,
+    "ids": [
+      "diaoyu-dao",
+      "huangwei-yu",
+      "chiwei-yu",
+      "huangyan-dao",
+      "xisha-qundao",
+      "yongxing-dao",
+      "zengmu-ansha",
+      "dongsha-qundao",
+      "nansha-qundao",
+      "taiwan-dao",
+      "penghu-liedao"
+    ]
+  },
+  "neIslands": {
+    "method": "NE 岛屿面减去现有陆地后，按基线岛面相交（baseline）→九段线闭合面内（dash）→距中国省面 ≤100 km 且距邻国 ≥12 海里且更近省面（nearest）归属；距邻国 <12 海里者记录不并入",
+    "count": 137,
+    "areaKm2": 617.163,
+    "byProvince": {
+      "CN-FJ": {
+        "count": 10,
+        "areaKm2": 107.776
+      },
+      "CN-GD": {
+        "count": 6,
+        "areaKm2": 71.414
+      },
+      "CN-GX": {
+        "count": 1,
+        "areaKm2": 1.386
+      },
+      "CN-HI": {
+        "count": 28,
+        "areaKm2": 6.487
+      },
+      "CN-HK": {
+        "count": 24,
+        "areaKm2": 40.49
+      },
+      "CN-JS": {
+        "count": 2,
+        "areaKm2": 22.74
+      },
+      "CN-LN": {
+        "count": 5,
+        "areaKm2": 36.423
+      },
+      "CN-SD": {
+        "count": 2,
+        "areaKm2": 11.394
+      },
+      "CN-TJ": {
+        "count": 3,
+        "areaKm2": 75.408
+      },
+      "CN-TW": {
+        "count": 35,
+        "areaKm2": 58.369
+      },
+      "CN-ZJ": {
+        "count": 21,
+        "areaKm2": 185.277
+      }
+    },
+    "byGroup": {
+      "diaoyu-dao": {
+        "count": 4,
+        "areaKm2": 4.758
+      },
+      "huangyan-dao": {
+        "count": 1,
+        "areaKm2": 0.098
+      },
+      "xisha-qundao": {
+        "count": 18,
+        "areaKm2": 5.829
+      }
+    },
+    "byRule": {
+      "baseline": {
+        "count": 23,
+        "areaKm2": 10.686
+      },
+      "dash": {
+        "count": 9,
+        "areaKm2": 0.56
+      },
+      "nearest": {
+        "count": 105,
+        "areaKm2": 605.917
+      }
+    },
+    "recorded": [
+      {
+        "lonLat": [
+          124.298758,
+          39.926012
+        ],
+        "areaKm2": 0.302,
+        "dCKm": 0.921,
+        "dNKm": 2.438,
+        "nearestNeighbour": "PRK",
+        "nearestProvince": "CN-LN"
+      }
+    ]
+  },
+  "minorIslands": {
+    "method": "NE 5.1.1 ne_10m_minor_islands 中含 Wikidata P625 锚点（或 1000 m 内最近）的岛面，整体归 CN-FJ（连江县/金门县）",
+    "count": 7,
+    "areaKm2": 46.233,
+    "islands": [
+      {
+        "anchor": "烈屿（小金门）",
+        "wikidata": "Q34783768",
+        "county": "金门县",
+        "code": "CN-FJ",
+        "inside": true,
+        "distanceM": 0,
+        "areaKm2": 16.714
+      },
+      {
+        "anchor": "南竿岛",
+        "wikidata": "Q49657546",
+        "county": "连江县",
+        "code": "CN-FJ",
+        "inside": true,
+        "distanceM": 0,
+        "areaKm2": 9.843
+      },
+      {
+        "anchor": "北竿岛",
+        "wikidata": "Q49632653",
+        "county": "连江县",
+        "code": "CN-FJ",
+        "inside": true,
+        "distanceM": 0,
+        "areaKm2": 8.298
+      },
+      {
+        "anchor": "东引岛",
+        "wikidata": "Q10870259",
+        "county": "连江县",
+        "code": "CN-FJ",
+        "inside": true,
+        "distanceM": 0,
+        "areaKm2": 4.082
+      },
+      {
+        "anchor": "东莒岛",
+        "wikidata": "Q49636852",
+        "county": "连江县",
+        "code": "CN-FJ",
+        "inside": true,
+        "distanceM": 0,
+        "areaKm2": 2.415
+      },
+      {
+        "anchor": "西莒岛",
+        "wikidata": "Q34783900",
+        "county": "连江县",
+        "code": "CN-FJ",
+        "inside": true,
+        "distanceM": 0,
+        "areaKm2": 1.998
+      },
+      {
+        "anchor": "乌丘 大坵屿",
+        "wikidata": "Q34783571",
+        "county": "金门县",
+        "code": "CN-FJ",
+        "inside": false,
+        "distanceM": 709,
+        "areaKm2": 2.883
+      }
+    ]
+  }
+}

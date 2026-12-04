@@ -1,0 +1,440 @@
+[
+  {
+    "file": "eras/eras.json",
+    "sources": [
+      {
+        "id": "ddbc-time",
+        "license": "CC-BY-SA-3.0",
+        "url": "https://raw.githubusercontent.com/DILA-edu/Authority-Databases/ff797ea05708759c3b06c750a74fd0b5cff3fa04/authority_time/SQL/authority_time_chinese.sql",
+        "version": "ff797ea05708759c3b06c750a74fd0b5cff3fa04",
+        "sha256": "423bd0b2126011275c354307cf5416a3952e23f3a88f017f97b2c11ca36d5974"
+      },
+      {
+        "id": "bozhai-bian",
+        "license": "PD"
+      },
+      {
+        "id": "chen-yuan-shuorunbiao",
+        "license": "PD"
+      },
+      {
+        "id": "chenshu",
+        "license": "PD"
+      },
+      {
+        "id": "cppcc-1949-dashiji",
+        "license": "PD"
+      },
+      {
+        "id": "cppcc-1949-renmin-ribao-0928",
+        "license": "PD"
+      },
+      {
+        "id": "hanshu",
+        "license": "PD"
+      },
+      {
+        "id": "houhanshu",
+        "license": "PD"
+      },
+      {
+        "id": "jinshi-1975",
+        "license": "PD"
+      },
+      {
+        "id": "jinshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "jiu-tangshu",
+        "license": "PD"
+      },
+      {
+        "id": "jiu-wudaishi-1976",
+        "license": "PD"
+      },
+      {
+        "id": "liaoshi-1974",
+        "license": "PD"
+      },
+      {
+        "id": "liaoshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "linshi-dazongtong-gaili-tongdian",
+        "license": "PD"
+      },
+      {
+        "id": "mingshi",
+        "license": "PD"
+      },
+      {
+        "id": "nanming-shigao-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "nanzhao-yeshi-hu",
+        "license": "PD"
+      },
+      {
+        "id": "qingshigao",
+        "license": "PD"
+      },
+      {
+        "id": "sanchao-beimeng-huibian",
+        "license": "PD"
+      },
+      {
+        "id": "sanguozhi",
+        "license": "PD"
+      },
+      {
+        "id": "shiji",
+        "license": "PD"
+      },
+      {
+        "id": "songshi",
+        "license": "PD"
+      },
+      {
+        "id": "songshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xin-tangshu",
+        "license": "PD"
+      },
+      {
+        "id": "xin-wudaishi-1974",
+        "license": "PD"
+      },
+      {
+        "id": "xin-wudaishi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xin-yuanshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xu-changbian",
+        "license": "PD"
+      },
+      {
+        "id": "xu-zizhi-tongjian",
+        "license": "PD"
+      },
+      {
+        "id": "yuanshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "zhengxie-sige-jueyi-1949",
+        "license": "PD"
+      },
+      {
+        "id": "zhongyang-renmin-zhengfu-gonggao-1949",
+        "license": "PD"
+      },
+      {
+        "id": "zizhi-tongjian",
+        "license": "PD"
+      }
+    ],
+    "builtAt": "2026-11-16T15:39:15.024Z",
+    "script": "scripts/build/eras.ts"
+  },
+  {
+    "file": "eras/months.json",
+    "sources": [
+      {
+        "id": "ddbc-time",
+        "license": "CC-BY-SA-3.0",
+        "url": "https://raw.githubusercontent.com/DILA-edu/Authority-Databases/ff797ea05708759c3b06c750a74fd0b5cff3fa04/authority_time/SQL/authority_time_chinese.sql",
+        "version": "ff797ea05708759c3b06c750a74fd0b5cff3fa04",
+        "sha256": "423bd0b2126011275c354307cf5416a3952e23f3a88f017f97b2c11ca36d5974"
+      },
+      {
+        "id": "bozhai-bian",
+        "license": "PD"
+      },
+      {
+        "id": "chen-yuan-shuorunbiao",
+        "license": "PD"
+      },
+      {
+        "id": "chenshu",
+        "license": "PD"
+      },
+      {
+        "id": "cppcc-1949-dashiji",
+        "license": "PD"
+      },
+      {
+        "id": "cppcc-1949-renmin-ribao-0928",
+        "license": "PD"
+      },
+      {
+        "id": "hanshu",
+        "license": "PD"
+      },
+      {
+        "id": "houhanshu",
+        "license": "PD"
+      },
+      {
+        "id": "jinshi-1975",
+        "license": "PD"
+      },
+      {
+        "id": "jinshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "jiu-tangshu",
+        "license": "PD"
+      },
+      {
+        "id": "jiu-wudaishi-1976",
+        "license": "PD"
+      },
+      {
+        "id": "liaoshi-1974",
+        "license": "PD"
+      },
+      {
+        "id": "liaoshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "linshi-dazongtong-gaili-tongdian",
+        "license": "PD"
+      },
+      {
+        "id": "mingshi",
+        "license": "PD"
+      },
+      {
+        "id": "nanming-shigao-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "nanzhao-yeshi-hu",
+        "license": "PD"
+      },
+      {
+        "id": "qingshigao",
+        "license": "PD"
+      },
+      {
+        "id": "sanchao-beimeng-huibian",
+        "license": "PD"
+      },
+      {
+        "id": "sanguozhi",
+        "license": "PD"
+      },
+      {
+        "id": "shiji",
+        "license": "PD"
+      },
+      {
+        "id": "songshi",
+        "license": "PD"
+      },
+      {
+        "id": "songshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xin-tangshu",
+        "license": "PD"
+      },
+      {
+        "id": "xin-wudaishi-1974",
+        "license": "PD"
+      },
+      {
+        "id": "xin-wudaishi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xin-yuanshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xu-changbian",
+        "license": "PD"
+      },
+      {
+        "id": "xu-zizhi-tongjian",
+        "license": "PD"
+      },
+      {
+        "id": "yuanshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "zhengxie-sige-jueyi-1949",
+        "license": "PD"
+      },
+      {
+        "id": "zhongyang-renmin-zhengfu-gonggao-1949",
+        "license": "PD"
+      },
+      {
+        "id": "zizhi-tongjian",
+        "license": "PD"
+      }
+    ],
+    "builtAt": "2026-11-16T15:39:15.024Z",
+    "script": "scripts/build/eras.ts"
+  },
+  {
+    "file": "eras/event-dates.json",
+    "sources": [
+      {
+        "id": "ddbc-time",
+        "license": "CC-BY-SA-3.0",
+        "url": "https://raw.githubusercontent.com/DILA-edu/Authority-Databases/ff797ea05708759c3b06c750a74fd0b5cff3fa04/authority_time/SQL/authority_time_chinese.sql",
+        "version": "ff797ea05708759c3b06c750a74fd0b5cff3fa04",
+        "sha256": "423bd0b2126011275c354307cf5416a3952e23f3a88f017f97b2c11ca36d5974"
+      },
+      {
+        "id": "bozhai-bian",
+        "license": "PD"
+      },
+      {
+        "id": "chen-yuan-shuorunbiao",
+        "license": "PD"
+      },
+      {
+        "id": "chenshu",
+        "license": "PD"
+      },
+      {
+        "id": "cppcc-1949-dashiji",
+        "license": "PD"
+      },
+      {
+        "id": "cppcc-1949-renmin-ribao-0928",
+        "license": "PD"
+      },
+      {
+        "id": "hanshu",
+        "license": "PD"
+      },
+      {
+        "id": "houhanshu",
+        "license": "PD"
+      },
+      {
+        "id": "jinshi-1975",
+        "license": "PD"
+      },
+      {
+        "id": "jinshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "jiu-tangshu",
+        "license": "PD"
+      },
+      {
+        "id": "jiu-wudaishi-1976",
+        "license": "PD"
+      },
+      {
+        "id": "liaoshi-1974",
+        "license": "PD"
+      },
+      {
+        "id": "liaoshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "linshi-dazongtong-gaili-tongdian",
+        "license": "PD"
+      },
+      {
+        "id": "mingshi",
+        "license": "PD"
+      },
+      {
+        "id": "nanming-shigao-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "nanzhao-yeshi-hu",
+        "license": "PD"
+      },
+      {
+        "id": "qingshigao",
+        "license": "PD"
+      },
+      {
+        "id": "sanchao-beimeng-huibian",
+        "license": "PD"
+      },
+      {
+        "id": "sanguozhi",
+        "license": "PD"
+      },
+      {
+        "id": "shiji",
+        "license": "PD"
+      },
+      {
+        "id": "songshi",
+        "license": "PD"
+      },
+      {
+        "id": "songshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xin-tangshu",
+        "license": "PD"
+      },
+      {
+        "id": "xin-wudaishi-1974",
+        "license": "PD"
+      },
+      {
+        "id": "xin-wudaishi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xin-yuanshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "xu-changbian",
+        "license": "PD"
+      },
+      {
+        "id": "xu-zizhi-tongjian",
+        "license": "PD"
+      },
+      {
+        "id": "yuanshi-wikisource",
+        "license": "PD"
+      },
+      {
+        "id": "zhengxie-sige-jueyi-1949",
+        "license": "PD"
+      },
+      {
+        "id": "zhongyang-renmin-zhengfu-gonggao-1949",
+        "license": "PD"
+      },
+      {
+        "id": "zizhi-tongjian",
+        "license": "PD"
+      }
+    ],
+    "builtAt": "2026-11-16T15:39:15.024Z",
+    "script": "scripts/build/eras.ts"
+  }
+]
