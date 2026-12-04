@@ -4,6 +4,7 @@ import { LessonMenu } from '@/learn/LessonMenu';
 import { LessonPanel } from '@/learn/LessonPanel';
 import { loadLessons } from '@/learn/load';
 import { MapView } from '@/map/MapView';
+import { parseLessonParam, replaceLessonInLocation } from '@/map/url';
 import type { Lesson } from '../../schema/lesson';
 import '@/learn/learn.css';
 
@@ -12,11 +13,20 @@ export default function App() {
   const [loadingLessons, setLoadingLessons] = useState(true);
   const [lessonError, setLessonError] = useState<string | null>(null);
   const [lessonRequest, setLessonRequest] = useState(0);
+  /** false 后以用户开关课为准；popstate 时再回到跟随 URL。 */
+  const [followLessonUrl, setFollowLessonUrl] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [urlEpoch, setUrlEpoch] = useState(0);
   const baseHref = useMemo(
     () => new URL(import.meta.env.BASE_URL, window.location.origin).href,
     [],
   );
+  const knownLessonIds = useMemo(() => new Set(lessons.map((lesson) => lesson.id)), [lessons]);
+  const urlLessonId = useMemo(() => {
+    void urlEpoch;
+    return parseLessonParam(window.location.search, knownLessonIds);
+  }, [knownLessonIds, urlEpoch]);
+  const resolvedActiveId = followLessonUrl ? urlLessonId : activeId;
 
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +48,28 @@ export default function App() {
     };
   }, [baseHref, lessonRequest]);
 
-  const active = lessons.find((lesson) => lesson.id === activeId) ?? null;
+  useEffect(() => {
+    const onPop = () => {
+      setFollowLessonUrl(true);
+      setUrlEpoch((value) => value + 1);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const openLesson = (id: string) => {
+    setFollowLessonUrl(false);
+    setActiveId(id);
+    replaceLessonInLocation(id);
+  };
+
+  const closeLesson = () => {
+    setFollowLessonUrl(false);
+    setActiveId(null);
+    replaceLessonInLocation(null);
+  };
+
+  const active = lessons.find((lesson) => lesson.id === resolvedActiveId) ?? null;
 
   return (
     <div className="app-shell">
@@ -46,8 +77,8 @@ export default function App() {
         <h1>舆图千年</h1>
         <LessonMenu
           lessons={lessons}
-          activeId={activeId}
-          onOpen={setActiveId}
+          activeId={resolvedActiveId}
+          onOpen={openLesson}
           loading={loadingLessons}
           error={lessonError}
         />
@@ -71,9 +102,7 @@ export default function App() {
       ) : null}
       <main className="app-main">
         <MapView />
-        {active ? (
-          <LessonPanel key={active.id} lesson={active} onClose={() => setActiveId(null)} />
-        ) : null}
+        {active ? <LessonPanel key={active.id} lesson={active} onClose={closeLesson} /> : null}
       </main>
       <AiNotice />
     </div>
