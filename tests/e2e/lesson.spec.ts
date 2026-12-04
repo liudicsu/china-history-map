@@ -52,10 +52,14 @@ test('lesson 1111: open from 课程, jump to 1111, answer a question', async ({ 
 });
 
 // TR-98：菜单按年份列出三课；第二课跳 1142、填空答「淮」；第三课跳 1234、选「蒙古（大元）」。
-test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', async ({ page }) => {
+test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', async ({
+  page,
+}, testInfo) => {
+  const touch = !!testInfo.project.use.hasTouch;
   await page.goto('./?t=1000');
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1000');
 
+  // Menu chrome is outside .lesson-panel overflow; bare click is fine here.
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
   // TR-103/TR-119：十四课按年份排序，960 在最前，1215 在 1208 与 1227 之间；已有课程仍可打开。
@@ -80,20 +84,22 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1142');
   await expect(page).toHaveURL(/[?&]t=1142(&|$)/);
   await expect(page.getByTestId('lesson-map-note')).toContainText('不是 1142 年的实测图幅');
+  // Quiz controls live in overflow .lesson-panel (same TR-141 mechanism).
   await page.getByTestId('lesson-quiz-q2-input').fill('淮');
-  await page.getByTestId('lesson-quiz-q2-submit').click();
+  await activate(page.getByTestId('lesson-quiz-q2-submit'), touch);
   await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
 
   await page.getByTestId('lesson-menu-button').click();
   await page.getByTestId('lesson-open-caizhou-jin-1234').click();
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1234');
   await expect(page.getByTestId('lesson-map-note')).toContainText('金已亡，本年不画金');
-  await page.getByTestId('lesson-quiz-q1-option-1').click();
+  await activate(page.getByTestId('lesson-quiz-q1-option-1'), touch);
   await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
 });
 
 // TR-99：第四课跳 1279、地图说明不画南宋面，选「元」、填空答「陆秀夫」。
-test('lesson 1279: opens at 1279 and grades the 崖山 questions', async ({ page }) => {
+test('lesson 1279: opens at 1279 and grades the 崖山 questions', async ({ page }, testInfo) => {
+  const touch = !!testInfo.project.use.hasTouch;
   await page.goto('./?t=1000');
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1000');
 
@@ -103,15 +109,16 @@ test('lesson 1279: opens at 1279 and grades the 崖山 questions', async ({ page
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1279');
   await expect(page).toHaveURL(/[?&]t=1279(&|$)/);
   await expect(page.getByTestId('lesson-map-note')).toContainText('不是 1279 年的实测图幅');
-  await page.getByTestId('lesson-quiz-q1-option-1').click();
+  await activate(page.getByTestId('lesson-quiz-q1-option-1'), touch);
   await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
   await page.getByTestId('lesson-quiz-q2-input').fill('陆秀夫');
-  await page.getByTestId('lesson-quiz-q2-submit').click();
+  await activate(page.getByTestId('lesson-quiz-q2-submit'), touch);
   await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
 });
 
 // TR-102：第五课跳 1004、地图说明不标澶州点，选「宋」、填空答「曹利用」、拖到 1005。
-test('lesson 1004: opens at 1004 and grades the 澶渊 questions', async ({ page }) => {
+test('lesson 1004: opens at 1004 and grades the 澶渊 questions', async ({ page }, testInfo) => {
+  const touch = !!testInfo.project.use.hasTouch;
   await page.goto('./?t=1100');
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1100');
 
@@ -122,10 +129,10 @@ test('lesson 1004: opens at 1004 and grades the 澶渊 questions', async ({ page
   await expect(page).toHaveURL(/[?&]t=1004(&|$)/);
   await expect(page.getByTestId('lesson-map-note')).toContainText('不是 1004 年的实测图幅');
   await expect(page.getByTestId('lesson-map-note')).toContainText('图上没有标点');
-  await page.getByTestId('lesson-quiz-q1-option-1').click();
+  await activate(page.getByTestId('lesson-quiz-q1-option-1'), touch);
   await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
   await page.getByTestId('lesson-quiz-q2-input').fill('曹利用');
-  await page.getByTestId('lesson-quiz-q2-submit').click();
+  await activate(page.getByTestId('lesson-quiz-q2-submit'), touch);
   await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
 });
 
