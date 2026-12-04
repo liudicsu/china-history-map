@@ -9,6 +9,11 @@
  * A `.cache-index.json` file inside the output directory remembers the revid,
  * hash and fetch time for every page, so unchanged pages are reused without a
  * request even when only the output directory was restored from CI cache.
+ * When that cache misses, a pinned page is satisfied from the committed
+ * `data-src/wikisource-frozen/` seed as long as the seed file's SHA-256 matches
+ * the pin. That seed is the CI-stable content for pins: Pages/data:fetch no
+ * longer needs a live `action=parse` of the oldid, so template/skin chrome
+ * drift on Wikisource cannot break the pinned hash check.
  * Every pinned page must carry the SHA-256 of its stripped text (after
  * navigation-arrow and #toc chrome are removed). Missing or invalid sha256 is detected
  * for ALL books before any request under the default policy; regenerate with
@@ -36,6 +41,7 @@ export type { FetchImpl } from './http-retry';
 const API_URL = 'https://zh.wikisource.org/w/api.php';
 const THROTTLE_MS = 1000;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
+export const FROZEN_WIKISOURCE_DIR = 'data-src/wikisource-frozen';
 
 export interface WikisourcePage {
   name: string;
@@ -55,6 +61,8 @@ export interface WikisourceBook {
 export interface FetchBookOptions {
   fetchImpl?: FetchImpl;
   outDir?: string;
+  /** Override committed frozen seed root (tests). Default: <repo>/data-src/wikisource-frozen. */
+  frozenDir?: string;
   manifestPath?: string;
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
@@ -284,6 +292,15 @@ function safeSegment(value: string): string {
   return value.replace(/[\\/]+/g, '_').trim() || '_';
 }
 
+/** Absolute path of a pinned page under the committed frozen seed. */
+export function resolveFrozenWikisourcePath(
+  bookTitle: string,
+  pageName: string,
+  frozenRoot: string = join(ROOT_DIR, FROZEN_WIKISOURCE_DIR),
+): string {
+  return join(frozenRoot, safeSegment(bookTitle), `${safeSegment(pageName)}.txt`);
+}
+
 function sha256(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
@@ -442,6 +459,52 @@ export async function fetchBook(
         }
         console.warn(`wikisource: cache hash mismatch for ${book.title}/${page.name}, refetching`);
       }
+    }
+
+    // Committed frozen seed: satisfy pin without HTTP when cache misses (Pages/CI).
+    const frozenRoot = options.frozenDir ?? join(ROOT_DIR, FROZEN_WIKISOURCE_DIR);
+    const frozenPath = join(frozenRoot, safeSegment(book.title), `${safeSegment(page.name)}.txt`);
+    let frozenText: string | null = null;
+    try {
+      frozenText = await readFile(frozenPath, 'utf8');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    if (frozenText !== null) {
+      const frozenDigest = sha256(frozenText);
+      if (shaPolicy === 'require' && pinnedSha && frozenDigest !== pinnedSha) {
+        throw new Error(
+          `wikisource: ${book.title}/${page.name}: frozen text sha256 ${frozenDigest} does not match pinned ${pinnedSha}`,
+        );
+      }
+      await mkdir(dirname(filePath), { recursive: true });
+      await writeFile(filePath, frozenText, 'utf8');
+      const fetchedAt = new Date().toISOString();
+      const seedUrl = `frozen://${page.revid}`;
+      cacheIndex.entries[cacheKey] = {
+        revid: page.revid,
+        sha256: frozenDigest,
+        fetchedAt,
+        url: seedUrl,
+      };
+      await writeCacheIndex(cacheIndexPath, cacheIndex);
+      upsertManifestEntry(manifest, {
+        name: 'wikisource',
+        url: seedUrl,
+        revid: page.revid,
+        sha256: frozenDigest,
+        fetchedAt,
+        path: manifestPathValue,
+      });
+      console.log(`wikisource: frozen seed ${book.title}/${page.name} @${page.revid}`);
+      result.cached.push({
+        title: book.title,
+        page: page.name,
+        revid: page.revid,
+        sha256: frozenDigest,
+        path: manifestPathValue,
+      });
+      continue;
     }
 
     const url = apiUrl(page.revid);
