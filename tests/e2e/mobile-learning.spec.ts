@@ -104,7 +104,15 @@ test('TR106 mobile environment, narrow controls and legend fit the viewport', as
     contentType: 'application/json',
   });
   expect(isMobile).toBe(true);
-  expect(actual.maxTouchPoints).toBeGreaterThan(0);
+  // Project must advertise touch; functional fitsPhone/tap checks below still run on every engine.
+  expect(testInfo.project.use.hasTouch).toBe(true);
+  // Chromium mobile emulation exposes maxTouchPoints > 0. Linux Playwright WebKit often
+  // reports 0 even with hasTouch (TR-135); do not treat that engine quirk as a product failure,
+  // and do not weaken the Chromium assertion.
+  const browserName = testInfo.project.use.browserName ?? 'chromium';
+  if (browserName !== 'webkit') {
+    expect(actual.maxTouchPoints).toBeGreaterThan(0);
+  }
   expect(actual.documentWidth).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
   await fitsPhone(page, page.getByTestId('year-control'));
   await fitsPhone(page, page.getByTestId('territory-legend'));
