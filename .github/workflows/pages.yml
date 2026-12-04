@@ -64,6 +64,8 @@ jobs:
         run: bash scripts/setup-tools.sh --check
 
       # No restore-keys: a partial/stale cache must never stand in for the pinned inputs.
+      # Wikisource pins are also satisfied from committed data-src/wikisource-frozen/ when
+      # this cache misses, so template/skin drift on a fixed oldid cannot fail data:fetch.
       - name: Cache data-raw
         uses: actions/cache@v4
         with:

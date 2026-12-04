@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,7 @@ import {
   fetchBook,
   findMissingPinnedShas,
   loadBooks,
+  resolveFrozenWikisourcePath,
   retryDelayMs,
   runWikisourceFetch,
   stripHtml,
@@ -287,6 +288,23 @@ describe('wikisource @m0', () => {
       }
     }
     expect(pinnedPages).toBeGreaterThan(100);
+  });
+
+  it('every pinned page has a frozen seed file whose sha256 matches the pin', async () => {
+    const books = await loadBooks();
+    let checked = 0;
+    for (const book of books) {
+      if (book.noText) continue;
+      for (const page of book.pages) {
+        if (page.revid === null || page.revid === undefined) continue;
+        expect(page.sha256, `${book.title}/${page.name}`).toMatch(/^[0-9a-f]{64}$/);
+        const frozenPath = resolveFrozenWikisourcePath(book.title, page.name);
+        const text = await readFile(frozenPath, 'utf8');
+        expect(hashText(text), `${book.title}/${page.name}`).toBe(page.sha256);
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
   });
 
   it('retries HTTP 429 and honours Retry-After', async () => {
@@ -621,6 +639,51 @@ describe('wikisource @m0', () => {
       };
       expect(Object.keys(cacheIndex.entries ?? {})).not.toContain('测试书/卷一.txt');
     }
+  });
+
+  it('uses the committed frozen seed without HTTP when the cache misses', async () => {
+    const frozenDir = join(workDir, 'frozen');
+    const frozenPath = resolveFrozenWikisourcePath('测试书', '卷一', frozenDir);
+    await mkdir(join(workDir, 'frozen', '测试书'), { recursive: true });
+    const body = stripHtml(
+      (JSON.parse(await readFile(fixturePath, 'utf8')) as { parse: { text: string } }).parse.text,
+    );
+    await writeFile(frozenPath, body, 'utf8');
+
+    let calls = 0;
+    const fetchImpl: FetchImpl = async () => {
+      calls += 1;
+      throw new Error('frozen seed should not fetch');
+    };
+    const result = await fetchBook(bookWithOnePage, {
+      ...cacheOptions(fetchImpl),
+      frozenDir,
+    });
+    expect(calls).toBe(0);
+    expect(result.cached).toHaveLength(1);
+    expect(result.written).toHaveLength(0);
+    await expect(readFile(join(workDir, 'wikisource', '测试书', '卷一.txt'), 'utf8')).resolves.toBe(
+      body,
+    );
+  });
+
+  it('rejects a frozen seed whose sha differs from the pin without fetching', async () => {
+    const frozenDir = join(workDir, 'frozen');
+    await mkdir(join(workDir, 'frozen', '测试书'), { recursive: true });
+    await writeFile(
+      resolveFrozenWikisourcePath('测试书', '卷一', frozenDir),
+      'not-the-pinned-text\n',
+      'utf8',
+    );
+    let calls = 0;
+    const fetchImpl: FetchImpl = async () => {
+      calls += 1;
+      throw new Error('frozen mismatch should not fetch');
+    };
+    await expect(
+      fetchBook(bookWithOnePage, { ...cacheOptions(fetchImpl), frozenDir }),
+    ).rejects.toThrow(/frozen text sha256 .* does not match pinned/);
+    expect(calls).toBe(0);
   });
 
   it('rejects a cache hit whose pinned sha differs without fetching again', async () => {
