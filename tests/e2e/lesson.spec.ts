@@ -1,13 +1,27 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// Align with lesson-recovery / mobile-learning: on narrow touch projects the lesson
+// panel is max-height 70vh + overflow-y auto. After quiz feedback expands, retry /
+// option controls can sit below the fold; bare .click() then hangs on Playwright's
+// visible/enabled/stable actionability (TR-139 flake). Scroll first, then tap on
+// touch projects and click on desktop — no force, no product change.
+async function activate(locator: Locator, touch: boolean) {
+  await locator.scrollIntoViewIfNeeded();
+  await expect(locator).toBeVisible();
+  await expect(locator).toBeEnabled();
+  if (touch) await locator.tap();
+  else await locator.click();
+}
 
 // TR-97：课程入口 → 打开第一课 → 滑杆跳到 1111 → 答题即时判对错并显示讲解。
 // 依赖构建产物 public/data/core/lessons.json（npm run data:build -- --only=lessons）。
-test('lesson 1111: open from 课程, jump to 1111, answer a question', async ({ page }) => {
+test('lesson 1111: open from 课程, jump to 1111, answer a question', async ({ page }, testInfo) => {
+  const touch = !!testInfo.project.use.hasTouch;
   await page.goto('./?t=1000');
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1000');
 
-  await page.getByTestId('lesson-menu-button').click();
-  await page.getByTestId('lesson-open-liao-song-xia-1111').click();
+  await activate(page.getByTestId('lesson-menu-button'), touch);
+  await activate(page.getByTestId('lesson-open-liao-song-xia-1111'), touch);
 
   const panel = page.getByTestId('lesson-panel');
   await expect(panel).toBeVisible();
@@ -17,19 +31,22 @@ test('lesson 1111: open from 课程, jump to 1111, answer a question', async ({ 
   await expect(panel.getByTestId('ai-badge')).toBeVisible();
 
   // 引文可点开看出处。
-  await page.getByTestId('lesson-paragraph-1').getByTestId('lesson-cite-liao4-nanjing').click();
+  await activate(
+    page.getByTestId('lesson-paragraph-1').getByTestId('lesson-cite-liao4-nanjing'),
+    touch,
+  );
   await expect(page.getByTestId('lesson-citation-liao4-nanjing')).toContainText('升幽州為南京');
   await expect(page.getByTestId('lesson-citation-liao4-nanjing')).toContainText('2325083');
 
   // 第 1 题：选错即判错并给正确答案与讲解。
-  await page.getByTestId('lesson-quiz-q1-option-0').click();
+  await activate(page.getByTestId('lesson-quiz-q1-option-0'), touch);
   const feedback = page.getByTestId('lesson-quiz-q1-feedback');
   await expect(feedback).toHaveAttribute('data-correct', 'false');
   await expect(feedback).toContainText('正确答案：辽');
 
   // 再答一次，选对。
-  await page.getByTestId('lesson-quiz-q1-retry').click();
-  await page.getByTestId('lesson-quiz-q1-option-1').click();
+  await activate(page.getByTestId('lesson-quiz-q1-retry'), touch);
+  await activate(page.getByTestId('lesson-quiz-q1-option-1'), touch);
   await expect(feedback).toHaveAttribute('data-correct', 'true');
   await expect(feedback).toContainText('答对了');
 });
@@ -113,24 +130,27 @@ test('lesson 1004: opens at 1004 and grades the 澶渊 questions', async ({ page
 });
 
 // TR-103：960 课开启在 960，区分后周与宋；存储独立性和 979 答案另有单测。
-test('lesson 960: opens at its year, rejects 后周 and grades 赵匡胤', async ({ page }) => {
+test('lesson 960: opens at its year, rejects 后周 and grades 赵匡胤', async ({
+  page,
+}, testInfo) => {
+  const touch = !!testInfo.project.use.hasTouch;
   await page.goto('./?t=1000');
-  await page.getByTestId('lesson-menu-button').click();
-  await page.getByTestId('lesson-open-chenqiao-960').click();
+  await activate(page.getByTestId('lesson-menu-button'), touch);
+  await activate(page.getByTestId('lesson-open-chenqiao-960'), touch);
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '960');
   await expect(page).toHaveURL(/[?&]t=960(&|$)/);
   await expect(page.getByTestId('lesson-panel')).toContainText('建国不等于统一');
   await expect(page.getByTestId('lesson-map-note')).toContainText('图上没有新增标点');
-  await page.getByTestId('lesson-quiz-q1-option-0').click();
+  await activate(page.getByTestId('lesson-quiz-q1-option-0'), touch);
   await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute(
     'data-correct',
     'false',
   );
-  await page.getByTestId('lesson-quiz-q1-retry').click();
-  await page.getByTestId('lesson-quiz-q1-option-1').click();
+  await activate(page.getByTestId('lesson-quiz-q1-retry'), touch);
+  await activate(page.getByTestId('lesson-quiz-q1-option-1'), touch);
   await expect(page.getByTestId('lesson-quiz-q1-feedback')).toHaveAttribute('data-correct', 'true');
   await page.getByTestId('lesson-quiz-q2-input').fill('赵匡胤');
-  await page.getByTestId('lesson-quiz-q2-submit').click();
+  await activate(page.getByTestId('lesson-quiz-q2-submit'), touch);
   await expect(page.getByTestId('lesson-quiz-q2-feedback')).toHaveAttribute('data-correct', 'true');
 });
 
@@ -192,8 +212,8 @@ async function expectLessonYear(page: Page, year: number) {
   await expect(page).toHaveURL(new RegExp(`[?&]t=${year}(&|$)`));
 }
 
-async function expectCompletedMenu(page: Page, completed: readonly string[]) {
-  await page.getByTestId('lesson-menu-button').click();
+async function expectCompletedMenu(page: Page, completed: readonly string[], touch: boolean) {
+  await activate(page.getByTestId('lesson-menu-button'), touch);
   const items = page.getByTestId('lesson-menu-list').locator('button');
   await expect(items).toHaveCount(14);
   for (const [index, lesson] of RELEASE_LESSONS.entries()) {
@@ -210,6 +230,7 @@ async function expectQuizFeedback(page: Page, id: string, correct: boolean) {
   await expect(feedback).toContainText(correct ? '答对了' : '答错了。正确答案：');
   // 不是只有红/绿状态：讲解及可展开出处均须存在。
   await expect(feedback.locator('p')).not.toHaveText('');
+  await feedback.scrollIntoViewIfNeeded();
   await expect(feedback.locator('[data-testid^="lesson-cite-"]').first()).toBeVisible();
 }
 
@@ -218,12 +239,13 @@ test('TR105/TR119 fourteen lessons: all 42 UI answers, wrong/retry, independent 
   page,
 }, testInfo) => {
   test.setTimeout(480_000);
+  const touch = !!testInfo.project.use.hasTouch;
   await page.goto('./?t=1000');
   const completed: string[] = [];
   for (const lesson of RELEASE_LESSONS) {
     await test.step(`${lesson.year}: three question kinds, mistakes, retry and completion`, async () => {
-      await expectCompletedMenu(page, completed);
-      await page.getByTestId(`lesson-open-${lesson.id}`).click();
+      await expectCompletedMenu(page, completed, touch);
+      await activate(page.getByTestId(`lesson-open-${lesson.id}`), touch);
       await expect(page.getByTestId('lesson-panel')).toHaveAttribute('data-lesson-id', lesson.id);
       await expectLessonYear(page, lesson.year);
       const questions = page.locator('.lesson-quiz-list > li');
@@ -233,18 +255,21 @@ test('TR105/TR119 fourteen lessons: all 42 UI answers, wrong/retry, independent 
       }
       await expect(page.getByTestId('lesson-completed')).toHaveCount(0);
 
-      await page.getByTestId('lesson-quiz-q1-option-0').click();
+      await activate(page.getByTestId('lesson-quiz-q1-option-0'), touch);
       await expectQuizFeedback(page, 'q1', false);
-      await page.getByTestId('lesson-quiz-q1-retry').click();
-      await page.getByTestId('lesson-quiz-q1-option-1').click();
+      await activate(page.getByTestId('lesson-quiz-q1-retry'), touch);
+      await activate(page.getByTestId('lesson-quiz-q1-option-1'), touch);
       await expectQuizFeedback(page, 'q1', true);
 
-      await page.getByTestId('lesson-quiz-q2-input').fill('错误答案');
-      await page.getByTestId('lesson-quiz-q2-submit').click();
+      const q2Input = page.getByTestId('lesson-quiz-q2-input');
+      await q2Input.scrollIntoViewIfNeeded();
+      await q2Input.fill('错误答案');
+      await activate(page.getByTestId('lesson-quiz-q2-submit'), touch);
       await expectQuizFeedback(page, 'q2', false);
-      await page.getByTestId('lesson-quiz-q2-retry').click();
-      await page.getByTestId('lesson-quiz-q2-input').fill(lesson.name);
-      await page.getByTestId('lesson-quiz-q2-submit').click();
+      await activate(page.getByTestId('lesson-quiz-q2-retry'), touch);
+      await q2Input.scrollIntoViewIfNeeded();
+      await q2Input.fill(lesson.name);
+      await activate(page.getByTestId('lesson-quiz-q2-submit'), touch);
       await expectQuizFeedback(page, 'q2', true);
       await expect(page.getByTestId('lesson-completed')).toHaveCount(0);
 
@@ -255,21 +280,21 @@ test('TR105/TR119 fourteen lessons: all 42 UI answers, wrong/retry, independent 
       await number.press('Enter');
       await slider.press('ArrowRight');
       await expectLessonYear(page, lesson.target - 1);
-      await page.getByTestId('lesson-quiz-q3-submit').click();
+      await activate(page.getByTestId('lesson-quiz-q3-submit'), touch);
       await expectQuizFeedback(page, 'q3', false);
       await expect(page.getByTestId('lesson-completed')).toHaveCount(0);
-      await page.getByTestId('lesson-quiz-q3-retry').click();
+      await activate(page.getByTestId('lesson-quiz-q3-retry'), touch);
       await slider.press('ArrowRight');
       await expectLessonYear(page, lesson.target);
-      await page.getByTestId('lesson-quiz-q3-submit').click();
+      await activate(page.getByTestId('lesson-quiz-q3-submit'), touch);
       await expectQuizFeedback(page, 'q3', true);
       await expect(page.getByTestId('lesson-completed')).toBeVisible();
       completed.push(lesson.id);
     });
     await test.step(`${lesson.year}: reload preserves only the lessons actually completed`, async () => {
       await page.reload();
-      await expectCompletedMenu(page, completed);
-      await page.getByTestId(`lesson-open-${lesson.id}`).click();
+      await expectCompletedMenu(page, completed, touch);
+      await activate(page.getByTestId(`lesson-open-${lesson.id}`), touch);
       await expectLessonYear(page, lesson.year);
       await expect(page.getByTestId('lesson-completed')).toBeVisible();
       await page.getByTestId('lesson-completed').scrollIntoViewIfNeeded();
@@ -277,7 +302,7 @@ test('TR105/TR119 fourteen lessons: all 42 UI answers, wrong/retry, independent 
         body: await page.screenshot(),
         contentType: 'image/png',
       });
-      await page.getByRole('button', { name: '关闭课程' }).click();
+      await activate(page.getByRole('button', { name: '关闭课程' }), touch);
     });
   }
 });
