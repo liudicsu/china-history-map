@@ -10,6 +10,8 @@ export const DDBC_COMMIT = 'ff797ea05708759c3b06c750a74fd0b5cff3fa04';
 export const DDBC_PATH = 'authority_time/SQL/authority_time_chinese.sql';
 export const DDBC_SHA256 = '423bd0b2126011275c354307cf5416a3952e23f3a88f017f97b2c11ca36d5974';
 export const DDBC_URL = `https://raw.githubusercontent.com/DILA-edu/Authority-Databases/${DDBC_COMMIT}/${DDBC_PATH}`;
+/** Committed pin-matching SQL for CI when Actions cache misses (TR-133). */
+export const DDBC_FROZEN_DIR = 'data-src/fetch-frozen/ddbc';
 const USER_AGENT = 'china-history-map/0.1 (https://github.com/liudicsu/china-history-map)';
 
 export type FetchImpl = (url: string, init?: RequestInit) => Promise<Response>;
@@ -190,20 +192,35 @@ export async function runDdbcFetch(options: DdbcFetchOptions = {}): Promise<void
     digest = DDBC_SHA256;
     console.log('ddbc-time: SQL 已存在且 sha256 匹配，跳过下载');
   } else {
-    if (existsSync(sqlPath)) unlinkSync(sqlPath);
-    console.log(`ddbc-time: 下载 ${DDBC_URL}`);
-    const response = await fetchImpl(DDBC_URL, {
-      headers: { 'User-Agent': USER_AGENT },
-    });
-    if (!response.ok) {
-      throw new Error(`下载 DDBC SQL 失败：HTTP ${response.status}`);
-    }
-    const buffer = Buffer.from(await response.arrayBuffer());
-    writeFileSync(sqlPath, buffer);
-    digest = sha256Buffer(buffer);
-    if (digest !== DDBC_SHA256) {
-      unlinkSync(sqlPath);
-      throw new Error(`DDBC SQL sha256 不符：期望 ${DDBC_SHA256}，实际 ${digest}`);
+    const frozenPath = join(rootDir, DDBC_FROZEN_DIR, 'authority_time_chinese.sql');
+    if (existsSync(frozenPath)) {
+      const frozen = readFileSync(frozenPath);
+      const frozenDigest = sha256Buffer(frozen);
+      if (frozenDigest !== DDBC_SHA256) {
+        throw new Error(
+          `DDBC SQL 种子 sha256 不符：期望 ${DDBC_SHA256}，实际 ${frozenDigest}（${frozenPath}）`,
+        );
+      }
+      if (existsSync(sqlPath)) unlinkSync(sqlPath);
+      writeFileSync(sqlPath, frozen);
+      digest = DDBC_SHA256;
+      console.log(`ddbc-time: sha256 匹配，从种子拷贝 ${frozenPath}`);
+    } else {
+      if (existsSync(sqlPath)) unlinkSync(sqlPath);
+      console.log(`ddbc-time: 下载 ${DDBC_URL}`);
+      const response = await fetchImpl(DDBC_URL, {
+        headers: { 'User-Agent': USER_AGENT },
+      });
+      if (!response.ok) {
+        throw new Error(`下载 DDBC SQL 失败：HTTP ${response.status}`);
+      }
+      const buffer = Buffer.from(await response.arrayBuffer());
+      writeFileSync(sqlPath, buffer);
+      digest = sha256Buffer(buffer);
+      if (digest !== DDBC_SHA256) {
+        unlinkSync(sqlPath);
+        throw new Error(`DDBC SQL sha256 不符：期望 ${DDBC_SHA256}，实际 ${digest}`);
+      }
     }
   }
 

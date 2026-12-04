@@ -4,6 +4,10 @@
  * Every file is verified against a literal sha256 and byte length before it is
  * moved into place, and successful downloads are recorded in
  * `data-raw/MANIFEST.json` so the build can prove exactly what was fetched.
+ *
+ * Optional `seedDirs` are searched before HTTP: a seed file whose sha256 matches
+ * the pin is copied into place with no network. A seed whose sha256 differs from
+ * the pin fails loudly (no download). Missing seeds fall through to HTTP.
  */
 
 import { createHash } from 'node:crypto';
@@ -26,6 +30,8 @@ export interface PinnedDownloadOptions {
   rootDir?: string; // default ROOT_DIR
   fetchImpl?: FetchImpl; // default global fetch
   log?: (message: string) => void; // default console.log
+  /** Directories that may contain pin.file; checked before HTTP (TR-133). */
+  seedDirs?: string[];
 }
 
 export interface ManifestFields {
@@ -100,31 +106,58 @@ export async function downloadPinned(
       skipped = true;
       log(`${pin.file} 已存在且 sha256 匹配，跳过下载`);
     } else {
-      await rm(target, { force: true });
-      await mkdir(dirname(target), { recursive: true });
-      log(`下载 ${pin.url}`);
-
-      const response = await fetchImpl(pin.url, {
-        headers: { 'User-Agent': USER_AGENT },
-      });
-      if (!response.ok) {
-        throw new Error(`下载失败：${pin.url} 返回 HTTP ${response.status}`);
+      let seeded = false;
+      for (const seedDir of options.seedDirs ?? []) {
+        const seedPath = join(seedDir, pin.file);
+        const seedData = await readFileIfExists(seedPath);
+        if (!seedData) continue;
+        const seedSha = sha256Hex(seedData);
+        if (seedSha !== pin.sha256) {
+          throw new Error(
+            `${pin.file} 种子 sha256 不符：期望 ${pin.sha256}，实际 ${seedSha}（${seedPath}）`,
+          );
+        }
+        if (seedData.byteLength !== pin.bytes) {
+          throw new Error(
+            `${pin.file} 种子字节数不符：期望 ${pin.bytes}，实际 ${seedData.byteLength}（${seedPath}）`,
+          );
+        }
+        await rm(target, { force: true });
+        await mkdir(dirname(target), { recursive: true });
+        await writeFile(target, seedData);
+        skipped = true;
+        seeded = true;
+        log(`${pin.file} sha256 匹配，从种子拷贝 ${seedPath}`);
+        break;
       }
 
-      const data = new Uint8Array(await response.arrayBuffer());
-      const actualSha256 = sha256Hex(data);
-      const part = `${target}.part`;
-      await writeFile(part, data);
+      if (!seeded) {
+        await rm(target, { force: true });
+        await mkdir(dirname(target), { recursive: true });
+        log(`下载 ${pin.url}`);
 
-      if (data.byteLength !== pin.bytes || actualSha256 !== pin.sha256) {
-        await rm(part, { force: true });
-        throw new Error(
-          `${pin.file} 校验失败：期望 sha256 ${pin.sha256} / ${pin.bytes} 字节，` +
-            `实际 ${actualSha256} / ${data.byteLength} 字节`,
-        );
+        const response = await fetchImpl(pin.url, {
+          headers: { 'User-Agent': USER_AGENT },
+        });
+        if (!response.ok) {
+          throw new Error(`下载失败：${pin.url} 返回 HTTP ${response.status}`);
+        }
+
+        const data = new Uint8Array(await response.arrayBuffer());
+        const actualSha256 = sha256Hex(data);
+        const part = `${target}.part`;
+        await writeFile(part, data);
+
+        if (data.byteLength !== pin.bytes || actualSha256 !== pin.sha256) {
+          await rm(part, { force: true });
+          throw new Error(
+            `${pin.file} 校验失败：期望 sha256 ${pin.sha256} / ${pin.bytes} 字节，` +
+              `实际 ${actualSha256} / ${data.byteLength} 字节`,
+          );
+        }
+
+        await rename(part, target);
       }
-
-      await rename(part, target);
     }
 
     const entry: ManifestEntry = {

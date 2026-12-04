@@ -24,6 +24,8 @@ export const GB_RELEASE_PATH = 'releaseData/gbOpen/CHN/ADM2';
 export const GB_BOUNDARY_ID = 'CHN-ADM2-17275852';
 export const GB_OUT_DIR = 'data-raw/geoboundaries/CHN-ADM2';
 export const GB_ARCHIVE_DIR = 'data-src/basemap/upstream/geoboundaries-chn-adm2';
+/** Geometry (and optional copies) for CI when Actions cache misses (TR-133). */
+export const GB_FROZEN_DIR = 'data-src/fetch-frozen/geoboundaries/CHN-ADM2';
 
 export function geoBoundariesUrl(file: string): string {
   return `https://media.githubusercontent.com/media/${GB_REPO}/${GB_COMMIT}/${GB_RELEASE_PATH}/${file}`;
@@ -207,13 +209,20 @@ export async function verifyGeoBoundariesArchive(rootDir = ROOT_DIR): Promise<st
 }
 
 export async function runGeoBoundariesFetch(options?: PinnedDownloadOptions): Promise<void> {
-  const problems = await verifyGeoBoundariesArchive(options?.rootDir ?? ROOT_DIR);
+  const rootDir = options?.rootDir ?? ROOT_DIR;
+  const problems = await verifyGeoBoundariesArchive(rootDir);
   if (problems.length > 0) {
     throw new Error(
       `geoBoundaries 存档校验失败：\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
     );
   }
 
+  // Metadata/citation already live under GB_ARCHIVE_DIR; geometry is in GB_FROZEN_DIR.
+  const seedDirs = [
+    join(rootDir, GB_FROZEN_DIR),
+    join(rootDir, GB_ARCHIVE_DIR),
+    ...(options?.seedDirs ?? []),
+  ];
   await downloadPinned(
     GB_FILES,
     GB_OUT_DIR,
@@ -224,7 +233,7 @@ export async function runGeoBoundariesFetch(options?: PinnedDownloadOptions): Pr
       boundaryId: GB_BOUNDARY_ID,
       license: 'PDDL-1.0',
     },
-    options,
+    { ...options, rootDir, seedDirs },
   );
 }
 

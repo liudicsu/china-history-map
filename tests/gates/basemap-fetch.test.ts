@@ -11,14 +11,16 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { DDBC_FROZEN_DIR, DDBC_SHA256 } from '../../scripts/fetch/ddbc-time';
 import {
   GB_ARCHIVE_DIR,
   GB_COMMIT,
   GB_FILES,
+  GB_FROZEN_DIR,
   runGeoBoundariesFetch,
   verifyGeoBoundariesArchive,
 } from '../../scripts/fetch/geoboundaries';
-import { NE_COMMIT, NE_FILES, NE_VERSION } from '../../scripts/fetch/naturalearth';
+import { NE_COMMIT, NE_FILES, NE_FROZEN_DIR, NE_VERSION } from '../../scripts/fetch/naturalearth';
 import { ROOT_DIR } from '../../scripts/lib/io';
 import { downloadPinned, sha256Hex, type PinnedFile } from '../../scripts/lib/pinned-download';
 
@@ -289,6 +291,76 @@ describe('basemap fetchers', () => {
     await expect(
       runGeoBoundariesFetch({ rootDir: root, fetchImpl, log: () => {} }),
     ).rejects.toThrow(/sha256/);
+  });
+
+  it('@m1 downloadPinned copies a matching seed without HTTP', async () => {
+    const root = makeTempRoot();
+    const payload = new TextEncoder().encode('seeded basemap\n');
+    const files = [pin('seeded.bin', payload)];
+    const seedDir = join(root, 'seeds');
+    mkdirSync(seedDir, { recursive: true });
+    writeFileSync(join(seedDir, 'seeded.bin'), payload);
+    let calls = 0;
+    const fetchImpl = async (): Promise<Response> => {
+      calls += 1;
+      throw new Error('seed should not fetch');
+    };
+    const result = await downloadPinned(
+      files,
+      'data-raw/test',
+      { name: 'test', version: '1' },
+      { rootDir: root, fetchImpl, seedDirs: [seedDir], log: () => {} },
+    );
+    expect(calls).toBe(0);
+    expect(result[0]?.skipped).toBe(true);
+    expect(readFileSync(join(root, 'data-raw/test/seeded.bin'))).toEqual(Buffer.from(payload));
+  });
+
+  it('@m1 downloadPinned rejects a seed whose sha256 differs without fetching', async () => {
+    const root = makeTempRoot();
+    const files = [pin('bad-seed.bin', new TextEncoder().encode('expected'))];
+    const seedDir = join(root, 'seeds');
+    mkdirSync(seedDir, { recursive: true });
+    writeFileSync(join(seedDir, 'bad-seed.bin'), 'wrong-seed');
+    let calls = 0;
+    const fetchImpl = async (): Promise<Response> => {
+      calls += 1;
+      throw new Error('bad seed should not fetch');
+    };
+    await expect(
+      downloadPinned(
+        files,
+        'data-raw/test',
+        { name: 'test', version: '1' },
+        { rootDir: root, fetchImpl, seedDirs: [seedDir], log: () => {} },
+      ),
+    ).rejects.toThrow(/种子 sha256 不符/);
+    expect(calls).toBe(0);
+  });
+
+  it('@m1 Natural Earth / geoBoundaries / DDBC frozen seeds match their pins', () => {
+    for (const file of NE_FILES) {
+      const path = join(ROOT_DIR, NE_FROZEN_DIR, file.file);
+      const bytes = readFileSync(path);
+      expect(sha256Hex(bytes), file.file).toBe(file.sha256);
+      expect(bytes.byteLength, file.file).toBe(file.bytes);
+    }
+    for (const file of GB_FILES) {
+      const path = join(ROOT_DIR, GB_FROZEN_DIR, file.file);
+      const bytes = readFileSync(path);
+      expect(sha256Hex(bytes), file.file).toBe(file.sha256);
+      expect(bytes.byteLength, file.file).toBe(file.bytes);
+    }
+    const ddbc = readFileSync(join(ROOT_DIR, DDBC_FROZEN_DIR, 'authority_time_chinese.sql'));
+    expect(sha256Hex(ddbc)).toBe(DDBC_SHA256);
+  });
+
+  it('@m1 pages.yml caches CHGIS separately from redistributable data-raw', () => {
+    const text = readFileSync(join(ROOT_DIR, '.github/workflows/pages.yml'), 'utf8');
+    expect(text).toContain('Cache data-raw (non-CHGIS)');
+    expect(text).toContain('Cache CHGIS');
+    expect(text).toContain('data-src/regimes/territory/upstream/chgis-v6/ARCHIVE.json');
+    expect(text).toContain('data-src/fetch-frozen/**');
   });
 
   it('@m1 caches data-raw with the fetch scripts in the CI key', () => {

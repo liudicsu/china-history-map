@@ -5,7 +5,9 @@
  * fetch always produces the same bytes as the release.
  */
 
+import { join } from 'node:path';
 import { isMain } from '../lib/cli';
+import { ROOT_DIR } from '../lib/io';
 import {
   downloadPinned,
   type PinnedDownloadOptions,
@@ -17,6 +19,8 @@ export const NE_TAG = 'v5.1.1';
 export const NE_COMMIT = '9380cca83db5f9aef52d5e762765100745f84b27';
 export const NE_REPO = 'nvkelso/natural-earth-vector';
 export const NE_OUT_DIR = 'data-raw/naturalearth/v5.1.1';
+/** Committed pin-matching bytes for CI when Actions cache misses (TR-133). */
+export const NE_FROZEN_DIR = 'data-src/fetch-frozen/naturalearth/v5.1.1';
 
 export const NE_FILES: (PinnedFile & { layer: string; gitBlobSha: string })[] = [
   {
@@ -80,6 +84,8 @@ export const NE_FILES: (PinnedFile & { layer: string; gitBlobSha: string })[] = 
 ];
 
 export async function runNaturalEarthFetch(options?: PinnedDownloadOptions): Promise<void> {
+  const rootDir = options?.rootDir ?? ROOT_DIR;
+  const seedDirs = [join(rootDir, NE_FROZEN_DIR), ...(options?.seedDirs ?? [])];
   await downloadPinned(
     NE_FILES,
     NE_OUT_DIR,
@@ -90,7 +96,7 @@ export async function runNaturalEarthFetch(options?: PinnedDownloadOptions): Pro
       commit: NE_COMMIT,
       license: 'PD',
     },
-    options,
+    { ...options, rootDir, seedDirs },
   );
 }
 

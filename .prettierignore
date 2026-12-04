@@ -20,3 +20,7 @@ tests/fixtures/
 # Archived research and review records, kept verbatim.
 docs/research/
 PROGRESS.local.md
+
+# Byte-pinned fetch seeds (sha256 must match fetcher pins; never format).
+data-src/wikisource-frozen/
+data-src/fetch-frozen/
