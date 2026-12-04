@@ -22,7 +22,13 @@ import {
   type TerritoryIndex,
 } from './territory';
 import { basemapStyle, visibleDatasetIds } from './style';
-import { parseViewParams, parseYearParam, replaceYearInLocation, YEAR_RANGE } from './url';
+import {
+  parseViewParams,
+  parseYearParam,
+  replaceViewInLocation,
+  replaceYearInLocation,
+  YEAR_RANGE,
+} from './url';
 import { shouldShowScsInset, viewportBounds } from './viewport';
 import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -137,15 +143,24 @@ export function MapView() {
         activeMap.addImage(event.id, hatchImage(kind));
       });
 
-      created.on('move', () => {
+      const syncView = () => {
         const current = mapRef.current;
         if (!current) return;
         const mapCenter = current.getCenter();
-        setView((previous) => ({
-          ...previous,
-          center: [mapCenter.lng, mapCenter.lat],
+        const next = {
+          center: [mapCenter.lng, mapCenter.lat] as [number, number],
           zoom: current.getZoom(),
-        }));
+        };
+        setView((previous) => ({ ...previous, ...next }));
+        return next;
+      };
+
+      created.on('move', () => {
+        syncView();
+      });
+      created.on('moveend', () => {
+        const next = syncView();
+        if (next) replaceViewInLocation(next);
       });
 
       created.on('error', (event) => {
@@ -259,6 +274,13 @@ export function MapView() {
   useEffect(() => {
     const onPop = () => {
       applyYear(parseYearParam(window.location.search), false);
+      const next = parseViewParams(window.location.search);
+      const current = mapRef.current;
+      if (current) {
+        current.jumpTo({ center: next.center, zoom: next.zoom });
+      } else {
+        setView((previous) => ({ ...previous, ...next }));
+      }
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);

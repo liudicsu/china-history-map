@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_VIEW,
   DEFAULT_YEAR,
+  parseLessonParam,
   parseViewParams,
   parseYearParam,
+  withLessonParam,
+  withViewParams,
   withYearParam,
   YEAR_RANGE,
 } from '../../src/map/url';
@@ -87,5 +90,62 @@ describe('@m1 parseYearParam', () => {
     expect(withYearParam('', 1111)).toBe('?t=1111');
     expect(withYearParam('?z=3.5&c=105,35', 1142)).toBe('?z=3.5&c=105,35&t=1142');
     expect(withYearParam('?t=907&z=3.5', 1111)).toBe('?t=1111&z=3.5');
+  });
+});
+
+describe('@m1 withViewParams', () => {
+  it("writes c= and z= while keeping other params' original spelling", () => {
+    expect(withViewParams('?t=1111&foo=bar', { center: [105, 35], zoom: 3.5 })).toBe(
+      '?t=1111&foo=bar&c=105,35&z=3.5',
+    );
+    expect(withViewParams('?c=1,2&z=4&t=1142', { center: [120.16, 30.27], zoom: 8 })).toBe(
+      '?c=120.16,30.27&z=8&t=1142',
+    );
+  });
+
+  it('clamps out-of-range centre and zoom on write to the same read ranges', () => {
+    expect(withViewParams('', { center: [999, 1], zoom: 99 })).toBe('?c=180,1&z=22');
+    expect(withViewParams('', { center: [-200, -90], zoom: -4 })).toBe('?c=-180,-85&z=0');
+  });
+
+  it('formats compact numbers (no trailing zeros)', () => {
+    expect(withViewParams('', { center: [114.34028, 34.79361], zoom: 7 })).toBe(
+      '?c=114.34028,34.79361&z=7',
+    );
+  });
+});
+
+describe('@m1 lesson query param', () => {
+  const known = new Set(['liao-song-xia-1111', 'xia-1227']);
+
+  it('parseLessonParam accepts known ids and ignores illegal or empty', () => {
+    expect(parseLessonParam('?lesson=liao-song-xia-1111', known)).toBe('liao-song-xia-1111');
+    expect(parseLessonParam('?t=1111&lesson=xia-1227', known)).toBe('xia-1227');
+    expect(parseLessonParam('?lesson=not-a-lesson', known)).toBeNull();
+    expect(parseLessonParam('?lesson=', known)).toBeNull();
+    expect(parseLessonParam('?t=1111', known)).toBeNull();
+    expect(parseLessonParam('?lesson=%20', known)).toBeNull();
+  });
+
+  it('withLessonParam writes and clears lesson without rewriting other params', () => {
+    expect(withLessonParam('?t=1111&c=105,35', 'liao-song-xia-1111')).toBe(
+      '?t=1111&c=105,35&lesson=liao-song-xia-1111',
+    );
+    expect(withLessonParam('?lesson=xia-1227&t=1227&z=3.5', null)).toBe('?t=1227&z=3.5');
+    expect(withLessonParam('?t=1111', '  liao-song-xia-1111  ')).toBe(
+      '?t=1111&lesson=liao-song-xia-1111',
+    );
+  });
+
+  it('year / view / lesson writers compose without destroying t/c/z spelling', () => {
+    const base = '?z=3.5&c=105,35&t=1111';
+    const withLesson = withLessonParam(base, 'liao-song-xia-1111');
+    expect(withLesson).toBe('?z=3.5&c=105,35&t=1111&lesson=liao-song-xia-1111');
+    expect(withYearParam(withLesson, 1142)).toBe(
+      '?z=3.5&c=105,35&t=1142&lesson=liao-song-xia-1111',
+    );
+    expect(withViewParams(withLesson, { center: [120.16, 30.27], zoom: 8 })).toBe(
+      '?z=8&c=120.16,30.27&t=1111&lesson=liao-song-xia-1111',
+    );
   });
 });
