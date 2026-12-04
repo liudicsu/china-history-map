@@ -50,4 +50,12 @@ describe('normalizeNavChrome', () => {
     expect(stripHtml(older)).toBe('卷十七\n正文\n卷十九\n');
     expect(stripHtml(older)).toBe(stripHtml(newer));
   });
+
+  it('drops MediaWiki #toc so hashes ignore table-of-contents chrome drift', () => {
+    const withoutToc = '<p>東路西路</p><p>四京</p><p>皇祐五年</p>';
+    const withToc =
+      '<p>東路西路</p><div id="toc" class="toc" role="navigation"><div class="toctitle"><h2>目录</h2></div><ul><li class="toclevel-1"><a href="#四京"><span class="tocnumber">1</span> <span class="toctext">四京</span></a></li></ul></div><p>四京</p><p>皇祐五年</p>';
+    expect(stripHtml(withoutToc)).toBe('東路西路\n四京\n皇祐五年\n');
+    expect(stripHtml(withToc)).toBe(stripHtml(withoutToc));
+  });
 });
