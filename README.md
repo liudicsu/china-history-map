@@ -65,6 +65,8 @@ npm run local:preview -- --port 4189 --outDir /absolute/path/to/scratch/dist
 
 当前前端使用 Vite、React、TypeScript、MapLibre GL JS 与本地 PMTiles。
 
+端到端：默认 `npm run e2e` 与 CI 主路径仍以 Chromium 为主。官方学习/都城矩阵另提供 `npm run e2e:official-chromium` 与 `npm run e2e:official-webkit`（均使用仓内 `playwright.config.ts`；窄屏 360×740）。其中 WebKit 项目是 **Playwright WebKit-on-Linux**，不是 Safari，也不是真机。跑官方矩阵前设置 `CHM_PREVIEW_PORT`、`CHM_PREVIEW_OUTDIR`（release `local:preview` 输出目录）与 `TR108_EXPECT_HEAD`（等于该次 release `build-info.commit`）。
+
 - [产品与规划](docs/DESIGN.md)
 - [数据、许可与流水线](docs/DATA.md)
 - [实施与验收](docs/TASKS_FOR_OPENCODE.md)
