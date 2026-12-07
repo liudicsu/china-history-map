@@ -67,6 +67,7 @@ import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './ma
 import { measureFirstFrameMs, TerrainControl, TerrainController } from './terrain';
 import {
   ProfileControl,
+  formatProfileParam,
   parseProfileParam,
   pointAtFraction,
   replaceProfileInLocation,
@@ -113,6 +114,7 @@ export function MapView() {
   const [profileError, setProfileError] = useState<string | null>(null);
   const profileActiveRef = useRef(false);
   const profileMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const profileSampleKeyRef = useRef<string>('');
   const [view, setView] = useState<MapViewState>(() => ({
     ...parseViewParams(window.location.search),
     width: 0,
@@ -774,11 +776,16 @@ export function MapView() {
   void terrainTick;
   const terrainEnabled = terrainController?.getState().enabled ?? false;
 
-  // Ensure profile line source/layer exist (only after style is loaded).
+  // Profile line layers + URL sync + elevation sample.
+  // Retries on load/idle/styledata so cold ?profile= restore cannot one-shot miss
+  // style-load, and resampling runs once terrain becomes live (queryTerrainElevation).
   useEffect(() => {
     if (!map) return;
-    const ensure = () => {
-      if (!map.isStyleLoaded()) return;
+    let cancelled = false;
+    let inflight = 0;
+
+    const ensureLayers = (): boolean => {
+      if (!map.isStyleLoaded()) return false;
       if (!map.getSource('chm-profile-line')) {
         map.addSource('chm-profile-line', {
           type: 'geojson',
@@ -811,77 +818,94 @@ export function MapView() {
           },
         });
       }
+      return Boolean(map.getSource('chm-profile-line'));
     };
-    if (map.isStyleLoaded()) ensure();
-    else map.once('load', ensure);
-    map.on('styledata', ensure);
-    return () => {
-      map.off('load', ensure);
-      map.off('styledata', ensure);
+
+    const syncGeometry = (): void => {
+      const source = map.getSource('chm-profile-line') as maplibregl.GeoJSONSource | undefined;
+      if (!source) return;
+      const features: GeoJSON.Feature[] = [];
+      if (profileVertices.length >= 2) {
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'line' },
+          geometry: {
+            type: 'LineString',
+            coordinates: profileVertices.map((p) => [p.lng, p.lat] as [number, number]),
+          },
+        });
+      }
+      for (const p of profileVertices) {
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'vertex' },
+          geometry: { type: 'Point', coordinates: [p.lng, p.lat] as [number, number] },
+        });
+      }
+      source.setData({ type: 'FeatureCollection', features } as GeoJSON.FeatureCollection);
+      if (profileVertices.length >= 2) replaceProfileInLocation(profileVertices);
+      else if (profileVertices.length === 0) replaceProfileInLocation(null);
     };
-  }, [map]);
 
-  // Sync drawn vertices to the map + URL; sample elevations when ≥ 2 points.
-  useEffect(() => {
-    const current = mapRef.current;
-    if (!current?.isStyleLoaded() || !current.getSource('chm-profile-line')) return;
-    const features: GeoJSON.Feature[] = [];
-    if (profileVertices.length >= 2) {
-      features.push({
-        type: 'Feature',
-        properties: { kind: 'line' },
-        geometry: {
-          type: 'LineString',
-          coordinates: profileVertices.map((p) => [p.lng, p.lat] as [number, number]),
-        },
-      });
-    }
-    for (const p of profileVertices) {
-      features.push({
-        type: 'Feature',
-        properties: { kind: 'vertex' },
-        geometry: { type: 'Point', coordinates: [p.lng, p.lat] as [number, number] },
-      });
-    }
-    (current.getSource('chm-profile-line') as maplibregl.GeoJSONSource).setData({
-      type: 'FeatureCollection',
-      features,
-    } as GeoJSON.FeatureCollection);
-    if (profileVertices.length >= 2) replaceProfileInLocation(profileVertices);
-    else if (profileVertices.length === 0) replaceProfileInLocation(null);
+    const run = () => {
+      if (cancelled) return;
+      if (!ensureLayers()) return;
+      syncGeometry();
 
-    if (profileVertices.length < 2) {
-      queueMicrotask(() => {
-        setProfileSeries(null);
-        setProfileBusy(false);
-        setProfileError(null);
-      });
-      return;
-    }
-    let cancelled = false;
-    queueMicrotask(() => {
+      if (profileVertices.length < 2) {
+        profileSampleKeyRef.current = '';
+        queueMicrotask(() => {
+          if (cancelled) return;
+          setProfileSeries(null);
+          setProfileBusy(false);
+          setProfileError(null);
+        });
+        return;
+      }
+
+      const terrainLive = Boolean(map.getTerrain());
+      const sampleKey = `${formatProfileParam(profileVertices)}|terrain:${terrainLive ? 1 : 0}|enabled:${terrainEnabled ? 1 : 0}`;
+      if (sampleKey === profileSampleKeyRef.current) return;
+      profileSampleKeyRef.current = sampleKey;
+      const ticket = ++inflight;
       setProfileBusy(true);
       setProfileError(null);
-    });
-    void sampleElevationProfile(current, profileVertices)
-      .then((series) => {
-        if (cancelled) return;
-        setProfileSeries(series);
-        setProfileBusy(false);
-        if (!series || series.samples.length < 2) {
-          setProfileError('未能取得高程（示意）。可开启 3D 地形后重试。');
-        }
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        setProfileBusy(false);
-        setProfileSeries(null);
-        setProfileError(error instanceof Error ? error.message : String(error));
-      });
+      void sampleElevationProfile(map, profileVertices)
+        .then((series) => {
+          if (cancelled || ticket !== inflight) return;
+          if (!series || series.samples.length < 2) {
+            profileSampleKeyRef.current = '';
+            setProfileSeries(null);
+            setProfileBusy(false);
+            setProfileError('未能取得高程（示意）。可开启 3D 地形后重试。');
+            return;
+          }
+          setProfileSeries(series);
+          setProfileBusy(false);
+          setProfileError(null);
+        })
+        .catch((error: unknown) => {
+          if (cancelled || ticket !== inflight) return;
+          profileSampleKeyRef.current = '';
+          setProfileBusy(false);
+          setProfileSeries(null);
+          setProfileError(error instanceof Error ? error.message : String(error));
+        });
+    };
+
+    run();
+    map.on('load', run);
+    map.on('idle', run);
+    map.on('styledata', run);
+    const pollId = window.setInterval(run, 400);
     return () => {
       cancelled = true;
+      map.off('load', run);
+      map.off('idle', run);
+      map.off('styledata', run);
+      window.clearInterval(pollId);
     };
-  }, [profileVertices, map]);
+  }, [map, profileVertices, terrainEnabled]);
 
   // Hover sync: move a marker along the profile line.
   useEffect(() => {
@@ -915,6 +939,29 @@ export function MapView() {
   useEffect(() => {
     profileActiveRef.current = profileActive;
   }, [profileActive]);
+
+  useEffect(() => {
+    const w = window as Window & {
+      __chmProfile?: {
+        vertices: LngLat[];
+        busy: boolean;
+        error: string | null;
+        sampleCount: number;
+        method: string | null;
+        terrainEnabled: boolean;
+        hasTerrain: boolean;
+      };
+    };
+    w.__chmProfile = {
+      vertices: profileVertices,
+      busy: profileBusy,
+      error: profileError,
+      sampleCount: profileSeries?.samples.length ?? 0,
+      method: profileSeries?.method ?? null,
+      terrainEnabled,
+      hasTerrain: Boolean(mapRef.current?.getTerrain()),
+    };
+  }, [profileVertices, profileBusy, profileError, profileSeries, terrainEnabled, terrainTick]);
 
   const clearProfile = useCallback(() => {
     setProfileVertices([]);

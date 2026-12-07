@@ -32,6 +32,8 @@ export type ProfileSeries = {
 };
 
 const WORKER_TIMEOUT_MS = 8_000;
+const QUERY_ATTEMPTS = 10;
+const QUERY_RETRY_MS = 300;
 
 const HTTP_TEMPLATES = [
   { url: MAPTERHORN_TILES, tileSize: 512, maxzoom: DEM_MAX_ZOOM },
@@ -63,7 +65,7 @@ function finalizeSamples(densified: LngLat[], rawElev: (number | null)[]): Profi
   return samples;
 }
 
-function sampleViaQuery(map: MapLibreMap, densified: LngLat[]): (number | null)[] | null {
+function sampleViaQueryOnce(map: MapLibreMap, densified: LngLat[]): (number | null)[] | null {
   if (!map.getTerrain()) return null;
   const out: (number | null)[] = [];
   let ok = 0;
@@ -83,6 +85,19 @@ function sampleViaQuery(map: MapLibreMap, densified: LngLat[]): (number | null)[
   return ok > 0 ? out : null;
 }
 
+async function sampleViaQuery(
+  map: MapLibreMap,
+  densified: LngLat[],
+): Promise<(number | null)[] | null> {
+  for (let attempt = 0; attempt < QUERY_ATTEMPTS; attempt++) {
+    const hit = sampleViaQueryOnce(map, densified);
+    if (hit) return hit;
+    if (!map.getTerrain()) return null;
+    await new Promise((resolve) => globalThis.setTimeout(resolve, QUERY_RETRY_MS));
+  }
+  return null;
+}
+
 export async function sampleElevationProfile(
   map: MapLibreMap,
   vertices: LngLat[],
@@ -96,7 +111,7 @@ export async function sampleElevationProfile(
   if (vertices.length < 2) return null;
   const densified = densifyLine(vertices, options?.maxStepM ?? 250);
 
-  const viaQuery = sampleViaQuery(map, densified);
+  const viaQuery = await sampleViaQuery(map, densified);
   if (viaQuery) {
     return {
       samples: finalizeSamples(densified, viaQuery),
@@ -118,8 +133,12 @@ export async function sampleElevationProfile(
   }
   const hint =
     response.providerIndex === 0 ? 'mapterhorn' : response.providerIndex === 1 ? 'aws' : 'none';
+  const samples = finalizeSamples(densified, response.elevations);
+  if (samples.length < 2) {
+    throw new Error('未能取得高程（示意）。可开启 3D 地形后重试。');
+  }
   return {
-    samples: finalizeSamples(densified, response.elevations),
+    samples,
     annotations: options?.annotations ?? [],
     method: 'terrarium-worker',
     providerHint: hint,
