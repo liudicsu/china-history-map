@@ -1,0 +1,36 @@
+{
+  "$comment": "M2 2.9 tree→history seat hints. Only cited seats; do not invent crosswalk ADM2 fills. Years unused — seats are TGAZ UnitVersion coordinates already in unit-index.",
+  "entries": [
+    {
+      "placeId": "place:cn-330602",
+      "name": "越城区",
+      "path": ["浙江省", "绍兴市", "越城区"],
+      "seat": { "lng": 120.57826, "lat": 30.00451 },
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40762",
+          "note": "山阴县 seat in unit-index; 绍兴附郭治所，今绍兴市越城区一带（DESIGN S5）。Not an ADM2 crosswalk fill — crosswalk adm2ShapeId for 330602 stays empty."
+        },
+        {
+          "id": "tgaz",
+          "locator": "hvd_40763",
+          "note": "会稽县 same seat as 山阴 (附郭)."
+        }
+      ]
+    },
+    {
+      "placeId": "place:cn-330102",
+      "name": "上城区",
+      "path": ["浙江省", "杭州市", "上城区"],
+      "seat": { "lng": 120.16862, "lat": 30.29412 },
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40079",
+          "note": "钱塘县 urban seat used by DESIGN S1「今杭州市（上城/拱墅一带）」; Hangzhou seat dissolve gap is separate (2.5)."
+        }
+      ]
+    }
+  ]
+}

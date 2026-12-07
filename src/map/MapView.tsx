@@ -4,6 +4,7 @@ import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
 import { YearControl } from '@/timeline/YearControl';
+import { LockPlaceButton } from '@/search/LockPlaceButton';
 import { clampYear } from '@/timeline/years';
 import { MapAttribution } from './MapAttribution';
 import { ScsInset } from './ScsInset';
@@ -37,6 +38,7 @@ import { visibleAdminLabels } from './admin-labels';
 import { AdminUnitLabels } from './AdminUnitLabels';
 import {
   buildSelectionFromHits,
+  selectionItemFromHit,
   drillSelection,
   hitFromFeatureProps,
   isReselectSameUnit,
@@ -91,6 +93,22 @@ export function MapView() {
   );
   const [selection, setSelection] = useState<AdminSelectionState | null>(null);
   const [lodInfo, setLodInfo] = useState<AdminLodVisibility>({ level: 'regime', legendHint: null });
+  const lockPlace = useMapCommands((s) => s.lockPlace);
+  const lockPlaceRef = useRef(lockPlace);
+  useEffect(() => {
+    lockPlaceRef.current = lockPlace;
+  }, [lockPlace]);
+  useEffect(() => {
+    if (!lockPlace) return;
+    if (useMapCommands.getState().lockedAdminLevel) return;
+    const level = lodInfo.level === 'regime' ? 'regime' : lodInfo.level;
+    useMapCommands.getState().setLockedAdminLevel(level);
+  }, [lockPlace, lodInfo.level]);
+  const lockedAdminLevel = useMapCommands((s) => s.lockedAdminLevel);
+  const lockedAdminLevelRef = useRef(lockedAdminLevel);
+  useEffect(() => {
+    lockedAdminLevelRef.current = lockedAdminLevel;
+  }, [lockedAdminLevel]);
   const openEntityPanel = useEntityPanel((s) => s.openEntity);
   const openDetail = useCallback(
     (unitId: string) => {
@@ -257,7 +275,14 @@ export function MapView() {
         const missing = detectMissingAdminLevels(unitIndexRef.current, yearRef.current, {
           sourceReady: ready,
         });
-        const nextLod = applyAdminLod(current, current.getZoom(), 'auto', missing);
+        const nextLod = applyAdminLod(
+          current,
+          current.getZoom(),
+          lockPlaceRef.current && lockedAdminLevelRef.current
+            ? lockedAdminLevelRef.current
+            : 'auto',
+          missing,
+        );
         setLodInfo(nextLod);
       };
       if (current.isStyleLoaded()) apply();
@@ -407,7 +432,12 @@ export function MapView() {
       const missing = detectMissingAdminLevels(unitIndexRef.current, yearRef.current, {
         sourceReady: adminSourceReadyRef.current,
       });
-      const nextLod = applyAdminLod(map, map.getZoom(), 'auto', missing);
+      const nextLod = applyAdminLod(
+        map,
+        map.getZoom(),
+        lockPlaceRef.current && lockedAdminLevelRef.current ? lockedAdminLevelRef.current : 'auto',
+        missing,
+      );
       setLodInfo((prev) =>
         prev.level === nextLod.level && prev.legendHint === nextLod.legendHint ? prev : nextLod,
       );
@@ -447,6 +477,8 @@ export function MapView() {
     const onMouseLeave = () => clearHover();
 
     const onClick = (event: maplibregl.MapMouseEvent & { originalEvent: MouseEvent }) => {
+      // 锁定地区：地图点选不改选择（拖年份只看该地）；搜索/树仍可通过 focusUnit 改选。
+      if (lockPlaceRef.current) return;
       const hits = collectHits(event.point);
       if (hits.length === 0) {
         updateSelection(null);
@@ -519,7 +551,7 @@ export function MapView() {
     };
   }, [map]);
 
-  // TR-97：课程面板的跳年 / 飞视野命令；并把当前年份回报给面板（scrub-to-year 题）。
+  // TR-97 / M2 2.9：跳年、飞视野、搜索/树 focusUnit；lockPlace 时跳年不改相机。
   useEffect(
     () =>
       useMapCommands.subscribe((state, previous) => {
@@ -527,12 +559,40 @@ export function MapView() {
         if (!command || command === previous.command) return;
         if (command.year !== undefined) applyYear(command.year, true);
         const current = mapRef.current;
-        if (command.camera && current) {
+        const locked = lockPlaceRef.current;
+        if (command.camera && current && !locked) {
           current.flyTo({
             center: command.camera.center,
             zoom: command.camera.zoom,
             duration: 1200,
           });
+        }
+        if (command.focusUnit) {
+          const { unitId, flyTo, modernPlaceId } = command.focusUnit;
+          openDetailRef.current(unitId);
+          if (modernPlaceId !== undefined) {
+            useMapCommands.getState().setModernPlaceId(modernPlaceId);
+          }
+          const u = unitIndexRef.current?.units[unitId];
+          const item = selectionItemFromHit(
+            {
+              fid: u ? `focus:${unitId}` : unitId,
+              unitId,
+              level: u?.level ?? 'county',
+              placeId: u?.placeId ?? null,
+            },
+            unitIndexRef.current,
+          );
+          const next = { items: [item], activeIndex: 0 };
+          selectionRef.current = next;
+          setSelection(next);
+          if (flyTo && current && !locked) {
+            current.flyTo({
+              center: flyTo.center,
+              zoom: flyTo.zoom ?? 8,
+              duration: 1000,
+            });
+          }
         }
       }),
     [applyYear],
@@ -582,6 +642,17 @@ export function MapView() {
       <AdminUnitLabels map={map} labels={adminLabels} />
       <div className="map-overlay-top">
         <YearControl year={year} onChange={setYear} />
+        <LockPlaceButton
+          locked={lockPlace}
+          onToggle={() => {
+            const next = !useMapCommands.getState().lockPlace;
+            useMapCommands.getState().setLockPlace(next);
+            if (next) {
+              const level = lodInfo.level === 'regime' ? 'regime' : lodInfo.level;
+              useMapCommands.getState().setLockedAdminLevel(level);
+            }
+          }}
+        />
         <SubYearBadges index={index} year={year} />
         <TerritoryLegend index={index} year={year} />
         <AdminSelectionCard

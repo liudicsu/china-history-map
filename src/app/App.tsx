@@ -4,6 +4,8 @@ import { LessonMenu } from '@/learn/LessonMenu';
 import { LessonPanel } from '@/learn/LessonPanel';
 import { loadLessons } from '@/learn/load';
 import { MapView } from '@/map/MapView';
+import { SearchPalette } from '@/search/SearchPalette';
+import { PlaceTreePanel } from '@/search/PlaceTreePanel';
 import {
   parseEntityParam,
   parseLessonParam,
@@ -12,11 +14,14 @@ import {
 } from '@/map/url';
 import { EntityPanel } from '@/panels/EntityPanel';
 import { loadLookupStore } from '@/panels/load-lookup-store';
+import { resolveModernPlaceSelection, type SearchHit } from '@/lib/search';
 import { useEntityPanel } from '@/store/entity-panel';
 import { useMapCommands } from '@/store/map-commands';
+import { loadUnitIndex, type UnitIndex } from '@/map/unit-index';
 import type { LookupStore } from '@/workers/lookup-types';
 import type { Lesson } from '../../schema/lesson';
 import '@/learn/learn.css';
+import '@/search/search.css';
 
 export default function App() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -28,6 +33,10 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [urlEpoch, setUrlEpoch] = useState(0);
   const [lookupStore, setLookupStore] = useState<LookupStore | null>(null);
+  const [unitIndex, setUnitIndex] = useState<UnitIndex | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchEpoch, setSearchEpoch] = useState(0);
+  const modernPlaceId = useMapCommands((s) => s.modernPlaceId);
   const entityId = useEntityPanel((s) => s.entityId);
   const entityOpen = useEntityPanel((s) => s.open);
   const openEntity = useEntityPanel((s) => s.openEntity);
@@ -80,6 +89,48 @@ export default function App() {
   }, [baseHref]);
 
   useEffect(() => {
+    let cancelled = false;
+    void loadUnitIndex(baseHref).then((idx) => {
+      if (!cancelled) setUnitIndex(idx);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseHref]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || target?.isContentEditable;
+      if (
+        (event.key === '/' ||
+          ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) &&
+        !typing
+      ) {
+        event.preventDefault();
+        setSearchEpoch((n) => n + 1);
+        setSearchOpen(true);
+        return;
+      }
+      if (
+        event.key.toLowerCase() === 'l' &&
+        !typing &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        const cur = useMapCommands.getState();
+        const next = !cur.lockPlace;
+        cur.setLockPlace(next);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
     const onPop = () => {
       setFollowLessonUrl(true);
       setUrlEpoch((value) => value + 1);
@@ -116,6 +167,47 @@ export default function App() {
 
   const active = lessons.find((lesson) => lesson.id === resolvedActiveId) ?? null;
 
+  const handleSearchSelect = (hit: SearchHit) => {
+    const camera = hit.seat
+      ? { center: [hit.seat.lng, hit.seat.lat] as [number, number], zoom: 8 }
+      : undefined;
+    useMapCommands.getState().go({
+      focusUnit: {
+        unitId: hit.unitId,
+        flyTo: camera,
+        modernPlaceId: hit.placeId,
+      },
+    });
+  };
+
+  const handleTreeSelect = (placeId: string) => {
+    const y = year;
+    if (!unitIndex) return;
+    const resolved = resolveModernPlaceSelection(unitIndex, placeId, y, {
+      store: lookupStore,
+    });
+    useMapCommands.getState().setModernPlaceId(placeId);
+    if (resolved.unitId) {
+      const camera = resolved.seat
+        ? { center: [resolved.seat.lng, resolved.seat.lat] as [number, number], zoom: 9 }
+        : undefined;
+      useMapCommands.getState().go({
+        focusUnit: {
+          unitId: resolved.unitId,
+          flyTo: camera,
+          modernPlaceId: placeId,
+        },
+      });
+      return;
+    }
+    // Honest: seat known but no PIP unit — still fly, no invented unit.
+    if (resolved.seat && !useMapCommands.getState().lockPlace) {
+      useMapCommands.getState().go({
+        camera: { center: [resolved.seat.lng, resolved.seat.lat], zoom: 9 },
+      });
+    }
+  };
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -127,6 +219,18 @@ export default function App() {
           loading={loadingLessons}
           error={lessonError}
         />
+        <div className="app-header-search">
+          <button
+            type="button"
+            data-testid="search-open"
+            onClick={() => {
+              setSearchEpoch((n) => n + 1);
+              setSearchOpen(true);
+            }}
+          >
+            搜索
+          </button>
+        </div>
       </header>
       {lessonError ? (
         <div role="alert" className="lesson-load-error" data-testid="lesson-load-error">
@@ -145,7 +249,12 @@ export default function App() {
           </button>
         </div>
       ) : null}
-      <main className="app-main">
+      <main className="app-main app-main-with-tree">
+        <PlaceTreePanel
+          index={unitIndex}
+          selectedPlaceId={modernPlaceId}
+          onSelectPlace={handleTreeSelect}
+        />
         <MapView />
         {active ? <LessonPanel key={active.id} lesson={active} onClose={closeLesson} /> : null}
         {entityOpen && entityId && lookupStore ? (
@@ -159,6 +268,13 @@ export default function App() {
           />
         ) : null}
       </main>
+      <SearchPalette
+        key={searchEpoch}
+        open={searchOpen}
+        index={unitIndex}
+        onClose={() => setSearchOpen(false)}
+        onSelect={handleSearchSelect}
+      />
       <AiNotice />
     </div>
   );

@@ -1,0 +1,159 @@
+.search-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(30, 24, 16, 0.35);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 16px;
+}
+
+.search-palette {
+  width: min(560px, 100%);
+  max-height: 70vh;
+  overflow: auto;
+  background: #f7f1e4;
+  border: 1px solid #3a3226;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 12px;
+}
+
+.search-palette-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.search-palette-bar input {
+  flex: 1;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #3a3226;
+  background: #fffdf8;
+}
+
+.search-groups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.search-group {
+  margin-bottom: 10px;
+}
+
+.search-group-label {
+  font-size: 12px;
+  color: #5a5040;
+  margin-bottom: 4px;
+}
+
+.search-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.search-hit {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font: inherit;
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid #e0d6c4;
+  background: transparent;
+  cursor: pointer;
+}
+
+.search-hit:hover {
+  background: #efe6d4;
+}
+
+.search-hit-meta {
+  font-size: 12px;
+  color: #6a5e4a;
+}
+
+.search-empty {
+  margin: 8px 0;
+  color: #6a5e4a;
+  font-size: 13px;
+}
+
+.place-tree {
+  width: 220px;
+  flex: none;
+  overflow: auto;
+  border-right: 1px solid #3a3226;
+  background: #f4eedf;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.place-tree h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.place-tree-notice {
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: #6a5e4a;
+  line-height: 1.35;
+}
+
+.place-tree-list,
+.place-tree-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 8px;
+}
+
+.place-tree-node,
+.place-tree-county {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  border: 0;
+  background: transparent;
+  padding: 3px 4px;
+  cursor: pointer;
+}
+
+.place-tree-county.is-selected,
+.place-tree-county:hover,
+.place-tree-node:hover {
+  background: #efe6d4;
+}
+
+.lock-place-btn {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 8px;
+  border: 1px solid #3a3226;
+  background: #f7f1e4;
+  cursor: pointer;
+}
+
+.lock-place-btn.is-on {
+  background: #3a3226;
+  color: #f7f1e4;
+}
+
+.app-main-with-tree {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.app-header-search {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}

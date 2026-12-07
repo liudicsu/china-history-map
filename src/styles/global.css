@@ -59,6 +59,10 @@ p {
 }
 
 .app-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   padding: 20px 24px;
   border-bottom: 1px solid var(--rule);
   background: var(--paper-raised);
