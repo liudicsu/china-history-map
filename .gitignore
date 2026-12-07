@@ -19,6 +19,8 @@ data-private/
 public/data-private/
 # CHGIS V6 EULA: 仅个人本地使用、不对外分发；私有种子目录不得提交公开仓
 data-src/fetch-frozen/chgis-v6/
+# TGAZ dump 私有种子（Dataverse 21MB zip 不提交；仅本地可选）
+data-src/fetch-frozen/tgaz/
 
 # env & editors
 .env

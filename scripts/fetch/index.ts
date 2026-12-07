@@ -2,6 +2,8 @@ import { runChgisFetch } from './chgis-v6';
 import { runDdbcFetch } from './ddbc-time';
 import { runGeoBoundariesFetch } from './geoboundaries';
 import { runNaturalEarthFetch } from './naturalearth';
+import { runTgazApiFetch } from './tgaz-api';
+import { runTgazDumpFetch } from './tgaz-dump';
 import { runWikisourceFetch } from './wikisource';
 import { runWikisourceIndex } from './wikisource-index';
 
@@ -50,8 +52,16 @@ async function main(): Promise<void> {
     return;
   }
 
+  // tgaz 是 admin/econ-nc 的重资产（Dataverse dump + API 抓取），不进默认管道：
+  // CI/Pages 缓存未命中时绝不能去拉 Dataverse dump。
+  if (only === 'tgaz') {
+    await runTgazDumpFetch();
+    await runTgazApiFetch();
+    return;
+  }
+
   console.log(
-    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries, chgis-v6`,
+    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries, chgis-v6, tgaz`,
   );
 }
 
