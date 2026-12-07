@@ -5,9 +5,16 @@ type Props = {
   legendHint: string | null;
   onPickIndex: (index: number) => void;
   onClear: () => void;
+  onOpenDetail?: (unitId: string) => void;
 };
 
-export function AdminSelectionCard({ selection, legendHint, onPickIndex, onClear }: Props) {
+export function AdminSelectionCard({
+  selection,
+  legendHint,
+  onPickIndex,
+  onClear,
+  onOpenDetail,
+}: Props) {
   if (!selection && !legendHint) return null;
   const active = selection?.items[selection.activeIndex];
   return (
@@ -51,14 +58,24 @@ export function AdminSelectionCard({ selection, legendHint, onPickIndex, onClear
           ) : (
             <p className="admin-selection-hint">再单击上卷上级 · Alt+单击下钻 · 空白取消</p>
           )}
-          <button
-            type="button"
-            className="admin-selection-clear"
-            data-testid="admin-selection-clear"
-            onClick={onClear}
-          >
-            取消选择
-          </button>
+          <div className="admin-selection-actions">
+            <button
+              type="button"
+              className="admin-selection-detail"
+              data-testid="admin-selection-detail"
+              onClick={() => onOpenDetail?.(active.unitId)}
+            >
+              详情 ›
+            </button>
+            <button
+              type="button"
+              className="admin-selection-clear"
+              data-testid="admin-selection-clear"
+              onClick={onClear}
+            >
+              取消选择
+            </button>
+          </div>
         </>
       ) : null}
     </aside>

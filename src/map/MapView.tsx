@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
+import { useEntityPanel } from '@/store/entity-panel';
 import { YearControl } from '@/timeline/YearControl';
 import { clampYear } from '@/timeline/years';
 import { MapAttribution } from './MapAttribution';
@@ -50,6 +51,7 @@ import { basemapStyle, visibleDatasetIds } from './style';
 import {
   parseViewParams,
   parseYearParam,
+  replaceEntityInLocation,
   replaceViewInLocation,
   replaceYearInLocation,
   YEAR_RANGE,
@@ -89,6 +91,18 @@ export function MapView() {
   );
   const [selection, setSelection] = useState<AdminSelectionState | null>(null);
   const [lodInfo, setLodInfo] = useState<AdminLodVisibility>({ level: 'regime', legendHint: null });
+  const openEntityPanel = useEntityPanel((s) => s.openEntity);
+  const openDetail = useCallback(
+    (unitId: string) => {
+      openEntityPanel(unitId);
+      replaceEntityInLocation(unitId);
+    },
+    [openEntityPanel],
+  );
+  const openDetailRef = useRef(openDetail);
+  useEffect(() => {
+    openDetailRef.current = openDetail;
+  }, [openDetail]);
   const lodRef = useRef<AdminLodVisibility>({ level: 'regime', legendHint: null });
   const adminSourceReadyRef = useRef(false);
 
@@ -477,6 +491,17 @@ export function MapView() {
       map.on('mouseleave', id, onMouseLeave);
     }
     map.on('click', onClick);
+    const onDblClick = (event: maplibregl.MapMouseEvent) => {
+      const hits = collectHits(event.point);
+      const built = buildSelectionFromHits(hits, unitIndexRef.current);
+      const item = built?.items[built.activeIndex];
+      if (!item) return;
+      // Opening 详情 must not also trigger MapLibre double-click zoom.
+      event.preventDefault();
+      event.originalEvent.preventDefault();
+      openDetailRef.current(item.unitId);
+    };
+    map.on('dblclick', onDblClick);
     onMove();
 
     return () => {
@@ -489,6 +514,7 @@ export function MapView() {
         map.off('mouseleave', id, onMouseLeave);
       }
       map.off('click', onClick);
+      map.off('dblclick', onDblClick);
       clearHover();
     };
   }, [map]);
@@ -571,6 +597,7 @@ export function MapView() {
             selectionRef.current = null;
             setSelection(null);
           }}
+          onOpenDetail={openDetail}
         />
       </div>
       <div className="map-corner">

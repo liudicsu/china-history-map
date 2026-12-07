@@ -373,3 +373,19 @@
   font-weight: 400;
   color: #6b6358;
 }
+
+.admin-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.admin-selection-detail {
+  border: 1px solid #b8432f;
+  background: rgba(184, 67, 47, 0.1);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 4px 8px;
+}
