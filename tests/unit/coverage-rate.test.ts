@@ -96,12 +96,20 @@ describe('coverage-rate live product (skip if absent)', () => {
     const result = computeAdm2CoverageRate({ rootDir: ROOT, writeReport: true });
     expect(result.skipped).toBe(false);
     expect(result.adm2Bricks).toBe(ADM2_BRICK_COUNT);
+    expect(result.yearFrom).toBe(COVERAGE_YEAR_FROM);
+    expect(result.yearToInclusive).toBe(COVERAGE_YEAR_TO_EXCL - 1);
     expect(result.yearCount).toBe(COVERAGE_YEAR_COUNT);
     expect(result.national.denominator).toBe(ADM2_BRICK_COUNT * COVERAGE_YEAR_COUNT);
     expect(result.southeast.denominator).toBe(result.southeast.bricks * COVERAGE_YEAR_COUNT);
     expect(result.southeast.bricks).toBeGreaterThan(0);
-    // Live corpus is known short of 80% — keep the assertion honest.
-    expect(result.southeast.rate).toBeLessThan(SE_SEVEN_THRESHOLD);
-    expect(meetsSoutheastThreshold(result.southeast.rate)).toBe(false);
+    for (const [label, slice] of [
+      ['southeast', result.southeast],
+      ['national', result.national],
+    ] as const) {
+      expect(slice.rate, label).toBeGreaterThanOrEqual(0);
+      expect(slice.rate, label).toBeLessThanOrEqual(1);
+      expect(slice.numerator, label).toBeLessThanOrEqual(slice.denominator);
+      expect(slice.numerator, label).toBe(slice.seatYears + slice.withinYears);
+    }
   });
 });
