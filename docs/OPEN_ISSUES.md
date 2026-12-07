@@ -2379,3 +2379,16 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
   - 大都：《元史》卷007（revid 1812913）「改中都為大都。」「建中書省署於大都。」随后「車駕幸上都。」改名与建省署、同年车驾在上都，可作并存的旁证，仍不是大都或上都的完整起止。不得把中都始置、改大都、宫城工程混成一条时窗，也不编废止年。
 - 建议：待有已冻结正史能分开写明各都为都的起年、止年（或明确并都起止）后再登记点；不要为展示去补无据点。地理志卷058 曾 403，不再访问。
 - 关联：`src/map/territory.ts` `sameRegimeSupersededCapitalIds`；`src/map/capital-display.ts`；`tests/unit/capital-split.test.ts`；`tests/e2e/capital-concurrent.spec.ts`。不改疆域几何，不重跑全疆域构建。金 1200 未借的既有判定不变，未借辽 1111 源面为 `piece:khitan-liao-tan-m0517-shangjing-1111`、`piece:khitan-liao-tan-m0518-dongjing-1111`、`piece:khitan-liao-tan-m051b-xijing-1111`。
+
+## 路由：宋代速度表出处未定（TR-171 / TASKS 4.0，DATA §8）
+
+- 阻塞：MVP 路由「天数」依赖 `data-src/routes/speed-song.yaml`；无已核实出处时不得上线里/日规则，界面天数只显示「暂无可靠程限数据」（TASKS 4.6 降级：验收只断言路径、长度与过境点，不断言天数）。
+- 候选与检索（2026-12-08，TR-171，**无新维基文库 HTTP、无新冻结、未改 wikisource-books.yaml**）：
+  1. **《庆元条法事类》程限**：`wikisource-books.yaml` 已标 `noText: true`；维基文库无正文，只能将来注卷页，**不得**作逐字引文；条文内容本库仍未核实。
+  2. **《宋刑统》所引唐令**：同上 `noText: true`，无公版全文可核。
+  3. **《宋会要辑稿》方域、职官门（递铺与纲运日程）**：`data-raw/wikisource/` **无**「宋会要辑稿」目录，本票无法逐字核验。
+  4. **不得**以《唐六典》或其他非宋程限充当宋代速度表（DATA §8）。
+  5. 已扫冻结《宋史》《续资治通鉴长编》《建炎以来系年要录》《揽辔录》《元丰九域志》等：未见可作一般 `SpeedRule` 的宋法令/行政「程限」里/日；《揽辔录》站距与轶事性「日驰」不可当作程限表。
+- 现状：`data-src/routes/speed-song.yaml` 的 `rules: []`；`src/routes/speed.ts` 在无 live rules 时强制返回「暂无可靠程限数据」。
+- 建议：待有已冻结、可 quotes.ts 核验的宋原典程限（或会要递铺日程）后再写入 live 规则；结果仍标「模型估计」。
+- 关联：`schema/types.ts` `SpeedRule`；`tests/unit/route-speed.test.ts`；`tests/accept/route.test.ts`。

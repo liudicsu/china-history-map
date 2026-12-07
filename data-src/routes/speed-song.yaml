@@ -1,0 +1,22 @@
+# TR-171 / TASKS 4.0 / DATA §8 — 宋代速度表
+#
+# Live `rules` must each carry a `source` with a quote findable in already-frozen
+# data-raw/wikisource text (quotes.ts). No unsourced li/day numbers may go live.
+# Results that eventually use live rules are labeled 模型估计.
+#
+# TR-171 search (2026-12-08, no new Wikisource HTTP, no new freeze):
+# - 庆元条法事类: wikisource-books.yaml noText:true — cannot quote; 程限条文未在本库核实。
+# - 宋刑统: likewise noText — cannot quote Tang-ling citations via Wikisource.
+# - 宋会要辑稿: not present under data-raw/wikisource/ — cannot verify 方域/职官 递铺与纲运日程.
+# - Do not use 唐六典 (or other non-Song 程限) as the Song table.
+# - Scanned frozen 宋史 / 续资治通鉴长编 / 建炎以来系年要录 / 揽辔录 / 元丰九域志 for
+#   程限 / 日行N里 / 急脚递日行五百里 style rates usable as general SpeedRule rows:
+#   no verified general Song legal/administrative rate found. Anecdotes (e.g. 铁象
+#   「日驰四百里」) and itinerary stop distances in 揽辔录 are not 程限.
+#
+# Until a frozen primary quote exists, `rules` stays empty. Route UI must show
+# 「暂无可靠程限数据」 for days (src/routes/speed.ts). See docs/OPEN_ISSUES.md.
+#
+# schema: schema/SpeedRule.schema.json / schema/types.ts SpeedRule
+
+rules: []
