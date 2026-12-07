@@ -14,6 +14,18 @@ const hasProduct =
 const TARGET_YEAR = 1200;
 const LINAN_UNIT_ID = 'unit:hvd_32344';
 
+/** DESIGN §4.1 / lodLevelForZoom: r2 auto-LOD is 6 ≤ zoom < 7.5. */
+const R2_LOD_MIN_ZOOM = 6;
+const R2_LOD_MAX_ZOOM = 7.5;
+const R2_LOD_TARGET_ZOOM = 6.5;
+
+type MainMap = {
+  getZoom: () => number;
+  isMoving: () => boolean;
+  isStyleLoaded: () => boolean;
+  easeTo: (opts: { zoom: number; duration?: number }) => void;
+};
+
 function parseYearText(raw: string | null): number | null {
   if (!raw) return null;
   const labeled = raw.match(/(-?\d+)\s*年/);
@@ -32,6 +44,70 @@ async function readTimelineYear(page: Page): Promise<number | null> {
   if (fromLabel != null) return fromLabel;
   const t = new URL(page.url()).searchParams.get('t');
   return parseYearText(t);
+}
+
+/** Prefer exposed preview map getZoom(); release builds fall back to URL z=. */
+async function readMapZoom(page: Page): Promise<number | null> {
+  const fromMap = await page.evaluate(() => {
+    const map = (window as unknown as { __chmMaps?: { main?: MainMap } }).__chmMaps?.main;
+    return map ? map.getZoom() : null;
+  });
+  if (fromMap != null && Number.isFinite(fromMap)) return fromMap;
+  const z = new URL(page.url()).searchParams.get('z');
+  if (z == null || z.trim() === '') return null;
+  const n = Number(z);
+  return Number.isFinite(n) ? n : null;
+}
+
+function isR2AutoLodZoom(zoom: number | null): zoom is number {
+  return zoom != null && zoom >= R2_LOD_MIN_ZOOM && zoom < R2_LOD_MAX_ZOOM;
+}
+
+async function waitForMapIdle(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const map = (window as unknown as { __chmMaps?: { main?: MainMap } }).__chmMaps?.main;
+    if (!map) return true;
+    return !map.isMoving() && map.isStyleLoaded();
+  });
+}
+
+/**
+ * User/test camera into the existing r2 auto-LOD window. Does not change
+ * lodLevelForZoom or force adminLevel. Keeps the current center.
+ */
+async function zoomToR2LodWindow(page: Page): Promise<void> {
+  await waitForMapIdle(page);
+  const usedHook = await page.evaluate((target) => {
+    const map = (window as unknown as { __chmMaps?: { main?: MainMap } }).__chmMaps?.main;
+    if (!map) return false;
+    map.easeTo({ zoom: target, duration: 400 });
+    return true;
+  }, R2_LOD_TARGET_ZOOM);
+  if (!usedHook) {
+    // Release builds do not expose __chmMaps; reuse the existing popstate jumpTo path.
+    await page.evaluate((target) => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('z', String(target));
+      window.history.pushState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }, R2_LOD_TARGET_ZOOM);
+  }
+  await expect
+    .poll(async () => isR2AutoLodZoom(await readMapZoom(page)), { timeout: 15_000 })
+    .toBeTruthy();
+  await waitForMapIdle(page);
+  await page.getByTestId('admin-unit-labels').waitFor({ state: 'attached' });
+  // Labels refresh after lodInfo changes; do not fail here if r2 names are honestly absent.
+  await page
+    .locator('[data-testid="admin-unit-label"][data-level="r2"]')
+    .first()
+    .waitFor({ state: 'attached', timeout: 10_000 })
+    .catch(() => undefined);
+  const zoom = await readMapZoom(page);
+  expect(
+    isR2AutoLodZoom(zoom),
+    `camera is not in the r2 auto-LOD window 6 ≤ z < 7.5 after zoom (zoom=${zoom}); do not assert 临安府 at county zoom`,
+  ).toBe(true);
 }
 
 async function searchAndSelectHangzhou(page: Page): Promise<void> {
@@ -127,6 +203,7 @@ async function revealSourceList(page: Page): Promise<void> {
 async function attachLinanLabelDiag(page: Page, testInfo: TestInfo): Promise<string> {
   const year = await readTimelineYear(page);
   const mapYear = await page.getByTestId('map-view').getAttribute('data-year');
+  const zoom = await readMapZoom(page);
   const hint = (await page.getByTestId('admin-legend-hint').count())
     ? (await page.getByTestId('admin-legend-hint').innerText()).trim()
     : '';
@@ -141,10 +218,13 @@ async function attachLinanLabelDiag(page: Page, testInfo: TestInfo): Promise<str
       hasSeatDot: Boolean(el.querySelector('.admin-unit-label-dot')),
     })),
   );
+  const labelLevels = [...new Set(labels.map((l) => l.level).filter(Boolean))];
   const line =
-    `s1-1200-linan: year=${year} mapYear=${mapYear} url=${page.url()} ` +
+    `s1-1200-linan: year=${year} mapYear=${mapYear} zoom=${zoom} ` +
+    `r2Window=${R2_LOD_MIN_ZOOM}<=z<${R2_LOD_MAX_ZOOM} inR2Window=${isR2AutoLodZoom(zoom)} ` +
+    `lodFromLabels=${labelLevels.join(',') || 'none'} ` +
     `legendHint=${JSON.stringify(hint)} selection=${JSON.stringify(selection)} ` +
-    `labelCount=${labels.length} labels=${JSON.stringify(labels)}`;
+    `url=${page.url()} labelCount=${labels.length} labels=${JSON.stringify(labels)}`;
   console.log(line);
   await testInfo.attach('s1-1200-linan', { body: line, contentType: 'text/plain' });
   return line;
@@ -194,11 +274,12 @@ test.describe('E2E S1 search 杭州', () => {
     await searchAndSelectHangzhou(page);
     await dragYearControlTo(page, TARGET_YEAR);
     await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', String(TARGET_YEAR));
+    await zoomToR2LodWindow(page);
     const diag = await attachLinanLabelDiag(page, testInfo);
     const linan = page.locator(`[data-testid="admin-unit-label"][data-unit-id="${LINAN_UNIT_ID}"]`);
     await expect(
       linan,
-      `${diag} — expected visible map label 临安府 (${LINAN_UNIT_ID}) after scrub to ${TARGET_YEAR}; do not invent a label or change LOD`,
+      `${diag} — expected visible map label 临安府 (${LINAN_UNIT_ID}) after scrub to ${TARGET_YEAR} and zoom into r2 window ${R2_LOD_MIN_ZOOM}≤z<${R2_LOD_MAX_ZOOM}; do not invent a label or change LOD`,
     ).toBeVisible({ timeout: 15_000 });
     await expect(linan.locator('.admin-unit-label-hist')).toHaveText('临安府');
   });
