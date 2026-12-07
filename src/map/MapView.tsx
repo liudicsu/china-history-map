@@ -8,6 +8,7 @@ import { MapAttribution } from './MapAttribution';
 import { ScsInset } from './ScsInset';
 import { SubYearBadges } from './SubYearBadges';
 import { TerritoryLegend } from './TerritoryLegend';
+import { AdminSelectionCard } from './AdminSelectionCard';
 import { CapitalLabels } from './CapitalLabels';
 import { capitalHoverLines, visibleCapitals } from './capital-display';
 import { hiddenPieceIds, loadHandPieceClip } from './hand-piece-clip';
@@ -21,6 +22,30 @@ import {
   withTerritory,
   type TerritoryIndex,
 } from './territory';
+import {
+  ADMIN_LAYER_IDS,
+  ADMIN_UNITS_SOURCE_ID,
+  adminHitLayerIds,
+  applyAdminLod,
+  detectMissingAdminLevels,
+  setAdminYear,
+  withAdminUnits,
+  type AdminLodVisibility,
+} from './admin-units';
+import { visibleAdminLabels } from './admin-labels';
+import { AdminUnitLabels } from './AdminUnitLabels';
+import {
+  buildSelectionFromHits,
+  drillSelection,
+  hitFromFeatureProps,
+  isReselectSameUnit,
+  resolveUnitFeatureFid,
+  rollUpSelection,
+  sourceLayerForLevel,
+  type AdminFeatureHit,
+  type AdminSelectionState,
+} from './admin-selection';
+import { loadUnitIndex, type UnitIndex } from './unit-index';
 import { basemapStyle, visibleDatasetIds } from './style';
 import {
   parseViewParams,
@@ -56,6 +81,16 @@ export function MapView() {
   const [index, setIndex] = useState<TerritoryIndex | null>(null);
   const [year, setYearState] = useState(() => parseYearParam(window.location.search));
   const yearRef = useRef(year);
+  const unitIndexRef = useRef<UnitIndex | null>(null);
+  const [unitIndex, setUnitIndex] = useState<UnitIndex | null>(null);
+  const selectionRef = useRef<AdminSelectionState | null>(null);
+  const hoverFidRef = useRef<{ source: string; sourceLayer: string; id: string | number } | null>(
+    null,
+  );
+  const [selection, setSelection] = useState<AdminSelectionState | null>(null);
+  const [lodInfo, setLodInfo] = useState<AdminLodVisibility>({ level: 'regime', legendHint: null });
+  const lodRef = useRef<AdminLodVisibility>({ level: 'regime', legendHint: null });
+  const adminSourceReadyRef = useRef(false);
 
   const baseHref = useMemo(
     () => new URL(import.meta.env.BASE_URL, window.location.origin).href,
@@ -67,7 +102,10 @@ export function MapView() {
     setYearState(clamped);
     if (writeUrl) replaceYearInLocation(clamped);
     const current = mapRef.current;
-    if (current) setTerritoryYear(current, clamped, hiddenRef.current, capitalsRef.current);
+    if (current) {
+      setTerritoryYear(current, clamped, hiddenRef.current, capitalsRef.current);
+      setAdminYear(current, clamped);
+    }
   }, []);
 
   const setYear = useCallback(
@@ -81,7 +119,9 @@ export function MapView() {
   // Attribution / inset do not depend on the year filter, only on zoom.
   // Style is created once so changing the year only re-filters, and does not remount the map.
   const [style] = useState(() => {
-    const built = withTerritory(baseStyle, baseHref, parseYearParam(window.location.search));
+    const t0 = parseYearParam(window.location.search);
+    const withTerr = withTerritory(baseStyle, baseHref, t0);
+    const built = withAdminUnits(withTerr, baseHref, t0);
     sharePmtilesArchives(built);
     return built;
   });
@@ -189,11 +229,22 @@ export function MapView() {
       const clip = await loadHandPieceClip(baseHref, loaded?.pieces.length ?? 0);
       if (cancelled) return;
       hiddenRef.current = hiddenPieceIds(clip);
+      const units = await loadUnitIndex(baseHref);
+      if (cancelled) return;
+      unitIndexRef.current = units;
+      setUnitIndex(units);
       const current = mapRef.current;
       if (!current) return;
       const apply = () => {
         if (cancelled) return;
         setTerritoryYear(current, yearRef.current, hiddenRef.current, capitalsRef.current);
+        setAdminYear(current, yearRef.current);
+        const ready = adminSourceReadyRef.current;
+        const missing = detectMissingAdminLevels(unitIndexRef.current, yearRef.current, {
+          sourceReady: ready,
+        });
+        const nextLod = applyAdminLod(current, current.getZoom(), 'auto', missing);
+        setLodInfo(nextLod);
       };
       if (current.isStyleLoaded()) apply();
       else current.once('load', apply);
@@ -202,6 +253,10 @@ export function MapView() {
       cancelled = true;
     };
   }, [baseHref]);
+
+  useEffect(() => {
+    lodRef.current = lodInfo;
+  }, [lodInfo]);
 
   // TR-96：悬停 / 点击都城点显示时称、「今址近似」与今地名备注。
   useEffect(() => {
@@ -240,6 +295,201 @@ export function MapView() {
       map.off('click', 'territory-capital', show);
       map.off('mouseleave', 'territory-capital', hide);
       popup.remove();
+    };
+  }, [map]);
+
+  // TR-153 / M2 2.6：admin units LOD + hover/selected + 选择卡上卷/下钻 + 标注。
+  useEffect(() => {
+    if (!map) return;
+
+    const clearHover = () => {
+      const prev = hoverFidRef.current;
+      if (prev) {
+        try {
+          map.setFeatureState(
+            { source: prev.source, sourceLayer: prev.sourceLayer, id: prev.id },
+            { hover: false },
+          );
+        } catch {
+          /* feature may have left the viewport */
+        }
+        hoverFidRef.current = null;
+      }
+      map.getCanvas().style.cursor = '';
+    };
+
+    const setSelectedState = (
+      next: AdminSelectionState | null,
+      previous: AdminSelectionState | null,
+    ) => {
+      const clearItem = (item: { fid: string | number | null; level: string } | undefined) => {
+        if (!item || item.fid == null) return;
+        const sourceLayer = sourceLayerForLevel(item.level);
+        try {
+          map.setFeatureState(
+            { source: 'admin-units', sourceLayer, id: item.fid },
+            { selected: false },
+          );
+        } catch {
+          /* ignore */
+        }
+      };
+      const prevActive = previous?.items[previous.activeIndex];
+      clearItem(prevActive);
+      const active = next?.items[next.activeIndex];
+      if (active && active.fid != null) {
+        const sourceLayer = sourceLayerForLevel(active.level);
+        try {
+          map.setFeatureState(
+            { source: 'admin-units', sourceLayer, id: active.fid },
+            { selected: true },
+          );
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
+    const updateSelection = (next: AdminSelectionState | null) => {
+      setSelectedState(next, selectionRef.current);
+      selectionRef.current = next;
+      setSelection(next);
+    };
+
+    const lookupUnitFid = (unitId: string, level: string): number | string | null => {
+      const sourceLayer = sourceLayerForLevel(level);
+      try {
+        const feats = map.querySourceFeatures('admin-units', {
+          sourceLayer,
+          filter: ['==', ['get', 'unitId'], unitId],
+        });
+        return resolveUnitFeatureFid(
+          feats as { id?: unknown; properties?: Record<string, unknown> | null }[],
+          unitId,
+          yearRef.current,
+        );
+      } catch {
+        return null;
+      }
+    };
+
+    const collectHits = (point: maplibregl.PointLike): AdminFeatureHit[] => {
+      const layers = adminHitLayerIds(lodRef.current.level).filter((id) => map.getLayer(id));
+      if (layers.length === 0) return [];
+      const feats = map.queryRenderedFeatures(point, { layers });
+      const hits: AdminFeatureHit[] = [];
+      for (const f of feats) {
+        const hit = hitFromFeatureProps(
+          f.properties as Record<string, unknown>,
+          f.sourceLayer ?? undefined,
+          f.id,
+        );
+        if (hit) hits.push(hit);
+      }
+      return hits;
+    };
+
+    const refreshLod = () => {
+      const missing = detectMissingAdminLevels(unitIndexRef.current, yearRef.current, {
+        sourceReady: adminSourceReadyRef.current,
+      });
+      const nextLod = applyAdminLod(map, map.getZoom(), 'auto', missing);
+      setLodInfo((prev) =>
+        prev.level === nextLod.level && prev.legendHint === nextLod.legendHint ? prev : nextLod,
+      );
+    };
+
+    const onMove = () => {
+      refreshLod();
+    };
+
+    const markSourceReady = () => {
+      const src = map.getSource(ADMIN_UNITS_SOURCE_ID) as { loaded?: () => boolean } | undefined;
+      if (src && typeof src.loaded === 'function' && !src.loaded()) return;
+      adminSourceReadyRef.current = true;
+      refreshLod();
+    };
+
+    const onMouseMove = (event: maplibregl.MapLayerMouseEvent) => {
+      const layers = adminHitLayerIds(lodRef.current.level).filter((id) => map.getLayer(id));
+      if (layers.length === 0) return;
+      const feats = map.queryRenderedFeatures(event.point, { layers });
+      const top = feats[0];
+      const id = top?.id;
+      const sourceLayer = top?.sourceLayer;
+      if (top == null || id == null || !sourceLayer) {
+        clearHover();
+        return;
+      }
+      const prev = hoverFidRef.current;
+      if (prev && (prev.id !== id || prev.sourceLayer !== sourceLayer)) {
+        clearHover();
+      }
+      hoverFidRef.current = { source: 'admin-units', sourceLayer, id };
+      map.setFeatureState({ source: 'admin-units', sourceLayer, id }, { hover: true });
+      map.getCanvas().style.cursor = 'pointer';
+    };
+
+    const onMouseLeave = () => clearHover();
+
+    const onClick = (event: maplibregl.MapMouseEvent & { originalEvent: MouseEvent }) => {
+      const hits = collectHits(event.point);
+      if (hits.length === 0) {
+        updateSelection(null);
+        return;
+      }
+      const top = hits[0]!;
+      if (event.originalEvent.altKey) {
+        updateSelection(
+          drillSelection(hits, selectionRef.current, unitIndexRef.current, yearRef.current),
+        );
+        return;
+      }
+      if (isReselectSameUnit(selectionRef.current, top)) {
+        const preview = rollUpSelection(
+          selectionRef.current!,
+          unitIndexRef.current,
+          yearRef.current,
+          null,
+        );
+        if (!preview) {
+          updateSelection(selectionRef.current);
+          return;
+        }
+        const parentItem = preview.items[0]!;
+        const fid = lookupUnitFid(parentItem.unitId, parentItem.level);
+        updateSelection(
+          rollUpSelection(selectionRef.current!, unitIndexRef.current, yearRef.current, fid) ??
+            selectionRef.current,
+        );
+        return;
+      }
+      updateSelection(buildSelectionFromHits(hits, unitIndexRef.current));
+    };
+
+    map.on('move', onMove);
+    map.on('zoom', onMove);
+    map.on('idle', markSourceReady);
+    map.on('sourcedata', markSourceReady);
+    for (const id of ADMIN_LAYER_IDS) {
+      if (!map.getLayer(id)) continue;
+      map.on('mousemove', id, onMouseMove);
+      map.on('mouseleave', id, onMouseLeave);
+    }
+    map.on('click', onClick);
+    onMove();
+
+    return () => {
+      map.off('move', onMove);
+      map.off('zoom', onMove);
+      map.off('idle', markSourceReady);
+      map.off('sourcedata', markSourceReady);
+      for (const id of ADMIN_LAYER_IDS) {
+        map.off('mousemove', id, onMouseMove);
+        map.off('mouseleave', id, onMouseLeave);
+      }
+      map.off('click', onClick);
+      clearHover();
     };
   }, [map]);
 
@@ -291,6 +541,11 @@ export function MapView() {
     [index, year],
   );
 
+  const adminLabels = useMemo(
+    () => visibleAdminLabels(unitIndex, year, lodInfo.level),
+    [unitIndex, year, lodInfo.level],
+  );
+
   const { center, zoom, width, height } = view;
   const insetVisible = shouldShowScsInset(viewportBounds(center, zoom, width, height));
 
@@ -298,10 +553,25 @@ export function MapView() {
     <section className="map-view" data-testid="map-view" aria-label="地图" data-year={year}>
       <div ref={containerRef} className="map-canvas" data-testid="map-canvas" />
       <CapitalLabels map={map} capitals={capitals} />
+      <AdminUnitLabels map={map} labels={adminLabels} />
       <div className="map-overlay-top">
         <YearControl year={year} onChange={setYear} />
         <SubYearBadges index={index} year={year} />
         <TerritoryLegend index={index} year={year} />
+        <AdminSelectionCard
+          selection={selection}
+          legendHint={lodInfo.legendHint}
+          onPickIndex={(i) => {
+            if (!selectionRef.current) return;
+            const next = { ...selectionRef.current, activeIndex: i };
+            selectionRef.current = next;
+            setSelection(next);
+          }}
+          onClear={() => {
+            selectionRef.current = null;
+            setSelection(null);
+          }}
+        />
       </div>
       <div className="map-corner">
         <ScsInset style={baseStyle} visible={insetVisible} />
