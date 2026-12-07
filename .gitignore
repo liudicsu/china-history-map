@@ -23,6 +23,8 @@ data-src/fetch-frozen/chgis-v6/
 data-src/fetch-frozen/tgaz/
 # CBDB 7z/sqlite 私有种子（不提交）
 data-src/fetch-frozen/cbdb/
+data-src/fetch-frozen/modood/
+data-src/fetch-frozen/mca-names/
 
 # env & editors
 .env

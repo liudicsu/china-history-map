@@ -6,6 +6,7 @@ import { runNaturalEarthFetch } from './naturalearth';
 import { runTgazApiFetch } from './tgaz-api';
 import { runTgazDumpFetch } from './tgaz-dump';
 import { runWikisourceFetch } from './wikisource';
+import { runModoodFetch } from './modood';
 import { runWikisourceIndex } from './wikisource-index';
 
 const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
@@ -67,8 +68,14 @@ async function main(): Promise<void> {
     return;
   }
 
+  // modood 区划代码 + 民政部 2024 名称：只走 --only=modood，不进默认流水线。
+  if (only === 'modood') {
+    await runModoodFetch();
+    return;
+  }
+
   console.log(
-    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries, chgis-v6, tgaz, cbdb`,
+    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries, chgis-v6, tgaz, cbdb, modood`,
   );
 }
 

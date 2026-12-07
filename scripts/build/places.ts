@@ -1,0 +1,392 @@
+/**
+ * M2 2.4 places build — place:cn-<GB> tree + place-crosswalk.csv.
+ *
+ * Names: MCA 2024 (data-raw/mca-names/2024.txt).
+ * Codes: modood 2.7.0 where present; else MCA code with codeSource noted.
+ * Bricks: geoBoundaries CHN ADM2 2017 inventory (no dissolve / no OSM).
+ * UI notice: 今界为 2017 年近似，名称为 2024 年.
+ */
+
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { isMain } from '../lib/cli';
+import { ROOT_DIR } from '../lib/io';
+import {
+  MCA_NAMES_COUNTY_COUNT,
+  MCA_NAMES_FILE,
+  MCA_NAMES_OUT_DIR,
+  MODOOD_OUT_DIR,
+} from '../fetch/modood';
+
+/** Exact product disclaimer (TASKS 2.4 / DATA §3.4). */
+export const MODERN_ADMIN_BOUNDARY_NOTICE = '今界为 2017 年近似，名称为 2024 年';
+
+export const PLACE_CROSSWALK_PATH = 'data-src/place-crosswalk.csv';
+export const PLACES_OUT_DIR = 'data-build/admin/places';
+export const ADM2_GEOJSON_CANDIDATES = [
+  'data-src/fetch-frozen/geoboundaries/CHN-ADM2/geoBoundaries-CHN-ADM2.geojson',
+  'data-raw/geoboundaries/CHN-ADM2/geoBoundaries-CHN-ADM2.geojson',
+] as const;
+
+export type PlaceLevel = 'province' | 'prefecture' | 'county';
+
+export interface ModernPlace {
+  id: string;
+  type: 'place';
+  name: string;
+  gbCode: string;
+  level: PlaceLevel;
+  parentId: string | null;
+  codeSource: string;
+  nameSource: string;
+  codeYear: number;
+  nameYear: number;
+  boundaryYear: number;
+  aiGenerated: true;
+}
+
+export interface CrosswalkRow {
+  placeId: string;
+  gbCode: string;
+  name: string;
+  level: PlaceLevel;
+  parentCode: string;
+  codeSource: string;
+  nameSource: string;
+  codeYear: number;
+  nameYear: number;
+  boundaryYear: number;
+  adm2ShapeId: string;
+  adm2ShapeName: string;
+  note: string;
+}
+
+export interface Adm2Block {
+  shapeId: string;
+  shapeName: string;
+  boundaryYear: 2017;
+  source: 'geoboundaries-chn-adm2';
+  license: 'PDDL-1.0';
+}
+
+function placeId(gbCode: string): string {
+  if (!/^\d{6}$/.test(gbCode)) throw new Error(`非法 GB 代码：${gbCode}`);
+  return `place:cn-${gbCode}`;
+}
+
+function levelOf(code: string): PlaceLevel {
+  if (code.endsWith('0000')) return 'province';
+  if (code.endsWith('00')) return 'prefecture';
+  return 'county';
+}
+
+function parentCodeOf(code: string): string {
+  if (code.endsWith('0000')) return '';
+  if (code.endsWith('00')) return `${code.slice(0, 2)}0000`;
+  return `${code.slice(0, 4)}00`;
+}
+
+function readCsvRecords(path: string): Record<string, string>[] {
+  const text = readFileSync(path, 'utf8');
+  const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length === 0) return [];
+  const headers = parseCsvLine(lines[0]!);
+  const rows: Record<string, string>[] = [];
+  for (const line of lines.slice(1)) {
+    const cells = parseCsvLine(line);
+    const row: Record<string, string> = {};
+    for (let i = 0; i < headers.length; i += 1) {
+      row[headers[i]!] = cells[i] ?? '';
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** Minimal CSV line parser supporting quoted fields. */
+function parseCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i]!;
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') {
+          cur += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      out.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+export function parseMcaNames(text: string): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const sp = trimmed.indexOf(' ');
+    if (sp < 0) throw new Error(`MCA 名称行缺少空格：${trimmed}`);
+    const code = trimmed.slice(0, sp);
+    const name = trimmed.slice(sp + 1).trim();
+    if (!/^\d{6}$/.test(code)) throw new Error(`MCA 非法代码：${code}`);
+    map.set(code, name);
+  }
+  return map;
+}
+
+export function buildPlacesAndCrosswalk(args: {
+  mcaText: string;
+  modoodAreas: Record<string, string>[];
+  modoodCities: Record<string, string>[];
+  modoodProvinces: Record<string, string>[];
+  adm2Blocks: Adm2Block[];
+}): { places: ModernPlace[]; crosswalk: CrosswalkRow[]; tree: Record<string, unknown> } {
+  const mca = parseMcaNames(args.mcaText);
+  const countyCodes = [...mca.keys()].filter((c) => levelOf(c) === 'county');
+  if (countyCodes.length !== MCA_NAMES_COUNTY_COUNT) {
+    throw new Error(`MCA 县级 ${countyCodes.length}，期望 ${MCA_NAMES_COUNTY_COUNT}`);
+  }
+
+  const modoodCodes = new Set<string>();
+  for (const row of args.modoodProvinces) modoodCodes.add(row.code!);
+  for (const row of args.modoodCities) modoodCodes.add(row.code!);
+  for (const row of args.modoodAreas) modoodCodes.add(row.code!);
+
+  const places: ModernPlace[] = [];
+  const crosswalk: CrosswalkRow[] = [];
+
+  for (const [code, name] of [...mca.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const level = levelOf(code);
+    const parentCode = parentCodeOf(code);
+    const inModood = modoodCodes.has(code);
+    const codeSource = inModood ? 'modood@2.7.0' : 'mca-2024';
+    const codeYear = inModood ? 2023 : 2024;
+    const nameSource = 'mca-2024';
+    const nameYear = 2024;
+    const id = placeId(code);
+    const parentIdFinal = parentCode && mca.has(parentCode) ? placeId(parentCode) : null;
+
+    places.push({
+      id,
+      type: 'place',
+      name,
+      gbCode: code,
+      level,
+      parentId: parentIdFinal,
+      codeSource,
+      nameSource,
+      codeYear,
+      nameYear,
+      boundaryYear: 2017,
+      aiGenerated: true,
+    });
+
+    let note = MODERN_ADMIN_BOUNDARY_NOTICE;
+    if (!inModood) note += '；代码仅见于民政部 2024（modood 2.7.0 无此码）';
+    if (codeYear !== nameYear) note += `；codeYear ${codeYear} ≠ nameYear ${nameYear}`;
+
+    crosswalk.push({
+      placeId: id,
+      gbCode: code,
+      name,
+      level,
+      parentCode,
+      codeSource,
+      nameSource,
+      codeYear,
+      nameYear,
+      boundaryYear: 2017,
+      adm2ShapeId: '',
+      adm2ShapeName: '',
+      note,
+    });
+  }
+
+  // Prefetchure/province parents that MCA lists only implicitly? MCA file has all levels.
+  // Tree: province → children prefectures → counties
+  const byParent = new Map<string | null, ModernPlace[]>();
+  for (const p of places) {
+    const key = p.parentId;
+    const list = byParent.get(key) ?? [];
+    list.push(p);
+    byParent.set(key, list);
+  }
+  const provinces = (byParent.get(null) ?? []).filter((p) => p.level === 'province');
+  const tree = {
+    notice: MODERN_ADMIN_BOUNDARY_NOTICE,
+    boundaryYear: 2017,
+    nameYear: 2024,
+    provinces: provinces.map((prov) => ({
+      id: prov.id,
+      name: prov.name,
+      gbCode: prov.gbCode,
+      prefectures: (byParent.get(prov.id) ?? [])
+        .filter((c) => c.level === 'prefecture')
+        .map((pref) => ({
+          id: pref.id,
+          name: pref.name,
+          gbCode: pref.gbCode,
+          counties: (byParent.get(pref.id) ?? [])
+            .filter((c) => c.level === 'county')
+            .map((co) => ({ id: co.id, name: co.name, gbCode: co.gbCode })),
+        })),
+      // 省直辖县级（parent = province）
+      counties: (byParent.get(prov.id) ?? [])
+        .filter((c) => c.level === 'county')
+        .map((co) => ({ id: co.id, name: co.name, gbCode: co.gbCode })),
+    })),
+    adm2BlockCount: args.adm2Blocks.length,
+  };
+
+  return { places, crosswalk, tree };
+}
+
+export function loadAdm2Blocks(rootDir: string = ROOT_DIR): Adm2Block[] {
+  let path: string | null = null;
+  for (const rel of ADM2_GEOJSON_CANDIDATES) {
+    const full = join(rootDir, rel);
+    if (existsSync(full)) {
+      path = full;
+      break;
+    }
+  }
+  if (!path) {
+    throw new Error(
+      `缺少本地 geoBoundaries CHN ADM2 geojson（试过 ${ADM2_GEOJSON_CANDIDATES.join('、')}）。请先 data:fetch -- --only=geoboundaries；禁止用 OSM 行政边界。`,
+    );
+  }
+  const gj = JSON.parse(readFileSync(path, 'utf8')) as {
+    features: { properties?: Record<string, unknown> }[];
+  };
+  if (!Array.isArray(gj.features) || gj.features.length !== 2391) {
+    throw new Error(`ADM2 要素数 ${gj.features?.length ?? 0}，期望 2391`);
+  }
+  const blocks: Adm2Block[] = [];
+  for (const f of gj.features) {
+    const shapeId = String(f.properties?.shapeID ?? '');
+    const shapeName = String(f.properties?.shapeName ?? '');
+    if (!shapeId) throw new Error('ADM2 feature 缺少 shapeID');
+    blocks.push({
+      shapeId,
+      shapeName,
+      boundaryYear: 2017,
+      source: 'geoboundaries-chn-adm2',
+      license: 'PDDL-1.0',
+    });
+  }
+  return blocks;
+}
+
+export function crosswalkToCsv(rows: CrosswalkRow[]): string {
+  const header = [
+    'placeId',
+    'gbCode',
+    'name',
+    'level',
+    'parentCode',
+    'codeSource',
+    'nameSource',
+    'codeYear',
+    'nameYear',
+    'boundaryYear',
+    'adm2ShapeId',
+    'adm2ShapeName',
+    'note',
+  ];
+  const esc = (v: string | number) => {
+    const s = String(v);
+    if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  };
+  const lines = [header.join(',')];
+  for (const r of rows) {
+    lines.push(
+      [
+        r.placeId,
+        r.gbCode,
+        r.name,
+        r.level,
+        r.parentCode,
+        r.codeSource,
+        r.nameSource,
+        r.codeYear,
+        r.nameYear,
+        r.boundaryYear,
+        r.adm2ShapeId,
+        r.adm2ShapeName,
+        r.note,
+      ]
+        .map(esc)
+        .join(','),
+    );
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+export function runPlacesBuild(rootDir: string = ROOT_DIR): void {
+  const mcaPath = join(rootDir, MCA_NAMES_OUT_DIR, MCA_NAMES_FILE);
+  const areasPath = join(rootDir, MODOOD_OUT_DIR, 'areas.csv');
+  const citiesPath = join(rootDir, MODOOD_OUT_DIR, 'cities.csv');
+  const provincesPath = join(rootDir, MODOOD_OUT_DIR, 'provinces.csv');
+  for (const p of [mcaPath, areasPath, citiesPath, provincesPath]) {
+    if (!existsSync(p)) {
+      throw new Error(
+        `缺少 ${p}。请先 pnpm data:fetch -- --only=modood（不要把 data-raw 软链接进工作树）。`,
+      );
+    }
+  }
+  const mcaText = readFileSync(mcaPath, 'utf8');
+  const modoodAreas = readCsvRecords(areasPath);
+  const modoodCities = readCsvRecords(citiesPath);
+  const modoodProvinces = readCsvRecords(provincesPath);
+  const adm2Blocks = loadAdm2Blocks(rootDir);
+  const { places, crosswalk, tree } = buildPlacesAndCrosswalk({
+    mcaText,
+    modoodAreas,
+    modoodCities,
+    modoodProvinces,
+    adm2Blocks,
+  });
+
+  const outDir = join(rootDir, PLACES_OUT_DIR);
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(
+    join(outDir, 'places.json'),
+    `${JSON.stringify({ notice: MODERN_ADMIN_BOUNDARY_NOTICE, places }, null, 2)}\n`,
+  );
+  writeFileSync(join(outDir, 'places-tree.json'), `${JSON.stringify(tree, null, 2)}\n`);
+  writeFileSync(
+    join(outDir, 'adm2-blocks.json'),
+    `${JSON.stringify({ notice: MODERN_ADMIN_BOUNDARY_NOTICE, blocks: adm2Blocks }, null, 2)}\n`,
+  );
+
+  const crosswalkCsv = crosswalkToCsv(crosswalk);
+  writeFileSync(join(rootDir, PLACE_CROSSWALK_PATH), crosswalkCsv);
+
+  console.log(
+    `places: ${places.length} place:cn-*（县级 ${places.filter((p) => p.level === 'county').length}），ADM2 积木 ${adm2Blocks.length}，crosswalk → ${PLACE_CROSSWALK_PATH}`,
+  );
+}
+
+export function main(): void {
+  runPlacesBuild();
+}
+
+if (isMain(import.meta.url)) {
+  main();
+}
