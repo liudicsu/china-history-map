@@ -169,6 +169,39 @@ describe('M3 3.4 formal stories', () => {
     }
   });
 
+  it('@m4 song-jin-huaiqin has DESIGN §8.3 chapters with t/camera/sources and 3D passes', () => {
+    const { stories, issues } = loadStories(ROOT);
+    expect(issues.filter((i) => i.level === 'error')).toEqual([]);
+    const story = stories.find((s) => s.id === 'song-jin-huaiqin');
+    expect(story).toBeTruthy();
+    expect(story!.title).toBe('宋金对峙：淮河—秦岭一线');
+    expect(story!.chapters.length).toBeGreaterThanOrEqual(10);
+    const ids = story!.chapters.map((c) => c.id);
+    expect(ids).toContain('jingkang-1127');
+    expect(ids).toContain('fuping-1130');
+    expect(ids).toContain('shaoxing-heyi-1141');
+    expect(ids).toContain('caishi-1161');
+    expect(ids).toContain('kaixi-1206');
+    expect(ids).toContain('caizhou-1234');
+    expect(ids).toContain('diaoyucheng-1259');
+    expect(ids).toContain('yashan-1279');
+    expect(ids).toContain('jianmen-3d');
+    expect(ids).toContain('tongguan-3d');
+    for (const ch of story!.chapters) {
+      expect(typeof ch.t).toBe('number');
+      expect(ch.camera?.center?.length).toBe(2);
+      expect(Array.isArray(ch.sources) && ch.sources.length >= 1).toBe(true);
+    }
+    const jianmen = story!.chapters.find((c) => c.id === 'jianmen-3d')!;
+    expect(jianmen.show).toContain('pass:jianmen');
+    expect(jianmen.camera.pitch).toBeGreaterThan(0);
+    const tongguan = story!.chapters.find((c) => c.id === 'tongguan-3d')!;
+    expect(tongguan.show).toContain('pass:tongguan');
+    expect(tongguan.camera.pitch).toBeGreaterThan(0);
+    expect(jianmen.quote).toBeUndefined();
+    expect(tongguan.quote).toBeUndefined();
+  });
+
   it('@m3 /?m=story&story=bian-river&ch=2 sets that chapter t and highlights work:bian-he', () => {
     const { stories } = loadStories(ROOT);
     const story = stories.find((s) => s.id === 'bian-river')!;

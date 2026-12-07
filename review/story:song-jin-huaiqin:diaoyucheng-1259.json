@@ -1,0 +1,16 @@
+{
+  "entityId": "story:song-jin-huaiqin:diaoyucheng-1259",
+  "type": "story-chapter",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+  "sentences": [
+    {
+      "claim": "story:song-jin-huaiqin:diaoyucheng-1259",
+      "status": "doubt",
+      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+    }
+  ],
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-178-local"
+}

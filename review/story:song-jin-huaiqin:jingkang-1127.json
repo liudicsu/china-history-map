@@ -1,0 +1,28 @@
+{
+  "entityId": "story:song-jin-huaiqin:jingkang-1127",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "秦元領保甲斬關遁，京城陷。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "秦元領保甲斬關遁，京城陷",
+        "sha256": "5528b7c11dcf0a0bd4ec265f064b333943d2774b83f11ae36670fe0ccfa3433b",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "textBasis": "wikisource@2630041"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "秦元領保甲斬關遁，京城陷",
+    "sha256": "5528b7c11dcf0a0bd4ec265f064b333943d2774b83f11ae36670fe0ccfa3433b",
+    "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+    "textBasis": "wikisource@2630041"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-178-local"
+}

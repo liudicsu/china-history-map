@@ -1,0 +1,28 @@
+{
+  "entityId": "story:song-jin-huaiqin:caizhou-1234",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "辛亥，大元兵築長壘圍蔡城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛亥，大元兵築長壘圍蔡城",
+        "sha256": "dce3f94ba5b4837eda81a48cafc2f0ebb32409f00551a7790678c0bee7195b06",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "textBasis": "wikisource@2432702"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "辛亥，大元兵築長壘圍蔡城",
+    "sha256": "dce3f94ba5b4837eda81a48cafc2f0ebb32409f00551a7790678c0bee7195b06",
+    "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+    "textBasis": "wikisource@2432702"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-178-local"
+}
