@@ -417,3 +417,48 @@
 .app-main {
   position: relative;
 }
+
+.wall-jin-panel {
+  position: absolute;
+  top: 4.5rem;
+  right: 0.75rem;
+  z-index: 6;
+  width: min(20rem, calc(100% - 1.5rem));
+  background: rgba(18, 18, 18, 0.92);
+  color: #f5f5f5;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.wall-jin-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.wall-jin-panel-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.wall-jin-panel-fields {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.wall-jin-panel-fields div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: 0.35rem;
+}
+.wall-jin-panel-fields dt {
+  margin: 0;
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+.wall-jin-panel-fields dd {
+  margin: 0;
+  font-size: 0.95rem;
+}
