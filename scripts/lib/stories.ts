@@ -198,6 +198,15 @@ export function validateStory(raw: unknown, file: string, rootDir: string = ROOT
         checkStoryQuote(chapter.quote.text, locator, file, `${path}.quote`, rootDir, issues);
       }
     }
+    const storyId = typeof raw.id === 'string' ? raw.id : '';
+    const requireSources = storyId !== 'engine-smoke';
+    if (requireSources) {
+      if (!Array.isArray(chapter.sources) || chapter.sources.length < 1) {
+        issues.push(issue(file, `${path}.sources`, '正式专题每章 sources 必填（TASKS 3.4）'));
+      }
+    } else if (chapter.sources !== undefined && !Array.isArray(chapter.sources)) {
+      issues.push(issue(file, `${path}.sources`, 'sources 必须为数组'));
+    }
     if (chapter.aiGenerated !== undefined && chapter.aiGenerated !== true) {
       issues.push(issue(file, `${path}.aiGenerated`, 'aiGenerated 若出现必须为 true'));
     }

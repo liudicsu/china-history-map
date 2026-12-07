@@ -17,6 +17,13 @@ import {
   withStoryParams,
 } from '../../src/map/url';
 import { planChapterChoreography } from '../../src/modes/story/choreography';
+import {
+  applyStoryFeatureStates,
+  filterStoryGeomsByYear,
+  isStoryGeomActiveAt,
+  type StoryGeomFeature,
+} from '../../src/map/story-layers';
+import { collectStoryGeoms } from '../../scripts/build/story-geoms';
 import { pickScrollyChapter, shouldApplyScrollyChapter } from '../../src/modes/story/scrolly';
 import { useStorySession } from '../../src/modes/story/store';
 
@@ -142,5 +149,93 @@ describe('M3 3.3 story engine', () => {
     expect(shouldApplyScrollyChapter(true, again, 2)).toBe(false);
     expect(useStorySession.getState().chapter).toBe(2);
     expect(useStorySession.getState().exploring).toBe(true);
+  });
+});
+
+describe('M3 3.4 formal stories', () => {
+  it('@m3 bian-river and huanghe-beiliu each have ≥6 chapters with t/camera/sources', () => {
+    const { stories, issues } = loadStories(ROOT);
+    const errors = issues.filter((i) => i.level === 'error');
+    expect(errors, JSON.stringify(errors)).toEqual([]);
+    for (const id of ['bian-river', 'huanghe-beiliu'] as const) {
+      const story = stories.find((s) => s.id === id);
+      expect(story, id).toBeTruthy();
+      expect(story!.chapters.length).toBeGreaterThanOrEqual(6);
+      for (const [i, ch] of story!.chapters.entries()) {
+        expect(typeof ch.t, `${id}[${i}].t`).toBe('number');
+        expect(ch.camera?.center?.length, `${id}[${i}].camera`).toBe(2);
+        expect(ch.sources?.length, `${id}[${i}].sources`).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+
+  it('@m3 /?m=story&story=bian-river&ch=2 sets that chapter t and highlights work:bian-he', () => {
+    const { stories } = loadStories(ROOT);
+    const story = stories.find((s) => s.id === 'bian-river')!;
+    const ch = chapterFromParam(2, story);
+    expect(ch).toBeTruthy();
+    expect(ch!.show).toContain('work:bian-he');
+    expect(typeof ch!.t).toBe('number');
+    const plan = planChapterChoreography(ch!);
+    expect(plan.t).toBe(ch!.t);
+    expect(plan.show).toContain('work:bian-he');
+  });
+
+  it('@m3 formal story quotes pass quotes.ts (frozen only)', () => {
+    const { stories } = loadStories(ROOT);
+    const frozen = join(ROOT, 'data-src/wikisource-frozen');
+    for (const id of ['bian-river', 'huanghe-beiliu'] as const) {
+      const story = stories.find((s) => s.id === id)!;
+      for (const ch of story.chapters) {
+        if (!ch.quote?.text || !ch.quote.locator) continue;
+        const result = checkQuote(ch.quote.text, ch.quote.locator, frozen);
+        expect(result.ok, `${id}/${ch.id}: ${result.reason}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('M3 3.4 story geom highlight helpers', () => {
+  it('@m3 year filter keeps water/works in half-open windows', () => {
+    const features = collectStoryGeoms(ROOT) as StoryGeomFeature[];
+    expect(features.some((f) => f.properties.id === 'work:bian-he')).toBe(true);
+    const at1100 = filterStoryGeomsByYear(features, 1100);
+    expect(at1100.some((f) => f.properties.id === 'work:bian-he')).toBe(true);
+    expect(at1100.some((f) => f.properties.id === 'water:yellow-river:1048-beiliu')).toBe(true);
+    const at1047 = filterStoryGeomsByYear(features, 1047);
+    expect(at1047.some((f) => f.properties.id === 'water:yellow-river:han-course-907-1048')).toBe(
+      true,
+    );
+    expect(at1047.some((f) => f.properties.id === 'water:yellow-river:1048-beiliu')).toBe(false);
+  });
+
+  it('@m3 applyStoryFeatureStates sets highlight then clears', () => {
+    const calls: Array<{ id: string; state: Record<string, boolean> }> = [];
+    const map = {
+      setFeatureState: (target: { source: string; id: string }, state: Record<string, boolean>) => {
+        calls.push({ id: target.id, state });
+      },
+    };
+    applyStoryFeatureStates(
+      map as never,
+      { show: ['work:bian-he'], dim: ['work:huimin-he'] },
+      null,
+    );
+    expect(calls.some((c) => c.id === 'work:bian-he' && c.state.storyHighlight === true)).toBe(
+      true,
+    );
+    expect(calls.some((c) => c.id === 'work:huimin-he' && c.state.storyDim === true)).toBe(true);
+    const n = calls.length;
+    applyStoryFeatureStates(map as never, null, {
+      show: ['work:bian-he'],
+      dim: ['work:huimin-he'],
+    });
+    expect(calls.length).toBeGreaterThan(n);
+    expect(
+      isStoryGeomActiveAt(
+        { id: 'work:bian-he', type: 'work', validFrom: 907, validTo: 1280 },
+        1129,
+      ),
+    ).toBe(true);
   });
 });
