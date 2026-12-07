@@ -61,7 +61,7 @@ export interface UnitsBuildResult {
   sourcePath: string;
 }
 
-const TGAZ_DEFAULT = path.join('data-raw', 'tgaz', 'tgaz.sqlite');
+const TGAZ_DEFAULT = process.env.TGAZ_SQLITE_PATH ?? path.join('data-raw', 'tgaz', 'tgaz.sqlite');
 
 export function loadTgazSqlite(dbPath: string = TGAZ_DEFAULT): Database.Database {
   if (!fs.existsSync(dbPath)) {

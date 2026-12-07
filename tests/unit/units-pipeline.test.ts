@@ -297,7 +297,13 @@ describe('default data:fetch order unchanged (tgaz/cbdb --only only)', () => {
 });
 
 describe('live TGAZ sqlite expectations (optional)', () => {
-  const dbPath = join(ROOT_DIR, 'data-raw/tgaz/tgaz.sqlite');
+  const dbPath =
+    process.env.TGAZ_SQLITE_PATH ??
+    (existsSync(join(ROOT_DIR, 'data-raw/tgaz/tgaz.sqlite'))
+      ? join(ROOT_DIR, 'data-raw/tgaz/tgaz.sqlite')
+      : existsSync('/workspace/chm-tr148/data-raw/tgaz/tgaz.sqlite')
+        ? '/workspace/chm-tr148/data-raw/tgaz/tgaz.sqlite'
+        : join(ROOT_DIR, 'data-raw/tgaz/tgaz.sqlite'));
   const hasDb = existsSync(dbPath);
 
   it.runIf(hasDb)('matches units-expect.json against live dump', async () => {
