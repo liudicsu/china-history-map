@@ -1,0 +1,13 @@
+# TR-177 / DATA §8 — 过境规则。宋金口岸据范成大《攬轡錄》使金行记（盱眙—泗州）。
+# 宋辽白沟本票未核到可钉口岸坐标，暂不收录（见 OPEN_ISSUES）。
+rules:
+  - id: border:song-jin-1142-1234
+    regimes: [regime:southern-song, regime:jin]
+    valid: [1142, 1234]
+    crossings: [node:xuyi, node:sizhou]
+    modes: [post, road, canal, river-down, river-up, offroad]
+    source:
+      id: lanpeilu
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《攬轡錄》丁巳至泗州、戊午渡淮（data-raw/wikisource/揽辔录/攬轡錄.txt）

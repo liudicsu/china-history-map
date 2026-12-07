@@ -26,6 +26,7 @@ import {
 } from '@/map/url';
 import { CompareShell, useCompareSession } from '@/modes/compare';
 import { StoryPanel } from '@/modes/story/StoryPanel';
+import { RoutePanel } from '@/modes/route/RoutePanel';
 import { loadStories } from '@/modes/story/load';
 import { useStorySession } from '@/modes/story/store';
 import type { Story } from '../../schema/story';
@@ -399,6 +400,7 @@ export default function App() {
               ) : null;
             })()
           : null}
+        {urlMode === 'route' ? <RoutePanel /> : null}
         {compareActive ? (
           <CompareShell
             index={unitIndex}

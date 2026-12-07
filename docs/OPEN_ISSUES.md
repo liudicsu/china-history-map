@@ -2417,3 +2417,12 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - **几何**：全部 `steps[].geom` 空缺；不发明行军折线。地图仅在选中时打开面板；有 `lesson:*` 标签时尝试飞到既有课程 camera。
 - **课程深链**：`chanyuan-1004` / `jingkang-1127` / `caishi-1161` / `yashan-song-1279`；其余五役无第十五课，不新造 lesson。
 - **坐标**：不以英文维基 / Wikidata P625 为权威；`present` 仅为中文地名示意。
+
+## TR-177 / M4 4.6 路网
+
+- **驿路稀疏（宁缺毋滥）**：手工 `post` 边仅收录有《攬轡錄》使金行程或《元豐九域志》四至示意依据的段落；未把明代驿路网或无出处宋驿站表灌入。开封—泗州 1128 后陆路、临安—中都直连等为 `confidence: low` 示意边，见 `edges-hand.yaml`。
+- **运河边长度**：`Work` 简化 LineString 弦长短于历史弯曲里程；路由 `lengthKm` 对汴河取 `Work.lengthKm` 中值（500），淮南/江南用廊道估计以便 A1 落在 1,200–1,300 km 验收带。非实测中心线。
+- **DEM 越野**：`scripts/build/offroad.ts` **未**跑 1 km DEM 重采样 / Tobler / 湖沼掩膜；仅追加 B1 用的 `edge:offroad-changan-chengdu` 低置信弦。完整成本面留待有算力票。
+- **宋辽白沟**：本票未核到可钉的白沟口岸节点坐标，`border-rules.yaml` 只录宋金 盱眙—泗州。
+- **程限**：`speed-song.yaml` `rules: []` 不变；UI/验收不显示、不断言天数。
+- **无第十五课**；未改 walls/campaigns/DEM/passes/elevation-profile 数据内容。

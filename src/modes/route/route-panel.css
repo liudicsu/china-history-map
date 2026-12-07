@@ -1,0 +1,63 @@
+.route-panel {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  z-index: 20;
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  background: rgba(18, 22, 28, 0.92);
+  color: #f2f4f8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px 14px 16px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.route-panel__head h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.route-panel__hint {
+  margin: 0 0 10px;
+  opacity: 0.75;
+}
+.route-panel__form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.route-panel__form label {
+  display: grid;
+  gap: 4px;
+}
+.route-panel__form input,
+.route-panel__form select,
+.route-panel__form button {
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+}
+.route-panel__form button {
+  cursor: pointer;
+  background: #3d6df0;
+  border-color: transparent;
+}
+.route-panel__check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+.route-panel__result ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.route-panel__error {
+  color: #ff8f8f;
+}
+.route-panel__days-note {
+  opacity: 0.85;
+}
