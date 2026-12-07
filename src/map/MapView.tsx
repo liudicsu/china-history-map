@@ -66,6 +66,16 @@ import { shouldShowScsInset, viewportBounds } from './viewport';
 import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
 import { measureFirstFrameMs, TerrainControl, TerrainController } from './terrain';
 import {
+  ProfileControl,
+  formatProfileParam,
+  parseProfileParam,
+  pointAtFraction,
+  replaceProfileInLocation,
+  sampleElevationProfile,
+  type LngLat,
+  type ProfileSeries,
+} from './profile';
+import {
   applyStoryFeatureStates,
   filterStoryGeomsByYear,
   loadStoryGeoms,
@@ -92,6 +102,21 @@ export function MapView() {
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [terrainController, setTerrainController] = useState<TerrainController | null>(null);
   const [terrainTick, setTerrainTick] = useState(0);
+  /** True after DESIGN §10 first-frame heuristic has run (profile must wait). */
+  const [firstFrameSettled, setFirstFrameSettled] = useState(false);
+  const [profileActive, setProfileActive] = useState(
+    () => (parseProfileParam(window.location.search)?.length ?? 0) >= 2,
+  );
+  const [profileVertices, setProfileVertices] = useState<LngLat[]>(
+    () => parseProfileParam(window.location.search) ?? [],
+  );
+  const [profileSeries, setProfileSeries] = useState<ProfileSeries | null>(null);
+  const [profileHoverT, setProfileHoverT] = useState<number | null>(null);
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const profileActiveRef = useRef(false);
+  const profileMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const profileSampleKeyRef = useRef<string>('');
   const [view, setView] = useState<MapViewState>(() => ({
     ...parseViewParams(window.location.search),
     width: 0,
@@ -230,15 +255,18 @@ export function MapView() {
           baseUrl: import.meta.env.BASE_URL,
         });
         setTerrainController(ctrl);
-        // DESIGN §10: first-frame cost (rAF→rAF), not wall-clock to map idle.
-        void measureFirstFrameMs().then((ms) => {
-          ctrl.markFirstFrame(ms);
-          setTerrainTick((value) => value + 1);
-        });
-        if (parseTerrainParam(window.location.search)) {
-          void ctrl.enable().then(() => setTerrainTick((value) => value + 1));
-        }
         (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain = ctrl;
+        // DESIGN §10: one adjacent rAF pair after load / WebGL up — not idle wall time.
+        // Measure before enable()/setTerrain so DEM cost cannot inflate the sample (TR-172 race).
+        void measureFirstFrameMs().then(async (ms) => {
+          ctrl.markFirstFrame(ms);
+          setFirstFrameSettled(true);
+          setTerrainTick((value) => value + 1);
+          if (parseTerrainParam(window.location.search)) {
+            await ctrl.enable();
+            setTerrainTick((value) => value + 1);
+          }
+        });
       };
       if (created!.loaded()) bootTerrain();
       else created!.once('load', bootTerrain);
@@ -289,6 +317,7 @@ export function MapView() {
       stopPresent?.();
       exposeMapForTests('main', null);
       setTerrainController(null);
+      setFirstFrameSettled(false);
       delete (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain;
       created?.remove();
       mapRef.current = null;
@@ -522,6 +551,11 @@ export function MapView() {
     const onMouseLeave = () => clearHover();
 
     const onClick = (event: maplibregl.MapMouseEvent & { originalEvent: MouseEvent }) => {
+      if (profileActiveRef.current) {
+        const { lng, lat } = event.lngLat;
+        setProfileVertices((prev) => [...prev, { lng, lat }]);
+        return;
+      }
       // 锁定地区：地图点选不改选择（拖年份只看该地）；搜索/树仍可通过 focusUnit 改选。
       if (lockPlaceRef.current) return;
       const hits = collectHits(event.point);
@@ -748,15 +782,243 @@ export function MapView() {
   void terrainTick;
   const terrainEnabled = terrainController?.getState().enabled ?? false;
 
+  // Profile line layers + URL sync + elevation sample.
+  // Retries on load/styledata until style + source exist (cold ?profile=).
+  // Resamples when terrain becomes live. Idle only samples — never setData —
+  // so we do not loop map idle. Skip all work when the tool is idle and empty
+  // (keeps 4.1 first-frame ≤50 ms for dem-fallback).
+  useEffect(() => {
+    if (!map) return;
+    // Wait for §10 first-frame measure so URL ?profile= restore cannot inflate rAF cost.
+    if (!firstFrameSettled) return;
+    const wantsProfile =
+      profileActive || profileVertices.length > 0 || Boolean(map.getSource('chm-profile-line'));
+    if (!wantsProfile) return;
+
+    let cancelled = false;
+    let layersOk = false;
+    let lastGeomKey: string | null = null;
+    let inflight = 0;
+
+    const ensureLayers = (): boolean => {
+      if (!map.isStyleLoaded()) return false;
+      if (!map.getSource('chm-profile-line')) {
+        map.addSource('chm-profile-line', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+      }
+      if (!map.getLayer('chm-profile-line-layer')) {
+        map.addLayer({
+          id: 'chm-profile-line-layer',
+          type: 'line',
+          source: 'chm-profile-line',
+          paint: {
+            'line-color': '#0f766e',
+            'line-width': 3,
+            'line-opacity': 0.9,
+          },
+        });
+      }
+      if (!map.getLayer('chm-profile-points-layer')) {
+        map.addLayer({
+          id: 'chm-profile-points-layer',
+          type: 'circle',
+          source: 'chm-profile-line',
+          filter: ['==', ['get', 'kind'], 'vertex'],
+          paint: {
+            'circle-radius': 5,
+            'circle-color': '#0f766e',
+            'circle-stroke-width': 1,
+            'circle-stroke-color': '#fff',
+          },
+        });
+      }
+      layersOk = Boolean(map.getSource('chm-profile-line'));
+      return layersOk;
+    };
+
+    const syncGeometry = (): void => {
+      const source = map.getSource('chm-profile-line') as maplibregl.GeoJSONSource | undefined;
+      if (!source) return;
+      const geomKey = profileVertices.length === 0 ? '' : formatProfileParam(profileVertices);
+      if (geomKey === lastGeomKey) return;
+      lastGeomKey = geomKey;
+      const features: GeoJSON.Feature[] = [];
+      if (profileVertices.length >= 2) {
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'line' },
+          geometry: {
+            type: 'LineString',
+            coordinates: profileVertices.map((p) => [p.lng, p.lat] as [number, number]),
+          },
+        });
+      }
+      for (const p of profileVertices) {
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'vertex' },
+          geometry: { type: 'Point', coordinates: [p.lng, p.lat] as [number, number] },
+        });
+      }
+      source.setData({ type: 'FeatureCollection', features } as GeoJSON.FeatureCollection);
+      if (profileVertices.length >= 2) replaceProfileInLocation(profileVertices);
+      else if (profileVertices.length === 0) replaceProfileInLocation(null);
+    };
+
+    const maybeSample = (): void => {
+      if (profileVertices.length < 2) {
+        if (profileSampleKeyRef.current === '') return;
+        profileSampleKeyRef.current = '';
+        queueMicrotask(() => {
+          if (cancelled) return;
+          setProfileSeries(null);
+          setProfileBusy(false);
+          setProfileError(null);
+        });
+        return;
+      }
+      const terrainLive = Boolean(map.getTerrain());
+      const sampleKey = `${formatProfileParam(profileVertices)}|terrain:${terrainLive ? 1 : 0}|enabled:${terrainEnabled ? 1 : 0}`;
+      if (sampleKey === profileSampleKeyRef.current) return;
+      profileSampleKeyRef.current = sampleKey;
+      const ticket = ++inflight;
+      setProfileBusy(true);
+      setProfileError(null);
+      void sampleElevationProfile(map, profileVertices)
+        .then((series) => {
+          if (cancelled || ticket !== inflight) return;
+          if (!series || series.samples.length < 2) {
+            profileSampleKeyRef.current = '';
+            setProfileSeries(null);
+            setProfileBusy(false);
+            setProfileError('未能取得高程（示意）。可开启 3D 地形后重试。');
+            return;
+          }
+          setProfileSeries(series);
+          setProfileBusy(false);
+          setProfileError(null);
+        })
+        .catch((error: unknown) => {
+          if (cancelled || ticket !== inflight) return;
+          profileSampleKeyRef.current = '';
+          setProfileBusy(false);
+          setProfileSeries(null);
+          setProfileError(error instanceof Error ? error.message : String(error));
+        });
+    };
+
+    const boot = (): void => {
+      if (cancelled) return;
+      if (!ensureLayers()) return;
+      syncGeometry();
+      maybeSample();
+    };
+
+    boot();
+    map.on('load', boot);
+    map.on('styledata', boot);
+    const onIdle = (): void => {
+      if (cancelled || !layersOk) return;
+      maybeSample();
+    };
+    map.on('idle', onIdle);
+    const pollId = window.setInterval(() => {
+      if (cancelled || layersOk) {
+        window.clearInterval(pollId);
+        return;
+      }
+      boot();
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      map.off('load', boot);
+      map.off('styledata', boot);
+      map.off('idle', onIdle);
+      window.clearInterval(pollId);
+    };
+  }, [map, profileVertices, terrainEnabled, profileActive, firstFrameSettled]);
+
+  // Hover sync: move a marker along the profile line.
+  useEffect(() => {
+    const current = mapRef.current;
+    if (!current) return;
+    if (profileHoverT === null || profileVertices.length < 2) {
+      profileMarkerRef.current?.remove();
+      profileMarkerRef.current = null;
+      return;
+    }
+    const point = pointAtFraction(profileVertices, profileHoverT);
+    if (!point) return;
+    if (!profileMarkerRef.current) {
+      const el = document.createElement('div');
+      el.className = 'profile-hover-marker';
+      el.dataset.testid = 'profile-hover-marker';
+      profileMarkerRef.current = new maplibregl.Marker({ element: el })
+        .setLngLat(point)
+        .addTo(current);
+    } else {
+      profileMarkerRef.current.setLngLat(point);
+    }
+  }, [profileHoverT, profileVertices, map]);
+
   useEffect(() => {
     if (!terrainController) return;
+    // Only poll while a profile is in play — avoid 400ms MapView re-renders on plain 3D.
+    if (!profileActive && profileVertices.length < 2) return;
     const id = window.setInterval(() => setTerrainTick((value) => value + 1), 400);
     return () => window.clearInterval(id);
-  }, [terrainController]);
+  }, [terrainController, profileActive, profileVertices.length]);
+
+  useEffect(() => {
+    profileActiveRef.current = profileActive;
+  }, [profileActive]);
+
+  useEffect(() => {
+    const w = window as Window & {
+      __chmProfile?: {
+        vertices: LngLat[];
+        busy: boolean;
+        error: string | null;
+        sampleCount: number;
+        method: string | null;
+        terrainEnabled: boolean;
+        hasTerrain: boolean;
+      };
+    };
+    w.__chmProfile = {
+      vertices: profileVertices,
+      busy: profileBusy,
+      error: profileError,
+      sampleCount: profileSeries?.samples.length ?? 0,
+      method: profileSeries?.method ?? null,
+      terrainEnabled,
+      hasTerrain: Boolean(mapRef.current?.getTerrain()),
+    };
+  }, [profileVertices, profileBusy, profileError, profileSeries, terrainEnabled, terrainTick]);
+
+  const clearProfile = useCallback(() => {
+    setProfileVertices([]);
+    setProfileSeries(null);
+    setProfileHoverT(null);
+    setProfileError(null);
+    setProfileBusy(false);
+    replaceProfileInLocation(null);
+    profileMarkerRef.current?.remove();
+    profileMarkerRef.current = null;
+    const current = mapRef.current;
+    if (current?.isStyleLoaded() && current.getSource('chm-profile-line')) {
+      (current.getSource('chm-profile-line') as maplibregl.GeoJSONSource).setData({
+        type: 'FeatureCollection',
+        features: [],
+      });
+    }
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'g' && event.key !== 'G') return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -764,6 +1026,20 @@ export function MapView() {
       ) {
         return;
       }
+      if (event.key === 'Escape') {
+        if (profileActive || profileVertices.length > 0) {
+          event.preventDefault();
+          setProfileActive(false);
+          clearProfile();
+        }
+        return;
+      }
+      if (event.key === 'p' || event.key === 'P') {
+        event.preventDefault();
+        setProfileActive((value) => !value);
+        return;
+      }
+      if (event.key !== 'g' && event.key !== 'G') return;
       const ctrl = terrainController;
       if (!ctrl) return;
       event.preventDefault();
@@ -775,7 +1051,7 @@ export function MapView() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [terrainController]);
+  }, [terrainController, profileActive, profileVertices.length, clearProfile]);
 
   return (
     <section className="map-view" data-testid="map-view" aria-label="地图" data-year={year}>
@@ -814,12 +1090,28 @@ export function MapView() {
         />
       </div>
       <div className="map-corner">
+        <ProfileControl
+          active={profileActive}
+          vertexCount={profileVertices.length}
+          series={profileSeries}
+          hoverT={profileHoverT}
+          busy={profileBusy}
+          error={profileError}
+          onToggle={() => setProfileActive((value) => !value)}
+          onClear={() => {
+            setProfileActive(false);
+            clearProfile();
+          }}
+          onHoverT={setProfileHoverT}
+        />
         <TerrainControl controller={terrainController} />
         <ScsInset style={baseStyle} visible={insetVisible} />
         <MapAttribution
           lines={mapAttribution([
             ...visibleDatasetIds(style, zoom),
-            ...(terrainEnabled ? (['copernicus-glo30', 'mapterhorn'] as const) : []),
+            ...(terrainEnabled || profileSeries
+              ? (['copernicus-glo30', 'mapterhorn'] as const)
+              : []),
           ])}
         />
       </div>

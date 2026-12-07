@@ -439,3 +439,101 @@
   border-radius: 0.25rem;
   max-width: 12rem;
 }
+
+/* TR-173 elevation profile tool (TASKS 4.2) */
+.profile-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  pointer-events: auto;
+  margin-bottom: 0.35rem;
+  max-width: 22rem;
+}
+
+.profile-control-row {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.profile-tool-btn,
+.profile-clear-btn {
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.35rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-tool-btn[aria-pressed='true'] {
+  background: #0f766e;
+  color: #fff;
+  border-color: #0f766e;
+}
+
+.profile-hint,
+.profile-error {
+  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.25rem;
+  max-width: 16rem;
+}
+
+.profile-error {
+  color: #b91c1c;
+}
+
+.profile-chart {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 0.35rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 0.25rem;
+}
+
+.elevation-profile-area {
+  fill: rgba(15, 118, 110, 0.25);
+}
+
+.elevation-profile-line {
+  stroke: #0f766e;
+  stroke-width: 1.5;
+}
+
+.elevation-profile-grid {
+  stroke: rgba(0, 0, 0, 0.08);
+}
+
+.elevation-profile-tick,
+.elevation-profile-axis-label,
+.elevation-profile-annotation-text,
+.elevation-profile-hover-label,
+.elevation-profile-caption {
+  font-size: 10px;
+  fill: #334155;
+}
+
+.elevation-profile-annotation-dot {
+  fill: #b45309;
+}
+
+.elevation-profile-hover-dot {
+  fill: #1d4ed8;
+}
+
+.elevation-profile-caption {
+  margin: 0.15rem 0 0;
+  text-align: right;
+  color: #64748b;
+}
+
+.profile-hover-marker {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
