@@ -1,0 +1,432 @@
+{
+  "passes": [
+    {
+      "id": "pass:jianmen",
+      "type": "pass",
+      "kind": "pass",
+      "name": "剑门关",
+      "nameTrad": "劍門關",
+      "wikidata": "Q6191827",
+      "confidence": "medium",
+      "method": "estimated",
+      "aiGenerated": true,
+      "present": "四川省广元市剑阁县剑门关镇",
+      "versions": [
+        {
+          "from": -316,
+          "to": 1911,
+          "lng": 105.56333,
+          "lat": 32.21306,
+          "note": "金牛道大剑山隘口；钉点=中文维基国保列表社区坐标，人工核对落在剑阁县剑门关镇官方遗址范围内。无可靠 MVP 期内迁址记录"
+        }
+      ],
+      "cameraPreset": {
+        "center": [
+          105.56333,
+          32.21306
+        ],
+        "zoom": 12.5,
+        "pitch": 60,
+        "bearing": 10
+      },
+      "profileLine": [
+        [
+          105.56333,
+          32.28
+        ],
+        [
+          105.56333,
+          32.21306
+        ],
+        [
+          105.56333,
+          32.15
+        ]
+      ],
+      "annotations": [
+        {
+          "at": 0.15,
+          "text": "剑门北侧谷道（示意）"
+        },
+        {
+          "at": 0.5,
+          "text": "剑门关隘口"
+        },
+        {
+          "at": 0.85,
+          "text": "关南谷地（示意）"
+        }
+      ],
+      "whyHere": [
+        {
+          "kind": "height-diff",
+          "at": [
+            105.56333,
+            32.21306
+          ],
+          "label": "大剑山断崖夹峙，南北高差显著"
+        },
+        {
+          "kind": "only-route",
+          "at": [
+            105.56333,
+            32.22
+          ],
+          "label": "金牛道经此隘口，旁无可替大道"
+        },
+        {
+          "kind": "corridor-width",
+          "at": [
+            105.56333,
+            32.215
+          ],
+          "label": "两崖相逼，通道极窄"
+        }
+      ],
+      "battles": [],
+      "sources": [
+        {
+          "id": "zhwiki-guobao-sichuan-jianmen",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "中文维基「四川省境内的全国重点文物保护单位列表」条目「剑门蜀道遗址」社区坐标 32°12′47″N 105°33′48″E（非国务院公布坐标；国保名单本身不含经纬度）"
+        },
+        {
+          "id": "guobao-jianmen-locality",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "第六批全国重点文物保护单位「剑门蜀道遗址」（国务院 2006）——确认剑阁县官方遗址地名；名单无坐标，本票钉点不归因于国务院"
+        },
+        {
+          "id": "research-b-passes",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "docs/research/B_geo_military_routes.md §4.1 剑门关（通道/战事说明；其 Wikidata 初值不作本票钉点权威）"
+        }
+      ]
+    },
+    {
+      "id": "pass:juyong",
+      "type": "pass",
+      "kind": "pass",
+      "name": "居庸关",
+      "nameTrad": "居庸關",
+      "wikidata": "Q1330063",
+      "confidence": "medium",
+      "method": "estimated",
+      "aiGenerated": true,
+      "present": "北京市昌平区南口镇",
+      "versions": [
+        {
+          "from": -300,
+          "to": 1911,
+          "lng": 116.068,
+          "lat": 40.289,
+          "note": "军都陉关沟；钉点=中文维基「居庸关云台」社区坐标，人工核对落在南口镇居庸关关城内。无可靠 MVP 期内整体迁关"
+        }
+      ],
+      "cameraPreset": {
+        "center": [
+          116.068,
+          40.289
+        ],
+        "zoom": 12.5,
+        "pitch": 55,
+        "bearing": 90
+      },
+      "profileLine": [
+        [
+          116.01,
+          40.289
+        ],
+        [
+          116.068,
+          40.289
+        ],
+        [
+          116.12,
+          40.289
+        ]
+      ],
+      "annotations": [
+        {
+          "at": 0.1,
+          "text": "关沟西口（示意）"
+        },
+        {
+          "at": 0.5,
+          "text": "居庸关城 / 云台"
+        },
+        {
+          "at": 0.9,
+          "text": "关沟东延（示意）"
+        }
+      ],
+      "whyHere": [
+        {
+          "kind": "corridor-width",
+          "at": [
+            116.068,
+            40.289
+          ],
+          "label": "关沟两侧山脊夹峙，谷道狭窄"
+        },
+        {
+          "kind": "height-diff",
+          "at": [
+            116.068,
+            40.29
+          ],
+          "label": "谷底与两侧山脊高差显著"
+        },
+        {
+          "kind": "only-route",
+          "at": [
+            116.05,
+            40.289
+          ],
+          "label": "太行军都陉要冲，京师西北门"
+        }
+      ],
+      "battles": [],
+      "sources": [
+        {
+          "id": "zhwiki-juyong-yuntai-coords",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "中文维基「居庸关云台」条目社区坐标 40°17′20.4″N 116°4′4.8″E（非国务院公布坐标；国保名单本身不含经纬度）"
+        },
+        {
+          "id": "guobao-juyong-locality",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "第一批全国重点文物保护单位「居庸关云台」（国务院 1961；1-98）及北京市文物局名录——确认昌平区南口镇居庸关关城内；名单无坐标"
+        },
+        {
+          "id": "research-b-passes",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "docs/research/B_geo_military_routes.md §4.1 居庸关（西→东剖面几何示意）"
+        }
+      ]
+    },
+    {
+      "id": "pass:tongguan",
+      "type": "pass",
+      "kind": "pass",
+      "name": "潼关",
+      "nameTrad": "潼關",
+      "wikidata": "Q6757995",
+      "confidence": "medium",
+      "method": "estimated",
+      "aiGenerated": true,
+      "present": "陕西省渭南市潼关县港口镇（秦东镇）城北村一带",
+      "versions": [
+        {
+          "from": 691,
+          "to": 1911,
+          "lng": 110.28981,
+          "lat": 34.603203,
+          "note": "唐天授二年（691）迁塬下近河之关城（唐—明故城）；钉点=Bigemap「潼关古城」POI，人工核对落在港口镇城北村国保地名范围内。东汉塬上关、1959 后南迁县城不在此点"
+        }
+      ],
+      "cameraPreset": {
+        "center": [
+          110.28981,
+          34.603203
+        ],
+        "zoom": 11.5,
+        "pitch": 55,
+        "bearing": 0
+      },
+      "profileLine": [
+        [
+          110.28981,
+          34.65
+        ],
+        [
+          110.28981,
+          34.603203
+        ],
+        [
+          110.28981,
+          34.52
+        ],
+        [
+          110.28981,
+          34.45
+        ]
+      ],
+      "annotations": [
+        {
+          "at": 0.05,
+          "text": "黄河南岸（示意）"
+        },
+        {
+          "at": 0.35,
+          "text": "潼关故城（唐—明）"
+        },
+        {
+          "at": 0.9,
+          "text": "秦岭北麓（示意）"
+        }
+      ],
+      "whyHere": [
+        {
+          "kind": "river-crossing",
+          "at": [
+            110.28981,
+            34.64
+          ],
+          "label": "夹河负山，黄河与秦岭之间压缩为东西通道"
+        },
+        {
+          "kind": "corridor-width",
+          "at": [
+            110.28981,
+            34.603
+          ],
+          "label": "塬梁沟谷束成函谷—潼关一线"
+        },
+        {
+          "kind": "only-route",
+          "at": [
+            110.28981,
+            34.55
+          ],
+          "label": "关中东出门户，绕行须远取武关或蒲津"
+        }
+      ],
+      "battles": [],
+      "sources": [
+        {
+          "id": "bigemap-tongguan-gucheng",
+          "license": "LicenseRef-citation-only",
+          "kind": "dataset",
+          "locator": "Bigemap 在线地图「潼关古城」POI（经度 110.28981、纬度 34.603203；页面记述港口镇杨家庄、城北村故城遗迹）http://www.bigemap.net/city-696.html"
+        },
+        {
+          "id": "guobao-tongguan-locality",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "第七批全国重点文物保护单位「潼关故城」（国务院 2013；7-0453-1-453）——确认港口镇杨家庄、城北村一带地名；名单无坐标，钉点不归因于国务院"
+        },
+        {
+          "id": "shaanxi-wwz-tongguan",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "陕西省文物志/省局转述——故城北临黄河、南接潼洛川口；天授二年迁塬下（唐—明城址）"
+        },
+        {
+          "id": "research-b-passes",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "docs/research/B_geo_military_routes.md §4.1 潼关（剖面几何示意；高程须 z10 重测；不用其 Wikidata 初值作钉点权威）"
+        }
+      ]
+    },
+    {
+      "id": "pass:yanmen",
+      "type": "pass",
+      "kind": "pass",
+      "name": "雁门关",
+      "nameTrad": "雁門關",
+      "wikidata": "Q1275915",
+      "confidence": "medium",
+      "method": "estimated",
+      "aiGenerated": true,
+      "present": "山西省忻州市代县雁门关镇",
+      "versions": [
+        {
+          "from": 960,
+          "to": 1911,
+          "lng": 112.86333,
+          "lat": 39.18694,
+          "note": "东陉关城（宋已作主要进路之一；明洪武七年在此筑今关）。钉点=中文维基「雁门关」条目社区坐标，人工核对落在代县雁门关村/景区东陉一带。唐主要用西陉（今关西南约 5 km 铁裹门），本票未钉旧关——非「古关与明关同岭」连续两千年单点"
+        }
+      ],
+      "cameraPreset": {
+        "center": [
+          112.86333,
+          39.18694
+        ],
+        "zoom": 12,
+        "pitch": 55,
+        "bearing": 0
+      },
+      "profileLine": [
+        [
+          112.86333,
+          39.22
+        ],
+        [
+          112.86333,
+          39.18694
+        ],
+        [
+          112.86333,
+          39.16
+        ]
+      ],
+      "annotations": [
+        {
+          "at": 0.15,
+          "text": "雁门岭北侧（示意）"
+        },
+        {
+          "at": 0.5,
+          "text": "东陉雁门关（明关站位）"
+        },
+        {
+          "at": 0.85,
+          "text": "关南代县方向（示意）"
+        }
+      ],
+      "whyHere": [
+        {
+          "kind": "only-route",
+          "at": [
+            112.86333,
+            39.18694
+          ],
+          "label": "外三关东路，勾注南北孔道"
+        },
+        {
+          "kind": "height-diff",
+          "at": [
+            112.86333,
+            39.19
+          ],
+          "label": "雁门山脊与谷道高差形成隘口"
+        }
+      ],
+      "battles": [],
+      "sources": [
+        {
+          "id": "zhwiki-yanmen-article-coords",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "中文维基「雁门关」条目社区坐标 39°11′13″N 112°51′48″E（112.86333, 39.18694）；非国务院公布坐标；中文维基山西国保列表该行仅有代县/明代、无经纬度"
+        },
+        {
+          "id": "guobao-yanmen-locality",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "第五批全国重点文物保护单位「长城—雁门关段」（国务院 2001；5-442(7)）——确认代县官方遗址地名；名单无坐标"
+        },
+        {
+          "id": "yanmen-xijing-move",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "山西省文物局/地方志转述乾隆《宁武府志》「旧关在雁门山上，明洪武七年移至今址」；《读史方舆纪要》西陉在今关西数里；西陉/铁裹门约在今关西南 5 km——本票未钉旧关坐标"
+        },
+        {
+          "id": "research-b-passes",
+          "license": "LicenseRef-citation-only",
+          "kind": "secondary-compilation",
+          "locator": "docs/research/B_geo_military_routes.md §4.1 雁门关（战事说明；不用英文维基国保列表或 Wikidata P625 作钉点权威）"
+        }
+      ]
+    }
+  ]
+}
