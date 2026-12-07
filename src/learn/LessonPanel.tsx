@@ -1,10 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AiBadge } from '@/app/AiBadge';
 import { useMapCommands } from '@/store/map-commands';
-import type { Lesson, LessonCitation, LessonQuiz } from '../../schema/lesson';
+import type { Lesson, LessonChapter, LessonCitation, LessonQuiz } from '../../schema/lesson';
 import { answerText, gradeQuiz, type QuizResponse } from './grade';
 import { citationUrl } from './load';
-import { readProgress, recordAnswer, resetLessonProgress, type LessonProgress } from './progress';
+import {
+  exportLearnJson,
+  hydrateLearnState,
+  importLearnJson,
+  readLessonNote,
+  readProgress,
+  recordAnswer,
+  resetLessonProgress,
+  writeLessonNote,
+  type LessonProgress,
+} from './progress';
 
 function CitationCard({ citation, index }: { citation: LessonCitation; index: number }) {
   const url = citationUrl(citation.locator.textBasis);
@@ -173,13 +183,38 @@ function QuizCard({
   );
 }
 
+function buildCopyCitationText(lesson: Lesson, chapter: LessonChapter | null): string {
+  const year = chapter?.t ?? lesson.t;
+  const title = chapter ? `${lesson.title} · ${chapter.title}` : lesson.title;
+  const sourceLines = lesson.sources.map((source) => {
+    const note = source.note ? `（${source.note}）` : '';
+    return `- ${source.id} [${source.license}]${note}`;
+  });
+  return [
+    `引用：${title}（地图年份 ${year}）`,
+    `深链提示：可在站点打开课程后分享含 t、sel、m 的 URL。`,
+    `来源：`,
+    ...sourceLines,
+    `说明：本课正文由 AI 生成；引文逐字照录已冻结的维基文库底本，并标注 revid。地图疆域借谭图近似，不是该年实测。`,
+  ].join('\n');
+}
+
 export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
   const go = useMapCommands((state) => state.go);
   const year = useMapCommands((state) => state.year);
+  const chapters = lesson.chapters;
+  const [chapterIndex, setChapterIndex] = useState(0);
   const [progress, setProgress] = useState<LessonProgress | undefined>(
     () => readProgress()[lesson.id],
   );
   const [attempt, setAttempt] = useState(0);
+  const [note, setNote] = useState(() => readLessonNote(lesson.id));
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+  const [importText, setImportText] = useState('');
+  const [ready, setReady] = useState(false);
+
+  const activeChapter = chapters && chapters.length > 0 ? chapters[chapterIndex] : null;
   const numbers = useMemo(
     () => new Map(lesson.citations.map((citation, index) => [citation.key, index + 1])),
     [lesson],
@@ -189,15 +224,66 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
     [lesson],
   );
   const quizIds = useMemo(() => lesson.quiz.map((quiz) => quiz.id), [lesson]);
-  const showLessonMap = () => go({ year: lesson.t, camera: lesson.camera });
+  const visibleParagraphs = activeChapter ? activeChapter.paragraphs : lesson.paragraphs;
+  const visibleQuizzes: LessonQuiz[] = activeChapter ? [activeChapter.quiz] : lesson.quiz;
+  const mapNote = activeChapter?.mapNote ?? lesson.mapNote;
+  const mapYear = activeChapter?.t ?? lesson.t;
+  const mapCamera = activeChapter?.camera ?? lesson.camera;
 
-  // 打开课程：滑杆跳到本课年份，地图飞到本课视野。
   useEffect(() => {
-    go({ year: lesson.t, camera: lesson.camera });
-  }, [go, lesson]);
+    let cancelled = false;
+    void hydrateLearnState().then(() => {
+      if (cancelled) return;
+      setProgress(readProgress()[lesson.id]);
+      setNote(readLessonNote(lesson.id));
+      setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lesson.id]);
+
+  useEffect(() => {
+    go({ year: mapYear, camera: mapCamera });
+  }, [go, mapYear, mapCamera]);
 
   const onAnswer = (quiz: LessonQuiz, correct: boolean) => {
     setProgress(recordAnswer(lesson.id, quizIds, quiz.id, correct));
+  };
+
+  const showLessonMap = () => go({ year: mapYear, camera: mapCamera });
+
+  const copyCitation = async () => {
+    const text = buildCopyCitationText(lesson, activeChapter);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus('已复制引用');
+    } catch {
+      setCopyStatus('复制失败：浏览器拒绝剪贴板');
+    }
+  };
+
+  const onExport = async () => {
+    const text = exportLearnJson();
+    setImportText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+      setImportStatus('已导出 JSON（已填入下方文本框）');
+    } catch {
+      setImportStatus('已导出到下方文本框（剪贴板不可用）');
+    }
+  };
+
+  const onImport = async () => {
+    try {
+      const text = importText.trim() || (await navigator.clipboard.readText());
+      importLearnJson(text);
+      setProgress(readProgress()[lesson.id]);
+      setNote(readLessonNote(lesson.id));
+      setImportStatus('已导入学习数据');
+    } catch (error) {
+      setImportStatus(error instanceof Error ? error.message : '导入失败');
+    }
   };
 
   return (
@@ -205,6 +291,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
       className="lesson-panel"
       data-testid="lesson-panel"
       data-lesson-id={lesson.id}
+      data-ready={ready ? 'true' : 'false'}
       aria-label={`课程：${lesson.title}`}
     >
       <div className="lesson-panel-head">
@@ -226,21 +313,71 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
           onClick={() => {
             resetLessonProgress(lesson.id);
             setProgress(undefined);
+            setNote('');
             setAttempt((value) => value + 1);
           }}
         >
           重练本课
         </button>{' '}
-        <small>仅清除本课答题进度</small>
+        <small>仅清除本课答题进度与笔记</small>
+      </div>
+      <div className="lesson-toolbar">
+        <button
+          type="button"
+          data-testid="lesson-copy-citation"
+          onClick={() => void copyCitation()}
+        >
+          复制引用
+        </button>
+        <button type="button" data-testid="lesson-export-json" onClick={() => void onExport()}>
+          导出进度 JSON
+        </button>
+        <button type="button" data-testid="lesson-import-json" onClick={() => void onImport()}>
+          导入进度 JSON
+        </button>
+        <textarea
+          className="lesson-import-box"
+          data-testid="lesson-import-text"
+          rows={3}
+          placeholder="粘贴导出的 JSON，再点导入"
+          value={importText}
+          onChange={(event) => setImportText(event.target.value)}
+        />
+        {copyStatus ? (
+          <span data-testid="lesson-copy-status" role="status">
+            {copyStatus}
+          </span>
+        ) : null}
+        {importStatus ? (
+          <span data-testid="lesson-import-status" role="status">
+            {importStatus}
+          </span>
+        ) : null}
       </div>
       <p className="lesson-summary">{lesson.summary}</p>
+      {chapters && chapters.length > 0 ? (
+        <nav className="lesson-chapters" data-testid="lesson-chapters" aria-label="课程章节">
+          {chapters.map((chapter, index) => (
+            <button
+              key={chapter.id}
+              type="button"
+              data-testid={`lesson-chapter-${chapter.id}`}
+              data-active={index === chapterIndex ? 'true' : 'false'}
+              aria-current={index === chapterIndex}
+              onClick={() => setChapterIndex(index)}
+            >
+              {index + 1}. {chapter.title}
+            </button>
+          ))}
+        </nav>
+      ) : null}
       <div className="lesson-map-note" data-testid="lesson-map-note">
-        {lesson.mapNote}
+        {mapNote}
         <button type="button" onClick={showLessonMap} data-testid="lesson-show-map">
-          回到 {lesson.t} 年地图
+          回到 {mapYear} 年地图
         </button>
       </div>
-      {lesson.paragraphs.map((paragraph, index) => (
+      {visibleParagraphs.map((paragraph, index) => (
         <section key={index} className="lesson-paragraph" data-testid={`lesson-paragraph-${index}`}>
           {paragraph.title ? <h3>{paragraph.title}</h3> : null}
           <p>
@@ -249,13 +386,15 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
           </p>
         </section>
       ))}
-      <h3 className="lesson-quiz-title">小测</h3>
-      <ol className="lesson-quiz-list">
-        {lesson.quiz.map((quiz, index) => (
+      <h3 className="lesson-quiz-title">
+        {activeChapter ? `第 ${chapterIndex + 1} 章小测` : '小测'}
+      </h3>
+      <ol className="lesson-quiz-list" data-testid="lesson-quiz-list">
+        {visibleQuizzes.map((quiz, index) => (
           <QuizCard
-            key={`${quiz.id}:${attempt}`}
+            key={`${quiz.id}:${attempt}:${chapterIndex}`}
             quiz={quiz}
-            number={index + 1}
+            number={activeChapter ? chapterIndex + 1 : index + 1}
             year={year}
             numbers={numbers}
             citations={citations}
@@ -263,6 +402,19 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
           />
         ))}
       </ol>
+      <label className="lesson-note">
+        <span>本课笔记（Markdown，存 IndexedDB）</span>
+        <textarea
+          data-testid="lesson-note-input"
+          value={note}
+          rows={4}
+          onChange={(event) => {
+            const value = event.target.value;
+            setNote(value);
+            writeLessonNote(lesson.id, value);
+          }}
+        />
+      </label>
     </aside>
   );
 }

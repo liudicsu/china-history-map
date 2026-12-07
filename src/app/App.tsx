@@ -3,6 +3,7 @@ import { AiNotice } from '@/app/AiNotice';
 import { LessonMenu } from '@/learn/LessonMenu';
 import { LessonPanel } from '@/learn/LessonPanel';
 import { loadLessons } from '@/learn/load';
+import { hydrateLearnState } from '@/learn/progress';
 import { MapView } from '@/map/MapView';
 import { SearchPalette } from '@/search/SearchPalette';
 import { PlaceTreePanel } from '@/search/PlaceTreePanel';
@@ -101,6 +102,10 @@ export default function App() {
   }, [urlEpoch]);
   const resolvedActiveId = followLessonUrl ? urlLessonId : activeId;
   const year = mapYear ?? 1111;
+
+  useEffect(() => {
+    void hydrateLearnState();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

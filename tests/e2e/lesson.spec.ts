@@ -62,22 +62,23 @@ test('lessons 1142 / 1234: menu sorted by year, each opens at its own year', asy
   // Menu chrome is outside .lesson-panel overflow; bare click is fine here.
   await page.getByTestId('lesson-menu-button').click();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  // TR-103/TR-119：十四课按年份排序，960 在最前，1215 在 1208 与 1227 之间；已有课程仍可打开。
-  await expect(items).toHaveCount(14);
-  await expect(items.nth(0)).toContainText('960 陈桥兵变与北宋建立');
-  await expect(items.nth(1)).toContainText('1004 澶渊之盟');
-  await expect(items.nth(2)).toContainText('1111 辽宋夏并立');
-  await expect(items.nth(3)).toContainText('1125 灭辽：天祚被俘');
-  await expect(items.nth(4)).toContainText('1127 靖康之变：开封城破与北宋灭亡');
-  await expect(items.nth(5)).toContainText('1142 绍兴和议：宋金划淮');
-  await expect(items.nth(6)).toContainText('1161 采石之战：完颜亮南侵失败');
-  await expect(items.nth(7)).toContainText('1165 隆兴和议：叔侄之国');
-  await expect(items.nth(8)).toContainText('1208 开禧北伐与嘉定和议');
-  await expect(items.nth(9)).toContainText('1215 中都陷：贞祐南迁之后');
-  await expect(items.nth(10)).toContainText('1227 西夏亡');
-  await expect(items.nth(11)).toContainText('1234 蔡州：金亡');
-  await expect(items.nth(12)).toContainText('1276 临安降');
-  await expect(items.nth(13)).toContainText('1279 崖山：宋亡');
+  // TR-169：十五课按年份排序，907 五代到蒙元居首；TR-119 1215 仍在 1208 与 1227 之间；旧课仍可打开。
+  await expect(items).toHaveCount(15);
+  await expect(items.nth(0)).toContainText('五代到蒙元：一张地图看三百七十年');
+  await expect(items.nth(1)).toContainText('960 陈桥兵变与北宋建立');
+  await expect(items.nth(2)).toContainText('1004 澶渊之盟');
+  await expect(items.nth(3)).toContainText('1111 辽宋夏并立');
+  await expect(items.nth(4)).toContainText('1125 灭辽：天祚被俘');
+  await expect(items.nth(5)).toContainText('1127 靖康之变：开封城破与北宋灭亡');
+  await expect(items.nth(6)).toContainText('1142 绍兴和议：宋金划淮');
+  await expect(items.nth(7)).toContainText('1161 采石之战：完颜亮南侵失败');
+  await expect(items.nth(8)).toContainText('1165 隆兴和议：叔侄之国');
+  await expect(items.nth(9)).toContainText('1208 开禧北伐与嘉定和议');
+  await expect(items.nth(10)).toContainText('1215 中都陷：贞祐南迁之后');
+  await expect(items.nth(11)).toContainText('1227 西夏亡');
+  await expect(items.nth(12)).toContainText('1234 蔡州：金亡');
+  await expect(items.nth(13)).toContainText('1276 临安降');
+  await expect(items.nth(14)).toContainText('1279 崖山：宋亡');
 
   await page.getByTestId('lesson-open-song-jin-1142').click();
   await expect(page.getByTestId('lesson-panel')).toBeVisible();
@@ -222,9 +223,14 @@ async function expectLessonYear(page: Page, year: number) {
 async function expectCompletedMenu(page: Page, completed: readonly string[], touch: boolean) {
   await activate(page.getByTestId('lesson-menu-button'), touch);
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(items).toHaveCount(14);
+  // TR-169：菜单 15 课；907 章课居首，其后仍是原 14 课编年。
+  await expect(items).toHaveCount(15);
+  await expect(items.nth(0)).toContainText('五代到蒙元：一张地图看三百七十年');
+  await expect(page.getByTestId('lesson-done-five-dynasties-to-yuan')).toHaveCount(
+    completed.includes('five-dynasties-to-yuan') ? 1 : 0,
+  );
   for (const [index, lesson] of RELEASE_LESSONS.entries()) {
-    await expect(items.nth(index)).toContainText(lesson.title);
+    await expect(items.nth(index + 1)).toContainText(lesson.title);
     await expect(page.getByTestId(`lesson-done-${lesson.id}`)).toHaveCount(
       completed.includes(lesson.id) ? 1 : 0,
     );
@@ -312,4 +318,133 @@ test('TR105/TR119 fourteen lessons: all 42 UI answers, wrong/retry, independent 
       await activate(page.getByRole('button', { name: '关闭课程' }), touch);
     });
   }
+});
+
+// TR-169 / TASKS 3.6：五代到蒙元六章、三种题型、容差、刷新保留进度、导出导入笔记。
+test('lesson 907 five-dynasties-to-yuan: 6 chapters, quiz kinds, progress + notes JSON', async ({
+  page,
+}, testInfo) => {
+  const touch = !!testInfo.project.use.hasTouch;
+  await page.goto('./?t=1000');
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1000');
+
+  await activate(page.getByTestId('lesson-menu-button'), touch);
+  await activate(page.getByTestId('lesson-open-five-dynasties-to-yuan'), touch);
+  const panel = page.getByTestId('lesson-panel');
+  await expect(panel).toBeVisible();
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '907');
+
+  const chapters = page.getByTestId('lesson-chapters').locator('button');
+  await expect(chapters).toHaveCount(6);
+
+  // 章 1：which-regime 选对梁
+  await activate(page.getByTestId('lesson-quiz-q-907-regime-option-1'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-907-regime-feedback')).toHaveAttribute(
+    'data-correct',
+    'true',
+  );
+
+  // 章 2：955 钱塘 → 吴越；先错后对
+  await activate(page.getByTestId('lesson-chapter-ch-955'), touch);
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '955');
+  await activate(page.getByTestId('lesson-quiz-q-955-regime-option-0'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-955-regime-feedback')).toHaveAttribute(
+    'data-correct',
+    'false',
+  );
+  await activate(page.getByTestId('lesson-quiz-q-955-regime-retry'), touch);
+  await activate(page.getByTestId('lesson-quiz-q-955-regime-option-1'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-955-regime-feedback')).toHaveAttribute(
+    'data-correct',
+    'true',
+  );
+
+  // 章 3：scrub-to-year 容差 — 先 1002 判错，再 1005 判对
+  await activate(page.getByTestId('lesson-chapter-ch-1005'), touch);
+  const number = page.getByRole('spinbutton', { name: '年份数字' });
+  await number.fill('1002');
+  await number.press('Enter');
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1002');
+  await activate(page.getByTestId('lesson-quiz-q-1005-scrub-submit'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-1005-scrub-feedback')).toHaveAttribute(
+    'data-correct',
+    'false',
+  );
+  await activate(page.getByTestId('lesson-quiz-q-1005-scrub-retry'), touch);
+  await number.fill('1005');
+  await number.press('Enter');
+  await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '1005');
+  await activate(page.getByTestId('lesson-quiz-q-1005-scrub-submit'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-1005-scrub-feedback')).toHaveAttribute(
+    'data-correct',
+    'true',
+  );
+  // 容差内：1003 也判对
+  await activate(page.getByTestId('lesson-quiz-q-1005-scrub-retry'), touch);
+  await number.fill('1003');
+  await number.press('Enter');
+  await activate(page.getByTestId('lesson-quiz-q-1005-scrub-submit'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-1005-scrub-feedback')).toHaveAttribute(
+    'data-correct',
+    'true',
+  );
+
+  // 章 4：name-at-time 繁简
+  await activate(page.getByTestId('lesson-chapter-ch-1127'), touch);
+  await page.getByTestId('lesson-quiz-q-1129-name-input').fill('臨安府');
+  await activate(page.getByTestId('lesson-quiz-q-1129-name-submit'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-1129-name-feedback')).toHaveAttribute(
+    'data-correct',
+    'true',
+  );
+  await activate(page.getByTestId('lesson-quiz-q-1129-name-retry'), touch);
+  await page.getByTestId('lesson-quiz-q-1129-name-input').fill('临安府');
+  await activate(page.getByTestId('lesson-quiz-q-1129-name-submit'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-1129-name-feedback')).toHaveAttribute(
+    'data-correct',
+    'true',
+  );
+
+  // 章 5 / 6：答完以完成课
+  await activate(page.getByTestId('lesson-chapter-ch-1141'), touch);
+  await number.fill('1141');
+  await number.press('Enter');
+  await activate(page.getByTestId('lesson-quiz-q-1141-scrub-submit'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-1141-scrub-feedback')).toHaveAttribute(
+    'data-correct',
+    'true',
+  );
+  await activate(page.getByTestId('lesson-chapter-ch-1279'), touch);
+  await activate(page.getByTestId('lesson-quiz-q-1279-regime-option-1'), touch);
+  await expect(page.getByTestId('lesson-quiz-q-1279-regime-feedback')).toHaveAttribute(
+    'data-correct',
+    'true',
+  );
+  await expect(page.getByTestId('lesson-completed')).toBeVisible();
+
+  // 笔记 + 导出导入
+  const note = 'TR-169 笔记：岁币 1005，立誓 1141';
+  await page.getByTestId('lesson-note-input').fill(note);
+  await activate(page.getByTestId('lesson-export-json'), touch);
+  const exported = await page.getByTestId('lesson-import-text').inputValue();
+  expect(exported).toContain('"notes"');
+  expect(exported).toContain(note);
+
+  // 清空笔记后导入应恢复
+  await page.getByTestId('lesson-note-input').fill('');
+  await page.getByTestId('lesson-import-text').fill(exported);
+  await activate(page.getByTestId('lesson-import-json'), touch);
+  await expect(page.getByTestId('lesson-note-input')).toHaveValue(note);
+
+  // 刷新后进度与完成态仍在
+  await page.reload();
+  await activate(page.getByTestId('lesson-menu-button'), touch);
+  await expect(page.getByTestId('lesson-done-five-dynasties-to-yuan')).toBeVisible();
+  await activate(page.getByTestId('lesson-open-five-dynasties-to-yuan'), touch);
+  await expect(page.getByTestId('lesson-completed')).toBeVisible();
+  await expect(page.getByTestId('lesson-note-input')).toHaveValue(note);
+
+  // 复制引用
+  await activate(page.getByTestId('lesson-copy-citation'), touch);
+  await expect(page.getByTestId('lesson-copy-status')).toContainText('已复制');
 });

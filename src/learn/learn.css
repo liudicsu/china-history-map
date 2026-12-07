@@ -225,3 +225,39 @@
 .lesson-load-error p {
   margin: 0 0 4px;
 }
+
+.lesson-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.4rem 0 0.6rem;
+}
+.lesson-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+}
+.lesson-chapters button {
+  text-align: left;
+}
+.lesson-chapters button[data-active='true'] {
+  font-weight: 600;
+}
+.lesson-note {
+  display: block;
+  margin: 0.75rem 0 1rem;
+}
+.lesson-note textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  font: inherit;
+}
+.lesson-import-box {
+  display: block;
+  width: 100%;
+  margin: 0.35rem 0;
+  font: inherit;
+}
