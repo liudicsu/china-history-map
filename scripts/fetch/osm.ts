@@ -386,7 +386,7 @@ export async function fetchAndFreezeGreatWallWays(
   const root = options.rootDir ?? ROOT_DIR;
   const rawDir = join(root, OSM_RAW_DIR);
   mkdirSync(rawDir, { recursive: true });
-  let pbfPath = options.pbfPath ?? join(rawDir, GEOFABRIK_CHINA_FILE);
+  const pbfPath = options.pbfPath ?? join(rawDir, GEOFABRIK_CHINA_FILE);
   if (!existsSync(pbfPath)) {
     if (!options.download) {
       throw new Error(`missing ${pbfPath}; pass --download to fetch Geofabrik or set --pbf`);
