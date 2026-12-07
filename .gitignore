@@ -65,3 +65,6 @@ tools/*
 _preview_*
 data-cache
 
+
+# TR-153: runtime unit name/parent index (derived; do not commit)
+public/data/admin/unit-index.json
