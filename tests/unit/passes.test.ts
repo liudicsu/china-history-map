@@ -22,7 +22,7 @@ describe('pass URL (TR-174)', () => {
 });
 
 describe('pass YAML MVP four (TR-174)', () => {
-  it('loads exactly four passes with required fields', () => {
+  it('loads exactly four passes with required fields and Pass.schema', () => {
     const { passes, issues } = loadPasses(ROOT);
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(passes.map((p) => p.id).sort()).toEqual([
@@ -33,6 +33,7 @@ describe('pass YAML MVP four (TR-174)', () => {
     ]);
     for (const pass of passes) {
       expect(pass.type).toBe('pass');
+      expect(pass.confidence).toBe('medium');
       const versions = pass.versions as unknown[];
       const profileLine = pass.profileLine as unknown[];
       const whyHere = pass.whyHere as unknown[];
@@ -54,15 +55,35 @@ describe('pass YAML MVP four (TR-174)', () => {
     expect(names).toHaveLength(4);
   });
 
-  it('pins Chinese heritage coords (not raw Wikidata-as-authority)', () => {
+  it('cites community/map coords honestly (not State Council as coordinate publisher)', () => {
     const jianmen = parseYaml(readFileSync(join(ROOT, 'data-src/passes/jianmen.yaml'), 'utf8')) as {
+      confidence: string;
       versions: { lng: number; lat: number }[];
       wikidata: string;
-      sources: { id: string }[];
+      sources: { id: string; locator: string }[];
     };
     expect(jianmen.wikidata).toBe('Q6191827');
+    expect(jianmen.confidence).toBe('medium');
     expect(jianmen.versions[0]?.lng).toBeCloseTo(105.56333, 4);
     expect(jianmen.versions[0]?.lat).toBeCloseTo(32.21306, 4);
-    expect(jianmen.sources.some((s) => s.id.includes('guobao'))).toBe(true);
+    expect(jianmen.sources.some((s) => s.id.includes('zhwiki'))).toBe(true);
+    expect(jianmen.sources.some((s) => s.locator.includes('不含'))).toBe(true);
+
+    const tongguan = parseYaml(
+      readFileSync(join(ROOT, 'data-src/passes/tongguan.yaml'), 'utf8'),
+    ) as { versions: { lng: number; lat: number; from: number }[]; sources: { id: string }[] };
+    expect(tongguan.versions[0]?.lng).toBeCloseTo(110.28981, 4);
+    expect(tongguan.versions[0]?.lat).toBeCloseTo(34.603203, 4);
+    expect(tongguan.versions[0]?.from).toBe(691);
+    expect(tongguan.sources.some((s) => s.id.includes('bigemap'))).toBe(true);
+
+    const yanmen = parseYaml(readFileSync(join(ROOT, 'data-src/passes/yanmen.yaml'), 'utf8')) as {
+      versions: { from: number; note?: string }[];
+      sources: { id: string }[];
+    };
+    expect(yanmen.versions[0]?.from).toBe(960);
+    expect(yanmen.versions[0]?.note ?? '').toMatch(/西陉/);
+    expect(yanmen.versions[0]?.note ?? '').toMatch(/未钉/);
+    expect(yanmen.sources.some((s) => s.id.includes('xijing'))).toBe(true);
   });
 });

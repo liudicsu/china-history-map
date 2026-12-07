@@ -2393,10 +2393,11 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - 建议：待有已冻结、可 quotes.ts 核验的宋原典程限（或会要递铺日程）后再写入 live 规则；结果仍标「模型估计」。
 - 关联：`schema/types.ts` `SpeedRule`；`tests/unit/route-speed.test.ts`；`tests/accept/route.test.ts`。
 
-## M4 4.3 关隘（TR-174）战事链接与 z10 残项
+## M4 4.3 关隘（TR-174）战事链接、钉点诚实性与 z10 残项
 
 - 阻塞：无（四关 YAML 与 `sel=pass:` 深链已落地；不挡发布）。
-- 现状：`battles` 暂为空数组。已检索 `data-src/lessons/*.yaml` 与 `data-src/stories/*.yaml`，未见可诚实链到剑门关 / 潼关 / 居庸关 / 雁门关的既有课程或专题实体（`song-jin-1142` 仅及大散关，非本四关）。4.5 战役实体尚未开工，宁缺毋滥，不发明 campaign id。
-- `dem-mvp-z10` 截取范围为剑门 / 潼关 / 居庸 + S8/S11 走廊（见 `scripts/build/dem.ts` / `data-src/dem/mvp-region.geojson`），**不含雁门关**。雁门预设依赖 Mapterhorn/AWS 或全局 z0–7 同源包；不在本票扩大 4.1 截取。
-- TASKS 🤖 海拔门槛（剑门高差 ≥300 m；潼关北端 <450 m、南端 >1000 m；读数 % 20 === 0）须先有 z10 「示意」重测 fixture。本票未写入虚构高程数，E2E 只验 `sel`→镜头/剖面线挂接，不假装绿掉 🤖 数字。
-- 建议：4.5 落地后回填 `battles`；另开小票对三关走廊跑 4.2 剖面并写入 `tests/fixtures` z10 示意数；若产品需要雁门离线 z10，再扩 `mvp-region`（非本票）。
+- 现状：`battles` 暂为空数组。已检索 lessons/stories，未见可诚实链到本四关的既有实体；4.5 未开工，宁缺毋滥。
+- **钉点来源**：国务院/省文物局国保名单确认遗址地名，**名单本身不含坐标**。剑门/居庸/雁门钉点取自中文维基国保列表或条目的**社区坐标**；潼关钉点取自 Bigemap「潼关古城」POI（110.28981, 34.603203），均经人工核对官方地名（剑门关镇 / 南口镇关城内 / 代县雁门关 / 港口镇城北村）。不把坐标归因于国务院。`confidence: medium`。
+- **雁门**：东陉（宋—明关）单钉；西陉旧关在今关西南约 5 km（铁裹门），唐主要用西陉，本票未获可引用的权威旧关精确坐标，不发明钉点。`versions.from` 自 960 起标东陉站位，不作 -300 起「同岭两千年」。
+- `dem-mvp-z10` 不含雁门；TASKS 🤖 海拔门槛仍待 z10 「示意」重测 fixture，本票不写虚构高程。
+- 建议：4.5 回填 `battles`；西陉若找到中国权威坐标库再拆 `versions`；另开小票做 z10 示意重测。

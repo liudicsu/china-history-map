@@ -1,22 +1,24 @@
 # TR-174 / TASKS 4.3：雁门关。
-# 坐标：第五批国保「长城—雁门关段」（山西忻州代县）39°11′37″N 112°52′13″E。
-# Wikidata Q1275915 仅作 QID。dem-mvp-z10 未含本关（见 OPEN_ISSUES）。
+# 钉点=中文维基/英文维基山西国保列表社区坐标 39°11′37″N 112°52′13″E（东陉/明关一带）。
+# 国保「长城—雁门关段」确认代县遗址，名单不含坐标。
+# 西陉旧关在今关西南约 5 km（铁裹门/白草口），唐主要用西陉；明洪武七年（1374）移今址。
+# 本票未能从中国权威来源钉死西陉精确坐标，宁缺毋滥不发明旧关钉点。Wikidata Q1275915 仅作 QID。
 id: pass:yanmen
 type: pass
 kind: pass
 name: 雁门关
 nameTrad: 雁門關
 wikidata: Q1275915
-confidence: high
-method: recorded
+confidence: medium
+method: estimated
 aiGenerated: true
-present: 山西省忻州市代县
+present: 山西省忻州市代县雁门关镇
 versions:
-  - from: -300
+  - from: 960
     to: 1911
     lng: 112.87028
     lat: 39.19361
-    note: 勾注 / 西陉；明长城雁门关段国保点。古关与明关同岭，MVP 用国保钉点
+    note: 东陉关城（宋已作主要进路之一；明洪武七年在此筑今关）。钉点=维基山西国保列表社区坐标，人工核对落在代县雁门关村/景区东陉一带。唐主要用西陉（今关西南约 5 km 铁裹门），本票未钉旧关——非「古关与明关同岭」连续两千年单点
 cameraPreset:
   center: [112.87028, 39.19361]
   zoom: 12
@@ -28,7 +30,7 @@ profileLine:
   - [112.87028, 39.16]
 annotations:
   - { at: 0.15, text: 雁门岭北侧（示意） }
-  - { at: 0.5, text: 雁门关 }
+  - { at: 0.5, text: 东陉雁门关（明关站位） }
   - { at: 0.85, text: 关南代县方向（示意） }
 whyHere:
   - kind: only-route
@@ -39,11 +41,19 @@ whyHere:
     label: 雁门山脊与谷道高差形成隘口
 battles: []
 sources:
-  - id: guobao-yanmen
+  - id: zhwiki-guobao-shanxi-yanmen
     license: LicenseRef-citation-only
     kind: secondary-compilation
-    locator: 第五批全国重点文物保护单位「长城—雁门关段」（国务院 2001；编号 5-442(7)；忻州市代县；39°11′37″N 112°52′13″E）
+    locator: 维基百科山西国保列表「长城—雁门关段」社区坐标 39°11′37″N 112°52′13″E（非国务院公布坐标；国保名单本身不含经纬度）
+  - id: guobao-yanmen-locality
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 第五批全国重点文物保护单位「长城—雁门关段」（国务院 2001；5-442(7)）——确认代县官方遗址地名；名单无坐标
+  - id: yanmen-xijing-move
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 山西省文物局/地方志转述乾隆《宁武府志》「旧关在雁门山上，明洪武七年移至今址」；《读史方舆纪要》西陉在今关西数里；西陉/铁裹门约在今关西南 5 km——本票未钉旧关坐标
   - id: research-b-passes
     license: LicenseRef-citation-only
     kind: secondary-compilation
-    locator: docs/research/B_geo_military_routes.md §4.1 雁门关（战事说明；坐标以国保为准）
+    locator: docs/research/B_geo_military_routes.md §4.1 雁门关（战事说明；不用 Wikidata 初值作钉点权威）

@@ -1,19 +1,51 @@
 /**
  * TR-174 / TASKS 4.3：data-src/passes/*.yaml → public/data/core/passes.json
  */
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Ajv, { type AnySchema, type ValidateFunction } from 'ajv';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from './io';
 import type { Issue } from './issues';
 
 export const PASSES_DIR = 'data-src/passes';
 export const PASSES_BUNDLE = 'public/data/core/passes.json';
 
+const SCHEMA_PATH = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  'schema',
+  'Pass.schema.json',
+);
+
 export type PassEntity = Record<string, unknown> & {
   id: string;
   type: 'pass';
   name: string;
 };
+
+let passValidator: ValidateFunction | null = null;
+
+function getPassValidator(): ValidateFunction {
+  if (passValidator) return passValidator;
+  const ajv = new Ajv({ allErrors: true, strict: false });
+  const schema = JSON.parse(readFileSync(SCHEMA_PATH, 'utf8')) as AnySchema;
+  passValidator = ajv.compile(schema);
+  return passValidator;
+}
+
+function schemaIssues(entity: Record<string, unknown>, file: string): Issue[] {
+  const validate = getPassValidator();
+  const ok = validate(entity);
+  if (ok) return [];
+  return (validate.errors ?? []).map((err) => ({
+    level: 'error' as const,
+    file,
+    path: err.instancePath || err.schemaPath || '$',
+    message: `Pass.schema.json：${err.message ?? 'invalid'} (${err.instancePath || '/'})`,
+  }));
+}
 
 export function loadPasses(rootDir: string = ROOT_DIR): {
   passes: PassEntity[];
@@ -66,6 +98,7 @@ export function loadPasses(rootDir: string = ROOT_DIR): {
       });
       continue;
     }
+    issues.push(...schemaIssues(entity, file));
     passes.push(entity as PassEntity);
   }
   const ids = new Set<string>();

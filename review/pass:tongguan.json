@@ -1,16 +1,16 @@
 {
   "entityId": "pass:tongguan",
   "type": "pass",
-  "verdict": "pass",
-  "status": "pass",
-  "rationale": "坐标对照中国全国重点文物保护单位公布点核对（第七批国保潼关故城（港口镇））；Wikidata 仅作 QID。无可核验的冻结原文引文，不编造摘录。battles 暂空见 OPEN_ISSUES。",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "钉点取自社区/商业地图坐标并核对官方地名（Bigemap「潼关古城」POI 110.28981,34.603203；人工核对港口镇城北村唐—明故城。国保确认地名但不含坐标）。无可核验冻结原文引文；不把坐标归因于国务院国保名单。battles 暂空见 OPEN_ISSUES。",
   "sentences": [
     {
-      "claim": "潼关钉点",
-      "status": "pass",
-      "rationale": "钉点取自国保名录/省文物部门公开条目，非 Wikidata 坐标。"
+      "claim": "潼关钉点来源",
+      "status": "doubt",
+      "rationale": "坐标非官方国保公布点；为维基社区坐标或具名中文地图 POI，经地名核对后采用，confidence 已标 medium。"
     }
   ],
   "reviewedAt": "2026-12-08",
-  "reviewer": "tr-174-local"
+  "reviewer": "tr-174-local-qc"
 }

@@ -1,5 +1,6 @@
 # TR-174 / TASKS 4.3：居庸关。
-# 坐标：第一批国保「居庸关云台」（北京昌平南口镇居庸关关城内）40°17′20.4″N 116°4′4.8″E。
+# 钉点数字来自中文维基「居庸关云台」条目社区坐标（40°17′20.4″N 116°4′4.8″E）。
+# 第一批国保与北京市文物局确认「昌平区南口镇居庸关关城内」，名单不含坐标。
 # Wikidata Q1330063 仅作 QID。
 id: pass:juyong
 type: pass
@@ -7,8 +8,8 @@ kind: pass
 name: 居庸关
 nameTrad: 居庸關
 wikidata: Q1330063
-confidence: high
-method: recorded
+confidence: medium
+method: estimated
 aiGenerated: true
 present: 北京市昌平区南口镇
 versions:
@@ -16,7 +17,7 @@ versions:
     to: 1911
     lng: 116.068
     lat: 40.289
-    note: 军都陉关沟；国保云台在关城内。关城与云台同址走廊，无可靠 MVP 期内整体迁关
+    note: 军都陉关沟；钉点=中文维基「居庸关云台」社区坐标，人工核对落在南口镇居庸关关城内。无可靠 MVP 期内整体迁关
 cameraPreset:
   center: [116.068, 40.289]
   zoom: 12.5
@@ -42,14 +43,14 @@ whyHere:
     label: 太行军都陉要冲，京师西北门
 battles: []
 sources:
-  - id: guobao-juyong-yuntai
+  - id: zhwiki-juyong-yuntai-coords
     license: LicenseRef-citation-only
     kind: secondary-compilation
-    locator: 第一批全国重点文物保护单位「居庸关云台」（国务院 1961；编号 1-98；昌平区南口镇居庸关关城内；40°17′20.4″N 116°4′4.8″E）
-  - id: bjww-juyong
+    locator: 中文维基「居庸关云台」条目社区坐标 40°17′20.4″N 116°4′4.8″E（非国务院公布坐标；国保名单本身不含经纬度）
+  - id: guobao-juyong-locality
     license: LicenseRef-citation-only
     kind: secondary-compilation
-    locator: 北京市文物局「居庸关、云台」名录（地址：昌平区南口镇居庸关关城内）
+    locator: 第一批全国重点文物保护单位「居庸关云台」（国务院 1961；1-98）及北京市文物局名录——确认昌平区南口镇居庸关关城内；名单无坐标
   - id: research-b-passes
     license: LicenseRef-citation-only
     kind: secondary-compilation
