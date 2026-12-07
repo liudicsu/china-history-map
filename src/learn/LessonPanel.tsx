@@ -280,6 +280,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
     try {
       const text = importText.trim() || (await navigator.clipboard.readText());
       importLearnJson(text);
+      await flushLearnState();
       setProgress(readProgress()[lesson.id]);
       setNote(readLessonNote(lesson.id));
       setImportStatus('已导入学习数据');

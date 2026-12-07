@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { waitLearnFlush } from './learn-flush';
 import type { Lesson, LessonsBundle } from '../../schema/lesson';
 
 async function activate(locator: Locator, touch: boolean) {
@@ -55,6 +56,7 @@ test('TR109 explicit reset clears only this lesson; reload/open/wrong answers ne
   await complete(page, first, isMobile);
   await activate(page.getByRole('button', { name: '关闭课程' }), isMobile);
   await complete(page, other, isMobile);
+  await waitLearnFlush(page);
   await page.reload();
   await openLesson(page, first.id, isMobile);
   await expect(page.getByTestId('lesson-completed')).toBeVisible();
@@ -69,6 +71,7 @@ test('TR109 explicit reset clears only this lesson; reload/open/wrong answers ne
     'false',
   );
   await expect(page.getByTestId('lesson-completed')).toBeVisible();
+  await waitLearnFlush(page);
   await page.reload();
   await openLesson(page, first.id, isMobile);
   await expect(page.getByTestId('lesson-completed')).toBeVisible();
@@ -76,6 +79,7 @@ test('TR109 explicit reset clears only this lesson; reload/open/wrong answers ne
   await expect(page.getByTestId('lesson-completed')).toHaveCount(0);
   await expect(page.locator('.lesson-quiz-feedback')).toHaveCount(0);
   await expect(page.getByTestId('lesson-quiz-q2-input')).toHaveValue('');
+  await waitLearnFlush(page);
   await page.reload();
   await activate(page.getByTestId('lesson-menu-button'), isMobile);
   await expect(page.getByTestId(`lesson-done-${first.id}`)).toHaveCount(0);

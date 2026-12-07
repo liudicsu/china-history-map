@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { waitLearnFlush } from './learn-flush';
 
 // Align with lesson-recovery / mobile-learning: on narrow touch projects the lesson
 // panel is max-height 70vh + overflow-y auto. After quiz feedback expands, retry /
@@ -305,6 +306,7 @@ test('TR105/TR119 fourteen lessons: all 42 UI answers, wrong/retry, independent 
       completed.push(lesson.id);
     });
     await test.step(`${lesson.year}: reload preserves only the lessons actually completed`, async () => {
+      await waitLearnFlush(page);
       await page.reload();
       await expectCompletedMenu(page, completed, touch);
       await activate(page.getByTestId(`lesson-open-${lesson.id}`), touch);
@@ -436,7 +438,8 @@ test('lesson 907 five-dynasties-to-yuan: 6 chapters, quiz kinds, progress + note
   await activate(page.getByTestId('lesson-import-json'), touch);
   await expect(page.getByTestId('lesson-note-input')).toHaveValue(note);
 
-  // 刷新后进度与完成态仍在
+  // 刷新后进度与完成态仍在（先等 IndexedDB flush，避免空笔记竞态）
+  await waitLearnFlush(page);
   await page.reload();
   await activate(page.getByTestId('lesson-menu-button'), touch);
   await expect(page.getByTestId('lesson-done-five-dynasties-to-yuan')).toBeVisible();

@@ -1,10 +1,32 @@
 import 'fake-indexeddb/auto';
+
+const memoryLocalStorage = (() => {
+  const data = new Map<string, string>();
+  return {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      data.set(key, value);
+    },
+    removeItem: (key: string) => {
+      data.delete(key);
+    },
+    clear: () => data.clear(),
+    get length() {
+      return data.size;
+    },
+    key: (index: number) => [...data.keys()][index] ?? null,
+  };
+})();
+Object.defineProperty(globalThis, 'localStorage', {
+  value: memoryLocalStorage,
+  configurable: true,
+});
+
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  exportLearnJson,
+  enqueueLearnWriteBarrier,
   flushLearnState,
   hydrateLearnState,
-  importLearnJson,
   LEARN_IDB_NAME,
   LEARN_STATE_KEY,
   PROGRESS_KEY,
@@ -12,6 +34,7 @@ import {
   readProgress,
   recordAnswer,
   resetLearnCacheForTests,
+  resetLessonProgress,
   writeLessonNote,
 } from './progress';
 
@@ -30,7 +53,6 @@ async function clearLearnDb(): Promise<void> {
     req.onerror = () => reject(req.error ?? new Error('deleteDatabase failed'));
     req.onblocked = () => resolve();
   });
-  // deleteDatabase 之后再清一次缓存，避免排队写入在 delete 后复活旧值
   resetLearnCacheForTests();
   try {
     localStorage.removeItem(PROGRESS_KEY);
@@ -40,33 +62,68 @@ async function clearLearnDb(): Promise<void> {
   }
 }
 
-describe('TR-169 IndexedDB progress / notes / export-import', () => {
+describe('TR-169 IndexedDB progress durability', () => {
   beforeEach(async () => {
     await clearLearnDb();
   });
 
-  it('hydrates empty DB, records answers, keeps notes across hydrate', async () => {
+  it('keeps note + completion across flush, cache clear, and hydrate', async () => {
     await hydrateLearnState();
-    const quizIds = ['q1', 'q2'];
-    recordAnswer('demo', quizIds, 'q1', true);
-    writeLessonNote('demo', '笔记甲');
-    expect(readLessonNote('demo')).toBe('笔记甲');
+    recordAnswer('five-dynasties-to-yuan', ['q-a', 'q-b'], 'q-a', true);
+    recordAnswer('five-dynasties-to-yuan', ['q-a', 'q-b'], 'q-b', true);
+    writeLessonNote('five-dynasties-to-yuan', '笔记保留');
+    await flushLearnState();
     resetLearnCacheForTests();
     await hydrateLearnState();
-    expect(readProgress().demo?.answers.q1).toBe(true);
-    expect(readLessonNote('demo')).toBe('笔记甲');
+    expect(readProgress()['five-dynasties-to-yuan']?.completed).toBe(true);
+    expect(readLessonNote('five-dynasties-to-yuan')).toBe('笔记保留');
   });
 
-  it('export JSON then import restores notes', async () => {
+  it('reset clears lesson from LS and IDB; hydrate does not restore it', async () => {
     await hydrateLearnState();
-    writeLessonNote('five-dynasties-to-yuan', '五代笔记');
-    recordAnswer('five-dynasties-to-yuan', ['q-955-regime'], 'q-955-regime', true);
-    const json = exportLearnJson();
-    await clearLearnDb();
+    for (const q of ['q1', 'q2', 'q3']) recordAnswer('chenqiao-960', ['q1', 'q2', 'q3'], q, true);
+    recordAnswer('chanyuan-1004', ['q1'], 'q1', true);
+    writeLessonNote('chenqiao-960', '应被清除');
+    await flushLearnState();
+    resetLessonProgress('chenqiao-960');
+    await flushLearnState();
+    const ls = JSON.parse(localStorage.getItem(LEARN_STATE_KEY) ?? '{}') as {
+      progress?: Record<string, unknown>;
+      notes?: Record<string, string>;
+    };
+    expect(ls.progress?.['chenqiao-960']).toBeUndefined();
+    expect(ls.notes?.['chenqiao-960']).toBeUndefined();
+    expect(ls.progress?.['chanyuan-1004']).toBeTruthy();
+    resetLearnCacheForTests();
     await hydrateLearnState();
-    expect(readLessonNote('five-dynasties-to-yuan')).toBe('');
-    importLearnJson(json);
-    expect(readLessonNote('five-dynasties-to-yuan')).toBe('五代笔记');
-    expect(readProgress()['five-dynasties-to-yuan']?.answers['q-955-regime']).toBe(true);
+    expect(readProgress()['chenqiao-960']).toBeUndefined();
+    expect(readLessonNote('chenqiao-960')).toBe('');
+    expect(readProgress()['chanyuan-1004']?.answers.q1).toBe(true);
+  });
+
+  it('stale hydrate does not clobber a newer write started mid-hydrate', async () => {
+    await hydrateLearnState();
+    writeLessonNote('demo', '旧笔记');
+    await flushLearnState();
+
+    let release!: () => void;
+    const barrier = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    enqueueLearnWriteBarrier(barrier);
+    const hydrating = hydrateLearnState();
+    writeLessonNote('demo', '新笔记');
+    recordAnswer('demo', ['q1'], 'q1', true);
+    release();
+    await hydrating;
+    await flushLearnState();
+
+    expect(readLessonNote('demo')).toBe('新笔记');
+    expect(readProgress().demo?.answers.q1).toBe(true);
+
+    resetLearnCacheForTests();
+    await hydrateLearnState();
+    expect(readLessonNote('demo')).toBe('新笔记');
+    expect(readProgress().demo?.answers.q1).toBe(true);
   });
 });

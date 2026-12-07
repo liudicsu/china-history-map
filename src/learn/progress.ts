@@ -1,7 +1,13 @@
 /**
  * TR-97 / TR-169：课程进度、收藏、笔记。
  * DESIGN §18：IndexedDB 存进度、答题记录、收藏实体、Markdown 笔记；一键导出/导入 JSON；无账号。
- * 仍接受 StorageLike 注入以兼容既有单测；默认路径以 IndexedDB 为准，并镜像 localStorage 以便同步读取。
+ * 仍接受 StorageLike 注入以兼容既有单测。
+ *
+ * 持久化约定（TR-169 QC）：
+ * - 每次写入同步更新 localStorage（PROGRESS_KEY + LEARN_STATE_KEY），再经 writeQueue 串行写入 IndexedDB。
+ * - 若 LEARN_STATE_KEY 存在，hydrate 整包采用该镜像（进度与笔记），不从陈旧 IDB 快照救回已清除项。
+ * - 仅当 LS 镜像缺失时才回退 IDB / 旧进度键。
+ * - hydrate 与写入共用 writeQueue；await 队列并读盘后若 cache 已被更新，不得把陈旧快照写回 LS/IDB。
  */
 export const PROGRESS_KEY = 'chm.lessons.progress.v1';
 /** 全量学习状态镜像（进度+笔记+收藏），与 IndexedDB 双写。 */
@@ -60,26 +66,6 @@ function emptyBundle(): LearnStateBundle {
   return { version: LEARN_EXPORT_VERSION, progress: {}, favorites: [], notes: {} };
 }
 
-function readBundleFromStorage(storage: StorageLike | null): LearnStateBundle | null {
-  if (!storage) return null;
-  try {
-    return parseBundle(JSON.parse(storage.getItem(LEARN_STATE_KEY) ?? 'null'));
-  } catch {
-    return null;
-  }
-}
-
-function writeBundleToStorage(bundle: LearnStateBundle, storage: StorageLike | null): void {
-  if (!storage) return;
-  try {
-    storage.setItem(LEARN_STATE_KEY, JSON.stringify(bundle));
-  } catch {
-    /* ignore */
-  }
-}
-
-let writeQueue: Promise<void> = Promise.resolve();
-
 function parseProgressMap(raw: unknown): ProgressMap {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
   const result: ProgressMap = {};
@@ -108,9 +94,23 @@ function parseBundle(raw: unknown): LearnStateBundle | null {
   };
 }
 
-/** 模块内缓存：hydrate 后与每次写入同步；供同步 read* API 使用。 */
-let cache: LearnStateBundle = emptyBundle();
-let hydrated = false;
+function readBundleFromStorage(storage: StorageLike | null): LearnStateBundle | null {
+  if (!storage) return null;
+  try {
+    return parseBundle(JSON.parse(storage.getItem(LEARN_STATE_KEY) ?? 'null'));
+  } catch {
+    return null;
+  }
+}
+
+function writeBundleToStorage(bundle: LearnStateBundle, storage: StorageLike | null): void {
+  if (!storage) return;
+  try {
+    storage.setItem(LEARN_STATE_KEY, JSON.stringify(bundle));
+  } catch {
+    /* ignore */
+  }
+}
 
 function readProgressFromStorage(storage: StorageLike | null): ProgressMap {
   if (!storage) return {};
@@ -131,7 +131,29 @@ function writeProgressToStorage(progress: ProgressMap, storage: StorageLike | nu
   }
 }
 
-function openLearnDB(factory: IDBFactoryLike): Promise<IDBDatabase> {
+/** 模块内缓存：hydrate 后与每次写入同步；供同步 read* API 使用。 */
+let cache: LearnStateBundle = emptyBundle();
+let hydrated = false;
+/** 每次用户写入递增；hydrate 用它判断读盘期间是否被更新。 */
+let mutationEpoch = 0;
+let writeQueue: Promise<void> = Promise.resolve();
+let pendingFlushes = 0;
+
+function setFlushDom(status: 'pending' | 'idle'): void {
+  try {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.dataset.learnFlush = status;
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+function bumpMutation(): void {
+  mutationEpoch += 1;
+}
+
+async function openLearnDB(factory: IDBFactoryLike): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = factory.open(LEARN_IDB_NAME, 1);
     request.onerror = () => reject(request.error ?? new Error('indexedDB open failed'));
@@ -182,14 +204,31 @@ async function idbSet(bundle: LearnStateBundle, factory: IDBFactoryLike | null):
   }
 }
 
+function enqueuePersist(
+  snapshot: LearnStateBundle,
+  storage: StorageLike | null,
+  factory: IDBFactoryLike | null,
+): void {
+  writeProgressToStorage(snapshot.progress, storage);
+  writeBundleToStorage(snapshot, storage);
+  pendingFlushes += 1;
+  setFlushDom('pending');
+  writeQueue = writeQueue
+    .then(() => idbSet(snapshot, factory))
+    .catch(() => {
+      /* 单次写入失败不阻断队列 */
+    })
+    .finally(() => {
+      pendingFlushes = Math.max(0, pendingFlushes - 1);
+      if (pendingFlushes === 0) setFlushDom('idle');
+    });
+}
+
 function persistCache(
   storage: StorageLike | null = defaultStorage(),
   factory: IDBFactoryLike | null = defaultIDB(),
 ): void {
-  writeProgressToStorage(cache.progress, storage);
-  writeBundleToStorage(cache, storage);
-  const snapshot = cache;
-  writeQueue = writeQueue.then(() => idbSet(snapshot, factory));
+  enqueuePersist(cache, storage, factory);
 }
 
 /** 等待已排队的 IndexedDB 写入完成（刷新前 / E2E 可 await）。 */
@@ -197,47 +236,76 @@ export function flushLearnState(): Promise<void> {
   return writeQueue;
 }
 
+export function getLearnFlushStatus(): 'pending' | 'idle' {
+  return pendingFlushes > 0 ? 'pending' : 'idle';
+}
+
 /**
- * 启动时从 IndexedDB 灌入缓存；若 IDB 空则迁移 localStorage 进度。
- * App / 面板应在首屏 await 一次。
+ * 启动时灌入缓存。LS 镜像存在则整包采用（进度+笔记），不从陈旧 IDB 救回已清除项。
+ * 与写入共用 writeQueue；读盘后若 cache 已被更新则不回写陈旧快照。
  */
 export async function hydrateLearnState(
   storage: StorageLike | null = defaultStorage(),
   factory: IDBFactoryLike | null = defaultIDB(),
 ): Promise<LearnStateBundle> {
+  const epochAtStart = mutationEpoch;
   await writeQueue;
+  // 队列等待期间若已有用户写入，以当前 cache 为准，勿用陈旧读盘结果覆盖。
+  if (mutationEpoch !== epochAtStart) {
+    hydrated = true;
+    setFlushDom(pendingFlushes > 0 ? 'pending' : 'idle');
+    return cache;
+  }
+
+  const epochBeforeRead = mutationEpoch;
   const fromIdb = await idbGet(factory);
   const fromLsBundle = readBundleFromStorage(storage);
   const fromLegacyProgress = readProgressFromStorage(storage);
+
+  if (mutationEpoch !== epochBeforeRead) {
+    hydrated = true;
+    setFlushDom(pendingFlushes > 0 ? 'pending' : 'idle');
+    return cache;
+  }
+
+  let next: LearnStateBundle;
   if (fromLsBundle) {
-    // localStorage 镜像是同步落盘的真相源；IDB 可能仍有未完成队列中的旧快照。
-    cache = fromIdb
-      ? {
-          version: LEARN_EXPORT_VERSION,
-          progress: fromLsBundle.progress,
-          favorites: [...new Set([...fromIdb.favorites, ...fromLsBundle.favorites])],
-          notes: { ...fromIdb.notes, ...fromLsBundle.notes },
-        }
-      : fromLsBundle;
+    // LS 镜像是同步真相源：进度与笔记整包采用，不合并 IDB 笔记/进度。
+    next = {
+      version: LEARN_EXPORT_VERSION,
+      progress: fromLsBundle.progress,
+      favorites: [...fromLsBundle.favorites],
+      notes: { ...fromLsBundle.notes },
+    };
   } else if (fromIdb) {
-    cache = fromIdb;
+    next = fromIdb;
   } else {
     const migrated = emptyBundle();
     migrated.progress = fromLegacyProgress;
-    cache = migrated;
+    next = migrated;
   }
-  if (Object.keys(fromLegacyProgress).length > 0) {
-    // legacy 进度键只补 LS/IDB 都缺的课，不把已删除的课用 OR completed 救回来
-    const filled = { ...cache.progress };
+
+  // 仅在无 LS 全量镜像时，用旧进度键补缺课（不复活 LS 已删除的课）。
+  if (!fromLsBundle && Object.keys(fromLegacyProgress).length > 0) {
+    const filled = { ...next.progress };
     for (const [id, value] of Object.entries(fromLegacyProgress)) {
       if (!filled[id]) filled[id] = value;
     }
-    cache = { ...cache, progress: filled };
+    next = { ...next, progress: filled };
   }
-  writeProgressToStorage(cache.progress, storage);
-  writeBundleToStorage(cache, storage);
-  await idbSet(cache, factory);
+
+  if (mutationEpoch !== epochBeforeRead) {
+    hydrated = true;
+    setFlushDom(pendingFlushes > 0 ? 'pending' : 'idle');
+    return cache;
+  }
+
+  cache = next;
   hydrated = true;
+  // 回写也走队列，避免与并发写入交叉；若此时又有 mutation，enqueue 的是最新 cache。
+  if (mutationEpoch === epochBeforeRead) {
+    enqueuePersist(cache, storage, factory);
+  }
   return cache;
 }
 
@@ -248,9 +316,14 @@ export function getLearnState(): LearnStateBundle {
 export function readProgress(storage?: StorageLike | null): ProgressMap {
   if (storage !== undefined) return readProgressFromStorage(storage);
   if (!hydrated) {
-    const fromLs = readProgressFromStorage(defaultStorage());
-    if (Object.keys(cache.progress).length === 0 && Object.keys(fromLs).length > 0) {
-      cache = { ...cache, progress: fromLs };
+    const fromBundle = readBundleFromStorage(defaultStorage());
+    if (fromBundle && Object.keys(cache.progress).length === 0) {
+      cache = fromBundle;
+    } else {
+      const fromLs = readProgressFromStorage(defaultStorage());
+      if (Object.keys(cache.progress).length === 0 && Object.keys(fromLs).length > 0) {
+        cache = { ...cache, progress: fromLs };
+      }
     }
   }
   return cache.progress;
@@ -274,6 +347,7 @@ export function recordAnswer(
     writeProgressToStorage(all, storage);
     return next;
   }
+  bumpMutation();
   const all = { ...cache.progress };
   const previous = all[lessonId] ?? { answers: {}, completed: false };
   const answers = { ...previous.answers, [quizId]: previous.answers[quizId] === true || correct };
@@ -285,7 +359,7 @@ export function recordAnswer(
   return next;
 }
 
-/** 仅供用户主动「重练本课」调用；其他课程和存储键不变。 */
+/** 仅供用户主动「重练本课」调用；清除该课进度与笔记，并持久化到 LS + IDB。 */
 export function resetLessonProgress(lessonId: string, storage?: StorageLike | null): void {
   if (storage !== undefined) {
     const all = readProgressFromStorage(storage);
@@ -293,6 +367,7 @@ export function resetLessonProgress(lessonId: string, storage?: StorageLike | nu
     writeProgressToStorage(all, storage);
     return;
   }
+  bumpMutation();
   const all = { ...cache.progress };
   delete all[lessonId];
   const notes = { ...cache.notes };
@@ -306,7 +381,11 @@ export function readLessonNote(lessonId: string): string {
 }
 
 export function writeLessonNote(lessonId: string, note: string): void {
-  cache = { ...cache, notes: { ...cache.notes, [lessonId]: note } };
+  bumpMutation();
+  const notes = { ...cache.notes };
+  if (note === '') delete notes[lessonId];
+  else notes[lessonId] = note;
+  cache = { ...cache, notes };
   persistCache();
 }
 
@@ -315,6 +394,7 @@ export function readFavorites(): string[] {
 }
 
 export function toggleFavorite(entityId: string): string[] {
+  bumpMutation();
   const set = new Set(cache.favorites);
   if (set.has(entityId)) set.delete(entityId);
   else set.add(entityId);
@@ -338,14 +418,36 @@ export function importLearnJson(text: string): LearnStateBundle {
   }
   const bundle = parseBundle(parsed);
   if (!bundle) throw new Error('导入失败：JSON 缺少 version/progress 等字段');
+  bumpMutation();
   cache = bundle;
   hydrated = true;
   persistCache();
   return cache;
 }
 
+/** 挂到 window / data-learn-flush，并在 pagehide/beforeunload 时 flush。 */
+export function installLearnFlushHooks(): void {
+  if (typeof window === 'undefined') return;
+  const w = window as Window & { __chmFlushLearnState?: () => Promise<void> };
+  w.__chmFlushLearnState = flushLearnState;
+  setFlushDom(pendingFlushes > 0 ? 'pending' : 'idle');
+  const onLeave = () => {
+    void flushLearnState();
+  };
+  window.addEventListener('pagehide', onLeave);
+  window.addEventListener('beforeunload', onLeave);
+}
+
+/** @internal 测试用：把 barrier 串入 writeQueue，模拟慢 hydrate。 */
+export function enqueueLearnWriteBarrier(barrier: Promise<void>): void {
+  writeQueue = writeQueue.then(() => barrier);
+}
+
 /** 测试辅助：重置模块缓存（不清 IndexedDB，除非调用方自行处理）。 */
 export function resetLearnCacheForTests(bundle: LearnStateBundle = emptyBundle()): void {
   cache = bundle;
   hydrated = false;
+  mutationEpoch = 0;
+  pendingFlushes = 0;
+  setFlushDom('idle');
 }

@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Locator } from '@playwright/test';
+import { waitLearnFlush } from './learn-flush';
 
 // TR-106：仅浏览器手机视口/触控模拟，不代表真机或 Safari；交互留在既有 Playwright runner。
 const LESSONS = [
@@ -190,6 +191,7 @@ test('TR106/TR119 mobile fifteen-menu / fourteen flat lessons: 42 real UI answer
       await expect(page.getByTestId('lesson-completed')).toBeVisible();
       done.push(lesson.id);
     });
+    await waitLearnFlush(page);
     await page.reload();
     await menuState(page, done);
     await page.getByTestId(`lesson-open-${lesson.id}`).tap();
@@ -221,6 +223,7 @@ test('TR106 mobile slider boundaries and touch year buttons', async ({ page }) =
   await yearIs(page, 1368);
   await page.getByRole('button', { name: '上一年' }).tap();
   await yearIs(page, 1367);
+  await waitLearnFlush(page);
   await page.reload();
   await yearIs(page, 1367);
 });
