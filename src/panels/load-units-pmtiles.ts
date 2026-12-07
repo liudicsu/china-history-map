@@ -89,10 +89,17 @@ export function pmtilesSourceFromBytes(bytes: Uint8Array, key = 'units.pmtiles')
   };
 }
 
-/** Product path: fetch the already-served `data/admin/units.pmtiles`. */
+/**
+ * Product path: one GET of the already-served `data/admin/units.pmtiles`,
+ * then the in-memory decoder. Do not walk tiles over HTTP (the archive is ~2 MB).
+ * 404 / network / decode failure → [].
+ */
 export async function loadFacesFromUnitsPmtilesUrl(url: string): Promise<DissolveFace[]> {
   try {
-    return await facesFromPmtilesArchive(new PMTiles(url));
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return await loadFacesFromUnitsPmtilesBytes(bytes, url);
   } catch {
     return [];
   }

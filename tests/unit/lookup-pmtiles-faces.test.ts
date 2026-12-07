@@ -6,11 +6,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UnitIndex } from '../../src/map/unit-index';
 import { ShapeFilmstrip } from '../../src/panels/ShapeFilmstrip';
 import { lookupStoreFromIndex } from '../../src/panels/load-lookup-store';
-import { loadFacesFromUnitsPmtilesBytes } from '../../src/panels/load-units-pmtiles';
+import {
+  loadFacesFromUnitsPmtilesBytes,
+  loadFacesFromUnitsPmtilesUrl,
+} from '../../src/panels/load-units-pmtiles';
 import { lookupEntity, lookupPoint } from '../../src/workers/lookup-query';
 
 const PMTILES_PATH = join(process.cwd(), 'public/data/admin/units.pmtiles');
@@ -19,6 +22,22 @@ const hasProduct = existsSync(PMTILES_PATH) && existsSync(INDEX_PATH);
 const itProduct = hasProduct ? it : it.skip;
 
 describe('lookup faces from published units.pmtiles', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function stubFetchOnce(response: Response): { urls: string[]; ranges: Array<string | null> } {
+    const urls: string[] = [];
+    const ranges: Array<string | null> = [];
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const reqUrl = typeof input === 'string' || input instanceof URL ? String(input) : input.url;
+      urls.push(reqUrl);
+      ranges.push(new Headers(init?.headers).get('Range'));
+      return response;
+    });
+    return { urls, ranges };
+  }
+
   itProduct('@m1 decoder yields faces.length > 0 from public units.pmtiles', async () => {
     const faces = await loadFacesFromUnitsPmtilesBytes(new Uint8Array(readFileSync(PMTILES_PATH)));
     expect(faces.length).toBeGreaterThan(0);
@@ -73,6 +92,35 @@ describe('lookup faces from published units.pmtiles', () => {
       expect(html).toContain('data-face="true"');
       expect(html).toContain(`data-testid="shape-thumb-unit:hvd_32336"`);
       expect(html).toMatch(/data-testid="shape-thumb-unit:hvd_32336"[^>]*data-face="true"/);
+    },
+  );
+
+  it('@m1 loadFacesFromUnitsPmtilesUrl issues one full GET, not ranged tile fetches', async () => {
+    const { urls, ranges } = stubFetchOnce(new Response(null, { status: 404 }));
+    const faces = await loadFacesFromUnitsPmtilesUrl(
+      'https://example.test/data/admin/units.pmtiles',
+    );
+    expect(faces).toEqual([]);
+    expect(urls).toEqual(['https://example.test/data/admin/units.pmtiles']);
+    expect(ranges).toEqual([null]);
+  });
+
+  itProduct(
+    '@m1 loadFacesFromUnitsPmtilesUrl decodes the archive from a single full-body fetch',
+    async () => {
+      const body = readFileSync(PMTILES_PATH);
+      const { urls, ranges } = stubFetchOnce(
+        new Response(body, {
+          status: 200,
+          headers: { 'Content-Type': 'application/octet-stream' },
+        }),
+      );
+      const faces = await loadFacesFromUnitsPmtilesUrl(
+        'https://example.test/data/admin/units.pmtiles',
+      );
+      expect(urls).toEqual(['https://example.test/data/admin/units.pmtiles']);
+      expect(ranges).toEqual([null]);
+      expect(faces.length).toBeGreaterThan(0);
     },
   );
 });
