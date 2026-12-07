@@ -1,0 +1,17 @@
+{
+  "$comment": "M2 2.9 optional seat hints for 今政区树 selection when placeId/ADM2 seat is absent. Cited TGAZ seats only; does not fill place-crosswalk ADM2 columns.",
+  "entries": [
+    {
+      "placeId": "place:cn-330602",
+      "name": "越城区",
+      "seat": { "lng": 120.57826, "lat": 30.00451 },
+      "sources": [{ "id": "tgaz", "locator": "hvd_40762" }]
+    },
+    {
+      "placeId": "place:cn-330102",
+      "name": "上城区",
+      "seat": { "lng": 120.16862, "lat": 30.29412 },
+      "sources": [{ "id": "tgaz", "locator": "hvd_40079" }]
+    }
+  ]
+}
