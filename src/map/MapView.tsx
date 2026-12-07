@@ -102,6 +102,8 @@ export function MapView() {
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [terrainController, setTerrainController] = useState<TerrainController | null>(null);
   const [terrainTick, setTerrainTick] = useState(0);
+  /** True after DESIGN §10 first-frame heuristic has run (profile must wait). */
+  const [firstFrameSettled, setFirstFrameSettled] = useState(false);
   const [profileActive, setProfileActive] = useState(
     () => (parseProfileParam(window.location.search)?.length ?? 0) >= 2,
   );
@@ -253,15 +255,18 @@ export function MapView() {
           baseUrl: import.meta.env.BASE_URL,
         });
         setTerrainController(ctrl);
-        // DESIGN §10: first-frame cost (rAF→rAF), not wall-clock to map idle.
-        void measureFirstFrameMs().then((ms) => {
-          ctrl.markFirstFrame(ms);
-          setTerrainTick((value) => value + 1);
-        });
-        if (parseTerrainParam(window.location.search)) {
-          void ctrl.enable().then(() => setTerrainTick((value) => value + 1));
-        }
         (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain = ctrl;
+        // Let React commit the controller before §10 first-frame sampling / enable.
+        requestAnimationFrame(() => {
+          void measureFirstFrameMs().then((ms) => {
+            ctrl.markFirstFrame(ms);
+            setFirstFrameSettled(true);
+            setTerrainTick((value) => value + 1);
+          });
+          if (parseTerrainParam(window.location.search)) {
+            void ctrl.enable().then(() => setTerrainTick((value) => value + 1));
+          }
+        });
       };
       if (created!.loaded()) bootTerrain();
       else created!.once('load', bootTerrain);
@@ -312,6 +317,7 @@ export function MapView() {
       stopPresent?.();
       exposeMapForTests('main', null);
       setTerrainController(null);
+      setFirstFrameSettled(false);
       delete (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain;
       created?.remove();
       mapRef.current = null;
@@ -777,11 +783,21 @@ export function MapView() {
   const terrainEnabled = terrainController?.getState().enabled ?? false;
 
   // Profile line layers + URL sync + elevation sample.
-  // Retries on load/idle/styledata so cold ?profile= restore cannot one-shot miss
-  // style-load, and resampling runs once terrain becomes live (queryTerrainElevation).
+  // Retries on load/styledata until style + source exist (cold ?profile=).
+  // Resamples when terrain becomes live. Idle only samples — never setData —
+  // so we do not loop map idle. Skip all work when the tool is idle and empty
+  // (keeps 4.1 first-frame ≤50 ms for dem-fallback).
   useEffect(() => {
     if (!map) return;
+    // Wait for §10 first-frame measure so URL ?profile= restore cannot inflate rAF cost.
+    if (!firstFrameSettled) return;
+    const wantsProfile =
+      profileActive || profileVertices.length > 0 || Boolean(map.getSource('chm-profile-line'));
+    if (!wantsProfile) return;
+
     let cancelled = false;
+    let layersOk = false;
+    let lastGeomKey: string | null = null;
     let inflight = 0;
 
     const ensureLayers = (): boolean => {
@@ -818,12 +834,16 @@ export function MapView() {
           },
         });
       }
-      return Boolean(map.getSource('chm-profile-line'));
+      layersOk = Boolean(map.getSource('chm-profile-line'));
+      return layersOk;
     };
 
     const syncGeometry = (): void => {
       const source = map.getSource('chm-profile-line') as maplibregl.GeoJSONSource | undefined;
       if (!source) return;
+      const geomKey = profileVertices.length === 0 ? '' : formatProfileParam(profileVertices);
+      if (geomKey === lastGeomKey) return;
+      lastGeomKey = geomKey;
       const features: GeoJSON.Feature[] = [];
       if (profileVertices.length >= 2) {
         features.push({
@@ -847,12 +867,9 @@ export function MapView() {
       else if (profileVertices.length === 0) replaceProfileInLocation(null);
     };
 
-    const run = () => {
-      if (cancelled) return;
-      if (!ensureLayers()) return;
-      syncGeometry();
-
+    const maybeSample = (): void => {
       if (profileVertices.length < 2) {
+        if (profileSampleKeyRef.current === '') return;
         profileSampleKeyRef.current = '';
         queueMicrotask(() => {
           if (cancelled) return;
@@ -862,7 +879,6 @@ export function MapView() {
         });
         return;
       }
-
       const terrainLive = Boolean(map.getTerrain());
       const sampleKey = `${formatProfileParam(profileVertices)}|terrain:${terrainLive ? 1 : 0}|enabled:${terrainEnabled ? 1 : 0}`;
       if (sampleKey === profileSampleKeyRef.current) return;
@@ -893,19 +909,37 @@ export function MapView() {
         });
     };
 
-    run();
-    map.on('load', run);
-    map.on('idle', run);
-    map.on('styledata', run);
-    const pollId = window.setInterval(run, 400);
+    const boot = (): void => {
+      if (cancelled) return;
+      if (!ensureLayers()) return;
+      syncGeometry();
+      maybeSample();
+    };
+
+    boot();
+    map.on('load', boot);
+    map.on('styledata', boot);
+    const onIdle = (): void => {
+      if (cancelled || !layersOk) return;
+      maybeSample();
+    };
+    map.on('idle', onIdle);
+    const pollId = window.setInterval(() => {
+      if (cancelled || layersOk) {
+        window.clearInterval(pollId);
+        return;
+      }
+      boot();
+    }, 200);
+
     return () => {
       cancelled = true;
-      map.off('load', run);
-      map.off('idle', run);
-      map.off('styledata', run);
+      map.off('load', boot);
+      map.off('styledata', boot);
+      map.off('idle', onIdle);
       window.clearInterval(pollId);
     };
-  }, [map, profileVertices, terrainEnabled]);
+  }, [map, profileVertices, terrainEnabled, profileActive, firstFrameSettled]);
 
   // Hover sync: move a marker along the profile line.
   useEffect(() => {
@@ -932,9 +966,11 @@ export function MapView() {
 
   useEffect(() => {
     if (!terrainController) return;
+    // Only poll while a profile is in play — avoid 400ms MapView re-renders on plain 3D.
+    if (!profileActive && profileVertices.length < 2) return;
     const id = window.setInterval(() => setTerrainTick((value) => value + 1), 400);
     return () => window.clearInterval(id);
-  }, [terrainController]);
+  }, [terrainController, profileActive, profileVertices.length]);
 
   useEffect(() => {
     profileActiveRef.current = profileActive;

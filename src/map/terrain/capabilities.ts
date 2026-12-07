@@ -31,11 +31,19 @@ export function shouldDisable3dTerrain(options?: {
  * Uses adjacent rAF timestamps — not wall time until map `idle`.
  */
 export function measureFirstFrameMs(): Promise<number> {
+  // Min of three adjacent rAF deltas — a single GC hitch must not false-downgrade 3D.
   return new Promise((resolve) => {
-    requestAnimationFrame((t0) => {
-      requestAnimationFrame((t1) => {
-        resolve(t1 - t0);
+    const samples: number[] = [];
+    const step = (tPrev?: number): void => {
+      requestAnimationFrame((t) => {
+        if (tPrev !== undefined) samples.push(t - tPrev);
+        if (samples.length >= 3) {
+          resolve(Math.min(...samples));
+          return;
+        }
+        step(t);
       });
-    });
+    };
+    step();
   });
 }
