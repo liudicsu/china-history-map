@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   adminLodVisibility,
   adminYearFilter,
+  detectMissingAdminLevels,
+  indexHasAdminLevel,
   layerVisibilityForLod,
   lodLevelForZoom,
   opaqueFillIds,
   resolveAdminLod,
   withAdminUnits,
 } from '../../src/map/admin-units';
-import { buildAdminLabelCollection, labelTextForUnit } from '../../src/map/admin-labels';
+import { labelTextForUnit, visibleAdminLabels } from '../../src/map/admin-labels';
 import { basemapStyle } from '../../src/map/style';
 import { checkStyleSources } from '../../src/map/style-sources';
 import { withTerritory } from '../../src/map/territory';
@@ -135,12 +137,42 @@ describe('admin selection roll-up / labels (M2 2.6)', () => {
     );
   });
 
-  it('seat label collection filters by level and formats names', () => {
-    const fc = buildAdminLabelCollection(INDEX);
-    const county = fc.features.find((f) => f.properties?.unitId === 'unit:county-a');
-    expect(county?.properties?.label).toBe('钱塘县（今杭州市）');
-    const pref = fc.features.find((f) => f.properties?.unitId === 'unit:pref-linan');
-    expect(pref?.properties?.label).toBe('临安府');
+  it('HTML-visible labels for LOD include 古名（今名） text nodes would render', () => {
+    const countyLabels = visibleAdminLabels(INDEX, 1100, 'county');
+    const county = countyLabels.find((l) => l.unitId === 'unit:county-a');
+    expect(county).toBeDefined();
+    expect(county?.label).toBe('钱塘县（今杭州市）');
+    expect(county?.historicalName).toBe('钱塘县');
+    expect(county?.modernName).toBe('杭州市');
+    // County LOD must not show prefecture labels
+    expect(countyLabels.some((l) => l.level === 'r2')).toBe(false);
+
+    const r2Labels = visibleAdminLabels(INDEX, 1200, 'r2');
+    const linan = r2Labels.find((l) => l.unitId === 'unit:pref-linan');
+    expect(linan?.label).toBe('临安府');
+    expect(linan?.modernName).toBeNull();
+
+    expect(visibleAdminLabels(INDEX, 1100, 'regime')).toEqual([]);
+  });
+
+  it('missing levels come from unit-index, never from empty tile queries', () => {
+    expect(detectMissingAdminLevels(INDEX, 1100, { sourceReady: false })).toEqual({});
+    expect(indexHasAdminLevel(INDEX, 1100, 'county')).toBe(true);
+    const missingOk = detectMissingAdminLevels(INDEX, 1100, { sourceReady: true });
+    expect(missingOk.county).toBe(false);
+    expect(missingOk.r2).toBe(false);
+
+    const noCounty: typeof INDEX = {
+      ...INDEX,
+      units: {
+        'unit:pref-hang': INDEX.units['unit:pref-hang']!,
+        'unit:circuit': INDEX.units['unit:circuit']!,
+      },
+    };
+    expect(indexHasAdminLevel(noCounty, 1100, 'county')).toBe(false);
+    expect(detectMissingAdminLevels(noCounty, 1100, { sourceReady: true }).county).toBe(true);
+    // empty index / not ready must not invent missing
+    expect(detectMissingAdminLevels(null, 1100, { sourceReady: true })).toEqual({});
   });
 
   it('click then re-click rolls up with resolved numeric parent fid (not unitId string)', () => {

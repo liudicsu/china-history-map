@@ -11,6 +11,7 @@ import type {
   VectorSourceSpecification,
 } from 'maplibre-gl';
 import { PALETTE } from './style';
+import { unitActiveAt, type UnitIndex } from './unit-index';
 
 export const ADMIN_UNITS_PMTILES_PATH = 'data/admin/units.pmtiles';
 export const ADMIN_UNITS_SOURCE_ID = 'admin-units';
@@ -306,29 +307,35 @@ export const ADMIN_LAYER_MINZOOM: Record<'county' | 'r2' | 'r1', number> = {
   county: 6,
 };
 
-export function detectMissingAdminLevels(
-  map: {
-    querySourceFeatures: (
-      source: string,
-      options?: { sourceLayer?: string; filter?: FilterSpecification },
-    ) => unknown[];
-  },
+/** True when unit-index has at least one active unit at level for year. */
+export function indexHasAdminLevel(
+  index: UnitIndex | null | undefined,
   year: number,
-  zoom: number,
+  level: 'county' | 'r2' | 'r1',
+): boolean {
+  if (!index) return false;
+  for (const entry of Object.values(index.units)) {
+    if (entry.level !== level) continue;
+    if (unitActiveAt(entry, year)) return true;
+  }
+  return false;
+}
+
+/**
+ * 「该时期缺层」from sourced unit-index — NOT from empty querySourceFeatures.
+ * When `sourceReady` is false (tiles/source not loaded yet), never mark missing
+ * (empty tile queries must not force LOD fallback).
+ */
+export function detectMissingAdminLevels(
+  index: UnitIndex | null | undefined,
+  year: number,
+  options: { sourceReady?: boolean } = {},
 ): Partial<Record<'county' | 'r2' | 'r1', boolean>> {
-  const filter = adminYearFilter(year);
+  if (options.sourceReady === false) return {};
+  if (!index) return {};
   const missing: Partial<Record<'county' | 'r2' | 'r1', boolean>> = {};
   for (const level of ['county', 'r2', 'r1'] as const) {
-    if (zoom < ADMIN_LAYER_MINZOOM[level]) continue;
-    try {
-      const feats = map.querySourceFeatures(ADMIN_UNITS_SOURCE_ID, {
-        sourceLayer: level,
-        filter,
-      });
-      missing[level] = feats.length === 0;
-    } catch {
-      /* source not ready */
-    }
+    missing[level] = !indexHasAdminLevel(index, year, level);
   }
   return missing;
 }

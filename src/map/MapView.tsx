@@ -24,6 +24,7 @@ import {
 } from './territory';
 import {
   ADMIN_LAYER_IDS,
+  ADMIN_UNITS_SOURCE_ID,
   adminHitLayerIds,
   applyAdminLod,
   detectMissingAdminLevels,
@@ -31,13 +32,8 @@ import {
   withAdminUnits,
   type AdminLodVisibility,
 } from './admin-units';
-import {
-  applyAdminLabelLod,
-  buildAdminLabelCollection,
-  setAdminLabelData,
-  setAdminLabelYear,
-  withAdminLabels,
-} from './admin-labels';
+import { visibleAdminLabels } from './admin-labels';
+import { AdminUnitLabels } from './AdminUnitLabels';
 import {
   buildSelectionFromHits,
   drillSelection,
@@ -86,6 +82,7 @@ export function MapView() {
   const [year, setYearState] = useState(() => parseYearParam(window.location.search));
   const yearRef = useRef(year);
   const unitIndexRef = useRef<UnitIndex | null>(null);
+  const [unitIndex, setUnitIndex] = useState<UnitIndex | null>(null);
   const selectionRef = useRef<AdminSelectionState | null>(null);
   const hoverFidRef = useRef<{ source: string; sourceLayer: string; id: string | number } | null>(
     null,
@@ -93,6 +90,7 @@ export function MapView() {
   const [selection, setSelection] = useState<AdminSelectionState | null>(null);
   const [lodInfo, setLodInfo] = useState<AdminLodVisibility>({ level: 'regime', legendHint: null });
   const lodRef = useRef<AdminLodVisibility>({ level: 'regime', legendHint: null });
+  const adminSourceReadyRef = useRef(false);
 
   const baseHref = useMemo(
     () => new URL(import.meta.env.BASE_URL, window.location.origin).href,
@@ -107,7 +105,6 @@ export function MapView() {
     if (current) {
       setTerritoryYear(current, clamped, hiddenRef.current, capitalsRef.current);
       setAdminYear(current, clamped);
-      setAdminLabelYear(current, clamped);
     }
   }, []);
 
@@ -124,9 +121,7 @@ export function MapView() {
   const [style] = useState(() => {
     const t0 = parseYearParam(window.location.search);
     const withTerr = withTerritory(baseStyle, baseHref, t0);
-    const withAdmin = withAdminUnits(withTerr, baseHref, t0);
-    const emptyLabels = { type: 'FeatureCollection' as const, features: [] };
-    const built = withAdminLabels(withAdmin, emptyLabels, t0);
+    const built = withAdminUnits(withTerr, baseHref, t0);
     sharePmtilesArchives(built);
     return built;
   });
@@ -237,19 +232,18 @@ export function MapView() {
       const units = await loadUnitIndex(baseHref);
       if (cancelled) return;
       unitIndexRef.current = units;
+      setUnitIndex(units);
       const current = mapRef.current;
       if (!current) return;
       const apply = () => {
         if (cancelled) return;
         setTerritoryYear(current, yearRef.current, hiddenRef.current, capitalsRef.current);
         setAdminYear(current, yearRef.current);
-        setAdminLabelYear(current, yearRef.current);
-        if (units) {
-          setAdminLabelData(current, buildAdminLabelCollection(units));
-        }
-        const missing = detectMissingAdminLevels(current, yearRef.current, current.getZoom());
+        const ready = adminSourceReadyRef.current;
+        const missing = detectMissingAdminLevels(unitIndexRef.current, yearRef.current, {
+          sourceReady: ready,
+        });
         const nextLod = applyAdminLod(current, current.getZoom(), 'auto', missing);
-        applyAdminLabelLod(current, nextLod.level);
         setLodInfo(nextLod);
       };
       if (current.isStyleLoaded()) apply();
@@ -395,13 +389,25 @@ export function MapView() {
       return hits;
     };
 
-    const onMove = () => {
-      const missing = detectMissingAdminLevels(map, yearRef.current, map.getZoom());
+    const refreshLod = () => {
+      const missing = detectMissingAdminLevels(unitIndexRef.current, yearRef.current, {
+        sourceReady: adminSourceReadyRef.current,
+      });
       const nextLod = applyAdminLod(map, map.getZoom(), 'auto', missing);
-      applyAdminLabelLod(map, nextLod.level);
       setLodInfo((prev) =>
         prev.level === nextLod.level && prev.legendHint === nextLod.legendHint ? prev : nextLod,
       );
+    };
+
+    const onMove = () => {
+      refreshLod();
+    };
+
+    const markSourceReady = () => {
+      const src = map.getSource(ADMIN_UNITS_SOURCE_ID) as { loaded?: () => boolean } | undefined;
+      if (src && typeof src.loaded === 'function' && !src.loaded()) return;
+      adminSourceReadyRef.current = true;
+      refreshLod();
     };
 
     const onMouseMove = (event: maplibregl.MapLayerMouseEvent) => {
@@ -463,6 +469,8 @@ export function MapView() {
 
     map.on('move', onMove);
     map.on('zoom', onMove);
+    map.on('idle', markSourceReady);
+    map.on('sourcedata', markSourceReady);
     for (const id of ADMIN_LAYER_IDS) {
       if (!map.getLayer(id)) continue;
       map.on('mousemove', id, onMouseMove);
@@ -474,6 +482,8 @@ export function MapView() {
     return () => {
       map.off('move', onMove);
       map.off('zoom', onMove);
+      map.off('idle', markSourceReady);
+      map.off('sourcedata', markSourceReady);
       for (const id of ADMIN_LAYER_IDS) {
         map.off('mousemove', id, onMouseMove);
         map.off('mouseleave', id, onMouseLeave);
@@ -531,6 +541,11 @@ export function MapView() {
     [index, year],
   );
 
+  const adminLabels = useMemo(
+    () => visibleAdminLabels(unitIndex, year, lodInfo.level),
+    [unitIndex, year, lodInfo.level],
+  );
+
   const { center, zoom, width, height } = view;
   const insetVisible = shouldShowScsInset(viewportBounds(center, zoom, width, height));
 
@@ -538,6 +553,7 @@ export function MapView() {
     <section className="map-view" data-testid="map-view" aria-label="地图" data-year={year}>
       <div ref={containerRef} className="map-canvas" data-testid="map-canvas" />
       <CapitalLabels map={map} capitals={capitals} />
+      <AdminUnitLabels map={map} labels={adminLabels} />
       <div className="map-overlay-top">
         <YearControl year={year} onChange={setYear} />
         <SubYearBadges index={index} year={year} />
