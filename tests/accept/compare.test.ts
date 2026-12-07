@@ -101,4 +101,14 @@ describe('M3 3.5 diff(955,1111,county,开封府 bbox)', () => {
     const b = diffAdmin(createLookupStore(index), 955, 1111, 'county', kaifengFuBbox());
     expect(a.counts.rename).toBe(b.counts.rename);
   });
+
+  itIndex('@m3 full lineage bbox=null still includes 浚仪→祥符 (DiffPanel default)', () => {
+    const index = loadIndex();
+    const full = diffAdmin(createLookupStore(index), 955, 1111, 'county', null);
+    const boxed = diffAdmin(createLookupStore(index), 955, 1111, 'county', kaifengFuBbox());
+    expect(full.counts.rename).toBeGreaterThanOrEqual(boxed.counts.rename);
+    expect(
+      full.items.some((it) => it.kind === 'rename' && it.fromIds.includes('unit:hvd_44315')),
+    ).toBe(true);
+  });
 });

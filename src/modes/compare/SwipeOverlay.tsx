@@ -1,7 +1,8 @@
-import { useCallback, useRef, type KeyboardEvent } from 'react';
+import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
+import { CompareMapPane, type CompareCamera } from './CompareMapPane';
 import { useCompareSession } from './store';
 
-/** Vertical swipe handle; ←/→ when focused nudge pos by 5% (DESIGN §7.2). */
+/** Dual MapLibre maps + CSS clip; handle ←/→ ±5% (DESIGN §7.2). */
 export function SwipeOverlay() {
   const pos = useCompareSession((s) => s.pos);
   const yearA = useCompareSession((s) => s.yearA);
@@ -9,6 +10,7 @@ export function SwipeOverlay() {
   const setPos = useCompareSession((s) => s.setPos);
   const nudgePos = useCompareSession((s) => s.nudgePos);
   const dragging = useRef(false);
+  const [camera, setCamera] = useState<CompareCamera | null>(null);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
@@ -35,11 +37,29 @@ export function SwipeOverlay() {
 
   return (
     <div className="compare-swipe" data-testid="compare-swipe" aria-hidden={false}>
-      <div
-        className="compare-swipe-clip"
-        style={{ width: `${pos * 100}%` }}
-        data-testid="compare-swipe-clip"
+      <CompareMapPane
+        year={yearB}
+        className="compare-swipe-map compare-swipe-map-b"
+        testId="compare-swipe-map-b"
+        label={`B ${yearB}`}
+        camera={camera}
+        onCamera={setCamera}
       />
+      <div
+        className="compare-swipe-map-a-wrap"
+        data-testid="compare-swipe-clip"
+        style={{ clipPath: `inset(0 ${((1 - pos) * 100).toFixed(3)}% 0 0)` }}
+      >
+        <CompareMapPane
+          year={yearA}
+          className="compare-swipe-map compare-swipe-map-a"
+          testId="compare-swipe-map-a"
+          label={`A ${yearA}`}
+          interactive={false}
+          camera={camera}
+          onCamera={setCamera}
+        />
+      </div>
       <div
         className="compare-swipe-handle"
         data-testid="compare-swipe-handle"

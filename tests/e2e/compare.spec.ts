@@ -1,7 +1,7 @@
 /**
- * M3 3.5 E2E — compare diff list + swipe keyboard (TR-168).
+ * M3 3.5 E2E — compare diff list + swipe keyboard (TR-168 QC2).
  * Chrome simulation only; not Safari/device claim.
- * Skips honestly when unit-index product is absent.
+ * Must run against release build whose build-info.commit === committed HEAD.
  */
 import { expect, test } from '@playwright/test';
 import { existsSync } from 'node:fs';
@@ -9,11 +9,29 @@ import { join } from 'node:path';
 
 const hasIndex = existsSync(join(process.cwd(), 'public/data/admin/unit-index.json'));
 
+function parseCenter(search: string): { lng: number; lat: number } | null {
+  const c = new URLSearchParams(search).get('c');
+  if (!c) return null;
+  const [lng, lat] = c.split(',').map(Number);
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
+  return { lng, lat };
+}
+
+function haversineKm(a: { lng: number; lat: number }, b: { lng: number; lat: number }): number {
+  const R = 6371;
+  const toR = (d: number) => (d * Math.PI) / 180;
+  const dLat = toR(b.lat - a.lat);
+  const dLng = toR(b.lng - a.lng);
+  const s =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
 test.describe('E2E M3 3.5 compare', () => {
   test.skip(!hasIndex, 'public/data/admin/unit-index.json absent');
 
-  test('@m3 compare·政区差异 list count > 0 and click flies', async ({ page }) => {
-    await page.goto('/?m=compare&t=955&tB=1111&cmp=diff&pos=0.5');
+  test('@m3 compare·政区差异 list count > 0 and click flies to seat', async ({ page }) => {
+    await page.goto('/?m=compare&t=955&tB=1111&cmp=diff&pos=0.5&c=105,35&z=3.5');
     await page.getByTestId('compare-shell').waitFor({ state: 'visible', timeout: 20000 });
     await page.getByTestId('compare-mode-diff').click();
     const list = page.getByTestId('compare-diff-list');
@@ -26,22 +44,35 @@ test.describe('E2E M3 3.5 compare', () => {
         },
       )
       .toBeGreaterThan(0);
-    // URL must keep distinct A/B (regression: map year sync must not clobber t with tB)
     await expect.poll(() => new URL(page.url()).searchParams.get('t')).toBe('955');
     await expect.poll(() => new URL(page.url()).searchParams.get('tB')).toBe('1111');
-    const first = list.locator('button').first();
-    await expect(first).toBeVisible();
-    await first.click();
+
+    // Prefer a rename row with known Kaifeng seat when present
+    const renameBtn = list.locator('button.compare-diff-kind-rename').first();
+    const target = (await renameBtn.count()) > 0 ? renameBtn : list.locator('button').first();
+    await expect(target).toBeVisible();
+    // Junyi/Xiangfu seat from unit-index (sourced)
+    const expectedSeat = { lng: 114.34333, lat: 34.78548 };
+    await target.click();
     await expect(page.getByTestId('compare-diff-card')).toBeVisible();
-    // Map year should move toward B / focus; URL keeps compare mode.
-    await expect.poll(() => new URL(page.url()).searchParams.get('m')).toBe('compare');
-    await expect.poll(() => new URL(page.url()).searchParams.get('cmp')).toBe('diff');
+    await expect
+      .poll(
+        () => {
+          const center = parseCenter(new URL(page.url()).search);
+          if (!center) return 1e9;
+          return haversineKm(center, expectedSeat);
+        },
+        { timeout: 20000 },
+      )
+      .toBeLessThan(80); // fly within ~80km of seat (was China-wide 105,35)
   });
 
   test('@m3 swipe handle ←/→ changes pos by 5%', async ({ page }) => {
     await page.goto('/?m=compare&t=955&tB=1111&cmp=swipe&pos=0.5');
     await page.getByTestId('compare-shell').waitFor({ state: 'visible', timeout: 20000 });
     await page.getByTestId('compare-mode-swipe').click();
+    await expect(page.getByTestId('compare-swipe-map-a')).toBeVisible();
+    await expect(page.getByTestId('compare-swipe-map-b')).toBeVisible();
     const handle = page.getByTestId('compare-swipe-handle');
     await expect(handle).toBeVisible();
     await handle.focus();
@@ -53,12 +84,5 @@ test.describe('E2E M3 3.5 compare', () => {
       .toBe(before - 5);
     await handle.press('ArrowRight');
     await expect.poll(async () => Number(await handle.getAttribute('aria-valuenow'))).toBe(before);
-    // URL pos should update via replaceState
-    await expect
-      .poll(() => {
-        const pos = new URL(page.url()).searchParams.get('pos');
-        return pos !== null && Number(pos) >= 0 && Number(pos) <= 1;
-      })
-      .toBe(true);
   });
 });

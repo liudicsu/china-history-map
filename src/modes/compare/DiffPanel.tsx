@@ -14,11 +14,11 @@ const KIND_LABEL: Record<DiffListKind, string> = {
 
 type Props = {
   store: LookupStore | null;
-  /** When true, restrict to 开封府附郭坐封包盒（accept 默认演示）. */
+  /** Optional demo/accept only — default false = full lineage diff at level. */
   useKaifengBbox?: boolean;
 };
 
-export function DiffPanel({ store, useKaifengBbox = true }: Props) {
+export function DiffPanel({ store, useKaifengBbox = false }: Props) {
   const yearA = useCompareSession((s) => s.yearA);
   const yearB = useCompareSession((s) => s.yearB);
   const level = useCompareSession((s) => s.level);

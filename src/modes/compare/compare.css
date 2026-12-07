@@ -40,16 +40,7 @@
   top: 7.2rem;
   pointer-events: none;
 }
-.compare-swipe-clip {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, #92400e 12%, transparent) 0%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
+/* swipe clip is now dual-map clip-path wrapper */
 .compare-swipe-handle {
   position: absolute;
   top: 0;
@@ -83,25 +74,7 @@
   padding: 0.1rem 0.3rem;
   border-radius: 3px;
 }
-.compare-side {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: 7.2rem;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  pointer-events: none;
-}
-.compare-side-pane {
-  pointer-events: auto;
-  margin: 0.5rem;
-  padding: 0.5rem;
-  background: color-mix(in srgb, canvas 88%, transparent);
-  border-radius: 6px;
-  align-self: start;
-  max-width: 16rem;
-}
+/* side dual maps — see QC2 block */
 .compare-ghost-legend {
   position: absolute;
   top: 7.8rem;
@@ -177,4 +150,69 @@
   .compare-submodes button[data-desktop-only='true'] {
     display: none;
   }
+}
+
+/* TR-168 QC2 — dual MapLibre swipe/side */
+.compare-shell-dual .compare-swipe,
+.compare-shell-dual .compare-side {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 7.2rem;
+  bottom: 0;
+  z-index: 7;
+}
+.compare-swipe-map {
+  position: absolute;
+  inset: 0;
+}
+.compare-swipe-map-a-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.compare-swipe-map-a-wrap .compare-map-pane-canvas {
+  pointer-events: none;
+}
+.compare-map-pane-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.compare-map-pane-label {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  padding: 0.15rem 0.4rem;
+  background: color-mix(in srgb, canvas 88%, transparent);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.compare-swipe-map-b .compare-map-pane-label {
+  left: auto;
+  right: 0.5rem;
+}
+.compare-side {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  pointer-events: auto !important;
+  background: color-mix(in srgb, canvastext 20%, transparent);
+}
+.compare-side-map-wrap {
+  position: relative;
+  min-height: 100%;
+  background: canvas;
+}
+.compare-side-map {
+  position: absolute;
+  inset: 0;
+}
+.compare-swipe-clip {
+  /* legacy test id kept on a-wrap */
 }
