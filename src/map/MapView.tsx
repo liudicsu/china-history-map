@@ -250,23 +250,26 @@ export function MapView() {
       setMap(created);
 
       const bootTerrain = () => {
-        const ctrl = new TerrainController(created!, {
-          appOrigin: window.location.origin,
-          baseUrl: import.meta.env.BASE_URL,
-        });
-        setTerrainController(ctrl);
-        (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain = ctrl;
-        // Let React commit the controller before §10 first-frame sampling / enable.
-        requestAnimationFrame(() => {
-          void measureFirstFrameMs().then((ms) => {
+        // After first idle (style/tiles quiet), sample §10 first-frame, THEN construct
+        // TerrainController / enable. Measuring mid-load or during setTerrain false-downgrades 3D.
+        const afterQuietFrame = () => {
+          void measureFirstFrameMs().then(async (ms) => {
+            const ctrl = new TerrainController(created!, {
+              appOrigin: window.location.origin,
+              baseUrl: import.meta.env.BASE_URL,
+            });
             ctrl.markFirstFrame(ms);
+            setTerrainController(ctrl);
             setFirstFrameSettled(true);
+            (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain = ctrl;
             setTerrainTick((value) => value + 1);
+            if (parseTerrainParam(window.location.search)) {
+              await ctrl.enable();
+              setTerrainTick((value) => value + 1);
+            }
           });
-          if (parseTerrainParam(window.location.search)) {
-            void ctrl.enable().then(() => setTerrainTick((value) => value + 1));
-          }
-        });
+        };
+        created!.once('idle', afterQuietFrame);
       };
       if (created!.loaded()) bootTerrain();
       else created!.once('load', bootTerrain);
