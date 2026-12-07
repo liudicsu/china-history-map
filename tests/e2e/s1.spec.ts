@@ -19,13 +19,24 @@ test.describe('E2E S1 search 杭州', () => {
     await page.getByTestId('search-open').click();
     await page.getByTestId('search-input').fill('杭州');
     await page.getByTestId('search-groups').waitFor({ state: 'visible' });
-    const hit = page.locator('[data-testid^="search-hit-"]').filter({ hasText: '杭州' }).first();
-    await hit.click();
+    // Prefer exact r2 杭州, not 杭州路 / 杭州府.
+    const hit = page.locator('[data-testid="search-hit-unit:hvd_32336"]');
+    if (await hit.count()) {
+      await hit.first().click();
+    } else {
+      await page
+        .locator('.search-hit')
+        .filter({ has: page.locator('.search-hit-name', { hasText: /^杭州$/ }) })
+        .filter({ has: page.locator('.search-hit-meta', { hasText: /r2/ }) })
+        .first()
+        .click();
+    }
     await page.getByTestId('entity-panel').waitFor({ state: 'visible' });
     const swim = page.getByTestId('name-lineage-swimlane');
     await expect(swim).toBeVisible();
     const blocks = swim.locator('[data-name]');
-    await expect(blocks).toHaveCount(await blocks.count());
     expect(await blocks.count()).toBeGreaterThanOrEqual(2);
+    await expect(swim.locator('[data-name="杭州"]')).toHaveCount(1);
+    await expect(swim.locator('[data-name="临安府"]')).toHaveCount(1);
   });
 });

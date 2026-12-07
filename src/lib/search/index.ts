@@ -24,3 +24,22 @@ export type {
   SearchGroup,
   SearchHit,
 } from './types';
+
+export {
+  ADM2_BOUNDARIES_PATH,
+  EMPTY_OUTLINE,
+  MODERN_OUTLINE_LAYER_ID,
+  MODERN_OUTLINE_SOURCE_ID,
+  featureForShapeId,
+  loadAdm2Boundaries,
+  outlineFeatureCollection,
+  outlineForModernPlace,
+  type OutlineFeature,
+  type OutlineFeatureCollection,
+} from './modern-outline';
+export {
+  parsePlaceCrosswalk,
+  placeCrosswalkByPlaceId,
+  shapeIdForPlace,
+  type PlaceCrosswalkRow,
+} from './place-crosswalk';

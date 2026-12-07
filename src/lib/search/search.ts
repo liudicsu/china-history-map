@@ -21,19 +21,27 @@ export type SearchableEntry = {
   seat: { lng: number; lat: number } | null;
 };
 
+/**
+ * Group key for 今地不同. Returns null for TGAZ lng=0 / unusable-seat ghosts
+ * that also lack a sourced placeId — they must not inflate group counts.
+ */
 function placeKeyFor(
   placeId: string | null,
   modernName: string | null,
   seat: { lng: number; lat: number } | null,
-): { placeKey: string; placeLabel: string } {
+): { placeKey: string; placeLabel: string } | null {
   if (placeId && modernName) {
     return { placeKey: placeId, placeLabel: modernName };
+  }
+  if (placeId && !modernName) {
+    // Rare: placeId present but places map miss — still a real key, not a ghost.
+    return { placeKey: placeId, placeLabel: '今地未对照' };
   }
   if (isUsableSeat(seat)) {
     const key = `seat:${seat.lng.toFixed(1)},${seat.lat.toFixed(1)}`;
     return { placeKey: key, placeLabel: modernName ?? '今地未对照' };
   }
-  return { placeKey: placeId ?? 'unit-only', placeLabel: modernName ?? '今地未对照' };
+  return null;
 }
 
 export function buildSearchEntries(index: UnitIndex): SearchableEntry[] {
@@ -109,7 +117,9 @@ export function searchUnits(
   let added = 0;
   for (const { entry } of scored) {
     if (added >= limit) break;
-    const { placeKey, placeLabel } = placeKeyFor(entry.placeId, entry.modernName, entry.seat);
+    const place = placeKeyFor(entry.placeId, entry.modernName, entry.seat);
+    if (!place) continue;
+    const { placeKey, placeLabel } = place;
     const hit: SearchHit = {
       unitId: entry.unitId,
       name: entry.name,

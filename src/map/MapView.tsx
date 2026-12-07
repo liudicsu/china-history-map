@@ -5,6 +5,7 @@ import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
 import { YearControl } from '@/timeline/YearControl';
 import { LockPlaceButton } from '@/search/LockPlaceButton';
+import { applyModernPlaceOutline, ensureModernOutlineLayer } from './modern-outline-layer';
 import { clampYear } from '@/timeline/years';
 import { MapAttribution } from './MapAttribution';
 import { ScsInset } from './ScsInset';
@@ -94,6 +95,7 @@ export function MapView() {
   const [selection, setSelection] = useState<AdminSelectionState | null>(null);
   const [lodInfo, setLodInfo] = useState<AdminLodVisibility>({ level: 'regime', legendHint: null });
   const lockPlace = useMapCommands((s) => s.lockPlace);
+  const modernPlaceId = useMapCommands((s) => s.modernPlaceId);
   const lockPlaceRef = useRef(lockPlace);
   useEffect(() => {
     lockPlaceRef.current = lockPlace;
@@ -601,6 +603,27 @@ export function MapView() {
   useEffect(() => {
     useMapCommands.getState().reportYear(year);
   }, [year]);
+
+  // M2 2.9 — grey dashed 今界 when modernPlaceId has a sourced ADM2 shapeId.
+  useEffect(() => {
+    if (!map) return;
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      if (!map.isStyleLoaded()) {
+        map.once('idle', run);
+        return;
+      }
+      ensureModernOutlineLayer(map);
+      void applyModernPlaceOutline(map, baseHref, modernPlaceId).then(() => {
+        /* outline applied or cleared honestly */
+      });
+    };
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [map, modernPlaceId, baseHref]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
