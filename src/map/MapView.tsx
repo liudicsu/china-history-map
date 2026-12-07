@@ -86,6 +86,15 @@ import {
   type WallNarrative,
 } from './walls';
 import {
+  CampaignPanel,
+  campaignYear,
+  findCampaign,
+  loadCampaigns,
+  parseEventSelParam,
+  syncCampaignGeometry,
+  type Campaign,
+} from './campaigns';
+import {
   applyStoryFeatureStates,
   filterStoryGeomsByYear,
   loadStoryGeoms,
@@ -117,6 +126,8 @@ export function MapView() {
   const [wallNarratives, setWallNarratives] = useState<WallNarrative[]>([]);
   const [selectedWall, setSelectedWall] = useState<WallNarrative | null>(null);
   const [wallsOnMap, setWallsOnMap] = useState(false);
+  const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
+
   const [profileActive, setProfileActive] = useState(() => {
     if ((parseProfileParam(window.location.search)?.length ?? 0) >= 2) return true;
     return Boolean(parsePassSelParam(window.location.search));
@@ -1203,6 +1214,77 @@ export function MapView() {
     };
   }, [map, firstFrameSettled]);
 
+  // TR-176：`sel=event:…` → 战役面板；有可靠 geom 才画步骤线。
+  useEffect(() => {
+    if (!map || !firstFrameSettled) return;
+    let cancelled = false;
+    const eventId = parseEventSelParam(window.location.search);
+    void (async () => {
+      try {
+        const list = await loadCampaigns();
+        if (cancelled) return;
+        const w = window as Window & {
+          __chmCampaigns?: { count: number; ids: string[] };
+          __chmSelectCampaign?: (id: string) => boolean;
+        };
+        w.__chmCampaigns = { count: list.length, ids: list.map((c) => c.id) };
+        w.__chmSelectCampaign = (id: string) => {
+          const hit = findCampaign(list, id);
+          if (!hit) return false;
+          setSelectedCampaign(hit);
+          setYear(campaignYear(hit));
+          if (map.isStyleLoaded()) syncCampaignGeometry(map, hit);
+          return true;
+        };
+        if (!eventId) return;
+        const hit = findCampaign(list, eventId);
+        if (!hit) {
+          w.__chmCampaigns = { count: list.length, ids: list.map((c) => c.id) };
+          return;
+        }
+        setSelectedCampaign(hit);
+        setYear(campaignYear(hit));
+        // Optional: fly to linked lesson camera if lessons.json available.
+        const lesson = hit.tags?.find((t) => t.startsWith('lesson:'))?.slice('lesson:'.length);
+        if (lesson) {
+          try {
+            const doc = (await (
+              await fetch(`${import.meta.env.BASE_URL}data/core/lessons.json`)
+            ).json()) as {
+              lessons?: { id: string; camera?: { center: [number, number]; zoom: number } }[];
+            };
+            const L = (doc.lessons ?? []).find((x) => x.id === lesson);
+            if (L?.camera?.center) {
+              map.flyTo({ center: L.camera.center, zoom: L.camera.zoom ?? 6, essential: true });
+            }
+          } catch {
+            /* lesson camera optional */
+          }
+        }
+        const applyGeom = () => {
+          if (cancelled || !map.isStyleLoaded()) return false;
+          syncCampaignGeometry(map, hit);
+          return true;
+        };
+        if (!applyGeom()) {
+          const retry = () => {
+            if (applyGeom()) {
+              map.off('load', retry);
+              map.off('styledata', retry);
+            }
+          };
+          map.on('load', retry);
+          map.on('styledata', retry);
+        }
+      } catch (error) {
+        console.warn('campaigns load failed', error);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [map, firstFrameSettled, setYear]);
+
   return (
     <section
       data-walls={wallNarratives.length}
@@ -1264,6 +1346,15 @@ export function MapView() {
         <ScsInset style={baseStyle} visible={insetVisible} />
         {selectedWall ? (
           <WallJinPanel wall={selectedWall} onClose={() => setSelectedWall(null)} />
+        ) : null}
+        {selectedCampaign ? (
+          <CampaignPanel
+            campaign={selectedCampaign}
+            onClose={() => {
+              setSelectedCampaign(null);
+              if (map) syncCampaignGeometry(map, null);
+            }}
+          />
         ) : null}
         <MapAttribution
           lines={mapAttribution([

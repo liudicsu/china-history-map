@@ -1,0 +1,49 @@
+# TR-176 / TASKS 4.5：采石之战。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:caishi-1161
+type: event
+kind: battle
+name: 采石之战
+nameTrad: 采石之戰
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 安徽省马鞍山市雨山区采石矶
+date: { y: 1161, precision: year }
+sides:
+  - regime: regime:southern-song
+    commander: 虞允文等
+  - regime: regime:jin
+    commander: 完颜亮
+steps:
+  - t: { y: 1161, precision: year }
+    side: 1
+    action: 金主亮企图渡江
+    to: 采石
+    confidence: medium
+    source:
+      id: song-xiaozong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》相关本纪；引文见 lesson:caishi-1161
+  - t: { y: 1161, precision: year }
+    side: 0
+    action: 宋军于采石矶拒敌，金军溃
+    from: 采石
+    confidence: medium
+    source:
+      id: song-xiaozong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》相关本纪；引文见 lesson:caishi-1161
+outcome: 采石大捷，完颜亮不久被杀。详见 lesson:caishi-1161。不发明江面折线几何。
+tags:
+  - lesson:caishi-1161
+sources:
+  - id: song-xiaozong
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史》相关本纪；引文见 lesson:caishi-1161
+  - id: jin-hailing
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《金史》海陵纪等；见 lesson:caishi-1161

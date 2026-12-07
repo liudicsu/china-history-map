@@ -1,0 +1,47 @@
+# TR-176 / TASKS 4.5：钓鱼城之战。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:diaoyucheng-1259
+type: event
+kind: siege
+name: 钓鱼城之战
+nameTrad: 釣魚城之戰
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 重庆市合川区钓鱼城遗址
+date: { y: 1259, precision: year }
+sides:
+  - regime: regime:southern-song
+    commander: 王坚等
+  - regime: regime:mongol-yuan
+    commander: 蒙哥
+steps:
+  - t: { y: 1259, precision: year }
+    side: 1
+    action: 蒙古军围攻钓鱼城
+    to: 钓鱼城
+    confidence: medium
+    source:
+      id: song-lishi
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》理宗纪、王坚相关记载；《元史》宪宗纪记钓鱼山
+  - t: { y: 1259, precision: year }
+    side: 0
+    action: 宋军坚守；蒙哥卒于军（史载与攻城相关）
+    from: 钓鱼城
+    confidence: medium
+    source:
+      id: song-lishi
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》理宗纪、王坚相关记载；《元史》宪宗纪记钓鱼山
+outcome: 钓鱼城坚守。攻城阵地几何本票不发明；兵力暂无可靠数据。
+sources:
+  - id: song-lishi
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史》理宗纪、王坚相关记载；《元史》宪宗纪记钓鱼山
+  - id: guobao-diaoyu
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 全国重点文物保护单位「钓鱼城遗址」确认合川地名（名单本身无经纬度）

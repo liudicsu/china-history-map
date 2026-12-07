@@ -1,0 +1,51 @@
+# TR-176 / TASKS 4.5：郾城之战。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:yancheng-1140
+type: event
+kind: battle
+name: 郾城之战
+nameTrad: 郾城之戰
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 河南省漯河市郾城区一带
+date: { y: 1140, precision: year }
+sides:
+  - regime: regime:southern-song
+    commander: 岳飞
+  - regime: regime:jin
+    commander: 完颜宗弼（兀术）
+steps:
+  - t: { y: 1140, precision: year }
+    side: 0
+    action: 岳飞军与金军战于郾城
+    to: 郾城
+    confidence: medium
+    source:
+      id: song-yuefei
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史·岳飞传》记郾城之战
+  - t: { y: 1140, precision: year }
+    side: 0
+    action: 宋军获胜（岳家军）
+    from: 郾城
+    confidence: medium
+    source:
+      id: song-yuefei
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史·岳飞传》记郾城之战
+outcome: 郾城大捷之一役。阵列几何与兵力本票无可靠数字/折线，不发明。
+sources:
+  - id: song-yuefei
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史·岳飞传》记郾城之战
+  - id: jin-wushu
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《金史》宗弼传等相关记载
+  - id: research-b
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: docs/research/B_geo_military_routes.md 列郾城为缺可靠坐标

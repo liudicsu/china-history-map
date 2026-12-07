@@ -1,0 +1,51 @@
+# TR-176 / TASKS 4.5：靖康之变。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:jingkang-1126
+type: event
+kind: campaign
+name: 靖康之变
+nameTrad: 靖康之變
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 河南省开封市（东京）
+date:
+  - { y: 1126, precision: year }
+  - { y: 1127, precision: year }
+sides:
+  - regime: regime:northern-song
+    commander: 宋徽宗 / 宋钦宗
+  - regime: regime:jin
+    commander: 金太宗（完颜晟）
+steps:
+  - t: { y: 1126, precision: year }
+    side: 1
+    action: 金军两路南下围东京
+    to: 东京
+    confidence: medium
+    source:
+      id: song-qinzong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》钦宗纪等；引文见 lesson:jingkang-1127
+  - t: { y: 1127, precision: year }
+    side: 1
+    action: 金俘徽、钦二帝北去
+    from: 东京
+    confidence: medium
+    source:
+      id: song-qinzong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》钦宗纪等；引文见 lesson:jingkang-1127
+outcome: 北宋灭亡。详见 lesson:jingkang-1127。进军路线几何与兵力本票宁缺。
+tags:
+  - lesson:jingkang-1127
+sources:
+  - id: song-qinzong
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史》钦宗纪等；引文见 lesson:jingkang-1127
+  - id: jin-taizong
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《金史》太宗纪等；见 lesson:jingkang-1127

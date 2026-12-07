@@ -1,0 +1,49 @@
+# TR-176 / TASKS 4.5：崖山之战。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:yashan-1279
+type: event
+kind: battle
+name: 崖山之战
+nameTrad: 崖山之戰
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 广东省江门市新会区崖门一带
+date: { y: 1279, precision: year }
+sides:
+  - regime: regime:southern-song
+    commander: 张世杰 / 陆秀夫等
+  - regime: regime:mongol-yuan
+    commander: 张弘范等
+steps:
+  - t: { y: 1279, precision: year }
+    side: 1
+    action: 元军进逼崖山
+    to: 崖山
+    confidence: medium
+    source:
+      id: song-benji
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279
+  - t: { y: 1279, precision: year }
+    side: 0
+    action: 宋军溃，陆秀夫负帝投海，宋亡
+    from: 崖山
+    confidence: medium
+    source:
+      id: song-benji
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279
+outcome: 南宋灭亡。详见 lesson:yashan-song-1279。海战阵列不发明。
+tags:
+  - lesson:yashan-song-1279
+sources:
+  - id: song-benji
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279
+  - id: yuan-zhang
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《元史》张弘范传等；见 lesson:yashan-song-1279

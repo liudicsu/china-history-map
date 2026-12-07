@@ -1,0 +1,49 @@
+# TR-176 / TASKS 4.5：襄樊之战。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:xiangfan-1267
+type: event
+kind: siege
+name: 襄樊之战
+nameTrad: 襄樊之戰
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 湖北省襄阳市（襄阳、樊城）
+date:
+  - { y: 1267, precision: year }
+  - { y: 1273, precision: year }
+sides:
+  - regime: regime:southern-song
+    commander: 吕文焕等
+  - regime: regime:mongol-yuan
+    commander: 阿术 / 刘整等
+steps:
+  - t: { y: 1267, precision: year }
+    side: 1
+    action: 元军围困襄阳、樊城
+    to: 襄阳
+    confidence: medium
+    source:
+      id: song-duzong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》度宗纪等记襄樊之役
+  - t: { y: 1273, precision: year }
+    side: 1
+    action: 樊城破，襄阳降
+    from: 襄阳
+    confidence: medium
+    source:
+      id: song-duzong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》度宗纪等记襄樊之役
+outcome: 襄樊失守，长江中游门户洞开。围城线几何与兵力本票宁缺。
+sources:
+  - id: song-duzong
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史》度宗纪等记襄樊之役
+  - id: yuan-shizu
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《元史》世祖纪、阿术传等

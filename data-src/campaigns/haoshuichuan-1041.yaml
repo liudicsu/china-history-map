@@ -1,0 +1,52 @@
+# TR-176 / TASKS 4.5：好水川之战。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:haoshuichuan-1041
+type: event
+kind: battle
+name: 好水川之战
+nameTrad: 好水川之戰
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 宁夏回族自治区固原市附近（好水川）
+date: { y: 1041, precision: year }
+sides:
+  - regime: regime:northern-song
+    commander: 任福等
+  - regime: regime:western-xia
+    commander: 元昊
+steps:
+  - t: { y: 1041, precision: year }
+    side: 0
+    action: 宋军出兵击夏
+    from: 渭州方向
+    to: 好水川
+    confidence: medium
+    source:
+      id: song-rencheng
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库
+  - t: { y: 1041, precision: year }
+    side: 1
+    action: 夏军设伏，宋军大败，任福战死
+    from: 好水川
+    confidence: medium
+    source:
+      id: song-rencheng
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库
+outcome: 宋军惨败。行军折线与兵力本票无可靠可钉几何/数字，geom 与 strength 均缺。
+sources:
+  - id: song-rencheng
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库
+  - id: xixia-shu
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史·夏国传》记好水川之役
+  - id: research-b
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: docs/research/B_geo_military_routes.md（缺可靠坐标条目）
