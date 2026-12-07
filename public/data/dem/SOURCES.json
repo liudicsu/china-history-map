@@ -1,0 +1,14 @@
+[
+  {
+    "file": "dem-cn-z7.pmtiles",
+    "sources": [{ "id": "copernicus-glo30", "license": "LicenseRef-Copernicus-DEM" }],
+    "builtAt": "2026-12-08",
+    "script": "scripts/build/dem.ts"
+  },
+  {
+    "file": "dem-mvp-z10.pmtiles",
+    "sources": [{ "id": "copernicus-glo30", "license": "LicenseRef-Copernicus-DEM" }],
+    "builtAt": "2026-12-08",
+    "script": "scripts/build/dem.ts"
+  }
+]
