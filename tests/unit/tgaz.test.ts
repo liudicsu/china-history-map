@@ -6,7 +6,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readTgazApiSeed, runTgazApiFetch, stripControlChars } from '../../scripts/fetch/tgaz-api';
 import {
   TGAZ_ARCHIVE_DIR,
+  TGAZ_EXPECTED_COUNTS,
   TGAZ_FROZEN_DIR,
+  preprocessMysqlDumpForSqlite,
   readTgazPin,
   runTgazDumpFetch,
 } from '../../scripts/fetch/tgaz-dump';
@@ -157,6 +159,18 @@ describe('tgaz git hygiene (TR-148)', () => {
     expect(lsFiles('data-src/admin/tgaz/API_SEED.json')).not.toBe('');
     expect(lsFiles('data-raw')).toBe('');
     expect(lsFiles('data-src/fetch-frozen/tgaz')).toBe('');
+  });
+});
+
+describe('tgaz dump preprocess (TR-148)', () => {
+  it('preprocessMysqlDumpForSqlite drops SPATIAL KEY and maps geometry to BLOB', () => {
+    const raw =
+      'CREATE TABLE `geom` (`id` int, `g` geometry NOT NULL, SPATIAL KEY `g` (`g`), PRIMARY KEY (`id`));';
+    const out = preprocessMysqlDumpForSqlite(raw);
+    expect(out).not.toMatch(/SPATIAL KEY/i);
+    expect(out).toMatch(/BLOB/i);
+    expect(out).not.toMatch(/geometry/i);
+    expect(TGAZ_EXPECTED_COUNTS.placename).toBe(82117);
   });
 });
 

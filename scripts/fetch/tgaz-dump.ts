@@ -15,7 +15,7 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFile, mkdir, readFile, rm, stat } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
@@ -38,6 +38,14 @@ export const TGAZ_OUT_DIR = 'data-raw/tgaz';
 export const TGAZ_CACHE_DIR = '/workspace/data-cache/tgaz';
 /** Optional private seed (not committed; like chgis-v6). */
 export const TGAZ_FROZEN_DIR = 'data-src/fetch-frozen/tgaz';
+
+/** DATA.md §1.1 dump stats — conversion must land these core tables. */
+export const TGAZ_EXPECTED_COUNTS = {
+  placename: 82_117,
+  part_of: 83_400,
+  prec_by: 10_231,
+  spelling: 245_042,
+} as const;
 
 export interface TgazDumpOptions extends PinnedDownloadOptions {
   /** Re-unzip / re-convert even when outputs already exist. */
@@ -130,6 +138,15 @@ async function ensureSql(
   return sqlPath;
 }
 
+/** DATA §1.1: MySQL dump carries SPATIAL KEY / geometry that sqlite3 rejects. */
+export function preprocessMysqlDumpForSqlite(sql: string): string {
+  // Drop SPATIAL KEY clauses (MySQL GIS indexes).
+  let out = sql.replace(/,?\s*SPATIAL KEY\s+`?[^`(]+`?\s*\([^)]*\)/gi, '');
+  // Map geometry columns to BLOB so CREATE TABLE succeeds.
+  out = out.replace(/\bgeometry\b/gi, 'BLOB');
+  return out;
+}
+
 interface ConversionResult {
   status: number | null;
   stderr: string;
@@ -163,6 +180,7 @@ function convertSqlToSqlite(
     awk.on('error', (error) => {
       stderr += error.message;
       awkStatus = -1;
+      if (!sqlite.killed) sqlite.kill('SIGTERM');
       finish();
     });
     sqlite.on('error', (error) => {
@@ -173,6 +191,7 @@ function convertSqlToSqlite(
     awk.stdout.pipe(sqlite.stdin);
     awk.on('close', (status) => {
       awkStatus = status;
+      if (!sqlite.stdin.destroyed) sqlite.stdin.end();
       finish();
     });
     sqlite.on('close', (status) => {
@@ -180,6 +199,24 @@ function convertSqlToSqlite(
       finish();
     });
   });
+}
+
+async function assertCoreCounts(sqlitePath: string): Promise<void> {
+  const { spawnSync: sync } = await import('node:child_process');
+  for (const [table, expected] of Object.entries(TGAZ_EXPECTED_COUNTS)) {
+    const result = sync('sqlite3', [sqlitePath, `SELECT COUNT(*) FROM ${table};`], {
+      encoding: 'utf8',
+    });
+    if (result.status !== 0) {
+      throw new Error(
+        `TGAZ sqlite 缺表或无法查询 ${table}：${(result.stderr || result.stdout || '').trim()}`,
+      );
+    }
+    const count = Number.parseInt(String(result.stdout).trim(), 10);
+    if (count !== expected) {
+      throw new Error(`TGAZ sqlite ${table} 计数 ${count}，期望 ${expected}（DATA §1.1）`);
+    }
+  }
 }
 
 export async function runTgazDumpFetch(options: TgazDumpOptions = {}): Promise<void> {
@@ -250,13 +287,23 @@ export async function runTgazDumpFetch(options: TgazDumpOptions = {}): Promise<v
     throw new Error('缺少 tools/mysql2sqlite，先运行 bash scripts/setup-tools.sh');
   }
 
+  const preprocessedPath = join(outDir, `${TGAZ_SQL_FILE}.sqlite-ready`);
+  log('tgaz: 预处理 SQL（去掉 SPATIAL KEY / geometry→BLOB）');
+  const rawSql = await readFile(sqlPath, 'utf8');
+  await writeFile(preprocessedPath, preprocessMysqlDumpForSqlite(rawSql), 'utf8');
+
   await rm(sqlitePath, { force: true });
   log('tgaz: 转换 SQL → SQLite');
-  const conversion = await convertSqlToSqlite(mysql2sqlitePath, sqlPath, sqlitePath);
+  const conversion = await convertSqlToSqlite(mysql2sqlitePath, preprocessedPath, sqlitePath);
+  if (conversion.stderr.trim()) {
+    log(`tgaz: mysql2sqlite/sqlite3 警告：${conversion.stderr.trim().slice(0, 500)}`);
+  }
   if (conversion.status !== 0 || !(await exists(sqlitePath))) {
+    await rm(sqlitePath, { force: true });
     throw new Error(`TGAZ SQL 转换失败${conversion.stderr ? `：${conversion.stderr.trim()}` : ''}`);
   }
-  log(`tgaz: 完成 ${sqlitePath}`);
+  await assertCoreCounts(sqlitePath);
+  log(`tgaz: 完成 ${sqlitePath}（placename/part_of/prec_by/spelling 计数与 DATA §1.1 一致）`);
 }
 
 async function exists(path: string): Promise<boolean> {
