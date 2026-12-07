@@ -1,0 +1,28 @@
+{
+  "dataset": "cbdb",
+  "snapshot": "CBDB_20250520",
+  "standaloneCeiling": "CBDB_BJ_20260602",
+  "withinStandalone": true,
+  "url": "https://huggingface.co/datasets/cbdb/cbdb-sqlite/resolve/main/history/CBDB_20250520/CBDB_20250520.7z",
+  "repo": "cbdb/cbdb-sqlite",
+  "path": "history/CBDB_20250520/CBDB_20250520.7z",
+  "file": "CBDB_20250520.7z",
+  "innerFile": "CBDB_20250520.db",
+  "sha256": "3c402a1d2d54b1b8bed9cebe7b8738305cd15b9cab220fc6a4da719fa9c70c87",
+  "bytes": 146482139,
+  "retrievedAt": "2026-12-07T04:41:00.000Z",
+  "counts": {
+    "ADDR_CODES": 30074,
+    "ADDR_CODES_with_coords": 15479,
+    "ADDR_CODES_CHGIS_PT_ID": 10990,
+    "ADDR_BELONGS_DATA": 37133
+  },
+  "dataMdLegacyCounts": {
+    "ADDR_CODES": 30160,
+    "ADDR_CODES_with_coords": 15558,
+    "ADDR_CODES_CHGIS_PT_ID": 10998,
+    "ADDR_BELONGS_DATA": 37180,
+    "note": "DATA §1.1 旧数字；本快照实测见 counts，以实测为准"
+  },
+  "note": "CBDB HF history/CBDB_20250520（2025-05-20）不晚于单机版 CBDB_BJ_20260602。单机版范围内 CC BY-NC-SA 4.0；只进 admin/econ-nc，禁止 core。超出单机版的周更不用。NIAN_HAO 本票不并入 eras。"
+}

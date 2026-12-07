@@ -21,6 +21,8 @@ public/data-private/
 data-src/fetch-frozen/chgis-v6/
 # TGAZ dump 私有种子（Dataverse 21MB zip 不提交；仅本地可选）
 data-src/fetch-frozen/tgaz/
+# CBDB 7z/sqlite 私有种子（不提交）
+data-src/fetch-frozen/cbdb/
 
 # env & editors
 .env
