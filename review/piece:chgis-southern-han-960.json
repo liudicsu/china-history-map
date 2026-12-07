@@ -8,18 +8,18 @@
     {
       "claim": "广州曰清海",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "广州曰清海",
-        "sha256": "83fa0862e530f02cb2f4e50e26d955938025aee4de2cb58217eabcb9d2f275b6",
+        "excerpt": "廣州曰清海",
+        "sha256": "f887291e07e6dc6d7d4f850ee2e8b5648100d8b655172bf9886643e3730e2a1d",
         "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "广州曰清海",
-    "sha256": "83fa0862e530f02cb2f4e50e26d955938025aee4de2cb58217eabcb9d2f275b6",
+    "excerpt": "廣州曰清海",
+    "sha256": "f887291e07e6dc6d7d4f850ee2e8b5648100d8b655172bf9886643e3730e2a1d",
     "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
     "sourceId": "xin-wudaishi-1974"
   },

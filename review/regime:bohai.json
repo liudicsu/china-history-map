@@ -8,10 +8,10 @@
     {
       "claim": "辛未，諲譔素服，稿索牽羊，率僚屬三百餘人出降。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷2 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷2 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "辛未，諲譔素服，稿索牽羊，率僚屬三百餘人出降。",
-        "sha256": "242074aa28eda94c1a37b956a096f793e864596c05abe9976e66ec584134b28a",
+        "excerpt": "辛未，諲譔素服，稿索牽羊，率僚屬三百餘人出降",
+        "sha256": "c2abc3f22c080cf99a703c3bd9ffe75a630860751cbde8a1ddf19e5fdb597ad8",
         "sourcePath": "data-raw/wikisource/辽史/卷2.txt",
         "sourceId": "liaoshi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "太祖建國，攻渤海，撥忽汗城，俘其王大諲譔，以爲東丹王國，立太子圖欲爲人皇王以主之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷38 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷38 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "太祖建國，攻渤海，撥忽汗城，俘其王大諲譔，以爲東丹王國，立太子圖欲爲人皇王以主之。",
-        "sha256": "0dabaa1b5ba6a46e6cc3aa613134f9e8c8092682037e92361ebc323a99b754ae",
+        "excerpt": "太祖建國，攻渤海，撥忽汗城，俘其王大諲譔，以爲東丹王國，立太子圖欲爲人皇王以主之",
+        "sha256": "85cdc40870e2fef161d807b6cfd21719808e61260e7dd7b5e29206716c5ae5dd",
         "sourcePath": "data-raw/wikisource/辽史/卷38.txt",
         "sourceId": "liaoshi-1974"
       }
@@ -30,7 +30,7 @@
     {
       "claim": "聖曆中，自立爲振國王",
       "status": "pass",
-      "rationale": "引文在冻结原文 旧唐书/卷199下 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 旧唐书/卷199下 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "聖曆中，自立爲振國王",
         "sha256": "701cd5c0f3fe4e9cc676efad2a1ff450c3ed26165a2b0211e256ccf4778cb1fa",
@@ -41,7 +41,7 @@
     {
       "claim": "以祚榮為左驍衛大將軍、渤海郡王",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷210 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷210 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "以祚榮為左驍衛大將軍、渤海郡王",
         "sha256": "4572466ec5309bf951f59326ef70639d33c15a132955778182bbc2a705df0911",
@@ -51,8 +51,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "辛未，諲譔素服，稿索牽羊，率僚屬三百餘人出降。",
-    "sha256": "242074aa28eda94c1a37b956a096f793e864596c05abe9976e66ec584134b28a",
+    "excerpt": "辛未，諲譔素服，稿索牽羊，率僚屬三百餘人出降",
+    "sha256": "c2abc3f22c080cf99a703c3bd9ffe75a630860751cbde8a1ddf19e5fdb597ad8",
     "sourcePath": "data-raw/wikisource/辽史/卷2.txt",
     "sourceId": "liaoshi-1974"
   },

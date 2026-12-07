@@ -8,10 +8,10 @@
     {
       "claim": "初，烈祖征塔塔兒部，獲其部長鐵木真。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "初，烈祖征塔塔兒部，獲其部長鐵木真。",
-        "sha256": "5ebdbcd681e9702ed3b32b977a52ba05f801d24d2cb6f95675ac08f595e10dc6",
+        "excerpt": "初，烈祖征塔塔兒部，獲其部長鐵木真",
+        "sha256": "285b80558455d9cf8fe86d9b85ff3a057f6d779af00fb5082defe02f328546b4",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
         "sourceId": "yuanshi"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "歲壬戌，帝發兵於兀魯回失連真河，伐按赤塔塔兒、察罕塔塔兒二部。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "歲壬戌，帝發兵於兀魯回失連真河，伐按赤塔塔兒、察罕塔塔兒二部。",
-        "sha256": "32429550b71dbaedccef5e848c8afadd241922528a9915e41621cb810f3a7bd6",
+        "excerpt": "歲壬戌，帝發兵於兀魯回失連真河，伐按赤塔塔兒、察罕塔塔兒二部",
+        "sha256": "54a2416e8a8caf45f0458a8074f2d19020d4d44fe4b6d3bdae12e26752fb31e2",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
         "sourceId": "yuanshi"
       }
@@ -30,18 +30,18 @@
     {
       "claim": "於是朵魯班、塔塔兒、哈答斤、散只兀四部亦來降。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "於是朵魯班、塔塔兒、哈答斤、散只兀四部亦來降。",
-        "sha256": "30d5cc148b1405bfc24a52a46f2a7cb34884bbe97f12c2a0bde63b7418d1844c",
+        "excerpt": "於是朵魯班、塔塔兒、哈答斤、散只兀四部亦來降",
+        "sha256": "d9c8da3cb4c1660d3325adc2d6aa6bb837dfb47016a0434014b2523ddcd64c59",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
         "sourceId": "yuanshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "初，烈祖征塔塔兒部，獲其部長鐵木真。",
-    "sha256": "5ebdbcd681e9702ed3b32b977a52ba05f801d24d2cb6f95675ac08f595e10dc6",
+    "excerpt": "初，烈祖征塔塔兒部，獲其部長鐵木真",
+    "sha256": "285b80558455d9cf8fe86d9b85ff3a057f6d779af00fb5082defe02f328546b4",
     "sourcePath": "data-raw/wikisource/元史/卷001.txt",
     "sourceId": "yuanshi"
   },

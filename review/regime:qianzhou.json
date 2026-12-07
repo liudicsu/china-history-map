@@ -8,10 +8,10 @@
     {
       "claim": "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷41 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷41 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦。",
-        "sha256": "ce2c7c3d6aaa52a856340438c3824ac837ae5a093873ef945503b30c2b71ce5d",
+        "excerpt": "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦",
+        "sha256": "1aac5cdecd8541cc21585cfba6ea58c891e44828df9b17f972e36c6f8c64d78c",
         "sourcePath": "data-raw/wikisource/新五代史/卷41.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "劉信克虔州，執譚全播以歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷61 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷61 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "劉信克虔州，執譚全播以歸。",
-        "sha256": "8e9cdfa63df8ffd1bda6ac96ae00d29da1bb4f63ef281008ba23428c835555e4",
+        "excerpt": "劉信克虔州，執譚全播以歸",
+        "sha256": "5abe8d315896afe4bc5c938c6e8d33e2f107168b1924d26e06df4ae92a410be7",
         "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "當盧氏時，劉龑已取韶州，及全播被執，虔州遂入于吳。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷41 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷41 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "當盧氏時，劉龑已取韶州，及全播被執，虔州遂入于吳。",
-        "sha256": "a56aecb5da82d24f1a3cfb90cc00d39941f484439323a38f3903bf8b7ddf5a09",
+        "excerpt": "當盧氏時，劉龑已取韶州，及全播被執，虔州遂入于吳",
+        "sha256": "f5685766513335f9b49ad47fb1ca616116f7e86987a231e2042615e09ff7b08a",
         "sourcePath": "data-raw/wikisource/新五代史/卷41.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -41,7 +41,7 @@
     {
       "claim": "南康賊帥盧光稠陷虔州，自稱刺史",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷256 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷256 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "南康賊帥盧光稠陷虔州，自稱刺史",
         "sha256": "9e38f125115eb8b97038cd071f9cd5d859288cbe70fe0d890e29385c81628e62",
@@ -51,8 +51,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦。",
-    "sha256": "ce2c7c3d6aaa52a856340438c3824ac837ae5a093873ef945503b30c2b71ce5d",
+    "excerpt": "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦",
+    "sha256": "1aac5cdecd8541cc21585cfba6ea58c891e44828df9b17f972e36c6f8c64d78c",
     "sourcePath": "data-raw/wikisource/新五代史/卷41.txt",
     "sourceId": "xin-wudaishi-1974"
   },

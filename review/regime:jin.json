@@ -8,10 +8,10 @@
     {
       "claim": "于是國號大金，改元收國。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "于是國號大金，改元收國。",
-        "sha256": "a11ce765f23cfd4fdeab3b9cfaf569aa41a3172024cb5e2398eec60732b686d2",
+        "excerpt": "于是國號大金，改元收國",
+        "sha256": "ed175a1a8238482f3976d51380216dcbc2e3d5af86eb7a7d146ddb05283b8936",
         "sourcePath": "data-raw/wikisource/金史/卷2.txt",
         "sourceId": "jinshi-1975"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "帝自縊于幽蘭軒。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "帝自縊于幽蘭軒。",
-        "sha256": "43633487955a24020fd28571365493a1df28f0aed5eb0adba37e45ddec89be34",
+        "excerpt": "帝自縊于幽蘭軒",
+        "sha256": "0b3b6ce7bf3fbf1ad5fa72f0263850708e423e051ab168f60549438a61f39a04",
         "sourcePath": "data-raw/wikisource/金史/卷18.txt",
         "sourceId": "jinshi-1975"
       }
@@ -30,18 +30,18 @@
     {
       "claim": "末帝為亂兵所害，金亡。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "末帝為亂兵所害，金亡。",
-        "sha256": "79449ae76097edda4ba2856b4d606a9e119307da131c7629e82200d8ed7bebe4",
+        "excerpt": "末帝為亂兵所害，金亡",
+        "sha256": "83702329ff405c65bcfbbc916c2d6cdfe8bfdc331b477b8fbd173bdfca5b20aa",
         "sourcePath": "data-raw/wikisource/金史/卷18.txt",
         "sourceId": "jinshi-1975"
       }
     }
   ],
   "evidence": {
-    "excerpt": "于是國號大金，改元收國。",
-    "sha256": "a11ce765f23cfd4fdeab3b9cfaf569aa41a3172024cb5e2398eec60732b686d2",
+    "excerpt": "于是國號大金，改元收國",
+    "sha256": "ed175a1a8238482f3976d51380216dcbc2e3d5af86eb7a7d146ddb05283b8936",
     "sourcePath": "data-raw/wikisource/金史/卷2.txt",
     "sourceId": "jinshi-1975"
   },

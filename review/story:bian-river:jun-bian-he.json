@@ -8,7 +8,7 @@
     {
       "claim": "浚汴河",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "浚汴河",
         "sha256": "9dfb419a6af4f538371808468c27007a48fa76b8634b76a79c0263320d21bfc8",

@@ -8,10 +8,10 @@
     {
       "claim": "丙午，加高季興兼尚書令，時封南平王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷273 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷273 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丙午，加高季興兼尚書令，時封南平王。",
-        "sha256": "58301b33560a4d13447dd0dae8ded7a9d975c652e90cd789570f75a5b054f58b",
+        "excerpt": "丙午，加高季興兼尚書令，時封南平王",
+        "sha256": "63fb97e27813b65cb3a61e59bf330b31cdef16e5c38525a9671d7ac208903b96",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷273.txt",
         "sourceId": "zizhi-tongjian"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "蓋自梁開平元年鎮荊南，至皇朝乾德元年國除，凡五十七年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷69 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷69 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "蓋自梁開平元年鎮荊南，至皇朝乾德元年國除，凡五十七年。",
-        "sha256": "2e84ecdf7f79d71ec081a317c4838a2bf22bb6dce514e17e7f781bde55076db6",
+        "excerpt": "蓋自梁開平元年鎮荊南，至皇朝乾德元年國除，凡五十七年",
+        "sha256": "ef8f7ed4919823039656a5161c9fd8f781cba8c858d23546fc984536242bab08",
         "sourcePath": "data-raw/wikisource/新五代史/卷69.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "同光三年，封南平王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷69 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷69 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "同光三年，封南平王。",
-        "sha256": "ae106b882444d5bbfd3db9e90dbd2c57e08a03577b8c38085af35f44759d9437",
+        "excerpt": "同光三年，封南平王",
+        "sha256": "da3c4ad3a4bddaa89c1b6a8936a32e4511f5ea1be21c5030f952094e3decbd85",
         "sourcePath": "data-raw/wikisource/新五代史/卷69.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -41,18 +41,18 @@
     {
       "claim": "蓋自梁開平元年鎮荊南，至皇朝乾德元年國除，凡五十七年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷69 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷69 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "蓋自梁開平元年鎮荊南，至皇朝乾德元年國除，凡五十七年。",
-        "sha256": "2e84ecdf7f79d71ec081a317c4838a2bf22bb6dce514e17e7f781bde55076db6",
+        "excerpt": "蓋自梁開平元年鎮荊南，至皇朝乾德元年國除，凡五十七年",
+        "sha256": "ef8f7ed4919823039656a5161c9fd8f781cba8c858d23546fc984536242bab08",
         "sourcePath": "data-raw/wikisource/新五代史/卷69.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "丙午，加高季興兼尚書令，時封南平王。",
-    "sha256": "58301b33560a4d13447dd0dae8ded7a9d975c652e90cd789570f75a5b054f58b",
+    "excerpt": "丙午，加高季興兼尚書令，時封南平王",
+    "sha256": "63fb97e27813b65cb3a61e59bf330b31cdef16e5c38525a9671d7ac208903b96",
     "sourcePath": "data-raw/wikisource/资治通鉴/卷273.txt",
     "sourceId": "zizhi-tongjian"
   },

@@ -8,10 +8,10 @@
     {
       "claim": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
-        "sha256": "b66d2fc00b4b7eda008332d3a90bbe4ce57be6750f5040c4c83282a27abda5d6",
+        "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之",
+        "sha256": "77723e549aa474b5f8d608ade115a51c0c7a61d6de298f244a7c902b9afd9214",
         "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
         "sourceId": "song32-caishi",
         "textBasis": "wikisource@2315065"
@@ -19,8 +19,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
-    "sha256": "b66d2fc00b4b7eda008332d3a90bbe4ce57be6750f5040c4c83282a27abda5d6",
+    "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之",
+    "sha256": "77723e549aa474b5f8d608ade115a51c0c7a61d6de298f244a7c902b9afd9214",
     "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
     "sourceId": "song32-caishi",
     "textBasis": "wikisource@2315065"

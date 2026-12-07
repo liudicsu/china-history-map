@@ -8,10 +8,10 @@
     {
       "claim": "明年閏正月，知祥乃即皇帝位，國號蜀。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷64 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷64 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "明年閏正月，知祥乃即皇帝位，國號蜀。",
-        "sha256": "97962fe213c274403ac7a97489a0b57876314bdbbded940fc97bded04f574d6b",
+        "excerpt": "明年閏正月，知祥乃即皇帝位，國號蜀",
+        "sha256": "12b67842682ea776ef024a3fda7963f6b8e5128e0e193833527a600c90bec4d5",
         "sourcePath": "data-raw/wikisource/新五代史/卷64.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "乃命李昊草表以降，時乾德三年正月也。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷64 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷64 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乃命李昊草表以降，時乾德三年正月也。",
-        "sha256": "b7b33937eadaaf8384bb3e6b6fb47f33f40668d0368a1abd1d496c010ce558e7",
+        "excerpt": "乃命李昊草表以降，時乾德三年正月也",
+        "sha256": "53df0fdccda12aff297707eddaf4ffc5778446283fdf4fdc61af4cfef4f7639e",
         "sourcePath": "data-raw/wikisource/新五代史/卷64.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "明年閏正月，知祥乃即皇帝位，國號蜀。",
-    "sha256": "97962fe213c274403ac7a97489a0b57876314bdbbded940fc97bded04f574d6b",
+    "excerpt": "明年閏正月，知祥乃即皇帝位，國號蜀",
+    "sha256": "12b67842682ea776ef024a3fda7963f6b8e5128e0e193833527a600c90bec4d5",
     "sourcePath": "data-raw/wikisource/新五代史/卷64.txt",
     "sourceId": "xin-wudaishi-1974"
   },

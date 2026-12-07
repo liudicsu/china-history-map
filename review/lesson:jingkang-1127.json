@@ -8,10 +8,10 @@
     {
       "claim": "乙酉，斡離不軍至城下。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乙酉，斡離不軍至城下。",
-        "sha256": "df66ebff211791105cb990833f9ee776e8325d1f87ce6c55d92f9ff5209733ce",
+        "excerpt": "乙酉，斡離不軍至城下",
+        "sha256": "13dd00720fe0219ca6c211376d181cf9c940162d28f7ef8c05c1f5c8b7e45501",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
         "sourceId": "song23-zhichengxia",
         "textBasis": "wikisource@2630041"
@@ -20,10 +20,10 @@
     {
       "claim": "秦元領保甲斬關遁，京城陷。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "秦元領保甲斬關遁，京城陷。",
-        "sha256": "dc45d2f596e6ac1323e44ebe615bd0ed5e52bbe444de44e5dc9039417d9cc7dc",
+        "excerpt": "秦元領保甲斬關遁，京城陷",
+        "sha256": "5528b7c11dcf0a0bd4ec265f064b333943d2774b83f11ae36670fe0ccfa3433b",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
         "sourceId": "song23-xian",
         "textBasis": "wikisource@2630041"
@@ -32,10 +32,10 @@
     {
       "claim": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸。",
-        "sha256": "dd3974f2613a37594325c56698a07a5bd0509472a4f21c4933734e7d36f66781",
+        "excerpt": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸",
+        "sha256": "5ab9bbd2adb8b2893b79b85e46bb579d9ea60a7f9f677488428463116c55b307",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
         "sourceId": "song23-beiguei",
         "textBasis": "wikisource@2630041"
@@ -44,10 +44,10 @@
     {
       "claim": "五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝。",
-        "sha256": "0061a2168a36a2e333c1916120118303b6ccd0e81967d52042c96a80a78c4aa5",
+        "excerpt": "五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝",
+        "sha256": "381518750e1ad4a76c3f28e42386c51c773e1085d0ca48e1b790243c3057e648",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
         "sourceId": "song23-nanjing",
         "textBasis": "wikisource@2630041"
@@ -56,7 +56,7 @@
     {
       "claim": "靖康元年春正月，金人犯京師，軍於城西北",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "靖康元年春正月，金人犯京師，軍於城西北",
         "sha256": "fd3c6d426215bab643bc041ac262a8f6d2f21fdfef09adb66738b06d8e5cbef4",
@@ -68,10 +68,10 @@
     {
       "claim": "金兵退，復遣給事中王雲使金，以租賦贖三鎮地。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "金兵退，復遣給事中王雲使金，以租賦贖三鎮地。",
-        "sha256": "c0931caf5a953f4d58152471bdc0496676ced5d1a7a4cb994922d76406740533",
+        "excerpt": "金兵退，復遣給事中王雲使金，以租賦贖三鎮地",
+        "sha256": "5f1e6ed7094f1381465bfcdbe7979756380c1fb50f0dae640871a9eefd2e0f45",
         "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
         "sourceId": "song24-jinbingtui",
         "textBasis": "wikisource@7908325"
@@ -80,10 +80,10 @@
     {
       "claim": "三月丁酉，金人立張邦昌為帝，稱大楚。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "三月丁酉，金人立張邦昌為帝，稱大楚。",
-        "sha256": "8b3c2e5d7073e4ed17b48fd3666b3452182fe3bef3f0bf2ce7a48244b3bfca13",
+        "excerpt": "三月丁酉，金人立張邦昌為帝，稱大楚",
+        "sha256": "79535e526e96417e18216300ef1c881fa40d1f7d723b528dad06f9c28e43ebb5",
         "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
         "sourceId": "song24-danchu",
         "textBasis": "wikisource@7908325"
@@ -92,10 +92,10 @@
     {
       "claim": "丁巳，斡離不退師，徽宗北遷。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁巳，斡離不退師，徽宗北遷。",
-        "sha256": "748ca6c2787185da78fab1cc221938b1384c172b145127acd7183f98f56e62a5",
+        "excerpt": "丁巳，斡離不退師，徽宗北遷",
+        "sha256": "41667e91afff8cd14d172e7a43f26b74f5ca48e9684f7617ed2bf7e0ab9483bf",
         "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
         "sourceId": "song24-huizongbei",
         "textBasis": "wikisource@7908325"
@@ -104,10 +104,10 @@
     {
       "claim": "夏四月，粘罕退師，欽宗北遷。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "夏四月，粘罕退師，欽宗北遷。",
-        "sha256": "10f302980e7d94e2068347032e77e0494a462d0d7ca78e02c8af930b32798efc",
+        "excerpt": "夏四月，粘罕退師，欽宗北遷",
+        "sha256": "470552671976509877964e2b5a442a0ea364f3a8de4c27f3a36dc94eb6b962cd",
         "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
         "sourceId": "song24-qinzongbei",
         "textBasis": "wikisource@7908325"
@@ -116,10 +116,10 @@
     {
       "claim": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
-        "sha256": "539103f2ffc178408d61d97a61538990bc69623d0726dfea27de1a05b9b26396",
+        "excerpt": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎",
+        "sha256": "ef342ecc1718623bab4bef9349352470d18d1fd62ad303fce3c3689de3cd9b2c",
         "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
         "sourceId": "song24-jiwei",
         "textBasis": "wikisource@7908325"
@@ -128,10 +128,10 @@
     {
       "claim": "丙辰，克汴城。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丙辰，克汴城。",
-        "sha256": "25795c91640378bc32d91eddfe2049ab92275f0eae6fd59fffbb6aa0dad2c822",
+        "excerpt": "丙辰，克汴城",
+        "sha256": "659aae3acd4142bd2f765003bea23ee99a949cba2bea53bf1033007fb1479919",
         "sourcePath": "data-raw/wikisource/金史/卷3.txt",
         "sourceId": "jin3-kepian",
         "textBasis": "wikisource@2432693"
@@ -140,10 +140,10 @@
     {
       "claim": "辛酉，宋主桓出居青城。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "辛酉，宋主桓出居青城。",
-        "sha256": "8972ea3e9488817e6f93b276decd1e6d1ef0ca41190dd032cb679acb5260e2d2",
+        "excerpt": "辛酉，宋主桓出居青城",
+        "sha256": "875999fcf4723c6ea16e0e77e89f7ba085c0db26d954a471dc17d45141cbc893",
         "sourcePath": "data-raw/wikisource/金史/卷3.txt",
         "sourceId": "jin3-qingcheng",
         "textBasis": "wikisource@2432693"
@@ -152,10 +152,10 @@
     {
       "claim": "二月丙寅，詔降宋二帝爲庶人。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "二月丙寅，詔降宋二帝爲庶人。",
-        "sha256": "13c683183797312033296770ddb0717d7ad5b3a721c0d7bf03608fc2a7f38345",
+        "excerpt": "二月丙寅，詔降宋二帝爲庶人",
+        "sha256": "45cbf4cb1eeb2718dd1d5b99c94dadee674e98a63fefc7eab4484594d2a16883",
         "sourcePath": "data-raw/wikisource/金史/卷3.txt",
         "sourceId": "jin3-shuren",
         "textBasis": "wikisource@2432693"
@@ -164,10 +164,10 @@
     {
       "claim": "三月丁酉，立宋太宰張邦昌爲大楚皇帝。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "三月丁酉，立宋太宰張邦昌爲大楚皇帝。",
-        "sha256": "8eda79faa17f7df9762510b6a02e0914fae61fd41cedf469ede4741ccfb56612",
+        "excerpt": "三月丁酉，立宋太宰張邦昌爲大楚皇帝",
+        "sha256": "d3edb1a85397d3e0a09cf136a2c1013967c6cec6f3dcdc733aed4fb831c3401b",
         "sourcePath": "data-raw/wikisource/金史/卷3.txt",
         "sourceId": "jin3-danchu",
         "textBasis": "wikisource@2432693"
@@ -176,10 +176,10 @@
     {
       "claim": "宗翰、宗望以宋二帝歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "宗翰、宗望以宋二帝歸。",
-        "sha256": "b660af3192fafd95d65b2f269ac4564d859d5d72e0b2ec1158e9560e38fa794d",
+        "excerpt": "宗翰、宗望以宋二帝歸",
+        "sha256": "4ca0f4eec233e741507f5cc8a948263c4fa29c70fff80069a39ff07280ab341c",
         "sourcePath": "data-raw/wikisource/金史/卷3.txt",
         "sourceId": "jin3-ergui",
         "textBasis": "wikisource@2432693"
@@ -188,10 +188,10 @@
     {
       "claim": "五月庚寅朔，宋康王構即位于歸德。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "五月庚寅朔，宋康王構即位于歸德。",
-        "sha256": "4d9add651e48b7b2afc25dab40db79156678b14a66636d8b9ef367958d17ae55",
+        "excerpt": "五月庚寅朔，宋康王構即位于歸德",
+        "sha256": "b839ab363fda75a487dc42f2f6021af62509c1ff8a1e21e55d8db32b7d63ad02",
         "sourcePath": "data-raw/wikisource/金史/卷3.txt",
         "sourceId": "jin3-guide",
         "textBasis": "wikisource@2432693"
@@ -200,7 +200,7 @@
     {
       "claim": "金之再圍城也",
       "status": "pass",
-      "rationale": "引文在冻结原文 建炎以来系年要录/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 建炎以来系年要录/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "金之再圍城也",
         "sha256": "5116ac50af8116b0c799c80cbe7facced289e4fffa6c6cf7cd30c7b8e6a33536",
@@ -212,7 +212,7 @@
     {
       "claim": "及午，城陷",
       "status": "pass",
-      "rationale": "引文在冻结原文 建炎以来系年要录/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 建炎以来系年要录/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "及午，城陷",
         "sha256": "0d5174cab69fd6a862e25d95dfba0113e687258452df687248debf5b6c0b12bb",
@@ -223,8 +223,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "乙酉，斡離不軍至城下。",
-    "sha256": "df66ebff211791105cb990833f9ee776e8325d1f87ce6c55d92f9ff5209733ce",
+    "excerpt": "乙酉，斡離不軍至城下",
+    "sha256": "13dd00720fe0219ca6c211376d181cf9c940162d28f7ef8c05c1f5c8b7e45501",
     "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
     "sourceId": "song23-zhichengxia",
     "textBasis": "wikisource@2630041"

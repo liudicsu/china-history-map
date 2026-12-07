@@ -8,10 +8,10 @@
     {
       "claim": "改國號曰大天興國，建元尊聖。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "改國號曰大天興國，建元尊聖。",
-        "sha256": "ee565d8049cd185c7d4a5cea1377be32b709d0bc7531e3c1305b244581a3006a",
+        "excerpt": "改國號曰大天興國，建元尊聖",
+        "sha256": "727a0ae5636e2b5ca59fd9f57ff3e2ef9c7ed9042c65966846db3d728a5f8dc3",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
         "sourceId": "nanzhao-yeshi"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "善政在位僅十月。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "善政在位僅十月。",
-        "sha256": "15c771dfd8dadf4976a20177b6617a61a41482842e0117ea47bc4a559d70b5ea",
+        "excerpt": "善政在位僅十月",
+        "sha256": "372800e300c2f244a6339849360ebbf1fedb2036d58c62d2c85a92867d130e7c",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
         "sourceId": "nanzhao-yeshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "改國號曰大天興國，建元尊聖。",
-    "sha256": "ee565d8049cd185c7d4a5cea1377be32b709d0bc7531e3c1305b244581a3006a",
+    "excerpt": "改國號曰大天興國，建元尊聖",
+    "sha256": "727a0ae5636e2b5ca59fd9f57ff3e2ef9c7ed9042c65966846db3d728a5f8dc3",
     "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
     "sourceId": "nanzhao-yeshi"
   },

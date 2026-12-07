@@ -8,10 +8,10 @@
     {
       "claim": "太祖即位，封鎔趙王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "太祖即位，封鎔趙王。",
-        "sha256": "af6105e522c066016d4642edf5b7332906e6bdb033b6e8dcb856f4c7bc7f4f25",
+        "excerpt": "太祖即位，封鎔趙王",
+        "sha256": "da4ced8a56a9c1f7ed895ed511d8f977b40a5465e4fe90f77311fbfd59b9a26f",
         "sourcePath": "data-raw/wikisource/新五代史/卷39.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "趙將張文禮弒其君鎔，文禮來請命。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "趙將張文禮弒其君鎔，文禮來請命。",
-        "sha256": "4721c0eb45377deee7d501e2ed97bae4202ca2ffc3cf5296e5fb0ac7eb758ed9",
+        "excerpt": "趙將張文禮弒其君鎔，文禮來請命",
+        "sha256": "d667771f6a0f8ca18b1c6cc30de04a4a6072518ee49c2a5754d2ddb23ec31c5b",
         "sourcePath": "data-raw/wikisource/新五代史/卷05.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -30,7 +30,7 @@
     {
       "claim": "軍中立其子節度副使鎔知留後事",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷255 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷255 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "軍中立其子節度副使鎔知留後事",
         "sha256": "7f267488523d604d9fc18441b7fda35505f16ad347b176381ff644da50666508",
@@ -41,7 +41,7 @@
     {
       "claim": "庭湊結牙兵噪於府署，殺弘正及僚佐、元從將吏並家屬三百餘人",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷242 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷242 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "庭湊結牙兵噪於府署，殺弘正及僚佐、元從將吏並家屬三百餘人",
         "sha256": "31a82c77cf875d9f86b86aa6b57c3cd6d05c930fb167ce500bb8b206eeb19048",
@@ -51,8 +51,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "太祖即位，封鎔趙王。",
-    "sha256": "af6105e522c066016d4642edf5b7332906e6bdb033b6e8dcb856f4c7bc7f4f25",
+    "excerpt": "太祖即位，封鎔趙王",
+    "sha256": "da4ced8a56a9c1f7ed895ed511d8f977b40a5465e4fe90f77311fbfd59b9a26f",
     "sourcePath": "data-raw/wikisource/新五代史/卷39.txt",
     "sourceId": "xin-wudaishi-1974"
   },

@@ -8,10 +8,10 @@
     {
       "claim": "彥若卒，軍中推隱為留後。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "彥若卒，軍中推隱為留後。",
-        "sha256": "4c57bd12f0152b32b452b359838e8d9312eb20277c65b5f9ad2b960f60cbfdb3",
+        "excerpt": "彥若卒，軍中推隱為留後",
+        "sha256": "218881fcb15eb072bc65fa9d55c3d821929eb6ad8718f8b799fc972777c9f234",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "乾化元年，進封隱南海王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乾化元年，進封隱南海王。",
-        "sha256": "362e8ac43902f17a2a44f34f7b1503a5124f6758aff4b4e6f1e7d5b259244a0b",
+        "excerpt": "乾化元年，進封隱南海王",
+        "sha256": "02e34f21752bae79f19ba7498833ada531a5b50c6f6f30801d0c7319082e0550",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。",
-        "sha256": "536019663f65955827782a0a3c939dfc59af22c955352cfc596b0821de28ee09",
+        "excerpt": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨",
+        "sha256": "7a1c9bde56c49e8b54f25a1d10879725fe23fc119f487964c8559ad451fb7a34",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -41,7 +41,7 @@
     {
       "claim": "清海節度使徐彥若薨，遺表薦行軍司馬劉隱權留後",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷262 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷262 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "清海節度使徐彥若薨，遺表薦行軍司馬劉隱權留後",
         "sha256": "3f3d7425a9025cfd3b7295a6f1301ca3f2f804af344111f0ef105fe1b1724cc8",
@@ -51,8 +51,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "彥若卒，軍中推隱為留後。",
-    "sha256": "4c57bd12f0152b32b452b359838e8d9312eb20277c65b5f9ad2b960f60cbfdb3",
+    "excerpt": "彥若卒，軍中推隱為留後",
+    "sha256": "218881fcb15eb072bc65fa9d55c3d821929eb6ad8718f8b799fc972777c9f234",
     "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
     "sourceId": "xin-wudaishi-1974"
   },

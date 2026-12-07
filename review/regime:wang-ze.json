@@ -8,10 +8,10 @@
     {
       "claim": "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反。",
-        "sha256": "cefa224d22006c76b888bbe8b8e7ab9e45cc1eab48f2d6918ac65ad2b2cf0b03",
+        "excerpt": "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反",
+        "sha256": "085b0d392592f1ae9c6d989e4b8ecc5c700df89f7a5282ebe92597646e723d71",
         "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
         "sourceId": "songshi"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "閏月辛丑，貝州平。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "閏月辛丑，貝州平。",
-        "sha256": "d889e6f3d423ce696dec3932a18d23d0408394c0c1c3bb3e608ef86957d7315f",
+        "excerpt": "閏月辛丑，貝州平",
+        "sha256": "a47f5a9fa66b0c0806457ee3f0d3f2ebf6abcc54d441fb1714dca0cb34dddaf7",
         "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
         "sourceId": "songshi"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "丙寅，磔王則於都市。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丙寅，磔王則於都市。",
-        "sha256": "f811d34f3a382a334374cefa35c8efe8217fb8638bdeaa650f9a22f640c4273c",
+        "excerpt": "丙寅，磔王則於都市",
+        "sha256": "6b5d9bdf93bd7b292bf5f4aec3518b72bef99e2a6e0e41b88f7b03e85db4744f",
         "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
         "sourceId": "songshi"
       }
@@ -41,10 +41,10 @@
     {
       "claim": "則僣號東平郡王，以張巒為宰相，卜吉為樞密使，建國曰安陽。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷292 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷292 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "則僣號東平郡王，以張巒為宰相，卜吉為樞密使，建國曰安陽。",
-        "sha256": "98641bb44293d025f58e51a2daac36ba3639fb637d99df7a071ff9f8a3a025b9",
+        "excerpt": "則僣號東平郡王，以張巒為宰相，卜吉為樞密使，建國曰安陽",
+        "sha256": "746ca1e3edcd3170e59b831cb9e1c2cb0a711ca83beabb028424b585f467f3cb",
         "sourcePath": "data-raw/wikisource/宋史/卷292.txt",
         "sourceId": "songshi"
       }
@@ -52,18 +52,18 @@
     {
       "claim": "改年曰得聖，以十二月為正月。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷292 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷292 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "改年曰得聖，以十二月為正月。",
-        "sha256": "0a7aff05c4c05583bae850cd177d77b77d8fab6523536a1dc744b0563a4ca428",
+        "excerpt": "改年曰得聖，以十二月為正月",
+        "sha256": "90802059c3b8d814f443eba6d35e3d5e456ee9708650b5fbcd0f36e464aa79de",
         "sourcePath": "data-raw/wikisource/宋史/卷292.txt",
         "sourceId": "songshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反。",
-    "sha256": "cefa224d22006c76b888bbe8b8e7ab9e45cc1eab48f2d6918ac65ad2b2cf0b03",
+    "excerpt": "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反",
+    "sha256": "085b0d392592f1ae9c6d989e4b8ecc5c700df89f7a5282ebe92597646e723d71",
     "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
     "sourceId": "songshi"
   },

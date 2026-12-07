@@ -8,10 +8,10 @@
     {
       "claim": "太子即位于柩前，改元龍瑞太平元年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/本紀卷之二 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/本紀卷之二 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "太子即位于柩前，改元龍瑞太平元年。",
-        "sha256": "3c973fafbfd5655d5032e5dd7d84e24e0c586981ddd7037d7f7257d9c9ead163",
+        "excerpt": "太子即位于柩前，改元龍瑞太平元年",
+        "sha256": "cb128b94eb072d9b16a359f74474d11759a5cba274c6a366f50498e7971ee151",
         "sourcePath": "data-raw/wikisource/大越史记全书/本紀卷之二.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "帝即位，建國號大瞿越，徙京邑華閭洞，肇新都，築城鑿池，起宫殿，制朝儀。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/本紀卷之一 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/本紀卷之一 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "帝即位，建國號大瞿越，徙京邑華閭洞，肇新都，築城鑿池，起宫殿，制朝儀。",
-        "sha256": "ace0e3bc7e20c62117d3f5b17213b94a0a553750b505b28808e04acd779e0064",
+        "excerpt": "帝即位，建國號大瞿越，徙京邑華閭洞，肇新都，築城鑿池，起宫殿，制朝儀",
+        "sha256": "7ebbc01fba140d8b68a20031ae2af7c7314b8f18afc5af1662dbed6c23b92d3c",
         "sourcePath": "data-raw/wikisource/大越史记全书/本紀卷之一.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "乃推部領為交州帥，號曰大勝王，署其子璉為節度使。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乃推部領為交州帥，號曰大勝王，署其子璉為節度使。",
-        "sha256": "c270e052d5279ae3233a58d0df4d0c5e7580717509b6c8a75333b01e8d9e83c7",
+        "excerpt": "乃推部領為交州帥，號曰大勝王，署其子璉為節度使",
+        "sha256": "586cc22accd181266490d2284873d1c9d1f08e32a783fa41d320ab35e04baad2",
         "sourcePath": "data-raw/wikisource/宋史/卷488.txt",
         "sourceId": "songshi"
       }
@@ -41,10 +41,10 @@
     {
       "claim": "建國號曰大越。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/本紀卷之二 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/本紀卷之二 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "建國號曰大越。",
-        "sha256": "6542adc42b3f1cad5c8b5a39070b01fe6be83e135ab39f421418300c69cd0f70",
+        "excerpt": "建國號曰大越",
+        "sha256": "e1529ce8b60718214ca87f57dc54939e91c14d96cf54b854d8e01dcf41972ca2",
         "sourcePath": "data-raw/wikisource/大越史记全书/本紀卷之二.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -52,7 +52,7 @@
     {
       "claim": "大殺陳氏宗族而自立，更姓名為胡一元",
       "status": "pass",
-      "rationale": "引文在冻结原文 明史/卷321 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 明史/卷321 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "大殺陳氏宗族而自立，更姓名為胡一元",
         "sha256": "a74d9289ab4575db801e40174fec333be5850d714dc8b8a7c0d2063ab53e0c95",
@@ -63,7 +63,7 @@
     {
       "claim": "僭國號大虞，年號元聖",
       "status": "pass",
-      "rationale": "引文在冻结原文 明史/卷321 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 明史/卷321 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "僭國號大虞，年號元聖",
         "sha256": "90507a9b4b904ab03a4f762826ccad256007939bbcc71a0ea5b77b118f8a629b",
@@ -74,7 +74,7 @@
     {
       "claim": "交阯，本漢初南越之地",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "交阯，本漢初南越之地",
         "sha256": "286b0bb9c228d17bb5b323122087020c209f99aa79b357efd5ec0e61d8357552",
@@ -85,10 +85,10 @@
     {
       "claim": "可授開府儀同三司、檢校太師，封交阯郡王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "可授開府儀同三司、檢校太師，封交阯郡王。",
-        "sha256": "01abf2612cb97857081affe082e0461ef54e9dc69a2a70f0a9652add6e530ea6",
+        "excerpt": "可授開府儀同三司、檢校太師，封交阯郡王",
+        "sha256": "cf38dfef2c125e403b8a536d6e6273efe156fe88d6ad1af6aed7368cd8cf3ee7",
         "sourcePath": "data-raw/wikisource/宋史/卷488.txt",
         "sourceId": "songshi"
       }
@@ -96,7 +96,7 @@
     {
       "claim": "國號大越，改元寶象",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "國號大越，改元寶象",
         "sha256": "159eb9ce95c83b801099519ded025e2228c6b2681cd8913c276c8abc714e14d0",
@@ -107,7 +107,7 @@
     {
       "claim": "淳熙元年二月，進封天祚安南國王",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "淳熙元年二月，進封天祚安南國王",
         "sha256": "d42827d176fe64dc5115036233256569a04eb59e316f9fcf09ae795c3c9f9e7e",
@@ -118,10 +118,10 @@
     {
       "claim": "安南，古交阯地。",
       "status": "pass",
-      "rationale": "引文在冻结原文 明史/卷321 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 明史/卷321 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "安南，古交阯地。",
-        "sha256": "fe8bcd5d9d695f326a4b16fee5d67856c941790b196291d41cd7347b4236d411",
+        "excerpt": "安南，古交阯地",
+        "sha256": "ad867ea95d3a53a28098f77b9f395cc5e9dc66ccd38e3efc4351029a6899d714",
         "sourcePath": "data-raw/wikisource/明史/卷321.txt",
         "sourceId": "mingshi"
       }
@@ -129,18 +129,18 @@
     {
       "claim": "驩州丁璉舉兵擊破之，鋹授璉交州節度。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "驩州丁璉舉兵擊破之，鋹授璉交州節度。",
-        "sha256": "4ca2ae9745dcdc9ae171bcc851eae269389349169ce8140691fccb84dde74cdc",
+        "excerpt": "驩州丁璉舉兵擊破之，鋹授璉交州節度",
+        "sha256": "bfa05849cca07c4a1a33c442bc24789736ead30d9b0a53421ab14a5b97defe6d",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "太子即位于柩前，改元龍瑞太平元年。",
-    "sha256": "3c973fafbfd5655d5032e5dd7d84e24e0c586981ddd7037d7f7257d9c9ead163",
+    "excerpt": "太子即位于柩前，改元龍瑞太平元年",
+    "sha256": "cb128b94eb072d9b16a359f74474d11759a5cba274c6a366f50498e7971ee151",
     "sourcePath": "data-raw/wikisource/大越史记全书/本紀卷之二.txt",
     "sourceId": "dayue-shiji-quanshu"
   },

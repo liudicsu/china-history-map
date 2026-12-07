@@ -8,10 +8,10 @@
     {
       "claim": "阿剌兀思剔吉忽里，汪古部人，係出沙陀雁門之後。遠祖卜國，世為部長。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷118 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷118 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "阿剌兀思剔吉忽里，汪古部人，係出沙陀雁門之後。遠祖卜國，世為部長。",
-        "sha256": "f2f465b552bab5a07debaf0bf05be404a2a497a42ae602a94551af65bc1a254b",
+        "excerpt": "阿剌兀思剔吉忽里，汪古部人，係出沙陀雁門之後。遠祖卜國，世為部長",
+        "sha256": "b25c1976e7857341c45ef15a7125a72e7015e343f0a65345acac0cf001150120",
         "sourcePath": "data-raw/wikisource/元史/卷118.txt",
         "sourceId": "yuanshi"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "阿剌兀思剔吉忽里先期而至。既平乃蠻，從下中原，復為嚮導，南出界垣。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷118 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷118 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "阿剌兀思剔吉忽里先期而至。既平乃蠻，從下中原，復為嚮導，南出界垣。",
-        "sha256": "be4d336e1ff1d97dc07f61311ab6377c106ce6f4242d4e1e4e1fca48ef21df7b",
+        "excerpt": "阿剌兀思剔吉忽里先期而至。既平乃蠻，從下中原，復為嚮導，南出界垣",
+        "sha256": "12104f9a5aa7ae7bcb0c25ff254ac801ab30f577a8925f6460861bb1b6304abb",
         "sourcePath": "data-raw/wikisource/元史/卷118.txt",
         "sourceId": "yuanshi"
       }
@@ -30,18 +30,18 @@
     {
       "claim": "阿剌忽思即以是謀報帝，居無何，舉部來歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "阿剌忽思即以是謀報帝，居無何，舉部來歸。",
-        "sha256": "3c7839d9294f79eedfb0ec8f968810ac37d138016dfbad60ed8cbb424c14a660",
+        "excerpt": "阿剌忽思即以是謀報帝，居無何，舉部來歸",
+        "sha256": "d3c5a97f744e4d2d30d84d90ccde7ef4c2c689d994628984382e892d263ca6c2",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
         "sourceId": "yuanshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "阿剌兀思剔吉忽里，汪古部人，係出沙陀雁門之後。遠祖卜國，世為部長。",
-    "sha256": "f2f465b552bab5a07debaf0bf05be404a2a497a42ae602a94551af65bc1a254b",
+    "excerpt": "阿剌兀思剔吉忽里，汪古部人，係出沙陀雁門之後。遠祖卜國，世為部長",
+    "sha256": "b25c1976e7857341c45ef15a7125a72e7015e343f0a65345acac0cf001150120",
     "sourcePath": "data-raw/wikisource/元史/卷118.txt",
     "sourceId": "yuanshi"
   },

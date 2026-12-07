@@ -8,10 +8,10 @@
     {
       "claim": "丁未，宋京西安撫使、知襄陽府呂文煥以城降。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷008 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷008 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁未，宋京西安撫使、知襄陽府呂文煥以城降。",
-        "sha256": "78250b72b59b7d7bb74bb48fc92b72833653f787f78f828734addab8fb5ecb33",
+        "excerpt": "丁未，宋京西安撫使、知襄陽府呂文煥以城降",
+        "sha256": "d199acfacc9b32ad8b4aafc2f2d0300e5e13f404c3143f0b74b1c0a6d56f7770",
         "sourcePath": "data-raw/wikisource/元史/卷008.txt",
         "sourceId": "yuan8-xiangyang",
         "textBasis": "wikisource@2307786"
@@ -20,10 +20,10 @@
     {
       "claim": "大軍次丁家洲，戰船蔽江而下。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷008 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷008 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "大軍次丁家洲，戰船蔽江而下。",
-        "sha256": "d96114db1cdaa36b79a9dd951cbbbd321aa1b2aabe7178da9bca4d850b339e5d",
+        "excerpt": "大軍次丁家洲，戰船蔽江而下",
+        "sha256": "56b54ba334b374923888ad8d8af3c395b6691623c232cb4481c73f55f65c2da2",
         "sourcePath": "data-raw/wikisource/元史/卷008.txt",
         "sourceId": "yuan8-dingjia",
         "textBasis": "wikisource@2307786"
@@ -32,7 +32,7 @@
     {
       "claim": "庚午，大軍次建康府，宋沿江制置使趙溍南走",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷008 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷008 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "庚午，大軍次建康府，宋沿江制置使趙溍南走",
         "sha256": "35b9537d33f522f7c8d5a0f80a561956262ad9b35726b5be2eb808ad2021d12d",
@@ -44,10 +44,10 @@
     {
       "claim": "癸未，大元兵大會於襄陽。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "癸未，大元兵大會於襄陽。",
-        "sha256": "1f6d43c0984985e547f2f121f1669a7e941d027d3ef1fb55433edb7f1734981e",
+        "excerpt": "癸未，大元兵大會於襄陽",
+        "sha256": "47fb48d30d9aba5cae4e3445dfbdbac2392ab6d711f5d4ce79f64327b0333a9a",
         "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
         "sourceId": "song47-xiangyang",
         "textBasis": "wikisource@2642866"
@@ -56,7 +56,7 @@
     {
       "claim": "丙戌，丞相伯顏將一軍趣郢州",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "丙戌，丞相伯顏將一軍趣郢州",
         "sha256": "f2bec083b3e442d0fc9ee33843023ff47d9cd51f106bea3f03759400d2dd8c3b",
@@ -68,7 +68,7 @@
     {
       "claim": "庚申，虎臣與大元兵戰于丁家洲，敗績",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "庚申，虎臣與大元兵戰于丁家洲，敗績",
         "sha256": "0ebfda5801430dd3543a4afea19adabac0a0893122ef0bd1f773a4936ae71457",
@@ -80,7 +80,7 @@
     {
       "claim": "似道、虎臣以單舸奔揚州",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "似道、虎臣以單舸奔揚州",
         "sha256": "bba1723bb8476057dee148777a09a891919f6c642c00ba9d3e526cbd5b5f32ad",
@@ -92,7 +92,7 @@
     {
       "claim": "甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降",
         "sha256": "926f05b73f4e61aca14751936c7caea23b2c933680cc7d3425dae1f1ae39d20a",
@@ -104,7 +104,7 @@
     {
       "claim": "謹奉太皇太后命，削去帝號",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "謹奉太皇太后命，削去帝號",
         "sha256": "8f1e4bbba03acc805a971a686609f9ca315134227ea9da25d43758e2621cc295",
@@ -116,7 +116,7 @@
     {
       "claim": "辛丑，率百官拜表祥曦殿，詔諭郡縣使降。大元使者入臨安府，封府庫",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "辛丑，率百官拜表祥曦殿，詔諭郡縣使降。大元使者入臨安府，封府庫",
         "sha256": "56d93fa3e28273dc8e22c23d0ad4c49b4f516dad55c8682653c47b4d650c51ae",
@@ -128,10 +128,10 @@
     {
       "claim": "五月丙申，朝於上都。降封開府儀同三司、瀛國公。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "五月丙申，朝於上都。降封開府儀同三司、瀛國公。",
-        "sha256": "f6bd067c954f12a1f3a73b2956227142f5420d4afedf161636b8c9c3cabbbfa5",
+        "excerpt": "五月丙申，朝於上都。降封開府儀同三司、瀛國公",
+        "sha256": "e4bd5381fe1b1920ed59b700d16db8a529818cd2065659be9c153261c76ff571",
         "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
         "sourceId": "song47-shangdu",
         "textBasis": "wikisource@2642866"
@@ -140,10 +140,10 @@
     {
       "claim": "是月，陳宜中等立昰于福州，後二年四月，昰殂於碙洲，陸秀夫等復立衛王昺，後三年始平之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "是月，陳宜中等立昰于福州，後二年四月，昰殂於碙洲，陸秀夫等復立衛王昺，後三年始平之。",
-        "sha256": "b6edeb8930d37459c6aee8b602024069420224e68e2461927d68292c1b419898",
+        "excerpt": "是月，陳宜中等立昰于福州，後二年四月，昰殂於碙洲，陸秀夫等復立衛王昺，後三年始平之",
+        "sha256": "e4fde208066e67b037fd0e7986263fd194e021c37c3723884526cfcd39ae4e27",
         "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
         "sourceId": "song47-shiyue",
         "textBasis": "wikisource@2642866"
@@ -152,7 +152,7 @@
     {
       "claim": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎",
         "sha256": "8cf782f3a87e47df2d3d0f06a2cd1f0fdc7862b8dad57196b83f765817342952",
@@ -164,10 +164,10 @@
     {
       "claim": "齎傳國玉璽及降表詣軍前。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷009 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷009 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "齎傳國玉璽及降表詣軍前。",
-        "sha256": "7fc0e15b2e122b41d64bd028bf1d67b3bb45f997e7e061b12de104e971b54d4b",
+        "excerpt": "齎傳國玉璽及降表詣軍前",
+        "sha256": "750e424836c781235c694236c3a2e137b30e85d8fcac421462590b868a39776d",
         "sourcePath": "data-raw/wikisource/元史/卷009.txt",
         "sourceId": "yuan9-yuxi",
         "textBasis": "wikisource@1812917"
@@ -176,10 +176,10 @@
     {
       "claim": "五月乙未朔，伯顏以宋主㬎至上都，制授㬎開府儀同三司、檢校大司徒，封瀛國公。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷009 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷009 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "五月乙未朔，伯顏以宋主㬎至上都，制授㬎開府儀同三司、檢校大司徒，封瀛國公。",
-        "sha256": "cfcef83aa414b26cdef5f73d3ae2844b25ff04f6c4f10312da6997c8a5c7f46e",
+        "excerpt": "五月乙未朔，伯顏以宋主㬎至上都，制授㬎開府儀同三司、檢校大司徒，封瀛國公",
+        "sha256": "4f3031c351418f10b5fe2865a7a4de3b06991d1ec95e474c2fd09e806ff58075",
         "sourcePath": "data-raw/wikisource/元史/卷009.txt",
         "sourceId": "yuan9-yingguo",
         "textBasis": "wikisource@1812917"
@@ -187,8 +187,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "丁未，宋京西安撫使、知襄陽府呂文煥以城降。",
-    "sha256": "78250b72b59b7d7bb74bb48fc92b72833653f787f78f828734addab8fb5ecb33",
+    "excerpt": "丁未，宋京西安撫使、知襄陽府呂文煥以城降",
+    "sha256": "d199acfacc9b32ad8b4aafc2f2d0300e5e13f404c3143f0b74b1c0a6d56f7770",
     "sourcePath": "data-raw/wikisource/元史/卷008.txt",
     "sourceId": "yuan8-xiangyang",
     "textBasis": "wikisource@2307786"

@@ -8,10 +8,10 @@
     {
       "claim": "己未，詔以和議成諭天下。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "己未，詔以和議成諭天下。",
-        "sha256": "eeebab61a52173dc6267f154b76374d9292be7554e6adc672cb39d1310003402",
+        "excerpt": "己未，詔以和議成諭天下",
+        "sha256": "8b27b4d8460c6c23718b8e8c44a957ab6320db9ef72e5a199e28120b7904fd1d",
         "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
         "sourceId": "song39-hecheng",
         "textBasis": "wikisource@7908412"
@@ -20,10 +20,10 @@
     {
       "claim": "癸未，以許宋平，詔中外。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷12 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷12 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "癸未，以許宋平，詔中外。",
-        "sha256": "ac47cc58eb82096c7a3e129cdb20406062101094457ea778c3ee0eeb51777ee3",
+        "excerpt": "癸未，以許宋平，詔中外",
+        "sha256": "d6d9ef51c98883cc002436e85da1b9746de846888e78096d36ec61feae18f660",
         "sourcePath": "data-raw/wikisource/金史/卷12.txt",
         "sourceId": "jin12-xuping",
         "textBasis": "wikisource@2432653"
@@ -32,10 +32,10 @@
     {
       "claim": "丁亥，下詔伐金。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁亥，下詔伐金。",
-        "sha256": "7805abf07d602e2c1c711b7bbaf608d4a6c46c0f2cf4d98695b7988a4c7ae741",
+        "excerpt": "丁亥，下詔伐金",
+        "sha256": "f661b0c67eb431ea5a5be6ed2aadd6a20b36fd1066916b6a201f50c65a15b99a",
         "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
         "sourceId": "song38-fajin",
         "textBasis": "wikisource@2285218"
@@ -44,10 +44,10 @@
     {
       "claim": "安丙及興州中軍正將李好義、監四川總領所興州合江倉楊巨源等共誅吳曦，傳首詣行在，獻於廟社，梟三日，四川平。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "安丙及興州中軍正將李好義、監四川總領所興州合江倉楊巨源等共誅吳曦，傳首詣行在，獻於廟社，梟三日，四川平。",
-        "sha256": "e169d6288ea8ca6c52f124e239f546de3a6694b45aedd12d24c2e75cdba9d317",
+        "excerpt": "安丙及興州中軍正將李好義、監四川總領所興州合江倉楊巨源等共誅吳曦，傳首詣行在，獻於廟社，梟三日，四川平",
+        "sha256": "b6b7f5ebda6fc9a588d14707212b84dfed629f65801f7afa90966bcededa6282",
         "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
         "sourceId": "song38-zhuwu",
         "textBasis": "wikisource@2285218"
@@ -56,10 +56,10 @@
     {
       "claim": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園。",
-        "sha256": "d633c0aaaa36a6bce564096d32cacf55e097820323561d13eecd4f32af415bb6",
+        "excerpt": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園",
+        "sha256": "015693faad38985bc9adae40f124811a5af1e7e19769ad795177dd8dde98d1c5",
         "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
         "sourceId": "song38-zhuhan",
         "textBasis": "wikisource@2285218"
@@ -68,10 +68,10 @@
     {
       "claim": "丁卯，詔改明年爲嘉定元年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁卯，詔改明年爲嘉定元年。",
-        "sha256": "9e8dfc7c967a9d26f6134c68ed58e33165347dee8c2def8e2d4fe1e423eb2ddf",
+        "excerpt": "丁卯，詔改明年爲嘉定元年",
+        "sha256": "6fbaf039272bb7f3a52482e9d1f3df11adf087087bc2e32ae91064d6f8613148",
         "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
         "sourceId": "song38-gaiyuan",
         "textBasis": "wikisource@2285218"
@@ -79,8 +79,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "己未，詔以和議成諭天下。",
-    "sha256": "eeebab61a52173dc6267f154b76374d9292be7554e6adc672cb39d1310003402",
+    "excerpt": "己未，詔以和議成諭天下",
+    "sha256": "8b27b4d8460c6c23718b8e8c44a957ab6320db9ef72e5a199e28120b7904fd1d",
     "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
     "sourceId": "song39-hecheng",
     "textBasis": "wikisource@7908412"

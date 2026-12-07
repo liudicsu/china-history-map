@@ -8,7 +8,7 @@
     {
       "claim": "建隆初，獻馬三百匹",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "建隆初，獻馬三百匹",
         "sha256": "19fdb13807ac84f93733511d667d2394ec7be9ce6ba1f31ae9f6cba5051cbca1",
@@ -19,10 +19,10 @@
     {
       "claim": "繼捧立，以太平興國七年率族人入朝。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "繼捧立，以太平興國七年率族人入朝。",
-        "sha256": "fa1ba097e9e67e159923b7218e04641f6da95b4be1d66a94d705a93236ab3e88",
+        "excerpt": "繼捧立，以太平興國七年率族人入朝",
+        "sha256": "7c511be050877878f6eb344a71bbd338b636efd2affa951388ec34c444fcf51f",
         "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
         "sourceId": "songshi"
       }
@@ -30,7 +30,7 @@
     {
       "claim": "德明遣牙將王旻奉表歸順",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "德明遣牙將王旻奉表歸順",
         "sha256": "e35e69f3232827abd58abf1910fdb122fca5788930f789adabc0b17c93c4dc4a",
@@ -41,10 +41,10 @@
     {
       "claim": "思恭卒，弟思諫代為定難軍節度使。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "思恭卒，弟思諫代為定難軍節度使。",
-        "sha256": "ae5a299f7643f35e6b8700972fa7a7f1ad03c386cb707dbdb72aebb21356479d",
+        "excerpt": "思恭卒，弟思諫代為定難軍節度使",
+        "sha256": "4f4aa4c9fd0490876b2fc0b4f6da928f696711df36ae28e14a83aa3232e8eec1",
         "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
         "sourceId": "songshi"
       }
@@ -52,10 +52,10 @@
     {
       "claim": "塞門砦、赤城路三道並入，遂築壇受冊，即皇帝位，時年三十。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "塞門砦、赤城路三道並入，遂築壇受冊，即皇帝位，時年三十。",
-        "sha256": "4c525c5ca2667fff51550ea69b639ef7b95c01be1a620919c0a3d95f861acd27",
+        "excerpt": "塞門砦、赤城路三道並入，遂築壇受冊，即皇帝位，時年三十",
+        "sha256": "b429331e0239cd9881affcde96c02203196b31b8eb98915ada55e000598f7a53",
         "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
         "sourceId": "songshi"
       }
@@ -63,7 +63,7 @@
     {
       "claim": "以拓跋思恭權知夏綏節度使",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷254 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷254 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "以拓跋思恭權知夏綏節度使",
         "sha256": "006e177609e685bc2691ee4e87d2e8802c28fa408ed7c68ec1b448c61b176528",
@@ -74,7 +74,7 @@
     {
       "claim": "賜夏州號定難軍",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷254 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷254 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "賜夏州號定難軍",
         "sha256": "0463272d856513c74d77f1a25945e626e3d5fc4be0d8634e837b647894865485",

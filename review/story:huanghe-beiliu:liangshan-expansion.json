@@ -8,7 +8,7 @@
     {
       "claim": "歸納梁山濼",
       "status": "pass",
-      "rationale": "引文在冻结原文 续资治通鉴/卷077 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 续资治通鉴/卷077 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "歸納梁山濼",
         "sha256": "68c299db2b5430f42a1350b017e06fcaae8e6c7e749cbf7f955211db45779fbe",

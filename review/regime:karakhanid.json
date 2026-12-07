@@ -8,10 +8,10 @@
     {
       "claim": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉。",
-        "sha256": "d5edc780b6da446bcf90c7c2f080b4d0a01dd4c06abad7e1d03551bb9255c332",
+        "excerpt": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉",
+        "sha256": "1b70f8c1663446ead9667fa5812aeab4ce961c9fb86e52b89fb2088f22e05a9f",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
         "sourceId": "songshi"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。",
-        "sha256": "37d75cc67b29e803ec5687d15ee8b105a752d839acfc5fbadd09845422f0f960",
+        "excerpt": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢",
+        "sha256": "7e8deff3d08d4fa9d264b8935b333e190e638af6f5efc67e347caa7247958ea9",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
         "sourceId": "songshi"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "羅撒溫言其王乞賜此號也，于闐謂金翅烏為「𥒖鱗」，「黑韓」蓋可汗之訛也。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "羅撒溫言其王乞賜此號也，于闐謂金翅烏為「𥒖鱗」，「黑韓」蓋可汗之訛也。",
-        "sha256": "6bfccb5cd8a27a17f0f8c4d4efcccd9540659e54c34083563c87900a28376a06",
+        "excerpt": "羅撒溫言其王乞賜此號也，于闐謂金翅烏為「𥒖鱗」，「黑韓」蓋可汗之訛也",
+        "sha256": "b784d7191c4b8194c7c2b386a99e2db3f0f9952315a84aeb82a064dbcd0c58a7",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
         "sourceId": "songshi"
       }
@@ -41,18 +41,18 @@
     {
       "claim": "駐軍尋思干凡九十日，回回國王來降，貢方物。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "駐軍尋思干凡九十日，回回國王來降，貢方物。",
-        "sha256": "14b37e100cc6c8f67b3196dd62f748b9045042acf4048ab24afcaad46b8280e5",
+        "excerpt": "駐軍尋思干凡九十日，回回國王來降，貢方物",
+        "sha256": "1a8623ff330276619024c5ede89f1d73f5ae932507d203e0b2ff5a05a706b618",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
         "sourceId": "liaoshi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉。",
-    "sha256": "d5edc780b6da446bcf90c7c2f080b4d0a01dd4c06abad7e1d03551bb9255c332",
+    "excerpt": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉",
+    "sha256": "1b70f8c1663446ead9667fa5812aeab4ce961c9fb86e52b89fb2088f22e05a9f",
     "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
     "sourceId": "songshi"
   },

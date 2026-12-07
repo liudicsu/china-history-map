@@ -8,10 +8,10 @@
     {
       "claim": "拜太祖檢校太傅、殿前都點檢，以代永德。恭帝即位，改歸德軍節度、檢校太尉。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "拜太祖檢校太傅、殿前都點檢，以代永德。恭帝即位，改歸德軍節度、檢校太尉。",
-        "sha256": "beb8d6ecf248334c18597b59827dbf85a65d6d16507e81dae78031f394d231f1",
+        "excerpt": "拜太祖檢校太傅、殿前都點檢，以代永德。恭帝即位，改歸德軍節度、檢校太尉",
+        "sha256": "7497ae980792307f735a821b32ef55f73c44fb308fc666bf8fa7dae77ea759dc",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-dianjian",
         "textBasis": "wikisource@2570510"
@@ -20,7 +20,7 @@
     {
       "claim": "七年春，北漢結契丹入寇，命出師禦之。次陳橋驛",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "七年春，北漢結契丹入寇，命出師禦之。次陳橋驛",
         "sha256": "8d1c8501512c10a6a97aaa80a1b1f43cfc447c40d08b1d86680805d704ced251",
@@ -32,10 +32,10 @@
     {
       "claim": "未及對，有以黃衣加太祖身，眾皆羅拜，呼萬歲，即掖太祖乘馬。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "未及對，有以黃衣加太祖身，眾皆羅拜，呼萬歲，即掖太祖乘馬。",
-        "sha256": "148a7636a749acfe9866aaac90d03b843fc6b63a9259ea831ca38f3db3ac9e4d",
+        "excerpt": "未及對，有以黃衣加太祖身，眾皆羅拜，呼萬歲，即掖太祖乘馬",
+        "sha256": "5e3876826475b8a305c3fd21013888560990f96f16cc7b8ddda2e339cbfd3d1c",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-huangyi",
         "textBasis": "wikisource@2570510"
@@ -44,10 +44,10 @@
     {
       "claim": "副都指揮使韓通謀禦之，王彥昇遽殺通於其第。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "副都指揮使韓通謀禦之，王彥昇遽殺通於其第。",
-        "sha256": "17e11b98fc5288bec567163a05141cc44f55b0bc2f080e53c36946f0c61aeda2",
+        "excerpt": "副都指揮使韓通謀禦之，王彥昇遽殺通於其第",
+        "sha256": "c369193fd9eff6304c118eb76eb38485ed5889874218179b84a7e4412ceda7be",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-hantong",
         "textBasis": "wikisource@2570510"
@@ -56,10 +56,10 @@
     {
       "claim": "質等未及對，列校羅彥瓌按劍厲聲謂質等曰：「我輩無主，今日須得天子。」質等相顧，計無從出，乃降階列拜。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "質等未及對，列校羅彥瓌按劍厲聲謂質等曰：「我輩無主，今日須得天子。」質等相顧，計無從出，乃降階列拜。",
-        "sha256": "1ece1f5626e0f7e6deda1ab1e87a2c54ba05f0e678c2770821c5f50c82c88a55",
+        "excerpt": "質等未及對，列校羅彥瓌按劍厲聲謂質等曰：「我輩無主，今日須得天子。」質等相顧，計無從出，乃降階列拜",
+        "sha256": "377745ff8d0d63eee17e4367ff6877b98ce8b5d2f7b025d89f109e76b0c7363f",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-fanzhi",
         "textBasis": "wikisource@2570510"
@@ -68,10 +68,10 @@
     {
       "claim": "翰林承旨陶穀出周恭帝禪位制書於袖中，宣徽使引太祖就庭，北面拜受已，乃掖太祖升崇元殿，服衮冕，即皇帝位。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "翰林承旨陶穀出周恭帝禪位制書於袖中，宣徽使引太祖就庭，北面拜受已，乃掖太祖升崇元殿，服衮冕，即皇帝位。",
-        "sha256": "a5eff5059140202488bcbc8302a9482b2b642029e50a0f7b8f8e4b66c654ff59",
+        "excerpt": "翰林承旨陶穀出周恭帝禪位制書於袖中，宣徽使引太祖就庭，北面拜受已，乃掖太祖升崇元殿，服衮冕，即皇帝位",
+        "sha256": "2b8aa2bc96e174f7374af1b2d4aff3b61a1026a74ae4cfaf08d2f46a1556d93b",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-shanwei",
         "textBasis": "wikisource@2570510"
@@ -80,10 +80,10 @@
     {
       "claim": "建隆元年春正月乙巳，大赦，改元，定有天下之號曰宋。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "建隆元年春正月乙巳，大赦，改元，定有天下之號曰宋。",
-        "sha256": "3efd2b2e80c1bd1c5a591a10b636666956240f90a327b2b0819b9f4917dd181b",
+        "excerpt": "建隆元年春正月乙巳，大赦，改元，定有天下之號曰宋",
+        "sha256": "8f6b5f29394334c5a8be535cff84784960d3e49f37cf7acae0717d2d890641c6",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-guohao",
         "textBasis": "wikisource@2570510"
@@ -92,10 +92,10 @@
     {
       "claim": "戊申，賜書南唐。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "戊申，賜書南唐。",
-        "sha256": "6832efba95db5c8d14bad763da8feb22e26307765ef67c116658a1af9db02ced",
+        "excerpt": "戊申，賜書南唐",
+        "sha256": "5bb833a6e8378476f8b7bc387df0b2721ccd35f3af1c48cff11203fe001e782c",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-nantang",
         "textBasis": "wikisource@2570510"
@@ -104,10 +104,10 @@
     {
       "claim": "太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也。",
-        "sha256": "b22410fc25da8c016ccb3001f3efd7a5ef7455898f7bdd63276cdd8602eaa9cc",
+        "excerpt": "太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也",
+        "sha256": "a1716aaf7b2da04855b2ee09e66ed5fea0a326e4f3c598b5bfc96aae8aecbe2a",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-name",
         "textBasis": "wikisource@2570510"
@@ -116,7 +116,7 @@
     {
       "claim": "乙未，曹彬克昇州，俘其國主煜，江南平",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "乙未，曹彬克昇州，俘其國主煜，江南平",
         "sha256": "abca7cfcdc8f592e63752143ab581def56c8c4b0e36536a0cc5130e47a6d9fdf",
@@ -128,10 +128,10 @@
     {
       "claim": "甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷004 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷004 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十。",
-        "sha256": "18e90cf439c5d192b23b078cc478c84db6a2e57a9ed37443ece132724bc12d60",
+        "excerpt": "甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十",
+        "sha256": "58527a0bedebf122af41a9dbf9e713c99c6f1afbef74b2eb91f0ee836a609b5a",
         "sourcePath": "data-raw/wikisource/宋史/卷004.txt",
         "sourceId": "song4-beihan",
         "textBasis": "wikisource@2448003"
@@ -139,8 +139,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "拜太祖檢校太傅、殿前都點檢，以代永德。恭帝即位，改歸德軍節度、檢校太尉。",
-    "sha256": "beb8d6ecf248334c18597b59827dbf85a65d6d16507e81dae78031f394d231f1",
+    "excerpt": "拜太祖檢校太傅、殿前都點檢，以代永德。恭帝即位，改歸德軍節度、檢校太尉",
+    "sha256": "7497ae980792307f735a821b32ef55f73c44fb308fc666bf8fa7dae77ea759dc",
     "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
     "sourceId": "song1-dianjian",
     "textBasis": "wikisource@2570510"

@@ -8,10 +8,10 @@
     {
       "claim": "升杭州為臨安府。",
       "status": "pass",
-      "rationale": "引文在冻结原文 续资治通鉴/卷105 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 续资治通鉴/卷105 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "升杭州為臨安府。",
-        "sha256": "b6e494b3ea2c0f69bf5a3c18206f10c6066e0de0ff1e265b446c3d5b0c80ef25",
+        "excerpt": "升杭州為臨安府",
+        "sha256": "87d86e782bd52498b7f6e84f7eaf73110e6aa547d31e1b56550d9221f6dc6c9c",
         "sourcePath": "data-raw/wikisource/续资治通鉴/卷105.txt",
         "sourceId": "xztj105-linan",
         "textBasis": "wikisource@2305894"
@@ -19,8 +19,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "升杭州為臨安府。",
-    "sha256": "b6e494b3ea2c0f69bf5a3c18206f10c6066e0de0ff1e265b446c3d5b0c80ef25",
+    "excerpt": "升杭州為臨安府",
+    "sha256": "87d86e782bd52498b7f6e84f7eaf73110e6aa547d31e1b56550d9221f6dc6c9c",
     "sourcePath": "data-raw/wikisource/续资治通鉴/卷105.txt",
     "sourceId": "xztj105-linan",
     "textBasis": "wikisource@2305894"

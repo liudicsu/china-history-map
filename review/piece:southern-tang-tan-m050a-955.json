@@ -8,18 +8,18 @@
     {
       "claim": "宣州曰宁国，鄂州曰武昌，洪州曰镇南",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "宣州曰宁国，鄂州曰武昌，洪州曰镇南",
-        "sha256": "6329e7f6f6ea8f59c484d4b76731c6775588aa78b1066ba178d7f2024e854ae3",
+        "excerpt": "宣州曰寧國，鄂州曰武昌，洪州曰鎮南",
+        "sha256": "9faa28d2ab77a5b9153b32e563544aa813f150f819b47d180f9cb422d9e62a1e",
         "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "宣州曰宁国，鄂州曰武昌，洪州曰镇南",
-    "sha256": "6329e7f6f6ea8f59c484d4b76731c6775588aa78b1066ba178d7f2024e854ae3",
+    "excerpt": "宣州曰寧國，鄂州曰武昌，洪州曰鎮南",
+    "sha256": "9faa28d2ab77a5b9153b32e563544aa813f150f819b47d180f9cb422d9e62a1e",
     "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
     "sourceId": "xin-wudaishi-1974"
   },

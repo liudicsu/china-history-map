@@ -8,10 +8,10 @@
     {
       "claim": "夏四月壬戌，更名晃。甲子，皇帝即位。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位。",
-        "sha256": "6052f7aee49ec6f83e2405a13713c044265adb5c3281f7e9e6c6f400022486ae",
+        "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位",
+        "sha256": "bb81d477a23da95d32eb62a63ea9aae5162a014eed86925e94ef4d6725829fd1",
         "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "可改唐天祐四年為開平元年，國號大樑。",
       "status": "pass",
-      "rationale": "引文在冻结原文 旧五代史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 旧五代史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "可改唐天祐四年為開平元年，國號大樑。",
-        "sha256": "8997982144236d82c0e71912065e328b2c632c2059d06105c2f28ddb865db937",
+        "excerpt": "可改唐天祐四年為開平元年，國號大樑",
+        "sha256": "2895e68caebf2ee07c04bde2927124f36bb41b080e127875c2bece92f7653ab7",
         "sourcePath": "data-raw/wikisource/旧五代史/卷3.txt",
         "sourceId": "jiu-wudaishi-1976"
       }
@@ -30,18 +30,18 @@
     {
       "claim": "戊寅，皇帝崩。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷03 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷03 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "戊寅，皇帝崩。",
-        "sha256": "60474861de5b0632fec59bdf811597b118ab927e0efbf0b380163f68bac46c16",
+        "excerpt": "戊寅，皇帝崩",
+        "sha256": "52e0ff209460fd0991ad0ffd2360de712970777ebe5aeddd7693546bc6f43e52",
         "sourcePath": "data-raw/wikisource/新五代史/卷03.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位。",
-    "sha256": "6052f7aee49ec6f83e2405a13713c044265adb5c3281f7e9e6c6f400022486ae",
+    "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位",
+    "sha256": "bb81d477a23da95d32eb62a63ea9aae5162a014eed86925e94ef4d6725829fd1",
     "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
     "sourceId": "xin-wudaishi-1974"
   },

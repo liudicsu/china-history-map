@@ -8,10 +8,10 @@
     {
       "claim": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
-        "sha256": "38d28bd410726ec5323b9c679ccb39b665aee2b599137f9c0d6da28990dfaed4",
+        "excerpt": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治",
+        "sha256": "8201e8681c004b45e51e9a9342df73ff8b05d093e4e9c85da7e96d8af480b8d9",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
         "sourceId": "nanzhao-yeshi"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "及卒，其子高泰明遵遺命，還位正明之弟正湻。段氏復興，號後理國。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "及卒，其子高泰明遵遺命，還位正明之弟正湻。段氏復興，號後理國。",
-        "sha256": "e780c77dd0f7430ead1af53ef52f3ccfd095c4895867b8dc0c6463f1af2a2f5f",
+        "excerpt": "及卒，其子高泰明遵遺命，還位正明之弟正湻。段氏復興，號後理國",
+        "sha256": "0fddfbdc0a0fe429e78a154e86b6a8f68fe37ca045bae2a377e911c3270e2176",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
         "sourceId": "nanzhao-yeshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
-    "sha256": "38d28bd410726ec5323b9c679ccb39b665aee2b599137f9c0d6da28990dfaed4",
+    "excerpt": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治",
+    "sha256": "8201e8681c004b45e51e9a9342df73ff8b05d093e4e9c85da7e96d8af480b8d9",
     "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
     "sourceId": "nanzhao-yeshi"
   },

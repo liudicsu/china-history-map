@@ -8,10 +8,10 @@
     {
       "claim": "丁酉，金人立張邦昌為楚帝。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁酉，金人立張邦昌為楚帝。",
-        "sha256": "8f2ce8f4a044227a326ed84e6d56c54accf1bbd77053a9a3b917d069b78e9a6c",
+        "excerpt": "丁酉，金人立張邦昌為楚帝",
+        "sha256": "e8d9cab397987b7dfa9990132e72af655062cb1d04fe13cc83472d3694afd152",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
         "sourceId": "songshi"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "邦昌北向拜舞受冊，即偽位，僭號大楚，擬都金陵。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "邦昌北向拜舞受冊，即偽位，僭號大楚，擬都金陵。",
-        "sha256": "0c8262a4723823d47b7747b91fa9ac6869275c61b8b16278e5ef25824f51dfff",
+        "excerpt": "邦昌北向拜舞受冊，即偽位，僭號大楚，擬都金陵",
+        "sha256": "a117a4532d2f783ff0c43cee1ad2b765159751aa4a6e2f467cb4b3570158a776",
         "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
         "sourceId": "songshi"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "皇后垂簾聽政。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "皇后垂簾聽政。",
-        "sha256": "7b7b595909d664bca45fa13311fc7d48dc0e8cd773b2908377f37a630f15b754",
+        "excerpt": "皇后垂簾聽政",
+        "sha256": "b702b860e51451d2c371da90e4cef207b8732bacd39fc204294f4c3fbdf107ce",
         "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
         "sourceId": "songshi"
       }
@@ -41,7 +41,7 @@
     {
       "claim": "異姓建邦四十餘日",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "異姓建邦四十餘日",
         "sha256": "87ebd1fd8d8caf47147cb7ea37db5d055c110130f146cbbebadf09a1d67db579",
@@ -51,8 +51,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "丁酉，金人立張邦昌為楚帝。",
-    "sha256": "8f2ce8f4a044227a326ed84e6d56c54accf1bbd77053a9a3b917d069b78e9a6c",
+    "excerpt": "丁酉，金人立張邦昌為楚帝",
+    "sha256": "e8d9cab397987b7dfa9990132e72af655062cb1d04fe13cc83472d3694afd152",
     "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
     "sourceId": "songshi"
   },

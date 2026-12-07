@@ -8,10 +8,10 @@
     {
       "claim": "丙午，改渤海國為東丹，忽汗城為天福。冊皇太子倍為人皇王以主之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷2 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷2 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丙午，改渤海國為東丹，忽汗城為天福。冊皇太子倍為人皇王以主之。",
-        "sha256": "5b48117f340728686350f1824f0de1a464f2ce5c5392d0b65b6f012ab4d35e72",
+        "excerpt": "丙午，改渤海國為東丹，忽汗城為天福。冊皇太子倍為人皇王以主之",
+        "sha256": "45124d2e29d3b27c1f2075544ea37ae8281af19ac2ff38c62b169df02e4cb180",
         "sourcePath": "data-raw/wikisource/辽史/卷2.txt",
         "sourceId": "liaoshi-1974"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "十一月戊寅，東丹奏人皇王浮海適唐。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "十一月戊寅，東丹奏人皇王浮海適唐。",
-        "sha256": "93ff2fbf899003f89b1690ba2a0291d9f1afccf0f038d6edd4c13b97b061caf3",
+        "excerpt": "十一月戊寅，東丹奏人皇王浮海適唐",
+        "sha256": "5d37efec9be842ac6ef511c10f9d677ee325f23b7cda455c5f6c4c53c501ad42",
         "sourcePath": "data-raw/wikisource/辽史/卷3.txt",
         "sourceId": "liaoshi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "丙午，改渤海國為東丹，忽汗城為天福。冊皇太子倍為人皇王以主之。",
-    "sha256": "5b48117f340728686350f1824f0de1a464f2ce5c5392d0b65b6f012ab4d35e72",
+    "excerpt": "丙午，改渤海國為東丹，忽汗城為天福。冊皇太子倍為人皇王以主之",
+    "sha256": "45124d2e29d3b27c1f2075544ea37ae8281af19ac2ff38c62b169df02e4cb180",
     "sourcePath": "data-raw/wikisource/辽史/卷2.txt",
     "sourceId": "liaoshi-1974"
   },

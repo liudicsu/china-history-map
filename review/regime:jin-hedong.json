@@ -8,10 +8,10 @@
     {
       "claim": "是歲，梁滅唐，克用復稱天祐四年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷04 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷04 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "是歲，梁滅唐，克用復稱天祐四年。",
-        "sha256": "b077833dc6975578acb336d8a1b85fb55d5fac98441834d84d2d8ee52be973b3",
+        "excerpt": "是歲，梁滅唐，克用復稱天祐四年",
+        "sha256": "ff26eb7f1f5f24e722fa1d1c0eb99532af38a3a9a7538e01415476ae75b58e85",
         "sourcePath": "data-raw/wikisource/新五代史/卷04.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "夏四月己巳，皇帝即位，大赦，改元，國號唐。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "夏四月己巳，皇帝即位，大赦，改元，國號唐。",
-        "sha256": "a38f4e6f907c6eacfd6cd90dcfd2ddd3047bcfc3839b6f9aba32b43afde4288b",
+        "excerpt": "夏四月己巳，皇帝即位，大赦，改元，國號唐",
+        "sha256": "acb79a2c25fe4ce0637b63be603d9a76d01c657ab88c4bc380f9108952bcb0bc",
         "sourcePath": "data-raw/wikisource/新五代史/卷05.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -30,7 +30,7 @@
     {
       "claim": "乙未，進李克用爵晉王",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷260 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷260 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "乙未，進李克用爵晉王",
         "sha256": "d9275aeceb49d8f2ddd1be47e64ce86f5128a397b509ef919407ff73781c565b",
@@ -40,8 +40,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "是歲，梁滅唐，克用復稱天祐四年。",
-    "sha256": "b077833dc6975578acb336d8a1b85fb55d5fac98441834d84d2d8ee52be973b3",
+    "excerpt": "是歲，梁滅唐，克用復稱天祐四年",
+    "sha256": "ff26eb7f1f5f24e722fa1d1c0eb99532af38a3a9a7538e01415476ae75b58e85",
     "sourcePath": "data-raw/wikisource/新五代史/卷04.txt",
     "sourceId": "xin-wudaishi-1974"
   },

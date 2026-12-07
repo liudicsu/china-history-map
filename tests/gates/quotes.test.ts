@@ -1,11 +1,17 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkQuote, eraExpectQuoteIssues, normalizeText } from '../../scripts/validate/quotes';
+import {
+  checkQuote,
+  eraExpectQuoteIssues,
+  extractVerbatimExcerpt,
+  locateNormalizedQuoteSpan,
+  normalizeText,
+} from '../../scripts/validate/quotes';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -48,6 +54,25 @@ describe('quotes gate', () => {
 
   it('@m0 finds a simplified quote in the traditional source text', () => {
     expect(checkQuote('吴城邗，沟通江淮', location, rootDir).ok).toBe(true);
+  });
+
+  it('@m3 stores a verbatim frozen excerpt for a simplified/punctuated quote', () => {
+    const simplified = '吴城邗，沟通江淮';
+    expect(checkQuote(simplified, location, rootDir).ok).toBe(true);
+    const verbatim = extractVerbatimExcerpt(simplified, location, rootDir);
+    expect(verbatim).not.toBeNull();
+    expect(verbatim!.excerpt).toBe('吳城邗．溝通江淮');
+    expect(verbatim!.excerpt).not.toBe(simplified);
+    expect(normalizeText(verbatim!.excerpt)).toBe(normalizeText(simplified));
+    // excerpt must be character-identical in the frozen page (fixture)
+    const page = readFileSync(join(rootDir, '左传', '哀公.txt'), 'utf8');
+    expect(page.includes(verbatim!.excerpt)).toBe(true);
+  });
+
+  it('@m3 locateNormalizedQuoteSpan keeps original punctuation and rejects non-unique misses', () => {
+    const haystack = '甲．乙．丙\n杭州曰鎮海．其餘';
+    expect(locateNormalizedQuoteSpan(haystack, '杭州曰镇海')).toBe('杭州曰鎮海');
+    expect(locateNormalizedQuoteSpan('无匹配', '杭州曰镇海')).toBeNull();
   });
 
   it('@m0 rejects a quote altered by one character', () => {

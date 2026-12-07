@@ -8,10 +8,10 @@
     {
       "claim": "己亥，上入蔡州，詔尚書省為書召武仙會兵入援。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "己亥，上入蔡州，詔尚書省為書召武仙會兵入援。",
-        "sha256": "626bc2055014b086c78bf1f2e5ad2f9bb42e8ceee8a64acfb08ad0c1b5ac45d7",
+        "excerpt": "己亥，上入蔡州，詔尚書省為書召武仙會兵入援",
+        "sha256": "a9bc174936082b7501862a2967fb0a1dc2df2ababccd95d18d4b10957a80c56e",
         "sourcePath": "data-raw/wikisource/金史/卷18.txt",
         "sourceId": "jin18-rucai",
         "textBasis": "wikisource@2432702"
@@ -20,10 +20,10 @@
     {
       "claim": "六月，金主奔蔡，塔察兒率師圍之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "六月，金主奔蔡，塔察兒率師圍之。",
-        "sha256": "0abfe9c3f3861f0309c284342458cda2e154b6e9a44a0a1cbd289da3c1fd7ad1",
+        "excerpt": "六月，金主奔蔡，塔察兒率師圍之",
+        "sha256": "fa35caf6cc8976e87d2ecad0533f98581e7d00dd9f0725f7cb14c659ef8b667f",
         "sourcePath": "data-raw/wikisource/元史/卷002.txt",
         "sourceId": "yuan2-bencai",
         "textBasis": "wikisource@2259384"
@@ -32,7 +32,7 @@
     {
       "claim": "時宋與大元兵合圍汴京，金主奔歸德府，尋奔蔡州",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "時宋與大元兵合圍汴京，金主奔歸德府，尋奔蔡州",
         "sha256": "2763eb7f10da8b7289d6766749826587f06b7b2abc0c6824ad4faed6bfc5dcd3",
@@ -43,8 +43,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "己亥，上入蔡州，詔尚書省為書召武仙會兵入援。",
-    "sha256": "626bc2055014b086c78bf1f2e5ad2f9bb42e8ceee8a64acfb08ad0c1b5ac45d7",
+    "excerpt": "己亥，上入蔡州，詔尚書省為書召武仙會兵入援",
+    "sha256": "a9bc174936082b7501862a2967fb0a1dc2df2ababccd95d18d4b10957a80c56e",
     "sourcePath": "data-raw/wikisource/金史/卷18.txt",
     "sourceId": "jin18-rucai",
     "textBasis": "wikisource@2432702"

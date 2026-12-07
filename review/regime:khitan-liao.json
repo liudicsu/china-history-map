@@ -8,10 +8,10 @@
     {
       "claim": "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷1 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷1 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位。",
-        "sha256": "96d20afc1ed61625940851c50581f699559e0a38e25fe7ce7103d3aaccd2a648",
+        "excerpt": "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位",
+        "sha256": "c375a481b3be705aa899951ca4e40f4450820297955a6c83455ebea752b42a08",
         "sourcePath": "data-raw/wikisource/辽史/卷1.txt",
         "sourceId": "liaoshi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
-        "sha256": "b104e6f3e1432c22c1f2082ee1bffdefcc47f49a831b909df3c3c44f6af0c693",
+        "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲",
+        "sha256": "32a3aeda4e30e808bee321769b8841e0ede1e209b540a8c6f8abd85a7700f529",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
         "sourceId": "liaoshi-1974"
       }
@@ -30,18 +30,18 @@
     {
       "claim": "大赦，建元神冊。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷1 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷1 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "大赦，建元神冊。",
-        "sha256": "b5cf48f765fdf09797f305909e99831bed2b4b2cd2a4f37ae51fe56955bc1f45",
+        "excerpt": "大赦，建元神冊",
+        "sha256": "a910f903294d8450c632dd62eebd3bf88c8b13397fefb31e2bb732d2511bfc2a",
         "sourcePath": "data-raw/wikisource/辽史/卷1.txt",
         "sourceId": "liaoshi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位。",
-    "sha256": "96d20afc1ed61625940851c50581f699559e0a38e25fe7ce7103d3aaccd2a648",
+    "excerpt": "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位",
+    "sha256": "c375a481b3be705aa899951ca4e40f4450820297955a6c83455ebea752b42a08",
     "sourcePath": "data-raw/wikisource/辽史/卷1.txt",
     "sourceId": "liaoshi-1974"
   },

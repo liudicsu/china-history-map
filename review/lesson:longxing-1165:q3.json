@@ -8,10 +8,10 @@
     {
       "claim": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時。",
-        "sha256": "a28dc78fa892597e67b7b41ae86222980ea86e19cb394f80d4917cac5325b73b",
+        "excerpt": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時",
+        "sha256": "bb55e5fbc64bac3b8f9343387b86adee1b568c86e0457ae13e25ec0b196c3f6f",
         "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
         "sourceId": "song33-zhi",
         "textBasis": "wikisource@7908408"
@@ -20,10 +20,10 @@
     {
       "claim": "己未，宋通問使魏杞等以國書來。書不稱「大」，稱「侄宋皇帝」，稱名「再拜奉書于叔大金皇帝」。歲幣二十萬。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "己未，宋通問使魏杞等以國書來。書不稱「大」，稱「侄宋皇帝」，稱名「再拜奉書于叔大金皇帝」。歲幣二十萬。",
-        "sha256": "e4c7513ed3714f8ff3e48d0f4433189e14da8211683b0712ee6f69a4a57f0c88",
+        "excerpt": "己未，宋通問使魏杞等以國書來。書不稱「大」，稱「侄宋皇帝」，稱名「再拜奉書于叔大金皇帝」。歲幣二十萬",
+        "sha256": "a245c85c9fabc964d0554666492c84e4b7c9d5a14c60a957a2f8e5b3d84c2772",
         "sourcePath": "data-raw/wikisource/金史/卷6.txt",
         "sourceId": "jin6-weishu",
         "textBasis": "wikisource@2432736"
@@ -32,10 +32,10 @@
     {
       "claim": "乾道元年春正月辛亥朔，合祀天地於圜丘，大赦，改元。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乾道元年春正月辛亥朔，合祀天地於圜丘，大赦，改元。",
-        "sha256": "50c3d04e08536117701ed53e2493509bd46d1c6d277edfcf6631301de9f34d00",
+        "excerpt": "乾道元年春正月辛亥朔，合祀天地於圜丘，大赦，改元",
+        "sha256": "3a17a7bc29d5eb7a155c5103f279be0539dd60a9115c578efeb7767d4f4042c2",
         "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
         "sourceId": "song33-gaiyuan",
         "textBasis": "wikisource@7908408"
@@ -44,10 +44,10 @@
     {
       "claim": "甲寅，李顯忠、邵宏淵軍大潰于符離。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "甲寅，李顯忠、邵宏淵軍大潰于符離。",
-        "sha256": "229fd223aca4f325fdcd47ebe2c13e6ded9650199060b9922233575993e4f4b4",
+        "excerpt": "甲寅，李顯忠、邵宏淵軍大潰于符離",
+        "sha256": "b6eb5e85179a8bcccf2d2561f2ce2ab7d098fcd9a1239276dfe5a66be797f074",
         "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
         "sourceId": "song33-fuli",
         "textBasis": "wikisource@7908408"
@@ -55,8 +55,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時。",
-    "sha256": "a28dc78fa892597e67b7b41ae86222980ea86e19cb394f80d4917cac5325b73b",
+    "excerpt": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時",
+    "sha256": "bb55e5fbc64bac3b8f9343387b86adee1b568c86e0457ae13e25ec0b196c3f6f",
     "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
     "sourceId": "song33-zhi",
     "textBasis": "wikisource@7908408"

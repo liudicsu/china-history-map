@@ -8,10 +8,10 @@
     {
       "claim": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎，冊楊淑妃爲太后，同聽政。封信王昺爲衛王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎，冊楊淑妃爲太后，同聽政。封信王昺爲衛王。",
-        "sha256": "7c51c96faa7acdba9e2e6422ad851971b6e458036c7f587782f3d73a698d7d97",
+        "excerpt": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎，冊楊淑妃爲太后，同聽政。封信王昺爲衛王",
+        "sha256": "1c13ea98326e5a75c4827eb2e49bed5cf3b278996f7f7e22efe5a428cf7d5c6a",
         "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
         "sourceId": "song47-lishi",
         "textBasis": "wikisource@2642866"
@@ -20,7 +20,7 @@
     {
       "claim": "是月，陳宜中等立昰于福州，後二年四月，昰殂於碙洲，陸秀夫等復立衛王昺",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "是月，陳宜中等立昰于福州，後二年四月，昰殂於碙洲，陸秀夫等復立衛王昺",
         "sha256": "4da6c1c74c31a27ac0052a7163fa42b4b32dea712805b9e67fa03906fe1eb4f7",
@@ -31,8 +31,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎，冊楊淑妃爲太后，同聽政。封信王昺爲衛王。",
-    "sha256": "7c51c96faa7acdba9e2e6422ad851971b6e458036c7f587782f3d73a698d7d97",
+    "excerpt": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎，冊楊淑妃爲太后，同聽政。封信王昺爲衛王",
+    "sha256": "1c13ea98326e5a75c4827eb2e49bed5cf3b278996f7f7e22efe5a428cf7d5c6a",
     "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
     "sourceId": "song47-lishi",
     "textBasis": "wikisource@2642866"

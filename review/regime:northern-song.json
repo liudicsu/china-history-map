@@ -8,10 +8,10 @@
     {
       "claim": "改元，定有天下之號曰宋。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "改元，定有天下之號曰宋。",
-        "sha256": "f0b8a59c8e69da9b7b06ac1c72b52938f98f2f2353ec41c79011e9b9bc887641",
+        "excerpt": "改元，定有天下之號曰宋",
+        "sha256": "97007f0655c536375a11998214ebb156dcfd5deffa1aa17ca52637f5ac4f957e",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "songshi"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "金人以帝及皇后、皇太子北歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "金人以帝及皇后、皇太子北歸。",
-        "sha256": "1df6cefad2e8d5fe46a745e77bb63e1b12e9fa7db75b68a2797b360166a9cf1b",
+        "excerpt": "金人以帝及皇后、皇太子北歸",
+        "sha256": "8591a0e7a970c32a73c68ef6f1ad2a1207a94e88dcfa795c290faeb28723b42a",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
         "sourceId": "songshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "改元，定有天下之號曰宋。",
-    "sha256": "f0b8a59c8e69da9b7b06ac1c72b52938f98f2f2353ec41c79011e9b9bc887641",
+    "excerpt": "改元，定有天下之號曰宋",
+    "sha256": "97007f0655c536375a11998214ebb156dcfd5deffa1aa17ca52637f5ac4f957e",
     "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
     "sourceId": "songshi"
   },

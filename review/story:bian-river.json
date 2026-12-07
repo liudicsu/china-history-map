@@ -8,7 +8,7 @@
     {
       "claim": "疏五丈河",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "疏五丈河",
         "sha256": "f4a496a81a720410c4fd018c6952edf408d34a9f89c27dfd0338e2b19e1314ab",
@@ -19,7 +19,7 @@
     {
       "claim": "浚汴河",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "浚汴河",
         "sha256": "9dfb419a6af4f538371808468c27007a48fa76b8634b76a79c0263320d21bfc8",
@@ -30,7 +30,7 @@
     {
       "claim": "幸惠民河觀築堰",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "幸惠民河觀築堰",
         "sha256": "ce1ec73a113cdf286f694e4ef245c62e22b7fab3a2701ba8ee1b27eb3dafc2c9",
@@ -41,7 +41,7 @@
     {
       "claim": "觀漁金水河",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "觀漁金水河",
         "sha256": "660e23521fe213388210f596762f0b5649aaff9acd883a428df0a8bf30a89df2",

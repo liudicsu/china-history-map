@@ -8,10 +8,10 @@
     {
       "claim": "金人封吳曦爲蜀王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "金人封吳曦爲蜀王。",
-        "sha256": "5eb9cc59b1539070f0b9b8ad1bc1bf05c89e1b2ed73a17841ce8d1965f6126f5",
+        "excerpt": "金人封吳曦爲蜀王",
+        "sha256": "a601118de4000c25df6be01a58c32ad7f16e9366253181f1378535f81bc3c05d",
         "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
         "sourceId": "songshi"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "甲午，吳曦僭位於興州。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "甲午，吳曦僭位於興州。",
-        "sha256": "4551745068d4a754e4ab0b395f6c3bd738b35a54a3b833f81d38f6f89592d7f7",
+        "excerpt": "甲午，吳曦僭位於興州",
+        "sha256": "5752555964b9efbd90c32816501c7a9244496f94e4927ae95c140a3cd644f16d",
         "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
         "sourceId": "songshi"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "曦乘黃屋左纛，僭王位於興州，即治所爲行宮，稱是月爲元年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "曦乘黃屋左纛，僭王位於興州，即治所爲行宮，稱是月爲元年。",
-        "sha256": "2655fbd9da0b7407bb51eeeb01ffa9bc318f0a43c71f77dd3c5c5a4414b05ffc",
+        "excerpt": "曦乘黃屋左纛，僭王位於興州，即治所爲行宮，稱是月爲元年",
+        "sha256": "c5e4b77e73db258f907b0298a1a2e856ddd1022e65fd2d2429ff26123696ea9f",
         "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
         "sourceId": "songshi"
       }
@@ -41,7 +41,7 @@
     {
       "claim": "楊巨源等共誅吳曦，傳首詣行在",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "楊巨源等共誅吳曦，傳首詣行在",
         "sha256": "4f18789d93637cdcede7eb7f402e86c62bc8efe1faff8f62f91eb2aa64512333",
@@ -51,8 +51,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "金人封吳曦爲蜀王。",
-    "sha256": "5eb9cc59b1539070f0b9b8ad1bc1bf05c89e1b2ed73a17841ce8d1965f6126f5",
+    "excerpt": "金人封吳曦爲蜀王",
+    "sha256": "a601118de4000c25df6be01a58c32ad7f16e9366253181f1378535f81bc3c05d",
     "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
     "sourceId": "songshi"
   },

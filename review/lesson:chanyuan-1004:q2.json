@@ -8,10 +8,10 @@
     {
       "claim": "既而王繼忠上言契丹請和，命閤門祗候曹利用往答之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "既而王繼忠上言契丹請和，命閤門祗候曹利用往答之。",
-        "sha256": "42e992908825bfb7eda5e462cf7e25b83675cebf4dbafb288106614de9ef2572",
+        "excerpt": "既而王繼忠上言契丹請和，命閤門祗候曹利用往答之",
+        "sha256": "3d078973e256a7cd89e18acd4974b7cbdd3a5b54f2d774688230279d25176e37",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-wangda",
         "textBasis": "wikisource@7908329"
@@ -20,10 +20,10 @@
     {
       "claim": "戊寅，曹利用使契丹還。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "戊寅，曹利用使契丹還。",
-        "sha256": "0ac31cd014d631733ee09d2c196d97fe57a964cc3674d3b8d300f8435e26293b",
+        "excerpt": "戊寅，曹利用使契丹還",
+        "sha256": "1c6548cbc03ae1fe96e86149df2ce1f9f8c9d3c2d7e04105bfb5e52139fadc67",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-caohuan",
         "textBasis": "wikisource@7908329"
@@ -32,10 +32,10 @@
     {
       "claim": "丁丑，宋遣崇儀副使曹利用請和，即遣飛龍使韓杞持書報聘。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁丑，宋遣崇儀副使曹利用請和，即遣飛龍使韓杞持書報聘。",
-        "sha256": "8d639bddcd6e598efd0c7aabfc6ef1b4feb6677d7ee951be935e8c44d9b6ca35",
+        "excerpt": "丁丑，宋遣崇儀副使曹利用請和，即遣飛龍使韓杞持書報聘",
+        "sha256": "daf9a36378e49cb83fafb22c98f54ac4009483bf0c9b557b22ee829aed36f666",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-qinghe",
         "textBasis": "wikisource@1745954"
@@ -44,10 +44,10 @@
     {
       "claim": "癸未，宋復遣曹利用來，以無還地之意，遣監門衛大將軍姚柬之持書往報。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "癸未，宋復遣曹利用來，以無還地之意，遣監門衛大將軍姚柬之持書往報。",
-        "sha256": "2af330d8e3107d282b0bd6a6498a4382d042fac4a677940c49bc7e5fdf304227",
+        "excerpt": "癸未，宋復遣曹利用來，以無還地之意，遣監門衛大將軍姚柬之持書往報",
+        "sha256": "92394ca980972dc0e49049e6789a4e7a4bd989ad86d1a56dde415bde4e89f058",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-huandi",
         "textBasis": "wikisource@1745954"
@@ -55,8 +55,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "既而王繼忠上言契丹請和，命閤門祗候曹利用往答之。",
-    "sha256": "42e992908825bfb7eda5e462cf7e25b83675cebf4dbafb288106614de9ef2572",
+    "excerpt": "既而王繼忠上言契丹請和，命閤門祗候曹利用往答之",
+    "sha256": "3d078973e256a7cd89e18acd4974b7cbdd3a5b54f2d774688230279d25176e37",
     "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
     "sourceId": "song7-wangda",
     "textBasis": "wikisource@7908329"

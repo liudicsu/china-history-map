@@ -8,10 +8,10 @@
     {
       "claim": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡。",
-        "sha256": "486c91c39580e0ec0b94b897e80f97b37ec5444a19e6043d03ba247c12a2df10",
+        "excerpt": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡",
+        "sha256": "52f8e6ecf3f4724e0ed72453892f9554230b1ccf0be115702c4e4bf5eb911d8d",
         "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
         "sourceId": "song486-end",
         "textBasis": "wikisource@2325721"
@@ -20,10 +20,10 @@
     {
       "claim": "是月，夏主李晛降。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "是月，夏主李晛降。",
-        "sha256": "a00bb13551c47418d4d3fc45d354b600d21211a11ded2d8823ba5dbe1751760f",
+        "excerpt": "是月，夏主李晛降",
+        "sha256": "f7e57a0be5e0d16272613eb7795827b6e994e5a529dc8dbc6810017277109857",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
         "sourceId": "yuan1-surrender",
         "textBasis": "wikisource@2259382"
@@ -32,10 +32,10 @@
     {
       "claim": "丙戌七月，德旺殂，年四十六。改元乾定四年。廟號獻宗。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丙戌七月，德旺殂，年四十六。改元乾定四年。廟號獻宗。",
-        "sha256": "67093a5d424aef7234d235c4e55297c7dd261105a8e7aee53cce09dc3fb99ca3",
+        "excerpt": "丙戌七月，德旺殂，年四十六。改元乾定四年。廟號獻宗",
+        "sha256": "2b9dd81d29673b8f190cbc113d9aa19f20fc1dac697534b05539d3c51b0fe28b",
         "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
         "sourceId": "song486-dewang",
         "textBasis": "wikisource@2325721"
@@ -43,8 +43,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡。",
-    "sha256": "486c91c39580e0ec0b94b897e80f97b37ec5444a19e6043d03ba247c12a2df10",
+    "excerpt": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡",
+    "sha256": "52f8e6ecf3f4724e0ed72453892f9554230b1ccf0be115702c4e4bf5eb911d8d",
     "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
     "sourceId": "song486-end",
     "textBasis": "wikisource@2325721"

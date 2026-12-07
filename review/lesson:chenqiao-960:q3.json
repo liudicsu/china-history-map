@@ -8,10 +8,10 @@
     {
       "claim": "甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷004 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷004 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十。",
-        "sha256": "18e90cf439c5d192b23b078cc478c84db6a2e57a9ed37443ece132724bc12d60",
+        "excerpt": "甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十",
+        "sha256": "58527a0bedebf122af41a9dbf9e713c99c6f1afbef74b2eb91f0ee836a609b5a",
         "sourcePath": "data-raw/wikisource/宋史/卷004.txt",
         "sourceId": "song4-beihan",
         "textBasis": "wikisource@2448003"
@@ -19,8 +19,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十。",
-    "sha256": "18e90cf439c5d192b23b078cc478c84db6a2e57a9ed37443ece132724bc12d60",
+    "excerpt": "甲申，繼元降，北漢平，凡得州十、縣四十、戶三萬五千二百二十",
+    "sha256": "58527a0bedebf122af41a9dbf9e713c99c6f1afbef74b2eb91f0ee836a609b5a",
     "sourcePath": "data-raw/wikisource/宋史/卷004.txt",
     "sourceId": "song4-beihan",
     "textBasis": "wikisource@2448003"

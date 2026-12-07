@@ -8,10 +8,10 @@
     {
       "claim": "梁開平三年，封朔方節度使韓遜為潁川王，始見於史。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷40 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷40 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "梁開平三年，封朔方節度使韓遜為潁川王，始見於史。",
-        "sha256": "ed59a3a79e8dabd5a0094f870477f83045ecc84a6e56f5a109a30a024581fed9",
+        "excerpt": "梁開平三年，封朔方節度使韓遜為潁川王，始見於史",
+        "sha256": "ca817ba6d625f13e7dfa438ba97b114a24ee0230baf403f833a0597f3a01ca1c",
         "sourcePath": "data-raw/wikisource/新五代史/卷40.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "天成四年，洙卒，即以洙子澄為朔方軍留後。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷40 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷40 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "天成四年，洙卒，即以洙子澄為朔方軍留後。",
-        "sha256": "8d459847275c5befaac649c00de571d23b3984df47c744ed1fff4c2196d5884e",
+        "excerpt": "天成四年，洙卒，即以洙子澄為朔方軍留後",
+        "sha256": "cb2386954898c19d1eaf2ae3aca539c385f71a83dd6649d201078847e6f752df",
         "sourcePath": "data-raw/wikisource/新五代史/卷40.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -30,18 +30,18 @@
     {
       "claim": "其將李賓作亂，澄乃上章請帥於朝，明宗以康福為朔方河西節度使以代澄，由是命吏而相代矣。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷40 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷40 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "其將李賓作亂，澄乃上章請帥於朝，明宗以康福為朔方河西節度使以代澄，由是命吏而相代矣。",
-        "sha256": "e92131571cc40016455e3cd71ff4adca687c9abfa8926ca5ba5f2c5ec8f2487e",
+        "excerpt": "其將李賓作亂，澄乃上章請帥於朝，明宗以康福為朔方河西節度使以代澄，由是命吏而相代矣",
+        "sha256": "98c402cef27029546b72eabd33b867f92711b8545320a523c2e09177997e2956",
         "sourcePath": "data-raw/wikisource/新五代史/卷40.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "梁開平三年，封朔方節度使韓遜為潁川王，始見於史。",
-    "sha256": "ed59a3a79e8dabd5a0094f870477f83045ecc84a6e56f5a109a30a024581fed9",
+    "excerpt": "梁開平三年，封朔方節度使韓遜為潁川王，始見於史",
+    "sha256": "ca817ba6d625f13e7dfa438ba97b114a24ee0230baf403f833a0597f3a01ca1c",
     "sourcePath": "data-raw/wikisource/新五代史/卷40.txt",
     "sourceId": "xin-wudaishi-1974"
   },

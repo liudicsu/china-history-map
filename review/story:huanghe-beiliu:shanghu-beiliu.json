@@ -8,7 +8,7 @@
     {
       "claim": "河決澶州商胡埽",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "河決澶州商胡埽",
         "sha256": "c3dd2a0f7a07f6e38a2b2360d51b63f28e18580feafb552595c4b86b983f212e",

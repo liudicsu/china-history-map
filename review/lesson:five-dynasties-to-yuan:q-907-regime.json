@@ -8,10 +8,10 @@
     {
       "claim": "甲子，皇帝即位。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "甲子，皇帝即位。",
-        "sha256": "14a631fa6a80e249544eaae63146bad399e05e66f4ddd9bfa1ffe192e0cf50a3",
+        "excerpt": "甲子，皇帝即位",
+        "sha256": "b8477bc9c10a7982e997db3b480e6ed4ee39abf606611e133dc7396e1520879b",
         "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
         "sourceId": "xwds02-jiwei",
         "textBasis": "wikisource@2312021"
@@ -20,10 +20,10 @@
     {
       "claim": "改元，國號梁。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "改元，國號梁。",
-        "sha256": "32413a8f5e99fe553f4144f745849b1693186aa2d975edd57a1aabec6919af56",
+        "excerpt": "改元，國號梁",
+        "sha256": "46c22c9edd7e3ab55b210a86263feb89f2f8dfee42bd890840eaef2bbe80a286",
         "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
         "sourceId": "xwds02-guohao",
         "textBasis": "wikisource@2312021"
@@ -31,8 +31,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "甲子，皇帝即位。",
-    "sha256": "14a631fa6a80e249544eaae63146bad399e05e66f4ddd9bfa1ffe192e0cf50a3",
+    "excerpt": "甲子，皇帝即位",
+    "sha256": "b8477bc9c10a7982e997db3b480e6ed4ee39abf606611e133dc7396e1520879b",
     "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
     "sourceId": "xwds02-jiwei",
     "textBasis": "wikisource@2312021"

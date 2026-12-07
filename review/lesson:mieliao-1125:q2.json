@@ -8,10 +8,10 @@
     {
       "claim": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
-        "sha256": "b104e6f3e1432c22c1f2082ee1bffdefcc47f49a831b909df3c3c44f6af0c693",
+        "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲",
+        "sha256": "32a3aeda4e30e808bee321769b8841e0ede1e209b540a8c6f8abd85a7700f529",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
         "sourceId": "liao30-suohuo",
         "textBasis": "wikisource@8737798"
@@ -20,7 +20,7 @@
     {
       "claim": "二月壬戌，婁室獲遼主于余睹穀",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "二月壬戌，婁室獲遼主于余睹穀",
         "sha256": "603596b089a5983c33aa0c8bd045835477f29face09a6bc7c6bc073db7db3f4c",
@@ -31,8 +31,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
-    "sha256": "b104e6f3e1432c22c1f2082ee1bffdefcc47f49a831b909df3c3c44f6af0c693",
+    "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲",
+    "sha256": "32a3aeda4e30e808bee321769b8841e0ede1e209b540a8c6f8abd85a7700f529",
     "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
     "sourceId": "liao30-suohuo",
     "textBasis": "wikisource@8737798"

@@ -8,10 +8,10 @@
     {
       "claim": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷62 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷62 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
-        "sha256": "4efdfae491dff692b74933d014170ca10c439091f54ebc22e22a11ba097f60db",
+        "excerpt": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元",
+        "sha256": "da8ba6dd7ea1ad7edc9d7a75c4b1da0e0316f548ead0a24d5207259ee0ccaa3e",
         "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "乃自以為建王四世孫，改國號曰唐。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷62 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷62 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乃自以為建王四世孫，改國號曰唐。",
-        "sha256": "a1688b9982664dec0416b8f586bb0322eace0a43afdf6c4022e533b5584044cf",
+        "excerpt": "乃自以為建王四世孫，改國號曰唐",
+        "sha256": "ff4ae0024895ffbfd98fd0321d3f9e6e239c71f42c53195aea06d50ad3d6e000",
         "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -30,7 +30,7 @@
     {
       "claim": "乙未，曹彬克昇州，俘其國主煜，江南平",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "乙未，曹彬克昇州，俘其國主煜，江南平",
         "sha256": "abca7cfcdc8f592e63752143ab581def56c8c4b0e36536a0cc5130e47a6d9fdf",
@@ -41,10 +41,10 @@
     {
       "claim": "八年十二月，王師克金陵。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷62 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷62 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "八年十二月，王師克金陵。",
-        "sha256": "2b2da6eb61c5810ef3d6657e722cd488688aff3c07f322204281af563b52681d",
+        "excerpt": "八年十二月，王師克金陵",
+        "sha256": "e477c2f8897f1800946954198a73620c3c21f389b5f70151f34aa72e71ebd318",
         "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -52,7 +52,7 @@
     {
       "claim": "乙未，曹彬克昇州，俘其國主煜，江南平",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "乙未，曹彬克昇州，俘其國主煜，江南平",
         "sha256": "abca7cfcdc8f592e63752143ab581def56c8c4b0e36536a0cc5130e47a6d9fdf",
@@ -62,8 +62,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
-    "sha256": "4efdfae491dff692b74933d014170ca10c439091f54ebc22e22a11ba097f60db",
+    "excerpt": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元",
+    "sha256": "da8ba6dd7ea1ad7edc9d7a75c4b1da0e0316f548ead0a24d5207259ee0ccaa3e",
     "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
     "sourceId": "xin-wudaishi-1974"
   },

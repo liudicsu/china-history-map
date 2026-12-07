@@ -8,10 +8,10 @@
     {
       "claim": "杭州曰镇海",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "杭州曰镇海",
-        "sha256": "a156dc59236b5c05eaee4b94586f1ce25a377e9e54d48a93475f4b078dbde3d2",
+        "excerpt": "杭州曰鎮海",
+        "sha256": "ff5eb0834a99183ca93a107e9e65a1a20469444dcf121f7c2bf1bcce4b081f9d",
         "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "杭州曰镇海",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "杭州曰镇海",
-        "sha256": "a156dc59236b5c05eaee4b94586f1ce25a377e9e54d48a93475f4b078dbde3d2",
+        "excerpt": "杭州曰鎮海",
+        "sha256": "ff5eb0834a99183ca93a107e9e65a1a20469444dcf121f7c2bf1bcce4b081f9d",
         "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "杭州曰镇海",
-    "sha256": "a156dc59236b5c05eaee4b94586f1ce25a377e9e54d48a93475f4b078dbde3d2",
+    "excerpt": "杭州曰鎮海",
+    "sha256": "ff5eb0834a99183ca93a107e9e65a1a20469444dcf121f7c2bf1bcce4b081f9d",
     "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
     "sourceId": "xin-wudaishi-1974"
   },

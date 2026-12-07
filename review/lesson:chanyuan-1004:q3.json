@@ -8,10 +8,10 @@
     {
       "claim": "癸卯，宋歲幣始至，後為常。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "癸卯，宋歲幣始至，後為常。",
-        "sha256": "e943103deb45e58e30407fbd426a081769623435202e82ed16e1c3f5ec81643e",
+        "excerpt": "癸卯，宋歲幣始至，後為常",
+        "sha256": "c5b58ed2e9abd6cb7ce64491c5f30a3d24d897472dcf2733669583b4599a4dee",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-suibi",
         "textBasis": "wikisource@1745954"
@@ -19,8 +19,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "癸卯，宋歲幣始至，後為常。",
-    "sha256": "e943103deb45e58e30407fbd426a081769623435202e82ed16e1c3f5ec81643e",
+    "excerpt": "癸卯，宋歲幣始至，後為常",
+    "sha256": "c5b58ed2e9abd6cb7ce64491c5f30a3d24d897472dcf2733669583b4599a4dee",
     "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
     "sourceId": "liao14-suibi",
     "textBasis": "wikisource@1745954"

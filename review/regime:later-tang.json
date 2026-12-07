@@ -8,10 +8,10 @@
     {
       "claim": "夏四月己巳，皇帝即位，大赦，改元，國號唐。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "夏四月己巳，皇帝即位，大赦，改元，國號唐。",
-        "sha256": "a38f4e6f907c6eacfd6cd90dcfd2ddd3047bcfc3839b6f9aba32b43afde4288b",
+        "excerpt": "夏四月己巳，皇帝即位，大赦，改元，國號唐",
+        "sha256": "acb79a2c25fe4ce0637b63be603d9a76d01c657ab88c4bc380f9108952bcb0bc",
         "sourcePath": "data-raw/wikisource/新五代史/卷05.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,7 +19,7 @@
     {
       "claim": "年五十一，帝自焚死",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷07 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷07 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "年五十一，帝自焚死",
         "sha256": "f9e603f53455ac86a1d029acd3c28d3fc5f76ce4bb801169c7210f60afe790d5",
@@ -30,7 +30,7 @@
     {
       "claim": "年五十一，帝自焚死",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷07 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷07 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "年五十一，帝自焚死",
         "sha256": "f9e603f53455ac86a1d029acd3c28d3fc5f76ce4bb801169c7210f60afe790d5",
@@ -40,8 +40,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "夏四月己巳，皇帝即位，大赦，改元，國號唐。",
-    "sha256": "a38f4e6f907c6eacfd6cd90dcfd2ddd3047bcfc3839b6f9aba32b43afde4288b",
+    "excerpt": "夏四月己巳，皇帝即位，大赦，改元，國號唐",
+    "sha256": "acb79a2c25fe4ce0637b63be603d9a76d01c657ab88c4bc380f9108952bcb0bc",
     "sourcePath": "data-raw/wikisource/新五代史/卷05.txt",
     "sourceId": "xin-wudaishi-1974"
   },

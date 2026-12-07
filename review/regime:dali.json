@@ -8,10 +8,10 @@
     {
       "claim": "按：段氏大理國，自思平建立，後晉高祖丁酉天福二年，訖宋哲宗甲戌紹聖元年，傳十四世，共一百五十八年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "按：段氏大理國，自思平建立，後晉高祖丁酉天福二年，訖宋哲宗甲戌紹聖元年，傳十四世，共一百五十八年。",
-        "sha256": "1f68df482e8818b6caa4d9447bebdab3a78066c9bff0bfeb896cd18741010f61",
+        "excerpt": "按：段氏大理國，自思平建立，後晉高祖丁酉天福二年，訖宋哲宗甲戌紹聖元年，傳十四世，共一百五十八年",
+        "sha256": "82ac5f3903400fc9f7bd95ef000fc707b3918abb00b0711c979313bad1c5cdea",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
         "sourceId": "nanzhao-yeshi"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "群臣請立鄯闡侯高昇泰為君，正明遂禪位於僧，而段氏中絕矣。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "群臣請立鄯闡侯高昇泰為君，正明遂禪位於僧，而段氏中絕矣。",
-        "sha256": "5d771c7acb57941730f943d5f4f354ff27312ac5fc7b18ef5672d2f965006ac3",
+        "excerpt": "群臣請立鄯闡侯高昇泰為君，正明遂禪位於僧，而段氏中絕矣",
+        "sha256": "189736d18fb5e9691fe0b3071a07deeafc7b99a87b81a4865f78523c4afaf7d5",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
         "sourceId": "nanzhao-yeshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "按：段氏大理國，自思平建立，後晉高祖丁酉天福二年，訖宋哲宗甲戌紹聖元年，傳十四世，共一百五十八年。",
-    "sha256": "1f68df482e8818b6caa4d9447bebdab3a78066c9bff0bfeb896cd18741010f61",
+    "excerpt": "按：段氏大理國，自思平建立，後晉高祖丁酉天福二年，訖宋哲宗甲戌紹聖元年，傳十四世，共一百五十八年",
+    "sha256": "82ac5f3903400fc9f7bd95ef000fc707b3918abb00b0711c979313bad1c5cdea",
     "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
     "sourceId": "nanzhao-yeshi"
   },

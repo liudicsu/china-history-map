@@ -8,10 +8,10 @@
     {
       "claim": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園。",
-        "sha256": "d633c0aaaa36a6bce564096d32cacf55e097820323561d13eecd4f32af415bb6",
+        "excerpt": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園",
+        "sha256": "015693faad38985bc9adae40f124811a5af1e7e19769ad795177dd8dde98d1c5",
         "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
         "sourceId": "song38-zhuhan",
         "textBasis": "wikisource@2285218"
@@ -19,8 +19,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園。",
-    "sha256": "d633c0aaaa36a6bce564096d32cacf55e097820323561d13eecd4f32af415bb6",
+    "excerpt": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園",
+    "sha256": "015693faad38985bc9adae40f124811a5af1e7e19769ad795177dd8dde98d1c5",
     "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
     "sourceId": "song38-zhuhan",
     "textBasis": "wikisource@2285218"

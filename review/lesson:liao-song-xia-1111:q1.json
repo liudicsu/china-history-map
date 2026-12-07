@@ -8,10 +8,10 @@
     {
       "claim": "以幽、薊、瀛、莫、涿、檀、順、媯、儒、新、武、雲、應、朔、寰、蔚十六州並圖籍來獻。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷4 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷4 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "以幽、薊、瀛、莫、涿、檀、順、媯、儒、新、武、雲、應、朔、寰、蔚十六州並圖籍來獻。",
-        "sha256": "da4e0c0ab56f03eb45c9e8149d53c05902b4979b2fccf6792fe876e909265379",
+        "excerpt": "以幽、薊、瀛、莫、涿、檀、順、媯、儒、新、武、雲、應、朔、寰、蔚十六州並圖籍來獻",
+        "sha256": "b7270d6df134a716847fc596d120a2edfedb8306fa8b2a71f41224e09635c470",
         "sourcePath": "data-raw/wikisource/辽史/卷4.txt",
         "sourceId": "liao4-shiliuzhou",
         "textBasis": "wikisource@2325083"
@@ -20,7 +20,7 @@
     {
       "claim": "升幽州為南京",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷4 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷4 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "升幽州為南京",
         "sha256": "828728a7d3f3b76826902e3c96ed2da71446c81bbde0291e8b454375aed4f18d",
@@ -32,7 +32,7 @@
     {
       "claim": "癸未，宋復遣曹利用來，以無還地之意",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "癸未，宋復遣曹利用來，以無還地之意",
         "sha256": "64016bcb056fdd84a01de9c4947623390ad84873ca8d76d84b2a477856cf247f",
@@ -44,7 +44,7 @@
     {
       "claim": "政和元年，副鄭允中使於遼，得燕人馬植，歸薦諸朝，遂造平燕之謀",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷468 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷468 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "政和元年，副鄭允中使於遼，得燕人馬植，歸薦諸朝，遂造平燕之謀",
         "sha256": "008efbdb1952423b955d07dc37e96613546206399489b4d37b9363394bf2c720",
@@ -55,8 +55,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "以幽、薊、瀛、莫、涿、檀、順、媯、儒、新、武、雲、應、朔、寰、蔚十六州並圖籍來獻。",
-    "sha256": "da4e0c0ab56f03eb45c9e8149d53c05902b4979b2fccf6792fe876e909265379",
+    "excerpt": "以幽、薊、瀛、莫、涿、檀、順、媯、儒、新、武、雲、應、朔、寰、蔚十六州並圖籍來獻",
+    "sha256": "b7270d6df134a716847fc596d120a2edfedb8306fa8b2a71f41224e09635c470",
     "sourcePath": "data-raw/wikisource/辽史/卷4.txt",
     "sourceId": "liao4-shiliuzhou",
     "textBasis": "wikisource@2325083"

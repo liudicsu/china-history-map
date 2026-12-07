@@ -8,10 +8,10 @@
     {
       "claim": "甲子，皇帝即位。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "甲子，皇帝即位。",
-        "sha256": "14a631fa6a80e249544eaae63146bad399e05e66f4ddd9bfa1ffe192e0cf50a3",
+        "excerpt": "甲子，皇帝即位",
+        "sha256": "b8477bc9c10a7982e997db3b480e6ed4ee39abf606611e133dc7396e1520879b",
         "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
         "sourceId": "xwds02-jiwei",
         "textBasis": "wikisource@2312021"
@@ -20,10 +20,10 @@
     {
       "claim": "改元，國號梁。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "改元，國號梁。",
-        "sha256": "32413a8f5e99fe553f4144f745849b1693186aa2d975edd57a1aabec6919af56",
+        "excerpt": "改元，國號梁",
+        "sha256": "46c22c9edd7e3ab55b210a86263feb89f2f8dfee42bd890840eaef2bbe80a286",
         "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
         "sourceId": "xwds02-guohao",
         "textBasis": "wikisource@2312021"
@@ -32,10 +32,10 @@
     {
       "claim": "俶歷漢、周，襲封吳越國王，賜玉冊、金印。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷67 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷67 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "俶歷漢、周，襲封吳越國王，賜玉冊、金印。",
-        "sha256": "d639b9a9f9a68504c25fe4bd2c363a0803c344f2fe1378b938e4250dc2d0fb53",
+        "excerpt": "俶歷漢、周，襲封吳越國王，賜玉冊、金印",
+        "sha256": "32c5788ccd4b026ed6bc5f0188cac4ade1440109fe9a8b55f4fafb3231c9d1df",
         "sourcePath": "data-raw/wikisource/新五代史/卷67.txt",
         "sourceId": "xwds67-feng",
         "textBasis": "wikisource@1674695"
@@ -44,7 +44,7 @@
     {
       "claim": "錢氏兼有兩浙幾百年",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷67 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷67 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "錢氏兼有兩浙幾百年",
         "sha256": "90a286f3288f527d5cf1666289bf58b13763d234b619f45a72ddf9076823c9e6",
@@ -56,10 +56,10 @@
     {
       "claim": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘。",
-        "sha256": "080fc9afa157035de84db9919f30004f16d355f0fe07e8051861c4a9ba3eba29",
+        "excerpt": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘",
+        "sha256": "73b7503fe15739288d20b2ffd3785f1757dc10d976cb6a2e15d9eea52dbc2b02",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-suishu",
         "textBasis": "wikisource@1745954"
@@ -68,10 +68,10 @@
     {
       "claim": "癸卯，宋歲幣始至，後為常。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "癸卯，宋歲幣始至，後為常。",
-        "sha256": "e943103deb45e58e30407fbd426a081769623435202e82ed16e1c3f5ec81643e",
+        "excerpt": "癸卯，宋歲幣始至，後為常",
+        "sha256": "c5b58ed2e9abd6cb7ce64491c5f30a3d24d897472dcf2733669583b4599a4dee",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-suibi",
         "textBasis": "wikisource@1745954"
@@ -80,10 +80,10 @@
     {
       "claim": "秦元領保甲斬關遁，京城陷。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "秦元領保甲斬關遁，京城陷。",
-        "sha256": "dc45d2f596e6ac1323e44ebe615bd0ed5e52bbe444de44e5dc9039417d9cc7dc",
+        "excerpt": "秦元領保甲斬關遁，京城陷",
+        "sha256": "5528b7c11dcf0a0bd4ec265f064b333943d2774b83f11ae36670fe0ccfa3433b",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
         "sourceId": "song23-xian",
         "textBasis": "wikisource@2630041"
@@ -92,10 +92,10 @@
     {
       "claim": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸。",
-        "sha256": "dd3974f2613a37594325c56698a07a5bd0509472a4f21c4933734e7d36f66781",
+        "excerpt": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸",
+        "sha256": "5ab9bbd2adb8b2893b79b85e46bb579d9ea60a7f9f677488428463116c55b307",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
         "sourceId": "song23-beiguei",
         "textBasis": "wikisource@2630041"
@@ -104,10 +104,10 @@
     {
       "claim": "升杭州為臨安府。",
       "status": "pass",
-      "rationale": "引文在冻结原文 续资治通鉴/卷105 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 续资治通鉴/卷105 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "升杭州為臨安府。",
-        "sha256": "b6e494b3ea2c0f69bf5a3c18206f10c6066e0de0ff1e265b446c3d5b0c80ef25",
+        "excerpt": "升杭州為臨安府",
+        "sha256": "87d86e782bd52498b7f6e84f7eaf73110e6aa547d31e1b56550d9221f6dc6c9c",
         "sourcePath": "data-raw/wikisource/续资治通鉴/卷105.txt",
         "sourceId": "xztj105-linan",
         "textBasis": "wikisource@2305894"
@@ -116,10 +116,10 @@
     {
       "claim": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
-        "sha256": "5b08f879df4c22c47b7fe335f7f2eacfe955c04f1b957c181e485768c1c7be02",
+        "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土",
+        "sha256": "398df85519bda4eea99d086880efe2200833de2f5274741c6b80418b4ca77588",
         "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
         "sourceId": "song29-heyicheng",
         "textBasis": "wikisource@2285125"
@@ -128,10 +128,10 @@
     {
       "claim": "辛卯，宋使曹勳來許歲幣銀、絹二十五萬兩、匹，畫淮爲界，世世子孫，永守誓言。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "辛卯，宋使曹勳來許歲幣銀、絹二十五萬兩、匹，畫淮爲界，世世子孫，永守誓言。",
-        "sha256": "d8df9f13383e57a24a73b46e69512235f625cdc3d180f4457d2fb603dbd648cc",
+        "excerpt": "辛卯，宋使曹勳來許歲幣銀、絹二十五萬兩、匹，畫淮爲界，世世子孫，永守誓言",
+        "sha256": "da727d444b23c11a87d6a744bc99b501a3205361770cdf85b3dc1eec236fbff4",
         "sourcePath": "data-raw/wikisource/金史/卷4.txt",
         "sourceId": "jin4-caoxun",
         "textBasis": "wikisource@2432655"
@@ -140,7 +140,7 @@
     {
       "claim": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
         "sha256": "b353eed26aaa51b93329b1cdbfeb7fc1043715357712618a549d8f74f120ba15",
@@ -152,10 +152,10 @@
     {
       "claim": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
-        "sha256": "26a7ad70ccfdd211e20ccec64599d10a324b7875e4e28f34e049ce3c27b8edc9",
+        "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡",
+        "sha256": "f5eca8ab225bd933c9db73a253adf59c6f7d247312b18c2da7098917c20192fa",
         "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
         "sourceId": "song47-songwang",
         "textBasis": "wikisource@2642866"
@@ -163,8 +163,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "甲子，皇帝即位。",
-    "sha256": "14a631fa6a80e249544eaae63146bad399e05e66f4ddd9bfa1ffe192e0cf50a3",
+    "excerpt": "甲子，皇帝即位",
+    "sha256": "b8477bc9c10a7982e997db3b480e6ed4ee39abf606611e133dc7396e1520879b",
     "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
     "sourceId": "xwds02-jiwei",
     "textBasis": "wikisource@2312021"

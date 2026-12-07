@@ -8,18 +8,18 @@
     {
       "claim": "并州，后唐建北都，其军仍曰河东",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "并州，后唐建北都，其军仍曰河东",
-        "sha256": "51e5f077777b314fb884886f3401f965017a38c446d39f00a35587742bb80e02",
+        "excerpt": "并州，後唐建北都，其軍仍曰河東",
+        "sha256": "6e77a90dbf50b2bc675b966d4a06d5cfca5ebda7194544ecf90efca54da502e3",
         "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "并州，后唐建北都，其军仍曰河东",
-    "sha256": "51e5f077777b314fb884886f3401f965017a38c446d39f00a35587742bb80e02",
+    "excerpt": "并州，後唐建北都，其軍仍曰河東",
+    "sha256": "6e77a90dbf50b2bc675b966d4a06d5cfca5ebda7194544ecf90efca54da502e3",
     "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
     "sourceId": "xin-wudaishi-1974"
   },

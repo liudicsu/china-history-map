@@ -8,7 +8,7 @@
     {
       "claim": "集女直諸部兵，擒遼障鷹官。及攻甯江州",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "集女直諸部兵，擒遼障鷹官。及攻甯江州",
         "sha256": "89be3883eeeb388156bcb245100594f34a12ab7285d588c50c378acd1362b59d",
@@ -20,7 +20,7 @@
     {
       "claim": "遂稱兵，先並旁近部族",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "遂稱兵，先並旁近部族",
         "sha256": "7302293cc7fe010bfa001458091710c6da40394cb36056c06e885f4a3cf54006",

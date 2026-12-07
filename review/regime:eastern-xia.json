@@ -8,10 +8,10 @@
     {
       "claim": "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰。",
-        "sha256": "0d7f14b5ceadbb7b64db205f4ff62ddd43c7a9e62b10b5b970487713618a7fa4",
+        "excerpt": "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰",
+        "sha256": "5aa4e5bbaef286c608e114f1d584ed58c443e96e00df09fe502720250a622c8e",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
         "sourceId": "yuanshi"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "戊寅，留哥引蒙古、契丹軍及東夏國元帥胡土兵十萬，圍喊舍。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "戊寅，留哥引蒙古、契丹軍及東夏國元帥胡土兵十萬，圍喊舍。",
-        "sha256": "62d8971b7290880bd8f7a303e89e0fc9588f1d14b439d0bfd99c1f228fade804",
+        "excerpt": "戊寅，留哥引蒙古、契丹軍及東夏國元帥胡土兵十萬，圍喊舍",
+        "sha256": "cf1943f850592ca0f0dc2e8e0a740d4cc5450101443709ac0cf0db307b8f4450",
         "sourcePath": "data-raw/wikisource/元史/卷149.txt",
         "sourceId": "yuanshi"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "詔諸王議伐萬奴，遂命皇子貴由及諸王按赤帶將左翼軍討之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "詔諸王議伐萬奴，遂命皇子貴由及諸王按赤帶將左翼軍討之。",
-        "sha256": "125d632a106b962579ddb4cbeca89d29aaaeae7ea15383fffce2a4560d33c40e",
+        "excerpt": "詔諸王議伐萬奴，遂命皇子貴由及諸王按赤帶將左翼軍討之",
+        "sha256": "8a4e140f72eb39550b5e509ed7334ce7097ab8670618665ab5a20e729ac604d5",
         "sourcePath": "data-raw/wikisource/元史/卷002.txt",
         "sourceId": "yuanshi"
       }
@@ -41,18 +41,18 @@
     {
       "claim": "九月，擒萬奴。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "九月，擒萬奴。",
-        "sha256": "006720098314aa88aa595f9dbb25843ca97c71e1fb8253394fffaf87d0c3659b",
+        "excerpt": "九月，擒萬奴",
+        "sha256": "b6d7f928df6d4232a1fbe62724561d310de2c84aa5db0060e8e73e34f3380e8e",
         "sourcePath": "data-raw/wikisource/元史/卷002.txt",
         "sourceId": "yuanshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰。",
-    "sha256": "0d7f14b5ceadbb7b64db205f4ff62ddd43c7a9e62b10b5b970487713618a7fa4",
+    "excerpt": "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰",
+    "sha256": "5aa4e5bbaef286c608e114f1d584ed58c443e96e00df09fe502720250a622c8e",
     "sourcePath": "data-raw/wikisource/元史/卷001.txt",
     "sourceId": "yuanshi"
   },

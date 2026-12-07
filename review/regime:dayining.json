@@ -8,10 +8,10 @@
     {
       "claim": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。",
-        "sha256": "60923fa7f51246b89370004f105ebef0b8f2e5b3426dac1083f3c788120fb83a",
+        "excerpt": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命",
+        "sha256": "2a79f96d4068bac5c04e382b9b75141f3dd29a07c1ece6a1bd827388c72cd656",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
         "sourceId": "nanzhao-yeshi"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "詔兵敗，干貞出奔。思平遂得位，尋赦其罪，廢為僧。計貞在位八年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "詔兵敗，干貞出奔。思平遂得位，尋赦其罪，廢為僧。計貞在位八年。",
-        "sha256": "9d1314edcfdacca39c190ebb327dc3e309f889d38522e3be1e51dc569dc41977",
+        "excerpt": "詔兵敗，干貞出奔。思平遂得位，尋赦其罪，廢為僧。計貞在位八年",
+        "sha256": "25c53f03b8dfac324e0b65a61e18a47801d3adaff23c8a7a9283d40eb78f3ee5",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
         "sourceId": "nanzhao-yeshi"
       }
     }
   ],
   "evidence": {
-    "excerpt": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。",
-    "sha256": "60923fa7f51246b89370004f105ebef0b8f2e5b3426dac1083f3c788120fb83a",
+    "excerpt": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命",
+    "sha256": "2a79f96d4068bac5c04e382b9b75141f3dd29a07c1ece6a1bd827388c72cd656",
     "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
     "sourceId": "nanzhao-yeshi"
   },

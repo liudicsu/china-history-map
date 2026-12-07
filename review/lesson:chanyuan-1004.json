@@ -8,10 +8,10 @@
     {
       "claim": "丁酉，召宰相議親征。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁酉，召宰相議親征。",
-        "sha256": "1ed6c20e42eeea0f85d31d7b0327c941e65369b186845426a1498fb15221cedc",
+        "excerpt": "丁酉，召宰相議親征",
+        "sha256": "d71008a3907a81706a630f35f42c4e55447b24b0cd664d4c763e63422d735140",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-qinzheng",
         "textBasis": "wikisource@7908329"
@@ -20,10 +20,10 @@
     {
       "claim": "撻覽與契丹主及其母并眾攻定州，宋兵拒于唐河，擊其遊騎。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "撻覽與契丹主及其母并眾攻定州，宋兵拒于唐河，擊其遊騎。",
-        "sha256": "58b35f052b8b7210b8082deda7ec62e3a74563426130d38ef87bc4da3ebf648e",
+        "excerpt": "撻覽與契丹主及其母并眾攻定州，宋兵拒于唐河，擊其遊騎",
+        "sha256": "940a96f13a7c739feec4cc475c1e64c630bce397aa7733570ae70d6aa45e387e",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-dingzhou",
         "textBasis": "wikisource@7908329"
@@ -32,10 +32,10 @@
     {
       "claim": "契丹駐陽城淀，因王繼忠致書于莫州石普以講和。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "契丹駐陽城淀，因王繼忠致書于莫州石普以講和。",
-        "sha256": "205c6ae348b554085c8e5ba2fc362641f1208d30fd37d3649ca99c0137b76b27",
+        "excerpt": "契丹駐陽城淀，因王繼忠致書于莫州石普以講和",
+        "sha256": "c18444581d09f2954cee9da0fbf97769605b144fbf30e79279c70181c625f3a0",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-jianghe",
         "textBasis": "wikisource@7908329"
@@ -44,10 +44,10 @@
     {
       "claim": "既而王繼忠上言契丹請和，命閤門祗候曹利用往答之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "既而王繼忠上言契丹請和，命閤門祗候曹利用往答之。",
-        "sha256": "42e992908825bfb7eda5e462cf7e25b83675cebf4dbafb288106614de9ef2572",
+        "excerpt": "既而王繼忠上言契丹請和，命閤門祗候曹利用往答之",
+        "sha256": "3d078973e256a7cd89e18acd4974b7cbdd3a5b54f2d774688230279d25176e37",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-wangda",
         "textBasis": "wikisource@7908329"
@@ -56,10 +56,10 @@
     {
       "claim": "契丹攻瀛州，知州李延渥率兵敗之，殺傷十餘萬眾，遁去。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "契丹攻瀛州，知州李延渥率兵敗之，殺傷十餘萬眾，遁去。",
-        "sha256": "9cfc5401c2a3170d755e45e19e7a905ff032b2319ccd2999df8dde72afaa7948",
+        "excerpt": "契丹攻瀛州，知州李延渥率兵敗之，殺傷十餘萬眾，遁去",
+        "sha256": "a0ffa18ca04fbde8b5a7df10e854666de60e683d05cf417dc8da4220e65f476d",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-yingzhou",
         "textBasis": "wikisource@7908329"
@@ -68,10 +68,10 @@
     {
       "claim": "庚午，車駕北巡。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "庚午，車駕北巡。",
-        "sha256": "862819775e62506e84f646ee933d35421d4a01db9a71dfcd500d7cf2995b1267",
+        "excerpt": "庚午，車駕北巡",
+        "sha256": "ab97bac335e22da0975c74406c213ae80a721c0c470edc38a3bde417ddb9ead6",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-beixun",
         "textBasis": "wikisource@7908329"
@@ -80,10 +80,10 @@
     {
       "claim": "契丹兵至澶州北，直犯前軍西陣，其大帥撻覽耀兵出陣，俄中伏弩死。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "契丹兵至澶州北，直犯前軍西陣，其大帥撻覽耀兵出陣，俄中伏弩死。",
-        "sha256": "8a7e78a651868209dc461c0ff909b5b6a8da69d5826745369b2869d81420610a",
+        "excerpt": "契丹兵至澶州北，直犯前軍西陣，其大帥撻覽耀兵出陣，俄中伏弩死",
+        "sha256": "2dfb6e1c58f6371bf90d07ff2fc5c6967ce7698cd73b5149fa2322244c8963c2",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-tanlan",
         "textBasis": "wikisource@7908329"
@@ -92,10 +92,10 @@
     {
       "claim": "丙子，帝次澶州，渡河，幸北砦，御城北樓，召諸將撫慰。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丙子，帝次澶州，渡河，幸北砦，御城北樓，召諸將撫慰。",
-        "sha256": "c16f50084a25441787cf0918b3b4443a31a5f0163019f18997da3d7dbfe3b315",
+        "excerpt": "丙子，帝次澶州，渡河，幸北砦，御城北樓，召諸將撫慰",
+        "sha256": "f31690e0b513de62699fb8fb265d08045c449c0b5292a1294419734e89e2733e",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-cichan",
         "textBasis": "wikisource@7908329"
@@ -104,10 +104,10 @@
     {
       "claim": "戊寅，曹利用使契丹還。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "戊寅，曹利用使契丹還。",
-        "sha256": "0ac31cd014d631733ee09d2c196d97fe57a964cc3674d3b8d300f8435e26293b",
+        "excerpt": "戊寅，曹利用使契丹還",
+        "sha256": "1c6548cbc03ae1fe96e86149df2ce1f9f8c9d3c2d7e04105bfb5e52139fadc67",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-caohuan",
         "textBasis": "wikisource@7908329"
@@ -116,10 +116,10 @@
     {
       "claim": "遣監西京左藏庫李繼昌使契丹定和，戒諸將勿出兵邀其歸路。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "遣監西京左藏庫李繼昌使契丹定和，戒諸將勿出兵邀其歸路。",
-        "sha256": "ea4730f914d296860ca824595918cd5f0c0ee1e9f88c34320b0a668a2aa5224f",
+        "excerpt": "遣監西京左藏庫李繼昌使契丹定和，戒諸將勿出兵邀其歸路",
+        "sha256": "9e1e518de9ae2800c52a1c7e3c461e0905cd5ec9dc7198ce7f8f65764b2742bd",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-dinghe",
         "textBasis": "wikisource@7908329"
@@ -128,10 +128,10 @@
     {
       "claim": "乙未，契丹使丁振以誓書來。丁酉，契丹兵出塞。戊戌，至自澶州。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "乙未，契丹使丁振以誓書來。丁酉，契丹兵出塞。戊戌，至自澶州。",
-        "sha256": "ff452dd735902226832788d270112f48e6bfd2aba1a89841e965578fd52b4be1",
+        "excerpt": "乙未，契丹使丁振以誓書來。丁酉，契丹兵出塞。戊戌，至自澶州",
+        "sha256": "6330f16894cc7beced6ae661100e4a490cbea2cd833973af1ba6f1a02abef3a1",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-shishu",
         "textBasis": "wikisource@7908329"
@@ -140,10 +140,10 @@
     {
       "claim": "辛丑，錄契丹誓書頒河北、河東諸州。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "辛丑，錄契丹誓書頒河北、河東諸州。",
-        "sha256": "ede8e7a66b71d739342d386c477caa66450c8018e2d5a61262180c9922ee06a7",
+        "excerpt": "辛丑，錄契丹誓書頒河北、河東諸州",
+        "sha256": "a2f36f3ce90a61bb71c72731c7d5ea72b9aea7ae35f0ac23ff3212880bc9d12b",
         "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
         "sourceId": "song7-banshu",
         "textBasis": "wikisource@7908329"
@@ -152,7 +152,7 @@
     {
       "claim": "二年春正月庚戌朔，以契丹講和，大赦天下",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "二年春正月庚戌朔，以契丹講和，大赦天下",
         "sha256": "55c271d79829d158fc873e4886aff1d449101b8460f52e3091f3593a2f78f231",
@@ -164,10 +164,10 @@
     {
       "claim": "閏月己未，南伐。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "閏月己未，南伐。",
-        "sha256": "bb72760c8984dec52db00eba33f7cbae7f5719c119339eb89b6e84b441861fd4",
+        "excerpt": "閏月己未，南伐",
+        "sha256": "b3e864fd499ea570929259f0956bcfcbb58884aa02b8edbaafdb0bbd43ec5887",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-nanfa",
         "textBasis": "wikisource@1745954"
@@ -176,10 +176,10 @@
     {
       "claim": "丙戌，攻瀛州，不克。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丙戌，攻瀛州，不克。",
-        "sha256": "b4327c29cdd7cd37ed8ee683fb78412874f58ae9159885cc6fd6d2c62385e31e",
+        "excerpt": "丙戌，攻瀛州，不克",
+        "sha256": "be49f574cd29f77a77c6bde34094c0ca4e3b91d45401f21d8767dfde975572cb",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-yingzhou",
         "textBasis": "wikisource@1745954"
@@ -188,10 +188,10 @@
     {
       "claim": "丁卯，南院大王善補奏宋遣人遺王繼忠弓矢，密請求和。詔繼忠與使會，許和。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁卯，南院大王善補奏宋遣人遺王繼忠弓矢，密請求和。詔繼忠與使會，許和。",
-        "sha256": "effdc505d515f8fa0400f6f164c13e57a56e8a76ddee1c059355cd8d18c0779d",
+        "excerpt": "丁卯，南院大王善補奏宋遣人遺王繼忠弓矢，密請求和。詔繼忠與使會，許和",
+        "sha256": "54375c520dec84c4e72ca829587cd583ad5c63ebdeb1aa76a2df13a480e35c54",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-xuhe",
         "textBasis": "wikisource@1745954"
@@ -200,10 +200,10 @@
     {
       "claim": "壬申，次澶淵。蕭撻凜中伏弩死。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "壬申，次澶淵。蕭撻凜中伏弩死。",
-        "sha256": "c2c3213d5b24cebfba8501c9f9fd2e076f38fe429f0252e4e9086e78c20fd004",
+        "excerpt": "壬申，次澶淵。蕭撻凜中伏弩死",
+        "sha256": "66e8f66f5c154d999635f7f698d81466a155bab1654887e804ec28cdabfa263e",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-chanyuan",
         "textBasis": "wikisource@1745954"
@@ -212,10 +212,10 @@
     {
       "claim": "丁丑，宋遣崇儀副使曹利用請和，即遣飛龍使韓杞持書報聘。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "丁丑，宋遣崇儀副使曹利用請和，即遣飛龍使韓杞持書報聘。",
-        "sha256": "8d639bddcd6e598efd0c7aabfc6ef1b4feb6677d7ee951be935e8c44d9b6ca35",
+        "excerpt": "丁丑，宋遣崇儀副使曹利用請和，即遣飛龍使韓杞持書報聘",
+        "sha256": "daf9a36378e49cb83fafb22c98f54ac4009483bf0c9b557b22ee829aed36f666",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-qinghe",
         "textBasis": "wikisource@1745954"
@@ -224,10 +224,10 @@
     {
       "claim": "癸未，宋復遣曹利用來，以無還地之意，遣監門衛大將軍姚柬之持書往報。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "癸未，宋復遣曹利用來，以無還地之意，遣監門衛大將軍姚柬之持書往報。",
-        "sha256": "2af330d8e3107d282b0bd6a6498a4382d042fac4a677940c49bc7e5fdf304227",
+        "excerpt": "癸未，宋復遣曹利用來，以無還地之意，遣監門衛大將軍姚柬之持書往報",
+        "sha256": "92394ca980972dc0e49049e6789a4e7a4bd989ad86d1a56dde415bde4e89f058",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-huandi",
         "textBasis": "wikisource@1745954"
@@ -236,10 +236,10 @@
     {
       "claim": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘。",
-        "sha256": "080fc9afa157035de84db9919f30004f16d355f0fe07e8051861c4a9ba3eba29",
+        "excerpt": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘",
+        "sha256": "73b7503fe15739288d20b2ffd3785f1757dc10d976cb6a2e15d9eea52dbc2b02",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-suishu",
         "textBasis": "wikisource@1745954"
@@ -248,10 +248,10 @@
     {
       "claim": "己丑，詔諸軍解嚴。是月，班師。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "己丑，詔諸軍解嚴。是月，班師。",
-        "sha256": "b9bdb2841d25d1ed3dc24c14ecf215d6f1fb23c10e8bd34c2e66fa1b13d51a46",
+        "excerpt": "己丑，詔諸軍解嚴。是月，班師",
+        "sha256": "b96e104b8ebc9439bb6d82de478a12377ada3c47fcc37a1d1c0fa0f3bb4b31cb",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-jieyan",
         "textBasis": "wikisource@1745954"
@@ -260,10 +260,10 @@
     {
       "claim": "癸卯，宋歲幣始至，後為常。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "癸卯，宋歲幣始至，後為常。",
-        "sha256": "e943103deb45e58e30407fbd426a081769623435202e82ed16e1c3f5ec81643e",
+        "excerpt": "癸卯，宋歲幣始至，後為常",
+        "sha256": "c5b58ed2e9abd6cb7ce64491c5f30a3d24d897472dcf2733669583b4599a4dee",
         "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
         "sourceId": "liao14-suibi",
         "textBasis": "wikisource@1745954"
@@ -271,8 +271,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "丁酉，召宰相議親征。",
-    "sha256": "1ed6c20e42eeea0f85d31d7b0327c941e65369b186845426a1498fb15221cedc",
+    "excerpt": "丁酉，召宰相議親征",
+    "sha256": "d71008a3907a81706a630f35f42c4e55447b24b0cd664d4c763e63422d735140",
     "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
     "sourceId": "song7-qinzheng",
     "textBasis": "wikisource@7908329"

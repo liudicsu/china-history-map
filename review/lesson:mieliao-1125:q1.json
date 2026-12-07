@@ -8,7 +8,7 @@
     {
       "claim": "二月壬戌，婁室獲遼主于余睹穀",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "二月壬戌，婁室獲遼主于余睹穀",
         "sha256": "603596b089a5983c33aa0c8bd045835477f29face09a6bc7c6bc073db7db3f4c",

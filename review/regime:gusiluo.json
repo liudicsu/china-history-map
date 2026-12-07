@@ -8,10 +8,10 @@
     {
       "claim": "明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍。",
-        "sha256": "ea1beeabfea068ece57494abf2ddba9afa72c83e691936a86ce26db78ccddd5c",
+        "excerpt": "明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍",
+        "sha256": "7f48765b3efe72493d55b6fa029eda9abfeac6c9b6d3957df875016001e6e47b",
         "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
         "sourceId": "songshi"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "廝囉集兵殺逋奇，徙居青唐。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "廝囉集兵殺逋奇，徙居青唐。",
-        "sha256": "579b932d2241309b9a6a71f699b1db6b38ccd8dcbb736c001d4f686d74f56df1",
+        "excerpt": "廝囉集兵殺逋奇，徙居青唐",
+        "sha256": "1b0df0f8ce53947855f0262a242fe91973820a8f62a9bdf145509788e16eb0dc",
         "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
         "sourceId": "songshi"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "三年，王厚復湟、鄯。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "三年，王厚復湟、鄯。",
-        "sha256": "634a2976e600190daed46986fe65eabf94adb1a024e79abaa94fe97784987757",
+        "excerpt": "三年，王厚復湟、鄯",
+        "sha256": "92e28d88106eb8ac963f8cc4497012c07696118f313ef0fd762da0377723916e",
         "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
         "sourceId": "songshi"
       }
@@ -41,7 +41,7 @@
     {
       "claim": "其年，廝囉立文法，聚眾數十萬",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "其年，廝囉立文法，聚眾數十萬",
         "sha256": "6c55ace6705d928f2db654bd21b9048246974477305aa5cd14dd905c99cf08b3",
@@ -51,8 +51,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍。",
-    "sha256": "ea1beeabfea068ece57494abf2ddba9afa72c83e691936a86ce26db78ccddd5c",
+    "excerpt": "明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍",
+    "sha256": "7f48765b3efe72493d55b6fa029eda9abfeac6c9b6d3957df875016001e6e47b",
     "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
     "sourceId": "songshi"
   },

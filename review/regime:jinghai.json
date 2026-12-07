@@ -8,10 +8,10 @@
     {
       "claim": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
-        "sha256": "387e30c1e04cf8df71c64d8b201aa36fe84b2e906b049b3a995a864acc59df0b",
+        "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之",
+        "sha256": "660c71ca7068ac5e37c136690b78b55f14be8f23ec734c100a08a45969f74cd3",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "交州人曲顥據州治，稱節度使，志在相圖。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "交州人曲顥據州治，稱節度使，志在相圖。",
-        "sha256": "d9b42105405443a73b354abf1b7a2f6f41ab01eef6ee310dda178608abff484c",
+        "excerpt": "交州人曲顥據州治，稱節度使，志在相圖",
+        "sha256": "682a198286953de2984e2ddfad32e7b20e0046e71ee6769ce91af12f49c5b059",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "曲承美遣使求節鉞於梁。梁授之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "曲承美遣使求節鉞於梁。梁授之。",
-        "sha256": "848dbf5e7387a9b053a8654be81073b003a13ff3606a6a17b5e913c7f05783a9",
+        "excerpt": "曲承美遣使求節鉞於梁。梁授之",
+        "sha256": "ef8b51e946e9da16f77c1dac871021f10182061168194bb39ea0dedb6517b33b",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -41,10 +41,10 @@
     {
       "claim": "梁貞明中，土豪曲承美專有其地，送款於末帝，因授承美節鉞。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "梁貞明中，土豪曲承美專有其地，送款於末帝，因授承美節鉞。",
-        "sha256": "d50e2a2c4139374b364d83383f7b6969598d514a01e94dfedaba8961c1831397",
+        "excerpt": "梁貞明中，土豪曲承美專有其地，送款於末帝，因授承美節鉞",
+        "sha256": "aa48f5464681f495f965303ff54677bdcdf08639749a97564085108708357fd9",
         "sourcePath": "data-raw/wikisource/宋史/卷488.txt",
         "sourceId": "songshi"
       }
@@ -52,10 +52,10 @@
     {
       "claim": "於是廷藝自稱節度使，領州事。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "於是廷藝自稱節度使，領州事。",
-        "sha256": "6c2653105222d94924d7fea40521a36bf71117b0ed9fb12b57aded06eefaac7c",
+        "excerpt": "於是廷藝自稱節度使，領州事",
+        "sha256": "bdb2e0842f01f3007a53a82e5797f52398b6ab3d796ab34bf1c53d2ffe8ac021",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -63,10 +63,10 @@
     {
       "claim": "春三月，廷藝牙将矯公羡〈綱目作皎〉殺廷藝而代之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "春三月，廷藝牙将矯公羡〈綱目作皎〉殺廷藝而代之。",
-        "sha256": "4339dc705ddc785e2c9c1648e5bab272f9be01328642039174778ffbe7fa77d3",
+        "excerpt": "春三月，廷藝牙将矯公羡〈綱目作皎〉殺廷藝而代之",
+        "sha256": "c63dbb6279947713daecb4436bc7d427101d09b0a802f1a3b557c0aa34e0263c",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -74,10 +74,10 @@
     {
       "claim": "至是誅矯公羡，自立為王，都螺城。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "至是誅矯公羡，自立為王，都螺城。",
-        "sha256": "8b56c02692c22343d84ec9ff0a3a9f12cb2a4c7a59ccc32c933823146500cf3a",
+        "excerpt": "至是誅矯公羡，自立為王，都螺城",
+        "sha256": "64c50a48f374d5e9198ac6ca1a09287a1694535111b92fbf3fffd03a21015a65",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -85,10 +85,10 @@
     {
       "claim": "七月丙申，以靜海軍行營司馬權知留後曲顥起復為安南都護，充節度使。",
       "status": "pass",
-      "rationale": "引文在冻结原文 旧五代史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 旧五代史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "七月丙申，以靜海軍行營司馬權知留後曲顥起復為安南都護，充節度使。",
-        "sha256": "52f39ba66e9edcd546d3e0aa53de1ba19357e367dc1d26a52cad5392146600df",
+        "excerpt": "七月丙申，以靜海軍行營司馬權知留後曲顥起復為安南都護，充節度使",
+        "sha256": "9ccd1c2bd8c70e65637d28fc528f1f3d188230cf95fa5d16ae2e0b246357ca89",
         "sourcePath": "data-raw/wikisource/旧五代史/卷3.txt",
         "sourceId": "jiu-wudaishi-1976"
       }
@@ -96,10 +96,10 @@
     {
       "claim": "三年，遣將李守鄘、梁克貞攻交趾，擒曲承美等。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "三年，遣將李守鄘、梁克貞攻交趾，擒曲承美等。",
-        "sha256": "97a02983a67d71a87c68bc4e2b1d5a1cd73dc1cb8bc8cac794b9765226ed2c91",
+        "excerpt": "三年，遣將李守鄘、梁克貞攻交趾，擒曲承美等",
+        "sha256": "0510ff90b3c8ba50c6521f37e24a2db90bd2f13b38fb5f89e7dd3db245912ef9",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -107,10 +107,10 @@
     {
       "claim": "四年，愛州楊廷藝叛，攻交州刺史李進，進遯歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "四年，愛州楊廷藝叛，攻交州刺史李進，進遯歸。",
-        "sha256": "7fca99ec1247a6af0212ff286ebd551f092b5b42cf841830fed1f314e112ea37",
+        "excerpt": "四年，愛州楊廷藝叛，攻交州刺史李進，進遯歸",
+        "sha256": "8196494bdddfccfd9cfc40a83cd91b5bf9f22f0ee2822a3c08921e0d8b1d84d3",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -118,10 +118,10 @@
     {
       "claim": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。",
-        "sha256": "2efe13cf58e2efa1a77ac1cd32f891542a2a0f15575dae2cb313c7668cc67c97",
+        "excerpt": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師",
+        "sha256": "4808becdda49e55de5fa4930694be24da361c640180d5bfa5afa5502a599f042",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -129,10 +129,10 @@
     {
       "claim": "王始稱王，立楊氏為后，置百官，制朝儀，定服色。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "王始稱王，立楊氏為后，置百官，制朝儀，定服色。",
-        "sha256": "8a6968db0ea21b00b62cf1c3e6fd13d375910b0cce42e14b0a84152555fdec44",
+        "excerpt": "王始稱王，立楊氏為后，置百官，制朝儀，定服色",
+        "sha256": "2503a2d3eb88b959ecd54f26fae1e99231f52705975b193316c5a7c230d0ca45",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -140,10 +140,10 @@
     {
       "claim": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
-        "sha256": "387e30c1e04cf8df71c64d8b201aa36fe84b2e906b049b3a995a864acc59df0b",
+        "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之",
+        "sha256": "660c71ca7068ac5e37c136690b78b55f14be8f23ec734c100a08a45969f74cd3",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
         "sourceId": "dayue-shiji-quanshu"
       }
@@ -151,18 +151,18 @@
     {
       "claim": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。",
-        "sha256": "2efe13cf58e2efa1a77ac1cd32f891542a2a0f15575dae2cb313c7668cc67c97",
+        "excerpt": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師",
+        "sha256": "4808becdda49e55de5fa4930694be24da361c640180d5bfa5afa5502a599f042",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
-    "sha256": "387e30c1e04cf8df71c64d8b201aa36fe84b2e906b049b3a995a864acc59df0b",
+    "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之",
+    "sha256": "660c71ca7068ac5e37c136690b78b55f14be8f23ec734c100a08a45969f74cd3",
     "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
     "sourceId": "dayue-shiji-quanshu"
   },

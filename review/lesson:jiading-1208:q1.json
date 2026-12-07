@@ -8,10 +8,10 @@
     {
       "claim": "辛未，金人歸濠州。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "辛未，金人歸濠州。",
-        "sha256": "01214293e56e46ff869985789d15ca89eb072f5189da005304b13a06859e08a7",
+        "excerpt": "辛未，金人歸濠州",
+        "sha256": "4df0c4ce68391af2523aafbf8d8f53c5a2e76ca952e44c639a4458d2c0601fe3",
         "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
         "sourceId": "song39-guihao",
         "textBasis": "wikisource@7908412"
@@ -19,8 +19,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "辛未，金人歸濠州。",
-    "sha256": "01214293e56e46ff869985789d15ca89eb072f5189da005304b13a06859e08a7",
+    "excerpt": "辛未，金人歸濠州",
+    "sha256": "4df0c4ce68391af2523aafbf8d8f53c5a2e76ca952e44c639a4458d2c0601fe3",
     "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
     "sourceId": "song39-guihao",
     "textBasis": "wikisource@7908412"

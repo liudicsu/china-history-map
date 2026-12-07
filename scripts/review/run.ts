@@ -22,6 +22,7 @@ import {
 } from '../lib/review-coverage';
 import {
   checkQuote,
+  extractVerbatimExcerpt,
   parseLocatorValue,
   type QuoteCheckResult,
   type QuoteLocation,
@@ -272,22 +273,36 @@ function reviewTarget(target: ReviewTarget): ReviewRecord {
       continue;
     }
     const result = checkQuote(claim.quote, location, wikisourceRoot);
-    const status = classifyResult(result);
-    const evidence: ReviewEvidence | undefined =
-      status === 'pass'
-        ? {
-            excerpt: claim.quote,
-            sha256: sha256Text(claim.quote),
-            sourcePath: result.textFile ? result.textFile.replace(`${ROOT_DIR}/`, '') : undefined,
-            sourceId: claim.sourceId,
-            textBasis: location.textBasis,
-          }
-        : undefined;
-    if (evidence) passEvidence ??= evidence;
+    let status = classifyResult(result);
+    let evidence: ReviewEvidence | undefined;
+    if (status === 'pass') {
+      const verbatim = extractVerbatimExcerpt(claim.quote, location, wikisourceRoot);
+      if (!verbatim) {
+        status = 'fail';
+        sentences.push({
+          claim: claim.quote,
+          status,
+          rationale:
+            'normalizeText 可匹配，但冻结页中无唯一逐字 span 可作 evidence.excerpt；不得用实体 quote 冒充原文。',
+        });
+        continue;
+      }
+      evidence = {
+        excerpt: verbatim.excerpt,
+        sha256: sha256Text(verbatim.excerpt),
+        sourcePath: verbatim.textFile.replace(`${ROOT_DIR}/`, ''),
+        sourceId: claim.sourceId,
+        textBasis: location.textBasis,
+      };
+      passEvidence ??= evidence;
+    }
     sentences.push({
       claim: claim.quote,
       status,
-      rationale: rationaleFor(status, result, location),
+      rationale:
+        status === 'pass'
+          ? `${rationaleFor(status, result, location)} evidence.excerpt 为冻结原文逐字 span。`
+          : rationaleFor(status, result, location),
       evidence,
     });
   }

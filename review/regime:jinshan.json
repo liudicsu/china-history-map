@@ -8,10 +8,10 @@
     {
       "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
-        "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子",
+        "sha256": "bcde1be99da694b6d0688249bb54ca178aeff312297f952bcf24747b57a253ee",
         "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "至朱梁時，張氏之後絕，州人推長史曹義金為帥。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "至朱梁時，張氏之後絕，州人推長史曹義金為帥。",
-        "sha256": "b753f10cc984389e7dfe986b5a28f2206ef77eb9a1c5abf683edb4ef33136f92",
+        "excerpt": "至朱梁時，張氏之後絕，州人推長史曹義金為帥",
+        "sha256": "0ae153fc5f914d70492926dc2279dca706bfc58add0f8e755a478ec7a4380487",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
         "sourceId": "songshi"
       }
@@ -30,10 +30,10 @@
     {
       "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
-        "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子",
+        "sha256": "bcde1be99da694b6d0688249bb54ca178aeff312297f952bcf24747b57a253ee",
         "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -41,10 +41,10 @@
     {
       "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
-        "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子",
+        "sha256": "bcde1be99da694b6d0688249bb54ca178aeff312297f952bcf24747b57a253ee",
         "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -52,18 +52,18 @@
     {
       "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
-        "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子",
+        "sha256": "bcde1be99da694b6d0688249bb54ca178aeff312297f952bcf24747b57a253ee",
         "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
-    "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+    "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子",
+    "sha256": "bcde1be99da694b6d0688249bb54ca178aeff312297f952bcf24747b57a253ee",
     "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
     "sourceId": "xin-wudaishi-1974"
   },

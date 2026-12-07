@@ -8,18 +8,18 @@
     {
       "claim": "有义武",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "有义武",
-        "sha256": "9b8642d5484e7e28b9a865852cecd20f10e5a3f433c3e09e3251daadea820736",
+        "excerpt": "有〈義武",
+        "sha256": "d4377871054dae30722761e6e04d50f7bf5d579df589aca269da718dd94352ab",
         "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "有义武",
-    "sha256": "9b8642d5484e7e28b9a865852cecd20f10e5a3f433c3e09e3251daadea820736",
+    "excerpt": "有〈義武",
+    "sha256": "d4377871054dae30722761e6e04d50f7bf5d579df589aca269da718dd94352ab",
     "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
     "sourceId": "xin-wudaishi-1974"
   },

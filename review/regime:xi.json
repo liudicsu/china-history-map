@@ -8,10 +8,10 @@
     {
       "claim": "三年春正月丁巳，奚王回離保僭號，稱天復元年，命都統馬哥討之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "三年春正月丁巳，奚王回離保僭號，稱天復元年，命都統馬哥討之。",
-        "sha256": "56a539e0713eac5a04f3ab38d0b5735b9aa07a0b9d547a0f194ad78f198f6ec0",
+        "excerpt": "三年春正月丁巳，奚王回離保僭號，稱天復元年，命都統馬哥討之",
+        "sha256": "8ec725b8bb3548d2cce23c86120eae8719040c0a40cac9bb549fb9f3d046b4a1",
         "sourcePath": "data-raw/wikisource/辽史/卷29.txt",
         "sourceId": "liaoshi-1974"
       }
@@ -19,7 +19,7 @@
     {
       "claim": "是年，金兵由居庸關入，回離保知北院，即箭笴山自立，號奚國皇帝，改元天復",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷114 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷114 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "是年，金兵由居庸關入，回離保知北院，即箭笴山自立，號奚國皇帝，改元天復",
         "sha256": "5f32c954d12044a3f4c3aa2851edebf7d90e64e539adf63e905983722568a603",
@@ -30,10 +30,10 @@
     {
       "claim": "八月十五日乙未，宣撫司奏大破蕭幹於峯山，獲耶律德光尊號寶檢，及契丹塗金印。",
       "status": "pass",
-      "rationale": "引文在冻结原文 三朝北盟会编/卷018 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 三朝北盟会编/卷018 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "八月十五日乙未，宣撫司奏大破蕭幹於峯山，獲耶律德光尊號寶檢，及契丹塗金印。",
-        "sha256": "93d8be04b03566704690554f28fbc17309c1c2b9db8a85197238100b1d908c1c",
+        "excerpt": "八月十五日乙未，宣撫司奏大破蕭幹於峯山，獲耶律德光尊號寶檢，及契丹塗金印",
+        "sha256": "692f552f8b4009824f3e60ce7191aa594abc12e6cf7bcaac80e0058feaa90171",
         "sourcePath": "data-raw/wikisource/三朝北盟会编/卷018.txt",
         "sourceId": "sanchao-beimeng-huibian"
       }
@@ -41,10 +41,10 @@
     {
       "claim": "河間府詹度得蕭幹首，獻於朝。",
       "status": "pass",
-      "rationale": "引文在冻结原文 三朝北盟会编/卷019 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 三朝北盟会编/卷019 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "河間府詹度得蕭幹首，獻於朝。",
-        "sha256": "2fcf0dab4801e9375701f9029d25bfa5c64d7bc4a4abbc8a27ba4e1b5f3c6acc",
+        "excerpt": "河間府詹度得蕭幹首，獻於朝",
+        "sha256": "6616ee1dcebf05aae63395fb49dc87839d367df8edd4b90351f763949c26f17e",
         "sourcePath": "data-raw/wikisource/三朝北盟会编/卷019.txt",
         "sourceId": "sanchao-beimeng-huibian"
       }
@@ -52,10 +52,10 @@
     {
       "claim": "蕭幹犯塞，藥師破其眾於峰山，生擒阿魯太師，獲耶律德光尊號寶劍檢、塗金印，幹尋為部下所殺。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷472 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷472 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "蕭幹犯塞，藥師破其眾於峰山，生擒阿魯太師，獲耶律德光尊號寶劍檢、塗金印，幹尋為部下所殺。",
-        "sha256": "dc95cfb02ff44728b0bd26001de091b2d49aec179c1d42a3790531686a66dab1",
+        "excerpt": "蕭幹犯塞，藥師破其眾於峰山，生擒阿魯太師，獲耶律德光尊號寶劍檢、塗金印，幹尋為部下所殺",
+        "sha256": "e8be6c3f58acf7cdac9b7eedc668e808ba16c8bf24b34590144bafe83eb79bb5",
         "sourcePath": "data-raw/wikisource/宋史/卷472.txt",
         "sourceId": "songshi"
       }
@@ -63,10 +63,10 @@
     {
       "claim": "其黨耶律阿古哲與其甥乙室八斤等殺之，偽立凡八月。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷114 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷114 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "其黨耶律阿古哲與其甥乙室八斤等殺之，偽立凡八月。",
-        "sha256": "60fb92c9d942de420808366bd4921ec1eb88653ddaa7e74c40cd1257b2488fb7",
+        "excerpt": "其黨耶律阿古哲與其甥乙室八斤等殺之，偽立凡八月",
+        "sha256": "191c2bf4f2756c15816ba63bb74309bfe964bf4e6c9eab10b76ddbaedee8caba",
         "sourcePath": "data-raw/wikisource/辽史/卷114.txt",
         "sourceId": "liaoshi-1974"
       }
@@ -74,10 +74,10 @@
     {
       "claim": "辛酉，渡河，止于金肅軍北。回離保為眾所殺。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "辛酉，渡河，止于金肅軍北。回離保為眾所殺。",
-        "sha256": "f7aaedff22e9422d6442db0b91216de82ca2c7ad59335bf8498380ae06d217a9",
+        "excerpt": "辛酉，渡河，止于金肅軍北。回離保為眾所殺",
+        "sha256": "4534808011502a92493efb5f004198ab1f2ee920b0532d64d6f19f4278a113e6",
         "sourcePath": "data-raw/wikisource/辽史/卷29.txt",
         "sourceId": "liaoshi-1974"
       }
@@ -85,7 +85,7 @@
     {
       "claim": "僣號大奚國神聖皇帝，改元天阜",
       "status": "pass",
-      "rationale": "引文在冻结原文 三朝北盟会编/卷018 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 三朝北盟会编/卷018 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "僣號大奚國神聖皇帝，改元天阜",
         "sha256": "40562dc702772495da917c536bc868c0b1d1a11dcdfed7d4e895fc8dfef1253f",
@@ -96,7 +96,7 @@
     {
       "claim": "僣號大奚國神聖皇帝",
       "status": "pass",
-      "rationale": "引文在冻结原文 三朝北盟会编/卷018 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 三朝北盟会编/卷018 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "僣號大奚國神聖皇帝",
         "sha256": "d90f7195deb44e47f843f0eb4fbbd76094f85cdb5fc3b020aeab3442bba76158",
@@ -106,8 +106,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "三年春正月丁巳，奚王回離保僭號，稱天復元年，命都統馬哥討之。",
-    "sha256": "56a539e0713eac5a04f3ab38d0b5735b9aa07a0b9d547a0f194ad78f198f6ec0",
+    "excerpt": "三年春正月丁巳，奚王回離保僭號，稱天復元年，命都統馬哥討之",
+    "sha256": "8ec725b8bb3548d2cce23c86120eae8719040c0a40cac9bb549fb9f3d046b4a1",
     "sourcePath": "data-raw/wikisource/辽史/卷29.txt",
     "sourceId": "liaoshi-1974"
   },

@@ -8,10 +8,10 @@
     {
       "claim": "三月丁酉，金人立張邦昌為帝，稱大楚。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "三月丁酉，金人立張邦昌為帝，稱大楚。",
-        "sha256": "8b3c2e5d7073e4ed17b48fd3666b3452182fe3bef3f0bf2ce7a48244b3bfca13",
+        "excerpt": "三月丁酉，金人立張邦昌為帝，稱大楚",
+        "sha256": "79535e526e96417e18216300ef1c881fa40d1f7d723b528dad06f9c28e43ebb5",
         "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
         "sourceId": "song24-danchu",
         "textBasis": "wikisource@7908325"
@@ -20,10 +20,10 @@
     {
       "claim": "三月丁酉，立宋太宰張邦昌爲大楚皇帝。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "三月丁酉，立宋太宰張邦昌爲大楚皇帝。",
-        "sha256": "8eda79faa17f7df9762510b6a02e0914fae61fd41cedf469ede4741ccfb56612",
+        "excerpt": "三月丁酉，立宋太宰張邦昌爲大楚皇帝",
+        "sha256": "d3edb1a85397d3e0a09cf136a2c1013967c6cec6f3dcdc733aed4fb831c3401b",
         "sourcePath": "data-raw/wikisource/金史/卷3.txt",
         "sourceId": "jin3-danchu",
         "textBasis": "wikisource@2432693"
@@ -31,8 +31,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "三月丁酉，金人立張邦昌為帝，稱大楚。",
-    "sha256": "8b3c2e5d7073e4ed17b48fd3666b3452182fe3bef3f0bf2ce7a48244b3bfca13",
+    "excerpt": "三月丁酉，金人立張邦昌為帝，稱大楚",
+    "sha256": "79535e526e96417e18216300ef1c881fa40d1f7d723b528dad06f9c28e43ebb5",
     "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
     "sourceId": "song24-danchu",
     "textBasis": "wikisource@7908325"

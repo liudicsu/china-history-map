@@ -8,10 +8,10 @@
     {
       "claim": "有成德",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "有成德",
-        "sha256": "b2bb2f69bfa008c7ec08d87b8ab3283a0d14a97d08a8d2085872fbd302a6605c",
+        "excerpt": "有〈成德",
+        "sha256": "088e14fe091657561d27be3369993dc29e40e4d4cab29e33484c72c33a6ff823",
         "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "有成德",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "有成德",
-        "sha256": "b2bb2f69bfa008c7ec08d87b8ab3283a0d14a97d08a8d2085872fbd302a6605c",
+        "excerpt": "有〈成德",
+        "sha256": "088e14fe091657561d27be3369993dc29e40e4d4cab29e33484c72c33a6ff823",
         "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "有成德",
-    "sha256": "b2bb2f69bfa008c7ec08d87b8ab3283a0d14a97d08a8d2085872fbd302a6605c",
+    "excerpt": "有〈成德",
+    "sha256": "088e14fe091657561d27be3369993dc29e40e4d4cab29e33484c72c33a6ff823",
     "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
     "sourceId": "xin-wudaishi-1974"
   },

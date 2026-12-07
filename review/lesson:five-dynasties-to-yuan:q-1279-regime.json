@@ -8,10 +8,10 @@
     {
       "claim": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
-        "sha256": "26a7ad70ccfdd211e20ccec64599d10a324b7875e4e28f34e049ce3c27b8edc9",
+        "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡",
+        "sha256": "f5eca8ab225bd933c9db73a253adf59c6f7d247312b18c2da7098917c20192fa",
         "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
         "sourceId": "song47-songwang",
         "textBasis": "wikisource@2642866"
@@ -19,8 +19,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
-    "sha256": "26a7ad70ccfdd211e20ccec64599d10a324b7875e4e28f34e049ce3c27b8edc9",
+    "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡",
+    "sha256": "f5eca8ab225bd933c9db73a253adf59c6f7d247312b18c2da7098917c20192fa",
     "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
     "sourceId": "song47-songwang",
     "textBasis": "wikisource@2642866"

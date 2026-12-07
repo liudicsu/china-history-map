@@ -8,10 +8,10 @@
     {
       "claim": "七年，梁滅唐，遣使者諭建，建拒而不納。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷63 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷63 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "七年，梁滅唐，遣使者諭建，建拒而不納。",
-        "sha256": "d9fa1aafa4b51e5b03f96f8b3a6bcc817e26ca765b52d8389c82a6a9fd31ffee",
+        "excerpt": "七年，梁滅唐，遣使者諭建，建拒而不納",
+        "sha256": "16ef993a39d055b11136b90a6e3fda47e03224694276dfa5c3ab3f9ef0b12d7c",
         "sourcePath": "data-raw/wikisource/新五代史/卷63.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,10 +19,10 @@
     {
       "claim": "秋九月己亥，建乃即皇帝位。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷63 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷63 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "秋九月己亥，建乃即皇帝位。",
-        "sha256": "5d5b31cf62ff57fbdd725800c76d84ae5095dc932cc1bb7e67fc19e1b06417c0",
+        "excerpt": "秋九月己亥，建乃即皇帝位",
+        "sha256": "d10be40f51fd5b5c75b4e595f479272a0b60eacf388547861f9cd032acfabc21",
         "sourcePath": "data-raw/wikisource/新五代史/卷63.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -30,18 +30,18 @@
     {
       "claim": "至後唐同光三年蜀滅，則諸書皆同。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷63 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷63 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "至後唐同光三年蜀滅，則諸書皆同。",
-        "sha256": "dee09d5d43671fbe0f6a257bff93a35a379dc74edcb020c32dfb4d5d4cd1e47c",
+        "excerpt": "至後唐同光三年蜀滅，則諸書皆同",
+        "sha256": "b2532a6845fd1971d3816fda288f50a989104e2a023931dd2cc9ab9aeec00ee5",
         "sourcePath": "data-raw/wikisource/新五代史/卷63.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "七年，梁滅唐，遣使者諭建，建拒而不納。",
-    "sha256": "d9fa1aafa4b51e5b03f96f8b3a6bcc817e26ca765b52d8389c82a6a9fd31ffee",
+    "excerpt": "七年，梁滅唐，遣使者諭建，建拒而不納",
+    "sha256": "16ef993a39d055b11136b90a6e3fda47e03224694276dfa5c3ab3f9ef0b12d7c",
     "sourcePath": "data-raw/wikisource/新五代史/卷63.txt",
     "sourceId": "xin-wudaishi-1974"
   },

@@ -8,10 +8,10 @@
     {
       "claim": "太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也。",
-        "sha256": "b22410fc25da8c016ccb3001f3efd7a5ef7455898f7bdd63276cdd8602eaa9cc",
+        "excerpt": "太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也",
+        "sha256": "a1716aaf7b2da04855b2ee09e66ed5fea0a326e4f3c598b5bfc96aae8aecbe2a",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-name",
         "textBasis": "wikisource@2570510"
@@ -20,10 +20,10 @@
     {
       "claim": "未及對，有以黃衣加太祖身，眾皆羅拜，呼萬歲，即掖太祖乘馬。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "未及對，有以黃衣加太祖身，眾皆羅拜，呼萬歲，即掖太祖乘馬。",
-        "sha256": "148a7636a749acfe9866aaac90d03b843fc6b63a9259ea831ca38f3db3ac9e4d",
+        "excerpt": "未及對，有以黃衣加太祖身，眾皆羅拜，呼萬歲，即掖太祖乘馬",
+        "sha256": "5e3876826475b8a305c3fd21013888560990f96f16cc7b8ddda2e339cbfd3d1c",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
         "sourceId": "song1-huangyi",
         "textBasis": "wikisource@2570510"
@@ -31,8 +31,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也。",
-    "sha256": "b22410fc25da8c016ccb3001f3efd7a5ef7455898f7bdd63276cdd8602eaa9cc",
+    "excerpt": "太祖啟運立極英武睿文神德聖功至明大孝皇帝諱匡胤，姓趙氏，涿郡人也",
+    "sha256": "a1716aaf7b2da04855b2ee09e66ed5fea0a326e4f3c598b5bfc96aae8aecbe2a",
     "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
     "sourceId": "song1-name",
     "textBasis": "wikisource@2570510"

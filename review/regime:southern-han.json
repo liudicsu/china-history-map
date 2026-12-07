@@ -8,10 +8,10 @@
     {
       "claim": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。",
-        "sha256": "536019663f65955827782a0a3c939dfc59af22c955352cfc596b0821de28ee09",
+        "excerpt": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨",
+        "sha256": "7a1c9bde56c49e8b54f25a1d10879725fe23fc119f487964c8559ad451fb7a34",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -19,18 +19,18 @@
     {
       "claim": "二月，師度馬逕，鋹遣其右僕射蕭漼奉表降。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "二月，師度馬逕，鋹遣其右僕射蕭漼奉表降。",
-        "sha256": "70bdaa903299aaec624285317c802670fcd3bf52151f17ef7e490374d19d4480",
+        "excerpt": "二月，師度馬逕，鋹遣其右僕射蕭漼奉表降",
+        "sha256": "23eb4e3d7f814154cbe3d4d2c6a1c33306ccf918748dc2a049e201a12609af02",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
         "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
   "evidence": {
-    "excerpt": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。",
-    "sha256": "536019663f65955827782a0a3c939dfc59af22c955352cfc596b0821de28ee09",
+    "excerpt": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨",
+    "sha256": "7a1c9bde56c49e8b54f25a1d10879725fe23fc119f487964c8559ad451fb7a34",
     "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
     "sourceId": "xin-wudaishi-1974"
   },

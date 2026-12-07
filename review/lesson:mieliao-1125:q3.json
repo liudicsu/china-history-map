@@ -8,10 +8,10 @@
     {
       "claim": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
-        "sha256": "b104e6f3e1432c22c1f2082ee1bffdefcc47f49a831b909df3c3c44f6af0c693",
+        "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲",
+        "sha256": "32a3aeda4e30e808bee321769b8841e0ede1e209b540a8c6f8abd85a7700f529",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
         "sourceId": "liao30-suohuo",
         "textBasis": "wikisource@8737798"
@@ -20,7 +20,7 @@
     {
       "claim": "二月壬戌，婁室獲遼主于余睹穀",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "二月壬戌，婁室獲遼主于余睹穀",
         "sha256": "603596b089a5983c33aa0c8bd045835477f29face09a6bc7c6bc073db7db3f4c",
@@ -32,10 +32,10 @@
     {
       "claim": "所請之地，今當與宋夾攻，得者有之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "所請之地，今當與宋夾攻，得者有之。",
-        "sha256": "482e104097803666974fd5d75e7fca703562a9f899344b17e1b33978987f7493",
+        "excerpt": "所請之地，今當與宋夾攻，得者有之",
+        "sha256": "3ea6d3282e427edc78bdbe14119940d8509d049956ee8d209cba04b589f27793",
         "sourcePath": "data-raw/wikisource/金史/卷2.txt",
         "sourceId": "jin2-jiagong",
         "textBasis": "wikisource@7906448"
@@ -44,7 +44,7 @@
     {
       "claim": "金人來約夾攻",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "金人來約夾攻",
         "sha256": "a3b9a9f99945f042df61b868ead7c68c11acd4c7f1cacd2bc98032c57e251d68",
@@ -56,10 +56,10 @@
     {
       "claim": "金人遣楊璞以誓書及燕京、涿、易、檀、順、景、薊州來歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "金人遣楊璞以誓書及燕京、涿、易、檀、順、景、薊州來歸。",
-        "sha256": "8c6eeeec8358fb01a8ee72911c7785941d5f6fff431537bac9a04c4a9463a46d",
+        "excerpt": "金人遣楊璞以誓書及燕京、涿、易、檀、順、景、薊州來歸",
+        "sha256": "27a5ad9605190d6618bd2e05d45f5eb901e5b0888a41a5e7e3f195ae31dbdf24",
         "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
         "sourceId": "song22-laigui",
         "textBasis": "wikisource@2315056"
@@ -67,8 +67,8 @@
     }
   ],
   "evidence": {
-    "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
-    "sha256": "b104e6f3e1432c22c1f2082ee1bffdefcc47f49a831b909df3c3c44f6af0c693",
+    "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲",
+    "sha256": "32a3aeda4e30e808bee321769b8841e0ede1e209b540a8c6f8abd85a7700f529",
     "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
     "sourceId": "liao30-suohuo",
     "textBasis": "wikisource@8737798"

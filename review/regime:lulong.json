@@ -8,7 +8,7 @@
     {
       "claim": "乃自稱盧龍節度使",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "乃自稱盧龍節度使",
         "sha256": "47022b93d8ddbe5645b5dcbf890ee54322d4a70658b323dd400c75cce539c0d9",
@@ -19,7 +19,7 @@
     {
       "claim": "紹威馳書勸守光等降梁",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "紹威馳書勸守光等降梁",
         "sha256": "2955c5eb0a6c05cf76a1619df64ca2867d99c3370ba508e5e019f4b4d609c97d",
@@ -30,10 +30,10 @@
     {
       "claim": "梁遣閤門使王瞳拜守光河北採訪使。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
-        "excerpt": "梁遣閤門使王瞳拜守光河北採訪使。",
-        "sha256": "4b878a5206eabb89804f53beee2c3c23624bbd5e2c4319db818723bd186050ae",
+        "excerpt": "梁遣閤門使王瞳拜守光河北採訪使",
+        "sha256": "5bdf8da50e0f7ec49e5ac4c1237bb7f7e815b9021db5f670215a4babee9211de",
         "sourcePath": "data-raw/wikisource/新五代史/卷39.txt",
         "sourceId": "xin-wudaishi-1974"
       }
@@ -41,7 +41,7 @@
     {
       "claim": "守光遂以梁乾化元年八月，自號大燕皇帝，改元曰應天",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "守光遂以梁乾化元年八月，自號大燕皇帝，改元曰應天",
         "sha256": "e5958b2c11dd8b60656907c833f6a4efb1de599936df59e4ad75d6415f6ca8ae",
@@ -52,7 +52,7 @@
     {
       "claim": "李克用表劉仁恭為盧龍留後",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷260 中按 quotes.ts 规则核验通过。",
+      "rationale": "引文在冻结原文 资治通鉴/卷260 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
       "evidence": {
         "excerpt": "李克用表劉仁恭為盧龍留後",
         "sha256": "2ea31f8fdf3e773a5f45a156f28e83c9bde001198aeb4e44dbaa9dd0f9f9250a",
