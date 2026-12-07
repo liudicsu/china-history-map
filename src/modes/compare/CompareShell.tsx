@@ -1,4 +1,4 @@
-import type { LookupStore } from '@/workers/lookup-types';
+import type { UnitIndex } from '@/map/unit-index';
 import { useMapCommands } from '@/store/map-commands';
 import { useEffect } from 'react';
 import { CompareBar } from './CompareBar';
@@ -9,11 +9,11 @@ import { useCompareSession } from './store';
 import './compare.css';
 
 type Props = {
-  store: LookupStore | null;
+  index: UnitIndex | null;
   onClose: () => void;
 };
 
-export function CompareShell({ store, onClose }: Props) {
+export function CompareShell({ index, onClose }: Props) {
   const cmp = useCompareSession((s) => s.cmp);
   const yearA = useCompareSession((s) => s.yearA);
   const yearB = useCompareSession((s) => s.yearB);
@@ -52,7 +52,7 @@ export function CompareShell({ store, onClose }: Props) {
           的既有疆域/政区轮廓以朱红虚线叠加（缺线划单元宁缺，不新造面）。
         </div>
       ) : null}
-      {cmp === 'diff' ? <DiffPanel store={store} /> : null}
+      {cmp === 'diff' ? <DiffPanel index={index} /> : null}
     </div>
   );
 }

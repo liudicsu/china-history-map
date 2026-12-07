@@ -23,6 +23,7 @@ import {
 } from '../../src/modes/compare';
 import { createLookupStore } from '../../src/workers/lookup-query';
 import { useCompareSession } from '../../src/modes/compare/store';
+import { createInProcessDiffWorker, DiffClient } from '../../src/workers/diff';
 
 const ROOT = process.cwd();
 const INDEX_PATH = join(ROOT, 'public/data/admin/unit-index.json');
@@ -110,5 +111,92 @@ describe('M3 3.5 diff(955,1111,county,开封府 bbox)', () => {
     expect(
       full.items.some((it) => it.kind === 'rename' && it.fromIds.includes('unit:hvd_44315')),
     ).toBe(true);
+  });
+});
+
+describe('M3 3.5 diff.worker host', () => {
+  it('@m3 DiffClient init+diff answers over postMessage (not main-thread diffAdmin)', async () => {
+    const posts: string[] = [];
+    const { port1, port2 } = new MessageChannel();
+    const { createDiffHandler } = await import('../../src/workers/diff');
+    const handle = createDiffHandler((message) => {
+      posts.push(message.type);
+      port2.postMessage(message);
+    });
+    port2.onmessage = (event) => {
+      handle(event.data);
+    };
+    const worker = {
+      postMessage: (data: unknown) => {
+        posts.push(`host:${(data as { type: string }).type}`);
+        port1.postMessage(data);
+      },
+      terminate: () => {
+        port1.close();
+        port2.close();
+      },
+      set onmessage(fn: ((event: MessageEvent) => void) | null) {
+        port1.onmessage = fn;
+      },
+      set onerror(_fn: unknown) {
+        /* none */
+      },
+    } as unknown as Worker;
+
+    const fixture: import('../../src/map/unit-index').UnitIndex = {
+      schema: 'unit-index/1',
+      units: {
+        'unit:hvd_44315': {
+          name: '浚仪县',
+          level: 'county',
+          vf: 907,
+          vt: 1009,
+          seat: { lng: 114.34333, lat: 34.78548 },
+          parents: [],
+        },
+        'unit:hvd_44316': {
+          name: '祥符县',
+          level: 'county',
+          vf: 1009,
+          vt: 1369,
+          seat: { lng: 114.34333, lat: 34.78548 },
+          parents: [],
+        },
+      },
+      places: {},
+    };
+
+    const client = new DiffClient(worker);
+    await client.init(fixture);
+    const result = await client.diff({
+      yearA: 955,
+      yearB: 1111,
+      level: 'county',
+      bbox: null,
+    });
+    expect(posts).toContain('host:init');
+    expect(posts).toContain('ready');
+    expect(posts).toContain('host:diff');
+    expect(posts).toContain('diff-result');
+    const rename = result.items.find((it) => it.kind === 'rename' && it.note?.includes('浚仪'));
+    expect(rename, JSON.stringify(result.items)).toBeTruthy();
+    expect(rename!.year).toBe(1009);
+    client.dispose();
+  });
+
+  itIndex('@m3 createInProcessDiffWorker + live unit-index replies with 浚仪→祥符', async () => {
+    const index = loadIndex();
+    const client = new DiffClient(createInProcessDiffWorker());
+    await client.init(index);
+    const result = await client.diff({
+      yearA: 955,
+      yearB: 1111,
+      level: 'county',
+      bbox: kaifengFuBbox(),
+    });
+    expect(
+      result.items.some((it) => it.kind === 'rename' && it.fromIds.includes('unit:hvd_44315')),
+    ).toBe(true);
+    client.dispose();
   });
 });

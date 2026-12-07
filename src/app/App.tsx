@@ -395,7 +395,7 @@ export default function App() {
           : null}
         {compareActive ? (
           <CompareShell
-            store={lookupStore}
+            index={unitIndex}
             onClose={() => {
               closeCompare();
               const search = withCompareParams(withModeParam(window.location.search, null), {

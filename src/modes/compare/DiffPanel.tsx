@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { LookupStore } from '@/workers/lookup-types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { UnitIndex } from '@/map/unit-index';
 import { useMapCommands } from '@/store/map-commands';
-import { diffAdmin, diffItemsToCsv } from './diff';
+import { DiffClient } from '@/workers/diff';
+import { diffItemsToCsv } from './diff';
 import { kaifengFuBbox } from './kaifeng-bbox';
 import { useCompareSession } from './store';
-import type { DiffListItem, DiffListKind } from './types';
+import type { DiffListItem, DiffListKind, DiffResult } from './types';
 
 const KIND_LABEL: Record<DiffListKind, string> = {
   rename: '改名',
@@ -13,12 +14,15 @@ const KIND_LABEL: Record<DiffListKind, string> = {
 };
 
 type Props = {
-  store: LookupStore | null;
+  /** Unit index for worker init (diff runs in diff.worker, not on the UI thread). */
+  index: UnitIndex | null;
   /** Optional demo/accept only — default false = full lineage diff at level. */
   useKaifengBbox?: boolean;
+  /** Test hook: inject a client (e.g. MessageChannel stand-in). Default fromViteWorker. */
+  clientFactory?: () => DiffClient;
 };
 
-export function DiffPanel({ store, useKaifengBbox = false }: Props) {
+export function DiffPanel({ index, useKaifengBbox = false, clientFactory }: Props) {
   const yearA = useCompareSession((s) => s.yearA);
   const yearB = useCompareSession((s) => s.yearB);
   const level = useCompareSession((s) => s.level);
@@ -29,12 +33,51 @@ export function DiffPanel({ store, useKaifengBbox = false }: Props) {
   const setKindFilter = useCompareSession((s) => s.setKindFilter);
   const go = useMapCommands((s) => s.go);
   const [onlyChanges, setOnlyChanges] = useState(true);
+  const [result, setResult] = useState<DiffResult | null>(null);
+  const [workerReady, setWorkerReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const clientRef = useRef<DiffClient | null>(null);
 
-  const result = useMemo(() => {
-    if (!store) return null;
+  useEffect(() => {
+    if (!index) return;
+    const client = clientFactory ? clientFactory() : DiffClient.fromViteWorker();
+    clientRef.current = client;
+    let cancelled = false;
+    void client
+      .init(index)
+      .then(() => {
+        if (!cancelled) setWorkerReady(true);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+      setWorkerReady(false);
+      clientRef.current = null;
+      client.dispose();
+    };
+  }, [index, clientFactory]);
+
+  useEffect(() => {
+    if (!workerReady || !clientRef.current) return;
+    let cancelled = false;
     const bbox = useKaifengBbox ? kaifengFuBbox() : null;
-    return diffAdmin(store, yearA, yearB, level, bbox);
-  }, [store, yearA, yearB, level, useKaifengBbox]);
+    void clientRef.current
+      .diff({ yearA, yearB, level, bbox })
+      .then((next) => {
+        if (!cancelled) {
+          setResult(next);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [workerReady, yearA, yearB, level, useKaifengBbox]);
 
   const visible = useMemo(() => {
     if (!result) return [] as DiffListItem[];
@@ -47,7 +90,6 @@ export function DiffPanel({ store, useKaifengBbox = false }: Props) {
   }, [result, onlyChanges, kindFilter]);
 
   useEffect(() => {
-    // Keep selection if still visible
     if (selectedId && !visible.some((v) => v.id === selectedId)) {
       selectItem(null);
     }
@@ -91,6 +133,7 @@ export function DiffPanel({ store, useKaifengBbox = false }: Props) {
     <aside
       className="compare-diff-panel"
       data-testid="compare-diff-panel"
+      data-diff-source={workerReady ? 'worker' : 'pending'}
       aria-label="政区差异清单"
     >
       <div className="compare-diff-toolbar">
@@ -124,6 +167,11 @@ export function DiffPanel({ store, useKaifengBbox = false }: Props) {
       <p className="compare-diff-missing" data-testid="compare-diff-missing-kinds">
         诚实缺失（无 UnitChange 产品）：新设/析置、省并/撤销未列出
       </p>
+      {error ? (
+        <p role="alert" data-testid="compare-diff-error">
+          {error}
+        </p>
+      ) : null}
       <ul className="compare-diff-list" data-testid="compare-diff-list">
         {visible.map((item) => (
           <li key={item.id}>
