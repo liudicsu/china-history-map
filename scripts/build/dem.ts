@@ -46,6 +46,53 @@ function runExtract(args: string[]): void {
   }
 }
 
+function writeManifests(rootDir: string): void {
+  const builtAt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const demDir = join(rootDir, 'public', 'data', 'dem');
+  const sourcesPath = join(demDir, 'SOURCES.json');
+  if (!existsSync(sourcesPath)) {
+    writeFileSync(
+      sourcesPath,
+      `${JSON.stringify(
+        [
+          {
+            file: 'dem-cn-z7.pmtiles',
+            sources: [{ id: 'copernicus-glo30', license: 'LicenseRef-Copernicus-DEM' }],
+            builtAt,
+            script: 'scripts/build/dem.ts',
+          },
+          {
+            file: 'dem-mvp-z10.pmtiles',
+            sources: [{ id: 'copernicus-glo30', license: 'LicenseRef-Copernicus-DEM' }],
+            builtAt,
+            script: 'scripts/build/dem.ts',
+          },
+        ],
+        null,
+        2,
+      )}\n`,
+    );
+  }
+  for (const name of ['dem-cn-z7', 'dem-mvp-z10']) {
+    const sidePath = join(demDir, `${name}.sources.json`);
+    if (!existsSync(sidePath)) {
+      writeFileSync(
+        sidePath,
+        `${JSON.stringify(
+          { sources: [{ id: 'copernicus-glo30', license: 'LicenseRef-Copernicus-DEM' }] },
+          null,
+          2,
+        )}\n`,
+      );
+    }
+  }
+}
+
 export function buildDem(rootDir: string = ROOT): void {
   mkdirSync(join(rootDir, 'public', 'data', 'dem'), { recursive: true });
   if (!existsSync(REGION)) {
@@ -86,35 +133,7 @@ export function buildDem(rootDir: string = ROOT): void {
     console.log(`dem: reuse existing ${mvpDest}`);
   }
 
-  const builtAt = new Date().toISOString().slice(0, 10);
-  writeFileSync(
-    join(rootDir, 'public', 'data', 'dem', 'SOURCES.json'),
-    `${JSON.stringify(
-      [
-        {
-          file: 'dem-cn-z7.pmtiles',
-          sources: [{ id: 'copernicus-glo30', license: 'LicenseRef-Copernicus-DEM' }],
-          builtAt,
-          script: 'scripts/build/dem.ts',
-        },
-        {
-          file: 'dem-mvp-z10.pmtiles',
-          sources: [{ id: 'copernicus-glo30', license: 'LicenseRef-Copernicus-DEM' }],
-          builtAt,
-          script: 'scripts/build/dem.ts',
-        },
-      ],
-      null,
-      2,
-    )}\n`,
-  );
-
-  for (const name of ['dem-cn-z7', 'dem-mvp-z10']) {
-    writeFileSync(
-      join(rootDir, 'public', 'data', 'dem', `${name}.sources.json`),
-      `${JSON.stringify({ sources: [{ id: 'copernicus-glo30', license: 'LicenseRef-Copernicus-DEM' }] }, null, 2)}\n`,
-    );
-  }
+  writeManifests(rootDir);
 
   for (const dest of [cnDest, mvpDest]) {
     const size = statSync(dest).size;
