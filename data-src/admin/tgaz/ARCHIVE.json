@@ -1,0 +1,11 @@
+{
+  "dataset": "tgaz",
+  "url": "https://dataverse.harvard.edu/api/access/datafile/3370559",
+  "doi": "10.7910/DVN/H3OB28",
+  "file": "tgaz_bak_2018.zip",
+  "sha256": "6dd8d1961936ab87a8f9598fa5b4e4c18bca79670e9282b4a2105a144d624f02",
+  "bytes": 21604685,
+  "md5": "300f68297f43a551af962ea39334694a",
+  "retrievedAt": "2026-12-07T00:00:00.000Z",
+  "note": "TGAZ 2018 MySQL dump (Harvard Dataverse). Dataverse marks CC0; treat as CC BY-NC 4.0 per API (2026-10-22). admin/econ-nc only, never core. SQL closed-interval end → half-open +1 deferred to units build ticket."
+}

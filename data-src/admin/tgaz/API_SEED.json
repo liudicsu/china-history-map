@@ -1,0 +1,74 @@
+{
+  "source": "docs/research/A_admin_placenames_eras.md §1.1.3",
+  "cities": {
+    "hangzhou": {
+      "ids": ["hvd_40076", "hvd_40077", "hvd_40078", "hvd_40079"],
+      "note": "explicit table"
+    },
+    "kaifeng": {
+      "ids": ["hvd_44393", "hvd_44320", "hvd_44323", "hvd_84008"],
+      "note": "explicit table"
+    },
+    "chengdu": { "ids": ["hvd_44394"], "note": "explicit" },
+    "nanjing": {
+      "ids": [
+        "hvd_40516",
+        "hvd_40518",
+        "hvd_40520",
+        "hvd_40521",
+        "hvd_40522",
+        "hvd_40523",
+        "hvd_40524",
+        "hvd_40525",
+        "hvd_40538",
+        "hvd_40539",
+        "hvd_40544",
+        "hvd_40548",
+        "hvd_40545",
+        "hvd_40547",
+        "hvd_32304",
+        "hvd_32305",
+        "hvd_32298",
+        "hvd_32285",
+        "hvd_32297",
+        "hvd_32291",
+        "hvd_32287"
+      ],
+      "note": "name+year from §1.1.3 matched in dump; 应天府 hvd_32287 is 南京 not 商丘 hvd_116095"
+    },
+    "yangzhou": {
+      "ids": [
+        "hvd_42685",
+        "hvd_42687",
+        "hvd_42688",
+        "hvd_42692",
+        "hvd_42681",
+        "hvd_42682",
+        "hvd_42683",
+        "hvd_42684",
+        "hvd_33344",
+        "hvd_33305",
+        "hvd_33308",
+        "hvd_33309"
+      ],
+      "note": "county/府路 name+present 扬州 matched; exclude 河北广陵"
+    },
+    "shaoxing": {
+      "ids": [
+        "hvd_40758",
+        "hvd_40759",
+        "hvd_40760",
+        "hvd_40761",
+        "hvd_40762",
+        "hvd_40763",
+        "hvd_32187",
+        "hvd_32185",
+        "hvd_32186",
+        "hvd_32218",
+        "hvd_32206",
+        "hvd_32188"
+      ],
+      "note": "山阴/会稽 years exact; 越州/绍兴府路 present 绍兴"
+    }
+  }
+}
