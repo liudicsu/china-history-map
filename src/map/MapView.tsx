@@ -250,26 +250,23 @@ export function MapView() {
       setMap(created);
 
       const bootTerrain = () => {
-        // After first idle (style/tiles quiet), sample §10 first-frame, THEN construct
-        // TerrainController / enable. Measuring mid-load or during setTerrain false-downgrades 3D.
-        const afterQuietFrame = () => {
-          void measureFirstFrameMs().then(async (ms) => {
-            const ctrl = new TerrainController(created!, {
-              appOrigin: window.location.origin,
-              baseUrl: import.meta.env.BASE_URL,
-            });
-            ctrl.markFirstFrame(ms);
-            setTerrainController(ctrl);
-            setFirstFrameSettled(true);
-            (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain = ctrl;
+        const ctrl = new TerrainController(created!, {
+          appOrigin: window.location.origin,
+          baseUrl: import.meta.env.BASE_URL,
+        });
+        setTerrainController(ctrl);
+        (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain = ctrl;
+        // DESIGN §10: one adjacent rAF pair after load / WebGL up — not idle wall time.
+        // Measure before enable()/setTerrain so DEM cost cannot inflate the sample (TR-172 race).
+        void measureFirstFrameMs().then(async (ms) => {
+          ctrl.markFirstFrame(ms);
+          setFirstFrameSettled(true);
+          setTerrainTick((value) => value + 1);
+          if (parseTerrainParam(window.location.search)) {
+            await ctrl.enable();
             setTerrainTick((value) => value + 1);
-            if (parseTerrainParam(window.location.search)) {
-              await ctrl.enable();
-              setTerrainTick((value) => value + 1);
-            }
-          });
-        };
-        created!.once('idle', afterQuietFrame);
+          }
+        });
       };
       if (created!.loaded()) bootTerrain();
       else created!.once('load', bootTerrain);
