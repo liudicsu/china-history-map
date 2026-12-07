@@ -1,0 +1,64 @@
+# TR-176 / TASKS 4.5：澶渊之役。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:chanyuan-1004
+type: event
+kind: campaign
+name: 澶渊之役
+nameTrad: 澶淵之役
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 河南省濮阳市附近（古澶州）
+date: { y: 1004, precision: year }
+sides:
+  - regime: regime:northern-song
+    commander: 宋真宗（亲征）
+  - regime: regime:khitan-liao
+    commander: 辽圣宗 / 承天太后
+steps:
+  - t: { y: 1004, precision: year }
+    side: 1
+    action: 辽军南下，攻定州、瀛州一带
+    from: 河北
+    to: 澶州
+    confidence: medium
+    source:
+      id: song-zhenzong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本
+  - t: { y: 1004, precision: year }
+    side: 0
+    action: 真宗北巡至澶州，渡河幸北城
+    to: 澶州
+    confidence: medium
+    source:
+      id: song-zhenzong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本
+  - t: { y: 1004, precision: year }
+    side: 0
+    action: 宋辽议和，交换誓书（澶渊之盟）
+    from: 澶州
+    confidence: medium
+    source:
+      id: song-zhenzong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本
+outcome: 宋辽约为兄弟之国，宋岁输银绢；详见 lesson:chanyuan-1004。兵力数字本票不录。
+tags:
+  - lesson:chanyuan-1004
+sources:
+  - id: song-zhenzong
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本
+  - id: liao-shengzong
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《辽史》卷十四《圣宗纪》；引文见 lesson:chanyuan-1004 冻结本
+  - id: research-b
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: docs/research/B_geo_military_routes.md 战役条（坐标不以 Wikidata 为权威）

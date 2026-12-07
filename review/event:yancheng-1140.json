@@ -1,0 +1,16 @@
+{
+  "entityId": "event:yancheng-1140",
+  "type": "event",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "sentences": [
+    {
+      "claim": "兵力与几何",
+      "status": "doubt",
+      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+    }
+  ],
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-176-local-qc"
+}

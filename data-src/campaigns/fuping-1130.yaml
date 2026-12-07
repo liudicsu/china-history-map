@@ -1,0 +1,47 @@
+# TR-176 / TASKS 4.5：富平之战。兵力与行军折线宁缺毋滥；不发明 strength/geom。
+id: event:fuping-1130
+type: event
+kind: battle
+name: 富平之战
+nameTrad: 富平之戰
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 陕西省渭南市富平县一带
+date: { y: 1130, precision: year }
+sides:
+  - regime: regime:southern-song
+    commander: 张浚等
+  - regime: regime:jin
+    commander: 娄室 / 宗弼等
+steps:
+  - t: { y: 1130, precision: year }
+    side: 0
+    action: 宋五路之师会于富平
+    to: 富平
+    confidence: medium
+    source:
+      id: song-gaozong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》高宗纪、张浚传等记富平之役
+  - t: { y: 1130, precision: year }
+    side: 1
+    action: 金军击溃宋军
+    from: 富平
+    confidence: medium
+    source:
+      id: song-gaozong
+      license: LicenseRef-citation-only
+      kind: primary
+      locator: 《宋史》高宗纪、张浚传等记富平之役
+outcome: 宋军溃败，陕西战局恶化。具体阵列与兵力数字本票不录。
+sources:
+  - id: song-gaozong
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《宋史》高宗纪、张浚传等记富平之役
+  - id: jin-shi
+    license: LicenseRef-citation-only
+    kind: primary
+    locator: 《金史》相关列传记富平
