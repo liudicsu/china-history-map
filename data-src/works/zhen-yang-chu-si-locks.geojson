@@ -1,0 +1,60 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "work:zhen-yang-chu-si-locks",
+        "type": "work",
+        "name": "真扬楚泗诸闸",
+        "kind": "hub",
+        "validFrom": 960,
+        "validTo": 1280,
+        "approxStart": true,
+        "approxEnd": true,
+        "confidence": "low",
+        "method": "estimated",
+        "aiGenerated": true,
+        "builtBy": "唐宋运河闸坝系统（真州、扬州、楚州、泗州）",
+        "status": [
+          {
+            "from": 960,
+            "to": 1128,
+            "state": "open"
+          },
+          {
+            "from": 1128,
+            "to": 1280,
+            "state": "seasonal"
+          }
+        ],
+        "events": [],
+        "sources": [
+          {
+            "id": "songshi-hequ",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》真扬楚泗闸堰/运道记载；TASKS M3 3.2 真扬楚泗诸闸",
+            "pageVerified": false
+          },
+          {
+            "id": "tgaz",
+            "license": "CC-BY-NC-4.0",
+            "kind": "dataset",
+            "locator": "真州 hvd_33369 (119.17763,32.26754)；扬州 hvd_33345 (119.43719,32.39127)；楚州 hvd_33354 (119.14111,33.50279)；泗州 hvd_33335 (118.46812,33.0234)"
+          }
+        ],
+        "present": "几何为 TGAZ 治所折线示意（seat-to-seat），未做 DEM 贴合、未从谭图栅格描轨；年窗半开 [from,to)；冲突以正史/谭图文献为准，不能核实的弯曲段留缺。诸闸精确坝址坐标未逐一落实，本票以四州治 MultiPoint 作为枢纽示意；单闸结构/启闭制度留缺。confidence=low。"
+      },
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [119.17763, 32.26754],
+          [119.43719, 32.39127],
+          [119.14111, 33.50279],
+          [118.46812, 33.0234]
+        ]
+      }
+    }
+  ]
+}

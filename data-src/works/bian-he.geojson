@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "work:bian-he",
+        "type": "work",
+        "name": "汴河",
+        "nameTrad": "汴河",
+        "altNames": [
+          {
+            "name": "通济渠",
+            "kind": "alias",
+            "from": 605,
+            "to": 960
+          },
+          {
+            "name": "汴渠",
+            "kind": "alias"
+          }
+        ],
+        "kind": "canal",
+        "validFrom": 907,
+        "validTo": 1280,
+        "approxEnd": true,
+        "confidence": "medium",
+        "method": "hand-drawn",
+        "aiGenerated": true,
+        "builtBy": "隋（大业通济渠；北宋称汴河）",
+        "built": {
+          "y": 605,
+          "precision": "year"
+        },
+        "lengthKm": {
+          "min": 400,
+          "max": 600
+        },
+        "status": [
+          {
+            "from": 907,
+            "to": 1128,
+            "state": "open"
+          },
+          {
+            "from": 1128,
+            "to": 1280,
+            "state": "abandoned"
+          }
+        ],
+        "events": [],
+        "sources": [
+          {
+            "id": "songshi-hequ",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》汴河条；DATA §6 / research/B §2.1：北宋汴河 960–1127，1128 后淤废",
+            "pageVerified": false,
+            "quote": "汴河，横亘中国，首承大河，漕引江湖，利尽南海"
+          },
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "谭其骧《中国历史地图集》第六册北宋京畿/淮南路运河示意（文献对照，非栅格描点）",
+            "pageVerified": false
+          },
+          {
+            "id": "tgaz",
+            "license": "CC-BY-NC-4.0",
+            "kind": "dataset",
+            "locator": "开封县 hvd_44323 (114.34333,34.78548)；襄邑县 hvd_82164 (115.06597,34.4305)；宁陵县 hvd_82086 (115.31537,34.44598)；宋城县 hvd_82073 (115.64607,34.44766)；宿州 hvd_33525 (116.9714,33.64237)；虹县 hvd_43239 (117.87888,33.47837)；泗州 hvd_33335 (118.46812,33.0234)"
+          }
+        ],
+        "present": "几何为 TGAZ 治所折线示意（seat-to-seat），未做 DEM 贴合、未从谭图栅格描轨；年窗半开 [from,to)；冲突以正史/谭图文献为准，不能核实的弯曲段留缺。汴河故道与隋唐大运河商丘南关/泗县段遗址仅作文献对照，本票未数字化遗址折线。"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [114.34333, 34.78548],
+          [115.06597, 34.4305],
+          [115.31537, 34.44598],
+          [115.64607, 34.44766],
+          [116.9714, 33.64237],
+          [117.87888, 33.47837],
+          [118.46812, 33.0234]
+        ]
+      }
+    }
+  ]
+}

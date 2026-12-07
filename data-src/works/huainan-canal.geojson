@@ -1,0 +1,75 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "work:huainan-canal",
+        "type": "work",
+        "name": "淮南运河",
+        "altNames": [
+          {
+            "name": "山阳渎",
+            "kind": "alias"
+          },
+          {
+            "name": "邗沟",
+            "kind": "alias"
+          },
+          {
+            "name": "淮扬运河",
+            "kind": "colloquial"
+          }
+        ],
+        "kind": "canal",
+        "validFrom": 907,
+        "validTo": 1400,
+        "confidence": "medium",
+        "method": "hand-drawn",
+        "aiGenerated": true,
+        "builtBy": "吴邗沟 / 隋山阳渎系统；宋称淮南运河（楚州—扬州）",
+        "status": [
+          {
+            "from": 907,
+            "to": 1400,
+            "state": "open"
+          }
+        ],
+        "events": [],
+        "sources": [
+          {
+            "id": "zuozhuan-aigong9",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《左传·哀公九年》「吴城邗，沟通江淮」（起源文献；本票年窗自 907）",
+            "pageVerified": false,
+            "quote": "吴城邗，沟通江淮"
+          },
+          {
+            "id": "songshi-hequ",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》淮南运河/楚州—扬州漕路；research/B §2.1 山阳渎—里运河",
+            "pageVerified": false
+          },
+          {
+            "id": "tgaz",
+            "license": "CC-BY-NC-4.0",
+            "kind": "dataset",
+            "locator": "楚州 hvd_33354 (119.14111,33.50279)；宝应县 hvd_42724 (119.31004,33.23595)；高邮县 hvd_42717 (119.43733,32.79071)；扬州 hvd_33345 (119.43719,32.39127)"
+          }
+        ],
+        "present": "几何为 TGAZ 治所折线示意（seat-to-seat），未做 DEM 贴合、未从谭图栅格描轨；年窗半开 [from,to)；冲突以正史/谭图文献为准，不能核实的弯曲段留缺。楚州—扬州取宝应、高邮中继；邵伯等镇点未入单位索引，局部弯道留缺。"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [119.14111, 33.50279],
+          [119.31004, 33.23595],
+          [119.43733, 32.79071],
+          [119.43719, 32.39127]
+        ]
+      }
+    }
+  ]
+}

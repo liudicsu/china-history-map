@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "work:huimin-he",
+        "type": "work",
+        "name": "惠民河",
+        "kind": "canal",
+        "validFrom": 960,
+        "validTo": 1128,
+        "approxStart": true,
+        "approxEnd": true,
+        "confidence": "medium",
+        "method": "hand-drawn",
+        "aiGenerated": true,
+        "builtBy": "北宋（汴京四河之一）",
+        "status": [
+          {
+            "from": 960,
+            "to": 1128,
+            "state": "open"
+          },
+          {
+            "from": 1128,
+            "to": 1200,
+            "state": "abandoned"
+          }
+        ],
+        "events": [],
+        "sources": [
+          {
+            "id": "songshi-hequ",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》及北宋东京三辅漕渠记载；research/B §2.1 北宋汴河四河（惠民）",
+            "pageVerified": false
+          },
+          {
+            "id": "tgaz",
+            "license": "CC-BY-NC-4.0",
+            "kind": "dataset",
+            "locator": "开封县 hvd_44323 (114.34333,34.78548)；扶沟县 hvd_82060 (114.38127,34.06008)；太康县 hvd_82055 (114.85638,34.06387)；西华县 hvd_82039 (114.52444,33.79306)；商水县 hvd_82012 (114.59573,33.53788)"
+          }
+        ],
+        "present": "几何为 TGAZ 治所折线示意（seat-to-seat），未做 DEM 贴合、未从谭图栅格描轨；年窗半开 [from,to)；冲突以正史/谭图文献为准，不能核实的弯曲段留缺。惠民河南接蔡/淮的精确河口与陈州/蔡州治在 1100 切片单位索引中缺席，以扶沟—太康—西华—商水沿河县治代替，河口段留缺。"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [114.34333, 34.78548],
+          [114.38127, 34.06008],
+          [114.85638, 34.06387],
+          [114.52444, 33.79306],
+          [114.59573, 33.53788]
+        ]
+      }
+    }
+  ]
+}
