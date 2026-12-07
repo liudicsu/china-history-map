@@ -14,13 +14,17 @@ import {
 } from '../../scripts/fetch/modood';
 import {
   MODERN_ADMIN_BOUNDARY_NOTICE,
+  buildAdm2NameIndex,
   buildPlacesAndCrosswalk,
+  chineseNameToAdm2Key,
   collectModoodCodes,
   crosswalkToCsv,
   immediateParentCode,
   levelOf,
+  matchAdm2Block,
   padModoodCode,
   resolveParentCode,
+  type Adm2Block,
 } from '../../scripts/build/places';
 import { AI_NOTICE_TEXT, MODERN_ADMIN_BOUNDARY_NOTICE as UI_NOTICE } from '../../src/app/AiNotice';
 import { ROOT_DIR } from '../../scripts/lib/io';
@@ -178,6 +182,67 @@ describe('GB parent walk-up and modood code padding', () => {
     const bjRow = result.crosswalk.find((r) => r.gbCode === '110000');
     expect(bjRow?.note).not.toMatch(/modood 2\.7\.0 无此码/);
     expect(crosswalkToCsv(result.crosswalk)).toContain('modood@2.7.0');
+  });
+
+  it('ADM2: unique pinyin match writes shape; ambiguous / missing stay empty', () => {
+    const blocks: Adm2Block[] = [
+      {
+        shapeId: 'ID-JIYUAN',
+        shapeName: 'Jiyuanshi',
+        boundaryYear: 2017,
+        source: 'geoboundaries-chn-adm2',
+        license: 'PDDL-1.0',
+      },
+      {
+        shapeId: 'ID-YIXIAN-A',
+        shapeName: 'Yixian',
+        boundaryYear: 2017,
+        source: 'geoboundaries-chn-adm2',
+        license: 'PDDL-1.0',
+      },
+      {
+        shapeId: 'ID-YIXIAN-B',
+        shapeName: 'Yixian',
+        boundaryYear: 2017,
+        source: 'geoboundaries-chn-adm2',
+        license: 'PDDL-1.0',
+      },
+    ];
+    expect(chineseNameToAdm2Key('济源市')).toBe('jiyuanshi');
+    const index = buildAdm2NameIndex(blocks);
+    expect(matchAdm2Block('419001', '济源市', 'county', index)).toMatchObject({
+      reason: 'matched',
+      block: { shapeId: 'ID-JIYUAN', shapeName: 'Jiyuanshi' },
+    });
+    expect(matchAdm2Block('130628', '易县', 'county', index).reason).toBe('ambiguous-shape-name');
+    expect(matchAdm2Block('110101', '东城区', 'county', index).reason).toBe('no-unique-match');
+    expect(matchAdm2Block('710101', '某区', 'county', index).reason).toBe('sensitive-skip');
+    expect(matchAdm2Block('410000', '河南省', 'province', index).reason).toBe('non-county');
+
+    const result = buildPlacesAndCrosswalk({
+      mcaText: ['410000 河南省', '419001 济源市', '130000 河北省', '130628 易县'].join('\n'),
+      modoodProvinces: [
+        { code: '41', name: '河南省' },
+        { code: '13', name: '河北省' },
+      ],
+      modoodCities: [],
+      modoodAreas: [
+        { code: '419001', name: '济源市' },
+        { code: '130628', name: '易县' },
+      ],
+      adm2Blocks: blocks,
+      expectedCountyCount: 2,
+    });
+    const jiyuan = result.crosswalk.find((r) => r.gbCode === '419001');
+    const yixian = result.crosswalk.find((r) => r.gbCode === '130628');
+    const henan = result.crosswalk.find((r) => r.gbCode === '410000');
+    expect(jiyuan?.adm2ShapeId).toBe('ID-JIYUAN');
+    expect(jiyuan?.adm2ShapeName).toBe('Jiyuanshi');
+    expect(result.places.find((p) => p.gbCode === '419001')?.adm2ShapeId).toBe('ID-JIYUAN');
+    expect(yixian?.adm2ShapeId).toBe('');
+    expect(henan?.adm2ShapeId).toBe('');
+    expect(result.adm2MatchStats.matched).toBe(1);
+    expect(result.adm2MatchStats.ambiguous).toBe(1);
   });
 });
 

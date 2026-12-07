@@ -9,6 +9,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { pinyin } from 'pinyin-pro';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import {
@@ -42,7 +43,30 @@ export interface ModernPlace {
   codeYear: number;
   nameYear: number;
   boundaryYear: number;
+  /** geoBoundaries CHN ADM2 shapeID when uniquely matched; else omitted. */
+  adm2ShapeId?: string;
+  adm2ShapeName?: string;
   aiGenerated: true;
+}
+
+export type Adm2MatchReason =
+  | 'matched'
+  | 'non-county'
+  | 'sensitive-skip'
+  | 'no-shape-name'
+  | 'no-unique-match'
+  | 'ambiguous-shape-name';
+
+export interface Adm2MatchStats {
+  matched: number;
+  nonCounty: number;
+  sensitiveSkip: number;
+  noShapeName: number;
+  noUniqueMatch: number;
+  ambiguous: number;
+  /** County rows that received a shape link. */
+  countyMatched: number;
+  countyTotal: number;
 }
 
 export interface CrosswalkRow {
@@ -126,6 +150,65 @@ export function collectModoodCodes(rows: Iterable<Record<string, string>>): Set<
   return out;
 }
 
+/**
+ * Romanize a Chinese place name the way geoBoundaries shapeName is written:
+ * tone-less pinyin, lowercase, no separators (东城区 → dongchengqu, 漠河县 → mohexian).
+ * ADM2 has no GB code fields — only shapeName / shapeID — so matching is name-only.
+ */
+export function chineseNameToAdm2Key(name: string): string {
+  const syllables = pinyin(name, { toneType: 'none', type: 'array' }) as string[];
+  return syllables
+    .join('')
+    .toLowerCase()
+    .replace(/[^a-z]/g, '');
+}
+
+/** Taiwan / HK / Macao / Sansha (Xisha·Nansha) — leave unmatched even if a pinyin hits. */
+export function isSensitiveGbCode(code: string): boolean {
+  return (
+    code.startsWith('71') ||
+    code.startsWith('81') ||
+    code.startsWith('82') ||
+    code.startsWith('4603')
+  );
+}
+
+export interface Adm2NameIndex {
+  /** lower(shapeName) → blocks with that exact name */
+  byKey: Map<string, Adm2Block[]>;
+}
+
+export function buildAdm2NameIndex(blocks: Adm2Block[]): Adm2NameIndex {
+  const byKey = new Map<string, Adm2Block[]>();
+  for (const b of blocks) {
+    if (!b.shapeName) continue;
+    const key = b.shapeName.toLowerCase();
+    const list = byKey.get(key) ?? [];
+    list.push(b);
+    byKey.set(key, list);
+  }
+  return { byKey };
+}
+
+/**
+ * Exact unique pinyin↔shapeName match only. No fuzzy / substring / invented links.
+ */
+export function matchAdm2Block(
+  gbCode: string,
+  name: string,
+  level: PlaceLevel,
+  index: Adm2NameIndex,
+): { block: Adm2Block | null; reason: Adm2MatchReason } {
+  if (level !== 'county') return { block: null, reason: 'non-county' };
+  if (isSensitiveGbCode(gbCode)) return { block: null, reason: 'sensitive-skip' };
+  const key = chineseNameToAdm2Key(name);
+  if (!key) return { block: null, reason: 'no-shape-name' };
+  const hits = index.byKey.get(key);
+  if (!hits || hits.length === 0) return { block: null, reason: 'no-unique-match' };
+  if (hits.length > 1) return { block: null, reason: 'ambiguous-shape-name' };
+  return { block: hits[0]!, reason: 'matched' };
+}
+
 function readCsvRecords(path: string): Record<string, string>[] {
   const text = readFileSync(path, 'utf8');
   const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
@@ -197,7 +280,12 @@ export function buildPlacesAndCrosswalk(args: {
   adm2Blocks: Adm2Block[];
   /** Override for synthetic fixtures; default DATA §3.4 / ARCHIVE countyCount. */
   expectedCountyCount?: number;
-}): { places: ModernPlace[]; crosswalk: CrosswalkRow[]; tree: Record<string, unknown> } {
+}): {
+  places: ModernPlace[];
+  crosswalk: CrosswalkRow[];
+  tree: Record<string, unknown>;
+  adm2MatchStats: Adm2MatchStats;
+} {
   const mca = parseMcaNames(args.mcaText);
   const expectedCount = args.expectedCountyCount ?? MCA_NAMES_COUNTY_COUNT;
   const countyCodes = [...mca.keys()].filter((c) => levelOf(c) === 'county');
@@ -213,6 +301,17 @@ export function buildPlacesAndCrosswalk(args: {
 
   const places: ModernPlace[] = [];
   const crosswalk: CrosswalkRow[] = [];
+  const adm2Index = buildAdm2NameIndex(args.adm2Blocks);
+  const adm2MatchStats: Adm2MatchStats = {
+    matched: 0,
+    nonCounty: 0,
+    sensitiveSkip: 0,
+    noShapeName: 0,
+    noUniqueMatch: 0,
+    ambiguous: 0,
+    countyMatched: 0,
+    countyTotal: 0,
+  };
 
   for (const [code, name] of [...mca.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const level = levelOf(code);
@@ -225,7 +324,31 @@ export function buildPlacesAndCrosswalk(args: {
     const id = placeId(code);
     const parentIdFinal = parentCode ? placeId(parentCode) : null;
 
-    places.push({
+    const { block: adm2, reason: adm2Reason } = matchAdm2Block(code, name, level, adm2Index);
+    if (level === 'county') adm2MatchStats.countyTotal += 1;
+    switch (adm2Reason) {
+      case 'matched':
+        adm2MatchStats.matched += 1;
+        adm2MatchStats.countyMatched += 1;
+        break;
+      case 'non-county':
+        adm2MatchStats.nonCounty += 1;
+        break;
+      case 'sensitive-skip':
+        adm2MatchStats.sensitiveSkip += 1;
+        break;
+      case 'no-shape-name':
+        adm2MatchStats.noShapeName += 1;
+        break;
+      case 'no-unique-match':
+        adm2MatchStats.noUniqueMatch += 1;
+        break;
+      case 'ambiguous-shape-name':
+        adm2MatchStats.ambiguous += 1;
+        break;
+    }
+
+    const place: ModernPlace = {
       id,
       type: 'place',
       name,
@@ -238,7 +361,12 @@ export function buildPlacesAndCrosswalk(args: {
       nameYear,
       boundaryYear: 2017,
       aiGenerated: true,
-    });
+    };
+    if (adm2) {
+      place.adm2ShapeId = adm2.shapeId;
+      place.adm2ShapeName = adm2.shapeName;
+    }
+    places.push(place);
 
     let note = MODERN_ADMIN_BOUNDARY_NOTICE;
     if (!inModood) note += '；代码仅见于民政部 2024（modood 2.7.0 无此码）';
@@ -246,6 +374,17 @@ export function buildPlacesAndCrosswalk(args: {
     const immediate = immediateParentCode(code);
     if (immediate && immediate !== parentCode) {
       note += `；上级跳过未收录码 ${immediate} → ${parentCode || '（无）'}`;
+    }
+    if (adm2Reason === 'matched') {
+      note += `；ADM2 唯一拼音匹配 ${adm2!.shapeName}`;
+    } else if (adm2Reason === 'ambiguous-shape-name') {
+      note += '；ADM2 shapeName 重名，拒绝匹配';
+    } else if (adm2Reason === 'sensitive-skip') {
+      note += '；台港澳/三沙等敏感码跳过 ADM2 名匹配';
+    } else if (adm2Reason === 'no-unique-match' && level === 'county') {
+      note += '；无唯一 ADM2 shapeName 拼音对应（2017 积木或更名）';
+    } else if (adm2Reason === 'non-county') {
+      note += '；非县级不挂 ADM2 积木';
     }
 
     crosswalk.push({
@@ -259,8 +398,8 @@ export function buildPlacesAndCrosswalk(args: {
       codeYear,
       nameYear,
       boundaryYear: 2017,
-      adm2ShapeId: '',
-      adm2ShapeName: '',
+      adm2ShapeId: adm2?.shapeId ?? '',
+      adm2ShapeName: adm2?.shapeName ?? '',
       note,
     });
   }
@@ -299,9 +438,10 @@ export function buildPlacesAndCrosswalk(args: {
         .map((co) => ({ id: co.id, name: co.name, gbCode: co.gbCode })),
     })),
     adm2BlockCount: args.adm2Blocks.length,
+    adm2MatchStats,
   };
 
-  return { places, crosswalk, tree };
+  return { places, crosswalk, tree, adm2MatchStats };
 }
 
 export function loadAdm2Blocks(rootDir: string = ROOT_DIR): Adm2Block[] {
@@ -327,7 +467,8 @@ export function loadAdm2Blocks(rootDir: string = ROOT_DIR): Adm2Block[] {
   const blocks: Adm2Block[] = [];
   for (const f of gj.features) {
     const shapeId = String(f.properties?.shapeID ?? '');
-    const shapeName = String(f.properties?.shapeName ?? '');
+    const rawName = f.properties?.shapeName;
+    const shapeName = typeof rawName === 'string' ? rawName : '';
     if (!shapeId) throw new Error('ADM2 feature 缺少 shapeID');
     blocks.push({
       shapeId,
@@ -403,7 +544,7 @@ export function runPlacesBuild(rootDir: string = ROOT_DIR): void {
   const modoodCities = readCsvRecords(citiesPath);
   const modoodProvinces = readCsvRecords(provincesPath);
   const adm2Blocks = loadAdm2Blocks(rootDir);
-  const { places, crosswalk, tree } = buildPlacesAndCrosswalk({
+  const { places, crosswalk, tree, adm2MatchStats } = buildPlacesAndCrosswalk({
     mcaText,
     modoodAreas,
     modoodCities,
@@ -420,14 +561,21 @@ export function runPlacesBuild(rootDir: string = ROOT_DIR): void {
   writeFileSync(join(outDir, 'places-tree.json'), `${JSON.stringify(tree, null, 2)}\n`);
   writeFileSync(
     join(outDir, 'adm2-blocks.json'),
-    `${JSON.stringify({ notice: MODERN_ADMIN_BOUNDARY_NOTICE, blocks: adm2Blocks }, null, 2)}\n`,
+    `${JSON.stringify({ notice: MODERN_ADMIN_BOUNDARY_NOTICE, blocks: adm2Blocks, matchStats: adm2MatchStats }, null, 2)}\n`,
+  );
+  writeFileSync(
+    join(outDir, 'adm2-match-stats.json'),
+    `${JSON.stringify({ notice: MODERN_ADMIN_BOUNDARY_NOTICE, ...adm2MatchStats }, null, 2)}\n`,
   );
 
   const crosswalkCsv = crosswalkToCsv(crosswalk);
   writeFileSync(join(rootDir, PLACE_CROSSWALK_PATH), crosswalkCsv);
 
   console.log(
-    `places: ${places.length} place:cn-*（县级 ${places.filter((p) => p.level === 'county').length}），ADM2 积木 ${adm2Blocks.length}，crosswalk → ${PLACE_CROSSWALK_PATH}`,
+    `places: ${places.length} place:cn-*（县级 ${adm2MatchStats.countyTotal}），ADM2 积木 ${adm2Blocks.length}，crosswalk → ${PLACE_CROSSWALK_PATH}`,
+  );
+  console.log(
+    `places ADM2 match: matched=${adm2MatchStats.matched} countyMatched=${adm2MatchStats.countyMatched}/${adm2MatchStats.countyTotal} emptyCounty=${adm2MatchStats.countyTotal - adm2MatchStats.countyMatched} ambiguous=${adm2MatchStats.ambiguous} sensitiveSkip=${adm2MatchStats.sensitiveSkip} nonCounty=${adm2MatchStats.nonCounty} noUnique=${adm2MatchStats.noUniqueMatch}`,
   );
 }
 
