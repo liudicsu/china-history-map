@@ -1,0 +1,179 @@
+# M3 3.4 正式专题「汴河：北宋的命脉」(DESIGN §8.3)。不是 engine-smoke 夹具。
+# 章序按年；有 quote 的章 t 对齐冻结本纪纪年（QC：浚汴 964、五丈 961、惠民 975、金水 976）。
+id: bian-river
+title: 汴河：北宋的命脉
+aiGenerated: true
+cover:
+  t: 1100
+  camera: { center: [116.2, 34.2], zoom: 5.6 }
+layersPreset: water-transport
+chapters:
+  - id: xiande-context
+    t: 959
+    title: 后周显德与汴水
+    text: 后周显德年间已有治汴水传统（研究笔记）；本库冻结《宋史》卷001「周顯德中」仅记宣祖事，未见浚汴原文，故本章不设 quote。
+    camera: { center: [114.35, 34.79], zoom: 7.2, durationMs: 900 }
+    show: [work:bian-he]
+    dim: []
+    animate: [{ entity: work:bian-he, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: research-b-canal
+        license: LicenseRef-citation-only
+        kind: secondary-compilation
+        locator: docs/research/B_geo_military_routes.md §2.1 北宋汴河四河（显德治汴为二次整理；本库无冻结世宗本纪浚汴句）
+      - id: songshi-taizu-limit
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷001 wikisource@2570510「周顯德中，宣祖貴…」——非浚汴记载，故不引作浚汴出处
+    aiGenerated: true
+  - id: wu-zhang-guangji
+    t: 961
+    title: 疏五丈河（广济）
+    text: 建隆二年二月「疏五丈河」，即广济河，东北接曹济。
+    quote:
+      text: 疏五丈河
+      source: 宋史·太祖纪
+      locator:
+        book: 宋史
+        page: 卷001
+        textBasis: wikisource@2570510
+    camera: { center: [115.5, 35.1], zoom: 6.6, durationMs: 900 }
+    show: [work:guangji-he, work:bian-he]
+    dim: []
+    animate: [{ entity: work:guangji-he, kind: grow, durationMs: 1000 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-taizu
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷001 建隆二年二月壬申「疏五丈河」wikisource@2570510
+      - id: work-guangji
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: work:guangji-he（五丈河；TR-165）
+    aiGenerated: true
+  - id: jun-bian-he
+    t: 964
+    title: 浚汴河
+    text: 乾德二年二月「浚汴河」，东京东南漕路以汴渠为干。
+    quote:
+      text: 浚汴河
+      source: 宋史·太祖纪
+      locator:
+        book: 宋史
+        page: 卷001
+        textBasis: wikisource@2570510
+    camera: { center: [115.2, 34.3], zoom: 6.4, durationMs: 900 }
+    show: [work:bian-he]
+    dim: []
+    animate: [{ entity: work:bian-he, kind: grow, durationMs: 1200 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-taizu
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷001 乾德二年二月「浚汴河」wikisource@2570510
+      - id: work-bian-he
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: work:bian-he（TR-165；status open[907,1128) abandoned[1128,1280)）
+    aiGenerated: true
+  - id: huimin-he
+    t: 975
+    title: 惠民河
+    text: 开宝八年十二月太祖幸惠民河观筑堰；惠民为汴京四河之一，南接蔡颍方向。
+    quote:
+      text: 幸惠民河觀築堰
+      source: 宋史·太祖纪
+      locator:
+        book: 宋史
+        page: 卷003
+        textBasis: wikisource@2285055
+    camera: { center: [114.6, 34.0], zoom: 7.0, durationMs: 900 }
+    show: [work:huimin-he, work:bian-he]
+    dim: []
+    animate: [{ entity: work:huimin-he, kind: flow, durationMs: 1000 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-taizu
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷003 本纪第三太祖三 开宝八年十二月庚子「幸惠民河觀築堰」wikisource@2285055
+      - id: work-huimin
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: work:huimin-he（TR-165；淮宁/陈州锚点）
+    aiGenerated: true
+  - id: jinshui-he
+    t: 976
+    title: 金水河
+    text: 开宝九年五月太祖幸观渔金水河；金水供都城，走向文献分歧大，仅作示意。
+    quote:
+      text: 觀漁金水河
+      source: 宋史·太祖纪
+      locator:
+        book: 宋史
+        page: 卷003
+        textBasis: wikisource@2285055
+    camera: { center: [113.9, 34.85], zoom: 7.4, durationMs: 900 }
+    show: [work:jinshui-he, work:bian-he]
+    dim: []
+    animate: [{ entity: work:jinshui-he, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-taizu
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷003 本纪第三太祖三 开宝九年五月己巳「觀漁金水河」wikisource@2285055
+      - id: work-jinshui
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: work:jinshui-he（confidence=low；TR-165）
+    aiGenerated: true
+  - id: four-rivers-caoyun
+    t: 1100
+    title: 四河与岁漕
+    text: 汴、惠民、广济、金水并称东京四河；岁漕「约六百万石」常见引用仍待核。
+    camera: { center: [115.5, 34.4], zoom: 6.0, durationMs: 900 }
+    show: [work:bian-he, work:huimin-he, work:guangji-he, work:jinshui-he]
+    dim: []
+    animate: [{ entity: work:bian-he, kind: flow, durationMs: 1200 }]
+    numbers:
+      - { label: 岁漕定额（常见引用）, value: 约 600 万石, confidence: low }
+    charts: []
+    sources:
+      - id: research-b-canal
+        license: LicenseRef-citation-only
+        kind: secondary-compilation
+        locator: docs/research/B_geo_military_routes.md §2.1「年漕运额常见数据六百万石（待核，景德/大中祥符定额）」
+      - id: songshi-hequ-absent
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 《宋史·河渠志》尚未冻结于本库；本票不编造河渠志引文
+    aiGenerated: true
+  - id: abandoned-after-1128
+    t: 1129
+    title: 1128 后汴河废弃
+    text: 金兵南下后汴河断航；本票不以统一或疆域底定表述 1128。
+    camera: { center: [116.0, 34.0], zoom: 5.8, durationMs: 900 }
+    show: [work:bian-he]
+    dim: [work:huimin-he, work:guangji-he, work:jinshui-he]
+    animate: [{ entity: work:bian-he, kind: morph, durationMs: 1000 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: research-b-canal
+        license: LicenseRef-citation-only
+        kind: secondary-compilation
+        locator: docs/research/B_geo_military_routes.md §2.1「1128 金兵南下后断航，元代淤平」
+      - id: work-bian-he
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: work:bian-he status abandoned[1128,1280)；无《宋史·河渠志》冻结引文，故本章不设 quote
+    aiGenerated: true

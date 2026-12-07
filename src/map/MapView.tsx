@@ -61,6 +61,14 @@ import {
 } from './url';
 import { shouldShowScsInset, viewportBounds } from './viewport';
 import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
+import {
+  applyStoryFeatureStates,
+  filterStoryGeomsByYear,
+  loadStoryGeoms,
+  setStoryGeomData,
+  type StoryGeomFeature,
+  type StoryHighlightSpec,
+} from './story-layers';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
 
@@ -96,6 +104,9 @@ export function MapView() {
   const [lodInfo, setLodInfo] = useState<AdminLodVisibility>({ level: 'regime', legendHint: null });
   const lockPlace = useMapCommands((s) => s.lockPlace);
   const modernPlaceId = useMapCommands((s) => s.modernPlaceId);
+  const storyHighlight = useMapCommands((s) => s.storyHighlight);
+  const storyGeomsRef = useRef<StoryGeomFeature[] | null>(null);
+  const storyHighlightRef = useRef<StoryHighlightSpec | null>(null);
   const lockPlaceRef = useRef(lockPlace);
   useEffect(() => {
     lockPlaceRef.current = lockPlace;
@@ -603,6 +614,43 @@ export function MapView() {
   useEffect(() => {
     useMapCommands.getState().reportYear(year);
   }, [year]);
+
+  // TR-167 / M3 3.4：水系与运河几何 + story feature-state 高亮/降亮。
+  useEffect(() => {
+    if (!map) return;
+    let cancelled = false;
+    const baseHref = new URL(import.meta.env.BASE_URL, window.location.origin).href;
+    const sync = (features: StoryGeomFeature[]) => {
+      if (cancelled) return;
+      const active = filterStoryGeomsByYear(features, yearRef.current);
+      setStoryGeomData(map, active);
+      applyStoryFeatureStates(map, storyHighlightRef.current, null);
+    };
+    if (storyGeomsRef.current) {
+      sync(storyGeomsRef.current);
+      return () => {
+        cancelled = true;
+      };
+    }
+    void loadStoryGeoms(baseHref)
+      .then((features) => {
+        storyGeomsRef.current = features;
+        sync(features);
+      })
+      .catch(() => {
+        /* story-geoms.json is a build artifact; honest empty until built */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [map, year]);
+
+  useEffect(() => {
+    if (!map) return;
+    const previous = storyHighlightRef.current;
+    storyHighlightRef.current = storyHighlight;
+    applyStoryFeatureStates(map, storyHighlight, previous);
+  }, [map, storyHighlight]);
 
   // M2 2.9 — grey dashed 今界 when modernPlaceId has a sourced ADM2 shapeId.
   useEffect(() => {

@@ -78,6 +78,7 @@ export function StoryPanel({ story, onClose }: StoryPanelProps) {
   const freeExplore = useStorySession((s) => s.freeExplore);
   const returnToNarrative = useStorySession((s) => s.returnToNarrative);
   const go = useMapCommands((s) => s.go);
+  const setStoryHighlight = useMapCommands((s) => s.setStoryHighlight);
 
   const total = story.chapters.length;
   const safeChapter = Math.min(Math.max(1, chapter), total);
@@ -127,6 +128,20 @@ export function StoryPanel({ story, onClose }: StoryPanelProps) {
       camera: { center: plan.camera.center, zoom: plan.camera.zoom },
     });
   }, [exploring, go, plan]);
+
+  const showKey = plan.show.join('|');
+  const dimKey = plan.dim.join('|');
+  useEffect(() => {
+    if (exploring) {
+      setStoryHighlight(null);
+      return;
+    }
+    setStoryHighlight({
+      show: showKey ? showKey.split('|') : [],
+      dim: dimKey ? dimKey.split('|') : [],
+    });
+    return () => setStoryHighlight(null);
+  }, [exploring, showKey, dimKey, setStoryHighlight]);
 
   useEffect(() => {
     if (!playing || exploring) return;

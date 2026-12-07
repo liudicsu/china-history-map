@@ -43,6 +43,7 @@ public/data/core/*.sources.json
 public/data/core/territory-hand.json
 public/data/core/lessons.json
 public/data/core/stories.json
+public/data/core/story-geoms.json
 # derived basemap layers (scripts/build/basemap.ts → scripts/validate/basemap.ts; CI artifact only)
 data-build/
 public/data/eras/*.json
