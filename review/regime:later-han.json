@@ -1,0 +1,50 @@
+{
+  "entityId": "regime:later-han",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "辛未，皇帝即位，稱天福十二年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷10 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛未，皇帝即位，稱天福十二年",
+        "sha256": "a5554ee8e30fe292c15213ddaf1f5458896dca364d81e735cb761bf22ce15e8d",
+        "sourcePath": "data-raw/wikisource/新五代史/卷10.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷11 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周",
+        "sha256": "7566deead56477ce8ffd680af25c50dc65f0f0a819801d1c7f737c42d223eb80",
+        "sourcePath": "data-raw/wikisource/新五代史/卷11.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "蘇逢吉自殺。漢亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷10 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "蘇逢吉自殺。漢亡",
+        "sha256": "741514f2731a7945492bbfa37028960f5ee9b2287375f3bc51d6391a991a3f3a",
+        "sourcePath": "data-raw/wikisource/新五代史/卷10.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "辛未，皇帝即位，稱天福十二年",
+    "sha256": "a5554ee8e30fe292c15213ddaf1f5458896dca364d81e735cb761bf22ce15e8d",
+    "sourcePath": "data-raw/wikisource/新五代史/卷10.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

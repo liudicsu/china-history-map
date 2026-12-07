@@ -1,0 +1,83 @@
+{
+  "entityId": "regime:dabohai",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（6 条）。",
+  "sentences": [
+    {
+      "claim": "其裨將渤海高永昌僭號，稱隆基元年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷28 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "其裨將渤海高永昌僭號，稱隆基元年",
+        "sha256": "7ecf0e8c1f3a8ff2e481981dcda2d4a522f5a6f773f39f1b0153b980e5043f1b",
+        "sourcePath": "data-raw/wikisource/辽史/卷28.txt",
+        "sourceId": "liaoshi-1974"
+      }
+    },
+    {
+      "claim": "女直軍攻下瀋州，復陷東京，擒高永昌。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷28 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "女直軍攻下瀋州，復陷東京，擒高永昌",
+        "sha256": "7644d1a2048763a4a8b1b16a1fee93320bffe030fb68caace16956472928603d",
+        "sourcePath": "data-raw/wikisource/辽史/卷28.txt",
+        "sourceId": "liaoshi-1974"
+      }
+    },
+    {
+      "claim": "閏月，高永昌據東京，使撻不野來求援。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "閏月，高永昌據東京，使撻不野來求援",
+        "sha256": "a8dfa7d6327fe2f9bcaacaf8eead02905d7dbc1f0d8dbd5310a5e9bf087c07f9",
+        "sourcePath": "data-raw/wikisource/金史/卷2.txt",
+        "sourceId": "jinshi-1975"
+      }
+    },
+    {
+      "claim": "五月，斡魯等敗永昌，撻不野擒永昌以獻，戮之于軍。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月，斡魯等敗永昌，撻不野擒永昌以獻，戮之于軍",
+        "sha256": "9f570003e1453d9effc9531f65171bc734f953802d420463d0e8b13a47c3090d",
+        "sourcePath": "data-raw/wikisource/金史/卷2.txt",
+        "sourceId": "jinshi-1975"
+      }
+    },
+    {
+      "claim": "高永昌自殺留守蕭保先後，自據東京，稱大渤海皇帝，改元應順",
+      "status": "pass",
+      "rationale": "引文在冻结原文 契丹国志/卷十 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "高永昌自殺留守蕭保先後，自據東京，稱大渤海皇帝，改元應順",
+        "sha256": "6bf7ad90342e6ff3796f35eb0f57bdd4b2b5aa07f6b52302401514572c76354c",
+        "sourcePath": "data-raw/wikisource/契丹国志/卷十.txt",
+        "sourceId": "qidan-guozhi"
+      }
+    },
+    {
+      "claim": "稱大渤海皇帝，改元應順",
+      "status": "pass",
+      "rationale": "引文在冻结原文 契丹国志/卷十 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "稱大渤海皇帝，改元應順",
+        "sha256": "b607b0024b5c108bc0778a837cbbfa01a3d3c55db6a2ed42154dd9cf5a7fee5e",
+        "sourcePath": "data-raw/wikisource/契丹国志/卷十.txt",
+        "sourceId": "qidan-guozhi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "其裨將渤海高永昌僭號，稱隆基元年",
+    "sha256": "7ecf0e8c1f3a8ff2e481981dcda2d4a522f5a6f773f39f1b0153b980e5043f1b",
+    "sourcePath": "data-raw/wikisource/辽史/卷28.txt",
+    "sourceId": "liaoshi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

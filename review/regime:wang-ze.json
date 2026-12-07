@@ -1,0 +1,72 @@
+{
+  "entityId": "regime:wang-ze",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（5 条）。",
+  "sentences": [
+    {
+      "claim": "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反",
+        "sha256": "085b0d392592f1ae9c6d989e4b8ecc5c700df89f7a5282ebe92597646e723d71",
+        "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "閏月辛丑，貝州平。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "閏月辛丑，貝州平",
+        "sha256": "a47f5a9fa66b0c0806457ee3f0d3f2ebf6abcc54d441fb1714dca0cb34dddaf7",
+        "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "丙寅，磔王則於都市。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丙寅，磔王則於都市",
+        "sha256": "6b5d9bdf93bd7b292bf5f4aec3518b72bef99e2a6e0e41b88f7b03e85db4744f",
+        "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "則僣號東平郡王，以張巒為宰相，卜吉為樞密使，建國曰安陽。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷292 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "則僣號東平郡王，以張巒為宰相，卜吉為樞密使，建國曰安陽",
+        "sha256": "746ca1e3edcd3170e59b831cb9e1c2cb0a711ca83beabb028424b585f467f3cb",
+        "sourcePath": "data-raw/wikisource/宋史/卷292.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "改年曰得聖，以十二月為正月。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷292 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "改年曰得聖，以十二月為正月",
+        "sha256": "90802059c3b8d814f443eba6d35e3d5e456ee9708650b5fbcd0f36e464aa79de",
+        "sourcePath": "data-raw/wikisource/宋史/卷292.txt",
+        "sourceId": "songshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "冬至，祀天地於圜丘，大赦。貝州宣毅卒王則據城反",
+    "sha256": "085b0d392592f1ae9c6d989e4b8ecc5c700df89f7a5282ebe92597646e723d71",
+    "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

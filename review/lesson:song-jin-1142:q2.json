@@ -1,0 +1,54 @@
+{
+  "entityId": "lesson:song-jin-1142:q2",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土",
+        "sha256": "398df85519bda4eea99d086880efe2200833de2f5274741c6b80418b4ca77588",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-heyicheng",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "契勘今來畫疆，合以淮水中流爲界，西有唐、鄧二州，割屬上國",
+      "status": "pass",
+      "rationale": "引文在冻结原文 建炎以来系年要录/卷142 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "契勘今來畫疆，合以淮水中流爲界，西有唐、鄧二州，割屬上國",
+        "sha256": "b1cb069c4f7e561abdbf866c0a63dadd9a35f5e090381fca481cee6c51d2faed",
+        "sourcePath": "data-raw/wikisource/建炎以来系年要录/卷142.txt",
+        "sourceId": "yaolu142-huajiang",
+        "textBasis": "wikisource@2330118"
+      }
+    },
+    {
+      "claim": "是月，鄭剛中分畫陝西地界，割商、秦之半畀金國，存上津、豐陽、天水三縣及隴西成紀餘地，棄和尚、方山二原，以大散關為界。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷030 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是月，鄭剛中分畫陝西地界，割商、秦之半畀金國，存上津、豐陽、天水三縣及隴西成紀餘地，棄和尚、方山二原，以大散關為界",
+        "sha256": "2759c0715a23548b6a7076290b74929f3466651e35ad223a1918bbcc8a2b03eb",
+        "sourcePath": "data-raw/wikisource/宋史/卷030.txt",
+        "sourceId": "song30-sanguan",
+        "textBasis": "wikisource@2285126"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土",
+    "sha256": "398df85519bda4eea99d086880efe2200833de2f5274741c6b80418b4ca77588",
+    "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+    "sourceId": "song29-heyicheng",
+    "textBasis": "wikisource@2285125"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

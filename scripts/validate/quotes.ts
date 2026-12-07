@@ -181,6 +181,123 @@ export function checkQuote(
   return { ok: false, reason: 'not-found', textFile };
 }
 
+/** Drop Wikisource conversion markup `-{x}-` only; keep every other character. */
+function stripConversionMarkup(text: string): string {
+  return text.replace(/-\{([^{}]*)\}-/g, '$1');
+}
+
+/**
+ * Approximate source index for each normalizeText character (per-codepoint).
+ * OpenCC can differ from whole-string normalizeText; callers must refine.
+ */
+function buildNormalizeIndexMap(source: string): { norm: string; map: number[] } {
+  let norm = '';
+  const map: number[] = [];
+  for (let index = 0; index < source.length; index += 1) {
+    const piece = normalizeText(source[index]!);
+    for (let offset = 0; offset < piece.length; offset += 1) {
+      norm += piece[offset]!;
+      map.push(index);
+    }
+  }
+  return { norm, map };
+}
+
+/**
+ * Within a local window, find spans whose normalizeText equals target.
+ * Prefers the shortest span (verbatim characters only as far as needed).
+ */
+function findShortestNormalizedSpan(
+  source: string,
+  target: string,
+  windowStart: number,
+  windowEnd: number,
+): string | null {
+  const found: string[] = [];
+  const lo = Math.max(0, windowStart);
+  const hi = Math.min(source.length, windowEnd);
+  for (let start = lo; start < hi; start += 1) {
+    for (let end = start; end < hi; end += 1) {
+      const slice = source.slice(start, end + 1);
+      const normalized = normalizeText(slice);
+      if (normalized === target) found.push(slice);
+      if (normalized.length > target.length) break;
+    }
+  }
+  if (found.length === 0) return null;
+  found.sort((a, b) => a.length - b.length || a.localeCompare(b));
+  return found[0]!;
+}
+
+/**
+ * Locate the unique verbatim span in `haystack` whose normalizeText equals
+ * normalizeText(quote). OpenCC / punctuation / whitespace may be used to
+ * SEARCH; the returned string is character-identical in haystack (after
+ * stripConversionMarkup at most). When the same verbatim span occurs more
+ * than once, that string is still returned (content-unique). Returns null
+ * when missing or when distinct verbatim candidates disagree.
+ */
+export function locateNormalizedQuoteSpan(haystack: string, quote: string): string | null {
+  const source = stripConversionMarkup(haystack);
+  const target = normalizeText(quote);
+  if (target.length === 0) return null;
+
+  const fullNorm = normalizeText(source);
+  const starts: number[] = [];
+  let from = 0;
+  while (from <= fullNorm.length - target.length) {
+    const index = fullNorm.indexOf(target, from);
+    if (index < 0) break;
+    starts.push(index);
+    from = index + 1;
+  }
+  if (starts.length === 0) return null;
+
+  const { map } = buildNormalizeIndexMap(source);
+  const excerpts = new Set<string>();
+  const pad = Math.max(48, target.length * 3);
+
+  for (const startNorm of starts) {
+    const endNorm = startNorm + target.length - 1;
+    const approxStart = map[Math.min(startNorm, map.length - 1)] ?? 0;
+    const approxEnd = map[Math.min(endNorm, map.length - 1)] ?? approxStart;
+    // Also try a whole-file scan window when the per-char map diverges badly
+    let span = findShortestNormalizedSpan(source, target, approxStart - pad, approxEnd + pad + 1);
+    if (span === null) {
+      span = findShortestNormalizedSpan(source, target, 0, source.length);
+    }
+    if (span !== null) excerpts.add(span);
+  }
+
+  if (excerpts.size === 1) return [...excerpts][0]!;
+  return null;
+}
+
+export interface VerbatimExcerptResult {
+  excerpt: string;
+  textFile: string;
+}
+
+/**
+ * When checkQuote would succeed, return the unique verbatim frozen span for
+ * evidence.excerpt (not the entity quote string).
+ */
+export function extractVerbatimExcerpt(
+  quote: string,
+  location: QuoteLocation,
+  rootDir: string = join(ROOT_DIR, 'data-raw', 'wikisource'),
+): VerbatimExcerptResult | null {
+  const checked = checkQuote(quote, location, rootDir);
+  if (!checked.ok || !checked.textFile) return null;
+
+  const raw = readFileSync(checked.textFile, 'utf8');
+  const haystack =
+    location.heading !== undefined ? (findSection(raw, location.heading).section ?? '') : raw;
+  const excerpt = locateNormalizedQuoteSpan(haystack, quote);
+  if (excerpt === null) return null;
+  return { excerpt, textFile: checked.textFile };
+}
+
 function formatLocator(locator: unknown): string {
   if (typeof locator === 'string') return locator;
   try {

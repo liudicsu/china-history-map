@@ -1,0 +1,102 @@
+{
+  "entityId": "lesson:xia-1227",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（7 条）。",
+  "sentences": [
+    {
+      "claim": "二十一年〔丙戌〕春正月，帝以西夏納仇人（赤）〔亦〕臘喝翔昆及不遣質子，自將伐之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "二十一年〔丙戌〕春正月，帝以西夏納仇人（赤）〔亦〕臘喝翔昆及不遣質子，自將伐之",
+        "sha256": "bce492a0e39a53114b3ae57404b1010a7119484a95338c42595dbb2548f94ee7",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-war",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "冬十一月庚申，帝攻靈州，夏遣嵬名令公來援。丙寅，帝渡河擊夏師，敗之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "冬十一月庚申，帝攻靈州，夏遣嵬名令公來援。丙寅，帝渡河擊夏師，敗之",
+        "sha256": "151667d3f4e4731bfe2f25e9d50be7f1800360fb76952bfbc0a69e1013132793",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-lingzhou",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "丙戌七月，德旺殂，年四十六。改元乾定四年。廟號獻宗。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丙戌七月，德旺殂，年四十六。改元乾定四年。廟號獻宗",
+        "sha256": "2b9dd81d29673b8f190cbc113d9aa19f20fc1dac697534b05539d3c51b0fe28b",
+        "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+        "sourceId": "song486-dewang",
+        "textBasis": "wikisource@2325721"
+      }
+    },
+    {
+      "claim": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡",
+        "sha256": "52f8e6ecf3f4724e0ed72453892f9554230b1ccf0be115702c4e4bf5eb911d8d",
+        "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+        "sourceId": "song486-end",
+        "textBasis": "wikisource@2325721"
+      }
+    },
+    {
+      "claim": "二十二年丁亥春，帝留兵攻夏王城，自率師渡河攻積石州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "二十二年丁亥春，帝留兵攻夏王城，自率師渡河攻積石州",
+        "sha256": "22ae7b84d61609a2b4e896cacc13c345a5ecfc212bbf9595afb7cb501fbdad95",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-siege",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "是月，夏主李晛降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是月，夏主李晛降",
+        "sha256": "f7e57a0be5e0d16272613eb7795827b6e994e5a529dc8dbc6810017277109857",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-surrender",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "秋七月壬午，不豫。己丑，崩于薩里川哈老徒之行宮。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "秋七月壬午，不豫。己丑，崩于薩里川哈老徒之行宮",
+        "sha256": "e49dafb547b9f568d22ae53df7e8e9ef222bb5558404833b38240159d5379d5d",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-death",
+        "textBasis": "wikisource@2259382"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "二十一年〔丙戌〕春正月，帝以西夏納仇人（赤）〔亦〕臘喝翔昆及不遣質子，自將伐之",
+    "sha256": "bce492a0e39a53114b3ae57404b1010a7119484a95338c42595dbb2548f94ee7",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuan1-war",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

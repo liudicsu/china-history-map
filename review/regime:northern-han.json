@@ -1,0 +1,39 @@
+{
+  "entityId": "regime:northern-han",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "乃以周廣順元年正月戊寅即皇帝位于太原",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷70 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "乃以周廣順元年正月戊寅即皇帝位于太原",
+        "sha256": "2d54f507dcae00b491da57355ac958b2803d9e7277c6548363d2fb3f20e9c0ed",
+        "sourcePath": "data-raw/wikisource/新五代史/卷70.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "自周廣順元年建號，至皇朝太平興國四年滅，凡二十八年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷70 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "自周廣順元年建號，至皇朝太平興國四年滅，凡二十八年",
+        "sha256": "e57903e31693bc33fd7bb8f2550cb387e9ba05e57020203277b07340ea5edb93",
+        "sourcePath": "data-raw/wikisource/新五代史/卷70.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "乃以周廣順元年正月戊寅即皇帝位于太原",
+    "sha256": "2d54f507dcae00b491da57355ac958b2803d9e7277c6548363d2fb3f20e9c0ed",
+    "sourcePath": "data-raw/wikisource/新五代史/卷70.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

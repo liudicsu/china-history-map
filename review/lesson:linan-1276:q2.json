@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:linan-1276:q2",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "五月丙申，朝於上都。降封開府儀同三司、瀛國公。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月丙申，朝於上都。降封開府儀同三司、瀛國公",
+        "sha256": "e4bd5381fe1b1920ed59b700d16db8a529818cd2065659be9c153261c76ff571",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-shangdu",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "五月乙未朔，伯顏以宋主㬎至上都，制授㬎開府儀同三司、檢校大司徒，封瀛國公。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷009 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月乙未朔，伯顏以宋主㬎至上都，制授㬎開府儀同三司、檢校大司徒，封瀛國公",
+        "sha256": "4f3031c351418f10b5fe2865a7a4de3b06991d1ec95e474c2fd09e806ff58075",
+        "sourcePath": "data-raw/wikisource/元史/卷009.txt",
+        "sourceId": "yuan9-yingguo",
+        "textBasis": "wikisource@1812917"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "五月丙申，朝於上都。降封開府儀同三司、瀛國公",
+    "sha256": "e4bd5381fe1b1920ed59b700d16db8a529818cd2065659be9c153261c76ff571",
+    "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+    "sourceId": "song47-shangdu",
+    "textBasis": "wikisource@2642866"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

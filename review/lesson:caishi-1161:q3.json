@@ -1,0 +1,66 @@
+{
+  "entityId": "lesson:caishi-1161:q3",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之",
+        "sha256": "77723e549aa474b5f8d608ade115a51c0c7a61d6de298f244a7c902b9afd9214",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-caishi",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "是日，金人弑其主亮於揚州龜山寺。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是日，金人弑其主亮於揚州龜山寺",
+        "sha256": "ef3b2b5bc7e208ae275bac34cfa1f723138d5931cec675887e5138a15e2e39d1",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-shi",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "於是親告天太祖廟，還禦宣政殿，即皇帝位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "於是親告天太祖廟，還禦宣政殿，即皇帝位",
+        "sha256": "ebdd4eac3836f426c45bb4507376296ca4db8c95b6a3a9136b322f33a390f92d",
+        "sourcePath": "data-raw/wikisource/金史/卷6.txt",
+        "sourceId": "jin6-jiwei",
+        "textBasis": "wikisource@2432736"
+      }
+    },
+    {
+      "claim": "丁未，大赦，改元大定。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丁未，大赦，改元大定",
+        "sha256": "de8f1d1e6a7d9624154ecd95f7bb6359202192da70de5fb650b15beda062d3b2",
+        "sourcePath": "data-raw/wikisource/金史/卷6.txt",
+        "sourceId": "jin6-dading",
+        "textBasis": "wikisource@2432736"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之",
+    "sha256": "77723e549aa474b5f8d608ade115a51c0c7a61d6de298f244a7c902b9afd9214",
+    "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+    "sourceId": "song32-caishi",
+    "textBasis": "wikisource@2315065"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

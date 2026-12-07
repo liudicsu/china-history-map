@@ -1,0 +1,66 @@
+{
+  "entityId": "lesson:zhongdu-1215:q3",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "二月，帝自將南伐，敗金將定薛於野狐嶺，取大水濼、豐利等縣。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "二月，帝自將南伐，敗金將定薛於野狐嶺，取大水濼、豐利等縣",
+        "sha256": "cff143e2c422022b42358e5c9b08fc55188fb16042205dc86c204e76a4cfc23b",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-invasion",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "上決意南遷，詔告國內。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "上決意南遷，詔告國內",
+        "sha256": "45e77e8c105d2af9026fb319ae5ff1f5298c9d21acfc26c3dc75ba959366d17d",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-move",
+        "textBasis": "wikisource@2432741"
+      }
+    },
+    {
+      "claim": "五月庚申，招撫山西軍民，仍降詔諭之。是日，中都破，尚書右丞相兼都元帥定國公承暉死之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月庚申，招撫山西軍民，仍降詔諭之。是日，中都破，尚書右丞相兼都元帥定國公承暉死之",
+        "sha256": "3ebf2fe52324335051db9927f9bccfd0c7d4233f3b79532fd33e9ddc614f09bc",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-fall",
+        "textBasis": "wikisource@2432741"
+      }
+    },
+    {
+      "claim": "五月庚申，金中都留守完顏福興仰藥死，抹撚盡忠棄城走，明安入守之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月庚申，金中都留守完顏福興仰藥死，抹撚盡忠棄城走，明安入守之",
+        "sha256": "25a70806f48868fa435cdd83622de5851fcb5b7f09ae5ce1a4f3b735cdabb8c2",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-fall",
+        "textBasis": "wikisource@2259382"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "二月，帝自將南伐，敗金將定薛於野狐嶺，取大水濼、豐利等縣",
+    "sha256": "cff143e2c422022b42358e5c9b08fc55188fb16042205dc86c204e76a4cfc23b",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuan1-invasion",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

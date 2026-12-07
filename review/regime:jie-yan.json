@@ -1,0 +1,39 @@
+{
+  "entityId": "regime:jie-yan",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "守光遂以梁乾化元年八月，自號大燕皇帝，改元曰應天",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "守光遂以梁乾化元年八月，自號大燕皇帝，改元曰應天",
+        "sha256": "e5958b2c11dd8b60656907c833f6a4efb1de599936df59e4ad75d6415f6ca8ae",
+        "sourcePath": "data-raw/wikisource/新五代史/卷39.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "十年十月，劉守光請降，王如幽州，守光背約不降，攻破之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "十年十月，劉守光請降，王如幽州，守光背約不降，攻破之",
+        "sha256": "ed9c2c28e4309c0c3f8addf3bc8c2d8bfc8bf800fd1ec0b2279d39e4d4678704",
+        "sourcePath": "data-raw/wikisource/新五代史/卷05.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "守光遂以梁乾化元年八月，自號大燕皇帝，改元曰應天",
+    "sha256": "e5958b2c11dd8b60656907c833f6a4efb1de599936df59e4ad75d6415f6ca8ae",
+    "sourcePath": "data-raw/wikisource/新五代史/卷39.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

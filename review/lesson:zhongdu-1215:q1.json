@@ -1,0 +1,30 @@
+{
+  "entityId": "lesson:zhongdu-1215:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "五月庚申，招撫山西軍民，仍降詔諭之。是日，中都破，尚書右丞相兼都元帥定國公承暉死之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月庚申，招撫山西軍民，仍降詔諭之。是日，中都破，尚書右丞相兼都元帥定國公承暉死之",
+        "sha256": "3ebf2fe52324335051db9927f9bccfd0c7d4233f3b79532fd33e9ddc614f09bc",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-fall",
+        "textBasis": "wikisource@2432741"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "五月庚申，招撫山西軍民，仍降詔諭之。是日，中都破，尚書右丞相兼都元帥定國公承暉死之",
+    "sha256": "3ebf2fe52324335051db9927f9bccfd0c7d4233f3b79532fd33e9ddc614f09bc",
+    "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+    "sourceId": "jin14-fall",
+    "textBasis": "wikisource@2432741"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

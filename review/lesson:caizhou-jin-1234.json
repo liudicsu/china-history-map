@@ -1,0 +1,282 @@
+{
+  "entityId": "lesson:caizhou-jin-1234",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（22 条）。",
+  "sentences": [
+    {
+      "claim": "上以白撒謀，夜棄六軍渡河，與副元帥、合裏合六七人走歸德。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "上以白撒謀，夜棄六軍渡河，與副元帥、合裏合六七人走歸德",
+        "sha256": "73b4151f8903a7baab93a94477da41db7453f203a5e2a6f0d1ab66fb74e2be49",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-guide",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "遂決策遷蔡，詔蔡、息、陳、潁各以兵來迓。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "遂決策遷蔡，詔蔡、息、陳、潁各以兵來迓",
+        "sha256": "181f2455ee9782c77430f6c28cabbeb845033ce107465328491c99ffbdfe1cf9",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-qiancai",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "己亥，上入蔡州，詔尚書省為書召武仙會兵入援。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "己亥，上入蔡州，詔尚書省為書召武仙會兵入援",
+        "sha256": "a9bc174936082b7501862a2967fb0a1dc2df2ababccd95d18d4b10957a80c56e",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-rucai",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "辛亥，大元兵築長壘圍蔡城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛亥，大元兵築長壘圍蔡城",
+        "sha256": "dce3f94ba5b4837eda81a48cafc2f0ebb32409f00551a7790678c0bee7195b06",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-changlei",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "宋遣其將江海、孟珙帥兵萬人，獻糧三十萬石助大元兵攻蔡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "宋遣其將江海、孟珙帥兵萬人，獻糧三十萬石助大元兵攻蔡",
+        "sha256": "8c27ad6d8dc21c6e790fdd0a3e4f28c082847a7b4657477f0c2b5a6c0893c575",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-mengong",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "丁丑，大元兵決練江，宋兵決柴潭入汝水。己卯，大元兵破外城",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丁丑，大元兵決練江，宋兵決柴潭入汝水。己卯，大元兵破外城",
+        "sha256": "e99215c99019a6bb767781ce9e9fecece3180034fea8fc94f15df5627d512448",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-chaitan",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "己丑，大元兵墮西城",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "己丑，大元兵墮西城",
+        "sha256": "525917da4b80c82c138bff59ebc6165bdcd87a99f7dcc6143676c94eee22b321",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-xicheng",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "戊申，夜，上集百官，傳位於東面元帥承麟，承麟固讓。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "戊申，夜，上集百官，傳位於東面元帥承麟，承麟固讓",
+        "sha256": "60c8b69f2131270c55f551d29c94d2c1261ae41a604c49922f192678e0fe7ce0",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-chuanwei",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "以肌體肥重，不便鞍馬馳突。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "以肌體肥重，不便鞍馬馳突",
+        "sha256": "2d352f4bb7b8673f9d529a048beb1670f301dcb5026ee9e4e9ae9505119449d7",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-feizhong",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "己酉，承麟即皇帝位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "己酉，承麟即皇帝位",
+        "sha256": "4817763228863b9e85c063a76594beaf2a8da651079160e1786e187956f345e4",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-jiwei",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "帝自縊于幽蘭軒。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "帝自縊于幽蘭軒",
+        "sha256": "0b3b6ce7bf3fbf1ad5fa72f0263850708e423e051ab168f60549438a61f39a04",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-ziyi",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "末帝為亂兵所害，金亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "末帝為亂兵所害，金亡",
+        "sha256": "83702329ff405c65bcfbbc916c2d6cdfe8bfdc331b477b8fbd173bdfca5b20aa",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-jinwang",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "時宋與大元兵合圍汴京，金主奔歸德府，尋奔蔡州",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "時宋與大元兵合圍汴京，金主奔歸德府，尋奔蔡州",
+        "sha256": "2763eb7f10da8b7289d6766749826587f06b7b2abc0c6824ad4faed6bfc5dcd3",
+        "sourcePath": "data-raw/wikisource/宋史/卷041.txt",
+        "sourceId": "song41-bencai",
+        "textBasis": "wikisource@2602329"
+      }
+    },
+    {
+      "claim": "冬十月，江海領襄軍從大元兵合圍金主于蔡州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "冬十月，江海領襄軍從大元兵合圍金主于蔡州",
+        "sha256": "3c3e6c3b290aa18d98824ad3cfc62f1c71f7073854971de9a0b708e172526d49",
+        "sourcePath": "data-raw/wikisource/宋史/卷041.txt",
+        "sourceId": "song41-hewei",
+        "textBasis": "wikisource@2602329"
+      }
+    },
+    {
+      "claim": "戊申，金主完顏守緒傳位於宗室承麟。己酉，城破，守緒自經死，承麟爲亂兵所殺",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "戊申，金主完顏守緒傳位於宗室承麟。己酉，城破，守緒自經死，承麟爲亂兵所殺",
+        "sha256": "7f19412e247e7446f95df91be1d7f797c71ad70d43bae3a146edff04e096c144",
+        "sourcePath": "data-raw/wikisource/宋史/卷041.txt",
+        "sourceId": "song41-chengpo",
+        "textBasis": "wikisource@2602329"
+      }
+    },
+    {
+      "claim": "丙戌，以滅金獲其主完顏守緒遺骨告太廟",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丙戌，以滅金獲其主完顏守緒遺骨告太廟",
+        "sha256": "98f6568102abe3a00ab6fa8ba2851ed6697fc22bc566f2a7ad03489263439e04",
+        "sourcePath": "data-raw/wikisource/宋史/卷041.txt",
+        "sourceId": "song41-yigu",
+        "textBasis": "wikisource@2602329"
+      }
+    },
+    {
+      "claim": "乙亥，以趙範爲京河關陝宣撫使、知開封府、東京留守",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "乙亥，以趙範爲京河關陝宣撫使、知開封府、東京留守",
+        "sha256": "d1c21d83ae8414843cec7258f4dfe00ac60259ec92b18aad583ed09240aa4879",
+        "sourcePath": "data-raw/wikisource/宋史/卷041.txt",
+        "sourceId": "song41-zhaofan",
+        "textBasis": "wikisource@2602329"
+      }
+    },
+    {
+      "claim": "五年癸巳春正月庚申，金主奔歸德。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五年癸巳春正月庚申，金主奔歸德",
+        "sha256": "abc4eec2af948cd16b83db07967bc42535c8289c6078acd2fd223974c8bf13ad",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuan2-guide",
+        "textBasis": "wikisource@2259384"
+      }
+    },
+    {
+      "claim": "六月，金主奔蔡，塔察兒率師圍之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "六月，金主奔蔡，塔察兒率師圍之",
+        "sha256": "fa35caf6cc8976e87d2ecad0533f98581e7d00dd9f0725f7cb14c659ef8b667f",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuan2-bencai",
+        "textBasis": "wikisource@2259384"
+      }
+    },
+    {
+      "claim": "冬十一月，宋遣荊鄂都統孟珙以兵糧來助。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "冬十一月，宋遣荊鄂都統孟珙以兵糧來助",
+        "sha256": "f87dba412ee3ffc145ac38e716a46c88b819bcd38bda0449c231458c9aeef6c9",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuan2-mengong",
+        "textBasis": "wikisource@2259384"
+      }
+    },
+    {
+      "claim": "六年甲午春正月，金主傳位于宗室子承麟，遂自經而焚。城拔，獲承麟，殺之。宋兵取金主餘骨以歸。金亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "六年甲午春正月，金主傳位于宗室子承麟，遂自經而焚。城拔，獲承麟，殺之。宋兵取金主餘骨以歸。金亡",
+        "sha256": "034c2ab003ad1951b67984dbc83bec6daf1d261d40228c99e0595059a0f5041a",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuan2-chuanwei",
+        "textBasis": "wikisource@2259384"
+      }
+    },
+    {
+      "claim": "是秋，帝在八里里答闌答八思之地，議自將伐宋",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是秋，帝在八里里答闌答八思之地，議自將伐宋",
+        "sha256": "133428238bfd1bd931973166ac8267cc09fff22d63d50c50c3621200472d46d1",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuan2-fasong",
+        "textBasis": "wikisource@2259384"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "上以白撒謀，夜棄六軍渡河，與副元帥、合裏合六七人走歸德",
+    "sha256": "73b4151f8903a7baab93a94477da41db7453f203a5e2a6f0d1ab66fb74e2be49",
+    "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+    "sourceId": "jin18-guide",
+    "textBasis": "wikisource@2432702"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

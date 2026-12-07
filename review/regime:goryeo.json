@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:goryeo",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "卽位于布政殿，國號高麗，改元天授。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 高丽史/卷一 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "卽位于布政殿，國號高麗，改元天授",
+        "sha256": "fbddd2b8d28d35af522e4b91fa4fa9026fc608d87f7ce2aef336d00d2ef48d9a",
+        "sourcePath": "data-raw/wikisource/高丽史/卷一.txt",
+        "sourceId": "goryeosa"
+      }
+    },
+    {
+      "claim": "王居開州蜀莫郡，曰開成府。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷487 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "王居開州蜀莫郡，曰開成府",
+        "sha256": "8b51cb19fb5b380520b54e185782ec401686e27202f3ce2822ea9dd46a5027a8",
+        "sourcePath": "data-raw/wikisource/宋史/卷487.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "王氏自五代傳國數百年，至是絕。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 明史/卷320 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "王氏自五代傳國數百年，至是絕",
+        "sha256": "797c47bacf4510aac5351bbed481dad7623b72a8b8da47e38de85878d8cce374",
+        "sourcePath": "data-raw/wikisource/明史/卷320.txt",
+        "sourceId": "mingshi"
+      }
+    },
+    {
+      "claim": "帝命仍古號曰朝鮮。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 明史/卷320 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "帝命仍古號曰朝鮮",
+        "sha256": "664127397e1b365ba750847a4919adc809970abec4fbdf80b95ff8c895419f5b",
+        "sourcePath": "data-raw/wikisource/明史/卷320.txt",
+        "sourceId": "mingshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "卽位于布政殿，國號高麗，改元天授",
+    "sha256": "fbddd2b8d28d35af522e4b91fa4fa9026fc608d87f7ce2aef336d00d2ef48d9a",
+    "sourcePath": "data-raw/wikisource/高丽史/卷一.txt",
+    "sourceId": "goryeosa"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

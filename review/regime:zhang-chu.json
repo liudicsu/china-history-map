@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:zhang-chu",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "丁酉，金人立張邦昌為楚帝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丁酉，金人立張邦昌為楚帝",
+        "sha256": "e8d9cab397987b7dfa9990132e72af655062cb1d04fe13cc83472d3694afd152",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "邦昌北向拜舞受冊，即偽位，僭號大楚，擬都金陵。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "邦昌北向拜舞受冊，即偽位，僭號大楚，擬都金陵",
+        "sha256": "a117a4532d2f783ff0c43cee1ad2b765159751aa4a6e2f467cb4b3570158a776",
+        "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "皇后垂簾聽政。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "皇后垂簾聽政",
+        "sha256": "b702b860e51451d2c371da90e4cef207b8732bacd39fc204294f4c3fbdf107ce",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "異姓建邦四十餘日",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "異姓建邦四十餘日",
+        "sha256": "87ebd1fd8d8caf47147cb7ea37db5d055c110130f146cbbebadf09a1d67db579",
+        "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
+        "sourceId": "songshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "丁酉，金人立張邦昌為楚帝",
+    "sha256": "e8d9cab397987b7dfa9990132e72af655062cb1d04fe13cc83472d3694afd152",
+    "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

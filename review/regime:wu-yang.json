@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:wu-yang",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "是歲，唐昭宗在岐，遣江淮宣諭使李儼拜行密東面諸道行營都統、檢校太師、中書令，封吳王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷61 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是歲，唐昭宗在岐，遣江淮宣諭使李儼拜行密東面諸道行營都統、檢校太師、中書令，封吳王",
+        "sha256": "066b8848a018221440c50de707a059f6fc441f1df7aa0bd5027b7f589202a335",
+        "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷62 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元",
+        "sha256": "da8ba6dd7ea1ad7edc9d7a75c4b1da0e0316f548ead0a24d5207259ee0ccaa3e",
+        "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "夏四月，溫奉玉冊、寶綬尊隆演即吳王位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷61 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "夏四月，溫奉玉冊、寶綬尊隆演即吳王位",
+        "sha256": "362dfceb757da574f632cf8735a27672badf456864ca86df558cfee764fa18a9",
+        "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "改天祐十六年為武義元年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷61 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "改天祐十六年為武義元年",
+        "sha256": "68bea69bf9b49f6aa6ff47a7896daf8df32b435339db2c9b5908ad17b4d85db4",
+        "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "是歲，唐昭宗在岐，遣江淮宣諭使李儼拜行密東面諸道行營都統、檢校太師、中書令，封吳王",
+    "sha256": "066b8848a018221440c50de707a059f6fc441f1df7aa0bd5027b7f589202a335",
+    "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

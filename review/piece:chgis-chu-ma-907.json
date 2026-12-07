@@ -1,0 +1,28 @@
+{
+  "entityId": "piece:chgis-chu-ma-907",
+  "type": "territory-piece",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "潭州曰武安",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "潭州曰武安",
+        "sha256": "274f5c8f283c05e0a41eaf0612ce03bc6283e44c15176d38556880c999ba81e6",
+        "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "潭州曰武安",
+    "sha256": "274f5c8f283c05e0a41eaf0612ce03bc6283e44c15176d38556880c999ba81e6",
+    "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

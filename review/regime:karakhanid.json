@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:karakhanid",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉",
+        "sha256": "1b70f8c1663446ead9667fa5812aeab4ce961c9fb86e52b89fb2088f22e05a9f",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢",
+        "sha256": "7e8deff3d08d4fa9d264b8935b333e190e638af6f5efc67e347caa7247958ea9",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "羅撒溫言其王乞賜此號也，于闐謂金翅烏為「𥒖鱗」，「黑韓」蓋可汗之訛也。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "羅撒溫言其王乞賜此號也，于闐謂金翅烏為「𥒖鱗」，「黑韓」蓋可汗之訛也",
+        "sha256": "b784d7191c4b8194c7c2b386a99e2db3f0f9952315a84aeb82a064dbcd0c58a7",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "駐軍尋思干凡九十日，回回國王來降，貢方物。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "駐軍尋思干凡九十日，回回國王來降，貢方物",
+        "sha256": "1a8623ff330276619024c5ede89f1d73f5ae932507d203e0b2ff5a05a706b618",
+        "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
+        "sourceId": "liaoshi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉",
+    "sha256": "1b70f8c1663446ead9667fa5812aeab4ce961c9fb86e52b89fb2088f22e05a9f",
+    "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

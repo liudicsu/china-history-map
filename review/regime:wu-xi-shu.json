@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:wu-xi-shu",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "金人封吳曦爲蜀王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "金人封吳曦爲蜀王",
+        "sha256": "a601118de4000c25df6be01a58c32ad7f16e9366253181f1378535f81bc3c05d",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "甲午，吳曦僭位於興州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "甲午，吳曦僭位於興州",
+        "sha256": "5752555964b9efbd90c32816501c7a9244496f94e4927ae95c140a3cd644f16d",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "曦乘黃屋左纛，僭王位於興州，即治所爲行宮，稱是月爲元年。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "曦乘黃屋左纛，僭王位於興州，即治所爲行宮，稱是月爲元年",
+        "sha256": "c5e4b77e73db258f907b0298a1a2e856ddd1022e65fd2d2429ff26123696ea9f",
+        "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "楊巨源等共誅吳曦，傳首詣行在",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "楊巨源等共誅吳曦，傳首詣行在",
+        "sha256": "4f18789d93637cdcede7eb7f402e86c62bc8efe1faff8f62f91eb2aa64512333",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "songshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "金人封吳曦爲蜀王",
+    "sha256": "a601118de4000c25df6be01a58c32ad7f16e9366253181f1378535f81bc3c05d",
+    "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

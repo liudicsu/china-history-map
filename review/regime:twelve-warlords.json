@@ -1,0 +1,94 @@
+{
+  "entityId": "regime:twelve-warlords",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（7 条）。",
+  "sentences": [
+    {
+      "claim": "南吳亡。羣䧺竟起，各據郡邑自守。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "南吳亡。羣䧺竟起，各據郡邑自守",
+        "sha256": "480830868bf7b157b20f756a83112a95c3ab0f4de1c9ae4328808245b55a7bbf",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu"
+      }
+    },
+    {
+      "claim": "時海内無主，十二使君爭長，莫能相統。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "時海内無主，十二使君爭長，莫能相統",
+        "sha256": "2f3276f5195389a1d68dfe3e76383b8546839866973ab13ece4fc5c941907efc",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu"
+      }
+    },
+    {
+      "claim": "乾德初，昌文死，其參謀吳處玶、峯州刺史矯知護、武寧州刺史楊暉、牙將杜景碩等爭立，管內一十二州大亂。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "乾德初，昌文死，其參謀吳處玶、峯州刺史矯知護、武寧州刺史楊暉、牙將杜景碩等爭立，管內一十二州大亂",
+        "sha256": "f4aefd9633e48355193a0b830847e307dd000fd284bb5f632749a2516642fb9b",
+        "sourcePath": "data-raw/wikisource/宋史/卷488.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "王一舉平之，遂自立爲帝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/本紀卷之一 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "王一舉平之，遂自立爲帝",
+        "sha256": "4f84f679d29762ca52b49796a34090358ef95c8b39eb019089d6a47f3026c319",
+        "sourcePath": "data-raw/wikisource/大越史记全书/本紀卷之一.txt",
+        "sourceId": "dayue-shiji-quanshu"
+      }
+    },
+    {
+      "claim": "驩州丁璉舉兵擊破之，鋹授璉交州節度。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "驩州丁璉舉兵擊破之，鋹授璉交州節度",
+        "sha256": "bfa05849cca07c4a1a33c442bc24789736ead30d9b0a53421ab14a5b97defe6d",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "南吳亡。羣䧺竟起，各據郡邑自守。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "南吳亡。羣䧺竟起，各據郡邑自守",
+        "sha256": "480830868bf7b157b20f756a83112a95c3ab0f4de1c9ae4328808245b55a7bbf",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu"
+      }
+    },
+    {
+      "claim": "驩州丁璉舉兵擊破之，鋹授璉交州節度。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "驩州丁璉舉兵擊破之，鋹授璉交州節度",
+        "sha256": "bfa05849cca07c4a1a33c442bc24789736ead30d9b0a53421ab14a5b97defe6d",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "南吳亡。羣䧺竟起，各據郡邑自守",
+    "sha256": "480830868bf7b157b20f756a83112a95c3ab0f4de1c9ae4328808245b55a7bbf",
+    "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+    "sourceId": "dayue-shiji-quanshu"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

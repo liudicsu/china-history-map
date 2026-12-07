@@ -1,0 +1,28 @@
+{
+  "entityId": "story:bian-river:huimin-he",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "幸惠民河觀築堰",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "幸惠民河觀築堰",
+        "sha256": "ce1ec73a113cdf286f694e4ef245c62e22b7fab3a2701ba8ee1b27eb3dafc2c9",
+        "sourcePath": "data-raw/wikisource/宋史/卷003.txt",
+        "textBasis": "wikisource@2285055"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "幸惠民河觀築堰",
+    "sha256": "ce1ec73a113cdf286f694e4ef245c62e22b7fab3a2701ba8ee1b27eb3dafc2c9",
+    "sourcePath": "data-raw/wikisource/宋史/卷003.txt",
+    "textBasis": "wikisource@2285055"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

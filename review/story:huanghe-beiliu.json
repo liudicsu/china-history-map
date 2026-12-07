@@ -1,0 +1,50 @@
+{
+  "entityId": "story:huanghe-beiliu",
+  "type": "story",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "河決澶州商胡埽",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷011 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "河決澶州商胡埽",
+        "sha256": "c3dd2a0f7a07f6e38a2b2360d51b63f28e18580feafb552595c4b86b983f212e",
+        "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
+        "textBasis": "wikisource@2285045"
+      }
+    },
+    {
+      "claim": "昨修二股，費至少而公私田皆出",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴/卷069 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "昨修二股，費至少而公私田皆出",
+        "sha256": "7d9396b8caebd67da34ccb5c5c2a1a49eeb1e419b051e82ac8242042efc5faf0",
+        "sourcePath": "data-raw/wikisource/续资治通鉴/卷069.txt",
+        "textBasis": "wikisource@2299555"
+      }
+    },
+    {
+      "claim": "歸納梁山濼",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴/卷077 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "歸納梁山濼",
+        "sha256": "68c299db2b5430f42a1350b017e06fcaae8e6c7e749cbf7f955211db45779fbe",
+        "sourcePath": "data-raw/wikisource/续资治通鉴/卷077.txt",
+        "textBasis": "wikisource@2295393"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "河決澶州商胡埽",
+    "sha256": "c3dd2a0f7a07f6e38a2b2360d51b63f28e18580feafb552595c4b86b983f212e",
+    "sourcePath": "data-raw/wikisource/宋史/卷011.txt",
+    "textBasis": "wikisource@2285045"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

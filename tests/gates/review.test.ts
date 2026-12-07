@@ -155,4 +155,23 @@ describe('review coverage gate', () => {
     expect(summary).not.toHaveProperty('generatedAt');
     expect(summary).not.toHaveProperty('timestamp');
   });
+  it('@m3 fails --min-coverage 1 when a lesson has no review record', () => {
+    const root = makeEmptyRoot();
+    mkdirSync(join(root, 'data-src', 'lessons'), { recursive: true });
+    writeFileSync(
+      join(root, 'data-src', 'lessons', 'gap.yaml'),
+      ['id: gap-lesson', 'title: Gap', 'aiGenerated: true', 'quiz: []', 'citations: []', ''].join(
+        '\n',
+      ),
+      'utf8',
+    );
+    const result = spawnSync(process.execPath, [tsxCli, reviewScript, '--min-coverage', '1'], {
+      cwd: repo,
+      env: { ...process.env, VALIDATE_ROOT: root, REVIEW_STRICT: '' },
+      encoding: 'utf8',
+    });
+    expect(result.status, `${result.stdout}${result.stderr}`).toBe(1);
+    expect(`${result.stdout}${result.stderr}`).toContain('--min-coverage');
+    expect(`${result.stdout}${result.stderr}`).toMatch(/0\/1|coverage/);
+  });
 });

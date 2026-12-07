@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:chu-ma",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷66 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王",
+        "sha256": "3532e53aa7c524d760051376b8e1c50e2e895ba7f9cdc03dda59ca3954653071",
+        "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "景遣邊鎬入楚，盡遷馬氏之族于金陵，時周廣順元年也。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷66 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "景遣邊鎬入楚，盡遷馬氏之族于金陵，時周廣順元年也",
+        "sha256": "7e35c52f6494525cf6f2433a396e3da0116c526d7ef3cffe3bc209847f2c113e",
+        "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "天成二年，請建行臺。明宗封殷楚國王",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷66 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "天成二年，請建行臺。明宗封殷楚國王",
+        "sha256": "d1c001c9227fd298400333916588f464a0b5086150e8f660f4ce72703372898e",
+        "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "殷以潭州為長沙府，建國承制，自置官屬",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷66 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "殷以潭州為長沙府，建國承制，自置官屬",
+        "sha256": "8a38401dddb514a73a70f4a90d1cb386b245e056b6dc420072d80755d30c4a48",
+        "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王",
+    "sha256": "3532e53aa7c524d760051376b8e1c50e2e895ba7f9cdc03dda59ca3954653071",
+    "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

@@ -1,0 +1,54 @@
+{
+  "entityId": "lesson:caizhou-jin-1234:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "宋遣其將江海、孟珙帥兵萬人，獻糧三十萬石助大元兵攻蔡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "宋遣其將江海、孟珙帥兵萬人，獻糧三十萬石助大元兵攻蔡",
+        "sha256": "8c27ad6d8dc21c6e790fdd0a3e4f28c082847a7b4657477f0c2b5a6c0893c575",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-mengong",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "冬十一月，宋遣荊鄂都統孟珙以兵糧來助。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "冬十一月，宋遣荊鄂都統孟珙以兵糧來助",
+        "sha256": "f87dba412ee3ffc145ac38e716a46c88b819bcd38bda0449c231458c9aeef6c9",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuan2-mengong",
+        "textBasis": "wikisource@2259384"
+      }
+    },
+    {
+      "claim": "冬十月，江海領襄軍從大元兵合圍金主于蔡州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "冬十月，江海領襄軍從大元兵合圍金主于蔡州",
+        "sha256": "3c3e6c3b290aa18d98824ad3cfc62f1c71f7073854971de9a0b708e172526d49",
+        "sourcePath": "data-raw/wikisource/宋史/卷041.txt",
+        "sourceId": "song41-hewei",
+        "textBasis": "wikisource@2602329"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "宋遣其將江海、孟珙帥兵萬人，獻糧三十萬石助大元兵攻蔡",
+    "sha256": "8c27ad6d8dc21c6e790fdd0a3e4f28c082847a7b4657477f0c2b5a6c0893c575",
+    "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+    "sourceId": "jin18-mengong",
+    "textBasis": "wikisource@2432702"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

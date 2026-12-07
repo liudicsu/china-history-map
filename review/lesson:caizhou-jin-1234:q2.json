@@ -1,0 +1,66 @@
+{
+  "entityId": "lesson:caizhou-jin-1234:q2",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "戊申，夜，上集百官，傳位於東面元帥承麟，承麟固讓。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "戊申，夜，上集百官，傳位於東面元帥承麟，承麟固讓",
+        "sha256": "60c8b69f2131270c55f551d29c94d2c1261ae41a604c49922f192678e0fe7ce0",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-chuanwei",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "戊申，金主完顏守緒傳位於宗室承麟。己酉，城破，守緒自經死，承麟爲亂兵所殺",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷041 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "戊申，金主完顏守緒傳位於宗室承麟。己酉，城破，守緒自經死，承麟爲亂兵所殺",
+        "sha256": "7f19412e247e7446f95df91be1d7f797c71ad70d43bae3a146edff04e096c144",
+        "sourcePath": "data-raw/wikisource/宋史/卷041.txt",
+        "sourceId": "song41-chengpo",
+        "textBasis": "wikisource@2602329"
+      }
+    },
+    {
+      "claim": "六年甲午春正月，金主傳位于宗室子承麟，遂自經而焚。城拔，獲承麟，殺之。宋兵取金主餘骨以歸。金亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "六年甲午春正月，金主傳位于宗室子承麟，遂自經而焚。城拔，獲承麟，殺之。宋兵取金主餘骨以歸。金亡",
+        "sha256": "034c2ab003ad1951b67984dbc83bec6daf1d261d40228c99e0595059a0f5041a",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuan2-chuanwei",
+        "textBasis": "wikisource@2259384"
+      }
+    },
+    {
+      "claim": "末帝為亂兵所害，金亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷18 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "末帝為亂兵所害，金亡",
+        "sha256": "83702329ff405c65bcfbbc916c2d6cdfe8bfdc331b477b8fbd173bdfca5b20aa",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "sourceId": "jin18-jinwang",
+        "textBasis": "wikisource@2432702"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "戊申，夜，上集百官，傳位於東面元帥承麟，承麟固讓",
+    "sha256": "60c8b69f2131270c55f551d29c94d2c1261ae41a604c49922f192678e0fe7ce0",
+    "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+    "sourceId": "jin18-chuanwei",
+    "textBasis": "wikisource@2432702"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

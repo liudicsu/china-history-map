@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:gaochang-uyghur",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "乃復為國。語訛亦云「高敞」，然其地頗有回鶻，故亦謂之回鶻。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "乃復為國。語訛亦云「高敞」，然其地頗有回鶻，故亦謂之回鶻",
+        "sha256": "c5c9af54f4cc3694d3bc6bf049f5a305e5603b7a821f5201380aef813623fae2",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "其王始稱「西州外生師子王阿廝蘭漢」",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "其王始稱「西州外生師子王阿廝蘭漢",
+        "sha256": "7faf17a89f9c38dbd806398a945e52d050fa014fc250840d7977497543218c59",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "四年己巳春，畏吾兒國來歸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "四年己巳春，畏吾兒國來歸",
+        "sha256": "88bc2a9f85405a8f79e28950f4de0a237b059c8724b9aacd76bc08911d821b3e",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi"
+      }
+    },
+    {
+      "claim": "歸義節度使張義潮奏北庭回鶻固俊克西州、北庭、輪台、清鎮等城",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷250 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "歸義節度使張義潮奏北庭回鶻固俊克西州、北庭、輪台、清鎮等城",
+        "sha256": "4434ecb0783b85542f79b8d24b32bcb79e711f8abd59de2fbc4b3c21ec175a51",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷250.txt",
+        "sourceId": "zizhi-tongjian"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "乃復為國。語訛亦云「高敞」，然其地頗有回鶻，故亦謂之回鶻",
+    "sha256": "c5c9af54f4cc3694d3bc6bf049f5a305e5603b7a821f5201380aef813623fae2",
+    "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

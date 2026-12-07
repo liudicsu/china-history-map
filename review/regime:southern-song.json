@@ -1,0 +1,50 @@
+{
+  "entityId": "regime:southern-song",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎",
+        "sha256": "ef342ecc1718623bab4bef9349352470d18d1fd62ad303fce3c3689de3cd9b2c",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "乃負昺投海中",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "乃負昺投海中",
+        "sha256": "9b8c4cbf28799c8422d513e67cebe501016e9da4fe9b083ab511ac3556d8300b",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "宋遂亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "宋遂亡",
+        "sha256": "9a793bc34bdc708b5ceeda084274241b400a4065a8d11a3e62dec21d7b462f5a",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "songshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎",
+    "sha256": "ef342ecc1718623bab4bef9349352470d18d1fd62ad303fce3c3689de3cd9b2c",
+    "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

@@ -1,0 +1,39 @@
+{
+  "entityId": "piece:chgis-chengde-920",
+  "type": "territory-piece",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "有成德",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "有〈成德",
+        "sha256": "088e14fe091657561d27be3369993dc29e40e4d4cab29e33484c72c33a6ff823",
+        "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "有成德",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "有〈成德",
+        "sha256": "088e14fe091657561d27be3369993dc29e40e4d4cab29e33484c72c33a6ff823",
+        "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "有〈成德",
+    "sha256": "088e14fe091657561d27be3369993dc29e40e4d4cab29e33484c72c33a6ff823",
+    "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

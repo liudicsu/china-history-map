@@ -1,0 +1,72 @@
+{
+  "entityId": "regime:wang-xiaobo-li-shun",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（5 条）。",
+  "sentences": [
+    {
+      "claim": "永康軍青城縣民王小波聚徒為寇，殺眉州彭山縣令齊元振。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷005 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "永康軍青城縣民王小波聚徒為寇，殺眉州彭山縣令齊元振",
+        "sha256": "30992c31f0716e402b028ee9cd0f16848cc60ecbf2229b6166e81d807e3aee7e",
+        "sourcePath": "data-raw/wikisource/宋史/卷005.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "小波中流矢死，眾推其黨李順為帥。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷005 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "小波中流矢死，眾推其黨李順為帥",
+        "sha256": "32a54b3ddedfcbf538f80361a718ca0e49329a28b39943d277b89b7ff0797b84",
+        "sourcePath": "data-raw/wikisource/宋史/卷005.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "李順入據成都，僭號大蜀王，改元曰應運，遣兵四出侵掠，北抵劍關，南距巫峽，郡邑皆被其害焉。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴长编/卷035 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "李順入據成都，僭號大蜀王，改元曰應運，遣兵四出侵掠，北抵劍關，南距巫峽，郡邑皆被其害焉",
+        "sha256": "3a343c1fcbf487d3091dc8d247ea4d31e78a5dee556463de02704c4fda5a5c41",
+        "sourcePath": "data-raw/wikisource/续资治通鉴长编/卷035.txt",
+        "sourceId": "xu-changbian"
+      }
+    },
+    {
+      "claim": "五月丁巳，西川行營破賊十萬眾，斬首三萬級，復成都，獲賊李順。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷005 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月丁巳，西川行營破賊十萬眾，斬首三萬級，復成都，獲賊李順",
+        "sha256": "c2e09a04f1a8a886a6812df521b8e76d1d874aa874eda115aadbf912321eb5a3",
+        "sourcePath": "data-raw/wikisource/宋史/卷005.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "嘉州函賊帥張餘首送西川行營，餘黨悉平。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷005 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "嘉州函賊帥張餘首送西川行營，餘黨悉平",
+        "sha256": "4dafc7055cf9aec3ae6c2f127a76783e8dc5f1130d794c23ae4c21d67afb89bb",
+        "sourcePath": "data-raw/wikisource/宋史/卷005.txt",
+        "sourceId": "songshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "永康軍青城縣民王小波聚徒為寇，殺眉州彭山縣令齊元振",
+    "sha256": "30992c31f0716e402b028ee9cd0f16848cc60ecbf2229b6166e81d807e3aee7e",
+    "sourcePath": "data-raw/wikisource/宋史/卷005.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

@@ -1,0 +1,50 @@
+{
+  "entityId": "regime:ganzhou-uyghur",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "居甘、沙、西州，無復昔時之盛矣。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "居甘、沙、西州，無復昔時之盛矣",
+        "sha256": "7a52a65ae18e68020aa9701bbbd7a36d6214b027909178b4301f27a7d11c9ffb",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "五年，甘、沙州回鶻可汗夜落紇密禮遏遣使裴溢的等四人",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五年，甘、沙州回鶻可汗夜落紇密禮遏遣使裴溢的等四人",
+        "sha256": "a1b07afa1bf4e40e8ac6918e0a2bc73df33888724feb69ee733c3b1f970129bc",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "天聖六年，德明遣子元昊攻甘州，拔之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "天聖六年，德明遣子元昊攻甘州，拔之",
+        "sha256": "5997652c39fbe82495e1d8d886cba585b2adeaa0bff687dcd6af9146255ac7d8",
+        "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+        "sourceId": "songshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "居甘、沙、西州，無復昔時之盛矣",
+    "sha256": "7a52a65ae18e68020aa9701bbbd7a36d6214b027909178b4301f27a7d11c9ffb",
+    "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

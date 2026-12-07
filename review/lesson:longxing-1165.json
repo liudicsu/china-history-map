@@ -1,0 +1,138 @@
+{
+  "entityId": "lesson:longxing-1165",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（10 条）。",
+  "sentences": [
+    {
+      "claim": "甲寅，李顯忠、邵宏淵軍大潰于符離。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "甲寅，李顯忠、邵宏淵軍大潰于符離",
+        "sha256": "b6eb5e85179a8bcccf2d2561f2ce2ab7d098fcd9a1239276dfe5a66be797f074",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-fuli",
+        "textBasis": "wikisource@7908408"
+      }
+    },
+    {
+      "claim": "戊寅，金紇石烈志寧又以書求海、泗、唐、鄧四州地及歲幣。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "戊寅，金紇石烈志寧又以書求海、泗、唐、鄧四州地及歲幣",
+        "sha256": "bf9c16b577a7f38a6642e8e22a90ee43677591a4efeafac3666eda1192227e59",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-sizhou",
+        "textBasis": "wikisource@7908408"
+      }
+    },
+    {
+      "claim": "冬十月戊午朔，大臣奏金帥書言四事，帝曰：「四州地、歲幣可與，名分、歸正人不可從。」",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "冬十月戊午朔，大臣奏金帥書言四事，帝曰：「四州地、歲幣可與，名分、歸正人不可從",
+        "sha256": "eb0fe6f79dcf17a6d71d99eae4a8821bc3ada7b85cf19bbdd44b98ddad3c25ca",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-sishi",
+        "textBasis": "wikisource@7908408"
+      }
+    },
+    {
+      "claim": "壬午，遣魏杞等爲金國通問使。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "壬午，遣魏杞等爲金國通問使",
+        "sha256": "8daaf07676daafefe634510067bed354d7eb9bafa0f5cbd7d4521e3d040a9674",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-weiqi",
+        "textBasis": "wikisource@7908408"
+      }
+    },
+    {
+      "claim": "丙申，遣國信所大通事王抃持周葵書如金帥府，請正皇帝號，爲叔侄之國；易歲貢爲歲幣，減十萬；割商、秦地；歸被俘人，惟叛亡者不與；誓目大略與紹興同。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丙申，遣國信所大通事王抃持周葵書如金帥府，請正皇帝號，爲叔侄之國；易歲貢爲歲幣，減十萬；割商、秦地；歸被俘人，惟叛亡者不與；誓目大略與紹興同",
+        "sha256": "3c5e4fb9638064ad4c6229cd580497615a27b702f33238ca209301a115fa8114",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-wangbian",
+        "textBasis": "wikisource@7908408"
+      }
+    },
+    {
+      "claim": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時",
+        "sha256": "bb55e5fbc64bac3b8f9343387b86adee1b568c86e0457ae13e25ec0b196c3f6f",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-zhi",
+        "textBasis": "wikisource@7908408"
+      }
+    },
+    {
+      "claim": "乾道元年春正月辛亥朔，合祀天地於圜丘，大赦，改元。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "乾道元年春正月辛亥朔，合祀天地於圜丘，大赦，改元",
+        "sha256": "3a17a7bc29d5eb7a155c5103f279be0539dd60a9115c578efeb7767d4f4042c2",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-gaiyuan",
+        "textBasis": "wikisource@7908408"
+      }
+    },
+    {
+      "claim": "通問使魏杞至燕山。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "通問使魏杞至燕山",
+        "sha256": "9d974029a6454c97b3a86b35a7e5a4f93dc97d14401f445d43b31b3a514bd7de",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-yanshan",
+        "textBasis": "wikisource@7908408"
+      }
+    },
+    {
+      "claim": "己未，宋通問使魏杞等以國書來。書不稱「大」，稱「侄宋皇帝」，稱名「再拜奉書于叔大金皇帝」。歲幣二十萬。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "己未，宋通問使魏杞等以國書來。書不稱「大」，稱「侄宋皇帝」，稱名「再拜奉書于叔大金皇帝」。歲幣二十萬",
+        "sha256": "a245c85c9fabc964d0554666492c84e4b7c9d5a14c60a957a2f8e5b3d84c2772",
+        "sourcePath": "data-raw/wikisource/金史/卷6.txt",
+        "sourceId": "jin6-weishu",
+        "textBasis": "wikisource@2432736"
+      }
+    },
+    {
+      "claim": "戊戌，金都督府遣人持檄詣鎮江軍中議和。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "戊戌，金都督府遣人持檄詣鎮江軍中議和",
+        "sha256": "2cbc8d5de173338dde2066a3552d3b54c661d02c4393f10a596f5c032892c40d",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-yihe",
+        "textBasis": "wikisource@2315065"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "甲寅，李顯忠、邵宏淵軍大潰于符離",
+    "sha256": "b6eb5e85179a8bcccf2d2561f2ce2ab7d098fcd9a1239276dfe5a66be797f074",
+    "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+    "sourceId": "song33-fuli",
+    "textBasis": "wikisource@7908408"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

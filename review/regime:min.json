@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:min",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "庚子，以王審知為閩王，劉隱為南平王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷267 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "庚子，以王審知為閩王，劉隱為南平王",
+        "sha256": "0769632034e87da9199b24b38129599b7880e63612d1f40257371543a63ee45a",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷267.txt",
+        "sourceId": "zizhi-tongjian"
+      }
+    },
+    {
+      "claim": "丁亥，唐先鋒橋道使上元王建封先登，遂克建州，閩主延政降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷285 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丁亥，唐先鋒橋道使上元王建封先登，遂克建州，閩主延政降",
+        "sha256": "e73f19f9c9817e649e32eeb1641d1228b896321288c7e01bfc26537d22ded5ed",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷285.txt",
+        "sourceId": "zizhi-tongjian"
+      }
+    },
+    {
+      "claim": "鏻乃即皇帝位，受冊於寶皇，以黃龍見真封宅，改元為龍啟，國號閩。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷68 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "鏻乃即皇帝位，受冊於寶皇，以黃龍見真封宅，改元為龍啟，國號閩",
+        "sha256": "bcdc80d4dc43461b7ca126182f9a9d49152ada0b794b37f44793fd35bb9634a8",
+        "sourcePath": "data-raw/wikisource/新五代史/卷68.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    },
+    {
+      "claim": "而景兵攻破建州，遷延政族於金陵，封鄱陽王。是歲，景保大四年也。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷68 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "而景兵攻破建州，遷延政族於金陵，封鄱陽王。是歲，景保大四年也",
+        "sha256": "dd49ae7bd01d1edfe2aded361d2807d50ee8f177688bbe02ded6176ac6e60733",
+        "sourcePath": "data-raw/wikisource/新五代史/卷68.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "庚子，以王審知為閩王，劉隱為南平王",
+    "sha256": "0769632034e87da9199b24b38129599b7880e63612d1f40257371543a63ee45a",
+    "sourcePath": "data-raw/wikisource/资治通鉴/卷267.txt",
+    "sourceId": "zizhi-tongjian"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

@@ -1,0 +1,258 @@
+{
+  "entityId": "lesson:song-jin-1142",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（20 条）。",
+  "sentences": [
+    {
+      "claim": "都元帥宗弼伐宋，渡淮。以書讓宋，宋復書乞罷兵，宗弼以便宜畫淮爲界。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "都元帥宗弼伐宋，渡淮。以書讓宋，宋復書乞罷兵，宗弼以便宜畫淮爲界",
+        "sha256": "1aad7b6b4bce26e5105cc8291b0f669bb37fd8580f6a30a6841c96d08cc0918b",
+        "sourcePath": "data-raw/wikisource/金史/卷4.txt",
+        "sourceId": "jin4-huahuai",
+        "textBasis": "wikisource@2432655"
+      }
+    },
+    {
+      "claim": "辛卯，宋使曹勳來許歲幣銀、絹二十五萬兩、匹，畫淮爲界，世世子孫，永守誓言。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛卯，宋使曹勳來許歲幣銀、絹二十五萬兩、匹，畫淮爲界，世世子孫，永守誓言",
+        "sha256": "da727d444b23c11a87d6a744bc99b501a3205361770cdf85b3dc1eec236fbff4",
+        "sourcePath": "data-raw/wikisource/金史/卷4.txt",
+        "sourceId": "jin4-caoxun",
+        "textBasis": "wikisource@2432655"
+      }
+    },
+    {
+      "claim": "丙辰，遣左宣徽使劉筈以袞冕圭冊冊宋康王爲帝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丙辰，遣左宣徽使劉筈以袞冕圭冊冊宋康王爲帝",
+        "sha256": "46789b3a9f73266781f047c2ddc79be718b201292e2451d1bbd92a4ceda3e52e",
+        "sourcePath": "data-raw/wikisource/金史/卷4.txt",
+        "sourceId": "jin4-cewei",
+        "textBasis": "wikisource@2432655"
+      }
+    },
+    {
+      "claim": "四月丙寅，以臣宋告中外。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "四月丙寅，以臣宋告中外",
+        "sha256": "0256364a31160f3acabd3e2ff956fa033537130b2c312a1903f0aaf92fe135fe",
+        "sourcePath": "data-raw/wikisource/金史/卷4.txt",
+        "sourceId": "jin4-chensong",
+        "textBasis": "wikisource@2432655"
+      }
+    },
+    {
+      "claim": "四年正月癸丑朔，宋、高麗、夏遣使來賀。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "四年正月癸丑朔，宋、高麗、夏遣使來賀",
+        "sha256": "f6ce9bf23b70107ea996cb2392432e5c08131edafa3613c4c393fdc7d2420318",
+        "sourcePath": "data-raw/wikisource/金史/卷4.txt",
+        "sourceId": "jin4-laihe",
+        "textBasis": "wikisource@2432655"
+      }
+    },
+    {
+      "claim": "辛丑，兀朮遣審議使蕭毅、邢具瞻與魏良臣等偕來。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛丑，兀朮遣審議使蕭毅、邢具瞻與魏良臣等偕來",
+        "sha256": "6a5248df552d4f320fe8154348c0a2af9b582b57ea153ba35a06c554f1380c12",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-xiaoyi",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "壬子，蕭毅等入見，始定議和盟誓。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "壬子，蕭毅等入見，始定議和盟誓",
+        "sha256": "e21b86840c983fd05553a84760611217f461014dd37615e0bb4319a5f8a26d59",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-mengshi",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "乙卯，以何鑄簽書樞密院事，充金國報謝進誓表使。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "乙卯，以何鑄簽書樞密院事，充金國報謝進誓表使",
+        "sha256": "423b140f4bccaacf24c988dea9b1602cc6ef62ec7aad774b69ceaa2949747c4c",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-shibiao",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土",
+        "sha256": "398df85519bda4eea99d086880efe2200833de2f5274741c6b80418b4ca77588",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-heyicheng",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "時秦檜專主和議，諸大帥皆還鎮。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "時秦檜專主和議，諸大帥皆還鎮",
+        "sha256": "8eb99c7880191e7336da01f32abc7f055bb2d52989a92774bfb8a7fe49d1fc72",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-zhuhe",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "癸巳，賜岳飛死于大理寺",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "癸巳，賜岳飛死于大理寺",
+        "sha256": "e47dc1718ff6ecd32f6e007ace205a0031fa2c87374863a4de8f70e9e4cbfae0",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-yuefei",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "癸巳，金主許歸梓宮及皇太后，遣何鑄等還。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷030 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "癸巳，金主許歸梓宮及皇太后，遣何鑄等還",
+        "sha256": "fa1c1a489e1df7f8aa16634104d77804addb6609e1475fba32684291177ba1d1",
+        "sourcePath": "data-raw/wikisource/宋史/卷030.txt",
+        "sourceId": "song30-zigong",
+        "textBasis": "wikisource@2285126"
+      }
+    },
+    {
+      "claim": "壬午，皇太后至，入居慈甯宮。己丑，帝易緦服，奉迎徽宗及顯肅、懿節二後梓宮至",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷030 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "壬午，皇太后至，入居慈甯宮。己丑，帝易緦服，奉迎徽宗及顯肅、懿節二後梓宮至",
+        "sha256": "6d08d0552eedf08684f13dbd1327ebe020d5ff1378668bc058871eac0ae46b20",
+        "sourcePath": "data-raw/wikisource/宋史/卷030.txt",
+        "sourceId": "song30-huanchao",
+        "textBasis": "wikisource@2285126"
+      }
+    },
+    {
+      "claim": "置淮西、京西、陝西諸路榷場。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷030 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "置淮西、京西、陝西諸路榷場",
+        "sha256": "ee943a6f587534fab4f5991935178ec48ac2676b385b7a1774a220ec46b1f63d",
+        "sourcePath": "data-raw/wikisource/宋史/卷030.txt",
+        "sourceId": "song30-quechang",
+        "textBasis": "wikisource@2285126"
+      }
+    },
+    {
+      "claim": "是月，鄭剛中分畫陝西地界，割商、秦之半畀金國，存上津、豐陽、天水三縣及隴西成紀餘地，棄和尚、方山二原，以大散關為界。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷030 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是月，鄭剛中分畫陝西地界，割商、秦之半畀金國，存上津、豐陽、天水三縣及隴西成紀餘地，棄和尚、方山二原，以大散關為界",
+        "sha256": "2759c0715a23548b6a7076290b74929f3466651e35ad223a1918bbcc8a2b03eb",
+        "sourcePath": "data-raw/wikisource/宋史/卷030.txt",
+        "sourceId": "song30-sanguan",
+        "textBasis": "wikisource@2285126"
+      }
+    },
+    {
+      "claim": "宣和三年十二月壬子，進封康王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "宣和三年十二月壬子，進封康王",
+        "sha256": "9e7627e590fba0aea49fb916f9e76719a044606bdb0b1c83667f344ff2349664",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "song24-kangwang",
+        "textBasis": "wikisource@7908325"
+      }
+    },
+    {
+      "claim": "又以恢復為己任，不肯附和議。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷365 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "又以恢復為己任，不肯附和議",
+        "sha256": "3f609d6ef15e412cbcb6e9432a6cd04eeb70d6866c210c2a5d5e759724925eb2",
+        "sourcePath": "data-raw/wikisource/宋史/卷365.txt",
+        "sourceId": "song365-buken",
+        "textBasis": "wikisource@2016348"
+      }
+    },
+    {
+      "claim": "時和議既決，檜患飛異己，乃密奏召三大將論功行賞。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷365 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "時和議既決，檜患飛異己，乃密奏召三大將論功行賞",
+        "sha256": "8d855ddbb36ff507c4f891c6cfd48cdac3be9bca7fe38dc27c06d38a4003f039",
+        "sourcePath": "data-raw/wikisource/宋史/卷365.txt",
+        "sourceId": "song365-heyi",
+        "textBasis": "wikisource@2016348"
+      }
+    },
+    {
+      "claim": "契勘今來畫疆，合以淮水中流爲界，西有唐、鄧二州，割屬上國",
+      "status": "pass",
+      "rationale": "引文在冻结原文 建炎以来系年要录/卷142 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "契勘今來畫疆，合以淮水中流爲界，西有唐、鄧二州，割屬上國",
+        "sha256": "b1cb069c4f7e561abdbf866c0a63dadd9a35f5e090381fca481cee6c51d2faed",
+        "sourcePath": "data-raw/wikisource/建炎以来系年要录/卷142.txt",
+        "sourceId": "yaolu142-huajiang",
+        "textBasis": "wikisource@2330118"
+      }
+    },
+    {
+      "claim": "所有嵗貢銀絹二十五萬匹兩，自壬戌年爲首，每春季差人般送至泗州交納。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 建炎以来系年要录/卷142 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "所有嵗貢銀絹二十五萬匹兩，自壬戌年爲首，每春季差人般送至泗州交納",
+        "sha256": "f056678453fd039e54ad561ba46182f052ca112b86ad559ed8c181027eaa0e4e",
+        "sourcePath": "data-raw/wikisource/建炎以来系年要录/卷142.txt",
+        "sourceId": "yaolu142-suigong",
+        "textBasis": "wikisource@2330118"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "都元帥宗弼伐宋，渡淮。以書讓宋，宋復書乞罷兵，宗弼以便宜畫淮爲界",
+    "sha256": "1aad7b6b4bce26e5105cc8291b0f669bb37fd8580f6a30a6841c96d08cc0918b",
+    "sourcePath": "data-raw/wikisource/金史/卷4.txt",
+    "sourceId": "jin4-huahuai",
+    "textBasis": "wikisource@2432655"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

@@ -1,0 +1,16 @@
+{
+  "entityId": "water:yellow-river:han-course-907-1048",
+  "type": "water",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+  "sentences": [
+    {
+      "claim": "黄河东汉故道（王景后至商胡决前）",
+      "status": "doubt",
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+    }
+  ],
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

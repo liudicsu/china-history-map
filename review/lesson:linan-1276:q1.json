@@ -1,0 +1,30 @@
+{
+  "entityId": "lesson:linan-1276:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "辛丑，率百官拜表祥曦殿，詔諭郡縣使降。大元使者入臨安府，封府庫",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛丑，率百官拜表祥曦殿，詔諭郡縣使降。大元使者入臨安府，封府庫",
+        "sha256": "56d93fa3e28273dc8e22c23d0ad4c49b4f516dad55c8682653c47b4d650c51ae",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-zhaoyu",
+        "textBasis": "wikisource@2642866"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "辛丑，率百官拜表祥曦殿，詔諭郡縣使降。大元使者入臨安府，封府庫",
+    "sha256": "56d93fa3e28273dc8e22c23d0ad4c49b4f516dad55c8682653c47b4d650c51ae",
+    "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+    "sourceId": "song47-zhaoyu",
+    "textBasis": "wikisource@2642866"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

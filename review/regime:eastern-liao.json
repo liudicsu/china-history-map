@@ -1,0 +1,61 @@
+{
+  "entityId": "regime:eastern-liao",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "八年癸酉春，耶律留哥自立為遼王，改元元統。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "八年癸酉春，耶律留哥自立為遼王，改元元統",
+        "sha256": "41ef37d26a2d38d1fd9ab888f0fe30e331997469d6cb2da2c0f2c56ec46bc9a6",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi"
+      }
+    },
+    {
+      "claim": "癸酉三月，推留哥為王，立妻姚里氏為妃",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "癸酉三月，推留哥為王，立妻姚里氏為妃",
+        "sha256": "5989ae49709df48b630d221022260928f4674b6fd8fa143c79aae8dd38927537",
+        "sourcePath": "data-raw/wikisource/元史/卷149.txt",
+        "sourceId": "yuanshi"
+      }
+    },
+    {
+      "claim": "庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事",
+        "sha256": "af6408404878c2477c66ac1ab0582129b924d38f0700455a8a0ec36f1e8c355e",
+        "sourcePath": "data-raw/wikisource/元史/卷149.txt",
+        "sourceId": "yuanshi"
+      }
+    },
+    {
+      "claim": "至元六年，朝廷併廣寧于東京，去職",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "至元六年，朝廷併廣寧于東京，去職",
+        "sha256": "61e106d72b5e3d97aa0e012e63048475ded2e6c678e4d4e4bd2154ceabbc80b7",
+        "sourcePath": "data-raw/wikisource/元史/卷149.txt",
+        "sourceId": "yuanshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "八年癸酉春，耶律留哥自立為遼王，改元元統",
+    "sha256": "41ef37d26a2d38d1fd9ab888f0fe30e331997469d6cb2da2c0f2c56ec46bc9a6",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuanshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

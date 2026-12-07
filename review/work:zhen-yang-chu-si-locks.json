@@ -1,0 +1,16 @@
+{
+  "entityId": "work:zhen-yang-chu-si-locks",
+  "type": "work",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+  "sentences": [
+    {
+      "claim": "真扬楚泗诸闸",
+      "status": "doubt",
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+    }
+  ],
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

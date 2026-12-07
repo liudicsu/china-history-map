@@ -1,0 +1,28 @@
+{
+  "entityId": "piece:chgis-wu-yang-907",
+  "type": "territory-piece",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "扬州曰淮南，宣州曰宁国",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "揚州曰淮南，宣州曰寧國",
+        "sha256": "46c3e75416238508a7bb1c312b1f9f2f6196b58b57482067f7fd8bc855011b3d",
+        "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "揚州曰淮南，宣州曰寧國",
+    "sha256": "46c3e75416238508a7bb1c312b1f9f2f6196b58b57482067f7fd8bc855011b3d",
+    "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

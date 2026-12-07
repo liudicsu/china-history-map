@@ -1,0 +1,30 @@
+{
+  "entityId": "lesson:xia-1227:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡",
+        "sha256": "52f8e6ecf3f4724e0ed72453892f9554230b1ccf0be115702c4e4bf5eb911d8d",
+        "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+        "sourceId": "song486-end",
+        "textBasis": "wikisource@2325721"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡",
+    "sha256": "52f8e6ecf3f4724e0ed72453892f9554230b1ccf0be115702c4e4bf5eb911d8d",
+    "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+    "sourceId": "song486-end",
+    "textBasis": "wikisource@2325721"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

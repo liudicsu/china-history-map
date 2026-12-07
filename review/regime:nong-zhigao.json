@@ -1,0 +1,72 @@
+{
+  "entityId": "regime:nong-zhigao",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（5 条）。",
+  "sentences": [
+    {
+      "claim": "久之，智高復與其母出據儻猶州，建國曰大曆。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷495 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "久之，智高復與其母出據儻猶州，建國曰大曆",
+        "sha256": "42c9d13b5859ae4d564c310a67278639cde528c50111b4b9b39d08f0fc72c1a6",
+        "sourcePath": "data-raw/wikisource/宋史/卷495.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "居四年，內怨交阯，襲據安德州，僭稱南天國，改年景瑞。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷495 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "居四年，內怨交阯，襲據安德州，僭稱南天國，改年景瑞",
+        "sha256": "4e95ea502202d15cde4b90f2806bc4a1dde5e1c1662209cc6a0c5d73b1ffd498",
+        "sourcePath": "data-raw/wikisource/宋史/卷495.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "於是智高僭號仁惠皇帝，改年啟曆，赦境內。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷495 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "於是智高僭號仁惠皇帝，改年啟曆，赦境內",
+        "sha256": "ae48c3b7666c112880c33e7615221cd92ae7621246be6e8922f4fee8e3671016",
+        "sourcePath": "data-raw/wikisource/宋史/卷495.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "戊午，狄青敗智高於邕州，斬首五千余級，智高遁去。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷012 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "戊午，狄青敗智高於邕州，斬首五千余級，智高遁去",
+        "sha256": "798daec5b659829ec75db22c6f11c60e369edfb539f9edb4ab3715ba6fdb8ffd",
+        "sourcePath": "data-raw/wikisource/宋史/卷012.txt",
+        "sourceId": "songshi"
+      }
+    },
+    {
+      "claim": "會日暮，智高復趨邕州，夜焚城遁，由合江口入大理國。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷495 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "會日暮，智高復趨邕州，夜焚城遁，由合江口入大理國",
+        "sha256": "105ade252f4b877b3ccc84f0a8315e77b8a20db6fbc0341e11b445f487ca4903",
+        "sourcePath": "data-raw/wikisource/宋史/卷495.txt",
+        "sourceId": "songshi"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "久之，智高復與其母出據儻猶州，建國曰大曆",
+    "sha256": "42c9d13b5859ae4d564c310a67278639cde528c50111b4b9b39d08f0fc72c1a6",
+    "sourcePath": "data-raw/wikisource/宋史/卷495.txt",
+    "sourceId": "songshi"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

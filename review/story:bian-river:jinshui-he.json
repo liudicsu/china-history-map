@@ -1,0 +1,28 @@
+{
+  "entityId": "story:bian-river:jinshui-he",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "觀漁金水河",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷003 中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "觀漁金水河",
+        "sha256": "660e23521fe213388210f596762f0b5649aaff9acd883a428df0a8bf30a89df2",
+        "sourcePath": "data-raw/wikisource/宋史/卷003.txt",
+        "textBasis": "wikisource@2285055"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "觀漁金水河",
+    "sha256": "660e23521fe213388210f596762f0b5649aaff9acd883a428df0a8bf30a89df2",
+    "sourcePath": "data-raw/wikisource/宋史/卷003.txt",
+    "textBasis": "wikisource@2285055"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}
