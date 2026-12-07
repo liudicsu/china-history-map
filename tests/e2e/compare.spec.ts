@@ -47,12 +47,19 @@ test.describe('E2E M3 3.5 compare', () => {
     await expect.poll(() => new URL(page.url()).searchParams.get('t')).toBe('955');
     await expect.poll(() => new URL(page.url()).searchParams.get('tB')).toBe('1111');
 
-    // Prefer a rename row with known Kaifeng seat when present
-    const renameBtn = list.locator('button.compare-diff-kind-rename').first();
-    const target = (await renameBtn.count()) > 0 ? renameBtn : list.locator('button').first();
+    // Prefer a rename that carries a seat (data attributes)
+    const renameWithSeat = list
+      .locator('button.compare-diff-kind-rename[data-seat-lng]:not([data-seat-lng=""])')
+      .first();
+    const target =
+      (await renameWithSeat.count()) > 0
+        ? renameWithSeat
+        : list.locator('button[data-seat-lng]:not([data-seat-lng=""])').first();
     await expect(target).toBeVisible();
-    // Junyi/Xiangfu seat from unit-index (sourced)
-    const expectedSeat = { lng: 114.34333, lat: 34.78548 };
+    const lng = Number(await target.getAttribute('data-seat-lng'));
+    const lat = Number(await target.getAttribute('data-seat-lat'));
+    expect(Number.isFinite(lng) && Number.isFinite(lat)).toBe(true);
+    const expectedSeat = { lng, lat };
     await target.click();
     await expect(page.getByTestId('compare-diff-card')).toBeVisible();
     await expect
@@ -64,7 +71,7 @@ test.describe('E2E M3 3.5 compare', () => {
         },
         { timeout: 20000 },
       )
-      .toBeLessThan(80); // fly within ~80km of seat (was China-wide 105,35)
+      .toBeLessThan(50);
   });
 
   test('@m3 swipe handle ←/→ changes pos by 5%', async ({ page }) => {

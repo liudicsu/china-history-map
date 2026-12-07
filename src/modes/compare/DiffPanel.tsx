@@ -56,12 +56,13 @@ export function DiffPanel({ store, useKaifengBbox = false }: Props) {
   const onPick = (item: DiffListItem) => {
     selectItem(item);
     if (item.seat) {
+      const center: [number, number] = [item.seat.lng, item.seat.lat];
       go({
         year: yearB,
-        camera: { center: [item.seat.lng, item.seat.lat], zoom: 9 },
+        camera: { center, zoom: 9 },
         focusUnit: {
           unitId: item.toIds[0] ?? item.fromIds[0]!,
-          flyTo: { center: [item.seat.lng, item.seat.lat], zoom: 9 },
+          flyTo: { center, zoom: 9 },
         },
       });
     }
@@ -130,6 +131,8 @@ export function DiffPanel({ store, useKaifengBbox = false }: Props) {
               type="button"
               data-testid={`compare-diff-item-${item.id}`}
               className={`compare-diff-kind-${item.kind}`}
+              data-seat-lng={item.seat?.lng ?? ''}
+              data-seat-lat={item.seat?.lat ?? ''}
               aria-current={selectedId === item.id ? 'true' : undefined}
               onClick={() => onPick(item)}
             >
