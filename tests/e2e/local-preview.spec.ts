@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('TR108 cached local preview serves final HEAD release and fourteen nonempty lessons', async ({
+test('TR108 cached local preview serves final HEAD release and fifteen nonempty lessons', async ({
   page,
 }) => {
   test.skip(
@@ -20,12 +20,13 @@ test('TR108 cached local preview serves final HEAD release and fourteen nonempty
   await expect(page.getByTestId('ai-notice')).toContainText('仍可能有误');
   await page.getByTestId('lesson-menu-button').click();
   const lessons = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(lessons).toHaveCount(14);
+  // TR-169：15 课；907 居首。打开陈桥用稳定 testid，不再假定 first() 是陈桥。
+  await expect(lessons).toHaveCount(15);
   for (const [i, year] of [
-    960, 1004, 1111, 1125, 1127, 1142, 1161, 1165, 1208, 1215, 1227, 1234, 1276, 1279,
+    907, 960, 1004, 1111, 1125, 1127, 1142, 1161, 1165, 1208, 1215, 1227, 1234, 1276, 1279,
   ].entries())
     await expect(lessons.nth(i)).toContainText(String(year));
-  await lessons.first().click();
+  await page.getByTestId('lesson-open-chenqiao-960').click();
   await expect(page.getByTestId('lesson-panel').locator('h2')).toContainText('陈桥兵变');
   await expect(page.locator('.lesson-quiz-list > li')).toHaveCount(3);
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', '960');
