@@ -1,0 +1,25 @@
+{
+  "package": "osm",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "sources": [
+    {
+      "id": "osm",
+      "license": "ODbL-1.0",
+      "locator": "Geofabrik china-261206.osm.pbf (2026-12-06); scripts/fetch/osm.ts + osmium",
+      "sha256": "fe85a7658dce552b9980e56e4bc967a7d03a5671b3dd0b57904d914bd4967685"
+    },
+    {
+      "id": "greatwallarchive",
+      "license": "CC-BY-4.0",
+      "locator": "data-src/fetch-frozen/greatwallarchive/great-wall-heritage-sites.csv",
+      "note": "dynastyGuess only; geometry remains OSM/ODbL"
+    }
+  ],
+  "walls": {
+    "file": "public/data/osm/walls-jin-jiehao.geojson",
+    "map": "public/data/osm/wall_osm_map.csv",
+    "featureCount": 403,
+    "mapRowCount": 403
+  }
+}
