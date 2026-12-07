@@ -39,6 +39,8 @@ type WorkProps = {
   events: unknown[];
   status: StatusRow[];
   sources: Array<{ id?: string; license?: string; tracedFrom?: string }>;
+  validFrom?: number;
+  validTo?: number;
 };
 
 type Feat = {
@@ -113,11 +115,41 @@ describe('M3 3.2 canal Work status intervals', () => {
     }
   });
 
-  it('@m3 bian-he open at t=1100 and abandoned at t=1129', () => {
-    const bian = features.find((f) => f.properties.id === 'work:bian-he');
-    expect(bian).toBeTruthy();
-    expect(statusAt(bian!, 1100)).toBe('open');
-    expect(statusAt(bian!, 1129)).toBe('abandoned');
+  it('@m3 status intervals stay inside EntityBase [validFrom, validTo)', () => {
+    for (const f of features) {
+      const p = f.properties;
+      if (typeof p.validFrom !== 'number' || typeof p.validTo !== 'number') continue;
+      expect(p.validFrom).toBeLessThan(p.validTo);
+      for (const row of p.status) {
+        expect(row.from, `${p.id} status.from ${row.from}`).toBeGreaterThanOrEqual(p.validFrom);
+        expect(row.to, `${p.id} status.to ${row.to}`).toBeLessThanOrEqual(p.validTo);
+      }
+    }
+  });
+
+  it('@m3 bian-he and the three Kaifeng canals are open at t=1100 and abandoned at t=1129', () => {
+    const ids = ['work:bian-he', 'work:huimin-he', 'work:guangji-he', 'work:jinshui-he'] as const;
+    for (const id of ids) {
+      const feat = features.find((f) => f.properties.id === id);
+      expect(feat, id).toBeTruthy();
+      expect(statusAt(feat!, 1100), `${id} @1100`).toBe('open');
+      expect(statusAt(feat!, 1129), `${id} @1129`).toBe('abandoned');
+    }
+  });
+
+  it('@m3 huimin-he is 开封—扶沟—淮宁府/陈州治—商水 and does not detour via 太康', () => {
+    const feat = features.find((f) => f.properties.id === 'work:huimin-he');
+    expect(feat).toBeTruthy();
+    expect(feat!.geometry.type).toBe('LineString');
+    const coords = feat!.geometry.coordinates as number[][];
+    const pts = coords.map((c) => `${c[0]},${c[1]}`);
+    expect(pts).toEqual([
+      '114.34333,34.78548', // 开封县 hvd_44323
+      '114.38127,34.06008', // 扶沟县 hvd_82060
+      '114.88245,33.73398', // 淮宁府 hvd_115383 = 陈州治
+      '114.59573,33.53788', // 商水县 hvd_82012
+    ]);
+    expect(pts.includes('114.85638,34.06387')).toBe(false); // 太康 hvd_82055
   });
 
   it('@m3 jiangnan + huainan canals remain open across N/S Song sample years', () => {

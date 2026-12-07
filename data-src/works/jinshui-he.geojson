@@ -9,7 +9,7 @@
         "name": "金水河",
         "kind": "canal",
         "validFrom": 960,
-        "validTo": 1128,
+        "validTo": 1280,
         "approxStart": true,
         "approxEnd": true,
         "confidence": "low",
@@ -24,7 +24,7 @@
           },
           {
             "from": 1128,
-            "to": 1200,
+            "to": 1280,
             "state": "abandoned"
           }
         ],
@@ -44,7 +44,7 @@
             "locator": "河阴县 hvd_82432 (113.53082,34.94046)；开封县 hvd_44323 (114.34333,34.78548)"
           }
         ],
-        "present": "几何为 TGAZ 治所折线示意（seat-to-seat），未做 DEM 贴合、未从谭图栅格描轨；年窗半开 [from,to)；冲突以正史/谭图文献为准，不能核实的弯曲段留缺。金水河城西引水口与城内渠道走向文献分歧大，本票仅河阴→开封两节点示意，城内网留缺；confidence=low。"
+        "present": "几何为 TGAZ 治所折线示意（seat-to-seat），未做 DEM 贴合、未从谭图栅格描轨；年窗半开 [from,to)；冲突以正史/谭图文献为准，不能核实的弯曲段留缺。金水河城西引水口与城内渠道走向文献分歧大，本票仅河阴→开封两节点示意，城内网留缺；confidence=low。废弃终年 validTo=1280 与汴河一致：research/B 记北宋四河 960–1127、1128 断航、汴河「元代淤平」，无更紧的出典终年，不以无出典的 1200 作窗；abandoned 段为半开 [1128,1280)，落在 EntityBase [validFrom,validTo) 内。"
       },
       "geometry": {
         "type": "LineString",
