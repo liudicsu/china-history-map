@@ -1,4 +1,5 @@
 # M3 3.4 正式专题「汴河：北宋的命脉」(DESIGN §8.3)。不是 engine-smoke 夹具。
+# 章序按年；有 quote 的章 t 对齐冻结本纪纪年（QC：浚汴 964、五丈 961、惠民 975、金水 976）。
 id: bian-river
 title: 汴河：北宋的命脉
 aiGenerated: true
@@ -10,7 +11,7 @@ chapters:
   - id: xiande-context
     t: 959
     title: 后周显德与汴水
-    text: 后周显德年间已治汴水；宋承周制，东京仰赖汴渠。
+    text: 后周显德年间已有治汴水传统（研究笔记）；本库冻结《宋史》卷001「周顯德中」仅记宣祖事，未见浚汴原文，故本章不设 quote。
     camera: { center: [114.35, 34.79], zoom: 7.2, durationMs: 900 }
     show: [work:bian-he]
     dim: []
@@ -18,46 +19,19 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-taizu
-        license: LicenseRef-citation-only
-        kind: primary
-        locator: 宋史·卷001 太祖纪（周显德中宣祖事；汴渠疏浚见同年纪）
       - id: research-b-canal
         license: LicenseRef-citation-only
         kind: secondary-compilation
-        locator: docs/research/B_geo_military_routes.md §2.1 北宋汴河四河
-    aiGenerated: true
-  - id: jun-bian-he
-    t: 960
-    title: 浚汴河
-    text: 建隆初「浚汴河」，东京东南漕路以汴渠为干。
-    quote:
-      text: 浚汴河
-      source: 宋史·太祖纪
-      locator:
-        book: 宋史
-        page: 卷001
-        textBasis: wikisource@2570510
-    camera: { center: [115.2, 34.3], zoom: 6.4, durationMs: 900 }
-    show: [work:bian-he]
-    dim: []
-    animate: [{ entity: work:bian-he, kind: grow, durationMs: 1200 }]
-    numbers: []
-    charts: []
-    sources:
-      - id: songshi-taizu
+        locator: docs/research/B_geo_military_routes.md §2.1 北宋汴河四河（显德治汴为二次整理；本库无冻结世宗本纪浚汴句）
+      - id: songshi-taizu-limit
         license: LicenseRef-citation-only
         kind: primary
-        locator: 宋史/卷001 wikisource@2570510「浚汴河」
-      - id: work-bian-he
-        license: LicenseRef-citation-only
-        kind: dataset
-        locator: work:bian-he（TR-165；status open[907,1128) abandoned[1128,1280)）
+        locator: 宋史/卷001 wikisource@2570510「周顯德中，宣祖貴…」——非浚汴记载，故不引作浚汴出处
     aiGenerated: true
   - id: wu-zhang-guangji
-    t: 963
+    t: 961
     title: 疏五丈河（广济）
-    text: 建隆四年「疏五丈河」，即广济河，东北接曹济。
+    text: 建隆二年二月「疏五丈河」，即广济河，东北接曹济。
     quote:
       text: 疏五丈河
       source: 宋史·太祖纪
@@ -75,19 +49,46 @@ chapters:
       - id: songshi-taizu
         license: LicenseRef-citation-only
         kind: primary
-        locator: 宋史/卷001 wikisource@2570510「疏五丈河」
+        locator: 宋史/卷001 建隆二年二月壬申「疏五丈河」wikisource@2570510
       - id: work-guangji
         license: LicenseRef-citation-only
         kind: dataset
         locator: work:guangji-he（五丈河；TR-165）
     aiGenerated: true
+  - id: jun-bian-he
+    t: 964
+    title: 浚汴河
+    text: 乾德二年二月「浚汴河」，东京东南漕路以汴渠为干。
+    quote:
+      text: 浚汴河
+      source: 宋史·太祖纪
+      locator:
+        book: 宋史
+        page: 卷001
+        textBasis: wikisource@2570510
+    camera: { center: [115.2, 34.3], zoom: 6.4, durationMs: 900 }
+    show: [work:bian-he]
+    dim: []
+    animate: [{ entity: work:bian-he, kind: grow, durationMs: 1200 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-taizu
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷001 乾德二年二月「浚汴河」wikisource@2570510
+      - id: work-bian-he
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: work:bian-he（TR-165；status open[907,1128) abandoned[1128,1280)）
+    aiGenerated: true
   - id: huimin-he
-    t: 976
+    t: 975
     title: 惠民河
-    text: 太宗幸惠民河观筑堰；惠民为汴京四河之一，南接蔡颍方向。
+    text: 开宝八年十二月太祖幸惠民河观筑堰；惠民为汴京四河之一，南接蔡颍方向。
     quote:
       text: 幸惠民河觀築堰
-      source: 宋史·太宗纪
+      source: 宋史·太祖纪
       locator:
         book: 宋史
         page: 卷003
@@ -99,10 +100,10 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-taizong
+      - id: songshi-taizu
         license: LicenseRef-citation-only
         kind: primary
-        locator: 宋史/卷003 wikisource@2285055「幸惠民河觀築堰」
+        locator: 宋史/卷003 本纪第三太祖三 开宝八年十二月庚子「幸惠民河觀築堰」wikisource@2285055
       - id: work-huimin
         license: LicenseRef-citation-only
         kind: dataset
@@ -111,10 +112,10 @@ chapters:
   - id: jinshui-he
     t: 976
     title: 金水河
-    text: 帝幸观渔金水河；金水供都城，走向文献分歧大，仅作示意。
+    text: 开宝九年五月太祖幸观渔金水河；金水供都城，走向文献分歧大，仅作示意。
     quote:
       text: 觀漁金水河
-      source: 宋史·太宗纪
+      source: 宋史·太祖纪
       locator:
         book: 宋史
         page: 卷003
@@ -126,10 +127,10 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-taizong
+      - id: songshi-taizu
         license: LicenseRef-citation-only
         kind: primary
-        locator: 宋史/卷003 wikisource@2285055「觀漁金水河」
+        locator: 宋史/卷003 本纪第三太祖三 开宝九年五月己巳「觀漁金水河」wikisource@2285055
       - id: work-jinshui
         license: LicenseRef-citation-only
         kind: dataset

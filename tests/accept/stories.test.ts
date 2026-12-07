@@ -193,6 +193,43 @@ describe('M3 3.4 formal stories', () => {
       }
     }
   });
+
+  it('@m3 quote chapters lock t to parent-verified annal years', () => {
+    const { stories } = loadStories(ROOT);
+    const bian = stories.find((s) => s.id === 'bian-river')!;
+    const byId = Object.fromEntries(bian.chapters.map((c) => [c.id, c]));
+    expect(byId['wu-zhang-guangji']?.t).toBe(961);
+    expect(byId['wu-zhang-guangji']?.quote?.text).toBe('疏五丈河');
+    expect(byId['jun-bian-he']?.t).toBe(964);
+    expect(byId['jun-bian-he']?.quote?.text).toBe('浚汴河');
+    expect(byId['huimin-he']?.t).toBe(975);
+    expect(byId['huimin-he']?.quote?.text).toBe('幸惠民河觀築堰');
+    expect(byId['huimin-he']?.quote?.source).toMatch(/太祖/);
+    expect(byId['jinshui-he']?.t).toBe(976);
+    expect(byId['jinshui-he']?.quote?.text).toBe('觀漁金水河');
+    expect(byId['jinshui-he']?.quote?.source).toMatch(/太祖/);
+    // 浚汴 must follow 五丈 after year reorder
+    const ids = bian.chapters.map((c) => c.id);
+    expect(ids.indexOf('wu-zhang-guangji')).toBeLessThan(ids.indexOf('jun-bian-he'));
+
+    const hh = stories.find((s) => s.id === 'huanghe-beiliu')!;
+    const h = Object.fromEntries(hh.chapters.map((c) => [c.id, c]));
+    expect(h['shanghu-beiliu']?.t).toBe(1048);
+    expect(h['huihe-debate']?.t).toBe(1072);
+    expect(h['huihe-debate']?.quote?.text).toBe('昨修二股，費至少而公私田皆出');
+    expect(h['liangshan-expansion']?.t).toBe(1082);
+    expect(h['liangshan-expansion']?.quote?.text).toBe('歸納梁山濼');
+  });
+
+  it('@m3 1060 ergu and 1128 chapters do not misuse stand-in quotes', () => {
+    const { stories } = loadStories(ROOT);
+    const hh = stories.find((s) => s.id === 'huanghe-beiliu')!;
+    const ergu = hh.chapters.find((c) => c.id === 'ergu-dongliu')!;
+    expect(ergu.t).toBe(1060);
+    expect(ergu.quote).toBeUndefined();
+    const du = hh.chapters.find((c) => c.id === 'du-chong-1128')!;
+    expect(du.quote).toBeUndefined();
+  });
 });
 
 describe('M3 3.4 story geom highlight helpers', () => {
