@@ -3,7 +3,7 @@
  * Sample with requestAnimationFrame + performance.now() during a real slider drag.
  * Skip when admin products are absent (same paths as S1/S5). Desktop viewport only.
  */
-import { expect, test, type TestInfo } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -15,6 +15,9 @@ const hasProduct =
 const MAX_AVG_FRAME_MS = 20;
 
 const DESKTOP_MIN_WIDTH = 1024;
+
+/** Fail 0- or 1-year jitter; a long scrub toward ~85% of the track must move farther. */
+const MIN_YEAR_DELTA = 50;
 
 type FrameSample = {
   n: number;
@@ -54,6 +57,26 @@ function summarize(frames: number[]): FrameSample {
   };
 }
 
+function parseYearText(raw: string | null): number | null {
+  if (!raw) return null;
+  const labeled = raw.match(/(-?\d+)\s*年/);
+  if (labeled) return Number(labeled[1]);
+  const trimmed = raw.trim();
+  if (/^-?\d+$/.test(trimmed)) return Number(trimmed);
+  return null;
+}
+
+/** Prefer range aria-valuetext, then .year-control-label, then URL t=. */
+async function readTimelineYear(page: Page): Promise<number | null> {
+  const slider = page.getByTestId('year-control').locator('input[type="range"]');
+  const fromAria = parseYearText(await slider.getAttribute('aria-valuetext'));
+  if (fromAria != null) return fromAria;
+  const fromLabel = parseYearText(await page.locator('.year-control-label').textContent());
+  if (fromLabel != null) return fromLabel;
+  const t = new URL(page.url()).searchParams.get('t');
+  return parseYearText(t);
+}
+
 test.describe('E2E timeline drag perf (desktop)', () => {
   test.skip(!hasProduct, 'admin unit-index / units.pmtiles absent');
 
@@ -69,8 +92,16 @@ test.describe('E2E timeline drag perf (desktop)', () => {
     await slider.waitFor({ state: 'visible' });
     const box = await slider.boundingBox();
     expect(box, 'year-control range has no box').toBeTruthy();
+    const yearBefore = await readTimelineYear(page);
+    expect(yearBefore, 'could not read timeline year before drag').not.toBeNull();
+
+    const min = Number(await slider.getAttribute('min'));
+    const max = Number(await slider.getAttribute('max'));
+    const value = Number(await slider.inputValue());
+    const frac = max > min ? (value - min) / (max - min) : 0;
     const y = box!.y + box!.height / 2;
-    const x0 = box!.x + Math.min(8, box!.width * 0.05);
+    // Start on the current thumb so the gesture is a real scrub, not a missed track click.
+    const x0 = box!.x + Math.min(Math.max(frac, 0), 1) * box!.width;
     const x1 = box!.x + box!.width * 0.85;
 
     type PerfApi = {
@@ -123,16 +154,25 @@ test.describe('E2E timeline drag perf (desktop)', () => {
     const frames = await page.evaluate(() => {
       return (window as unknown as { __chmPerf: PerfApi }).__chmPerf.stop();
     });
+    const yearAfter = await readTimelineYear(page);
+    expect(yearAfter, 'could not read timeline year after drag').not.toBeNull();
+    const yearDelta = Math.abs((yearAfter as number) - (yearBefore as number));
+
     const stats = summarize(frames);
     const viewport = page.viewportSize();
     const browser = testInfo.project.name;
     const line =
       `timeline-drag perf: browser=${browser} viewport=${viewport?.width ?? '?'}x${viewport?.height ?? '?'} ` +
+      `yearBefore=${yearBefore} yearAfter=${yearAfter} yearDelta=${yearDelta} ` +
       `n=${stats.n} mean=${stats.mean.toFixed(3)}ms min=${stats.min.toFixed(3)}ms ` +
       `max=${stats.max.toFixed(3)}ms p95=${stats.p95.toFixed(3)}ms threshold=${MAX_AVG_FRAME_MS}ms`;
     console.log(line);
     await testInfo.attach('timeline-drag-perf', { body: line, contentType: 'text/plain' });
 
+    expect(
+      yearDelta,
+      `${line} — year did not move by a meaningful amount (need ≥ ${MIN_YEAR_DELTA}; 0- or 1-year jitter is a missed scrub)`,
+    ).toBeGreaterThanOrEqual(MIN_YEAR_DELTA);
     expect(stats.n, 'no frames sampled during drag (rAF/performance.now)').toBeGreaterThan(5);
     expect(
       stats.mean,
