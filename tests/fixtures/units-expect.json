@@ -229,6 +229,23 @@
           "kind": "dataset"
         }
       ]
+    },
+    {
+      "tgazId": "hvd_40763",
+      "name": "会稽县",
+      "from": 907,
+      "to": 1369,
+      "level": "county",
+      "generic": "县",
+      "note": "TGAZ 绍兴附郭；与山阴县同城分治（同地异名）。TR-157 lineage：不得并入山阴 name lineage。clipped to MVP [907,1369).",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40763",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
     }
   ]
 }
