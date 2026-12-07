@@ -1,0 +1,20 @@
+{
+  "dataset": "mca-names-2024",
+  "purpose": "DATA §3.4 / O4：民政部口径 2024 年底县级以上行政区划名称（经 yescallop/areacodes 整理，CC0）。代码对照仍以 modood 为主；年份不一致记入 place-crosswalk.csv。不能宣称上游许可或授权已清。",
+  "repository": "https://github.com/yescallop/areacodes",
+  "path": "data/2024.txt",
+  "commit": "91b7c12cdc8238de6168db2a0c5bdbab6c0108dd",
+  "license": "CC0-1.0",
+  "ultimateSource": "中华人民共和国县级以上行政区划代码（2024 年），民政部；见 yescallop README 数据来源",
+  "ultimateSourceUrls": [
+    "https://www.mca.gov.cn/n156/n2679/index.html",
+    "http://xzqh.mca.gov.cn/map"
+  ],
+  "asOf": "2024-12-31",
+  "countyCount": 2846,
+  "file": "2024.txt",
+  "url": "https://raw.githubusercontent.com/yescallop/areacodes/91b7c12cdc8238de6168db2a0c5bdbab6c0108dd/data/2024.txt",
+  "sha256": "4bfd0a05caa1abdf6add54301eebb256156a0044010244ecdb659062cdbc0313",
+  "bytes": 57819,
+  "retrievedAt": "2026-12-07T06:00:00.000Z"
+}

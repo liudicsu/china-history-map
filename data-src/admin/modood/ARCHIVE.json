@@ -1,0 +1,39 @@
+{
+  "dataset": "modood",
+  "purpose": "DATA §1.1 / O4：今政区 GB/T 2260 代码（WTFPL）。名称以民政部 2024 为准，见 data-src/admin/mca-names/。不能宣称上游许可或授权已清。",
+  "repository": "https://github.com/modood/Administrative-divisions-of-China",
+  "tag": "2.7.0",
+  "commit": "6fb5380de7e6c961869dcd1629df4adc088fa9bb",
+  "license": "WTFPL",
+  "licenseNote": "Do What The Fuck You Want To Public License, Version 2",
+  "statsCutoff": "2023-06-30",
+  "statsPublished": "2023-09-11",
+  "note": "modood 2.7.0 = 2023 年统计用区划代码；与民政部 2024 年底名称的差异记入 place-crosswalk.csv 的 codeSource/nameSource/year。",
+  "files": [
+    {
+      "file": "areas.csv",
+      "url": "https://raw.githubusercontent.com/modood/Administrative-divisions-of-China/2.7.0/dist/areas.csv",
+      "sha256": "169b8d99654c28cbd285e771e00688837f77af8d50c2b703592146388d2a99ab",
+      "bytes": 85403
+    },
+    {
+      "file": "cities.csv",
+      "url": "https://raw.githubusercontent.com/modood/Administrative-divisions-of-China/2.7.0/dist/cities.csv",
+      "sha256": "a9c818e8a5120189173668b40882ce8bf59a7ec2b057c49d7a724a04bec727f2",
+      "bytes": 7580
+    },
+    {
+      "file": "provinces.csv",
+      "url": "https://raw.githubusercontent.com/modood/Administrative-divisions-of-China/2.7.0/dist/provinces.csv",
+      "sha256": "b17e76dab634e24e0f56021f15737c0a526dc7f0c4e39d21abeba5a8668383cd",
+      "bytes": 532
+    },
+    {
+      "file": "LICENSE",
+      "url": "https://raw.githubusercontent.com/modood/Administrative-divisions-of-China/2.7.0/LICENSE",
+      "sha256": "ee820ff0db4ce628569e0975ac27dc926052a9f85d102b101edb104311ef4d90",
+      "bytes": 479
+    }
+  ],
+  "retrievedAt": "2026-12-07T06:00:00.000Z"
+}
