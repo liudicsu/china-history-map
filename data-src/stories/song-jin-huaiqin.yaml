@@ -1,0 +1,256 @@
+# M4 4.7 正式专题「宋金对峙：淮河—秦岭一线」(DESIGN §8.3)。
+# 章序按年；3D 关隘章复用 pass:jianmen / pass:tongguan 镜头，不改 pass/DEM。
+# 不新造战役/墙体/程限/第十五课；兵力与行军几何宁缺。
+id: song-jin-huaiqin
+title: 宋金对峙：淮河—秦岭一线
+aiGenerated: true
+cover:
+  t: 1142
+  camera: { center: [112.5, 33.5], zoom: 5.0 }
+layersPreset: water-transport
+chapters:
+  - id: jingkang-1127
+    t: 1127
+    title: 靖康：东京城破
+    text: 金军再围东京，城陷；二帝北迁，北宋亡。详见 lesson:jingkang-1127。
+    quote:
+      text: 秦元領保甲斬關遁，京城陷。
+      source: 宋史·钦宗纪
+      locator:
+        book: 宋史
+        page: 卷023
+        textBasis: wikisource@2630041
+    camera: { center: [114.348, 34.797], zoom: 7.0, durationMs: 1200 }
+    show: [event:jingkang-1126, lesson:jingkang-1127]
+    dim: []
+    animate: [{ entity: event:jingkang-1126, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-wikisource
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷023「秦元領保甲斬關遁，京城陷。」wikisource@2630041
+      - id: event-jingkang
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: event:jingkang-1126；lesson:jingkang-1127（TR-176 / 既有课）
+    aiGenerated: true
+
+  - id: fuping-1130
+    t: 1130
+    title: 富平之战
+    text: 张浚集五路之师会于富平，关陕战事挫败。本库无专课引文，故不设 quote。
+    camera: { center: [109.18, 34.75], zoom: 7.2, durationMs: 1200 }
+    show: [event:fuping-1130]
+    dim: []
+    animate: [{ entity: event:fuping-1130, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: event-fuping
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: event:fuping-1130（TR-176；《宋史》高宗纪等见战役 sources；本章不新编 quote）
+    aiGenerated: true
+
+  - id: jianmen-3d
+    t: 1130
+    title: 剑门关（3D）
+    text: 入蜀孔道剑门；复用 pass:jianmen 镜头与剖面，不改关隘或 DEM 数据。
+    camera:
+      center: [105.56333, 32.21306]
+      zoom: 12.5
+      pitch: 60
+      bearing: 10
+      durationMs: 1800
+    show: [pass:jianmen]
+    dim: []
+    animate: [{ entity: pass:jianmen, kind: pulse, durationMs: 900 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: pass-jianmen
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: pass:jianmen cameraPreset / profileLine（TR-174）；本章无新 quote
+    aiGenerated: true
+
+  - id: shaoxing-heyi-1141
+    t: 1141
+    title: 绍兴和议：淮水中流
+    text: 绍兴十一年冬立盟；约以淮水中流画疆。西段大散关界见次年分画记载，不发明界线几何。
+    quote:
+      text: 是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。
+      source: 宋史·高宗纪
+      locator:
+        book: 宋史
+        page: 卷029
+        textBasis: wikisource@2285125
+    camera: { center: [115.8, 33.2], zoom: 5.4, durationMs: 1400 }
+    show: [lesson:song-jin-1142, node:xuyi, node:sizhou]
+    dim: []
+    animate: [{ entity: lesson:song-jin-1142, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-wikisource
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷029「約以淮水中流畫疆…」wikisource@2285125；lesson:song-jin-1142
+      - id: lesson-song-jin-1142
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: lesson:song-jin-1142（TR-115；1141 立誓 / 1142 金方受誓）
+    aiGenerated: true
+
+  - id: tongguan-3d
+    t: 1141
+    title: 潼关（3D）
+    text: 河山之间的东西孔道；复用 pass:tongguan 镜头与剖面，不改关隘或 DEM。
+    camera:
+      center: [110.28981, 34.603203]
+      zoom: 11.5
+      pitch: 55
+      bearing: 0
+      durationMs: 1800
+    show: [pass:tongguan]
+    dim: []
+    animate: [{ entity: pass:tongguan, kind: pulse, durationMs: 900 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: pass-tongguan
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: pass:tongguan cameraPreset / profileLine（TR-174）；本章无新 quote
+    aiGenerated: true
+
+  - id: caishi-1161
+    t: 1161
+    title: 采石之战
+    text: 完颜亮南侵，采石江防拒敌。详见 lesson:caishi-1161。不发明江面折线。
+    quote:
+      text: 辛丑，金人自渦口渡淮。
+      source: 宋史·高宗纪
+      locator:
+        book: 宋史
+        page: 卷032
+        textBasis: wikisource@2315065
+    camera: { center: [118.46, 31.65], zoom: 8.0, durationMs: 1200 }
+    show: [event:caishi-1161, lesson:caishi-1161]
+    dim: []
+    animate: [{ entity: event:caishi-1161, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-wikisource
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷032「辛丑，金人自渦口渡淮。」wikisource@2315065
+      - id: event-caishi
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: event:caishi-1161；lesson:caishi-1161
+    aiGenerated: true
+
+  - id: kaixi-1206
+    t: 1206
+    title: 开禧北伐
+    text: 开禧二年五月下诏伐金；两淮主战场。地图与课见 lesson:jiading-1208（TR-115），不新造课。
+    quote:
+      text: 丁亥，下詔伐金。
+      source: 宋史·宁宗纪
+      locator:
+        book: 宋史
+        page: 卷038
+        textBasis: wikisource@2285218
+    camera: { center: [119.2, 32.6], zoom: 5.8, durationMs: 1200 }
+    show: [lesson:jiading-1208]
+    dim: []
+    animate: [{ entity: lesson:jiading-1208, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-wikisource
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷038「丁亥，下詔伐金。」wikisource@2285218（开禧二年五月＝1206）
+      - id: lesson-jiading-1208
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: lesson:jiading-1208 mapNote / TR-115；本专题不新造第十五课
+    aiGenerated: true
+
+  - id: caizhou-1234
+    t: 1234
+    title: 蔡州：金亡
+    text: 金哀宗迁蔡，蒙古围城；金亡。详见 lesson:caizhou-jin-1234。
+    quote:
+      text: 辛亥，大元兵築長壘圍蔡城。
+      source: 金史·哀宗纪
+      locator:
+        book: 金史
+        page: 卷18
+        textBasis: wikisource@2432702
+    camera: { center: [114.36, 33.0], zoom: 7.4, durationMs: 1200 }
+    show: [lesson:caizhou-jin-1234]
+    dim: []
+    animate: [{ entity: lesson:caizhou-jin-1234, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: jinshi-wikisource
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 金史/卷18「辛亥，大元兵築長壘圍蔡城。」wikisource@2432702
+      - id: lesson-caizhou
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: lesson:caizhou-jin-1234
+    aiGenerated: true
+
+  - id: diaoyucheng-1259
+    t: 1259
+    title: 钓鱼城
+    text: 蒙古围合川钓鱼城。本库战役无专课冻结引文，故本章不设 quote。
+    camera: { center: [106.28, 29.996], zoom: 9.0, durationMs: 1200 }
+    show: [event:diaoyucheng-1259]
+    dim: []
+    animate: [{ entity: event:diaoyucheng-1259, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: event-diaoyucheng
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: event:diaoyucheng-1259（TR-176；不发明围城折线）
+    aiGenerated: true
+
+  - id: yashan-1279
+    t: 1279
+    title: 崖山：宋亡
+    text: 宋元决战崖山，陆秀夫负帝投海。详见 lesson:yashan-song-1279。
+    quote:
+      text: 己卯，都元帥張弘范、李恒征崖山。
+      source: 宋史·瀛国公纪
+      locator:
+        book: 宋史
+        page: 卷047
+        textBasis: wikisource@2642866
+    camera: { center: [113.08, 22.28], zoom: 8.5, durationMs: 1200 }
+    show: [event:yashan-1279, lesson:yashan-song-1279]
+    dim: []
+    animate: [{ entity: event:yashan-1279, kind: pulse, durationMs: 800 }]
+    numbers: []
+    charts: []
+    sources:
+      - id: songshi-wikisource
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 宋史/卷047「己卯，都元帥張弘范、李恒征崖山。」wikisource@2642866
+      - id: event-yashan
+        license: LicenseRef-citation-only
+        kind: dataset
+        locator: event:yashan-1279；lesson:yashan-song-1279
+    aiGenerated: true

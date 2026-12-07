@@ -1,0 +1,28 @@
+{
+  "entityId": "story:song-jin-huaiqin:yashan-1279",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "己卯，都元帥張弘范、李恒征崖山。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "己卯，都元帥張弘范、李恒征崖山",
+        "sha256": "4956ab918bc397af807771ba6ad6fa15fffa1b7bee3dc6d3f5bad1d139135a3a",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "textBasis": "wikisource@2642866"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "己卯，都元帥張弘范、李恒征崖山",
+    "sha256": "4956ab918bc397af807771ba6ad6fa15fffa1b7bee3dc6d3f5bad1d139135a3a",
+    "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+    "textBasis": "wikisource@2642866"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-178-local"
+}

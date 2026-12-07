@@ -1,0 +1,83 @@
+{
+  "entityId": "story:song-jin-huaiqin",
+  "type": "story",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（6 条）。",
+  "sentences": [
+    {
+      "claim": "秦元領保甲斬關遁，京城陷。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "秦元領保甲斬關遁，京城陷",
+        "sha256": "5528b7c11dcf0a0bd4ec265f064b333943d2774b83f11ae36670fe0ccfa3433b",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土",
+        "sha256": "398df85519bda4eea99d086880efe2200833de2f5274741c6b80418b4ca77588",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "辛丑，金人自渦口渡淮。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛丑，金人自渦口渡淮",
+        "sha256": "e995c267ef65fdfd7c4b4655a279336dbba5fe8bff7a311a57a558c878e77212",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "丁亥，下詔伐金。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丁亥，下詔伐金",
+        "sha256": "f661b0c67eb431ea5a5be6ed2aadd6a20b36fd1066916b6a201f50c65a15b99a",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "辛亥，大元兵築長壘圍蔡城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛亥，大元兵築長壘圍蔡城",
+        "sha256": "dce3f94ba5b4837eda81a48cafc2f0ebb32409f00551a7790678c0bee7195b06",
+        "sourcePath": "data-raw/wikisource/金史/卷18.txt",
+        "textBasis": "wikisource@2432702"
+      }
+    },
+    {
+      "claim": "己卯，都元帥張弘范、李恒征崖山。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "己卯，都元帥張弘范、李恒征崖山",
+        "sha256": "4956ab918bc397af807771ba6ad6fa15fffa1b7bee3dc6d3f5bad1d139135a3a",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "textBasis": "wikisource@2642866"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "秦元領保甲斬關遁，京城陷",
+    "sha256": "5528b7c11dcf0a0bd4ec265f064b333943d2774b83f11ae36670fe0ccfa3433b",
+    "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+    "textBasis": "wikisource@2630041"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-178-local"
+}

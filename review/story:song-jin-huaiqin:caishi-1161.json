@@ -1,0 +1,28 @@
+{
+  "entityId": "story:song-jin-huaiqin:caishi-1161",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "辛丑，金人自渦口渡淮。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "辛丑，金人自渦口渡淮",
+        "sha256": "e995c267ef65fdfd7c4b4655a279336dbba5fe8bff7a311a57a558c878e77212",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "textBasis": "wikisource@2315065"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "辛丑，金人自渦口渡淮",
+    "sha256": "e995c267ef65fdfd7c4b4655a279336dbba5fe8bff7a311a57a558c878e77212",
+    "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+    "textBasis": "wikisource@2315065"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-178-local"
+}

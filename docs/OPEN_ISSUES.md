@@ -2426,3 +2426,10 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - **宋辽白沟**：本票未核到可钉的白沟口岸节点坐标，`border-rules.yaml` 只录宋金 盱眙—泗州。
 - **程限**：`speed-song.yaml` `rules: []` 不变；UI/验收不显示、不断言天数。
 - **无第十五课**；未改 walls/campaigns/DEM/passes/elevation-profile 数据内容。
+
+## TR-178 / M4 4.7 宋金对峙专题
+
+- **story:song-jin-huaiqin**：DESIGN §8.3 章序已落地；绍兴和议不发明淮水—大散关矢量界线，只引冻结「淮水中流画疆」等句并链 `lesson:song-jin-1142`。
+- **无 quote 章**：富平、钓鱼城、剑门/潼关 3D（复用 pass 镜头，不改 pass/DEM）；诚实 `review` doubt。
+- **开禧**：链既有 `lesson:jiading-1208`（TR-115），不新造第十五课；章年取 1206（下诏伐金），课地图年仍为 1208。
+- **未改** speed-song / routes / walls / campaigns / DEM / passes 数据内容。

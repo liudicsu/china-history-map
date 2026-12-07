@@ -1,0 +1,28 @@
+{
+  "entityId": "story:song-jin-huaiqin:kaixi-1206",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "丁亥，下詔伐金。",
+      "status": "pass",
+      "rationale": "引文在冻结原文中按 quotes.ts 规则核验通过。 evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丁亥，下詔伐金",
+        "sha256": "f661b0c67eb431ea5a5be6ed2aadd6a20b36fd1066916b6a201f50c65a15b99a",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "textBasis": "wikisource@2285218"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "丁亥，下詔伐金",
+    "sha256": "f661b0c67eb431ea5a5be6ed2aadd6a20b36fd1066916b6a201f50c65a15b99a",
+    "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+    "textBasis": "wikisource@2285218"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-178-local"
+}
