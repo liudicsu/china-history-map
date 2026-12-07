@@ -1131,9 +1131,9 @@ export function MapView() {
   useEffect(() => {
     if (!map || !firstFrameSettled) return;
     let cancelled = false;
-    const onClick = (ev: maplibregl.MapMouseEvent) => {
-      const feats = map.queryRenderedFeatures(ev.point, { layers: [WALL_HIT_LAYER] });
-      const wallId = feats[0]?.properties?.wallId;
+    let clickBound = false;
+    const onClick = (ev: maplibregl.MapLayerMouseEvent) => {
+      const wallId = ev.features?.[0]?.properties?.wallId;
       if (typeof wallId !== 'string') return;
       void loadWallNarratives().then((walls) => {
         if (cancelled) return;
@@ -1141,28 +1141,54 @@ export function MapView() {
         if (hit) setSelectedWall(hit);
       });
     };
+    const expose = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
+      const w = window as Window & {
+        __chmWalls?: { count: number; periods: string[] };
+        __chmSelectWall?: (id: string) => boolean;
+      };
+      w.__chmWalls = {
+        count: geom.features.length,
+        periods: [...new Set(walls.map((x) => x.period))],
+      };
+      w.__chmSelectWall = (id: string) => {
+        const hit = findWall(walls, id);
+        if (!hit) return false;
+        setSelectedWall(hit);
+        return true;
+      };
+    };
+    const apply = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
+      if (cancelled) return;
+      if (!map.isStyleLoaded()) return false;
+      ensureWallLayers(map, geom);
+      setWallNarratives(walls);
+      setWallsOnMap(geom.features.length > 0);
+      if (!clickBound) {
+        map.on('click', WALL_HIT_LAYER, onClick);
+        clickBound = true;
+      }
+      expose(geom, walls);
+      return true;
+    };
     void (async () => {
       try {
         const [geom, walls] = await Promise.all([loadWallGeometry(), loadWallNarratives()]);
-        if (cancelled || !map.isStyleLoaded()) return;
-        ensureWallLayers(map, geom);
-        setWallNarratives(walls);
-        setWallsOnMap(geom.features.length > 0);
-        map.on('click', WALL_HIT_LAYER, onClick);
-        const w = window as Window & {
-          __chmWalls?: { count: number; periods: string[] };
-          __chmSelectWall?: (id: string) => boolean;
+        if (cancelled) return;
+        expose(geom, walls); // e2e can select even before style/layers settle
+        if (apply(geom, walls)) return;
+        const retry = () => {
+          if (cancelled) return;
+          if (apply(geom, walls)) {
+            map.off('load', retry);
+            map.off('styledata', retry);
+          }
         };
-        w.__chmWalls = {
-          count: geom.features.length,
-          periods: [...new Set(walls.map((x) => x.period))],
-        };
-        w.__chmSelectWall = (id: string) => {
-          const hit = findWall(walls, id);
-          if (!hit) return false;
-          setSelectedWall(hit);
-          return true;
-        };
+        map.on('load', retry);
+        map.on('styledata', retry);
+        const poll = window.setInterval(() => {
+          if (cancelled || apply(geom, walls)) window.clearInterval(poll);
+        }, 250);
+        window.setTimeout(() => window.clearInterval(poll), 30_000);
       } catch (error) {
         console.warn('walls load failed', error);
       }
@@ -1170,7 +1196,7 @@ export function MapView() {
     return () => {
       cancelled = true;
       try {
-        map.off('click', WALL_HIT_LAYER, onClick);
+        if (clickBound) map.off('click', WALL_HIT_LAYER, onClick);
       } catch {
         /* style may have been removed */
       }
