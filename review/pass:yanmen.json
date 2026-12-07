@@ -1,0 +1,16 @@
+{
+  "entityId": "pass:yanmen",
+  "type": "pass",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "钉点取自中文维基「雁门关」条目社区坐标 39°11′13″N 112°51′48″E，并核对代县官方地名。中文维基山西国保列表该行无经纬度；国务院国保名单确认遗址但不含坐标。西陉在西南约 5 km 未钉。无可核验冻结原文引文。battles 暂空见 OPEN_ISSUES。",
+  "sentences": [
+    {
+      "claim": "雁门关钉点来源",
+      "status": "doubt",
+      "rationale": "坐标非官方国保公布点；为中文维基「雁门关」条目社区坐标，经地名核对后采用，confidence 已标 medium。不用英文维基山西国保列表坐标。"
+    }
+  ],
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-174-local-qc-yanmen"
+}

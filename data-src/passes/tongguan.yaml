@@ -1,0 +1,62 @@
+# TR-174 / TASKS 4.3：潼关。
+# 钉点：Bigemap「潼关古城」POI 110.28981, 34.603203（明示港口镇杨家庄/城北村唐—明故城一带）。
+# 第七批国保「潼关故城」确认遗址在港口镇杨家庄、城北村，但官方名单不含坐标。
+# 勿钉东汉塬上关或 1959 水库南迁后新县城。Wikidata Q6757995 仅作 QID。
+id: pass:tongguan
+type: pass
+kind: pass
+name: 潼关
+nameTrad: 潼關
+wikidata: Q6757995
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 陕西省渭南市潼关县港口镇（秦东镇）城北村一带
+versions:
+  - from: 691
+    to: 1911
+    lng: 110.28981
+    lat: 34.603203
+    note: 唐天授二年（691）迁塬下近河之关城（唐—明故城）；钉点=Bigemap「潼关古城」POI，人工核对落在港口镇城北村国保地名范围内。东汉塬上关、1959 后南迁县城不在此点
+cameraPreset:
+  center: [110.28981, 34.603203]
+  zoom: 11.5
+  pitch: 55
+  bearing: 0
+profileLine:
+  - [110.28981, 34.65]
+  - [110.28981, 34.603203]
+  - [110.28981, 34.52]
+  - [110.28981, 34.45]
+annotations:
+  - { at: 0.05, text: 黄河南岸（示意） }
+  - { at: 0.35, text: 潼关故城（唐—明） }
+  - { at: 0.9, text: 秦岭北麓（示意） }
+whyHere:
+  - kind: river-crossing
+    at: [110.28981, 34.64]
+    label: 夹河负山，黄河与秦岭之间压缩为东西通道
+  - kind: corridor-width
+    at: [110.28981, 34.603]
+    label: 塬梁沟谷束成函谷—潼关一线
+  - kind: only-route
+    at: [110.28981, 34.55]
+    label: 关中东出门户，绕行须远取武关或蒲津
+battles: []
+sources:
+  - id: bigemap-tongguan-gucheng
+    license: LicenseRef-citation-only
+    kind: dataset
+    locator: Bigemap 在线地图「潼关古城」POI（经度 110.28981、纬度 34.603203；页面记述港口镇杨家庄、城北村故城遗迹）http://www.bigemap.net/city-696.html
+  - id: guobao-tongguan-locality
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 第七批全国重点文物保护单位「潼关故城」（国务院 2013；7-0453-1-453）——确认港口镇杨家庄、城北村一带地名；名单无坐标，钉点不归因于国务院
+  - id: shaanxi-wwz-tongguan
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 陕西省文物志/省局转述——故城北临黄河、南接潼洛川口；天授二年迁塬下（唐—明城址）
+  - id: research-b-passes
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: docs/research/B_geo_military_routes.md §4.1 潼关（剖面几何示意；高程须 z10 重测；不用其 Wikidata 初值作钉点权威）

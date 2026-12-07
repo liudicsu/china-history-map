@@ -1,0 +1,58 @@
+# TR-174 / TASKS 4.3：剑门关（关隘，勿作「关障」）。
+# 钉点数字来自中文维基「四川省境内的全国重点文物保护单位列表」社区坐标
+# （32°12′47″N 105°33′48″E），并对照官方地名「剑阁县剑门关镇 / 剑门蜀道遗址」。
+# 国务院第六批国保名单与省文物局条目确认遗址存在，但名单本身不含坐标。
+# Wikidata Q6191827 仅作 QID（其 P625 ≈105.5633,32.215，与本钉点约差 200 m，不用作权威）。
+id: pass:jianmen
+type: pass
+kind: pass
+name: 剑门关
+nameTrad: 劍門關
+wikidata: Q6191827
+confidence: medium
+method: estimated
+aiGenerated: true
+present: 四川省广元市剑阁县剑门关镇
+versions:
+  - from: -316
+    to: 1911
+    lng: 105.56333
+    lat: 32.21306
+    note: 金牛道大剑山隘口；钉点=中文维基国保列表社区坐标，人工核对落在剑阁县剑门关镇官方遗址范围内。无可靠 MVP 期内迁址记录
+cameraPreset:
+  center: [105.56333, 32.21306]
+  zoom: 12.5
+  pitch: 60
+  bearing: 10
+profileLine:
+  - [105.56333, 32.28]
+  - [105.56333, 32.21306]
+  - [105.56333, 32.15]
+annotations:
+  - { at: 0.15, text: 剑门北侧谷道（示意） }
+  - { at: 0.5, text: 剑门关隘口 }
+  - { at: 0.85, text: 关南谷地（示意） }
+whyHere:
+  - kind: height-diff
+    at: [105.56333, 32.21306]
+    label: 大剑山断崖夹峙，南北高差显著
+  - kind: only-route
+    at: [105.56333, 32.22]
+    label: 金牛道经此隘口，旁无可替大道
+  - kind: corridor-width
+    at: [105.56333, 32.215]
+    label: 两崖相逼，通道极窄
+battles: []
+sources:
+  - id: zhwiki-guobao-sichuan-jianmen
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 中文维基「四川省境内的全国重点文物保护单位列表」条目「剑门蜀道遗址」社区坐标 32°12′47″N 105°33′48″E（非国务院公布坐标；国保名单本身不含经纬度）
+  - id: guobao-jianmen-locality
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 第六批全国重点文物保护单位「剑门蜀道遗址」（国务院 2006）——确认剑阁县官方遗址地名；名单无坐标，本票钉点不归因于国务院
+  - id: research-b-passes
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: docs/research/B_geo_military_routes.md §4.1 剑门关（通道/战事说明；其 Wikidata 初值不作本票钉点权威）

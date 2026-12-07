@@ -1,0 +1,16 @@
+{
+  "entityId": "pass:juyong",
+  "type": "pass",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "钉点取自社区/商业地图坐标并核对官方地名（中文维基「居庸关云台」社区坐标 40°17′20.4″N 116°4′4.8″E；人工核对南口镇关城内。国保名单不含坐标）。无可核验冻结原文引文；不把坐标归因于国务院国保名单。battles 暂空见 OPEN_ISSUES。",
+  "sentences": [
+    {
+      "claim": "居庸关钉点来源",
+      "status": "doubt",
+      "rationale": "坐标非官方国保公布点；为维基社区坐标或具名中文地图 POI，经地名核对后采用，confidence 已标 medium。"
+    }
+  ],
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-174-local-qc"
+}
