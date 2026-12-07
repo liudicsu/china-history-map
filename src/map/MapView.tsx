@@ -774,47 +774,57 @@ export function MapView() {
   void terrainTick;
   const terrainEnabled = terrainController?.getState().enabled ?? false;
 
-  // Ensure profile line source/layer exist.
+  // Ensure profile line source/layer exist (only after style is loaded).
   useEffect(() => {
     if (!map) return;
-    if (!map.getSource('chm-profile-line')) {
-      map.addSource('chm-profile-line', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-      });
-    }
-    if (!map.getLayer('chm-profile-line-layer')) {
-      map.addLayer({
-        id: 'chm-profile-line-layer',
-        type: 'line',
-        source: 'chm-profile-line',
-        paint: {
-          'line-color': '#0f766e',
-          'line-width': 3,
-          'line-opacity': 0.9,
-        },
-      });
-    }
-    if (!map.getLayer('chm-profile-points-layer')) {
-      map.addLayer({
-        id: 'chm-profile-points-layer',
-        type: 'circle',
-        source: 'chm-profile-line',
-        filter: ['==', ['get', 'kind'], 'vertex'],
-        paint: {
-          'circle-radius': 5,
-          'circle-color': '#0f766e',
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#fff',
-        },
-      });
-    }
+    const ensure = () => {
+      if (!map.isStyleLoaded()) return;
+      if (!map.getSource('chm-profile-line')) {
+        map.addSource('chm-profile-line', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+      }
+      if (!map.getLayer('chm-profile-line-layer')) {
+        map.addLayer({
+          id: 'chm-profile-line-layer',
+          type: 'line',
+          source: 'chm-profile-line',
+          paint: {
+            'line-color': '#0f766e',
+            'line-width': 3,
+            'line-opacity': 0.9,
+          },
+        });
+      }
+      if (!map.getLayer('chm-profile-points-layer')) {
+        map.addLayer({
+          id: 'chm-profile-points-layer',
+          type: 'circle',
+          source: 'chm-profile-line',
+          filter: ['==', ['get', 'kind'], 'vertex'],
+          paint: {
+            'circle-radius': 5,
+            'circle-color': '#0f766e',
+            'circle-stroke-width': 1,
+            'circle-stroke-color': '#fff',
+          },
+        });
+      }
+    };
+    if (map.isStyleLoaded()) ensure();
+    else map.once('load', ensure);
+    map.on('styledata', ensure);
+    return () => {
+      map.off('load', ensure);
+      map.off('styledata', ensure);
+    };
   }, [map]);
 
   // Sync drawn vertices to the map + URL; sample elevations when ≥ 2 points.
   useEffect(() => {
     const current = mapRef.current;
-    if (!current?.getSource('chm-profile-line')) return;
+    if (!current?.isStyleLoaded() || !current.getSource('chm-profile-line')) return;
     const features: GeoJSON.Feature[] = [];
     if (profileVertices.length >= 2) {
       features.push({
@@ -916,7 +926,7 @@ export function MapView() {
     profileMarkerRef.current?.remove();
     profileMarkerRef.current = null;
     const current = mapRef.current;
-    if (current?.getSource('chm-profile-line')) {
+    if (current?.isStyleLoaded() && current.getSource('chm-profile-line')) {
       (current.getSource('chm-profile-line') as maplibregl.GeoJSONSource).setData({
         type: 'FeatureCollection',
         features: [],
