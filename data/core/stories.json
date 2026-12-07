@@ -1,6 +1,370 @@
 {
   "stories": [
     {
+      "id": "bian-river",
+      "title": "汴河：北宋的命脉",
+      "aiGenerated": true,
+      "cover": {
+        "t": 1100,
+        "camera": {
+          "center": [
+            116.2,
+            34.2
+          ],
+          "zoom": 5.6
+        }
+      },
+      "layersPreset": "water-transport",
+      "chapters": [
+        {
+          "id": "xiande-context",
+          "t": 959,
+          "title": "后周显德与汴水",
+          "text": "后周显德年间已有治汴水传统（研究笔记）；本库冻结《宋史》卷001「周顯德中」仅记宣祖事，未见浚汴原文，故本章不设 quote。",
+          "camera": {
+            "center": [
+              114.35,
+              34.79
+            ],
+            "zoom": 7.2,
+            "durationMs": 900
+          },
+          "show": [
+            "work:bian-he"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "work:bian-he",
+              "kind": "pulse",
+              "durationMs": 800
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "research-b-canal",
+              "license": "LicenseRef-citation-only",
+              "kind": "secondary-compilation",
+              "locator": "docs/research/B_geo_military_routes.md §2.1 北宋汴河四河（显德治汴为二次整理；本库无冻结世宗本纪浚汴句）"
+            },
+            {
+              "id": "songshi-taizu-limit",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "宋史/卷001 wikisource@2570510「周顯德中，宣祖貴…」——非浚汴记载，故不引作浚汴出处"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "wu-zhang-guangji",
+          "t": 961,
+          "title": "疏五丈河（广济）",
+          "text": "建隆二年二月「疏五丈河」，即广济河，东北接曹济。",
+          "quote": {
+            "text": "疏五丈河",
+            "source": "宋史·太祖纪",
+            "locator": {
+              "book": "宋史",
+              "page": "卷001",
+              "textBasis": "wikisource@2570510"
+            }
+          },
+          "camera": {
+            "center": [
+              115.5,
+              35.1
+            ],
+            "zoom": 6.6,
+            "durationMs": 900
+          },
+          "show": [
+            "work:guangji-he",
+            "work:bian-he"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "work:guangji-he",
+              "kind": "grow",
+              "durationMs": 1000
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "songshi-taizu",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "宋史/卷001 建隆二年二月壬申「疏五丈河」wikisource@2570510"
+            },
+            {
+              "id": "work-guangji",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "work:guangji-he（五丈河；TR-165）"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "jun-bian-he",
+          "t": 964,
+          "title": "浚汴河",
+          "text": "乾德二年二月「浚汴河」，东京东南漕路以汴渠为干。",
+          "quote": {
+            "text": "浚汴河",
+            "source": "宋史·太祖纪",
+            "locator": {
+              "book": "宋史",
+              "page": "卷001",
+              "textBasis": "wikisource@2570510"
+            }
+          },
+          "camera": {
+            "center": [
+              115.2,
+              34.3
+            ],
+            "zoom": 6.4,
+            "durationMs": 900
+          },
+          "show": [
+            "work:bian-he"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "work:bian-he",
+              "kind": "grow",
+              "durationMs": 1200
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "songshi-taizu",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "宋史/卷001 乾德二年二月「浚汴河」wikisource@2570510"
+            },
+            {
+              "id": "work-bian-he",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "work:bian-he（TR-165；status open[907,1128) abandoned[1128,1280)）"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "huimin-he",
+          "t": 975,
+          "title": "惠民河",
+          "text": "开宝八年十二月太祖幸惠民河观筑堰；惠民为汴京四河之一，南接蔡颍方向。",
+          "quote": {
+            "text": "幸惠民河觀築堰",
+            "source": "宋史·太祖纪",
+            "locator": {
+              "book": "宋史",
+              "page": "卷003",
+              "textBasis": "wikisource@2285055"
+            }
+          },
+          "camera": {
+            "center": [
+              114.6,
+              34
+            ],
+            "zoom": 7,
+            "durationMs": 900
+          },
+          "show": [
+            "work:huimin-he",
+            "work:bian-he"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "work:huimin-he",
+              "kind": "flow",
+              "durationMs": 1000
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "songshi-taizu",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "宋史/卷003 本纪第三太祖三 开宝八年十二月庚子「幸惠民河觀築堰」wikisource@2285055"
+            },
+            {
+              "id": "work-huimin",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "work:huimin-he（TR-165；淮宁/陈州锚点）"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "jinshui-he",
+          "t": 976,
+          "title": "金水河",
+          "text": "开宝九年五月太祖幸观渔金水河；金水供都城，走向文献分歧大，仅作示意。",
+          "quote": {
+            "text": "觀漁金水河",
+            "source": "宋史·太祖纪",
+            "locator": {
+              "book": "宋史",
+              "page": "卷003",
+              "textBasis": "wikisource@2285055"
+            }
+          },
+          "camera": {
+            "center": [
+              113.9,
+              34.85
+            ],
+            "zoom": 7.4,
+            "durationMs": 900
+          },
+          "show": [
+            "work:jinshui-he",
+            "work:bian-he"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "work:jinshui-he",
+              "kind": "pulse",
+              "durationMs": 800
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "songshi-taizu",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "宋史/卷003 本纪第三太祖三 开宝九年五月己巳「觀漁金水河」wikisource@2285055"
+            },
+            {
+              "id": "work-jinshui",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "work:jinshui-he（confidence=low；TR-165）"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "four-rivers-caoyun",
+          "t": 1100,
+          "title": "四河与岁漕",
+          "text": "汴、惠民、广济、金水并称东京四河；岁漕「约六百万石」常见引用仍待核。",
+          "camera": {
+            "center": [
+              115.5,
+              34.4
+            ],
+            "zoom": 6,
+            "durationMs": 900
+          },
+          "show": [
+            "work:bian-he",
+            "work:huimin-he",
+            "work:guangji-he",
+            "work:jinshui-he"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "work:bian-he",
+              "kind": "flow",
+              "durationMs": 1200
+            }
+          ],
+          "numbers": [
+            {
+              "label": "岁漕定额（常见引用）",
+              "value": "约 600 万石",
+              "confidence": "low"
+            }
+          ],
+          "charts": [],
+          "sources": [
+            {
+              "id": "research-b-canal",
+              "license": "LicenseRef-citation-only",
+              "kind": "secondary-compilation",
+              "locator": "docs/research/B_geo_military_routes.md §2.1「年漕运额常见数据六百万石（待核，景德/大中祥符定额）」"
+            },
+            {
+              "id": "songshi-hequ-absent",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "《宋史·河渠志》尚未冻结于本库；本票不编造河渠志引文"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "abandoned-after-1128",
+          "t": 1129,
+          "title": "1128 后汴河废弃",
+          "text": "金兵南下后汴河断航；本票不以统一或疆域底定表述 1128。",
+          "camera": {
+            "center": [
+              116,
+              34
+            ],
+            "zoom": 5.8,
+            "durationMs": 900
+          },
+          "show": [
+            "work:bian-he"
+          ],
+          "dim": [
+            "work:huimin-he",
+            "work:guangji-he",
+            "work:jinshui-he"
+          ],
+          "animate": [
+            {
+              "entity": "work:bian-he",
+              "kind": "morph",
+              "durationMs": 1000
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "research-b-canal",
+              "license": "LicenseRef-citation-only",
+              "kind": "secondary-compilation",
+              "locator": "docs/research/B_geo_military_routes.md §2.1「1128 金兵南下后断航，元代淤平」"
+            },
+            {
+              "id": "work-bian-he",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "work:bian-he status abandoned[1128,1280)；无《宋史·河渠志》冻结引文，故本章不设 quote"
+            }
+          ],
+          "aiGenerated": true
+        }
+      ]
+    },
+    {
       "id": "engine-smoke",
       "title": "专题引擎接通夹具",
       "aiGenerated": true,
@@ -113,6 +477,363 @@
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md §2.1 山阳渎/淮南运河；几何见 work:huainan-canal"
+            }
+          ],
+          "aiGenerated": true
+        }
+      ]
+    },
+    {
+      "id": "huanghe-beiliu",
+      "title": "黄河北流、东流与 1128 夺淮",
+      "aiGenerated": true,
+      "cover": {
+        "t": 1060,
+        "camera": {
+          "center": [
+            116.5,
+            35.2
+          ],
+          "zoom": 5.4
+        }
+      },
+      "layersPreset": "water-transport",
+      "chapters": [
+        {
+          "id": "han-course-before",
+          "t": 1040,
+          "title": "改道前的黄河故道",
+          "text": "1048 商胡决河前，华北平原仍走东汉以来偏北故道示意。",
+          "camera": {
+            "center": [
+              115.5,
+              36
+            ],
+            "zoom": 5.6,
+            "durationMs": 900
+          },
+          "show": [
+            "water:yellow-river:han-course-907-1048"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "water:yellow-river:han-course-907-1048",
+              "kind": "pulse",
+              "durationMs": 800
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "water-han-course",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "water:yellow-river:han-course-907-1048（TR-164；[907,1048)）"
+            },
+            {
+              "id": "research-b-yellow",
+              "license": "LicenseRef-citation-only",
+              "kind": "secondary-compilation",
+              "locator": "docs/research/B_geo_military_routes.md §1；DATA §6 黄河关键帧"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "shanghu-beiliu",
+          "t": 1048,
+          "title": "1048 商胡北流",
+          "text": "庆历八年河决澶州商胡埽，北流合御河入海。",
+          "quote": {
+            "text": "河決澶州商胡埽",
+            "source": "宋史·仁宗纪",
+            "locator": {
+              "book": "宋史",
+              "page": "卷011",
+              "textBasis": "wikisource@2285045"
+            }
+          },
+          "camera": {
+            "center": [
+              115.2,
+              35.8
+            ],
+            "zoom": 6.2,
+            "durationMs": 900
+          },
+          "show": [
+            "water:yellow-river:1048-beiliu"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "water:yellow-river:1048-beiliu",
+              "kind": "grow",
+              "durationMs": 1200
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "songshi-renzong",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "宋史/卷011 wikisource@2285045「河決澶州商胡埽」"
+            },
+            {
+              "id": "water-beiliu",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "water:yellow-river:1048-beiliu（[1048,1128)）"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "subei-coast",
+          "t": 1050,
+          "title": "苏北岸线与范公堤",
+          "text": "十一世纪范公堤约束苏北海岸；岸线帧与黄淮局势相关，本票不新绘岸段。",
+          "camera": {
+            "center": [
+              120,
+              33.2
+            ],
+            "zoom": 6.2,
+            "durationMs": 900
+          },
+          "show": [
+            "water:subei-coast:fan-gong-di-11c"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "water:subei-coast:fan-gong-di-11c",
+              "kind": "pulse",
+              "durationMs": 800
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "water-subei",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "water:subei-coast:fan-gong-di-11c（[1024,1128)；TR-164）"
+            },
+            {
+              "id": "research-b-coast",
+              "license": "LicenseRef-citation-only",
+              "kind": "secondary-compilation",
+              "locator": "docs/research/B_geo_military_routes.md §1 苏北海岸；DESIGN §8.3"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "ergu-dongliu",
+          "t": 1060,
+          "title": "1060 二股东流",
+          "text": "嘉祐五年二股河东流开通；北流与东流一度并存。程昉传「釃二股河導之使東」属熙宁初枣强决后事，不挂作本章引文。",
+          "camera": {
+            "center": [
+              116,
+              35.5
+            ],
+            "zoom": 6,
+            "durationMs": 900
+          },
+          "show": [
+            "water:yellow-river:1048-beiliu",
+            "water:yellow-river:1060-ergu-dongliu"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "water:yellow-river:1060-ergu-dongliu",
+              "kind": "grow",
+              "durationMs": 1200
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "water-ergu",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "water:yellow-river:1060-ergu-dongliu（[1060,1128)，与北流并存；TR-164）"
+            },
+            {
+              "id": "research-b-yellow",
+              "license": "LicenseRef-citation-only",
+              "kind": "secondary-compilation",
+              "locator": "docs/research/B_geo_military_routes.md；DATA §6（嘉祐东流开通；本库无冻结嘉祐东流本纪句）"
+            },
+            {
+              "id": "songshi-chengfang-not-used",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "宋史/卷468 程昉传「釃二股河導之使東」为熙宁初河决枣强后事，不引作 1060 章 quote"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "huihe-debate",
+          "t": 1072,
+          "title": "回河之争",
+          "text": "熙宁五年君臣争论北流与二股利害；王安石举「昨修二股」之利。回河工程反复，未一次定局。",
+          "quote": {
+            "text": "昨修二股，費至少而公私田皆出",
+            "source": "续资治通鉴",
+            "locator": {
+              "book": "续资治通鉴",
+              "page": "卷069",
+              "textBasis": "wikisource@2299555"
+            }
+          },
+          "camera": {
+            "center": [
+              115.8,
+              35.6
+            ],
+            "zoom": 6,
+            "durationMs": 900
+          },
+          "show": [
+            "water:yellow-river:1048-beiliu",
+            "water:yellow-river:1060-ergu-dongliu"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "water:yellow-river:1060-ergu-dongliu",
+              "kind": "pulse",
+              "durationMs": 900
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "xu-zizhi-069",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "续资治通鉴/卷069 熙宁五年闰月「昨修二股，費至少而公私田皆出」wikisource@2299555"
+            },
+            {
+              "id": "research-b-yellow",
+              "license": "LicenseRef-citation-only",
+              "kind": "secondary-compilation",
+              "locator": "docs/research/B_geo_military_routes.md；DESIGN §8.3「三次回河之争」"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "liangshan-expansion",
+          "t": 1082,
+          "title": "梁山泊扩张",
+          "text": "元丰五年原武决溢「歸納梁山濼」；北宋梁山泊扩张帧与黄河决溢相关。",
+          "quote": {
+            "text": "歸納梁山濼",
+            "source": "续资治通鉴",
+            "locator": {
+              "book": "续资治通鉴",
+              "page": "卷077",
+              "textBasis": "wikisource@2295393"
+            }
+          },
+          "camera": {
+            "center": [
+              116.1,
+              35.7
+            ],
+            "zoom": 7,
+            "durationMs": 900
+          },
+          "show": [
+            "water:liangshan-po:expansion-1000-1128",
+            "water:yellow-river:1048-beiliu"
+          ],
+          "dim": [],
+          "animate": [
+            {
+              "entity": "water:liangshan-po:expansion-1000-1128",
+              "kind": "morph",
+              "durationMs": 1000
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "xu-zizhi-077",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "续资治通鉴/卷077 元丰五年八月「歸納梁山濼」（原武决溢；同年永乐城）wikisource@2295393"
+            },
+            {
+              "id": "water-liangshan",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "water:liangshan-po:expansion-1000-1128（[1000,1128)；TR-164）"
+            }
+          ],
+          "aiGenerated": true
+        },
+        {
+          "id": "du-chong-1128",
+          "t": 1129,
+          "title": "1128 夺淮",
+          "text": "建炎初杜充守汴；黄河此后南流夺淮。本票不把 1128 写成统一或疆域底定。决河夺淮原文未见本库冻结河渠志，故本章不设 quote。",
+          "camera": {
+            "center": [
+              117.5,
+              34
+            ],
+            "zoom": 5.8,
+            "durationMs": 900
+          },
+          "show": [
+            "water:yellow-river:1128-nanliu"
+          ],
+          "dim": [
+            "water:yellow-river:1048-beiliu",
+            "water:yellow-river:1060-ergu-dongliu"
+          ],
+          "animate": [
+            {
+              "entity": "water:yellow-river:1128-nanliu",
+              "kind": "grow",
+              "durationMs": 1200
+            }
+          ],
+          "numbers": [],
+          "charts": [],
+          "sources": [
+            {
+              "id": "songshi-duchong",
+              "license": "LicenseRef-citation-only",
+              "kind": "primary",
+              "locator": "宋史/卷475 杜充传（人物与守汴可参；「杜充，字公美」仅为传首，不作决河引文；决河夺淮细节未见冻结河渠志）"
+            },
+            {
+              "id": "water-nanliu",
+              "license": "LicenseRef-citation-only",
+              "kind": "dataset",
+              "locator": "water:yellow-river:1128-nanliu（[1128,1195)；TR-164）"
+            },
+            {
+              "id": "research-b-yellow",
+              "license": "LicenseRef-citation-only",
+              "kind": "secondary-compilation",
+              "locator": "docs/DATA.md §6；research/B「1128 杜充决河南流夺泗入淮」"
             }
           ],
           "aiGenerated": true
