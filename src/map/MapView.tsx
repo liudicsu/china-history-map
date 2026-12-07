@@ -75,6 +75,7 @@ import {
   type LngLat,
   type ProfileSeries,
 } from './profile';
+import { findPass, loadPasses, parsePassSelParam, parsePitchParam } from './passes';
 import {
   applyStoryFeatureStates,
   filterStoryGeomsByYear,
@@ -104,12 +105,14 @@ export function MapView() {
   const [terrainTick, setTerrainTick] = useState(0);
   /** True after DESIGN §10 first-frame heuristic has run (profile must wait). */
   const [firstFrameSettled, setFirstFrameSettled] = useState(false);
-  const [profileActive, setProfileActive] = useState(
-    () => (parseProfileParam(window.location.search)?.length ?? 0) >= 2,
-  );
+  const [profileActive, setProfileActive] = useState(() => {
+    if ((parseProfileParam(window.location.search)?.length ?? 0) >= 2) return true;
+    return Boolean(parsePassSelParam(window.location.search));
+  });
   const [profileVertices, setProfileVertices] = useState<LngLat[]>(
     () => parseProfileParam(window.location.search) ?? [],
   );
+  const passSelAppliedRef = useRef<string | null>(null);
   const [profileSeries, setProfileSeries] = useState<ProfileSeries | null>(null);
   const [profileHoverT, setProfileHoverT] = useState<number | null>(null);
   const [profileBusy, setProfileBusy] = useState(false);
@@ -998,6 +1001,65 @@ export function MapView() {
       hasTerrain: Boolean(mapRef.current?.getTerrain()),
     };
   }, [profileVertices, profileBusy, profileError, profileSeries, terrainEnabled, terrainTick]);
+
+  // TR-174：`sel=pass:…` → cameraPreset + profileLine（复用 4.2 剖面，不重建 DEM）。
+  useEffect(() => {
+    if (!map || !firstFrameSettled) return;
+    const passId = parsePassSelParam(window.location.search);
+    if (!passId) return;
+    if (passSelAppliedRef.current === passId && profileVertices.length >= 2) return;
+    let cancelled = false;
+    void loadPasses(baseHref)
+      .then((passes) => {
+        if (cancelled) return;
+        const pass = findPass(passes, passId);
+        if (!pass) {
+          const w = window as Window & { __chmPass?: { id: string; error: string } };
+          w.__chmPass = { id: passId, error: 'not-found' };
+          return;
+        }
+        const verts: LngLat[] = pass.profileLine.map(([lng, lat]) => ({ lng, lat }));
+        if (verts.length < 2) return;
+        passSelAppliedRef.current = passId;
+        setProfileActive(true);
+        setProfileVertices(verts);
+        replaceProfileInLocation(verts);
+        const pitchOverride = parsePitchParam(window.location.search);
+        const cam = pass.cameraPreset;
+        map.flyTo({
+          center: cam.center,
+          zoom: cam.zoom,
+          pitch: pitchOverride ?? cam.pitch,
+          bearing: cam.bearing,
+          duration: 1800,
+        });
+        const w = window as Window & {
+          __chmPass?: {
+            id: string;
+            name: string;
+            profileCount: number;
+            camera: typeof cam;
+          };
+        };
+        w.__chmPass = {
+          id: pass.id,
+          name: pass.name,
+          profileCount: verts.length,
+          camera: cam,
+        };
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const w = window as Window & { __chmPass?: { id: string; error: string } };
+        w.__chmPass = {
+          id: passId,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [map, firstFrameSettled, baseHref, profileVertices.length]);
 
   const clearProfile = useCallback(() => {
     setProfileVertices([]);

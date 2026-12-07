@@ -1,0 +1,57 @@
+# TR-174 / TASKS 4.3：潼关。
+# 坐标：第七批国保「潼关故城」（陕渭南潼关县港口镇杨家庄城北村一带）。
+# 唐—明关城遗址；东汉末始置亦在此走廊。Wikidata Q6757995 仅作 QID。
+id: pass:tongguan
+type: pass
+kind: pass
+name: 潼关
+nameTrad: 潼關
+wikidata: Q6757995
+confidence: high
+method: recorded
+aiGenerated: true
+present: 陕西省渭南市潼关县港口镇
+versions:
+  - from: 196
+    to: 1911
+    lng: 110.281
+    lat: 34.59
+    note: 潼关故城（唐至明；港口镇城北村一带）。明清后期关城南迁不在本钉点；MVP 907–1279 用故城走廊
+cameraPreset:
+  center: [110.281, 34.59]
+  zoom: 11.5
+  pitch: 55
+  bearing: 0
+profileLine:
+  - [110.281, 34.65]
+  - [110.281, 34.59]
+  - [110.281, 34.5]
+  - [110.281, 34.45]
+annotations:
+  - { at: 0.05, text: 黄河南岸（示意） }
+  - { at: 0.35, text: 潼关塬上 }
+  - { at: 0.9, text: 秦岭北麓（示意） }
+whyHere:
+  - kind: river-crossing
+    at: [110.281, 34.64]
+    label: 夹河负山，黄河与秦岭之间压缩为东西通道
+  - kind: corridor-width
+    at: [110.281, 34.59]
+    label: 塬梁沟谷束成函谷—潼关一线
+  - kind: only-route
+    at: [110.281, 34.55]
+    label: 关中东出门户，绕行须远取武关或蒲津
+battles: []
+sources:
+  - id: guobao-tongguan-gucheng
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 第七批全国重点文物保护单位「潼关故城」（国务院 2013；编号 7-0453-1-453；渭南市潼关县港口镇）
+  - id: shaanxi-wwz-tongguan
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 陕西省文物局《陕西省志·文物志》条目转述——故城北临黄河、南接潼洛川口（坐标取故城公布点附近，非 Wikidata）
+  - id: research-b-passes
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: docs/research/B_geo_military_routes.md §4.1 潼关（剖面几何北→南示意；高程须 z10 重测后方可作验收数）

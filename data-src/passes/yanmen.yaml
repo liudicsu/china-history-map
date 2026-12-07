@@ -1,0 +1,49 @@
+# TR-174 / TASKS 4.3：雁门关。
+# 坐标：第五批国保「长城—雁门关段」（山西忻州代县）39°11′37″N 112°52′13″E。
+# Wikidata Q1275915 仅作 QID。dem-mvp-z10 未含本关（见 OPEN_ISSUES）。
+id: pass:yanmen
+type: pass
+kind: pass
+name: 雁门关
+nameTrad: 雁門關
+wikidata: Q1275915
+confidence: high
+method: recorded
+aiGenerated: true
+present: 山西省忻州市代县
+versions:
+  - from: -300
+    to: 1911
+    lng: 112.87028
+    lat: 39.19361
+    note: 勾注 / 西陉；明长城雁门关段国保点。古关与明关同岭，MVP 用国保钉点
+cameraPreset:
+  center: [112.87028, 39.19361]
+  zoom: 12
+  pitch: 55
+  bearing: 0
+profileLine:
+  - [112.87028, 39.22]
+  - [112.87028, 39.19361]
+  - [112.87028, 39.16]
+annotations:
+  - { at: 0.15, text: 雁门岭北侧（示意） }
+  - { at: 0.5, text: 雁门关 }
+  - { at: 0.85, text: 关南代县方向（示意） }
+whyHere:
+  - kind: only-route
+    at: [112.87028, 39.19361]
+    label: 外三关东路，勾注南北孔道
+  - kind: height-diff
+    at: [112.87028, 39.2]
+    label: 雁门山脊与谷道高差形成隘口
+battles: []
+sources:
+  - id: guobao-yanmen
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: 第五批全国重点文物保护单位「长城—雁门关段」（国务院 2001；编号 5-442(7)；忻州市代县；39°11′37″N 112°52′13″E）
+  - id: research-b-passes
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: docs/research/B_geo_military_routes.md §4.1 雁门关（战事说明；坐标以国保为准）
