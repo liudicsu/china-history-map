@@ -55,7 +55,9 @@ export type Adm2MatchReason =
   | 'sensitive-skip'
   | 'no-shape-name'
   | 'no-unique-match'
-  | 'ambiguous-shape-name';
+  | 'ambiguous-shape-name'
+  | 'ambiguous-modern-pinyin'
+  | 'duplicate-shape-id';
 
 export interface Adm2MatchStats {
   matched: number;
@@ -64,6 +66,10 @@ export interface Adm2MatchStats {
   noShapeName: number;
   noUniqueMatch: number;
   ambiguous: number;
+  /** County names whose tone-less pinyin collides with another county in this input table. */
+  ambiguousModernPinyin: number;
+  /** Same ADM2 shapeId would have been written to more than one row — all cleared. */
+  duplicateShapeId: number;
   /** County rows that received a shape link. */
   countyMatched: number;
   countyTotal: number;
@@ -191,18 +197,44 @@ export function buildAdm2NameIndex(blocks: Adm2Block[]): Adm2NameIndex {
 }
 
 /**
+ * Tone-less pinyin keys that belong to more than one county-level name in the
+ * current modern-place table. All members stay unmatched even if ADM2 has one brick.
+ */
+export function buildAmbiguousModernPinyinKeys(
+  places: Iterable<{ name: string; level: PlaceLevel }>,
+): Set<string> {
+  const counts = new Map<string, number>();
+  for (const p of places) {
+    if (p.level !== 'county') continue;
+    const key = chineseNameToAdm2Key(p.name);
+    if (!key) continue;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const ambiguous = new Set<string>();
+  for (const [key, n] of counts) {
+    if (n > 1) ambiguous.add(key);
+  }
+  return ambiguous;
+}
+
+/**
  * Exact unique pinyin↔shapeName match only. No fuzzy / substring / invented links.
+ * Modern-name pinyin must also be unique in the input county table.
  */
 export function matchAdm2Block(
   gbCode: string,
   name: string,
   level: PlaceLevel,
   index: Adm2NameIndex,
+  ambiguousModernKeys?: ReadonlySet<string>,
 ): { block: Adm2Block | null; reason: Adm2MatchReason } {
   if (level !== 'county') return { block: null, reason: 'non-county' };
   if (isSensitiveGbCode(gbCode)) return { block: null, reason: 'sensitive-skip' };
   const key = chineseNameToAdm2Key(name);
   if (!key) return { block: null, reason: 'no-shape-name' };
+  if (ambiguousModernKeys?.has(key)) {
+    return { block: null, reason: 'ambiguous-modern-pinyin' };
+  }
   const hits = index.byKey.get(key);
   if (!hits || hits.length === 0) return { block: null, reason: 'no-unique-match' };
   if (hits.length > 1) return { block: null, reason: 'ambiguous-shape-name' };
@@ -302,18 +334,26 @@ export function buildPlacesAndCrosswalk(args: {
   const places: ModernPlace[] = [];
   const crosswalk: CrosswalkRow[] = [];
   const adm2Index = buildAdm2NameIndex(args.adm2Blocks);
-  const adm2MatchStats: Adm2MatchStats = {
-    matched: 0,
-    nonCounty: 0,
-    sensitiveSkip: 0,
-    noShapeName: 0,
-    noUniqueMatch: 0,
-    ambiguous: 0,
-    countyMatched: 0,
-    countyTotal: 0,
-  };
+  const sortedEntries = [...mca.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const ambiguousModernKeys = buildAmbiguousModernPinyinKeys(
+    sortedEntries.map(([code, name]) => ({ name, level: levelOf(code) })),
+  );
+  const pending: {
+    code: string;
+    name: string;
+    level: PlaceLevel;
+    parentCode: string;
+    inModood: boolean;
+    codeSource: string;
+    codeYear: number;
+    nameSource: string;
+    nameYear: number;
+    id: string;
+    parentIdFinal: string | null;
+    match: { block: Adm2Block | null; reason: Adm2MatchReason };
+  }[] = [];
 
-  for (const [code, name] of [...mca.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [code, name] of sortedEntries) {
     const level = levelOf(code);
     const parentCode = resolveParentCode(code, mca);
     const inModood = modoodCodes.has(code);
@@ -323,8 +363,65 @@ export function buildPlacesAndCrosswalk(args: {
     const nameYear = 2024;
     const id = placeId(code);
     const parentIdFinal = parentCode ? placeId(parentCode) : null;
+    const match = matchAdm2Block(code, name, level, adm2Index, ambiguousModernKeys);
+    pending.push({
+      code,
+      name,
+      level,
+      parentCode,
+      inModood,
+      codeSource,
+      codeYear,
+      nameSource,
+      nameYear,
+      id,
+      parentIdFinal,
+      match,
+    });
+  }
 
-    const { block: adm2, reason: adm2Reason } = matchAdm2Block(code, name, level, adm2Index);
+  // Safety net: if the same shapeId would be written to more than one row, clear all of them.
+  const shapeIdCounts = new Map<string, number>();
+  for (const row of pending) {
+    const shapeId = row.match.block?.shapeId;
+    if (!shapeId) continue;
+    shapeIdCounts.set(shapeId, (shapeIdCounts.get(shapeId) ?? 0) + 1);
+  }
+  for (const row of pending) {
+    const shapeId = row.match.block?.shapeId;
+    if (shapeId && (shapeIdCounts.get(shapeId) ?? 0) > 1) {
+      row.match = { block: null, reason: 'duplicate-shape-id' };
+    }
+  }
+
+  const adm2MatchStats: Adm2MatchStats = {
+    matched: 0,
+    nonCounty: 0,
+    sensitiveSkip: 0,
+    noShapeName: 0,
+    noUniqueMatch: 0,
+    ambiguous: 0,
+    ambiguousModernPinyin: 0,
+    duplicateShapeId: 0,
+    countyMatched: 0,
+    countyTotal: 0,
+  };
+
+  for (const row of pending) {
+    const {
+      code,
+      name,
+      level,
+      parentCode,
+      inModood,
+      codeSource,
+      codeYear,
+      nameSource,
+      nameYear,
+      id,
+      parentIdFinal,
+    } = row;
+    const { block: adm2, reason: adm2Reason } = row.match;
     if (level === 'county') adm2MatchStats.countyTotal += 1;
     switch (adm2Reason) {
       case 'matched':
@@ -345,6 +442,12 @@ export function buildPlacesAndCrosswalk(args: {
         break;
       case 'ambiguous-shape-name':
         adm2MatchStats.ambiguous += 1;
+        break;
+      case 'ambiguous-modern-pinyin':
+        adm2MatchStats.ambiguousModernPinyin += 1;
+        break;
+      case 'duplicate-shape-id':
+        adm2MatchStats.duplicateShapeId += 1;
         break;
     }
 
@@ -379,6 +482,10 @@ export function buildPlacesAndCrosswalk(args: {
       note += `；ADM2 唯一拼音匹配 ${adm2!.shapeName}`;
     } else if (adm2Reason === 'ambiguous-shape-name') {
       note += '；ADM2 shapeName 重名，拒绝匹配';
+    } else if (adm2Reason === 'ambiguous-modern-pinyin') {
+      note += '；今政区县级去调拼音不唯一，拒绝匹配';
+    } else if (adm2Reason === 'duplicate-shape-id') {
+      note += '；同一 ADM2 shapeId 将对应多条今政区，全部留空';
     } else if (adm2Reason === 'sensitive-skip') {
       note += '；台港澳/三沙等敏感码跳过 ADM2 名匹配';
     } else if (adm2Reason === 'no-unique-match' && level === 'county') {
@@ -575,7 +682,7 @@ export function runPlacesBuild(rootDir: string = ROOT_DIR): void {
     `places: ${places.length} place:cn-*（县级 ${adm2MatchStats.countyTotal}），ADM2 积木 ${adm2Blocks.length}，crosswalk → ${PLACE_CROSSWALK_PATH}`,
   );
   console.log(
-    `places ADM2 match: matched=${adm2MatchStats.matched} countyMatched=${adm2MatchStats.countyMatched}/${adm2MatchStats.countyTotal} emptyCounty=${adm2MatchStats.countyTotal - adm2MatchStats.countyMatched} ambiguous=${adm2MatchStats.ambiguous} sensitiveSkip=${adm2MatchStats.sensitiveSkip} nonCounty=${adm2MatchStats.nonCounty} noUnique=${adm2MatchStats.noUniqueMatch}`,
+    `places ADM2 match: matched=${adm2MatchStats.matched} countyMatched=${adm2MatchStats.countyMatched}/${adm2MatchStats.countyTotal} emptyCounty=${adm2MatchStats.countyTotal - adm2MatchStats.countyMatched} ambiguous=${adm2MatchStats.ambiguous} ambiguousModernPinyin=${adm2MatchStats.ambiguousModernPinyin} duplicateShapeId=${adm2MatchStats.duplicateShapeId} sensitiveSkip=${adm2MatchStats.sensitiveSkip} nonCounty=${adm2MatchStats.nonCounty} noUnique=${adm2MatchStats.noUniqueMatch}`,
   );
 }
 

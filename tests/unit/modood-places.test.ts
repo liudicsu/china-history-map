@@ -15,6 +15,7 @@ import {
 import {
   MODERN_ADMIN_BOUNDARY_NOTICE,
   buildAdm2NameIndex,
+  buildAmbiguousModernPinyinKeys,
   buildPlacesAndCrosswalk,
   chineseNameToAdm2Key,
   collectModoodCodes,
@@ -243,6 +244,119 @@ describe('GB parent walk-up and modood code padding', () => {
     expect(henan?.adm2ShapeId).toBe('');
     expect(result.adm2MatchStats.matched).toBe(1);
     expect(result.adm2MatchStats.ambiguous).toBe(1);
+  });
+
+  it('ADM2: 盐山县 + 铅山县 share Yanshanxian pinyin → both stay empty', () => {
+    expect(chineseNameToAdm2Key('盐山县')).toBe('yanshanxian');
+    expect(chineseNameToAdm2Key('铅山县')).toBe('yanshanxian');
+    const blocks: Adm2Block[] = [
+      {
+        shapeId: 'ID-YANSHAN',
+        shapeName: 'Yanshanxian',
+        boundaryYear: 2017,
+        source: 'geoboundaries-chn-adm2',
+        license: 'PDDL-1.0',
+      },
+      {
+        shapeId: 'ID-JIYUAN',
+        shapeName: 'Jiyuanshi',
+        boundaryYear: 2017,
+        source: 'geoboundaries-chn-adm2',
+        license: 'PDDL-1.0',
+      },
+    ];
+    const index = buildAdm2NameIndex(blocks);
+    const keys = buildAmbiguousModernPinyinKeys([
+      { name: '盐山县', level: 'county' },
+      { name: '铅山县', level: 'county' },
+      { name: '济源市', level: 'county' },
+    ]);
+    expect(keys.has('yanshanxian')).toBe(true);
+    expect(keys.has('jiyuanshi')).toBe(false);
+    expect(matchAdm2Block('130925', '盐山县', 'county', index, keys).reason).toBe(
+      'ambiguous-modern-pinyin',
+    );
+    expect(matchAdm2Block('361124', '铅山县', 'county', index, keys).reason).toBe(
+      'ambiguous-modern-pinyin',
+    );
+    expect(matchAdm2Block('419001', '济源市', 'county', index, keys)).toMatchObject({
+      reason: 'matched',
+      block: { shapeId: 'ID-JIYUAN' },
+    });
+
+    const result = buildPlacesAndCrosswalk({
+      mcaText: [
+        '130000 河北省',
+        '130925 盐山县',
+        '360000 江西省',
+        '361124 铅山县',
+        '410000 河南省',
+        '419001 济源市',
+      ].join('\n'),
+      modoodProvinces: [
+        { code: '13', name: '河北省' },
+        { code: '36', name: '江西省' },
+        { code: '41', name: '河南省' },
+      ],
+      modoodCities: [],
+      modoodAreas: [
+        { code: '130925', name: '盐山县' },
+        { code: '361124', name: '铅山县' },
+        { code: '419001', name: '济源市' },
+      ],
+      adm2Blocks: blocks,
+      expectedCountyCount: 3,
+    });
+    const yanshan = result.crosswalk.find((r) => r.gbCode === '130925');
+    const qianshan = result.crosswalk.find((r) => r.gbCode === '361124');
+    const jiyuan = result.crosswalk.find((r) => r.gbCode === '419001');
+    expect(yanshan?.adm2ShapeId).toBe('');
+    expect(qianshan?.adm2ShapeId).toBe('');
+    expect(yanshan?.note).toMatch(/今政区县级去调拼音不唯一/);
+    expect(qianshan?.note).toMatch(/今政区县级去调拼音不唯一/);
+    expect(jiyuan?.adm2ShapeId).toBe('ID-JIYUAN');
+    expect(result.places.find((p) => p.gbCode === '130925')?.adm2ShapeId).toBeUndefined();
+    expect(result.adm2MatchStats.ambiguousModernPinyin).toBe(2);
+    expect(result.adm2MatchStats.matched).toBe(1);
+    expect(result.adm2MatchStats.duplicateShapeId).toBe(0);
+  });
+
+  it('ADM2 safety net: identical shapeId on two unique names clears both rows', () => {
+    const blocks: Adm2Block[] = [
+      {
+        shapeId: 'ID-SHARED',
+        shapeName: 'Jiyuanshi',
+        boundaryYear: 2017,
+        source: 'geoboundaries-chn-adm2',
+        license: 'PDDL-1.0',
+      },
+      {
+        shapeId: 'ID-SHARED',
+        shapeName: 'Zhengdingxian',
+        boundaryYear: 2017,
+        source: 'geoboundaries-chn-adm2',
+        license: 'PDDL-1.0',
+      },
+    ];
+    const result = buildPlacesAndCrosswalk({
+      mcaText: ['410000 河南省', '419001 济源市', '130000 河北省', '130123 正定县'].join('\n'),
+      modoodProvinces: [
+        { code: '41', name: '河南省' },
+        { code: '13', name: '河北省' },
+      ],
+      modoodCities: [],
+      modoodAreas: [
+        { code: '419001', name: '济源市' },
+        { code: '130123', name: '正定县' },
+      ],
+      adm2Blocks: blocks,
+      expectedCountyCount: 2,
+    });
+    expect(result.crosswalk.find((r) => r.gbCode === '419001')?.adm2ShapeId).toBe('');
+    expect(result.crosswalk.find((r) => r.gbCode === '130123')?.adm2ShapeId).toBe('');
+    expect(result.places.find((p) => p.gbCode === '419001')?.adm2ShapeId).toBeUndefined();
+    expect(result.adm2MatchStats.matched).toBe(0);
+    expect(result.adm2MatchStats.duplicateShapeId).toBe(2);
   });
 });
 
