@@ -1,0 +1,110 @@
+# TR-177 路网节点。坐标为中文地名示意钉点（confidence medium / method estimated），不以英文维基为权威。
+# 剑门关坐标与 pass:jianmen 一致（TR-174）。
+nodes:
+  - id: node:kaifeng
+    name: 开封
+    versions:
+      - { from: 960, to: 1127, lng: 114.348, lat: 34.797, kind: city, polity: regime:northern-song }
+      - { from: 1127, to: 1234, lng: 114.348, lat: 34.797, kind: city, polity: regime:jin }
+  - id: node:hangzhou
+    name: 杭州
+    versions:
+      - { from: 960, to: 1127, lng: 120.169, lat: 30.246, kind: city, polity: regime:northern-song }
+      - {
+          from: 1127,
+          to: 1279,
+          lng: 120.169,
+          lat: 30.246,
+          kind: city,
+          polity: regime:southern-song,
+        }
+  - id: node:linan
+    name: 临安
+    versions:
+      - {
+          from: 1127,
+          to: 1279,
+          lng: 120.169,
+          lat: 30.246,
+          kind: city,
+          polity: regime:southern-song,
+        }
+  - id: node:sizhou
+    name: 泗州
+    versions:
+      - { from: 960, to: 1127, lng: 118.35, lat: 33.15, kind: port, polity: regime:northern-song }
+      - { from: 1127, to: 1234, lng: 118.35, lat: 33.15, kind: port, polity: regime:jin }
+  - id: node:xuyi
+    name: 盱眙
+    versions:
+      - {
+          from: 960,
+          to: 1127,
+          lng: 118.507,
+          lat: 33.011,
+          kind: station,
+          polity: regime:northern-song,
+        }
+      - {
+          from: 1127,
+          to: 1142,
+          lng: 118.507,
+          lat: 33.011,
+          kind: station,
+          polity: regime:southern-song,
+        }
+      - {
+          from: 1142,
+          to: 1234,
+          lng: 118.507,
+          lat: 33.011,
+          kind: station,
+          polity: regime:southern-song,
+        }
+  - id: node:yangzhou
+    name: 扬州
+    versions:
+      - { from: 960, to: 1127, lng: 119.436, lat: 32.395, kind: city, polity: regime:northern-song }
+      - {
+          from: 1127,
+          to: 1279,
+          lng: 119.436,
+          lat: 32.395,
+          kind: city,
+          polity: regime:southern-song,
+        }
+  - id: node:jingkou
+    name: 京口
+    versions:
+      - { from: 960, to: 1127, lng: 119.449, lat: 32.204, kind: port, polity: regime:northern-song }
+      - {
+          from: 1127,
+          to: 1279,
+          lng: 119.449,
+          lat: 32.204,
+          kind: port,
+          polity: regime:southern-song,
+        }
+  - id: node:zhongdu
+    name: 中都
+    versions:
+      - { from: 1153, to: 1215, lng: 116.391, lat: 39.907, kind: city, polity: regime:jin }
+  - id: node:changan
+    name: 京兆府
+    versions:
+      - { from: 960, to: 1127, lng: 108.94, lat: 34.27, kind: city, polity: regime:northern-song }
+  - id: node:chengdu
+    name: 成都
+    versions:
+      - { from: 960, to: 1279, lng: 104.066, lat: 30.572, kind: city, polity: regime:northern-song }
+  - id: node:jianmen
+    name: 剑门关
+    versions:
+      - {
+          from: 960,
+          to: 1279,
+          lng: 105.56333,
+          lat: 32.21306,
+          kind: pass,
+          polity: regime:northern-song,
+        }

@@ -1,0 +1,123 @@
+# TR-177 手工驿路/连接边。运河主廊由 graph 构建自 Work.status；此处为驿路与过淮口岸、剑门官道。
+# 长度取示意公里（confidence medium/low）；无 DEM 越野真值见 OPEN_ISSUES。
+edges:
+  - id: edge:post-xuyi-sizhou
+    a: node:xuyi
+    b: node:sizhou
+    mode: post
+    valid: [[960, 1234]]
+    lengthKm: 35
+    confidence: medium
+    sources:
+      - id: lanpeilu
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 《攬轡錄》丁巳至泗州、戊午渡淮（data-raw/wikisource/揽辔录/攬轡錄.txt）
+
+  - id: edge:post-linan-xuyi
+    a: node:linan
+    b: node:xuyi
+    mode: post
+    valid: [[1142, 1234]]
+    lengthKm: 520
+    confidence: medium
+    sources:
+      - id: lanpeilu
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 《攬轡錄》自临安北上至淮渡行程（冻结本；站点序示意，非逐站实测）
+
+  - id: edge:post-sizhou-zhongdu
+    a: node:sizhou
+    b: node:zhongdu
+    mode: post
+    valid: [[1142, 1234]]
+    lengthKm: 780
+    confidence: medium
+    sources:
+      - id: lanpeilu
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 《攬轡錄》渡淮后北行至中都（冻结本；示意）
+
+  # 非约定口岸直连—— borderRules=on 时应不可用
+  - id: edge:post-linan-zhongdu-direct
+    a: node:linan
+    b: node:zhongdu
+    mode: post
+    valid: [[1142, 1234]]
+    lengthKm: 1100
+    confidence: low
+    sources:
+      - id: lanpeilu
+        license: LicenseRef-citation-only
+        kind: estimate
+        locator: 非攬轡錄约定口岸之直连示意边；仅供 borderRules=off 对照（宁缺毋滥：非四至八到逐站）
+
+  - id: edge:post-changan-jianmen
+    a: node:changan
+    b: node:jianmen
+    mode: post
+    valid: [[960, 1127]]
+    lengthKm: 320
+    confidence: medium
+    sources:
+      - id: yuanfeng-jiuyu-zhi
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 《元豐九域志 (金陵書局刊本)》相关州四至示意（冻结本）；剑门为入蜀孔道
+
+  - id: edge:post-jianmen-chengdu
+    a: node:jianmen
+    b: node:chengdu
+    mode: post
+    valid: [[960, 1127]]
+    lengthKm: 280
+    confidence: medium
+    sources:
+      - id: yuanfeng-jiuyu-zhi
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 《元豐九域志》利州路/成都府路四至示意（冻结本）
+
+  # 汴河废后开封→泗州陆路示意（A1'）；非九域志逐站，confidence low
+  - id: edge:post-kaifeng-sizhou-land
+    a: node:kaifeng
+    b: node:sizhou
+    mode: post
+    valid: [[1128, 1234]]
+    lengthKm: 520
+    confidence: low
+    sources:
+      - id: songshi-hequ
+        license: LicenseRef-citation-only
+        kind: estimate
+        locator: 汴河 1128 后废（Work.status）；陆路趋淮示意边，本票无逐站九域志边
+
+  # 杭州/临安同城别名短边
+  - id: edge:alias-hangzhou-linan
+    a: node:hangzhou
+    b: node:linan
+    mode: road
+    valid: [[1127, 1279]]
+    lengthKm: 1
+    confidence: high
+    sources:
+      - id: tan-atlas-6
+        license: LicenseRef-citation-only
+        kind: secondary-compilation
+        locator: 南宋临安即杭州治所同城别称
+
+  # 扬州—京口短联（运河廊道衔接；几何取自淮南/江南端点附近）
+  - id: edge:canal-yangzhou-jingkou
+    a: node:yangzhou
+    b: node:jingkou
+    mode: canal
+    valid: [[907, 1400]]
+    lengthKm: 40
+    confidence: medium
+    sources:
+      - id: songshi-hequ
+        license: LicenseRef-citation-only
+        kind: secondary-compilation
+        locator: 江淮运河至京口衔接示意（Work 廊道端点）

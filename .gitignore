@@ -82,3 +82,4 @@ public/data/osm/walls-jin-jiehao.geojson
 data-src/fetch-frozen/osm/walls-greatwall.geojson
 public/data/osm/SOURCES.json
 public/data/core/campaigns.json
+public/data/core/route-graph.json
