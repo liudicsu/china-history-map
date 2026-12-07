@@ -1,5 +1,5 @@
 {
-  "$comment": "M2 UnitVersion / panel expectations. Years are half-open product spans clipped to MVP_RANGE [907,1369). Each entry carries sources; do not hard-code unsourced years in tests. TR-155 extends Hangzhou/Shaoxing/Shanyin roster ids for EntityPanel.",
+  "$comment": "M2 UnitVersion / panel expectations. Years are half-open product spans clipped to MVP_RANGE [907,1369). Each entry carries sources; do not hard-code unsourced years in tests. TR-155 extends Hangzhou/Shaoxing/Shanyin roster ids for EntityPanel. TR-158 adds Nanjing 上元/江宁/金陵府/江宁府/建康府 (TGAZ; usable seats only).",
   "entries": [
     {
       "tgazId": "hvd_40079",
@@ -246,6 +246,114 @@
           "kind": "dataset"
         }
       ]
+    },
+    {
+      "tgazId": "hvd_40545",
+      "name": "上元县",
+      "from": 907,
+      "to": 1356,
+      "level": "county",
+      "generic": "县",
+      "note": "TGAZ 南京附郭；与江宁县同城分治。TR-158 M2 验收：917–1279 与江宁并存。years from unit-index / unit-versions.",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40545",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ],
+      "unitId": "unit:hvd_40545"
+    },
+    {
+      "tgazId": "hvd_40548",
+      "name": "江宁县",
+      "from": 917,
+      "to": 1369,
+      "level": "county",
+      "generic": "县",
+      "note": "TGAZ 南京附郭；与上元县同城分治。TR-158 M2 验收。years from unit-index / unit-versions, clipped to MVP [907,1369).",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40548",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ],
+      "unitId": "unit:hvd_40548"
+    },
+    {
+      "tgazId": "hvd_32304",
+      "name": "金陵府",
+      "from": 920,
+      "to": 937,
+      "level": "r2",
+      "generic": "府",
+      "note": "TGAZ 南京州府序列（usable seat；不含 lng=0 影本 hvd_90288）。TR-158.",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_32304",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ],
+      "unitId": "unit:hvd_32304"
+    },
+    {
+      "tgazId": "hvd_32305",
+      "name": "江宁府",
+      "from": 937,
+      "to": 975,
+      "level": "r2",
+      "generic": "府",
+      "note": "TGAZ 南京州府序列第一段江宁府 [937,975)。其后 index 有升州 hvd_32299，不在此行填缝。TR-158.",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_32305",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ],
+      "unitId": "unit:hvd_32305"
+    },
+    {
+      "tgazId": "hvd_32298",
+      "name": "江宁府",
+      "from": 1018,
+      "to": 1129,
+      "level": "r2",
+      "generic": "府",
+      "note": "TGAZ 南京州府序列第二段江宁府 [1018,1129)。不与 hvd_32305 强行合并。TR-158.",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_32298",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ],
+      "unitId": "unit:hvd_32298"
+    },
+    {
+      "tgazId": "hvd_32297",
+      "name": "建康府",
+      "from": 1129,
+      "to": 1277,
+      "level": "r2",
+      "generic": "府",
+      "note": "TGAZ 南京州府序列（usable seat；不含 lng=0 影本 hvd_90277）。TR-158.",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_32297",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ],
+      "unitId": "unit:hvd_32297"
     }
   ]
 }
