@@ -1,0 +1,64 @@
+import { create } from 'zustand';
+import type { CompareSubMode, DiffListItem } from './types';
+
+type CompareState = {
+  active: boolean;
+  yearA: number;
+  yearB: number;
+  cmp: CompareSubMode;
+  pos: number;
+  level: string;
+  cameraSync: boolean;
+  /** Mobile <768: only swipe|diff exposed in UI. */
+  selectedId: string | null;
+  selectedItem: DiffListItem | null;
+  kindFilter: Set<string> | null;
+  open: (init?: Partial<Pick<CompareState, 'yearA' | 'yearB' | 'cmp' | 'pos'>>) => void;
+  close: () => void;
+  setYearA: (y: number) => void;
+  setYearB: (y: number) => void;
+  swapYears: () => void;
+  setCmp: (c: CompareSubMode) => void;
+  setPos: (p: number) => void;
+  nudgePos: (delta: number) => void;
+  setCameraSync: (v: boolean) => void;
+  selectItem: (item: DiffListItem | null) => void;
+  setKindFilter: (kinds: Set<string> | null) => void;
+};
+
+export const useCompareSession = create<CompareState>((set, get) => ({
+  active: false,
+  yearA: 955,
+  yearB: 1111,
+  cmp: 'swipe',
+  pos: 0.5,
+  level: 'county',
+  cameraSync: true,
+  selectedId: null,
+  selectedItem: null,
+  kindFilter: null,
+  open: (init) =>
+    set({
+      active: true,
+      yearA: init?.yearA ?? get().yearA,
+      yearB: init?.yearB ?? get().yearB,
+      cmp: init?.cmp ?? get().cmp,
+      pos: init?.pos ?? get().pos,
+    }),
+  close: () => set({ active: false, selectedId: null, selectedItem: null }),
+  setYearA: (yearA) => set({ yearA }),
+  setYearB: (yearB) => set({ yearB }),
+  swapYears: () => {
+    const { yearA, yearB } = get();
+    set({ yearA: yearB, yearB: yearA });
+  },
+  setCmp: (cmp) => set({ cmp, selectedId: null, selectedItem: null }),
+  setPos: (pos) => set({ pos: Math.min(1, Math.max(0, pos)) }),
+  nudgePos: (delta) => {
+    const next = Math.min(1, Math.max(0, get().pos + delta));
+    set({ pos: next });
+  },
+  setCameraSync: (cameraSync) => set({ cameraSync }),
+  selectItem: (item) => set({ selectedId: item?.id ?? null, selectedItem: item }),
+  setKindFilter: (kindFilter) => set({ kindFilter }),
+}));

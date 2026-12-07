@@ -52,6 +52,7 @@ import {
 import { loadUnitIndex, type UnitIndex } from './unit-index';
 import { basemapStyle, visibleDatasetIds } from './style';
 import {
+  parseModeParam,
   parseViewParams,
   parseYearParam,
   replaceEntityInLocation,
@@ -145,7 +146,10 @@ export function MapView() {
     const clamped = clampYear(next, YEAR_RANGE[0], YEAR_RANGE[1]);
     yearRef.current = clamped;
     setYearState(clamped);
-    if (writeUrl) replaceYearInLocation(clamped);
+    // Compare mode owns t/tB in the URL (DESIGN §3.9); map year follows B without clobbering A.
+    if (writeUrl && parseModeParam(window.location.search) !== 'compare') {
+      replaceYearInLocation(clamped);
+    }
     const current = mapRef.current;
     if (current) {
       setTerritoryYear(current, clamped, hiddenRef.current, capitalsRef.current);
