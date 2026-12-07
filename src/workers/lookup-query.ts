@@ -111,25 +111,36 @@ function segmentFromEntry(unitId: string, entry: UnitIndexEntry, index: UnitInde
   };
 }
 
+/** Half-open [vf, vt) overlap: max(avf,bvf) < min(avt,bvt). */
+export function yearWindowsOverlap(avf: number, avt: number, bvf: number, bvt: number): boolean {
+  return Math.max(avf, bvf) < Math.min(avt, bvt);
+}
+
 /**
- * Name lineage for swimlane: same admin level, seat within SEAT_LINEAGE_METERS.
- * If the seed has no usable seat, only the seed itself is returned (honest).
+ * Name lineage for swimlane: same admin level, seat within SEAT_LINEAGE_METERS,
+ * and year windows that do not overlap the seed (concurrent 附郭 / 同地异名 stay
+ * in samePlaceDifferentNames, not lineage). Always includes the seed. Does not
+ * require year-abut, so a later same-seat successor after a gap may remain.
  */
 export function lineageForUnit(store: LookupStore, unitId: string): LineageSegment[] {
   const seed = store.index.units[unitId];
   if (!seed) return [];
-  if (!isUsableSeat(seed.seat)) {
-    return [segmentFromEntry(unitId, seed, store.index)];
+  const seedSeg = segmentFromEntry(unitId, seed, store.index);
+  if (seed.vf == null || seed.vt == null || !isUsableSeat(seed.seat)) {
+    return [seedSeg];
   }
-  const out: LineageSegment[] = [];
+  const out: LineageSegment[] = [seedSeg];
   for (const [id, entry] of Object.entries(store.index.units)) {
+    if (id === unitId) continue;
     if (seed.level) {
       if (entry.level !== seed.level) continue;
-    } else if (id !== unitId) {
+    } else {
       continue;
     }
+    if (entry.vf == null || entry.vt == null) continue;
     if (!isUsableSeat(entry.seat)) continue;
     if (haversineMeters(seed.seat, entry.seat) > SEAT_LINEAGE_METERS) continue;
+    if (yearWindowsOverlap(seed.vf, seed.vt, entry.vf, entry.vt)) continue;
     out.push(segmentFromEntry(id, entry, store.index));
   }
   out.sort((a, b) => {

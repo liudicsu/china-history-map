@@ -137,6 +137,12 @@ const INDEX: UnitIndex = {
       seat: { lng: 0, lat: 30.29412 },
       parents: [],
     },
+    'unit:county-no-window': {
+      name: '无年窗县',
+      level: 'county',
+      seat: { lng: 120.16862, lat: 30.29412 },
+      parents: [],
+    },
   },
   places: {
     'place:cn-330102': { name: '杭州市上城区' },
@@ -363,5 +369,52 @@ describe('lookupEntity', () => {
   it('@m1 附郭 钱塘/仁和 listed as same-place different names when overlapping at t', () => {
     const result = lookupEntity(store, { id: 'unit:county-qiangtang', t: 1100 });
     expect(result.samePlaceDifferentNames.map((s) => s.unitId)).toContain('unit:county-renhe');
+  });
+
+  it('@m1 钱塘 lineage excludes overlapping 附郭 钱江/仁和; no 钱江→仁和 rename', () => {
+    const result = lookupEntity(store, { id: 'unit:county-qiangtang', t: 1100 });
+    expect(result.lineage.map((s) => s.unitId)).toEqual(['unit:county-qiangtang']);
+    expect(result.lineage.map((s) => s.name)).not.toContain('仁和县');
+    expect(result.lineage.map((s) => s.name)).not.toContain('钱江县');
+    expect(
+      result.changes.some(
+        (c) => c.kind === 'rename' && c.year === 979 && c.note?.includes('钱江县→仁和县'),
+      ),
+    ).toBe(false);
+    expect(result.samePlaceDifferentNames.map((s) => s.unitId)).toContain('unit:county-renhe');
+  });
+
+  it('@m1 山阴 lineage excludes concurrent 会稽; samePlace still lists 会稽', () => {
+    const result = lookupEntity(store, { id: 'unit:shanyin-zj', t: 1100 });
+    expect(result.lineage.map((s) => s.unitId)).toEqual(['unit:shanyin-zj']);
+    expect(result.lineage.map((s) => s.name)).not.toContain('会稽县');
+    expect(result.samePlaceDifferentNames.map((s) => s.name)).toContain('会稽县');
+  });
+
+  it('@m1 杭州 lineage still includes 临安府 and rename@1129', () => {
+    const result = lookupEntity(store, { id: 'unit:pref-hang' });
+    expect(result.lineage.map((s) => s.name)).toContain('杭州');
+    expect(result.lineage.map((s) => s.name)).toContain('临安府');
+    expect(
+      result.changes.some(
+        (c) => c.kind === 'rename' && c.year === 1129 && c.note?.includes('杭州→临安府'),
+      ),
+    ).toBe(true);
+  });
+
+  it('@m1 钱江 still derives rename@979 to 仁和', () => {
+    const result = lookupEntity(store, { id: 'unit:county-qianjiang' });
+    const rename = result.changes.find(
+      (c) => c.kind === 'rename' && c.year === 979 && c.to.includes('unit:county-renhe'),
+    );
+    expect(rename).toBeTruthy();
+    expect(rename?.from).toContain('unit:county-qianjiang');
+  });
+
+  it('@m1 seed without vf/vt returns only itself; candidates without windows are omitted', () => {
+    const noWindow = lookupEntity(store, { id: 'unit:county-no-window' });
+    expect(noWindow.lineage.map((s) => s.unitId)).toEqual(['unit:county-no-window']);
+    const qiantang = lookupEntity(store, { id: 'unit:county-qiangtang' });
+    expect(qiantang.lineage.some((s) => s.unitId === 'unit:county-no-window')).toBe(false);
   });
 });
