@@ -1,3 +1,4 @@
+import { runCbdbFetch } from './cbdb';
 import { runChgisFetch } from './chgis-v6';
 import { runDdbcFetch } from './ddbc-time';
 import { runGeoBoundariesFetch } from './geoboundaries';
@@ -60,8 +61,14 @@ async function main(): Promise<void> {
     return;
   }
 
+  // cbdb 同为 admin/econ-nc 大包（HF 7z ≈140MB），只走 --only=cbdb，不进默认流水线。
+  if (only === 'cbdb') {
+    await runCbdbFetch();
+    return;
+  }
+
   console.log(
-    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries, chgis-v6, tgaz`,
+    `no fetcher named ${only}; available: wikisource, wikisource-index, ddbc-time, naturalearth, geoboundaries, chgis-v6, tgaz, cbdb`,
   );
 }
 
