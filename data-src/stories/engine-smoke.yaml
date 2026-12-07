@@ -1,0 +1,64 @@
+# TR-166 M3 3.3 engine smoke fixture — NOT the 3.4 six-chapter MVP stories.
+# Proves yaml→JSON, URL m/story/ch, camera/show/dim/animate, explore/narrative.
+id: engine-smoke
+title: 专题引擎接通夹具
+aiGenerated: true
+cover:
+  t: 1100
+  camera: { center: [119.4, 32.8], zoom: 6.0 }
+layersPreset: water-transport
+chapters:
+  - id: hangou-origin
+    t: 1100
+    title: 邗沟故实（文献锚点）
+    text: 吴城邗，沟通江淮——江淮运道的文献起点。
+    quote:
+      text: 吴城邗，沟通江淮
+      source: 左传·哀公九年
+      locator:
+        book: 左传
+        page: 哀公
+        heading: 哀公九年
+        textBasis: wikisource@7908334
+    camera:
+      center: [119.4, 32.8]
+      zoom: 7.2
+      pitch: 0
+      bearing: 0
+      durationMs: 800
+    show: [work:huainan-canal]
+    dim: []
+    animate:
+      - { entity: work:huainan-canal, kind: grow, durationMs: 1200 }
+    numbers:
+      - { label: 文献年, value: 前 486（左传）, confidence: high }
+    charts: []
+    sources:
+      - id: zuozhuan-aigong9
+        license: LicenseRef-citation-only
+        kind: primary
+        locator: 左传·哀公九年（wikisource@7908334）
+    aiGenerated: true
+  - id: huainan-song
+    t: 1100
+    title: 淮南运道示意
+    text: 楚州至扬州一段，为北宋江淮漕路所经。
+    camera:
+      center: [119.3, 33.0]
+      zoom: 7.0
+      pitch: 0
+      bearing: 0
+      durationMs: 800
+    show: [work:huainan-canal, work:jiangnan-canal]
+    dim: [work:bian-he]
+    animate:
+      - { entity: work:huainan-canal, kind: flow, durationMs: 1000 }
+    numbers:
+      - { label: 示意节点, value: 楚州—扬州, confidence: medium }
+    charts: []
+    sources:
+      - id: research-b-canal
+        license: LicenseRef-citation-only
+        kind: secondary-compilation
+        locator: docs/research/B_geo_military_routes.md §2.1 山阳渎/淮南运河；几何见 work:huainan-canal
+    aiGenerated: true

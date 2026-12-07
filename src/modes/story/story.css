@@ -1,0 +1,90 @@
+.story-panel {
+  position: absolute;
+  top: 4.5rem;
+  left: 0.75rem;
+  z-index: 6;
+  width: min(360px, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 6rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, canvas 92%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, canvastext 18%, transparent);
+  overflow: auto;
+}
+
+.story-panel h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.story-panel .story-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.story-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.story-chapter h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.story-chapter .story-text {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.story-chapter blockquote {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid color-mix(in srgb, canvastext 35%, transparent);
+  font-size: 0.9rem;
+  opacity: 0.95;
+}
+
+.story-numbers {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.story-actions button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, canvastext 25%, transparent);
+  background: canvas;
+  cursor: pointer;
+}
+
+.story-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.story-explore-banner {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, canvastext 8%, transparent);
+}
