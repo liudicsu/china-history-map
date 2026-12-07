@@ -2,6 +2,7 @@ import { runBasemapBuild } from './basemap';
 import { runErasBuild } from './eras';
 import { runLessonsBuild } from './lessons';
 import { runRegimesBuild } from './regimes';
+import { runBlocksBuild } from './blocks';
 import { runPlacesBuild } from './places';
 import { runUnitsBuild } from './units-run';
 
@@ -35,6 +36,10 @@ async function main(): Promise<void> {
     runPlacesBuild();
     return;
   }
+  if (only === 'blocks') {
+    runBlocksBuild();
+    return;
+  }
   if (only === undefined) {
     runErasBuild();
     await runBasemapBuild();
@@ -44,7 +49,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `no builder named ${only}; available: eras, basemap, regimes, lessons, units, places`,
+    `no builder named ${only}; available: eras, basemap, regimes, lessons, units, places, blocks`,
   );
 }
 

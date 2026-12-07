@@ -46,6 +46,10 @@ public/data/core/lessons.json
 data-build/
 public/data/eras/*.json
 public/data/**/*.pmtiles
+public/data/admin/SOURCES.json
+public/data/admin/*.sources.json
+public/data/admin/territory-units.json
+public/data/admin/hand-piece-clip.json
 *.mbtiles
 public/data/dem/*.pmtiles
 reports/*
