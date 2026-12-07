@@ -1,0 +1,23 @@
+# M2 2.3 补洞：开封县在 TGAZ part_of 于 758–1287 缺府级上级（DATA §3.3 示例）。
+# 宁少勿多；每条必须带出处。半开年份 [from, to)。
+# 不写 regimeId：DATA §3.3 示例为「开封县 907–1287 → 开封府（后梁/后晋/后汉/后周/北宋/金）」，
+# 不得用单一北宋覆盖整段，也不按年编造政权 id（本票不切分 UnitVersion）。
+patches:
+  - id: patch:kaifeng-xian-parent-907-1288
+    childTgazId: hvd_44323
+    parentName: 开封府
+    parentTgazId: null
+    from: 907
+    to: 1288
+    sources:
+      - id: tgaz
+        locator: hvd_44323
+        license: CC-BY-NC-4.0
+        kind: dataset
+      - id: songshi-wikisource
+        license: PD
+        kind: primary
+        locator: 宋史·卷085
+        textBasis: wikisource@2618630
+        pageVerified: false
+        quote: 開封府。崇甯戸二十六萬一千一百一十七，口四十四萬二千九百四十。貢方紋綾、方紋紗、藨席、麻黃、酸棗仁。縣十六：開封，赤。

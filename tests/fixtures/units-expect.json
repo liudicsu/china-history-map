@@ -1,0 +1,107 @@
+{
+  "$comment": "M2 2.3 UnitVersion expectations. Years are half-open product spans clipped to MVP_RANGE [907,1369). Each entry carries sources; do not hard-code unsourced years in tests.",
+  "entries": [
+    {
+      "tgazId": "hvd_40079",
+      "name": "钱塘县",
+      "from": 907,
+      "to": 1369,
+      "level": "county",
+      "generic": "县",
+      "note": "TGAZ closed [621,1911] → half-open [621,1912); clipped to MVP",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40079",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_40081",
+      "name": "仁和县",
+      "from": 979,
+      "to": 1369,
+      "level": "county",
+      "generic": "县",
+      "note": "TGAZ closed [979,1911]; created 979 (太平兴国)",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40081",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_32344",
+      "name": "临安府",
+      "from": 1129,
+      "to": 1278,
+      "level": "r2",
+      "generic": "府",
+      "note": "TGAZ closed [1129,1277] → half-open [1129,1278)",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_32344",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_44315",
+      "name": "浚仪县",
+      "from": 907,
+      "to": 1009,
+      "level": "county",
+      "generic": "县",
+      "note": "TGAZ closed [617,1008] → [617,1009); clipped from 907; renamed to 祥符 1009 (prec_by)",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_44315",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_44316",
+      "name": "祥符县",
+      "from": 1009,
+      "to": 1369,
+      "level": "county",
+      "generic": "县",
+      "note": "TGAZ closed [1009,1911]; prec_by ← 浚仪 hvd_44315",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_44316",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_44323",
+      "name": "开封县",
+      "from": 907,
+      "to": 1368,
+      "level": "county",
+      "generic": "县",
+      "note": "TGAZ closed [712,1367] → [712,1368); parent gap 907–1287 patched",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_44323",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    }
+  ]
+}
