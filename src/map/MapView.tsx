@@ -66,6 +66,15 @@ import { shouldShowScsInset, viewportBounds } from './viewport';
 import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
 import { measureFirstFrameMs, TerrainControl, TerrainController } from './terrain';
 import {
+  ProfileControl,
+  parseProfileParam,
+  pointAtFraction,
+  replaceProfileInLocation,
+  sampleElevationProfile,
+  type LngLat,
+  type ProfileSeries,
+} from './profile';
+import {
   applyStoryFeatureStates,
   filterStoryGeomsByYear,
   loadStoryGeoms,
@@ -92,6 +101,18 @@ export function MapView() {
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [terrainController, setTerrainController] = useState<TerrainController | null>(null);
   const [terrainTick, setTerrainTick] = useState(0);
+  const [profileActive, setProfileActive] = useState(
+    () => (parseProfileParam(window.location.search)?.length ?? 0) >= 2,
+  );
+  const [profileVertices, setProfileVertices] = useState<LngLat[]>(
+    () => parseProfileParam(window.location.search) ?? [],
+  );
+  const [profileSeries, setProfileSeries] = useState<ProfileSeries | null>(null);
+  const [profileHoverT, setProfileHoverT] = useState<number | null>(null);
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const profileActiveRef = useRef(false);
+  const profileMarkerRef = useRef<maplibregl.Marker | null>(null);
   const [view, setView] = useState<MapViewState>(() => ({
     ...parseViewParams(window.location.search),
     width: 0,
@@ -522,6 +543,11 @@ export function MapView() {
     const onMouseLeave = () => clearHover();
 
     const onClick = (event: maplibregl.MapMouseEvent & { originalEvent: MouseEvent }) => {
+      if (profileActiveRef.current) {
+        const { lng, lat } = event.lngLat;
+        setProfileVertices((prev) => [...prev, { lng, lat }]);
+        return;
+      }
       // 锁定地区：地图点选不改选择（拖年份只看该地）；搜索/树仍可通过 focusUnit 改选。
       if (lockPlaceRef.current) return;
       const hits = collectHits(event.point);
@@ -748,6 +774,128 @@ export function MapView() {
   void terrainTick;
   const terrainEnabled = terrainController?.getState().enabled ?? false;
 
+  // Ensure profile line source/layer exist.
+  useEffect(() => {
+    if (!map) return;
+    if (!map.getSource('chm-profile-line')) {
+      map.addSource('chm-profile-line', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+    }
+    if (!map.getLayer('chm-profile-line-layer')) {
+      map.addLayer({
+        id: 'chm-profile-line-layer',
+        type: 'line',
+        source: 'chm-profile-line',
+        paint: {
+          'line-color': '#0f766e',
+          'line-width': 3,
+          'line-opacity': 0.9,
+        },
+      });
+    }
+    if (!map.getLayer('chm-profile-points-layer')) {
+      map.addLayer({
+        id: 'chm-profile-points-layer',
+        type: 'circle',
+        source: 'chm-profile-line',
+        filter: ['==', ['get', 'kind'], 'vertex'],
+        paint: {
+          'circle-radius': 5,
+          'circle-color': '#0f766e',
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#fff',
+        },
+      });
+    }
+  }, [map]);
+
+  // Sync drawn vertices to the map + URL; sample elevations when ≥ 2 points.
+  useEffect(() => {
+    const current = mapRef.current;
+    if (!current?.getSource('chm-profile-line')) return;
+    const features: GeoJSON.Feature[] = [];
+    if (profileVertices.length >= 2) {
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'line' },
+        geometry: {
+          type: 'LineString',
+          coordinates: profileVertices.map((p) => [p.lng, p.lat] as [number, number]),
+        },
+      });
+    }
+    for (const p of profileVertices) {
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'vertex' },
+        geometry: { type: 'Point', coordinates: [p.lng, p.lat] as [number, number] },
+      });
+    }
+    (current.getSource('chm-profile-line') as maplibregl.GeoJSONSource).setData({
+      type: 'FeatureCollection',
+      features,
+    } as GeoJSON.FeatureCollection);
+    if (profileVertices.length >= 2) replaceProfileInLocation(profileVertices);
+    else if (profileVertices.length === 0) replaceProfileInLocation(null);
+
+    if (profileVertices.length < 2) {
+      queueMicrotask(() => {
+        setProfileSeries(null);
+        setProfileBusy(false);
+        setProfileError(null);
+      });
+      return;
+    }
+    let cancelled = false;
+    queueMicrotask(() => {
+      setProfileBusy(true);
+      setProfileError(null);
+    });
+    void sampleElevationProfile(current, profileVertices)
+      .then((series) => {
+        if (cancelled) return;
+        setProfileSeries(series);
+        setProfileBusy(false);
+        if (!series || series.samples.length < 2) {
+          setProfileError('未能取得高程（示意）。可开启 3D 地形后重试。');
+        }
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setProfileBusy(false);
+        setProfileSeries(null);
+        setProfileError(error instanceof Error ? error.message : String(error));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profileVertices, map]);
+
+  // Hover sync: move a marker along the profile line.
+  useEffect(() => {
+    const current = mapRef.current;
+    if (!current) return;
+    if (profileHoverT === null || profileVertices.length < 2) {
+      profileMarkerRef.current?.remove();
+      profileMarkerRef.current = null;
+      return;
+    }
+    const point = pointAtFraction(profileVertices, profileHoverT);
+    if (!point) return;
+    if (!profileMarkerRef.current) {
+      const el = document.createElement('div');
+      el.className = 'profile-hover-marker';
+      el.dataset.testid = 'profile-hover-marker';
+      profileMarkerRef.current = new maplibregl.Marker({ element: el })
+        .setLngLat(point)
+        .addTo(current);
+    } else {
+      profileMarkerRef.current.setLngLat(point);
+    }
+  }, [profileHoverT, profileVertices, map]);
+
   useEffect(() => {
     if (!terrainController) return;
     const id = window.setInterval(() => setTerrainTick((value) => value + 1), 400);
@@ -755,8 +903,29 @@ export function MapView() {
   }, [terrainController]);
 
   useEffect(() => {
+    profileActiveRef.current = profileActive;
+  }, [profileActive]);
+
+  const clearProfile = useCallback(() => {
+    setProfileVertices([]);
+    setProfileSeries(null);
+    setProfileHoverT(null);
+    setProfileError(null);
+    setProfileBusy(false);
+    replaceProfileInLocation(null);
+    profileMarkerRef.current?.remove();
+    profileMarkerRef.current = null;
+    const current = mapRef.current;
+    if (current?.getSource('chm-profile-line')) {
+      (current.getSource('chm-profile-line') as maplibregl.GeoJSONSource).setData({
+        type: 'FeatureCollection',
+        features: [],
+      });
+    }
+  }, []);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'g' && event.key !== 'G') return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -764,6 +933,20 @@ export function MapView() {
       ) {
         return;
       }
+      if (event.key === 'Escape') {
+        if (profileActive || profileVertices.length > 0) {
+          event.preventDefault();
+          setProfileActive(false);
+          clearProfile();
+        }
+        return;
+      }
+      if (event.key === 'p' || event.key === 'P') {
+        event.preventDefault();
+        setProfileActive((value) => !value);
+        return;
+      }
+      if (event.key !== 'g' && event.key !== 'G') return;
       const ctrl = terrainController;
       if (!ctrl) return;
       event.preventDefault();
@@ -775,7 +958,7 @@ export function MapView() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [terrainController]);
+  }, [terrainController, profileActive, profileVertices.length, clearProfile]);
 
   return (
     <section className="map-view" data-testid="map-view" aria-label="地图" data-year={year}>
@@ -814,12 +997,28 @@ export function MapView() {
         />
       </div>
       <div className="map-corner">
+        <ProfileControl
+          active={profileActive}
+          vertexCount={profileVertices.length}
+          series={profileSeries}
+          hoverT={profileHoverT}
+          busy={profileBusy}
+          error={profileError}
+          onToggle={() => setProfileActive((value) => !value)}
+          onClear={() => {
+            setProfileActive(false);
+            clearProfile();
+          }}
+          onHoverT={setProfileHoverT}
+        />
         <TerrainControl controller={terrainController} />
         <ScsInset style={baseStyle} visible={insetVisible} />
         <MapAttribution
           lines={mapAttribution([
             ...visibleDatasetIds(style, zoom),
-            ...(terrainEnabled ? (['copernicus-glo30', 'mapterhorn'] as const) : []),
+            ...(terrainEnabled || profileSeries
+              ? (['copernicus-glo30', 'mapterhorn'] as const)
+              : []),
           ])}
         />
       </div>
