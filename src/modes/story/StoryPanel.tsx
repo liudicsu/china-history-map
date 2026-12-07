@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AiBadge } from '@/app/AiBadge';
 import { useMapCommands } from '@/store/map-commands';
-import type { Story } from '../../../schema/story';
+import type { Story, StoryChapter } from '../../../schema/story';
 import { planChapterChoreography, planForReducedMotion } from './choreography';
+import { pickScrollyChapter, shouldApplyScrollyChapter } from './scrolly';
 import { useStorySession } from './store';
 import './story.css';
 
@@ -14,6 +15,58 @@ export interface StoryPanelProps {
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function ChapterCard({
+  chapter,
+  index1,
+  active,
+  cardRef,
+}: {
+  chapter: StoryChapter;
+  index1: number;
+  active: boolean;
+  cardRef: (el: HTMLElement | null) => void;
+}) {
+  const plan = useMemo(() => {
+    const base = planChapterChoreography(chapter);
+    return prefersReducedMotion() ? planForReducedMotion(base) : base;
+  }, [chapter]);
+
+  return (
+    <article
+      ref={cardRef}
+      className={`story-chapter${active ? ' story-chapter-active' : ''}`}
+      data-chapter-id={chapter.id}
+      data-chapter-index={index1}
+      data-show={plan.show.join(',')}
+      aria-current={active ? 'step' : undefined}
+    >
+      <h3>
+        {chapter.t} · {chapter.title}
+      </h3>
+      <p className="story-text">{chapter.text}</p>
+      {chapter.quote ? (
+        <blockquote cite={chapter.quote.source}>
+          「{chapter.quote.text}」
+          {chapter.quote.source ? <footer>— {chapter.quote.source}</footer> : null}
+        </blockquote>
+      ) : null}
+      {plan.numbers.length > 0 ? (
+        <ul className="story-numbers">
+          {plan.numbers.map((row) => (
+            <li key={`${row.label}-${row.value}`}>
+              {row.label}：{row.value}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="story-meta" data-animate={plan.animate.map((a) => a.kind).join(',')}>
+        编排：show {plan.show.length} · dim {plan.dim.length} · animate{' '}
+        {plan.animate.map((a) => a.kind).join('/') || '—'}
+      </p>
+    </article>
+  );
 }
 
 export function StoryPanel({ story, onClose }: StoryPanelProps) {
@@ -34,6 +87,39 @@ export function StoryPanel({ story, onClose }: StoryPanelProps) {
     return prefersReducedMotion() ? planForReducedMotion(base) : base;
   }, [current]);
 
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Map<number, HTMLElement>>(new Map());
+  /** Skip one IntersectionObserver cycle after button/play scrollIntoView. */
+  const ignoreScrollyRef = useRef(false);
+  const exploringRef = useRef(exploring);
+  const chapterRef = useRef(safeChapter);
+
+  useEffect(() => {
+    exploringRef.current = exploring;
+  }, [exploring]);
+
+  useEffect(() => {
+    chapterRef.current = safeChapter;
+  }, [safeChapter]);
+
+  const setCardRef = (index1: number, el: HTMLElement | null) => {
+    if (el) cardRefs.current.set(index1, el);
+    else cardRefs.current.delete(index1);
+  };
+
+  const goToChapter = (index1: number) => {
+    ignoreScrollyRef.current = true;
+    setChapter(index1);
+    const node = cardRefs.current.get(index1);
+    node?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+    window.setTimeout(() => {
+      ignoreScrollyRef.current = false;
+    }, 400);
+  };
+
   useEffect(() => {
     if (exploring) return;
     go({
@@ -50,10 +136,57 @@ export function StoryPanel({ story, onClose }: StoryPanelProps) {
     }
     const ms = Math.max(800, plan.camera.durationMs || 2500);
     const timer = window.setTimeout(() => {
-      setChapter(safeChapter + 1);
+      goToChapter(safeChapter + 1);
     }, ms);
     return () => window.clearTimeout(timer);
-  }, [playing, exploring, safeChapter, total, plan.camera.durationMs, setChapter, setPlaying]);
+    // goToChapter closes over setChapter; intentional on chapter tick only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, exploring, safeChapter, total, plan.camera.durationMs, setPlaying]);
+
+  // Scrollytelling: stack of chapter cards; intersecting card updates session chapter.
+  useEffect(() => {
+    const root = scrollerRef.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+
+    const ratios = new Map<number, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const raw = (entry.target as HTMLElement).dataset.chapterIndex;
+          const index1 = raw ? Number(raw) : NaN;
+          if (!Number.isInteger(index1)) continue;
+          ratios.set(index1, entry.intersectionRatio);
+        }
+        if (ignoreScrollyRef.current) return;
+        const visible = [...ratios.entries()].map(([ch, ratio]) => ({ chapter: ch, ratio }));
+        const next = pickScrollyChapter(visible);
+        if (shouldApplyScrollyChapter(exploringRef.current, next, chapterRef.current)) {
+          setChapter(next);
+        }
+      },
+      { root, threshold: [0, 0.25, 0.45, 0.6, 0.75, 1] },
+    );
+
+    for (const node of cardRefs.current.values()) observer.observe(node);
+    return () => observer.disconnect();
+  }, [story.id, total, setChapter]);
+
+  // Keep the active card in view when chapter changes from URL / return-to-narrative.
+  useEffect(() => {
+    if (exploring) return;
+    const node = cardRefs.current.get(safeChapter);
+    if (!node || !scrollerRef.current) return;
+    const root = scrollerRef.current;
+    const rootRect = root.getBoundingClientRect();
+    const cardRect = node.getBoundingClientRect();
+    const fullyVisible = cardRect.top >= rootRect.top && cardRect.bottom <= rootRect.bottom;
+    if (fullyVisible) return;
+    ignoreScrollyRef.current = true;
+    node.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    window.setTimeout(() => {
+      ignoreScrollyRef.current = false;
+    }, 100);
+  }, [safeChapter, exploring]);
 
   return (
     <aside className="story-panel" aria-label={`专题 ${story.title}`}>
@@ -66,50 +199,35 @@ export function StoryPanel({ story, onClose }: StoryPanelProps) {
       <AiBadge />
       {exploring ? (
         <div className="story-explore-banner" role="status">
-          自由探索中：地图已解锁。点「回到叙事」恢复本章镜头与编排。
+          自由探索中：地图已解锁。滚动不会抢回镜头；点「回到叙事」恢复本章编排。
         </div>
       ) : null}
-      <article
-        className="story-chapter"
-        data-chapter-id={current.id}
-        data-show={plan.show.join(',')}
-      >
-        <h3>
-          {current.t} · {current.title}
-        </h3>
-        <p className="story-text">{current.text}</p>
-        {current.quote ? (
-          <blockquote cite={current.quote.source}>
-            「{current.quote.text}」
-            {current.quote.source ? <footer>— {current.quote.source}</footer> : null}
-          </blockquote>
-        ) : null}
-        {plan.numbers.length > 0 ? (
-          <ul className="story-numbers">
-            {plan.numbers.map((row) => (
-              <li key={`${row.label}-${row.value}`}>
-                {row.label}：{row.value}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="story-meta" data-animate={plan.animate.map((a) => a.kind).join(',')}>
-          编排：show {plan.show.length} · dim {plan.dim.length} · animate{' '}
-          {plan.animate.map((a) => a.kind).join('/') || '—'}
-        </p>
-      </article>
+      <div className="story-scroller" ref={scrollerRef} data-testid="story-scroller">
+        {story.chapters.map((ch, i) => {
+          const index1 = i + 1;
+          return (
+            <ChapterCard
+              key={ch.id}
+              chapter={ch}
+              index1={index1}
+              active={index1 === safeChapter}
+              cardRef={(el) => setCardRef(index1, el)}
+            />
+          );
+        })}
+      </div>
       <div className="story-actions">
         <button
           type="button"
           disabled={safeChapter <= 1}
-          onClick={() => setChapter(safeChapter - 1)}
+          onClick={() => goToChapter(safeChapter - 1)}
         >
           ◀ 上一章
         </button>
         <button
           type="button"
           disabled={safeChapter >= total}
-          onClick={() => setChapter(safeChapter + 1)}
+          onClick={() => goToChapter(safeChapter + 1)}
         >
           下一章 ▶
         </button>

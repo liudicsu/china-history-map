@@ -2,7 +2,8 @@
  * M3 3.3 acceptance — story engine smoke (TASKS 3.3; TR-166).
  * Does not require the unfinished accept:m3 3.4 six-chapter stories.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkQuote } from '../../scripts/validate/quotes';
@@ -16,11 +17,12 @@ import {
   withStoryParams,
 } from '../../src/map/url';
 import { planChapterChoreography } from '../../src/modes/story/choreography';
+import { pickScrollyChapter, shouldApplyScrollyChapter } from '../../src/modes/story/scrolly';
 import { useStorySession } from '../../src/modes/story/store';
 
 const ROOT = process.cwd();
 const FIXTURE_QUOTES = join(ROOT, 'tests/fixtures/wikisource');
-const SCRATCH_BUILD = join('/workspace/chm-tr166-scratch', 'stories-build-out');
+const SCRATCH_BUILD = mkdtempSync(join(tmpdir(), 'chm-stories-build-'));
 
 describe('M3 3.3 story engine', () => {
   afterAll(() => {
@@ -53,7 +55,6 @@ describe('M3 3.3 story engine', () => {
     mkdirSync(join(SCRATCH_BUILD, 'data-src/stories'), { recursive: true });
     mkdirSync(join(SCRATCH_BUILD, 'data-src/wikisource-frozen/左传'), { recursive: true });
     mkdirSync(join(SCRATCH_BUILD, 'tests/fixtures/wikisource/左传'), { recursive: true });
-    // Minimal mirror: copy fixture story + quote text roots via read of real files
     writeFileSync(
       join(SCRATCH_BUILD, 'data-src/stories/engine-smoke.yaml'),
       readFileSync(join(ROOT, 'data-src/stories/engine-smoke.yaml')),
@@ -108,5 +109,38 @@ describe('M3 3.3 story engine', () => {
     expect(plan.show).toContain('work:huainan-canal');
     expect(plan.animate[0]?.kind).toBe('grow');
     expect(plan.camera.zoom).toBeGreaterThan(0);
+  });
+
+  it('@m3 scrolly visibility updates session chapter; explore blocks scrolly apply', () => {
+    expect(
+      pickScrollyChapter([
+        { chapter: 1, ratio: 0.2 },
+        { chapter: 2, ratio: 0.7 },
+      ]),
+    ).toBe(2);
+    expect(pickScrollyChapter([{ chapter: 1, ratio: 0.1 }])).toBeNull();
+
+    useStorySession.getState().closeStory();
+    useStorySession.getState().openStory('engine-smoke', 1);
+    expect(useStorySession.getState().chapter).toBe(1);
+
+    const next = pickScrollyChapter([
+      { chapter: 1, ratio: 0.2 },
+      { chapter: 2, ratio: 0.8 },
+    ]);
+    expect(shouldApplyScrollyChapter(false, next, 1)).toBe(true);
+    if (shouldApplyScrollyChapter(false, next, useStorySession.getState().chapter)) {
+      useStorySession.getState().setChapter(next);
+    }
+    expect(useStorySession.getState().chapter).toBe(2);
+
+    useStorySession.getState().freeExplore();
+    const again = pickScrollyChapter([
+      { chapter: 1, ratio: 0.9 },
+      { chapter: 2, ratio: 0.1 },
+    ]);
+    expect(shouldApplyScrollyChapter(true, again, 2)).toBe(false);
+    expect(useStorySession.getState().chapter).toBe(2);
+    expect(useStorySession.getState().exploring).toBe(true);
   });
 });
