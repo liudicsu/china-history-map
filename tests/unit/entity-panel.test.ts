@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import type { UnitIndex } from '../../src/map/unit-index';
 import { EntityPanel } from '../../src/panels/EntityPanel';
 import { HomonymPanel } from '../../src/panels/HomonymPanel';
-import { NameLineageSwimlane } from '../../src/panels/NameLineageSwimlane';
+import { connectorBetween, NameLineageSwimlane } from '../../src/panels/NameLineageSwimlane';
 import { claimsFromEntity, sourcesFromEntity } from '../../src/panels/panel-sources';
 import { lookupStoreFromIndex } from '../../src/panels/load-lookup-store';
 import { createLookupStore, lookupEntity } from '../../src/workers/lookup-query';
@@ -171,6 +171,92 @@ describe('EntityPanel with fixture store', () => {
     const sources = sourcesFromEntity(result);
     expect(sources.some((s) => s.id === 'tgaz' && s.locator === hang.tgazId)).toBe(true);
     expect(claimsFromEntity(result).some((c) => c.id === 'tgaz')).toBe(true);
+  });
+});
+
+describe('HomonymPanel empty vs 区间外', () => {
+  it('@m1 no homonyms: only empty, no 区间外 hint (杭州-style)', () => {
+    const html = renderToStaticMarkup(
+      createElement(HomonymPanel, { name: '杭州', homonyms: [], samePlace: [] }),
+    );
+    expect(html).toContain('data-testid="homonym-empty"');
+    expect(html).toContain('未发现同名异地实体');
+    expect(html).not.toContain('homonym-outside-hint');
+    expect(html).not.toContain('区间外');
+  });
+
+  it('@m1 all homonyms outside MVP_RANGE: only 区间外 hint, no empty', () => {
+    const html = renderToStaticMarkup(
+      createElement(HomonymPanel, {
+        name: '示例县',
+        homonyms: [
+          {
+            unitId: 'unit:outside',
+            name: '示例县',
+            level: 'county',
+            vf: 700,
+            vt: 800,
+            seatDistanceM: 1_000_000,
+          },
+        ],
+        samePlace: [],
+      }),
+    );
+    expect(html).toContain('data-testid="homonym-outside-hint"');
+    expect(html).toContain('区间外');
+    expect(html).not.toContain('homonym-empty');
+    expect(html).not.toContain('未发现同名异地实体');
+    expect(html).not.toContain('homonym-in-range');
+  });
+});
+
+describe('swimlane connectors', () => {
+  const a = { unitId: 'unit:hang', name: '杭州', level: 'r2', vf: 907, vt: 1129 };
+  const b = { unitId: 'unit:linan', name: '临安府', level: 'r2', vf: 1129, vt: 1278 };
+
+  it('@m1 rename involving the pair uses │', () => {
+    expect(
+      connectorBetween(a, b, [
+        {
+          id: 'chg:rename',
+          kind: 'rename',
+          year: 1129,
+          from: ['unit:hang'],
+          to: ['unit:linan'],
+          derivedFrom: 'seat-lineage-abut',
+        },
+      ]),
+    ).toBe('│');
+  });
+
+  it('@m1 unrelated reparent at the abut year does not paint ⇢', () => {
+    expect(
+      connectorBetween(a, b, [
+        {
+          id: 'chg:reparent-other',
+          kind: 'reparent',
+          year: 1129,
+          from: ['unit:old-parent'],
+          to: ['unit:new-parent'],
+          derivedFrom: 'parent-link-boundary',
+        },
+      ]),
+    ).toBeNull();
+  });
+
+  it('@m1 reparent involving the two lineage ids uses ⇢', () => {
+    expect(
+      connectorBetween(a, b, [
+        {
+          id: 'chg:reparent-pair',
+          kind: 'reparent',
+          year: 1129,
+          from: ['unit:hang'],
+          to: ['unit:linan'],
+          derivedFrom: 'parent-link-boundary',
+        },
+      ]),
+    ).toBe('⇢');
   });
 });
 

@@ -24,31 +24,17 @@ function widthPct(vf: number, vt: number): number {
   return ((b - a) / SPAN) * 100;
 }
 
-function connectorBetween(
+/** Rename → │; reparent → ⇢ only when the event involves these two lineage ids. */
+export function connectorBetween(
   a: LineageSegment,
   b: LineageSegment,
   changes: DerivedChange[],
 ): '│' | '⇢' | null {
-  const rename = changes.find(
-    (c) =>
-      c.kind === 'rename' &&
-      ((c.from.includes(a.unitId) && c.to.includes(b.unitId)) ||
-        (c.from.includes(b.unitId) && c.to.includes(a.unitId))),
-  );
-  if (rename) return '│';
-  const reparent = changes.find(
-    (c) =>
-      c.kind === 'reparent' &&
-      c.year === b.vf &&
-      (c.from.includes(a.unitId) || c.to.includes(a.unitId) || true),
-  );
-  // Only show ⇢ between lineage name blocks when a rename didn't apply and years abut
-  // with a reparent at the boundary involving either id — rare for same-level lineage.
-  if (!rename && a.vt === b.vf) {
-    const rp = changes.find((c) => c.kind === 'reparent' && c.year === b.vf);
-    if (rp) return '⇢';
-  }
-  void reparent;
+  const involvesPair = (c: DerivedChange): boolean =>
+    (c.from.includes(a.unitId) && c.to.includes(b.unitId)) ||
+    (c.from.includes(b.unitId) && c.to.includes(a.unitId));
+  if (changes.some((c) => c.kind === 'rename' && involvesPair(c))) return '│';
+  if (changes.some((c) => c.kind === 'reparent' && involvesPair(c))) return '⇢';
   return null;
 }
 

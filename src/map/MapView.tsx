@@ -495,7 +495,11 @@ export function MapView() {
       const hits = collectHits(event.point);
       const built = buildSelectionFromHits(hits, unitIndexRef.current);
       const item = built?.items[built.activeIndex];
-      if (item) openDetailRef.current(item.unitId);
+      if (!item) return;
+      // Opening 详情 must not also trigger MapLibre double-click zoom.
+      event.preventDefault();
+      event.originalEvent.preventDefault();
+      openDetailRef.current(item.unitId);
     };
     map.on('dblclick', onDblClick);
     onMove();

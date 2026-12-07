@@ -20,11 +20,6 @@ export function HomonymPanel({ name, homonyms, samePlace, onOpenEntity }: Props)
   return (
     <section className="homonym-panel" data-testid="homonym-panel" data-name={name}>
       <h3>同名异地</h3>
-      {inRange.length === 0 && outOfRange.length === 0 ? (
-        <p className="panel-empty" data-testid="homonym-empty">
-          未发现同名异地实体
-        </p>
-      ) : null}
       {inRange.length > 0 ? (
         <ul data-testid="homonym-in-range">
           {inRange.map((h) => (
@@ -42,10 +37,14 @@ export function HomonymPanel({ name, homonyms, samePlace, onOpenEntity }: Props)
             </li>
           ))}
         </ul>
-      ) : (
+      ) : outOfRange.length > 0 ? (
         <p className="panel-empty" data-testid="homonym-outside-hint">
-          区间外：MVP [{MVP_RANGE[0]}, {MVP_RANGE[1]}) 内无其他同名异地存续
-          {outOfRange.length > 0 ? `（另有 ${outOfRange.length} 条窗外记录）` : ''}
+          区间外：MVP [{MVP_RANGE[0]}, {MVP_RANGE[1]}) 内无其他同名异地存续 （另有{' '}
+          {outOfRange.length} 条窗外记录）
+        </p>
+      ) : (
+        <p className="panel-empty" data-testid="homonym-empty">
+          未发现同名异地实体
         </p>
       )}
       <h3>同地异名</h3>
