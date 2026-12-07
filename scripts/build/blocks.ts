@@ -10,10 +10,14 @@
  * @see docs/DATA.md §3.4
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import Database from 'better-sqlite3';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import { featureCollection, point } from '@turf/helpers';
+import simplify from '@turf/simplify';
 import union from '@turf/union';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson';
 import { MVP_RANGE } from '../../src/config';
@@ -99,6 +103,8 @@ export interface BlocksStats {
   r1Faces: number;
   territoryPieces: number;
   yearBreakpoints: number;
+  r2Breakpoints: number;
+  r1Breakpoints: number;
 }
 
 export interface TerritoryUnitsRecord {
@@ -420,258 +426,267 @@ function activeAt(assignments: BrickAssignment[], year: number): BrickAssignment
   return assignments.filter((a) => a.vf <= year && year < a.vt);
 }
 
-export function dissolveSpan(
+/** Fingerprint of parent→shape membership at a year (r2 or r1). */
+export function parentMembershipKey(
   assignments: BrickAssignment[],
-  linkedByShape: Map<string, LinkedBrick>,
+  byId: Map<string, UnitVersion>,
   year: number,
-  vf: number,
-  vt: number,
-  fidStart: number,
-): {
-  features: Feature<Polygon | MultiPolygon, DissolvedFeatureProps>[];
-  territory: TerritoryUnitsRecord[];
-  nextFid: number;
-} {
-  // Thin wrapper kept for unit tests: dissolve the active membership at `year`
-  // as a single [vf,vt) snapshot.
-  return dissolveGroups(assignments, linkedByShape, [{ vf, vt, year }], fidStart);
-}
-
-interface SpanSpec {
-  vf: number;
-  vt: number;
-  year: number;
-}
-
-function dissolveGroups(
-  assignments: BrickAssignment[],
-  linkedByShape: Map<string, LinkedBrick>,
-  spans: SpanSpec[],
-  fidStart: number,
-): {
-  features: Feature<Polygon | MultiPolygon, DissolvedFeatureProps>[];
-  territory: TerritoryUnitsRecord[];
-  nextFid: number;
-} {
-  const features: Feature<Polygon | MultiPolygon, DissolvedFeatureProps>[] = [];
-  const territory: TerritoryUnitsRecord[] = [];
-  let fid = fidStart;
-
-  const pushGroup = (
-    level: AdminLevel,
-    key: string,
-    rows: BrickAssignment[],
-    vf: number,
-    vt: number,
-    extra: Partial<DissolvedFeatureProps>,
-  ) => {
-    const feats: PolyFeat[] = [];
-    const shapeKeys: string[] = [];
-    for (const row of rows) {
-      const lb = linkedByShape.get(row.shapeId);
-      if (lb) {
-        feats.push(lb.feature);
-        shapeKeys.push(row.shapeId);
-      }
-    }
-    const geometry = unionGeometries(feats, shapeKeys.sort().join('+'));
-    if (!geometry) return;
-    const vid = `${level}:${key}:${vf}-${vt}`;
-    features.push({
-      type: 'Feature',
-      geometry,
-      properties: {
-        fid,
-        vid,
-        level,
-        vf,
-        vt,
-        ...extra,
-      },
-    });
-    if (level === 'regime' && extra.regimeId && !extra.regimeId.endsWith('unassigned')) {
-      territory.push({
-        id: `territory:units-dissolve:${extra.regimeId}:${vf}-${vt}`,
-        type: 'territory-piece',
-        source: 'units-dissolve',
-        method: 'algorithmic',
-        regimeId: extra.regimeId,
-        vf,
-        vt,
-        confidence: 'low',
-        aiGenerated: true,
-        geomRef: { pkg: 'admin', fid },
-        sources: rows[0]?.sources ?? [],
-      });
-    }
-    fid += 1;
-  };
-
-  for (const span of spans) {
-    const active = activeAt(assignments, span.year);
-    const byUnit = new Map<string, BrickAssignment[]>();
-    for (const a of active) {
-      const list = byUnit.get(a.unitId) ?? [];
-      list.push(a);
-      byUnit.set(a.unitId, list);
-    }
-    for (const [unitId, rows] of byUnit) {
-      pushGroup('county', unitId, rows, span.vf, span.vt, {
-        unitId,
-        placeId: rows[0]?.placeId,
-        regimeId: rows[0]?.regimeId,
-      });
-    }
-    const byR2 = new Map<string, BrickAssignment[]>();
-    for (const a of active) {
-      if (!a.parentR2Id) continue;
-      const list = byR2.get(a.parentR2Id) ?? [];
-      list.push(a);
-      byR2.set(a.parentR2Id, list);
-    }
-    for (const [r2Id, rows] of byR2) {
-      pushGroup('r2', r2Id, rows, span.vf, span.vt, {
-        unitId: r2Id,
-        regimeId: rows[0]?.regimeId,
-      });
-    }
-    const byR1 = new Map<string, BrickAssignment[]>();
-    for (const a of active) {
-      if (!a.parentR1Id) continue;
-      const list = byR1.get(a.parentR1Id) ?? [];
-      list.push(a);
-      byR1.set(a.parentR1Id, list);
-    }
-    for (const [r1Id, rows] of byR1) {
-      pushGroup('r1', r1Id, rows, span.vf, span.vt, {
-        unitId: r1Id,
-        regimeId: rows[0]?.regimeId,
-      });
-    }
-    const byRegime = new Map<string, BrickAssignment[]>();
-    for (const a of active) {
-      if (!a.regimeId || a.regimeId.endsWith('unassigned')) continue;
-      const list = byRegime.get(a.regimeId) ?? [];
-      list.push(a);
-      byRegime.set(a.regimeId, list);
-    }
-    for (const [regimeId, rows] of byRegime) {
-      pushGroup('regime', regimeId, rows, span.vf, span.vt, { regimeId });
-    }
+  level: 'r2' | 'r1',
+): string {
+  const groups = new Map<string, string[]>();
+  for (const a of activeAt(assignments, year)) {
+    const v = byId.get(a.unitId);
+    if (!v) continue;
+    const parent = parentAtLevel(v, byId, year, level);
+    if (!parent) continue;
+    const list = groups.get(parent) ?? [];
+    list.push(a.shapeId);
+    groups.set(parent, list);
   }
-
-  return { features, territory, nextFid: fid };
+  return [...groups.entries()]
+    .map(([parent, shapes]) => `${parent}:${[...new Set(shapes)].sort().join(',')}`)
+    .sort()
+    .join('|');
 }
 
 /**
- * Per-entity continuous spans: each unit / r2 / r1 / regime keeps its own [vf,vt)
- * from assignments, so we dissolve once per entity interval (not once per global
- * year edge × every entity).
+ * Merge adjacent breakpoint years whose parent→shape membership is unchanged,
+ * so we dissolve once per stable window (TASKS 2.5 / DATA §3.4).
  */
-export function entitySpans(
+export function compressParentBreakpoints(
   assignments: BrickAssignment[],
-): { level: AdminLevel; key: string; vf: number; vt: number; rows: BrickAssignment[] }[] {
-  type Agg = { vf: number; vt: number; rows: BrickAssignment[] };
-  const county = new Map<string, Agg>();
-  const r2 = new Map<string, Agg>();
-  const r1 = new Map<string, Agg>();
-  const regime = new Map<string, Agg>();
-
-  const bump = (map: Map<string, Agg>, key: string, row: BrickAssignment) => {
-    const cur = map.get(key);
-    if (!cur) {
-      map.set(key, { vf: row.vf, vt: row.vt, rows: [row] });
-      return;
+  byId: Map<string, UnitVersion>,
+  level: 'r2' | 'r1',
+  range: readonly [number, number] = MVP_RANGE,
+): number[] {
+  const raw = yearBreakpoints(assignments, range);
+  if (raw.length <= 2) return raw;
+  const out: number[] = [raw[0]!];
+  let prevKey = parentMembershipKey(assignments, byId, raw[0]!, level);
+  for (let i = 1; i < raw.length - 1; i += 1) {
+    const y = raw[i]!;
+    const key = parentMembershipKey(assignments, byId, y, level);
+    if (key !== prevKey) {
+      out.push(y);
+      prevKey = key;
     }
-    cur.vf = Math.min(cur.vf, row.vf);
-    cur.vt = Math.max(cur.vt, row.vt);
-    cur.rows.push(row);
-  };
-
-  for (const a of assignments) {
-    bump(county, a.unitId, a);
-    if (a.parentR2Id) bump(r2, a.parentR2Id, a);
-    if (a.parentR1Id) bump(r1, a.parentR1Id, a);
-    if (a.regimeId && !a.regimeId.endsWith('unassigned')) bump(regime, a.regimeId, a);
   }
-
-  const out: { level: AdminLevel; key: string; vf: number; vt: number; rows: BrickAssignment[] }[] =
-    [];
-  for (const [key, agg] of county) out.push({ level: 'county', key, ...agg });
-  for (const [key, agg] of r2) out.push({ level: 'r2', key, ...agg });
-  for (const [key, agg] of r1) out.push({ level: 'r1', key, ...agg });
-  for (const [key, agg] of regime) out.push({ level: 'regime', key, ...agg });
+  out.push(raw[raw.length - 1]!);
   return out;
 }
 
+function pushUnionFeature(
+  features: Feature<Polygon | MultiPolygon, DissolvedFeatureProps>[],
+  linkedByShape: Map<string, LinkedBrick>,
+  level: AdminLevel,
+  key: string,
+  shapeIds: string[],
+  vf: number,
+  vt: number,
+  fid: number,
+  extra: Partial<DissolvedFeatureProps>,
+): number {
+  const feats: PolyFeat[] = [];
+  const shapeKeys: string[] = [];
+  for (const shapeId of shapeIds) {
+    const lb = linkedByShape.get(shapeId);
+    if (lb) {
+      feats.push(lb.feature);
+      shapeKeys.push(shapeId);
+    }
+  }
+  const geometry = unionGeometries(feats, shapeKeys.sort().join('+'));
+  if (!geometry) return fid;
+  features.push({
+    type: 'Feature',
+    geometry,
+    properties: {
+      fid,
+      vid: `${level}:${key}:${vf}-${vt}`,
+      level,
+      vf,
+      vt,
+      ...extra,
+    },
+  });
+  return fid + 1;
+}
+
+/**
+ * County faces stay 1:1 with each county assignment span (one brick ↔ one unit).
+ * r2 / r1 / regime faces dissolve only bricks active under that parent at each
+ * compressed membership window — never min(vf)..max(vt) across departing children.
+ */
 export function dissolveAllYears(
   assignments: BrickAssignment[],
   linked: LinkedBrick[],
+  byId: Map<string, UnitVersion>,
   range: readonly [number, number] = MVP_RANGE,
 ): {
   features: Feature<Polygon | MultiPolygon, DissolvedFeatureProps>[];
   territory: TerritoryUnitsRecord[];
   breakpoints: number[];
+  r2Breakpoints: number[];
+  r1Breakpoints: number[];
 } {
   const linkedByShape = new Map(linked.map((l) => [l.brick.shapeId, l]));
   const features: Feature<Polygon | MultiPolygon, DissolvedFeatureProps>[] = [];
   const territory: TerritoryUnitsRecord[] = [];
   let fid = 1;
-  const spans = entitySpans(assignments);
-  for (const span of spans) {
-    const vf = Math.max(span.vf, range[0]);
-    const vt = Math.min(span.vt, range[1]);
+
+  // --- county 1:1 ---
+  const byCounty = new Map<string, BrickAssignment[]>();
+  for (const a of assignments) {
+    const list = byCounty.get(a.unitId) ?? [];
+    list.push(a);
+    byCounty.set(a.unitId, list);
+  }
+  for (const [unitId, rows] of byCounty) {
+    const vf = Math.max(Math.min(...rows.map((r) => r.vf)), range[0]);
+    const vt = Math.min(Math.max(...rows.map((r) => r.vt)), range[1]);
     if (vf >= vt) continue;
-    // Rows may cover sub-intervals; use bricks from rows overlapping [vf,vt)
-    const rows = span.rows.filter((r) => r.vf < vt && vf < r.vt);
-    if (rows.length === 0) continue;
-    const feats: PolyFeat[] = [];
-    const shapeKeys: string[] = [];
-    const seen = new Set<string>();
-    for (const row of rows) {
-      if (seen.has(row.shapeId)) continue;
-      seen.add(row.shapeId);
-      const lb = linkedByShape.get(row.shapeId);
-      if (lb) {
-        feats.push(lb.feature);
-        shapeKeys.push(row.shapeId);
+    const shapeIds = [...new Set(rows.map((r) => r.shapeId))];
+    fid = pushUnionFeature(features, linkedByShape, 'county', unitId, shapeIds, vf, vt, fid, {
+      unitId,
+      placeId: rows[0]?.placeId,
+      regimeId: rows[0]?.regimeId,
+    });
+  }
+
+  // --- r2 / r1: per-parent windows where the active shapeId set is stable ---
+  const shapesUnderParent = (parentId: string, level: 'r2' | 'r1', year: number): string[] => {
+    const shapes: string[] = [];
+    for (const a of activeAt(assignments, year)) {
+      const v = byId.get(a.unitId);
+      if (!v) continue;
+      if (parentAtLevel(v, byId, year, level) !== parentId) continue;
+      shapes.push(a.shapeId);
+    }
+    return [...new Set(shapes)].sort();
+  };
+
+  const dissolveParentLevel = (level: 'r2' | 'r1') => {
+    const raw = yearBreakpoints(assignments, range);
+    const parentIds = new Set<string>();
+    for (const y of raw.slice(0, -1)) {
+      for (const a of activeAt(assignments, y!)) {
+        const v = byId.get(a.unitId);
+        if (!v) continue;
+        const parent = parentAtLevel(v, byId, y!, level);
+        if (parent) parentIds.add(parent);
       }
     }
-    const geometry = unionGeometries(feats, shapeKeys.sort().join('+'));
-    if (!geometry) continue;
-    const vid = `${span.level}:${span.key}:${vf}-${vt}`;
-    features.push({
-      type: 'Feature',
-      geometry,
-      properties: {
-        fid,
-        vid,
-        level: span.level,
-        vf,
-        vt,
-        unitId: span.level === 'regime' ? undefined : span.key,
-        placeId: span.level === 'county' ? rows[0]?.placeId : undefined,
-        regimeId: span.level === 'regime' ? span.key : rows[0]?.regimeId,
-      },
-    });
-    if (span.level === 'regime') {
-      territory.push({
-        id: `territory:units-dissolve:${span.key}:${vf}-${vt}`,
-        type: 'territory-piece',
-        source: 'units-dissolve',
-        method: 'algorithmic',
-        regimeId: span.key,
-        vf,
-        vt,
-        confidence: 'low',
-        aiGenerated: true,
-        geomRef: { pkg: 'admin', fid },
-        sources: rows[0]?.sources ?? [],
-      });
+    const allBps = new Set<number>([range[0], range[1]]);
+    for (const parentId of parentIds) {
+      // Compress breakpoints for THIS parent only
+      const bps: number[] = [raw[0]!];
+      let prev = shapesUnderParent(parentId, level, raw[0]!).join(',');
+      for (let i = 1; i < raw.length - 1; i += 1) {
+        const y = raw[i]!;
+        const key = shapesUnderParent(parentId, level, y).join(',');
+        if (key !== prev) {
+          bps.push(y);
+          prev = key;
+        }
+      }
+      bps.push(raw[raw.length - 1]!);
+      for (const y of bps) allBps.add(y);
+      for (let i = 0; i < bps.length - 1; i += 1) {
+        const vf = bps[i]!;
+        const vt = bps[i + 1]!;
+        if (vf >= vt) continue;
+        const shapes = shapesUnderParent(parentId, level, vf);
+        if (shapes.length === 0) continue;
+        const sample = activeAt(assignments, vf).find((a) => {
+          const v = byId.get(a.unitId);
+          return v ? parentAtLevel(v, byId, vf, level) === parentId : false;
+        });
+        fid = pushUnionFeature(features, linkedByShape, level, parentId, shapes, vf, vt, fid, {
+          unitId: parentId,
+          regimeId: sample?.regimeId,
+        });
+      }
     }
-    fid += 1;
+    return [...allBps].sort((a, b) => a - b);
+  };
+
+  const r2Breakpoints = dissolveParentLevel('r2');
+  const r1Breakpoints = dissolveParentLevel('r1');
+
+  // --- regime by compressed windows (skip unassigned) ---
+  const regimeKey = (year: number): string => {
+    const groups = new Map<string, string[]>();
+    for (const a of activeAt(assignments, year)) {
+      if (!a.regimeId || a.regimeId.endsWith('unassigned')) continue;
+      const list = groups.get(a.regimeId) ?? [];
+      list.push(a.shapeId);
+      groups.set(a.regimeId, list);
+    }
+    return [...groups.entries()]
+      .map(([id, shapes]) => `${id}:${[...new Set(shapes)].sort().join(',')}`)
+      .sort()
+      .join('|');
+  };
+  const rawBp = yearBreakpoints(assignments, range);
+  const regimeBps: number[] = [rawBp[0]!];
+  if (rawBp.length > 2) {
+    let prev = regimeKey(rawBp[0]!);
+    for (let i = 1; i < rawBp.length - 1; i += 1) {
+      const y = rawBp[i]!;
+      const key = regimeKey(y);
+      if (key !== prev) {
+        regimeBps.push(y);
+        prev = key;
+      }
+    }
+    regimeBps.push(rawBp[rawBp.length - 1]!);
+  } else if (rawBp.length === 2) {
+    regimeBps.push(rawBp[1]!);
   }
-  return { features, territory, breakpoints: yearBreakpoints(assignments, range) };
+  for (let i = 0; i < regimeBps.length - 1; i += 1) {
+    const vf = regimeBps[i]!;
+    const vt = regimeBps[i + 1]!;
+    if (vf >= vt) continue;
+    const year = vf;
+    const groups = new Map<string, { shapes: string[]; sources: BrickAssignment['sources'] }>();
+    for (const a of activeAt(assignments, year)) {
+      if (!a.regimeId || a.regimeId.endsWith('unassigned')) continue;
+      const cur = groups.get(a.regimeId) ?? { shapes: [], sources: a.sources };
+      cur.shapes.push(a.shapeId);
+      groups.set(a.regimeId, cur);
+    }
+    for (const [regimeId, { shapes, sources }] of groups) {
+      const unique = [...new Set(shapes)];
+      const before = features.length;
+      fid = pushUnionFeature(features, linkedByShape, 'regime', regimeId, unique, vf, vt, fid, {
+        regimeId,
+      });
+      if (features.length > before) {
+        const feat = features[features.length - 1]!;
+        territory.push({
+          id: `territory:units-dissolve:${regimeId}:${vf}-${vt}`,
+          type: 'territory-piece',
+          source: 'units-dissolve',
+          method: 'algorithmic',
+          regimeId,
+          vf,
+          vt,
+          confidence: 'low',
+          aiGenerated: true,
+          geomRef: { pkg: 'admin', fid: feat.properties!.fid },
+          sources,
+        });
+      }
+    }
+  }
+
+  return {
+    features,
+    territory,
+    breakpoints: yearBreakpoints(assignments, range),
+    r2Breakpoints,
+    r1Breakpoints,
+  };
 }
 
 function writeFc(path: string, features: Feature[]): void {
@@ -679,16 +694,99 @@ function writeFc(path: string, features: Feature[]): void {
   writeFileSync(path, `${JSON.stringify(fc)}\n`);
 }
 
+/**
+ * Write a verify-able empty PMTiles archive (magic PMTiles), never an mbtiles residual.
+ * Uses one empty gzip tile via mbtiles → `pmtiles convert`.
+ */
+export function writeEmptyPmtiles(
+  outPath: string,
+  options: { name: string; layer: string; description?: string },
+): void {
+  const pmtilesCli = findExecutable('pmtiles');
+  if (!pmtilesCli) throw new Error('缺少 pmtiles CLI；请先运行 bash scripts/setup-tools.sh');
+  rmSync(outPath, { force: true });
+  const tmpDir = mkdtempSync(join(tmpdir(), 'empty-pmtiles-'));
+  const mbtilesPath = join(tmpDir, 'empty.mbtiles');
+  try {
+    const db = new Database(mbtilesPath);
+    db.exec(
+      'CREATE TABLE metadata (name text, value text); CREATE TABLE tiles (zoom_level integer, tile_column integer, tile_row integer, tile_data blob);',
+    );
+    const insert = db.prepare('INSERT INTO metadata (name, value) VALUES (?, ?)');
+    const layerJson = JSON.stringify({
+      vector_layers: [
+        {
+          id: options.layer,
+          fields: {
+            fid: 'Number',
+            vid: 'String',
+            level: 'String',
+            vf: 'Number',
+            vt: 'Number',
+            unitId: 'String',
+            regimeId: 'String',
+          },
+        },
+      ],
+    });
+    for (const [k, v] of [
+      ['name', options.name],
+      ['description', options.description ?? options.name],
+      ['format', 'pbf'],
+      ['type', 'overlay'],
+      ['version', '2'],
+      ['json', layerJson],
+      ['minzoom', '0'],
+      ['maxzoom', '0'],
+      ['bounds', '-180,-85,180,85'],
+      ['center', '0,0,0'],
+    ] as const) {
+      insert.run(k, v);
+    }
+    db.prepare(
+      'INSERT INTO tiles (zoom_level, tile_column, tile_row, tile_data) VALUES (0, 0, 0, ?)',
+    ).run(gzipSync(Buffer.alloc(0)));
+    db.close();
+    execFileSync(pmtilesCli, ['convert', mbtilesPath, outPath, '--force'], { stdio: 'inherit' });
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+  // Guard: refuse SQLite residue masquerading as pmtiles
+  const magic = readFileSync(outPath).subarray(0, 7).toString('utf8');
+  if (magic !== 'PMTiles') {
+    rmSync(outPath, { force: true });
+    throw new Error(`writeEmptyPmtiles 未产出合法 PMTiles 头：${outPath}`);
+  }
+}
+
+/** Tippecanoe-only simplification so low-z tiles stay ≤500KB with time-stacked faces. */
+function writeSimplifiedFc(path: string, features: Feature[], tolerance = 0.02): void {
+  const simplified = features.map((f) => {
+    if (!f.geometry || (f.geometry.type !== 'Polygon' && f.geometry.type !== 'MultiPolygon')) {
+      return f;
+    }
+    try {
+      return simplify(f as Feature<Polygon | MultiPolygon>, {
+        tolerance,
+        highQuality: false,
+        mutate: false,
+      });
+    } catch {
+      return f;
+    }
+  });
+  writeFc(path, simplified);
+}
+
 function runTippecanoe(args: {
   tippecanoe: string;
   outPath: string;
   name: string;
   description: string;
-  layerFiles: { layer: string; path: string }[];
+  layerFiles: { layer: string; path: string; minzoom?: number }[];
   maxZoom: number;
-  /** When true, tippecanoe may exit non-zero after writing an empty archive. */
-  allowEmpty?: boolean;
 }): void {
+  rmSync(args.outPath, { force: true });
   const baseArgs = [
     '-o',
     args.outPath,
@@ -702,20 +800,37 @@ function runTippecanoe(args: {
     '-rg',
     '--coalesce-densest-as-needed',
     '--drop-densest-as-needed',
-    // Enforce ~500KB tiles (TASKS 2.5); tippecanoe drops/coalesces as needed.
-    '--maximum-tile-bytes=512000',
-    '--no-feature-limit',
+    '--drop-smallest-as-needed',
+    // Enforce ≤500KB tiles (TASKS 2.5). Leave feature-limit ON so tippecanoe can drop.
+    '--maximum-tile-bytes=400000',
     '--no-tiny-polygon-reduction',
   ];
-  const layerArgs = args.layerFiles.flatMap((l) => ['-L', `${l.layer}:${l.path}`]);
+  // DESIGN § LOD: r1 ~z3, r2 ~z5, county ~z6.5 — keep low-z tiles small.
+  const layerArgs = args.layerFiles.flatMap((l) => {
+    if (l.minzoom == null) return ['-L', `${l.layer}:${l.path}`];
+    const spec = JSON.stringify({
+      file: l.path,
+      layer: l.layer,
+      minzoom: l.minzoom,
+    });
+    return ['-L', spec];
+  });
   try {
     execFileSync(args.tippecanoe, [...baseArgs, ...layerArgs], { stdio: 'inherit' });
   } catch (error) {
-    if (args.allowEmpty && existsSync(args.outPath)) {
-      console.warn(`tippecanoe: ${args.name} 无有效几何，已保留空 pmtiles（${args.outPath}）`);
-      return;
-    }
+    // tippecanoe often leaves a SQLite mbtiles file at outPath on empty input — never keep it.
+    rmSync(args.outPath, { force: true });
     throw error;
+  }
+  if (!existsSync(args.outPath)) {
+    throw new Error(`tippecanoe 未写出 ${args.outPath}`);
+  }
+  const magic = readFileSync(args.outPath).subarray(0, 7).toString('utf8');
+  if (magic !== 'PMTiles') {
+    rmSync(args.outPath, { force: true });
+    throw new Error(
+      `tippecanoe 产出非 PMTiles（magic=${JSON.stringify(magic)}），已删除：${args.outPath}`,
+    );
   }
 }
 
@@ -773,7 +888,12 @@ export function runBlocksBuild(
   const linked = buildLinkedBricks(filled, geomByShapeId);
   const { assignments: rawAssign, seatMiss, countyVersions } = assignBricksBySeat(versions, linked);
   const { kept: assignments, cleared } = clearConflictingAssignments(rawAssign);
-  const { features, territory, breakpoints } = dissolveAllYears(assignments, linked);
+  const byId = new Map(versions.map((v) => [v.id, v]));
+  const { features, territory, breakpoints, r2Breakpoints, r1Breakpoints } = dissolveAllYears(
+    assignments,
+    linked,
+    byId,
+  );
 
   const buildDir = join(rootDir, BLOCKS_BUILD_DIR);
   mkdirSync(buildDir, { recursive: true });
@@ -781,22 +901,20 @@ export function runBlocksBuild(
   const r2Path = join(buildDir, 'units-r2.geojson');
   const r1Path = join(buildDir, 'units-r1.geojson');
   const regimePath = join(buildDir, 'units-regime.geojson');
-  writeFc(
-    countyPath,
-    features.filter((f) => f.properties?.level === 'county'),
-  );
-  writeFc(
-    r2Path,
-    features.filter((f) => f.properties?.level === 'r2'),
-  );
-  writeFc(
-    r1Path,
-    features.filter((f) => f.properties?.level === 'r1'),
-  );
-  writeFc(
-    regimePath,
-    features.filter((f) => f.properties?.level === 'regime'),
-  );
+  const countyFeats = features.filter((f) => f.properties?.level === 'county');
+  const r2Feats = features.filter((f) => f.properties?.level === 'r2');
+  const r1Feats = features.filter((f) => f.properties?.level === 'r1');
+  const regimeFeats = features.filter((f) => f.properties?.level === 'regime');
+  writeFc(countyPath, countyFeats);
+  writeFc(r2Path, r2Feats);
+  writeFc(r1Path, r1Feats);
+  writeFc(regimePath, regimeFeats);
+  const countyTip = join(buildDir, 'units-county-tippecanoe.geojson');
+  const r2Tip = join(buildDir, 'units-r2-tippecanoe.geojson');
+  const r1Tip = join(buildDir, 'units-r1-tippecanoe.geojson');
+  writeSimplifiedFc(countyTip, countyFeats);
+  writeSimplifiedFc(r2Tip, r2Feats);
+  writeSimplifiedFc(r1Tip, r1Feats);
 
   const outDir = join(rootDir, BLOCKS_OUT_DIR);
   mkdirSync(outDir, { recursive: true });
@@ -847,9 +965,9 @@ https://creativecommons.org/licenses/by-nc-sa/4.0/
 
   if (tippecanoe) {
     const unitLayers = [
-      { layer: 'county', path: countyPath },
-      { layer: 'r2', path: r2Path },
-      { layer: 'r1', path: r1Path },
+      { layer: 'county', path: countyTip, minzoom: 6 },
+      { layer: 'r2', path: r2Tip, minzoom: 5 },
+      { layer: 'r1', path: r1Tip, minzoom: 3 },
     ].filter((l) => {
       const fc = JSON.parse(readFileSync(l.path, 'utf8')) as FeatureCollection;
       return fc.features.length > 0;
@@ -866,25 +984,31 @@ https://creativecommons.org/licenses/by-nc-sa/4.0/
         name: 'units',
         description: '舆图千年 admin units dissolve (M2 2.5)',
         layerFiles: unitLayers,
-        maxZoom: 10,
+        // DESIGN LOD: county ~z6.5; keep z0–9 to stay under 500KB/tile after r2/r1 windows.
+        maxZoom: 9,
       });
     }
 
-    // Always emit territory-units.pmtiles (may be empty when all regimeId are unassigned).
-    runTippecanoe({
-      tippecanoe,
-      outPath: territoryPmtiles,
-      name: 'territory-units',
-      description: '舆图千年 admin territory-units dissolve (M2 2.5)',
-      layerFiles: [{ layer: 'piece', path: regimePath }],
-      maxZoom: 8,
-      allowEmpty: true,
-    });
     const regimeFc = JSON.parse(readFileSync(regimePath, 'utf8')) as FeatureCollection;
     if (regimeFc.features.length === 0) {
+      writeEmptyPmtiles(territoryPmtiles, {
+        name: 'territory-units',
+        layer: 'piece',
+        description:
+          '舆图千年 admin territory-units dissolve (M2 2.5); empty — no regimeId assigned',
+      });
       console.warn(
-        'blocks: territory-units.pmtiles 为空归档（当前无已赋 regimeId 的 CountyYearSegment；未生造政权）',
+        'blocks: territory-units.pmtiles 为合法空归档（当前无已赋 regimeId；未生造政权；未保留 tippecanoe mbtiles 残片）',
       );
+    } else {
+      runTippecanoe({
+        tippecanoe,
+        outPath: territoryPmtiles,
+        name: 'territory-units',
+        description: '舆图千年 admin territory-units dissolve (M2 2.5)',
+        layerFiles: [{ layer: 'piece', path: regimePath }],
+        maxZoom: 8,
+      });
     }
   }
 
@@ -979,6 +1103,8 @@ https://creativecommons.org/licenses/by-nc-sa/4.0/
         r1Faces: features.filter((f) => f.properties?.level === 'r1').length,
         territoryPieces: territory.length,
         yearBreakpoints: breakpoints.length,
+        r2Breakpoints: r2Breakpoints.length,
+        r1Breakpoints: r1Breakpoints.length,
       },
       null,
       2,
@@ -997,9 +1123,11 @@ https://creativecommons.org/licenses/by-nc-sa/4.0/
     r1Faces: features.filter((f) => f.properties?.level === 'r1').length,
     territoryPieces: territory.length,
     yearBreakpoints: breakpoints.length,
+    r2Breakpoints: r2Breakpoints.length,
+    r1Breakpoints: r1Breakpoints.length,
   };
   console.log(
-    `blocks: linked=${stats.bricksLinked}/${stats.bricksTotal} seatAssigned=${stats.seatAssigned} miss=${stats.seatMiss} conflictCleared=${stats.seatConflictCleared} county=${stats.countyFaces} r2=${stats.r2Faces} r1=${stats.r1Faces} territory=${stats.territoryPieces} breakpoints=${stats.yearBreakpoints}`,
+    `blocks: linked=${stats.bricksLinked}/${stats.bricksTotal} seatAssigned=${stats.seatAssigned} miss=${stats.seatMiss} conflictCleared=${stats.seatConflictCleared} county=${stats.countyFaces} r2=${stats.r2Faces} r1=${stats.r1Faces} territory=${stats.territoryPieces} breakpoints=${stats.yearBreakpoints} r2bp=${stats.r2Breakpoints} r1bp=${stats.r1Breakpoints}`,
   );
   return stats;
 }

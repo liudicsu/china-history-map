@@ -6,7 +6,9 @@ import {
   buildHandPieceClip,
   buildLinkedBricks,
   clearConflictingAssignments,
+  compressParentBreakpoints,
   dissolveAllYears,
+  parentAtLevel,
   yearBreakpoints,
   type CrosswalkBrick,
   type LinkedBrick,
@@ -141,7 +143,79 @@ describe('blocks dissolve (M2 2.5)', () => {
       },
     ];
     expect(yearBreakpoints(assignments, [907, 1369])).toEqual([907, 960, 1127, 1369]);
-    const { features, territory } = dissolveAllYears(assignments, linked, [960, 1127]);
+    const byId = new Map<string, UnitVersion>([
+      [
+        'unit:a',
+        {
+          id: 'unit:a',
+          name: '甲县',
+          type: 'unit',
+          clusterId: 'c1',
+          level: 'county',
+          generic: '县',
+          regimeId: 'regime:northern-song',
+          parents: [
+            {
+              id: 'unit:pref',
+              from: 960,
+              to: 1127,
+              confidence: 'high',
+              source: { id: 'tgaz', license: 'CC-BY-NC-4.0' },
+            },
+          ],
+          confidence: 'high',
+          sources: [],
+          aiGenerated: true,
+          validFrom: 960,
+          validTo: 1127,
+        },
+      ],
+      [
+        'unit:pref',
+        {
+          id: 'unit:pref',
+          name: '甲州',
+          type: 'unit',
+          clusterId: 'c2',
+          level: 'r2',
+          generic: '州',
+          regimeId: 'regime:northern-song',
+          parents: [
+            {
+              id: 'unit:circuit',
+              from: 960,
+              to: 1127,
+              confidence: 'high',
+              source: { id: 'tgaz', license: 'CC-BY-NC-4.0' },
+            },
+          ],
+          confidence: 'high',
+          sources: [],
+          aiGenerated: true,
+          validFrom: 960,
+          validTo: 1127,
+        },
+      ],
+      [
+        'unit:circuit',
+        {
+          id: 'unit:circuit',
+          name: '甲路',
+          type: 'unit',
+          clusterId: 'c3',
+          level: 'r1',
+          generic: '路',
+          regimeId: 'regime:northern-song',
+          parents: [],
+          confidence: 'high',
+          sources: [],
+          aiGenerated: true,
+          validFrom: 960,
+          validTo: 1127,
+        },
+      ],
+    ]);
+    const { features, territory } = dissolveAllYears(assignments, linked, byId, [960, 1127]);
     const counties = features.filter((f) => f.properties?.level === 'county');
     expect(counties.length).toBeGreaterThan(0);
     expect(counties[0]?.properties?.fid).toBeGreaterThanOrEqual(1);
@@ -173,5 +247,141 @@ describe('blocks dissolve (M2 2.5)', () => {
     );
     expect(clip['territory:hand:ns-1']?.action).toBe('hide');
     expect(clip['territory:hand:ns-1']?.clipBy?.[0]).toContain('units-dissolve');
+  });
+
+  it('r2 window: after child ends, parent face must not keep its brick (湖州/长兴式)', () => {
+    const bricks: CrosswalkBrick[] = [
+      {
+        placeId: 'place:cn-a',
+        gbCode: '330522',
+        name: '长兴县',
+        shapeId: 'BRICK-A',
+        shapeName: 'Changxing',
+      },
+      {
+        placeId: 'place:cn-b',
+        gbCode: '330523',
+        name: '安吉县',
+        shapeId: 'BRICK-B',
+        shapeName: 'Anji',
+      },
+    ];
+    const geom = new Map([
+      ['BRICK-A', square('BRICK-A', 0, 0, 1, 1)],
+      ['BRICK-B', square('BRICK-B', 2, 0, 3, 1)],
+    ]);
+    const linked = buildLinkedBricks(bricks, geom as never);
+    const huzhou: UnitVersion = {
+      id: 'unit:hvd_32341',
+      name: '湖州',
+      type: 'unit',
+      clusterId: 'hz',
+      level: 'r2',
+      generic: '州',
+      regimeId: 'regime:unassigned',
+      parents: [],
+      confidence: 'high',
+      sources: [],
+      aiGenerated: true,
+      validFrom: 907,
+      validTo: 1356,
+    };
+    const changxing: UnitVersion = {
+      id: 'unit:hvd_40140',
+      name: '长兴县',
+      type: 'unit',
+      clusterId: 'cx',
+      level: 'county',
+      generic: '县',
+      regimeId: 'regime:unassigned',
+      parents: [
+        {
+          id: 'unit:hvd_32341',
+          from: 907,
+          to: 1295,
+          confidence: 'high',
+          source: { id: 'tgaz', license: 'CC-BY-NC-4.0' },
+        },
+      ],
+      confidence: 'high',
+      sources: [],
+      aiGenerated: true,
+      validFrom: 907,
+      validTo: 1295,
+      seat: { lng: 0.5, lat: 0.5, confidence: 'high' },
+    };
+    const anji: UnitVersion = {
+      id: 'unit:hvd_40150',
+      name: '安吉县',
+      type: 'unit',
+      clusterId: 'aj',
+      level: 'county',
+      generic: '县',
+      regimeId: 'regime:unassigned',
+      parents: [
+        {
+          id: 'unit:hvd_32341',
+          from: 907,
+          to: 1356,
+          confidence: 'high',
+          source: { id: 'tgaz', license: 'CC-BY-NC-4.0' },
+        },
+      ],
+      confidence: 'high',
+      sources: [],
+      aiGenerated: true,
+      validFrom: 907,
+      validTo: 1356,
+      seat: { lng: 2.5, lat: 0.5, confidence: 'high' },
+    };
+    const byId = new Map([
+      [huzhou.id, huzhou],
+      [changxing.id, changxing],
+      [anji.id, anji],
+    ]);
+    expect(parentAtLevel(changxing, byId, 1200, 'r2')).toBe('unit:hvd_32341');
+    expect(parentAtLevel(changxing, byId, 1300, 'r2')).toBeNull();
+
+    const assignments = [
+      {
+        shapeId: 'BRICK-A',
+        placeId: 'place:cn-a',
+        unitId: 'unit:hvd_40140',
+        vf: 907,
+        vt: 1295,
+        regimeId: 'regime:unassigned',
+        parentR2Id: 'unit:hvd_32341',
+        parentR1Id: null,
+        relation: 'seat' as const,
+        sources: [{ id: 'tgaz', license: 'CC-BY-NC-4.0' }],
+      },
+      {
+        shapeId: 'BRICK-B',
+        placeId: 'place:cn-b',
+        unitId: 'unit:hvd_40150',
+        vf: 907,
+        vt: 1356,
+        regimeId: 'regime:unassigned',
+        parentR2Id: 'unit:hvd_32341',
+        parentR1Id: null,
+        relation: 'seat' as const,
+        sources: [{ id: 'tgaz', license: 'CC-BY-NC-4.0' }],
+      },
+    ];
+    const bps = compressParentBreakpoints(assignments, byId, 'r2', [907, 1369]);
+    expect(bps).toContain(1295);
+
+    const { features } = dissolveAllYears(assignments, linked, byId, [907, 1369]);
+    const r2 = features.filter(
+      (f) => f.properties?.level === 'r2' && f.properties.unitId === 'unit:hvd_32341',
+    );
+    expect(r2.length).toBeGreaterThanOrEqual(2);
+    const after = r2.filter((f) => (f.properties?.vf ?? 0) >= 1295);
+    expect(after.length).toBeGreaterThan(0);
+    for (const f of after) {
+      const flat = JSON.stringify(f.geometry.coordinates);
+      expect(flat.includes('[0,0]') || flat.includes('[0, 0]')).toBe(false);
+      expect(f.properties?.vf).toBeGreaterThanOrEqual(1295);
+    }
   });
 });

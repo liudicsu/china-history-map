@@ -1,14 +1,20 @@
 /**
- * TASKS M2 2.5 — units.pmtiles size gates.
- * File ≤ 60 MB; each tile ≤ 500 KB.
+ * TASKS M2 2.5 — units.pmtiles size gates + territory-units.pmtiles verify.
+ * File ≤ 60 MB; each tile ≤ 500 KB. Existing territory-units.pmtiles must pass
+ * `pmtiles verify` (refuse SQLite mbtiles residuals).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, openSync, readSync, closeSync, statSync } from 'node:fs';
+import { existsSync, openSync, readSync, closeSync, statSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
-import { TILE_MAX_BYTES, UNITS_MAX_BYTES, UNITS_PMTILES } from '../build/blocks';
+import {
+  TILE_MAX_BYTES,
+  TERRITORY_UNITS_PMTILES,
+  UNITS_MAX_BYTES,
+  UNITS_PMTILES,
+} from '../build/blocks';
 
 const require = createRequire(import.meta.url);
 
@@ -41,6 +47,14 @@ function lat2tile(lat: number, z: number): number {
       2) *
       2 ** z,
   );
+}
+
+function assertPmtilesMagic(path: string): string | null {
+  const magic = readFileSync(path).subarray(0, 7).toString('utf8');
+  if (magic !== 'PMTiles') {
+    return `文件头不是 PMTiles（got ${JSON.stringify(magic)}）；疑似 tippecanoe mbtiles 残片`;
+  }
+  return null;
 }
 
 /** Iterate tiles in header bounds via pmtiles JS; return max tile byte length. */
@@ -118,6 +132,11 @@ export async function validateUnitsPmtiles(
     });
     return issues;
   }
+  const magicErr = assertPmtilesMagic(path);
+  if (magicErr) {
+    issues.push({ level: 'error', path, message: magicErr });
+    return issues;
+  }
   const size = statSync(path).size;
   if (size > UNITS_MAX_BYTES) {
     issues.push({
@@ -164,8 +183,46 @@ export async function validateUnitsPmtiles(
   return issues;
 }
 
+/** Existing territory-units.pmtiles must be a real PMTiles archive (verify). */
+export function validateTerritoryUnitsPmtiles(rootDir: string = ROOT_DIR): TileSizeIssue[] {
+  const issues: TileSizeIssue[] = [];
+  const path = join(rootDir, 'public/data/admin', TERRITORY_UNITS_PMTILES);
+  if (!existsSync(path)) {
+    issues.push({
+      level: 'warning',
+      path,
+      message: 'territory-units.pmtiles 不存在（可接受：无政权 dissolve 时由构建写合法空归档）',
+    });
+    return issues;
+  }
+  const magicErr = assertPmtilesMagic(path);
+  if (magicErr) {
+    issues.push({ level: 'error', path, message: magicErr });
+    return issues;
+  }
+  const pmtilesCli = findPmtilesCli();
+  try {
+    execFileSync(pmtilesCli, ['verify', path], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    issues.push({
+      level: 'warning',
+      path,
+      message: `pmtiles verify OK（${(statSync(path).size / 1024).toFixed(1)} KB）`,
+    });
+  } catch (error) {
+    issues.push({
+      level: 'error',
+      path,
+      message: `pmtiles verify 失败：${error instanceof Error ? error.message : String(error)}`,
+    });
+  }
+  return issues;
+}
+
 export async function main(): Promise<void> {
-  const issues = await validateUnitsPmtiles();
+  const issues = [...(await validateUnitsPmtiles()), ...validateTerritoryUnitsPmtiles()];
   for (const issue of issues) {
     console.log(`${issue.level}: ${issue.path}: ${issue.message}`);
   }
