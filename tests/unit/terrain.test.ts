@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkStyleSources } from '../../src/map/style-sources';
 import { formatElevationLabel, roundElevationM } from '../../src/map/terrain/elevation';
-import { shouldDisable3dTerrain } from '../../src/map/terrain/capabilities';
+import { measureFirstFrameMs, shouldDisable3dTerrain } from '../../src/map/terrain/capabilities';
 import {
   DEM_MAX_ZOOM,
   awsDemSource,
@@ -25,6 +25,28 @@ describe('terrain @m4 4.1', () => {
     expect(shouldDisable3dTerrain({ hardwareConcurrency: 8, firstFrameMs: 10 }).disable3d).toBe(
       false,
     );
+  });
+
+  it('exposes rAF-based first-frame measurement (not idle wall time)', async () => {
+    expect(typeof measureFirstFrameMs).toBe('function');
+    const stamps: number[] = [];
+    const fakeRaf = (cb: FrameRequestCallback): number => {
+      const t = (stamps[stamps.length - 1] ?? 0) + 16;
+      stamps.push(t);
+      cb(t);
+      return stamps.length;
+    };
+    const previous = globalThis.requestAnimationFrame;
+    globalThis.requestAnimationFrame = fakeRaf as typeof requestAnimationFrame;
+    try {
+      const ms = await measureFirstFrameMs();
+      expect(ms).toBe(16);
+      expect(shouldDisable3dTerrain({ hardwareConcurrency: 8, firstFrameMs: ms }).disable3d).toBe(
+        false,
+      );
+    } finally {
+      globalThis.requestAnimationFrame = previous;
+    }
   });
 
   it('keeps every raster-dem maxzoom ≤ 10 and allowlisted', () => {

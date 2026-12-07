@@ -100,6 +100,18 @@ jobs:
       - name: Record tool versions in MANIFEST
         run: bash scripts/setup-tools.sh --check --manifest
 
+      # DEM same-origin fallback extracts (DESIGN §10 / H1). Release/assets are CI
+      # cache only — never referenced at runtime (no CORS). No restore-keys: a
+      # stale pin must never stand in; on miss, scripts/build/dem.ts extracts from
+      # Mapterhorn planet (reuses public/data/dem/*.pmtiles when already present).
+      - name: Cache DEM package
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/data/dem/dem-cn-z7.pmtiles
+            public/data/dem/dem-mvp-z10.pmtiles
+          key: dem-pmtiles-${{ hashFiles('scripts/build/dem.ts', 'data-src/dem/**', 'public/data/dem/SOURCES.json') }}
+
       - name: Build data
         run: npm run data:build
 

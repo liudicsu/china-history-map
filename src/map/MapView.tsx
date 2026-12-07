@@ -64,7 +64,7 @@ import {
 } from './url';
 import { shouldShowScsInset, viewportBounds } from './viewport';
 import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
-import { TerrainControl, TerrainController } from './terrain';
+import { measureFirstFrameMs, TerrainControl, TerrainController } from './terrain';
 import {
   applyStoryFeatureStates,
   filterStoryGeomsByYear,
@@ -230,9 +230,10 @@ export function MapView() {
           baseUrl: import.meta.env.BASE_URL,
         });
         setTerrainController(ctrl);
-        const t0 = performance.now();
-        created!.once('idle', () => {
-          ctrl.markFirstFrame(performance.now() - t0);
+        // DESIGN §10: first-frame cost (rAF→rAF), not wall-clock to map idle.
+        void measureFirstFrameMs().then((ms) => {
+          ctrl.markFirstFrame(ms);
+          setTerrainTick((value) => value + 1);
         });
         if (parseTerrainParam(window.location.search)) {
           void ctrl.enable().then(() => setTerrainTick((value) => value + 1));

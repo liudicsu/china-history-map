@@ -7,7 +7,7 @@ export {
 export type { TerrainState } from './controller';
 export { TerrainControl } from './TerrainControl';
 export { formatElevationLabel, roundElevationM } from './elevation';
-export { shouldDisable3dTerrain } from './capabilities';
+export { shouldDisable3dTerrain, measureFirstFrameMs } from './capabilities';
 export {
   DEM_MAX_ZOOM,
   DEM_SOURCE_IDS,

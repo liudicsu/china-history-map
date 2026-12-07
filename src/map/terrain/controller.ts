@@ -94,6 +94,8 @@ export class TerrainController {
   private opts: TerrainControllerOptions;
   private state: TerrainState;
   private probePromise: Promise<DemProvider> | null = null;
+  private probeStartedAt: number | null = null;
+  private probeFinishedAt: number | null = null;
 
   constructor(map: MapLibreMap, opts: TerrainControllerOptions) {
     this.map = map;
@@ -114,6 +116,18 @@ export class TerrainController {
     return { ...this.state };
   }
 
+  /** Elapsed ms for the DEM provider probe (null until resolveProvider starts). */
+  getProbeElapsedMs(): number | null {
+    if (this.probeStartedAt === null) return null;
+    const end = this.probeFinishedAt ?? this.opts.now?.() ?? performance.now();
+    return end - this.probeStartedAt;
+  }
+
+  /** Whether MapLibre terrain is currently set (3D, not hillshade-only). */
+  hasTerrain(): boolean {
+    return this.map.getTerrain() !== null;
+  }
+
   private installSources(): void {
     const { appOrigin, baseUrl } = this.opts;
     ensureSource(this.map, DEM_SOURCE_IDS.mapterhorn, mapterhornDemSource());
@@ -125,6 +139,8 @@ export class TerrainController {
   async resolveProvider(): Promise<DemProvider> {
     if (this.probePromise) return this.probePromise;
     const fetchImpl = this.opts.fetchImpl ?? fetch;
+    this.probeStartedAt = this.opts.now?.() ?? performance.now();
+    this.probeFinishedAt = null;
     this.probePromise = (async () => {
       const ok = await probeMapterhorn(fetchImpl, DEM_PRIMARY_TIMEOUT_MS);
       if (ok) return 'mapterhorn';
@@ -144,6 +160,7 @@ export class TerrainController {
       return 'local';
     })();
     const provider = await this.probePromise;
+    this.probeFinishedAt = this.opts.now?.() ?? performance.now();
     this.state.provider = provider;
     return provider;
   }

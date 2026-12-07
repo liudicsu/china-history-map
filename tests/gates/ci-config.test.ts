@@ -331,6 +331,29 @@ describe('ci-config gate', () => {
     expect(sawWikisourceOnly, 'Wikisource-only caches').toBeGreaterThanOrEqual(2); // ci + browsers-extra
   });
 
+  it('@m4 DEM package cache: exact key, no restore-keys, before data:build (ci+pages)', () => {
+    for (const workflow of ['ci.yml', 'pages.yml'] as const) {
+      const doc = readWorkflow(workflow);
+      const steps = collectSteps(doc);
+      const dem = steps.find((step) => String(step.name ?? '') === 'Cache DEM package');
+      expect(dem, `${workflow} Cache DEM package`).toBeDefined();
+      const with_ = (dem?.with ?? {}) as Record<string, unknown>;
+      expect(String(with_.key)).toBe(
+        "dem-pmtiles-${{ hashFiles('scripts/build/dem.ts', 'data-src/dem/**', 'public/data/dem/SOURCES.json') }}",
+      );
+      expect(with_['restore-keys'], workflow).toBeUndefined();
+      const path = String(with_.path ?? '');
+      expect(path).toContain('public/data/dem/dem-cn-z7.pmtiles');
+      expect(path).toContain('public/data/dem/dem-mvp-z10.pmtiles');
+      const demIdx = steps.findIndex((step) => String(step.name ?? '') === 'Cache DEM package');
+      const buildIdx = steps.findIndex(
+        (step) => String(step.run ?? '').trim() === 'npm run data:build',
+      );
+      expect(demIdx).toBeGreaterThanOrEqual(0);
+      expect(buildIdx).toBeGreaterThan(demIdx);
+    }
+  });
+
   it('@m0 no workflow sets QUOTES_ALLOW_MISSING', () => {
     for (const name of workflowFiles()) {
       const text = readFileSync(join(repo, '.github', 'workflows', name), 'utf8');

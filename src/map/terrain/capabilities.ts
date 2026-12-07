@@ -25,3 +25,17 @@ export function shouldDisable3dTerrain(options?: {
   }
   return { disable3d: false, reason: null };
 }
+
+/**
+ * Cost of one rendered frame after WebGL is up (DESIGN §10 「首帧 > 50 ms」).
+ * Uses adjacent rAF timestamps — not wall time until map `idle`.
+ */
+export function measureFirstFrameMs(): Promise<number> {
+  return new Promise((resolve) => {
+    requestAnimationFrame((t0) => {
+      requestAnimationFrame((t1) => {
+        resolve(t1 - t0);
+      });
+    });
+  });
+}
