@@ -20,7 +20,7 @@
             "id": "houhanshu-wangjing",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
-            "locator": "《后汉书·王景传》；谭其骧《何以黄河在东汉以后会出现一个长期安流的局面》",
+            "locator": "《后汉书·王景传》；谭其骧《何以黄河在东汉以后会出现一个长期安流的局面》（文献对照，坐标取 TGAZ 治所，非谭图栅格读点）",
             "pageVerified": false,
             "tracedFrom": "pd-historic-map"
           },
@@ -28,8 +28,7 @@
             "id": "tan-atlas-6",
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
-            "tracedFrom": "tan-atlas",
-            "locator": "谭其骧《中国历史地图集》第六册（北宋·金）；仅引用读数/治所对照，本票未入库栅格"
+            "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
           }
         ],
         "waypoints": [
@@ -37,7 +36,7 @@
             "name": "濮阳县治",
             "lng": 115.07806,
             "lat": 35.65017,
-            "confidence": "high",
+            "confidence": "medium",
             "source": {
               "id": "tgaz",
               "locator": "hvd_87835",
@@ -58,7 +57,7 @@
             }
           },
           {
-            "name": "阳谷县治",
+            "name": "阳谷县治（至1006）",
             "lng": 115.89577,
             "lat": 36.23021,
             "confidence": "high",
@@ -70,10 +69,22 @@
             }
           },
           {
+            "name": "阳谷县治（1006后）",
+            "lng": 115.77429,
+            "lat": 36.11476,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45254",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
             "name": "东阿县治",
             "lng": 116.20385,
             "lat": 36.09003,
-            "confidence": "high",
+            "confidence": "medium",
             "source": {
               "id": "tgaz",
               "locator": "hvd_45305",
@@ -94,13 +105,25 @@
             }
           },
           {
-            "name": "厌次县治（近海口方向）",
+            "name": "厌次县治（至1015）",
             "lng": 117.64689,
             "lat": 37.29529,
             "confidence": "medium",
             "source": {
               "id": "tgaz",
               "locator": "hvd_85528",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "厌次县治（1015后）",
+            "lng": 117.50389,
+            "lat": 37.48272,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85529",
               "license": "CC-BY-NC-4.0",
               "kind": "dataset"
             }
@@ -129,9 +152,11 @@
           [115.07806, 35.65017],
           [115.90605, 35.93007],
           [115.89577, 36.23021],
+          [115.77429, 36.11476],
           [116.20385, 36.09003],
           [116.85932, 37.19033],
           [117.64689, 37.29529],
+          [117.50389, 37.48272],
           [118.02375, 37.36813]
         ]
       }
@@ -163,8 +188,7 @@
             "id": "tan-atlas-6",
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
-            "tracedFrom": "tan-atlas",
-            "locator": "谭其骧《中国历史地图集》第六册（北宋·金）；仅引用读数/治所对照，本票未入库栅格"
+            "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
           }
         ],
         "waypoints": [
@@ -217,7 +241,7 @@
             }
           },
           {
-            "name": "天津县治（近河口）",
+            "name": "天津县治（近河口示意）",
             "lng": 117.1555,
             "lat": 39.14908,
             "confidence": "medium",
@@ -251,8 +275,7 @@
                 "id": "tan-atlas-6",
                 "license": "LicenseRef-citation-only",
                 "kind": "secondary-compilation",
-                "tracedFrom": "tan-atlas",
-                "locator": "谭其骧《中国历史地图集》第六册（北宋·金）；仅引用读数/治所对照，本票未入库栅格"
+                "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
               }
             ],
             "note": "《宋史·河渠志》：1060 二股河东流与北流并存、反复，约至 1099/1128；勿合成一条折中主泓。"
@@ -297,8 +320,7 @@
             "id": "tan-atlas-6",
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
-            "tracedFrom": "tan-atlas",
-            "locator": "谭其骧《中国历史地图集》第六册（北宋·金）；仅引用读数/治所对照，本票未入库栅格"
+            "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
           }
         ],
         "waypoints": [
@@ -397,8 +419,7 @@
                 "id": "tan-atlas-6",
                 "license": "LicenseRef-citation-only",
                 "kind": "secondary-compilation",
-                "tracedFrom": "tan-atlas",
-                "locator": "谭其骧《中国历史地图集》第六册（北宋·金）；仅引用读数/治所对照，本票未入库栅格"
+                "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
               }
             ],
             "note": "《宋史·河渠志》：1060 二股河东流与北流并存、反复，约至 1099/1128；勿合成一条折中主泓。"
@@ -444,8 +465,7 @@
             "id": "tan-atlas-6",
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
-            "tracedFrom": "tan-atlas",
-            "locator": "谭其骧《中国历史地图集》第六册（北宋·金）；仅引用读数/治所对照，本票未入库栅格"
+            "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
           }
         ],
         "waypoints": [
@@ -462,13 +482,13 @@
             }
           },
           {
-            "name": "开封县治（南流所经地带）",
-            "lng": 114.34333,
-            "lat": 34.78548,
-            "confidence": "medium",
+            "name": "徐州治（夺泗所经）",
+            "lng": 117.18768,
+            "lat": 34.26963,
+            "confidence": "high",
             "source": {
               "id": "tgaz",
-              "locator": "hvd_44323",
+              "locator": "hvd_33441",
               "license": "CC-BY-NC-4.0",
               "kind": "dataset"
             }
@@ -529,7 +549,7 @@
                 "pageVerified": false
               }
             ],
-            "note": "建炎二年滑州李固渡决后多股分流（汴/涡/颍/泗）；本帧仅交付可验收的夺泗入淮一股，非唯一主泓。"
+            "note": "建炎二年滑州李固渡决后多股分流；本帧仅夺泗入淮一股（白马→徐州→泗州→淮阴），不含汴支（故不开封治）。"
           }
         ]
       },
@@ -537,7 +557,7 @@
         "type": "LineString",
         "coordinates": [
           [114.54346, 35.56445],
-          [114.34333, 34.78548],
+          [117.18768, 34.26963],
           [118.46812, 33.0234],
           [118.93359, 33.53131],
           [119.26123, 33.76637]

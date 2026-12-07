@@ -28,8 +28,7 @@
             "id": "tan-atlas-6",
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
-            "tracedFrom": "tan-atlas",
-            "locator": "谭图第六册两浙/苏州板可作岸线对照；本帧几何取 Natural Earth 现代湖面作诚实 modern-proxy"
+            "locator": "谭图第六册两浙/苏州板可作岸线对照；本帧几何取 Natural Earth 现代湖面作诚实 modern-proxy（文献对照，非栅格描点）"
           }
         ],
         "waypoints": [

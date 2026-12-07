@@ -28,8 +28,7 @@
             "id": "tan-atlas-6",
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
-            "tracedFrom": "tan-atlas",
-            "locator": "谭图第六册淮南东路海州/泰州/通州一带海岸与范公堤示意；用治所锚点，非 1128 以后黄淮海退外推岸线，亦非现代 NE 岸线"
+            "locator": "谭图第六册淮南东路海岸/范公堤示意（文献对照）。岸线用通州静海、如皋、盐城、海州治所；已去掉兴化/涟水内陆点；未证海门为堤南端故不加"
           }
         ],
         "waypoints": [
@@ -58,18 +57,6 @@
             }
           },
           {
-            "name": "兴化县治",
-            "lng": 119.83528,
-            "lat": 32.93497,
-            "confidence": "high",
-            "source": {
-              "id": "tgaz",
-              "locator": "hvd_42732",
-              "license": "CC-BY-NC-4.0",
-              "kind": "dataset"
-            }
-          },
-          {
             "name": "盐城县治",
             "lng": 120.13372,
             "lat": 33.38516,
@@ -82,22 +69,10 @@
             }
           },
           {
-            "name": "涟水县治",
-            "lng": 119.26123,
-            "lat": 33.76637,
-            "confidence": "high",
-            "source": {
-              "id": "tgaz",
-              "locator": "hvd_42774",
-              "license": "CC-BY-NC-4.0",
-              "kind": "dataset"
-            }
-          },
-          {
-            "name": "海州治",
+            "name": "海州治（苏北岸北段；盐城–海州间无沿岸治所锚点）",
             "lng": 119.12601,
             "lat": 34.58221,
-            "confidence": "high",
+            "confidence": "medium",
             "source": {
               "id": "tgaz",
               "locator": "hvd_33362",
@@ -116,9 +91,7 @@
         "coordinates": [
           [120.85464, 32.01047],
           [120.55866, 32.38402],
-          [119.83528, 32.93497],
           [120.13372, 33.38516],
-          [119.26123, 33.76637],
           [119.12601, 34.58221]
         ]
       }

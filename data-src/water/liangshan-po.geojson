@@ -28,8 +28,7 @@
             "id": "tan-atlas-6",
             "license": "LicenseRef-citation-only",
             "kind": "secondary-compilation",
-            "tracedFrom": "tan-atlas",
-            "locator": "谭其骧《中国历史地图集》第六册北宋京东路一带（梁山泊示意）；注意 data-src/.../ad1111-liangshanjun-gcp.json 为蜀中梁山军，非本泊"
+            "locator": "谭图第六册京东路梁山泊示意（文献对照）。坐标=山东 TGAZ 治所凸包；排除蜀中梁山军/梁山县 hvd_115543/hvd_44534"
           }
         ],
         "waypoints": [
@@ -41,18 +40,6 @@
             "source": {
               "id": "tgaz",
               "locator": "hvd_45262",
-              "license": "CC-BY-NC-4.0",
-              "kind": "dataset"
-            }
-          },
-          {
-            "name": "须城县治",
-            "lng": 116.29917,
-            "lat": 35.91034,
-            "confidence": "high",
-            "source": {
-              "id": "tgaz",
-              "locator": "hvd_85689",
               "license": "CC-BY-NC-4.0",
               "kind": "dataset"
             }
@@ -70,6 +57,18 @@
             }
           },
           {
+            "name": "须城县治",
+            "lng": 116.29917,
+            "lat": 35.91034,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85689",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
             "name": "东阿县治",
             "lng": 116.20385,
             "lat": 36.09003,
@@ -77,6 +76,18 @@
             "source": {
               "id": "tgaz",
               "locator": "hvd_45305",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "巨野县治",
+            "lng": 116.08871,
+            "lat": 35.39621,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85109",
               "license": "CC-BY-NC-4.0",
               "kind": "dataset"
             }
@@ -92,8 +103,9 @@
         "coordinates": [
           [
             [116.05174, 35.84484],
-            [116.28256, 35.95607],
+            [116.08871, 35.39621],
             [116.29917, 35.91034],
+            [116.28256, 35.95607],
             [116.20385, 36.09003],
             [116.05174, 35.84484]
           ]
