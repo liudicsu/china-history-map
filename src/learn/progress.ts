@@ -60,33 +60,6 @@ function emptyBundle(): LearnStateBundle {
   return { version: LEARN_EXPORT_VERSION, progress: {}, favorites: [], notes: {} };
 }
 
-function mergeProgress(a: ProgressMap, b: ProgressMap): ProgressMap {
-  const out: ProgressMap = { ...a };
-  for (const [id, value] of Object.entries(b)) {
-    const prev = out[id];
-    if (!prev) {
-      out[id] = value;
-      continue;
-    }
-    const answers = { ...prev.answers };
-    for (const [quizId, correct] of Object.entries(value.answers)) {
-      if (correct) answers[quizId] = true;
-      else if (answers[quizId] !== true) answers[quizId] = false;
-    }
-    out[id] = { answers, completed: prev.completed || value.completed };
-  }
-  return out;
-}
-
-function mergeBundles(primary: LearnStateBundle, secondary: LearnStateBundle): LearnStateBundle {
-  return {
-    version: LEARN_EXPORT_VERSION,
-    progress: mergeProgress(primary.progress, secondary.progress),
-    favorites: [...new Set([...primary.favorites, ...secondary.favorites])],
-    notes: { ...secondary.notes, ...primary.notes },
-  };
-}
-
 function readBundleFromStorage(storage: StorageLike | null): LearnStateBundle | null {
   if (!storage) return null;
   try {
