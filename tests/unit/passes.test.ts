@@ -78,12 +78,21 @@ describe('pass YAML MVP four (TR-174)', () => {
     expect(tongguan.sources.some((s) => s.id.includes('bigemap'))).toBe(true);
 
     const yanmen = parseYaml(readFileSync(join(ROOT, 'data-src/passes/yanmen.yaml'), 'utf8')) as {
-      versions: { from: number; note?: string }[];
-      sources: { id: string }[];
+      versions: { from: number; lng: number; lat: number; note?: string }[];
+      sources: { id: string; locator: string }[];
     };
     expect(yanmen.versions[0]?.from).toBe(960);
+    expect(yanmen.versions[0]?.lng).toBeCloseTo(112.86333, 4);
+    expect(yanmen.versions[0]?.lat).toBeCloseTo(39.18694, 4);
     expect(yanmen.versions[0]?.note ?? '').toMatch(/西陉/);
     expect(yanmen.versions[0]?.note ?? '').toMatch(/未钉/);
+    expect(yanmen.sources.some((s) => s.id === 'zhwiki-yanmen-article-coords')).toBe(true);
+    expect(
+      yanmen.sources.some(
+        (s) => s.id === 'zhwiki-yanmen-article-coords' && s.locator.includes('雁门关」条目'),
+      ),
+    ).toBe(true);
+    expect(yanmen.sources.every((s) => !s.locator.includes('山西国保列表」社区坐标'))).toBe(true);
     expect(yanmen.sources.some((s) => s.id.includes('xijing'))).toBe(true);
   });
 });
