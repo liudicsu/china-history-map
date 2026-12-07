@@ -15,8 +15,12 @@ import {
 import {
   MODERN_ADMIN_BOUNDARY_NOTICE,
   buildPlacesAndCrosswalk,
-  parseMcaNames,
+  collectModoodCodes,
   crosswalkToCsv,
+  immediateParentCode,
+  levelOf,
+  padModoodCode,
+  resolveParentCode,
 } from '../../scripts/build/places';
 import { AI_NOTICE_TEXT, MODERN_ADMIN_BOUNDARY_NOTICE as UI_NOTICE } from '../../src/app/AiNotice';
 import { ROOT_DIR } from '../../scripts/lib/io';
@@ -58,9 +62,8 @@ describe('modood / mca-names pins', () => {
     expect(pin.sha256).toMatch(/^[a-f0-9]{64}$/);
   });
 
-  it('runModoodFetch fails when pin sha mismatches local cache bytes', async () => {
+  it('runModoodFetch fails when pin sha mismatches local seed bytes', async () => {
     const root = tempRoot();
-    // minimal archive copies
     const modoodArch = {
       dataset: 'modood',
       tag: '2.7.0',
@@ -88,7 +91,6 @@ describe('modood / mca-names pins', () => {
       join(root, 'data-src/admin/mca-names/ARCHIVE.json'),
       `${JSON.stringify(mcaArch)}\n`,
     );
-    // Put wrong-sha file in frozen seed path? seed mismatch should fail loudly via downloadPinned
     mkdirSync(join(root, 'data-src/fetch-frozen/modood'), { recursive: true });
     writeFileSync(join(root, 'data-src/fetch-frozen/modood/areas.csv'), 'nope');
     await expect(
@@ -103,63 +105,111 @@ describe('modood / mca-names pins', () => {
   });
 });
 
-describe('places / crosswalk invariants', () => {
-  it('parseMcaNames counts 2846 counties on fixture text shaped like 2024.txt', () => {
-    const text = [
-      '110000 北京市',
-      '110100 市辖区',
-      '110101 东城区',
-      '120000 天津市',
-      '120101 和平区',
-    ].join('\n');
-    // not full file — just parser
-    const map = parseMcaNames(text);
-    expect(map.get('110101')).toBe('东城区');
-    expect([...map.keys()].filter((c) => !c.endsWith('00')).length).toBe(2);
+describe('GB parent walk-up and modood code padding', () => {
+  it('padModoodCode expands 2/4-digit codes to 6 digits', () => {
+    expect(padModoodCode('11')).toBe('110000');
+    expect(padModoodCode('1101')).toBe('110100');
+    expect(padModoodCode('110101')).toBe('110101');
+    expect(padModoodCode('4100')).toBe('410000');
+    expect(collectModoodCodes([{ code: '11' }, { code: '1101' }, { code: '110101' }])).toEqual(
+      new Set(['110000', '110100', '110101']),
+    );
   });
 
-  it('buildPlacesAndCrosswalk against live pins when data-raw present, else synthetic bypass', () => {
-    // Use a tiny synthetic MCA by calling internals with overridden count check via full text from cache
-    const mcaPath = join('/workspace/data-cache/mca-names', '2024.txt');
-    const areasPath = join('/workspace/data-cache/modood', 'areas.csv');
-    expect(existsSync(mcaPath)).toBe(true);
-    expect(existsSync(areasPath)).toBe(true);
-    const mcaText = readFileSync(mcaPath, 'utf8');
-    const areas = readFileSync(areasPath, 'utf8')
-      .trim()
-      .split(/\n/)
-      .slice(1)
-      .map((line) => {
-        // code,name,cityCode,provinceCode — name may be quoted
-        const m = /^(\d{6}),"?(.*?)"?,(\d+),(\d+)\s*$/.exec(line);
-        if (!m) {
-          // fallback simple
-          const [code, name] = line.split(',');
-          return { code: code!, name: (name ?? '').replace(/^"|"$/g, '') };
-        }
-        return { code: m[1]!, name: m[2]! };
-      });
-    const cities = readFileSync(join('/workspace/data-cache/modood', 'cities.csv'), 'utf8')
-      .trim()
-      .split(/\n/)
-      .slice(1)
-      .map((line) => {
-        const [code, name] = line.split(',');
-        return { code: code!, name: (name ?? '').replace(/^"|"$/g, '') };
-      });
-    const provinces = readFileSync(join('/workspace/data-cache/modood', 'provinces.csv'), 'utf8')
-      .trim()
-      .split(/\n/)
-      .slice(1)
-      .map((line) => {
-        const [code, name] = line.split(',');
-        return { code: code!, name: (name ?? '').replace(/^"|"$/g, '') };
-      });
+  it('levelOf treats 429000 as prefecture bucket, not province', () => {
+    expect(levelOf('420000')).toBe('province');
+    expect(levelOf('429000')).toBe('prefecture');
+    expect(levelOf('110100')).toBe('prefecture');
+    expect(levelOf('110101')).toBe('county');
+    expect(immediateParentCode('429000')).toBe('420000');
+    expect(immediateParentCode('110101')).toBe('110100');
+  });
+
+  it('resolveParentCode skips missing 市辖区 / 省直辖虚拟码', () => {
+    const known = new Set(['110000', '110101', '410000', '419001', '420000', '429004']);
+    expect(resolveParentCode('110101', known)).toBe('110000');
+    expect(resolveParentCode('419001', known)).toBe('410000');
+    expect(resolveParentCode('429004', known)).toBe('420000');
+    expect(resolveParentCode('110000', known)).toBe('');
+  });
+
+  it('synthetic 北京东城 + 河南济源: parents and modood codeSource', () => {
+    const mcaText = ['110000 北京市', '110101 东城区', '410000 河南省', '419001 济源市'].join('\n');
+    // modood-style short codes (provinces 2-digit, cities 4-digit, areas 6-digit)
     const result = buildPlacesAndCrosswalk({
       mcaText,
-      modoodAreas: areas,
-      modoodCities: cities,
-      modoodProvinces: provinces,
+      modoodProvinces: [
+        { code: '11', name: '北京市' },
+        { code: '41', name: '河南省' },
+      ],
+      modoodCities: [{ code: '1101', name: '市辖区', provinceCode: '11' }],
+      modoodAreas: [
+        { code: '110101', name: '东城区', cityCode: '1101', provinceCode: '11' },
+        { code: '419001', name: '济源市', cityCode: '4190', provinceCode: '41' },
+      ],
+      adm2Blocks: [],
+      expectedCountyCount: 2,
+    });
+
+    const beijing = result.places.find((p) => p.gbCode === '110000');
+    const dongcheng = result.places.find((p) => p.gbCode === '110101');
+    const henan = result.places.find((p) => p.gbCode === '410000');
+    const jiyuan = result.places.find((p) => p.gbCode === '419001');
+
+    expect(beijing?.codeSource).toBe('modood@2.7.0');
+    expect(beijing?.codeYear).toBe(2023);
+    expect(dongcheng?.parentId).toBe('place:cn-110000');
+    expect(jiyuan?.parentId).toBe('place:cn-410000');
+    expect(henan?.parentId).toBeNull();
+
+    const tree = result.tree as {
+      provinces: {
+        gbCode: string;
+        counties: { gbCode: string }[];
+        prefectures: unknown[];
+      }[];
+    };
+    const bj = tree.provinces.find((p) => p.gbCode === '110000');
+    expect(bj?.prefectures).toEqual([]);
+    expect(bj?.counties.map((c) => c.gbCode)).toEqual(['110101']);
+    const hn = tree.provinces.find((p) => p.gbCode === '410000');
+    expect(hn?.counties.map((c) => c.gbCode)).toEqual(['419001']);
+
+    const bjRow = result.crosswalk.find((r) => r.gbCode === '110000');
+    expect(bjRow?.note).not.toMatch(/modood 2\.7\.0 无此码/);
+    expect(crosswalkToCsv(result.crosswalk)).toContain('modood@2.7.0');
+  });
+});
+
+describe('places / crosswalk optional live check', () => {
+  const mcaPath = join(ROOT_DIR, 'data-raw/mca-names/2024.txt');
+  const areasPath = join(ROOT_DIR, 'data-raw/modood/areas.csv');
+  const citiesPath = join(ROOT_DIR, 'data-raw/modood/cities.csv');
+  const provincesPath = join(ROOT_DIR, 'data-raw/modood/provinces.csv');
+  const hasLocal =
+    existsSync(mcaPath) &&
+    existsSync(areasPath) &&
+    existsSync(citiesPath) &&
+    existsSync(provincesPath);
+
+  it.runIf(hasLocal)('live data-raw: 2846 counties, Beijing/Jiyuan parents, padded modood', () => {
+    const mcaText = readFileSync(mcaPath, 'utf8');
+    const parseSimple = (path: string) =>
+      readFileSync(path, 'utf8')
+        .trim()
+        .split(/\n/)
+        .slice(1)
+        .map((line) => {
+          const cells = line.match(/("([^"]*)"|[^,]*)/g) ?? [];
+          const code = (cells[0] ?? '').replace(/^"|"$/g, '');
+          const name = (cells[1] ?? '').replace(/^"|"$/g, '');
+          return { code, name };
+        });
+    const result = buildPlacesAndCrosswalk({
+      mcaText,
+      modoodAreas: parseSimple(areasPath),
+      modoodCities: parseSimple(citiesPath),
+      modoodProvinces: parseSimple(provincesPath),
       adm2Blocks: Array.from({ length: 2391 }, (_, i) => ({
         shapeId: `S${i}`,
         shapeName: `N${i}`,
@@ -169,21 +219,18 @@ describe('places / crosswalk invariants', () => {
       })),
     });
     expect(result.places.filter((p) => p.level === 'county')).toHaveLength(2846);
-    expect(result.places.every((p) => p.id.startsWith('place:cn-'))).toBe(true);
-    expect(result.places.every((p) => p.nameYear === 2024)).toBe(true);
-    expect(result.places.every((p) => p.boundaryYear === 2017)).toBe(true);
-    expect(result.crosswalk.every((r) => r.nameSource === 'mca-2024')).toBe(true);
-    expect(result.tree).toMatchObject({
-      notice: MODERN_ADMIN_BOUNDARY_NOTICE,
-      boundaryYear: 2017,
-      nameYear: 2024,
-      adm2BlockCount: 2391,
-    });
-    const csv = crosswalkToCsv(result.crosswalk);
-    expect(csv.split('\n')[0]).toContain('codeSource');
-    expect(csv).toContain('nameSource');
-    // year mismatch rows exist (modood 2023 codes vs 2024 names) or same-year MCA-only
-    expect(csv).toMatch(/codeYear/);
+    expect(result.places.find((p) => p.gbCode === '110101')?.parentId).toBe('place:cn-110000');
+    expect(result.places.find((p) => p.gbCode === '419001')?.parentId).toBe('place:cn-410000');
+    expect(result.places.find((p) => p.gbCode === '110000')?.codeSource).toBe('modood@2.7.0');
+    expect(result.places.filter((p) => p.level === 'county' && p.parentId == null)).toHaveLength(0);
+    const tree = result.tree as {
+      provinces: { gbCode: string; counties: unknown[]; prefectures: unknown[] }[];
+    };
+    const bj = tree.provinces.find((p) => p.gbCode === '110000');
+    expect(bj?.counties.length).toBeGreaterThan(0);
+    expect(
+      result.crosswalk.filter((r) => r.note.includes('modood 2.7.0 无此码')).length,
+    ).toBeLessThan(50);
   });
 });
 

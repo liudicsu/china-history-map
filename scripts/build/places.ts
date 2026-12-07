@@ -74,16 +74,56 @@ function placeId(gbCode: string): string {
   return `place:cn-${gbCode}`;
 }
 
-function levelOf(code: string): PlaceLevel {
-  if (code.endsWith('0000')) return 'province';
+/**
+ * Province codes are XX0000 only (digits 3–6 are 0000).
+ * Codes like 429000 / 419000 end with 0000 but digit3≠0 — they are
+ * province-administered virtual prefecture buckets, not provinces.
+ */
+export function levelOf(code: string): PlaceLevel {
+  if (!/^\d{6}$/.test(code)) throw new Error(`非法 GB 代码：${code}`);
+  if (code.slice(2) === '0000') return 'province';
   if (code.endsWith('00')) return 'prefecture';
   return 'county';
 }
 
-function parentCodeOf(code: string): string {
-  if (code.endsWith('0000')) return '';
+/** Immediate GB/T 2260 parent code (may be absent from the name table). */
+export function immediateParentCode(code: string): string {
+  if (!/^\d{6}$/.test(code)) throw new Error(`非法 GB 代码：${code}`);
+  if (code.slice(2) === '0000') return '';
   if (code.endsWith('00')) return `${code.slice(0, 2)}0000`;
   return `${code.slice(0, 4)}00`;
+}
+
+/**
+ * Walk up until a code present in `known` (MCA name table), or empty.
+ * 市辖区/省直辖虚拟码不在表中时，区县直接挂直辖市或省。
+ */
+export function resolveParentCode(code: string, known: { has(code: string): boolean }): string {
+  let candidate = immediateParentCode(code);
+  while (candidate) {
+    if (known.has(candidate)) return candidate;
+    candidate = immediateParentCode(candidate);
+  }
+  return '';
+}
+
+/** Pad modood provinces (2-digit) / cities (4-digit) to GB 6-digit form. */
+export function padModoodCode(raw: string): string {
+  const code = raw.trim();
+  if (/^\d{6}$/.test(code)) return code;
+  if (/^\d{4}$/.test(code)) return `${code}00`;
+  if (/^\d{2}$/.test(code)) return `${code}0000`;
+  throw new Error(`无法将 modood 代码补成 6 位：${raw}`);
+}
+
+export function collectModoodCodes(rows: Iterable<Record<string, string>>): Set<string> {
+  const out = new Set<string>();
+  for (const row of rows) {
+    const raw = row.code;
+    if (!raw) continue;
+    out.add(padModoodCode(raw));
+  }
+  return out;
 }
 
 function readCsvRecords(path: string): Record<string, string>[] {
@@ -155,31 +195,35 @@ export function buildPlacesAndCrosswalk(args: {
   modoodCities: Record<string, string>[];
   modoodProvinces: Record<string, string>[];
   adm2Blocks: Adm2Block[];
+  /** Override for synthetic fixtures; default DATA §3.4 / ARCHIVE countyCount. */
+  expectedCountyCount?: number;
 }): { places: ModernPlace[]; crosswalk: CrosswalkRow[]; tree: Record<string, unknown> } {
   const mca = parseMcaNames(args.mcaText);
+  const expectedCount = args.expectedCountyCount ?? MCA_NAMES_COUNTY_COUNT;
   const countyCodes = [...mca.keys()].filter((c) => levelOf(c) === 'county');
-  if (countyCodes.length !== MCA_NAMES_COUNTY_COUNT) {
-    throw new Error(`MCA 县级 ${countyCodes.length}，期望 ${MCA_NAMES_COUNTY_COUNT}`);
+  if (countyCodes.length !== expectedCount) {
+    throw new Error(`MCA 县级 ${countyCodes.length}，期望 ${expectedCount}`);
   }
 
-  const modoodCodes = new Set<string>();
-  for (const row of args.modoodProvinces) modoodCodes.add(row.code!);
-  for (const row of args.modoodCities) modoodCodes.add(row.code!);
-  for (const row of args.modoodAreas) modoodCodes.add(row.code!);
+  const modoodCodes = collectModoodCodes([
+    ...args.modoodProvinces,
+    ...args.modoodCities,
+    ...args.modoodAreas,
+  ]);
 
   const places: ModernPlace[] = [];
   const crosswalk: CrosswalkRow[] = [];
 
   for (const [code, name] of [...mca.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const level = levelOf(code);
-    const parentCode = parentCodeOf(code);
+    const parentCode = resolveParentCode(code, mca);
     const inModood = modoodCodes.has(code);
     const codeSource = inModood ? 'modood@2.7.0' : 'mca-2024';
     const codeYear = inModood ? 2023 : 2024;
     const nameSource = 'mca-2024';
     const nameYear = 2024;
     const id = placeId(code);
-    const parentIdFinal = parentCode && mca.has(parentCode) ? placeId(parentCode) : null;
+    const parentIdFinal = parentCode ? placeId(parentCode) : null;
 
     places.push({
       id,
@@ -199,6 +243,10 @@ export function buildPlacesAndCrosswalk(args: {
     let note = MODERN_ADMIN_BOUNDARY_NOTICE;
     if (!inModood) note += '；代码仅见于民政部 2024（modood 2.7.0 无此码）';
     if (codeYear !== nameYear) note += `；codeYear ${codeYear} ≠ nameYear ${nameYear}`;
+    const immediate = immediateParentCode(code);
+    if (immediate && immediate !== parentCode) {
+      note += `；上级跳过未收录码 ${immediate} → ${parentCode || '（无）'}`;
+    }
 
     crosswalk.push({
       placeId: id,
