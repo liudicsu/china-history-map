@@ -1,5 +1,5 @@
 {
-  "$comment": "M2 2.3 UnitVersion expectations. Years are half-open product spans clipped to MVP_RANGE [907,1369). Each entry carries sources; do not hard-code unsourced years in tests.",
+  "$comment": "M2 UnitVersion / panel expectations. Years are half-open product spans clipped to MVP_RANGE [907,1369). Each entry carries sources; do not hard-code unsourced years in tests. TR-155 extends Hangzhou/Shaoxing/Shanyin roster ids for EntityPanel.",
   "entries": [
     {
       "tgazId": "hvd_40079",
@@ -50,7 +50,8 @@
           "license": "CC-BY-NC-4.0",
           "kind": "dataset"
         }
-      ]
+      ],
+      "unitId": "unit:hvd_32344"
     },
     {
       "tgazId": "hvd_44315",
@@ -98,6 +99,132 @@
         {
           "id": "tgaz",
           "locator": "hvd_44323",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_32336",
+      "name": "杭州",
+      "from": 907,
+      "to": 1129,
+      "level": "r2",
+      "generic": "州",
+      "unitId": "unit:hvd_32336",
+      "note": "TGAZ closed years clipped to MVP; seat-lineage successor 临安府 hvd_32344 at 1129",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_32336",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_32188",
+      "name": "越州",
+      "from": 907,
+      "to": 1131,
+      "level": "r2",
+      "generic": "州",
+      "unitId": "unit:hvd_32188",
+      "note": "TGAZ; rename abut to 绍兴府 hvd_32187 at 1131 (seat-lineage)",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_32188",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_32187",
+      "name": "绍兴府",
+      "from": 1131,
+      "to": 1276,
+      "level": "r2",
+      "generic": "府",
+      "unitId": "unit:hvd_32187",
+      "note": "TGAZ closed [1131,1275] → half-open [1131,1276); prec/rename from 越州",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_32187",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_40762",
+      "name": "山阴县",
+      "from": 907,
+      "to": 1369,
+      "level": "county",
+      "generic": "县",
+      "unitId": "unit:hvd_40762",
+      "note": "Zhejiang 山阴; TGAZ clipped to MVP; concurrent 会稽 is same-place not lineage",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40762",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_95058",
+      "name": "山阴县",
+      "from": 1167,
+      "to": 1214,
+      "level": "county",
+      "generic": "县",
+      "unitId": "unit:hvd_95058",
+      "note": "Shanxi 山阴 inside MVP_RANGE; homonym of Zhejiang 山阴",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_95058",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_95059",
+      "name": "山阴县",
+      "from": 1266,
+      "to": 1369,
+      "level": "county",
+      "generic": "县",
+      "unitId": "unit:hvd_95059",
+      "note": "Shanxi 山阴 later span inside MVP_RANGE",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_95059",
+          "license": "CC-BY-NC-4.0",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "tgazId": "hvd_40080",
+      "name": "钱江县",
+      "from": 922,
+      "to": 979,
+      "level": "county",
+      "generic": "县",
+      "unitId": "unit:hvd_40080",
+      "note": "TGAZ; abut rename to 仁和县 hvd_40081 at 979; overlapping 钱塘 is 附郭同地异名",
+      "sources": [
+        {
+          "id": "tgaz",
+          "locator": "hvd_40080",
           "license": "CC-BY-NC-4.0",
           "kind": "dataset"
         }

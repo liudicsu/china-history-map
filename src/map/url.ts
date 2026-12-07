@@ -157,3 +157,25 @@ export function replaceLessonInLocation(
   historyRef.replaceState(null, '', next);
   return next;
 }
+
+/** M2 2.8 — open EntityPanel by unit id (`entity=unit:hvd_…`). */
+export function parseEntityParam(search: string): string | null {
+  const raw = new URLSearchParams(search).get('entity')?.trim() ?? '';
+  if (!raw) return null;
+  if (!/^unit:[A-Za-z0-9_.:-]+$/.test(raw)) return null;
+  return raw;
+}
+
+export function withEntityParam(search: string, entityId: string | null): string {
+  return withQueryParams(search, { entity: entityId });
+}
+
+export function replaceEntityInLocation(
+  entityId: string | null,
+  loc: Pick<Location, 'pathname' | 'search' | 'hash'> = window.location,
+  historyRef: Pick<History, 'replaceState'> = window.history,
+): string {
+  const next = `${loc.pathname}${withEntityParam(loc.search, entityId)}${loc.hash}`;
+  historyRef.replaceState(null, '', next);
+  return next;
+}
