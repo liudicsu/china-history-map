@@ -281,3 +281,17 @@ export function withCompareParams(
     pos: opts.pos === null || opts.pos === undefined ? null : String(Number(opts.pos.toFixed(3))),
   });
 }
+
+/** `terrain=1` enables 3D terrain on load (DESIGN §10 / TASKS 4.1). */
+export function parseTerrainParam(search: string): boolean {
+  const raw = new URLSearchParams(search).get('terrain');
+  return raw === '1' || raw === 'true';
+}
+
+export function replaceTerrainInLocation(enabled: boolean): void {
+  const next = withQueryParams(window.location.search, {
+    terrain: enabled ? '1' : null,
+  });
+  const url = `${window.location.pathname}${next}${window.location.hash}`;
+  window.history.replaceState(window.history.state, '', url);
+}

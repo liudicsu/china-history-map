@@ -53,15 +53,18 @@ import { loadUnitIndex, type UnitIndex } from './unit-index';
 import { basemapStyle, visibleDatasetIds } from './style';
 import {
   parseModeParam,
+  parseTerrainParam,
   parseViewParams,
   parseYearParam,
   replaceEntityInLocation,
+  replaceTerrainInLocation,
   replaceViewInLocation,
   replaceYearInLocation,
   YEAR_RANGE,
 } from './url';
 import { shouldShowScsInset, viewportBounds } from './viewport';
 import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
+import { TerrainControl, TerrainController } from './terrain';
 import {
   applyStoryFeatureStates,
   filterStoryGeomsByYear,
@@ -87,6 +90,8 @@ export function MapView() {
   const hiddenRef = useRef<string[]>([]);
   const capitalsRef = useRef<TerritoryIndex['capitals']>([]);
   const [map, setMap] = useState<maplibregl.Map | null>(null);
+  const [terrainController, setTerrainController] = useState<TerrainController | null>(null);
+  const [terrainTick, setTerrainTick] = useState(0);
   const [view, setView] = useState<MapViewState>(() => ({
     ...parseViewParams(window.location.search),
     width: 0,
@@ -219,6 +224,24 @@ export function MapView() {
       mapRef.current = created;
       setMap(created);
 
+      const bootTerrain = () => {
+        const ctrl = new TerrainController(created!, {
+          appOrigin: window.location.origin,
+          baseUrl: import.meta.env.BASE_URL,
+        });
+        setTerrainController(ctrl);
+        const t0 = performance.now();
+        created!.once('idle', () => {
+          ctrl.markFirstFrame(performance.now() - t0);
+        });
+        if (parseTerrainParam(window.location.search)) {
+          void ctrl.enable().then(() => setTerrainTick((value) => value + 1));
+        }
+        (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain = ctrl;
+      };
+      if (created!.loaded()) bootTerrain();
+      else created!.once('load', bootTerrain);
+
       const activeMap = created;
       activeMap.on('styleimagemissing', (event) => {
         const kind =
@@ -264,6 +287,8 @@ export function MapView() {
     return () => {
       stopPresent?.();
       exposeMapForTests('main', null);
+      setTerrainController(null);
+      delete (window as Window & { __chmTerrain?: TerrainController }).__chmTerrain;
       created?.remove();
       mapRef.current = null;
       setMap(null);
@@ -719,6 +744,37 @@ export function MapView() {
 
   const { center, zoom, width, height } = view;
   const insetVisible = shouldShowScsInset(viewportBounds(center, zoom, width, height));
+  void terrainTick;
+  const terrainEnabled = terrainController?.getState().enabled ?? false;
+
+  useEffect(() => {
+    if (!terrainController) return;
+    const id = window.setInterval(() => setTerrainTick((value) => value + 1), 400);
+    return () => window.clearInterval(id);
+  }, [terrainController]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'g' && event.key !== 'G') return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      const ctrl = terrainController;
+      if (!ctrl) return;
+      event.preventDefault();
+      void ctrl.toggle().then(() => {
+        const enabled = ctrl.getState().enabled;
+        setTerrainTick((value) => value + 1);
+        replaceTerrainInLocation(enabled);
+      });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [terrainController]);
 
   return (
     <section className="map-view" data-testid="map-view" aria-label="地图" data-year={year}>
@@ -757,8 +813,14 @@ export function MapView() {
         />
       </div>
       <div className="map-corner">
+        <TerrainControl controller={terrainController} />
         <ScsInset style={baseStyle} visible={insetVisible} />
-        <MapAttribution lines={mapAttribution(visibleDatasetIds(style, zoom))} />
+        <MapAttribution
+          lines={mapAttribution([
+            ...visibleDatasetIds(style, zoom),
+            ...(terrainEnabled ? (['copernicus-glo30', 'mapterhorn'] as const) : []),
+          ])}
+        />
       </div>
     </section>
   );

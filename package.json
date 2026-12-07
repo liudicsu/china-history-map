@@ -19,6 +19,7 @@
     "data:index": "tsx scripts/fetch/wikisource-index.ts",
     "data:pin-sha": "tsx scripts/tools/pin-sha.ts",
     "data:build": "tsx scripts/build/index.ts",
+    "build:dem": "tsx scripts/build/dem.ts",
     "basemap:gaps": "tsx scripts/build/basemap-gap-report.ts",
     "data:validate": "tsx scripts/validate/index.ts",
     "baselines:verify": "tsx scripts/verify/baselines-online.ts",

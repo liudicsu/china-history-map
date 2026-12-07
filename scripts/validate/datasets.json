@@ -110,12 +110,14 @@
   "mapterhorn": {
     "cnAuthority": false,
     "license": "LicenseRef-Copernicus-DEM",
-    "url": "https://tiles.mapterhorn.com/"
+    "url": "https://tiles.mapterhorn.com/",
+    "attribution": ["Mapterhorn（Copernicus GLO-30 Terrarium）"]
   },
   "copernicus-glo30": {
     "cnAuthority": false,
     "license": "LicenseRef-Copernicus-DEM",
-    "url": "https://www.copernicus.eu/en/access-data/copernicus-services/catalogue"
+    "url": "https://www.copernicus.eu/en/access-data/copernicus-services/catalogue",
+    "attribution": ["Copernicus DEM GLO-30（© European Union）"]
   },
   "hydrosheds": {
     "cnAuthority": false,
