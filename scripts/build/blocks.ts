@@ -258,7 +258,18 @@ export function buildLinkedBricks(
   return out;
 }
 
-/** Parent unit id active at year y (half-open), preferring r2 then r1. */
+/** True when unit covers year in half-open [validFrom, validTo). */
+export function unitActiveAt(unit: UnitVersion | undefined, year: number): boolean {
+  if (!unit || unit.validFrom == null || unit.validTo == null) return false;
+  return unit.validFrom <= year && year < unit.validTo;
+}
+
+/**
+ * Parent unit id active at year y (half-open), preferring r2 then r1.
+ * Parent-link span must cover y AND the parent unit itself must be in force
+ * (`validFrom <= y < validTo`) — do not treat a not-yet-started or already-ended
+ * parent id as current.
+ */
 export function parentAtLevel(
   version: UnitVersion,
   byId: Map<string, UnitVersion>,
@@ -268,13 +279,15 @@ export function parentAtLevel(
   for (const p of version.parents ?? []) {
     if (year < p.from || year >= p.to) continue;
     const parent = byId.get(p.id);
-    if (parent?.level === level) return parent.id;
+    if (!parent || parent.level !== level) continue;
+    if (!unitActiveAt(parent, year)) continue;
+    return parent.id;
   }
   // Walk one step if direct parent is not the requested level
   for (const p of version.parents ?? []) {
     if (year < p.from || year >= p.to) continue;
     const parent = byId.get(p.id);
-    if (!parent) continue;
+    if (!parent || !unitActiveAt(parent, year)) continue;
     if (level === 'r1' && parent.level === 'r2') {
       const up = parentAtLevel(parent, byId, year, 'r1');
       if (up) return up;
@@ -391,6 +404,62 @@ export function yearBreakpoints(
   return [...set].sort((x, y) => x - y);
 }
 
+function addBreak(set: Set<number>, y: number, range: readonly [number, number]): void {
+  if (y > range[0] && y < range[1]) set.add(y);
+}
+
+/**
+ * Breakpoints for r2/r1 dissolve: county assignment edges PLUS parent-link
+ * from/to and parent unit validFrom/validTo (clipped to MVP_RANGE). Without
+ * parent-link edges, a child assignment that spans a reassignment year (e.g.
+ * 907–1295 with reassignment at 1113) would only cut at the next unrelated
+ * assignment edge.
+ */
+export function parentDissolveBreakpoints(
+  assignments: BrickAssignment[],
+  byId: Map<string, UnitVersion>,
+  range: readonly [number, number] = MVP_RANGE,
+): number[] {
+  const set = new Set<number>([range[0], range[1]]);
+  for (const a of assignments) {
+    addBreak(set, a.vf, range);
+    addBreak(set, a.vt, range);
+    const child = byId.get(a.unitId);
+    if (!child) continue;
+    for (const p of child.parents ?? []) {
+      addBreak(set, p.from, range);
+      addBreak(set, p.to, range);
+      const parent = byId.get(p.id);
+      if (!parent) continue;
+      if (parent.validFrom != null) addBreak(set, parent.validFrom, range);
+      if (parent.validTo != null) addBreak(set, parent.validTo, range);
+    }
+  }
+  // Also include validFrom/validTo for every unit that may appear as an r2/r1 parent
+  // of an assigned county (covers parents only reached via walk-up).
+  for (const a of assignments) {
+    const child = byId.get(a.unitId);
+    if (!child) continue;
+    for (const p of child.parents ?? []) {
+      const parent = byId.get(p.id);
+      if (!parent) continue;
+      if (parent.level === 'r2' || parent.level === 'r1') {
+        if (parent.validFrom != null) addBreak(set, parent.validFrom, range);
+        if (parent.validTo != null) addBreak(set, parent.validTo, range);
+      }
+      // grandparent r1 via r2
+      for (const gp of parent.parents ?? []) {
+        addBreak(set, gp.from, range);
+        addBreak(set, gp.to, range);
+        const gpu = byId.get(gp.id);
+        if (gpu?.validFrom != null) addBreak(set, gpu.validFrom, range);
+        if (gpu?.validTo != null) addBreak(set, gpu.validTo, range);
+      }
+    }
+  }
+  return [...set].sort((x, y) => x - y);
+}
+
 const unionCache = new Map<string, Polygon | MultiPolygon | null>();
 
 function unionGeometries(feats: PolyFeat[], cacheKey?: string): Polygon | MultiPolygon | null {
@@ -459,7 +528,7 @@ export function compressParentBreakpoints(
   level: 'r2' | 'r1',
   range: readonly [number, number] = MVP_RANGE,
 ): number[] {
-  const raw = yearBreakpoints(assignments, range);
+  const raw = parentDissolveBreakpoints(assignments, byId, range);
   if (raw.length <= 2) return raw;
   const out: number[] = [raw[0]!];
   let prevKey = parentMembershipKey(assignments, byId, raw[0]!, level);
@@ -566,7 +635,7 @@ export function dissolveAllYears(
   };
 
   const dissolveParentLevel = (level: 'r2' | 'r1') => {
-    const raw = yearBreakpoints(assignments, range);
+    const raw = parentDissolveBreakpoints(assignments, byId, range);
     const parentIds = new Set<string>();
     for (const y of raw.slice(0, -1)) {
       for (const a of activeAt(assignments, y!)) {
@@ -578,6 +647,7 @@ export function dissolveAllYears(
     }
     const allBps = new Set<number>([range[0], range[1]]);
     for (const parentId of parentIds) {
+      const parentUnit = byId.get(parentId);
       // Compress breakpoints for THIS parent only
       const bps: number[] = [raw[0]!];
       let prev = shapesUnderParent(parentId, level, raw[0]!).join(',');
@@ -592,9 +662,13 @@ export function dissolveAllYears(
       bps.push(raw[raw.length - 1]!);
       for (const y of bps) allBps.add(y);
       for (let i = 0; i < bps.length - 1; i += 1) {
-        const vf = bps[i]!;
-        const vt = bps[i + 1]!;
+        let vf = bps[i]!;
+        let vt = bps[i + 1]!;
+        // Clip to parent unit validity — never emit outside [validFrom, validTo).
+        if (parentUnit?.validFrom != null) vf = Math.max(vf, parentUnit.validFrom);
+        if (parentUnit?.validTo != null) vt = Math.min(vt, parentUnit.validTo);
         if (vf >= vt) continue;
+        if (!unitActiveAt(parentUnit, vf)) continue;
         const shapes = shapesUnderParent(parentId, level, vf);
         if (shapes.length === 0) continue;
         const sample = activeAt(assignments, vf).find((a) => {
@@ -683,7 +757,7 @@ export function dissolveAllYears(
   return {
     features,
     territory,
-    breakpoints: yearBreakpoints(assignments, range),
+    breakpoints: parentDissolveBreakpoints(assignments, byId, range),
     r2Breakpoints,
     r1Breakpoints,
   };
