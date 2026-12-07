@@ -31,6 +31,8 @@ export type ProfileSeries = {
   providerHint: string;
 };
 
+const WORKER_TIMEOUT_MS = 8_000;
+
 const HTTP_TEMPLATES = [
   { url: MAPTERHORN_TILES, tileSize: 512, maxzoom: DEM_MAX_ZOOM },
   { url: AWS_TERRAIN_TILES, tileSize: 256, maxzoom: DEM_MAX_ZOOM },
@@ -105,7 +107,12 @@ export async function sampleElevationProfile(
   }
 
   const client = options?.client ?? getClient();
-  const response = await client.sample(densified, [...HTTP_TEMPLATES]);
+  const response = await Promise.race([
+    client.sample(densified, [...HTTP_TEMPLATES]),
+    new Promise<never>((_, reject) => {
+      globalThis.setTimeout(() => reject(new Error('高程采样超时（示意）')), WORKER_TIMEOUT_MS);
+    }),
+  ]);
   if (response.type === 'error') {
     throw new Error(response.message);
   }
