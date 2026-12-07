@@ -6,6 +6,7 @@ import { loadUnitIndex, type UnitIndex } from '@/map/unit-index';
 import { createLookupStore } from '@/workers/lookup-query';
 import { dissolveFacesFromGeoJsonFeatures, type GeoJsonFeature } from '@/workers/lookup-spatial';
 import type { DissolveFace, LookupStore } from '@/workers/lookup-types';
+import { loadFacesFromUnitsPmtilesUrl, unitsPmtilesUrl } from './load-units-pmtiles';
 
 /** Optional public paths (gitignored / local-only). Never required for entity panel. */
 export const OPTIONAL_FACE_PATHS = [
@@ -47,7 +48,11 @@ export function lookupStoreFromIndex(
 export async function loadLookupStore(baseHref: string): Promise<LookupStore | null> {
   const index = await loadUnitIndex(baseHref);
   if (!index) return null;
-  const faces = await loadOptionalDissolveFaces(baseHref);
+  // Product path: published units.pmtiles. Optional geojson is a local fallback only.
+  let faces = await loadFacesFromUnitsPmtilesUrl(unitsPmtilesUrl(baseHref));
+  if (faces.length === 0) {
+    faces = await loadOptionalDissolveFaces(baseHref);
+  }
   return lookupStoreFromIndex(index, faces);
 }
 

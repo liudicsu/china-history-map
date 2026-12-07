@@ -13,3 +13,8 @@ export {
   loadOptionalDissolveFaces,
   facesFromFeatureCollections,
 } from './load-lookup-store';
+export {
+  loadFacesFromUnitsPmtilesBytes,
+  loadFacesFromUnitsPmtilesUrl,
+  unitsPmtilesUrl,
+} from './load-units-pmtiles';
