@@ -1,0 +1,78 @@
+[
+  {
+    "file": "admin/territory-units.json",
+    "sources": [
+      {
+        "id": "geoboundaries-chn-adm2",
+        "license": "PDDL-1.0",
+        "kind": "dataset",
+        "locator": "CHN-ADM2-2017"
+      },
+      {
+        "id": "tgaz",
+        "license": "CC-BY-NC-4.0",
+        "kind": "dataset",
+        "locator": "seat+part_of"
+      }
+    ],
+    "builtAt": "2026-12-07T07:26:39.756Z",
+    "script": "scripts/build/blocks.ts"
+  },
+  {
+    "file": "admin/hand-piece-clip.json",
+    "sources": [
+      {
+        "id": "geoboundaries-chn-adm2",
+        "license": "PDDL-1.0",
+        "kind": "dataset",
+        "locator": "CHN-ADM2-2017"
+      },
+      {
+        "id": "tgaz",
+        "license": "CC-BY-NC-4.0",
+        "kind": "dataset",
+        "locator": "seat+part_of"
+      }
+    ],
+    "builtAt": "2026-12-07T07:26:39.756Z",
+    "script": "scripts/build/blocks.ts"
+  },
+  {
+    "file": "admin/units.pmtiles",
+    "sources": [
+      {
+        "id": "geoboundaries-chn-adm2",
+        "license": "PDDL-1.0",
+        "kind": "dataset",
+        "locator": "CHN-ADM2-2017"
+      },
+      {
+        "id": "tgaz",
+        "license": "CC-BY-NC-4.0",
+        "kind": "dataset",
+        "locator": "seat+part_of"
+      }
+    ],
+    "builtAt": "2026-12-07T07:26:39.756Z",
+    "script": "scripts/build/blocks.ts"
+  },
+  {
+    "file": "admin/territory-units.pmtiles",
+    "sources": [
+      {
+        "id": "geoboundaries-chn-adm2",
+        "license": "PDDL-1.0",
+        "kind": "dataset",
+        "locator": "CHN-ADM2-2017"
+      },
+      {
+        "id": "tgaz",
+        "license": "CC-BY-NC-4.0",
+        "kind": "dataset",
+        "locator": "seat+part_of"
+      }
+    ],
+    "builtAt": "2026-12-07T07:26:39.756Z",
+    "script": "scripts/build/blocks.ts"
+  }
+]

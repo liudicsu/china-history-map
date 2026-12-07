@@ -1,0 +1,25 @@
+{
+  "file": "admin/units.pmtiles",
+  "sources": [
+    {
+      "id": "geoboundaries-chn-adm2",
+      "license": "PDDL-1.0",
+      "kind": "dataset",
+      "locator": "CHN-ADM2-2017"
+    },
+    {
+      "id": "tgaz",
+      "license": "CC-BY-NC-4.0",
+      "kind": "dataset",
+      "locator": "seat+part_of"
+    }
+  ],
+  "builtAt": "2026-12-07T07:26:39.756Z",
+  "script": "scripts/build/blocks.ts",
+  "layers": [
+    "county",
+    "r2",
+    "r1"
+  ],
+  "notice": "今界为 2017 年近似，名称为 2024 年；县界为算法近似"
+}
