@@ -7,11 +7,20 @@ import { MapView } from '@/map/MapView';
 import { SearchPalette } from '@/search/SearchPalette';
 import { PlaceTreePanel } from '@/search/PlaceTreePanel';
 import {
+  parseChapterParam,
   parseEntityParam,
   parseLessonParam,
+  parseModeParam,
+  parseStoryParam,
   replaceEntityInLocation,
   replaceLessonInLocation,
+  withModeParam,
+  withStoryParams,
 } from '@/map/url';
+import { StoryPanel } from '@/modes/story/StoryPanel';
+import { loadStories } from '@/modes/story/load';
+import { useStorySession } from '@/modes/story/store';
+import type { Story } from '../../schema/story';
 import { EntityPanel } from '@/panels/EntityPanel';
 import { loadLookupStore } from '@/panels/load-lookup-store';
 import { resolveModernPlaceSelection, type SearchHit } from '@/lib/search';
@@ -36,6 +45,11 @@ export default function App() {
   const [unitIndex, setUnitIndex] = useState<UnitIndex | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchEpoch, setSearchEpoch] = useState(0);
+  const [stories, setStories] = useState<Story[]>([]);
+  const openStorySession = useStorySession((s) => s.openStory);
+  const storySessionId = useStorySession((s) => s.storyId);
+  const storySessionChapter = useStorySession((s) => s.chapter);
+  const closeStorySession = useStorySession((s) => s.closeStory);
   const modernPlaceId = useMapCommands((s) => s.modernPlaceId);
   const entityId = useEntityPanel((s) => s.entityId);
   const entityOpen = useEntityPanel((s) => s.open);
@@ -54,6 +68,22 @@ export default function App() {
   const urlEntityId = useMemo(() => {
     void urlEpoch;
     return parseEntityParam(window.location.search);
+  }, [urlEpoch]);
+  const knownStoryIds = useMemo(() => new Set(stories.map((story) => story.id)), [stories]);
+  const urlMode = useMemo(() => {
+    void urlEpoch;
+    return parseModeParam(window.location.search);
+  }, [urlEpoch]);
+  const urlStoryId = useMemo(() => {
+    void urlEpoch;
+    return parseStoryParam(
+      window.location.search,
+      knownStoryIds.size > 0 ? knownStoryIds : undefined,
+    );
+  }, [knownStoryIds, urlEpoch]);
+  const urlChapter = useMemo(() => {
+    void urlEpoch;
+    return parseChapterParam(window.location.search);
   }, [urlEpoch]);
   const resolvedActiveId = followLessonUrl ? urlLessonId : activeId;
   const year = mapYear ?? 1111;
@@ -77,6 +107,21 @@ export default function App() {
       cancelled = true;
     };
   }, [baseHref, lessonRequest]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadStories(baseHref)
+      .then((loaded) => {
+        if (!cancelled) setStories(loaded);
+      })
+      .catch(() => {
+        // Honest empty: stories.json is a build artifact; engine still unit-tested from yaml.
+        if (!cancelled) setStories([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseHref]);
 
   useEffect(() => {
     let cancelled = false;
@@ -142,6 +187,27 @@ export default function App() {
   useEffect(() => {
     if (urlEntityId) openEntity(urlEntityId);
   }, [urlEntityId, openEntity]);
+
+  useEffect(() => {
+    if (urlMode === 'story' && urlStoryId) {
+      openStorySession(urlStoryId, urlChapter ?? 1);
+      return;
+    }
+    if (urlMode !== 'story' && storySessionId) {
+      closeStorySession();
+    }
+  }, [urlMode, urlStoryId, urlChapter, openStorySession, closeStorySession, storySessionId]);
+
+  useEffect(() => {
+    if (!storySessionId) return;
+    let search = withModeParam(window.location.search, 'story');
+    search = withStoryParams(search, storySessionId, storySessionChapter);
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${search}${window.location.hash}`,
+    );
+  }, [storySessionId, storySessionChapter]);
 
   const openLesson = (id: string) => {
     setFollowLessonUrl(false);
@@ -257,6 +323,30 @@ export default function App() {
         />
         <MapView />
         {active ? <LessonPanel key={active.id} lesson={active} onClose={closeLesson} /> : null}
+        {urlMode === 'story' && storySessionId
+          ? (() => {
+              const activeStory = stories.find((s) => s.id === storySessionId);
+              return activeStory ? (
+                <StoryPanel
+                  key={activeStory.id}
+                  story={activeStory}
+                  onClose={() => {
+                    closeStorySession();
+                    const search = withStoryParams(
+                      withModeParam(window.location.search, null),
+                      null,
+                      null,
+                    );
+                    window.history.replaceState(
+                      null,
+                      '',
+                      `${window.location.pathname}${search}${window.location.hash}`,
+                    );
+                  }}
+                />
+              ) : null;
+            })()
+          : null}
         {entityOpen && entityId && lookupStore ? (
           <EntityPanel
             entityId={entityId}

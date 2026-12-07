@@ -179,3 +179,57 @@ export function replaceEntityInLocation(
   historyRef.replaceState(null, '', next);
   return next;
 }
+
+/** App modes (DESIGN §3.2 / §3.9). */
+export type AppMode = 'place' | 'period' | 'story' | 'route' | 'compare';
+
+const APP_MODES = new Set<AppMode>(['place', 'period', 'story', 'route', 'compare']);
+
+export function parseModeParam(search: string): AppMode | null {
+  const raw = new URLSearchParams(search).get('m')?.trim() ?? '';
+  if (!raw || !APP_MODES.has(raw as AppMode)) return null;
+  return raw as AppMode;
+}
+
+export function withModeParam(search: string, mode: AppMode | null): string {
+  return withQueryParams(search, { m: mode });
+}
+
+/** Story id without `story:` prefix (URL `story=`). */
+export function parseStoryParam(search: string, knownIds?: ReadonlySet<string>): string | null {
+  const raw = new URLSearchParams(search).get('story')?.trim() ?? '';
+  if (!raw) return null;
+  if (knownIds && !knownIds.has(raw)) return null;
+  return raw;
+}
+
+/** 1-based chapter index from URL `ch=`. */
+export function parseChapterParam(search: string): number | null {
+  const raw = new URLSearchParams(search).get('ch')?.trim() ?? '';
+  if (!/^\d+$/.test(raw)) return null;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1) return null;
+  return value;
+}
+
+export function withStoryParams(
+  search: string,
+  storyId: string | null,
+  chapter: number | null,
+): string {
+  return withQueryParams(search, {
+    story: storyId && storyId.trim() !== '' ? storyId.trim() : null,
+    ch: chapter === null ? null : String(chapter),
+  });
+}
+
+export function replaceStoryInLocation(
+  storyId: string | null,
+  chapter: number | null,
+  loc: Pick<Location, 'pathname' | 'search' | 'hash'> = window.location,
+  historyRef: Pick<History, 'replaceState'> = window.history,
+): string {
+  const next = `${loc.pathname}${withStoryParams(loc.search, storyId, chapter)}${loc.hash}`;
+  historyRef.replaceState(null, '', next);
+  return next;
+}
