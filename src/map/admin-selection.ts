@@ -22,7 +22,8 @@ export type AdminFeatureHit = {
 
 export type AdminSelectionItem = {
   unitId: string;
-  fid: number | string;
+  /** Numeric tile fid when known; null until resolved from rendered/source features. */
+  fid: number | string | null;
   level: string;
   label: string;
   placeId?: string | null;
@@ -37,11 +38,12 @@ export type AdminSelectionState = {
 export function hitFromFeatureProps(
   props: Record<string, unknown> | null | undefined,
   sourceLayer?: string,
+  featureId?: unknown,
 ): AdminFeatureHit | null {
   if (!props) return null;
   const unitId = props.unitId;
   if (typeof unitId !== 'string' || !unitId) return null;
-  const fid = props.fid ?? props.id;
+  const fid = featureId ?? props.fid ?? props.id;
   if (fid == null) return null;
   const level = (typeof props.level === 'string' && props.level) || sourceLayer || 'county';
   const placeId = typeof props.placeId === 'string' ? props.placeId : null;
@@ -101,12 +103,14 @@ export function buildSelectionFromHits(
 
 /**
  * Re-click on already-selected unit → roll up to sourced parent.
- * Returns null if no sourced parent in force at year.
+ * `resolvedFid` must be the numeric promoteId fid from the parent tile feature
+ * (never the parent unitId string). Pass null if not yet resolved.
  */
 export function rollUpSelection(
   current: AdminSelectionState,
   index: UnitIndex | null,
   year: number,
+  resolvedFid: number | string | null = null,
 ): AdminSelectionState | null {
   const active = current.items[current.activeIndex];
   if (!active || !index) return null;
@@ -115,19 +119,51 @@ export function rollUpSelection(
   if (!parentId) return null;
   const parent = index.units[parentId];
   if (!parent) return null;
-  const label = formatUnitLabel(parent.name, null);
+  const modern = modernNameForPlace(index, parent.placeId);
+  const label = formatUnitLabel(parent.name, modern);
   return {
     items: [
       {
         unitId: parentId,
-        fid: parentId,
+        fid: resolvedFid,
         level: parent.level ?? 'r2',
         label,
-        placeId: null,
+        placeId: parent.placeId ?? null,
       },
     ],
     activeIndex: 0,
   };
+}
+
+/**
+ * Find the tile feature id for unitId at year among querySourceFeatures /
+ * queryRenderedFeatures results. promoteId is numeric `fid`.
+ */
+export function resolveUnitFeatureFid(
+  features: ReadonlyArray<{
+    id?: unknown;
+    properties?: Record<string, unknown> | null;
+  }>,
+  unitId: string,
+  year: number,
+): number | string | null {
+  for (const f of features) {
+    const props = f.properties;
+    if (!props || props.unitId !== unitId) continue;
+    const vf = props.vf;
+    const vt = props.vt;
+    if (typeof vf === 'number' && typeof vt === 'number') {
+      if (!(vf <= year && year < vt)) continue;
+    }
+    if (typeof f.id === 'number' || typeof f.id === 'string') return f.id;
+    if (typeof props.fid === 'number' || typeof props.fid === 'string') return props.fid;
+  }
+  return null;
+}
+
+export function sourceLayerForLevel(level: string): 'county' | 'r2' | 'r1' {
+  if (level === 'r1' || level === 'r2' || level === 'county') return level;
+  return 'county';
 }
 
 /**
@@ -148,13 +184,11 @@ export function drillSelection(
   }
   const active = current.items[current.activeIndex];
   if (!active || !index) return buildSelectionFromHits(unique, index);
-  // Prefer hits whose immediate parent is the active unit
   const children = unique.filter((h) => {
     const entry = index.units[h.unitId];
     return immediateParentId(entry, index, year) === active.unitId;
   });
   if (children.length > 0) return buildSelectionFromHits(children, index);
-  // Else finest among hits
   const ordered = [...unique].sort((a, b) => levelRank(a.level) - levelRank(b.level));
   return buildSelectionFromHits(ordered, index);
 }

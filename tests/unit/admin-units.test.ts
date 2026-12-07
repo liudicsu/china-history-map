@@ -4,19 +4,26 @@ import {
   adminYearFilter,
   layerVisibilityForLod,
   lodLevelForZoom,
+  opaqueFillIds,
   resolveAdminLod,
   withAdminUnits,
 } from '../../src/map/admin-units';
+import { buildAdminLabelCollection, labelTextForUnit } from '../../src/map/admin-labels';
 import { basemapStyle } from '../../src/map/style';
 import { checkStyleSources } from '../../src/map/style-sources';
 import { withTerritory } from '../../src/map/territory';
 import {
   buildSelectionFromHits,
   isReselectSameUnit,
+  resolveUnitFeatureFid,
   rollUpSelection,
   type AdminFeatureHit,
 } from '../../src/map/admin-selection';
 import { formatUnitLabel, immediateParentId, type UnitIndex } from '../../src/map/unit-index';
+import { buildUnitIndex, placeIdsFromCountyDissolve } from '../../scripts/build/unit-index';
+import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const APP_ORIGIN = 'http://localhost:4173';
 const BASE_HREF = `${APP_ORIGIN}/china-history-map/`;
@@ -29,6 +36,8 @@ const INDEX: UnitIndex = {
       level: 'county',
       vf: 907,
       vt: 1276,
+      placeId: 'place:cn-330102',
+      seat: { lng: 120.15, lat: 30.25 },
       parents: [
         { id: 'unit:pref-hang', from: 907, to: 1127 },
         { id: 'unit:pref-linan', from: 1127, to: 1276 },
@@ -39,6 +48,7 @@ const INDEX: UnitIndex = {
       level: 'r2',
       vf: 907,
       vt: 1127,
+      seat: { lng: 120.16, lat: 30.27 },
       parents: [{ id: 'unit:circuit', from: 907, to: 1127 }],
     },
     'unit:pref-linan': {
@@ -46,6 +56,7 @@ const INDEX: UnitIndex = {
       level: 'r2',
       vf: 1127,
       vt: 1276,
+      seat: { lng: 120.16, lat: 30.27 },
       parents: [{ id: 'unit:circuit', from: 1127, to: 1276 }],
     },
     'unit:circuit': {
@@ -53,6 +64,7 @@ const INDEX: UnitIndex = {
       level: 'r1',
       vf: 907,
       vt: 1276,
+      seat: { lng: 120.2, lat: 30.3 },
       parents: [],
     },
     'unit:late-parent': {
@@ -89,7 +101,9 @@ describe('admin units LOD / filter (M2 2.6)', () => {
     expect(resolveAdminLod(8, 'auto', { county: true })).toBe('r2');
     expect(adminLodVisibility(8, 'auto', { county: true }).legendHint).toBe('县级数据缺（该时期）');
     expect(layerVisibilityForLod('county')['admin-r1-line']).toBe('visible');
-    expect(layerVisibilityForLod('county')['admin-county-fill']).toBe('visible');
+    expect(layerVisibilityForLod('county')['admin-r2-fill']).toBe('visible');
+    expect(opaqueFillIds('county').has('admin-county-fill')).toBe(true);
+    expect(opaqueFillIds('county').has('admin-r2-fill')).toBe(false);
     expect(layerVisibilityForLod('regime')['admin-r1-fill']).toBe('none');
   });
 
@@ -116,9 +130,20 @@ describe('admin selection roll-up / labels (M2 2.6)', () => {
   it('formats 古名（今名） only when placeId resolves', () => {
     expect(formatUnitLabel('临安府', '杭州')).toBe('临安府（今杭州）');
     expect(formatUnitLabel('临安府', null)).toBe('临安府');
+    expect(labelTextForUnit(INDEX, 'unit:county-a', '钱塘县', 'place:cn-330102')).toBe(
+      '钱塘县（今杭州市）',
+    );
   });
 
-  it('click then re-click rolls up to sourced parent at year', () => {
+  it('seat label collection filters by level and formats names', () => {
+    const fc = buildAdminLabelCollection(INDEX);
+    const county = fc.features.find((f) => f.properties?.unitId === 'unit:county-a');
+    expect(county?.properties?.label).toBe('钱塘县（今杭州市）');
+    const pref = fc.features.find((f) => f.properties?.unitId === 'unit:pref-linan');
+    expect(pref?.properties?.label).toBe('临安府');
+  });
+
+  it('click then re-click rolls up with resolved numeric parent fid (not unitId string)', () => {
     const countyHit: AdminFeatureHit = {
       fid: 1,
       unitId: 'unit:county-a',
@@ -128,11 +153,29 @@ describe('admin selection roll-up / labels (M2 2.6)', () => {
     const sel = buildSelectionFromHits([countyHit], INDEX);
     expect(sel?.items[0]?.label).toBe('钱塘县（今杭州市）');
     expect(isReselectSameUnit(sel, countyHit)).toBe(true);
-    const rolled = rollUpSelection(sel!, INDEX, 1100);
+
+    const fakeSourceFeatures = [
+      {
+        id: 42,
+        properties: { unitId: 'unit:pref-hang', fid: 42, vf: 907, vt: 1127, level: 'r2' },
+      },
+      {
+        id: 99,
+        properties: { unitId: 'unit:pref-hang', fid: 99, vf: 800, vt: 900, level: 'r2' },
+      },
+    ];
+    const fid = resolveUnitFeatureFid(fakeSourceFeatures, 'unit:pref-hang', 1100);
+    expect(fid).toBe(42);
+    expect(typeof fid).toBe('number');
+
+    const rolled = rollUpSelection(sel!, INDEX, 1100, fid);
     expect(rolled?.items[0]?.unitId).toBe('unit:pref-hang');
+    expect(rolled?.items[0]?.fid).toBe(42);
+    expect(rolled?.items[0]?.fid).not.toBe('unit:pref-hang');
     expect(rolled?.items[0]?.label).toBe('杭州');
-    const rolled2 = rollUpSelection(rolled!, INDEX, 1100);
-    expect(rolled2?.items[0]?.unitId).toBe('unit:circuit');
+
+    const rolledNull = rollUpSelection(sel!, INDEX, 1100, null);
+    expect(rolledNull?.items[0]?.fid).toBeNull();
   });
 
   it('does not treat a not-yet-started parent as current', () => {
@@ -140,5 +183,63 @@ describe('admin selection roll-up / labels (M2 2.6)', () => {
     expect(immediateParentId(INDEX.units['unit:child-early-link'], INDEX, 1214)).toBe(
       'unit:late-parent',
     );
+  });
+});
+
+describe('unit-index build script (M2 2.6)', () => {
+  it('builds index from versions + places and joins county placeId without inventing', () => {
+    const dir = join(tmpdir(), `chm-unit-index-${process.pid}`);
+    mkdirSync(dir, { recursive: true });
+    const versions = [
+      {
+        id: 'unit:a',
+        name: '甲县',
+        level: 'county',
+        validFrom: 960,
+        validTo: 1127,
+        parents: [{ id: 'unit:p', from: 960, to: 1127 }],
+        seat: { lng: 1, lat: 2 },
+      },
+      {
+        id: 'unit:p',
+        name: '甲州',
+        level: 'r2',
+        validFrom: 960,
+        validTo: 1127,
+        parents: [],
+        seat: { lng: 1.1, lat: 2.1 },
+      },
+    ];
+    const places = {
+      notice: '今界为 2017 年近似，名称为 2024 年',
+      places: [{ id: 'place:cn-1', name: '今甲' }],
+    };
+    const county = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { unitId: 'unit:a', placeId: 'place:cn-1', vf: 960, vt: 1127 },
+          geometry: { type: 'Polygon', coordinates: [] },
+        },
+      ],
+    };
+    const versionsPath = join(dir, 'versions.json');
+    const placesPath = join(dir, 'places.json');
+    const countyPath = join(dir, 'county.geojson');
+    writeFileSync(versionsPath, JSON.stringify(versions));
+    writeFileSync(placesPath, JSON.stringify(places));
+    writeFileSync(countyPath, JSON.stringify(county));
+    const index = buildUnitIndex({
+      versionsPath,
+      placesPath,
+      countyDissolvePath: countyPath,
+    });
+    expect(index.schema).toBe('unit-index/1');
+    expect(index.units['unit:a']?.placeId).toBe('place:cn-1');
+    expect(index.units['unit:p']?.placeId).toBeUndefined();
+    expect(index.places['place:cn-1']?.name).toBe('今甲');
+    expect(placeIdsFromCountyDissolve(countyPath)).toEqual({ 'unit:a': 'place:cn-1' });
+    rmSync(dir, { recursive: true, force: true });
   });
 });

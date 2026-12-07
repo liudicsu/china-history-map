@@ -26,16 +26,26 @@ import {
   ADMIN_LAYER_IDS,
   adminHitLayerIds,
   applyAdminLod,
+  detectMissingAdminLevels,
   setAdminYear,
   withAdminUnits,
   type AdminLodVisibility,
 } from './admin-units';
 import {
+  applyAdminLabelLod,
+  buildAdminLabelCollection,
+  setAdminLabelData,
+  setAdminLabelYear,
+  withAdminLabels,
+} from './admin-labels';
+import {
   buildSelectionFromHits,
   drillSelection,
   hitFromFeatureProps,
   isReselectSameUnit,
+  resolveUnitFeatureFid,
   rollUpSelection,
+  sourceLayerForLevel,
   type AdminFeatureHit,
   type AdminSelectionState,
 } from './admin-selection';
@@ -97,6 +107,7 @@ export function MapView() {
     if (current) {
       setTerritoryYear(current, clamped, hiddenRef.current, capitalsRef.current);
       setAdminYear(current, clamped);
+      setAdminLabelYear(current, clamped);
     }
   }, []);
 
@@ -113,7 +124,9 @@ export function MapView() {
   const [style] = useState(() => {
     const t0 = parseYearParam(window.location.search);
     const withTerr = withTerritory(baseStyle, baseHref, t0);
-    const built = withAdminUnits(withTerr, baseHref, t0);
+    const withAdmin = withAdminUnits(withTerr, baseHref, t0);
+    const emptyLabels = { type: 'FeatureCollection' as const, features: [] };
+    const built = withAdminLabels(withAdmin, emptyLabels, t0);
     sharePmtilesArchives(built);
     return built;
   });
@@ -230,7 +243,13 @@ export function MapView() {
         if (cancelled) return;
         setTerritoryYear(current, yearRef.current, hiddenRef.current, capitalsRef.current);
         setAdminYear(current, yearRef.current);
-        const nextLod = applyAdminLod(current, current.getZoom());
+        setAdminLabelYear(current, yearRef.current);
+        if (units) {
+          setAdminLabelData(current, buildAdminLabelCollection(units));
+        }
+        const missing = detectMissingAdminLevels(current, yearRef.current, current.getZoom());
+        const nextLod = applyAdminLod(current, current.getZoom(), 'auto', missing);
+        applyAdminLabelLod(current, nextLod.level);
         setLodInfo(nextLod);
       };
       if (current.isStyleLoaded()) apply();
@@ -285,7 +304,7 @@ export function MapView() {
     };
   }, [map]);
 
-  // TR-153 / M2 2.6：admin units LOD + hover/selected + 选择卡上卷/下钻。
+  // TR-153 / M2 2.6：admin units LOD + hover/selected + 选择卡上卷/下钻 + 标注。
   useEffect(() => {
     if (!map) return;
 
@@ -309,12 +328,9 @@ export function MapView() {
       next: AdminSelectionState | null,
       previous: AdminSelectionState | null,
     ) => {
-      const clearItem = (item: { fid: string | number; level: string } | undefined) => {
-        if (!item) return;
-        const sourceLayer =
-          item.level === 'r1' || item.level === 'r2' || item.level === 'county'
-            ? item.level
-            : 'county';
+      const clearItem = (item: { fid: string | number | null; level: string } | undefined) => {
+        if (!item || item.fid == null) return;
+        const sourceLayer = sourceLayerForLevel(item.level);
         try {
           map.setFeatureState(
             { source: 'admin-units', sourceLayer, id: item.fid },
@@ -327,18 +343,15 @@ export function MapView() {
       const prevActive = previous?.items[previous.activeIndex];
       clearItem(prevActive);
       const active = next?.items[next.activeIndex];
-      if (active) {
-        const sourceLayer =
-          active.level === 'r1' || active.level === 'r2' || active.level === 'county'
-            ? active.level
-            : 'county';
+      if (active && active.fid != null) {
+        const sourceLayer = sourceLayerForLevel(active.level);
         try {
           map.setFeatureState(
             { source: 'admin-units', sourceLayer, id: active.fid },
             { selected: true },
           );
         } catch {
-          /* parent roll-up may not have a tile fid */
+          /* ignore */
         }
       }
     };
@@ -347,6 +360,23 @@ export function MapView() {
       setSelectedState(next, selectionRef.current);
       selectionRef.current = next;
       setSelection(next);
+    };
+
+    const lookupUnitFid = (unitId: string, level: string): number | string | null => {
+      const sourceLayer = sourceLayerForLevel(level);
+      try {
+        const feats = map.querySourceFeatures('admin-units', {
+          sourceLayer,
+          filter: ['==', ['get', 'unitId'], unitId],
+        });
+        return resolveUnitFeatureFid(
+          feats as { id?: unknown; properties?: Record<string, unknown> | null }[],
+          unitId,
+          yearRef.current,
+        );
+      } catch {
+        return null;
+      }
     };
 
     const collectHits = (point: maplibregl.PointLike): AdminFeatureHit[] => {
@@ -358,6 +388,7 @@ export function MapView() {
         const hit = hitFromFeatureProps(
           f.properties as Record<string, unknown>,
           f.sourceLayer ?? undefined,
+          f.id,
         );
         if (hit) hits.push(hit);
       }
@@ -365,7 +396,9 @@ export function MapView() {
     };
 
     const onMove = () => {
-      const nextLod = applyAdminLod(map, map.getZoom());
+      const missing = detectMissingAdminLevels(map, yearRef.current, map.getZoom());
+      const nextLod = applyAdminLod(map, map.getZoom(), 'auto', missing);
+      applyAdminLabelLod(map, nextLod.level);
       setLodInfo((prev) =>
         prev.level === nextLod.level && prev.legendHint === nextLod.legendHint ? prev : nextLod,
       );
@@ -407,12 +440,22 @@ export function MapView() {
         return;
       }
       if (isReselectSameUnit(selectionRef.current, top)) {
-        const rolled = rollUpSelection(
+        const preview = rollUpSelection(
           selectionRef.current!,
           unitIndexRef.current,
           yearRef.current,
+          null,
         );
-        updateSelection(rolled ?? selectionRef.current);
+        if (!preview) {
+          updateSelection(selectionRef.current);
+          return;
+        }
+        const parentItem = preview.items[0]!;
+        const fid = lookupUnitFid(parentItem.unitId, parentItem.level);
+        updateSelection(
+          rollUpSelection(selectionRef.current!, unitIndexRef.current, yearRef.current, fid) ??
+            selectionRef.current,
+        );
         return;
       }
       updateSelection(buildSelectionFromHits(hits, unitIndexRef.current));

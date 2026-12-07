@@ -224,7 +224,11 @@ export function adminLodVisibility(
   return { level, legendHint };
 }
 
-/** Which layers show fill vs outline-only for nesting. */
+/**
+ * Nesting visibility. Parent fills stay `visible` at opacity 0 so
+ * queryRenderedFeatures can still list them for overlap / roll-up without
+ * covering the active fill.
+ */
 export function layerVisibilityForLod(
   level: AdminLodLevel,
 ): Record<AdminLayerId, 'visible' | 'none'> {
@@ -243,19 +247,28 @@ export function layerVisibilityForLod(
   if (level === 'r2') {
     return {
       ...none,
-      'admin-r1-line': 'visible', // coarser outline kept
+      'admin-r1-fill': 'visible', // opacity 0 — queryable parent
+      'admin-r1-line': 'visible',
       'admin-r2-fill': 'visible',
       'admin-r2-line': 'visible',
     };
   }
-  // county
   return {
-    ...none,
+    'admin-r1-fill': 'visible',
     'admin-r1-line': 'visible',
+    'admin-r2-fill': 'visible',
     'admin-r2-line': 'visible',
     'admin-county-fill': 'visible',
     'admin-county-line': 'visible',
   };
+}
+
+/** Which fill layers get ink wash (others stay queryable at opacity 0). */
+export function opaqueFillIds(level: AdminLodLevel): ReadonlySet<AdminLayerId> {
+  if (level === 'r1') return new Set(['admin-r1-fill']);
+  if (level === 'r2') return new Set(['admin-r2-fill']);
+  if (level === 'county') return new Set(['admin-county-fill']);
+  return new Set();
 }
 
 export function applyAdminLod(
@@ -266,13 +279,14 @@ export function applyAdminLod(
 ): AdminLodVisibility {
   const vis = adminLodVisibility(zoom, adminLevel, missing);
   const layout = layerVisibilityForLod(vis.level);
+  const opaque = opaqueFillIds(vis.level);
   const reduced = prefersReducedMotion();
   for (const id of ADMIN_LAYER_IDS) {
     if (!map.getLayer(id)) continue;
     const visibility = layout[id];
     map.setLayoutProperty(id, 'visibility', visibility);
     if (id.endsWith('-fill')) {
-      const target = visibility === 'visible' ? 0.14 : 0;
+      const target = visibility === 'visible' && opaque.has(id) ? 0.14 : 0;
       if (!reduced) {
         map.setPaintProperty(id, 'fill-opacity-transition', { duration: LOD_FADE_MS });
       }
@@ -282,7 +296,44 @@ export function applyAdminLod(
   return vis;
 }
 
-/** Interactive hit layers (fills) for queryRenderedFeatures. */
+/**
+ * tippecanoe layer minzooms: r1≥3, r2≥5, county≥6 — only treat empty
+ * querySourceFeatures as "missing" at/above those zooms.
+ */
+export const ADMIN_LAYER_MINZOOM: Record<'county' | 'r2' | 'r1', number> = {
+  r1: 3,
+  r2: 5,
+  county: 6,
+};
+
+export function detectMissingAdminLevels(
+  map: {
+    querySourceFeatures: (
+      source: string,
+      options?: { sourceLayer?: string; filter?: FilterSpecification },
+    ) => unknown[];
+  },
+  year: number,
+  zoom: number,
+): Partial<Record<'county' | 'r2' | 'r1', boolean>> {
+  const filter = adminYearFilter(year);
+  const missing: Partial<Record<'county' | 'r2' | 'r1', boolean>> = {};
+  for (const level of ['county', 'r2', 'r1'] as const) {
+    if (zoom < ADMIN_LAYER_MINZOOM[level]) continue;
+    try {
+      const feats = map.querySourceFeatures(ADMIN_UNITS_SOURCE_ID, {
+        sourceLayer: level,
+        filter,
+      });
+      missing[level] = feats.length === 0;
+    } catch {
+      /* source not ready */
+    }
+  }
+  return missing;
+}
+
+/** Interactive layers for queryRenderedFeatures (fills kept queryable at opacity 0). */
 export function adminHitLayerIds(level: AdminLodLevel): string[] {
   if (level === 'county') return ['admin-county-fill', 'admin-r2-fill', 'admin-r1-fill'];
   if (level === 'r2') return ['admin-r2-fill', 'admin-r1-fill'];

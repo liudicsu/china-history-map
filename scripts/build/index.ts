@@ -5,6 +5,7 @@ import { runRegimesBuild } from './regimes';
 import { runBlocksBuild } from './blocks';
 import { runPlacesBuild } from './places';
 import { runUnitsBuild } from './units-run';
+import { runUnitIndexBuild } from './unit-index';
 
 const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
 const only = onlyArg?.slice('--only='.length);
@@ -40,6 +41,10 @@ async function main(): Promise<void> {
     runBlocksBuild();
     return;
   }
+  if (only === 'unit-index') {
+    runUnitIndexBuild();
+    return;
+  }
   if (only === undefined) {
     runErasBuild();
     await runBasemapBuild();
@@ -49,7 +54,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `no builder named ${only}; available: eras, basemap, regimes, lessons, units, places, blocks`,
+    `no builder named ${only}; available: eras, basemap, regimes, lessons, units, places, blocks, unit-index`,
   );
 }
 

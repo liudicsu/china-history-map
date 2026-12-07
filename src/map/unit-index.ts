@@ -18,6 +18,8 @@ export type UnitIndexEntry = {
   vt?: number | null;
   parents: UnitParentLink[];
   seat?: { lng: number; lat: number } | null;
+  /** Sourced modern place id (e.g. from county dissolve); never invented. */
+  placeId?: string | null;
 };
 
 export type UnitIndex = {
