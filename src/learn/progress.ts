@@ -236,22 +236,30 @@ export async function hydrateLearnState(
   const fromIdb = await idbGet(factory);
   const fromLsBundle = readBundleFromStorage(storage);
   const fromLegacyProgress = readProgressFromStorage(storage);
-  if (fromIdb && fromLsBundle) {
-    cache = mergeBundles(fromIdb, fromLsBundle);
+  if (fromLsBundle) {
+    // localStorage 镜像是同步落盘的真相源；IDB 可能仍有未完成队列中的旧快照。
+    cache = fromIdb
+      ? {
+          version: LEARN_EXPORT_VERSION,
+          progress: fromLsBundle.progress,
+          favorites: [...new Set([...fromIdb.favorites, ...fromLsBundle.favorites])],
+          notes: { ...fromIdb.notes, ...fromLsBundle.notes },
+        }
+      : fromLsBundle;
   } else if (fromIdb) {
     cache = fromIdb;
-  } else if (fromLsBundle) {
-    cache = fromLsBundle;
   } else {
     const migrated = emptyBundle();
     migrated.progress = fromLegacyProgress;
     cache = migrated;
   }
   if (Object.keys(fromLegacyProgress).length > 0) {
-    cache = {
-      ...cache,
-      progress: mergeProgress(cache.progress, fromLegacyProgress),
-    };
+    // legacy 进度键只补 LS/IDB 都缺的课，不把已删除的课用 OR completed 救回来
+    const filled = { ...cache.progress };
+    for (const [id, value] of Object.entries(fromLegacyProgress)) {
+      if (!filled[id]) filled[id] = value;
+    }
+    cache = { ...cache, progress: filled };
   }
   writeProgressToStorage(cache.progress, storage);
   writeBundleToStorage(cache, storage);

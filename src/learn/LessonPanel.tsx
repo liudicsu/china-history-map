@@ -314,10 +314,11 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
           data-testid="lesson-reset"
           onClick={() => {
             resetLessonProgress(lesson.id);
-            void flushLearnState();
-            setProgress(undefined);
-            setNote('');
-            setAttempt((value) => value + 1);
+            void flushLearnState().then(() => {
+              setProgress(undefined);
+              setNote('');
+              setAttempt((value) => value + 1);
+            });
           }}
         >
           重练本课
