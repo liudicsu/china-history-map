@@ -1,0 +1,104 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "water",
+        "aiGenerated": true,
+        "id": "water:liangshan-po:expansion-1000-1128",
+        "name": "梁山泊（扩张期）",
+        "kind": "lake",
+        "systemId": "liangshan-po",
+        "phase": "expansion-1000-1128",
+        "vf": 1000,
+        "vt": 1128,
+        "confidence": "medium",
+        "method": "waypoints",
+        "sources": [
+          {
+            "id": "songshi-hequzhi",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》等：五代后晋 944、北宋 1019/1077 决灌后梁山泊扩张；1128 南徙后淤缩",
+            "pageVerified": false,
+            "tracedFrom": "pd-historic-map"
+          },
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "tracedFrom": "tan-atlas",
+            "locator": "谭其骧《中国历史地图集》第六册北宋京东路一带（梁山泊示意）；注意 data-src/.../ad1111-liangshanjun-gcp.json 为蜀中梁山军，非本泊"
+          }
+        ],
+        "waypoints": [
+          {
+            "name": "寿张县治",
+            "lng": 116.05174,
+            "lat": 35.84484,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45262",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "须城县治",
+            "lng": 116.29917,
+            "lat": 35.91034,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85689",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "郓州治",
+            "lng": 116.28256,
+            "lat": 35.95607,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_116158",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "东阿县治",
+            "lng": 116.20385,
+            "lat": 36.09003,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45305",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          }
+        ],
+        "geomRef": {
+          "pkg": "core",
+          "fid": 10005
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [116.05174, 35.84484],
+            [116.28256, 35.95607],
+            [116.29917, 35.91034],
+            [116.20385, 36.09003],
+            [116.05174, 35.84484]
+          ]
+        ]
+      }
+    }
+  ]
+}

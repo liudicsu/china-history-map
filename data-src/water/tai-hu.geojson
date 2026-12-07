@@ -1,0 +1,117 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "water",
+        "aiGenerated": true,
+        "id": "water:tai-hu:1000-modern-proxy",
+        "name": "太湖",
+        "kind": "lake",
+        "systemId": "tai-hu",
+        "phase": "1000-frame",
+        "vf": 1000,
+        "vt": 1400,
+        "confidence": "medium",
+        "method": "modern-proxy",
+        "sources": [
+          {
+            "id": "naturalearth-10m-lakes",
+            "license": "PD",
+            "kind": "dataset",
+            "tracedFrom": "naturalearth",
+            "locator": "data-src/fetch-frozen/naturalearth/v5.1.1/ne_10m_lakes.geojson name=Tai Hu wikidataid=Q140712",
+            "version": "v5.1.1"
+          },
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "tracedFrom": "tan-atlas",
+            "locator": "谭图第六册两浙/苏州板可作岸线对照；本帧几何取 Natural Earth 现代湖面作诚实 modern-proxy"
+          }
+        ],
+        "waypoints": [
+          {
+            "name": "吴县治",
+            "lng": 120.61862,
+            "lat": 31.31271,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_40406",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "吴江县治",
+            "lng": 120.63779,
+            "lat": 31.16706,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_40413",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "乌程县治（湖州）",
+            "lng": 120.09931,
+            "lat": 30.86496,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_40127",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "宜兴县治",
+            "lng": 119.81438,
+            "lat": 31.36364,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_40469",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          }
+        ],
+        "geomRef": {
+          "pkg": "core",
+          "fid": 10006
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [120.562867, 31.173275],
+            [120.213162, 30.920416],
+            [119.935871, 31.138246],
+            [119.917032, 31.290726],
+            [120.042431, 31.471466],
+            [120.160471, 31.515915],
+            [120.240538, 31.53446],
+            [120.257611, 31.471466],
+            [120.207864, 31.428489],
+            [120.36947, 31.457336],
+            [120.342094, 31.364023],
+            [120.361227, 31.321634],
+            [120.364465, 31.257463],
+            [120.427754, 31.143838],
+            [120.357695, 31.086437],
+            [120.385071, 31.016084],
+            [120.523716, 31.113519],
+            [120.562867, 31.173275]
+          ]
+        ]
+      }
+    }
+  ]
+}
