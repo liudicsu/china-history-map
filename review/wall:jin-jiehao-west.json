@@ -1,0 +1,16 @@
+{
+  "entityId": "wall:jin-jiehao-west",
+  "type": "wall",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "金界壕段：几何来自 Geofabrik china + osmium（ODbL）；dynastyGuess 来自 greatwallarchive 金代点 2 km 缓冲且 reviewed=false。塘泊/堡寨本票省略。无可核验冻结原文引文钉死逐段始建年。",
+  "sentences": [
+    {
+      "claim": "金界壕 OSM 几何与 dynastyGuess",
+      "status": "doubt",
+      "rationale": "OSM 无权威朝代标签；GWA 缓冲仅为初值，未经人工复核。"
+    }
+  ],
+  "reviewedAt": "2026-12-08",
+  "reviewer": "tr-175-local-qc"
+}

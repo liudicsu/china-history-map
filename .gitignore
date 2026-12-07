@@ -72,3 +72,12 @@ data-cache
 # TR-153: runtime unit name/parent index (derived; do not commit)
 public/data/admin/unit-index.json
 public/data/admin/adm2-boundaries.geojson
+data-raw/osm/*.osm.pbf
+data-raw/osm/*.pbf
+public/data/osm/*.pmtiles
+public/data/core/walls.json
+public/data/osm/wall_osm_map.csv
+public/data/osm/osm-package.zip
+public/data/osm/walls-jin-jiehao.geojson
+data-src/fetch-frozen/osm/walls-greatwall.geojson
+public/data/osm/SOURCES.json

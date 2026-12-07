@@ -1,0 +1,34 @@
+id: wall:jin-jiehao-central
+type: wall
+name: 金界壕（中段）
+nameTrad: 金界壕（中段）
+builder: 金
+builtFrom: 1166
+period: jin-jiehao
+context:
+  - 蒙古诸部
+remains: unknown
+structure: trench
+confidence: medium
+method: estimated
+aiGenerated: true
+geomRef:
+  pkg: osm
+  fid: 41
+dynastyGuess:
+  regime: jin
+  method: gwa-buffer-2km
+  reviewed: false
+sources:
+  - id: osm
+    license: ODbL-1.0
+    kind: dataset
+    locator: Geofabrik china extract；osmium tags-filter；几何仅在 osm 包
+  - id: greatwallarchive
+    license: CC-BY-4.0
+    kind: dataset
+    locator: great-wall-heritage-sites.csv 金代点；2 km 缓冲赋 dynastyGuess（reviewed:false）
+  - id: research-b-walls
+    license: LicenseRef-citation-only
+    kind: secondary-compilation
+    locator: docs/research/B_geo_military_routes.md §3.2 / §4 金界壕（大定—承安）

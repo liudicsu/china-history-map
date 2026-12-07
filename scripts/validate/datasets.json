@@ -32,7 +32,10 @@
   "osm": {
     "cnAuthority": false,
     "license": "ODbL-1.0",
-    "url": "https://www.openstreetmap.org/copyright"
+    "url": "https://www.openstreetmap.org/copyright",
+    "attribution": ["© OpenStreetMap contributors"],
+    "fetch": "scripts/fetch/osm.ts",
+    "note": "ODbL 1.0；长城墙体等见 DATA §1.2；Geofabrik china extract + osmium"
   },
   "naturalearth": {
     "cnAuthority": false,
@@ -78,7 +81,8 @@
   "greatwallarchive": {
     "cnAuthority": false,
     "license": "CC-BY-4.0",
-    "url": "https://www.greatwallarchive.com/"
+    "url": "https://www.greatwallarchive.com/",
+    "attribution": ["greatwallarchive（CC BY 4.0；源自 2012 国家长城资源调查）"]
   },
   "ge-2013": {
     "cnAuthority": false,

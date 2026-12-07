@@ -77,6 +77,15 @@ import {
 } from './profile';
 import { findPass, loadPasses, parsePassSelParam, parsePitchParam } from './passes';
 import {
+  WALL_HIT_LAYER,
+  WallJinPanel,
+  ensureWallLayers,
+  findWall,
+  loadWallGeometry,
+  loadWallNarratives,
+  type WallNarrative,
+} from './walls';
+import {
   applyStoryFeatureStates,
   filterStoryGeomsByYear,
   loadStoryGeoms,
@@ -105,6 +114,9 @@ export function MapView() {
   const [terrainTick, setTerrainTick] = useState(0);
   /** True after DESIGN §10 first-frame heuristic has run (profile must wait). */
   const [firstFrameSettled, setFirstFrameSettled] = useState(false);
+  const [wallNarratives, setWallNarratives] = useState<WallNarrative[]>([]);
+  const [selectedWall, setSelectedWall] = useState<WallNarrative | null>(null);
+  const [wallsOnMap, setWallsOnMap] = useState(false);
   const [profileActive, setProfileActive] = useState(() => {
     if ((parseProfileParam(window.location.search)?.length ?? 0) >= 2) return true;
     return Boolean(parsePassSelParam(window.location.search));
@@ -1115,8 +1127,90 @@ export function MapView() {
     return () => window.removeEventListener('keydown', onKey);
   }, [terrainController, profileActive, profileVertices.length, clearProfile]);
 
+  // TR-175：金界壕 OSM 墙体 + 选中面板（builder/builtFrom/context/remains）。
+  useEffect(() => {
+    if (!map || !firstFrameSettled) return;
+    let cancelled = false;
+    let clickBound = false;
+    const onClick = (ev: maplibregl.MapLayerMouseEvent) => {
+      const wallId = ev.features?.[0]?.properties?.wallId;
+      if (typeof wallId !== 'string') return;
+      void loadWallNarratives().then((walls) => {
+        if (cancelled) return;
+        const hit = findWall(walls, wallId);
+        if (hit) setSelectedWall(hit);
+      });
+    };
+    const expose = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
+      const w = window as Window & {
+        __chmWalls?: { count: number; periods: string[] };
+        __chmSelectWall?: (id: string) => boolean;
+      };
+      w.__chmWalls = {
+        count: geom.features.length,
+        periods: [...new Set(walls.map((x) => x.period))],
+      };
+      w.__chmSelectWall = (id: string) => {
+        const hit = findWall(walls, id);
+        if (!hit) return false;
+        setSelectedWall(hit);
+        return true;
+      };
+    };
+    const apply = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
+      if (cancelled) return;
+      if (!map.isStyleLoaded()) return false;
+      ensureWallLayers(map, geom);
+      setWallNarratives(walls);
+      setWallsOnMap(geom.features.length > 0);
+      if (!clickBound) {
+        map.on('click', WALL_HIT_LAYER, onClick);
+        clickBound = true;
+      }
+      expose(geom, walls);
+      return true;
+    };
+    void (async () => {
+      try {
+        const [geom, walls] = await Promise.all([loadWallGeometry(), loadWallNarratives()]);
+        if (cancelled) return;
+        expose(geom, walls); // e2e can select even before style/layers settle
+        if (apply(geom, walls)) return;
+        const retry = () => {
+          if (cancelled) return;
+          if (apply(geom, walls)) {
+            map.off('load', retry);
+            map.off('styledata', retry);
+          }
+        };
+        map.on('load', retry);
+        map.on('styledata', retry);
+        const poll = window.setInterval(() => {
+          if (cancelled || apply(geom, walls)) window.clearInterval(poll);
+        }, 250);
+        window.setTimeout(() => window.clearInterval(poll), 30_000);
+      } catch (error) {
+        console.warn('walls load failed', error);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      try {
+        if (clickBound) map.off('click', WALL_HIT_LAYER, onClick);
+      } catch {
+        /* style may have been removed */
+      }
+    };
+  }, [map, firstFrameSettled]);
+
   return (
-    <section className="map-view" data-testid="map-view" aria-label="地图" data-year={year}>
+    <section
+      data-walls={wallNarratives.length}
+      className="map-view"
+      data-testid="map-view"
+      aria-label="地图"
+      data-year={year}
+    >
       <div ref={containerRef} className="map-canvas" data-testid="map-canvas" />
       <CapitalLabels map={map} capitals={capitals} />
       <AdminUnitLabels map={map} labels={adminLabels} />
@@ -1168,12 +1262,16 @@ export function MapView() {
         />
         <TerrainControl controller={terrainController} />
         <ScsInset style={baseStyle} visible={insetVisible} />
+        {selectedWall ? (
+          <WallJinPanel wall={selectedWall} onClose={() => setSelectedWall(null)} />
+        ) : null}
         <MapAttribution
           lines={mapAttribution([
             ...visibleDatasetIds(style, zoom),
             ...(terrainEnabled || profileSeries
               ? (['copernicus-glo30', 'mapterhorn'] as const)
               : []),
+            ...(wallsOnMap ? (['osm'] as const) : []),
           ])}
         />
       </div>

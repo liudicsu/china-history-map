@@ -11,9 +11,10 @@
  * Re-fetching live OSM may drift from the committed frozen snapshot.
  */
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 
@@ -212,11 +213,225 @@ export async function writeGrandCanalFrozen(options: FetchOsmOptions = {}): Prom
   );
 }
 
-if (isMain(import.meta.url)) {
-  const fromRawIdx = process.argv.indexOf('--from-raw');
-  const fromRawPath = fromRawIdx >= 0 ? process.argv[fromRawIdx + 1] : undefined;
-  writeGrandCanalFrozen({ fromRawPath, skipRaw: Boolean(fromRawPath) }).catch((error: unknown) => {
-    console.error(error);
-    process.exitCode = 1;
+// ---------------------------------------------------------------------------
+// TR-175 / TASKS 4.4 — Great Wall ways from Geofabrik china extract + osmium.
+// Do not use Overpass. Large .osm.pbf stays in data-raw/osm (gitignored).
+// ---------------------------------------------------------------------------
+
+export const GEOFABRIK_CHINA_DIR = 'https://download.geofabrik.de/asia/china';
+/** Dated file observed 2026-12-08 (china-latest → china-261206). */
+export const GEOFABRIK_CHINA_FILE = 'china-261206.osm.pbf';
+export const GEOFABRIK_CHINA_DATE = '2026-12-06';
+export const OSM_WALLS_FROZEN_FILE = 'walls-greatwall.geojson';
+export const OSM_WALLS_FILTER_PBF = 'walls-greatwall.osm.pbf';
+
+const WALL_FILTER_EXPRESSIONS = [
+  'w/barrier=city_wall',
+  'w/historic=citywalls',
+  'w/name=*长城*',
+  'w/name=*長城*',
+  'w/name=*界壕*',
+];
+
+function requireOsmium(): string {
+  const which = spawnSync('which', ['osmium'], { encoding: 'utf8' });
+  if (which.status !== 0) {
+    throw new Error('osmium not found; install osmium-tool (Geofabrik extract requires it)');
+  }
+  return which.stdout.trim();
+}
+
+export function geofabrikChinaUrl(file = GEOFABRIK_CHINA_FILE): string {
+  return `${GEOFABRIK_CHINA_DIR}/${file}`;
+}
+
+export async function downloadGeofabrikChinaPbf(options: {
+  outPath: string;
+  file?: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{ bytes: number; url: string }> {
+  const file = options.file ?? GEOFABRIK_CHINA_FILE;
+  const url = geofabrikChinaUrl(file);
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const res = await fetchImpl(url, {
+    headers: {
+      'User-Agent': 'china-history-map/tr175 (Geofabrik china extract; ODbL)',
+    },
+    redirect: 'follow',
   });
+  if (res.status === 403 || res.status === 429) {
+    throw new Error(`Geofabrik HTTP ${res.status} for ${url}; refuse bypass`);
+  }
+  if (!res.ok) {
+    throw new Error(`Geofabrik HTTP ${res.status} for ${url}`);
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  mkdirSync(dirname(options.outPath), { recursive: true });
+  writeFileSync(options.outPath, buf);
+  return { bytes: buf.length, url };
+}
+
+/**
+ * osmium tags-filter → osmium export GeoJSON FeatureCollection.
+ * Each feature gets properties.osmId from the way id.
+ */
+export function extractGreatWallWaysFromPbf(options: {
+  pbfPath: string;
+  outGeojsonPath: string;
+  outFilterPbfPath?: string;
+}): { featureCount: number; filterPbf: string; geojsonPath: string } {
+  requireOsmium();
+  if (!existsSync(options.pbfPath)) {
+    throw new Error(`missing Geofabrik pbf: ${options.pbfPath}`);
+  }
+  const filterPbf =
+    options.outFilterPbfPath ?? join(dirname(options.pbfPath), OSM_WALLS_FILTER_PBF);
+  mkdirSync(dirname(filterPbf), { recursive: true });
+  mkdirSync(dirname(options.outGeojsonPath), { recursive: true });
+
+  const filter = spawnSync(
+    'osmium',
+    [
+      'tags-filter',
+      options.pbfPath,
+      ...WALL_FILTER_EXPRESSIONS,
+      '-o',
+      filterPbf,
+      '-O',
+      '--progress',
+    ],
+    { encoding: 'utf8' },
+  );
+  if (filter.status !== 0) {
+    throw new Error(`osmium tags-filter failed: ${filter.stderr || filter.stdout}`);
+  }
+
+  const exported = join(dirname(filterPbf), 'walls-greatwall.raw.geojson');
+  const exp = spawnSync(
+    'osmium',
+    [
+      'export',
+      filterPbf,
+      '-f',
+      'geojson',
+      '-o',
+      exported,
+      '-O',
+      '--geometry-types=linestring',
+      '-u',
+      'type_id',
+      '-a',
+      'type,id',
+    ],
+    { encoding: 'utf8' },
+  );
+  if (exp.status !== 0) {
+    throw new Error(`osmium export failed: ${exp.stderr || exp.stdout}`);
+  }
+
+  const raw = JSON.parse(readFileSync(exported, 'utf8')) as {
+    type: string;
+    features?: GeoJSON.Feature[];
+  };
+  const features: GeoJSON.Feature[] = [];
+  for (const f of raw.features ?? []) {
+    if (!f.geometry) continue;
+    if (f.geometry.type !== 'LineString' && f.geometry.type !== 'MultiLineString') continue;
+    const props = { ...(f.properties ?? {}) } as Record<string, unknown>;
+    const rawId = props['@id'] ?? props.id ?? props.osm_id ?? props.type_id;
+    let osmId = Number(rawId);
+    if (!Number.isFinite(osmId) && typeof rawId === 'string') {
+      const m = /(?:way|w)[/]?(\d+)/i.exec(rawId) || /(\d+)/.exec(rawId);
+      osmId = m ? Number(m[1]) : NaN;
+    }
+    if (!Number.isFinite(osmId)) continue;
+    features.push({
+      type: 'Feature',
+      properties: {
+        osmId,
+        name: props.name ?? null,
+        barrier: props.barrier ?? null,
+        historic: props.historic ?? null,
+      },
+      geometry: f.geometry,
+    });
+  }
+
+  const doc = {
+    type: 'FeatureCollection',
+    meta: {
+      source: 'geofabrik',
+      file: GEOFABRIK_CHINA_FILE,
+      date: GEOFABRIK_CHINA_DATE,
+      license: 'ODbL-1.0',
+      attribution: '© OpenStreetMap contributors',
+      filter: WALL_FILTER_EXPRESSIONS,
+      extractor: 'scripts/fetch/osm.ts + osmium tags-filter/export',
+      featureCount: features.length,
+    },
+    features,
+  };
+  const text = `${JSON.stringify(doc)}\n`;
+  writeFileSync(options.outGeojsonPath, text, 'utf8');
+  return { featureCount: features.length, filterPbf, geojsonPath: options.outGeojsonPath };
+}
+
+export async function fetchAndFreezeGreatWallWays(
+  options: {
+    pbfPath?: string;
+    download?: boolean;
+    rootDir?: string;
+  } = {},
+): Promise<{ featureCount: number; frozenPath: string }> {
+  const root = options.rootDir ?? ROOT_DIR;
+  const rawDir = join(root, OSM_RAW_DIR);
+  mkdirSync(rawDir, { recursive: true });
+  const pbfPath = options.pbfPath ?? join(rawDir, GEOFABRIK_CHINA_FILE);
+  if (!existsSync(pbfPath)) {
+    if (!options.download) {
+      throw new Error(`missing ${pbfPath}; pass --download to fetch Geofabrik or set --pbf`);
+    }
+    console.log(`downloading ${geofabrikChinaUrl()} …`);
+    await downloadGeofabrikChinaPbf({ outPath: pbfPath });
+  }
+  const frozenPath = join(root, OSM_FROZEN_DIR, OSM_WALLS_FROZEN_FILE);
+  const result = extractGreatWallWaysFromPbf({
+    pbfPath,
+    outGeojsonPath: frozenPath,
+    outFilterPbfPath: join(rawDir, OSM_WALLS_FILTER_PBF),
+  });
+  console.log(
+    JSON.stringify(
+      {
+        frozen: join(OSM_FROZEN_DIR, OSM_WALLS_FROZEN_FILE),
+        featureCount: result.featureCount,
+        pbf: pbfPath,
+      },
+      null,
+      2,
+    ),
+  );
+  return { featureCount: result.featureCount, frozenPath };
+}
+
+if (isMain(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.includes('--walls') || args.includes('--great-wall')) {
+    const pbfIdx = args.indexOf('--pbf');
+    const pbfPath = pbfIdx >= 0 ? args[pbfIdx + 1] : undefined;
+    const download = args.includes('--download');
+    fetchAndFreezeGreatWallWays({ pbfPath, download }).catch((error: unknown) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
+  } else {
+    const fromRawIdx = args.indexOf('--from-raw');
+    const fromRawPath = fromRawIdx >= 0 ? args[fromRawIdx + 1] : undefined;
+    writeGrandCanalFrozen({ fromRawPath, skipRaw: Boolean(fromRawPath) }).catch(
+      (error: unknown) => {
+        console.error(error);
+        process.exitCode = 1;
+      },
+    );
+  }
 }

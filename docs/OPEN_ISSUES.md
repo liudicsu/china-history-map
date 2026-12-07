@@ -2401,3 +2401,11 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - **雁门**：东陉（宋—明关）单钉于中文维基「雁门关」条目坐标；西陉旧关在今关西南约 5 km（铁裹门），唐主要用西陉，本票未获可引用的权威旧关精确坐标，不发明钉点。`versions.from` 自 960 起标东陉站位，不作 -300 起「同岭两千年」。
 - `dem-mvp-z10` 不含雁门；TASKS 🤖 海拔门槛仍待 z10 「示意」重测 fixture，本票不写虚构高程。
 - 建议：4.5 回填 `battles`；西陉若找到中国权威坐标库再拆 `versions`；另开小票做 z10 示意重测。
+
+## TR-175 / M4 4.4 防线（金界壕 · 塘泊 · 堡寨）
+
+- **osm / core 分包**：金界壕墙体几何与 `wall_osm_map.csv` 仅在 `osm` 包（ODbL）；叙事 `WallSegment`（`builder` / `builtFrom` / `context` / `remains`）在 `core`，以 `wall:*` 连接。字段用 `context`，不用 `against`。
+- **dynastyGuess**：greatwallarchive 金代点 2 km 缓冲，`method: gwa-buffer-2km`，**`reviewed: false`**（未做人工复核，不为过门改 true）。
+- **塘泊 / 陕西沿边堡寨**：本票未获可引用的、可手绘入 `core` 的权威岸线或堡寨坐标（宁缺毋滥），**整项省略**；不发明几何。待后续以宋《宋史》/《长编》已冻结引文 + 方志/国保名单钉点后再补。
+- **builtFrom=1166**：取大定年间大规模兴筑的示意起点（调研 B）；非逐段碑刻年。
+- **未摄入 Adl3rAi** 明长城数据（DATA 禁止）。
