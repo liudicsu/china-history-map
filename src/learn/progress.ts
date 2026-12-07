@@ -4,6 +4,8 @@
  * 仍接受 StorageLike 注入以兼容既有单测；默认路径以 IndexedDB 为准，并镜像 localStorage 以便同步读取。
  */
 export const PROGRESS_KEY = 'chm.lessons.progress.v1';
+/** 全量学习状态镜像（进度+笔记+收藏），与 IndexedDB 双写。 */
+export const LEARN_STATE_KEY = 'chm.learn.state.v1';
 export const LEARN_IDB_NAME = 'chm.learn.v1';
 export const LEARN_IDB_STORE = 'state';
 export const LEARN_IDB_KEY = 'bundle';
@@ -57,6 +59,53 @@ function isProgress(value: unknown): value is LessonProgress {
 function emptyBundle(): LearnStateBundle {
   return { version: LEARN_EXPORT_VERSION, progress: {}, favorites: [], notes: {} };
 }
+
+function mergeProgress(a: ProgressMap, b: ProgressMap): ProgressMap {
+  const out: ProgressMap = { ...a };
+  for (const [id, value] of Object.entries(b)) {
+    const prev = out[id];
+    if (!prev) {
+      out[id] = value;
+      continue;
+    }
+    const answers = { ...prev.answers };
+    for (const [quizId, correct] of Object.entries(value.answers)) {
+      if (correct) answers[quizId] = true;
+      else if (answers[quizId] !== true) answers[quizId] = false;
+    }
+    out[id] = { answers, completed: prev.completed || value.completed };
+  }
+  return out;
+}
+
+function mergeBundles(primary: LearnStateBundle, secondary: LearnStateBundle): LearnStateBundle {
+  return {
+    version: LEARN_EXPORT_VERSION,
+    progress: mergeProgress(primary.progress, secondary.progress),
+    favorites: [...new Set([...primary.favorites, ...secondary.favorites])],
+    notes: { ...secondary.notes, ...primary.notes },
+  };
+}
+
+function readBundleFromStorage(storage: StorageLike | null): LearnStateBundle | null {
+  if (!storage) return null;
+  try {
+    return parseBundle(JSON.parse(storage.getItem(LEARN_STATE_KEY) ?? 'null'));
+  } catch {
+    return null;
+  }
+}
+
+function writeBundleToStorage(bundle: LearnStateBundle, storage: StorageLike | null): void {
+  if (!storage) return;
+  try {
+    storage.setItem(LEARN_STATE_KEY, JSON.stringify(bundle));
+  } catch {
+    /* ignore */
+  }
+}
+
+let writeQueue: Promise<void> = Promise.resolve();
 
 function parseProgressMap(raw: unknown): ProgressMap {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
@@ -165,7 +214,14 @@ function persistCache(
   factory: IDBFactoryLike | null = defaultIDB(),
 ): void {
   writeProgressToStorage(cache.progress, storage);
-  void idbSet(cache, factory);
+  writeBundleToStorage(cache, storage);
+  const snapshot = cache;
+  writeQueue = writeQueue.then(() => idbSet(snapshot, factory));
+}
+
+/** 等待已排队的 IndexedDB 写入完成（刷新前 / E2E 可 await）。 */
+export function flushLearnState(): Promise<void> {
+  return writeQueue;
 }
 
 /**
@@ -176,16 +232,30 @@ export async function hydrateLearnState(
   storage: StorageLike | null = defaultStorage(),
   factory: IDBFactoryLike | null = defaultIDB(),
 ): Promise<LearnStateBundle> {
+  await writeQueue;
   const fromIdb = await idbGet(factory);
-  if (fromIdb) {
+  const fromLsBundle = readBundleFromStorage(storage);
+  const fromLegacyProgress = readProgressFromStorage(storage);
+  if (fromIdb && fromLsBundle) {
+    cache = mergeBundles(fromIdb, fromLsBundle);
+  } else if (fromIdb) {
     cache = fromIdb;
+  } else if (fromLsBundle) {
+    cache = fromLsBundle;
   } else {
     const migrated = emptyBundle();
-    migrated.progress = readProgressFromStorage(storage);
+    migrated.progress = fromLegacyProgress;
     cache = migrated;
-    await idbSet(cache, factory);
+  }
+  if (Object.keys(fromLegacyProgress).length > 0) {
+    cache = {
+      ...cache,
+      progress: mergeProgress(cache.progress, fromLegacyProgress),
+    };
   }
   writeProgressToStorage(cache.progress, storage);
+  writeBundleToStorage(cache, storage);
+  await idbSet(cache, factory);
   hydrated = true;
   return cache;
 }

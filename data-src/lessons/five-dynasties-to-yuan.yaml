@@ -3,7 +3,7 @@
 # 澶渊专课取 1004、绍兴和议专课取 1142；本课 1005/1141 章说明两端史料，不折中。
 # citations[].quote 逐字照录冻结页；textBasis 锁定 wikisource@revid。无新 freeze、无 Wikisource HTTP。
 id: five-dynasties-to-yuan
-title: 五代到蒙元：一张地图看三百七十年
+title: 907 五代到蒙元：一张地图看三百七十年
 t: 907
 camera: { center: [114.5, 34.5], zoom: 5 }
 aiGenerated: true

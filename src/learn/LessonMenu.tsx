@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Lesson } from '../../schema/lesson';
 import { sortLessonsByYear } from './order';
-import { readProgress } from './progress';
+import { hydrateLearnState, readProgress, type ProgressMap } from './progress';
 
-/** 页头「课程」入口：按年份列出全部课程（TR-98），点一课即打开；已完成的课按 localStorage 分课标记。 */
+/** 页头「课程」入口：按年份列出全部课程（TR-98），点一课即打开；已完成的课按本地进度分课标记。 */
 export function LessonMenu({
   lessons,
   activeId,
@@ -18,7 +18,19 @@ export function LessonMenu({
   error?: string | null;
 }) {
   const [open, setOpen] = useState(false);
-  const progress = open ? readProgress() : {};
+  const [progress, setProgress] = useState<ProgressMap>({});
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void hydrateLearnState().then(() => {
+      if (!cancelled) setProgress(readProgress());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
   return (
     <div className="lesson-menu">
       <button

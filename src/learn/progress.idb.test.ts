@@ -2,9 +2,12 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   exportLearnJson,
+  flushLearnState,
   hydrateLearnState,
   importLearnJson,
   LEARN_IDB_NAME,
+  LEARN_STATE_KEY,
+  PROGRESS_KEY,
   readLessonNote,
   readProgress,
   recordAnswer,
@@ -13,13 +16,28 @@ import {
 } from './progress';
 
 async function clearLearnDb(): Promise<void> {
+  await flushLearnState();
   resetLearnCacheForTests();
+  try {
+    localStorage.removeItem(PROGRESS_KEY);
+    localStorage.removeItem(LEARN_STATE_KEY);
+  } catch {
+    /* ignore */
+  }
   await new Promise<void>((resolve, reject) => {
     const req = indexedDB.deleteDatabase(LEARN_IDB_NAME);
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error ?? new Error('deleteDatabase failed'));
     req.onblocked = () => resolve();
   });
+  // deleteDatabase 之后再清一次缓存，避免排队写入在 delete 后复活旧值
+  resetLearnCacheForTests();
+  try {
+    localStorage.removeItem(PROGRESS_KEY);
+    localStorage.removeItem(LEARN_STATE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 describe('TR-169 IndexedDB progress / notes / export-import', () => {

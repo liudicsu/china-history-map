@@ -6,6 +6,7 @@ import { answerText, gradeQuiz, type QuizResponse } from './grade';
 import { citationUrl } from './load';
 import {
   exportLearnJson,
+  flushLearnState,
   hydrateLearnState,
   importLearnJson,
   readLessonNote,
@@ -249,6 +250,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
 
   const onAnswer = (quiz: LessonQuiz, correct: boolean) => {
     setProgress(recordAnswer(lesson.id, quizIds, quiz.id, correct));
+    void flushLearnState();
   };
 
   const showLessonMap = () => go({ year: mapYear, camera: mapCamera });
@@ -312,6 +314,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
           data-testid="lesson-reset"
           onClick={() => {
             resetLessonProgress(lesson.id);
+            void flushLearnState();
             setProgress(undefined);
             setNote('');
             setAttempt((value) => value + 1);
@@ -412,6 +415,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
             const value = event.target.value;
             setNote(value);
             writeLessonNote(lesson.id, value);
+            void flushLearnState();
           }}
         />
       </label>
