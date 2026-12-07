@@ -1,0 +1,70 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "work:guangji-he",
+        "type": "work",
+        "name": "广济河",
+        "altNames": [
+          {
+            "name": "五丈河",
+            "kind": "alias"
+          },
+          {
+            "name": "五丈渠",
+            "kind": "alias"
+          }
+        ],
+        "kind": "canal",
+        "validFrom": 960,
+        "validTo": 1280,
+        "approxStart": true,
+        "approxEnd": true,
+        "confidence": "medium",
+        "method": "hand-drawn",
+        "aiGenerated": true,
+        "builtBy": "北宋（汴京四河之一；五丈河）",
+        "status": [
+          {
+            "from": 960,
+            "to": 1128,
+            "state": "open"
+          },
+          {
+            "from": 1128,
+            "to": 1280,
+            "state": "abandoned"
+          }
+        ],
+        "events": [],
+        "sources": [
+          {
+            "id": "songshi-hequ",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》五丈河/广济河；research/B §2.1 北宋汴河四河（广济/五丈）",
+            "pageVerified": false
+          },
+          {
+            "id": "tgaz",
+            "license": "CC-BY-NC-4.0",
+            "kind": "dataset",
+            "locator": "开封县 hvd_44323 (114.34333,34.78548)；济阴县 hvd_85056 (115.28286,34.99095)；定陶县 hvd_85059 (115.55242,35.08947)；巨野县 hvd_85109 (116.08871,35.39621)"
+          }
+        ],
+        "present": "几何为 TGAZ 治所折线示意（seat-to-seat），未做 DEM 贴合、未从谭图栅格描轨；年窗半开 [from,to)；冲突以正史/谭图文献为准，不能核实的弯曲段留缺。五丈河东北入梁山泊/济水一线仅取曹济县治折线；泊区水面见 water:liangshan-po，不在本 Work 重复描湖岸。废弃终年 validTo=1280 与汴河一致：research/B 记北宋四河 960–1127、1128 断航、汴河「元代淤平」，无更紧的出典终年，不以无出典的 1200 作窗；abandoned 段为半开 [1128,1280)，落在 EntityBase [validFrom,validTo) 内。"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [114.34333, 34.78548],
+          [115.28286, 34.99095],
+          [115.55242, 35.08947],
+          [116.08871, 35.39621]
+        ]
+      }
+    }
+  ]
+}

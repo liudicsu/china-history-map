@@ -1,0 +1,74 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "work:jiangnan-canal",
+        "type": "work",
+        "name": "江南运河",
+        "altNames": [
+          {
+            "name": "江南河",
+            "kind": "alias",
+            "from": 610,
+            "to": 960
+          }
+        ],
+        "kind": "canal",
+        "validFrom": 907,
+        "validTo": 1400,
+        "confidence": "medium",
+        "method": "hand-drawn",
+        "aiGenerated": true,
+        "builtBy": "隋大业江南河；宋元明清持续通航",
+        "built": {
+          "y": 610,
+          "precision": "year"
+        },
+        "status": [
+          {
+            "from": 907,
+            "to": 1400,
+            "state": "open"
+          }
+        ],
+        "events": [],
+        "sources": [
+          {
+            "id": "suishu-hequ",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《隋书》大业六年江南河；research/B §2.1 江南运河 610 通，宋元明清持续",
+            "pageVerified": false
+          },
+          {
+            "id": "songshi-hequ",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》江南运河相关条（文献对照）",
+            "pageVerified": false
+          },
+          {
+            "id": "tgaz",
+            "license": "CC-BY-NC-4.0",
+            "kind": "dataset",
+            "locator": "润州 hvd_32311 (119.44429,32.20649)；常州 hvd_32386 (119.9523,31.78278)；无锡县 hvd_40445 (120.29767,31.57461)；苏州 hvd_32071 (120.61862,31.31271)；秀州 hvd_32444 (120.7532,30.76747)；杭州 hvd_32336 (120.16862,30.29412)"
+          }
+        ],
+        "present": "几何为 TGAZ 治所折线示意（seat-to-seat），未做 DEM 贴合、未从谭图栅格描轨；年窗半开 [from,to)；冲突以正史/谭图文献为准，不能核实的弯曲段留缺。现代京杭运河 OSM relation 1112801 仅作参照线另包；本要素几何为润州—杭州治所折线，不得当作 OSM 描古。"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [119.44429, 32.20649],
+          [119.9523, 31.78278],
+          [120.29767, 31.57461],
+          [120.61862, 31.31271],
+          [120.7532, 30.76747],
+          [120.16862, 30.29412]
+        ]
+      }
+    }
+  ]
+}
