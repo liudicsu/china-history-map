@@ -1,0 +1,22 @@
+# M2 2.3 补洞：开封县在 TGAZ part_of 于 758–1287 缺府级上级（DATA §3.3 示例）。
+# 宁少勿多；每条必须带出处。半开年份 [from, to)。
+patches:
+  - id: patch:kaifeng-xian-parent-907-1288
+    childTgazId: hvd_44323
+    parentName: 开封府
+    parentTgazId: null
+    from: 907
+    to: 1288
+    regimeId: regime:northern-song
+    sources:
+      - id: tgaz
+        locator: hvd_44323
+        license: CC-BY-NC-4.0
+        kind: dataset
+        quote: 唐延和元年（712）析浚仪置开封县，倚郭；五代北宋金元际长期隶开封府（见 TGAZ snote 引《元和志》《太平寰宇记》《宋志》）。
+      - id: songshi-dili
+        locator: 宋史·地理志一·京畿路
+        license: CC0-1.0
+        kind: primary
+        pageVerified: false
+        quote: 开封府，东都。…县十六：开封，赤。
