@@ -1,0 +1,100 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "water",
+        "aiGenerated": true,
+        "id": "water:subei-coast:fan-gong-di-11c",
+        "name": "苏北海岸（范公堤时代）",
+        "kind": "coast",
+        "systemId": "subei-coast",
+        "phase": "fan-gong-di-11c",
+        "vf": 1024,
+        "vt": 1128,
+        "confidence": "medium",
+        "method": "waypoints",
+        "sources": [
+          {
+            "id": "songshi-fan-gong-di",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史》及相关志乘：天圣间（1024–1027）范仲淹主持海堤；岸线约当 11 世纪苏北海岸",
+            "pageVerified": false,
+            "tracedFrom": "pd-historic-map"
+          },
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "locator": "谭图第六册淮南东路海岸/范公堤示意（文献对照）。岸线用通州静海、如皋、盐城、海州治所；已去掉兴化/涟水内陆点；未证海门为堤南端故不加"
+          }
+        ],
+        "waypoints": [
+          {
+            "name": "静海县治（通州）",
+            "lng": 120.85464,
+            "lat": 32.01047,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_42929",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "如皋县治",
+            "lng": 120.55866,
+            "lat": 32.38402,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_42931",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "盐城县治",
+            "lng": 120.13372,
+            "lat": 33.38516,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_42743",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "海州治（苏北岸北段；盐城–海州间无沿岸治所锚点）",
+            "lng": 119.12601,
+            "lat": 34.58221,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_33362",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          }
+        ],
+        "geomRef": {
+          "pkg": "core",
+          "fid": 10007
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [120.85464, 32.01047],
+          [120.55866, 32.38402],
+          [120.13372, 33.38516],
+          [119.12601, 34.58221]
+        ]
+      }
+    }
+  ]
+}

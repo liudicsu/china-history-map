@@ -1,0 +1,568 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "water",
+        "aiGenerated": true,
+        "id": "water:yellow-river:han-course-907-1048",
+        "name": "黄河东汉故道（王景后至商胡决前）",
+        "kind": "river",
+        "systemId": "yellow-river",
+        "phase": "han-course-to-1048",
+        "vf": 907,
+        "vt": 1048,
+        "confidence": "medium",
+        "method": "waypoints",
+        "sources": [
+          {
+            "id": "houhanshu-wangjing",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《后汉书·王景传》；谭其骧《何以黄河在东汉以后会出现一个长期安流的局面》（文献对照，坐标取 TGAZ 治所，非谭图栅格读点）",
+            "pageVerified": false,
+            "tracedFrom": "pd-historic-map"
+          },
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
+          }
+        ],
+        "waypoints": [
+          {
+            "name": "濮阳县治",
+            "lng": 115.07806,
+            "lat": 35.65017,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_87835",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "范县治",
+            "lng": 115.90605,
+            "lat": 35.93007,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85106",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "阳谷县治（至1006）",
+            "lng": 115.89577,
+            "lat": 36.23021,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45253",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "阳谷县治（1006后）",
+            "lng": 115.77429,
+            "lat": 36.11476,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45254",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "东阿县治",
+            "lng": 116.20385,
+            "lat": 36.09003,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45305",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "临邑县治",
+            "lng": 116.85932,
+            "lat": 37.19033,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45097",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "厌次县治（至1015）",
+            "lng": 117.64689,
+            "lat": 37.29529,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85528",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "厌次县治（1015后）",
+            "lng": 117.50389,
+            "lat": 37.48272,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85529",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "渤海县治（近渤海口）",
+            "lng": 118.02375,
+            "lat": 37.36813,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85544",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          }
+        ],
+        "geomRef": {
+          "pkg": "core",
+          "fid": 10001
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [115.07806, 35.65017],
+          [115.90605, 35.93007],
+          [115.89577, 36.23021],
+          [115.77429, 36.11476],
+          [116.20385, 36.09003],
+          [116.85932, 37.19033],
+          [117.64689, 37.29529],
+          [117.50389, 37.48272],
+          [118.02375, 37.36813]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "water",
+        "aiGenerated": true,
+        "id": "water:yellow-river:1048-beiliu",
+        "name": "黄河商胡北流",
+        "kind": "river",
+        "systemId": "yellow-river",
+        "phase": "1048-beiliu",
+        "vf": 1048,
+        "vt": 1128,
+        "confidence": "medium",
+        "method": "waypoints",
+        "sources": [
+          {
+            "id": "songshi-hequzhi",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》",
+            "pageVerified": false,
+            "tracedFrom": "pd-historic-map"
+          },
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
+          }
+        ],
+        "waypoints": [
+          {
+            "name": "澶州治（商胡决附近）",
+            "lng": 115.03487,
+            "lat": 35.68114,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_87830",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "大名府治",
+            "lng": 115.21836,
+            "lat": 36.30969,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_87774",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "冀州治",
+            "lng": 115.56381,
+            "lat": 37.56598,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_88069",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "乾宁军治",
+            "lng": 116.82543,
+            "lat": 38.58072,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_88220",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "天津县治（近河口示意）",
+            "lng": 117.1555,
+            "lat": 39.14908,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_88219",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          }
+        ],
+        "geomRef": {
+          "pkg": "core",
+          "fid": 10002
+        },
+        "claims": [
+          {
+            "id": "claim:yellow-river-1060-1128-coexist",
+            "field": "course",
+            "value": "north-beiliu-and-east-ergu-coexist",
+            "school": "cn-mainstream",
+            "sources": [
+              {
+                "id": "songshi-hequzhi",
+                "license": "LicenseRef-citation-only",
+                "kind": "primary",
+                "locator": "《宋史·河渠志》",
+                "pageVerified": false
+              },
+              {
+                "id": "tan-atlas-6",
+                "license": "LicenseRef-citation-only",
+                "kind": "secondary-compilation",
+                "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
+              }
+            ],
+            "note": "《宋史·河渠志》：1060 二股河东流与北流并存、反复，约至 1099/1128；勿合成一条折中主泓。"
+          }
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [115.03487, 35.68114],
+          [115.21836, 36.30969],
+          [115.56381, 37.56598],
+          [116.82543, 38.58072],
+          [117.1555, 39.14908]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "water",
+        "aiGenerated": true,
+        "id": "water:yellow-river:1060-ergu-dongliu",
+        "name": "黄河二股河东流",
+        "kind": "river",
+        "systemId": "yellow-river",
+        "phase": "1060-ergu-dongliu",
+        "vf": 1060,
+        "vt": 1128,
+        "confidence": "medium",
+        "method": "waypoints",
+        "sources": [
+          {
+            "id": "songshi-hequzhi",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》",
+            "pageVerified": false,
+            "tracedFrom": "pd-historic-map"
+          },
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
+          }
+        ],
+        "waypoints": [
+          {
+            "name": "朝城县治（二股河分流带）",
+            "lng": 115.5786,
+            "lat": 36.05568,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85100",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "莘县治",
+            "lng": 115.66508,
+            "lat": 36.23671,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45344",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "聊城县治",
+            "lng": 115.98749,
+            "lat": 36.44672,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45313",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "临邑县治",
+            "lng": 116.85932,
+            "lat": 37.19033,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_45097",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "厌次县治",
+            "lng": 117.50389,
+            "lat": 37.48272,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85529",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "渤海县治（东流入海方向）",
+            "lng": 118.02375,
+            "lat": 37.36813,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_85544",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          }
+        ],
+        "geomRef": {
+          "pkg": "core",
+          "fid": 10003
+        },
+        "claims": [
+          {
+            "id": "claim:yellow-river-1060-1128-coexist",
+            "field": "course",
+            "value": "north-beiliu-and-east-ergu-coexist",
+            "school": "cn-mainstream",
+            "sources": [
+              {
+                "id": "songshi-hequzhi",
+                "license": "LicenseRef-citation-only",
+                "kind": "primary",
+                "locator": "《宋史·河渠志》",
+                "pageVerified": false
+              },
+              {
+                "id": "tan-atlas-6",
+                "license": "LicenseRef-citation-only",
+                "kind": "secondary-compilation",
+                "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
+              }
+            ],
+            "note": "《宋史·河渠志》：1060 二股河东流与北流并存、反复，约至 1099/1128；勿合成一条折中主泓。"
+          }
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [115.5786, 36.05568],
+          [115.66508, 36.23671],
+          [115.98749, 36.44672],
+          [116.85932, 37.19033],
+          [117.50389, 37.48272],
+          [118.02375, 37.36813]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "water",
+        "aiGenerated": true,
+        "id": "water:yellow-river:1128-nanliu",
+        "name": "黄河杜充决河南流夺泗入淮",
+        "kind": "river",
+        "systemId": "yellow-river",
+        "phase": "1128-nanliu",
+        "vf": 1128,
+        "vt": 1195,
+        "confidence": "medium",
+        "method": "waypoints",
+        "sources": [
+          {
+            "id": "songshi-hequzhi",
+            "license": "LicenseRef-citation-only",
+            "kind": "primary",
+            "locator": "《宋史·河渠志》",
+            "pageVerified": false,
+            "tracedFrom": "pd-historic-map"
+          },
+          {
+            "id": "tan-atlas-6",
+            "license": "LicenseRef-citation-only",
+            "kind": "secondary-compilation",
+            "locator": "谭其骧《中国历史地图集》第六册（文献对照；本票航点坐标取自 TGAZ 治所，未从谭图栅格描点）"
+          }
+        ],
+        "waypoints": [
+          {
+            "name": "白马县治（滑州李固渡附近）",
+            "lng": 114.54346,
+            "lat": 35.56445,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_82321",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "徐州治（夺泗所经）",
+            "lng": 117.18768,
+            "lat": 34.26963,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_33441",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "泗州治（夺泗）",
+            "lng": 118.46812,
+            "lat": 33.0234,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_33335",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "淮阴县治（入淮）",
+            "lng": 118.93359,
+            "lat": 33.53131,
+            "confidence": "high",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_42749",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          },
+          {
+            "name": "涟水县治（淮东近海方向）",
+            "lng": 119.26123,
+            "lat": 33.76637,
+            "confidence": "medium",
+            "source": {
+              "id": "tgaz",
+              "locator": "hvd_42774",
+              "license": "CC-BY-NC-4.0",
+              "kind": "dataset"
+            }
+          }
+        ],
+        "geomRef": {
+          "pkg": "core",
+          "fid": 10004
+        },
+        "claims": [
+          {
+            "id": "claim:yellow-river-1128-multi-branch",
+            "field": "course",
+            "value": "multi-branch-south-of-ligudu-mvp-shows-si-huai-branch",
+            "school": "cn-mainstream",
+            "sources": [
+              {
+                "id": "songshi-hequzhi",
+                "license": "LicenseRef-citation-only",
+                "kind": "primary",
+                "locator": "《宋史·河渠志》",
+                "pageVerified": false
+              }
+            ],
+            "note": "建炎二年滑州李固渡决后多股分流；本帧仅夺泗入淮一股（白马→徐州→泗州→淮阴），不含汴支（故不开封治）。"
+          }
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [114.54346, 35.56445],
+          [117.18768, 34.26963],
+          [118.46812, 33.0234],
+          [118.93359, 33.53131],
+          [119.26123, 33.76637]
+        ]
+      }
+    }
+  ]
+}
