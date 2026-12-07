@@ -101,7 +101,6 @@ export function parseYuanfeng1080(rootDir: string): {
     observations.push(
       obsBase({
         dataset: 'song-hukou-yuanfeng-1080',
-        entity: { type: 'prefecture', id: currentPref },
         value: { raw: zhuhu, unit: '户', kind: 'registered' },
         valueMetric: {
           lo: zhuhu,
@@ -117,7 +116,6 @@ export function parseYuanfeng1080(rootDir: string): {
     observations.push(
       obsBase({
         dataset: 'song-hukou-yuanfeng-1080',
-        entity: { type: 'prefecture', id: currentPref },
         value: { raw: kehu, unit: '户', kind: 'registered' },
         valueMetric: {
           lo: kehu,
@@ -143,7 +141,6 @@ export function parseYuanfeng1080(rootDir: string): {
     observations.push(
       obsBase({
         dataset: 'song-hukou-yuanfeng-1080',
-        entity: { type: 'circuit', id: lu },
         time: { y: 1080, precision: 'year' },
         value: { raw: agg.zhuhu + agg.kehu, unit: '户', kind: 'registered' },
         valueMetric: {
@@ -202,7 +199,6 @@ export function parseChongning1102(rootDir: string): {
             observations.push(
               obsBase({
                 dataset: 'song-hukou-chongning-1102',
-                entity: { type: 'regime', id: 'regime:northern-song' },
                 time: { y: 1102, precision: 'year' },
                 value: { raw: hu, unit: '户', kind: 'registered' },
                 valueMetric: {
@@ -227,7 +223,6 @@ export function parseChongning1102(rootDir: string): {
             observations.push(
               obsBase({
                 dataset: 'song-hukou-chongning-1102',
-                entity: { type: 'regime', id: 'regime:northern-song' },
                 time: { y: 1102, precision: 'year' },
                 value: { raw: kou, unit: '口', kind: 'registered' },
                 valueMetric: {
@@ -278,7 +273,6 @@ export function parseChongning1102(rootDir: string): {
       observations.push(
         obsBase({
           dataset: 'song-hukou-chongning-1102',
-          entity: { type: 'prefecture', id: pref },
           time: { y: 1102, precision: 'year' },
           value: { raw: hu, unit: '户', kind: 'registered' },
           valueMetric: {
@@ -302,7 +296,6 @@ export function parseChongning1102(rootDir: string): {
       observations.push(
         obsBase({
           dataset: 'song-hukou-chongning-1102',
-          entity: { type: 'prefecture', id: pref },
           time: { y: 1102, precision: 'year' },
           value: { raw: kou, unit: '口', kind: 'registered' },
           valueMetric: {
@@ -335,7 +328,6 @@ export function parseChongning1102(rootDir: string): {
     observations.push(
       obsBase({
         dataset: 'song-hukou-chongning-1102',
-        entity: { type: 'circuit', id: lu },
         time: { y: 1102, precision: 'year' },
         value: { raw: agg.hu, unit: '户', kind: 'registered' },
         valueMetric: {
