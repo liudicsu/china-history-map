@@ -14,10 +14,10 @@ patches:
         locator: hvd_44323
         license: CC-BY-NC-4.0
         kind: dataset
-        quote: 唐延和元年（712）析浚仪置开封县，倚郭；五代北宋金元际长期隶开封府（见 TGAZ snote 引《元和志》《太平寰宇记》《宋志》）。
-      - id: songshi-dili
-        locator: 宋史·地理志一·京畿路
-        license: CC0-1.0
+      - id: songshi-wikisource
+        license: PD
         kind: primary
+        locator: 宋史·卷085
+        textBasis: wikisource@2618630
         pageVerified: false
-        quote: 开封府，东都。…县十六：开封，赤。
+        quote: 開封府。崇甯戸二十六萬一千一百一十七，口四十四萬二千九百四十。貢方紋綾、方紋紗、藨席、麻黃、酸棗仁。縣十六：開封，赤。
