@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "百官上號天錫皇帝，改保大二年為建福元年，大赦。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "百官上號天錫皇帝，改保大二年為建福元年，大赦。",
         "sha256": "b9fb22be747e4e36c2a8b3e77c92d753680fb352f6b0665e46aa103c5f2167f6",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@8737798"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "遺命遙立秦王定以存社稷，德妃為皇太后，稱制，改建福為德興元年",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "遺命遙立秦王定以存社稷，德妃為皇太后，稱制，改建福為德興元年",
         "sha256": "900b37df459aca0fa0e271e24c34f421876e8afbaf6d98d7d7fc923916716645",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@8737798"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "十二月，知金主撫定南京，上遂由掃",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷29 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "十二月，知金主撫定南京，上遂由掃",
         "sha256": "564bd4d781c6acff7d013e756b77b933db26c437245455b5359389fa4ec0d5ed",
         "sourcePath": "data-raw/wikisource/辽史/卷29.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@7906191"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "德妃出古北口，趨天德軍。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷29 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "德妃出古北口，趨天德軍。",
         "sha256": "935278caae8c60d2d528182211ced122bd3c8b76cbd9a42b922a68614b81cf23",
         "sourcePath": "data-raw/wikisource/辽史/卷29.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@7906191"
+        "sourceId": "liaoshi-1974"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "百官上號天錫皇帝，改保大二年為建福元年，大赦。",
     "sha256": "b9fb22be747e4e36c2a8b3e77c92d753680fb352f6b0665e46aa103c5f2167f6",
     "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-    "sourceId": "liaoshi-1974",
-    "textBasis": "wikisource@8737798"
+    "sourceId": "liaoshi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

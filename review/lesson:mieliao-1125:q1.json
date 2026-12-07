@@ -1,0 +1,30 @@
+{
+  "entityId": "lesson:mieliao-1125:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "二月壬戌，婁室獲遼主于余睹穀",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "二月壬戌，婁室獲遼主于余睹穀",
+        "sha256": "603596b089a5983c33aa0c8bd045835477f29face09a6bc7c6bc073db7db3f4c",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-huozhu",
+        "textBasis": "wikisource@2432693"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "二月壬戌，婁室獲遼主于余睹穀",
+    "sha256": "603596b089a5983c33aa0c8bd045835477f29face09a6bc7c6bc073db7db3f4c",
+    "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+    "sourceId": "jin3-huozhu",
+    "textBasis": "wikisource@2432693"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

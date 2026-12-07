@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "庚子，以王審知為閩王，劉隱為南平王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷267 中逐字命中。",
+      "rationale": "引文在冻结原文 资治通鉴/卷267 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "庚子，以王審知為閩王，劉隱為南平王。",
         "sha256": "f8b6fa9e13a7ddcdb687a396e1f5966eced35fccceac8059675052f2dccc6f7f",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷267.txt",
-        "sourceId": "zizhi-tongjian",
-        "textBasis": "wikisource@1765571"
+        "sourceId": "zizhi-tongjian"
       }
     },
     {
       "claim": "丁亥，唐先鋒橋道使上元王建封先登，遂克建州，閩主延政降。",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷285 中逐字命中。",
+      "rationale": "引文在冻结原文 资治通鉴/卷285 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "丁亥，唐先鋒橋道使上元王建封先登，遂克建州，閩主延政降。",
         "sha256": "32c6fca676d31e91972814c274e9bcdde41947e489528ac18be3b8db44a1e585",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷285.txt",
-        "sourceId": "zizhi-tongjian",
-        "textBasis": "wikisource@2554328"
+        "sourceId": "zizhi-tongjian"
       }
     },
     {
       "claim": "鏻乃即皇帝位，受冊於寶皇，以黃龍見真封宅，改元為龍啟，國號閩。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷68 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷68 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "鏻乃即皇帝位，受冊於寶皇，以黃龍見真封宅，改元為龍啟，國號閩。",
         "sha256": "d25a89450b58b1843c80868d959cefaa2c6257e0ab7fbc12923e39771160d7f3",
         "sourcePath": "data-raw/wikisource/新五代史/卷68.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674696"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "而景兵攻破建州，遷延政族於金陵，封鄱陽王。是歲，景保大四年也。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷68 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷68 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "而景兵攻破建州，遷延政族於金陵，封鄱陽王。是歲，景保大四年也。",
         "sha256": "269d8c2e03553d0606ed102d565a33e28eba6e2b0e6353859129aea76ec0b412",
         "sourcePath": "data-raw/wikisource/新五代史/卷68.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674696"
+        "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "庚子，以王審知為閩王，劉隱為南平王。",
     "sha256": "f8b6fa9e13a7ddcdb687a396e1f5966eced35fccceac8059675052f2dccc6f7f",
     "sourcePath": "data-raw/wikisource/资治通鉴/卷267.txt",
-    "sourceId": "zizhi-tongjian",
-    "textBasis": "wikisource@1765571"
+    "sourceId": "zizhi-tongjian"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

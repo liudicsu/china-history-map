@@ -1,0 +1,54 @@
+{
+  "entityId": "lesson:song-jin-1142:q3",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+        "sha256": "5b08f879df4c22c47b7fe335f7f2eacfe955c04f1b957c181e485768c1c7be02",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-heyicheng",
+        "textBasis": "wikisource@2285125"
+      }
+    },
+    {
+      "claim": "辛卯，宋使曹勳來許歲幣銀、絹二十五萬兩、匹，畫淮爲界，世世子孫，永守誓言。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "辛卯，宋使曹勳來許歲幣銀、絹二十五萬兩、匹，畫淮爲界，世世子孫，永守誓言。",
+        "sha256": "d8df9f13383e57a24a73b46e69512235f625cdc3d180f4457d2fb603dbd648cc",
+        "sourcePath": "data-raw/wikisource/金史/卷4.txt",
+        "sourceId": "jin4-caoxun",
+        "textBasis": "wikisource@2432655"
+      }
+    },
+    {
+      "claim": "丙辰，遣左宣徽使劉筈以袞冕圭冊冊宋康王爲帝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷4 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙辰，遣左宣徽使劉筈以袞冕圭冊冊宋康王爲帝。",
+        "sha256": "29bc27c4b328639001df6f002b82fc12a7b7a2ab9ad17771cca696785745bb8a",
+        "sourcePath": "data-raw/wikisource/金史/卷4.txt",
+        "sourceId": "jin4-cewei",
+        "textBasis": "wikisource@2432655"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+    "sha256": "5b08f879df4c22c47b7fe335f7f2eacfe955c04f1b957c181e485768c1c7be02",
+    "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+    "sourceId": "song29-heyicheng",
+    "textBasis": "wikisource@2285125"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

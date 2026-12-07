@@ -1,0 +1,30 @@
+{
+  "entityId": "lesson:five-dynasties-to-yuan:q-1279-regime",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
+        "sha256": "26a7ad70ccfdd211e20ccec64599d10a324b7875e4e28f34e049ce3c27b8edc9",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-songwang",
+        "textBasis": "wikisource@2642866"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
+    "sha256": "26a7ad70ccfdd211e20ccec64599d10a324b7875e4e28f34e049ce3c27b8edc9",
+    "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+    "sourceId": "song47-songwang",
+    "textBasis": "wikisource@2642866"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

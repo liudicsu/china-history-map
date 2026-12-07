@@ -1,0 +1,114 @@
+{
+  "entityId": "lesson:zhongdu-1215",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（8 条）。",
+  "sentences": [
+    {
+      "claim": "二月，帝自將南伐，敗金將定薛於野狐嶺，取大水濼、豐利等縣。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "二月，帝自將南伐，敗金將定薛於野狐嶺，取大水濼、豐利等縣。",
+        "sha256": "efdcfbedac330a1e9311158270514f090769e616b8b496fe193e671b3fd95369",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-invasion",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "上決意南遷，詔告國內。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "上決意南遷，詔告國內。",
+        "sha256": "9b14dd6d261c37b4ccafca2e6eeccb4d358ca8a711363172aea38c2258e1da46",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-move",
+        "textBasis": "wikisource@2432741"
+      }
+    },
+    {
+      "claim": "壬午，車駕發中都。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "壬午，車駕發中都。",
+        "sha256": "ea14f20a92363305779367dd5970a270c758cfad975873308d374f8dd1c9b9b0",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-depart",
+        "textBasis": "wikisource@2432741"
+      }
+    },
+    {
+      "claim": "秋七月，車駕至南京。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "秋七月，車駕至南京。",
+        "sha256": "dedcd8f4c2967ee5725c0c87d1b7af7f9584214dc25113fe8f4167142523c1c5",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-arrive",
+        "textBasis": "wikisource@2432741"
+      }
+    },
+    {
+      "claim": "夏五月，金主遷汴，以完顏福興及參政抹撚盡忠輔其太子守忠，留守中都。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "夏五月，金主遷汴，以完顏福興及參政抹撚盡忠輔其太子守忠，留守中都。",
+        "sha256": "d81558de82978d9327e777037e0b7eaa8f32ae39c78ccb4cd6cd97a3e28d6d55",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-bian",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "五月庚申，招撫山西軍民，仍降詔諭之。是日，中都破，尚書右丞相兼都元帥定國公承暉死之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月庚申，招撫山西軍民，仍降詔諭之。是日，中都破，尚書右丞相兼都元帥定國公承暉死之。",
+        "sha256": "104a47994dce03f380bbd63006ca8bfb793d8f098afd899e3ecb28f52497518a",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-fall",
+        "textBasis": "wikisource@2432741"
+      }
+    },
+    {
+      "claim": "五月庚申，金中都留守完顏福興仰藥死，抹撚盡忠棄城走，明安入守之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月庚申，金中都留守完顏福興仰藥死，抹撚盡忠棄城走，明安入守之。",
+        "sha256": "05d258a57e14cab5855ec6a0faf88fc0498f406992b5f629929717281460dbca",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-fall",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "遣忽都忽等籍中都帑藏。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "遣忽都忽等籍中都帑藏。",
+        "sha256": "8f4cd2b55e745b996c44e3244f6607bdba13017bebd913424b3be7d3630c67d7",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-inventory",
+        "textBasis": "wikisource@2259382"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "二月，帝自將南伐，敗金將定薛於野狐嶺，取大水濼、豐利等縣。",
+    "sha256": "efdcfbedac330a1e9311158270514f090769e616b8b496fe193e671b3fd95369",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuan1-invasion",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

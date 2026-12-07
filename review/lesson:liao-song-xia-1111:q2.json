@@ -1,0 +1,54 @@
+{
+  "entityId": "lesson:liao-song-xia-1111:q2",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "改元天儀治平四年，天祐民安八年，永安三年，貞觀十三年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "改元天儀治平四年，天祐民安八年，永安三年，貞觀十三年",
+        "sha256": "6fdbd8388af00f6c865a272f7d0df4ed06d54358402c927b42c9b787c3de135b",
+        "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+        "sourceId": "song486-zhenguan",
+        "textBasis": "wikisource@2325721"
+      }
+    },
+    {
+      "claim": "政和元年，進檢校太尉，使契丹。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷468 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "政和元年，進檢校太尉，使契丹。",
+        "sha256": "7d6062a72e9e5d11f30d6bdd9563b3457be67856057d0b60b76f514216282277",
+        "sourcePath": "data-raw/wikisource/宋史/卷468.txt",
+        "sourceId": "song468-zhenghe",
+        "textBasis": "wikisource@1500672"
+      }
+    },
+    {
+      "claim": "天慶元年春正月，鉤魚於鴨子河。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "天慶元年春正月，鉤魚於鴨子河。",
+        "sha256": "879235a3479c0d6ee4396654cc5ba71be597b4124d2e345b9b14800822e9c870",
+        "sourcePath": "data-raw/wikisource/辽史/卷27.txt",
+        "sourceId": "liao27-tianqing",
+        "textBasis": "wikisource@1748689"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "改元天儀治平四年，天祐民安八年，永安三年，貞觀十三年",
+    "sha256": "6fdbd8388af00f6c865a272f7d0df4ed06d54358402c927b42c9b787c3de135b",
+    "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+    "sourceId": "song486-zhenguan",
+    "textBasis": "wikisource@2325721"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

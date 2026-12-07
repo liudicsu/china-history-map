@@ -3,42 +3,39 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
   "sentences": [
     {
       "claim": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷024 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
         "sha256": "539103f2ffc178408d61d97a61538990bc69623d0726dfea27de1a05b9b26396",
         "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@7908325"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "乃負昺投海中",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "乃負昺投海中",
         "sha256": "9b8c4cbf28799c8422d513e67cebe501016e9da4fe9b083ab511ac3556d8300b",
         "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2642866"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "宋遂亡。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷047 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "宋遂亡。",
         "sha256": "4fd70b679970a0a15511059f6ada02f17428331cf0b88c379ffcd931b4a59649",
         "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2642866"
+        "sourceId": "songshi"
       }
     }
   ],
@@ -46,9 +43,8 @@
     "excerpt": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
     "sha256": "539103f2ffc178408d61d97a61538990bc69623d0726dfea27de1a05b9b26396",
     "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@7908325"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

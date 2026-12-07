@@ -3,42 +3,39 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
   "sentences": [
     {
       "claim": "九月戊申，豫即偽位，赦境內，奉金正朔，稱天會八年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷475 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "九月戊申，豫即偽位，赦境內，奉金正朔，稱天會八年。",
         "sha256": "6c4a90bceedb668484cc0b9189c5b8d7498aa4d0a1352f361255be0d5002919c",
         "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2004646"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "十一月，改明年元阜昌。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷475 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "十一月，改明年元阜昌。",
         "sha256": "11112777f402e7e0e22b945c11a1e3161731ab41585366dcd7f7dca31e343317",
         "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2004646"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "十一月丙午，廢豫爲蜀王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷475 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷475 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "十一月丙午，廢豫爲蜀王。",
         "sha256": "37aee5f544e9f509338698bf73a14a2ea44c8f2bfb01724f9f7dd27986ae8ca8",
         "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2004646"
+        "sourceId": "songshi"
       }
     }
   ],
@@ -46,9 +43,8 @@
     "excerpt": "九月戊申，豫即偽位，赦境內，奉金正朔，稱天會八年。",
     "sha256": "6c4a90bceedb668484cc0b9189c5b8d7498aa4d0a1352f361255be0d5002919c",
     "sourcePath": "data-raw/wikisource/宋史/卷475.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@2004646"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

@@ -3,42 +3,39 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
   "sentences": [
     {
       "claim": "是歲，梁滅唐，克用復稱天祐四年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷04 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷04 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "是歲，梁滅唐，克用復稱天祐四年。",
         "sha256": "b077833dc6975578acb336d8a1b85fb55d5fac98441834d84d2d8ee52be973b3",
         "sourcePath": "data-raw/wikisource/新五代史/卷04.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1744306"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "夏四月己巳，皇帝即位，大赦，改元，國號唐。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷05 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "夏四月己巳，皇帝即位，大赦，改元，國號唐。",
         "sha256": "a38f4e6f907c6eacfd6cd90dcfd2ddd3047bcfc3839b6f9aba32b43afde4288b",
         "sourcePath": "data-raw/wikisource/新五代史/卷05.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1744349"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "乙未，進李克用爵晉王",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷260 中逐字命中。",
+      "rationale": "引文在冻结原文 资治通鉴/卷260 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "乙未，進李克用爵晉王",
         "sha256": "d9275aeceb49d8f2ddd1be47e64ce86f5128a397b509ef919407ff73781c565b",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷260.txt",
-        "sourceId": "zizhi-tongjian",
-        "textBasis": "wikisource@1764806"
+        "sourceId": "zizhi-tongjian"
       }
     }
   ],
@@ -46,9 +43,8 @@
     "excerpt": "是歲，梁滅唐，克用復稱天祐四年。",
     "sha256": "b077833dc6975578acb336d8a1b85fb55d5fac98441834d84d2d8ee52be973b3",
     "sourcePath": "data-raw/wikisource/新五代史/卷04.txt",
-    "sourceId": "xin-wudaishi-1974",
-    "textBasis": "wikisource@1744306"
+    "sourceId": "xin-wudaishi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

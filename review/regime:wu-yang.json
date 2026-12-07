@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "是歲，唐昭宗在岐，遣江淮宣諭使李儼拜行密東面諸道行營都統、檢校太師、中書令，封吳王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷61 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷61 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "是歲，唐昭宗在岐，遣江淮宣諭使李儼拜行密東面諸道行營都統、檢校太師、中書令，封吳王。",
         "sha256": "809426429e1c25beb0b433675f91ba4e0e2c6a2555281392ce86b2a777ba4f97",
         "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674687"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷62 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷62 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
         "sha256": "4efdfae491dff692b74933d014170ca10c439091f54ebc22e22a11ba097f60db",
         "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674689"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "夏四月，溫奉玉冊、寶綬尊隆演即吳王位。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷61 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷61 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "夏四月，溫奉玉冊、寶綬尊隆演即吳王位。",
         "sha256": "5376c788f0d1b1a4f194eb0374d884312b3fe02ca17842ff3d22dc42b81cfdde",
         "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674687"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "改天祐十六年為武義元年",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷61 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷61 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "改天祐十六年為武義元年",
         "sha256": "68bea69bf9b49f6aa6ff47a7896daf8df32b435339db2c9b5908ad17b4d85db4",
         "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674687"
+        "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "是歲，唐昭宗在岐，遣江淮宣諭使李儼拜行密東面諸道行營都統、檢校太師、中書令，封吳王。",
     "sha256": "809426429e1c25beb0b433675f91ba4e0e2c6a2555281392ce86b2a777ba4f97",
     "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
-    "sourceId": "xin-wudaishi-1974",
-    "textBasis": "wikisource@1674687"
+    "sourceId": "xin-wudaishi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

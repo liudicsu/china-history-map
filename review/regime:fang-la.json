@@ -3,66 +3,61 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 5 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（5 条）。",
   "sentences": [
     {
       "claim": "建德軍青溪妖賊方臘反，命譚稹討之。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷022 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "建德軍青溪妖賊方臘反，命譚稹討之。",
         "sha256": "1cc227b5ce217091d67bf884b707be248265ee4fad1881fae5b8e15f9adc5ddf",
         "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2315056"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "是月，方臘陷建德，又陷歙州，東南將郭師中戰死。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷022 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "是月，方臘陷建德，又陷歙州，東南將郭師中戰死。",
         "sha256": "d3f9dd13f01b5b6a04af17222715129715053d3f7bc8b69bbb37aa257f29d3c8",
         "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2315056"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "庚寅，忠州防禦使辛興宗擒方臘於青溪。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷022 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "庚寅，忠州防禦使辛興宗擒方臘於青溪。",
         "sha256": "1967c242c9c7253ef8dea395d5cadbb0ee99bff47bfe1b4e3744204cff0d2790",
         "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2315056"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "丙辰，方臘伏誅。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷022 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "丙辰，方臘伏誅。",
         "sha256": "2de3d6091fa1b2358af67a6f8ceb0ebd968c21509661e196a8745b882f71b754",
         "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2315056"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "臘自號「聖公」，改元永樂",
       "status": "pass",
-      "rationale": "引文在冻结原文 泊宅编/卷五 中逐字命中。",
+      "rationale": "引文在冻结原文 泊宅编/卷五 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "臘自號「聖公」，改元永樂",
         "sha256": "f8d90432d1a0e54367045a633b8a0bb2ecfefa5b35eb7284e98878817d35ce49",
         "sourcePath": "data-raw/wikisource/泊宅编/卷五.txt",
-        "sourceId": "bozhai-bian",
-        "textBasis": "wikisource@1307924"
+        "sourceId": "bozhai-bian"
       }
     }
   ],
@@ -70,9 +65,8 @@
     "excerpt": "建德軍青溪妖賊方臘反，命譚稹討之。",
     "sha256": "1cc227b5ce217091d67bf884b707be248265ee4fad1881fae5b8e15f9adc5ddf",
     "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@2315056"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:caishi-1161:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+        "sha256": "b66d2fc00b4b7eda008332d3a90bbe4ce57be6750f5040c4c83282a27abda5d6",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-caishi",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "丁丑，虞允文遣水軍統制盛新以舟師擊金人于楊林河口，又敗之。金主亮焚其舟而去。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁丑，虞允文遣水軍統制盛新以舟師擊金人于楊林河口，又敗之。金主亮焚其舟而去。",
+        "sha256": "842e495b266f7ab5ef98c50aafe33a1ae32aa714b59a93ffd7ece8331979f009",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-yanglin",
+        "textBasis": "wikisource@2315065"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+    "sha256": "b66d2fc00b4b7eda008332d3a90bbe4ce57be6750f5040c4c83282a27abda5d6",
+    "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+    "sourceId": "song32-caishi",
+    "textBasis": "wikisource@2315065"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

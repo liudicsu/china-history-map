@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "八年癸酉春，耶律留哥自立為遼王，改元元統。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "八年癸酉春，耶律留哥自立為遼王，改元元統。",
         "sha256": "031566f328fa71923f4c3b0020528dc52d11202957ab88df33329b49b8776cab",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2259382"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "癸酉三月，推留哥為王，立妻姚里氏為妃",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷149 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "癸酉三月，推留哥為王，立妻姚里氏為妃",
         "sha256": "5989ae49709df48b630d221022260928f4674b6fd8fa143c79aae8dd38927537",
         "sourcePath": "data-raw/wikisource/元史/卷149.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2189063"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷149 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "庚寅，帝命與撒兒台東征，收其父遺民，移鎮廣寧府，行廣寧路都元帥府事。",
         "sha256": "41af961982a0f01c6910d2bb3879dff973c92ed6ba011ab8cae8a07c1e0f7481",
         "sourcePath": "data-raw/wikisource/元史/卷149.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2189063"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "至元六年，朝廷併廣寧于東京，去職",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷149 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "至元六年，朝廷併廣寧于東京，去職",
         "sha256": "61e106d72b5e3d97aa0e012e63048475ded2e6c678e4d4e4bd2154ceabbc80b7",
         "sourcePath": "data-raw/wikisource/元史/卷149.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2189063"
+        "sourceId": "yuanshi"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "八年癸酉春，耶律留哥自立為遼王，改元元統。",
     "sha256": "031566f328fa71923f4c3b0020528dc52d11202957ab88df33329b49b8776cab",
     "sourcePath": "data-raw/wikisource/元史/卷001.txt",
-    "sourceId": "yuanshi",
-    "textBasis": "wikisource@2259382"
+    "sourceId": "yuanshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

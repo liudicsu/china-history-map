@@ -1,21 +1,31 @@
 /**
  * TR-170 / TASKS 3.7：核对 agent 运行入口（DESIGN §19.2）。
  *
- * 对每个已发布内容实体（collectContentEntitiesWithIssues 分母）写出
- * review/<safeName>.json：verdict/status ∈ pass|doubt|fail，附逐句依据与
- * evidence.excerpt + sha256（摘录必须在 data-raw/wikisource 冻结原文中逐字可找到）。
+ * 对每个 review 分母实体写出 review/<safeName>.json：
+ * verdict/status ∈ pass|doubt|fail，逐句依据 + evidence.excerpt/sha256。
  *
- * 规则：有可核验引文且在冻结页逐字命中 → pass；有文本主张但无法核验 → doubt；
- * 无文本主张（仅几何/数据集）→ doubt。本批不写 fail（证据不足用 doubt，不编造 pass）。
+ * 分母 = collectReviewTargets（内容实体 ∪ lesson/quiz/story/chapter）。
+ * 引文核验复用 scripts/validate/quotes.ts（parseLocatorValue + checkQuote）。
+ *
+ * 实体级 verdict：任一句 fail → fail；无 fail 但有 doubt/无文本引文 → doubt；
+ * 全部文本引文 pass → pass。冻结页存在但引文找不到 → fail（不得降为 doubt）。
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, collectContentEntitiesWithIssues, isRecord } from '../lib/io';
-import { stripConversionMarkup } from '../lib/lessons';
-
-export type ReviewStatus = 'pass' | 'doubt' | 'fail';
+import { ROOT_DIR, isRecord } from '../lib/io';
+import {
+  collectReviewTargets,
+  type ReviewTarget,
+  type ReviewVerdict,
+} from '../lib/review-coverage';
+import {
+  checkQuote,
+  parseLocatorValue,
+  type QuoteCheckResult,
+  type QuoteLocation,
+} from '../validate/quotes';
 
 export interface ReviewEvidence {
   excerpt: string;
@@ -27,7 +37,7 @@ export interface ReviewEvidence {
 
 export interface ReviewSentence {
   claim: string;
-  status: ReviewStatus;
+  status: ReviewVerdict;
   rationale: string;
   evidence?: ReviewEvidence;
 }
@@ -35,8 +45,8 @@ export interface ReviewSentence {
 export interface ReviewRecord {
   entityId: string;
   type: string;
-  verdict: ReviewStatus;
-  status: ReviewStatus;
+  verdict: ReviewVerdict;
+  status: ReviewVerdict;
   rationale: string;
   sentences: ReviewSentence[];
   evidence?: ReviewEvidence;
@@ -44,76 +54,11 @@ export interface ReviewRecord {
   reviewer: string;
 }
 
-interface QuoteCandidate {
+interface QuoteClaim {
   quote: string;
-  locator?: unknown;
-  textBasis?: unknown;
-  id?: unknown;
+  locator: unknown;
+  sourceId?: string;
   path: string;
-}
-
-function stripBookDecorations(name: string): string {
-  return name
-    .replace(/^[《「『]+/, '')
-    .replace(/[》」』]+$/, '')
-    .trim();
-}
-
-function parseLocator(locator: unknown): { book?: string; page?: string } {
-  if (typeof locator === 'string') {
-    const cleaned = locator.trim();
-    const parts = cleaned
-      .split(/[·・/／]/)
-      .map((part) => part.trim())
-      .filter(Boolean);
-    if (parts.length >= 2) {
-      return { book: stripBookDecorations(parts[0]), page: parts.slice(1).join('') };
-    }
-    return {};
-  }
-  if (isRecord(locator)) {
-    const book = typeof locator.book === 'string' ? stripBookDecorations(locator.book) : undefined;
-    const page = typeof locator.page === 'string' ? locator.page : undefined;
-    return { book, page };
-  }
-  return {};
-}
-
-function collectQuoteCandidates(entity: Record<string, unknown>): QuoteCandidate[] {
-  const out: QuoteCandidate[] = [];
-  const visit = (node: unknown, path: string): void => {
-    if (Array.isArray(node)) {
-      node.forEach((item, index) => visit(item, `${path}[${index}]`));
-      return;
-    }
-    if (!isRecord(node)) return;
-    if (typeof node.quote === 'string' && node.quote.trim().length > 0) {
-      out.push({
-        quote: node.quote,
-        locator: node.locator,
-        textBasis: node.textBasis,
-        id: node.id,
-        path,
-      });
-    }
-    for (const [key, child] of Object.entries(node)) visit(child, `${path}.${key}`);
-  };
-  visit(entity, '$');
-  return out;
-}
-
-function candidatePages(page: string): string[] {
-  const pages = [page];
-  if (page.endsWith('注')) pages.push(page.slice(0, -1));
-  return [...new Set(pages)];
-}
-
-function frozenPath(book: string, page: string): string | null {
-  for (const candidate of candidatePages(page)) {
-    const path = join(ROOT_DIR, 'data-raw', 'wikisource', book, `${candidate}.txt`);
-    if (existsSync(path)) return path;
-  }
-  return null;
 }
 
 function sha256Text(text: string): string {
@@ -124,90 +69,252 @@ function safeFileName(entityId: string): string {
   return entityId.replace(/[\\/]+/g, '__');
 }
 
-function reviewEntity(entity: Record<string, unknown>): ReviewRecord {
-  const entityId = String(entity.id);
-  const type = String(entity.type);
-  const quotes = collectQuoteCandidates(entity);
+function mergeLocator(locator: unknown, textBasis?: unknown): unknown {
+  if (typeof textBasis !== 'string' || !textBasis) return locator;
+  if (isRecord(locator)) {
+    if (typeof locator.textBasis === 'string') return locator;
+    return { ...locator, textBasis };
+  }
+  return locator;
+}
+
+/** Collect textual claims: string quote, citations[].quote, quote.text (StoryQuote). */
+function extractClaims(target: ReviewTarget): QuoteClaim[] {
+  const claims: QuoteClaim[] = [];
+
+  if (target.type === 'lesson-quiz') {
+    const cites = target.data.cites;
+    if (Array.isArray(cites) && target.citationsByKey) {
+      cites.forEach((key, index) => {
+        if (typeof key !== 'string') return;
+        const citation = target.citationsByKey?.get(key);
+        if (!citation || typeof citation.quote !== 'string') {
+          claims.push({
+            quote: '',
+            locator: undefined,
+            path: `$.cites[${index}] (${key})`,
+          });
+          return;
+        }
+        claims.push({
+          quote: citation.quote,
+          locator: mergeLocator(citation.locator, citation.textBasis),
+          sourceId: key,
+          path: `$.cites[${index}]`,
+        });
+      });
+    }
+    return claims;
+  }
+
+  if (target.type === 'lesson') {
+    if (Array.isArray(target.data.citations)) {
+      target.data.citations.forEach((entry, index) => {
+        if (!isRecord(entry) || typeof entry.quote !== 'string') return;
+        claims.push({
+          quote: entry.quote,
+          locator: mergeLocator(entry.locator, entry.textBasis),
+          sourceId: typeof entry.key === 'string' ? entry.key : undefined,
+          path: `$.citations[${index}]`,
+        });
+      });
+    }
+    return claims;
+  }
+
+  if (target.type === 'story-chapter') {
+    const quote = target.data.quote;
+    if (isRecord(quote) && typeof quote.text === 'string') {
+      claims.push({
+        quote: quote.text,
+        locator: mergeLocator(
+          quote.locator,
+          isRecord(quote.locator) ? quote.locator.textBasis : undefined,
+        ),
+        path: '$.quote',
+      });
+    }
+    return claims;
+  }
+
+  if (target.type === 'story') {
+    if (Array.isArray(target.data.chapters)) {
+      target.data.chapters.forEach((chapter, index) => {
+        if (!isRecord(chapter)) return;
+        const quote = chapter.quote;
+        if (isRecord(quote) && typeof quote.text === 'string') {
+          claims.push({
+            quote: quote.text,
+            locator: mergeLocator(
+              quote.locator,
+              isRecord(quote.locator) ? quote.locator.textBasis : undefined,
+            ),
+            path: `$.chapters[${index}].quote`,
+          });
+        }
+      });
+    }
+    return claims;
+  }
+
+  // Generic content entity: string quote fields + nested quote.text
+  const visit = (node: unknown, path: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${path}[${index}]`));
+      return;
+    }
+    if (!isRecord(node)) return;
+
+    if (typeof node.quote === 'string' && node.quote.trim().length > 0) {
+      claims.push({
+        quote: node.quote,
+        locator: mergeLocator(node.locator, node.textBasis),
+        sourceId: typeof node.id === 'string' ? node.id : undefined,
+        path,
+      });
+    } else if (isRecord(node.quote) && typeof node.quote.text === 'string') {
+      claims.push({
+        quote: node.quote.text,
+        locator: mergeLocator(
+          node.quote.locator ?? node.locator,
+          isRecord(node.quote.locator) ? node.quote.locator.textBasis : node.quote.textBasis,
+        ),
+        sourceId: typeof node.id === 'string' ? node.id : undefined,
+        path: `${path}.quote`,
+      });
+    }
+
+    for (const [key, child] of Object.entries(node)) {
+      if (key === 'quote' && isRecord(child)) continue;
+      visit(child, `${path}.${key}`);
+    }
+  };
+  visit(target.data, '$');
+  return claims;
+}
+
+function classifyResult(result: QuoteCheckResult): ReviewVerdict {
+  if (result.ok) return 'pass';
+  if (result.reason === 'not-found' || result.reason === 'section-not-found') return 'fail';
+  // missing-file / bad-locator / empty-quote → unverifiable
+  return 'doubt';
+}
+
+function rationaleFor(
+  verdict: ReviewVerdict,
+  result: QuoteCheckResult,
+  location: QuoteLocation | null,
+): string {
+  if (verdict === 'pass') {
+    const page = location?.page ?? location?.chapter ?? '?';
+    return `引文在冻结原文 ${location?.book ?? '?'}/${page} 中按 quotes.ts 规则核验通过。`;
+  }
+  if (verdict === 'fail') {
+    if (result.reason === 'section-not-found') {
+      return '冻结页存在但指定 heading 整行未找到（section-not-found）。';
+    }
+    return '冻结页存在但引文未在原文中找到（not-found）；不得降为 doubt。';
+  }
+  if (result.reason === 'missing-file') {
+    return `冻结原文缺失：${result.textFile ?? 'unknown'}（诚实存疑）。`;
+  }
+  if (result.reason === 'empty-quote') return '引文为空，无法核验。';
+  if (result.reason === 'bad-locator') return 'locator 无效或不完整，无法定位冻结原文。';
+  return '无法核验（缺页/定位不完整）；诚实存疑。';
+}
+
+function reviewTarget(target: ReviewTarget): ReviewRecord {
+  const wikisourceRoot = join(ROOT_DIR, 'data-raw', 'wikisource');
+  const claims = extractClaims(target);
   const sentences: ReviewSentence[] = [];
   let passEvidence: ReviewEvidence | undefined;
 
-  for (const candidate of quotes) {
-    const { book, page } = parseLocator(candidate.locator);
-    const claim = candidate.quote;
-    if (!book || !page) {
-      sentences.push({
-        claim,
-        status: 'doubt',
-        rationale: `引文路径不完整（locator=${JSON.stringify(candidate.locator)}），无法定位冻结原文。`,
-      });
-      continue;
-    }
-    const sourcePath = frozenPath(book, page);
-    if (!sourcePath) {
-      sentences.push({
-        claim,
-        status: 'doubt',
-        rationale: `冻结原文缺失：data-raw/wikisource/${book}/${page}.txt（含去「注」回退仍未找到）。`,
-      });
-      continue;
-    }
-    const raw = readFileSync(sourcePath, 'utf8');
-    const haystack = stripConversionMarkup(raw);
-    if (!haystack.includes(candidate.quote)) {
-      sentences.push({
-        claim,
-        status: 'doubt',
-        rationale: `引文未在冻结原文 ${book}/${page} 中逐字出现（已去 -{x}-）。`,
-      });
-      continue;
-    }
-    const evidence: ReviewEvidence = {
-      excerpt: candidate.quote,
-      sha256: sha256Text(candidate.quote),
-      sourcePath: sourcePath.replace(`${ROOT_DIR}/`, ''),
-      sourceId: typeof candidate.id === 'string' ? candidate.id : undefined,
-      textBasis: typeof candidate.textBasis === 'string' ? candidate.textBasis : undefined,
-    };
+  if (claims.length === 0) {
+    const rationale =
+      target.type === 'territory-piece'
+        ? '疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。'
+        : target.type === 'story-chapter' || target.type === 'story'
+          ? '本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。'
+          : '实体无可核验的冻结原文引文；诚实存疑，不编造摘录。';
     sentences.push({
-      claim,
-      status: 'pass',
-      rationale: `引文在冻结原文 ${book}/${page} 中逐字命中。`,
-      evidence,
-    });
-    passEvidence ??= evidence;
-  }
-
-  let status: ReviewStatus;
-  let rationale: string;
-  if (passEvidence) {
-    status = 'pass';
-    rationale = `至少一条引文在冻结维基文库原文中逐字可核（共 ${sentences.filter((s) => s.status === 'pass').length} 条 pass）。`;
-  } else if (quotes.length > 0) {
-    status = 'doubt';
-    rationale =
-      '实体含文本引文，但现有冻结页无法逐字核验（缺页、注页未冻结、或引文与冻结字面不一致）；不作 fail，亦不编造 pass。';
-  } else {
-    status = 'doubt';
-    rationale =
-      type === 'territory-piece'
-        ? '疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑，不编造摘录。'
-        : '实体无可核验的冻结原文引文（或仅有几何/工程属性）；诚实存疑，不编造摘录。';
-    sentences.push({
-      claim: typeof entity.name === 'string' ? entity.name : entityId,
+      claim: typeof target.data.name === 'string' ? target.data.name : target.entityId,
       status: 'doubt',
       rationale,
     });
+    return {
+      entityId: target.entityId,
+      type: target.type,
+      verdict: 'doubt',
+      status: 'doubt',
+      rationale,
+      sentences,
+      reviewedAt: '2026-12-08',
+      reviewer: 'scripts/review/run.ts',
+    };
+  }
+
+  for (const claim of claims) {
+    if (!claim.quote || claim.quote.trim().length === 0) {
+      sentences.push({
+        claim: '(empty)',
+        status: 'doubt',
+        rationale: `引用键缺失或引文为空（${claim.path}）。`,
+      });
+      continue;
+    }
+    const location = parseLocatorValue(claim.locator);
+    if (!location) {
+      sentences.push({
+        claim: claim.quote,
+        status: 'doubt',
+        rationale: `locator 无法解析（${claim.path}）：${JSON.stringify(claim.locator)}`,
+      });
+      continue;
+    }
+    const result = checkQuote(claim.quote, location, wikisourceRoot);
+    const status = classifyResult(result);
+    const evidence: ReviewEvidence | undefined =
+      status === 'pass'
+        ? {
+            excerpt: claim.quote,
+            sha256: sha256Text(claim.quote),
+            sourcePath: result.textFile ? result.textFile.replace(`${ROOT_DIR}/`, '') : undefined,
+            sourceId: claim.sourceId,
+            textBasis: location.textBasis,
+          }
+        : undefined;
+    if (evidence) passEvidence ??= evidence;
+    sentences.push({
+      claim: claim.quote,
+      status,
+      rationale: rationaleFor(status, result, location),
+      evidence,
+    });
+  }
+
+  let verdict: ReviewVerdict;
+  let rationale: string;
+  if (sentences.some((sentence) => sentence.status === 'fail')) {
+    verdict = 'fail';
+    rationale = `存在未在冻结原文中找到的引文（fail=${sentences.filter((s) => s.status === 'fail').length}）。`;
+  } else if (sentences.every((sentence) => sentence.status === 'pass')) {
+    verdict = 'pass';
+    rationale = `全部文本引文按 quotes.ts 规则核验通过（${sentences.length} 条）。`;
+  } else {
+    verdict = 'doubt';
+    rationale =
+      '无 fail，但存在无法核验的引文或缺页/定位问题；诚实存疑（doubt 不得视为已发布核验通过）。';
   }
 
   return {
-    entityId,
-    type,
-    verdict: status,
-    status,
+    entityId: target.entityId,
+    type: target.type,
+    verdict,
+    status: verdict,
     rationale,
     sentences,
     evidence: passEvidence,
-    reviewedAt: '2026-12-07',
+    reviewedAt: '2026-12-08',
     reviewer: 'scripts/review/run.ts',
   };
 }
@@ -218,10 +325,10 @@ export function runReviews(rootDir: string = ROOT_DIR): {
   doubt: number;
   fail: number;
 } {
-  const { entities, issues } = collectContentEntitiesWithIssues(rootDir);
+  const { targets, issues } = collectReviewTargets(rootDir);
   if (issues.length > 0) {
     console.warn(
-      `review/run: collector reported ${issues.length} parse issue(s); continuing with parsed entities`,
+      `review/run: collector reported ${issues.length} parse issue(s); continuing with parsed targets`,
     );
   }
   const reviewDir = join(rootDir, 'review');
@@ -231,19 +338,30 @@ export function runReviews(rootDir: string = ROOT_DIR): {
   let pass = 0;
   let doubt = 0;
   let fail = 0;
+  const byType = new Map<string, number>();
 
-  for (const { entity } of entities) {
-    const record = reviewEntity(entity);
+  for (const target of targets) {
+    byType.set(target.type, (byType.get(target.type) ?? 0) + 1);
+    const record = reviewTarget(target);
     records.push(record);
     if (record.verdict === 'pass') pass += 1;
     else if (record.verdict === 'doubt') doubt += 1;
     else fail += 1;
-    const file = join(reviewDir, `${safeFileName(record.entityId)}.json`);
-    writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`, 'utf8');
+    writeFileSync(
+      join(reviewDir, `${safeFileName(record.entityId)}.json`),
+      `${JSON.stringify(record, null, 2)}\n`,
+      'utf8',
+    );
   }
 
   console.log(
     `review/run: wrote ${records.length} record(s) → review/ [pass=${pass}, doubt=${doubt}, fail=${fail}]`,
+  );
+  console.log(
+    `review/run types: ${[...byType.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([type, count]) => `${type}=${count}`)
+      .join(' ')}`,
   );
   return { records, pass, doubt, fail };
 }

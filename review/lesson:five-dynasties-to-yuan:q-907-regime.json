@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:five-dynasties-to-yuan:q-907-regime",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "甲子，皇帝即位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "甲子，皇帝即位。",
+        "sha256": "14a631fa6a80e249544eaae63146bad399e05e66f4ddd9bfa1ffe192e0cf50a3",
+        "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
+        "sourceId": "xwds02-jiwei",
+        "textBasis": "wikisource@2312021"
+      }
+    },
+    {
+      "claim": "改元，國號梁。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷02 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "改元，國號梁。",
+        "sha256": "32413a8f5e99fe553f4144f745849b1693186aa2d975edd57a1aabec6919af56",
+        "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
+        "sourceId": "xwds02-guohao",
+        "textBasis": "wikisource@2312021"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "甲子，皇帝即位。",
+    "sha256": "14a631fa6a80e249544eaae63146bad399e05e66f4ddd9bfa1ffe192e0cf50a3",
+    "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
+    "sourceId": "xwds02-jiwei",
+    "textBasis": "wikisource@2312021"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

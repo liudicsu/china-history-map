@@ -3,14 +3,14 @@
   "type": "water",
   "verdict": "doubt",
   "status": "doubt",
-  "rationale": "实体无可核验的冻结原文引文（或仅有几何/工程属性）；诚实存疑，不编造摘录。",
+  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
   "sentences": [
     {
       "claim": "梁山泊（扩张期）",
       "status": "doubt",
-      "rationale": "实体无可核验的冻结原文引文（或仅有几何/工程属性）；诚实存疑，不编造摘录。"
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
     }
   ],
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

@@ -3,66 +3,61 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 5 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（5 条）。",
   "sentences": [
     {
       "claim": "兵返入城逐郜，郜出奔晉，亂兵推處直為留後。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷39 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "兵返入城逐郜，郜出奔晉，亂兵推處直為留後。",
         "sha256": "cb34f30496b4fc3f913d1b015d8193a55970955d2f5fab73a412c5ec0f85cad9",
         "sourcePath": "data-raw/wikisource/新五代史/卷39.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1721611"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "王處直叛附于契丹，其子都幽處直以來附。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷05 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "王處直叛附于契丹，其子都幽處直以來附。",
         "sha256": "66de9ab120bc9019decca415801a736e88a42e976505ffa467d55e4f17bdee20",
         "sourcePath": "data-raw/wikisource/新五代史/卷05.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1744349"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "天成四年二月，城破，都與家屬皆自焚死，王氏遂絕于中山。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷39 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷39 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "天成四年二月，城破，都與家屬皆自焚死，王氏遂絕于中山。",
         "sha256": "6d418beee526a7196e6e6bc4a871d1c2ceeb976ae0432d9943fb57a50d1c59bd",
         "sourcePath": "data-raw/wikisource/新五代史/卷39.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1721611"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "甲申，王郜棄城奔晉陽，軍中推處直為留後",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷262 中逐字命中。",
+      "rationale": "引文在冻结原文 资治通鉴/卷262 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "甲申，王郜棄城奔晉陽，軍中推處直為留後",
         "sha256": "45aceee5025643ac7b89153a8e47aa95ad8d4ff90f0194286bbb5a3b6ed47ba7",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷262.txt",
-        "sourceId": "zizhi-tongjian",
-        "textBasis": "wikisource@1764816"
+        "sourceId": "zizhi-tongjian"
       }
     },
     {
       "claim": "王處直叛附于契丹，其子都幽處直以來附。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷05 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷05 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "王處直叛附于契丹，其子都幽處直以來附。",
         "sha256": "66de9ab120bc9019decca415801a736e88a42e976505ffa467d55e4f17bdee20",
         "sourcePath": "data-raw/wikisource/新五代史/卷05.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1744349"
+        "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
@@ -70,9 +65,8 @@
     "excerpt": "兵返入城逐郜，郜出奔晉，亂兵推處直為留後。",
     "sha256": "cb34f30496b4fc3f913d1b015d8193a55970955d2f5fab73a412c5ec0f85cad9",
     "sourcePath": "data-raw/wikisource/新五代史/卷39.txt",
-    "sourceId": "xin-wudaishi-1974",
-    "textBasis": "wikisource@1721611"
+    "sourceId": "xin-wudaishi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

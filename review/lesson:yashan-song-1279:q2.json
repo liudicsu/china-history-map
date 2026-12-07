@@ -1,0 +1,54 @@
+{
+  "entityId": "lesson:yashan-song-1279:q2",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
+        "sha256": "b353eed26aaa51b93329b1cdbfeb7fc1043715357712618a549d8f74f120ba15",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-fuhai",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "至元十六年二月，厓山破，秀夫走衛王舟，而世傑、劉義各斷維去，秀夫度不可脫，乃杖劍驅妻子入海，即負王赴海死，年四十四。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷451 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "至元十六年二月，厓山破，秀夫走衛王舟，而世傑、劉義各斷維去，秀夫度不可脫，乃杖劍驅妻子入海，即負王赴海死，年四十四。",
+        "sha256": "f90cd0067ab98266ebc2fbd1a422d91c63c02e14cab1ee4e82f9064150d955af",
+        "sourcePath": "data-raw/wikisource/宋史/卷451.txt",
+        "sourceId": "song451-fuhai",
+        "textBasis": "wikisource@1491442"
+      }
+    },
+    {
+      "claim": "頃刻并破七舟，宋師大潰。宋臣抱其主昺赴水死。獲其符璽印章。世傑先遁，李恒追至大洋不及。世傑走交趾，風壞舟，死海陵港。其餘將吏皆降。嶺海悉平，磨崖山之陽，勒石紀功而還。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷156 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "頃刻并破七舟，宋師大潰。宋臣抱其主昺赴水死。獲其符璽印章。世傑先遁，李恒追至大洋不及。世傑走交趾，風壞舟，死海陵港。其餘將吏皆降。嶺海悉平，磨崖山之陽，勒石紀功而還。",
+        "sha256": "988b6abb4dccfb54da2a7f326bda11f7b538602b548e80f037ef64b8cd6a5d0f",
+        "sourcePath": "data-raw/wikisource/元史/卷156.txt",
+        "sourceId": "yuan156-fushui",
+        "textBasis": "wikisource@2277334"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
+    "sha256": "b353eed26aaa51b93329b1cdbfeb7fc1043715357712618a549d8f74f120ba15",
+    "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+    "sourceId": "song47-fuhai",
+    "textBasis": "wikisource@2642866"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

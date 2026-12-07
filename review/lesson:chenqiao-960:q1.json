@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:chenqiao-960:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "建隆元年春正月乙巳，大赦，改元，定有天下之號曰宋。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "建隆元年春正月乙巳，大赦，改元，定有天下之號曰宋。",
+        "sha256": "3efd2b2e80c1bd1c5a591a10b636666956240f90a327b2b0819b9f4917dd181b",
+        "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
+        "sourceId": "song1-guohao",
+        "textBasis": "wikisource@2570510"
+      }
+    },
+    {
+      "claim": "戊申，賜書南唐。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "戊申，賜書南唐。",
+        "sha256": "6832efba95db5c8d14bad763da8feb22e26307765ef67c116658a1af9db02ced",
+        "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
+        "sourceId": "song1-nantang",
+        "textBasis": "wikisource@2570510"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "建隆元年春正月乙巳，大赦，改元，定有天下之號曰宋。",
+    "sha256": "3efd2b2e80c1bd1c5a591a10b636666956240f90a327b2b0819b9f4917dd181b",
+    "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
+    "sourceId": "song1-guohao",
+    "textBasis": "wikisource@2570510"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

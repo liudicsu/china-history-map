@@ -1,0 +1,198 @@
+{
+  "entityId": "lesson:liao-song-xia-1111",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（15 条）。",
+  "sentences": [
+    {
+      "claim": "天慶元年春正月，鉤魚於鴨子河。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "天慶元年春正月，鉤魚於鴨子河。",
+        "sha256": "879235a3479c0d6ee4396654cc5ba71be597b4124d2e345b9b14800822e9c870",
+        "sourcePath": "data-raw/wikisource/辽史/卷27.txt",
+        "sourceId": "liao27-tianqing",
+        "textBasis": "wikisource@1748689"
+      }
+    },
+    {
+      "claim": "界外生女直酋長在千里內者，以故事皆來朝",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "界外生女直酋長在千里內者，以故事皆來朝",
+        "sha256": "691dce4cf1eba77f1ca2dc20ae836d7345ee45e33c814418f94bb7cae3bb8f3b",
+        "sourcePath": "data-raw/wikisource/辽史/卷27.txt",
+        "sourceId": "liao27-toyuyan",
+        "textBasis": "wikisource@1748689"
+      }
+    },
+    {
+      "claim": "遂稱兵，先並旁近部族",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "遂稱兵，先並旁近部族",
+        "sha256": "7302293cc7fe010bfa001458091710c6da40394cb36056c06e885f4a3cf54006",
+        "sourcePath": "data-raw/wikisource/辽史/卷27.txt",
+        "sourceId": "liao27-chengbing",
+        "textBasis": "wikisource@1748689"
+      }
+    },
+    {
+      "claim": "集女直諸部兵，擒遼障鷹官。及攻甯江州",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷27 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "集女直諸部兵，擒遼障鷹官。及攻甯江州",
+        "sha256": "89be3883eeeb388156bcb245100594f34a12ab7285d588c50c378acd1362b59d",
+        "sourcePath": "data-raw/wikisource/辽史/卷27.txt",
+        "sourceId": "liao27-ningjiang",
+        "textBasis": "wikisource@1748689"
+      }
+    },
+    {
+      "claim": "以幽、薊、瀛、莫、涿、檀、順、媯、儒、新、武、雲、應、朔、寰、蔚十六州並圖籍來獻。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷4 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "以幽、薊、瀛、莫、涿、檀、順、媯、儒、新、武、雲、應、朔、寰、蔚十六州並圖籍來獻。",
+        "sha256": "da4e0c0ab56f03eb45c9e8149d53c05902b4979b2fccf6792fe876e909265379",
+        "sourcePath": "data-raw/wikisource/辽史/卷4.txt",
+        "sourceId": "liao4-shiliuzhou",
+        "textBasis": "wikisource@2325083"
+      }
+    },
+    {
+      "claim": "升幽州為南京",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷4 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "升幽州為南京",
+        "sha256": "828728a7d3f3b76826902e3c96ed2da71446c81bbde0291e8b454375aed4f18d",
+        "sourcePath": "data-raw/wikisource/辽史/卷4.txt",
+        "sourceId": "liao4-nanjing",
+        "textBasis": "wikisource@2325083"
+      }
+    },
+    {
+      "claim": "壬申，次澶淵。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "壬申，次澶淵。",
+        "sha256": "a9306f36ccb7da63e5a2845076ca85bb0fde62c71a6a4481824000818e9f00ac",
+        "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
+        "sourceId": "liao14-chanyuan",
+        "textBasis": "wikisource@1745954"
+      }
+    },
+    {
+      "claim": "癸未，宋復遣曹利用來，以無還地之意",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "癸未，宋復遣曹利用來，以無還地之意",
+        "sha256": "64016bcb056fdd84a01de9c4947623390ad84873ca8d76d84b2a477856cf247f",
+        "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
+        "sourceId": "liao14-wuhuandi",
+        "textBasis": "wikisource@1745954"
+      }
+    },
+    {
+      "claim": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之",
+        "sha256": "6c8be03b4e5c31cbedd09819debe889c772725292273dac0c287cefaeb1b7686",
+        "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
+        "sourceId": "liao14-qinghe",
+        "textBasis": "wikisource@1745954"
+      }
+    },
+    {
+      "claim": "政和元年，進檢校太尉，使契丹。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷468 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "政和元年，進檢校太尉，使契丹。",
+        "sha256": "7d6062a72e9e5d11f30d6bdd9563b3457be67856057d0b60b76f514216282277",
+        "sourcePath": "data-raw/wikisource/宋史/卷468.txt",
+        "sourceId": "song468-zhenghe",
+        "textBasis": "wikisource@1500672"
+      }
+    },
+    {
+      "claim": "政和元年，副鄭允中使於遼，得燕人馬植，歸薦諸朝，遂造平燕之謀",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷468 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "政和元年，副鄭允中使於遼，得燕人馬植，歸薦諸朝，遂造平燕之謀",
+        "sha256": "008efbdb1952423b955d07dc37e96613546206399489b4d37b9363394bf2c720",
+        "sourcePath": "data-raw/wikisource/宋史/卷468.txt",
+        "sourceId": "song468-pingyan",
+        "textBasis": "wikisource@1500672"
+      }
+    },
+    {
+      "claim": "遂請進築夏國橫山",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷468 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "遂請進築夏國橫山",
+        "sha256": "9ab1a98439eb1fb74f4ab7bd76e15e74a9dde72978bc1c10bb4a41442876675e",
+        "sourcePath": "data-raw/wikisource/宋史/卷468.txt",
+        "sourceId": "song468-hengshan",
+        "textBasis": "wikisource@1500672"
+      }
+    },
+    {
+      "claim": "改元天儀治平四年，天祐民安八年，永安三年，貞觀十三年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "改元天儀治平四年，天祐民安八年，永安三年，貞觀十三年",
+        "sha256": "6fdbd8388af00f6c865a272f7d0df4ed06d54358402c927b42c9b787c3de135b",
+        "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+        "sourceId": "song486-zhenguan",
+        "textBasis": "wikisource@2325721"
+      }
+    },
+    {
+      "claim": "夏人遂入鎮戎，略數萬口",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "夏人遂入鎮戎，略數萬口",
+        "sha256": "ec4be007233f4a711cb247153d28f8af17fc182ca74779c188da058725ec5676",
+        "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+        "sourceId": "song486-zhenrong",
+        "textBasis": "wikisource@2325721"
+      }
+    },
+    {
+      "claim": "天慶元年。秋九月，宋遣鄭允中、童貫使遼。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 契丹国志/卷十 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "天慶元年。秋九月，宋遣鄭允中、童貫使遼。",
+        "sha256": "d27302934e6117b2abf8a710275669a1361d67e19b9b0de1362f1e1c37b1bfe1",
+        "sourcePath": "data-raw/wikisource/契丹国志/卷十.txt",
+        "sourceId": "qidan10-shiliao",
+        "textBasis": "wikisource@2258711"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "天慶元年春正月，鉤魚於鴨子河。",
+    "sha256": "879235a3479c0d6ee4396654cc5ba71be597b4124d2e345b9b14800822e9c870",
+    "sourcePath": "data-raw/wikisource/辽史/卷27.txt",
+    "sourceId": "liao27-tianqing",
+    "textBasis": "wikisource@1748689"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

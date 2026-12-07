@@ -3,30 +3,28 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
   "sentences": [
     {
       "claim": "延琳遂僭位，號其國為興遼，年為天慶。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷17 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷17 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "延琳遂僭位，號其國為興遼，年為天慶。",
         "sha256": "5c11383c9aa1e3123930da685ba84cf4eb58e777d90bc01a981a63b7ac42eec8",
         "sourcePath": "data-raw/wikisource/辽史/卷17.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@1747854"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "東京賊將楊詳世密送款，夜開南門納遼軍。擒延琳，渤海平。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷17 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷17 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "東京賊將楊詳世密送款，夜開南門納遼軍。擒延琳，渤海平。",
         "sha256": "2a358fd5150f4f6308ddceb47da9e0e3a93fb960ca47666f473d5892ef14120c",
         "sourcePath": "data-raw/wikisource/辽史/卷17.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@1747854"
+        "sourceId": "liaoshi-1974"
       }
     }
   ],
@@ -34,9 +32,8 @@
     "excerpt": "延琳遂僭位，號其國為興遼，年為天慶。",
     "sha256": "5c11383c9aa1e3123930da685ba84cf4eb58e777d90bc01a981a63b7ac42eec8",
     "sourcePath": "data-raw/wikisource/辽史/卷17.txt",
-    "sourceId": "liaoshi-1974",
-    "textBasis": "wikisource@1747854"
+    "sourceId": "liaoshi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

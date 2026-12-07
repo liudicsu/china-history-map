@@ -1,0 +1,54 @@
+{
+  "entityId": "lesson:zhongdu-1215:q2",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "夏五月，金主遷汴，以完顏福興及參政抹撚盡忠輔其太子守忠，留守中都。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "夏五月，金主遷汴，以完顏福興及參政抹撚盡忠輔其太子守忠，留守中都。",
+        "sha256": "d81558de82978d9327e777037e0b7eaa8f32ae39c78ccb4cd6cd97a3e28d6d55",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-bian",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "秋七月，車駕至南京。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "秋七月，車駕至南京。",
+        "sha256": "dedcd8f4c2967ee5725c0c87d1b7af7f9584214dc25113fe8f4167142523c1c5",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-arrive",
+        "textBasis": "wikisource@2432741"
+      }
+    },
+    {
+      "claim": "上決意南遷，詔告國內。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "上決意南遷，詔告國內。",
+        "sha256": "9b14dd6d261c37b4ccafca2e6eeccb4d358ca8a711363172aea38c2258e1da46",
+        "sourcePath": "data-raw/wikisource/金史/卷14.txt",
+        "sourceId": "jin14-move",
+        "textBasis": "wikisource@2432741"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "夏五月，金主遷汴，以完顏福興及參政抹撚盡忠輔其太子守忠，留守中都。",
+    "sha256": "d81558de82978d9327e777037e0b7eaa8f32ae39c78ccb4cd6cd97a3e28d6d55",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuan1-bian",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

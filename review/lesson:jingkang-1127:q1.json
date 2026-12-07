@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:jingkang-1127:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝。",
+        "sha256": "0061a2168a36a2e333c1916120118303b6ccd0e81967d52042c96a80a78c4aa5",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "sourceId": "song23-nanjing",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
+        "sha256": "539103f2ffc178408d61d97a61538990bc69623d0726dfea27de1a05b9b26396",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "song24-jiwei",
+        "textBasis": "wikisource@7908325"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝。",
+    "sha256": "0061a2168a36a2e333c1916120118303b6ccd0e81967d52042c96a80a78c4aa5",
+    "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+    "sourceId": "song23-nanjing",
+    "textBasis": "wikisource@2630041"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

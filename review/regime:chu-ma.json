@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷66 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷66 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。",
         "sha256": "259e693eea91cede07c156cd18c831be57999186a3502171b4f1e929b3566183",
         "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@2031673"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "景遣邊鎬入楚，盡遷馬氏之族于金陵，時周廣順元年也。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷66 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷66 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "景遣邊鎬入楚，盡遷馬氏之族于金陵，時周廣順元年也。",
         "sha256": "c1311c62939354f68301ed91971a0fddd90c221488126ec2577f30f1cac8c01b",
         "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@2031673"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "天成二年，請建行臺。明宗封殷楚國王",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷66 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷66 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "天成二年，請建行臺。明宗封殷楚國王",
         "sha256": "d1c001c9227fd298400333916588f464a0b5086150e8f660f4ce72703372898e",
         "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@2031673"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "殷以潭州為長沙府，建國承制，自置官屬",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷66 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷66 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "殷以潭州為長沙府，建國承制，自置官屬",
         "sha256": "8a38401dddb514a73a70f4a90d1cb386b245e056b6dc420072d80755d30c4a48",
         "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@2031673"
+        "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "梁太祖即位，殷遣使脩貢，太祖拜殷侍中兼中書令，封楚王。",
     "sha256": "259e693eea91cede07c156cd18c831be57999186a3502171b4f1e929b3566183",
     "sourcePath": "data-raw/wikisource/新五代史/卷66.txt",
-    "sourceId": "xin-wudaishi-1974",
-    "textBasis": "wikisource@2031673"
+    "sourceId": "xin-wudaishi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

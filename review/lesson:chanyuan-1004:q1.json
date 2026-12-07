@@ -1,0 +1,54 @@
+{
+  "entityId": "lesson:chanyuan-1004:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘。",
+        "sha256": "080fc9afa157035de84db9919f30004f16d355f0fe07e8051861c4a9ba3eba29",
+        "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
+        "sourceId": "liao14-suishu",
+        "textBasis": "wikisource@1745954"
+      }
+    },
+    {
+      "claim": "癸卯，宋歲幣始至，後為常。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "癸卯，宋歲幣始至，後為常。",
+        "sha256": "e943103deb45e58e30407fbd426a081769623435202e82ed16e1c3f5ec81643e",
+        "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
+        "sourceId": "liao14-suibi",
+        "textBasis": "wikisource@1745954"
+      }
+    },
+    {
+      "claim": "乙未，契丹使丁振以誓書來。丁酉，契丹兵出塞。戊戌，至自澶州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷007 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "乙未，契丹使丁振以誓書來。丁酉，契丹兵出塞。戊戌，至自澶州。",
+        "sha256": "ff452dd735902226832788d270112f48e6bfd2aba1a89841e965578fd52b4be1",
+        "sourcePath": "data-raw/wikisource/宋史/卷007.txt",
+        "sourceId": "song7-shishu",
+        "textBasis": "wikisource@7908329"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "戊子，宋遣李繼昌請和，以太后為叔母，願歲輸銀十萬兩，絹二十萬匹。許之，即遣閤門使丁振持書報聘。",
+    "sha256": "080fc9afa157035de84db9919f30004f16d355f0fe07e8051861c4a9ba3eba29",
+    "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
+    "sourceId": "liao14-suishu",
+    "textBasis": "wikisource@1745954"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

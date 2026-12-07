@@ -1,0 +1,66 @@
+{
+  "entityId": "lesson:caishi-1161:q3",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
+  "sentences": [
+    {
+      "claim": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+        "sha256": "b66d2fc00b4b7eda008332d3a90bbe4ce57be6750f5040c4c83282a27abda5d6",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-caishi",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "是日，金人弑其主亮於揚州龜山寺。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是日，金人弑其主亮於揚州龜山寺。",
+        "sha256": "e9d37501d678d9b7001d775e30a60a66374c80c93504445c75bbffb0467f74ad",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-shi",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "於是親告天太祖廟，還禦宣政殿，即皇帝位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "於是親告天太祖廟，還禦宣政殿，即皇帝位。",
+        "sha256": "73e461d08f6a0f41cdbd778e6e99be9c64d834a317c2104965bf38326053bb71",
+        "sourcePath": "data-raw/wikisource/金史/卷6.txt",
+        "sourceId": "jin6-jiwei",
+        "textBasis": "wikisource@2432736"
+      }
+    },
+    {
+      "claim": "丁未，大赦，改元大定。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁未，大赦，改元大定。",
+        "sha256": "d7cc3db8604f593aafe3a7f80c25bd66cfd20e50961a7bb8c76a63f75bdb729b",
+        "sourcePath": "data-raw/wikisource/金史/卷6.txt",
+        "sourceId": "jin6-dading",
+        "textBasis": "wikisource@2432736"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+    "sha256": "b66d2fc00b4b7eda008332d3a90bbe4ce57be6750f5040c4c83282a27abda5d6",
+    "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+    "sourceId": "song32-caishi",
+    "textBasis": "wikisource@2315065"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

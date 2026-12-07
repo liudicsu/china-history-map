@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:yashan-song-1279:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "十五年，宋張世傑立廣王昺于海上，閩、廣響應，俾弘範往平之，授蒙古漢軍都元帥。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷156 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "十五年，宋張世傑立廣王昺于海上，閩、廣響應，俾弘範往平之，授蒙古漢軍都元帥。",
+        "sha256": "00fb9364cd8427f05e3f320a1a35b64ed8339813895599e62b57d34c5cd05666",
+        "sourcePath": "data-raw/wikisource/元史/卷156.txt",
+        "sourceId": "yuan156-haishang",
+        "textBasis": "wikisource@2277334"
+      }
+    },
+    {
+      "claim": "己卯，都元帥張弘范、李恒征崖山。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "己卯，都元帥張弘范、李恒征崖山。",
+        "sha256": "34841b39899efb677b3c54974b6be0df63fee55dc660b3b39b587020c7f97df7",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-zhengya",
+        "textBasis": "wikisource@2642866"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "十五年，宋張世傑立廣王昺于海上，閩、廣響應，俾弘範往平之，授蒙古漢軍都元帥。",
+    "sha256": "00fb9364cd8427f05e3f320a1a35b64ed8339813895599e62b57d34c5cd05666",
+    "sourcePath": "data-raw/wikisource/元史/卷156.txt",
+    "sourceId": "yuan156-haishang",
+    "textBasis": "wikisource@2277334"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

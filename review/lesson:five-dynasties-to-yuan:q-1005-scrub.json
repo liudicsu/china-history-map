@@ -1,0 +1,30 @@
+{
+  "entityId": "lesson:five-dynasties-to-yuan:q-1005-scrub",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "癸卯，宋歲幣始至，後為常。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷14 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "癸卯，宋歲幣始至，後為常。",
+        "sha256": "e943103deb45e58e30407fbd426a081769623435202e82ed16e1c3f5ec81643e",
+        "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
+        "sourceId": "liao14-suibi",
+        "textBasis": "wikisource@1745954"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "癸卯，宋歲幣始至，後為常。",
+    "sha256": "e943103deb45e58e30407fbd426a081769623435202e82ed16e1c3f5ec81643e",
+    "sourcePath": "data-raw/wikisource/辽史/卷14.txt",
+    "sourceId": "liao14-suibi",
+    "textBasis": "wikisource@1745954"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

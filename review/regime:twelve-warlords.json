@@ -3,90 +3,83 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 7 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（7 条）。",
   "sentences": [
     {
       "claim": "南吳亡。羣䧺竟起，各據郡邑自守。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "南吳亡。羣䧺竟起，各據郡邑自守。",
         "sha256": "1bb50bb896b796bd94cbaf92c2fd68cf6ad601778b8585d290c1872982ecbd30",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
-        "sourceId": "dayue-shiji-quanshu",
-        "textBasis": "wikisource@5978257"
+        "sourceId": "dayue-shiji-quanshu"
       }
     },
     {
       "claim": "時海内無主，十二使君爭長，莫能相統。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "時海内無主，十二使君爭長，莫能相統。",
         "sha256": "f6f67c39e669bb1f9787a29c107b019d4ccf8528efc9335a5e6ef95cda3beee0",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
-        "sourceId": "dayue-shiji-quanshu",
-        "textBasis": "wikisource@5978257"
+        "sourceId": "dayue-shiji-quanshu"
       }
     },
     {
       "claim": "乾德初，昌文死，其參謀吳處玶、峯州刺史矯知護、武寧州刺史楊暉、牙將杜景碩等爭立，管內一十二州大亂。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷488 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷488 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "乾德初，昌文死，其參謀吳處玶、峯州刺史矯知護、武寧州刺史楊暉、牙將杜景碩等爭立，管內一十二州大亂。",
         "sha256": "9fd8a6dbac91e626b2488bbdad92b6bf26e32c408443fe397a86dcbfa1864ade",
         "sourcePath": "data-raw/wikisource/宋史/卷488.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2033276"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "王一舉平之，遂自立爲帝。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/本紀卷之一 中逐字命中。",
+      "rationale": "引文在冻结原文 大越史记全书/本紀卷之一 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "王一舉平之，遂自立爲帝。",
         "sha256": "07bbd2f22b2382892d49ca3cb410d43f99b744997688c7bd665469ae76581d90",
         "sourcePath": "data-raw/wikisource/大越史记全书/本紀卷之一.txt",
-        "sourceId": "dayue-shiji-quanshu",
-        "textBasis": "wikisource@7908123"
+        "sourceId": "dayue-shiji-quanshu"
       }
     },
     {
       "claim": "驩州丁璉舉兵擊破之，鋹授璉交州節度。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "驩州丁璉舉兵擊破之，鋹授璉交州節度。",
         "sha256": "4ca2ae9745dcdc9ae171bcc851eae269389349169ce8140691fccb84dde74cdc",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674693"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "南吳亡。羣䧺竟起，各據郡邑自守。",
       "status": "pass",
-      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "南吳亡。羣䧺竟起，各據郡邑自守。",
         "sha256": "1bb50bb896b796bd94cbaf92c2fd68cf6ad601778b8585d290c1872982ecbd30",
         "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
-        "sourceId": "dayue-shiji-quanshu",
-        "textBasis": "wikisource@5978257"
+        "sourceId": "dayue-shiji-quanshu"
       }
     },
     {
       "claim": "驩州丁璉舉兵擊破之，鋹授璉交州節度。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "驩州丁璉舉兵擊破之，鋹授璉交州節度。",
         "sha256": "4ca2ae9745dcdc9ae171bcc851eae269389349169ce8140691fccb84dde74cdc",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674693"
+        "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
@@ -94,9 +87,8 @@
     "excerpt": "南吳亡。羣䧺竟起，各據郡邑自守。",
     "sha256": "1bb50bb896b796bd94cbaf92c2fd68cf6ad601778b8585d290c1872982ecbd30",
     "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
-    "sourceId": "dayue-shiji-quanshu",
-    "textBasis": "wikisource@5978257"
+    "sourceId": "dayue-shiji-quanshu"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

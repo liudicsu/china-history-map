@@ -3,42 +3,39 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
   "sentences": [
     {
       "claim": "率六谷諸族馬千餘匹來貢",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷492 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "率六谷諸族馬千餘匹來貢",
         "sha256": "faf39fbfc886adcd0c1f65f837e4b22f6fd0180eadd3bb72128d591345128719",
         "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292230"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "西涼府六谷都首領潘羅支願戮力討繼遷",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷492 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "西涼府六谷都首領潘羅支願戮力討繼遷",
         "sha256": "bf5e61bbfcba6bd1096e4b6ebf2c189513efc63c1d591e9f4985fb6391d94658",
         "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292230"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "五年，又遣其子來貢。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷492 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷492 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "五年，又遣其子來貢。",
         "sha256": "cfbf42a9c556de0804304ecf0767474693c5d224e5f2c759ec14fee0f595b977",
         "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292230"
+        "sourceId": "songshi"
       }
     }
   ],
@@ -46,9 +43,8 @@
     "excerpt": "率六谷諸族馬千餘匹來貢",
     "sha256": "faf39fbfc886adcd0c1f65f837e4b22f6fd0180eadd3bb72128d591345128719",
     "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@2292230"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

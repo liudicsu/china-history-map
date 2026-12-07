@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉。",
         "sha256": "d5edc780b6da446bcf90c7c2f080b4d0a01dd4c06abad7e1d03551bb9255c332",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292282"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。",
         "sha256": "37d75cc67b29e803ec5687d15ee8b105a752d839acfc5fbadd09845422f0f960",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292282"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "羅撒溫言其王乞賜此號也，于闐謂金翅烏為「𥒖鱗」，「黑韓」蓋可汗之訛也。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "羅撒溫言其王乞賜此號也，于闐謂金翅烏為「𥒖鱗」，「黑韓」蓋可汗之訛也。",
         "sha256": "6bfccb5cd8a27a17f0f8c4d4efcccd9540659e54c34083563c87900a28376a06",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292282"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "駐軍尋思干凡九十日，回回國王來降，貢方物。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "駐軍尋思干凡九十日，回回國王來降，貢方物。",
         "sha256": "14b37e100cc6c8f67b3196dd62f748b9045042acf4048ab24afcaad46b8280e5",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@8737798"
+        "sourceId": "liaoshi-1974"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "初，回鶻西奔，族種散處，故甘州有可汗王，西州有克韓王，新復州有黑韓王，皆其後焉。",
     "sha256": "d5edc780b6da446bcf90c7c2f080b4d0a01dd4c06abad7e1d03551bb9255c332",
     "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@2292282"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

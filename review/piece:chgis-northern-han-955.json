@@ -1,16 +1,28 @@
 {
   "entityId": "piece:chgis-northern-han-955",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "实体含文本引文，但现有冻结页无法逐字核验（缺页、注页未冻结、或引文与冻结字面不一致）；不作 fail，亦不编造 pass。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
   "sentences": [
     {
       "claim": "并州，后唐建北都，其军仍曰河东",
-      "status": "doubt",
-      "rationale": "引文未在冻结原文 新五代史/卷60 中逐字出现（已去 -{x}-）。"
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷60 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "并州，后唐建北都，其军仍曰河东",
+        "sha256": "51e5f077777b314fb884886f3401f965017a38c446d39f00a35587742bb80e02",
+        "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+        "sourceId": "xin-wudaishi-1974"
+      }
     }
   ],
-  "reviewedAt": "2026-12-07",
+  "evidence": {
+    "excerpt": "并州，后唐建北都，其军仍曰河东",
+    "sha256": "51e5f077777b314fb884886f3401f965017a38c446d39f00a35587742bb80e02",
+    "sourcePath": "data-raw/wikisource/新五代史/卷60.txt",
+    "sourceId": "xin-wudaishi-1974"
+  },
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

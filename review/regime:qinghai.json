@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "彥若卒，軍中推隱為留後。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "彥若卒，軍中推隱為留後。",
         "sha256": "4c57bd12f0152b32b452b359838e8d9312eb20277c65b5f9ad2b960f60cbfdb3",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674693"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "乾化元年，進封隱南海王。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "乾化元年，進封隱南海王。",
         "sha256": "362e8ac43902f17a2a44f34f7b1503a5124f6758aff4b4e6f1e7d5b259244a0b",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674693"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷65 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "貞明三年，龑即皇帝位，國號大越，改元曰乾亨。",
         "sha256": "536019663f65955827782a0a3c939dfc59af22c955352cfc596b0821de28ee09",
         "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1674693"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "清海節度使徐彥若薨，遺表薦行軍司馬劉隱權留後",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷262 中逐字命中。",
+      "rationale": "引文在冻结原文 资治通鉴/卷262 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "清海節度使徐彥若薨，遺表薦行軍司馬劉隱權留後",
         "sha256": "3f3d7425a9025cfd3b7295a6f1301ca3f2f804af344111f0ef105fe1b1724cc8",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷262.txt",
-        "sourceId": "zizhi-tongjian",
-        "textBasis": "wikisource@1764816"
+        "sourceId": "zizhi-tongjian"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "彥若卒，軍中推隱為留後。",
     "sha256": "4c57bd12f0152b32b452b359838e8d9312eb20277c65b5f9ad2b960f60cbfdb3",
     "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
-    "sourceId": "xin-wudaishi-1974",
-    "textBasis": "wikisource@1674693"
+    "sourceId": "xin-wudaishi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

@@ -1,0 +1,30 @@
+{
+  "entityId": "lesson:five-dynasties-to-yuan:q-1141-scrub",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷029 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+        "sha256": "5b08f879df4c22c47b7fe335f7f2eacfe955c04f1b957c181e485768c1c7be02",
+        "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+        "sourceId": "song29-heyicheng",
+        "textBasis": "wikisource@2285125"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "是月，與金國和議成，立盟書，約以淮水中流畫疆，割唐、鄧二州界之，歲奉銀二十五萬兩、絹二十五萬匹，休兵息民，各守境土。",
+    "sha256": "5b08f879df4c22c47b7fe335f7f2eacfe955c04f1b957c181e485768c1c7be02",
+    "sourcePath": "data-raw/wikisource/宋史/卷029.txt",
+    "sourceId": "song29-heyicheng",
+    "textBasis": "wikisource@2285125"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

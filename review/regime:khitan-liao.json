@@ -3,42 +3,39 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
   "sentences": [
     {
       "claim": "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷1 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷1 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位。",
         "sha256": "96d20afc1ed61625940851c50581f699559e0a38e25fe7ce7103d3aaccd2a648",
         "sourcePath": "data-raw/wikisource/辽史/卷1.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@2325070"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
         "sha256": "b104e6f3e1432c22c1f2082ee1bffdefcc47f49a831b909df3c3c44f6af0c693",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@8737798"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "大赦，建元神冊。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷1 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷1 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "大赦，建元神冊。",
         "sha256": "b5cf48f765fdf09797f305909e99831bed2b4b2cd2a4f37ae51fe56955bc1f45",
         "sourcePath": "data-raw/wikisource/辽史/卷1.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@2325070"
+        "sourceId": "liaoshi-1974"
       }
     }
   ],
@@ -46,9 +43,8 @@
     "excerpt": "元年春正月庚寅，命有司設壇于如迂王集會堝，燔柴告天，即皇帝位。",
     "sha256": "96d20afc1ed61625940851c50581f699559e0a38e25fe7ce7103d3aaccd2a648",
     "sourcePath": "data-raw/wikisource/辽史/卷1.txt",
-    "sourceId": "liaoshi-1974",
-    "textBasis": "wikisource@2325070"
+    "sourceId": "liaoshi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:five-dynasties-to-yuan:q-955-regime",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "俶歷漢、周，襲封吳越國王，賜玉冊、金印。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷67 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "俶歷漢、周，襲封吳越國王，賜玉冊、金印。",
+        "sha256": "d639b9a9f9a68504c25fe4bd2c363a0803c344f2fe1378b938e4250dc2d0fb53",
+        "sourcePath": "data-raw/wikisource/新五代史/卷67.txt",
+        "sourceId": "xwds67-feng",
+        "textBasis": "wikisource@1674695"
+      }
+    },
+    {
+      "claim": "錢氏兼有兩浙幾百年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷67 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "錢氏兼有兩浙幾百年",
+        "sha256": "90a286f3288f527d5cf1666289bf58b13763d234b619f45a72ddf9076823c9e6",
+        "sourcePath": "data-raw/wikisource/新五代史/卷67.txt",
+        "sourceId": "xwds67-liangzhe",
+        "textBasis": "wikisource@1674695"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "俶歷漢、周，襲封吳越國王，賜玉冊、金印。",
+    "sha256": "d639b9a9f9a68504c25fe4bd2c363a0803c344f2fe1378b938e4250dc2d0fb53",
+    "sourcePath": "data-raw/wikisource/新五代史/卷67.txt",
+    "sourceId": "xwds67-feng",
+    "textBasis": "wikisource@1674695"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

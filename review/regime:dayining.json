@@ -3,30 +3,28 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
   "sentences": [
     {
       "claim": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。",
         "sha256": "60923fa7f51246b89370004f105ebef0b8f2e5b3426dac1083f3c788120fb83a",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
-        "sourceId": "nanzhao-yeshi",
-        "textBasis": "wikisource@2520324"
+        "sourceId": "nanzhao-yeshi"
       }
     },
     {
       "claim": "詔兵敗，干貞出奔。思平遂得位，尋赦其罪，廢為僧。計貞在位八年。",
       "status": "pass",
-      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "詔兵敗，干貞出奔。思平遂得位，尋赦其罪，廢為僧。計貞在位八年。",
         "sha256": "9d1314edcfdacca39c190ebb327dc3e309f889d38522e3be1e51dc569dc41977",
         "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
-        "sourceId": "nanzhao-yeshi",
-        "textBasis": "wikisource@2520324"
+        "sourceId": "nanzhao-yeshi"
       }
     }
   ],
@@ -34,9 +32,8 @@
     "excerpt": "楊干貞於後唐明宗己丑天成四年奪大天興國趙善政之位，改國號曰大義甯國，建元興聖，又改元大命。",
     "sha256": "60923fa7f51246b89370004f105ebef0b8f2e5b3426dac1083f3c788120fb83a",
     "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
-    "sourceId": "nanzhao-yeshi",
-    "textBasis": "wikisource@2520324"
+    "sourceId": "nanzhao-yeshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

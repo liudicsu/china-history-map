@@ -3,30 +3,28 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
   "sentences": [
     {
       "claim": "廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷11 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷11 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周。",
         "sha256": "971331eedbe5fedf30d0509954ed6116c17a5535c609275bb0cbddb495846aea",
         "sourcePath": "data-raw/wikisource/新五代史/卷11.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1745589"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "七年春正月甲辰，遜于位。宋興。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷12 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷12 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "七年春正月甲辰，遜于位。宋興。",
         "sha256": "87b00c013a79af680bd7806a8e3d8cecc9b84836f3ab2e7d37afcbd109c7aa32",
         "sourcePath": "data-raw/wikisource/新五代史/卷12.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1745590"
+        "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
@@ -34,9 +32,8 @@
     "excerpt": "廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周。",
     "sha256": "971331eedbe5fedf30d0509954ed6116c17a5535c609275bb0cbddb495846aea",
     "sourcePath": "data-raw/wikisource/新五代史/卷11.txt",
-    "sourceId": "xin-wudaishi-1974",
-    "textBasis": "wikisource@1745589"
+    "sourceId": "xin-wudaishi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:xia-1227:q3",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "是月，夏主李晛降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，夏主李晛降。",
+        "sha256": "a00bb13551c47418d4d3fc45d354b600d21211a11ded2d8823ba5dbe1751760f",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuan1-surrender",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷486 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "清平郡王之子南平王睍立，二年丁亥秋，為大元所取，國遂亡。",
+        "sha256": "486c91c39580e0ec0b94b897e80f97b37ec5444a19e6043d03ba247c12a2df10",
+        "sourcePath": "data-raw/wikisource/宋史/卷486.txt",
+        "sourceId": "song486-end",
+        "textBasis": "wikisource@2325721"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "是月，夏主李晛降。",
+    "sha256": "a00bb13551c47418d4d3fc45d354b600d21211a11ded2d8823ba5dbe1751760f",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuan1-surrender",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

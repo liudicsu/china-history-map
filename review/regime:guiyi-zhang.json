@@ -3,42 +3,39 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
   "sentences": [
     {
       "claim": "以州歸順，詔建沙州為歸義軍，以義潮為節度使，領河沙甘肅伊西等州觀察、營田處置使。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "以州歸順，詔建沙州為歸義軍，以義潮為節度使，領河沙甘肅伊西等州觀察、營田處置使。",
         "sha256": "0bdb13c63fae9b90c6bd09943f4dc8048fdc823172dc5f9b2c8e0f0dfeebc80a",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292282"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷74 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
         "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
         "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@2543105"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "義潮遂攝州事，奉表來降",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷249 中逐字命中。",
+      "rationale": "引文在冻结原文 资治通鉴/卷249 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "義潮遂攝州事，奉表來降",
         "sha256": "3e92471abf2e2c229897eff31516b43683a36195eb97161c89de008f4c44032a",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷249.txt",
-        "sourceId": "zizhi-tongjian",
-        "textBasis": "wikisource@2693114"
+        "sourceId": "zizhi-tongjian"
       }
     }
   ],
@@ -46,9 +43,8 @@
     "excerpt": "以州歸順，詔建沙州為歸義軍，以義潮為節度使，領河沙甘肅伊西等州觀察、營田處置使。",
     "sha256": "0bdb13c63fae9b90c6bd09943f4dc8048fdc823172dc5f9b2c8e0f0dfeebc80a",
     "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@2292282"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

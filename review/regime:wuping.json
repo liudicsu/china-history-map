@@ -3,66 +3,61 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 5 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（5 条）。",
   "sentences": [
     {
       "claim": "宋初，加兼中書令。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷483 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷483 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "宋初，加兼中書令。",
         "sha256": "774414580c7c4fbfbc10a5bab911562061e5ac07e3832fe057f5d06047b42c68",
         "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@1476968"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "既至，眾廢光惠",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷290 中逐字命中。",
+      "rationale": "引文在冻结原文 资治通鉴/卷290 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "既至，眾廢光惠",
         "sha256": "a142337c51be313512f32a55d6554f9d91d955b17832659aa2501f7010a88977",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷290.txt",
-        "sourceId": "zizhi-tongjian",
-        "textBasis": "wikisource@1554171"
+        "sourceId": "zizhi-tongjian"
       }
     },
     {
       "claim": "至周廣順初，兄弟爭國，求援於江南李景，景遣大將邊鎬率兵赴之，因下長沙",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷483 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷483 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "至周廣順初，兄弟爭國，求援於江南李景，景遣大將邊鎬率兵赴之，因下長沙",
         "sha256": "5c5f1794c1fa2759ef23ed084f2a2fd7479b13af8ccc3b13457b3faa6dabe7f2",
         "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@1476968"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "世宗乃授行逢郎州大都督、武平軍節度、製置武安靜江等州軍事兼侍中，盡有湖南之地。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷483 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷483 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "世宗乃授行逢郎州大都督、武平軍節度、製置武安靜江等州軍事兼侍中，盡有湖南之地。",
         "sha256": "4dd598278dcd78a0dd3bc989f34d71a3c27d2310a1913ef592f3a83709ba7fbc",
         "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@1476968"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "戊寅，慕容延釗破三江口，下岳州，克復朗州，湖南平。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "戊寅，慕容延釗破三江口，下岳州，克復朗州，湖南平。",
         "sha256": "6d64cc76e2dc1897edfe142ffe65c9ecdede72698541c0ec6ba4ff9f3e88dd5d",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2570510"
+        "sourceId": "songshi"
       }
     }
   ],
@@ -70,9 +65,8 @@
     "excerpt": "宋初，加兼中書令。",
     "sha256": "774414580c7c4fbfbc10a5bab911562061e5ac07e3832fe057f5d06047b42c68",
     "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@1476968"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "遂殺蕭乙薛、坡里括，自立為王，率鐵騎二百宵遁。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "遂殺蕭乙薛、坡里括，自立為王，率鐵騎二百宵遁。",
         "sha256": "d7bc2bff0aa86e839c4ff7a198832129f87b194411293880469e251680b94da8",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@8737798"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "以甲辰歲二月五日即位，年三十八，號葛兒罕。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "以甲辰歲二月五日即位，年三十八，號葛兒罕。",
         "sha256": "00578a956d326d4d155452c3e73dfb3cf3905ad58be2dfcae298189ef84c7ec3",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@8737798"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "直魯古死，遼絕。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "直魯古死，遼絕。",
         "sha256": "2a3badbbe2184efe235c380d615b124a7cbfaff077bd15a53ac69e30f7d91ab0",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@8737798"
+        "sourceId": "liaoshi-1974"
       }
     },
     {
       "claim": "復上漢尊號曰天祐皇帝，改元延慶。",
       "status": "pass",
-      "rationale": "引文在冻结原文 辽史/卷30 中逐字命中。",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "復上漢尊號曰天祐皇帝，改元延慶。",
         "sha256": "3313eaa0a459b2204688a2001f7c15199d9f976060140c064c5f5a2dc8df701f",
         "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-        "sourceId": "liaoshi-1974",
-        "textBasis": "wikisource@8737798"
+        "sourceId": "liaoshi-1974"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "遂殺蕭乙薛、坡里括，自立為王，率鐵騎二百宵遁。",
     "sha256": "d7bc2bff0aa86e839c4ff7a198832129f87b194411293880469e251680b94da8",
     "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
-    "sourceId": "liaoshi-1974",
-    "textBasis": "wikisource@8737798"
+    "sourceId": "liaoshi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

@@ -24,11 +24,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from '../lib/cli';
-import { ROOT_DIR, collectContentEntitiesWithIssues } from '../lib/io';
+import { ROOT_DIR } from '../lib/io';
 import { reportIssues, type Issue } from '../lib/issues';
 import {
   buildReviewReport,
   buildReviewReportForRoot,
+  collectReviewTargets,
   formatCoverage,
   loadReviews,
   reviewCoverage,
@@ -119,11 +120,11 @@ export function main(): void {
     return;
   }
 
-  const { entities: located, issues } = collectContentEntitiesWithIssues();
+  const { targets, issues } = collectReviewTargets();
   const reviews = loadReviews();
   issues.push(...reviews.issues);
   const report = buildReviewReport(
-    located.map(({ entity }) => entity.id as string),
+    targets.map((target) => target.entityId),
     reviews.records,
   );
 

@@ -1,0 +1,234 @@
+{
+  "entityId": "lesson:jingkang-1127",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（18 条）。",
+  "sentences": [
+    {
+      "claim": "乙酉，斡離不軍至城下。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "乙酉，斡離不軍至城下。",
+        "sha256": "df66ebff211791105cb990833f9ee776e8325d1f87ce6c55d92f9ff5209733ce",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "sourceId": "song23-zhichengxia",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "秦元領保甲斬關遁，京城陷。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "秦元領保甲斬關遁，京城陷。",
+        "sha256": "dc45d2f596e6ac1323e44ebe615bd0ed5e52bbe444de44e5dc9039417d9cc7dc",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "sourceId": "song23-xian",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸。",
+        "sha256": "dd3974f2613a37594325c56698a07a5bd0509472a4f21c4933734e7d36f66781",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "sourceId": "song23-beiguei",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月庚寅朔，康王即位于南京，遙上尊號曰孝慈淵聖皇帝。",
+        "sha256": "0061a2168a36a2e333c1916120118303b6ccd0e81967d52042c96a80a78c4aa5",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "sourceId": "song23-nanjing",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "靖康元年春正月，金人犯京師，軍於城西北",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "靖康元年春正月，金人犯京師，軍於城西北",
+        "sha256": "fd3c6d426215bab643bc041ac262a8f6d2f21fdfef09adb66738b06d8e5cbef4",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "song24-fanjing",
+        "textBasis": "wikisource@7908325"
+      }
+    },
+    {
+      "claim": "金兵退，復遣給事中王雲使金，以租賦贖三鎮地。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "金兵退，復遣給事中王雲使金，以租賦贖三鎮地。",
+        "sha256": "c0931caf5a953f4d58152471bdc0496676ced5d1a7a4cb994922d76406740533",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "song24-jinbingtui",
+        "textBasis": "wikisource@7908325"
+      }
+    },
+    {
+      "claim": "三月丁酉，金人立張邦昌為帝，稱大楚。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "三月丁酉，金人立張邦昌為帝，稱大楚。",
+        "sha256": "8b3c2e5d7073e4ed17b48fd3666b3452182fe3bef3f0bf2ce7a48244b3bfca13",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "song24-danchu",
+        "textBasis": "wikisource@7908325"
+      }
+    },
+    {
+      "claim": "丁巳，斡離不退師，徽宗北遷。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁巳，斡離不退師，徽宗北遷。",
+        "sha256": "748ca6c2787185da78fab1cc221938b1384c172b145127acd7183f98f56e62a5",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "song24-huizongbei",
+        "textBasis": "wikisource@7908325"
+      }
+    },
+    {
+      "claim": "夏四月，粘罕退師，欽宗北遷。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "夏四月，粘罕退師，欽宗北遷。",
+        "sha256": "10f302980e7d94e2068347032e77e0494a462d0d7ca78e02c8af930b32798efc",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "song24-qinzongbei",
+        "textBasis": "wikisource@7908325"
+      }
+    },
+    {
+      "claim": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷024 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月庚寅朔，帝登壇受命，禮畢慟哭，遙謝二帝，即位於府治。改元建炎。",
+        "sha256": "539103f2ffc178408d61d97a61538990bc69623d0726dfea27de1a05b9b26396",
+        "sourcePath": "data-raw/wikisource/宋史/卷024.txt",
+        "sourceId": "song24-jiwei",
+        "textBasis": "wikisource@7908325"
+      }
+    },
+    {
+      "claim": "丙辰，克汴城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙辰，克汴城。",
+        "sha256": "25795c91640378bc32d91eddfe2049ab92275f0eae6fd59fffbb6aa0dad2c822",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-kepian",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "辛酉，宋主桓出居青城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "辛酉，宋主桓出居青城。",
+        "sha256": "8972ea3e9488817e6f93b276decd1e6d1ef0ca41190dd032cb679acb5260e2d2",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-qingcheng",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "二月丙寅，詔降宋二帝爲庶人。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "二月丙寅，詔降宋二帝爲庶人。",
+        "sha256": "13c683183797312033296770ddb0717d7ad5b3a721c0d7bf03608fc2a7f38345",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-shuren",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "三月丁酉，立宋太宰張邦昌爲大楚皇帝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "三月丁酉，立宋太宰張邦昌爲大楚皇帝。",
+        "sha256": "8eda79faa17f7df9762510b6a02e0914fae61fd41cedf469ede4741ccfb56612",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-danchu",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "宗翰、宗望以宋二帝歸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "宗翰、宗望以宋二帝歸。",
+        "sha256": "b660af3192fafd95d65b2f269ac4564d859d5d72e0b2ec1158e9560e38fa794d",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-ergui",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "五月庚寅朔，宋康王構即位于歸德。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月庚寅朔，宋康王構即位于歸德。",
+        "sha256": "4d9add651e48b7b2afc25dab40db79156678b14a66636d8b9ef367958d17ae55",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-guide",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "金之再圍城也",
+      "status": "pass",
+      "rationale": "引文在冻结原文 建炎以来系年要录/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "金之再圍城也",
+        "sha256": "5116ac50af8116b0c799c80cbe7facced289e4fffa6c6cf7cd30c7b8e6a33536",
+        "sourcePath": "data-raw/wikisource/建炎以来系年要录/卷001.txt",
+        "sourceId": "yaolu1-zaiwei",
+        "textBasis": "wikisource@2170913"
+      }
+    },
+    {
+      "claim": "及午，城陷",
+      "status": "pass",
+      "rationale": "引文在冻结原文 建炎以来系年要录/卷001 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "及午，城陷",
+        "sha256": "0d5174cab69fd6a862e25d95dfba0113e687258452df687248debf5b6c0b12bb",
+        "sourcePath": "data-raw/wikisource/建炎以来系年要录/卷001.txt",
+        "sourceId": "yaolu1-chengxian",
+        "textBasis": "wikisource@2170913"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "乙酉，斡離不軍至城下。",
+    "sha256": "df66ebff211791105cb990833f9ee776e8325d1f87ce6c55d92f9ff5209733ce",
+    "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+    "sourceId": "song23-zhichengxia",
+    "textBasis": "wikisource@2630041"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

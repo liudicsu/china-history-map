@@ -3,42 +3,39 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
   "sentences": [
     {
       "claim": "辛未，皇帝即位，稱天福十二年",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷10 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷10 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "辛未，皇帝即位，稱天福十二年",
         "sha256": "a5554ee8e30fe292c15213ddaf1f5458896dca364d81e735cb761bf22ce15e8d",
         "sourcePath": "data-raw/wikisource/新五代史/卷10.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1744688"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷11 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷11 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "廣順元年春正月丁卯，皇帝即位，大赦，改元，國號周。",
         "sha256": "971331eedbe5fedf30d0509954ed6116c17a5535c609275bb0cbddb495846aea",
         "sourcePath": "data-raw/wikisource/新五代史/卷11.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1745589"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "蘇逢吉自殺。漢亡。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷10 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷10 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "蘇逢吉自殺。漢亡。",
         "sha256": "615ccc587fb9aa2210de1691bb0547e97f989ea9dc7ab9c4e9c4a13a011c4c27",
         "sourcePath": "data-raw/wikisource/新五代史/卷10.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@1744688"
+        "sourceId": "xin-wudaishi-1974"
       }
     }
   ],
@@ -46,9 +43,8 @@
     "excerpt": "辛未，皇帝即位，稱天福十二年",
     "sha256": "a5554ee8e30fe292c15213ddaf1f5458896dca364d81e735cb761bf22ce15e8d",
     "sourcePath": "data-raw/wikisource/新五代史/卷10.txt",
-    "sourceId": "xin-wudaishi-1974",
-    "textBasis": "wikisource@1744688"
+    "sourceId": "xin-wudaishi-1974"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

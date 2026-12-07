@@ -3,30 +3,28 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
   "sentences": [
     {
       "claim": "改元，定有天下之號曰宋。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "改元，定有天下之號曰宋。",
         "sha256": "f0b8a59c8e69da9b7b06ac1c72b52938f98f2f2353ec41c79011e9b9bc887641",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2570510"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "金人以帝及皇后、皇太子北歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷023 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "金人以帝及皇后、皇太子北歸。",
         "sha256": "1df6cefad2e8d5fe46a745e77bb63e1b12e9fa7db75b68a2797b360166a9cf1b",
         "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2630041"
+        "sourceId": "songshi"
       }
     }
   ],
@@ -34,9 +32,8 @@
     "excerpt": "改元，定有天下之號曰宋。",
     "sha256": "f0b8a59c8e69da9b7b06ac1c72b52938f98f2f2353ec41c79011e9b9bc887641",
     "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@2570510"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

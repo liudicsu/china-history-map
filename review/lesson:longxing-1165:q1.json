@@ -1,0 +1,30 @@
+{
+  "entityId": "lesson:longxing-1165:q1",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷033 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時。",
+        "sha256": "a28dc78fa892597e67b7b41ae86222980ea86e19cb394f80d4917cac5325b73b",
+        "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+        "sourceId": "song33-zhi",
+        "textBasis": "wikisource@7908408"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "比遣王抃，遠抵潁濱，得其要約。尋澶淵盟誓之信，仿大遼書題之儀，正皇帝之稱，爲叔侄之國，歲幣減十萬之數，地界如紹興之時。",
+    "sha256": "a28dc78fa892597e67b7b41ae86222980ea86e19cb394f80d4917cac5325b73b",
+    "sourcePath": "data-raw/wikisource/宋史/卷033.txt",
+    "sourceId": "song33-zhi",
+    "textBasis": "wikisource@7908408"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

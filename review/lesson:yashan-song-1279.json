@@ -1,0 +1,354 @@
+{
+  "entityId": "lesson:yashan-song-1279",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（28 条）。",
+  "sentences": [
+    {
+      "claim": "甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降",
+        "sha256": "926f05b73f4e61aca14751936c7caea23b2c933680cc7d3425dae1f1ae39d20a",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-gaoting",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "謹奉太皇太后命，削去帝號，以兩浙、福建、江東西、湖南、二廣、兩淮、四川見存州郡，悉上聖朝",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "謹奉太皇太后命，削去帝號，以兩浙、福建、江東西、湖南、二廣、兩淮、四川見存州郡，悉上聖朝",
+        "sha256": "e4a80303ee6417801b7a334f5448a250bf7343001a3dfade854c91ca5cbc754c",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-xuehao",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "辛丑，率百官拜表祥曦殿，詔諭郡縣使降。大元使者入臨安府，封府庫",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "辛丑，率百官拜表祥曦殿，詔諭郡縣使降。大元使者入臨安府，封府庫",
+        "sha256": "56d93fa3e28273dc8e22c23d0ad4c49b4f516dad55c8682653c47b4d650c51ae",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-baibiao",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "五月丙申，朝於上都。降封開府儀同三司、瀛國公。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月丙申，朝於上都。降封開府儀同三司、瀛國公。",
+        "sha256": "f6bd067c954f12a1f3a73b2956227142f5420d4afedf161636b8c9c3cabbbfa5",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-yingguo",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "是月，陳宜中等立昰于福州，後二年四月，昰殂於碙洲，陸秀夫等復立衛王昺",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，陳宜中等立昰于福州，後二年四月，昰殂於碙洲，陸秀夫等復立衛王昺",
+        "sha256": "4da6c1c74c31a27ac0052a7163fa42b4b32dea712805b9e67fa03906fe1eb4f7",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-shiyue",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "癸未，升封吉王昰爲益王，判福州、福建安撫大使；信王昺爲廣王，判泉州兼判南外宗正事。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "癸未，升封吉王昰爲益王，判福州、福建安撫大使；信王昺爲廣王，判泉州兼判南外宗正事。",
+        "sha256": "2d0be12ea9f0f60dbce37b3d20d3b32b768f110ee50046a69dfe970808450fb1",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-erwang-feng",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "以駙馬都尉楊鎮及楊亮節、俞如珪爲提舉。大元兵至皋亭山，鎮等奉之走婺州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "以駙馬都尉楊鎮及楊亮節、俞如珪爲提舉。大元兵至皋亭山，鎮等奉之走婺州。",
+        "sha256": "2c3a9678138862c7437a6ffc348d5c8e1cdb4b422eec404c8d8950eb3c127ea1",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-zouwu",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "其將張全以兵數十人始追及之，遂同走溫州，陸秀夫、蘇劉義繼追及於道。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "其將張全以兵數十人始追及之，遂同走溫州，陸秀夫、蘇劉義繼追及於道。",
+        "sha256": "caa5994a26322201880182cacef015bafbdfff8c392b5c0aa7699de8ba0e556c",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-zouwen",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎，冊楊淑妃爲太后，同聽政。封信王昺爲衛王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "五月乙未朔，宜中等乃立昰于福州，以爲宋主，改元景炎，冊楊淑妃爲太后，同聽政。封信王昺爲衛王。",
+        "sha256": "7c51c96faa7acdba9e2e6422ad851971b6e458036c7f587782f3d73a698d7d97",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-lishi",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "十二月丙子，昰至井澳，颶風壞舟，幾溺死，遂成疾。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "十二月丙子，昰至井澳，颶風壞舟，幾溺死，遂成疾。",
+        "sha256": "17431ede536440ff9a2100fed912dbf21b2bcae69a372dd18d22e9999592bac8",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-jingao",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "四月戊辰，昰殂於碙洲，其臣號之曰端宗。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "四月戊辰，昰殂於碙洲，其臣號之曰端宗。",
+        "sha256": "754b38bba981ca92b0aefd3e8d93b3815a55655f64674634d9ad03948493a5cf",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-shibing",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "庚午，衆又立衛王昺爲主，以陸秀夫爲左丞相。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "庚午，衆又立衛王昺爲主，以陸秀夫爲左丞相。",
+        "sha256": "18068a0664f44e1f9fb886247f1ab9f2adb1b30789c3afea6ef185d366ed56e6",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-libing",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "己未，昺徙居崖山，升廣州爲翔龍府。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "己未，昺徙居崖山，升廣州爲翔龍府。",
+        "sha256": "b57be89a029a4fa6981d3ec79163344cc8aded04d9b21cbc492074c8dba21034",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-xiju",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "己卯，都元帥張弘范、李恒征崖山。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "己卯，都元帥張弘范、李恒征崖山。",
+        "sha256": "34841b39899efb677b3c54974b6be0df63fee55dc660b3b39b587020c7f97df7",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-zhengya",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "十六年正月壬戌，張弘範兵至崖山。庚午，李恒兵亦來會。世傑以舟師碇海中，棋結巨艦千餘艘，中艫外舳，貫以大索，四周起樓棚如城堞，居昺其中。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "十六年正月壬戌，張弘範兵至崖山。庚午，李恒兵亦來會。世傑以舟師碇海中，棋結巨艦千餘艘，中艫外舳，貫以大索，四周起樓棚如城堞，居昺其中。",
+        "sha256": "d4370bf7d1b694d2e3cbaa71e60da49cc0274f97e22c795b80808d99fcbcc155",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-shuizhai",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "癸未，有黑氣出山西。李恒乘早潮退攻其北，世傑以淮兵殊死戰。至午潮上，張弘范攻其南，南北受敵，兵士皆疲不能戰。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "癸未，有黑氣出山西。李恒乘早潮退攻其北，世傑以淮兵殊死戰。至午潮上，張弘范攻其南，南北受敵，兵士皆疲不能戰。",
+        "sha256": "0e1c2185cd64c23a3f7b233a5ea462de938d2ad1dd7cbdad94c064d67807a123",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-guiwei",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
+        "sha256": "b353eed26aaa51b93329b1cdbfeb7fc1043715357712618a549d8f74f120ba15",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-fuhai",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "遂赴海死，世傑葬之海濱，已而世傑亦自溺死。宋遂亡。",
+        "sha256": "26a7ad70ccfdd211e20ccec64599d10a324b7875e4e28f34e049ce3c27b8edc9",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-songwang",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "二王走溫州，秀夫與蘇劉義追從之，使人召陳宜中、張世傑等皆至，遂相與立益王於福州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷451 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "二王走溫州，秀夫與蘇劉義追從之，使人召陳宜中、張世傑等皆至，遂相與立益王於福州。",
+        "sha256": "8d374bfe1cde911e4ba2278fee3eebfb7958d88bbe7b9d8f1982cbbddc5566ff",
+        "sourcePath": "data-raw/wikisource/宋史/卷451.txt",
+        "sourceId": "song451-lishi",
+        "textBasis": "wikisource@1491442"
+      }
+    },
+    {
+      "claim": "六月，再決戰雷城下，應科死之。世傑以碙州不可居，徙王新會之厓山。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷451 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "六月，再決戰雷城下，應科死之。世傑以碙州不可居，徙王新會之厓山。",
+        "sha256": "aeaf38c61bfea6312bb5bf6a4dcee985332d51deb577397cbc59d455d13f2afe",
+        "sourcePath": "data-raw/wikisource/宋史/卷451.txt",
+        "sourceId": "song451-yashan",
+        "textBasis": "wikisource@1491442"
+      }
+    },
+    {
+      "claim": "至元十六年二月，厓山破，秀夫走衛王舟，而世傑、劉義各斷維去，秀夫度不可脫，乃杖劍驅妻子入海，即負王赴海死，年四十四。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷451 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "至元十六年二月，厓山破，秀夫走衛王舟，而世傑、劉義各斷維去，秀夫度不可脫，乃杖劍驅妻子入海，即負王赴海死，年四十四。",
+        "sha256": "f90cd0067ab98266ebc2fbd1a422d91c63c02e14cab1ee4e82f9064150d955af",
+        "sourcePath": "data-raw/wikisource/宋史/卷451.txt",
+        "sourceId": "song451-fuhai",
+        "textBasis": "wikisource@1491442"
+      }
+    },
+    {
+      "claim": "宋母后、幼主暨諸大臣百官，已於正月十八日齎璽綬奉表降附。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷009 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "宋母后、幼主暨諸大臣百官，已於正月十八日齎璽綬奉表降附。",
+        "sha256": "54815e67b1c0348c03fcd68eeea6d6f3c670ebc9b596cb3c4eafba2ab411c884",
+        "sourcePath": "data-raw/wikisource/元史/卷009.txt",
+        "sourceId": "yuan9-jiangfu",
+        "textBasis": "wikisource@1812917"
+      }
+    },
+    {
+      "claim": "庚子，宋主㬎率文武百僚詣祥曦殿，望闕上表，乞為藩輔",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷009 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "庚子，宋主㬎率文武百僚詣祥曦殿，望闕上表，乞為藩輔",
+        "sha256": "c672c3f938dd69a0753ae92f9b4f1c538255b8bd3c0af0a8fa7930dbaddb2825",
+        "sourcePath": "data-raw/wikisource/元史/卷009.txt",
+        "sourceId": "yuan9-xiangxi",
+        "textBasis": "wikisource@1812917"
+      }
+    },
+    {
+      "claim": "張世傑欲以其主逃之海，文炳繞出臨安城南，戍浙江亭。世傑計不行，乃竊宋主弟吉王昰、廣王昺南走，而宋主㬎遂降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷156 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "張世傑欲以其主逃之海，文炳繞出臨安城南，戍浙江亭。世傑計不行，乃竊宋主弟吉王昰、廣王昺南走，而宋主㬎遂降。",
+        "sha256": "5baa41b609d15843fb209e2e6b0273c9bcf2ec5d9000e94df15dd2d824a9c2e2",
+        "sourcePath": "data-raw/wikisource/元史/卷156.txt",
+        "sourceId": "yuan156-qiezou",
+        "textBasis": "wikisource@2277334"
+      }
+    },
+    {
+      "claim": "十五年，宋張世傑立廣王昺于海上，閩、廣響應，俾弘範往平之，授蒙古漢軍都元帥。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷156 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "十五年，宋張世傑立廣王昺于海上，閩、廣響應，俾弘範往平之，授蒙古漢軍都元帥。",
+        "sha256": "00fb9364cd8427f05e3f320a1a35b64ed8339813895599e62b57d34c5cd05666",
+        "sourcePath": "data-raw/wikisource/元史/卷156.txt",
+        "sourceId": "yuan156-haishang",
+        "textBasis": "wikisource@2277334"
+      }
+    },
+    {
+      "claim": "辛酉，次崖山。宋軍千餘艘碇海中，建樓櫓其上，隱然堅壁也，弘範引舟師赴之。崖山東西對峙，其北水淺，舟膠，非潮來不可進，乃由山之東轉南入大洋，始得逼其舟，又出奇兵斷其汲路，燒其宮室。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷156 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "辛酉，次崖山。宋軍千餘艘碇海中，建樓櫓其上，隱然堅壁也，弘範引舟師赴之。崖山東西對峙，其北水淺，舟膠，非潮來不可進，乃由山之東轉南入大洋，始得逼其舟，又出奇兵斷其汲路，燒其宮室。",
+        "sha256": "d65f8b0697eea93dded60b49e417ffea13d40be9a93e4788ed05964c41cde291",
+        "sourcePath": "data-raw/wikisource/元史/卷156.txt",
+        "sourceId": "yuan156-jishui",
+        "textBasis": "wikisource@2277334"
+      }
+    },
+    {
+      "claim": "二月癸未，將戰，或請先用砲。弘範曰：「火起則舟散，不如戰也。」明日，四分其軍，軍其東南北三面",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷156 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "二月癸未，將戰，或請先用砲。弘範曰：「火起則舟散，不如戰也。」明日，四分其軍，軍其東南北三面",
+        "sha256": "5115e0136a8fd2dfd9c9f48b915c37c1f0bb0696f2dcc8cf814b68f1ece1cdeb",
+        "sourcePath": "data-raw/wikisource/元史/卷156.txt",
+        "sourceId": "yuan156-jiangzhan",
+        "textBasis": "wikisource@2277334"
+      }
+    },
+    {
+      "claim": "頃刻并破七舟，宋師大潰。宋臣抱其主昺赴水死。獲其符璽印章。世傑先遁，李恒追至大洋不及。世傑走交趾，風壞舟，死海陵港。其餘將吏皆降。嶺海悉平，磨崖山之陽，勒石紀功而還。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷156 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "頃刻并破七舟，宋師大潰。宋臣抱其主昺赴水死。獲其符璽印章。世傑先遁，李恒追至大洋不及。世傑走交趾，風壞舟，死海陵港。其餘將吏皆降。嶺海悉平，磨崖山之陽，勒石紀功而還。",
+        "sha256": "988b6abb4dccfb54da2a7f326bda11f7b538602b548e80f037ef64b8cd6a5d0f",
+        "sourcePath": "data-raw/wikisource/元史/卷156.txt",
+        "sourceId": "yuan156-fushui",
+        "textBasis": "wikisource@2277334"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降",
+    "sha256": "926f05b73f4e61aca14751936c7caea23b2c933680cc7d3425dae1f1ae39d20a",
+    "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+    "sourceId": "song47-gaoting",
+    "textBasis": "wikisource@2642866"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

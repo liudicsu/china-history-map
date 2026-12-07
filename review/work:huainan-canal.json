@@ -3,14 +3,14 @@
   "type": "work",
   "verdict": "doubt",
   "status": "doubt",
-  "rationale": "实体含文本引文，但现有冻结页无法逐字核验（缺页、注页未冻结、或引文与冻结字面不一致）；不作 fail，亦不编造 pass。",
+  "rationale": "无 fail，但存在无法核验的引文或缺页/定位问题；诚实存疑（doubt 不得视为已发布核验通过）。",
   "sentences": [
     {
       "claim": "吴城邗，沟通江淮",
       "status": "doubt",
-      "rationale": "冻结原文缺失：data-raw/wikisource/左传/哀公九年》「吴城邗，沟通江淮」（起源文献；本票年窗自 907）.txt（含去「注」回退仍未找到）。"
+      "rationale": "冻结原文缺失：/workspace/chm-tr170/data-raw/wikisource/《左传/哀公九年》「吴城邗，沟通江淮」（起源文献；本票年窗自 907）.txt（诚实存疑）。"
     }
   ],
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

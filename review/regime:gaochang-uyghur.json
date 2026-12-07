@@ -3,54 +3,50 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（4 条）。",
   "sentences": [
     {
       "claim": "乃復為國。語訛亦云「高敞」，然其地頗有回鶻，故亦謂之回鶻。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "乃復為國。語訛亦云「高敞」，然其地頗有回鶻，故亦謂之回鶻。",
         "sha256": "b690412d944457684f9c273d73e5378370d00f71f32dc44086b6a7654e3ca007",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292282"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "其王始稱「西州外生師子王阿廝蘭漢」",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "其王始稱「西州外生師子王阿廝蘭漢」",
         "sha256": "676b03aecd807c2b582550082e5ebf156419cb4731d7ee233bb168d2b1aa560c",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292282"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "四年己巳春，畏吾兒國來歸。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "四年己巳春，畏吾兒國來歸。",
         "sha256": "7b7bb1662154822356c2b9740d2bf617c7bdc188f85ea5e7c178ca0df1013295",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2259382"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "歸義節度使張義潮奏北庭回鶻固俊克西州、北庭、輪台、清鎮等城",
       "status": "pass",
-      "rationale": "引文在冻结原文 资治通鉴/卷250 中逐字命中。",
+      "rationale": "引文在冻结原文 资治通鉴/卷250 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "歸義節度使張義潮奏北庭回鶻固俊克西州、北庭、輪台、清鎮等城",
         "sha256": "4434ecb0783b85542f79b8d24b32bcb79e711f8abd59de2fbc4b3c21ec175a51",
         "sourcePath": "data-raw/wikisource/资治通鉴/卷250.txt",
-        "sourceId": "zizhi-tongjian",
-        "textBasis": "wikisource@982841"
+        "sourceId": "zizhi-tongjian"
       }
     }
   ],
@@ -58,9 +54,8 @@
     "excerpt": "乃復為國。語訛亦云「高敞」，然其地頗有回鶻，故亦謂之回鶻。",
     "sha256": "b690412d944457684f9c273d73e5378370d00f71f32dc44086b6a7654e3ca007",
     "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@2292282"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

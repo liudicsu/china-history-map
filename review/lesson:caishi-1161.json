@@ -1,0 +1,198 @@
+{
+  "entityId": "lesson:caishi-1161",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（15 条）。",
+  "sentences": [
+    {
+      "claim": "是月，金主亮以尚書右丞李通為大都督，造浮梁于淮水之上，遂自將來攻，兵號百萬，遠近大震。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，金主亮以尚書右丞李通為大都督，造浮梁于淮水之上，遂自將來攻，兵號百萬，遠近大震。",
+        "sha256": "ae14ea33abf62409a99c212c5965bcd7f43570082de84fe0c3862477bf57936b",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-zilai",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "辛丑，金人自渦口渡淮。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "辛丑，金人自渦口渡淮。",
+        "sha256": "98926ef354af304f50cc0f26af65abd8ba276b9cd0e8c8ea202d79d4cbabae62",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-duhuai",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "是日，金人立其東京留守葛王褒為皇帝，改元大定。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是日，金人立其東京留守葛王褒為皇帝，改元大定。",
+        "sha256": "523108dac8bef103db4aa727fce9a7e9bdcdcc39dd221655f3e1a928e546eda9",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-gewang",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "乙亥，金主亮臨江築壇，刑馬祭天，期以翌日南渡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "乙亥，金主亮臨江築壇，刑馬祭天，期以翌日南渡。",
+        "sha256": "81555afbbe65ba97131a5aa00489caeac825b6b72617c08bc7a13e5125af1056",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-linjiang",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之。",
+        "sha256": "b66d2fc00b4b7eda008332d3a90bbe4ce57be6750f5040c4c83282a27abda5d6",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-caishi",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "丁丑，虞允文遣水軍統制盛新以舟師擊金人于楊林河口，又敗之。金主亮焚其舟而去。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁丑，虞允文遣水軍統制盛新以舟師擊金人于楊林河口，又敗之。金主亮焚其舟而去。",
+        "sha256": "842e495b266f7ab5ef98c50aafe33a1ae32aa714b59a93ffd7ece8331979f009",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-yanglin",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "是日，金人弑其主亮於揚州龜山寺。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是日，金人弑其主亮於揚州龜山寺。",
+        "sha256": "e9d37501d678d9b7001d775e30a60a66374c80c93504445c75bbffb0467f74ad",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-shi",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "戊戌，金都督府遣人持檄詣鎮江軍中議和。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "戊戌，金都督府遣人持檄詣鎮江軍中議和。",
+        "sha256": "ec55e76b52bc55d3edc733ee956ed45342a77c434775ac074c36825d19b41828",
+        "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+        "sourceId": "song32-yihe",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "上自將三十二總管兵伐宋，進自壽春。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷5 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "上自將三十二總管兵伐宋，進自壽春。",
+        "sha256": "75351dc708f6bb138cd2eff87ba577fa9c562cc9b409e3bef0ba47942051382e",
+        "sourcePath": "data-raw/wikisource/金史/卷5.txt",
+        "sourceId": "jin5-fasong",
+        "textBasis": "wikisource@8738104"
+      }
+    },
+    {
+      "claim": "東京留守曹國公烏祿即位于遼陽，改元大定，大赦。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷5 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "東京留守曹國公烏祿即位于遼陽，改元大定，大赦。",
+        "sha256": "4fa036b1567837b08e546c0b741da7342b27a989acae894a0e230fdf5f783fc7",
+        "sourcePath": "data-raw/wikisource/金史/卷5.txt",
+        "sourceId": "jin5-liaoyang",
+        "textBasis": "wikisource@8738104"
+      }
+    },
+    {
+      "claim": "上駐軍江北。遣武平總管阿鄰先渡江至南岸，失利。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷5 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "上駐軍江北。遣武平總管阿鄰先渡江至南岸，失利。",
+        "sha256": "0c42e71b9e60cd6667569153880f5babade2b11509e49039327f433c3de4fb9d",
+        "sourcePath": "data-raw/wikisource/金史/卷5.txt",
+        "sourceId": "jin5-shili",
+        "textBasis": "wikisource@8738104"
+      }
+    },
+    {
+      "claim": "甲午，會舟師于瓜洲渡，期以明日渡江。乙未，浙西兵馬都統制完顏元宜等軍反，帝遇弑，崩，年四十。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷5 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "甲午，會舟師于瓜洲渡，期以明日渡江。乙未，浙西兵馬都統制完顏元宜等軍反，帝遇弑，崩，年四十。",
+        "sha256": "dc96269701be3c440c9376e77338a4bbbaeaaae1a9ba16cd2119697ee001ea3e",
+        "sourcePath": "data-raw/wikisource/金史/卷5.txt",
+        "sourceId": "jin5-yushi",
+        "textBasis": "wikisource@8738104"
+      }
+    },
+    {
+      "claim": "海陵南伐，天下騷動。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "海陵南伐，天下騷動。",
+        "sha256": "b7c9376ba19c2731961cbac8014c855a80ed9f10ea0ede80a9054e4c3b403d79",
+        "sourcePath": "data-raw/wikisource/金史/卷6.txt",
+        "sourceId": "jin6-nanfa",
+        "textBasis": "wikisource@2432736"
+      }
+    },
+    {
+      "claim": "於是親告天太祖廟，還禦宣政殿，即皇帝位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "於是親告天太祖廟，還禦宣政殿，即皇帝位。",
+        "sha256": "73e461d08f6a0f41cdbd778e6e99be9c64d834a317c2104965bf38326053bb71",
+        "sourcePath": "data-raw/wikisource/金史/卷6.txt",
+        "sourceId": "jin6-jiwei",
+        "textBasis": "wikisource@2432736"
+      }
+    },
+    {
+      "claim": "丁未，大赦，改元大定。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷6 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁未，大赦，改元大定。",
+        "sha256": "d7cc3db8604f593aafe3a7f80c25bd66cfd20e50961a7bb8c76a63f75bdb729b",
+        "sourcePath": "data-raw/wikisource/金史/卷6.txt",
+        "sourceId": "jin6-dading",
+        "textBasis": "wikisource@2432736"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "是月，金主亮以尚書右丞李通為大都督，造浮梁于淮水之上，遂自將來攻，兵號百萬，遠近大震。",
+    "sha256": "ae14ea33abf62409a99c212c5965bcd7f43570082de84fe0c3862477bf57936b",
+    "sourcePath": "data-raw/wikisource/宋史/卷032.txt",
+    "sourceId": "song32-zilai",
+    "textBasis": "wikisource@2315065"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

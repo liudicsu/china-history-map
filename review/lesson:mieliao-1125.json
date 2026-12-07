@@ -1,0 +1,246 @@
+{
+  "entityId": "lesson:mieliao-1125",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（19 条）。",
+  "sentences": [
+    {
+      "claim": "若克遼之後，五代時陷入契丹漢地，願畀下邑。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "若克遼之後，五代時陷入契丹漢地，願畀下邑。",
+        "sha256": "cb5f3bfcbf4428448ba68cbf5bfa56e82670546ef31dfd3993304bc8b75fb564",
+        "sourcePath": "data-raw/wikisource/金史/卷2.txt",
+        "sourceId": "jin2-yibi",
+        "textBasis": "wikisource@7906448"
+      }
+    },
+    {
+      "claim": "所請之地，今當與宋夾攻，得者有之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "所請之地，今當與宋夾攻，得者有之。",
+        "sha256": "482e104097803666974fd5d75e7fca703562a9f899344b17e1b33978987f7493",
+        "sourcePath": "data-raw/wikisource/金史/卷2.txt",
+        "sourceId": "jin2-jiagong",
+        "textBasis": "wikisource@7906448"
+      }
+    },
+    {
+      "claim": "戊申，詔平州官與宋使同分割所與燕京六州之地。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "戊申，詔平州官與宋使同分割所與燕京六州之地。",
+        "sha256": "9a6177b1cf4793a0df4a124c7710a274f70799e226d081c96259b99b304429cc",
+        "sourcePath": "data-raw/wikisource/金史/卷2.txt",
+        "sourceId": "jin2-fenyan",
+        "textBasis": "wikisource@7906448"
+      }
+    },
+    {
+      "claim": "是月，改平州爲南京，以張覺爲留守。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷2 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，改平州爲南京，以張覺爲留守。",
+        "sha256": "d11346a039d986fc61562bd859fcebdabd2b233dc2347081a11c33f5c0961235",
+        "sourcePath": "data-raw/wikisource/金史/卷2.txt",
+        "sourceId": "jin2-zhangjue",
+        "textBasis": "wikisource@7906448"
+      }
+    },
+    {
+      "claim": "二月壬戌，婁室獲遼主于余睹穀",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "二月壬戌，婁室獲遼主于余睹穀",
+        "sha256": "603596b089a5983c33aa0c8bd045835477f29face09a6bc7c6bc073db7db3f4c",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-huozhu",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "十一月庚辰，以降封遼主爲海濱王詔中外。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "十一月庚辰，以降封遼主爲海濱王詔中外。",
+        "sha256": "2c34d0da63922b49ed99261f91bb525dc75ec3bc2a65388234ed08f307ed14a7",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-fengwang",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "遂即位。百官上號天錫皇帝，改保大二年為建福元年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "遂即位。百官上號天錫皇帝，改保大二年為建福元年",
+        "sha256": "d6b825199c32146c50c4b6c7a865a3d15ca985fa3b57b46a74662145da744e62",
+        "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
+        "sourceId": "liao30-jianfu",
+        "textBasis": "wikisource@8737798"
+      }
+    },
+    {
+      "claim": "自此遼國分矣。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "自此遼國分矣。",
+        "sha256": "58c0c7d0ac0af20918e0382d8b5e3eaa315c2d7670ebe12dda56019162356ede",
+        "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
+        "sourceId": "liao30-fen",
+        "textBasis": "wikisource@8737798"
+      }
+    },
+    {
+      "claim": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "二月，至應州新城東六十里，為金人完顏婁室等所獲。",
+        "sha256": "b104e6f3e1432c22c1f2082ee1bffdefcc47f49a831b909df3c3c44f6af0c693",
+        "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
+        "sourceId": "liao30-suohuo",
+        "textBasis": "wikisource@8737798"
+      }
+    },
+    {
+      "claim": "八月癸卯，至金。丙午，降封海濱王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷30 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "八月癸卯，至金。丙午，降封海濱王。",
+        "sha256": "c5b4467c342309966b8a3a985581479f7c738845b7d7da543822c5a2cf490442",
+        "sourcePath": "data-raw/wikisource/辽史/卷30.txt",
+        "sourceId": "liao30-haibin",
+        "textBasis": "wikisource@8737798"
+      }
+    },
+    {
+      "claim": "以燕空城及涿、易、檀、順、景、薊州與宋以塞盟。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "以燕空城及涿、易、檀、順、景、薊州與宋以塞盟。",
+        "sha256": "5c67949eb487774e03817e96683632a5373425598a181015a0023204f2232985",
+        "sourcePath": "data-raw/wikisource/辽史/卷29.txt",
+        "sourceId": "liao29-saimeng",
+        "textBasis": "wikisource@7906191"
+      }
+    },
+    {
+      "claim": "仍稱保大三年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "仍稱保大三年",
+        "sha256": "cd6dbafed1f2fc3ad53b1e85b9e782b91d653301979c010f549de333dff3cd52",
+        "sourcePath": "data-raw/wikisource/辽史/卷29.txt",
+        "sourceId": "liao29-baoda3",
+        "textBasis": "wikisource@7906191"
+      }
+    },
+    {
+      "claim": "是月，金主阿骨打死。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷29 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，金主阿骨打死。",
+        "sha256": "48be000cb36f5b3c071094c155762fd87169d8df588e267e3546a4f5bfebb618",
+        "sourcePath": "data-raw/wikisource/辽史/卷29.txt",
+        "sourceId": "liao29-aguda",
+        "textBasis": "wikisource@7906191"
+      }
+    },
+    {
+      "claim": "金人來約夾攻",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "金人來約夾攻",
+        "sha256": "a3b9a9f99945f042df61b868ead7c68c11acd4c7f1cacd2bc98032c57e251d68",
+        "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
+        "sourceId": "song22-jiagong",
+        "textBasis": "wikisource@2315056"
+      }
+    },
+    {
+      "claim": "遼人立燕王淳為帝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "遼人立燕王淳為帝。",
+        "sha256": "7bb4e1e75f1f1f3dde75d8d2a9a2adeb0a1f3a9a800dc1fc2b9419fc272a6471",
+        "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
+        "sourceId": "song22-lichun",
+        "textBasis": "wikisource@2315056"
+      }
+    },
+    {
+      "claim": "金人遣楊璞以誓書及燕京、涿、易、檀、順、景、薊州來歸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "金人遣楊璞以誓書及燕京、涿、易、檀、順、景、薊州來歸。",
+        "sha256": "8c6eeeec8358fb01a8ee72911c7785941d5f6fff431537bac9a04c4a9463a46d",
+        "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
+        "sourceId": "song22-laigui",
+        "textBasis": "wikisource@2315056"
+      }
+    },
+    {
+      "claim": "庚子，童貫、蔡攸入燕",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "庚子，童貫、蔡攸入燕",
+        "sha256": "b9e0b04f8e9d25dc9f5e5ca4ea23061d9adb791248e922475add28830cff3b07",
+        "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
+        "sourceId": "song22-ruyan",
+        "textBasis": "wikisource@2315056"
+      }
+    },
+    {
+      "claim": "丙戌，遼人張覺以平州來附。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙戌，遼人張覺以平州來附。",
+        "sha256": "73b31ca6a9c1a00f43a47ba88d78b2bd701fafa6203b46f4ecbe7cdb606e5034",
+        "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
+        "sourceId": "song22-pingzhou",
+        "textBasis": "wikisource@2315056"
+      }
+    },
+    {
+      "claim": "是月，金人取平州，張覺走燕山，金人索之甚急，命王安中縊殺，函其首送之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷022 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，金人取平州，張覺走燕山，金人索之甚急，命王安中縊殺，函其首送之。",
+        "sha256": "23c1eaa0798a5c68b147e467bf58ef5159098c6335bd841847b4bf1b19e973ae",
+        "sourcePath": "data-raw/wikisource/宋史/卷022.txt",
+        "sourceId": "song22-hanshou",
+        "textBasis": "wikisource@2315056"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "若克遼之後，五代時陷入契丹漢地，願畀下邑。",
+    "sha256": "cb5f3bfcbf4428448ba68cbf5bfa56e82670546ef31dfd3993304bc8b75fb564",
+    "sourcePath": "data-raw/wikisource/金史/卷2.txt",
+    "sourceId": "jin2-yibi",
+    "textBasis": "wikisource@7906448"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

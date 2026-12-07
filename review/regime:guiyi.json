@@ -3,66 +3,61 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 5 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（5 条）。",
   "sentences": [
     {
       "claim": "沙州節度使曹元忠、瓜州團練使曹延繼等遣使獻玉鞍勒馬。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷001 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷001 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "沙州節度使曹元忠、瓜州團練使曹延繼等遣使獻玉鞍勒馬。",
         "sha256": "f3ca8bb8e2665c8cc71c74c6cabb4d85afec58eaeabf5d4a827a2e26bfa76efa",
         "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2570510"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "至朱梁時，張氏之後絕，州人推長史曹義金為帥。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷490 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "至朱梁時，張氏之後絕，州人推長史曹義金為帥。",
         "sha256": "b753f10cc984389e7dfe986b5a28f2206ef77eb9a1c5abf683edb4ef33136f92",
         "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2292282"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "至唐莊宗時，回鶻來朝，沙州留後曹義金亦遣使附回鶻以來，莊宗拜義金為歸義軍節度使、瓜沙等州觀察處置等使。",
       "status": "pass",
-      "rationale": "引文在冻结原文 新五代史/卷74 中逐字命中。",
+      "rationale": "引文在冻结原文 新五代史/卷74 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "至唐莊宗時，回鶻來朝，沙州留後曹義金亦遣使附回鶻以來，莊宗拜義金為歸義軍節度使、瓜沙等州觀察處置等使。",
         "sha256": "a551977433bed87eb57a6c8e64f91b8dce07e60e81e00ee62c502e11571e510f",
         "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
-        "sourceId": "xin-wudaishi-1974",
-        "textBasis": "wikisource@2543105"
+        "sourceId": "xin-wudaishi-1974"
       }
     },
     {
       "claim": "二年，加兼中書令。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷485 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "二年，加兼中書令。",
         "sha256": "8d2b0b31dfd4d26982a93ac8cd83a5048233ffb03576e96c8f97e67547f3fe9d",
         "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2325722"
+        "sourceId": "songshi"
       }
     },
     {
       "claim": "子羅敗，遂取瓜、沙、肅三州。",
       "status": "pass",
-      "rationale": "引文在冻结原文 宋史/卷485 中逐字命中。",
+      "rationale": "引文在冻结原文 宋史/卷485 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "子羅敗，遂取瓜、沙、肅三州。",
         "sha256": "b0eb35b30469a06f405d4cb035f68a81bbdb75ae5b4a975a1e32338e5b086b6a",
         "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
-        "sourceId": "songshi",
-        "textBasis": "wikisource@2325722"
+        "sourceId": "songshi"
       }
     }
   ],
@@ -70,9 +65,8 @@
     "excerpt": "沙州節度使曹元忠、瓜州團練使曹延繼等遣使獻玉鞍勒馬。",
     "sha256": "f3ca8bb8e2665c8cc71c74c6cabb4d85afec58eaeabf5d4a827a2e26bfa76efa",
     "sourcePath": "data-raw/wikisource/宋史/卷001.txt",
-    "sourceId": "songshi",
-    "textBasis": "wikisource@2570510"
+    "sourceId": "songshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

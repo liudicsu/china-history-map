@@ -1,0 +1,54 @@
+{
+  "entityId": "lesson:linan-1276:q3",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（3 条）。",
+  "sentences": [
+    {
+      "claim": "甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降",
+        "sha256": "926f05b73f4e61aca14751936c7caea23b2c933680cc7d3425dae1f1ae39d20a",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-gaoting",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "丁未，宋京西安撫使、知襄陽府呂文煥以城降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷008 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁未，宋京西安撫使、知襄陽府呂文煥以城降。",
+        "sha256": "78250b72b59b7d7bb74bb48fc92b72833653f787f78f828734addab8fb5ecb33",
+        "sourcePath": "data-raw/wikisource/元史/卷008.txt",
+        "sourceId": "yuan8-xiangyang",
+        "textBasis": "wikisource@2307786"
+      }
+    },
+    {
+      "claim": "庚申，虎臣與大元兵戰于丁家洲，敗績",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "庚申，虎臣與大元兵戰于丁家洲，敗績",
+        "sha256": "0ebfda5801430dd3543a4afea19adabac0a0893122ef0bd1f773a4936ae71457",
+        "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+        "sourceId": "song47-dingjia",
+        "textBasis": "wikisource@2642866"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "甲申，大元兵至皋亭山，遣監察御史楊應奎上傳國璽降",
+    "sha256": "926f05b73f4e61aca14751936c7caea23b2c933680cc7d3425dae1f1ae39d20a",
+    "sourcePath": "data-raw/wikisource/宋史/卷047.txt",
+    "sourceId": "song47-gaoting",
+    "textBasis": "wikisource@2642866"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

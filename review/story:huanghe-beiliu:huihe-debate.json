@@ -1,0 +1,28 @@
+{
+  "entityId": "story:huanghe-beiliu:huihe-debate",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "昨修二股，費至少而公私田皆出",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴/卷069 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "昨修二股，費至少而公私田皆出",
+        "sha256": "7d9396b8caebd67da34ccb5c5c2a1a49eeb1e419b051e82ac8242042efc5faf0",
+        "sourcePath": "data-raw/wikisource/续资治通鉴/卷069.txt",
+        "textBasis": "wikisource@2299555"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "昨修二股，費至少而公私田皆出",
+    "sha256": "7d9396b8caebd67da34ccb5c5c2a1a49eeb1e419b051e82ac8242042efc5faf0",
+    "sourcePath": "data-raw/wikisource/续资治通鉴/卷069.txt",
+    "textBasis": "wikisource@2299555"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

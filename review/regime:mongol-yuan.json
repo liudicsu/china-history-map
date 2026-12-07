@@ -3,78 +3,72 @@
   "type": "regime",
   "verdict": "pass",
   "status": "pass",
-  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 6 条 pass）。",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（6 条）。",
   "sentences": [
     {
       "claim": "元年丙寅，帝大會諸王羣臣，建九游白旗，即皇帝位於斡難河之源。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷001 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "元年丙寅，帝大會諸王羣臣，建九游白旗，即皇帝位於斡難河之源。",
         "sha256": "5dc3c2c3844bd04cf0dab8cfb298e2704a5fc0944abda0ad2779248bb3df5a2c",
         "sourcePath": "data-raw/wikisource/元史/卷001.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2259382"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "建國號曰大元",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷007 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷007 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "建國號曰大元",
         "sha256": "60a51ba1eba235ffa02bf5c8b3d27a1daa3b241019730cea72a0a9e1b2ca167e",
         "sourcePath": "data-raw/wikisource/元史/卷007.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@1812913"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "至夜半，開健德門北奔。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷047 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷047 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "至夜半，開健德門北奔。",
         "sha256": "ec3a17075a9b9ca04a344085a6c4e52178f0f6a36a25ca41aff1322870c1303c",
         "sourcePath": "data-raw/wikisource/元史/卷047.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2642606"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "大明兵入京城，國亡。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷047 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷047 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "大明兵入京城，國亡。",
         "sha256": "9be0064367af2503eb8134ed6eb68c5f58d3591ca0e308e681d61e80e835040f",
         "sourcePath": "data-raw/wikisource/元史/卷047.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2642606"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "願附大蒙古國，削平疆宇",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷149 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷149 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "願附大蒙古國，削平疆宇",
         "sha256": "dacbe0595f3f5482c2b7a39f751f235c058c183e0d9c936a3eeeea8934f3fbe1",
         "sourcePath": "data-raw/wikisource/元史/卷149.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@2189063"
+        "sourceId": "yuanshi"
       }
     },
     {
       "claim": "可建國號曰大元，蓋取易經「乾元」之義。",
       "status": "pass",
-      "rationale": "引文在冻结原文 元史/卷007 中逐字命中。",
+      "rationale": "引文在冻结原文 元史/卷007 中按 quotes.ts 规则核验通过。",
       "evidence": {
         "excerpt": "可建國號曰大元，蓋取易經「乾元」之義。",
         "sha256": "bb2e259fe9568cf41e74289ec18dd2293c05ad1318d441ebfbf4379e7600cd1b",
         "sourcePath": "data-raw/wikisource/元史/卷007.txt",
-        "sourceId": "yuanshi",
-        "textBasis": "wikisource@1812913"
+        "sourceId": "yuanshi"
       }
     }
   ],
@@ -82,9 +76,8 @@
     "excerpt": "元年丙寅，帝大會諸王羣臣，建九游白旗，即皇帝位於斡難河之源。",
     "sha256": "5dc3c2c3844bd04cf0dab8cfb298e2704a5fc0944abda0ad2779248bb3df5a2c",
     "sourcePath": "data-raw/wikisource/元史/卷001.txt",
-    "sourceId": "yuanshi",
-    "textBasis": "wikisource@2259382"
+    "sourceId": "yuanshi"
   },
-  "reviewedAt": "2026-12-07",
+  "reviewedAt": "2026-12-08",
   "reviewer": "scripts/review/run.ts"
 }

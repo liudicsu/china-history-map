@@ -1,0 +1,330 @@
+{
+  "entityId": "lesson:jiading-1208",
+  "type": "lesson",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（26 条）。",
+  "sentences": [
+    {
+      "claim": "丁亥，下詔伐金。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁亥，下詔伐金。",
+        "sha256": "7805abf07d602e2c1c711b7bbaf608d4a6c46c0f2cf4d98695b7988a4c7ae741",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-fajin",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "癸巳，以伐金告於天地、宗廟、社稷。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "癸巳，以伐金告於天地、宗廟、社稷。",
+        "sha256": "f642ac37f7f271ad4ffd37d8e39a771a701791994b7f9546913bfcce288df723",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-gaomiao",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "丙子，金人自清河口渡淮，遂圍楚州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙子，金人自清河口渡淮，遂圍楚州。",
+        "sha256": "cdfa5c8afc7b6e039a9bf3fcaf4c05c1abe3bfa9a2439569d85bda8a97bdf3b2",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-qinghe",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "是月，濠州、安豐軍及邊屯皆爲金人所破。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，濠州、安豐軍及邊屯皆爲金人所破。",
+        "sha256": "167aadf1c848c91e19243633afe99feb633b0396341d874f6d4797f7e07f8546",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-hao",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "丁丑，吳曦遣其客姚淮源獻關外四州于金，求封蜀王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁丑，吳曦遣其客姚淮源獻關外四州于金，求封蜀王。",
+        "sha256": "d46114b4a454c797183aca7ce5c8ebf7d65980c5d56271346c3a8424f852145f",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-xianzhou",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "金人封吳曦爲蜀王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "金人封吳曦爲蜀王。",
+        "sha256": "5eb9cc59b1539070f0b9b8ad1bc1bf05c89e1b2ed73a17841ce8d1965f6126f5",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-fengwang",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "癸酉，吳曦始自稱蜀王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "癸酉，吳曦始自稱蜀王。",
+        "sha256": "11a27812ff4b3a66189ea4d25d6c69f2e84e74468bbf7bfea778213b42d0066f",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-zicheng",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "甲午，吳曦僭位於興州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "甲午，吳曦僭位於興州。",
+        "sha256": "4551745068d4a754e4ab0b395f6c3bd738b35a54a3b833f81d38f6f89592d7f7",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-jianwei",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "安丙及興州中軍正將李好義、監四川總領所興州合江倉楊巨源等共誅吳曦，傳首詣行在，獻於廟社，梟三日，四川平。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "安丙及興州中軍正將李好義、監四川總領所興州合江倉楊巨源等共誅吳曦，傳首詣行在，獻於廟社，梟三日，四川平。",
+        "sha256": "e169d6288ea8ca6c52f124e239f546de3a6694b45aedd12d24c2e75cdba9d317",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-zhuwu",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "甲戌，詔：韓侂胄輕啟兵端，罷平章軍國事；陳自強阿附充位，罷右丞相。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "甲戌，詔：韓侂胄輕啟兵端，罷平章軍國事；陳自強阿附充位，罷右丞相。",
+        "sha256": "afc881bfa2ad34e943f80cd416f5523100c22c387525cd6fd398bd528ff5f059",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-qingqi",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "乙亥，禮部侍郎史彌遠等以密旨命權主管殿前司公事夏震誅韓侂胄於玉津園。",
+        "sha256": "d633c0aaaa36a6bce564096d32cacf55e097820323561d13eecd4f32af415bb6",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-zhuhan",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "以誅韓侂胄詔天下。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "以誅韓侂胄詔天下。",
+        "sha256": "1f7da05ab2a798e61f044feb6fa17a5ee17018c20354a559b609c8660b619c3e",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-zhaotian",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "丁卯，詔改明年爲嘉定元年。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷038 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丁卯，詔改明年爲嘉定元年。",
+        "sha256": "9e8dfc7c967a9d26f6134c68ed58e33165347dee8c2def8e2d4fe1e423eb2ddf",
+        "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+        "sourceId": "song38-gaiyuan",
+        "textBasis": "wikisource@2285218"
+      }
+    },
+    {
+      "claim": "壬午，王柟還自河南，持金人牒，求韓侂胄首。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "壬午，王柟還自河南，持金人牒，求韓侂胄首。",
+        "sha256": "959738c87b93d4204f7626f07e2515d75dc1dac1e8ea13194f8dba4f182947bf",
+        "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
+        "sourceId": "song39-qiuqiu",
+        "textBasis": "wikisource@7908412"
+      }
+    },
+    {
+      "claim": "己丑，王柟自軍前再還行在，議以韓侂胄函首易淮、陝侵地。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "己丑，王柟自軍前再還行在，議以韓侂胄函首易淮、陝侵地。",
+        "sha256": "3eb690e29c315f13c3f98c9aecdcbea5bf6de6e036075071754f74886db75c52",
+        "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
+        "sourceId": "song39-yidi",
+        "textBasis": "wikisource@7908412"
+      }
+    },
+    {
+      "claim": "辛卯，詔梟侂胄首於兩淮。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "辛卯，詔梟侂胄首於兩淮。",
+        "sha256": "dfc99b979a523ca65c23c50175bade677ee632bb7395a7fabd124b02a123e222",
+        "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
+        "sourceId": "song39-xiaoshou",
+        "textBasis": "wikisource@7908412"
+      }
+    },
+    {
+      "claim": "六月庚午，金人歸大散關。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "六月庚午，金人歸大散關。",
+        "sha256": "802839a02d2280672c1c380fc769d60b303bc705eb36cc2ec218afe849128441",
+        "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
+        "sourceId": "song39-guanguan",
+        "textBasis": "wikisource@7908412"
+      }
+    },
+    {
+      "claim": "辛未，金人歸濠州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "辛未，金人歸濠州。",
+        "sha256": "01214293e56e46ff869985789d15ca89eb072f5189da005304b13a06859e08a7",
+        "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
+        "sourceId": "song39-guihao",
+        "textBasis": "wikisource@7908412"
+      }
+    },
+    {
+      "claim": "己未，詔以和議成諭天下。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷039 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "己未，詔以和議成諭天下。",
+        "sha256": "eeebab61a52173dc6267f154b76374d9292be7554e6adc672cb39d1310003402",
+        "sourcePath": "data-raw/wikisource/宋史/卷039.txt",
+        "sourceId": "song39-hecheng",
+        "textBasis": "wikisource@7908412"
+      }
+    },
+    {
+      "claim": "丙戌，以宋叛盟出師，告於天地太廟社稷。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷12 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙戌，以宋叛盟出師，告於天地太廟社稷。",
+        "sha256": "57b42da3df28125aef19b7208264cd396a092b8d5d90f8dad960f0e5b1cf0490",
+        "sourcePath": "data-raw/wikisource/金史/卷12.txt",
+        "sourceId": "jin12-fansong",
+        "textBasis": "wikisource@2432653"
+      }
+    },
+    {
+      "claim": "辛卯，以征南詔中外。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷12 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "辛卯，以征南詔中外。",
+        "sha256": "2a7edf77009f538e46fd32741b71720e480592c79e53d223699aa927feb7b76c",
+        "sourcePath": "data-raw/wikisource/金史/卷12.txt",
+        "sourceId": "jin12-zhaonan",
+        "textBasis": "wikisource@2432653"
+      }
+    },
+    {
+      "claim": "是月，蜀國王吳曦為宋臣安丙所殺。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷12 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "是月，蜀國王吳曦為宋臣安丙所殺。",
+        "sha256": "5c0121496f5985493e868fcc2e7a0f1a22c627c12d82c63ce2dd96bed390c1ff",
+        "sourcePath": "data-raw/wikisource/金史/卷12.txt",
+        "sourceId": "jin12-wusi",
+        "textBasis": "wikisource@2432653"
+      }
+    },
+    {
+      "claim": "詔完顏匡檄宋，函侂胄首以贖淮南故地。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷12 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "詔完顏匡檄宋，函侂胄首以贖淮南故地。",
+        "sha256": "fe68f517637474b829a38cd8114a1b1e82fd67bf273b6d893e53836927f94844",
+        "sourcePath": "data-raw/wikisource/金史/卷12.txt",
+        "sourceId": "jin12-hanshou",
+        "textBasis": "wikisource@2432653"
+      }
+    },
+    {
+      "claim": "癸未，以許宋平，詔中外。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷12 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "癸未，以許宋平，詔中外。",
+        "sha256": "ac47cc58eb82096c7a3e129cdb20406062101094457ea778c3ee0eeb51777ee3",
+        "sourcePath": "data-raw/wikisource/金史/卷12.txt",
+        "sourceId": "jin12-xuping",
+        "textBasis": "wikisource@2432653"
+      }
+    },
+    {
+      "claim": "世為伯侄國，增歲幣為三十萬兩、匹、犒軍錢三百萬貫",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷98 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "世為伯侄國，增歲幣為三十萬兩、匹、犒軍錢三百萬貫",
+        "sha256": "2abb16e9d11b8d61f6c9afee4a2efcfba7cf27b3fb9a2a94615e4149b5373e9c",
+        "sourcePath": "data-raw/wikisource/金史/卷98.txt",
+        "sourceId": "jin98-bozhi",
+        "textBasis": "wikisource@2432732"
+      }
+    },
+    {
+      "claim": "自盱眙至唐、鄧畫界仍舊",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷98 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "自盱眙至唐、鄧畫界仍舊",
+        "sha256": "6274bab7c009285d8ea40a7a20f60c6c494301cb60347e2ed239d9ba6781f3c7",
+        "sourcePath": "data-raw/wikisource/金史/卷98.txt",
+        "sourceId": "jin98-huajie",
+        "textBasis": "wikisource@2432732"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "丁亥，下詔伐金。",
+    "sha256": "7805abf07d602e2c1c711b7bbaf608d4a6c46c0f2cf4d98695b7988a4c7ae741",
+    "sourcePath": "data-raw/wikisource/宋史/卷038.txt",
+    "sourceId": "song38-fajin",
+    "textBasis": "wikisource@2285218"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

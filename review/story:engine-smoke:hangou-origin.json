@@ -1,0 +1,28 @@
+{
+  "entityId": "story:engine-smoke:hangou-origin",
+  "type": "story-chapter",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（1 条）。",
+  "sentences": [
+    {
+      "claim": "吴城邗，沟通江淮",
+      "status": "pass",
+      "rationale": "引文在冻结原文 左传/哀公 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "吴城邗，沟通江淮",
+        "sha256": "fa6da1037cfb03a11a42586ad436f8cbba332dd5727293c2006f076fa3fe88f1",
+        "sourcePath": "data-raw/wikisource/左传/哀公.txt",
+        "textBasis": "wikisource@7908334"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "吴城邗，沟通江淮",
+    "sha256": "fa6da1037cfb03a11a42586ad436f8cbba332dd5727293c2006f076fa3fe88f1",
+    "sourcePath": "data-raw/wikisource/左传/哀公.txt",
+    "textBasis": "wikisource@7908334"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}

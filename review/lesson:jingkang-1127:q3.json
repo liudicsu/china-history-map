@@ -1,0 +1,42 @@
+{
+  "entityId": "lesson:jingkang-1127:q3",
+  "type": "lesson-quiz",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "全部文本引文按 quotes.ts 规则核验通过（2 条）。",
+  "sentences": [
+    {
+      "claim": "秦元領保甲斬關遁，京城陷。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "秦元領保甲斬關遁，京城陷。",
+        "sha256": "dc45d2f596e6ac1323e44ebe615bd0ed5e52bbe444de44e5dc9039417d9cc7dc",
+        "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+        "sourceId": "song23-xian",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "丙辰，克汴城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中按 quotes.ts 规则核验通过。",
+      "evidence": {
+        "excerpt": "丙辰，克汴城。",
+        "sha256": "25795c91640378bc32d91eddfe2049ab92275f0eae6fd59fffbb6aa0dad2c822",
+        "sourcePath": "data-raw/wikisource/金史/卷3.txt",
+        "sourceId": "jin3-kepian",
+        "textBasis": "wikisource@2432693"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "秦元領保甲斬關遁，京城陷。",
+    "sha256": "dc45d2f596e6ac1323e44ebe615bd0ed5e52bbe444de44e5dc9039417d9cc7dc",
+    "sourcePath": "data-raw/wikisource/宋史/卷023.txt",
+    "sourceId": "song23-xian",
+    "textBasis": "wikisource@2630041"
+  },
+  "reviewedAt": "2026-12-08",
+  "reviewer": "scripts/review/run.ts"
+}
