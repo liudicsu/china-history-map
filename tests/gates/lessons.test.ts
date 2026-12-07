@@ -197,10 +197,11 @@ const allLessonFiles = [
 ];
 
 describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
-  it('ships all fourteen lessons in order 960 → 1004 → 1111 → 1125 → 1127 → 1142 → 1161 → 1165 → 1208 → 1215 → 1227 → 1234 → 1276 → 1279', () => {
+  it('ships all fifteen lessons in order 907 → 960 → … → 1279 (TR-169)', () => {
     const { lessons, issues } = loadLessons(repo);
     expect(issues.filter((issue) => issue.level === 'error')).toEqual([]);
     expect(lessons.map((item) => [item.t, item.id])).toEqual([
+      [907, 'five-dynasties-to-yuan'],
       [960, 'chenqiao-960'],
       [1004, 'chanyuan-1004'],
       [1111, 'liao-song-xia-1111'],

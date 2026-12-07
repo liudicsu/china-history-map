@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Locator } from '@playwright/test';
+import { waitLearnFlush } from './learn-flush';
 
 // TR-106：仅浏览器手机视口/触控模拟，不代表真机或 Safari；交互留在既有 Playwright runner。
 const LESSONS = [
@@ -44,10 +45,16 @@ async function fitsPhone(page: Page, locator: Locator) {
 async function menuState(page: Page, done: readonly string[]) {
   await page.getByTestId('lesson-menu-button').tap();
   const items = page.getByTestId('lesson-menu-list').locator('button');
-  await expect(items).toHaveCount(14);
+  // TR-169：菜单 15 课；907 章课居首，其后仍是 LESSONS 旧 14 门（每门 3 题循环，跳过新课）。
+  await expect(items).toHaveCount(15);
+  await expect(items.nth(0)).toHaveAttribute('data-testid', 'lesson-open-five-dynasties-to-yuan');
+  await expect(items.nth(0)).toContainText('907');
+  await expect(page.getByTestId('lesson-done-five-dynasties-to-yuan')).toHaveCount(
+    done.includes('five-dynasties-to-yuan') ? 1 : 0,
+  );
   for (const [index, lesson] of LESSONS.entries()) {
-    await expect(items.nth(index)).toHaveAttribute('data-testid', `lesson-open-${lesson.id}`);
-    await expect(items.nth(index)).toContainText(String(lesson.year));
+    await expect(items.nth(index + 1)).toHaveAttribute('data-testid', `lesson-open-${lesson.id}`);
+    await expect(items.nth(index + 1)).toContainText(String(lesson.year));
     await expect(page.getByTestId(`lesson-done-${lesson.id}`)).toHaveCount(
       done.includes(lesson.id) ? 1 : 0,
     );
@@ -124,7 +131,7 @@ test('TR106 mobile environment, narrow controls and legend fit the viewport', as
   });
 });
 
-test('TR106/TR119 mobile fourteen lessons: 42 real UI answers, touch retry and independent reload', async ({
+test('TR106/TR119 mobile fifteen-menu / fourteen flat lessons: 42 real UI answers, touch retry and independent reload', async ({
   page,
 }, testInfo) => {
   test.setTimeout(480_000);
@@ -184,6 +191,7 @@ test('TR106/TR119 mobile fourteen lessons: 42 real UI answers, touch retry and i
       await expect(page.getByTestId('lesson-completed')).toBeVisible();
       done.push(lesson.id);
     });
+    await waitLearnFlush(page);
     await page.reload();
     await menuState(page, done);
     await page.getByTestId(`lesson-open-${lesson.id}`).tap();
@@ -215,6 +223,7 @@ test('TR106 mobile slider boundaries and touch year buttons', async ({ page }) =
   await yearIs(page, 1368);
   await page.getByRole('button', { name: '上一年' }).tap();
   await yearIs(page, 1367);
+  await waitLearnFlush(page);
   await page.reload();
   await yearIs(page, 1367);
 });

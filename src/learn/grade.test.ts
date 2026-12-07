@@ -208,3 +208,46 @@ describe('lesson grading (TR-119: 1215 中都陷)', () => {
     expect(answerText(c)).toBe('1215 年');
   });
 });
+
+describe('TR-169 five-dynasties-to-yuan quiz kinds', () => {
+  const lesson = loadLesson('five-dynasties-to-yuan.yaml');
+  const quizzes = (lesson.chapters ?? []).map((chapter) => chapter.quiz);
+
+  it('exposes six chapter quizzes covering the three MVP kinds', () => {
+    expect(quizzes).toHaveLength(6);
+    expect(quizzes.map((quiz) => quiz.kind).sort()).toEqual(
+      [
+        'name-at-time',
+        'scrub-to-year',
+        'scrub-to-year',
+        'which-regime',
+        'which-regime',
+        'which-regime',
+      ].sort(),
+    );
+  });
+
+  it('955 which-regime: 吴越 correct, 南唐 wrong', () => {
+    const quiz = quizzes.find((item) => item.id === 'q-955-regime') as WhichRegimeQuiz;
+    expect(quiz.options).toEqual(['南唐', '吴越', '后周', '闽']);
+    expect(gradeQuiz(quiz, { kind: 'which-regime', choice: 1 })).toBe(true);
+    expect(gradeQuiz(quiz, { kind: 'which-regime', choice: 0 })).toBe(false);
+  });
+
+  it('1129 name-at-time accepts 臨安府 and 临安府', () => {
+    const quiz = quizzes.find((item) => item.id === 'q-1129-name') as NameAtTimeQuiz;
+    expect(gradeQuiz(quiz, { kind: 'name-at-time', input: '臨安府' })).toBe(true);
+    expect(gradeQuiz(quiz, { kind: 'name-at-time', input: '临安府' })).toBe(true);
+    expect(gradeQuiz(quiz, { kind: 'name-at-time', input: '杭州' })).toBe(false);
+  });
+
+  it('1005 scrub-to-year tolerance ±2', () => {
+    const quiz = quizzes.find((item) => item.id === 'q-1005-scrub') as ScrubToYearQuiz;
+    expect(quiz.tolerance).toBe(2);
+    expect(gradeQuiz(quiz, { kind: 'scrub-to-year', year: 1005 })).toBe(true);
+    expect(gradeQuiz(quiz, { kind: 'scrub-to-year', year: 1003 })).toBe(true);
+    expect(gradeQuiz(quiz, { kind: 'scrub-to-year', year: 1007 })).toBe(true);
+    expect(gradeQuiz(quiz, { kind: 'scrub-to-year', year: 1002 })).toBe(false);
+    expect(gradeQuiz(quiz, { kind: 'scrub-to-year', year: 1008 })).toBe(false);
+  });
+});

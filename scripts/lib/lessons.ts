@@ -17,7 +17,7 @@ import { MVP_RANGE } from '../../src/config';
 import { normalizeText } from '../validate/quotes';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from './io';
 import type { Issue } from './issues';
-import { LESSON_QUIZ_KINDS, type Lesson } from '../../schema/lesson';
+import { LESSON_QUIZ_KINDS, flattenLessonChapters, type Lesson } from '../../schema/lesson';
 import { sortLessonsByYear } from '../../src/learn/order';
 
 export const LESSON_YEAR_RANGE: readonly [number, number] = [MVP_RANGE[0], MVP_RANGE[1] - 1];
@@ -268,25 +268,16 @@ export function checkLesson(
     }
   };
 
-  // —— 叙事 ——
-  const paragraphs = Array.isArray(data.paragraphs) ? data.paragraphs : [];
-  if (paragraphs.length === 0) push('$.paragraphs', '至少要有一段叙事');
-  paragraphs.forEach((paragraph, index) => {
-    const path = `$.paragraphs[${index}]`;
+  const checkParagraph = (paragraph: unknown, path: string): void => {
     if (!isRecord(paragraph) || !isNonEmptyString(paragraph.text)) {
       push(path, '叙事段须有 text');
       return;
     }
     const cites = checkCites(paragraph.cites, path);
     checkInlineQuotes(paragraph.text, cites, `${path}.text`);
-  });
+  };
 
-  // —— 题目 ——
-  const quiz = Array.isArray(data.quiz) ? data.quiz : [];
-  if (quiz.length === 0) push('$.quiz', '至少要有一道题');
-  const quizIds = new Set<string>();
-  quiz.forEach((item, index) => {
-    const path = `$.quiz[${index}]`;
+  const checkQuizItem = (item: unknown, path: string, quizIds: Set<string>): void => {
     if (!isRecord(item)) {
       push(path, '题目须为对象');
       return;
@@ -361,7 +352,59 @@ export function checkLesson(
       default:
         push(`${path}.kind`, `题型须为 ${LESSON_QUIZ_KINDS.join(' / ')}`);
     }
-  });
+  };
+
+  const checkCameraAt = (camera: unknown, path: string): void => {
+    if (!isRecord(camera) || !Array.isArray(camera.center) || camera.center.length !== 2) {
+      push(path, 'camera 须为 { center: [lng, lat], zoom }');
+      return;
+    }
+    const [lng, lat] = camera.center as unknown[];
+    if (typeof lng !== 'number' || lng < -180 || lng > 180) push(`${path}.center[0]`, '经度越界');
+    if (typeof lat !== 'number' || lat < -85 || lat > 85) push(`${path}.center[1]`, '纬度越界');
+    if (typeof camera.zoom !== 'number' || camera.zoom < 0 || camera.zoom > 22)
+      push(`${path}.zoom`, 'zoom 须在 0–22');
+  };
+
+  // —— 叙事 / 章节（TR-169：chapters 可选；有则每章 1 题，平结构仍兼容）——
+  const chapters = Array.isArray(data.chapters) ? data.chapters : [];
+  const quizIds = new Set<string>();
+  if (chapters.length > 0) {
+    if (chapters.length < 5 || chapters.length > 8) {
+      push('$.chapters', '章课须有 5–8 章（DESIGN §18）');
+    }
+    const chapterIds = new Set<string>();
+    chapters.forEach((chapter, index) => {
+      const path = `$.chapters[${index}]`;
+      if (!isRecord(chapter)) {
+        push(path, '章节须为对象');
+        return;
+      }
+      if (typeof chapter.id !== 'string' || !KEY_PATTERN.test(chapter.id))
+        push(`${path}.id`, '章节 id 不合法');
+      else if (chapterIds.has(chapter.id)) push(`${path}.id`, `章节 id 重复：${chapter.id}`);
+      else chapterIds.add(chapter.id);
+      if (!isNonEmptyString(chapter.title)) push(`${path}.title`, '缺少章节标题');
+      if (!inRange(chapter.t, range))
+        push(`${path}.t`, `年份 t 须为 ${range[0]}–${range[1]} 之间的整数（滑杆范围）`);
+      checkCameraAt(chapter.camera, `${path}.camera`);
+      const paragraphs = Array.isArray(chapter.paragraphs) ? chapter.paragraphs : [];
+      if (paragraphs.length === 0) push(`${path}.paragraphs`, '每章至少要有一段叙事');
+      paragraphs.forEach((paragraph, pIndex) =>
+        checkParagraph(paragraph, `${path}.paragraphs[${pIndex}]`),
+      );
+      if (!isRecord(chapter.quiz)) push(`${path}.quiz`, '每章须有恰好一道题（对象，非数组）');
+      else checkQuizItem(chapter.quiz, `${path}.quiz`, quizIds);
+    });
+  } else {
+    const paragraphs = Array.isArray(data.paragraphs) ? data.paragraphs : [];
+    if (paragraphs.length === 0) push('$.paragraphs', '至少要有一段叙事');
+    paragraphs.forEach((paragraph, index) => checkParagraph(paragraph, `$.paragraphs[${index}]`));
+
+    const quiz = Array.isArray(data.quiz) ? data.quiz : [];
+    if (quiz.length === 0) push('$.quiz', '至少要有一道题');
+    quiz.forEach((item, index) => checkQuizItem(item, `$.quiz[${index}]`, quizIds));
+  }
 
   for (const key of quotesByKey.keys()) {
     if (!used.has(key)) push('$.citations', `引文未被任何叙事段或题目引用：${key}`);
@@ -405,6 +448,11 @@ export function loadLessons(rootDir: string = ROOT_DIR): LoadedLessons {
       continue;
     }
     ids.add(lesson.id);
+    if (lesson.chapters && lesson.chapters.length > 0) {
+      const flat = flattenLessonChapters(lesson);
+      lesson.paragraphs = flat.paragraphs;
+      lesson.quiz = flat.quiz;
+    }
     lessons.push(lesson);
   }
   return { lessons: sortLessonsByYear(lessons), issues };
