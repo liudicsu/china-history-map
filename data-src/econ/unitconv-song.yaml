@@ -1,0 +1,43 @@
+# TR-179 / M5 5.1 — Song-era UnitConv only (DATA §9.5 common archaeological values).
+# Citation-only to 丘光明 / 吴承洛; do not dump copyrighted tables.
+unitConv:
+  - quantity: length
+    unit: 尺
+    era: [960, 1279]
+    si: { lo: 0.312, hi: 0.312, unit: m }
+    method: data-md-section-9-5-common-value
+    source:
+      id: qiuguangming
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'DATA §9.5 宋尺 31.2 cm（丘光明/吴承洛常用值，入库前仍标待逐条核对）'
+  - quantity: capacity
+    unit: 升
+    era: [960, 1279]
+    si: { lo: 0.00067, hi: 0.00067, unit: m³ }
+    method: data-md-section-9-5-common-value
+    source:
+      id: qiuguangming
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'DATA §9.5 宋升约 670 ml'
+  - quantity: weight
+    unit: 两
+    era: [960, 1279]
+    si: { lo: 0.03768, hi: 0.03768, unit: kg }
+    method: data-md-section-9-5-common-value
+    source:
+      id: wu-chengluo
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'DATA §9.5 宋两 37.68 g'
+  - quantity: area
+    unit: 亩
+    era: [960, 1279]
+    si: { lo: 566, hi: 566, unit: m² }
+    method: data-md-section-9-5-common-value
+    source:
+      id: qiuguangming
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'DATA §9.5 宋亩 ≈566 m²'

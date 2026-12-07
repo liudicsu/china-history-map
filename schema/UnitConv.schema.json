@@ -57,6 +57,10 @@
         },
         "source": {
           "$ref": "#/definitions/SourceRef"
+        },
+        "method": {
+          "type": "string",
+          "description": "How the SI conversion was obtained (numbers.ts); e.g. data-md-section-9-5-common-value."
         }
       },
       "required": [

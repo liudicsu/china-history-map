@@ -1080,3 +1080,87 @@
   cnAuthority: false
   verified: false
   verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+
+- id: maddison-2023
+  title: Maddison Project Database 2023 (China rows; Broadberry–Guan–Li)
+  author: Maddison Project / Bolt and van Zanden
+  publisher: University of Groningen
+  year: 2023
+  edition: null
+  kind: dataset
+  group: 丁
+  cnAuthority: false
+  verified: true
+  verifyNote: 'CC BY 4.0; China 1000/1090/1150 from research/C_data/maddison2023_CHN_to1913.csv'
+
+- id: gpih-peng-rice
+  title: GPIH China rice prices (Peng Xinwei decadal silver), derived points only
+  author: 彭信威 / GPIH
+  publisher: GPIH
+  year: null
+  edition: null
+  kind: dataset
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: 'Raw table license uncleared; publish derived g_silver_per_liter Observations in econ-nc only (CITATION-ONLY)'
+
+- id: ge-2013
+  title: Temperature changes over the past 2000 yr in China (Ge et al. 2013)
+  author: Ge Q. et al.
+  publisher: NOAA / Climate of the Past
+  year: 2013
+  edition: null
+  kind: dataset
+  group: 丁
+  cnAuthority: false
+  verified: true
+  verifyNote: 'NOAA public domain probe file ge2013.txt; relative to 1851–1950'
+
+- id: bai-kung-2011
+  title: Bai & Kung 2011 climate and nomadic conflict decade panel
+  author: Bai Ying / Kung James Kai-sing
+  publisher: Harvard Dataverse
+  year: 2011
+  edition: null
+  kind: dataset
+  group: 丁
+  cnAuthority: false
+  verified: true
+  verifyNote: 'CC0; bk_main.tab (NOT baikung.dat precip). Fields y1/y2/x1/x2; decade year = w7×10'
+
+- id: qiuguangming
+  title: 中国历代度量衡考（引用常用考古值）
+  author: 丘光明
+  publisher: null
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丙
+  cnAuthority: true
+  verified: false
+  verifyNote: 'Citation-only for Song UnitConv common values in DATA §9.5; do not dump copyrighted tables'
+
+- id: wu-chengluo
+  title: 中国度量衡史（引用常用值）
+  author: 吴承洛
+  publisher: null
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丙
+  cnAuthority: true
+  verified: false
+  verifyNote: 'Citation-only alongside 丘光明 for Song metrology'
+
+- id: research-c-caoyun
+  title: docs/DATA.md §9.2 / research C 已核对北宋汴河岁漕数据点
+  author: null
+  publisher: china-history-map
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: '食货志 volumes not frozen; points entered as secondary-compilation only'

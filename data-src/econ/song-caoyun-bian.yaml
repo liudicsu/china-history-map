@@ -1,0 +1,74 @@
+# TR-179 / M5 5.1 — 北宋汴河岁漕 points already listed as 已核对 in docs/DATA.md §9.2.
+# 《宋史·食货志》 volumes are NOT frozen here — secondary-compilation only; no new HTTP/freeze.
+dataset: song-caoyun-bian
+observations:
+  - dataset: song-caoyun-bian
+    time: { y: 976, precision: reign, range: [976, 984] }
+    value: { raw: 4000000, unit: 石, kind: quota }
+    valueMetric: { lo: 4000000, hi: 4000000, unit: 石, method: data-md-section-9-2-checked }
+    definition: scholar-estimate
+    coverage: '太平兴国初岁漕约 400 万石（帝国总额口径；食货志未冻结，据 DATA §9.2 已核对表）'
+    source:
+      id: research-c-caoyun
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'docs/DATA.md §9.2 已核对：太平兴国初 400 万'
+      pageVerified: false
+    confidence: low
+    redistributable: true
+  - dataset: song-caoyun-bian
+    time: { y: 981, precision: year }
+    value: { raw: 3000000, unit: 石, kind: shipped }
+    valueMetric: { lo: 3000000, hi: 3000000, unit: 石, method: data-md-section-9-2-checked }
+    definition: scholar-estimate
+    coverage: '981 分河 550 万中的汴河米 300 万石（汴河-specific；菽等他河未计入本点）'
+    source:
+      id: research-c-caoyun
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'docs/DATA.md §9.2 已核对：981 分河 550 万（汴河米 300 万＋菽 100 万…）'
+      pageVerified: false
+    confidence: low
+    redistributable: true
+  - dataset: song-caoyun-bian
+    time: { y: 995, precision: year }
+    value: { raw: 5800000, unit: 石, kind: shipped }
+    valueMetric: { lo: 5800000, hi: 5800000, unit: 石, method: data-md-section-9-2-checked }
+    definition: scholar-estimate
+    coverage: '995 汴河岁漕 580 万石（汴河-specific）'
+    source:
+      id: research-c-caoyun
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'docs/DATA.md §9.2 已核对：995 汴河 580 万'
+      pageVerified: false
+    confidence: low
+    redistributable: true
+  - dataset: song-caoyun-bian
+    time: { y: 1007, precision: year }
+    value: { raw: 6000000, unit: 石, kind: quota }
+    valueMetric: { lo: 6000000, hi: 6000000, unit: 石, method: data-md-section-9-2-checked }
+    definition: scholar-estimate
+    coverage: '1007 定额 600 万石（据 DATA §9.2；是否纯汴河未在未冻结食货志中逐字复核）'
+    source:
+      id: research-c-caoyun
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'docs/DATA.md §9.2 已核对：1007 定额 600 万'
+      pageVerified: false
+    confidence: low
+    redistributable: true
+  - dataset: song-caoyun-bian
+    time: { y: 1008, precision: reign, range: [1008, 1016] }
+    value: { raw: 7000000, unit: 石, kind: shipped }
+    valueMetric: { lo: 7000000, hi: 7000000, unit: 石, method: data-md-section-9-2-checked }
+    definition: scholar-estimate
+    coverage: '大中祥符初 700 万石（据 DATA §9.2 已核对表；食货志未冻结）'
+    source:
+      id: research-c-caoyun
+      license: LicenseRef-citation-only
+      kind: secondary-compilation
+      locator: 'docs/DATA.md §9.2 已核对：大中祥符初 700 万'
+      pageVerified: false
+    confidence: low
+    redistributable: true

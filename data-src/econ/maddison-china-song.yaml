@@ -1,0 +1,61 @@
+# TR-179 / M5 5.1 — Maddison 2023 China rows (Broadberry–Guan–Li), years 1000/1090/1150.
+# Source CSV: /workspace/research/C_data/maddison2023_CHN_to1913.csv (CC BY 4.0).
+# Do not invent empty pop cells (1090/1150 pop blank in CSV).
+dataset: maddison-2023-china
+license: CC-BY-4.0
+observations:
+  - dataset: maddison-2023-china
+    time: { y: 1000, precision: year }
+    value: { raw: 1225.107, unit: '2011 intl. $/capita', kind: estimate }
+    valueMetric:
+      { lo: 1225.107, hi: 1225.107, unit: '2011 intl. $/capita', method: maddison-2023-csv }
+    definition: scholar-estimate
+    coverage: 'China gdppc (Maddison 2023 / BGL); national; year 1000'
+    source:
+      id: maddison-2023
+      license: CC-BY-4.0
+      kind: secondary-compilation
+      locator: 'maddison2023_CHN_to1913.csv year=1000 gdppc_2011intl'
+    confidence: medium
+    redistributable: true
+  - dataset: maddison-2023-china
+    time: { y: 1000, precision: year }
+    value: { raw: 59000, unit: 'population thousands', kind: estimate }
+    valueMetric: { lo: 59000, hi: 59000, unit: 'population thousands', method: maddison-2023-csv }
+    definition: scholar-estimate
+    coverage: 'China population thousands (Maddison 2023); national; year 1000'
+    source:
+      id: maddison-2023
+      license: CC-BY-4.0
+      kind: secondary-compilation
+      locator: 'maddison2023_CHN_to1913.csv year=1000 pop_thousands'
+    confidence: medium
+    redistributable: true
+  - dataset: maddison-2023-china
+    time: { y: 1090, precision: year }
+    value: { raw: 1221.711, unit: '2011 intl. $/capita', kind: estimate }
+    valueMetric:
+      { lo: 1221.711, hi: 1221.711, unit: '2011 intl. $/capita', method: maddison-2023-csv }
+    definition: scholar-estimate
+    coverage: 'China gdppc (Maddison 2023 / BGL); national; year 1090; pop cell empty in CSV — omitted'
+    source:
+      id: maddison-2023
+      license: CC-BY-4.0
+      kind: secondary-compilation
+      locator: 'maddison2023_CHN_to1913.csv year=1090 gdppc_2011intl'
+    confidence: medium
+    redistributable: true
+  - dataset: maddison-2023-china
+    time: { y: 1150, precision: year }
+    value: { raw: 1180.959, unit: '2011 intl. $/capita', kind: estimate }
+    valueMetric:
+      { lo: 1180.959, hi: 1180.959, unit: '2011 intl. $/capita', method: maddison-2023-csv }
+    definition: scholar-estimate
+    coverage: 'China gdppc (Maddison 2023 / BGL); national; year 1150; pop cell empty in CSV — omitted'
+    source:
+      id: maddison-2023
+      license: CC-BY-4.0
+      kind: secondary-compilation
+      locator: 'maddison2023_CHN_to1913.csv year=1150 gdppc_2011intl'
+    confidence: medium
+    redistributable: true

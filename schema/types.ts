@@ -844,6 +844,8 @@ export interface UnitConv {
   era: [Year, Year];
   system?: 'big' | 'small' | 'kuping' | 'caoping' | 'guanping';
   si: { lo: number; hi: number; unit: string };
+  /** How the SI figures were obtained (numbers.ts). */
+  method?: string;
   source: SourceRef;
 }
 
