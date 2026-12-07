@@ -31,7 +31,8 @@ export type UnitsExpectFile = {
 
 export type LineageValidateOptions = {
   rootDir: string;
-  /** When true, scan every unit for name-overlap + parent coverage (may fail on current TGAZ debt). */
+  /** When true, also scan every unit for name-overlap + parent coverage (may fail on current TGAZ debt).
+   *  Sources ≥ 1 are always checked for all versions when unit-versions.json is present. */
   all?: boolean;
 };
 
@@ -307,8 +308,8 @@ export function validateLineage(options: LineageValidateOptions): LineageValidat
   }
 
   if (versions) {
-    const only = all ? undefined : expectIds;
-    for (const id of findUnitsMissingSources(versions, only && only.size > 0 ? only : undefined)) {
+    // Always check every version; --all does not gate this check.
+    for (const id of findUnitsMissingSources(versions)) {
       issues.push(issue(UNIT_VERSIONS_REL, id, 'unit 缺少 sources（需要 ≥ 1）'));
     }
   } else {

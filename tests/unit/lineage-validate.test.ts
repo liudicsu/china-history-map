@@ -202,12 +202,8 @@ describe('lineage-validate against product (skip if absent)', () => {
 
 describe('sources on unit-versions when present', () => {
   const itVer = hasVersions ? it : it.skip;
-  itVer('@m1 every expect unit has ≥1 source in unit-versions', () => {
+  itVer('@m1 every unit-version has ≥1 source (full product, no id filter)', () => {
     const versions = JSON.parse(readFileSync(VERSIONS_PATH, 'utf8')) as UnitVersion[];
-    const expectFile = JSON.parse(
-      readFileSync(join(ROOT, 'tests/fixtures/units-expect.json'), 'utf8'),
-    ) as { entries: { tgazId: string }[] };
-    const ids = new Set(expectFile.entries.map((e) => unitIdFromTgaz(e.tgazId)));
-    expect(findUnitsMissingSources(versions, ids)).toEqual([]);
+    expect(findUnitsMissingSources(versions)).toEqual([]);
   });
 });

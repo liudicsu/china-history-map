@@ -2,8 +2,11 @@
  * M2 2.10 — lineage gate: 无环；同一 lineage 同一通名版本不重叠；
  * 父版本覆盖子链接区间；每个 unit ≥ 1 source。
  *
- * Default: seeds from tests/fixtures/units-expect.json (+ 附郭回归).
- * Pass `--all` to scan the full product (current TGAZ-derived index has known debt).
+ * Default: same-name overlap + parent coverage on units-expect seeds (+ 附郭回归).
+ * Sources: when unit-versions.json is present, every version is checked (≥ 1 source).
+ * Pass `--all` to also scan full-corpus same-name overlap + parent coverage
+ * (current TGAZ-derived index has known debt: 1776 issues = 1444 errors + 332 warns;
+ * errors mix same-name overlaps and parent coverage; do not invent 析置/省并).
  * Missing unit-index / unit-versions → warn + skip those checks (like tiles).
  */
 import { isMain } from '../lib/cli';
