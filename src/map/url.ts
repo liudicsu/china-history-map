@@ -233,3 +233,51 @@ export function replaceStoryInLocation(
   historyRef.replaceState(null, '', next);
   return next;
 }
+
+/** Compare-mode B year (`tB=`). Defaults to A+100 clamped when absent — callers may override. */
+export function parseCompareBYearParam(
+  search: string,
+  yearA: number = parseYearParam(search),
+): number {
+  const raw = new URLSearchParams(search).get('tB');
+  const value = raw?.trim() ?? '';
+  if (!/^-?\d+$/.test(value)) {
+    const fallback = yearA + 100;
+    return Math.min(YEAR_RANGE[1], Math.max(YEAR_RANGE[0], fallback));
+  }
+  const parsed = Number(value);
+  return Math.min(YEAR_RANGE[1], Math.max(YEAR_RANGE[0], parsed));
+}
+
+export type CompareSubMode = 'swipe' | 'side' | 'ghost' | 'diff';
+
+const COMPARE_SUB_MODES = new Set<CompareSubMode>(['swipe', 'side', 'ghost', 'diff']);
+
+export function parseCompareSubModeParam(search: string): CompareSubMode {
+  const raw = new URLSearchParams(search).get('cmp')?.trim() ?? '';
+  if (COMPARE_SUB_MODES.has(raw as CompareSubMode)) return raw as CompareSubMode;
+  return 'swipe';
+}
+
+/** Swipe handle position in [0, 1]; default 0.5. */
+export function parseComparePosParam(search: string): number {
+  const raw = new URLSearchParams(search).get('pos')?.trim() ?? '';
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return 0.5;
+  return Math.min(1, Math.max(0, n));
+}
+
+export function withCompareParams(
+  search: string,
+  opts: {
+    tB?: number | null;
+    cmp?: CompareSubMode | null;
+    pos?: number | null;
+  },
+): string {
+  return withQueryParams(search, {
+    tB: opts.tB === null || opts.tB === undefined ? null : String(opts.tB),
+    cmp: opts.cmp ?? null,
+    pos: opts.pos === null || opts.pos === undefined ? null : String(Number(opts.pos.toFixed(3))),
+  });
+}

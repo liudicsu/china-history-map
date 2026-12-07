@@ -30,12 +30,15 @@ interface MapCommandState {
   lockedAdminLevel: AdminLevelMode | null;
   modernPlaceId: string | null;
   storyHighlight: StoryHighlightSpec | null;
+  /** Compare·ghost: A-year outline overlay; null = off. */
+  compareGhostYear: number | null;
   go: (command: Omit<MapCommand, 'seq'>) => void;
   reportYear: (year: number) => void;
   setLockPlace: (on: boolean) => void;
   setLockedAdminLevel: (level: AdminLevelMode | null) => void;
   setModernPlaceId: (placeId: string | null) => void;
   setStoryHighlight: (spec: StoryHighlightSpec | null) => void;
+  setCompareGhostYear: (year: number | null) => void;
 }
 
 export const useMapCommands = create<MapCommandState>((set, get) => ({
@@ -45,6 +48,7 @@ export const useMapCommands = create<MapCommandState>((set, get) => ({
   lockedAdminLevel: null,
   modernPlaceId: null,
   storyHighlight: null,
+  compareGhostYear: null,
   go: (command) => set({ command: { ...command, seq: (get().command?.seq ?? 0) + 1 } }),
   reportYear: (year) => {
     if (get().year !== year) set({ year });
@@ -56,4 +60,5 @@ export const useMapCommands = create<MapCommandState>((set, get) => ({
   setLockedAdminLevel: (level) => set({ lockedAdminLevel: level }),
   setModernPlaceId: (placeId) => set({ modernPlaceId: placeId }),
   setStoryHighlight: (spec) => set({ storyHighlight: spec }),
+  setCompareGhostYear: (year) => set({ compareGhostYear: year }),
 }));

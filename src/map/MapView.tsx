@@ -52,6 +52,7 @@ import {
 import { loadUnitIndex, type UnitIndex } from './unit-index';
 import { basemapStyle, visibleDatasetIds } from './style';
 import {
+  parseModeParam,
   parseViewParams,
   parseYearParam,
   replaceEntityInLocation,
@@ -69,6 +70,7 @@ import {
   type StoryGeomFeature,
   type StoryHighlightSpec,
 } from './story-layers';
+import { setCompareGhostYear as applyCompareGhostYear } from './compare-ghost-layers';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
 
@@ -105,6 +107,7 @@ export function MapView() {
   const lockPlace = useMapCommands((s) => s.lockPlace);
   const modernPlaceId = useMapCommands((s) => s.modernPlaceId);
   const storyHighlight = useMapCommands((s) => s.storyHighlight);
+  const compareGhostYear = useMapCommands((s) => s.compareGhostYear);
   const storyGeomsRef = useRef<StoryGeomFeature[] | null>(null);
   const storyHighlightRef = useRef<StoryHighlightSpec | null>(null);
   const lockPlaceRef = useRef(lockPlace);
@@ -145,7 +148,10 @@ export function MapView() {
     const clamped = clampYear(next, YEAR_RANGE[0], YEAR_RANGE[1]);
     yearRef.current = clamped;
     setYearState(clamped);
-    if (writeUrl) replaceYearInLocation(clamped);
+    // Compare mode owns t/tB in the URL (DESIGN §3.9); map year follows B without clobbering A.
+    if (writeUrl && parseModeParam(window.location.search) !== 'compare') {
+      replaceYearInLocation(clamped);
+    }
     const current = mapRef.current;
     if (current) {
       setTerritoryYear(current, clamped, hiddenRef.current, capitalsRef.current);
@@ -651,6 +657,14 @@ export function MapView() {
     storyHighlightRef.current = storyHighlight;
     applyStoryFeatureStates(map, storyHighlight, previous);
   }, [map, storyHighlight]);
+
+  // TR-168 ghost: A-year admin/territory dashes on B-year map.
+  useEffect(() => {
+    if (!map) return;
+    const run = () => applyCompareGhostYear(map, compareGhostYear);
+    if (map.isStyleLoaded()) run();
+    else map.once('load', run);
+  }, [map, compareGhostYear]);
 
   // M2 2.9 — grey dashed 今界 when modernPlaceId has a sourced ADM2 shapeId.
   useEffect(() => {

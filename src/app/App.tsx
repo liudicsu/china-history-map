@@ -8,15 +8,22 @@ import { SearchPalette } from '@/search/SearchPalette';
 import { PlaceTreePanel } from '@/search/PlaceTreePanel';
 import {
   parseChapterParam,
+  parseCompareBYearParam,
+  parseComparePosParam,
+  parseCompareSubModeParam,
   parseEntityParam,
   parseLessonParam,
   parseModeParam,
   parseStoryParam,
+  parseYearParam,
   replaceEntityInLocation,
   replaceLessonInLocation,
+  withCompareParams,
   withModeParam,
   withStoryParams,
+  withYearParam,
 } from '@/map/url';
+import { CompareShell, useCompareSession } from '@/modes/compare';
 import { StoryPanel } from '@/modes/story/StoryPanel';
 import { loadStories } from '@/modes/story/load';
 import { useStorySession } from '@/modes/story/store';
@@ -50,6 +57,13 @@ export default function App() {
   const storySessionId = useStorySession((s) => s.storyId);
   const storySessionChapter = useStorySession((s) => s.chapter);
   const closeStorySession = useStorySession((s) => s.closeStory);
+  const compareActive = useCompareSession((s) => s.active);
+  const compareYearA = useCompareSession((s) => s.yearA);
+  const compareYearB = useCompareSession((s) => s.yearB);
+  const compareCmp = useCompareSession((s) => s.cmp);
+  const comparePos = useCompareSession((s) => s.pos);
+  const openCompare = useCompareSession((s) => s.open);
+  const closeCompare = useCompareSession((s) => s.close);
   const modernPlaceId = useMapCommands((s) => s.modernPlaceId);
   const entityId = useEntityPanel((s) => s.entityId);
   const entityOpen = useEntityPanel((s) => s.open);
@@ -197,6 +211,38 @@ export default function App() {
       closeStorySession();
     }
   }, [urlMode, urlStoryId, urlChapter, openStorySession, closeStorySession, storySessionId]);
+
+  useEffect(() => {
+    if (urlMode === 'compare') {
+      // Open once from URL; do not re-parse after MapView year sync (would clobber A with B).
+      if (compareActive) return;
+      const yearA = parseYearParam(window.location.search);
+      openCompare({
+        yearA,
+        yearB: parseCompareBYearParam(window.location.search, yearA),
+        cmp: parseCompareSubModeParam(window.location.search),
+        pos: parseComparePosParam(window.location.search),
+      });
+    } else if (compareActive) {
+      closeCompare();
+    }
+  }, [urlMode, openCompare, closeCompare, compareActive, urlEpoch]);
+
+  useEffect(() => {
+    if (!compareActive) return;
+    let search = withModeParam(window.location.search, 'compare');
+    search = withYearParam(search, compareYearA);
+    search = withCompareParams(search, {
+      tB: compareYearB,
+      cmp: compareCmp,
+      pos: comparePos,
+    });
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${search}${window.location.hash}`,
+    );
+  }, [compareActive, compareYearA, compareYearB, compareCmp, comparePos]);
 
   useEffect(() => {
     if (!storySessionId) return;
@@ -347,6 +393,24 @@ export default function App() {
               ) : null;
             })()
           : null}
+        {compareActive ? (
+          <CompareShell
+            index={unitIndex}
+            onClose={() => {
+              closeCompare();
+              const search = withCompareParams(withModeParam(window.location.search, null), {
+                tB: null,
+                cmp: null,
+                pos: null,
+              });
+              window.history.replaceState(
+                null,
+                '',
+                `${window.location.pathname}${search}${window.location.hash}`,
+              );
+            }}
+          />
+        ) : null}
         {entityOpen && entityId && lookupStore ? (
           <EntityPanel
             entityId={entityId}
