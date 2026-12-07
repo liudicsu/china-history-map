@@ -692,5 +692,4 @@ describe('blocks dissolve (M2 2.5)', () => {
       expect(f.properties?.vt).toBeLessThanOrEqual(1265);
     }
   });
-
 });
