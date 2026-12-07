@@ -222,16 +222,17 @@ export function assignUnits(args: {
         });
       }
     }
-    // regimeId: prefer patch regimeId overlapping the version; else unassigned → review
-    const patchHit = patches.find(
-      (p) =>
-        p.childTgazId === v.tgazId &&
-        p.regimeId &&
-        p.from < (v.validTo ?? 0) &&
-        p.to > (v.validFrom ?? 0),
+    // regimeId: only stamp a patch regimeId when it fully covers this unsplit
+    // UnitVersion. A partial overlap (e.g. parent patch [907, 1288) vs product
+    // span [907, 1368)) must not paint later years. This ticket does not split
+    // versions by regime; leave regime:unassigned rather than invent years.
+    const vf = v.validFrom ?? 0;
+    const vt = v.validTo ?? 0;
+    const covering = patches.find(
+      (p) => p.childTgazId === v.tgazId && p.regimeId && p.from <= vf && p.to >= vt,
     );
-    if (patchHit?.regimeId) {
-      v.regimeId = patchHit.regimeId;
+    if (covering?.regimeId) {
+      v.regimeId = covering.regimeId;
     }
     // missing-regime 不全量入队（宁少勿多）：待 part_of 上溯/补丁明确后再审。
   }

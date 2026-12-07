@@ -217,6 +217,67 @@ describe('patches require sources', () => {
     expect(k!.sources.length).toBeGreaterThanOrEqual(1);
     expect(k!.from).toBe(907);
     expect(k!.to).toBe(1288);
+    expect(k!.parentName).toBe('开封府');
+    expect(k!.parentTgazId ?? null).toBeNull();
+    // DATA §3.3: 后梁/后晋/后汉/后周/北宋/金 — do not stamp a single regime.
+    expect(k!.regimeId).toBeUndefined();
+  });
+});
+
+describe('assign does not paint a partial-span patch regime onto an unsplit version', () => {
+  it('committed 开封县 patch leaves hvd_44323 as regime:unassigned', () => {
+    const child = place({
+      sysId: 'hvd_44323',
+      name: '开封县',
+      begYr: 712,
+      endYr: 1367,
+      lng: 114.34,
+      lat: 34.78,
+      presentText: '今河南开封',
+    });
+    const { versions } = buildUnitVersions([child]);
+    expect(versions[0]!.validFrom).toBe(907);
+    expect(versions[0]!.validTo).toBe(1368);
+    expect(versions[0]!.regimeId).toBe('regime:unassigned');
+    const patches = loadPatches(join(ROOT_DIR, 'data-src/patches'));
+    const result = assignUnits({
+      versions,
+      changes: [],
+      partOf: [],
+      placesBySysId: new Map([[child.sysId, child]]),
+      patches,
+    });
+    const kaifeng = result.versions.find((v) => v.tgazId === 'hvd_44323');
+    expect(kaifeng?.regimeId).toBe('regime:unassigned');
+    expect(kaifeng?.parents.some((p) => p.from === 907 && p.to === 1288)).toBe(true);
+  });
+
+  it('even a partial-span regimeId on [907, 1288) does not label [907, 1368)', () => {
+    const child = place({
+      sysId: 'hvd_44323',
+      name: '开封县',
+      begYr: 712,
+      endYr: 1367,
+    });
+    const { versions } = buildUnitVersions([child]);
+    const result = assignUnits({
+      versions,
+      changes: [],
+      partOf: [],
+      placesBySysId: new Map([[child.sysId, child]]),
+      patches: [
+        {
+          id: 'patch:fixture-partial-regime',
+          childTgazId: 'hvd_44323',
+          parentName: '开封府',
+          from: 907,
+          to: 1288,
+          regimeId: 'regime:northern-song',
+          sources: [{ id: 'tgaz', locator: 'hvd_44323', license: 'CC-BY-NC-4.0', kind: 'dataset' }],
+        },
+      ],
+    });
+    expect(result.versions[0]!.regimeId).toBe('regime:unassigned');
   });
 });
 
@@ -334,6 +395,7 @@ describe('live TGAZ sqlite expectations (optional)', () => {
       });
       const kaifeng = assigned.versions.find((v) => v.tgazId === 'hvd_44323');
       expect(kaifeng?.parents.some((p) => p.from === 907 && p.to === 1288)).toBe(true);
+      expect(kaifeng?.regimeId).toBe('regime:unassigned');
     } finally {
       db.close();
     }
