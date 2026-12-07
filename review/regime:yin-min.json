@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:yin-min",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷283 中逐字命中。",
+      "evidence": {
+        "excerpt": "閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。",
+        "sha256": "cfa56773e861345c7aa85a581d1adf70c3e5e7f15e2691efa73976af479f8ee9",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷283.txt",
+        "sourceId": "zizhi-tongjian",
+        "textBasis": "wikisource@810796"
+      }
+    },
+    {
+      "claim": "閩之故臣共迎殷主延政，請歸福州，改國號曰閩。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷284 中逐字命中。",
+      "evidence": {
+        "excerpt": "閩之故臣共迎殷主延政，請歸福州，改國號曰閩。",
+        "sha256": "6e4691a6403f48d20cd000c87f8563ecbeb5e65fc5113fface9a208a71f87bd5",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷284.txt",
+        "sourceId": "zizhi-tongjian",
+        "textBasis": "wikisource@803293"
+      }
+    },
+    {
+      "claim": "延政乃以建州建國稱殷，改元天德。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷68 中逐字命中。",
+      "evidence": {
+        "excerpt": "延政乃以建州建國稱殷，改元天德。",
+        "sha256": "cae776aac45536a9f476a3f10658b79cac23979f8bdcf9753a22dfa6425074d8",
+        "sourcePath": "data-raw/wikisource/新五代史/卷68.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674696"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "閩富沙王延政稱帝於建州，國號大殷，大赦，改元天德。",
+    "sha256": "cfa56773e861345c7aa85a581d1adf70c3e5e7f15e2691efa73976af479f8ee9",
+    "sourcePath": "data-raw/wikisource/资治通鉴/卷283.txt",
+    "sourceId": "zizhi-tongjian",
+    "textBasis": "wikisource@810796"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

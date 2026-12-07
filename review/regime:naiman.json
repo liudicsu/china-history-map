@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:naiman",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "乃蠻部長亦難赤為發兵伐汪罕，盡奪其部眾與之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "乃蠻部長亦難赤為發兵伐汪罕，盡奪其部眾與之。",
+        "sha256": "67c28667af5b086adde73d25375b4392b0880d20035c9ca861a80ce29aca6a1c",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "是日，帝與乃蠻軍大戰至晡，禽殺太陽罕。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "是日，帝與乃蠻軍大戰至晡，禽殺太陽罕。",
+        "sha256": "5e06ec4f19d2eab5ce3c59e20eec566f781ff6ca38061cc9d2b1b2e120c0ef1f",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "帝既即位，遂發兵復征乃蠻。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "帝既即位，遂發兵復征乃蠻。",
+        "sha256": "1001f8dbee4397ddd5561ff044b1457fe7cf61f2dbc73fe5941a5c0abba2dcca",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "乃蠻部長亦難赤為發兵伐汪罕，盡奪其部眾與之。",
+    "sha256": "67c28667af5b086adde73d25375b4392b0880d20035c9ca861a80ce29aca6a1c",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuanshi",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

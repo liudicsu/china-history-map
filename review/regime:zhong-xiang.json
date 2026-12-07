@@ -1,0 +1,78 @@
+{
+  "entityId": "regime:zhong-xiang",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 5 条 pass）。",
+  "sentences": [
+    {
+      "claim": "鼎州民鐘相作亂，自稱楚王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷026 中逐字命中。",
+      "evidence": {
+        "excerpt": "鼎州民鐘相作亂，自稱楚王。",
+        "sha256": "f17a0fb788ad3eae7f88a97d42440f139b2ce1c991a9c8ce280e728305f4ff17",
+        "sourcePath": "data-raw/wikisource/宋史/卷026.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2285122"
+      }
+    },
+    {
+      "claim": "湖寇楊么亦與偽齊通",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷365 中逐字命中。",
+      "evidence": {
+        "excerpt": "湖寇楊么亦與偽齊通",
+        "sha256": "df19d2b4973f49eefd17f23c484df276b269bfb35dabe413cfeb7eb49868e2b5",
+        "sourcePath": "data-raw/wikisource/宋史/卷365.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2016348"
+      }
+    },
+    {
+      "claim": "岳飛急攻湖賊水砦，賊將陳瑫降，楊太赴水死，餘黨劉衡等皆降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷028 中逐字命中。",
+      "evidence": {
+        "excerpt": "岳飛急攻湖賊水砦，賊將陳瑫降，楊太赴水死，餘黨劉衡等皆降。",
+        "sha256": "317027df9d92ac953ff31c06e3d1f0b146503aecd353f8f8b13c5268058d3a15",
+        "sourcePath": "data-raw/wikisource/宋史/卷028.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2285124"
+      }
+    },
+    {
+      "claim": "丁巳，湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平，得戶二萬七千，悉遣歸業。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷028 中逐字命中。",
+      "evidence": {
+        "excerpt": "丁巳，湖賊黃誠斬楊太首，挾鐘子儀、周倫詣都督府降，湖湘悉平，得戶二萬七千，悉遣歸業。",
+        "sha256": "02953b7d97c364c867b0277cf4f513e48b7b73abdcb48288dd0ee955bab7c767",
+        "sourcePath": "data-raw/wikisource/宋史/卷028.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2285124"
+      }
+    },
+    {
+      "claim": "相遂稱楚王，改元天載",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴/卷107 中逐字命中。",
+      "evidence": {
+        "excerpt": "相遂稱楚王，改元天載",
+        "sha256": "39a9ab5ed4d68fa3122eca56539ab786dfc757c562e6a36af93cd47f9d23d78c",
+        "sourcePath": "data-raw/wikisource/续资治通鉴/卷107.txt",
+        "sourceId": "xu-zizhi-tongjian",
+        "textBasis": "wikisource@2311115"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "鼎州民鐘相作亂，自稱楚王。",
+    "sha256": "f17a0fb788ad3eae7f88a97d42440f139b2ce1c991a9c8ce280e728305f4ff17",
+    "sourcePath": "data-raw/wikisource/宋史/卷026.txt",
+    "sourceId": "songshi",
+    "textBasis": "wikisource@2285122"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

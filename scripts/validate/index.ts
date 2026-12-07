@@ -20,7 +20,10 @@ if (validators.length === 0) {
 let failed = false;
 
 for (const file of validators) {
-  const result = spawnSync(process.execPath, [tsxCli, join(here, file)], {
+  // M3 TASKS 3.7: review gate requires full coverage and zero fail on the check path.
+  // M0 gate tests still spawn scripts/validate/review.ts directly without these flags.
+  const extraArgs = file === 'review.ts' ? ['--min-coverage', '1', '--max-fail', '0'] : [];
+  const result = spawnSync(process.execPath, [tsxCli, join(here, file), ...extraArgs], {
     env: process.env,
     stdio: 'inherit',
   });

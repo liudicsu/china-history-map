@@ -1,0 +1,66 @@
+{
+  "entityId": "regime:gusiluo",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "sentences": [
+    {
+      "claim": "明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷492 中逐字命中。",
+      "evidence": {
+        "excerpt": "明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍。",
+        "sha256": "ea1beeabfea068ece57494abf2ddba9afa72c83e691936a86ce26db78ccddd5c",
+        "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2292230"
+      }
+    },
+    {
+      "claim": "廝囉集兵殺逋奇，徙居青唐。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷492 中逐字命中。",
+      "evidence": {
+        "excerpt": "廝囉集兵殺逋奇，徙居青唐。",
+        "sha256": "579b932d2241309b9a6a71f699b1db6b38ccd8dcbb736c001d4f686d74f56df1",
+        "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2292230"
+      }
+    },
+    {
+      "claim": "三年，王厚復湟、鄯。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷492 中逐字命中。",
+      "evidence": {
+        "excerpt": "三年，王厚復湟、鄯。",
+        "sha256": "634a2976e600190daed46986fe65eabf94adb1a024e79abaa94fe97784987757",
+        "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2292230"
+      }
+    },
+    {
+      "claim": "其年，廝囉立文法，聚眾數十萬",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷492 中逐字命中。",
+      "evidence": {
+        "excerpt": "其年，廝囉立文法，聚眾數十萬",
+        "sha256": "6c55ace6705d928f2db654bd21b9048246974477305aa5cd14dd905c99cf08b3",
+        "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2292230"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "明道初，即授廝囉寧遠大將軍、愛州團練使，授逋奇歸化將軍。",
+    "sha256": "ea1beeabfea068ece57494abf2ddba9afa72c83e691936a86ce26db78ccddd5c",
+    "sourcePath": "data-raw/wikisource/宋史/卷492.txt",
+    "sourceId": "songshi",
+    "textBasis": "wikisource@2292230"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

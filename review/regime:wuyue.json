@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:wuyue",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "梁太祖即位，封鏐吳越王兼淮南節度使。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷67 中逐字命中。",
+      "evidence": {
+        "excerpt": "梁太祖即位，封鏐吳越王兼淮南節度使。",
+        "sha256": "620fa088544cff073fe1e62e66948843834da732322f40f4215f761ba93bc082",
+        "sourcePath": "data-raw/wikisource/新五代史/卷67.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674695"
+      }
+    },
+    {
+      "claim": "太平興國三年，詔俶來朝，俶舉族歸于京師，國除。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷67 中逐字命中。",
+      "evidence": {
+        "excerpt": "太平興國三年，詔俶來朝，俶舉族歸于京師，國除。",
+        "sha256": "052de2357f40e8677f5b8f3e58629b15519a279a34c184d28a29c1544d1d7a17",
+        "sourcePath": "data-raw/wikisource/新五代史/卷67.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674695"
+      }
+    },
+    {
+      "claim": "鏐因以鎮海等軍節度授其子元瓘，自稱吳越國王",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷67 中逐字命中。",
+      "evidence": {
+        "excerpt": "鏐因以鎮海等軍節度授其子元瓘，自稱吳越國王",
+        "sha256": "b78bf90dfc20c97f8386f72db05fc47cf490794c12efdf04c1d25d92074afb58",
+        "sourcePath": "data-raw/wikisource/新五代史/卷67.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674695"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "梁太祖即位，封鏐吳越王兼淮南節度使。",
+    "sha256": "620fa088544cff073fe1e62e66948843834da732322f40f4215f761ba93bc082",
+    "sourcePath": "data-raw/wikisource/新五代史/卷67.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@1674695"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

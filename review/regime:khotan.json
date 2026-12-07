@@ -1,0 +1,42 @@
+{
+  "entityId": "regime:khotan",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "sentences": [
+    {
+      "claim": "其王李聖天自稱唐之宗屬，遣使來貢。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "evidence": {
+        "excerpt": "其王李聖天自稱唐之宗屬，遣使來貢。",
+        "sha256": "bcd538a43cd47f958c8c4491b56ad8fd1458ad6ff485e4b4a179d90c35083d07",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2292282"
+      }
+    },
+    {
+      "claim": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "evidence": {
+        "excerpt": "大中祥符二年，其國黑韓王遣回鶻羅廝溫等以方物來貢。",
+        "sha256": "37d75cc67b29e803ec5687d15ee8b105a752d839acfc5fbadd09845422f0f960",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2292282"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "其王李聖天自稱唐之宗屬，遣使來貢。",
+    "sha256": "bcd538a43cd47f958c8c4491b56ad8fd1458ad6ff485e4b4a179d90c35083d07",
+    "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+    "sourceId": "songshi",
+    "textBasis": "wikisource@2292282"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

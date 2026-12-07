@@ -1,0 +1,186 @@
+{
+  "entityId": "regime:jinghai",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 14 条 pass）。",
+  "sentences": [
+    {
+      "claim": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
+        "sha256": "387e30c1e04cf8df71c64d8b201aa36fe84b2e906b049b3a995a864acc59df0b",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "交州人曲顥據州治，稱節度使，志在相圖。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "交州人曲顥據州治，稱節度使，志在相圖。",
+        "sha256": "d9b42105405443a73b354abf1b7a2f6f41ab01eef6ee310dda178608abff484c",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "曲承美遣使求節鉞於梁。梁授之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "曲承美遣使求節鉞於梁。梁授之。",
+        "sha256": "848dbf5e7387a9b053a8654be81073b003a13ff3606a6a17b5e913c7f05783a9",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "梁貞明中，土豪曲承美專有其地，送款於末帝，因授承美節鉞。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷488 中逐字命中。",
+      "evidence": {
+        "excerpt": "梁貞明中，土豪曲承美專有其地，送款於末帝，因授承美節鉞。",
+        "sha256": "d50e2a2c4139374b364d83383f7b6969598d514a01e94dfedaba8961c1831397",
+        "sourcePath": "data-raw/wikisource/宋史/卷488.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2033276"
+      }
+    },
+    {
+      "claim": "於是廷藝自稱節度使，領州事。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "於是廷藝自稱節度使，領州事。",
+        "sha256": "6c2653105222d94924d7fea40521a36bf71117b0ed9fb12b57aded06eefaac7c",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "春三月，廷藝牙将矯公羡〈綱目作皎〉殺廷藝而代之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "春三月，廷藝牙将矯公羡〈綱目作皎〉殺廷藝而代之。",
+        "sha256": "4339dc705ddc785e2c9c1648e5bab272f9be01328642039174778ffbe7fa77d3",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "至是誅矯公羡，自立為王，都螺城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "至是誅矯公羡，自立為王，都螺城。",
+        "sha256": "8b56c02692c22343d84ec9ff0a3a9f12cb2a4c7a59ccc32c933823146500cf3a",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "七月丙申，以靜海軍行營司馬權知留後曲顥起復為安南都護，充節度使。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 旧五代史/卷3 中逐字命中。",
+      "evidence": {
+        "excerpt": "七月丙申，以靜海軍行營司馬權知留後曲顥起復為安南都護，充節度使。",
+        "sha256": "52f39ba66e9edcd546d3e0aa53de1ba19357e367dc1d26a52cad5392146600df",
+        "sourcePath": "data-raw/wikisource/旧五代史/卷3.txt",
+        "sourceId": "jiu-wudaishi-1976",
+        "textBasis": "wikisource@617453"
+      }
+    },
+    {
+      "claim": "三年，遣將李守鄘、梁克貞攻交趾，擒曲承美等。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "evidence": {
+        "excerpt": "三年，遣將李守鄘、梁克貞攻交趾，擒曲承美等。",
+        "sha256": "97a02983a67d71a87c68bc4e2b1d5a1cd73dc1cb8bc8cac794b9765226ed2c91",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674693"
+      }
+    },
+    {
+      "claim": "四年，愛州楊廷藝叛，攻交州刺史李進，進遯歸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "evidence": {
+        "excerpt": "四年，愛州楊廷藝叛，攻交州刺史李進，進遯歸。",
+        "sha256": "7fca99ec1247a6af0212ff286ebd551f092b5b42cf841830fed1f314e112ea37",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674693"
+      }
+    },
+    {
+      "claim": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "evidence": {
+        "excerpt": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。",
+        "sha256": "2efe13cf58e2efa1a77ac1cd32f891542a2a0f15575dae2cb313c7668cc67c97",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674693"
+      }
+    },
+    {
+      "claim": "王始稱王，立楊氏為后，置百官，制朝儀，定服色。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "王始稱王，立楊氏為后，置百官，制朝儀，定服色。",
+        "sha256": "8a6968db0ea21b00b62cf1c3e6fd13d375910b0cce42e14b0a84152555fdec44",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
+        "sha256": "387e30c1e04cf8df71c64d8b201aa36fe84b2e906b049b3a995a864acc59df0b",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "evidence": {
+        "excerpt": "十年，交州牙將皎公羨殺楊廷藝自立，廷藝故將吳權攻交州，公羨來乞師。",
+        "sha256": "2efe13cf58e2efa1a77ac1cd32f891542a2a0f15575dae2cb313c7668cc67c97",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674693"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "秋七月，漢主遣驍将李克正領兵攻交州，擒節度使承美以㱕，以其将李進代之。",
+    "sha256": "387e30c1e04cf8df71c64d8b201aa36fe84b2e906b049b3a995a864acc59df0b",
+    "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+    "sourceId": "dayue-shiji-quanshu",
+    "textBasis": "wikisource@5978257"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

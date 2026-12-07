@@ -1,0 +1,66 @@
+{
+  "entityId": "regime:japan",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "sentences": [
+    {
+      "claim": "咸亨元年，遣使賀平高麗。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新唐书/卷220 中逐字命中。",
+      "evidence": {
+        "excerpt": "咸亨元年，遣使賀平高麗。",
+        "sha256": "ff966279ab1499e88e6d66bed1f45ffa35fed439fcaddf577596ef34a2283de9",
+        "sourcePath": "data-raw/wikisource/新唐书/卷220.txt",
+        "sourceId": "xin-tangshu",
+        "textBasis": "wikisource@2638640"
+      }
+    },
+    {
+      "claim": "後稍習夏音，惡倭名，更號日本。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新唐书/卷220 中逐字命中。",
+      "evidence": {
+        "excerpt": "後稍習夏音，惡倭名，更號日本。",
+        "sha256": "12514a100e272d12eda60283b5da7a6ffaa6a3a38dc8e8d71e5c9a47a3e9c2ea",
+        "sourcePath": "data-raw/wikisource/新唐书/卷220.txt",
+        "sourceId": "xin-tangshu",
+        "textBasis": "wikisource@2638640"
+      }
+    },
+    {
+      "claim": "畿內有山城、大和、河內、和泉、攝津凡五州，共統五十三郡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷491 中逐字命中。",
+      "evidence": {
+        "excerpt": "畿內有山城、大和、河內、和泉、攝津凡五州，共統五十三郡。",
+        "sha256": "56d2898d63abe6fd90a68db21da839033c1c9ed436b2a3ec5421b79e8a32ea4e",
+        "sourcePath": "data-raw/wikisource/宋史/卷491.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2638641"
+      }
+    },
+    {
+      "claim": "乃命錫良會同奉天巡撫程德全與日本奉天總領事締結安奉鐵道協約，此宣統元年七月事也。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 清史稿/卷158 中逐字命中。",
+      "evidence": {
+        "excerpt": "乃命錫良會同奉天巡撫程德全與日本奉天總領事締結安奉鐵道協約，此宣統元年七月事也。",
+        "sha256": "242e64cd95abcf856abd6fdb8160a0ef6f254839d70f58a3e2aad30e1de071ca",
+        "sourcePath": "data-raw/wikisource/清史稿/卷158.txt",
+        "sourceId": "qingshigao",
+        "textBasis": "wikisource@2433502"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "咸亨元年，遣使賀平高麗。",
+    "sha256": "ff966279ab1499e88e6d66bed1f45ffa35fed439fcaddf577596ef34a2283de9",
+    "sourcePath": "data-raw/wikisource/新唐书/卷220.txt",
+    "sourceId": "xin-tangshu",
+    "textBasis": "wikisource@2638640"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

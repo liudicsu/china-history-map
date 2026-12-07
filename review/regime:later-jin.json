@@ -1,0 +1,66 @@
+{
+  "entityId": "regime:later-jin",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "sentences": [
+    {
+      "claim": "十一月丁酉，皇帝即位",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷08 中逐字命中。",
+      "evidence": {
+        "excerpt": "十一月丁酉，皇帝即位",
+        "sha256": "edfa3f266da8269067475be98527db95d9791944eea1a550cd86546b84cda143",
+        "sourcePath": "data-raw/wikisource/新五代史/卷08.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1744641"
+      }
+    },
+    {
+      "claim": "壬申，張彥澤犯京師，殺開封尹桑維翰。契丹滅晉。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷09 中逐字命中。",
+      "evidence": {
+        "excerpt": "壬申，張彥澤犯京師，殺開封尹桑維翰。契丹滅晉。",
+        "sha256": "1500837216b08b67ab80b998d521e81304e2485b87b58a1b7cf8de1ddfe6244c",
+        "sourcePath": "data-raw/wikisource/新五代史/卷09.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1744642"
+      }
+    },
+    {
+      "claim": "四年正月丁亥朔旦，晉文武百官，班于都城北，望帝拜辭，素服紗帽以待",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷72 中逐字命中。",
+      "evidence": {
+        "excerpt": "四年正月丁亥朔旦，晉文武百官，班于都城北，望帝拜辭，素服紗帽以待",
+        "sha256": "6751b9d39337b56b6bc74048a6db81b97c5d45d9388473f8d116dec601a1f321",
+        "sourcePath": "data-raw/wikisource/新五代史/卷72.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1665076"
+      }
+    },
+    {
+      "claim": "封出帝負義侯，遷于黃龍府",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷72 中逐字命中。",
+      "evidence": {
+        "excerpt": "封出帝負義侯，遷于黃龍府",
+        "sha256": "d08944a14fe769f272341600b67ff1dedc14e5776764e8fd1145867984274cc7",
+        "sourcePath": "data-raw/wikisource/新五代史/卷72.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1665076"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "十一月丁酉，皇帝即位",
+    "sha256": "edfa3f266da8269067475be98527db95d9791944eea1a550cd86546b84cda143",
+    "sourcePath": "data-raw/wikisource/新五代史/卷08.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@1744641"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

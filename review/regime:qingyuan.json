@@ -1,0 +1,90 @@
+{
+  "entityId": "regime:qingyuan",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 6 条 pass）。",
+  "sentences": [
+    {
+      "claim": "宋初，從效遂上表稱藩，貢奉不絕。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷483 中逐字命中。",
+      "evidence": {
+        "excerpt": "宋初，從效遂上表稱藩，貢奉不絕。",
+        "sha256": "d573174455e96561e3f9c9f928d735f2f154e7d43d835de7eec3916ddcda3102",
+        "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@1476968"
+      }
+    },
+    {
+      "claim": "洪進大懼，遣衙將魏仁濟間道奉表",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷483 中逐字命中。",
+      "evidence": {
+        "excerpt": "洪進大懼，遣衙將魏仁濟間道奉表",
+        "sha256": "51a432a4b0cf49503b9efc3df3d9c0d07ffb04595a5674bc93213066fb972259",
+        "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@1476968"
+      }
+    },
+    {
+      "claim": "乾德二年，製改清源軍為平海軍，授洪進節度、泉漳等州觀察使",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷483 中逐字命中。",
+      "evidence": {
+        "excerpt": "乾德二年，製改清源軍為平海軍，授洪進節度、泉漳等州觀察使",
+        "sha256": "bf30565b9f0950826f88540d00707254263eba033afe0c467bdd4a3f36fab9a4",
+        "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@1476968"
+      }
+    },
+    {
+      "claim": "唐主不能制，置清源軍於泉州，以從效為節度使。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷288 中逐字命中。",
+      "evidence": {
+        "excerpt": "唐主不能制，置清源軍於泉州，以從效為節度使。",
+        "sha256": "3aa152071fa5d0a440ee36ea942fa0bdb2e69e2ace85eac7c34f4a0b7350ed49",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷288.txt",
+        "sourceId": "zizhi-tongjian",
+        "textBasis": "wikisource@1769130"
+      }
+    },
+    {
+      "claim": "乾德二年，製改清源軍為平海軍，授洪進節度、泉漳等州觀察使、檢校太傅，賜號推誠順化功臣，鑄印賜之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷483 中逐字命中。",
+      "evidence": {
+        "excerpt": "乾德二年，製改清源軍為平海軍，授洪進節度、泉漳等州觀察使、檢校太傅，賜號推誠順化功臣，鑄印賜之。",
+        "sha256": "1f01f4a37207de16e0141b1404669c49aa8e80a52c0ee281c556a2c73e8567c2",
+        "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@1476968"
+      }
+    },
+    {
+      "claim": "己卯，陳洪進獻漳、泉二州，凡得縣十四、戶十五萬一千九百七十八、兵萬八千七百二十七。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷004 中逐字命中。",
+      "evidence": {
+        "excerpt": "己卯，陳洪進獻漳、泉二州，凡得縣十四、戶十五萬一千九百七十八、兵萬八千七百二十七。",
+        "sha256": "551a68eff7652b8018ad659b4efde5c2a3eb47712db6be8a544f83b804787a33",
+        "sourcePath": "data-raw/wikisource/宋史/卷004.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2448003"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "宋初，從效遂上表稱藩，貢奉不絕。",
+    "sha256": "d573174455e96561e3f9c9f928d735f2f154e7d43d835de7eec3916ddcda3102",
+    "sourcePath": "data-raw/wikisource/宋史/卷483.txt",
+    "sourceId": "songshi",
+    "textBasis": "wikisource@1476968"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

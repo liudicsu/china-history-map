@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:later-liang",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "夏四月壬戌，更名晃。甲子，皇帝即位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷02 中逐字命中。",
+      "evidence": {
+        "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位。",
+        "sha256": "6052f7aee49ec6f83e2405a13713c044265adb5c3281f7e9e6c6f400022486ae",
+        "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@2312021"
+      }
+    },
+    {
+      "claim": "可改唐天祐四年為開平元年，國號大樑。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 旧五代史/卷3 中逐字命中。",
+      "evidence": {
+        "excerpt": "可改唐天祐四年為開平元年，國號大樑。",
+        "sha256": "8997982144236d82c0e71912065e328b2c632c2059d06105c2f28ddb865db937",
+        "sourcePath": "data-raw/wikisource/旧五代史/卷3.txt",
+        "sourceId": "jiu-wudaishi-1976",
+        "textBasis": "wikisource@617453"
+      }
+    },
+    {
+      "claim": "戊寅，皇帝崩。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷03 中逐字命中。",
+      "evidence": {
+        "excerpt": "戊寅，皇帝崩。",
+        "sha256": "60474861de5b0632fec59bdf811597b118ab927e0efbf0b380163f68bac46c16",
+        "sourcePath": "data-raw/wikisource/新五代史/卷03.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@2312022"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位。",
+    "sha256": "6052f7aee49ec6f83e2405a13713c044265adb5c3281f7e9e6c6f400022486ae",
+    "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@2312021"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

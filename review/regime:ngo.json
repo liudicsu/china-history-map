@@ -1,0 +1,150 @@
+{
+  "entityId": "regime:ngo",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 11 条 pass）。",
+  "sentences": [
+    {
+      "claim": "乙巳〈楊三哥元年，晋開運二年〉。初，前吳王病革，遣命三哥輔其子。王薨，三哥篡位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "乙巳〈楊三哥元年，晋開運二年〉。初，前吳王病革，遣命三哥輔其子。王薨，三哥篡位。",
+        "sha256": "32ee6b4c43231d76e014d7eef3a29b61f7484c0cad9f5678d245fef44dba5b1c",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "甲寅四年〈周世宗柴榮顯德元年〉。天策王薨。王復位，遣使請命於南漢主劉鋹。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "甲寅四年〈周世宗柴榮顯德元年〉。天策王薨。王復位，遣使請命於南漢主劉鋹。",
+        "sha256": "bf2d4a57524b39e769eadd088203c89139da61153cd7c911fa7e43e16fde26d5",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "王始稱王，立楊氏為后，置百官，制朝儀，定服色。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "王始稱王，立楊氏為后，置百官，制朝儀，定服色。",
+        "sha256": "8a6968db0ea21b00b62cf1c3e6fd13d375910b0cce42e14b0a84152555fdec44",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "至是誅矯公羡，自立為王，都螺城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "至是誅矯公羡，自立為王，都螺城。",
+        "sha256": "8b56c02692c22343d84ec9ff0a3a9f12cb2a4c7a59ccc32c933823146500cf3a",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "王既黜三哥，即王位，稱南晉。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "王既黜三哥，即王位，稱南晉。",
+        "sha256": "2a80ab1351df738d6c78885b34b4846472d9801840171966d87042eff73db7e5",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "鋹以王為靜海軍節度使兼都護。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "鋹以王為靜海軍節度使兼都護。",
+        "sha256": "13be72c6fd20c4d236828f6bd25dc0c129253fc2500f6b0a860b1ab1f1732f02",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "王帥師攻太平、唐阮二村。纔入境，止船上戰，為伏弩所中，薨。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "王帥師攻太平、唐阮二村。纔入境，止船上戰，為伏弩所中，薨。",
+        "sha256": "dbdbe6279008fca136f666090f375ee454bc4e6da26273886064f36bc1e36466",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    },
+    {
+      "claim": "交州吳昌濬遣使稱臣，求節鉞。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "evidence": {
+        "excerpt": "交州吳昌濬遣使稱臣，求節鉞。",
+        "sha256": "dbce3fab5be09315fec46142ed71b8996dee2256026443e9787bcd7e3ffa7a04",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674693"
+      }
+    },
+    {
+      "claim": "弟昌濬立，始稱臣於晟。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "evidence": {
+        "excerpt": "弟昌濬立，始稱臣於晟。",
+        "sha256": "13c24c42bcf3a64caf0c864aaef8e8b6612bc9bda2538d37b1e34fe201787ce1",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674693"
+      }
+    },
+    {
+      "claim": "八年，交州吳昌文卒，其佐呂處玶與峯州刺史喬知祐爭立，交趾大亂",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷65 中逐字命中。",
+      "evidence": {
+        "excerpt": "八年，交州吳昌文卒，其佐呂處玶與峯州刺史喬知祐爭立，交趾大亂",
+        "sha256": "ed6826d379a36ee3b314cda8ad2c80cc5f07cec4e536209cd4c14c6815a565f4",
+        "sourcePath": "data-raw/wikisource/新五代史/卷65.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674693"
+      }
+    },
+    {
+      "claim": "南吳亡。羣䧺竟起，各據郡邑自守。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 大越史记全书/外紀卷之五 中逐字命中。",
+      "evidence": {
+        "excerpt": "南吳亡。羣䧺竟起，各據郡邑自守。",
+        "sha256": "1bb50bb896b796bd94cbaf92c2fd68cf6ad601778b8585d290c1872982ecbd30",
+        "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+        "sourceId": "dayue-shiji-quanshu",
+        "textBasis": "wikisource@5978257"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "乙巳〈楊三哥元年，晋開運二年〉。初，前吳王病革，遣命三哥輔其子。王薨，三哥篡位。",
+    "sha256": "32ee6b4c43231d76e014d7eef3a29b61f7484c0cad9f5678d245fef44dba5b1c",
+    "sourcePath": "data-raw/wikisource/大越史记全书/外紀卷之五.txt",
+    "sourceId": "dayue-shiji-quanshu",
+    "textBasis": "wikisource@5978257"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

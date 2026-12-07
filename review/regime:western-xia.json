@@ -1,0 +1,42 @@
+{
+  "entityId": "regime:western-xia",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "sentences": [
+    {
+      "claim": "國稱大夏，年號天授禮法延祚。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷485 中逐字命中。",
+      "evidence": {
+        "excerpt": "國稱大夏，年號天授禮法延祚。",
+        "sha256": "a9bb215842b34eba55ca280adcc667c4b9b7770e1e568df2c38a2dfa09632c19",
+        "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2325722"
+      }
+    },
+    {
+      "claim": "是月，夏主李晛降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "是月，夏主李晛降。",
+        "sha256": "a00bb13551c47418d4d3fc45d354b600d21211a11ded2d8823ba5dbe1751760f",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "國稱大夏，年號天授禮法延祚。",
+    "sha256": "a9bb215842b34eba55ca280adcc667c4b9b7770e1e568df2c38a2dfa09632c19",
+    "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+    "sourceId": "songshi",
+    "textBasis": "wikisource@2325722"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

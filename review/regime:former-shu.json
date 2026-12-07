@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:former-shu",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "七年，梁滅唐，遣使者諭建，建拒而不納。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷63 中逐字命中。",
+      "evidence": {
+        "excerpt": "七年，梁滅唐，遣使者諭建，建拒而不納。",
+        "sha256": "d9fa1aafa4b51e5b03f96f8b3a6bcc817e26ca765b52d8389c82a6a9fd31ffee",
+        "sourcePath": "data-raw/wikisource/新五代史/卷63.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674690"
+      }
+    },
+    {
+      "claim": "秋九月己亥，建乃即皇帝位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷63 中逐字命中。",
+      "evidence": {
+        "excerpt": "秋九月己亥，建乃即皇帝位。",
+        "sha256": "5d5b31cf62ff57fbdd725800c76d84ae5095dc932cc1bb7e67fc19e1b06417c0",
+        "sourcePath": "data-raw/wikisource/新五代史/卷63.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674690"
+      }
+    },
+    {
+      "claim": "至後唐同光三年蜀滅，則諸書皆同。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷63注 中逐字命中。",
+      "evidence": {
+        "excerpt": "至後唐同光三年蜀滅，則諸書皆同。",
+        "sha256": "dee09d5d43671fbe0f6a257bff93a35a379dc74edcb020c32dfb4d5d4cd1e47c",
+        "sourcePath": "data-raw/wikisource/新五代史/卷63.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674690"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "七年，梁滅唐，遣使者諭建，建拒而不納。",
+    "sha256": "d9fa1aafa4b51e5b03f96f8b3a6bcc817e26ca765b52d8389c82a6a9fd31ffee",
+    "sourcePath": "data-raw/wikisource/新五代史/卷63.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@1674690"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

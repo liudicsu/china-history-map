@@ -1,0 +1,42 @@
+{
+  "entityId": "regime:datianxing",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "sentences": [
+    {
+      "claim": "改國號曰大天興國，建元尊聖。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "改國號曰大天興國，建元尊聖。",
+        "sha256": "ee565d8049cd185c7d4a5cea1377be32b709d0bc7531e3c1305b244581a3006a",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    },
+    {
+      "claim": "善政在位僅十月。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "善政在位僅十月。",
+        "sha256": "15c771dfd8dadf4976a20177b6617a61a41482842e0117ea47bc4a559d70b5ea",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "改國號曰大天興國，建元尊聖。",
+    "sha256": "ee565d8049cd185c7d4a5cea1377be32b709d0bc7531e3c1305b244581a3006a",
+    "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+    "sourceId": "nanzhao-yeshi",
+    "textBasis": "wikisource@2520324"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

@@ -1,0 +1,42 @@
+{
+  "entityId": "regime:later-shu",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "sentences": [
+    {
+      "claim": "明年閏正月，知祥乃即皇帝位，國號蜀。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷64 中逐字命中。",
+      "evidence": {
+        "excerpt": "明年閏正月，知祥乃即皇帝位，國號蜀。",
+        "sha256": "97962fe213c274403ac7a97489a0b57876314bdbbded940fc97bded04f574d6b",
+        "sourcePath": "data-raw/wikisource/新五代史/卷64.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674692"
+      }
+    },
+    {
+      "claim": "乃命李昊草表以降，時乾德三年正月也。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷64 中逐字命中。",
+      "evidence": {
+        "excerpt": "乃命李昊草表以降，時乾德三年正月也。",
+        "sha256": "b7b33937eadaaf8384bb3e6b6fb47f33f40668d0368a1abd1d496c010ce558e7",
+        "sourcePath": "data-raw/wikisource/新五代史/卷64.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674692"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "明年閏正月，知祥乃即皇帝位，國號蜀。",
+    "sha256": "97962fe213c274403ac7a97489a0b57876314bdbbded940fc97bded04f574d6b",
+    "sourcePath": "data-raw/wikisource/新五代史/卷64.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@1674692"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

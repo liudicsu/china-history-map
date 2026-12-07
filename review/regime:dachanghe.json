@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:dachanghe",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "於唐昭宗壬戌天復二年十二月卽位，年四十二歲，國號大長和，仍都大理。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "於唐昭宗壬戌天復二年十二月卽位，年四十二歲，國號大長和，仍都大理。",
+        "sha256": "1fd2a6dead7da72aa1ba451eb09843472e4d6e0f4a8615d6977a33c548ef064d",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    },
+    {
+      "claim": "明宗戊子天成三年，東川節度使楊干貞入朝，弑隆亶而立趙善政，計亶在位二年。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "明宗戊子天成三年，東川節度使楊干貞入朝，弑隆亶而立趙善政，計亶在位二年。",
+        "sha256": "aea2f40403b3d8456ed9b813a05e7eeaa597ebea1972c650ea6ac583a02a113c",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    },
+    {
+      "claim": "按：鄭氏大長和國，自買嗣簒位，起唐昭宗癸亥天復三年，訖後唐明宗戊子天成三年，傳三世，共二十六年。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "按：鄭氏大長和國，自買嗣簒位，起唐昭宗癸亥天復三年，訖後唐明宗戊子天成三年，傳三世，共二十六年。",
+        "sha256": "6d4fcbe7e4604e4ec7384d6619980cf9fbbb82e520086d22267baef655b76119",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "於唐昭宗壬戌天復二年十二月卽位，年四十二歲，國號大長和，仍都大理。",
+    "sha256": "1fd2a6dead7da72aa1ba451eb09843472e4d6e0f4a8615d6977a33c548ef064d",
+    "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+    "sourceId": "nanzhao-yeshi",
+    "textBasis": "wikisource@2520324"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

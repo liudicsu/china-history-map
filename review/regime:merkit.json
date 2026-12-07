@@ -1,0 +1,42 @@
+{
+  "entityId": "regime:merkit",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "sentences": [
+    {
+      "claim": "未幾，帝伐蔑里乞部，與其部長脫脫戰于莫那察山，遂掠其資財、田禾，以遺汪罕。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "未幾，帝伐蔑里乞部，與其部長脫脫戰于莫那察山，遂掠其資財、田禾，以遺汪罕。",
+        "sha256": "0299e9c94af301f071bc6bd6f3357fc1260cb21b0e57a1cd5e2929ce7b587959",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "至也兒的石河，討蔑里乞部，滅之。脫脫中流矢死。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "至也兒的石河，討蔑里乞部，滅之。脫脫中流矢死。",
+        "sha256": "a262cc3ffc6a40d8b07962bc4858ad9893a58128041f10a8b0eb1d6a3e9ace9f",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "未幾，帝伐蔑里乞部，與其部長脫脫戰于莫那察山，遂掠其資財、田禾，以遺汪罕。",
+    "sha256": "0299e9c94af301f071bc6bd6f3357fc1260cb21b0e57a1cd5e2929ce7b587959",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuanshi",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

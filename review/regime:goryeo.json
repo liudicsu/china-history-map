@@ -1,0 +1,66 @@
+{
+  "entityId": "regime:goryeo",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "sentences": [
+    {
+      "claim": "卽位于布政殿，國號高麗，改元天授。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 高丽史/卷一 中逐字命中。",
+      "evidence": {
+        "excerpt": "卽位于布政殿，國號高麗，改元天授。",
+        "sha256": "5a845cb8ec9098ec3416710fe35cf8bc59a17466fad800e801061a2ca48abbeb",
+        "sourcePath": "data-raw/wikisource/高丽史/卷一.txt",
+        "sourceId": "goryeosa",
+        "textBasis": "wikisource@2335486"
+      }
+    },
+    {
+      "claim": "王居開州蜀莫郡，曰開成府。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷487 中逐字命中。",
+      "evidence": {
+        "excerpt": "王居開州蜀莫郡，曰開成府。",
+        "sha256": "9e68531b5999be2d1e92cb5b1542fcc84941a88dc4b6e65a7ae8030adad51c1b",
+        "sourcePath": "data-raw/wikisource/宋史/卷487.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2292384"
+      }
+    },
+    {
+      "claim": "王氏自五代傳國數百年，至是絕。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 明史/卷320 中逐字命中。",
+      "evidence": {
+        "excerpt": "王氏自五代傳國數百年，至是絕。",
+        "sha256": "908bf901b80d4f8fe9fc0ed77f0c5e384e658856cf5a616fcaaf06c4cec75a89",
+        "sourcePath": "data-raw/wikisource/明史/卷320.txt",
+        "sourceId": "mingshi",
+        "textBasis": "wikisource@2594950"
+      }
+    },
+    {
+      "claim": "帝命仍古號曰朝鮮。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 明史/卷320 中逐字命中。",
+      "evidence": {
+        "excerpt": "帝命仍古號曰朝鮮。",
+        "sha256": "9d19fcc388e4256bc702c2457120b5029f7db2feff010fa4d5769e786ae4e5e6",
+        "sourcePath": "data-raw/wikisource/明史/卷320.txt",
+        "sourceId": "mingshi",
+        "textBasis": "wikisource@2594950"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "卽位于布政殿，國號高麗，改元天授。",
+    "sha256": "5a845cb8ec9098ec3416710fe35cf8bc59a17466fad800e801061a2ca48abbeb",
+    "sourcePath": "data-raw/wikisource/高丽史/卷一.txt",
+    "sourceId": "goryeosa",
+    "textBasis": "wikisource@2335486"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

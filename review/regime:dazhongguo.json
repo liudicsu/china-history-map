@@ -1,0 +1,42 @@
+{
+  "entityId": "regime:dazhongguo",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 2 条 pass）。",
+  "sentences": [
+    {
+      "claim": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
+        "sha256": "38d28bd410726ec5323b9c679ccb39b665aee2b599137f9c0d6da28990dfaed4",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    },
+    {
+      "claim": "及卒，其子高泰明遵遺命，還位正明之弟正湻。段氏復興，號後理國。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "及卒，其子高泰明遵遺命，還位正明之弟正湻。段氏復興，號後理國。",
+        "sha256": "e780c77dd0f7430ead1af53ef52f3ccfd095c4895867b8dc0c6463f1af2a2f5f",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "高昇泰，宋哲宗甲戌紹聖元年，受大理國段正明之禪卽位。改國號曰大中國。明年，改元上治。",
+    "sha256": "38d28bd410726ec5323b9c679ccb39b665aee2b599137f9c0d6da28990dfaed4",
+    "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+    "sourceId": "nanzhao-yeshi",
+    "textBasis": "wikisource@2520324"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

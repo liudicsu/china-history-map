@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:ming",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "洪武元年春正月乙亥，祀天地於南郊，即皇帝位。定有天下之號曰明，建元洪武。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 明史/卷2 中逐字命中。",
+      "evidence": {
+        "excerpt": "洪武元年春正月乙亥，祀天地於南郊，即皇帝位。定有天下之號曰明，建元洪武。",
+        "sha256": "92bcf748885da1c1b2619cbc9f18379c366334e99bccae0346685baa89e0907a",
+        "sourcePath": "data-raw/wikisource/明史/卷2.txt",
+        "sourceId": "mingshi",
+        "textBasis": "wikisource@2594615"
+      }
+    },
+    {
+      "claim": "丁未，昧爽，內城陷。帝崩於萬歲山",
+      "status": "pass",
+      "rationale": "引文在冻结原文 明史/卷24 中逐字命中。",
+      "evidence": {
+        "excerpt": "丁未，昧爽，內城陷。帝崩於萬歲山",
+        "sha256": "c8af910dd8e3858c86b8eede3079cfe1978b3f6e772359037ba00ea8767b8af0",
+        "sourcePath": "data-raw/wikisource/明史/卷24.txt",
+        "sourceId": "mingshi",
+        "textBasis": "wikisource@2594640"
+      }
+    },
+    {
+      "claim": "明亡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 明史/卷24 中逐字命中。",
+      "evidence": {
+        "excerpt": "明亡。",
+        "sha256": "b34e846f551791e508012caf3a8178f38675f1a43c22a9e41f0b9302f86631d4",
+        "sourcePath": "data-raw/wikisource/明史/卷24.txt",
+        "sourceId": "mingshi",
+        "textBasis": "wikisource@2594640"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "洪武元年春正月乙亥，祀天地於南郊，即皇帝位。定有天下之號曰明，建元洪武。",
+    "sha256": "92bcf748885da1c1b2619cbc9f18379c366334e99bccae0346685baa89e0907a",
+    "sourcePath": "data-raw/wikisource/明史/卷2.txt",
+    "sourceId": "mingshi",
+    "textBasis": "wikisource@2594615"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

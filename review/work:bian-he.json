@@ -1,0 +1,16 @@
+{
+  "entityId": "work:bian-he",
+  "type": "work",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "实体含文本引文，但现有冻结页无法逐字核验（缺页、注页未冻结、或引文与冻结字面不一致）；不作 fail，亦不编造 pass。",
+  "sentences": [
+    {
+      "claim": "汴河，横亘中国，首承大河，漕引江湖，利尽南海",
+      "status": "doubt",
+      "rationale": "冻结原文缺失：data-raw/wikisource/宋史/河渠志》汴河条；DATA §6researchB §2.1：北宋汴河 960–1127，1128 后淤废.txt（含去「注」回退仍未找到）。"
+    }
+  ],
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

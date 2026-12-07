@@ -1,0 +1,66 @@
+{
+  "entityId": "regime:qianzhou",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "sentences": [
+    {
+      "claim": "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷41 中逐字命中。",
+      "evidence": {
+        "excerpt": "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦。",
+        "sha256": "ce2c7c3d6aaa52a856340438c3824ac837ae5a093873ef945503b30c2b71ce5d",
+        "sourcePath": "data-raw/wikisource/新五代史/卷41.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1721673"
+      }
+    },
+    {
+      "claim": "劉信克虔州，執譚全播以歸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷61 中逐字命中。",
+      "evidence": {
+        "excerpt": "劉信克虔州，執譚全播以歸。",
+        "sha256": "8e9cdfa63df8ffd1bda6ac96ae00d29da1bb4f63ef281008ba23428c835555e4",
+        "sourcePath": "data-raw/wikisource/新五代史/卷61.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674687"
+      }
+    },
+    {
+      "claim": "當盧氏時，劉龑已取韶州，及全播被執，虔州遂入于吳。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷41 中逐字命中。",
+      "evidence": {
+        "excerpt": "當盧氏時，劉龑已取韶州，及全播被執，虔州遂入于吳。",
+        "sha256": "a56aecb5da82d24f1a3cfb90cc00d39941f484439323a38f3903bf8b7ddf5a09",
+        "sourcePath": "data-raw/wikisource/新五代史/卷41.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1721673"
+      }
+    },
+    {
+      "claim": "南康賊帥盧光稠陷虔州，自稱刺史",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷256 中逐字命中。",
+      "evidence": {
+        "excerpt": "南康賊帥盧光稠陷虔州，自稱刺史",
+        "sha256": "9e38f125115eb8b97038cd071f9cd5d859288cbe70fe0d890e29385c81628e62",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷256.txt",
+        "sourceId": "zizhi-tongjian",
+        "textBasis": "wikisource@803267"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "梁初，江南、嶺表悉為吳與南漢分據，而光稠獨以虔、韶二州請命于京師，願通道路，輸貢賦。",
+    "sha256": "ce2c7c3d6aaa52a856340438c3824ac837ae5a093873ef945503b30c2b71ce5d",
+    "sourcePath": "data-raw/wikisource/新五代史/卷41.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@1721673"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

@@ -1,0 +1,16 @@
+{
+  "entityId": "work:guangji-he",
+  "type": "work",
+  "verdict": "doubt",
+  "status": "doubt",
+  "rationale": "实体无可核验的冻结原文引文（或仅有几何/工程属性）；诚实存疑，不编造摘录。",
+  "sentences": [
+    {
+      "claim": "广济河",
+      "status": "doubt",
+      "rationale": "实体无可核验的冻结原文引文（或仅有几何/工程属性）；诚实存疑，不编造摘录。"
+    }
+  ],
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

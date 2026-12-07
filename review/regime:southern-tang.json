@@ -1,0 +1,78 @@
+{
+  "entityId": "regime:southern-tang",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 5 条 pass）。",
+  "sentences": [
+    {
+      "claim": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷62 中逐字命中。",
+      "evidence": {
+        "excerpt": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
+        "sha256": "4efdfae491dff692b74933d014170ca10c439091f54ebc22e22a11ba097f60db",
+        "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674689"
+      }
+    },
+    {
+      "claim": "乃自以為建王四世孫，改國號曰唐。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷62 中逐字命中。",
+      "evidence": {
+        "excerpt": "乃自以為建王四世孫，改國號曰唐。",
+        "sha256": "a1688b9982664dec0416b8f586bb0322eace0a43afdf6c4022e533b5584044cf",
+        "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674689"
+      }
+    },
+    {
+      "claim": "乙未，曹彬克昇州，俘其國主煜，江南平",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷003 中逐字命中。",
+      "evidence": {
+        "excerpt": "乙未，曹彬克昇州，俘其國主煜，江南平",
+        "sha256": "abca7cfcdc8f592e63752143ab581def56c8c4b0e36536a0cc5130e47a6d9fdf",
+        "sourcePath": "data-raw/wikisource/宋史/卷003.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2285055"
+      }
+    },
+    {
+      "claim": "八年十二月，王師克金陵。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷62 中逐字命中。",
+      "evidence": {
+        "excerpt": "八年十二月，王師克金陵。",
+        "sha256": "2b2da6eb61c5810ef3d6657e722cd488688aff3c07f322204281af563b52681d",
+        "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1674689"
+      }
+    },
+    {
+      "claim": "乙未，曹彬克昇州，俘其國主煜，江南平",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷003 中逐字命中。",
+      "evidence": {
+        "excerpt": "乙未，曹彬克昇州，俘其國主煜，江南平",
+        "sha256": "abca7cfcdc8f592e63752143ab581def56c8c4b0e36536a0cc5130e47a6d9fdf",
+        "sourcePath": "data-raw/wikisource/宋史/卷003.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2285055"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "十月，溥遣攝太尉楊璘傳位於昪，國號齊，改元昇元。",
+    "sha256": "4efdfae491dff692b74933d014170ca10c439091f54ebc22e22a11ba097f60db",
+    "sourcePath": "data-raw/wikisource/新五代史/卷62.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@1674689"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

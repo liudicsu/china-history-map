@@ -1,0 +1,66 @@
+{
+  "entityId": "regime:eastern-xia",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "sentences": [
+    {
+      "claim": "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰。",
+        "sha256": "0d7f14b5ceadbb7b64db205f4ff62ddd43c7a9e62b10b5b970487713618a7fa4",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "戊寅，留哥引蒙古、契丹軍及東夏國元帥胡土兵十萬，圍喊舍。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷149 中逐字命中。",
+      "evidence": {
+        "excerpt": "戊寅，留哥引蒙古、契丹軍及東夏國元帥胡土兵十萬，圍喊舍。",
+        "sha256": "62d8971b7290880bd8f7a303e89e0fc9588f1d14b439d0bfd99c1f228fade804",
+        "sourcePath": "data-raw/wikisource/元史/卷149.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2189063"
+      }
+    },
+    {
+      "claim": "詔諸王議伐萬奴，遂命皇子貴由及諸王按赤帶將左翼軍討之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中逐字命中。",
+      "evidence": {
+        "excerpt": "詔諸王議伐萬奴，遂命皇子貴由及諸王按赤帶將左翼軍討之。",
+        "sha256": "125d632a106b962579ddb4cbeca89d29aaaeae7ea15383fffce2a4560d33c40e",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259384"
+      }
+    },
+    {
+      "claim": "九月，擒萬奴。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷002 中逐字命中。",
+      "evidence": {
+        "excerpt": "九月，擒萬奴。",
+        "sha256": "006720098314aa88aa595f9dbb25843ca97c71e1fb8253394fffaf87d0c3659b",
+        "sourcePath": "data-raw/wikisource/元史/卷002.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259384"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "冬十月，金宣撫蒲鮮萬奴據遼東，僭稱天王，國號大真，改元天泰。",
+    "sha256": "0d7f14b5ceadbb7b64db205f4ff62ddd43c7a9e62b10b5b970487713618a7fa4",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuanshi",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

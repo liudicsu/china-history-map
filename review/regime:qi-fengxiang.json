@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:qi-fengxiang",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "及梁太祖即位，諸侯之彊者皆相次稱帝，獨茂貞不能，但稱岐王，開府置官屬",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷40 中逐字命中。",
+      "evidence": {
+        "excerpt": "及梁太祖即位，諸侯之彊者皆相次稱帝，獨茂貞不能，但稱岐王，開府置官屬",
+        "sha256": "ec59f6870f556cb58a795ab455b660467ad0226462c6f2a4b947a3ffb0ae71ce",
+        "sourcePath": "data-raw/wikisource/新五代史/卷40.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1721657"
+      }
+    },
+    {
+      "claim": "同光二年，以疾卒，年六十九，謚曰忠敬。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷40 中逐字命中。",
+      "evidence": {
+        "excerpt": "同光二年，以疾卒，年六十九，謚曰忠敬。",
+        "sha256": "7db56dac661ebe236230068d85245d5a7a703d3ee5a6e1ce6143534248d5c0ee",
+        "sourcePath": "data-raw/wikisource/新五代史/卷40.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@1721657"
+      }
+    },
+    {
+      "claim": "加茂貞守尚書令，兼侍中，進爵岐王",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷262 中逐字命中。",
+      "evidence": {
+        "excerpt": "加茂貞守尚書令，兼侍中，進爵岐王",
+        "sha256": "425116bb50a37c976da4a2d4930f2c994d91a2dead1cff5ea50a2550cd46210b",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷262.txt",
+        "sourceId": "zizhi-tongjian",
+        "textBasis": "wikisource@1764816"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "及梁太祖即位，諸侯之彊者皆相次稱帝，獨茂貞不能，但稱岐王，開府置官屬",
+    "sha256": "ec59f6870f556cb58a795ab455b660467ad0226462c6f2a4b947a3ffb0ae71ce",
+    "sourcePath": "data-raw/wikisource/新五代史/卷40.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@1721657"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

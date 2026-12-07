@@ -1,0 +1,102 @@
+{
+  "entityId": "regime:dingnan",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 7 条 pass）。",
+  "sentences": [
+    {
+      "claim": "建隆初，獻馬三百匹",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷485 中逐字命中。",
+      "evidence": {
+        "excerpt": "建隆初，獻馬三百匹",
+        "sha256": "19fdb13807ac84f93733511d667d2394ec7be9ce6ba1f31ae9f6cba5051cbca1",
+        "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2325722"
+      }
+    },
+    {
+      "claim": "繼捧立，以太平興國七年率族人入朝。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷485 中逐字命中。",
+      "evidence": {
+        "excerpt": "繼捧立，以太平興國七年率族人入朝。",
+        "sha256": "fa1ba097e9e67e159923b7218e04641f6da95b4be1d66a94d705a93236ab3e88",
+        "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2325722"
+      }
+    },
+    {
+      "claim": "德明遣牙將王旻奉表歸順",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷485 中逐字命中。",
+      "evidence": {
+        "excerpt": "德明遣牙將王旻奉表歸順",
+        "sha256": "e35e69f3232827abd58abf1910fdb122fca5788930f789adabc0b17c93c4dc4a",
+        "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2325722"
+      }
+    },
+    {
+      "claim": "思恭卒，弟思諫代為定難軍節度使。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷485 中逐字命中。",
+      "evidence": {
+        "excerpt": "思恭卒，弟思諫代為定難軍節度使。",
+        "sha256": "ae5a299f7643f35e6b8700972fa7a7f1ad03c386cb707dbdb72aebb21356479d",
+        "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2325722"
+      }
+    },
+    {
+      "claim": "塞門砦、赤城路三道並入，遂築壇受冊，即皇帝位，時年三十。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷485 中逐字命中。",
+      "evidence": {
+        "excerpt": "塞門砦、赤城路三道並入，遂築壇受冊，即皇帝位，時年三十。",
+        "sha256": "4c525c5ca2667fff51550ea69b639ef7b95c01be1a620919c0a3d95f861acd27",
+        "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2325722"
+      }
+    },
+    {
+      "claim": "以拓跋思恭權知夏綏節度使",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷254 中逐字命中。",
+      "evidence": {
+        "excerpt": "以拓跋思恭權知夏綏節度使",
+        "sha256": "006e177609e685bc2691ee4e87d2e8802c28fa408ed7c68ec1b448c61b176528",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷254.txt",
+        "sourceId": "zizhi-tongjian",
+        "textBasis": "wikisource@982873"
+      }
+    },
+    {
+      "claim": "賜夏州號定難軍",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷254 中逐字命中。",
+      "evidence": {
+        "excerpt": "賜夏州號定難軍",
+        "sha256": "0463272d856513c74d77f1a25945e626e3d5fc4be0d8634e837b647894865485",
+        "sourcePath": "data-raw/wikisource/资治通鉴/卷254.txt",
+        "sourceId": "zizhi-tongjian",
+        "textBasis": "wikisource@982873"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "建隆初，獻馬三百匹",
+    "sha256": "19fdb13807ac84f93733511d667d2394ec7be9ce6ba1f31ae9f6cba5051cbca1",
+    "sourcePath": "data-raw/wikisource/宋史/卷485.txt",
+    "sourceId": "songshi",
+    "textBasis": "wikisource@2325722"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

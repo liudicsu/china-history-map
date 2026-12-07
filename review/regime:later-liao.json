@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:later-liao",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "丙子，乞奴、金山、青狗、統古與等推耶厮不僭帝號於澄州，國號遼，改元天威，以留哥兄獨剌為平章，置百官。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷149 中逐字命中。",
+      "evidence": {
+        "excerpt": "丙子，乞奴、金山、青狗、統古與等推耶厮不僭帝號於澄州，國號遼，改元天威，以留哥兄獨剌為平章，置百官。",
+        "sha256": "c26e8905689d2d151c6c943ec52ec6b5bc98ac05e74b5b7acb78cc0c321e2817",
+        "sourcePath": "data-raw/wikisource/元史/卷149.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2189063"
+      }
+    },
+    {
+      "claim": "乞奴走高麗，為金山所殺，金山又自稱國王，改元天德。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷149 中逐字命中。",
+      "evidence": {
+        "excerpt": "乞奴走高麗，為金山所殺，金山又自稱國王，改元天德。",
+        "sha256": "2816d552a28f222384d1880c5dd994ae7df1d1f274e086cf3f344dc04192ad00",
+        "sourcePath": "data-raw/wikisource/元史/卷149.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2189063"
+      }
+    },
+    {
+      "claim": "自乙亥歲留哥北覲，遼東反覆，耶厮不僭號七十餘日，金山二年，統古與、喊舍亦近二年，至己卯春，留哥復定之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷149 中逐字命中。",
+      "evidence": {
+        "excerpt": "自乙亥歲留哥北覲，遼東反覆，耶厮不僭號七十餘日，金山二年，統古與、喊舍亦近二年，至己卯春，留哥復定之。",
+        "sha256": "5e3068613ec3d9e55126df83789e1c60bdf7ed2f6129a51791fc09f61c2b0075",
+        "sourcePath": "data-raw/wikisource/元史/卷149.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2189063"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "丙子，乞奴、金山、青狗、統古與等推耶厮不僭帝號於澄州，國號遼，改元天威，以留哥兄獨剌為平章，置百官。",
+    "sha256": "c26e8905689d2d151c6c943ec52ec6b5bc98ac05e74b5b7acb78cc0c321e2817",
+    "sourcePath": "data-raw/wikisource/元史/卷149.txt",
+    "sourceId": "yuanshi",
+    "textBasis": "wikisource@2189063"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

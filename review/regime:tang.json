@@ -1,0 +1,66 @@
+{
+  "entityId": "regime:tang",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 4 条 pass）。",
+  "sentences": [
+    {
+      "claim": "夏四月壬戌，更名晃。甲子，皇帝即位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷02 中逐字命中。",
+      "evidence": {
+        "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位。",
+        "sha256": "6052f7aee49ec6f83e2405a13713c044265adb5c3281f7e9e6c6f400022486ae",
+        "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@2312021"
+      }
+    },
+    {
+      "claim": "甲子，高祖即皇帝位於太極殿，命刑部尚書蕭造兼太尉，告於南郊，大赦天下，改隋義寧二年為唐武德元年",
+      "status": "pass",
+      "rationale": "引文在冻结原文 旧唐书/卷1 中逐字命中。",
+      "evidence": {
+        "excerpt": "甲子，高祖即皇帝位於太極殿，命刑部尚書蕭造兼太尉，告於南郊，大赦天下，改隋義寧二年為唐武德元年",
+        "sha256": "b2ea34657eb90c3469bc05228b9529c2aa414d7813a8d94a520b94c2783449f2",
+        "sourcePath": "data-raw/wikisource/旧唐书/卷1.txt",
+        "sourceId": "jiu-tangshu",
+        "textBasis": "wikisource@2646080"
+      }
+    },
+    {
+      "claim": "可改唐天祐四年為開平元年，國號大樑",
+      "status": "pass",
+      "rationale": "引文在冻结原文 旧五代史/卷3 中逐字命中。",
+      "evidence": {
+        "excerpt": "可改唐天祐四年為開平元年，國號大樑",
+        "sha256": "2895e68caebf2ee07c04bde2927124f36bb41b080e127875c2bece92f7653ab7",
+        "sourcePath": "data-raw/wikisource/旧五代史/卷3.txt",
+        "sourceId": "jiu-wudaishi-1976",
+        "textBasis": "wikisource@617453"
+      }
+    },
+    {
+      "claim": "夏四月壬戌，更名晃。甲子，皇帝即位。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷02 中逐字命中。",
+      "evidence": {
+        "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位。",
+        "sha256": "6052f7aee49ec6f83e2405a13713c044265adb5c3281f7e9e6c6f400022486ae",
+        "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@2312021"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "夏四月壬戌，更名晃。甲子，皇帝即位。",
+    "sha256": "6052f7aee49ec6f83e2405a13713c044265adb5c3281f7e9e6c6f400022486ae",
+    "sourcePath": "data-raw/wikisource/新五代史/卷02.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@2312021"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

@@ -1,0 +1,90 @@
+{
+  "entityId": "regime:later-dali",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 6 条 pass）。",
+  "sentences": [
+    {
+      "claim": "段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。",
+        "sha256": "efa497665d8cf9b0ca852c029997ff89c92454d30689954da0595014169e6d93",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    },
+    {
+      "claim": "按：段氏後理國，自段正湻復國，起宋哲宗丙子紹聖三年，訖南宋理宗癸丑〈（實）〉［寶］應元年，傳八世，共一百五十七年。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本 中逐字命中。",
+      "evidence": {
+        "excerpt": "按：段氏後理國，自段正湻復國，起宋哲宗丙子紹聖三年，訖南宋理宗癸丑〈（實）〉［寶］應元年，傳八世，共一百五十七年。",
+        "sha256": "872f7d032fc5a63625f52c8b66e5820e2a9947563ac80ff0df9f5b9da73ebfe2",
+        "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+        "sourceId": "nanzhao-yeshi",
+        "textBasis": "wikisource@2520324"
+      }
+    },
+    {
+      "claim": "甲寅秋，復分兵取附都善闡",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷121 中逐字命中。",
+      "evidence": {
+        "excerpt": "甲寅秋，復分兵取附都善闡",
+        "sha256": "503955d126d3fd2768cdc99e5da9bb50a5d73543209d356de6c31adfb5ad9b07",
+        "sourcePath": "data-raw/wikisource/元史/卷121.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2190209"
+      }
+    },
+    {
+      "claim": "至昆澤，擒其國王段（智興）〔興智〕及其渠帥馬合剌昔以獻。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷121 中逐字命中。",
+      "evidence": {
+        "excerpt": "至昆澤，擒其國王段（智興）〔興智〕及其渠帥馬合剌昔以獻。",
+        "sha256": "673e1c0f4bc6f3db066f5b7f4355fb7afaacbe1a47298fe3245f33d5c6d93c85",
+        "sourcePath": "data-raw/wikisource/元史/卷121.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2190209"
+      }
+    },
+    {
+      "claim": "十二月丙辰，軍薄大理城。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷004 中逐字命中。",
+      "evidence": {
+        "excerpt": "十二月丙辰，軍薄大理城。",
+        "sha256": "26b7ab496aebc4ee94712f1928470035d1a99210d00a1be8db8b2e8d86e1263e",
+        "sourcePath": "data-raw/wikisource/元史/卷004.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2201383"
+      }
+    },
+    {
+      "claim": "冬十二月，大理平。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷003 中逐字命中。",
+      "evidence": {
+        "excerpt": "冬十二月，大理平。",
+        "sha256": "c728c28ce2cd0eea51edd4fca2016fd22f994165c086633fe2b100588c756c2c",
+        "sourcePath": "data-raw/wikisource/元史/卷003.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2189694"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。",
+    "sha256": "efa497665d8cf9b0ca852c029997ff89c92454d30689954da0595014169e6d93",
+    "sourcePath": "data-raw/wikisource/南诏野史/胡蔚本.txt",
+    "sourceId": "nanzhao-yeshi",
+    "textBasis": "wikisource@2520324"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

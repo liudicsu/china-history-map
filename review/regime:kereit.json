@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:kereit",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "克烈部札阿紺孛來歸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "克烈部札阿紺孛來歸。",
+        "sha256": "ac15efa33e56162ffaa91273c5024c8b06348e56da02ee627e0e257c7d6c6280",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "出其不意，襲汪罕，敗之。盡降克烈部眾。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "出其不意，襲汪罕，敗之。盡降克烈部眾。",
+        "sha256": "d496512fa278747414eb1b87f36b36d63a805b916fc860bcc3365f532f183ff9",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "汪罕出走，路逢乃蠻部將，遂為其所殺。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "汪罕出走，路逢乃蠻部將，遂為其所殺。",
+        "sha256": "cb0ff3814d59ed4779abd6c132fff178b59b54a96f0e14dca070b75e3bff08c9",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "克烈部札阿紺孛來歸。",
+    "sha256": "ac15efa33e56162ffaa91273c5024c8b06348e56da02ee627e0e257c7d6c6280",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuanshi",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

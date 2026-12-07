@@ -1,0 +1,78 @@
+{
+  "entityId": "regime:jinshan",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 5 条 pass）。",
+  "sentences": [
+    {
+      "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷74 中逐字命中。",
+      "evidence": {
+        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+        "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+        "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@2543105"
+      }
+    },
+    {
+      "claim": "至朱梁時，張氏之後絕，州人推長史曹義金為帥。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷490 中逐字命中。",
+      "evidence": {
+        "excerpt": "至朱梁時，張氏之後絕，州人推長史曹義金為帥。",
+        "sha256": "b753f10cc984389e7dfe986b5a28f2206ef77eb9a1c5abf683edb4ef33136f92",
+        "sourcePath": "data-raw/wikisource/宋史/卷490.txt",
+        "sourceId": "songshi",
+        "textBasis": "wikisource@2292282"
+      }
+    },
+    {
+      "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷74 中逐字命中。",
+      "evidence": {
+        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+        "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+        "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@2543105"
+      }
+    },
+    {
+      "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷74 中逐字命中。",
+      "evidence": {
+        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+        "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+        "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@2543105"
+      }
+    },
+    {
+      "claim": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 新五代史/卷74 中逐字命中。",
+      "evidence": {
+        "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+        "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+        "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
+        "sourceId": "xin-wudaishi-1974",
+        "textBasis": "wikisource@2543105"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "沙州，梁開平中有節度使張奉，自號「金山白衣天子」。",
+    "sha256": "aa656d116afe74db19c1a7eb06128387302f7702aa9c4de508bba14a8203a4b8",
+    "sourcePath": "data-raw/wikisource/新五代史/卷74.txt",
+    "sourceId": "xin-wudaishi-1974",
+    "textBasis": "wikisource@2543105"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}

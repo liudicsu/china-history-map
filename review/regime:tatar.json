@@ -1,0 +1,54 @@
+{
+  "entityId": "regime:tatar",
+  "type": "regime",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "至少一条引文在冻结维基文库原文中逐字可核（共 3 条 pass）。",
+  "sentences": [
+    {
+      "claim": "初，烈祖征塔塔兒部，獲其部長鐵木真。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "初，烈祖征塔塔兒部，獲其部長鐵木真。",
+        "sha256": "5ebdbcd681e9702ed3b32b977a52ba05f801d24d2cb6f95675ac08f595e10dc6",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "歲壬戌，帝發兵於兀魯回失連真河，伐按赤塔塔兒、察罕塔塔兒二部。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "歲壬戌，帝發兵於兀魯回失連真河，伐按赤塔塔兒、察罕塔塔兒二部。",
+        "sha256": "32429550b71dbaedccef5e848c8afadd241922528a9915e41621cb810f3a7bd6",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    },
+    {
+      "claim": "於是朵魯班、塔塔兒、哈答斤、散只兀四部亦來降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001 中逐字命中。",
+      "evidence": {
+        "excerpt": "於是朵魯班、塔塔兒、哈答斤、散只兀四部亦來降。",
+        "sha256": "30d5cc148b1405bfc24a52a46f2a7cb34884bbe97f12c2a0bde63b7418d1844c",
+        "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+        "sourceId": "yuanshi",
+        "textBasis": "wikisource@2259382"
+      }
+    }
+  ],
+  "evidence": {
+    "excerpt": "初，烈祖征塔塔兒部，獲其部長鐵木真。",
+    "sha256": "5ebdbcd681e9702ed3b32b977a52ba05f801d24d2cb6f95675ac08f595e10dc6",
+    "sourcePath": "data-raw/wikisource/元史/卷001.txt",
+    "sourceId": "yuanshi",
+    "textBasis": "wikisource@2259382"
+  },
+  "reviewedAt": "2026-12-07",
+  "reviewer": "scripts/review/run.ts"
+}
