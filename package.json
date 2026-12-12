@@ -41,7 +41,9 @@
     "territory:clip-cross-regime": "tsx scripts/build/territory-clip-cross-regime.ts",
     "territory:reclip-chgis": "tsx scripts/build/territory-reclip-chgis.ts",
     "territory:dissolve-chgis": "tsx scripts/build/territory-chgis-dissolve.ts",
-    "local:preview": "tsx scripts/local-preview.ts"
+    "local:preview": "tsx scripts/local-preview.ts",
+    "accept:m5:vitest": "vitest run --project unit --project accept -t \"@m5\" --passWithNoTests --maxWorkers 1",
+    "accept:m5": "npm run accept:m5:vitest"
   },
   "dependencies": {
     "ajv": "8.20.0",

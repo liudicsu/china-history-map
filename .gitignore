@@ -83,3 +83,9 @@ data-src/fetch-frozen/osm/walls-greatwall.geojson
 public/data/osm/SOURCES.json
 public/data/core/campaigns.json
 public/data/core/route-graph.json
+
+# TR-179 econ build outputs
+public/data/core/econ-observations.json
+public/data/core/unitconv-song.json
+public/data/econ-nc/econ-observations.json
+public/data/econ-nc/SOURCES.json

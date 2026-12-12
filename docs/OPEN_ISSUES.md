@@ -2433,3 +2433,12 @@ NE 5.1.1 无东沙岛陆地面要素；`islands.yaml` 条目 `dongsha-qundao`（
 - **无 quote 章**：富平、钓鱼城、剑门/潼关 3D（复用 pass 镜头，不改 pass/DEM）；诚实 `review` doubt。
 - **开禧**：链既有 `lesson:jiading-1208`（TR-115），不新造第十五课；章年取 1206（下诏伐金），课地图年仍为 1208。
 - **未改** speed-song / routes / walls / campaigns / DEM / passes 数据内容。
+
+## TR-179 / M5 5.1 经济·环境序列（Observation）
+
+- **元丰九域志**：本库仅冻结 `卷001`；1080 主/客户与路加总只覆盖该卷已解析府州，缺卷不补、不 HTTP。
+- **崇宁户口**：志文作「崇甯」；全国与府州口相对户偏低（男口说等），如实收录，**不发明校正**；路级为府州加总，非志文逐路刊额；不按年插值。
+- **汴河岁漕**：食货志未冻结；仅录入 DATA §9.2 已核对点，`secondary-compilation`，`confidence: low`。
+- **GPIH/彭信威**：原始十年表不入库；仅 `econ-nc` 派生 `g_silver_per_liter`（≤1279），`redistributable: false`，CITATION-ONLY。
+- **ChartDock / 5.2–5.4 / 熙宁物价矩阵 / 密度填色**：本票不做。
+- **未改** speed-song、M4 路网/关隘/墙/战役/专题。
