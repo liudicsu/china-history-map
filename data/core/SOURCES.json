@@ -6275,5 +6275,69 @@
     ],
     "builtAt": "2026-11-16T17:28:39.066Z",
     "script": "scripts/build/lessons.ts"
+  },
+  {
+    "file": "core/econ-observations.json",
+    "sources": [
+      {
+        "id": "maddison-2023",
+        "license": "CC-BY-4.0",
+        "note": "Maddison China 1000/1090/1150"
+      },
+      {
+        "id": "ge-2013",
+        "license": "PD",
+        "note": "Ge 2013 temperature"
+      },
+      {
+        "id": "bai-kung-2011",
+        "license": "CC0-1.0",
+        "note": "Bai–Kung decade panel"
+      },
+      {
+        "id": "yuanfeng-jiuyu-zhi",
+        "license": "LicenseRef-citation-only",
+        "note": "元丰九域志 1080 hukou (frozen vol)"
+      },
+      {
+        "id": "songshi-wikisource",
+        "license": "LicenseRef-citation-only",
+        "note": "宋史地理志 崇宁 hukou"
+      },
+      {
+        "id": "research-c-caoyun",
+        "license": "LicenseRef-citation-only",
+        "note": "DATA §9.2 checked 汴河岁漕 points"
+      },
+      {
+        "id": "qiuguangming",
+        "license": "LicenseRef-citation-only",
+        "note": "Song UnitConv"
+      },
+      {
+        "id": "wu-chengluo",
+        "license": "LicenseRef-citation-only",
+        "note": "Song UnitConv"
+      }
+    ],
+    "builtAt": "2026-12-12T04:33:34.856Z",
+    "script": "scripts/build/econ.ts"
+  },
+  {
+    "file": "core/unitconv-song.json",
+    "sources": [
+      {
+        "id": "qiuguangming",
+        "license": "LicenseRef-citation-only",
+        "note": "Song UnitConv"
+      },
+      {
+        "id": "wu-chengluo",
+        "license": "LicenseRef-citation-only",
+        "note": "Song UnitConv"
+      }
+    ],
+    "builtAt": "2026-12-12T04:33:34.856Z",
+    "script": "scripts/build/econ.ts"
   }
 ]

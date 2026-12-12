@@ -1,0 +1,846 @@
+{
+  "generatedAt": "2026-12-12T04:33:34.776Z",
+  "observations": [
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 961,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.12390000000000001,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.12390000000000001,
+        "hi": 0.12390000000000001,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (961-70); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=961-70 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 971,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.31120000000000003,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.31120000000000003,
+        "hi": 0.31120000000000003,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (971-80); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=971-80 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 981,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.1176,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.1176,
+        "hi": 0.1176,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (981-90); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=981-90 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 991,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.14730000000000001,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.14730000000000001,
+        "hi": 0.14730000000000001,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (991-1000); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=991-1000 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1001,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.22760000000000002,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.22760000000000002,
+        "hi": 0.22760000000000002,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1001-10); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1001-10 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1011,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.11789999999999999,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.11789999999999999,
+        "hi": 0.11789999999999999,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1011-20); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1011-20 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1021,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.12210000000000001,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.12210000000000001,
+        "hi": 0.12210000000000001,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1021-30); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1021-30 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1031,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.1967,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.1967,
+        "hi": 0.1967,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1031-40); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1031-40 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1041,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.4733,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.4733,
+        "hi": 0.4733,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1041-50); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1041-50 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1051,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.1681,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.1681,
+        "hi": 0.1681,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1051-60); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1051-60 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1061,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.257,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.257,
+        "hi": 0.257,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1061-70); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1061-70 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1071,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.551,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.551,
+        "hi": 0.551,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1071-80); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1071-80 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1081,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.3225,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.3225,
+        "hi": 0.3225,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1081-90); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1081-90 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1091,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.3504,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.3504,
+        "hi": 0.3504,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1091-110); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1091-110 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1101,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.5961,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.5961,
+        "hi": 0.5961,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1101-10); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1101-10 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1111,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.4537,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.4537,
+        "hi": 0.4537,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1111-20); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1111-20 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1121,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 2.6542000000000003,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 2.6542000000000003,
+        "hi": 2.6542000000000003,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1121-30); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1121-30 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1131,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 2.43,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 2.43,
+        "hi": 2.43,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1131-40); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1131-40 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1141,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.3018,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.3018,
+        "hi": 0.3018,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1141-50); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1141-50 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1151,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.42840000000000006,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.42840000000000006,
+        "hi": 0.42840000000000006,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1151-60); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1151-60 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1161,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.44049999999999995,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.44049999999999995,
+        "hi": 0.44049999999999995,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1161-70); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1161-70 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1171,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.36810000000000004,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.36810000000000004,
+        "hi": 0.36810000000000004,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1171-80); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1171-80 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1181,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.445,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.445,
+        "hi": 0.445,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1181-90); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1181-90 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1191,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.6319,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.6319,
+        "hi": 0.6319,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1191-120); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1191-120 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1201,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.9608,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.9608,
+        "hi": 0.9608,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1201-10); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1201-10 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1211,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.4556,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.4556,
+        "hi": 0.4556,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1211-20); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1211-20 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1221,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.4966,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.4966,
+        "hi": 0.4966,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1221-30); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1221-30 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1231,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.379,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.379,
+        "hi": 0.379,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1231-40); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1231-40 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1241,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.379,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.379,
+        "hi": 0.379,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1241-50); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1241-50 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    },
+    {
+      "dataset": "gpih-peng-rice-song",
+      "time": {
+        "y": 1251,
+        "precision": "decade"
+      },
+      "value": {
+        "raw": 0.37829999999999997,
+        "unit": "g silver / liter rice",
+        "kind": "estimate"
+      },
+      "valueMetric": {
+        "lo": 0.37829999999999997,
+        "hi": 0.37829999999999997,
+        "unit": "g silver / liter rice",
+        "method": "gpih-peng-decadal-derived"
+      },
+      "definition": "scholar-estimate",
+      "coverage": "Derived from GPIH/彭信威 decadal rice–silver (1251-60); Song cap ≤1279; raw table not published",
+      "source": {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "kind": "secondary-compilation",
+        "locator": "derived g_silver_per_liter decade=1251-60 (raw CSV not in repo)"
+      },
+      "confidence": "low",
+      "redistributable": false
+    }
+  ],
+  "note": "GPIH/Peng derived points only; raw CSV not shipped"
+}

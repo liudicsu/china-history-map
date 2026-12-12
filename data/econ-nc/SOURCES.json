@@ -1,0 +1,14 @@
+[
+  {
+    "file": "econ-nc/econ-observations.json",
+    "sources": [
+      {
+        "id": "gpih-peng-rice",
+        "license": "LicenseRef-citation-only",
+        "note": "Derived rice–silver points only; CITATION-ONLY / gpih* id"
+      }
+    ],
+    "builtAt": "2026-12-12T04:33:34.856Z",
+    "script": "scripts/build/econ.ts"
+  }
+]
