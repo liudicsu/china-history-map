@@ -206,3 +206,104 @@
 .chart-dock.is-open ~ .map-corner {
   bottom: calc(200px + 64px);
 }
+
+/* Short viewports: shrink the open dock so the lifted corner still fits above it. */
+@media (max-height: 620px) {
+  .chart-dock.is-open .chart-dock-body {
+    height: 120px !important;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: calc(120px + 64px);
+  }
+}
+
+@media (max-height: 499px) and (min-width: 601px) and (max-width: 800px) {
+  .chart-dock.is-open .chart-dock-body {
+    height: 88px !important;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: calc(88px + 64px);
+  }
+}
+
+/* Narrow screens: put the open dock in normal flow under a compact corner row,
+   so the corner stays visible without shrinking the charts. */
+@media (max-width: 600px) {
+  .chart-dock.is-open {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    order: 3;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: auto;
+    order: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+  .chart-dock.is-open .chart-dock-body {
+    height: 200px !important;
+  }
+}
+
+/* Mid widths: lay the corner out as a row at the bottom and raise the dock above that row. */
+@media (min-width: 801px) and (max-width: 1099px) {
+  .chart-dock.is-open ~ .map-corner {
+    bottom: 4px;
+    flex-direction: row;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .chart-dock.is-open {
+    bottom: 304px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1099px) and (max-height: 620px) {
+  .chart-dock.is-open {
+    bottom: 300px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1099px) and (max-height: 540px) {
+  .chart-dock.is-open .chart-dock-body {
+    height: 84px !important;
+  }
+  .chart-dock.is-open {
+    bottom: 296px;
+  }
+}
+
+/* Wide screens: keep the dock beside the corner so a tall corner stack is not pushed off the top. */
+@media (min-width: 1100px) {
+  .chart-dock.is-open {
+    right: 440px;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: 4px;
+  }
+}
+
+@media (max-height: 499px) and (min-width: 1100px) {
+  .chart-dock.is-open ~ .map-corner {
+    bottom: -20px;
+  }
+}
+
+@media (max-height: 499px) and (min-width: 801px) and (max-width: 1099px) {
+  .chart-dock.is-open {
+    right: calc(min(420px, 100% - 16px) + 16px);
+    bottom: 8px;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: -20px;
+    flex-direction: column;
+  }
+}
