@@ -4,6 +4,7 @@ import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
 import { YearControl } from '@/timeline/YearControl';
+import { ChartDock } from '@/charts/ChartDock';
 import { LockPlaceButton } from '@/search/LockPlaceButton';
 import { applyModernPlaceOutline, ensureModernOutlineLayer } from './modern-outline-layer';
 import { clampYear } from '@/timeline/years';
@@ -1327,6 +1328,11 @@ export function MapView() {
           onOpenDetail={openDetail}
         />
       </div>
+      <ChartDock
+        year={year}
+        onYearChange={setYear}
+        selectionLabel={selection?.items[selection.activeIndex]?.label ?? null}
+      />
       <div className="map-corner">
         <ProfileControl
           active={profileActive}
