@@ -1,4 +1,5 @@
 import type { AdminSelectionState } from './admin-selection';
+import { labelMatchesHover } from '@/charts/hover-broadcast';
 
 type Props = {
   selection: AdminSelectionState | null;
@@ -6,6 +7,8 @@ type Props = {
   onPickIndex: (index: number) => void;
   onClear: () => void;
   onOpenDetail?: (unitId: string) => void;
+  /** TR-180 hover broadcast id from the chart dock; matching label is lightly highlighted. */
+  hoverBroadcastId?: string | null;
 };
 
 export function AdminSelectionCard({
@@ -14,6 +17,7 @@ export function AdminSelectionCard({
   onPickIndex,
   onClear,
   onOpenDetail,
+  hoverBroadcastId = null,
 }: Props) {
   if (!selection && !legendHint) return null;
   const active = selection?.items[selection.activeIndex];
@@ -30,7 +34,15 @@ export function AdminSelectionCard({
       ) : null}
       {selection && active ? (
         <>
-          <div className="admin-selection-active" data-testid="admin-selection-label">
+          <div
+            className={
+              labelMatchesHover(active.label, hoverBroadcastId)
+                ? 'admin-selection-active is-chart-hover'
+                : 'admin-selection-active'
+            }
+            data-testid="admin-selection-label"
+            data-chart-hover={labelMatchesHover(active.label, hoverBroadcastId) ? '1' : '0'}
+          >
             {active.label}
           </div>
           <div className="admin-selection-meta" data-testid="admin-selection-meta">

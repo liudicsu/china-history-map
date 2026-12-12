@@ -79,6 +79,8 @@ function hoverSelectedLineWidth(base: number, hover: number, selected: number) {
     selected,
     ['boolean', ['feature-state', 'hover'], false],
     hover,
+    ['boolean', ['feature-state', 'chartHover'], false],
+    hover,
     base,
   ] as unknown as number;
 }
@@ -90,8 +92,23 @@ function lineColor() {
     PALETTE.select,
     ['boolean', ['feature-state', 'hover'], false],
     PALETTE.hover,
+    ['boolean', ['feature-state', 'chartHover'], false],
+    PALETTE.hover,
     PALETTE.ink,
   ] as unknown as string;
+}
+
+/**
+ * TR-180 hover broadcast: chart series hover → light fill on the matching admin unit.
+ * Pointer hover / selected styling above is unchanged.
+ */
+function chartHoverFillOpacity(base: number) {
+  return [
+    'case',
+    ['boolean', ['feature-state', 'chartHover'], false],
+    Math.min(0.32, base * 2),
+    base,
+  ] as unknown as number;
 }
 
 /**
@@ -111,7 +128,7 @@ export function adminUnitsLayers(t: number): LayerSpecification[] {
       layout: { visibility: 'none' },
       paint: {
         'fill-color': PALETTE.ink,
-        'fill-opacity': fillOpacity,
+        'fill-opacity': chartHoverFillOpacity(fillOpacity),
       },
     },
     {
@@ -136,7 +153,7 @@ export function adminUnitsLayers(t: number): LayerSpecification[] {
       layout: { visibility: 'none' },
       paint: {
         'fill-color': PALETTE.ink,
-        'fill-opacity': fillOpacity,
+        'fill-opacity': chartHoverFillOpacity(fillOpacity),
       },
     },
     {
@@ -161,7 +178,7 @@ export function adminUnitsLayers(t: number): LayerSpecification[] {
       layout: { visibility: 'none' },
       paint: {
         'fill-color': PALETTE.ink,
-        'fill-opacity': fillOpacity,
+        'fill-opacity': chartHoverFillOpacity(fillOpacity),
       },
     },
     {

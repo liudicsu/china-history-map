@@ -6,6 +6,7 @@ import type { Observation } from '../../schema/types';
 import type { ChartSeriesId } from '../store/chart-dock';
 import { DEFAULT_GLOBAL_SERIES } from '../store/chart-dock';
 import type { ChartPoint } from './path-segments';
+import { simplifyChinese } from '../lib/search/normalize';
 
 export type ChartSeriesKind = 'line' | 'cross-section' | 'decade' | 'sparse';
 
@@ -19,6 +20,8 @@ export type ChartSeries = {
   kind: ChartSeriesKind;
   /** Optional entity / place key for hover broadcast. */
   entityKey?: string;
+  /** Simplified place name for local series (hover broadcast / highlight). */
+  placeName?: string;
 };
 
 export type EconObservationsFile = {
@@ -146,9 +149,56 @@ export function buildGlobalSeriesCatalog(
 }
 
 /**
+ * Place-name key for matching: opencc traditional/variant → simplified
+ * (src/lib/search/normalize.ts), plus variant glyphs opencc leaves as-is
+ * (甯→宁, 髙→高). Comparison is exact on the whole name, never a substring,
+ * so 临安县 does not pick up 临安府 rows.
+ */
+const VARIANT_GLYPHS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/甯/g, '宁'],
+  [/寧/g, '宁'],
+  [/髙/g, '高'],
+  [/眞/g, '真'],
+  [/鎭/g, '镇'],
+];
+
+export function placeNameKey(name: string): string {
+  let out = simplifyChinese(name.trim());
+  for (const [re, to] of VARIANT_GLYPHS) out = out.replace(re, to);
+  return out;
+}
+
+/** Rank labels / unresolved names in hukou sources; never a place. */
+const NON_PLACE_NAMES = new Set(['未知', '同下州', '大都督府']);
+
+/**
+ * Prefecture (府州) name a hukou observation is recorded under, or null.
+ * - 元丰九域志: coverage 「…；府州=開封府」
+ * - 宋史·地理志 崇宁: locator 「宋史/卷085 開封府 崇甯戸…」
+ * Circuit sums, national totals and non-hukou rows return null.
+ */
+export function hukouPrefectureName(o: Observation): string | null {
+  if (!o.dataset.includes('hukou')) return null;
+  let name: string | null = null;
+  if (o.dataset === 'song-hukou-yuanfeng-1080') {
+    const m = /府州=([^；;\n]+)/.exec(o.coverage ?? '');
+    name = m?.[1]?.trim() ?? null;
+  } else if (o.dataset === 'song-hukou-chongning-1102') {
+    const parts = (o.source?.locator ?? '').split(' ');
+    if (parts.length >= 3 && parts[0]?.startsWith('宋史/卷') && parts[2]?.startsWith('崇')) {
+      name = parts[1]!.trim();
+    }
+  }
+  if (!name || NON_PLACE_NAMES.has(name)) return null;
+  return name;
+}
+
+/**
  * Local series for a selected place label.
- * Honest: only match entity.id / coverage / definition text containing the place token.
- * Hukou rows currently omit entity — coverage may name 府州; we do not invent links.
+ * Honest: hukou rows omit entity, so the place comes from the source's own
+ * 府州 name (traditional), compared with the simplified selection label after
+ * 繁简 normalization. Only 户 rows (not 口) so one series has one unit.
+ * We do not invent links: no name match → no local series.
  */
 export function findLocalSeriesForLabel(
   core: readonly Observation[],
@@ -157,34 +207,55 @@ export function findLocalSeriesForLabel(
   if (!selectionLabel) return [];
   const token = extractPlaceToken(selectionLabel);
   if (!token) return [];
+  const key = placeNameKey(token);
+  if (!key) return [];
 
-  const matched = core.filter((o) => observationMentionsPlace(o, token));
+  const matched = core.filter((o) => {
+    if (o.entity?.id && placeNameKey(o.entity.id) === key) return true;
+    const pref = hukouPrefectureName(o);
+    if (!pref) return false;
+    if (o.value?.unit !== '户') return false;
+    return placeNameKey(pref) === key;
+  });
   if (matched.length === 0) return [];
 
-  // Group by dataset so each local dataset is one series.
+  // One local 户口 series per place: 元丰 1080 and 崇宁 1102 cross-sections together,
+  // drawn as marks only (kind cross-section → never connected / interpolated).
+  const hukou = matched.filter((o) => o.dataset.includes('hukou'));
+  const other = matched.filter((o) => !o.dataset.includes('hukou'));
+  const series: ChartSeries[] = [];
+  if (hukou.length > 0) {
+    const sources = [...new Set(hukou.map((o) => sourceLabelOf(o).split(' ')[0]!))];
+    series.push({
+      id: 'local:hukou:' + key,
+      title: key + ' · 户口（断面）',
+      unit: hukou[0]!.value.unit,
+      confidence: confidenceOf(hukou[0]!),
+      sourceLabel: sources.join('；'),
+      points: pointsFrom(hukou),
+      kind: 'cross-section',
+      entityKey: 'place:' + key,
+      placeName: key,
+    });
+  }
   const byDataset = new Map<string, Observation[]>();
-  for (const o of matched) {
+  for (const o of other) {
     const list = byDataset.get(o.dataset) ?? [];
     list.push(o);
     byDataset.set(o.dataset, list);
   }
-
-  const series: ChartSeries[] = [];
   for (const [dataset, obs] of byDataset) {
-    const kind: ChartSeriesKind = dataset.includes('hukou')
-      ? 'cross-section'
-      : obs[0]!.time.precision === 'decade'
-        ? 'decade'
-        : 'sparse';
+    const kind: ChartSeriesKind = obs[0]!.time.precision === 'decade' ? 'decade' : 'sparse';
     series.push({
-      id: `local:${dataset}:${token}`,
-      title: `${token} · ${datasetTitle(dataset)}`,
+      id: 'local:' + dataset + ':' + key,
+      title: key + ' · ' + datasetTitle(dataset),
       unit: obs[0]!.value.unit,
       confidence: confidenceOf(obs[0]!),
       sourceLabel: sourceLabelOf(obs[0]!),
       points: pointsFrom(obs),
       kind,
-      entityKey: `place:${token}`,
+      entityKey: 'place:' + key,
+      placeName: key,
     });
   }
   return series;
@@ -207,15 +278,15 @@ export function extractPlaceToken(label: string): string {
   return (m?.[0] ?? noModern.split(/[·/\s]/)[0] ?? '').trim();
 }
 
+/** Exact 繁简-normalized 府州-name match (no substrings). */
 export function observationMentionsPlace(o: Observation, token: string): boolean {
   if (!token) return false;
-  const entityId = o.entity?.id ?? '';
-  const entityType = o.entity?.type ?? '';
-  const coverage = o.coverage ?? '';
-  const locator = o.source?.locator ?? '';
-  const hay = [entityId, entityType, coverage, locator].join('\n');
-  return hay.includes(token);
+  const key = placeNameKey(token);
+  if (o.entity?.id && placeNameKey(o.entity.id) === key) return true;
+  const pref = hukouPrefectureName(o);
+  return pref !== null && placeNameKey(pref) === key;
 }
+
 export function resolveVisibleSeries(opts: {
   catalog: readonly ChartSeries[];
   local: readonly ChartSeries[];

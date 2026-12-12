@@ -507,3 +507,8 @@
   font-size: 0.9rem;
   opacity: 0.9;
 }
+
+/* TR-180 hover broadcast：图表坞悬停地名序列时，详情面板轻高亮同一实体。 */
+.entity-panel.is-chart-hover {
+  box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.75);
+}

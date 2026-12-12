@@ -5,6 +5,12 @@ import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
 import { YearControl } from '@/timeline/YearControl';
 import { ChartDock } from '@/charts/ChartDock';
+import {
+  syncChartHoverFeatureState,
+  unitsForHoverPlace,
+  type FeatureStateTarget,
+} from '@/charts/hover-broadcast';
+import { useChartDock } from '@/store/chart-dock';
 import { LockPlaceButton } from '@/search/LockPlaceButton';
 import { applyModernPlaceOutline, ensureModernOutlineLayer } from './modern-outline-layer';
 import { clampYear } from '@/timeline/years';
@@ -708,6 +714,49 @@ export function MapView() {
     useMapCommands.getState().reportYear(year);
   }, [year]);
 
+  // TR-180 / DESIGN §3.6 hover broadcast：图表坞悬停本地地名序列 → 地图轻高亮同名政区。
+  // 用独立的 feature-state chartHover，不改动指针 hover（hoverFidRef）逻辑。
+  const chartHoverId = useChartDock((s) => s.hoverEntityId);
+  const chartHoverTargetsRef = useRef<FeatureStateTarget[]>([]);
+  useEffect(() => {
+    if (!map) return;
+    const apply = () => {
+      const matches = unitsForHoverPlace(unitIndex?.units, chartHoverId, yearRef.current);
+      const next: FeatureStateTarget[] = [];
+      for (const m of matches) {
+        const sourceLayer = sourceLayerForLevel(m.level);
+        try {
+          const feats = map.querySourceFeatures('admin-units', {
+            sourceLayer,
+            filter: ['==', ['get', 'unitId'], m.unitId],
+          });
+          const fid = resolveUnitFeatureFid(
+            feats as { id?: unknown; properties?: Record<string, unknown> | null }[],
+            m.unitId,
+            yearRef.current,
+          );
+          if (fid != null) next.push({ source: 'admin-units', sourceLayer, id: fid });
+        } catch {
+          /* source not ready */
+        }
+      }
+      chartHoverTargetsRef.current = syncChartHoverFeatureState(
+        map,
+        chartHoverTargetsRef.current,
+        next,
+      );
+    };
+    apply();
+    // Tiles may load after the hover starts; retry when the admin source settles.
+    const onSourceData = (event: maplibregl.MapSourceDataEvent) => {
+      if (event.sourceId === 'admin-units' && event.isSourceLoaded) apply();
+    };
+    if (chartHoverId) map.on('sourcedata', onSourceData);
+    return () => {
+      map.off('sourcedata', onSourceData);
+    };
+  }, [map, chartHoverId, year, unitIndex]);
+
   // TR-167 / M3 3.4：水系与运河几何 + story feature-state 高亮/降亮。
   useEffect(() => {
     if (!map) return;
@@ -1314,6 +1363,7 @@ export function MapView() {
         <TerritoryLegend index={index} year={year} />
         <AdminSelectionCard
           selection={selection}
+          hoverBroadcastId={chartHoverId}
           legendHint={lodInfo.legendHint}
           onPickIndex={(i) => {
             if (!selectionRef.current) return;

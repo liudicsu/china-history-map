@@ -75,6 +75,7 @@ export function SeriesChart({
       className="series-chart"
       data-testid="series-chart"
       data-series-id={series.id}
+      data-hover-id={series.entityKey ?? series.id}
       onMouseEnter={() => onHoverEntity?.(series.entityKey ?? series.id)}
       onMouseLeave={() => onHoverEntity?.(null)}
     >
