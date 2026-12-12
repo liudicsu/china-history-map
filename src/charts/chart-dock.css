@@ -152,3 +152,57 @@
   stroke-dasharray: 3 2;
   pointer-events: none;
 }
+
+/* TR-180 lead review: definition labels + legend for local hukou cross-sections. */
+.series-chart-def-label {
+  fill: #3a3226;
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.series-chart-mark-kehu {
+  fill: #f4eedf;
+  stroke: #3a3226;
+  stroke-width: 1.2;
+}
+
+.series-chart-mark-registered {
+  fill: #5b6f8a;
+}
+
+.series-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 10px;
+  color: #6b5b45;
+}
+
+.series-chart-legend-item::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  background: #3a3226;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.series-chart-legend-item.is-kehu::before {
+  background: #f4eedf;
+  border: 1px solid #3a3226;
+  border-radius: 0;
+}
+
+.series-chart-legend-item.is-registered::before {
+  background: #5b6f8a;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+/* TR-180 lead review: an open dock must not cover the bottom-right map corner
+   (attribution, terrain, profile). ChartDock renders immediately before .map-corner. */
+.chart-dock.is-open ~ .map-corner {
+  bottom: calc(200px + 64px);
+}

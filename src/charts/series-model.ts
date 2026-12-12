@@ -22,7 +22,11 @@ export type ChartSeries = {
   entityKey?: string;
   /** Simplified place name for local series (hover broadcast / highlight). */
   placeName?: string;
+  /** Definitions present among the points (主户 / 客户 / 总户), for the legend. */
+  definitionLegend?: DefinitionLegendItem[];
 };
+
+export type DefinitionLegendItem = { definition: string; label: string };
 
 export type EconObservationsFile = {
   observations?: Observation[];
@@ -55,6 +59,51 @@ function pointsFrom(obs: Observation[]): ChartPoint[] {
   }
   pts.sort((a, b) => a.y - b.y);
   return pts;
+}
+
+/**
+ * Hukou definition label (lead review TR-180): 元丰 主户 / 客户 are separate counts,
+ * 崇宁 户 is the registered total (总户). Never summed or merged.
+ */
+export function hukouDefinitionLabel(o: Observation): string | null {
+  if (!o.dataset.includes('hukou')) return null;
+  if (o.definition === 'zhuhu') return '主户';
+  if (o.definition === 'kehu') return '客户';
+  if (o.definition === 'registered' && o.dataset === 'song-hukou-chongning-1102') return '总户';
+  return null;
+}
+
+const DEFINITION_ORDER = ['zhuhu', 'kehu', 'registered'];
+
+/** Local hukou points keep year, unchanged value, and the source definition. */
+function hukouPointsFrom(obs: Observation[]): ChartPoint[] {
+  const pts: ChartPoint[] = [];
+  for (const o of obs) {
+    const y = o.time?.y;
+    const v = o.value?.raw;
+    if (typeof y !== 'number' || !Number.isFinite(y)) continue;
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    const label = hukouDefinitionLabel(o);
+    if (label && o.definition)
+      pts.push({ y, value: v, definition: o.definition, definitionLabel: label });
+    else pts.push({ y, value: v });
+  }
+  const rank = (p: ChartPoint) =>
+    p.definition ? DEFINITION_ORDER.indexOf(p.definition) : DEFINITION_ORDER.length;
+  pts.sort((a, b) => a.y - b.y || rank(a) - rank(b));
+  return pts;
+}
+
+function definitionLegendOf(points: readonly ChartPoint[]): DefinitionLegendItem[] {
+  const seen = new Map<string, string>();
+  for (const p of points) {
+    if (p.definition && p.definitionLabel && !seen.has(p.definition)) {
+      seen.set(p.definition, p.definitionLabel);
+    }
+  }
+  return [...seen.entries()]
+    .sort(([a], [b]) => DEFINITION_ORDER.indexOf(a) - DEFINITION_ORDER.indexOf(b))
+    .map(([definition, label]) => ({ definition, label }));
 }
 
 /** Build the named global series catalogs from core (+ optional econ-nc) observations. */
@@ -226,13 +275,16 @@ export function findLocalSeriesForLabel(
   const series: ChartSeries[] = [];
   if (hukou.length > 0) {
     const sources = [...new Set(hukou.map((o) => sourceLabelOf(o).split(' ')[0]!))];
+    const points = hukouPointsFrom(hukou);
+    const definitionLegend = definitionLegendOf(points);
     series.push({
       id: 'local:hukou:' + key,
       title: key + ' · 户口（断面）',
       unit: hukou[0]!.value.unit,
       confidence: confidenceOf(hukou[0]!),
       sourceLabel: sources.join('；'),
-      points: pointsFrom(hukou),
+      points,
+      ...(definitionLegend.length > 0 ? { definitionLegend } : {}),
       kind: 'cross-section',
       entityKey: 'place:' + key,
       placeName: key,

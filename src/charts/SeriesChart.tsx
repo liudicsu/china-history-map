@@ -95,6 +95,19 @@ export function SeriesChart({
           </span>
         </div>
       </div>
+      {series.definitionLegend && series.definitionLegend.length > 0 ? (
+        <div className="series-chart-legend" data-testid="series-definition-legend">
+          {series.definitionLegend.map((d) => (
+            <span
+              key={d.definition}
+              className={'series-chart-legend-item is-' + d.definition}
+              data-definition={d.definition}
+            >
+              {d.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <svg
         ref={svgRef}
         width={width}
@@ -134,16 +147,81 @@ export function SeriesChart({
             fill="none"
           />
           {series.kind === 'cross-section'
-            ? series.points.map((p) => (
-                <circle
-                  key={p.y}
-                  cx={model.x(p.y)}
-                  cy={model.y(p.value)}
-                  r={3}
-                  className="series-chart-mark"
-                  data-testid="series-cross-section-mark"
-                />
-              ))
+            ? series.points.map((p, i) => {
+                const cx = model.x(p.y);
+                const cy = model.y(p.value);
+                // Same-year points (e.g. 1080 主户 and 客户) must not share a key.
+                const key = p.y + ':' + (p.definition ?? '') + ':' + i;
+                const label = p.definitionLabel;
+                // 主户 label above its mark, 客户 label below, so same-year labels do not overlap.
+                const below = p.definition === 'kehu';
+                return (
+                  <g key={key}>
+                    {p.definition === 'kehu' ? (
+                      <rect
+                        x={cx - 3}
+                        y={cy - 3}
+                        width={6}
+                        height={6}
+                        className="series-chart-mark series-chart-mark-kehu"
+                        data-testid="series-cross-section-mark"
+                        data-year={p.y}
+                        data-value={p.value}
+                        data-definition={p.definition}
+                      />
+                    ) : p.definition === 'registered' ? (
+                      <path
+                        d={
+                          'M' +
+                          cx +
+                          ',' +
+                          (cy - 4) +
+                          'L' +
+                          (cx + 4) +
+                          ',' +
+                          cy +
+                          'L' +
+                          cx +
+                          ',' +
+                          (cy + 4) +
+                          'L' +
+                          (cx - 4) +
+                          ',' +
+                          cy +
+                          'Z'
+                        }
+                        className="series-chart-mark series-chart-mark-registered"
+                        data-testid="series-cross-section-mark"
+                        data-year={p.y}
+                        data-value={p.value}
+                        data-definition={p.definition}
+                      />
+                    ) : (
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={3}
+                        className="series-chart-mark"
+                        data-testid="series-cross-section-mark"
+                        data-year={p.y}
+                        data-value={p.value}
+                        {...(p.definition ? { 'data-definition': p.definition } : {})}
+                      />
+                    )}
+                    {label ? (
+                      <text
+                        x={cx + 6}
+                        y={below ? cy + 11 : cy - 5}
+                        className="series-chart-def-label"
+                        data-testid="series-definition-label"
+                        data-definition={p.definition}
+                      >
+                        {label + ' ' + p.value}
+                      </text>
+                    ) : null}
+                  </g>
+                );
+              })
             : null}
           {model.gaps.map((g) => (
             <text

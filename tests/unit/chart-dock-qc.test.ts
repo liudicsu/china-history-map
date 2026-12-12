@@ -252,12 +252,90 @@ describe('ChartDock hover broadcast → other views @m5', () => {
     expect(calls.every(([, s]) => !('hover' in s))).toBe(true);
   });
 
-  it('real unit index: 大名府 resolves at 1102 when the index is available', () => {
-    const p = '/workspace/chm-pages-tr179-site/data/admin/unit-index.json';
-    if (!existsSync(p)) return;
+  it('real unit index (in-repo build product): 大名府 resolves at 1102', () => {
+    // In-repo build product of scripts/build/unit-index.ts (gitignored; produced by
+    // data:build --only=units/places/blocks/unit-index). Missing file fails, never skips.
+    const p = resolve(repo, 'public/data/admin/unit-index.json');
+    expect(existsSync(p), 'missing ' + p + '; run data:build --only=unit-index').toBe(true);
     const idx = JSON.parse(readFileSync(p, 'utf8')) as UnitIndex;
     const hits = unitsForHoverPlace(idx.units, 'place:大名府', 1102);
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.every((h) => h.level === 'r2')).toBe(true);
+  });
+
+  it('開封府 keeps 主户 / 客户 / 总户 individually identifiable (values unchanged)', () => {
+    const local = findLocalSeriesForLabel(core, '开封府（今开封市）');
+    expect(local).toHaveLength(1);
+    const s = local[0]!;
+    const pick = (definition: string) =>
+      s.points
+        .filter((p) => p.definition === definition)
+        .map((p) => [p.y, p.value, p.definitionLabel]);
+    expect(pick('zhuhu')).toEqual([[1080, 183770, '主户']]);
+    expect(pick('kehu')).toEqual([[1080, 51829, '客户']]);
+    expect(pick('registered')).toEqual([[1102, 261117, '总户']]);
+    expect(s.points).toHaveLength(3);
+    // No summed 主+客 value is introduced.
+    expect(s.points.map((p) => p.value)).not.toContain(183770 + 51829);
+    expect(s.definitionLegend).toEqual([
+      { definition: 'zhuhu', label: '主户' },
+      { definition: 'kehu', label: '客户' },
+      { definition: 'registered', label: '总户' },
+    ]);
+  });
+
+  it('開封府 marks carry definition attributes and labels; legend names each definition', () => {
+    const s = findLocalSeriesForLabel(core, '开封府（今开封市）')[0]!;
+    const html = renderToStaticMarkup(
+      createElement(SeriesChart, { series: s, year: 1100, onYearChange: () => {} }),
+    );
+    const marks =
+      html.match(/<(?:circle|rect|path)[^>]*data-testid="series-cross-section-mark"[^>]*>/g) ?? [];
+    expect(marks).toHaveLength(3);
+    const attr = (m: string, name: string) => new RegExp(' ' + name + '="([^"]*)"').exec(m)?.[1];
+    const byDef = new Map(marks.map((m) => [attr(m, 'data-definition'), m]));
+    expect([...byDef.keys()].sort()).toEqual(['kehu', 'registered', 'zhuhu']);
+    expect(attr(byDef.get('zhuhu')!, 'data-year')).toBe('1080');
+    expect(attr(byDef.get('zhuhu')!, 'data-value')).toBe('183770');
+    expect(attr(byDef.get('kehu')!, 'data-year')).toBe('1080');
+    expect(attr(byDef.get('kehu')!, 'data-value')).toBe('51829');
+    expect(attr(byDef.get('registered')!, 'data-year')).toBe('1102');
+    expect(attr(byDef.get('registered')!, 'data-value')).toBe('261117');
+    const labels = html.match(/data-testid="series-definition-label"[^>]*>[^<]*/g) ?? [];
+    expect(labels.map((l) => l.split('>')[1])).toEqual([
+      '主户 183770',
+      '客户 51829',
+      '总户 261117',
+    ]);
+    const legend = /data-testid="series-definition-legend"[\s\S]*?<\/div>/.exec(html)?.[0] ?? '';
+    expect(legend).toContain('主户');
+    expect(legend).toContain('客户');
+    expect(legend).toContain('总户');
+    // Still marks only: three zero-length subpaths, nothing connecting them.
+    expect(html).toContain('data-subpaths="3"');
+  });
+
+  it('same-year cross-section points render without duplicate React keys', async () => {
+    const s = findLocalSeriesForLabel(core, '开封府（今开封市）')[0]!;
+    expect(s.points.filter((p) => p.y === 1080)).toHaveLength(2);
+    const errors: string[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(' '));
+    };
+    const host = miniDocument.createElement('div');
+    miniDocument.body.appendChild(host);
+    const root: Root = createRoot(host as unknown as Element);
+    try {
+      await act(async () => {
+        root.render(createElement(SeriesChart, { series: s, year: 1100, onYearChange: () => {} }));
+      });
+    } finally {
+      console.error = original;
+      await act(async () => {
+        root.unmount();
+      });
+    }
+    expect(errors.filter((e) => e.includes('same key'))).toEqual([]);
   });
 });

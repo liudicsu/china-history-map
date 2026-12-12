@@ -3,7 +3,14 @@
  * Missing years break the line; do not interpolate across gaps.
  */
 
-export type ChartPoint = { y: number; value: number };
+export type ChartPoint = {
+  y: number;
+  value: number;
+  /** Source definition of this observation (e.g. zhuhu / kehu / registered), when kept. */
+  definition?: string;
+  /** Human label for the definition (主户 / 客户 / 总户), when kept. */
+  definitionLabel?: string;
+};
 
 export type PathSegment = ChartPoint[];
 
