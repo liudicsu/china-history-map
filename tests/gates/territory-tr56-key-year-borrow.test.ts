@@ -428,7 +428,7 @@ describe('@m1 TR-56 key-year borrow on repository data', () => {
                 ? '近似、借 1111 谭图辽面（金地）'
                 : '近似、借 1111 谭图北宋面（金地）'
               : regimeIds.every((r) => r === QI)
-                ? '近似、借 1111 谭图北宋面（伪齐地）'
+                ? '近似、借 1111 谭图北宋面（刘豫齐地）'
                 : regimeIds.every((r) => r === MON)
                   ? tr === 'TR-92'
                     ? '近似、借 1208 谭图漠北面'

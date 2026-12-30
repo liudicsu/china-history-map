@@ -268,6 +268,53 @@ function isAllowed(term: StyleTerm, text: string, context?: LintContext): boolea
   );
 }
 
+/**
+ * TR-191：历史异名。`altNames[]` 中 `kind: colloquial` 的条目是数据模型里明确标注的
+ * 他称（如 regime:liu-qi 的「伪齐」、regime:zhang-chu 的「伪楚」），与 `exonyms` 同类，照录不报。
+ * 只豁免 `altNames[i].name` 且该条 kind 恰为 colloquial；其他 kind（alias / formal 等）与
+ * 同记录的叙述字段照常检查。
+ */
+function isColloquialAltName(fieldPath: string, context?: LintContext): boolean {
+  const match = fieldPath.match(/(?:^|\.)altNames\[(\d+)\]\.name$/);
+  if (!match || !context?.record) return false;
+  const altNames = context.record.altNames;
+  if (!Array.isArray(altNames)) return false;
+  const item: unknown = altNames[Number(match[1])];
+  return isRecord(item) && item.kind === 'colloquial' && typeof item.name === 'string';
+}
+
+let frozenCorpus: string | null = null;
+
+/**
+ * TR-191：仓库冻结原典正文（data-src/wikisource-frozen/**\/*.txt）拼接后的去空白文本，懒加载一次。
+ */
+function loadFrozenCorpus(): string {
+  if (frozenCorpus !== null) return frozenCorpus;
+  const dir = join(ROOT_DIR, 'data-src', 'wikisource-frozen');
+  frozenCorpus = walkFiles(dir)
+    .filter((filePath) => extname(filePath).toLowerCase() === '.txt')
+    .map((filePath) => readFileSync(filePath, 'utf8'))
+    .join('\n')
+    .replace(/\s+/g, '');
+  return frozenCorpus;
+}
+
+/**
+ * TR-191：编者注释中以「」照录的逐字原典引文。命中位于「」之内，且整段引文（长于命中词本身）
+ * 去空白后能在冻结原典中逐字找到时，视为原典原文照录，不报。引文内容恰为该词本身、
+ * 或在冻结原典中找不到的「」内容，仍照常报警。
+ */
+function isVerbatimFrozenQuote(text: string, match: Match, spans: QuoteSpan[]): boolean {
+  for (const span of spans) {
+    if (text[span.openIndex] !== '「') continue;
+    if (match.start < span.contentStart || match.end > span.contentEnd) continue;
+    const quoted = text.slice(span.contentStart, span.contentEnd).replace(/\s+/g, '');
+    if (quoted.length <= match.text.replace(/\s+/g, '').length) continue;
+    if (loadFrozenCorpus().includes(quoted)) return true;
+  }
+  return false;
+}
+
 export interface LintContext {
   file: string;
   id?: string;
@@ -282,6 +329,7 @@ export function lintValue(
   context?: LintContext,
 ): Issue[] {
   if (isExemptPath(fieldPath)) return [];
+  if (isColloquialAltName(fieldPath, context)) return [];
 
   const keyMatch = fieldPath.match(/([^.[\]]+)(?:\[\d+\])?$/);
   const key = keyMatch ? keyMatch[1] : fieldPath;
@@ -292,7 +340,9 @@ export function lintValue(
     if (term.except?.includes(key)) continue;
     if (isAllowed(term, text, context)) continue;
     for (const match of findMatches(text, term, order)) {
-      if (!isAttributionExempt(text, match, spans)) matches.push(match);
+      if (isAttributionExempt(text, match, spans)) continue;
+      if (isVerbatimFrozenQuote(text, match, spans)) continue;
+      matches.push(match);
     }
   }
   if (matches.length === 0) return [];
