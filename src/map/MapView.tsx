@@ -469,6 +469,21 @@ export function MapView() {
 
   // TR-96：悬停 / 点击都城点显示时称、「今址近似」与今地名备注。
   useEffect(() => {
+    if (!terrainController) return;
+    const syncOffline = () => {
+      terrainController.setOfflineMode(navigator.onLine === false);
+      setTerrainTick((value) => value + 1);
+    };
+    syncOffline();
+    window.addEventListener('online', syncOffline);
+    window.addEventListener('offline', syncOffline);
+    return () => {
+      window.removeEventListener('online', syncOffline);
+      window.removeEventListener('offline', syncOffline);
+    };
+  }, [terrainController]);
+
+  useEffect(() => {
     if (!map) return;
     const popup = new maplibregl.Popup({
       closeButton: false,

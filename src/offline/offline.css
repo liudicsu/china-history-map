@@ -1,0 +1,33 @@
+/* M6 6.4 离线状态提示（克制、不破坏桌面 1280×720 与窄屏 360×740 布局） */
+
+.offline-banner {
+  padding: 4px 12px;
+  background: #ede4cf;
+  color: #4a3500;
+  border-bottom: 1px solid #c9b58b;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  /* 窄屏固定在底部空白地图带（年份角标与引导气泡下方、探索试试看条与底抽屉上方），
+     不推挤顶栏/时间轴/年份角标，也不遮挡任何交互控件。 */
+  .offline-banner {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 118px;
+    z-index: 24;
+    padding: 5px 10px;
+    border: 1px solid #c9b58b;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(43, 38, 32, 0.14);
+    font-size: 11px;
+    text-align: left;
+  }
+}
