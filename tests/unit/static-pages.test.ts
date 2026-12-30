@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   DEFAULT_BASE_URL,
+  buildRegimeDeepLink,
   ERAS_ATTRIBUTION_TEXT,
   escapeHtml,
   escapeXml,
@@ -17,6 +18,7 @@ import {
   renderStoryPageHtml,
 } from '../../scripts/build/static-pages';
 import { lintValue, loadTerms } from '../../scripts/validate/style-lint';
+import { parseModeParam } from '../../src/map/url';
 import type { UnitIndex } from '../../src/map/unit-index';
 import { shouldPrecacheAsset } from '../../src/offline/precache-manifest';
 
@@ -36,6 +38,16 @@ afterEach(() => {
 });
 
 describe('M6 6.6 — static-pages pure helpers', () => {
+  it('builds regime deep links without the unsupported m=explore mode', () => {
+    const link = buildRegimeDeepLink('/china-history-map/', 1111);
+    expect(link).toBe('/china-history-map/?t=1111');
+    expect(link).not.toContain('m=explore');
+    const params = new URL(link, 'https://example.test').searchParams;
+    expect(params.get('t')).toBe('1111');
+    const mode = params.get('m');
+    if (mode !== null) expect(parseModeParam(`?m=${mode}`)).not.toBeNull();
+  });
+
   it('normalizes slugs deterministically and rejects unsafe/empty inputs', () => {
     expect(normalizeSlug('unit:hvd_40079')).toBe('hvd-40079');
     expect(normalizeSlug('regime:northern-song')).toBe('northern-song');
@@ -178,7 +190,14 @@ describe('M6 6.6 — HTML & sitemap rendering', () => {
     expect(leadMatch).toBeTruthy();
     expect(leadMatch![1]).not.toContain('显德');
     expect(html).toContain(ERAS_ATTRIBUTION_TEXT);
-    expect(html).toContain('?m=explore&amp;t=954');
+    expect(html).not.toContain('m=explore');
+    expect(html).toContain('href="/china-history-map/?t=954"');
+    // Every `m=` value on the page must be one src/map/url.ts parseModeParam accepts.
+    const modeValues = [...html.matchAll(/[?&](?:amp;)?m=([^&"#]*)/g)].map((match) => match[1]!);
+    for (const mode of modeValues) {
+      expect(parseModeParam(`?m=${mode}`), `unsupported mode m=${mode}`).not.toBeNull();
+    }
+    expect(parseModeParam('?m=explore')).toBeNull();
   });
 
   it('renders story page with AI-generated badge, chapters table, and deep links', () => {

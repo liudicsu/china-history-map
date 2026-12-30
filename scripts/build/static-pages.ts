@@ -411,8 +411,9 @@ export function buildPlaceDeepLink(
 
 export function buildRegimeDeepLink(siteBase: string, year: number): string {
   const base = normalizeSiteBase(siteBase);
+  // `m` only accepts place/period/story/route/compare (src/map/url.ts parseModeParam);
+  // the default explore view is the absence of `m`, so only the year is passed.
   const params = new URLSearchParams({
-    m: 'explore',
     t: String(year),
   });
   return `${base}?${params.toString()}`;

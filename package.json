@@ -49,6 +49,7 @@
     "lhci:mobile": "tsx scripts/lhci/run.ts --mode mobile",
     "lhci:desktop": "tsx scripts/lhci/run.ts --mode desktop",
     "lhci": "tsx scripts/lhci/run.ts --mode all",
+    "accept:mc": "tsx scripts/validate/accept-mc.ts",
     "accept:m6": "npm run typecheck && npm run lint -- --max-warnings=0 && npm run format:check && BUILD_KIND=release npm run build && npm run validate:bundle && npx tsx scripts/validate/style-lint.ts && npx vitest run tests/unit/mobile-layout.test.ts tests/unit/onboarding.test.ts tests/unit/shortcuts.test.ts tests/unit/offline-sw.test.ts tests/unit/a11y-tables-budget.test.ts tests/unit/static-pages.test.ts tests/unit/lhci-config.test.ts && CHM_PREVIEW_OUTDIR=dist npx playwright test tests/e2e/mobile-m6-layout.spec.ts tests/e2e/onboarding.spec.ts tests/e2e/shortcuts.spec.ts tests/e2e/offline-sw.spec.ts tests/e2e/a11y-tables.spec.ts tests/e2e/static-pages.spec.ts --project=desktop-chromium --workers=1 --retries=0 && CHM_PREVIEW_OUTDIR=dist npx playwright test tests/e2e/mobile-m6-layout.spec.ts tests/e2e/onboarding.spec.ts tests/e2e/offline-sw.spec.ts tests/e2e/a11y-tables.spec.ts tests/e2e/static-pages.spec.ts --project=narrow-mobile-chromium --workers=1 --retries=0 && npm run lhci"
   },
   "dependencies": {

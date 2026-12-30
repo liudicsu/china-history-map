@@ -41,7 +41,7 @@ export function parseSizeArgs(
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const [name, inline] = arg.includes('=') ? arg.split(/=(.*)/s, 2) : [arg, undefined];
-    if (name !== '--dir') continue;
+    if (name !== '--dir' && name !== '--dist-dir') continue;
 
     const raw = inline ?? argv[index + 1];
     if (inline === undefined) index += 1;
