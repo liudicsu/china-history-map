@@ -1,5 +1,9 @@
+import { lazy, Suspense } from 'react';
 import type { ProfileSeries } from './sample';
-import { ElevationProfile } from '../../charts/ElevationProfile';
+
+const ElevationProfile = lazy(() =>
+  import('../../charts/ElevationProfile').then((m) => ({ default: m.ElevationProfile })),
+);
 
 export function ProfileControl({
   active,
@@ -62,15 +66,17 @@ export function ProfileControl({
         </p>
       ) : null}
       {series && series.samples.length >= 2 ? (
-        <ElevationProfile
-          samples={series.samples}
-          annotations={series.annotations}
-          hoverT={hoverT}
-          onHoverT={onHoverT}
-          width={320}
-          height={150}
-          className="profile-chart"
-        />
+        <Suspense fallback={null}>
+          <ElevationProfile
+            samples={series.samples}
+            annotations={series.annotations}
+            hoverT={hoverT}
+            onHoverT={onHoverT}
+            width={320}
+            height={150}
+            className="profile-chart"
+          />
+        </Suspense>
       ) : null}
     </div>
   );

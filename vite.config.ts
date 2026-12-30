@@ -101,6 +101,9 @@ export default defineConfig(() => {
 
   return {
     base: '/china-history-map/',
+    build: {
+      manifest: true,
+    },
     plugins: [
       react(),
       previewGate(buildKind),

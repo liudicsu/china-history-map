@@ -9,7 +9,7 @@ import {
   loadAdm2Boundaries,
   outlineForModernPlace,
   type OutlineFeatureCollection,
-} from '@/lib/search';
+} from '@/lib/search/modern-outline';
 
 const OUTLINE_COLOR = '#6a6a6a';
 

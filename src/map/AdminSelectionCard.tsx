@@ -1,5 +1,5 @@
+import { useEffect, useState } from 'react';
 import type { AdminSelectionState } from './admin-selection';
-import { labelMatchesHover } from '@/charts/hover-broadcast';
 
 type Props = {
   selection: AdminSelectionState | null;
@@ -19,8 +19,41 @@ export function AdminSelectionCard({
   onOpenDetail,
   hoverBroadcastId = null,
 }: Props) {
-  if (!selection && !legendHint) return null;
   const active = selection?.items[selection.activeIndex];
+  const [hoverMatch, setHoverMatch] = useState<{
+    label: string;
+    id: string;
+    matched: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    const label = active?.label;
+    if (!hoverBroadcastId || !label) return;
+    let cancelled = false;
+    void import('@/charts/hover-broadcast').then(({ labelMatchesHover }) => {
+      if (!cancelled) {
+        setHoverMatch({
+          label,
+          id: hoverBroadcastId,
+          matched: labelMatchesHover(label, hoverBroadcastId),
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [active?.label, hoverBroadcastId]);
+
+  const isChartHover = Boolean(
+    hoverBroadcastId &&
+    active?.label &&
+    hoverMatch &&
+    hoverMatch.label === active.label &&
+    hoverMatch.id === hoverBroadcastId &&
+    hoverMatch.matched,
+  );
+
+  if (!selection && !legendHint) return null;
   return (
     <aside
       className="admin-selection-card"
@@ -36,12 +69,10 @@ export function AdminSelectionCard({
         <>
           <div
             className={
-              labelMatchesHover(active.label, hoverBroadcastId)
-                ? 'admin-selection-active is-chart-hover'
-                : 'admin-selection-active'
+              isChartHover ? 'admin-selection-active is-chart-hover' : 'admin-selection-active'
             }
             data-testid="admin-selection-label"
-            data-chart-hover={labelMatchesHover(active.label, hoverBroadcastId) ? '1' : '0'}
+            data-chart-hover={isChartHover ? '1' : '0'}
           >
             {active.label}
           </div>

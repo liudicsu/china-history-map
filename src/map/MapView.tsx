@@ -1,10 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
 import { useMobileUi } from '@/store/mobile-ui';
 import { useShortcuts } from '@/store/shortcuts';
+import { useTableViews } from '@/store/table-views';
 import { extractTerritoryKeyframeYears } from '@/shortcuts/model';
 import {
   LONG_PRESS_MS,
@@ -18,15 +28,10 @@ import {
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { MobileYearBadge } from '@/mobile/MobileYearBadge';
 import { YearControl } from '@/timeline/YearControl';
-import { ChartDock } from '@/charts/ChartDock';
-import {
-  syncChartHoverFeatureState,
-  unitsForHoverPlace,
-  type FeatureStateTarget,
-} from '@/charts/hover-broadcast';
+import { ChartDockShell } from '@/charts/ChartDockShell';
+import type { FeatureStateTarget } from '@/charts/hover-broadcast';
 import { useChartDock } from '@/store/chart-dock';
 import { LockPlaceButton } from '@/search/LockPlaceButton';
-import { applyModernPlaceOutline, ensureModernOutlineLayer } from './modern-outline-layer';
 import { clampYear } from '@/timeline/years';
 import { MapAttribution } from './MapAttribution';
 import { ScsInset } from './ScsInset';
@@ -42,6 +47,7 @@ import {
   HATCH_TRIBAL_IMAGE,
   hatchImage,
   loadTerritoryIndex,
+  paintedRegimes,
   setTerritoryYear,
   withTerritory,
   type TerritoryIndex,
@@ -92,62 +98,33 @@ import {
   parseProfileParam,
   pointAtFraction,
   replaceProfileInLocation,
-  sampleElevationProfile,
   type LngLat,
   type ProfileSeries,
 } from './profile';
-import { findPass, loadPasses, parsePassSelParam, parsePitchParam } from './passes';
-import {
-  WALL_HIT_LAYER,
-  WallJinPanel,
-  ensureWallLayers,
-  findWall,
-  loadWallGeometry,
-  loadWallNarratives,
-  type WallNarrative,
-} from './walls';
-import {
-  CampaignPanel,
-  campaignYear,
-  findCampaign,
-  loadCampaigns,
-  parseEventSelParam,
-  syncCampaignGeometry,
-  type Campaign,
-} from './campaigns';
-import {
-  applyStoryFeatureStates,
-  filterStoryGeomsByYear,
-  loadStoryGeoms,
-  setStoryGeomData,
-  type StoryGeomFeature,
-  type StoryHighlightSpec,
-} from './story-layers';
-import { setCompareGhostYear as applyCompareGhostYear } from './compare-ghost-layers';
-import type { Observation, UnitConv } from '../../schema/types';
-import { observationsFromFile } from '@/charts/series-model';
-import {
-  buildHukouSnapshotData,
-  extractHukouSnapshotYears,
-  HUKOU_KOU_SOURCE,
-  HukouPanel,
-  selectHukouSnapshot,
-  syncHukouLayers,
-  type HukouLayerMode,
-} from './hukou';
-import {
-  BIAN_HE_WORK_ID,
-  buildCaoyunLegendSteps,
-  CAOYUN_HIT_LAYER,
-  CAOYUN_LINE_SOURCE,
-  CAOYUN_LINE_LAYER,
-  CAOYUN_SCHEMATIC_SPEED_PER_SEC,
-  CaoyunPanel,
-  extractBianCaoyunSeries,
-  resolveCaoyunAtYear,
-  syncCaoyunLayers,
-  updateCaoyunParticlePositions,
-} from './caoyun';
+import { parsePassSelParam, parsePitchParam } from './passes';
+import type { WallNarrative } from './walls';
+import type { Campaign } from './campaigns';
+import type { StoryGeomFeature, StoryHighlightSpec } from './story-layers';
+import type { Observation } from '../../schema/types';
+function parseObservationsPayload(raw: unknown): Observation[] {
+  if (Array.isArray(raw)) return raw as Observation[];
+  if (
+    raw &&
+    typeof raw === 'object' &&
+    Array.isArray((raw as { observations?: unknown }).observations)
+  ) {
+    return (raw as { observations: Observation[] }).observations;
+  }
+  return [];
+}
+import type { HukouLayerMode } from './hukou/model';
+const LazyHukouLayerController = lazy(() => import('./hukou/HukouLayerController'));
+const WallJinPanel = lazy(() => import('./walls/panel').then((m) => ({ default: m.WallJinPanel })));
+const CampaignPanel = lazy(() =>
+  import('./campaigns/panel').then((m) => ({ default: m.CampaignPanel })),
+);
+const LazyCaoyunLayerController = lazy(() => import('./caoyun/CaoyunLayerController'));
+
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
 
@@ -172,23 +149,35 @@ export function MapView() {
   const [selectedWall, setSelectedWall] = useState<WallNarrative | null>(null);
   const [wallsOnMap, setWallsOnMap] = useState(false);
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
-  const [hukouEnabled, setHukouEnabled] = useState(
+  const [hukouEnabled, setHukouEnabledRaw] = useState(
     () => new URLSearchParams(window.location.search).get('hukou') === '1',
   );
+  const [hukouEverEnabled, setHukouEverEnabled] = useState(hukouEnabled);
+  const setHukouEnabled = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    setHukouEnabledRaw((prev) => {
+      const val = typeof next === 'function' ? next(prev) : next;
+      if (val) setHukouEverEnabled(true);
+      return val;
+    });
+  }, []);
   const [hukouMode, setHukouMode] = useState<HukouLayerMode>(() =>
     new URLSearchParams(window.location.search).get('hukouMode') === 'kou-per-hu'
       ? 'kou-per-hu'
       : 'households',
   );
-  const [caoyunEnabled, setCaoyunEnabled] = useState(
+  const [caoyunEnabled, setCaoyunEnabledRaw] = useState(
     () => new URLSearchParams(window.location.search).get('caoyun') === '1',
   );
+  const [caoyunEverEnabled, setCaoyunEverEnabled] = useState(caoyunEnabled);
+  const setCaoyunEnabled = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    setCaoyunEnabledRaw((prev) => {
+      const val = typeof next === 'function' ? next(prev) : next;
+      if (val) setCaoyunEverEnabled(true);
+      return val;
+    });
+  }, []);
   const [caoyunDetailOpen, setCaoyunDetailOpen] = useState(false);
   const [econObservations, setEconObservations] = useState<Observation[]>([]);
-  const [songUnitConv, setSongUnitConv] = useState<UnitConv[]>([]);
-  const [bianHeFeature, setBianHeFeature] = useState<GeoJSON.Feature<GeoJSON.LineString> | null>(
-    null,
-  );
 
   const [profileActive, setProfileActive] = useState(() => {
     if ((parseProfileParam(window.location.search)?.length ?? 0) >= 2) return true;
@@ -795,33 +784,45 @@ export function MapView() {
   // TR-180 / DESIGN §3.6 hover broadcast：图表坞悬停本地地名序列 → 地图轻高亮同名政区。
   // 用独立的 feature-state chartHover，不改动指针 hover（hoverFidRef）逻辑。
   const chartHoverId = useChartDock((s) => s.hoverEntityId);
+  useEffect(() => {
+    if (!index) return;
+    const list = paintedRegimes(index, year).map((r) => ({ id: r.regimeId, name: r.name }));
+    useTableViews.getState().setPaintedRegimes(list);
+  }, [index, year]);
   const chartHoverTargetsRef = useRef<FeatureStateTarget[]>([]);
   useEffect(() => {
     if (!map) return;
+    if (!chartHoverId && chartHoverTargetsRef.current.length === 0) return;
+    let cancelled = false;
     const apply = () => {
-      const matches = unitsForHoverPlace(unitIndex?.units, chartHoverId, yearRef.current);
-      const next: FeatureStateTarget[] = [];
-      for (const m of matches) {
-        const sourceLayer = sourceLayerForLevel(m.level);
-        try {
-          const feats = map.querySourceFeatures('admin-units', {
-            sourceLayer,
-            filter: ['==', ['get', 'unitId'], m.unitId],
-          });
-          const fid = resolveUnitFeatureFid(
-            feats as { id?: unknown; properties?: Record<string, unknown> | null }[],
-            m.unitId,
-            yearRef.current,
+      void import('@/charts/hover-broadcast').then(
+        ({ syncChartHoverFeatureState, unitsForHoverPlace }) => {
+          if (cancelled) return;
+          const matches = unitsForHoverPlace(unitIndex?.units, chartHoverId, yearRef.current);
+          const next: FeatureStateTarget[] = [];
+          for (const m of matches) {
+            const sourceLayer = sourceLayerForLevel(m.level);
+            try {
+              const feats = map.querySourceFeatures('admin-units', {
+                sourceLayer,
+                filter: ['==', ['get', 'unitId'], m.unitId],
+              });
+              const fid = resolveUnitFeatureFid(
+                feats as { id?: unknown; properties?: Record<string, unknown> | null }[],
+                m.unitId,
+                yearRef.current,
+              );
+              if (fid != null) next.push({ source: 'admin-units', sourceLayer, id: fid });
+            } catch {
+              /* source not ready */
+            }
+          }
+          chartHoverTargetsRef.current = syncChartHoverFeatureState(
+            map,
+            chartHoverTargetsRef.current,
+            next,
           );
-          if (fid != null) next.push({ source: 'admin-units', sourceLayer, id: fid });
-        } catch {
-          /* source not ready */
-        }
-      }
-      chartHoverTargetsRef.current = syncChartHoverFeatureState(
-        map,
-        chartHoverTargetsRef.current,
-        next,
+        },
       );
     };
     apply();
@@ -831,6 +832,7 @@ export function MapView() {
     };
     if (chartHoverId) map.on('sourcedata', onSourceData);
     return () => {
+      cancelled = true;
       map.off('sourcedata', onSourceData);
     };
   }, [map, chartHoverId, year, unitIndex]);
@@ -840,26 +842,29 @@ export function MapView() {
     if (!map) return;
     let cancelled = false;
     const baseHref = new URL(import.meta.env.BASE_URL, window.location.origin).href;
-    const sync = (features: StoryGeomFeature[]) => {
-      if (cancelled) return;
-      const active = filterStoryGeomsByYear(features, yearRef.current);
-      setStoryGeomData(map, active);
-      applyStoryFeatureStates(map, storyHighlightRef.current, null);
-    };
-    if (storyGeomsRef.current) {
-      sync(storyGeomsRef.current);
-      return () => {
-        cancelled = true;
-      };
-    }
-    void loadStoryGeoms(baseHref)
-      .then((features) => {
-        storyGeomsRef.current = features;
-        sync(features);
-      })
-      .catch(() => {
-        /* story-geoms.json is a build artifact; honest empty until built */
-      });
+    void import('./story-layers').then(
+      ({ applyStoryFeatureStates, filterStoryGeomsByYear, loadStoryGeoms, setStoryGeomData }) => {
+        if (cancelled) return;
+        const sync = (features: StoryGeomFeature[]) => {
+          if (cancelled) return;
+          const active = filterStoryGeomsByYear(features, yearRef.current);
+          setStoryGeomData(map, active);
+          applyStoryFeatureStates(map, storyHighlightRef.current, null);
+        };
+        if (storyGeomsRef.current) {
+          sync(storyGeomsRef.current);
+          return;
+        }
+        void loadStoryGeoms(baseHref)
+          .then((features) => {
+            storyGeomsRef.current = features;
+            sync(features);
+          })
+          .catch(() => {
+            /* story-geoms.json is a build artifact; honest empty until built */
+          });
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -869,15 +874,40 @@ export function MapView() {
     if (!map) return;
     const previous = storyHighlightRef.current;
     storyHighlightRef.current = storyHighlight;
-    applyStoryFeatureStates(map, storyHighlight, previous);
+    if (!storyHighlight && !previous) return;
+    let cancelled = false;
+    void import('./story-layers').then(({ applyStoryFeatureStates }) => {
+      if (!cancelled) applyStoryFeatureStates(map, storyHighlight, previous);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [map, storyHighlight]);
 
   // TR-168 ghost: A-year admin/territory dashes on B-year map.
   useEffect(() => {
     if (!map) return;
-    const run = () => applyCompareGhostYear(map, compareGhostYear);
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      if (!map.isStyleLoaded()) {
+        map.once('idle', run);
+        return;
+      }
+      void import('./compare-ghost-layers').then(({ setCompareGhostYear }) => {
+        if (!cancelled) setCompareGhostYear(map, compareGhostYear);
+      });
+    };
     if (map.isStyleLoaded()) run();
-    else map.once('load', run);
+    else {
+      map.once('load', run);
+      map.once('idle', run);
+    }
+    return () => {
+      cancelled = true;
+      map.off('load', run);
+      map.off('idle', run);
+    };
   }, [map, compareGhostYear]);
 
   // M2 2.9 — grey dashed 今界 when modernPlaceId has a sourced ADM2 shapeId.
@@ -890,9 +920,10 @@ export function MapView() {
         map.once('idle', run);
         return;
       }
-      ensureModernOutlineLayer(map);
-      void applyModernPlaceOutline(map, baseHref, modernPlaceId).then(() => {
-        /* outline applied or cleared honestly */
+      if (!modernPlaceId && !map.getSource('modern-outline')) return;
+      void import('./modern-outline-layer').then((m) => {
+        m.ensureModernOutlineLayer(map);
+        return m.applyModernPlaceOutline(map, baseHref, modernPlaceId);
       });
     };
     run();
@@ -1040,7 +1071,8 @@ export function MapView() {
       const ticket = ++inflight;
       setProfileBusy(true);
       setProfileError(null);
-      void sampleElevationProfile(map, profileVertices)
+      void import('./profile/sample')
+        .then(({ sampleElevationProfile }) => sampleElevationProfile(map, profileVertices))
         .then((series) => {
           if (cancelled || ticket !== inflight) return;
           if (!series || series.samples.length < 2) {
@@ -1160,8 +1192,11 @@ export function MapView() {
     if (!passId) return;
     if (passSelAppliedRef.current === passId && profileVertices.length >= 2) return;
     let cancelled = false;
-    void loadPasses(baseHref)
-      .then((passes) => {
+    void import('./passes')
+      .then(({ findPass, loadPasses }) =>
+        loadPasses(baseHref).then((passes) => ({ findPass, passes })),
+      )
+      .then(({ findPass, passes }) => {
         if (cancelled) return;
         const pass = findPass(passes, passId);
         if (!pass) {
@@ -1273,7 +1308,10 @@ export function MapView() {
       closeWallPanel: () => setSelectedWall(null),
       closeCampaignPanel: () => {
         setSelectedCampaign(null);
-        if (map) syncCampaignGeometry(map, null);
+        if (map)
+          void import('./campaigns').then(({ syncCampaignGeometry }) =>
+            syncCampaignGeometry(map, null),
+          );
       },
       closeHukouPanel: () => setHukouEnabled(false),
       closeCaoyunPanel: () => {
@@ -1281,53 +1319,59 @@ export function MapView() {
         setCaoyunDetailOpen(false);
       },
     });
-  }, [terrainController, clearProfile, map]);
+  }, [terrainController, clearProfile, map, setHukouEnabled, setCaoyunEnabled]);
 
   // TR-175：金界壕 OSM 墙体 + 选中面板（builder/builtFrom/context/remains）。
   useEffect(() => {
     if (!map || !firstFrameSettled) return;
     let cancelled = false;
     let clickBound = false;
-    const onClick = (ev: maplibregl.MapLayerMouseEvent) => {
-      const wallId = ev.features?.[0]?.properties?.wallId;
-      if (typeof wallId !== 'string') return;
-      void loadWallNarratives().then((walls) => {
-        if (cancelled) return;
-        const hit = findWall(walls, wallId);
-        if (hit) setSelectedWall(hit);
-      });
-    };
-    const expose = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
-      const w = window as Window & {
-        __chmWalls?: { count: number; periods: string[] };
-        __chmSelectWall?: (id: string) => boolean;
-      };
-      w.__chmWalls = {
-        count: geom.features.length,
-        periods: [...new Set(walls.map((x) => x.period))],
-      };
-      w.__chmSelectWall = (id: string) => {
-        const hit = findWall(walls, id);
-        if (!hit) return false;
-        setSelectedWall(hit);
-        return true;
-      };
-    };
-    const apply = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
-      if (cancelled) return;
-      if (!map.isStyleLoaded()) return false;
-      ensureWallLayers(map, geom);
-      setWallNarratives(walls);
-      setWallsOnMap(geom.features.length > 0);
-      if (!clickBound) {
-        map.on('click', WALL_HIT_LAYER, onClick);
-        clickBound = true;
-      }
-      expose(geom, walls);
-      return true;
-    };
+    let wallHitLayer = 'walls-jin-hit';
+    let onClick: ((ev: maplibregl.MapLayerMouseEvent) => void) | null = null;
     void (async () => {
       try {
+        const { WALL_HIT_LAYER, ensureWallLayers, findWall, loadWallGeometry, loadWallNarratives } =
+          await import('./walls');
+        if (cancelled) return;
+        wallHitLayer = WALL_HIT_LAYER;
+        onClick = (ev: maplibregl.MapLayerMouseEvent) => {
+          const wallId = ev.features?.[0]?.properties?.wallId;
+          if (typeof wallId !== 'string') return;
+          void loadWallNarratives().then((walls) => {
+            if (cancelled) return;
+            const hit = findWall(walls, wallId);
+            if (hit) setSelectedWall(hit);
+          });
+        };
+        const expose = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
+          const w = window as Window & {
+            __chmWalls?: { count: number; periods: string[] };
+            __chmSelectWall?: (id: string) => boolean;
+          };
+          w.__chmWalls = {
+            count: geom.features.length,
+            periods: [...new Set(walls.map((x) => x.period))],
+          };
+          w.__chmSelectWall = (id: string) => {
+            const hit = findWall(walls, id);
+            if (!hit) return false;
+            setSelectedWall(hit);
+            return true;
+          };
+        };
+        const apply = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
+          if (cancelled) return;
+          if (!map.isStyleLoaded()) return false;
+          ensureWallLayers(map, geom);
+          setWallNarratives(walls);
+          setWallsOnMap(geom.features.length > 0);
+          if (!clickBound && onClick) {
+            map.on('click', WALL_HIT_LAYER, onClick);
+            clickBound = true;
+          }
+          expose(geom, walls);
+          return true;
+        };
         const [geom, walls] = await Promise.all([loadWallGeometry(), loadWallNarratives()]);
         if (cancelled) return;
         expose(geom, walls); // e2e can select even before style/layers settle
@@ -1352,7 +1396,7 @@ export function MapView() {
     return () => {
       cancelled = true;
       try {
-        if (clickBound) map.off('click', WALL_HIT_LAYER, onClick);
+        if (clickBound && onClick) map.off('click', wallHitLayer, onClick);
       } catch {
         /* style may have been removed */
       }
@@ -1363,9 +1407,17 @@ export function MapView() {
   useEffect(() => {
     if (!map || !firstFrameSettled) return;
     let cancelled = false;
-    const eventId = parseEventSelParam(window.location.search);
     void (async () => {
       try {
+        const {
+          campaignYear,
+          findCampaign,
+          loadCampaigns,
+          parseEventSelParam,
+          syncCampaignGeometry,
+        } = await import('./campaigns');
+        if (cancelled) return;
+        const eventId = parseEventSelParam(window.location.search);
         const list = await loadCampaigns();
         if (cancelled) return;
         const w = window as Window & {
@@ -1430,34 +1482,6 @@ export function MapView() {
     };
   }, [map, firstFrameSettled, setYear]);
 
-  const hukouAvailableYears = useMemo(
-    () => extractHukouSnapshotYears(econObservations),
-    [econObservations],
-  );
-  const hukouSelection = useMemo(
-    () => selectHukouSnapshot(year, hukouAvailableYears),
-    [year, hukouAvailableYears],
-  );
-  const hukouSnapshot = useMemo(
-    () =>
-      hukouSelection.snapshotYear != null
-        ? buildHukouSnapshotData(econObservations, hukouSelection.snapshotYear, unitIndex)
-        : null,
-    [econObservations, hukouSelection.snapshotYear, unitIndex],
-  );
-  const caoyunSeries = useMemo(
-    () => extractBianCaoyunSeries(econObservations, songUnitConv),
-    [econObservations, songUnitConv],
-  );
-  const caoyunResolution = useMemo(
-    () => resolveCaoyunAtYear(caoyunSeries, year),
-    [caoyunSeries, year],
-  );
-  const caoyunLegendSteps = useMemo(
-    () => buildCaoyunLegendSteps(caoyunSeries, songUnitConv),
-    [caoyunSeries, songUnitConv],
-  );
-
   // Lazy-load econ observations once either M5 5.3 thematic layer is enabled.
   useEffect(() => {
     if (!hukouEnabled && !caoyunEnabled) return;
@@ -1466,7 +1490,7 @@ export function MapView() {
     void fetch(`${import.meta.env.BASE_URL}data/core/econ-observations.json`)
       .then((res) => (res.ok ? res.json() : null))
       .then((raw) => {
-        if (!cancelled && raw) setEconObservations(observationsFromFile(raw));
+        if (!cancelled && raw) setEconObservations(parseObservationsPayload(raw));
       })
       .catch(() => {
         /* honest empty on fetch failure */
@@ -1475,150 +1499,6 @@ export function MapView() {
       cancelled = true;
     };
   }, [hukouEnabled, caoyunEnabled, econObservations.length]);
-
-  // Lazy-load Song UnitConv and Bian River geometry once caoyun layer is enabled.
-  useEffect(() => {
-    if (!caoyunEnabled) return;
-    let cancelled = false;
-    if (songUnitConv.length === 0) {
-      void fetch(`${import.meta.env.BASE_URL}data/core/unitconv-song.json`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((raw: { unitConv?: UnitConv[] } | null) => {
-          if (!cancelled && Array.isArray(raw?.unitConv)) setSongUnitConv(raw.unitConv);
-        })
-        .catch(() => {});
-    }
-    if (!bianHeFeature) {
-      const pick = (features: StoryGeomFeature[]) => {
-        const hit = features.find(
-          (f) => f.properties?.id === BIAN_HE_WORK_ID && f.geometry.type === 'LineString',
-        );
-        if (hit && !cancelled) {
-          setBianHeFeature(hit as GeoJSON.Feature<GeoJSON.LineString>);
-        }
-      };
-      if (storyGeomsRef.current) {
-        pick(storyGeomsRef.current);
-      } else {
-        const baseHref = new URL(import.meta.env.BASE_URL, window.location.origin).href;
-        void loadStoryGeoms(baseHref)
-          .then((features) => {
-            storyGeomsRef.current = features;
-            pick(features);
-          })
-          .catch(() => {});
-      }
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [caoyunEnabled, songUnitConv.length, bianHeFeature]);
-
-  // Sync Hukou choropleth & proportional circles onto MapLibre.
-  useEffect(() => {
-    if (!map) return;
-    if (!hukouEnabled && !map.getSource(HUKOU_KOU_SOURCE)) return;
-    const apply = () => {
-      if (!map.isStyleLoaded()) return false;
-      syncHukouLayers(map, hukouEnabled, hukouSnapshot, hukouMode);
-      return true;
-    };
-    if (!apply()) {
-      const retry = () => {
-        if (apply()) {
-          map.off('load', retry);
-          map.off('styledata', retry);
-        }
-      };
-      map.on('load', retry);
-      map.on('styledata', retry);
-      return () => {
-        map.off('load', retry);
-        map.off('styledata', retry);
-      };
-    }
-    return undefined;
-  }, [map, hukouEnabled, hukouSnapshot, hukouMode]);
-
-  // Sync Bian River caoyun flow band, hubs, click handler, and schematic particle loop.
-  useEffect(() => {
-    if (!map) return;
-    if (!caoyunEnabled && !map.getSource(CAOYUN_LINE_SOURCE)) return;
-    let rafId = 0;
-    let lastTs = 0;
-    let phase = 0;
-    const flowCoords =
-      bianHeFeature && bianHeFeature.geometry.type === 'LineString'
-        ? ([...bianHeFeature.geometry.coordinates].reverse() as [number, number][])
-        : [];
-
-    const onLineClick = () => {
-      setCaoyunDetailOpen(true);
-    };
-    const onEnter = () => {
-      map.getCanvas().style.cursor = 'pointer';
-    };
-    const onLeave = () => {
-      map.getCanvas().style.cursor = '';
-    };
-
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const startParticles = () => {
-      if (!caoyunEnabled || caoyunResolution.particleCount <= 0 || flowCoords.length < 2) return;
-      if (reducedMotion) return;
-      const tick = (ts: number) => {
-        if (lastTs > 0) {
-          const dtSec = Math.min(0.1, (ts - lastTs) / 1000);
-          phase = (phase + dtSec * CAOYUN_SCHEMATIC_SPEED_PER_SEC) % 1;
-          updateCaoyunParticlePositions(map, flowCoords, caoyunResolution.particleCount, phase);
-        }
-        lastTs = ts;
-        rafId = window.requestAnimationFrame(tick);
-      };
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    const apply = () => {
-      if (!map.isStyleLoaded()) return false;
-      syncCaoyunLayers(map, caoyunEnabled, bianHeFeature, caoyunResolution, phase);
-      if (caoyunEnabled) {
-        map.on('click', CAOYUN_HIT_LAYER, onLineClick);
-        map.on('click', CAOYUN_LINE_LAYER, onLineClick);
-        map.on('mouseenter', CAOYUN_HIT_LAYER, onEnter);
-        map.on('mouseleave', CAOYUN_HIT_LAYER, onLeave);
-        startParticles();
-      }
-      return true;
-    };
-
-    let retry: (() => void) | null = null;
-    if (!apply()) {
-      retry = () => {
-        if (apply() && retry) {
-          map.off('load', retry);
-          map.off('styledata', retry);
-        }
-      };
-      map.on('load', retry);
-      map.on('styledata', retry);
-    }
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      if (retry) {
-        map.off('load', retry);
-        map.off('styledata', retry);
-      }
-      map.off('click', CAOYUN_HIT_LAYER, onLineClick);
-      map.off('click', CAOYUN_LINE_LAYER, onLineClick);
-      map.off('mouseenter', CAOYUN_HIT_LAYER, onEnter);
-      map.off('mouseleave', CAOYUN_HIT_LAYER, onLeave);
-    };
-  }, [map, caoyunEnabled, bianHeFeature, caoyunResolution]);
 
   const isMobile = useIsMobile();
   const longPress = useMobileUi((s) => s.longPress);
@@ -1704,7 +1584,7 @@ export function MapView() {
         setProfileVertices([point]);
       },
     });
-  }, [terrainController, openDetail]);
+  }, [terrainController, openDetail, setHukouEnabled, setCaoyunEnabled]);
 
   // DESIGN §14: long-press on mobile map opens multi-select / profile start actions without breaking pan or tap.
   useEffect(() => {
@@ -1886,27 +1766,36 @@ export function MapView() {
             汴河漕运
           </button>
         </div>
-        {hukouEnabled ? (
-          <HukouPanel
-            selection={hukouSelection}
-            snapshot={hukouSnapshot}
-            mode={hukouMode}
-            onModeChange={setHukouMode}
-            onClose={() => setHukouEnabled(false)}
-          />
+        {hukouEverEnabled ? (
+          <Suspense fallback={null}>
+            <LazyHukouLayerController
+              map={map}
+              enabled={hukouEnabled}
+              year={year}
+              mode={hukouMode}
+              econObservations={econObservations}
+              unitIndex={unitIndex}
+              onModeChange={setHukouMode}
+              onClose={() => setHukouEnabled(false)}
+            />
+          </Suspense>
         ) : null}
-        {caoyunEnabled ? (
-          <CaoyunPanel
-            resolution={caoyunResolution}
-            series={caoyunSeries}
-            legendSteps={caoyunLegendSteps}
-            detailOpen={caoyunDetailOpen}
-            onToggleDetail={() => setCaoyunDetailOpen((v) => !v)}
-            onClose={() => {
-              setCaoyunEnabled(false);
-              setCaoyunDetailOpen(false);
-            }}
-          />
+        {caoyunEverEnabled ? (
+          <Suspense fallback={null}>
+            <LazyCaoyunLayerController
+              map={map}
+              enabled={caoyunEnabled}
+              year={year}
+              econObservations={econObservations}
+              storyGeomsRef={storyGeomsRef}
+              detailOpen={caoyunDetailOpen}
+              onDetailOpenChange={setCaoyunDetailOpen}
+              onClose={() => {
+                setCaoyunEnabled(false);
+                setCaoyunDetailOpen(false);
+              }}
+            />
+          </Suspense>
         ) : null}
         {!isMobile ? (
           <AdminSelectionCard
@@ -1927,7 +1816,7 @@ export function MapView() {
           />
         ) : null}
       </div>
-      <ChartDock
+      <ChartDockShell
         year={year}
         onYearChange={setYear}
         selectionLabel={selection?.items[selection.activeIndex]?.label ?? null}
@@ -1950,16 +1839,23 @@ export function MapView() {
         <TerrainControl controller={terrainController} />
         <ScsInset style={baseStyle} visible={insetVisible} />
         {selectedWall ? (
-          <WallJinPanel wall={selectedWall} onClose={() => setSelectedWall(null)} />
+          <Suspense fallback={null}>
+            <WallJinPanel wall={selectedWall} onClose={() => setSelectedWall(null)} />
+          </Suspense>
         ) : null}
         {selectedCampaign ? (
-          <CampaignPanel
-            campaign={selectedCampaign}
-            onClose={() => {
-              setSelectedCampaign(null);
-              if (map) syncCampaignGeometry(map, null);
-            }}
-          />
+          <Suspense fallback={null}>
+            <CampaignPanel
+              campaign={selectedCampaign}
+              onClose={() => {
+                setSelectedCampaign(null);
+                if (map)
+                  void import('./campaigns').then(({ syncCampaignGeometry }) =>
+                    syncCampaignGeometry(map, null),
+                  );
+              }}
+            />
+          </Suspense>
         ) : null}
         <MapAttribution
           lines={mapAttribution([

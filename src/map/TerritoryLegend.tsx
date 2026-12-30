@@ -26,7 +26,13 @@ export function TerritoryLegend({ index, year }: { index: TerritoryIndex | null;
   const painted = paintedRegimes(index, year);
   const { neighbors, missing } = legendWithoutTerritoryGroups(index, year, displayCapitalName);
   return (
-    <div className="territory-legend" data-testid="territory-legend">
+    <div
+      className="territory-legend"
+      data-testid="territory-legend"
+      role="region"
+      aria-label="疆域图例"
+      tabIndex={0}
+    >
       <div>{year} 年</div>
       <div data-testid="territory-legend-key">
         {painted.some((item) => item.kind === 'borrowed' && item.source === 'chgis')

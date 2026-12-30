@@ -93,3 +93,85 @@ test.describe('E2E M3 3.5 compare', () => {
     await expect.poll(async () => Number(await handle.getAttribute('aria-valuenow'))).toBe(before);
   });
 });
+
+test.describe('E2E TR-187 compare ghost cleanup', () => {
+  test('退出幽灵对比回到探索后，compare-ghost-*-line 图层全部隐藏', async ({ page }) => {
+    const vp = page.viewportSize()!;
+    test.skip(vp.width < 768, '桌面顶栏「探索」用于退出对比模式');
+
+    await page.goto('./?m=compare&t=955&tB=1111&cmp=ghost');
+    await expect(page.getByTestId('compare-shell')).toBeVisible({ timeout: 20_000 });
+
+    const ghostIds = [
+      'compare-ghost-territory-line',
+      'compare-ghost-admin-r1-line',
+      'compare-ghost-admin-r2-line',
+      'compare-ghost-admin-county-line',
+    ] as const;
+
+    const readGhostVisibility = () =>
+      page.evaluate((ids) => {
+        type GhostMap = {
+          getLayer(id: string): unknown;
+          getLayoutProperty(id: string, name: string): unknown;
+        };
+        const root = document.querySelector('.maplibregl-map');
+        if (!root) return null;
+        const key = Object.getOwnPropertyNames(root).find((k) => k.startsWith('__reactFiber'));
+        if (!key) return null;
+        const queue: unknown[] = [(root as unknown as Record<string, unknown>)[key]];
+        const seen = new Set<unknown>();
+        let map: GhostMap | null = null;
+        while (queue.length > 0 && !map) {
+          const fiber = queue.shift() as
+            | {
+                memoizedProps?: { map?: GhostMap };
+                child?: unknown;
+                sibling?: unknown;
+                return?: unknown;
+              }
+            | undefined;
+          if (!fiber || seen.has(fiber)) continue;
+          seen.add(fiber);
+          const candidate = fiber.memoizedProps?.map;
+          if (candidate && typeof candidate.getLayoutProperty === 'function') map = candidate;
+          if (fiber.child) queue.push(fiber.child);
+          if (fiber.sibling) queue.push(fiber.sibling);
+          if (fiber.return) queue.push(fiber.return);
+        }
+        if (!map) return null;
+        return Object.fromEntries(
+          ids.map((id) => [
+            id,
+            map.getLayer(id)
+              ? String(map.getLayoutProperty(id, 'visibility') ?? 'visible')
+              : 'missing',
+          ]),
+        );
+      }, ghostIds);
+
+    await expect
+      .poll(
+        async () => {
+          const vis = await readGhostVisibility();
+          return vis ? ghostIds.every((id) => vis[id] === 'visible') : false;
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(true);
+
+    await page.getByTestId('desktop-mode-explore').click();
+    await expect(page.getByTestId('compare-shell')).toHaveCount(0, { timeout: 10_000 });
+
+    await expect
+      .poll(
+        async () => {
+          const vis = await readGhostVisibility();
+          if (!vis) return 'no-map';
+          return ghostIds.map((id) => vis[id]).join(',');
+        },
+        { timeout: 10_000 },
+      )
+      .toBe('none,none,none,none');
+  });
+});

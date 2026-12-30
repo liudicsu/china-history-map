@@ -10,6 +10,7 @@ import type { RouteGraphBundle } from '@/routes/types';
 import { parseRouteParams, parseYearParam } from '@/map/url';
 import { TryExamples } from '@/onboarding/TryExamples';
 import type { TryExample } from '@/onboarding/examples';
+import { useTableViews } from '@/store/table-views';
 import './route-panel.css';
 
 const TRAVELERS: { id: Traveler; label: string }[] = [
@@ -82,6 +83,21 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
       const b = findRoute(activeGraph, { ...q, year: params.yearB });
       setResultB(b);
       (window as Window & { __chmLastRoute?: RouteResult }).__chmLastRoute = a;
+      const nodeNames: Record<string, string> = {};
+      for (const node of activeGraph.nodes) {
+        if (node.name) nodeNames[node.id] = node.name;
+      }
+      const travelerLabel =
+        TRAVELERS.find((t) => t.id === params.traveler)?.label ?? params.traveler;
+      useTableViews.getState().setRouteSnapshot({
+        fromLabel: params.from,
+        toLabel: params.to,
+        year: params.year,
+        travelerLabel,
+        result: a,
+        nodeNames,
+        hasLiveSpeedRules: false,
+      });
     },
     [],
   );
@@ -157,7 +173,7 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
   };
 
   return (
-    <aside className="route-panel" data-testid="route-panel">
+    <aside className="route-panel" data-testid="route-panel" aria-label="路线规划" tabIndex={0}>
       <header className="route-panel__head">
         <h2>路线</h2>
         <p className="route-panel__hint">北宋 / 南宋·金 路网示意（DATA §8）</p>

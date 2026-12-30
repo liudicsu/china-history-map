@@ -115,7 +115,15 @@ function isInteractiveSpaceTarget(
  * - Ctrl/Cmd+K 与 Esc 在输入态下仍正常工作；
  * - 其余单键 / 方向键快捷键在输入态下全部屏蔽，防止误触发。
  */
-export function resolveShortcut(event: ShortcutKeyEventLike): ShortcutAction | null {
+export interface ResolveShortcutOptions {
+  /** 帮助浮层打开期间仅响应 Esc 与 ?，屏蔽背后所有单键/组合快捷键（M6 6.5）。 */
+  helpOpen?: boolean;
+}
+
+export function resolveShortcut(
+  event: ShortcutKeyEventLike,
+  options?: ResolveShortcutOptions,
+): ShortcutAction | null {
   if (event.isComposing) return null;
 
   const key = event.key;
@@ -123,6 +131,15 @@ export function resolveShortcut(event: ShortcutKeyEventLike): ShortcutAction | n
   const ctrlOrMeta = Boolean(event.ctrlKey || event.metaKey);
   const alt = Boolean(event.altKey);
   const shift = Boolean(event.shiftKey);
+
+  // When shortcut help dialog is open, only Escape and ? are active
+  if (options?.helpOpen) {
+    if (key === 'Escape') return { type: 'escape' };
+    if (!ctrlOrMeta && !alt && (key === '?' || (shift && key === '/'))) {
+      return { type: 'toggle-help' };
+    }
+    return null;
+  }
 
   // Ctrl/Cmd+K: always opens search (even from editable inputs)
   if (ctrlOrMeta && !alt && lower === 'k') {
@@ -275,6 +292,7 @@ export type EscCloseTarget =
   | 'admin-selection-card'
   | 'wall-panel'
   | 'campaign-panel'
+  | 'table-views'
   | 'entity-panel'
   | 'chart-dock'
   | 'hukou-panel'
@@ -296,6 +314,7 @@ export interface EscStackSnapshot {
   adminSelectionOpen: boolean;
   wallPanelOpen: boolean;
   campaignPanelOpen: boolean;
+  tableViewsOpen?: boolean;
   entityPanelOpen: boolean;
   chartDockOpen: boolean;
   hukouPanelOpen: boolean;
@@ -318,6 +337,7 @@ export const EMPTY_ESC_STACK: Readonly<EscStackSnapshot> = {
   adminSelectionOpen: false,
   wallPanelOpen: false,
   campaignPanelOpen: false,
+  tableViewsOpen: false,
   entityPanelOpen: false,
   chartDockOpen: false,
   hukouPanelOpen: false,
@@ -343,6 +363,7 @@ const ESC_PRIORITY: ReadonlyArray<readonly [keyof EscStackSnapshot, EscCloseTarg
   // Layer 3: Panels
   ['wallPanelOpen', 'wall-panel'],
   ['campaignPanelOpen', 'campaign-panel'],
+  ['tableViewsOpen', 'table-views'],
   ['entityPanelOpen', 'entity-panel'],
   ['chartDockOpen', 'chart-dock'],
   ['hukouPanelOpen', 'hukou-panel'],

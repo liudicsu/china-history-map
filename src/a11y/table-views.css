@@ -1,0 +1,214 @@
+.table-views-panel {
+  position: fixed;
+  /* 桌面：放在疆域图例右侧、实体面板左侧、引导气泡上方的空白地图区 */
+  left: 580px;
+  right: auto;
+  top: 96px;
+  bottom: auto;
+  z-index: 36;
+  width: 264px;
+  max-height: 424px;
+  display: flex;
+  flex-direction: column;
+  background: #fbfaf7;
+  color: #1c1917;
+  border: 1px solid #c7c0b3;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(28, 25, 23, 0.18);
+  overflow: hidden;
+  font-size: 0.875rem;
+}
+
+.table-views-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+  background: #f1ede4;
+  border-bottom: 1px solid #d6cfc2;
+}
+
+.table-views-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.table-views-close {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #8a7f70;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1c1917;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.table-views-close:hover,
+.table-views-close:focus-visible {
+  background: #e7e1d5;
+  outline: 2px solid #2b4c7e;
+  outline-offset: 1px;
+}
+
+.table-views-tabs {
+  flex-shrink: 0;
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  background: #f7f4ed;
+  border-bottom: 1px solid #dfd8cb;
+}
+
+.table-views-tab {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #b8b0a1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #292524;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.table-views-tab.is-active {
+  background: #1f3a60;
+  border-color: #1f3a60;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.table-views-tab:focus-visible {
+  outline: 2px solid #2b4c7e;
+  outline-offset: 2px;
+}
+
+.table-views-body {
+  min-height: 0;
+  padding: 0.65rem 0.9rem 0.85rem;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+
+.table-views-scroll {
+  overflow-x: auto;
+}
+
+.a11y-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #1c1917;
+}
+
+.a11y-data-table caption {
+  text-align: left;
+  font-weight: 600;
+  color: #292524;
+  margin-bottom: 0.45rem;
+}
+
+.a11y-data-table th,
+.a11y-data-table td {
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid #e2dcd0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.a11y-data-table thead th {
+  background: #efeae0;
+  color: #1c1917;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.a11y-data-table tbody th {
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.a11y-data-table tbody tr.is-current-row {
+  background: #edf3fb;
+}
+
+.table-views-summary {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  color: #292524;
+}
+
+.table-views-empty {
+  margin: 0.5rem 0;
+  color: #44403c;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 768px) {
+  .table-views-header {
+    padding: 0.5rem;
+  }
+
+  .table-views-tabs {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.45rem 0.4rem;
+  }
+
+  .table-views-tab {
+    padding: 0.3rem 0.35rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .table-views-body {
+    padding: 0.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .table-views-panel {
+    /* 右侧让出剖面按钮所在区域 */
+    left: 8px;
+    right: 68px;
+    /* 年份角标/引导气泡下方、图表坞按钮与底部抽屉手柄上方 */
+    top: 364px;
+    bottom: auto;
+    width: auto;
+    max-height: min(200px, calc(100vh - 364px - 176px));
+    z-index: 44;
+  }
+
+  .table-views-header {
+    padding: 0.5rem;
+  }
+
+  .table-views-tabs {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.4rem;
+  }
+
+  .table-views-tab {
+    padding: 0.3rem 0.35rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .table-views-body {
+    padding: 0.5rem;
+  }
+}
+
+/* 表格在较宽内容区保持列可读，超出部分由可聚焦容器横向滚动 */
+.table-views-scroll > .a11y-data-table {
+  min-width: 360px;
+}
+
+.table-views-scroll .a11y-data-table th,
+.table-views-scroll .a11y-data-table td {
+  padding: 0.4rem 0.5rem;
+  white-space: nowrap;
+}

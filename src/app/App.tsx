@@ -1,13 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiNotice } from '@/app/AiNotice';
 import { OfflineBanner } from '@/offline/OfflineBanner';
-import { LessonMenu } from '@/learn/LessonMenu';
-import { LessonPanel } from '@/learn/LessonPanel';
-import { loadLessons } from '@/learn/load';
-import { hydrateLearnState, installLearnFlushHooks } from '@/learn/progress';
+const LessonMenu = lazy(() =>
+  import('@/learn/LessonMenu').then((m) => ({ default: m.LessonMenu })),
+);
+const LessonPanel = lazy(() =>
+  import('@/learn/LessonPanel').then((m) => ({ default: m.LessonPanel })),
+);
 import { MapView } from '@/map/MapView';
-import { SearchPalette } from '@/search/SearchPalette';
-import { PlaceTreePanel } from '@/search/PlaceTreePanel';
+const SearchPalette = lazy(() =>
+  import('@/search/SearchPalette').then((m) => ({ default: m.SearchPalette })),
+);
+const PlaceTreePanel = lazy(() =>
+  import('@/search/PlaceTreePanel').then((m) => ({ default: m.PlaceTreePanel })),
+);
 import {
   parseChapterParam,
   parseCompareBYearParam,
@@ -28,23 +34,36 @@ import {
   withStoryParams,
   withYearParam,
 } from '@/map/url';
-import { CompareShell, useCompareSession } from '@/modes/compare';
-import { StoryPanel } from '@/modes/story/StoryPanel';
-import { StoryEmptyPanel } from '@/modes/story/StoryEmptyPanel';
-import { RoutePanel } from '@/modes/route/RoutePanel';
-import { loadStories } from '@/modes/story/load';
+import { useCompareSession } from '@/modes/compare/store';
+const CompareShell = lazy(() =>
+  import('@/modes/compare/CompareShell').then((m) => ({ default: m.CompareShell })),
+);
+const StoryPanel = lazy(() =>
+  import('@/modes/story/StoryPanel').then((m) => ({ default: m.StoryPanel })),
+);
+const StoryEmptyPanel = lazy(() =>
+  import('@/modes/story/StoryEmptyPanel').then((m) => ({ default: m.StoryEmptyPanel })),
+);
+const RoutePanel = lazy(() =>
+  import('@/modes/route/RoutePanel').then((m) => ({ default: m.RoutePanel })),
+);
 import { useStorySession } from '@/modes/story/store';
 import type { Story } from '../../schema/story';
-import { EntityPanel } from '@/panels/EntityPanel';
-import { loadLookupStore } from '@/panels/load-lookup-store';
-import { resolveModernPlaceSelection, type SearchHit } from '@/lib/search';
-import { PriceCardPanel } from '@/price/PriceCardPanel';
+const EntityPanel = lazy(() =>
+  import('@/panels/EntityPanel').then((m) => ({ default: m.EntityPanel })),
+);
+import type { SearchHit } from '@/lib/search/types';
+const PriceCardPanel = lazy(() =>
+  import('@/price/PriceCardPanel').then((m) => ({ default: m.PriceCardPanel })),
+);
 import { useChartDock } from '@/store/chart-dock';
 import { useEntityPanel } from '@/store/entity-panel';
 import { usePriceCard } from '@/store/price-card';
 import { useMapCommands } from '@/store/map-commands';
 import { useShortcuts } from '@/store/shortcuts';
-import { ShortcutHelpOverlay } from '@/shortcuts/ShortcutHelpOverlay';
+import { useTableViews } from '@/store/table-views';
+const ShortcutHelpOverlay = lazy(() => import('@/shortcuts/ShortcutHelpOverlay'));
+const TableViewsPanel = lazy(() => import('@/a11y/TableViewsPanel'));
 import {
   isEditableTarget,
   resolveNextEscClose,
@@ -60,12 +79,18 @@ import type { Lesson } from '../../schema/lesson';
 import '@/learn/learn.css';
 import '@/search/search.css';
 import '@/mobile/mobile.css';
-import { MobileBottomDrawer } from '@/mobile/MobileBottomDrawer';
-import { MobileHeaderTools } from '@/mobile/MobileHeaderTools';
+const MobileBottomDrawer = lazy(() =>
+  import('@/mobile/MobileBottomDrawer').then((m) => ({ default: m.MobileBottomDrawer })),
+);
+const MobileHeaderTools = lazy(() =>
+  import('@/mobile/MobileHeaderTools').then((m) => ({ default: m.MobileHeaderTools })),
+);
 import { normalizeCompareSubModeForViewport, type MobileAppMode } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { useMobileUi } from '@/store/mobile-ui';
-import { OnboardingBubble } from '@/onboarding/OnboardingBubble';
+const OnboardingBubble = lazy(() =>
+  import('@/onboarding/OnboardingBubble').then((m) => ({ default: m.OnboardingBubble })),
+);
 import { TryExamples } from '@/onboarding/TryExamples';
 import type { TryExample } from '@/onboarding/examples';
 import {
@@ -110,6 +135,8 @@ export default function App() {
   const helpOpen = useShortcuts((s) => s.helpOpen);
   const setHelpOpen = useShortcuts((s) => s.setHelpOpen);
   const toggleHelp = useShortcuts((s) => s.toggleHelp);
+  const tableViewsOpen = useTableViews((s) => s.open);
+  const toggleTableViews = useTableViews((s) => s.toggleOpen);
   const openStorySession = useStorySession((s) => s.openStory);
   const storySessionId = useStorySession((s) => s.storyId);
   const storySessionChapter = useStorySession((s) => s.chapter);
@@ -166,13 +193,21 @@ export default function App() {
   const year = mapYear ?? 1111;
 
   useEffect(() => {
-    installLearnFlushHooks();
-    void hydrateLearnState();
+    let cancelled = false;
+    void import('@/learn/progress').then(({ hydrateLearnState, installLearnFlushHooks }) => {
+      if (cancelled) return;
+      installLearnFlushHooks();
+      void hydrateLearnState();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    void loadLessons(baseHref)
+    void import('@/learn/load')
+      .then(({ loadLessons }) => loadLessons(baseHref))
       .then((loaded) => {
         if (!cancelled) setLessons(loaded);
       })
@@ -192,7 +227,8 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    void loadStories(baseHref)
+    void import('@/modes/story/load')
+      .then(({ loadStories }) => loadStories(baseHref))
       .then((loaded) => {
         if (!cancelled) setStories(loaded);
       })
@@ -207,9 +243,11 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    void loadLookupStore(baseHref).then((store) => {
-      if (!cancelled) setLookupStore(store);
-    });
+    void import('@/panels/load-lookup-store')
+      .then(({ loadLookupStore }) => loadLookupStore(baseHref))
+      .then((store) => {
+        if (!cancelled) setLookupStore(store);
+      });
     return () => {
       cancelled = true;
     };
@@ -334,29 +372,31 @@ export default function App() {
   const handleTreeSelect = (placeId: string) => {
     const y = year;
     if (!unitIndex) return;
-    const resolved = resolveModernPlaceSelection(unitIndex, placeId, y, {
-      store: lookupStore,
+    void import('@/lib/search/resolve-place').then(({ resolveModernPlaceSelection }) => {
+      const resolved = resolveModernPlaceSelection(unitIndex, placeId, y, {
+        store: lookupStore,
+      });
+      useMapCommands.getState().setModernPlaceId(placeId);
+      if (resolved.unitId) {
+        const camera = resolved.seat
+          ? { center: [resolved.seat.lng, resolved.seat.lat] as [number, number], zoom: 9 }
+          : undefined;
+        useMapCommands.getState().go({
+          focusUnit: {
+            unitId: resolved.unitId,
+            flyTo: camera,
+            modernPlaceId: placeId,
+          },
+        });
+        return;
+      }
+      // Honest: seat known but no PIP unit — still fly, no invented unit.
+      if (resolved.seat && !useMapCommands.getState().lockPlace) {
+        useMapCommands.getState().go({
+          camera: { center: [resolved.seat.lng, resolved.seat.lat], zoom: 9 },
+        });
+      }
     });
-    useMapCommands.getState().setModernPlaceId(placeId);
-    if (resolved.unitId) {
-      const camera = resolved.seat
-        ? { center: [resolved.seat.lng, resolved.seat.lat] as [number, number], zoom: 9 }
-        : undefined;
-      useMapCommands.getState().go({
-        focusUnit: {
-          unitId: resolved.unitId,
-          flyTo: camera,
-          modernPlaceId: placeId,
-        },
-      });
-      return;
-    }
-    // Honest: seat known but no PIP unit — still fly, no invented unit.
-    if (resolved.seat && !useMapCommands.getState().lockPlace) {
-      useMapCommands.getState().go({
-        camera: { center: [resolved.seat.lng, resolved.seat.lat], zoom: 9 },
-      });
-    }
   };
 
   const applyDeepLink = useCallback(
@@ -589,10 +629,12 @@ export default function App() {
       if (stories[0]) {
         activateStory(stories[0]);
       } else {
-        void loadStories(baseHref).then((loaded) => {
-          setStories(loaded);
-          activateStory(loaded[0]);
-        });
+        void import('@/modes/story/load')
+          .then(({ loadStories }) => loadStories(baseHref))
+          .then((loaded) => {
+            setStories(loaded);
+            activateStory(loaded[0]);
+          });
       }
       return;
     }
@@ -685,10 +727,12 @@ export default function App() {
       if (stories.length > 0) {
         openDemoStory(stories);
       } else {
-        void loadStories(baseHref).then((loaded) => {
-          setStories(loaded);
-          openDemoStory(loaded);
-        });
+        void import('@/modes/story/load')
+          .then(({ loadStories }) => loadStories(baseHref))
+          .then((loaded) => {
+            setStories(loaded);
+            openDemoStory(loaded);
+          });
       }
     }
   };
@@ -729,7 +773,7 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const action = resolveShortcut(event);
+      const action = resolveShortcut(event, { helpOpen: useShortcuts.getState().helpOpen });
       if (!action) return;
 
       switch (action.type) {
@@ -821,6 +865,7 @@ export default function App() {
             adminSelectionOpen: sc.mapOverlays.adminSelectionOpen,
             wallPanelOpen: sc.mapOverlays.wallPanelOpen,
             campaignPanelOpen: sc.mapOverlays.campaignPanelOpen,
+            tableViewsOpen: useTableViews.getState().open,
             entityPanelOpen: ent.open && Boolean(ent.entityId),
             chartDockOpen: useChartDock.getState().open,
             hukouPanelOpen: sc.mapOverlays.hukouPanelOpen,
@@ -869,6 +914,9 @@ export default function App() {
             case 'campaign-panel':
               sc.mapHandlers.closeCampaignPanel?.();
               return;
+            case 'table-views':
+              useTableViews.getState().setOpen(false);
+              return;
             case 'entity-panel':
               handleCloseEntity();
               return;
@@ -916,13 +964,21 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <h1>舆图千年</h1>
-        <LessonMenu
-          lessons={lessons}
-          activeId={resolvedActiveId}
-          onOpen={openLesson}
-          loading={loadingLessons}
-          error={lessonError}
-        />
+        <Suspense
+          fallback={
+            <button type="button" className="lesson-menu-btn" disabled>
+              课程
+            </button>
+          }
+        >
+          <LessonMenu
+            lessons={lessons}
+            activeId={resolvedActiveId}
+            onOpen={openLesson}
+            loading={loadingLessons}
+            error={lessonError}
+          />
+        </Suspense>
         <nav
           className="desktop-mode-switcher"
           data-testid="desktop-mode-switcher"
@@ -964,6 +1020,16 @@ export default function App() {
           </button>
           <button
             type="button"
+            className="app-header-table-btn"
+            data-testid="table-views-open"
+            aria-expanded={tableViewsOpen}
+            aria-pressed={tableViewsOpen}
+            onClick={toggleTableViews}
+          >
+            表格视图
+          </button>
+          <button
+            type="button"
             className="app-header-help-btn"
             data-testid="shortcut-help-open"
             aria-label="快捷键帮助"
@@ -973,10 +1039,14 @@ export default function App() {
           >
             ?
           </button>
-          <MobileHeaderTools
-            currentMode={currentMobileMode}
-            onModeChange={handleMobileModeChange}
-          />
+          {isMobile ? (
+            <Suspense fallback={null}>
+              <MobileHeaderTools
+                currentMode={currentMobileMode}
+                onModeChange={handleMobileModeChange}
+              />
+            </Suspense>
+          ) : null}
         </div>
       </header>
       <OfflineBanner />
@@ -1000,18 +1070,20 @@ export default function App() {
       <main
         className={`app-main app-main-with-tree${isMobile && active ? ' has-mobile-lesson' : ''}`}
       >
-        <PlaceTreePanel
-          index={unitIndex}
-          selectedPlaceId={modernPlaceId}
-          onSelectPlace={(placeId) => {
-            handleTreeSelect(placeId);
-            if (isMobile) setMobilePlaceTreeOpen(false);
-          }}
-          mobileOpen={isMobile && mobilePlaceTreeOpen}
-          onCloseMobile={() => setMobilePlaceTreeOpen(false)}
-          showExploreExamples={!isMobile && isExploreEmpty}
-          onSelectExample={applyDeepLink}
-        />
+        <Suspense fallback={null}>
+          <PlaceTreePanel
+            index={unitIndex}
+            selectedPlaceId={modernPlaceId}
+            onSelectPlace={(placeId) => {
+              handleTreeSelect(placeId);
+              if (isMobile) setMobilePlaceTreeOpen(false);
+            }}
+            mobileOpen={isMobile && mobilePlaceTreeOpen}
+            onCloseMobile={() => setMobilePlaceTreeOpen(false)}
+            showExploreExamples={!isMobile && isExploreEmpty}
+            onSelectExample={applyDeepLink}
+          />
+        </Suspense>
         <MapView />
         {isMobile && isExploreEmpty ? (
           <TryExamples
@@ -1022,127 +1094,169 @@ export default function App() {
             onSelectExample={applyDeepLink}
           />
         ) : null}
-        {active ? <LessonPanel key={active.id} lesson={active} onClose={closeLesson} /> : null}
+        {active ? (
+          <Suspense fallback={null}>
+            <LessonPanel key={active.id} lesson={active} onClose={closeLesson} />
+          </Suspense>
+        ) : null}
         {urlMode === 'story' && storySessionId ? (
           (() => {
             const activeStory = stories.find((s) => s.id === storySessionId);
             return activeStory ? (
-              <StoryPanel
-                key={activeStory.id}
-                story={activeStory}
-                onClose={() => {
-                  closeStorySession();
-                  const search = withStoryParams(
-                    withModeParam(window.location.search, null),
-                    null,
-                    null,
-                  );
-                  window.history.replaceState(
-                    null,
-                    '',
-                    `${window.location.pathname}${search}${window.location.hash}`,
-                  );
-                  setUrlEpoch((n) => n + 1);
-                }}
-              />
+              <Suspense fallback={null}>
+                <StoryPanel
+                  key={activeStory.id}
+                  story={activeStory}
+                  onClose={() => {
+                    closeStorySession();
+                    const search = withStoryParams(
+                      withModeParam(window.location.search, null),
+                      null,
+                      null,
+                    );
+                    window.history.replaceState(
+                      null,
+                      '',
+                      `${window.location.pathname}${search}${window.location.hash}`,
+                    );
+                    setUrlEpoch((n) => n + 1);
+                  }}
+                />
+              </Suspense>
             ) : null;
           })()
         ) : urlMode === 'story' && !storySessionId ? (
-          <StoryEmptyPanel
-            onSelectExample={applyDeepLink}
-            onClose={() => {
-              const search = withStoryParams(
-                withModeParam(window.location.search, null),
-                null,
-                null,
-              );
-              window.history.replaceState(
-                null,
-                '',
-                `${window.location.pathname}${search}${window.location.hash}`,
-              );
-              setUrlEpoch((n) => n + 1);
-            }}
-          />
+          <Suspense fallback={null}>
+            <StoryEmptyPanel
+              onSelectExample={applyDeepLink}
+              onClose={() => {
+                const search = withStoryParams(
+                  withModeParam(window.location.search, null),
+                  null,
+                  null,
+                );
+                window.history.replaceState(
+                  null,
+                  '',
+                  `${window.location.pathname}${search}${window.location.hash}`,
+                );
+                setUrlEpoch((n) => n + 1);
+              }}
+            />
+          </Suspense>
         ) : null}
         {urlMode === 'route' ? (
-          <RoutePanel urlEpoch={urlEpoch} onSelectExample={applyDeepLink} />
+          <Suspense fallback={null}>
+            <RoutePanel urlEpoch={urlEpoch} onSelectExample={applyDeepLink} />
+          </Suspense>
         ) : null}
         {compareActive ? (
-          <CompareShell
-            index={unitIndex}
-            onSelectExample={applyDeepLink}
-            onClose={() => {
-              closeCompare();
-              const search = withCompareParams(withModeParam(window.location.search, null), {
-                tB: null,
-                cmp: null,
-                pos: null,
-              });
-              window.history.replaceState(
-                null,
-                '',
-                `${window.location.pathname}${search}${window.location.hash}`,
-              );
-              setUrlEpoch((n) => n + 1);
-            }}
-          />
+          <Suspense fallback={null}>
+            <CompareShell
+              index={unitIndex}
+              onSelectExample={applyDeepLink}
+              onClose={() => {
+                closeCompare();
+                const search = withCompareParams(withModeParam(window.location.search, null), {
+                  tB: null,
+                  cmp: null,
+                  pos: null,
+                });
+                window.history.replaceState(
+                  null,
+                  '',
+                  `${window.location.pathname}${search}${window.location.hash}`,
+                );
+                setUrlEpoch((n) => n + 1);
+              }}
+            />
+          </Suspense>
         ) : null}
         {!isMobile && entityOpen && entityId && lookupStore ? (
-          <EntityPanel
-            entityId={entityId}
-            year={year}
-            store={lookupStore}
-            onClose={handleCloseEntity}
-            onYearChange={(y) => useMapCommands.getState().go({ year: y })}
-            onOpenEntity={handleOpenEntity}
-          />
+          <Suspense fallback={null}>
+            <EntityPanel
+              entityId={entityId}
+              year={year}
+              store={lookupStore}
+              onClose={handleCloseEntity}
+              onYearChange={(y) => useMapCommands.getState().go({ year: y })}
+              onOpenEntity={handleOpenEntity}
+            />
+          </Suspense>
         ) : null}
         {isMobile ? (
-          <MobileBottomDrawer
-            entityOpen={Boolean(entityOpen && entityId && lookupStore)}
-            entityTitle={mobileEntityTitle}
-            onOpenDetail={(id) => {
-              handleOpenEntity(id);
-            }}
-            onCloseAll={() => {
-              handleCloseEntity();
-              mobileMapActions.clearSelection?.();
-              useMobileUi.getState().clearMultiSelect();
-              setMobileDrawerSnap('collapsed');
-            }}
-          >
-            {entityOpen && entityId && lookupStore ? (
-              <EntityPanel
-                entityId={entityId}
-                year={year}
-                store={lookupStore}
-                onClose={handleCloseEntity}
-                onYearChange={(y) => useMapCommands.getState().go({ year: y })}
-                onOpenEntity={handleOpenEntity}
-              />
-            ) : null}
-          </MobileBottomDrawer>
+          <Suspense fallback={null}>
+            <MobileBottomDrawer
+              entityOpen={Boolean(entityOpen && entityId && lookupStore)}
+              entityTitle={mobileEntityTitle}
+              onOpenDetail={(id) => {
+                handleOpenEntity(id);
+              }}
+              onCloseAll={() => {
+                handleCloseEntity();
+                mobileMapActions.clearSelection?.();
+                useMobileUi.getState().clearMultiSelect();
+                setMobileDrawerSnap('collapsed');
+              }}
+            >
+              {entityOpen && entityId && lookupStore ? (
+                <Suspense fallback={null}>
+                  <EntityPanel
+                    entityId={entityId}
+                    year={year}
+                    store={lookupStore}
+                    onClose={handleCloseEntity}
+                    onYearChange={(y) => useMapCommands.getState().go({ year: y })}
+                    onOpenEntity={handleOpenEntity}
+                  />
+                </Suspense>
+              ) : null}
+            </MobileBottomDrawer>
+          </Suspense>
         ) : null}
         {showOnboardingBubble && onboardingStep ? (
-          <OnboardingBubble
-            step={onboardingStep}
-            onDemo={handleOnboardingDemo}
-            onPrev={() => setOnboarding((s) => prevOnboardingStep(s))}
-            onNext={() => setOnboarding((s) => nextOnboardingStep(s))}
-            onSkip={() => setOnboarding((s) => skipOnboarding(s))}
-          />
+          <Suspense fallback={null}>
+            <OnboardingBubble
+              step={onboardingStep}
+              onDemo={handleOnboardingDemo}
+              onPrev={() => setOnboarding((s) => prevOnboardingStep(s))}
+              onNext={() => setOnboarding((s) => nextOnboardingStep(s))}
+              onSkip={() => setOnboarding((s) => skipOnboarding(s))}
+            />
+          </Suspense>
         ) : null}
       </main>
-      <SearchPalette
-        key={searchEpoch}
-        open={searchOpen}
-        index={unitIndex}
-        onClose={() => setSearchOpen(false)}
-        onSelect={handleSearchSelect}
-      />
-      <PriceCardPanel year={year} />
-      <ShortcutHelpOverlay open={helpOpen} onClose={() => setHelpOpen(false)} />
+      {searchOpen ? (
+        <Suspense fallback={null}>
+          <SearchPalette
+            key={searchEpoch}
+            open={searchOpen}
+            index={unitIndex}
+            onClose={() => setSearchOpen(false)}
+            onSelect={handleSearchSelect}
+          />
+        </Suspense>
+      ) : null}
+      {priceCardOpen ? (
+        <Suspense fallback={null}>
+          <PriceCardPanel year={year} />
+        </Suspense>
+      ) : null}
+      {helpOpen ? (
+        <Suspense fallback={null}>
+          <ShortcutHelpOverlay open={helpOpen} onClose={() => setHelpOpen(false)} />
+        </Suspense>
+      ) : null}
+      {tableViewsOpen ? (
+        <Suspense fallback={null}>
+          <TableViewsPanel
+            year={year}
+            entityId={entityId}
+            lookupStore={lookupStore}
+            unitIndex={unitIndex}
+          />
+        </Suspense>
+      ) : null}
       <AiNotice />
     </div>
   );

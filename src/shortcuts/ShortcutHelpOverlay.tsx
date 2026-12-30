@@ -7,16 +7,61 @@ type Props = {
   onClose: () => void;
 };
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
- * M6 6.3 快捷键帮助浮层（? 键或顶栏 ? 按钮开关，Esc / 遮罩 / 关闭按钮退出）。
+ * M6 6.3 / 6.5 快捷键帮助浮层（? 键或顶栏 ? 按钮开关，Esc / 遮罩 / 关闭按钮退出）。
+ * 打开时圈定焦点（Tab/Shift+Tab 在浮层内循环），关闭时把焦点还回触发元素。
  */
 export function ShortcutHelpOverlay({ open, onClose }: Props) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    const t = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
-    return () => window.clearTimeout(t);
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 0);
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      if (focusables.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', onKeyDown, true);
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prev && prev.isConnected) {
+        window.setTimeout(() => prev.focus(), 0);
+      }
+    };
   }, [open]);
 
   if (!open) return null;
@@ -30,6 +75,8 @@ export function ShortcutHelpOverlay({ open, onClose }: Props) {
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="shortcut-help-dialog"
         data-testid="shortcut-help-overlay"
         role="dialog"
@@ -50,7 +97,7 @@ export function ShortcutHelpOverlay({ open, onClose }: Props) {
           </button>
         </header>
         <p className="shortcut-help-note">
-          输入框内自动屏蔽单键快捷键，Ctrl/Cmd+K 与 Esc 随时可用。
+          输入框内自动屏蔽单键快捷键，Ctrl/Cmd+K 与 Esc 随时可用。帮助浮层打开期间仅响应 Esc 与 ?。
         </p>
         <div className="shortcut-help-groups">
           {SHORTCUT_HELP_GROUPS.map((group) => (
@@ -79,3 +126,4 @@ export function ShortcutHelpOverlay({ open, onClose }: Props) {
     </div>
   );
 }
+export default ShortcutHelpOverlay;

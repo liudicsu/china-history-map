@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { formatTimelineAriaValueText } from '@/a11y/table-views';
+import type { EraIndex } from '@/lib/era';
+import { getCachedEraIndex, loadEraIndex } from '@/lib/era/load';
 import { YEAR_RANGE } from '@/map/url';
 import { useShortcuts } from '@/store/shortcuts';
 
@@ -13,10 +16,27 @@ export function YearControl({
   const sliderMax = YEAR_RANGE[1] - YEAR_RANGE[0];
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(year));
+  const [eraIndex, setEraIndex] = useState<EraIndex | null>(() => getCachedEraIndex());
   const playing = useShortcuts((s) => s.timelinePlaying);
   const setPlaying = useShortcuts((s) => s.setTimelinePlaying);
   const togglePlaying = useShortcuts((s) => s.toggleTimelinePlaying);
   const numberInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (eraIndex) return;
+    let cancelled = false;
+    void loadEraIndex(import.meta.env.BASE_URL).then((idx) => {
+      if (!cancelled && idx) setEraIndex(idx);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [eraIndex]);
+
+  const ariaValueText = useMemo(() => {
+    const yearLabel = eraIndex ? eraIndex.getYearLabels(year) : null;
+    return formatTimelineAriaValueText(year, yearLabel);
+  }, [eraIndex, year]);
 
   useEffect(() => {
     useShortcuts.getState().registerMapHandlers({
@@ -79,11 +99,16 @@ export function YearControl({
       <div className="year-control-ribbon" data-testid="year-control-ribbon">
         <input
           type="range"
+          role="slider"
           min={0}
           max={Math.max(0, sliderMax)}
           value={sliderIndex < 0 ? 0 : sliderIndex}
           aria-label="年份"
-          aria-valuetext={`${year} 年`}
+          aria-valuemin={YEAR_RANGE[0]}
+          aria-valuemax={YEAR_RANGE[1]}
+          aria-valuenow={year}
+          aria-valuetext={ariaValueText}
+          data-testid="year-slider"
           onChange={(event) => {
             setPlaying(false);
             const i = Number(event.target.value);

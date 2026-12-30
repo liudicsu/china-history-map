@@ -1,25 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createEraIndex, type EraIndex, type ErasData } from '@/lib/era';
+import type { EraIndex } from '@/lib/era';
+import { getCachedEraIndex, loadEraIndex } from '@/lib/era/load';
 import { paintedRegimes, type TerritoryIndex } from '@/map/territory';
 import { formatMobileYearBadge } from './layout-model';
 import { useIsMobile } from './useIsMobile';
-
-let cachedEraIndex: EraIndex | null = null;
-let inflightEraPromise: Promise<EraIndex | null> | null = null;
-
-function loadEraIndex(baseUrl: string): Promise<EraIndex | null> {
-  if (cachedEraIndex) return Promise.resolve(cachedEraIndex);
-  if (inflightEraPromise) return inflightEraPromise;
-  inflightEraPromise = fetch(`${baseUrl}data/eras/eras.json`)
-    .then((res) => (res.ok ? (res.json() as Promise<ErasData>) : null))
-    .then((data) => {
-      if (!data || !Array.isArray(data.eras)) return null;
-      cachedEraIndex = createEraIndex(data);
-      return cachedEraIndex;
-    })
-    .catch(() => null);
-  return inflightEraPromise;
-}
 
 export function MobileYearBadge({
   year,
@@ -29,7 +13,7 @@ export function MobileYearBadge({
   territoryIndex: TerritoryIndex | null;
 }) {
   const isMobile = useIsMobile();
-  const [eraIndex, setEraIndex] = useState<EraIndex | null>(cachedEraIndex);
+  const [eraIndex, setEraIndex] = useState<EraIndex | null>(() => getCachedEraIndex());
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {

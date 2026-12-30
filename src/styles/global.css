@@ -93,3 +93,28 @@ p {
   line-height: 1.6;
   text-align: center;
 }
+
+/* M6 6.5 — 顶栏次要工具按钮首屏样式（面板本身按需懒加载） */
+.app-header-price-btn,
+.app-header-table-btn,
+.app-header-help-btn {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #8a7f70;
+  border-radius: 6px;
+  background: #fbfaf7;
+  color: #1c1917;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.app-header-price-btn:hover,
+.app-header-table-btn:hover,
+.app-header-help-btn:hover,
+.app-header-price-btn[aria-pressed='true'],
+.app-header-table-btn[aria-pressed='true'],
+.app-header-help-btn[aria-pressed='true'] {
+  background: #1f3a60;
+  border-color: #1f3a60;
+  color: #ffffff;
+}
