@@ -1,16 +1,50 @@
 {
   "entityId": "work:jinshui-he",
   "type": "work",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 3 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "金水河",
-      "status": "doubt",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "claim": "五月己巳，幸東水磑，遂幸飛龍院，觀漁金水河。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷003 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月己巳，幸東水磑，遂幸飛龍院，觀漁金水河。",
+        "sha256": "88124c510f6d0ef69e55000bf34d04001bbb76f298030136fc46cf800bc16e3b",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷003.txt",
+        "textBasis": "wikisource@2285055"
+      }
+    },
+    {
+      "claim": "六月庚子，步至晉王邸，命作機輪，輓金水河注邸中為池。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷003 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "六月庚子，步至晉王邸，命作機輪，輓金水河注邸中為池。",
+        "sha256": "c96f891de3296678c64f3419c69acf634a3576f6ad042651b2c839c0f2e23cb1",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷003.txt",
+        "textBasis": "wikisource@2285055"
+      }
+    },
+    {
+      "claim": "有岳台、浚水、沙台、崇台、夷門山、蔡河、金水河、廣濟河、寒泉河。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷25 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "有岳台、浚水、沙台、崇台、夷門山、蔡河、金水河、廣濟河、寒泉河。",
+        "sha256": "9d099203111ab9eadee3403870011992c1c7ce8783bf4eac0c48a4d15affa3c5",
+        "sourcePath": "data-src/wikisource-frozen/金史/卷25.txt",
+        "textBasis": "wikisource@2607110"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "五月己巳，幸東水磑，遂幸飛龍院，觀漁金水河。",
+    "sha256": "88124c510f6d0ef69e55000bf34d04001bbb76f298030136fc46cf800bc16e3b",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷003.txt",
+    "textBasis": "wikisource@2285055"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

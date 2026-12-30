@@ -1,16 +1,39 @@
 {
   "entityId": "work:huainan-canal",
   "type": "work",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "无 fail，但存在无法核验的引文或缺页/定位问题；诚实存疑（doubt 不得视为已发布核验通过）。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 2 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "吴城邗，沟通江淮",
-      "status": "doubt",
-      "rationale": "冻结原文缺失：/workspace/chm-tr170/data-raw/wikisource/《左传/哀公九年》「吴城邗，沟通江淮」（起源文献；本票年窗自 907）.txt（诚实存疑）。"
+      "claim": "吳城邗．溝通江淮",
+      "status": "pass",
+      "rationale": "引文在冻结原文 左传/哀公 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "吳城邗．溝通江淮",
+        "sha256": "9bf11243d3de220c7bcc8d1ea9b9547fde2568a6ddab96ff84a3d3dad4713f83",
+        "sourcePath": "data-src/wikisource-frozen/左传/哀公.txt",
+        "textBasis": "wikisource@7908334"
+      }
+    },
+    {
+      "claim": "初，東南六路糧斛，自江、浙起綱，至於淮甸以及真、揚、楚、泗，為倉七，以聚畜軍儲，復自楚、泗置汴納，般運上京，以江淮發運使董之",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴/卷089 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "初，東南六路糧斛，自江、浙起綱，至於淮甸以及真、揚、楚、泗，為倉七，以聚畜軍儲，復自楚、泗置汴納，般運上京，以江淮發運使董之",
+        "sha256": "07b997cd1c092d7c0e5116c7ba1d9012e0cfe9fdbf4daeb9864fd986831a0a3e",
+        "sourcePath": "data-src/wikisource-frozen/续资治通鉴/卷089.txt",
+        "textBasis": "wikisource@2299127"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "吳城邗．溝通江淮",
+    "sha256": "9bf11243d3de220c7bcc8d1ea9b9547fde2568a6ddab96ff84a3d3dad4713f83",
+    "sourcePath": "data-src/wikisource-frozen/左传/哀公.txt",
+    "textBasis": "wikisource@7908334"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

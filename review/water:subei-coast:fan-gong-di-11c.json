@@ -1,16 +1,28 @@
 {
   "entityId": "water:subei-coast:fan-gong-di-11c",
   "type": "water",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 1 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "苏北海岸（范公堤时代）",
-      "status": "doubt",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "claim": "八月，丁亥，築泰州捍海堰。先是堰久廢不治，歲患海濤冒民田，監西谿鹽稅范仲淹言於發運副使張綸，請修復之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴/卷037 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "八月，丁亥，築泰州捍海堰。先是堰久廢不治，歲患海濤冒民田，監西谿鹽稅范仲淹言於發運副使張綸，請修復之。",
+        "sha256": "9b238301f89363a70c0249f18218b987a52611528ad3f7fc8c0333a2c7c0002a",
+        "sourcePath": "data-src/wikisource-frozen/续资治通鉴/卷037.txt",
+        "textBasis": "wikisource@2611801"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "八月，丁亥，築泰州捍海堰。先是堰久廢不治，歲患海濤冒民田，監西谿鹽稅范仲淹言於發運副使張綸，請修復之。",
+    "sha256": "9b238301f89363a70c0249f18218b987a52611528ad3f7fc8c0333a2c7c0002a",
+    "sourcePath": "data-src/wikisource-frozen/续资治通鉴/卷037.txt",
+    "textBasis": "wikisource@2611801"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

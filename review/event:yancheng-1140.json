@@ -1,16 +1,39 @@
 {
   "entityId": "event:yancheng-1140",
   "type": "event",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 2 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "兵力与几何",
-      "status": "doubt",
-      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+      "claim": "兀朮怒，合龍虎大王、蓋天大王與韓常之兵逼郾城。飛遣子雲領騎兵直貫其陣，戒之曰：「不勝，先斬汝！」鏖戰數十合，賊屍布野。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷365 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "兀朮怒，合龍虎大王、蓋天大王與韓常之兵逼郾城。飛遣子雲領騎兵直貫其陣，戒之曰：「不勝，先斬汝！」鏖戰數十合，賊屍布野。",
+        "sha256": "545e5affd5b4ef8086f70f86151afa09b290be28239a71f0399ad3a40eec489e",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷365.txt",
+        "textBasis": "wikisource@2016348"
+      }
+    },
+    {
+      "claim": "方郾城再捷",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷365 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "方郾城再捷",
+        "sha256": "a820f8a8bb256c2bfd42a6590972853067c3ec3414d7689db70ace5f629099c4",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷365.txt",
+        "textBasis": "wikisource@2016348"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "tr-176-local-qc"
+  "evidence": {
+    "excerpt": "兀朮怒，合龍虎大王、蓋天大王與韓常之兵逼郾城。飛遣子雲領騎兵直貫其陣，戒之曰：「不勝，先斬汝！」鏖戰數十合，賊屍布野。",
+    "sha256": "545e5affd5b4ef8086f70f86151afa09b290be28239a71f0399ad3a40eec489e",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷365.txt",
+    "textBasis": "wikisource@2016348"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

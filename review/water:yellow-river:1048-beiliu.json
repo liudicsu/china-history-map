@@ -1,16 +1,39 @@
 {
   "entityId": "water:yellow-river:1048-beiliu",
   "type": "water",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 2 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "黄河商胡北流",
-      "status": "doubt",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "claim": "丙子，河決澶州商胡埽。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷011 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丙子，河決澶州商胡埽。",
+        "sha256": "cf127848db8a01ede62ff367e5e7a4d3e8ba187403dcf206080a2e5266333844",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷011.txt",
+        "textBasis": "wikisource@2285045"
+      }
+    },
+    {
+      "claim": "河決商胡，北流，與御河合為一。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷468 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "河決商胡，北流，與御河合為一。",
+        "sha256": "ece9b79e900e8a5a3b5350afbe5f61481b6f27dc1643eed3c38a5fc7a0a6dcd3",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷468.txt",
+        "textBasis": "wikisource@1500672"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "丙子，河決澶州商胡埽。",
+    "sha256": "cf127848db8a01ede62ff367e5e7a4d3e8ba187403dcf206080a2e5266333844",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷011.txt",
+    "textBasis": "wikisource@2285045"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

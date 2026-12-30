@@ -1,16 +1,61 @@
 {
   "entityId": "event:diaoyucheng-1259",
   "type": "event",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 4 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "兵力与几何",
-      "status": "doubt",
-      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+      "claim": "甲辰，遣宋人晉國寶招諭合州守將王堅，堅辭之，國寶遂歸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷003 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "甲辰，遣宋人晉國寶招諭合州守將王堅，堅辭之，國寶遂歸。",
+        "sha256": "e5a6c422f4fecfd599231f7233e9527fe07b5a404229cf22df143286b840fefc",
+        "sourcePath": "data-src/wikisource-frozen/元史/卷003.txt",
+        "textBasis": "wikisource@2189694"
+      }
+    },
+    {
+      "claim": "五月，屢攻不克。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷003 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "五月，屢攻不克。",
+        "sha256": "bb4a9bfe4b729d5e40c720ea144709ed4179ace75dd076672bb4d0806b10f506",
+        "sourcePath": "data-src/wikisource-frozen/元史/卷003.txt",
+        "textBasis": "wikisource@2189694"
+      }
+    },
+    {
+      "claim": "癸亥，帝崩于釣魚山，壽五十有二，在位九年。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷003 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "癸亥，帝崩于釣魚山，壽五十有二，在位九年。",
+        "sha256": "93a05e05a2edc10cfa960d47dfb3465496acd2c3eb1de8f4bd549b2c89161aaa",
+        "sourcePath": "data-src/wikisource-frozen/元史/卷003.txt",
+        "textBasis": "wikisource@2189694"
+      }
+    },
+    {
+      "claim": "合州，中，巴川郡，軍事。淳祐三年，移州治於釣魚山。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷089 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "合州，中，巴川郡，軍事。淳祐三年，移州治於釣魚山。",
+        "sha256": "385398ebe252e833c1803b6d91633515d8da9c4070dc433a3ffffcb13edd423e",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+        "textBasis": "wikisource@1875817"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "tr-176-local-qc"
+  "evidence": {
+    "excerpt": "甲辰，遣宋人晉國寶招諭合州守將王堅，堅辭之，國寶遂歸。",
+    "sha256": "e5a6c422f4fecfd599231f7233e9527fe07b5a404229cf22df143286b840fefc",
+    "sourcePath": "data-src/wikisource-frozen/元史/卷003.txt",
+    "textBasis": "wikisource@2189694"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

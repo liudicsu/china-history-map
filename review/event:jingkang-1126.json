@@ -1,16 +1,50 @@
 {
   "entityId": "event:jingkang-1126",
   "type": "event",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 3 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "兵力与几何",
-      "status": "doubt",
-      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+      "claim": "乙酉，斡離不軍至城下",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "乙酉，斡離不軍至城下",
+        "sha256": "13dd00720fe0219ca6c211376d181cf9c940162d28f7ef8c05c1f5c8b7e45501",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷023.txt",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "秦元領保甲斬關遁，京城陷",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "秦元領保甲斬關遁，京城陷",
+        "sha256": "5528b7c11dcf0a0bd4ec265f064b333943d2774b83f11ae36670fe0ccfa3433b",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷023.txt",
+        "textBasis": "wikisource@2630041"
+      }
+    },
+    {
+      "claim": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷023 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "夏四月庚申朔，大風吹石折木。金人以帝及皇后、皇太子北歸",
+        "sha256": "5ab9bbd2adb8b2893b79b85e46bb579d9ea60a7f9f677488428463116c55b307",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷023.txt",
+        "textBasis": "wikisource@2630041"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "tr-176-local-qc"
+  "evidence": {
+    "excerpt": "乙酉，斡離不軍至城下",
+    "sha256": "13dd00720fe0219ca6c211376d181cf9c940162d28f7ef8c05c1f5c8b7e45501",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷023.txt",
+    "textBasis": "wikisource@2630041"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }
