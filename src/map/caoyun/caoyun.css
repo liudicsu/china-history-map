@@ -1,0 +1,177 @@
+.caoyun-panel {
+  width: min(340px, calc(100vw - 24px));
+  max-height: 54vh;
+  overflow-y: auto;
+  background: rgba(244, 238, 223, 0.96);
+  border: 1px solid #3a3226;
+  padding: 8px 10px;
+  color: #3a3226;
+  font:
+    12px/1.45 system-ui,
+    sans-serif;
+  box-shadow: 0 2px 8px rgba(58, 50, 38, 0.16);
+}
+
+.caoyun-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.caoyun-panel-title {
+  font-size: 13px;
+  margin-right: 6px;
+}
+
+.caoyun-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 11px;
+  border: 1px solid #3a3226;
+  background: #f5e6c4;
+}
+
+.caoyun-badge--missing-volume {
+  background: #efe3cf;
+  border-style: dashed;
+}
+
+.caoyun-badge--abandoned,
+.caoyun-badge--inactive {
+  background: #e4ded3;
+  color: #6b6154;
+}
+
+.caoyun-close-btn {
+  border: 1px solid #3a3226;
+  background: transparent;
+  color: #3a3226;
+  cursor: pointer;
+  padding: 0 6px;
+  line-height: 18px;
+}
+
+.caoyun-note {
+  margin: 0 0 6px;
+  font-size: 11px;
+  color: #5b4d3c;
+}
+
+.caoyun-legend {
+  padding: 5px 6px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(58, 50, 38, 0.25);
+  margin-bottom: 6px;
+}
+
+.caoyun-mode-row {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.caoyun-dash-swatch {
+  display: inline-block;
+  width: 20px;
+  border-top: 3px dashed #c08a2e;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.caoyun-legend-title {
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.caoyun-width-list {
+  list-style: none;
+  margin: 0 0 5px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+}
+
+.caoyun-width-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.caoyun-width-bar {
+  display: inline-block;
+  width: 24px;
+  flex: none;
+  border-radius: 1px;
+}
+
+.caoyun-speed-note {
+  font-size: 11px;
+  color: #5b4d3c;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.caoyun-schematic-tag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid #9c6a24;
+  background: #f5dfb8;
+  color: #6a4412;
+  font-size: 10px;
+}
+
+.caoyun-detail-toggle {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid #3a3226;
+  background: #f4eedf;
+  color: #3a3226;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.caoyun-detail {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(58, 50, 38, 0.25);
+}
+
+.caoyun-detail h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+
+.caoyun-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.caoyun-table th,
+.caoyun-table td {
+  border-bottom: 1px solid rgba(58, 50, 38, 0.2);
+  padding: 2px 4px;
+  text-align: left;
+}
+
+.caoyun-table tr.is-active td {
+  background: rgba(192, 138, 46, 0.2);
+  font-weight: 600;
+}
+
+.caoyun-hub-list {
+  margin: 0 0 4px;
+  padding-left: 16px;
+  font-size: 11px;
+}
+
+.caoyun-caveat {
+  margin: 0;
+  font-size: 10px;
+  color: #6b6154;
+}

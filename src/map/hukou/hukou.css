@@ -1,0 +1,180 @@
+.hukou-panel {
+  width: min(320px, calc(100vw - 24px));
+  max-height: 52vh;
+  overflow-y: auto;
+  background: rgba(244, 238, 223, 0.96);
+  border: 1px solid #3a3226;
+  padding: 8px 10px;
+  color: #3a3226;
+  font:
+    12px/1.45 system-ui,
+    sans-serif;
+  box-shadow: 0 2px 8px rgba(58, 50, 38, 0.16);
+}
+
+.hukou-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.hukou-panel-title {
+  font-size: 13px;
+  margin-right: 6px;
+}
+
+.hukou-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 11px;
+  border: 1px solid #3a3226;
+  background: #e9dec5;
+}
+
+.hukou-badge--fallback {
+  background: #f5dfb8;
+  border-color: #9c6a24;
+}
+
+.hukou-badge--no-data {
+  background: #e4ded3;
+  color: #6b6154;
+}
+
+.hukou-close-btn {
+  border: 1px solid #3a3226;
+  background: transparent;
+  color: #3a3226;
+  cursor: pointer;
+  padding: 0 6px;
+  line-height: 18px;
+}
+
+.hukou-reason {
+  margin: 0 0 6px;
+  font-size: 11px;
+  color: #5b4d3c;
+}
+
+.hukou-empty {
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px dashed #8a7b66;
+  font-size: 11px;
+}
+
+.hukou-mode-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.hukou-mode-bar button {
+  flex: 1 1 0;
+  padding: 3px 6px;
+  font-size: 11px;
+  border: 1px solid #3a3226;
+  background: #f4eedf;
+  color: #3a3226;
+  cursor: pointer;
+}
+
+.hukou-mode-bar button.is-active {
+  background: #3a3226;
+  color: #f4eedf;
+}
+
+.hukou-meta {
+  font-size: 11px;
+  color: #5b4d3c;
+  margin-bottom: 6px;
+}
+
+.hukou-national {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(58, 50, 38, 0.25);
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.hukou-legend {
+  margin-bottom: 6px;
+}
+
+.hukou-legend-label {
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.hukou-swatches {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-bottom: 4px;
+}
+
+.hukou-swatch {
+  flex: 1 1 0;
+  border: 1px solid rgba(58, 50, 38, 0.25);
+}
+
+.hukou-circle-note {
+  font-size: 11px;
+  color: #5b4d3c;
+}
+
+.hukou-quality-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 11px;
+}
+
+.hukou-quality-swatches i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+.hukou-quality-warning {
+  padding: 5px 7px;
+  margin-bottom: 6px;
+  background: rgba(184, 67, 47, 0.1);
+  border: 1px solid #b8432f;
+  font-size: 11px;
+}
+
+.hukou-quality-warning p {
+  margin: 3px 0 0;
+}
+
+.hukou-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.hukou-table th,
+.hukou-table td {
+  border-bottom: 1px solid rgba(58, 50, 38, 0.2);
+  padding: 2px 4px;
+  text-align: right;
+}
+
+.hukou-table th:first-child,
+.hukou-table td:first-child {
+  text-align: left;
+}
+
+.hukou-table tr.is-low-ratio td {
+  color: #9e2f1e;
+  font-weight: 600;
+}
