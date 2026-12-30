@@ -247,7 +247,7 @@ test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => 
     }
   });
 
-  test('窄屏 360×740 展开表格面板时不遮挡顶栏、时间轴、年份角标、引导气泡、图表坞与抽屉手柄', async ({
+  test('窄屏 360×740 展开表格面板时不遮挡顶栏、时间轴、年份角标、引导气泡、图表坞、剖面按钮与抽屉手柄', async ({
     page,
   }) => {
     const vp = page.viewportSize()!;
@@ -273,6 +273,7 @@ test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => 
     await expect(panel).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId('table-regimes')).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId('chart-dock-toggle')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('profile-tool-btn')).toBeVisible({ timeout: 10_000 });
 
     const panelBox = await panel.boundingBox();
     expect(panelBox).not.toBeNull();
@@ -284,10 +285,70 @@ test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => 
       ['引导气泡', '[data-testid="onboarding-bubble"]'],
       ['底部抽屉手柄', '[data-testid="mobile-drawer-handle"]'],
       ['图表坞', '[data-testid="chart-dock-toggle"]'],
+      ['剖面按钮', '[data-testid="profile-tool-btn"]'],
     ] as const) {
       const other = await visibleBox(page, selector);
       expect(other, label + ' 应可见').not.toBeNull();
       expect(boxesOverlap(panelBox!, other!), '表格面板不应遮挡' + label).toBe(false);
     }
+    // 完成引导后剖面按钮位置会变化，仍不应被表格面板遮挡
+    await bubble.getByRole('button', { name: '跳过' }).click();
+    await expect(bubble).toBeHidden();
+    const profile = page.getByTestId('profile-tool-btn');
+    await expect(profile).toBeVisible();
+    const panelAfter = await panel.boundingBox();
+    const profileAfter = await profile.boundingBox();
+    expect(panelAfter).not.toBeNull();
+    expect(profileAfter).not.toBeNull();
+    expect(boxesOverlap(panelAfter!, profileAfter!), '完成引导后，表格面板不应遮挡剖面按钮').toBe(
+      false,
+    );
+  });
+
+  test('桌面表格列保持单行可读，并可横向滚动查看全部列', async ({ page }) => {
+    const vp = page.viewportSize()!;
+    test.skip(vp.width < 768, '桌面表格可读性');
+    await page.addInitScript(() => {
+      window.localStorage.setItem('chm.onboarding.v1.status', 'completed');
+    });
+    await page.goto('./?t=955&z=4&c=114,34');
+    await page.getByTestId('table-views-open').click();
+    await expect(page.getByTestId('table-regimes')).toBeVisible({ timeout: 10_000 });
+
+    const scroll = page.locator('.table-views-scroll');
+    await expect(scroll).toHaveAttribute('tabindex', '0');
+    const metrics = await scroll.evaluate((el) => {
+      const table = el.querySelector('table')!;
+      const cells = [
+        ...table.querySelectorAll('thead th, tbody tr:first-child th, tbody tr:first-child td'),
+      ];
+      const wrapped = cells
+        .filter((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+          return new Set(rects.map((r) => Math.round(r.top))).size > 1;
+        })
+        .map((cell) => cell.textContent);
+      return {
+        tableWidth: table.getBoundingClientRect().width,
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+        overflowX: getComputedStyle(el).overflowX,
+        wrapped,
+      };
+    });
+    expect(metrics.tableWidth).toBeGreaterThanOrEqual(360);
+    expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+    expect(metrics.overflowX).toBe('auto');
+    expect(metrics.wrapped).toEqual([]);
+
+    await scroll.focus();
+    await expect(scroll).toBeFocused();
+    await scroll.evaluate((el) => {
+      el.scrollLeft = el.scrollWidth;
+    });
+    await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await assertNoSeriousOrCriticalAxeViolations(page, 'desktop-table-horizontal-scroll');
   });
 });
