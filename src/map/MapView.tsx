@@ -246,6 +246,7 @@ export function MapView() {
   }, [openDetail]);
   const lodRef = useRef<AdminLodVisibility>({ level: 'regime', legendHint: null });
   const adminSourceReadyRef = useRef(false);
+  const refreshLodRef = useRef<(() => void) | null>(null);
 
   const baseHref = useMemo(
     () => new URL(import.meta.env.BASE_URL, window.location.origin).href,
@@ -617,11 +618,11 @@ export function MapView() {
       );
     };
 
-    const onMove = () => {
-      refreshLod();
-    };
+    refreshLodRef.current = refreshLod;
+    const onMove = refreshLod;
 
     const markSourceReady = () => {
+      if (adminSourceReadyRef.current) return;
       const src = map.getSource(ADMIN_UNITS_SOURCE_ID) as { loaded?: () => boolean } | undefined;
       if (src && typeof src.loaded === 'function' && !src.loaded()) return;
       adminSourceReadyRef.current = true;
@@ -727,8 +728,13 @@ export function MapView() {
       map.off('click', onClick);
       map.off('dblclick', onDblClick);
       clearHover();
+      refreshLodRef.current = null;
     };
   }, [map]);
+
+  useEffect(() => {
+    if (adminSourceReadyRef.current) refreshLodRef.current?.();
+  }, [map, lockPlace, lockedAdminLevel]);
 
   // TR-97 / M2 2.9：跳年、飞视野、搜索/树 focusUnit；lockPlace 时跳年不改相机。
   useEffect(

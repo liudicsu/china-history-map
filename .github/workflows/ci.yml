@@ -226,6 +226,25 @@ jobs:
           fi
           npx playwright test --grep @m${{ steps.milestone.outputs.n }} --project=chromium --pass-with-no-tests
 
+      - name: Build release & validate bundle budget (M6 6.5/6.6/6.7)
+        env:
+          BUILD_KIND: release
+        run: |
+          npm run build
+          npm run validate:bundle
+
+      - name: Lighthouse CI (desktop & mobile)
+        run: npm run lhci
+
+      - name: Upload Lighthouse CI reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouseci-reports
+          path: .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 7
+
   browsers-extra:
     if: github.event_name == 'workflow_dispatch' && inputs.full_browsers == true
     runs-on: ubuntu-24.04

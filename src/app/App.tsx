@@ -1070,7 +1070,7 @@ export default function App() {
       <main
         className={`app-main app-main-with-tree${isMobile && active ? ' has-mobile-lesson' : ''}`}
       >
-        <Suspense fallback={null}>
+        <Suspense fallback={<aside className="place-tree" aria-hidden="true" />}>
           <PlaceTreePanel
             index={unitIndex}
             selectedPlaceId={modernPlaceId}

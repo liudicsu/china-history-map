@@ -491,6 +491,7 @@
 
   .place-tree.is-mobile-open {
     display: block;
+    max-height: none;
     position: fixed;
     top: 48px;
     left: 0;

@@ -87,6 +87,7 @@
 .place-tree {
   width: 220px;
   flex: none;
+  max-height: calc(100vh - 124px);
   overflow: auto;
   border-right: 1px solid #3a3226;
   background: #f4eedf;
