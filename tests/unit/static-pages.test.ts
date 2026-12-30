@@ -1,0 +1,339 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  DEFAULT_BASE_URL,
+  ERAS_ATTRIBUTION_TEXT,
+  escapeHtml,
+  escapeXml,
+  filterRedistributable,
+  generateStaticPages,
+  normalizeSlug,
+  parseStaticPagesArgs,
+  renderPlacePageHtml,
+  renderRegimePageHtml,
+  renderSitemapXml,
+  renderStoryPageHtml,
+} from '../../scripts/build/static-pages';
+import { lintValue, loadTerms } from '../../scripts/validate/style-lint';
+import type { UnitIndex } from '../../src/map/unit-index';
+import { shouldPrecacheAsset } from '../../src/offline/precache-manifest';
+
+const tempDirs: string[] = [];
+
+function makeTempDir(prefix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop()!;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe('M6 6.6 — static-pages pure helpers', () => {
+  it('normalizes slugs deterministically and rejects unsafe/empty inputs', () => {
+    expect(normalizeSlug('unit:hvd_40079')).toBe('hvd-40079');
+    expect(normalizeSlug('regime:northern-song')).toBe('northern-song');
+    expect(normalizeSlug('story:bian-river')).toBe('bian-river');
+    expect(normalizeSlug('../evil/<script>a_b</script>')).toBe('evil-script-a-b-script');
+    expect(() => normalizeSlug('')).toThrow();
+    expect(() => normalizeSlug('///...')).toThrow();
+  });
+
+  it('escapes HTML and XML special characters against XSS and malformed XML', () => {
+    const payload = '<script>alert("x&y")</script>\'';
+    const html = escapeHtml(payload);
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).toContain('&quot;');
+    expect(html).toContain('&amp;');
+    expect(html).toContain('&#39;');
+
+    const xml = escapeXml('https://example.com/?a=1&b="2"&c=\'3\'');
+    expect(xml).toContain('&amp;b=&quot;2&quot;&amp;c=&apos;3&apos;');
+  });
+
+  it('filters out redistributable: false entries', () => {
+    const items = [
+      { id: 'ok-1' },
+      { id: 'ok-2', redistributable: true },
+      { id: 'blocked', redistributable: false },
+    ];
+    expect(filterRedistributable(items).map((x) => x.id)).toEqual(['ok-1', 'ok-2']);
+  });
+
+  it('excludes static summary pages and sitemap.xml from SW precache manifest', () => {
+    expect(shouldPrecacheAsset('place/hvd-40079/index.html')).toBe(false);
+    expect(shouldPrecacheAsset('regime/northern-song/index.html')).toBe(false);
+    expect(shouldPrecacheAsset('story/bian-river/index.html')).toBe(false);
+    expect(shouldPrecacheAsset('sitemap.xml')).toBe(false);
+    expect(shouldPrecacheAsset('index.html')).toBe(true);
+  });
+
+  it('parses CLI args and rejects invalid flags', () => {
+    const parsed = parseStaticPagesArgs([
+      '--out-dir',
+      'dist-test',
+      '--base-url',
+      'https://example.com/map/',
+      '--site-base',
+      '/map/',
+      '--build-kind',
+      'release',
+    ]);
+    expect(parsed.outDir).toBe('dist-test');
+    expect(parsed.baseUrl).toBe('https://example.com/map/');
+    expect(parsed.siteBase).toBe('/map/');
+    expect(parsed.buildKind).toBe('release');
+    expect(() => parseStaticPagesArgs(['--unknown'])).toThrow();
+    expect(() => parseStaticPagesArgs(['--out-dir'])).toThrow();
+    expect(() => parseStaticPagesArgs(['--build-kind', 'invalid'])).toThrow();
+  });
+});
+
+describe('M6 6.6 — HTML & sitemap rendering', () => {
+  it('renders place page with unique h1, semantic lineage table, deep link, and eras attribution', () => {
+    const unitIndex: UnitIndex = {
+      schema: 'unit-index/1',
+      units: {
+        'unit:hvd_40079': {
+          name: '钱塘县',
+          level: 'county',
+          vf: 907,
+          vt: 1369,
+          parents: [{ id: 'unit:hvd_32336', from: 907, to: 1129 }],
+          seat: { lng: 120.16862, lat: 30.29412 },
+          placeId: 'place:cn-330102',
+        },
+        'unit:hvd_32336': {
+          name: '杭州',
+          level: 'r2',
+          vf: 907,
+          vt: 1129,
+          parents: [],
+        },
+      },
+      places: {
+        'place:cn-330102': { name: '浙江省杭州市上城区' },
+      },
+    };
+    const html = renderPlacePageHtml({
+      item: {
+        unitId: 'unit:hvd_40079',
+        slug: 'hvd-40079',
+        entry: unitIndex.units['unit:hvd_40079']!,
+        refYear: 1111,
+        modernName: '浙江省杭州市上城区',
+      },
+      unitIndex,
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+    });
+
+    expect(html).toContain('<html lang="zh-CN">');
+    expect(html.match(/<h1\b/g)?.length).toBe(1);
+    expect(html).toContain(
+      '<link rel="canonical" href="https://liudicsu.github.io/china-history-map/place/hvd-40079/" />',
+    );
+    expect(html).toContain('<caption>钱塘县建置沿革表（参考年 1111 年）</caption>');
+    expect(html).toContain('?m=place&amp;t=1111&amp;entity=unit%3Ahvd_40079');
+    expect(html).toContain(ERAS_ATTRIBUTION_TEXT);
+    expect(html).not.toContain('noindex');
+  });
+
+  it('renders regime page with isolated era-name elements (DATA §1.2) and DDBC attribution', () => {
+    const html = renderRegimePageHtml({
+      regime: { id: 'regime:later-zhou', name: '后周' },
+      slug: 'later-zhou',
+      regimeEras: [
+        {
+          id: 'era:ddbc-555',
+          regimeId: 'regime:later-zhou',
+          rulerId: 'ruler:ddbc-1',
+          name: '显德',
+          startYear: 954,
+          endYear: 960,
+          firstYearNumber: 1,
+          confidence: 'high',
+        },
+      ],
+      rulerMap: new Map([['ruler:ddbc-1', '周世宗']]),
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+    });
+
+    expect(html.match(/<h1\b/g)?.length).toBe(1);
+    expect(html).toContain(
+      '<span class="era-name" data-era-id="era:ddbc-555" data-era-name="显德">显德</span>',
+    );
+    // Narrative <p class="lead"> must not mix era names into prose
+    const leadMatch = html.match(/<p class="lead">([^<]*)<\/p>/);
+    expect(leadMatch).toBeTruthy();
+    expect(leadMatch![1]).not.toContain('显德');
+    expect(html).toContain(ERAS_ATTRIBUTION_TEXT);
+    expect(html).toContain('?m=explore&amp;t=954');
+  });
+
+  it('renders story page with AI-generated badge, chapters table, and deep links', () => {
+    const html = renderStoryPageHtml({
+      story: {
+        id: 'bian-river',
+        title: '汴河：北宋的命脉',
+        aiGenerated: true,
+        chapters: [
+          { id: 'c1', t: 959, title: '后周显德与汴水', text: '测试章节摘要内容。' },
+          {
+            id: 'c2',
+            t: 1000,
+            title: '不可再分发章',
+            text: '不得输出',
+            redistributable: false,
+          },
+        ],
+      },
+      slug: 'bian-river',
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'preview',
+    });
+
+    expect(html.match(/<h1\b/g)?.length).toBe(1);
+    expect(html).toContain('AI 生成');
+    expect(html).not.toContain('人工撰写');
+    expect(html).not.toContain('专家审定');
+    expect(html).not.toContain('不可再分发章');
+    expect(html).toContain('?m=story&amp;story=bian-river&amp;ch=1');
+    expect(html).toContain('<meta name="robots" content="noindex" />');
+    expect(html).toContain(ERAS_ATTRIBUTION_TEXT);
+  });
+
+  it('renders valid sitemap.xml with homepage first and sorted deduplicated URLs', () => {
+    const xml = renderSitemapXml(DEFAULT_BASE_URL, [
+      'story/bian-river/',
+      '',
+      'place/hvd-40079/',
+      'place/hvd-40079',
+    ]);
+    expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+    expect(locs).toEqual([
+      'https://liudicsu.github.io/china-history-map/',
+      'https://liudicsu.github.io/china-history-map/place/hvd-40079/',
+      'https://liudicsu.github.io/china-history-map/story/bian-river/',
+    ]);
+  });
+});
+
+describe('M6 6.6 — generateStaticPages integration & negative tests', () => {
+  it('degrades gracefully when optional data files are missing', () => {
+    const emptyData = makeTempDir('chm-empty-data-');
+    const outDir = makeTempDir('chm-empty-out-');
+    const summary = generateStaticPages({
+      outDir,
+      dataDir: emptyData,
+      buildKind: 'release',
+    });
+    expect(summary.totalPages).toBe(0);
+    expect(summary.sitemapUrlCount).toBe(1);
+    expect(existsSync(join(outDir, 'sitemap.xml'))).toBe(true);
+  });
+
+  it('excludes redistributable: false entries and engine-smoke fixture', () => {
+    const dataDir = makeTempDir('chm-neg-data-');
+    const outDir = makeTempDir('chm-neg-out-');
+    mkdirSync(join(dataDir, 'eras'), { recursive: true });
+    mkdirSync(join(dataDir, 'core'), { recursive: true });
+
+    writeFileSync(
+      join(dataDir, 'eras', 'eras.json'),
+      JSON.stringify({
+        regimes: [
+          { id: 'regime:ok', name: '北宋' },
+          { id: 'regime:blocked', name: '私有政权', redistributable: false },
+        ],
+        eras: [
+          { id: 'era:1', regimeId: 'regime:ok', name: '建隆', startYear: 960, endYear: 963 },
+          {
+            id: 'era:2',
+            regimeId: 'regime:ok',
+            name: '私有年号',
+            startYear: 964,
+            endYear: 965,
+            redistributable: false,
+          },
+          { id: 'era:3', regimeId: 'regime:blocked', name: '禁用', startYear: 970, endYear: 971 },
+        ],
+      }),
+    );
+
+    writeFileSync(
+      join(dataDir, 'core', 'stories.json'),
+      JSON.stringify({
+        stories: [
+          {
+            id: 'engine-smoke',
+            title: '专题引擎接通夹具',
+            chapters: [{ id: 'c1', t: 955, title: '夹具', text: '夹具' }],
+          },
+          {
+            id: 'private-story',
+            title: '不可再分发专题',
+            redistributable: false,
+            chapters: [{ id: 'c1', t: 955, title: '私', text: '私' }],
+          },
+        ],
+      }),
+    );
+
+    const summary = generateStaticPages({ outDir, dataDir, buildKind: 'release' });
+    expect(summary.regimeCount).toBe(1);
+    expect(summary.storyCount).toBe(0);
+    expect(existsSync(join(outDir, 'regime', 'blocked', 'index.html'))).toBe(false);
+    expect(existsSync(join(outDir, 'story', 'engine-smoke', 'index.html'))).toBe(false);
+    expect(existsSync(join(outDir, 'story', 'private-story', 'index.html'))).toBe(false);
+    const okHtml = readFileSync(join(outDir, 'regime', 'ok', 'index.html'), 'utf8');
+    expect(okHtml).toContain('建隆');
+    expect(okHtml).not.toContain('私有年号');
+  });
+
+  it('generates real pages from public/data and passes style-lint error checks', () => {
+    const publicData = join(process.cwd(), 'public', 'data');
+    if (!existsSync(join(publicData, 'eras', 'eras.json'))) return;
+
+    const outDir = makeTempDir('chm-real-out-');
+    const summary = generateStaticPages({
+      outDir,
+      dataDir: publicData,
+      buildKind: 'release',
+    });
+
+    expect(summary.placeCount).toBeGreaterThanOrEqual(3);
+    expect(summary.regimeCount).toBeGreaterThanOrEqual(40);
+    expect(summary.storyCount).toBeGreaterThanOrEqual(3);
+    expect(summary.sitemapUrlCount).toBe(summary.totalPages + 1);
+
+    // Sample generated HTML from each category and verify against STYLE_GUIDE terms.yaml
+    const terms = loadTerms();
+    const samples = [
+      join(outDir, 'place', 'hvd-40079', 'index.html'),
+      join(outDir, 'regime', 'northern-song', 'index.html'),
+      join(outDir, 'story', 'bian-river', 'index.html'),
+    ];
+    for (const file of samples) {
+      expect(existsSync(file)).toBe(true);
+      const html = readFileSync(file, 'utf8');
+      const plainText = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
+      const issues = lintValue(plainText, file, terms);
+      const errors = issues.filter((i) => i.level === 'error');
+      expect(errors, `style-lint error in ${file}: ${JSON.stringify(errors)}`).toEqual([]);
+    }
+  });
+});

@@ -312,6 +312,17 @@ self.addEventListener('fetch', (event) => {
   const scopeUrl = new URL(scopeBaseUrl());
   if (!url.pathname.startsWith(scopeUrl.pathname)) return;
 
+  const relPath = url.pathname.slice(scopeUrl.pathname.length);
+
+  if (
+    relPath.startsWith('place/') ||
+    relPath.startsWith('regime/') ||
+    relPath.startsWith('story/') ||
+    relPath === 'sitemap.xml'
+  ) {
+    return;
+  }
+
   if (isPmtilesPath(url.pathname)) {
     event.respondWith(handlePmtilesFetch(request));
     return;
@@ -339,8 +350,6 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
-  const relPath = url.pathname.slice(scopeUrl.pathname.length);
   const isHashedAsset = relPath.startsWith('assets/');
   if (isHashedAsset) {
     event.respondWith(

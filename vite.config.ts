@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { join, resolve } from 'node:path';
+import { generateStaticPages } from './scripts/build/static-pages';
 import { buildReviewReportForRoot } from './scripts/validate/review';
 import {
   buildPrecacheList,
@@ -95,6 +97,27 @@ function serviceWorkerPlugin(): Plugin {
   };
 }
 
+function staticPagesPlugin(buildKind: 'preview' | 'release', projectRoot: string): Plugin {
+  let resolvedOutDir = join(projectRoot, 'dist');
+  let resolvedBase = '/china-history-map/';
+  return {
+    name: 'china-history-map:static-pages',
+    apply: 'build',
+    configResolved(config) {
+      resolvedOutDir = resolve(config.root, config.build.outDir);
+      resolvedBase = config.base;
+    },
+    closeBundle() {
+      generateStaticPages({
+        outDir: resolvedOutDir,
+        dataDir: join(projectRoot, 'public', 'data'),
+        siteBase: resolvedBase,
+        buildKind,
+      });
+    },
+  };
+}
+
 export default defineConfig(() => {
   const buildKind = process.env.BUILD_KIND === 'release' ? 'release' : 'preview';
   const projectRoot = fileURLToPath(new URL('.', import.meta.url));
@@ -109,6 +132,7 @@ export default defineConfig(() => {
       previewGate(buildKind),
       buildInfo(buildKind, projectRoot),
       serviceWorkerPlugin(),
+      staticPagesPlugin(buildKind, projectRoot),
     ],
     resolve: {
       alias: {

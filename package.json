@@ -20,6 +20,7 @@
     "data:pin-sha": "tsx scripts/tools/pin-sha.ts",
     "data:build": "tsx scripts/build/index.ts",
     "build:dem": "tsx scripts/build/dem.ts",
+    "build:static-pages": "tsx scripts/build/static-pages.ts",
     "basemap:gaps": "tsx scripts/build/basemap-gap-report.ts",
     "data:validate": "tsx scripts/validate/index.ts",
     "validate:bundle": "tsx scripts/validate/bundle.ts",
