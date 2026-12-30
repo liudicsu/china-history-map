@@ -9,6 +9,10 @@
  * Usage:
  *   npm run accept:mc
  *   npm run accept:mc -- --dist-dir <full release dir>
+ *   npm run accept:mc -- --full --dist-dir <full release dir>
+ *
+ * Default mode runs validators and tests that do not require data-raw/ or
+ * data-build/. --full runs every data validator and every unit/gates test.
  *
  * --dist-dir (alias --dir) selects the release directory measured by size.ts
  * and by the bundle budget (default: dist). Point it at a release directory
@@ -23,6 +27,7 @@ import { ROOT_DIR } from '../lib/io';
 export interface AcceptMcArgs {
   distDir: string;
   help: boolean;
+  full?: boolean;
   error?: string;
 }
 
@@ -32,6 +37,8 @@ export interface AcceptMcStep {
   command: string;
   args: string[];
   env?: Record<string, string>;
+  /** When present, these commands run serially as one aggregate step. */
+  substeps?: AcceptMcStep[];
 }
 
 export interface IssueSummary {
@@ -62,7 +69,155 @@ export interface StepOutcome {
 }
 
 export const USAGE =
-  'usage: tsx scripts/validate/accept-mc.ts [--dist-dir <dir>]  (default dist; --dir is an alias)';
+  'usage: tsx scripts/validate/accept-mc.ts [--full] [--dist-dir <dir>]  (default dist; --dir is an alias; --full runs all data validators and unit/gates tests)';
+
+/** Data validators verified to pass without data-raw/ or data-build/. */
+export const CLEAN_DATA_VALIDATORS = [
+  'attribution-consistency',
+  'baselines',
+  'capital-site-repaint',
+  'cn-authority',
+  'coverage',
+  'duplicate-keys',
+  'eras',
+  'lineage',
+  'numbers',
+  'readme-licenses',
+  'regimes',
+  'schema',
+] as const;
+
+/**
+ * Unit/gates test files verified to pass quickly on a clean tree.
+ * Tests needing fetched/built data, existing locators/refs failures and slow
+ * territory tests remain part of --full.
+ */
+export const CLEAN_TEST_FILES: readonly string[] = [
+  'src/learn/grade.test.ts',
+  'src/learn/load.test.ts',
+  'src/learn/order.test.ts',
+  'src/learn/progress.idb.test.ts',
+  'src/learn/progress.test.ts',
+  'src/lib/era/core.test.ts',
+  'src/store/map-commands.test.ts',
+  'tests/gates/accept-mc.test.ts',
+  'tests/gates/ai-label.test.ts',
+  'tests/gates/attribution-consistency.test.ts',
+  'tests/gates/baselines.test.ts',
+  'tests/gates/basemap-attribution.test.ts',
+  'tests/gates/basemap-docs.test.ts',
+  'tests/gates/basemap-fetch.test.ts',
+  'tests/gates/basemap-validate.test.ts',
+  'tests/gates/capital-site-repaint-audit.test.ts',
+  'tests/gates/ci-config.test.ts',
+  'tests/gates/cn-authority.test.ts',
+  'tests/gates/duplicate-keys.test.ts',
+  'tests/gates/eras-claims.test.ts',
+  'tests/gates/eras-continuity-allow.test.ts',
+  'tests/gates/eras-license.test.ts',
+  'tests/gates/eras-not-imported.test.ts',
+  'tests/gates/eras-overrides.test.ts',
+  'tests/gates/http-retry.test.ts',
+  'tests/gates/islands-authority.test.ts',
+  'tests/gates/licenses.test.ts',
+  'tests/gates/numbers.test.ts',
+  'tests/gates/preview.test.ts',
+  'tests/gates/quotes.test.ts',
+  'tests/gates/readme-licenses.test.ts',
+  'tests/gates/refs.test.ts',
+  'tests/gates/regimes-build-imports.test.ts',
+  'tests/gates/regimes.test.ts',
+  'tests/gates/retired-regime-ids.test.ts',
+  'tests/gates/review-coverage.test.ts',
+  'tests/gates/review-release.test.ts',
+  'tests/gates/review.test.ts',
+  'tests/gates/schema.test.ts',
+  'tests/gates/size.test.ts',
+  'tests/gates/style-lint.test.ts',
+  'tests/gates/territory-tr40-hebei.test.ts',
+  'tests/gates/territory-tr40.test.ts',
+  'tests/gates/territory-tr41-jingdong-dong.test.ts',
+  'tests/gates/territory-tr41-jingdong.test.ts',
+  'tests/gates/territory-tr41-jingxi-nan.test.ts',
+  'tests/gates/territory-tr41-jingxi.test.ts',
+  'tests/gates/territory-tr41-seam-land.test.ts',
+  'tests/gates/territory-tr41.test.ts',
+  'tests/gates/territory-tr42-huainan.test.ts',
+  'tests/gates/territory-tr43-liangzhe.test.ts',
+  'tests/gates/territory-tr44-jiangnan.test.ts',
+  'tests/gates/territory-tr45-jinghu.test.ts',
+  'tests/gates/territory-tr46-fujian.test.ts',
+  'tests/gates/territory-tr47-guangnan.test.ts',
+  'tests/gates/territory-tr48-pingzhou.test.ts',
+  'tests/gates/territory-tr49-concave.test.ts',
+  'tests/gates/territory-tr49.test.ts',
+  'tests/gates/territory-tr54.test.ts',
+  'tests/gates/wikisource.test.ts',
+  'tests/gates/yaml-errors.test.ts',
+  'tests/unit/a11y-tables-budget.test.ts',
+  'tests/unit/admin-units.test.ts',
+  'tests/unit/attribution.test.ts',
+  'tests/unit/basemap-build.test.ts',
+  'tests/unit/basemap-gap-report.test.ts',
+  'tests/unit/basemap-lib.test.ts',
+  'tests/unit/basemap-valid.test.ts',
+  'tests/unit/blocks-dissolve.test.ts',
+  'tests/unit/campaigns.test.ts',
+  'tests/unit/caoyun-layer.test.ts',
+  'tests/unit/capital-display.test.ts',
+  'tests/unit/capital-period-names.test.ts',
+  'tests/unit/capital-split.test.ts',
+  'tests/unit/cbdb.test.ts',
+  'tests/unit/chart-dock.test.ts',
+  'tests/unit/chgis-v6.test.ts',
+  'tests/unit/cnnum.test.ts',
+  'tests/unit/config.test.ts',
+  'tests/unit/coverage-rate.test.ts',
+  'tests/unit/elevation-profile.test.ts',
+  'tests/unit/eras-build.test.ts',
+  'tests/unit/eras-continuity.test.ts',
+  'tests/unit/eras-follow.test.ts',
+  'tests/unit/eras-merge-era.test.ts',
+  'tests/unit/eras-regime-ids.test.ts',
+  'tests/unit/gen-era-expect-xtj.test.ts',
+  'tests/unit/lhci-config.test.ts',
+  'tests/unit/lineage-validate.test.ts',
+  'tests/unit/local-preview.test.ts',
+  'tests/unit/lookup-pmtiles-faces.test.ts',
+  'tests/unit/lookup-worker.test.ts',
+  'tests/unit/map-attribution.test.ts',
+  'tests/unit/map-territory.test.ts',
+  'tests/unit/map-url.test.ts',
+  'tests/unit/mobile-layout.test.ts',
+  'tests/unit/modood-places.test.ts',
+  'tests/unit/offline-sw.test.ts',
+  'tests/unit/passes.test.ts',
+  'tests/unit/price.test.ts',
+  'tests/unit/regimes-build.test.ts',
+  'tests/unit/regimes-lib.test.ts',
+  'tests/unit/route-graph.test.ts',
+  'tests/unit/route-speed.test.ts',
+  'tests/unit/schema.test.ts',
+  'tests/unit/search-29.test.ts',
+  'tests/unit/shortcuts.test.ts',
+  'tests/unit/static-pages.test.ts',
+  'tests/unit/style-lint-tr191.test.ts',
+  'tests/unit/terrain.test.ts',
+  'tests/unit/territory-borrow-style.test.ts',
+  'tests/unit/territory-borrow.test.ts',
+  'tests/unit/territory-clip-chgis-by-tan.test.ts',
+  'tests/unit/territory-gap-disclosure.test.ts',
+  'tests/unit/territory-layer-stream-write.test.ts',
+  'tests/unit/territory-reclip-chgis-union-cache.test.ts',
+  'tests/unit/territory-reclip-chgis.test.ts',
+  'tests/unit/tgaz.test.ts',
+  'tests/unit/timeline-years.test.ts',
+  'tests/unit/units-pipeline.test.ts',
+  'tests/unit/viewport.test.ts',
+  'tests/unit/walls.test.ts',
+  'tests/unit/wikisource-nav-chrome.test.ts',
+  'tests/unit/zh.test.ts',
+];
 
 export function parseAcceptMcArgs(
   argv: string[],
@@ -71,11 +226,16 @@ export function parseAcceptMcArgs(
 ): AcceptMcArgs {
   let distDir = resolve(rootDir, 'dist');
   let help = false;
+  let full = false;
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--help' || arg === '-h') {
       help = true;
+      continue;
+    }
+    if (arg === '--full') {
+      full = true;
       continue;
     }
     const [name, inline] = arg.includes('=') ? arg.split(/=(.*)/s, 2) : [arg, undefined];
@@ -90,10 +250,54 @@ export function parseAcceptMcArgs(
     distDir = resolve(cwd, raw);
   }
 
-  return { distDir, help };
+  return full ? { distDir, help, full: true } : { distDir, help };
 }
 
-export function buildAcceptMcSteps(distDir: string): AcceptMcStep[] {
+export function buildAcceptMcSteps(distDir: string, full = false): AcceptMcStep[] {
+  const dataAndTests: AcceptMcStep[] = full
+    ? [
+        {
+          id: 'test',
+          title: 'Vitest 全量单测与门禁（unit + gates）',
+          command: 'npx',
+          args: ['vitest', 'run', '--project', 'unit', '--project', 'gates'],
+        },
+        {
+          id: 'data-validate',
+          title: '全量数据校验（npm run data:validate）',
+          command: 'npm',
+          args: ['run', 'data:validate'],
+        },
+      ]
+    : [
+        {
+          id: 'test-clean',
+          title: `Vitest 干净树单测与门禁（${CLEAN_TEST_FILES.length} 个测试文件）`,
+          command: 'npx',
+          args: [
+            'vitest',
+            'run',
+            '--project',
+            'unit',
+            '--project',
+            'gates',
+            '--maxWorkers=1',
+            ...CLEAN_TEST_FILES,
+          ],
+        },
+        {
+          id: 'data-validate-clean',
+          title: `干净树数据校验（${CLEAN_DATA_VALIDATORS.length} 个校验器）`,
+          command: 'npx',
+          args: ['tsx', ...CLEAN_DATA_VALIDATORS.map((name) => `scripts/validate/${name}.ts`)],
+          substeps: CLEAN_DATA_VALIDATORS.map((name) => ({
+            id: name,
+            title: name,
+            command: 'npx',
+            args: ['tsx', `scripts/validate/${name}.ts`],
+          })),
+        },
+      ];
   return [
     { id: 'tsc', title: 'TypeScript 类型检查', command: 'npx', args: ['tsc', '--noEmit'] },
     {
@@ -108,6 +312,7 @@ export function buildAcceptMcSteps(distDir: string): AcceptMcStep[] {
       command: 'npx',
       args: ['prettier', '--check', '.'],
     },
+    ...dataAndTests,
     {
       id: 'style-lint',
       title: 'style-lint（0 error / 0 warning）',
@@ -205,6 +410,17 @@ export function evaluateStep(
   if (exitCode !== 0) return fail(`退出码 ${exitCode ?? 'null'}`);
 
   switch (step.id) {
+    case 'test':
+    case 'test-clean': {
+      const files = /Test Files\s+([^\n]+)/.exec(output);
+      const tests = /Tests\s+([^\n]+)/.exec(output);
+      const detail = files && tests ? `${files[1]!.trim()}；${tests[1]!.trim()}` : '通过';
+      return pass(detail);
+    }
+    case 'data-validate': {
+      const okCount = (output.match(/^[a-z0-9-]+: ok\s*$/gm) ?? []).length;
+      return pass(okCount > 0 ? `${okCount} 项数据校验通过` : '通过');
+    }
     case 'style-lint': {
       const summary = parseStyleLintSummary(output);
       if (!summary) return fail('无法解析 style-lint 汇总行');
@@ -242,7 +458,52 @@ export function evaluateStep(
   }
 }
 
+/** A clean-tree validator must exit successfully and report no errors. */
+export function evaluateCleanValidator(exitCode: number | null, output: string): boolean {
+  if (exitCode !== 0) return false;
+  return !/\b[1-9]\d* error\(s\)/.test(output) && !/^ERROR\b/m.test(output);
+}
+
+function runAggregateStep(step: AcceptMcStep, rootDir: string): StepOutcome {
+  const substeps = step.substeps ?? [];
+  const emit = (text: string): void => {
+    process.stdout.write(text + '\n');
+  };
+  emit('');
+  emit('===== [' + step.id + '] ' + step.title + ' =====');
+  const failed: string[] = [];
+  for (const sub of substeps) {
+    const result = spawnSync(sub.command, sub.args, {
+      cwd: rootDir,
+      env: { ...process.env, ...(sub.env ?? {}) },
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    const output = (result.stdout ?? '') + '\n' + (result.stderr ?? '');
+    emit('$ ' + sub.command + ' ' + sub.args.join(' '));
+    emit(output.trimEnd());
+    if (result.error) emit('无法启动：' + result.error.message);
+    const ok = evaluateCleanValidator(result.status, output) && !result.error;
+    emit(sub.id + ': ' + (ok ? 'ok' : 'FAILED'));
+    if (!ok) failed.push(sub.id);
+  }
+  return failed.length === 0
+    ? {
+        step,
+        ok: true,
+        exitCode: 0,
+        detail: substeps.length + '/' + substeps.length + ' 项数据校验通过',
+      }
+    : {
+        step,
+        ok: false,
+        exitCode: 1,
+        detail: failed.length + ' 项数据校验失败：' + failed.join(', '),
+      };
+}
+
 function runStep(step: AcceptMcStep, rootDir: string): StepOutcome {
+  if (step.substeps) return runAggregateStep(step, rootDir);
   const result = spawnSync(step.command, step.args, {
     cwd: rootDir,
     env: { ...process.env, ...(step.env ?? {}) },
@@ -281,9 +542,14 @@ export function main(): void {
 
   console.log('accept:mc — M-C 自动化门禁（人工签核/抽检/真机项不在此判定）');
   console.log(`发布目录（size 与 bundle）：${args.distDir}`);
+  console.log(
+    args.full
+      ? '模式：full（全量数据校验与全量 unit/gates 测试）'
+      : '模式：默认（干净树）；依赖 data-raw/data-build 的完整校验请使用 --full',
+  );
 
   const outcomes: StepOutcome[] = [];
-  for (const step of buildAcceptMcSteps(args.distDir)) {
+  for (const step of buildAcceptMcSteps(args.distDir, Boolean(args.full))) {
     outcomes.push(runStep(step, ROOT_DIR));
   }
 

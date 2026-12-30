@@ -71,4 +71,37 @@ describe('attribution', () => {
     expect(markdown.indexOf(citationHeading)).toBeGreaterThan(markdown.indexOf('## 数据包与许可'));
     expect(markdown.indexOf(citationHeading)).toBeLessThan(markdown.indexOf('## 必须显示的署名'));
   });
+
+  it('renders object-form osm SOURCES.json with wall files and ODbL notice', () => {
+    const root = makeRoot();
+    const osmDir = join(root, 'public', 'data', 'osm');
+    mkdirSync(osmDir, { recursive: true });
+
+    writeFileSync(
+      join(osmDir, 'SOURCES.json'),
+      JSON.stringify({
+        package: 'osm',
+        license: 'ODbL-1.0',
+        sources: [
+          { id: 'osm', license: 'ODbL-1.0' },
+          { id: 'greatwallarchive', license: 'CC-BY-4.0' },
+        ],
+        walls: {
+          file: 'public/data/osm/walls-jin-jiehao.geojson',
+          map: 'public/data/osm/wall_osm_map.csv',
+        },
+      }),
+      'utf8',
+    );
+
+    const markdown = renderAttribution(collectSources(root));
+    const osmStart = markdown.indexOf('## `osm`');
+    const osmEnd = markdown.indexOf('## `econ-sa`');
+    const osmSection = markdown.slice(osmStart, osmEnd);
+    expect(osmSection).not.toContain('（尚无数据）');
+    expect(osmSection).toContain('walls-jin-jiehao.geojson');
+    expect(osmSection).toContain('wall_osm_map.csv');
+    expect(osmSection).toContain('greatwallarchive');
+    expect(osmSection).toContain('© OpenStreetMap contributors');
+  });
 });

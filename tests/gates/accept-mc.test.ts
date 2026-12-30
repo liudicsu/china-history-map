@@ -1,7 +1,12 @@
-import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
+  CLEAN_DATA_VALIDATORS,
+  CLEAN_TEST_FILES,
   buildAcceptMcSteps,
+  evaluateCleanValidator,
   evaluateStep,
   parseAcceptMcArgs,
   parseAiLabelCoverage,
@@ -34,6 +39,22 @@ describe('accept:mc argument parsing', () => {
     expect(parseAcceptMcArgs(['--wat'], root).error).toMatch(/未知参数/);
   });
 
+  it('recognises --full before or after the release directory', () => {
+    expect(parseAcceptMcArgs(['--full', '--dist-dir', '/tmp/full'], root, '/work')).toEqual({
+      distDir: '/tmp/full',
+      help: false,
+      full: true,
+    });
+    expect(parseAcceptMcArgs(['--dir=/tmp/full', '--full'], root, '/work').full).toBe(true);
+    expect(parseAcceptMcArgs(['--full'], root)).toEqual({
+      distDir: resolve(root, 'dist'),
+      help: false,
+      full: true,
+    });
+    expect(parseAcceptMcArgs(['--dist-dir', '--full'], root).error).toMatch(/需要一个目录路径参数/);
+    expect(parseAcceptMcArgs(['--full=yes'], root).error).toMatch(/未知参数/);
+  });
+
   it('recognises --help', () => {
     expect(parseAcceptMcArgs(['--help'], root).help).toBe(true);
   });
@@ -47,6 +68,8 @@ describe('accept:mc gate list', () => {
       'tsc',
       'eslint',
       'prettier',
+      'test-clean',
+      'data-validate-clean',
       'style-lint',
       'ai-label',
       'review',
@@ -58,6 +81,17 @@ describe('accept:mc gate list', () => {
   it('keeps the strict command flags', () => {
     const byId = new Map(steps.map((step) => [step.id, step]));
     expect(byId.get('eslint')?.args).toEqual(['eslint', '.', '--max-warnings=0']);
+    expect(byId.get('test-clean')?.command).toBe('npx');
+    expect(byId.get('test-clean')?.args).toEqual([
+      'vitest',
+      'run',
+      '--project',
+      'unit',
+      '--project',
+      'gates',
+      '--maxWorkers=1',
+      ...CLEAN_TEST_FILES,
+    ]);
     expect(byId.get('review')?.env).toEqual({ BUILD_KIND: 'release' });
     expect(byId.get('review')?.args).toContain('--min-coverage');
     expect(byId.get('review')?.args).toContain('--max-fail');
@@ -77,6 +111,116 @@ describe('accept:mc gate list', () => {
       '--dir',
       '/tmp/full-dist',
     ]);
+  });
+});
+
+describe('accept:mc clean and full modes', () => {
+  const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+  const clean = buildAcceptMcSteps('/tmp/full-dist');
+  const full = buildAcceptMcSteps('/tmp/full-dist', true);
+
+  it('runs the 12 clean-tree validators serially by default', () => {
+    const expected = [
+      'attribution-consistency',
+      'baselines',
+      'capital-site-repaint',
+      'cn-authority',
+      'coverage',
+      'duplicate-keys',
+      'eras',
+      'lineage',
+      'numbers',
+      'readme-licenses',
+      'regimes',
+      'schema',
+    ];
+    expect([...CLEAN_DATA_VALIDATORS]).toEqual(expected);
+    expect(CLEAN_DATA_VALIDATORS).toHaveLength(12);
+    expect(CLEAN_DATA_VALIDATORS as readonly string[]).not.toContain('licenses');
+    const step = clean.find((item) => item.id === 'data-validate-clean');
+    expect(step?.substeps?.map((sub) => sub.id)).toEqual(expected);
+    for (const sub of step?.substeps ?? []) {
+      expect(sub.command).toBe('npx');
+      expect(sub.args).toEqual(['tsx', 'scripts/validate/' + sub.id + '.ts']);
+      expect(existsSync(resolve(repo, sub.args[1]!)), sub.id).toBe(true);
+    }
+  });
+
+  it('includes the required clean-tree tests and only existing unique files', () => {
+    for (const file of [
+      'tests/gates/review-release.test.ts',
+      'tests/gates/accept-mc.test.ts',
+      'tests/unit/static-pages.test.ts',
+      'tests/gates/readme-licenses.test.ts',
+      'tests/unit/attribution.test.ts',
+      'tests/gates/attribution-consistency.test.ts',
+      'tests/gates/size.test.ts',
+    ]) {
+      expect(CLEAN_TEST_FILES).toContain(file);
+    }
+    expect(new Set(CLEAN_TEST_FILES).size).toBe(CLEAN_TEST_FILES.length);
+    for (const file of CLEAN_TEST_FILES) {
+      expect(existsSync(resolve(repo, file)), file).toBe(true);
+    }
+    for (const file of [
+      'tests/gates/lessons.test.ts',
+      'tests/gates/locator-map.test.ts',
+      'tests/gates/territory.test.ts',
+    ]) {
+      expect(
+        CLEAN_TEST_FILES.some((filter) => file.includes(filter)),
+        file,
+      ).toBe(false);
+    }
+  });
+
+  it('runs all data validators and all unit/gates tests in full mode', () => {
+    expect(full.map((step) => step.id)).toEqual([
+      'tsc',
+      'eslint',
+      'prettier',
+      'test',
+      'data-validate',
+      'style-lint',
+      'ai-label',
+      'review',
+      'bundle',
+      'size',
+    ]);
+    const byId = new Map(full.map((step) => [step.id, step]));
+    expect(byId.get('test')?.command).toBe('npx');
+    expect(byId.get('test')?.args).toEqual([
+      'vitest',
+      'run',
+      '--project',
+      'unit',
+      '--project',
+      'gates',
+    ]);
+    expect(byId.get('data-validate')?.command).toBe('npm');
+    expect(byId.get('data-validate')?.args).toEqual(['run', 'data:validate']);
+    expect(byId.get('data-validate')?.substeps).toBeUndefined();
+    expect(full.slice(5)).toEqual(clean.slice(5));
+    expect(full.slice(0, 3)).toEqual(clean.slice(0, 3));
+  });
+
+  it('fails clean validators on non-zero exits or reported errors', () => {
+    expect(evaluateCleanValidator(0, 'licenses: 0 error(s), 0 warning(s)')).toBe(true);
+    expect(evaluateCleanValidator(0, 'coverage: 0 error(s), 1 warning(s)')).toBe(true);
+    expect(evaluateCleanValidator(1, 'licenses: 0 error(s), 0 warning(s)')).toBe(false);
+    expect(evaluateCleanValidator(null, '')).toBe(false);
+    expect(evaluateCleanValidator(0, 'licenses: 2 error(s), 0 warning(s)')).toBe(false);
+    expect(evaluateCleanValidator(0, 'ERROR data: bad')).toBe(false);
+  });
+
+  it('summarises clean test runs and fails when they fail', () => {
+    const step = clean.find((item) => item.id === 'test-clean')!;
+    const output = [' Test Files  7 passed (7)', '      Tests  73 passed (73)'].join('\n');
+    expect(evaluateStep(step, 0, output)).toMatchObject({
+      ok: true,
+      detail: '7 passed (7)；73 passed (73)',
+    });
+    expect(evaluateStep(step, 1, '').ok).toBe(false);
   });
 });
 

@@ -108,6 +108,106 @@ export function checkAttributionLicenses(markdown: string, file: string): Issue[
   return issues;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Whether a parsed SOURCES.json document (array or object format) contains at least one source entry. */
+export function sourcesJsonHasEntries(parsed: unknown): boolean {
+  if (Array.isArray(parsed)) {
+    return parsed.some(
+      (record) => isRecord(record) && Array.isArray(record.sources) && record.sources.length > 0,
+    );
+  }
+  if (!isRecord(parsed)) return false;
+  if (Array.isArray(parsed.sources) && parsed.sources.length > 0) return true;
+  if (Array.isArray(parsed.files)) {
+    return parsed.files.some(
+      (record) => isRecord(record) && Array.isArray(record.sources) && record.sources.length > 0,
+    );
+  }
+  return false;
+}
+
+/** Return every package whose `public/data/<pkg>/SOURCES.json` exists and has at least one source entry. */
+export function nonEmptySourcePackages(rootDir: string = ROOT_DIR): PackageId[] {
+  const found: PackageId[] = [];
+  for (const pkg of PACKAGE_ID) {
+    const sourcesPath = join(rootDir, 'public', 'data', pkg, 'SOURCES.json');
+    if (!existsSync(sourcesPath)) continue;
+    try {
+      const parsed: unknown = JSON.parse(readFileSync(sourcesPath, 'utf8'));
+      if (sourcesJsonHasEntries(parsed)) found.push(pkg);
+    } catch {
+      // Malformed JSON is reported by the licenses validator; skip here.
+    }
+  }
+  return found;
+}
+
+const PACKAGE_HEADING = /^##\s+`([a-z0-9-]+)`\s+—\s+/;
+
+/** Parse per-package section bodies (`## `<pkg>` — ...`) of an attribution document. */
+export function parseAttributionSections(markdown: string): Map<string, string> {
+  const sections = new Map<string, string>();
+  const lines = markdown.split(/\r?\n/);
+  let currentPkg: string | null = null;
+  let buffer: string[] = [];
+
+  const flush = (): void => {
+    if (currentPkg !== null) {
+      sections.set(currentPkg, buffer.join('\n').trim());
+    }
+  };
+
+  for (const line of lines) {
+    const heading = PACKAGE_HEADING.exec(line);
+    if (heading) {
+      flush();
+      currentPkg = heading[1]!;
+      buffer = [];
+      continue;
+    }
+    if (/^##\s/.test(line)) {
+      flush();
+      currentPkg = null;
+      buffer = [];
+      continue;
+    }
+    if (currentPkg !== null) buffer.push(line);
+  }
+  flush();
+  return sections;
+}
+
+/**
+ * Forbid the `（尚无数据）` placeholder in attribution/license docs for any package whose
+ * `SOURCES.json` is non-empty (TR-196 P0-2).
+ */
+export function checkAttributionNoEmptyPlaceholders(
+  markdown: string,
+  nonEmptyPackages: Iterable<PackageId>,
+  file: string,
+): Issue[] {
+  const issues: Issue[] = [];
+  const sections = parseAttributionSections(markdown);
+  for (const pkg of nonEmptyPackages) {
+    const body = sections.get(pkg);
+    if (body === undefined || body.includes('（尚无数据）')) {
+      issues.push({
+        level: 'error',
+        file,
+        path: '`' + pkg + '`',
+        message:
+          '数据包 `' +
+          pkg +
+          '` 的 SOURCES.json 非空，但署名文档仍为“（尚无数据）”或缺失段落；请重跑 scripts/build/attribution.ts',
+      });
+    }
+  }
+  return issues;
+}
+
 export const ATTRIBUTION_DOCS = ['docs/DATA_LICENSES.md', 'public/data/ATTRIBUTION.md'] as const;
 
 export function main(): void {
@@ -116,9 +216,14 @@ export function main(): void {
   if (existsSync(readmePath)) {
     issues.push(...checkReadmeLicenses(readFileSync(readmePath, 'utf8')));
   }
+  const nonEmptyPackages = nonEmptySourcePackages(ROOT_DIR);
   for (const doc of ATTRIBUTION_DOCS) {
     const path = join(ROOT_DIR, doc);
-    if (existsSync(path)) issues.push(...checkAttributionLicenses(readFileSync(path, 'utf8'), doc));
+    if (existsSync(path)) {
+      const markdown = readFileSync(path, 'utf8');
+      issues.push(...checkAttributionLicenses(markdown, doc));
+      issues.push(...checkAttributionNoEmptyPlaceholders(markdown, nonEmptyPackages, doc));
+    }
   }
   reportIssues('readme-licenses', issues);
 }
