@@ -1,13 +1,13 @@
 .table-views-panel {
   position: fixed;
-  /* 桌面：放在时间轴下方、左侧图例一带，避开顶栏、时间轴、右侧实体面板与底部引导气泡 */
-  left: 228px;
+  /* 桌面：放在疆域图例右侧、实体面板左侧、引导气泡上方的空白地图区 */
+  left: 580px;
   right: auto;
-  top: 132px;
+  top: 96px;
   bottom: auto;
   z-index: 36;
-  width: 360px;
-  max-height: min(72vh, 540px);
+  width: 264px;
+  max-height: 424px;
   display: flex;
   flex-direction: column;
   background: #fbfaf7;
@@ -20,6 +20,7 @@
 }
 
 .table-views-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -53,6 +54,7 @@
 }
 
 .table-views-tabs {
+  flex-shrink: 0;
   display: flex;
   gap: 0.35rem;
   padding: 0.45rem 0.9rem;
@@ -83,6 +85,7 @@
 }
 
 .table-views-body {
+  min-height: 0;
   padding: 0.65rem 0.9rem 0.85rem;
   overflow: auto;
   flex: 1 1 auto;
@@ -143,15 +146,37 @@
   font-size: 0.85rem;
 }
 
+@media (min-width: 768px) {
+  .table-views-header {
+    padding: 0.5rem;
+  }
+
+  .table-views-tabs {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.45rem 0.4rem;
+  }
+
+  .table-views-tab {
+    padding: 0.3rem 0.35rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .table-views-body {
+    padding: 0.5rem;
+  }
+}
+
 @media (max-width: 767px) {
   .table-views-panel {
     left: 0.5rem;
     right: 0.5rem;
-    /* 年份角标/引导气泡下方、底部抽屉手柄上方 */
+    /* 年份角标/引导气泡下方、图表坞按钮与底部抽屉手柄上方 */
     top: 364px;
     bottom: auto;
     width: auto;
-    max-height: min(240px, calc(100vh - 364px - 132px));
+    max-height: min(200px, calc(100vh - 364px - 176px));
     z-index: 44;
   }
 

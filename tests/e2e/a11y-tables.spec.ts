@@ -187,7 +187,7 @@ async function visibleBox(page: Page, selector: string): Promise<Box | null> {
 }
 
 test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => {
-  test('桌面 1280×720 首次访问展开表格面板时不遮挡引导气泡、顶栏、时间轴与右侧实体面板', async ({
+  test('桌面 1280×720 首次访问展开表格面板时不遮挡引导气泡、顶栏、时间轴、图例与右侧实体面板', async ({
     page,
   }) => {
     const vp = page.viewportSize()!;
@@ -201,6 +201,7 @@ test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => 
     await page.getByTestId('table-views-open').click();
     const panel = page.getByTestId('table-views-panel');
     await expect(panel).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('table-regimes')).toBeVisible({ timeout: 10_000 });
     await expect(bubble).toBeVisible();
 
     const panelBox = await panel.boundingBox();
@@ -210,6 +211,8 @@ test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => 
       ['引导气泡', '[data-testid="onboarding-bubble"]'],
       ['顶栏', '.app-header'],
       ['时间轴', '[data-testid="year-control"]'],
+      ['锁定地区', '[data-testid="lock-place"]'],
+      ['疆域图例', '[data-testid="territory-legend"]'],
     ] as const) {
       const other = await visibleBox(page, selector);
       expect(other, label + ' 应可见').not.toBeNull();
@@ -229,9 +232,22 @@ test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => 
     expect(panelAfter).not.toBeNull();
     expect(entityBox).not.toBeNull();
     expect(boxesOverlap(panelAfter!, entityBox!), '表格面板不应遮挡右侧实体面板').toBe(false);
+
+    for (const [label, selector] of [
+      ['顶栏', '.app-header'],
+      ['时间轴', '[data-testid="year-control"]'],
+      ['锁定地区', '[data-testid="lock-place"]'],
+      ['疆域图例', '[data-testid="territory-legend"]'],
+    ] as const) {
+      const other = await visibleBox(page, selector);
+      expect(other, label + ' 应可见').not.toBeNull();
+      expect(boxesOverlap(panelAfter!, other!), '打开实体面板后，表格面板不应遮挡' + label).toBe(
+        false,
+      );
+    }
   });
 
-  test('窄屏 360×740 展开表格面板时不遮挡顶栏、时间轴、年份角标、引导气泡与抽屉手柄', async ({
+  test('窄屏 360×740 展开表格面板时不遮挡顶栏、时间轴、年份角标、引导气泡、图表坞与抽屉手柄', async ({
     page,
   }) => {
     const vp = page.viewportSize()!;
@@ -255,6 +271,8 @@ test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => 
     await page.getByTestId('mobile-menu-table-views').evaluate((el) => (el as HTMLElement).click());
     const panel = page.getByTestId('table-views-panel');
     await expect(panel).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('table-regimes')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('chart-dock-toggle')).toBeVisible({ timeout: 10_000 });
 
     const panelBox = await panel.boundingBox();
     expect(panelBox).not.toBeNull();
@@ -265,6 +283,7 @@ test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => 
       ['年份角标', '.mobile-year-badge'],
       ['引导气泡', '[data-testid="onboarding-bubble"]'],
       ['底部抽屉手柄', '[data-testid="mobile-drawer-handle"]'],
+      ['图表坞', '[data-testid="chart-dock-toggle"]'],
     ] as const) {
       const other = await visibleBox(page, selector);
       expect(other, label + ' 应可见').not.toBeNull();
