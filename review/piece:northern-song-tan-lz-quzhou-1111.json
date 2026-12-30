@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-lz-quzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷088（兩浙路）逐字核验「衢州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-lz-quzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "衢州，上，信安郡，軍事。崇寧戸一十萬七千九百三，口二十八萬八千八百五十八。貢綿、藤紙。縣五：",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷088（兩浙路）中逐字核验通过，确认衢州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "衢州，上，信安郡，軍事。崇寧戸一十萬七千九百三，口二十八萬八千八百五十八。貢綿、藤紙。縣五：",
+        "sha256": "66985a7fef72035e024811afeb2ed9789f07d91cdadcd18f4dbc22bbefd6116b",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+        "textBasis": "wikisource@1873924",
+        "locator": {
+          "page": "宋史/卷088"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "衢州，上，信安郡，軍事。崇寧戸一十萬七千九百三，口二十八萬八千八百五十八。貢綿、藤紙。縣五：",
+    "sha256": "66985a7fef72035e024811afeb2ed9789f07d91cdadcd18f4dbc22bbefd6116b",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+    "textBasis": "wikisource@1873924",
+    "locator": {
+      "page": "宋史/卷088"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

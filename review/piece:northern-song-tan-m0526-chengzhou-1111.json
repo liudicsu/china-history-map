@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-m0526-chengzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷087（秦鳳路）逐字核验「成州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-m0526-chengzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "成州，中下，同谷郡。開寶六年，升爲團練。崇甯戸一萬二千九百六十四，口三萬三千九百九十五。貢蠟燭、鹿茸。縣二：同谷，上。有骨鹿、馬邑、赤土、平原、滔山、胡桃六砦。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷087（秦鳳路）中逐字核验通过，确认成州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "成州，中下，同谷郡。開寶六年，升爲團練。崇甯戸一萬二千九百六十四，口三萬三千九百九十五。貢蠟燭、鹿茸。縣二：同谷，上。有骨鹿、馬邑、赤土、平原、滔山、胡桃六砦。",
+        "sha256": "2de9afee727b4963ff605033bd0972829a2e1dc2aa76cb3203ac4e3d871339e6",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷087.txt",
+        "textBasis": "wikisource@2599839",
+        "locator": {
+          "page": "宋史/卷087"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "成州，中下，同谷郡。開寶六年，升爲團練。崇甯戸一萬二千九百六十四，口三萬三千九百九十五。貢蠟燭、鹿茸。縣二：同谷，上。有骨鹿、馬邑、赤土、平原、滔山、胡桃六砦。",
+    "sha256": "2de9afee727b4963ff605033bd0972829a2e1dc2aa76cb3203ac4e3d871339e6",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷087.txt",
+    "textBasis": "wikisource@2599839",
+    "locator": {
+      "page": "宋史/卷087"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

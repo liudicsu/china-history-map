@@ -1,16 +1,49 @@
 {
   "entityId": "piece:northern-song-tan-m051b-fuzhou-fengzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷086（河東路）逐字核验「府州·豐州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-m051b-fuzhou-fengzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "府州，中，靖康軍節度。本永安軍，崇甯元年，改軍額。政和五年，賜郡名曰榮河。舊置麟府路軍馬司，以太原府代州路鈐轄領之。崇寧戸一千二百四十二，口三千一百八十五。貢甘草。縣一：府谷。下。有安豐、寧府、百勝三砦，河濱、斥堠、靖安、西安四堡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认府州·豐州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "府州，中，靖康軍節度。本永安軍，崇甯元年，改軍額。政和五年，賜郡名曰榮河。舊置麟府路軍馬司，以太原府代州路鈐轄領之。崇寧戸一千二百四十二，口三千一百八十五。貢甘草。縣一：府谷。下。有安豐、寧府、百勝三砦，河濱、斥堠、靖安、西安四堡。",
+        "sha256": "7cfc90ab6cd7b61e2740e88c4d139c51a929ff6ca62ac2bf4b919fa77068308f",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
+    },
+    {
+      "claim": "豐州，下。慶暦元年，元昊攻陷州地。嘉祐七年，以府州蘿泊川掌地復建爲州。今軍事。政和五年，賜郡名甯豐。崇寧戸一百五十三，口四百一十一。貢甘草、柴胡。砦二：永安，保寧。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认府州·豐州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "豐州，下。慶暦元年，元昊攻陷州地。嘉祐七年，以府州蘿泊川掌地復建爲州。今軍事。政和五年，賜郡名甯豐。崇寧戸一百五十三，口四百一十一。貢甘草、柴胡。砦二：永安，保寧。",
+        "sha256": "7cfc90ab6cd7b61e2740e88c4d139c51a929ff6ca62ac2bf4b919fa77068308f",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "府州，中，靖康軍節度。本永安軍，崇甯元年，改軍額。政和五年，賜郡名曰榮河。舊置麟府路軍馬司，以太原府代州路鈐轄領之。崇寧戸一千二百四十二，口三千一百八十五。貢甘草。縣一：府谷。下。有安豐、寧府、百勝三砦，河濱、斥堠、靖安、西安四堡。",
+    "sha256": "7cfc90ab6cd7b61e2740e88c4d139c51a929ff6ca62ac2bf4b919fa77068308f",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

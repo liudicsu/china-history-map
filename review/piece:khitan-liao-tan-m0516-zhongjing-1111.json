@@ -1,16 +1,35 @@
 {
   "entityId": "piece:khitan-liao-tan-m0516-zhongjing-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 辽史/卷39（地理志三·中京道） 逐字核验「辽·中京道」建置与政权归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与政权归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:khitan-liao-tan-m0516-zhongjing-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "统和二十四年，五帐院进故奚王牙帐地。二十五年，城之，实以汉户，号曰中京，府曰大定。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷39（地理志三·中京道）中逐字核验通过，确认辽·中京道建置与政权归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "统和二十四年，五帐院进故奚王牙帐地。二十五年，城之，实以汉户，号曰中京，府曰大定。",
+        "sha256": "7a061129c0b769972c336e175c75bc398bcf0873e5e5f16ec3c38610b271e660",
+        "sourcePath": "data-src/wikisource-frozen/辽史/卷39.txt",
+        "textBasis": "wikisource@2471873",
+        "locator": {
+          "page": "辽史/卷39"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "统和二十四年，五帐院进故奚王牙帐地。二十五年，城之，实以汉户，号曰中京，府曰大定。",
+    "sha256": "7a061129c0b769972c336e175c75bc398bcf0873e5e5f16ec3c38610b271e660",
+    "sourcePath": "data-src/wikisource-frozen/辽史/卷39.txt",
+    "textBasis": "wikisource@2471873",
+    "locator": {
+      "page": "辽史/卷39"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

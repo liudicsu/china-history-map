@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-m0525-suidejun-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷087（永興軍路）逐字核验「綏德軍」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-m0525-suidejun-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "綏德軍。唐綏州。熙寧二年，收復廢爲城，隸延州，在州東北三十里。元豐七年，以延州米脂、義合、浮圖、懷甯、順安、綏平六城砦隸綏德城。元符二年，改爲軍，並將暖泉、米脂、開光、義合、懷寧、克戎、臨夏、綏平砦、靑澗城、永甯關、白草、順安砦並隸軍。暖泉砦，元符二年進築，賜名。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷087（永興軍路）中逐字核验通过，确认綏德軍建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "綏德軍。唐綏州。熙寧二年，收復廢爲城，隸延州，在州東北三十里。元豐七年，以延州米脂、義合、浮圖、懷甯、順安、綏平六城砦隸綏德城。元符二年，改爲軍，並將暖泉、米脂、開光、義合、懷寧、克戎、臨夏、綏平砦、靑澗城、永甯關、白草、順安砦並隸軍。暖泉砦，元符二年進築，賜名。",
+        "sha256": "2de9afee727b4963ff605033bd0972829a2e1dc2aa76cb3203ac4e3d871339e6",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷087.txt",
+        "textBasis": "wikisource@2599839",
+        "locator": {
+          "page": "宋史/卷087"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "綏德軍。唐綏州。熙寧二年，收復廢爲城，隸延州，在州東北三十里。元豐七年，以延州米脂、義合、浮圖、懷甯、順安、綏平六城砦隸綏德城。元符二年，改爲軍，並將暖泉、米脂、開光、義合、懷寧、克戎、臨夏、綏平砦、靑澗城、永甯關、白草、順安砦並隸軍。暖泉砦，元符二年進築，賜名。",
+    "sha256": "2de9afee727b4963ff605033bd0972829a2e1dc2aa76cb3203ac4e3d871339e6",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷087.txt",
+    "textBasis": "wikisource@2599839",
+    "locator": {
+      "page": "宋史/卷087"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

@@ -1,16 +1,35 @@
 {
   "entityId": "piece:khitan-liao-tan-m051b-nanjing-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 辽史/卷37（地理志一·序） 逐字核验「辽·南京道」建置与政权归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "冻结库未收辽史卷四十南京道分志，本条据辽史卷三十七地理志总序核验南京建置与政权归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:khitan-liao-tan-m051b-nanjing-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "太宗以皇都為上京，升幽州為南京，改南京為東京，聖宗城中京，興宗升雲州為西京，於是五京備焉。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷37（地理志一·序）中逐字核验通过，确认辽·南京道建置与政权归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "太宗以皇都為上京，升幽州為南京，改南京為東京，聖宗城中京，興宗升雲州為西京，於是五京備焉。",
+        "sha256": "64cd61e3c88df50c291e4d301b6bb5711d79401eb9dde4d4ab7077dddf17607c",
+        "sourcePath": "data-src/wikisource-frozen/辽史/卷37.txt",
+        "textBasis": "wikisource@1520316",
+        "locator": {
+          "page": "辽史/卷37"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "太宗以皇都為上京，升幽州為南京，改南京為東京，聖宗城中京，興宗升雲州為西京，於是五京備焉。",
+    "sha256": "64cd61e3c88df50c291e4d301b6bb5711d79401eb9dde4d4ab7077dddf17607c",
+    "sourcePath": "data-src/wikisource-frozen/辽史/卷37.txt",
+    "textBasis": "wikisource@1520316",
+    "locator": {
+      "page": "辽史/卷37"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

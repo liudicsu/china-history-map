@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-lz-xiuzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷088（兩浙路）逐字核验「秀州（宋史作嘉興府）」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-lz-xiuzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "嘉興府，本秀州，軍事。政和七年，賜郡名曰嘉禾。慶元元年，以孝宗所生之地，陞府。嘉定元年，陞嘉興軍節度。崇甯戸一十二萬二千八百一十三，口二十二萬八千六百七十六。貢綾。縣四：",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷088（兩浙路）中逐字核验通过，确认秀州（宋史作嘉興府）建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "嘉興府，本秀州，軍事。政和七年，賜郡名曰嘉禾。慶元元年，以孝宗所生之地，陞府。嘉定元年，陞嘉興軍節度。崇甯戸一十二萬二千八百一十三，口二十二萬八千六百七十六。貢綾。縣四：",
+        "sha256": "66985a7fef72035e024811afeb2ed9789f07d91cdadcd18f4dbc22bbefd6116b",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+        "textBasis": "wikisource@1873924",
+        "locator": {
+          "page": "宋史/卷088"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "嘉興府，本秀州，軍事。政和七年，賜郡名曰嘉禾。慶元元年，以孝宗所生之地，陞府。嘉定元年，陞嘉興軍節度。崇甯戸一十二萬二千八百一十三，口二十二萬八千六百七十六。貢綾。縣四：",
+    "sha256": "66985a7fef72035e024811afeb2ed9789f07d91cdadcd18f4dbc22bbefd6116b",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+    "textBasis": "wikisource@1873924",
+    "locator": {
+      "page": "宋史/卷088"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

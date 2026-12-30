@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷089（利州路）逐字核验「文州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-sc8-wenzhou-qushui-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "文州，中下，陰平郡，軍事。建炎後，帶沿邊管内安撫，尋罷，隸利西路。紹定末，置司成都。端平後，兵亂州廢。崇甯戸一萬二千五百三十一，口二萬二千七十八。貢麝香。縣一：",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷089（利州路）中逐字核验通过，确认文州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "文州，中下，陰平郡，軍事。建炎後，帶沿邊管内安撫，尋罷，隸利西路。紹定末，置司成都。端平後，兵亂州廢。崇甯戸一萬二千五百三十一，口二萬二千七十八。貢麝香。縣一：",
+        "sha256": "0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+        "textBasis": "wikisource@1875817",
+        "locator": {
+          "page": "宋史/卷089"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "文州，中下，陰平郡，軍事。建炎後，帶沿邊管内安撫，尋罷，隸利西路。紹定末，置司成都。端平後，兵亂州廢。崇甯戸一萬二千五百三十一，口二萬二千七十八。貢麝香。縣一：",
+    "sha256": "0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+    "textBasis": "wikisource@1875817",
+    "locator": {
+      "page": "宋史/卷089"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

@@ -1,16 +1,35 @@
 {
   "entityId": "piece:mongol-yuan-tan-m053e-1208",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 元史/卷001（太祖本紀） 逐字核验「蒙古（漠北）」建置与政权归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与政权归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:mongol-yuan-tan-m053e-1208",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "元年丙寅，帝大會諸王羣臣，建九游白旗，即皇帝位於斡難河之源。諸王羣臣共上尊號曰成吉思皇帝。是歲實金泰和之六年也。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷001（太祖本紀）中逐字核验通过，确认蒙古（漠北）建置与政权归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "元年丙寅，帝大會諸王羣臣，建九游白旗，即皇帝位於斡難河之源。諸王羣臣共上尊號曰成吉思皇帝。是歲實金泰和之六年也。",
+        "sha256": "eafe7174b4d24ede38adcbb4ee7322b8996a2db0221f886405e615d82f70ac4d",
+        "sourcePath": "data-src/wikisource-frozen/元史/卷001.txt",
+        "textBasis": "wikisource@2259382",
+        "locator": {
+          "page": "元史/卷001"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "元年丙寅，帝大會諸王羣臣，建九游白旗，即皇帝位於斡難河之源。諸王羣臣共上尊號曰成吉思皇帝。是歲實金泰和之六年也。",
+    "sha256": "eafe7174b4d24ede38adcbb4ee7322b8996a2db0221f886405e615d82f70ac4d",
+    "sourcePath": "data-src/wikisource-frozen/元史/卷001.txt",
+    "textBasis": "wikisource@2259382",
+    "locator": {
+      "page": "元史/卷001"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

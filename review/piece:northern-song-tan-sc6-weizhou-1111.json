@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-sc6-weizhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷089（成都府路）逐字核验「威州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-sc6-weizhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "威州，下，維川郡，軍事。本維州。景祐三年，以與濰州聲相亂，改今名。崇寧戸二千二十，口三千一十三。貢當歸、羌活。縣二：",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷089（成都府路）中逐字核验通过，确认威州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "威州，下，維川郡，軍事。本維州。景祐三年，以與濰州聲相亂，改今名。崇寧戸二千二十，口三千一十三。貢當歸、羌活。縣二：",
+        "sha256": "0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+        "textBasis": "wikisource@1875817",
+        "locator": {
+          "page": "宋史/卷089"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "威州，下，維川郡，軍事。本維州。景祐三年，以與濰州聲相亂，改今名。崇寧戸二千二十，口三千一十三。貢當歸、羌活。縣二：",
+    "sha256": "0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+    "textBasis": "wikisource@1875817",
+    "locator": {
+      "page": "宋史/卷089"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }
