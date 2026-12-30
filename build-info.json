@@ -1,5 +1,5 @@
 {
-  "node": "v24.22.1",
-  "commit": "10dc7bfd1f4157ba1c7dd59ec9bb83ec5078b58f",
+  "node": "v24.24.0",
+  "commit": "1de776e981c83d31f53a3184564f3c2995f02664",
   "buildKind": "release"
 }
