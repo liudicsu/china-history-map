@@ -1,3 +1,5 @@
+SPDX-License-Identifier: ODbL-1.0
+
 # osm package
 
 License: ODbL-1.0
