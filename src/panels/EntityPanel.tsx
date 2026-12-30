@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react';
 import { labelMatchesHover } from '@/charts/hover-broadcast';
+import {
+  CURRENCY_UNIT_LABELS,
+  evaluatePrice,
+  formatIntervalRmb,
+  formatIntervalUsd,
+} from '@/lib/price';
 import { useChartDock } from '@/store/chart-dock';
+import { usePriceCard } from '@/store/price-card';
 import { AiBadge } from '@/app/AiBadge';
 import type { LookupStore } from '@/workers/lookup-types';
 import { lookupEntity } from '@/workers/lookup-query';
@@ -57,6 +64,11 @@ export function EntityPanel({ entityId, year, store, onClose, onYearChange, onOp
   const claims = useMemo(() => claimsFromEntity(result), [result]);
   const titleName = result.entry?.name ?? entityId;
   const chartHoverId = useChartDock((s) => s.hoverEntityId);
+  const openPriceCard = usePriceCard((s) => s.openCard);
+  const econPriceEval = useMemo(
+    () => evaluatePrice({ year, quantity: 1, purpose: 'goods' }),
+    [year],
+  );
   const currentName = nameAtYear(result.lineage, year, titleName);
 
   const tabEnabled: Record<EntityPanelTab, boolean> = {
@@ -68,7 +80,7 @@ export function EntityPanel({ entityId, year, store, onClose, onYearChange, onOp
         result.homonyms.length > 0 ||
         result.samePlaceDifferentNames.length > 0),
     geo: false,
-    econ: false,
+    econ: result.found,
     military: false,
     events: result.found && result.changes.length > 0,
     sources: result.found && sources.length > 0,
@@ -207,6 +219,55 @@ export function EntityPanel({ entityId, year, store, onClose, onYearChange, onOp
               onOpenEntity={onOpenEntity}
             />
           </>
+        ) : null}
+
+        {activeTab === 'econ' ? (
+          <div className="entity-econ-card" data-testid="entity-econ-tab">
+            <p>
+              <strong>{currentName}</strong> · {year} 年物价与货币参照
+            </p>
+            {econPriceEval.hasAnyReliableData ? (
+              <>
+                <p>
+                  断面：{econPriceEval.yearLabel}（{econPriceEval.region}）
+                </p>
+                {econPriceEval.methods.rice ? (
+                  <p data-testid="entity-econ-rice">
+                    🍚 米价法：1 {CURRENCY_UNIT_LABELS[econPriceEval.inputUnit]} ≈{' '}
+                    {formatIntervalRmb(econPriceEval.methods.rice.rmb)}（约{' '}
+                    {formatIntervalUsd(econPriceEval.methods.rice.usdNominal)}，名义汇率）
+                  </p>
+                ) : null}
+                {econPriceEval.methods.wage ? (
+                  <p data-testid="entity-econ-wage">
+                    🛠 工资法：1 {CURRENCY_UNIT_LABELS[econPriceEval.inputUnit]} ≈{' '}
+                    {formatIntervalRmb(econPriceEval.methods.wage.rmb)}（约{' '}
+                    {formatIntervalUsd(econPriceEval.methods.wage.usdNominal)}，名义汇率）
+                  </p>
+                ) : (
+                  <p>🛠 工资法：无可靠数据（{econPriceEval.methodUnavailableReasons.wage}）</p>
+                )}
+              </>
+            ) : (
+              <p>
+                <strong>无可靠数据</strong>：{year}{' '}
+                年不在已收录物价断面内（绝不插值或外推），可打开物价卡浏览其他断面或使用换算器。
+              </p>
+            )}
+            <button
+              type="button"
+              className="entity-econ-open-btn"
+              data-testid="entity-econ-open-price"
+              onClick={() =>
+                openPriceCard({
+                  tab: 'card',
+                  presetId: econPriceEval.presetId,
+                })
+              }
+            >
+              打开物价卡与换算器
+            </button>
+          </div>
         ) : null}
 
         {activeTab === 'events' ? (

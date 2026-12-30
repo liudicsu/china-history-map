@@ -33,7 +33,9 @@ import type { Story } from '../../schema/story';
 import { EntityPanel } from '@/panels/EntityPanel';
 import { loadLookupStore } from '@/panels/load-lookup-store';
 import { resolveModernPlaceSelection, type SearchHit } from '@/lib/search';
+import { PriceCardPanel } from '@/price/PriceCardPanel';
 import { useEntityPanel } from '@/store/entity-panel';
+import { usePriceCard } from '@/store/price-card';
 import { useMapCommands } from '@/store/map-commands';
 import { loadUnitIndex, type UnitIndex } from '@/map/unit-index';
 import type { LookupStore } from '@/workers/lookup-types';
@@ -55,6 +57,8 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchEpoch, setSearchEpoch] = useState(0);
   const [stories, setStories] = useState<Story[]>([]);
+  const priceCardOpen = usePriceCard((s) => s.open);
+  const togglePriceCard = usePriceCard((s) => s.toggleCard);
   const openStorySession = useStorySession((s) => s.openStory);
   const storySessionId = useStorySession((s) => s.storyId);
   const storySessionChapter = useStorySession((s) => s.chapter);
@@ -349,6 +353,16 @@ export default function App() {
           >
             搜索
           </button>
+          <button
+            type="button"
+            className="app-header-price-btn"
+            data-testid="price-card-open"
+            aria-label="打开物价卡与换算器"
+            aria-pressed={priceCardOpen}
+            onClick={togglePriceCard}
+          >
+            ¥ 物价
+          </button>
         </div>
       </header>
       {lessonError ? (
@@ -437,6 +451,7 @@ export default function App() {
         onClose={() => setSearchOpen(false)}
         onSelect={handleSearchSelect}
       />
+      <PriceCardPanel year={year} />
       <AiNotice />
     </div>
   );
