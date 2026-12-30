@@ -1,0 +1,17 @@
+{
+  "version": "chm-v1-9d52bd68-7e344d0f",
+  "precacheUrls": [
+    "./",
+    "assets/diff.worker-8xaxlknl.js",
+    "assets/index-cdfbt3Xo.js",
+    "assets/index-CrTolG_D.css",
+    "assets/maplibre-gl-worker-BrB25tGK.mjs",
+    "assets/terrarium.worker-DOLcdrbL.js",
+    "build-info.json",
+    "data/admin/unit-index.json",
+    "data/eras/eras.json",
+    "data/eras/event-dates.json",
+    "data/eras/months.json",
+    "index.html"
+  ]
+}
