@@ -1,0 +1,1011 @@
+/**
+ * M6 6.6 — 静态摘要页与 sitemap.xml 生成器（DESIGN H3 / §16、DATA §1.2、STYLE_GUIDE）。
+ *
+ * 从已构建的公开数据包生成三类静态 HTML 摘要页与站点根目录 sitemap.xml：
+ * - /place/<slug>/index.html（政区/地名建置沿革摘要，复用 src/a11y/table-views.ts）
+ * - /regime/<slug>/index.html（政权与年号纪年摘要，年号名严格置于独立元素与 data-* 属性中）
+ * - /story/<id>/index.html（历史专题摘要与章节一览）
+ * - /sitemap.xml（规范 XML 站点地图）
+ *
+ * 许可与合规红线：
+ * - 绝不读取 data-private/、data-src/fetch-frozen/ 或任何 redistributable: false 原始经济表；
+ * - 年号名不与 NC 叙述正文混写在同一文本段；每页页脚注明 eras（DDBC）署名来源；
+ * - 严格取真实数据，不编造任何历史沿革、年号或章节。
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { buildUnitLineageTable } from '../../src/a11y/table-views';
+import type { UnitIndex, UnitIndexEntry } from '../../src/map/unit-index';
+import { createLookupStore, isUsableSeat, lookupEntity } from '../../src/workers/lookup-query';
+import { isMain } from '../lib/cli';
+
+export const DEFAULT_BASE_URL = 'https://liudicsu.github.io/china-history-map/';
+export const DEFAULT_SITE_BASE = '/china-history-map/';
+
+export const ERAS_ATTRIBUTION_TEXT =
+  '纪年与年号数据（eras 数据包，CC BY-SA 4.0）改编自法鼓文理学院（DILA）佛学数位典藏组「DDBC 时间规范资料库」（原许可 CC BY-SA 3.0 Unported，上游提交 ff797ea05708759c3b06c750a74fd0b5cff3fa04，已按简体与历史纪年整数改编）。';
+
+export const FEATURED_PLACE_UNIT_IDS: readonly string[] = [
+  'unit:hvd_40079', // 钱塘县（杭州，MVP S1）
+  'unit:hvd_40762', // 山阴县（绍兴，MVP S5）
+  'unit:hvd_44323', // 开封县（北宋开封，MVP S10）
+];
+
+const EXCLUDED_STORY_IDS = new Set(['engine-smoke']);
+
+export interface EraRegimeRecord {
+  id: string;
+  name: string;
+  nameTrad?: string;
+  ddbcDynastyId?: number;
+  redistributable?: boolean;
+}
+
+export interface EraRulerRecord {
+  id: string;
+  name: string;
+  regimeId?: string;
+}
+
+export interface EraEntryRecord {
+  id: string;
+  regimeId: string;
+  rulerId?: string;
+  kind?: string;
+  name: string;
+  startYear: number;
+  endYear: number;
+  firstYearNumber?: number;
+  confidence?: string;
+  approx?: boolean;
+  redistributable?: boolean;
+}
+
+export interface ErasBundleData {
+  regimes: EraRegimeRecord[];
+  rulers?: EraRulerRecord[];
+  eras: EraEntryRecord[];
+}
+
+export interface StoryChapterRecord {
+  id: string;
+  t: number;
+  title: string;
+  text: string;
+  redistributable?: boolean;
+}
+
+export interface StoryRecord {
+  id: string;
+  title: string;
+  aiGenerated?: boolean;
+  chapters: StoryChapterRecord[];
+  redistributable?: boolean;
+}
+
+export interface StoriesBundleData {
+  stories: StoryRecord[];
+}
+
+export interface PlaceSelectionItem {
+  unitId: string;
+  slug: string;
+  entry: UnitIndexEntry;
+  refYear: number;
+  modernName: string | null;
+}
+
+export interface StaticPagesOptions {
+  outDir: string;
+  dataDir?: string;
+  baseUrl?: string;
+  siteBase?: string;
+  buildKind?: 'preview' | 'release';
+}
+
+export interface StaticPagesSummary {
+  outDir: string;
+  placeCount: number;
+  regimeCount: number;
+  storyCount: number;
+  totalPages: number;
+  sitemapUrlCount: number;
+  urls: string[];
+}
+
+const CONFIDENCE_LABELS: Readonly<Record<string, string>> = {
+  high: '高',
+  medium: '中',
+  low: '低',
+  none: '未评级',
+};
+
+const LEVEL_LABELS: Readonly<Record<string, string>> = {
+  r1: '一级政区（路/道/省）',
+  r2: '二级政区（府/州/军）',
+  county: '县级政区',
+  seat: '治所',
+};
+
+const STATIC_PAGE_CSS = `
+:root {
+  color-scheme: light;
+  --bg: #faf6ee;
+  --surface: #ffffff;
+  --ink: #1f1a14;
+  --ink-muted: #4a4035;
+  --accent: #8b2c1a;
+  --accent-hover: #6d2012;
+  --border: #d6cbb8;
+  --table-head: #f2eadc;
+  --table-stripe: #fcfaf5;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--accent-hover); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.site-header-inner, .page-main, .site-footer-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 20px;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+.site-brand {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+.page-main {
+  padding-top: 24px;
+  padding-bottom: 36px;
+}
+.page-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--table-head);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  line-height: 1.3;
+  color: var(--ink);
+}
+h2 {
+  margin: 28px 0 12px;
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+.lead {
+  margin: 0 0 18px;
+  color: var(--ink-muted);
+}
+.meta-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 16px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.meta-list dt {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.meta-list dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+.cta-link {
+  display: inline-block;
+  padding: 9px 16px;
+  background: var(--accent);
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.cta-link:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 520px;
+  font-size: 0.94rem;
+}
+caption {
+  caption-side: top;
+  text-align: left;
+  padding: 12px 14px;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+  background: var(--table-head);
+}
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  background: var(--table-head);
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+tbody tr:nth-child(even) {
+  background: var(--table-stripe);
+}
+tbody th[scope="row"] {
+  font-weight: 600;
+  color: var(--ink);
+}
+.era-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+.site-footer p {
+  margin: 0 0 8px;
+}
+.site-footer p:last-child {
+  margin-bottom: 0;
+}
+`.trim();
+
+/**
+ * 规范化 URL 安全 slug（仅保留小写 ASCII 字母、数字与连字符，杜绝路径穿越与特殊字符）。
+ */
+export function normalizeSlug(raw: string): string {
+  const stripped = raw
+    .trim()
+    .replace(/^(?:unit|regime|story|place):/i, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (!stripped) {
+    throw new Error(`无法从 "${raw}" 生成有效的 URL slug`);
+  }
+  return stripped;
+}
+
+export function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function escapeXml(input: string): string {
+  return input
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+export function normalizeBaseUrl(baseUrl: string): string {
+  const trimmed = baseUrl.trim();
+  return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+}
+
+export function normalizeSiteBase(siteBase: string): string {
+  const trimmed = siteBase.trim();
+  const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
+/**
+ * 许可与再分发门禁：过滤任何显式标为 redistributable: false 的条目，绝不倾倒进静态摘要页。
+ */
+export function filterRedistributable<T extends { redistributable?: boolean }>(
+  items: readonly T[],
+): T[] {
+  return items.filter((item) => item.redistributable !== false);
+}
+
+export function formatHistoricalYear(year: number): string {
+  if (year < 0) return `前 ${Math.abs(year)} 年`;
+  return `${year} 年`;
+}
+
+export function formatYearRange(
+  start: number | null | undefined,
+  end: number | null | undefined,
+): string {
+  if (start == null && end == null) return '—';
+  const a = start != null ? formatHistoricalYear(start) : '起年不详';
+  const b = end != null ? formatHistoricalYear(end) : '迄年不详';
+  return start === end && start != null ? a : `${a} – ${b}`;
+}
+
+export function pickReferenceYear(
+  vf: number | null | undefined,
+  vt: number | null | undefined,
+): number {
+  const start = vf ?? 955;
+  const end = vt ?? start + 1;
+  if (start <= 1111 && 1111 < end) return 1111;
+  if (start <= 955 && 955 < end) return 955;
+  if (start <= 1070 && 1070 < end) return 1070;
+  return start;
+}
+
+export function buildPlaceDeepLink(
+  siteBase: string,
+  unitId: string,
+  year: number,
+  seat?: { lng: number; lat: number } | null,
+): string {
+  const base = normalizeSiteBase(siteBase);
+  const params = new URLSearchParams({
+    m: 'place',
+    t: String(year),
+    entity: unitId,
+  });
+  if (isUsableSeat(seat)) {
+    params.set('c', `${seat.lng.toFixed(5)},${seat.lat.toFixed(5)}`);
+    params.set('z', '8.2');
+  }
+  return `${base}?${params.toString()}`;
+}
+
+export function buildRegimeDeepLink(siteBase: string, year: number): string {
+  const base = normalizeSiteBase(siteBase);
+  const params = new URLSearchParams({
+    m: 'explore',
+    t: String(year),
+  });
+  return `${base}?${params.toString()}`;
+}
+
+export function buildStoryDeepLink(
+  siteBase: string,
+  storyId: string,
+  chapterOneBased: number = 1,
+): string {
+  const base = normalizeSiteBase(siteBase);
+  const params = new URLSearchParams({
+    m: 'story',
+    story: storyId,
+    ch: String(Math.max(1, Math.floor(chapterOneBased))),
+  });
+  return `${base}?${params.toString()}`;
+}
+
+/**
+ * 从公开发布的 unit-index.json 选取稳定、可复现的政区摘要集合：
+ * 1) 始终包含 MVP 核心示例地名（钱塘/杭州、山阴/绍兴、开封）；
+ * 2) 每个具有今地对应（placeId）且含已核验隶属链（parents）的现代政区选取 1 个代表性历史政区；
+ * 绝不把全部原始 TGAZ 节点倾倒到静态页。
+ */
+export function selectPlaceEntries(unitIndex: UnitIndex): PlaceSelectionItem[] {
+  const selected = new Map<string, PlaceSelectionItem>();
+  const usedSlugs = new Set<string>();
+
+  const addUnit = (unitId: string, entry: UnitIndexEntry) => {
+    if (selected.has(unitId)) return;
+    const slug = normalizeSlug(unitId);
+    if (usedSlugs.has(slug)) return;
+    usedSlugs.add(slug);
+    const modernName =
+      entry.placeId && unitIndex.places[entry.placeId]
+        ? unitIndex.places[entry.placeId]!.name
+        : null;
+    selected.set(unitId, {
+      unitId,
+      slug,
+      entry,
+      refYear: pickReferenceYear(entry.vf, entry.vt),
+      modernName,
+    });
+  };
+
+  for (const featuredId of FEATURED_PLACE_UNIT_IDS) {
+    const entry = unitIndex.units[featuredId];
+    if (entry && entry.name) {
+      addUnit(featuredId, entry);
+    }
+  }
+
+  // Group eligible units by placeId and pick the most informative representative per modern place.
+  const byPlaceId = new Map<string, Array<{ unitId: string; entry: UnitIndexEntry }>>();
+  for (const [unitId, entry] of Object.entries(unitIndex.units)) {
+    if (!entry || !entry.name || !entry.placeId) continue;
+    if (!unitIndex.places[entry.placeId]) continue;
+    if (!Array.isArray(entry.parents) || entry.parents.length === 0) continue;
+    const list = byPlaceId.get(entry.placeId) ?? [];
+    list.push({ unitId, entry });
+    byPlaceId.set(entry.placeId, list);
+  }
+
+  const sortedPlaceIds = Array.from(byPlaceId.keys()).sort((a, b) => a.localeCompare(b));
+  for (const placeId of sortedPlaceIds) {
+    const candidates = byPlaceId.get(placeId)!;
+    candidates.sort((a, b) => {
+      const aMvp = (a.entry.vf ?? 9999) <= 1279 && (a.entry.vt ?? -9999) >= 907 ? 1 : 0;
+      const bMvp = (b.entry.vf ?? 9999) <= 1279 && (b.entry.vt ?? -9999) >= 907 ? 1 : 0;
+      if (aMvp !== bMvp) return bMvp - aMvp;
+      const aParents = a.entry.parents?.length ?? 0;
+      const bParents = b.entry.parents?.length ?? 0;
+      if (aParents !== bParents) return bParents - aParents;
+      return a.unitId.localeCompare(b.unitId);
+    });
+    const best = candidates[0];
+    if (best) {
+      addUnit(best.unitId, best.entry);
+    }
+  }
+
+  return Array.from(selected.values()).sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+function renderHtmlDocument(params: {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  siteBase: string;
+  badge: string;
+  heading: string;
+  bodyHtml: string;
+  extraAttribution: string;
+  buildKind: 'preview' | 'release';
+}): string {
+  const siteBase = normalizeSiteBase(params.siteBase);
+  const robotsMeta =
+    params.buildKind === 'release' ? '' : '\n    <meta name="robots" content="noindex" />';
+  return `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(params.title)} · 中国历史地图</title>
+    <meta name="description" content="${escapeHtml(params.description)}" />
+    <meta name="ai-generated" content="true" />${robotsMeta}
+    <link rel="canonical" href="${escapeHtml(params.canonicalUrl)}" />
+    <style>${STATIC_PAGE_CSS}</style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <nav class="site-nav" aria-label="站点导航">
+          <a class="site-brand" href="${escapeHtml(siteBase)}">中国历史地图</a>
+          <a href="${escapeHtml(siteBase)}">返回交互式主地图</a>
+        </nav>
+      </div>
+    </header>
+    <main class="page-main">
+      <p class="page-badge">${escapeHtml(params.badge)}</p>
+      <h1>${escapeHtml(params.heading)}</h1>
+${params.bodyHtml}
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p>${escapeHtml(params.extraAttribution)}</p>
+        <p data-attribution="eras">${escapeHtml(ERAS_ATTRIBUTION_TEXT)}</p>
+      </div>
+    </footer>
+  </body>
+</html>
+`;
+}
+
+/**
+ * 1. 生成政区 / 地名摘要页（/place/<slug>/index.html）
+ * 复用 src/a11y/table-views.ts 的 buildUnitLineageTable 纯构建函数。
+ */
+export function renderPlacePageHtml(params: {
+  item: PlaceSelectionItem;
+  unitIndex: UnitIndex;
+  baseUrl: string;
+  siteBase: string;
+  buildKind: 'preview' | 'release';
+}): string {
+  const { item, unitIndex, baseUrl, siteBase, buildKind } = params;
+  const store = createLookupStore(unitIndex, []);
+  const lookupResult = lookupEntity(store, { id: item.unitId, t: item.refYear });
+  const lineageTable = buildUnitLineageTable(item.unitId, item.refYear, lookupResult, unitIndex);
+  const deepLink = buildPlaceDeepLink(siteBase, item.unitId, item.refYear, item.entry.seat);
+  const canonicalUrl = `${normalizeBaseUrl(baseUrl)}place/${item.slug}/`;
+  const levelLabel =
+    (item.entry.level && LEVEL_LABELS[item.entry.level]) || item.entry.level || '政区';
+  const spanLabel = formatYearRange(item.entry.vf, item.entry.vt);
+  const description = item.modernName
+    ? `${item.entry.name}（今${item.modernName}）历史建置沿革摘要，存续年代 ${spanLabel}，支持直达中国历史地图交互查看。`
+    : `${item.entry.name}历史建置沿革摘要，存续年代 ${spanLabel}，支持直达中国历史地图交互查看。`;
+
+  const rowsHtml =
+    lineageTable.rows.length > 0
+      ? lineageTable.rows
+          .map(
+            (row) => `            <tr>
+              <th scope="row">${escapeHtml(row.name)}</th>
+              <td>${escapeHtml(row.level)}</td>
+              <td>${escapeHtml(row.span)}</td>
+              <td>${escapeHtml(row.affiliation)}</td>
+              <td>${escapeHtml(row.note)}</td>
+            </tr>`,
+          )
+          .join('\n')
+      : `            <tr>
+              <td colspan="5">${escapeHtml(lineageTable.emptyMessage ?? '暂无可核验的建置沿革记录。')}</td>
+            </tr>`;
+
+  const bodyHtml = `      <p class="lead">本页展示「${escapeHtml(item.entry.name)}」在已公开政区索引中的建置沿革与参考年隶属摘要。</p>
+      <dl class="meta-list">
+        <div><dt>政区层级</dt><dd>${escapeHtml(levelLabel)}</dd></div>
+        <div><dt>存续年代</dt><dd>${escapeHtml(spanLabel)}</dd></div>
+        <div><dt>今地对应</dt><dd>${escapeHtml(item.modernName ?? '未对应单一今政区')}</dd></div>
+        <div><dt>参考年份</dt><dd>${escapeHtml(formatHistoricalYear(item.refYear))}</dd></div>
+      </dl>
+      <div class="cta-row">
+        <a class="cta-link" href="${escapeHtml(deepLink)}">在主地图中查看「${escapeHtml(item.entry.name)}」</a>
+      </div>
+      <section aria-labelledby="lineage-heading">
+        <h2 id="lineage-heading">建置沿革表</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="${escapeHtml(lineageTable.caption)}">
+          <table>
+            <caption>${escapeHtml(lineageTable.caption)}</caption>
+            <thead>
+              <tr>
+                ${lineageTable.columns.map((col) => `<th scope="col">${escapeHtml(col)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </section>`;
+
+  return renderHtmlDocument({
+    title: `${item.entry.name}建置沿革`,
+    description,
+    canonicalUrl,
+    siteBase,
+    badge: '政区与地名摘要',
+    heading: `${item.entry.name}（建置沿革摘要）`,
+    bodyHtml,
+    extraAttribution:
+      '政区名称与隶属索引来自公开发布的 admin 数据包（CC BY-NC-SA 4.0，含 TGAZ 地名志与 geoBoundaries CHN-ADM2 现代县级底图）。',
+    buildKind,
+  });
+}
+
+/**
+ * 2. 生成政权摘要页（/regime/<slug>/index.html）
+ * 严格遵循 DATA §1.2 许可隔离：所有年号名放在独立 <span class="era-name" data-era-name="..."> 元素中，
+ * 不与 NC 叙述正文混写在同一文本段。
+ */
+export function renderRegimePageHtml(params: {
+  regime: EraRegimeRecord;
+  slug: string;
+  regimeEras: readonly EraEntryRecord[];
+  rulerMap: ReadonlyMap<string, string>;
+  baseUrl: string;
+  siteBase: string;
+  buildKind: 'preview' | 'release';
+}): string {
+  const { regime, slug, regimeEras, rulerMap, baseUrl, siteBase, buildKind } = params;
+  const sortedEras = [...regimeEras].sort(
+    (a, b) => a.startYear - b.startYear || a.id.localeCompare(b.id),
+  );
+  const minYear = sortedEras[0]?.startYear ?? 955;
+  const maxYear = sortedEras.reduce((acc, e) => Math.max(acc, e.endYear), minYear);
+  const overlapsMvp = minYear <= 1279 && maxYear >= 907;
+  const repYear = overlapsMvp ? Math.max(907, Math.min(1279, minYear)) : minYear;
+  const deepLink = buildRegimeDeepLink(siteBase, repYear);
+  const canonicalUrl = `${normalizeBaseUrl(baseUrl)}regime/${slug}/`;
+  const spanLabel = formatYearRange(minYear, maxYear);
+  const description = `${regime.name}政权年号与纪年摘要表，收录 ${sortedEras.length} 条真实纪年记录（${spanLabel}），可直达中国历史地图对应年份。`;
+
+  const rowsHtml = sortedEras
+    .map((era) => {
+      const rulerName = (era.rulerId && rulerMap.get(era.rulerId)) || '—';
+      const firstNo = era.firstYearNumber != null ? `第 ${era.firstYearNumber} 年起` : '元年起';
+      const conf = (era.confidence && CONFIDENCE_LABELS[era.confidence]) || '—';
+      return `            <tr>
+              <th scope="row"><span class="era-name" data-era-id="${escapeHtml(era.id)}" data-era-name="${escapeHtml(era.name)}">${escapeHtml(era.name)}</span></th>
+              <td>${escapeHtml(rulerName)}</td>
+              <td>${escapeHtml(formatYearRange(era.startYear, era.endYear))}</td>
+              <td>${escapeHtml(firstNo)}</td>
+              <td>${escapeHtml(conf)}</td>
+            </tr>`;
+    })
+    .join('\n');
+
+  const bodyHtml = `      <p class="lead">本页汇总「${escapeHtml(regime.name)}」在公开纪年数据包中的年号与公元起止对照，共收录 ${sortedEras.length} 条记录。</p>
+      <dl class="meta-list">
+        <div><dt>政权名称</dt><dd>${escapeHtml(regime.name)}</dd></div>
+        <div><dt>纪年跨度</dt><dd>${escapeHtml(spanLabel)}</dd></div>
+        <div><dt>收录年号/纪年条目</dt><dd>${sortedEras.length} 条</dd></div>
+        <div><dt>地图入口年份</dt><dd>${escapeHtml(formatHistoricalYear(repYear))}</dd></div>
+      </dl>
+      <div class="cta-row">
+        <a class="cta-link" href="${escapeHtml(deepLink)}">在主地图中查看 ${escapeHtml(formatHistoricalYear(repYear))}</a>
+      </div>
+      <section aria-labelledby="regime-eras-heading">
+        <h2 id="regime-eras-heading">年号与纪年对照表</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="${escapeHtml(regime.name)}年号纪年表">
+          <table>
+            <caption>${escapeHtml(regime.name)}年号纪年表（${escapeHtml(spanLabel)}）</caption>
+            <thead>
+              <tr>
+                <th scope="col">年号 / 纪年</th>
+                <th scope="col">君主</th>
+                <th scope="col">起止公元年</th>
+                <th scope="col">起始年序</th>
+                <th scope="col">置信度</th>
+              </tr>
+            </thead>
+            <tbody>
+${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </section>`;
+
+  return renderHtmlDocument({
+    title: `${regime.name}年号纪年`,
+    description,
+    canonicalUrl,
+    siteBase,
+    badge: '政权与纪年摘要',
+    heading: `${regime.name}（政权与年号纪年摘要）`,
+    bodyHtml,
+    extraAttribution:
+      '本页政权纪年表格独立呈现 eras 数据包（CC BY-SA 4.0）条目，与 NC 叙述正文隔离展示。',
+    buildKind,
+  });
+}
+
+/**
+ * 3. 生成专题故事摘要页（/story/<id>/index.html）
+ */
+export function renderStoryPageHtml(params: {
+  story: StoryRecord;
+  slug: string;
+  baseUrl: string;
+  siteBase: string;
+  buildKind: 'preview' | 'release';
+}): string {
+  const { story, slug, baseUrl, siteBase, buildKind } = params;
+  const chapters = filterRedistributable(story.chapters ?? []);
+  const deepLink = buildStoryDeepLink(siteBase, story.id, 1);
+  const canonicalUrl = `${normalizeBaseUrl(baseUrl)}story/${slug}/`;
+  const years = chapters.map((c) => c.t).filter((y) => Number.isFinite(y));
+  const spanLabel =
+    years.length > 0 ? formatYearRange(Math.min(...years), Math.max(...years)) : '—';
+  const description = `${story.title}——中国历史地图专题摘要，共 ${chapters.length} 章（${spanLabel}），支持直达专题模式逐章阅读。`;
+
+  const rowsHtml =
+    chapters.length > 0
+      ? chapters
+          .map((ch, idx) => {
+            const chLink = buildStoryDeepLink(siteBase, story.id, idx + 1);
+            return `            <tr>
+              <th scope="row">第 ${idx + 1} 章</th>
+              <td>${escapeHtml(formatHistoricalYear(ch.t))}</td>
+              <td>${escapeHtml(ch.title)}</td>
+              <td>${escapeHtml(ch.text)}</td>
+              <td><a href="${escapeHtml(chLink)}">打开本章</a></td>
+            </tr>`;
+          })
+          .join('\n')
+      : `            <tr>
+              <td colspan="5">该专题暂无可公开展示的章节。</td>
+            </tr>`;
+
+  const badge = story.aiGenerated ? '历史专题摘要 · AI 生成' : '历史专题摘要';
+  const bodyHtml = `      <p class="lead">本页为历史专题「${escapeHtml(story.title)}」的静态章节摘要，共 ${chapters.length} 章，涵盖 ${escapeHtml(spanLabel)}。</p>
+      <div class="cta-row">
+        <a class="cta-link" href="${escapeHtml(deepLink)}">在主地图专题模式中阅读</a>
+      </div>
+      <section aria-labelledby="story-chapters-heading">
+        <h2 id="story-chapters-heading">章节一览</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="${escapeHtml(story.title)}章节一览表">
+          <table>
+            <caption>${escapeHtml(story.title)}章节一览</caption>
+            <thead>
+              <tr>
+                <th scope="col">章序</th>
+                <th scope="col">年份</th>
+                <th scope="col">章节标题</th>
+                <th scope="col">内容摘要</th>
+                <th scope="col">地图入口</th>
+              </tr>
+            </thead>
+            <tbody>
+${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </section>`;
+
+  return renderHtmlDocument({
+    title: story.title,
+    description,
+    canonicalUrl,
+    siteBase,
+    badge,
+    heading: story.title,
+    bodyHtml,
+    extraAttribution:
+      '本专题摘要来自公开发布的 core 数据包（CC BY-NC 4.0）；专题正文为 AI 生成，以公开史料与研究注释为据，不与 eras 数据包合并改编。',
+    buildKind,
+  });
+}
+
+/**
+ * 生成站点根目录 sitemap.xml（含首页与全部静态摘要页 URL）。
+ */
+export function renderSitemapXml(baseUrl: string, relativePaths: readonly string[]): string {
+  const normalizedBase = normalizeBaseUrl(baseUrl);
+  const uniquePaths = Array.from(
+    new Set(
+      relativePaths.map((p) => {
+        const clean = p.replace(/^\/+/, '');
+        return clean === '' ? '' : clean.endsWith('/') ? clean : `${clean}/`;
+      }),
+    ),
+  ).sort((a, b) => {
+    if (a === '') return -1;
+    if (b === '') return 1;
+    return a.localeCompare(b);
+  });
+
+  const urlNodes = uniquePaths
+    .map((rel) => {
+      const loc = `${normalizedBase}${rel}`;
+      return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n  </url>`;
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urlNodes}
+</urlset>
+`;
+}
+
+function readJsonIfExists<T>(filePath: string): T | null {
+  if (!existsSync(filePath)) return null;
+  try {
+    return JSON.parse(readFileSync(filePath, 'utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+function writePageFile(filePath: string, html: string): void {
+  mkdirSync(resolve(filePath, '..'), { recursive: true });
+  writeFileSync(filePath, html, 'utf8');
+}
+
+export function generateStaticPages(options: StaticPagesOptions): StaticPagesSummary {
+  const outDir = resolve(options.outDir);
+  const dataDir = resolve(options.dataDir ?? 'public/data');
+  const baseUrl = normalizeBaseUrl(options.baseUrl ?? DEFAULT_BASE_URL);
+  const siteBase = normalizeSiteBase(options.siteBase ?? DEFAULT_SITE_BASE);
+  const buildKind =
+    options.buildKind ?? (process.env.BUILD_KIND === 'release' ? 'release' : 'preview');
+
+  mkdirSync(outDir, { recursive: true });
+
+  const relativeUrls: string[] = [''];
+  let placeCount = 0;
+  let regimeCount = 0;
+  let storyCount = 0;
+
+  // 1. /place/<slug>/index.html
+  const unitIndex = readJsonIfExists<UnitIndex>(join(dataDir, 'admin', 'unit-index.json'));
+  if (unitIndex && unitIndex.units && unitIndex.places) {
+    const selectedPlaces = selectPlaceEntries(unitIndex);
+    for (const item of selectedPlaces) {
+      const html = renderPlacePageHtml({
+        item,
+        unitIndex,
+        baseUrl,
+        siteBase,
+        buildKind,
+      });
+      writePageFile(join(outDir, 'place', item.slug, 'index.html'), html);
+      relativeUrls.push(`place/${item.slug}/`);
+      placeCount += 1;
+    }
+  }
+
+  // 2. /regime/<slug>/index.html
+  const erasBundle = readJsonIfExists<ErasBundleData>(join(dataDir, 'eras', 'eras.json'));
+  if (erasBundle && Array.isArray(erasBundle.regimes) && Array.isArray(erasBundle.eras)) {
+    const rulerMap = new Map<string, string>();
+    for (const ruler of erasBundle.rulers ?? []) {
+      if (ruler && ruler.id && ruler.name) {
+        rulerMap.set(ruler.id, ruler.name);
+      }
+    }
+    const redistributableEras = filterRedistributable(erasBundle.eras);
+    const erasByRegime = new Map<string, EraEntryRecord[]>();
+    for (const era of redistributableEras) {
+      if (!era || !era.regimeId || !era.name) continue;
+      const list = erasByRegime.get(era.regimeId) ?? [];
+      list.push(era);
+      erasByRegime.set(era.regimeId, list);
+    }
+
+    const usedRegimeSlugs = new Set<string>();
+    const regimes = filterRedistributable(erasBundle.regimes).sort((a, b) =>
+      a.id.localeCompare(b.id),
+    );
+    for (const regime of regimes) {
+      if (!regime || !regime.id || !regime.name) continue;
+      const regimeEras = erasByRegime.get(regime.id);
+      if (!regimeEras || regimeEras.length === 0) continue;
+      const slug = normalizeSlug(regime.id);
+      if (usedRegimeSlugs.has(slug)) continue;
+      usedRegimeSlugs.add(slug);
+      const html = renderRegimePageHtml({
+        regime,
+        slug,
+        regimeEras,
+        rulerMap,
+        baseUrl,
+        siteBase,
+        buildKind,
+      });
+      writePageFile(join(outDir, 'regime', slug, 'index.html'), html);
+      relativeUrls.push(`regime/${slug}/`);
+      regimeCount += 1;
+    }
+  }
+
+  // 3. /story/<id>/index.html
+  const storiesBundle = readJsonIfExists<StoriesBundleData>(join(dataDir, 'core', 'stories.json'));
+  if (storiesBundle && Array.isArray(storiesBundle.stories)) {
+    const stories = filterRedistributable(storiesBundle.stories)
+      .filter((s) => s && s.id && s.title && !EXCLUDED_STORY_IDS.has(s.id))
+      .sort((a, b) => a.id.localeCompare(b.id));
+    const usedStorySlugs = new Set<string>();
+    for (const story of stories) {
+      const slug = normalizeSlug(story.id);
+      if (usedStorySlugs.has(slug)) continue;
+      usedStorySlugs.add(slug);
+      const html = renderStoryPageHtml({
+        story,
+        slug,
+        baseUrl,
+        siteBase,
+        buildKind,
+      });
+      writePageFile(join(outDir, 'story', slug, 'index.html'), html);
+      relativeUrls.push(`story/${slug}/`);
+      storyCount += 1;
+    }
+  }
+
+  // 4. sitemap.xml
+  const sitemapXml = renderSitemapXml(baseUrl, relativeUrls);
+  writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
+
+  const urls = Array.from(new Set(relativeUrls)).map((rel) => `${baseUrl}${rel}`);
+  return {
+    outDir,
+    placeCount,
+    regimeCount,
+    storyCount,
+    totalPages: placeCount + regimeCount + storyCount,
+    sitemapUrlCount: urls.length,
+    urls,
+  };
+}
+
+export function parseStaticPagesArgs(argv: readonly string[]): StaticPagesOptions {
+  const options: StaticPagesOptions = {
+    outDir: 'dist',
+    dataDir: 'public/data',
+    baseUrl: DEFAULT_BASE_URL,
+    siteBase: DEFAULT_SITE_BASE,
+  };
+  for (let i = 0; i < argv.length; i += 1) {
+    const flag = argv[i];
+    const next = argv[i + 1];
+    if (flag === '--out-dir' || flag === '--outDir') {
+      if (!next || next.startsWith('--')) throw new Error(`${flag} 缺少目录值`);
+      options.outDir = next;
+      i += 1;
+    } else if (flag === '--data-dir') {
+      if (!next || next.startsWith('--')) throw new Error('--data-dir 缺少目录值');
+      options.dataDir = next;
+      i += 1;
+    } else if (flag === '--base-url') {
+      if (!next || next.startsWith('--')) throw new Error('--base-url 缺少 URL 值');
+      options.baseUrl = next;
+      i += 1;
+    } else if (flag === '--site-base') {
+      if (!next || next.startsWith('--')) throw new Error('--site-base 缺少路径值');
+      options.siteBase = next;
+      i += 1;
+    } else if (flag === '--build-kind') {
+      if (next !== 'preview' && next !== 'release') {
+        throw new Error('--build-kind 仅支持 preview 或 release');
+      }
+      options.buildKind = next;
+      i += 1;
+    } else {
+      throw new Error(`不支持的参数：${flag}`);
+    }
+  }
+  return options;
+}
+
+if (isMain(import.meta.url)) {
+  try {
+    const options = parseStaticPagesArgs(process.argv.slice(2));
+    const summary = generateStaticPages(options);
+    console.log(
+      `[static-pages] 生成完成（${summary.outDir}）：place=${summary.placeCount}，regime=${summary.regimeCount}，story=${summary.storyCount}，合计=${summary.totalPages} 页，sitemap.xml=${summary.sitemapUrlCount} 条 URL。`,
+    );
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}

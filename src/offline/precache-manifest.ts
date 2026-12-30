@@ -14,7 +14,8 @@ export const PRECACHE_DATA_FILES: readonly string[] = [
 ];
 
 const PRECACHE_EXTENSIONS = /\.(?:html|js|mjs|css|woff2|woff|ttf|otf|svg|png|ico|webp)$/i;
-const EXCLUDED_FILES = new Set(['sw.js', 'sw-precache.json', 'review-summary.json']);
+const EXCLUDED_FILES = new Set(['sw.js', 'sw-precache.json', 'review-summary.json', 'sitemap.xml']);
+const STATIC_SUMMARY_PREFIXES = ['place/', 'regime/', 'story/'] as const;
 
 export function shouldPrecacheAsset(fileName: string): boolean {
   const normalized = fileName.replace(/^\.?\//, '');
@@ -29,6 +30,7 @@ export function shouldPrecacheAsset(fileName: string): boolean {
   }
   if (normalized === 'index.html' || normalized === 'build-info.json') return true;
   if (normalized.startsWith('data/')) return false;
+  if (STATIC_SUMMARY_PREFIXES.some((prefix) => normalized.startsWith(prefix))) return false;
   return PRECACHE_EXTENSIONS.test(normalized);
 }
 

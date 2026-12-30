@@ -5,10 +5,10 @@
  * 也供后续 M6 6.6 静态摘要页直接复用。严格取真实数据，绝不编造历史信息。
  */
 import type { Confidence, RouteEdge, YearLabel } from '../../schema/types';
-import type { UnitIndex } from '@/map/unit-index';
-import type { RouteResult } from '@/routes/pathfind';
-import { formatRouteDaysLabel } from '@/routes/speed';
-import type { EntityLookupResult } from '@/workers/lookup-types';
+import type { UnitIndex } from '../map/unit-index';
+import type { RouteResult } from '../routes/pathfind';
+import { formatRouteDaysLabel } from '../routes/speed';
+import type { EntityLookupResult } from '../workers/lookup-types';
 
 export type TableViewTabId = 'regimes' | 'lineage' | 'route';
 
