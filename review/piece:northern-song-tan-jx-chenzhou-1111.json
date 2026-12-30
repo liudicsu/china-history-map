@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jx-chenzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷085（京西北路）逐字核验「陳州（宋史作淮寧府）」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jx-chenzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "淮寧府，輔，淮陽郡，鎭安軍節度。本陳州。政和三年，改輔爲上。宣和元年，升爲府。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085（京西北路）中逐字核验通过，确认陳州（宋史作淮寧府）建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "淮寧府，輔，淮陽郡，鎭安軍節度。本陳州。政和三年，改輔爲上。宣和元年，升爲府。",
+        "sha256": "eb21162f61224bd1ce2a1886e6dd0efbcab2f08a5e25a3cd5e29205279f94166",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630",
+        "locator": {
+          "page": "宋史/卷085"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "淮寧府，輔，淮陽郡，鎭安軍節度。本陳州。政和三年，改輔爲上。宣和元年，升爲府。",
+    "sha256": "eb21162f61224bd1ce2a1886e6dd0efbcab2f08a5e25a3cd5e29205279f94166",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630",
+    "locator": {
+      "page": "宋史/卷085"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

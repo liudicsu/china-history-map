@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hn-bozhou-huainan-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷088（淮南東路）逐字核验「亳州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hn-bozhou-huainan-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "亳州，望。譙郡，本防禦。大中祥符七年，建爲集慶軍節度。南渡後，沒於金。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷088（淮南東路）中逐字核验通过，确认亳州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "亳州，望。譙郡，本防禦。大中祥符七年，建爲集慶軍節度。南渡後，沒於金。",
+        "sha256": "8cadd652071df7891a86976035ae6ca2f1ee0f853f1e5b66300a59a6366adc6c",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+        "textBasis": "wikisource@1873924",
+        "locator": {
+          "page": "宋史/卷088"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "亳州，望。譙郡，本防禦。大中祥符七年，建爲集慶軍節度。南渡後，沒於金。",
+    "sha256": "8cadd652071df7891a86976035ae6ca2f1ee0f853f1e5b66300a59a6366adc6c",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+    "textBasis": "wikisource@1873924",
+    "locator": {
+      "page": "宋史/卷088"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

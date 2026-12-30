@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-lz-muzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷088（兩浙路）逐字核验「睦州（宋史作建德府）」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-lz-muzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "建德府，本嚴州，新定郡，遂安軍節度。本睦州，軍事。宣和元年，陞建德軍節度；三年，改州名、軍額。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷088（兩浙路）中逐字核验通过，确认睦州（宋史作建德府）建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "建德府，本嚴州，新定郡，遂安軍節度。本睦州，軍事。宣和元年，陞建德軍節度；三年，改州名、軍額。",
+        "sha256": "7756d135a7d1c3263d85cc9f2b14fc4dcc60104545d1f6a50272c6dfd607a898",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+        "textBasis": "wikisource@1873924",
+        "locator": {
+          "page": "宋史/卷088"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "建德府，本嚴州，新定郡，遂安軍節度。本睦州，軍事。宣和元年，陞建德軍節度；三年，改州名、軍額。",
+    "sha256": "7756d135a7d1c3263d85cc9f2b14fc4dcc60104545d1f6a50272c6dfd607a898",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+    "textBasis": "wikisource@1873924",
+    "locator": {
+      "page": "宋史/卷088"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

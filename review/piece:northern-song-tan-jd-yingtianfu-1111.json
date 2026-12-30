@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jd-yingtianfu-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷085（京東西路）逐字核验「應天府」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jd-yingtianfu-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "應天府，河南郡，歸德軍節度。本唐宋州。至道中，爲京東路。景德三年，升爲應天府。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085（京東西路）中逐字核验通过，确认應天府建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "應天府，河南郡，歸德軍節度。本唐宋州。至道中，爲京東路。景德三年，升爲應天府。",
+        "sha256": "7e700940e8f4e78be2db6e7a09a02b7299bd3652f1037203367279af1762ebd1",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630",
+        "locator": {
+          "page": "宋史/卷085"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "應天府，河南郡，歸德軍節度。本唐宋州。至道中，爲京東路。景德三年，升爲應天府。",
+    "sha256": "7e700940e8f4e78be2db6e7a09a02b7299bd3652f1037203367279af1762ebd1",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630",
+    "locator": {
+      "page": "宋史/卷085"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

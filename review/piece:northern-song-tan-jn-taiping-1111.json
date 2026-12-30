@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jn-taiping-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷088（江南東路）逐字核验「太平州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jn-taiping-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "太平州，上，軍事。開寶八年，改南平軍。太平興國二年，陞爲州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷088（江南東路）中逐字核验通过，确认太平州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "太平州，上，軍事。開寶八年，改南平軍。太平興國二年，陞爲州。",
+        "sha256": "20f4d96418254088a4e3fda4fd9fb7ce2268038a2f5e68d22b19339d723d585d",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+        "textBasis": "wikisource@1873924",
+        "locator": {
+          "page": "宋史/卷088"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "太平州，上，軍事。開寶八年，改南平軍。太平興國二年，陞爲州。",
+    "sha256": "20f4d96418254088a4e3fda4fd9fb7ce2268038a2f5e68d22b19339d723d585d",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+    "textBasis": "wikisource@1873924",
+    "locator": {
+      "page": "宋史/卷088"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

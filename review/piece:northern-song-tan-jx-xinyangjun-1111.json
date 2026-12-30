@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jx-xinyangjun-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷085（京西北路）逐字核验「信陽軍」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jx-xinyangjun-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "信陽軍，同下州。開寶九年，降爲義陽軍，廢鐘山縣。太平興國元年，改爲信陽軍。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085（京西北路）中逐字核验通过，确认信陽軍建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "信陽軍，同下州。開寶九年，降爲義陽軍，廢鐘山縣。太平興國元年，改爲信陽軍。",
+        "sha256": "3468a68a10445a835c2328578b1e1d704c4f931bd70608ca298de189dd66a1e8",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630",
+        "locator": {
+          "page": "宋史/卷085"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "信陽軍，同下州。開寶九年，降爲義陽軍，廢鐘山縣。太平興國元年，改爲信陽軍。",
+    "sha256": "3468a68a10445a835c2328578b1e1d704c4f931bd70608ca298de189dd66a1e8",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630",
+    "locator": {
+      "page": "宋史/卷085"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

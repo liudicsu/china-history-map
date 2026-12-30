@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hd-xizhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷086（河東路）逐字核验「隰州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hd-xizhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "隰州，下，大寧郡，團練。熙寧五年，廢慈州，以吉鄕縣隸州，即縣治置吉鄕軍使，仍省文城縣爲鎭隸焉。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认隰州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "隰州，下，大寧郡，團練。熙寧五年，廢慈州，以吉鄕縣隸州，即縣治置吉鄕軍使，仍省文城縣爲鎭隸焉。",
+        "sha256": "59ceab1725330c7568f96c25280348af39c7aeeb0f0937cbbefdd0f6dfe09d1d",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "隰州，下，大寧郡，團練。熙寧五年，廢慈州，以吉鄕縣隸州，即縣治置吉鄕軍使，仍省文城縣爲鎭隸焉。",
+    "sha256": "59ceab1725330c7568f96c25280348af39c7aeeb0f0937cbbefdd0f6dfe09d1d",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

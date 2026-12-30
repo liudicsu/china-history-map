@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jx-kaifeng-xi-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷085（京畿路）逐字核验「開封府」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jx-kaifeng-xi-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "開封府。崇甯戸二十六萬一千一百一十七，口四十四萬二千九百四十。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085（京畿路）中逐字核验通过，确认開封府建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "開封府。崇甯戸二十六萬一千一百一十七，口四十四萬二千九百四十。",
+        "sha256": "3d6283ea9e29fa563dc7d39f5569180bf66685807823b1ea60efaea5b59f01a3",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630",
+        "locator": {
+          "page": "宋史/卷085"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "開封府。崇甯戸二十六萬一千一百一十七，口四十四萬二千九百四十。",
+    "sha256": "3d6283ea9e29fa563dc7d39f5569180bf66685807823b1ea60efaea5b59f01a3",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630",
+    "locator": {
+      "page": "宋史/卷085"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }
