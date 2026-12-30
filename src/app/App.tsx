@@ -38,9 +38,21 @@ import { EntityPanel } from '@/panels/EntityPanel';
 import { loadLookupStore } from '@/panels/load-lookup-store';
 import { resolveModernPlaceSelection, type SearchHit } from '@/lib/search';
 import { PriceCardPanel } from '@/price/PriceCardPanel';
+import { useChartDock } from '@/store/chart-dock';
 import { useEntityPanel } from '@/store/entity-panel';
 import { usePriceCard } from '@/store/price-card';
 import { useMapCommands } from '@/store/map-commands';
+import { useShortcuts } from '@/store/shortcuts';
+import { ShortcutHelpOverlay } from '@/shortcuts/ShortcutHelpOverlay';
+import {
+  isEditableTarget,
+  resolveNextEscClose,
+  resolveShortcut,
+  stepKeyframeYear,
+  stepStoryChapter,
+  stepYearClamped,
+  type ShortcutModeId,
+} from '@/shortcuts/model';
 import { loadUnitIndex, type UnitIndex } from '@/map/unit-index';
 import type { LookupStore } from '@/workers/lookup-types';
 import type { Lesson } from '../../schema/lesson';
@@ -94,6 +106,9 @@ export default function App() {
   const [onboarding, setOnboarding] = useState(() => createInitialOnboardingState());
   const priceCardOpen = usePriceCard((s) => s.open);
   const togglePriceCard = usePriceCard((s) => s.toggleCard);
+  const helpOpen = useShortcuts((s) => s.helpOpen);
+  const setHelpOpen = useShortcuts((s) => s.setHelpOpen);
+  const toggleHelp = useShortcuts((s) => s.toggleHelp);
   const openStorySession = useStorySession((s) => s.openStory);
   const storySessionId = useStorySession((s) => s.storyId);
   const storySessionChapter = useStorySession((s) => s.chapter);
@@ -113,6 +128,7 @@ export default function App() {
   const mapYear = useMapCommands((s) => s.year);
   const isMobile = useIsMobile();
   const mobilePlaceTreeOpen = useMobileUi((s) => s.placeTreeOpen);
+  const mobileLongPress = useMobileUi((s) => s.longPress);
   const setMobilePlaceTreeOpen = useMobileUi((s) => s.setPlaceTreeOpen);
   const setMobileDrawerSnap = useMobileUi((s) => s.setDrawerSnap);
   const mobileMapActions = useMobileUi((s) => s.mapActions);
@@ -207,38 +223,6 @@ export default function App() {
       cancelled = true;
     };
   }, [baseHref]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      const typing = tag === 'input' || tag === 'textarea' || target?.isContentEditable;
-      if (
-        (event.key === '/' ||
-          ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) &&
-        !typing
-      ) {
-        event.preventDefault();
-        setSearchEpoch((n) => n + 1);
-        setSearchOpen(true);
-        return;
-      }
-      if (
-        event.key.toLowerCase() === 'l' &&
-        !typing &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey
-      ) {
-        event.preventDefault();
-        const cur = useMapCommands.getState();
-        const next = !cur.lockPlace;
-        cur.setLockPlace(next);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   useEffect(() => {
     const onPop = () => {
@@ -709,7 +693,214 @@ export default function App() {
   };
 
   const onboardingStep = getCurrentOnboardingStep(onboarding);
-  const showOnboardingBubble = Boolean(onboardingStep && !searchOpen && !priceCardOpen && !active);
+  const showOnboardingBubble = Boolean(
+    onboardingStep && !helpOpen && !searchOpen && !priceCardOpen && !active && !mobileLongPress,
+  );
+
+  const handleShortcutModeSwitch = (nextMode: ShortcutModeId) => {
+    if (isMobile) {
+      handleMobileModeChange(nextMode);
+      return;
+    }
+    if (nextMode === 'lesson') {
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      const search = withRouteParams(
+        withCompareParams(
+          withStoryParams(withModeParam(window.location.search, null), null, null),
+          { tB: null, cmp: null, pos: null },
+        ),
+        { rf: null, rt: null, rmode: null, ry: null },
+      );
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      if (!active && lessons.length > 0) {
+        openLesson(lessons[0]!.id);
+      }
+      return;
+    }
+    handleDesktopModeChange(nextMode);
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const action = resolveShortcut(event);
+      if (!action) return;
+
+      switch (action.type) {
+        case 'open-search': {
+          event.preventDefault();
+          setSearchEpoch((n) => n + 1);
+          setSearchOpen(true);
+          return;
+        }
+        case 'toggle-help': {
+          event.preventDefault();
+          useShortcuts.getState().toggleHelp();
+          return;
+        }
+        case 'switch-mode': {
+          event.preventDefault();
+          handleShortcutModeSwitch(action.mode);
+          return;
+        }
+        case 'toggle-play': {
+          event.preventDefault();
+          useShortcuts.getState().toggleTimelinePlaying();
+          return;
+        }
+        case 'step-year': {
+          event.preventDefault();
+          useShortcuts.getState().setTimelinePlaying(false);
+          const nextYear = stepYearClamped(year, action.delta);
+          useMapCommands.getState().go({ year: nextYear });
+          replaceYearInLocation(nextYear);
+          return;
+        }
+        case 'step-keyframe': {
+          event.preventDefault();
+          if (urlMode === 'story' && storySessionId) {
+            const activeStory = stories.find((s) => s.id === storySessionId);
+            if (activeStory && activeStory.chapters.length > 0) {
+              const nextCh = stepStoryChapter(
+                storySessionChapter,
+                action.direction,
+                activeStory.chapters.length,
+              );
+              useStorySession.getState().setChapter(nextCh);
+              return;
+            }
+          }
+          useShortcuts.getState().setTimelinePlaying(false);
+          const nextYear = stepKeyframeYear(
+            year,
+            action.direction,
+            useShortcuts.getState().keyframeYears,
+          );
+          useMapCommands.getState().go({ year: nextYear });
+          replaceYearInLocation(nextYear);
+          return;
+        }
+        case 'focus-year': {
+          event.preventDefault();
+          useShortcuts.getState().mapHandlers.focusYearInput?.();
+          return;
+        }
+        case 'toggle-lock-place': {
+          event.preventDefault();
+          const cur = useMapCommands.getState();
+          cur.setLockPlace(!cur.lockPlace);
+          return;
+        }
+        case 'toggle-terrain': {
+          event.preventDefault();
+          useShortcuts.getState().mapHandlers.toggleTerrain?.();
+          return;
+        }
+        case 'toggle-profile': {
+          event.preventDefault();
+          useShortcuts.getState().mapHandlers.toggleProfile?.();
+          return;
+        }
+        case 'escape': {
+          const sc = useShortcuts.getState();
+          const mob = useMobileUi.getState();
+          const ent = useEntityPanel.getState();
+          const target = resolveNextEscClose({
+            helpOpen: sc.helpOpen,
+            searchOpen,
+            onboardingVisible: showOnboardingBubble,
+            priceCardOpen: usePriceCard.getState().open,
+            mobileMenuOpen: mob.menuOpen,
+            longPressOpen: mob.longPress !== null,
+            adminSelectionOpen: sc.mapOverlays.adminSelectionOpen,
+            wallPanelOpen: sc.mapOverlays.wallPanelOpen,
+            campaignPanelOpen: sc.mapOverlays.campaignPanelOpen,
+            entityPanelOpen: ent.open && Boolean(ent.entityId),
+            chartDockOpen: useChartDock.getState().open,
+            hukouPanelOpen: sc.mapOverlays.hukouPanelOpen,
+            caoyunPanelOpen: sc.mapOverlays.caoyunPanelOpen,
+            lessonPanelOpen: Boolean(active),
+            placeTreeOpen: isMobile && mob.placeTreeOpen,
+            profileActive: sc.mapOverlays.profileActive,
+            storyModeOpen: urlMode === 'story',
+            compareModeOpen: compareActive,
+            routeModeOpen: urlMode === 'route',
+          });
+
+          if (!target) {
+            if (isEditableTarget(event.target)) {
+              (event.target as HTMLElement).blur?.();
+            }
+            return;
+          }
+
+          event.preventDefault();
+          switch (target) {
+            case 'help-overlay':
+              sc.setHelpOpen(false);
+              return;
+            case 'search-palette':
+              setSearchOpen(false);
+              return;
+            case 'onboarding-bubble':
+              setOnboarding((s) => skipOnboarding(s));
+              return;
+            case 'price-card':
+              usePriceCard.getState().closeCard();
+              return;
+            case 'mobile-menu':
+              mob.setMenuOpen(false);
+              return;
+            case 'long-press-menu':
+              mob.setLongPress(null);
+              return;
+            case 'admin-selection-card':
+              sc.mapHandlers.closeAdminSelection?.();
+              return;
+            case 'wall-panel':
+              sc.mapHandlers.closeWallPanel?.();
+              return;
+            case 'campaign-panel':
+              sc.mapHandlers.closeCampaignPanel?.();
+              return;
+            case 'entity-panel':
+              handleCloseEntity();
+              return;
+            case 'chart-dock':
+              useChartDock.getState().setOpen(false);
+              return;
+            case 'hukou-panel':
+              sc.mapHandlers.closeHukouPanel?.();
+              return;
+            case 'caoyun-panel':
+              sc.mapHandlers.closeCaoyunPanel?.();
+              return;
+            case 'lesson-panel':
+              closeLesson();
+              return;
+            case 'place-tree':
+              mob.setPlaceTreeOpen(false);
+              return;
+            case 'profile-tool':
+              sc.mapHandlers.clearProfile?.();
+              return;
+            case 'story-mode':
+            case 'compare-mode':
+            case 'route-mode':
+              handleDesktopModeChange('explore');
+              return;
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const isExploreEmpty =
     !compareActive &&
     urlMode !== 'story' &&
@@ -769,6 +960,17 @@ export default function App() {
             onClick={togglePriceCard}
           >
             ¥ 物价
+          </button>
+          <button
+            type="button"
+            className="app-header-help-btn"
+            data-testid="shortcut-help-open"
+            aria-label="快捷键帮助"
+            aria-pressed={helpOpen}
+            title="快捷键帮助 (?)"
+            onClick={toggleHelp}
+          >
+            ?
           </button>
           <MobileHeaderTools
             currentMode={currentMobileMode}
@@ -938,6 +1140,7 @@ export default function App() {
         onSelect={handleSearchSelect}
       />
       <PriceCardPanel year={year} />
+      <ShortcutHelpOverlay open={helpOpen} onClose={() => setHelpOpen(false)} />
       <AiNotice />
     </div>
   );

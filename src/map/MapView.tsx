@@ -4,6 +4,8 @@ import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
 import { useMobileUi } from '@/store/mobile-ui';
+import { useShortcuts } from '@/store/shortcuts';
+import { extractTerritoryKeyframeYears } from '@/shortcuts/model';
 import {
   LONG_PRESS_MS,
   isLongPressMoved,
@@ -423,6 +425,9 @@ export function MapView() {
       if (cancelled) return;
       capitalsRef.current = loaded?.capitals ?? [];
       setIndex(loaded);
+      useShortcuts
+        .getState()
+        .setKeyframeYears(loaded ? extractTerritoryKeyframeYears(loaded.pieces) : []);
       const clip = await loadHandPieceClip(baseHref, loaded?.pieces.length ?? 0);
       if (cancelled) return;
       hiddenRef.current = hiddenPieceIds(clip);
@@ -1210,41 +1215,58 @@ export function MapView() {
     }
   }, []);
 
+  // M6 6.3: sync map overlay statuses & imperative shortcut handlers into unified shortcuts store.
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-      ) {
-        return;
-      }
-      if (event.key === 'Escape') {
-        if (profileActive || profileVertices.length > 0) {
-          event.preventDefault();
-          setProfileActive(false);
-          clearProfile();
-        }
-        return;
-      }
-      if (event.key === 'p' || event.key === 'P') {
-        event.preventDefault();
-        setProfileActive((value) => !value);
-        return;
-      }
-      if (event.key !== 'g' && event.key !== 'G') return;
-      const ctrl = terrainController;
-      if (!ctrl) return;
-      event.preventDefault();
-      void ctrl.toggle().then(() => {
-        const enabled = ctrl.getState().enabled;
-        setTerrainTick((value) => value + 1);
-        replaceTerrainInLocation(enabled);
-      });
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [terrainController, profileActive, profileVertices.length, clearProfile]);
+    useShortcuts.getState().syncMapOverlays({
+      adminSelectionOpen: selection !== null,
+      wallPanelOpen: selectedWall !== null,
+      campaignPanelOpen: selectedCampaign !== null,
+      hukouPanelOpen: hukouEnabled,
+      caoyunPanelOpen: caoyunEnabled,
+      profileActive: profileActive || profileVertices.length > 0,
+    });
+  }, [
+    selection,
+    selectedWall,
+    selectedCampaign,
+    hukouEnabled,
+    caoyunEnabled,
+    profileActive,
+    profileVertices.length,
+  ]);
+
+  useEffect(() => {
+    useShortcuts.getState().registerMapHandlers({
+      toggleTerrain: () => {
+        const ctrl = terrainController;
+        if (!ctrl) return;
+        void ctrl.toggle().then(() => {
+          const enabled = ctrl.getState().enabled;
+          setTerrainTick((value) => value + 1);
+          replaceTerrainInLocation(enabled);
+        });
+      },
+      toggleProfile: () => setProfileActive((value) => !value),
+      clearProfile: () => {
+        setProfileActive(false);
+        clearProfile();
+      },
+      closeAdminSelection: () => {
+        selectionRef.current = null;
+        setSelection(null);
+      },
+      closeWallPanel: () => setSelectedWall(null),
+      closeCampaignPanel: () => {
+        setSelectedCampaign(null);
+        if (map) syncCampaignGeometry(map, null);
+      },
+      closeHukouPanel: () => setHukouEnabled(false),
+      closeCaoyunPanel: () => {
+        setCaoyunEnabled(false);
+        setCaoyunDetailOpen(false);
+      },
+    });
+  }, [terrainController, clearProfile, map]);
 
   // TR-175：金界壕 OSM 墙体 + 选中面板（builder/builtFrom/context/remains）。
   useEffect(() => {

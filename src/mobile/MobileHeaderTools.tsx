@@ -2,6 +2,7 @@ import { MOBILE_MODE_OPTIONS, type MobileAppMode } from './layout-model';
 import { useMobileUi } from '@/store/mobile-ui';
 import { useChartDock } from '@/store/chart-dock';
 import { usePriceCard } from '@/store/price-card';
+import { useShortcuts } from '@/store/shortcuts';
 
 type Props = {
   currentMode: MobileAppMode;
@@ -31,6 +32,8 @@ export function MobileHeaderTools({ currentMode, onModeChange }: Props) {
   const togglePriceCard = usePriceCard((s) => s.toggleCard);
   const chartDockOpen = useChartDock((s) => s.open);
   const toggleChartDock = useChartDock((s) => s.toggleOpen);
+  const helpOpen = useShortcuts((s) => s.helpOpen);
+  const toggleHelp = useShortcuts((s) => s.toggleHelp);
 
   return (
     <div className="mobile-header-tools" data-testid="mobile-header-tools">
@@ -168,6 +171,19 @@ export function MobileHeaderTools({ currentMode, onModeChange }: Props) {
             }}
           >
             今地名树 {placeTreeOpen ? '（已开）' : ''}
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="mobile-menu-shortcuts"
+            aria-pressed={helpOpen}
+            onClick={() => {
+              toggleHelp();
+              setMenuOpen(false);
+            }}
+          >
+            快捷键帮助（?） {helpOpen ? '（已开）' : ''}
           </button>
         </div>
       ) : null}
