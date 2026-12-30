@@ -18,7 +18,8 @@ const EXCLUDED_FILES = new Set(['sw.js', 'sw-precache.json', 'review-summary.jso
 
 export function shouldPrecacheAsset(fileName: string): boolean {
   const normalized = fileName.replace(/^\.?\//, '');
-  if (!normalized || EXCLUDED_FILES.has(normalized)) return false;
+  if (!normalized || EXCLUDED_FILES.has(normalized) || normalized.startsWith('.vite/'))
+    return false;
   if (
     normalized.endsWith('.map') ||
     normalized.endsWith('.pmtiles') ||

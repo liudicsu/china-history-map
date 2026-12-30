@@ -401,6 +401,7 @@
 
   /* Secondary tools move into ≡ menu on mobile */
   .app-header-price-btn,
+  .app-header-table-btn,
   .app-header-help-btn {
     display: none;
   }
@@ -525,7 +526,7 @@
   }
 
   /* Story panel: full-width bottom card keeping ~45% map visible above (DESIGN §14) */
-  .story-panel {
+  .app-main .story-panel {
     position: fixed;
     top: 45vh;
     left: 0;
@@ -538,7 +539,7 @@
     z-index: 26;
   }
 
-  .story-scroller {
+  .app-main .story-scroller {
     max-height: none;
     min-height: 0;
   }
@@ -571,18 +572,18 @@
   }
 
   /* Compare bar compact on mobile — clear of app-header and interactive */
-  .compare-shell {
+  .app-main .compare-shell {
     z-index: 24;
   }
 
-  .compare-bar {
+  .app-main .compare-bar {
     margin: 4.5rem 0.4rem 0;
     padding: 0.35rem 0.5rem;
     gap: 0.35rem;
     font-size: 0.78rem;
   }
 
-  .compare-bar input[type='number'] {
+  .app-main .compare-bar input[type='number'] {
     width: 3.6rem;
   }
 }

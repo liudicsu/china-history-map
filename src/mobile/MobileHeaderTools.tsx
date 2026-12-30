@@ -3,6 +3,7 @@ import { useMobileUi } from '@/store/mobile-ui';
 import { useChartDock } from '@/store/chart-dock';
 import { usePriceCard } from '@/store/price-card';
 import { useShortcuts } from '@/store/shortcuts';
+import { useTableViews } from '@/store/table-views';
 
 type Props = {
   currentMode: MobileAppMode;
@@ -34,6 +35,8 @@ export function MobileHeaderTools({ currentMode, onModeChange }: Props) {
   const toggleChartDock = useChartDock((s) => s.toggleOpen);
   const helpOpen = useShortcuts((s) => s.helpOpen);
   const toggleHelp = useShortcuts((s) => s.toggleHelp);
+  const tableViewsOpen = useTableViews((s) => s.open);
+  const toggleTableViews = useTableViews((s) => s.toggleOpen);
 
   return (
     <div className="mobile-header-tools" data-testid="mobile-header-tools">
@@ -171,6 +174,19 @@ export function MobileHeaderTools({ currentMode, onModeChange }: Props) {
             }}
           >
             今地名树 {placeTreeOpen ? '（已开）' : ''}
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="mobile-menu-table-views"
+            aria-pressed={tableViewsOpen}
+            onClick={() => {
+              toggleTableViews();
+              setMenuOpen(false);
+            }}
+          >
+            表格替代视图 {tableViewsOpen ? '（已开）' : ''}
           </button>
 
           <button

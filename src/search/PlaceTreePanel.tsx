@@ -1,9 +1,6 @@
 import { useMemo, useState } from 'react';
-import {
-  buildPlaceTreeFromIndex,
-  MODERN_ADMIN_BOUNDARY_NOTICE,
-  type PlaceTreeProvince,
-} from '@/lib/search';
+import { buildPlaceTreeFromIndex, MODERN_ADMIN_BOUNDARY_NOTICE } from '@/lib/search/place-tree';
+import type { PlaceTreeProvince } from '@/lib/search/types';
 import type { UnitIndex } from '@/map/unit-index';
 import { TryExamples } from '@/onboarding/TryExamples';
 import type { TryExample } from '@/onboarding/examples';
