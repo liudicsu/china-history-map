@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hb-hejianfu-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河北東路）逐字核验「河間府」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hb-hejianfu-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "河間府，上，河間郡，瀛海軍節度。至道三年，以髙陽隸順安軍。舊名關南，太平興國元年，改名髙陽關。慶暦八年，始置髙陽關路安撫使，統瀛莫雄貝冀滄、永靜保定乾甯信安一十州軍。本瀛州，防禦。大觀二年升爲府，賜軍額。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河北東路）中逐字核验通过，确认河間府建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "河間府，上，河間郡，瀛海軍節度。至道三年，以髙陽隸順安軍。舊名關南，太平興國元年，改名髙陽關。慶暦八年，始置髙陽關路安撫使，統瀛莫雄貝冀滄、永靜保定乾甯信安一十州軍。本瀛州，防禦。大觀二年升爲府，賜軍額。",
+        "sha256": "c92c60b06cc3c15601e7c83703eb27910fb0c6a384319fc5e4d2691325963f9c",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "河間府，上，河間郡，瀛海軍節度。至道三年，以髙陽隸順安軍。舊名關南，太平興國元年，改名髙陽關。慶暦八年，始置髙陽關路安撫使，統瀛莫雄貝冀滄、永靜保定乾甯信安一十州軍。本瀛州，防禦。大觀二年升爲府，賜軍額。",
+    "sha256": "c92c60b06cc3c15601e7c83703eb27910fb0c6a384319fc5e4d2691325963f9c",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

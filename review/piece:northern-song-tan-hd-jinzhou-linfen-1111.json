@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hd-jinzhou-linfen-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河東路）逐字核验「晉州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hd-jinzhou-linfen-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "平陽府，望，平陽郡，建雄軍節度。本晉州，政和六年，升爲府。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认晉州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "平陽府，望，平陽郡，建雄軍節度。本晉州，政和六年，升爲府。",
+        "sha256": "fefd1e9e4e456055b2d0cf383844544a175cdb0ba064bd24daba9814f5833f98",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "平陽府，望，平陽郡，建雄軍節度。本晉州，政和六年，升爲府。",
+    "sha256": "fefd1e9e4e456055b2d0cf383844544a175cdb0ba064bd24daba9814f5833f98",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

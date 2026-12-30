@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hb-cizhou-hebei-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河北西路）逐字核验「磁州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hb-cizhou-hebei-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "磁州，上，滏陽郡，團練。舊名慈，政和三年改作磁。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河北西路）中逐字核验通过，确认磁州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "磁州，上，滏陽郡，團練。舊名慈，政和三年改作磁。",
+        "sha256": "0d5ec3d65ccc89a5d4fe14a5ed587889f78467aadcc3b88e7657932892b9ccdc",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "磁州，上，滏陽郡，團練。舊名慈，政和三年改作磁。",
+    "sha256": "0d5ec3d65ccc89a5d4fe14a5ed587889f78467aadcc3b88e7657932892b9ccdc",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

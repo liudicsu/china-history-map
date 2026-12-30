@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hb-bazhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河北東路）逐字核验「霸州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hb-bazhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "霸州，中，防禦。本唐幽州永淸縣地，後置益津關。周置霸州，以莫之文安、瀛州之大城來屬。政和三年，賜郡名曰永淸。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河北東路）中逐字核验通过，确认霸州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "霸州，中，防禦。本唐幽州永淸縣地，後置益津關。周置霸州，以莫之文安、瀛州之大城來屬。政和三年，賜郡名曰永淸。",
+        "sha256": "f72ecaa0e0406eb4c6aa89b57511d47e2e917fc0656253a2e09c7141a1cda31d",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "霸州，中，防禦。本唐幽州永淸縣地，後置益津關。周置霸州，以莫之文安、瀛州之大城來屬。政和三年，賜郡名曰永淸。",
+    "sha256": "f72ecaa0e0406eb4c6aa89b57511d47e2e917fc0656253a2e09c7141a1cda31d",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

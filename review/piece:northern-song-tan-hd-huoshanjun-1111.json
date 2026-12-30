@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hd-huoshanjun-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河東路）逐字核验「火山軍」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hd-huoshanjun-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "火山軍，同下州。本嵐州之地。太平興國七年，建爲軍。治平四年，置火山縣，熙寧四年，廢之。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认火山軍建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "火山軍，同下州。本嵐州之地。太平興國七年，建爲軍。治平四年，置火山縣，熙寧四年，廢之。",
+        "sha256": "c64bc7886d3022e0a5a09db2b283e11a501e8c121ec6cd7cab7357d55953e1b5",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "火山軍，同下州。本嵐州之地。太平興國七年，建爲軍。治平四年，置火山縣，熙寧四年，廢之。",
+    "sha256": "c64bc7886d3022e0a5a09db2b283e11a501e8c121ec6cd7cab7357d55953e1b5",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

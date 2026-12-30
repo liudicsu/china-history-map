@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hb-anlijun-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河北西路）逐字核验「安利軍」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hb-anlijun-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "浚州，平川軍節度。本通利軍。端拱元年，以滑州黎陽縣爲軍。天聖元年，改通利爲安利。四年，以衞州衞縣隸軍。熙寧三年廢爲縣，隸衞州。元祐元年復爲軍。政和五年升爲州，號浚川軍節度，改今額。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河北西路）中逐字核验通过，确认安利軍建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "浚州，平川軍節度。本通利軍。端拱元年，以滑州黎陽縣爲軍。天聖元年，改通利爲安利。四年，以衞州衞縣隸軍。熙寧三年廢爲縣，隸衞州。元祐元年復爲軍。政和五年升爲州，號浚川軍節度，改今額。",
+        "sha256": "b6cef2bf8019d7f42803d05bb49f2e3347e353c1e33d6b0cc77e95c7cdffb3a8",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "浚州，平川軍節度。本通利軍。端拱元年，以滑州黎陽縣爲軍。天聖元年，改通利爲安利。四年，以衞州衞縣隸軍。熙寧三年廢爲縣，隸衞州。元祐元年復爲軍。政和五年升爲州，號浚川軍節度，改今額。",
+    "sha256": "b6cef2bf8019d7f42803d05bb49f2e3347e353c1e33d6b0cc77e95c7cdffb3a8",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

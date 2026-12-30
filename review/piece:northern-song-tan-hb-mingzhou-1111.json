@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hb-mingzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河北西路）逐字核验「洺州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hb-mingzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "洺州，望，廣平郡，建隆元年，升爲防禦。熙甯三年，省曲周縣爲鎭，入鷄澤。六年，省臨洺縣爲鎭，入永年。元祐二年，曲周、臨洺復爲縣，尋復爲鎭。四年，曲周、鷄澤依舊別爲兩縣。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河北西路）中逐字核验通过，确认洺州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "洺州，望，廣平郡，建隆元年，升爲防禦。熙甯三年，省曲周縣爲鎭，入鷄澤。六年，省臨洺縣爲鎭，入永年。元祐二年，曲周、臨洺復爲縣，尋復爲鎭。四年，曲周、鷄澤依舊別爲兩縣。",
+        "sha256": "182ea63b2abb4c18a33bf78d4e540c37f5fe35e32f9262df3fa88e8f49adfbe8",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "洺州，望，廣平郡，建隆元年，升爲防禦。熙甯三年，省曲周縣爲鎭，入鷄澤。六年，省臨洺縣爲鎭，入永年。元祐二年，曲周、臨洺復爲縣，尋復爲鎭。四年，曲周、鷄澤依舊別爲兩縣。",
+    "sha256": "182ea63b2abb4c18a33bf78d4e540c37f5fe35e32f9262df3fa88e8f49adfbe8",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

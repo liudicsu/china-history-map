@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-fj-tingzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷089（福建路）逐字核验「汀州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-fj-tingzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "汀州，下，臨汀郡，軍事。淳化五年，以上杭、武平二塲並爲縣，元符元年，析長汀、寧化置淸流縣。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷089（福建路）中逐字核验通过，确认汀州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "汀州，下，臨汀郡，軍事。淳化五年，以上杭、武平二塲並爲縣，元符元年，析長汀、寧化置淸流縣。",
+        "sha256": "ea0d59e523c7551c1ff1b2fb8e11ab4d4703006df9c9889ec2e64a10b1ca7e77",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+        "textBasis": "wikisource@1875817",
+        "locator": {
+          "page": "宋史/卷089"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "汀州，下，臨汀郡，軍事。淳化五年，以上杭、武平二塲並爲縣，元符元年，析長汀、寧化置淸流縣。",
+    "sha256": "ea0d59e523c7551c1ff1b2fb8e11ab4d4703006df9c9889ec2e64a10b1ca7e77",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+    "textBasis": "wikisource@1875817",
+    "locator": {
+      "page": "宋史/卷089"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }
