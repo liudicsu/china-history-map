@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { YEAR_RANGE } from '@/map/url';
 
 export function YearControl({
@@ -12,17 +12,33 @@ export function YearControl({
   const sliderMax = YEAR_RANGE[1] - YEAR_RANGE[0];
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(year));
+  const [playing, setPlaying] = useState(false);
 
   const goPrev = () => {
+    setPlaying(false);
     if (year > YEAR_RANGE[0]) onChange(year - 1);
   };
   const goNext = () => {
+    setPlaying(false);
     if (year < YEAR_RANGE[1]) onChange(year + 1);
   };
+
+  useEffect(() => {
+    if (!playing) return;
+    if (year >= YEAR_RANGE[1]) {
+      const stopId = window.setTimeout(() => setPlaying(false), 0);
+      return () => window.clearTimeout(stopId);
+    }
+    const timer = window.setTimeout(() => {
+      onChange(Math.min(YEAR_RANGE[1], year + 1));
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [playing, year, onChange]);
 
   const commitDraft = (raw: string) => {
     setEditing(false);
     if (!/^-?\d+$/.test(raw.trim())) return;
+    setPlaying(false);
     onChange(Number(raw.trim()));
   };
 
@@ -34,18 +50,32 @@ export function YearControl({
       <button type="button" aria-label="上一年" disabled={atStart} onClick={goPrev}>
         ‹
       </button>
-      <input
-        type="range"
-        min={0}
-        max={Math.max(0, sliderMax)}
-        value={sliderIndex < 0 ? 0 : sliderIndex}
-        aria-label="年份"
-        aria-valuetext={`${year} 年`}
-        onChange={(event) => {
-          const i = Number(event.target.value);
-          onChange(YEAR_RANGE[0] + i);
-        }}
-      />
+      <button
+        type="button"
+        className="year-control-play"
+        data-testid="year-play-toggle"
+        aria-label={playing ? '暂停播放' : '播放年份'}
+        aria-pressed={playing}
+        disabled={atEnd && !playing}
+        onClick={() => setPlaying((v) => !v)}
+      >
+        {playing ? '❚❚' : '▶'}
+      </button>
+      <div className="year-control-ribbon" data-testid="year-control-ribbon">
+        <input
+          type="range"
+          min={0}
+          max={Math.max(0, sliderMax)}
+          value={sliderIndex < 0 ? 0 : sliderIndex}
+          aria-label="年份"
+          aria-valuetext={`${year} 年`}
+          onChange={(event) => {
+            setPlaying(false);
+            const i = Number(event.target.value);
+            onChange(YEAR_RANGE[0] + i);
+          }}
+        />
+      </div>
       <input
         type="number"
         inputMode="numeric"
