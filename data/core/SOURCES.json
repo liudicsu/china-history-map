@@ -6339,5 +6339,42 @@
     ],
     "builtAt": "2026-12-12T04:33:34.856Z",
     "script": "scripts/build/econ.ts"
+  },
+  {
+    "file": "core/modern-anchors.json",
+    "sources": [
+      {
+        "id": "chinabaogao-rice-2026-09",
+        "license": "LicenseRef-citation-only",
+        "note": "DATA §9.5 / C_economy_prices.md §4.2 观研报告网转述 2026-09 粳米零售均价 5.85 元/kg（计算区间 5.0–6.5 元/kg）"
+      },
+      {
+        "id": "agronomy-rice-density",
+        "license": "PD",
+        "note": "DATA §9.5 / C_economy_prices.md §4.2 精米容重 0.75–0.85 kg/L"
+      },
+      {
+        "id": "nbs-migrant-workers-2025",
+        "license": "PD",
+        "note": "国家统计局《2025年农民工监测调查报告》月均 5,075 元（本地 4,376 / 外出 5,774）÷ 25 工作日"
+      },
+      {
+        "id": "nbs-2025-gdp-per-capita",
+        "license": "PD",
+        "note": "国家统计局 2025 年统计公报：人均 GDP 99,665 元（DATA §9.5）"
+      },
+      {
+        "id": "silver-spot-ref-2026",
+        "license": "LicenseRef-citation-only",
+        "note": "docs/research/C_economy_prices.md §4.3 白银法：以克银计价 × 今天银价（约 8–10 元/克 ⚠️，随行情变化，只作参照）"
+      },
+      {
+        "id": "fx-rmb-usd-2026-10-22",
+        "license": "LicenseRef-citation-only",
+        "note": "DATA §9.5 / C_economy_prices.md §4.2 汇率约 6.68 元/美元（2026-10-22，FXStreet / 广发银行牌价）"
+      }
+    ],
+    "builtAt": "2026-12-30T12:14:33.351Z",
+    "script": "scripts/build/econ.ts"
   }
 ]
