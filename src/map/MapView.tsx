@@ -110,6 +110,30 @@ import {
   type StoryHighlightSpec,
 } from './story-layers';
 import { setCompareGhostYear as applyCompareGhostYear } from './compare-ghost-layers';
+import type { Observation, UnitConv } from '../../schema/types';
+import { observationsFromFile } from '@/charts/series-model';
+import {
+  buildHukouSnapshotData,
+  extractHukouSnapshotYears,
+  HUKOU_KOU_SOURCE,
+  HukouPanel,
+  selectHukouSnapshot,
+  syncHukouLayers,
+  type HukouLayerMode,
+} from './hukou';
+import {
+  BIAN_HE_WORK_ID,
+  buildCaoyunLegendSteps,
+  CAOYUN_HIT_LAYER,
+  CAOYUN_LINE_SOURCE,
+  CAOYUN_LINE_LAYER,
+  CAOYUN_SCHEMATIC_SPEED_PER_SEC,
+  CaoyunPanel,
+  extractBianCaoyunSeries,
+  resolveCaoyunAtYear,
+  syncCaoyunLayers,
+  updateCaoyunParticlePositions,
+} from './caoyun';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
 
@@ -134,6 +158,23 @@ export function MapView() {
   const [selectedWall, setSelectedWall] = useState<WallNarrative | null>(null);
   const [wallsOnMap, setWallsOnMap] = useState(false);
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
+  const [hukouEnabled, setHukouEnabled] = useState(
+    () => new URLSearchParams(window.location.search).get('hukou') === '1',
+  );
+  const [hukouMode, setHukouMode] = useState<HukouLayerMode>(() =>
+    new URLSearchParams(window.location.search).get('hukouMode') === 'kou-per-hu'
+      ? 'kou-per-hu'
+      : 'households',
+  );
+  const [caoyunEnabled, setCaoyunEnabled] = useState(
+    () => new URLSearchParams(window.location.search).get('caoyun') === '1',
+  );
+  const [caoyunDetailOpen, setCaoyunDetailOpen] = useState(false);
+  const [econObservations, setEconObservations] = useState<Observation[]>([]);
+  const [songUnitConv, setSongUnitConv] = useState<UnitConv[]>([]);
+  const [bianHeFeature, setBianHeFeature] = useState<GeoJSON.Feature<GeoJSON.LineString> | null>(
+    null,
+  );
 
   const [profileActive, setProfileActive] = useState(() => {
     if ((parseProfileParam(window.location.search)?.length ?? 0) >= 2) return true;
@@ -1335,6 +1376,196 @@ export function MapView() {
     };
   }, [map, firstFrameSettled, setYear]);
 
+  const hukouAvailableYears = useMemo(
+    () => extractHukouSnapshotYears(econObservations),
+    [econObservations],
+  );
+  const hukouSelection = useMemo(
+    () => selectHukouSnapshot(year, hukouAvailableYears),
+    [year, hukouAvailableYears],
+  );
+  const hukouSnapshot = useMemo(
+    () =>
+      hukouSelection.snapshotYear != null
+        ? buildHukouSnapshotData(econObservations, hukouSelection.snapshotYear, unitIndex)
+        : null,
+    [econObservations, hukouSelection.snapshotYear, unitIndex],
+  );
+  const caoyunSeries = useMemo(
+    () => extractBianCaoyunSeries(econObservations, songUnitConv),
+    [econObservations, songUnitConv],
+  );
+  const caoyunResolution = useMemo(
+    () => resolveCaoyunAtYear(caoyunSeries, year),
+    [caoyunSeries, year],
+  );
+  const caoyunLegendSteps = useMemo(
+    () => buildCaoyunLegendSteps(caoyunSeries, songUnitConv),
+    [caoyunSeries, songUnitConv],
+  );
+
+  // Lazy-load econ observations once either M5 5.3 thematic layer is enabled.
+  useEffect(() => {
+    if (!hukouEnabled && !caoyunEnabled) return;
+    if (econObservations.length > 0) return;
+    let cancelled = false;
+    void fetch(`${import.meta.env.BASE_URL}data/core/econ-observations.json`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((raw) => {
+        if (!cancelled && raw) setEconObservations(observationsFromFile(raw));
+      })
+      .catch(() => {
+        /* honest empty on fetch failure */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hukouEnabled, caoyunEnabled, econObservations.length]);
+
+  // Lazy-load Song UnitConv and Bian River geometry once caoyun layer is enabled.
+  useEffect(() => {
+    if (!caoyunEnabled) return;
+    let cancelled = false;
+    if (songUnitConv.length === 0) {
+      void fetch(`${import.meta.env.BASE_URL}data/core/unitconv-song.json`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((raw: { unitConv?: UnitConv[] } | null) => {
+          if (!cancelled && Array.isArray(raw?.unitConv)) setSongUnitConv(raw.unitConv);
+        })
+        .catch(() => {});
+    }
+    if (!bianHeFeature) {
+      const pick = (features: StoryGeomFeature[]) => {
+        const hit = features.find(
+          (f) => f.properties?.id === BIAN_HE_WORK_ID && f.geometry.type === 'LineString',
+        );
+        if (hit && !cancelled) {
+          setBianHeFeature(hit as GeoJSON.Feature<GeoJSON.LineString>);
+        }
+      };
+      if (storyGeomsRef.current) {
+        pick(storyGeomsRef.current);
+      } else {
+        const baseHref = new URL(import.meta.env.BASE_URL, window.location.origin).href;
+        void loadStoryGeoms(baseHref)
+          .then((features) => {
+            storyGeomsRef.current = features;
+            pick(features);
+          })
+          .catch(() => {});
+      }
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [caoyunEnabled, songUnitConv.length, bianHeFeature]);
+
+  // Sync Hukou choropleth & proportional circles onto MapLibre.
+  useEffect(() => {
+    if (!map) return;
+    if (!hukouEnabled && !map.getSource(HUKOU_KOU_SOURCE)) return;
+    const apply = () => {
+      if (!map.isStyleLoaded()) return false;
+      syncHukouLayers(map, hukouEnabled, hukouSnapshot, hukouMode);
+      return true;
+    };
+    if (!apply()) {
+      const retry = () => {
+        if (apply()) {
+          map.off('load', retry);
+          map.off('styledata', retry);
+        }
+      };
+      map.on('load', retry);
+      map.on('styledata', retry);
+      return () => {
+        map.off('load', retry);
+        map.off('styledata', retry);
+      };
+    }
+    return undefined;
+  }, [map, hukouEnabled, hukouSnapshot, hukouMode]);
+
+  // Sync Bian River caoyun flow band, hubs, click handler, and schematic particle loop.
+  useEffect(() => {
+    if (!map) return;
+    if (!caoyunEnabled && !map.getSource(CAOYUN_LINE_SOURCE)) return;
+    let rafId = 0;
+    let lastTs = 0;
+    let phase = 0;
+    const flowCoords =
+      bianHeFeature && bianHeFeature.geometry.type === 'LineString'
+        ? ([...bianHeFeature.geometry.coordinates].reverse() as [number, number][])
+        : [];
+
+    const onLineClick = () => {
+      setCaoyunDetailOpen(true);
+    };
+    const onEnter = () => {
+      map.getCanvas().style.cursor = 'pointer';
+    };
+    const onLeave = () => {
+      map.getCanvas().style.cursor = '';
+    };
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const startParticles = () => {
+      if (!caoyunEnabled || caoyunResolution.particleCount <= 0 || flowCoords.length < 2) return;
+      if (reducedMotion) return;
+      const tick = (ts: number) => {
+        if (lastTs > 0) {
+          const dtSec = Math.min(0.1, (ts - lastTs) / 1000);
+          phase = (phase + dtSec * CAOYUN_SCHEMATIC_SPEED_PER_SEC) % 1;
+          updateCaoyunParticlePositions(map, flowCoords, caoyunResolution.particleCount, phase);
+        }
+        lastTs = ts;
+        rafId = window.requestAnimationFrame(tick);
+      };
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const apply = () => {
+      if (!map.isStyleLoaded()) return false;
+      syncCaoyunLayers(map, caoyunEnabled, bianHeFeature, caoyunResolution, phase);
+      if (caoyunEnabled) {
+        map.on('click', CAOYUN_HIT_LAYER, onLineClick);
+        map.on('click', CAOYUN_LINE_LAYER, onLineClick);
+        map.on('mouseenter', CAOYUN_HIT_LAYER, onEnter);
+        map.on('mouseleave', CAOYUN_HIT_LAYER, onLeave);
+        startParticles();
+      }
+      return true;
+    };
+
+    let retry: (() => void) | null = null;
+    if (!apply()) {
+      retry = () => {
+        if (apply() && retry) {
+          map.off('load', retry);
+          map.off('styledata', retry);
+        }
+      };
+      map.on('load', retry);
+      map.on('styledata', retry);
+    }
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (retry) {
+        map.off('load', retry);
+        map.off('styledata', retry);
+      }
+      map.off('click', CAOYUN_HIT_LAYER, onLineClick);
+      map.off('click', CAOYUN_LINE_LAYER, onLineClick);
+      map.off('mouseenter', CAOYUN_HIT_LAYER, onEnter);
+      map.off('mouseleave', CAOYUN_HIT_LAYER, onLeave);
+    };
+  }, [map, caoyunEnabled, bianHeFeature, caoyunResolution]);
+
   return (
     <section
       data-walls={wallNarratives.length}
@@ -1361,6 +1592,53 @@ export function MapView() {
         />
         <SubYearBadges index={index} year={year} />
         <TerritoryLegend index={index} year={year} />
+        <div
+          className="econ-layer-toggles"
+          data-testid="econ-layer-toggles"
+          role="group"
+          aria-label="经济专题图层"
+        >
+          <button
+            type="button"
+            data-testid="toggle-hukou-layer"
+            aria-pressed={hukouEnabled}
+            className={hukouEnabled ? 'is-active' : ''}
+            onClick={() => setHukouEnabled((v) => !v)}
+          >
+            户口密度
+          </button>
+          <button
+            type="button"
+            data-testid="toggle-caoyun-layer"
+            aria-pressed={caoyunEnabled}
+            className={caoyunEnabled ? 'is-active' : ''}
+            onClick={() => setCaoyunEnabled((v) => !v)}
+          >
+            汴河漕运
+          </button>
+        </div>
+        {hukouEnabled ? (
+          <HukouPanel
+            selection={hukouSelection}
+            snapshot={hukouSnapshot}
+            mode={hukouMode}
+            onModeChange={setHukouMode}
+            onClose={() => setHukouEnabled(false)}
+          />
+        ) : null}
+        {caoyunEnabled ? (
+          <CaoyunPanel
+            resolution={caoyunResolution}
+            series={caoyunSeries}
+            legendSteps={caoyunLegendSteps}
+            detailOpen={caoyunDetailOpen}
+            onToggleDetail={() => setCaoyunDetailOpen((v) => !v)}
+            onClose={() => {
+              setCaoyunEnabled(false);
+              setCaoyunDetailOpen(false);
+            }}
+          />
+        ) : null}
         <AdminSelectionCard
           selection={selection}
           hoverBroadcastId={chartHoverId}

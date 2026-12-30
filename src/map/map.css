@@ -544,3 +544,25 @@
   outline: 1px solid #d9a441;
   border-radius: 3px;
 }
+
+.econ-layer-toggles {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  width: fit-content;
+}
+
+.econ-layer-toggles button {
+  padding: 2px 7px;
+  font-size: 11px;
+  line-height: 16px;
+  border: 1px solid #3a3226;
+  background: #f4eedf;
+  color: #3a3226;
+  cursor: pointer;
+}
+
+.econ-layer-toggles button.is-active {
+  background: #3a3226;
+  color: #f4eedf;
+}
