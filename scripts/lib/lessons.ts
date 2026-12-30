@@ -430,7 +430,7 @@ export interface LoadedLessons {
 /** Parse and validate every lesson under data-src/lessons; only valid lessons are returned, sorted by year t (TR-98). */
 export function loadLessons(rootDir: string = ROOT_DIR): LoadedLessons {
   const files = lessonFilePaths(rootDir);
-  if (files.length === 0) return { lessons: [], issues: [] };
+  if (files.length === 0 && Boolean(process.env.VALIDATE_ROOT)) return { lessons: [], issues: [] };
   const { context, issues } = defaultLessonContext(rootDir);
   const lessons: Lesson[] = [];
   const ids = new Set<string>();

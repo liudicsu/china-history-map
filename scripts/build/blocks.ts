@@ -1032,7 +1032,7 @@ https://creativecommons.org/licenses/by-nc-sa/4.0/
   const territoryPmtiles = join(outDir, TERRITORY_UNITS_PMTILES);
   rmSync(unitsPmtiles, { force: true });
   rmSync(territoryPmtiles, { force: true });
-  rmSync(join(outDir, `${UNITS_PMTILES.replace(/\.pmtiles$/, '')}.sources.json`), {
+  rmSync(join(outDir, 'units.sources.json'), {
     force: true,
   });
   rmSync(join(outDir, 'territory-units.sources.json'), { force: true });
