@@ -8,8 +8,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const tsxCli = require.resolve('tsx/cli');
 
+// accept-mc.ts is an aggregate runner (npm run accept:mc) that itself invokes the
+// validators below; it is not a data validator and must not be run from here.
+const aggregateRunners = new Set(['accept-mc.ts']);
+
 const validators = readdirSync(here)
-  .filter((file) => file.endsWith('.ts') && file !== 'index.ts')
+  .filter((file) => file.endsWith('.ts') && file !== 'index.ts' && !aggregateRunners.has(file))
   .sort();
 
 if (validators.length === 0) {
