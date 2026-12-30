@@ -47,6 +47,8 @@ describe('accept:mc gate list', () => {
       'tsc',
       'eslint',
       'prettier',
+      'test',
+      'data-validate',
       'style-lint',
       'ai-label',
       'review',
@@ -58,6 +60,17 @@ describe('accept:mc gate list', () => {
   it('keeps the strict command flags', () => {
     const byId = new Map(steps.map((step) => [step.id, step]));
     expect(byId.get('eslint')?.args).toEqual(['eslint', '.', '--max-warnings=0']);
+    expect(byId.get('test')?.command).toBe('npx');
+    expect(byId.get('test')?.args).toEqual([
+      'vitest',
+      'run',
+      '--project',
+      'unit',
+      '--project',
+      'gates',
+    ]);
+    expect(byId.get('data-validate')?.command).toBe('npm');
+    expect(byId.get('data-validate')?.args).toEqual(['run', 'data:validate']);
     expect(byId.get('review')?.env).toEqual({ BUILD_KIND: 'release' });
     expect(byId.get('review')?.args).toContain('--min-coverage');
     expect(byId.get('review')?.args).toContain('--max-fail');

@@ -14,6 +14,7 @@ import { runCampaignsBuild } from './campaigns';
 import { runGraphBuild } from './graph';
 import { runOffroadBuild } from './offroad';
 import { runEconBuild } from './econ';
+import { runAttributionBuild } from './attribution';
 
 const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
 const only = onlyArg?.slice('--only='.length);
@@ -82,10 +83,18 @@ async function main(): Promise<void> {
     runEconBuild();
     return;
   }
+  if (only === 'attribution') {
+    runAttributionBuild();
+    return;
+  }
   if (only === undefined) {
     runErasBuild();
     await runBasemapBuild();
     await runRegimesBuild();
+    runUnitsBuild();
+    runPlacesBuild();
+    runBlocksBuild();
+    runUnitIndexBuild();
     runLessonsBuild();
     runStoriesBuild();
     runPassesBuild();
@@ -95,11 +104,12 @@ async function main(): Promise<void> {
     runOffroadBuild();
     runEconBuild();
     buildDem();
+    runAttributionBuild();
     return;
   }
 
   console.log(
-    `no builder named ${only}; available: eras, basemap, regimes, lessons, stories, units, places, blocks, unit-index, dem, passes, walls, campaigns, graph, econ`,
+    `no builder named ${only}; available: eras, basemap, regimes, lessons, stories, units, places, blocks, unit-index, dem, passes, walls, campaigns, graph, econ, attribution`,
   );
 }
 

@@ -107,6 +107,10 @@ function parseSourcesDocument(value: unknown, context: string): SourcesDocument 
   return document;
 }
 
+function normalizePublicRelPath(raw: string): string {
+  return raw.replace(/^public\/data\//, '');
+}
+
 function readPackage(dataDir: string, name: string): PackageAttribution {
   const license = PACKAGE_LICENSES.get(name) ?? 'UNKNOWN';
   const sourcesPath = join(dataDir, name, 'SOURCES.json');
@@ -116,15 +120,41 @@ function readPackage(dataDir: string, name: string): PackageAttribution {
   }
 
   const parsed: unknown = JSON.parse(readFileSync(sourcesPath, 'utf8'));
-  if (!Array.isArray(parsed)) {
-    throw new Error(`${sourcesPath}: expected an array of file records`);
+  let files: SourcesDocument[];
+
+  if (Array.isArray(parsed)) {
+    files = parsed
+      .map((entry, index) => parseSourcesDocument(entry, `${sourcesPath}[${index}]`))
+      .sort((a, b) => compareStrings(a.file, b.file));
+  } else if (isRecord(parsed) && Array.isArray(parsed.sources)) {
+    const sources = parsed.sources.map((entry, index) =>
+      parseSourceEntry(entry, `${sourcesPath}.sources[${index}]`),
+    );
+    const builtAt = readString(parsed, 'builtAt');
+    const script = readString(parsed, 'script');
+    const listedFiles: string[] = [];
+    if (isRecord(parsed.walls)) {
+      const wallFile = readString(parsed.walls, 'file');
+      const wallMap = readString(parsed.walls, 'map');
+      if (wallFile) listedFiles.push(normalizePublicRelPath(wallFile));
+      if (wallMap) listedFiles.push(normalizePublicRelPath(wallMap));
+    }
+    if (listedFiles.length === 0) {
+      const singleFile = readString(parsed, 'file');
+      listedFiles.push(singleFile ? normalizePublicRelPath(singleFile) : `${name}/SOURCES.json`);
+    }
+    files = uniqueSorted(listedFiles).map((file) => {
+      const document: SourcesDocument = { file, sources };
+      if (builtAt) document.builtAt = builtAt;
+      if (script) document.script = script;
+      return document;
+    });
+  } else {
+    throw new Error(`${sourcesPath}: expected an array of file records or an object with sources`);
   }
 
-  const files = parsed
-    .map((entry, index) => parseSourcesDocument(entry, `${sourcesPath}[${index}]`))
-    .sort((a, b) => compareStrings(a.file, b.file));
-
-  return { name, license, hasSources: true, files };
+  const hasSources = files.some((document) => document.sources.length > 0);
+  return { name, license, hasSources, files };
 }
 
 export function collectSources(rootDir: string): CollectedAttribution {
@@ -388,13 +418,23 @@ export function main(argv: string[] = process.argv.slice(2)): void {
     return;
   }
 
-  const collected = collectSources(options.root);
+  runAttributionBuild(options.root, {
+    outDocs: resolveOutput(options.outDocs, join(options.root, 'docs', 'DATA_LICENSES.md')),
+    outPublic: resolveOutput(
+      options.outPublic,
+      join(options.root, 'public', 'data', 'ATTRIBUTION.md'),
+    ),
+  });
+}
+
+export function runAttributionBuild(
+  rootDir: string = process.cwd(),
+  outputs?: { outDocs?: string; outPublic?: string },
+): void {
+  const collected = collectSources(rootDir);
   const markdown = renderAttribution(collected);
-  const docsPath = resolveOutput(options.outDocs, join(options.root, 'docs', 'DATA_LICENSES.md'));
-  const publicPath = resolveOutput(
-    options.outPublic,
-    join(options.root, 'public', 'data', 'ATTRIBUTION.md'),
-  );
+  const docsPath = outputs?.outDocs ?? join(rootDir, 'docs', 'DATA_LICENSES.md');
+  const publicPath = outputs?.outPublic ?? join(rootDir, 'public', 'data', 'ATTRIBUTION.md');
 
   for (const outputPath of [docsPath, publicPath]) {
     mkdirSync(dirname(outputPath), { recursive: true });

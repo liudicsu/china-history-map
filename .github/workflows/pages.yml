@@ -111,9 +111,6 @@ jobs:
       - name: Build data
         run: npm run data:build
 
-      - name: Validate data
-        run: npm run data:validate
-
       - name: Check
         run: npm run check
 
@@ -140,6 +137,9 @@ jobs:
 
       - name: Build site
         run: npm run build
+
+      - name: Validate bundle budget
+        run: npm run validate:bundle
 
       - name: Check artifact size
         run: npx tsx scripts/validate/size.ts

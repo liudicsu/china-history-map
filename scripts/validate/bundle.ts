@@ -12,6 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { ROOT_DIR } from '../lib/io';
 
 export const MAX_INITIAL_JS_GZIP_BYTES = 400 * 1024; // 400 KB
 export const MAX_INITIAL_DATA_GZIP_BYTES = 1024 * 1024; // 1 MB
@@ -180,9 +181,22 @@ function formatKb(bytes: number): string {
   return `${(bytes / 1024).toFixed(2)} KB`;
 }
 
+function parseBundleDistDir(argv: string[], defaultRoot: string = ROOT_DIR): string {
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index]!;
+    const [name, inline] = arg.includes('=') ? arg.split(/=(.*)/s, 2) : [arg, undefined];
+    if (name === '--dist-dir' || name === '--dir') {
+      const raw = inline ?? argv[index + 1];
+      if (raw && raw.trim() !== '') return resolve(defaultRoot, raw);
+    } else if (!arg.startsWith('-')) {
+      return resolve(defaultRoot, arg);
+    }
+  }
+  return resolve(defaultRoot, 'dist');
+}
+
 function runCli(): void {
-  const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
-  const distDir = resolve(repoRoot, process.argv[2] ?? 'dist');
+  const distDir = parseBundleDistDir(process.argv.slice(2), ROOT_DIR);
   const report = validateDistBundle(distDir);
 
   console.log('=== DESIGN §15.4 性能预算校验 ===');

@@ -9,11 +9,12 @@ const require = createRequire(import.meta.url);
 const tsxCli = require.resolve('tsx/cli');
 
 // accept-mc.ts is an aggregate runner (npm run accept:mc) that itself invokes the
-// validators below; it is not a data validator and must not be run from here.
-const aggregateRunners = new Set(['accept-mc.ts']);
+// validators below; bundle.ts is a post-build gate (npm run validate:bundle / accept:mc)
+// that inspects dist/.vite/manifest.json and must not run before `vite build`.
+const excludedValidators = new Set(['accept-mc.ts', 'bundle.ts']);
 
 const validators = readdirSync(here)
-  .filter((file) => file.endsWith('.ts') && file !== 'index.ts' && !aggregateRunners.has(file))
+  .filter((file) => file.endsWith('.ts') && file !== 'index.ts' && !excludedValidators.has(file))
   .sort();
 
 if (validators.length === 0) {

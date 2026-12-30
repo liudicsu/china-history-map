@@ -109,6 +109,18 @@ export function buildAcceptMcSteps(distDir: string): AcceptMcStep[] {
       args: ['prettier', '--check', '.'],
     },
     {
+      id: 'test',
+      title: 'Vitest 单测与门禁（unit + gates）',
+      command: 'npx',
+      args: ['vitest', 'run', '--project', 'unit', '--project', 'gates'],
+    },
+    {
+      id: 'data-validate',
+      title: '全量数据校验（npm run data:validate）',
+      command: 'npm',
+      args: ['run', 'data:validate'],
+    },
+    {
       id: 'style-lint',
       title: 'style-lint（0 error / 0 warning）',
       command: 'npx',
@@ -205,6 +217,16 @@ export function evaluateStep(
   if (exitCode !== 0) return fail(`退出码 ${exitCode ?? 'null'}`);
 
   switch (step.id) {
+    case 'test': {
+      const files = /Test Files\s+([^\n]+)/.exec(output);
+      const tests = /Tests\s+([^\n]+)/.exec(output);
+      const detail = files && tests ? `${files[1]!.trim()}；${tests[1]!.trim()}` : '通过';
+      return pass(detail);
+    }
+    case 'data-validate': {
+      const okCount = (output.match(/^[a-z0-9-]+: ok\s*$/gm) ?? []).length;
+      return pass(okCount > 0 ? `${okCount} 项数据校验通过` : '通过');
+    }
     case 'style-lint': {
       const summary = parseStyleLintSummary(output);
       if (!summary) return fail('无法解析 style-lint 汇总行');
