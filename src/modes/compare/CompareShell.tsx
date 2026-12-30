@@ -1,6 +1,8 @@
 import type { UnitIndex } from '@/map/unit-index';
 import { normalizeCompareSubModeForViewport } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
+import { TryExamples } from '@/onboarding/TryExamples';
+import type { TryExample } from '@/onboarding/examples';
 import { useMapCommands } from '@/store/map-commands';
 import { useEffect } from 'react';
 import { CompareBar } from './CompareBar';
@@ -13,14 +15,16 @@ import './compare.css';
 type Props = {
   index: UnitIndex | null;
   onClose: () => void;
+  onSelectExample?: (example: TryExample) => void;
 };
 
-export function CompareShell({ index, onClose }: Props) {
+export function CompareShell({ index, onClose, onSelectExample }: Props) {
   const isMobile = useIsMobile();
   const cmp = useCompareSession((s) => s.cmp);
   const setCmp = useCompareSession((s) => s.setCmp);
   const yearA = useCompareSession((s) => s.yearA);
   const yearB = useCompareSession((s) => s.yearB);
+  const openCompare = useCompareSession((s) => s.open);
   const go = useMapCommands((s) => s.go);
   const setCompareGhostYear = useMapCommands((s) => s.setCompareGhostYear);
 
@@ -48,6 +52,18 @@ export function CompareShell({ index, onClose }: Props) {
 
   const dual = effectiveCmp === 'swipe' || effectiveCmp === 'side';
 
+  const handleSelectExample = (example: TryExample) => {
+    if (example.compare) {
+      openCompare({
+        yearA: example.compare.yearA,
+        yearB: example.compare.yearB,
+        cmp: normalizeCompareSubModeForViewport(example.compare.cmp, isMobile),
+        pos: 0.5,
+      });
+    }
+    onSelectExample?.(example);
+  };
+
   return (
     <div
       className={`compare-shell${dual ? ' compare-shell-dual' : ''}`}
@@ -55,6 +71,13 @@ export function CompareShell({ index, onClose }: Props) {
       data-cmp={effectiveCmp}
     >
       <CompareBar onClose={onClose} />
+      <TryExamples
+        mode="compare"
+        compact
+        className="compare-try-bar"
+        heading="试试看"
+        onSelectExample={handleSelectExample}
+      />
       {effectiveCmp === 'swipe' ? <SwipeOverlay /> : null}
       {effectiveCmp === 'side' ? <SideBySide /> : null}
       {effectiveCmp === 'ghost' ? (

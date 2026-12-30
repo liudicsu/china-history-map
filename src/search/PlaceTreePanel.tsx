@@ -5,6 +5,8 @@ import {
   type PlaceTreeProvince,
 } from '@/lib/search';
 import type { UnitIndex } from '@/map/unit-index';
+import { TryExamples } from '@/onboarding/TryExamples';
+import type { TryExample } from '@/onboarding/examples';
 import './search.css';
 
 type Props = {
@@ -13,6 +15,8 @@ type Props = {
   onSelectPlace: (placeId: string) => void;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
+  showExploreExamples?: boolean;
+  onSelectExample?: (example: TryExample) => void;
 };
 
 export function PlaceTreePanel({
@@ -21,6 +25,8 @@ export function PlaceTreePanel({
   onSelectPlace,
   mobileOpen,
   onCloseMobile,
+  showExploreExamples = false,
+  onSelectExample,
 }: Props) {
   const tree = useMemo(() => (index ? buildPlaceTreeFromIndex(index) : null), [index]);
   const [openProv, setOpenProv] = useState<string | null>('place:cn-330000');
@@ -32,6 +38,13 @@ export function PlaceTreePanel({
         className={mobileOpen ? 'place-tree is-mobile-open' : 'place-tree'}
         data-testid="place-tree"
       >
+        {showExploreExamples && onSelectExample ? (
+          <TryExamples
+            mode="explore"
+            onSelectExample={onSelectExample}
+            heading="试试看 · 探索地方"
+          />
+        ) : null}
         <h2>今政区树</h2>
         <p className="search-empty">索引未加载</p>
       </aside>
@@ -44,6 +57,9 @@ export function PlaceTreePanel({
       data-testid="place-tree"
       aria-label="今政区树"
     >
+      {showExploreExamples && onSelectExample ? (
+        <TryExamples mode="explore" onSelectExample={onSelectExample} heading="试试看 · 探索地方" />
+      ) : null}
       <div
         style={{
           display: 'flex',

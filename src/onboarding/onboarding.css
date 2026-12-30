@@ -1,0 +1,369 @@
+/* M6 6.2 新手引导指示气泡（非模态框）与各模式空状态「试试看」示例链接 */
+
+.onboarding-bubble {
+  position: fixed;
+  z-index: 36;
+  width: min(300px, calc(100vw - 32px));
+  padding: 10px 12px;
+  background: var(--paper-raised, #faf6ee);
+  color: var(--ink, #1f1b16);
+  border: 1px solid var(--ink-muted, #6b5e4e);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(31, 27, 22, 0.16);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: auto;
+}
+
+/* 桌面端定位（>= 768px）：四步统一放在左侧图例/时间轴右侧、右侧实体面板左侧的空白地图区，
+   位于时间轴（左上）与右侧实体面板下缘之下，且不压右侧栏、底部控件。 */
+.onboarding-bubble--timeline,
+.onboarding-bubble--map,
+.onboarding-bubble--mode,
+.onboarding-bubble--story {
+  left: clamp(600px, 47vw, 640px);
+  top: 536px;
+  bottom: auto;
+}
+
+.onboarding-bubble__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.onboarding-bubble__progress {
+  font-size: 11px;
+  color: var(--ink-muted, #6b5e4e);
+  font-weight: 600;
+}
+
+.onboarding-bubble__skip {
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink-muted, #6b5e4e);
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.onboarding-bubble__skip:hover {
+  color: var(--ink, #1f1b16);
+  text-decoration: underline;
+}
+
+.onboarding-bubble__title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #1f1b16);
+}
+
+.onboarding-bubble__desc {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--ink, #1f1b16);
+}
+
+.onboarding-bubble__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.onboarding-bubble__nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.onboarding-bubble__demo,
+.onboarding-bubble__btn {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--ink-muted, #6b5e4e);
+  background: var(--paper, #f4efe4);
+  color: var(--ink, #1f1b16);
+  cursor: pointer;
+}
+
+.onboarding-bubble__demo {
+  border-color: #8a5a00;
+  color: #6b4300;
+  background: #fbf3df;
+  font-weight: 600;
+}
+
+.onboarding-bubble__btn--primary {
+  background: var(--ink, #1f1b16);
+  color: var(--paper-raised, #faf6ee);
+  border-color: var(--ink, #1f1b16);
+}
+
+/* 桌面端顶栏模式切换（>= 768px） */
+.desktop-mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule, #d6ccb8);
+  border-radius: 4px;
+  background: var(--paper, #f4efe4);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 12px;
+}
+
+.desktop-mode-switcher button {
+  font: inherit;
+  padding: 2px 8px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink, #1f1b16);
+  cursor: pointer;
+}
+
+.desktop-mode-switcher button.is-active {
+  background: var(--ink, #1f1b16);
+  color: var(--paper-raised, #faf6ee);
+}
+
+/* 各模式空状态「试试看」示例链接 */
+.try-examples {
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--rule, #d6ccb8);
+  border-radius: 5px;
+  background: var(--paper, #f4efe4);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 12px;
+}
+
+.try-examples__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.try-examples__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink, #1f1b16);
+}
+
+.try-examples__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.try-examples__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--rule, #d6ccb8);
+  border-radius: 4px;
+  background: var(--paper-raised, #faf6ee);
+  color: var(--ink, #1f1b16);
+  text-decoration: none;
+}
+
+.try-examples__link:hover {
+  border-color: var(--ink-muted, #6b5e4e);
+  background: #fffdf8;
+}
+
+.try-examples__badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #efe5cf;
+  color: #6b4300;
+}
+
+.try-examples__label {
+  font-weight: 600;
+  color: var(--ink, #1f1b16);
+}
+
+.try-examples__desc {
+  font-size: 11px;
+  color: var(--ink-muted, #6b5e4e);
+}
+
+/* 紧凑横向条样式（用于对比模式示例栏与移动端探索空状态） */
+.try-examples--compact {
+  margin: 0;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.try-examples--compact .try-examples__head {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.try-examples--compact .try-examples__list {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.try-examples--compact .try-examples__link {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+/* 专题空状态面板 */
+.story-empty-panel {
+  flex: 0 0 340px;
+  max-width: 42vw;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-left: 1px solid var(--rule, #d6ccb8);
+  background: var(--paper-raised, #faf6ee);
+  color: var(--ink, #1f1b16);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13px;
+}
+
+.story-empty-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.story-empty-panel__head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.story-empty-panel__close {
+  font: inherit;
+  padding: 2px 8px;
+  border: 1px solid var(--ink-muted, #6b5e4e);
+  background: var(--paper, #f4efe4);
+  cursor: pointer;
+}
+
+.story-empty-panel__hint {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--ink-muted, #6b5e4e);
+}
+
+/* 对比模式空状态「试试看」栏 */
+.compare-try-bar {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  max-width: min(760px, calc(100vw - 24px));
+  box-shadow: 0 3px 12px rgba(31, 27, 22, 0.12);
+}
+
+/* 移动端探索空状态「试试看」条（位于紧凑时间轴上方，避开地图边缘长按区） */
+.mobile-explore-try-bar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .desktop-mode-switcher {
+    display: none;
+  }
+
+  /* 移动端（< 768px）：四步统一放在年份角标（约 y 178–209）下方、
+     半屏抽屉顶边（360×740 时约 y 370）上方的地图区，避开顶栏、时间轴、年份角标与抽屉手柄。 */
+  .onboarding-bubble,
+  .onboarding-bubble--timeline,
+  .onboarding-bubble--map,
+  .onboarding-bubble--mode,
+  .onboarding-bubble--story {
+    left: 18px;
+    right: 18px;
+    top: 216px;
+    bottom: auto;
+    z-index: 28;
+    width: auto;
+    max-width: calc(100vw - 36px);
+    padding: 8px 10px;
+  }
+
+  .onboarding-bubble--timeline::after,
+  .onboarding-bubble--mode::before,
+  .onboarding-bubble--story::before {
+    display: none;
+  }
+
+  .story-empty-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 45vh;
+    bottom: 0;
+    z-index: 35;
+    max-width: 100vw;
+    max-height: 55vh;
+    border-left: none;
+    border-top: 1px solid var(--rule, #d6ccb8);
+  }
+
+  .compare-try-bar {
+    top: 108px;
+    left: 12px;
+    right: 12px;
+    transform: none;
+    max-width: calc(100vw - 24px);
+  }
+
+  .mobile-explore-try-bar {
+    display: flex;
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 74px;
+    z-index: 22;
+    max-width: calc(100vw - 32px);
+    box-shadow: 0 2px 10px rgba(31, 27, 22, 0.12);
+  }
+}
