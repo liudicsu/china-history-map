@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-sc2-suizhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷089（潼川府路）逐字核验「遂州（宋史作遂寧府）」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-sc2-suizhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "遂甯府，都督府，遂甯郡，武信軍節度。本遂州。政和五年，陞爲府。宣和五年，陞大藩。端平三年，兵亂，權治蓬溪砦。崇甯戸四萬九千一百三十二，口一十萬二千五百五十五。貢樗蒲綾。縣五：",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷089（潼川府路）中逐字核验通过，确认遂州（宋史作遂寧府）建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "遂甯府，都督府，遂甯郡，武信軍節度。本遂州。政和五年，陞爲府。宣和五年，陞大藩。端平三年，兵亂，權治蓬溪砦。崇甯戸四萬九千一百三十二，口一十萬二千五百五十五。貢樗蒲綾。縣五：",
+        "sha256": "0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+        "textBasis": "wikisource@1875817",
+        "locator": {
+          "page": "宋史/卷089"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "遂甯府，都督府，遂甯郡，武信軍節度。本遂州。政和五年，陞爲府。宣和五年，陞大藩。端平三年，兵亂，權治蓬溪砦。崇甯戸四萬九千一百三十二，口一十萬二千五百五十五。貢樗蒲綾。縣五：",
+    "sha256": "0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+    "textBasis": "wikisource@1875817",
+    "locator": {
+      "page": "宋史/卷089"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

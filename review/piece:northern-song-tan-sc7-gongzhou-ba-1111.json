@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-sc7-gongzhou-ba-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷089（夔州路）逐字核验「恭州（宋史作重慶府）」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-sc7-gongzhou-ba-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "重慶府，下，本恭州，巴郡，軍事。舊爲渝州。崇甯元年，改恭州，後以髙宗潛藩，陞爲府。舊領萬壽縣，乾德五年，廢。雍熙中，又廢南平縣。慶暦八年，以黔州羈縻南、溱二州來隸。皇祐五年，以南州置南川縣。熙寧七年，以南川縣隸南平軍。元豐戸四萬二千八十。貢葛布、牡丹皮。縣三：",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷089（夔州路）中逐字核验通过，确认恭州（宋史作重慶府）建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "重慶府，下，本恭州，巴郡，軍事。舊爲渝州。崇甯元年，改恭州，後以髙宗潛藩，陞爲府。舊領萬壽縣，乾德五年，廢。雍熙中，又廢南平縣。慶暦八年，以黔州羈縻南、溱二州來隸。皇祐五年，以南州置南川縣。熙寧七年，以南川縣隸南平軍。元豐戸四萬二千八十。貢葛布、牡丹皮。縣三：",
+        "sha256": "0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+        "textBasis": "wikisource@1875817",
+        "locator": {
+          "page": "宋史/卷089"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "重慶府，下，本恭州，巴郡，軍事。舊爲渝州。崇甯元年，改恭州，後以髙宗潛藩，陞爲府。舊領萬壽縣，乾德五年，廢。雍熙中，又廢南平縣。慶暦八年，以黔州羈縻南、溱二州來隸。皇祐五年，以南州置南川縣。熙寧七年，以南川縣隸南平軍。元豐戸四萬二千八十。貢葛布、牡丹皮。縣三：",
+    "sha256": "0402bb6dbf7cd903f8ca03e306120c4b4c78d5813d79463c81d0ca872d8906be",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷089.txt",
+    "textBasis": "wikisource@1875817",
+    "locator": {
+      "page": "宋史/卷089"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

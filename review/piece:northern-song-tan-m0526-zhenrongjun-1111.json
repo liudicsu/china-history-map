@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-m0526-zhenrongjun-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷087（秦鳳路）逐字核验「鎮戎軍」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-m0526-zhenrongjun-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "鎭戎軍，同下州。本原州平髙縣之地。至道三年，建爲軍。崇寧戸一千九百六十一，口八千五十七。貢白氈。城一：彭陽。砦七：治平四年，置信岔堡、涼棚堡。熙甯元年，置熙寧砦、硝坑堡、東西水口堡。元豐四年，廢東水口堡。六年，置故砦堡。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷087（秦鳳路）中逐字核验通过，确认鎮戎軍建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "鎭戎軍，同下州。本原州平髙縣之地。至道三年，建爲軍。崇寧戸一千九百六十一，口八千五十七。貢白氈。城一：彭陽。砦七：治平四年，置信岔堡、涼棚堡。熙甯元年，置熙寧砦、硝坑堡、東西水口堡。元豐四年，廢東水口堡。六年，置故砦堡。",
+        "sha256": "2de9afee727b4963ff605033bd0972829a2e1dc2aa76cb3203ac4e3d871339e6",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷087.txt",
+        "textBasis": "wikisource@2599839",
+        "locator": {
+          "page": "宋史/卷087"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "鎭戎軍，同下州。本原州平髙縣之地。至道三年，建爲軍。崇寧戸一千九百六十一，口八千五十七。貢白氈。城一：彭陽。砦七：治平四年，置信岔堡、涼棚堡。熙甯元年，置熙寧砦、硝坑堡、東西水口堡。元豐四年，廢東水口堡。六年，置故砦堡。",
+    "sha256": "2de9afee727b4963ff605033bd0972829a2e1dc2aa76cb3203ac4e3d871339e6",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷087.txt",
+    "textBasis": "wikisource@2599839",
+    "locator": {
+      "page": "宋史/卷087"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

@@ -1,16 +1,49 @@
 {
   "entityId": "piece:later-dali-tan-m056a-1142",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 宋史/卷488（外國四·大理）、南诏野史/胡蔚本（後理國） 逐字核验「大理（后理）」建置与政权归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与政权归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:later-dali-tan-m056a-1142",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "制以其王段和譽為金紫光祿大夫、檢校司空、雲南節度使、上柱國、大理國王。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷488（外國四·大理）中逐字核验通过，确认大理（后理）建置与政权归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "制以其王段和譽為金紫光祿大夫、檢校司空、雲南節度使、上柱國、大理國王。",
+        "sha256": "e8df45e34d5bdf75397b74674af6a82159f7a22a83588c2f50ba70be9ef98a40",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷488.txt",
+        "textBasis": "wikisource@2033276",
+        "locator": {
+          "page": "宋史/卷488"
+        }
+      }
+    },
+    {
+      "claim": "段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 南诏野史/胡蔚本（後理國）中逐字核验通过，确认大理（后理）建置与政权归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "段正湻，宋哲宗丙子紹聖三年復得國，卽位，號後理國。",
+        "sha256": "d505f7f9d0695efedda0fd0877c3b6b4916c149cb63ced1c09646f447145d4b5",
+        "sourcePath": "data-src/wikisource-frozen/南诏野史/胡蔚本.txt",
+        "textBasis": "wikisource@2520324",
+        "locator": {
+          "page": "南诏野史/胡蔚本"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "制以其王段和譽為金紫光祿大夫、檢校司空、雲南節度使、上柱國、大理國王。",
+    "sha256": "e8df45e34d5bdf75397b74674af6a82159f7a22a83588c2f50ba70be9ef98a40",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷488.txt",
+    "textBasis": "wikisource@2033276",
+    "locator": {
+      "page": "宋史/卷488"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }

@@ -1,16 +1,35 @@
 {
   "entityId": "piece:khitan-liao-tan-m0518-shangjing-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-194 冻结原典逐字核查，在 辽史/卷37（地理志一·上京道） 逐字核验「辽·上京道」建置与政权归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与政权归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:khitan-liao-tan-m0518-shangjing-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "神冊三年城之，名曰皇都。天顯十三年，更名上京，府曰臨潢。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 辽史/卷37（地理志一·上京道）中逐字核验通过，确认辽·上京道建置与政权归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "神冊三年城之，名曰皇都。天顯十三年，更名上京，府曰臨潢。",
+        "sha256": "64cd61e3c88df50c291e4d301b6bb5711d79401eb9dde4d4ab7077dddf17607c",
+        "sourcePath": "data-src/wikisource-frozen/辽史/卷37.txt",
+        "textBasis": "wikisource@1520316",
+        "locator": {
+          "page": "辽史/卷37"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "神冊三年城之，名曰皇都。天顯十三年，更名上京，府曰臨潢。",
+    "sha256": "64cd61e3c88df50c291e4d301b6bb5711d79401eb9dde4d4ab7077dddf17607c",
+    "sourcePath": "data-src/wikisource-frozen/辽史/卷37.txt",
+    "textBasis": "wikisource@1520316",
+    "locator": {
+      "page": "辽史/卷37"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-194-primary-source-audit"
 }
