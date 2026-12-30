@@ -1,12 +1,13 @@
 /**
- * TR-179 / M5 5.1 — build economic/environment Observation series + Song UnitConv.
+ * TR-179 / M5 5.1 + TR-182 / M5 5.4 — build economic/environment Observation series,
+ * Song UnitConv, and modern price/wage/FX anchors.
  */
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import Ajv from 'ajv';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
-import { buildEconBundle } from '../lib/econ/load';
+import { buildEconBundle, type ModernAnchorsFile } from '../lib/econ/load';
 import { upsertSourcesRecords } from '../lib/sources-json';
 import type { Observation, UnitConv } from '../../schema/types';
 
@@ -14,6 +15,7 @@ import type { Observation, UnitConv } from '../../schema/types';
 
 const CORE_OBS = 'public/data/core/econ-observations.json';
 const CORE_UNIT = 'public/data/core/unitconv-song.json';
+const CORE_ANCHORS = 'public/data/core/modern-anchors.json';
 const NC_OBS = 'public/data/econ-nc/econ-observations.json';
 const CORE_SOURCES = 'public/data/core/SOURCES.json';
 const NC_SOURCES = 'public/data/econ-nc/SOURCES.json';
@@ -50,6 +52,33 @@ function assertValidUnitConv(rows: UnitConv[]): void {
   }
 }
 
+function assertValidModernAnchors(data: ModernAnchorsFile): void {
+  if (!data.updatedAt) throw new Error('modern-anchors: missing updatedAt');
+  const keys = [
+    'riceRetailRmbPerKg',
+    'riceBulkDensityKgPerL',
+    'unskilledDailyWageRmb',
+    'gdpPerCapitaRmb',
+    'silverSpotRmbPerG',
+    'rmbPerUsd',
+  ] as const;
+  for (const key of keys) {
+    const entry = data.anchors[key];
+    if (!entry) throw new Error(`modern-anchors: missing ${key}`);
+    if (
+      !Number.isFinite(entry.lo) ||
+      !Number.isFinite(entry.hi) ||
+      entry.lo <= 0 ||
+      entry.lo > entry.hi
+    ) {
+      throw new Error(`modern-anchors: invalid bounds on ${key}`);
+    }
+    if (!entry.method || !entry.source?.id || !entry.source?.license || !entry.source?.locator) {
+      throw new Error(`modern-anchors: missing provenance/method on ${key}`);
+    }
+  }
+}
+
 function writeJson(rel: string, data: unknown): void {
   const abs = join(ROOT_DIR, rel);
   mkdirSync(dirname(abs), { recursive: true });
@@ -61,6 +90,7 @@ export function runEconBuild(rootDir: string = ROOT_DIR): void {
   assertValidObservations(bundle.coreObservations, 'core');
   assertValidObservations(bundle.econNcObservations, 'econ-nc');
   assertValidUnitConv(bundle.unitConv);
+  assertValidModernAnchors(bundle.modernAnchors);
 
   writeJson(CORE_OBS, {
     generatedAt: bundle.generatedAt,
@@ -70,6 +100,10 @@ export function runEconBuild(rootDir: string = ROOT_DIR): void {
   writeJson(CORE_UNIT, {
     generatedAt: bundle.generatedAt,
     unitConv: bundle.unitConv,
+  });
+  writeJson(CORE_ANCHORS, {
+    generatedAt: bundle.generatedAt,
+    ...bundle.modernAnchors,
   });
   writeJson(NC_OBS, {
     generatedAt: bundle.generatedAt,
@@ -103,6 +137,12 @@ export function runEconBuild(rootDir: string = ROOT_DIR): void {
     { id: 'wu-chengluo', license: 'LicenseRef-citation-only', note: 'Song UnitConv' },
   ];
 
+  const anchorSources = Object.values(bundle.modernAnchors.anchors).map((entry) => ({
+    id: entry.source.id,
+    license: entry.source.license,
+    note: entry.source.locator,
+  }));
+
   // Preserve existing array records; upsert by file key (SourcesRecord shape).
   upsertSourcesRecords(join(rootDir, CORE_SOURCES), [
     {
@@ -117,6 +157,12 @@ export function runEconBuild(rootDir: string = ROOT_DIR): void {
         { id: 'qiuguangming', license: 'LicenseRef-citation-only', note: 'Song UnitConv' },
         { id: 'wu-chengluo', license: 'LicenseRef-citation-only', note: 'Song UnitConv' },
       ],
+      builtAt,
+      script,
+    },
+    {
+      file: 'core/modern-anchors.json',
+      sources: anchorSources,
       builtAt,
       script,
     },
@@ -139,7 +185,7 @@ export function runEconBuild(rootDir: string = ROOT_DIR): void {
   ]);
 
   console.log(
-    `econ: core=${bundle.coreObservations.length} econ-nc=${bundle.econNcObservations.length} unitConv=${bundle.unitConv.length}`,
+    `econ: core=${bundle.coreObservations.length} econ-nc=${bundle.econNcObservations.length} unitConv=${bundle.unitConv.length} anchors=${Object.keys(bundle.modernAnchors.anchors).length}`,
   );
   for (const r of bundle.residuals.slice(0, 12)) console.log(`  residual: ${r}`);
 }

@@ -1,16 +1,39 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import type { Observation, UnitConv } from '../../../schema/types';
+import type { Observation, SourceRef, UnitConv } from '../../../schema/types';
 import { ROOT_DIR } from '../io';
 import { parseChongning1102, parseYuanfeng1080 } from './hukou';
 import { deriveGpihRiceSong, parseBaiKung, parseGe2013 } from './series';
+
+export type ModernAnchorEntry = {
+  lo: number;
+  hi: number;
+  unit: string;
+  date: string;
+  method: string;
+  referenceNote?: string;
+  source: SourceRef;
+};
+
+export type ModernAnchorsFile = {
+  updatedAt: string;
+  anchors: {
+    riceRetailRmbPerKg: ModernAnchorEntry;
+    riceBulkDensityKgPerL: ModernAnchorEntry;
+    unskilledDailyWageRmb: ModernAnchorEntry;
+    gdpPerCapitaRmb: ModernAnchorEntry;
+    silverSpotRmbPerG: ModernAnchorEntry;
+    rmbPerUsd: ModernAnchorEntry;
+  };
+};
 
 export type EconBundle = {
   generatedAt: string;
   coreObservations: Observation[];
   econNcObservations: Observation[];
   unitConv: UnitConv[];
+  modernAnchors: ModernAnchorsFile;
   residuals: string[];
 };
 
@@ -22,6 +45,14 @@ function loadYamlObservations(path: string): Observation[] {
 function loadUnitConv(path: string): UnitConv[] {
   const raw = parse(readFileSync(path, 'utf8')) as { unitConv?: UnitConv[] };
   return raw.unitConv ?? [];
+}
+
+function loadModernAnchors(path: string): ModernAnchorsFile {
+  const raw = parse(readFileSync(path, 'utf8')) as ModernAnchorsFile;
+  if (!raw || !raw.anchors) {
+    throw new Error(`Invalid modern-anchors YAML: ${path}`);
+  }
+  return raw;
 }
 
 export function buildEconBundle(rootDir: string = ROOT_DIR): EconBundle {
@@ -51,9 +82,10 @@ export function buildEconBundle(rootDir: string = ROOT_DIR): EconBundle {
   residuals.push(...gpih.residuals);
 
   const unitConv = loadUnitConv(join(rootDir, 'data-src/econ/unitconv-song.yaml'));
+  const modernAnchors = loadModernAnchors(join(rootDir, 'data-src/econ/modern-anchors.yaml'));
 
   residuals.push(
-    `core observations: ${core.length}; econ-nc (GPIH derived): ${gpih.observations.length}; unitConv: ${unitConv.length}`,
+    `core observations: ${core.length}; econ-nc (GPIH derived): ${gpih.observations.length}; unitConv: ${unitConv.length}; modernAnchors: ${Object.keys(modernAnchors.anchors).length}`,
   );
 
   return {
@@ -61,6 +93,7 @@ export function buildEconBundle(rootDir: string = ROOT_DIR): EconBundle {
     coreObservations: core,
     econNcObservations: gpih.observations,
     unitConv,
+    modernAnchors,
     residuals,
   };
 }
