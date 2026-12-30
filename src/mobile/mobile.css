@@ -162,7 +162,8 @@
 .mobile-longpress-menu {
   position: absolute;
   z-index: 25;
-  transform: translate(-50%, -110%);
+  max-width: calc(100% - 16px);
+  /* 位置由 placeLongPressMenu 按实测尺寸夹紧到容器内，不再用 translate 偏移 */
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -541,7 +542,7 @@
     min-height: 0;
   }
 
-  /* Lesson panel: full-width bottom card keeping ~45% map visible above (DESIGN §14) */
+  /* Lesson panel: same as story — fixed bottom card from ~45vh, scrolls inside itself (DESIGN §14) */
   .app-main.has-mobile-lesson {
     flex-direction: column;
   }
@@ -550,13 +551,22 @@
     min-height: 45vh;
   }
 
-  .lesson-panel {
+  .app-main.has-mobile-lesson .lesson-panel {
+    position: fixed;
+    top: 45vh;
+    left: 0;
+    right: 0;
+    bottom: 0;
     flex: none;
     width: 100%;
     max-width: none;
-    max-height: 55vh;
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
     border-left: 0;
     border-top: 1px solid var(--rule);
+    border-radius: 14px 14px 0 0;
+    z-index: 15;
   }
 
   /* Compare bar compact on mobile — clear of app-header and interactive */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
@@ -8,7 +8,9 @@ import {
   LONG_PRESS_MS,
   isLongPressMoved,
   isMobileViewport,
+  placeLongPressMenu,
   shouldDefaultEnable3dTerrain,
+  type LongPressMenuPlacement,
   snapOnMapTap,
 } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
@@ -1583,6 +1585,27 @@ export function MapView() {
 
   const isMobile = useIsMobile();
   const longPress = useMobileUi((s) => s.longPress);
+  const longPressMenuRef = useRef<HTMLDivElement | null>(null);
+  const [longPressPlacement, setLongPressPlacement] = useState<LongPressMenuPlacement | null>(null);
+
+  useLayoutEffect(() => {
+    const menu = longPressMenuRef.current;
+    const host = menu?.parentElement;
+    if (!longPress || !menu || !host) {
+      setLongPressPlacement(null);
+      return;
+    }
+    setLongPressPlacement(
+      placeLongPressMenu({
+        anchorX: longPress.x,
+        anchorY: longPress.y,
+        menuWidth: menu.offsetWidth,
+        menuHeight: menu.offsetHeight,
+        containerWidth: host.clientWidth,
+        containerHeight: host.clientHeight,
+      }),
+    );
+  }, [longPress]);
   const setLongPress = useMobileUi((s) => s.setLongPress);
   const addMultiSelect = useMobileUi((s) => s.addMultiSelect);
 
@@ -1695,11 +1718,13 @@ export function MapView() {
             }
           }
         }
+        // 记录相对 .map-view（菜单的定位容器）的原始锚点；夹紧交给 placeLongPressMenu 按菜单实测尺寸计算。
+        const hostRect = container.parentElement?.getBoundingClientRect() ?? rect;
         useMobileUi.getState().setLongPress({
           lng: lngLat.lng,
           lat: lngLat.lat,
-          x: Math.max(40, Math.min(rect.width - 40, relX)),
-          y: Math.max(48, Math.min(rect.height - 20, relY)),
+          x: event.clientX - hostRect.left,
+          y: event.clientY - hostRect.top,
           hitUnit,
         });
       }, LONG_PRESS_MS);
@@ -1736,9 +1761,15 @@ export function MapView() {
       <div ref={containerRef} className="map-canvas" data-testid="map-canvas" />
       {isMobile && longPress ? (
         <div
+          ref={longPressMenuRef}
           className="mobile-longpress-menu"
           data-testid="mobile-longpress-menu"
-          style={{ left: `${longPress.x}px`, top: `${longPress.y}px` }}
+          data-placement={longPressPlacement?.placement ?? 'above'}
+          style={
+            longPressPlacement
+              ? { left: `${longPressPlacement.left}px`, top: `${longPressPlacement.top}px` }
+              : { left: 0, top: 0, visibility: 'hidden' }
+          }
           role="menu"
           aria-label="长按地图操作"
         >

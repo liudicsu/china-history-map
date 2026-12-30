@@ -55,6 +55,42 @@ export function nextSnapOnSwipe(current: DrawerSnap, deltaY: number, thresholdPx
   return current;
 }
 
+/**
+ * 单次拖拽手势：记录起点与起始档位。
+ * 一次手势（pointerdown → pointerup/pointercancel）最多切换一档，
+ * 判定只在松手时按「总位移」做一次，拖动过程中不切档。
+ */
+export interface DrawerGesture {
+  startY: number;
+  startSnap: DrawerSnap;
+}
+
+export function beginDrawerGesture(startY: number, startSnap: DrawerSnap): DrawerGesture | null {
+  if (!Number.isFinite(startY)) return null;
+  return { startY, startSnap };
+}
+
+/** 松手时按总位移判定：无论滑多远，最多只切一档。 */
+export function finishDrawerGesture(
+  gesture: DrawerGesture | null,
+  endY: number,
+  thresholdPx = 40,
+): DrawerSnap | null {
+  if (!gesture) return null;
+  if (!Number.isFinite(endY)) return gesture.startSnap;
+  return nextSnapOnSwipe(gesture.startSnap, endY - gesture.startY, thresholdPx);
+}
+
+/** 手势是否越过阈值（用于区分拖拽与点击手柄）。 */
+export function drawerGestureMoved(
+  gesture: DrawerGesture | null,
+  currentY: number,
+  thresholdPx = 40,
+): boolean {
+  if (!gesture || !Number.isFinite(currentY)) return false;
+  return Math.abs(currentY - gesture.startY) >= thresholdPx;
+}
+
 export function drawerHeightPercent(snap: DrawerSnap): number {
   if (snap === 'full') return 88;
   if (snap === 'half') return 50;
@@ -218,4 +254,59 @@ export function formatMobileYearBadge(
     ganzhi: yearLabel?.ganzhi ?? null,
     entries: [],
   };
+}
+
+export interface LongPressMenuPlacementInput {
+  /** 长按点（相对定位容器，px）。 */
+  anchorX: number;
+  anchorY: number;
+  menuWidth: number;
+  menuHeight: number;
+  containerWidth: number;
+  containerHeight: number;
+  /** 与容器边缘的安全间距。 */
+  margin?: number;
+  /** 菜单与长按点之间的间距。 */
+  gap?: number;
+}
+
+export interface LongPressMenuPlacement {
+  left: number;
+  top: number;
+  /** 菜单位于长按点上方或下方（上方放不下时翻转到下方）。 */
+  placement: 'above' | 'below';
+}
+
+function clampNumber(value: number, min: number, max: number): number {
+  if (max < min) return min;
+  return Math.min(Math.max(value, min), max);
+}
+
+/**
+ * 长按菜单定位：优先在长按点上方居中；上方空间不足时翻转到下方；
+ * 水平与垂直都夹紧到容器安全范围内，保证菜单四边不被裁切。
+ * 菜单比容器还大时退回左上安全边距（调用方应同时限制菜单最大宽度）。
+ */
+export function placeLongPressMenu(input: LongPressMenuPlacementInput): LongPressMenuPlacement {
+  const margin = Number.isFinite(input.margin) ? Math.max(0, input.margin!) : 8;
+  const gap = Number.isFinite(input.gap) ? Math.max(0, input.gap!) : 12;
+  const containerWidth = Number.isFinite(input.containerWidth) ? input.containerWidth : 0;
+  const containerHeight = Number.isFinite(input.containerHeight) ? input.containerHeight : 0;
+  const menuWidth = Number.isFinite(input.menuWidth) ? Math.max(0, input.menuWidth) : 0;
+  const menuHeight = Number.isFinite(input.menuHeight) ? Math.max(0, input.menuHeight) : 0;
+  const anchorX = Number.isFinite(input.anchorX) ? input.anchorX : containerWidth / 2;
+  const anchorY = Number.isFinite(input.anchorY) ? input.anchorY : containerHeight / 2;
+
+  const left = clampNumber(anchorX - menuWidth / 2, margin, containerWidth - margin - menuWidth);
+
+  const aboveTop = anchorY - gap - menuHeight;
+  const belowTop = anchorY + gap;
+  let placement: 'above' | 'below' = 'above';
+  let top = aboveTop;
+  if (aboveTop < margin) {
+    placement = 'below';
+    top = belowTop;
+  }
+  top = clampNumber(top, margin, containerHeight - margin - menuHeight);
+  return { left, top, placement };
 }

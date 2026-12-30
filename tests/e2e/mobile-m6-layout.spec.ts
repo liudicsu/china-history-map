@@ -121,6 +121,19 @@ test.describe('M6 6.1 移动端布局与三档抽屉（< 768px）', () => {
     await modeSelect.selectOption('lesson');
     const lessonPanel = page.getByTestId('lesson-panel');
     await expect(lessonPanel).toBeVisible({ timeout: 15_000 });
+    const lessonBox = await lessonPanel.boundingBox();
+    expect(lessonBox).not.toBeNull();
+    // 课程面板顶边接近 45vh，且整块位于首屏视口内
+    expect(lessonBox!.y / viewport.height).toBeGreaterThanOrEqual(0.38);
+    expect(lessonBox!.y / viewport.height).toBeLessThanOrEqual(0.52);
+    expect(lessonBox!.y + lessonBox!.height).toBeLessThanOrEqual(viewport.height + 1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const lessonScroll = await lessonPanel.evaluate((el) => ({
+      overflowY: getComputedStyle(el).overflowY,
+      position: getComputedStyle(el).position,
+    }));
+    expect(lessonScroll.position).toBe('fixed');
+    expect(['auto', 'scroll']).toContain(lessonScroll.overflowY);
     const mapBox = await page.getByTestId('map-view').boundingBox();
     expect(mapBox).not.toBeNull();
     expect(mapBox!.height / viewport.height).toBeGreaterThanOrEqual(0.4);
@@ -138,5 +151,80 @@ test.describe('M6 6.1 移动端布局与三档抽屉（< 768px）', () => {
     // 切换到政区差异也正常可用
     await page.getByTestId('compare-mode-diff').tap();
     await expect(compareShell).toHaveAttribute('data-cmp', 'diff');
+  });
+
+  test('360×740：从 collapsed 单次上滑 120px 停在 half，不会跳到 full', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('./?t=1111&z=3&c=105,35');
+    await page.getByTestId('search-open').tap();
+    const searchInput = page.getByTestId('search-input');
+    await expect(searchInput).toBeVisible();
+    await searchInput.fill('钱塘');
+    const firstHit = page.locator('[data-testid^="search-hit-"]').first();
+    await expect(firstHit).toBeVisible({ timeout: 15_000 });
+    await firstHit.tap();
+
+    const drawer = page.getByTestId('mobile-bottom-drawer');
+    await expect(drawer).toBeVisible({ timeout: 15_000 });
+    await expect(drawer).toHaveAttribute('data-snap', 'collapsed');
+
+    const chrome = drawer.locator('.mobile-drawer-chrome');
+    const box = await chrome.boundingBox();
+    expect(box).not.toBeNull();
+    const x = box!.x + box!.width / 2;
+    const y = box!.y + box!.height / 2;
+    // 指针拖拽模拟（非真机触屏）；一次手势内连续上移 120px
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i += 1) {
+      await page.mouse.move(x, y - i * 10);
+    }
+    await page.mouse.up();
+    await expect(drawer).toHaveAttribute('data-snap', 'half');
+
+    // 再一次单次上滑 150px：half → full，仍只切一档
+    const box2 = await chrome.boundingBox();
+    const x2 = box2!.x + box2!.width / 2;
+    const y2 = box2!.y + box2!.height / 2;
+    await page.mouse.move(x2, y2);
+    await page.mouse.down();
+    for (let i = 1; i <= 15; i += 1) {
+      await page.mouse.move(x2, y2 - i * 10);
+    }
+    await page.mouse.up();
+    await expect(drawer).toHaveAttribute('data-snap', 'full');
+  });
+
+  test('360×740：左/右/上边缘长按后菜单四边均在视口内', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('./?t=1111&z=3&c=105,35');
+    const canvas = page.getByTestId('map-canvas');
+    await expect(canvas).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const cb = await canvas.boundingBox();
+    expect(cb).not.toBeNull();
+
+    const points = [
+      { name: 'left', x: cb!.x + 3, y: cb!.y + cb!.height * 0.5 },
+      { name: 'right', x: cb!.x + cb!.width - 3, y: cb!.y + cb!.height * 0.5 },
+      { name: 'top', x: cb!.x + cb!.width * 0.5, y: cb!.y + 3 },
+    ];
+    for (const pt of points) {
+      await page.mouse.move(pt.x, pt.y);
+      await page.mouse.down();
+      await page.waitForTimeout(800);
+      await page.mouse.up();
+      const menu = page.getByTestId('mobile-longpress-menu');
+      await expect(menu, `long-press menu at ${pt.name} edge`).toBeVisible();
+      const mb = await menu.boundingBox();
+      expect(mb).not.toBeNull();
+      expect(mb!.x, `${pt.name}: left edge`).toBeGreaterThanOrEqual(0);
+      expect(mb!.y, `${pt.name}: top edge`).toBeGreaterThanOrEqual(0);
+      expect(mb!.x + mb!.width, `${pt.name}: right edge`).toBeLessThanOrEqual(360);
+      expect(mb!.y + mb!.height, `${pt.name}: bottom edge`).toBeLessThanOrEqual(740);
+      await expect(page.getByTestId('mobile-longpress-profile-start')).toBeVisible();
+      await page.getByTestId('mobile-longpress-cancel').click();
+      await expect(menu).toBeHidden();
+    }
   });
 });

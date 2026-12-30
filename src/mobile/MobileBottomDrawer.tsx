@@ -2,8 +2,11 @@ import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from '
 import {
   DRAWER_SNAPS,
   DRAWER_SNAP_LABELS,
+  beginDrawerGesture,
+  drawerGestureMoved,
+  finishDrawerGesture,
   nextSnapOnHandleClick,
-  nextSnapOnSwipe,
+  type DrawerGesture,
   type DrawerSnap,
 } from './layout-model';
 import { useMobileUi } from '@/store/mobile-ui';
@@ -35,7 +38,8 @@ export function MobileBottomDrawer({
   const multiSelected = useMobileUi((s) => s.multiSelected);
   const clearMultiSelect = useMobileUi((s) => s.clearMultiSelect);
 
-  const dragStartYRef = useRef<number | null>(null);
+  // 单次手势最多切一档：拖动过程中不切档，只在 pointerup 按总位移判定一次。
+  const gestureRef = useRef<DrawerGesture | null>(null);
   const draggedRef = useRef(false);
 
   const visible = Boolean(entityOpen || summary || multiSelected.length > 0);
@@ -54,28 +58,33 @@ export function MobileBottomDrawer({
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    dragStartYRef.current = event.clientY;
+    gestureRef.current = beginDrawerGesture(event.clientY, snap);
     draggedRef.current = false;
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* capture unsupported */
+    }
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragStartYRef.current === null) return;
-    const deltaY = event.clientY - dragStartYRef.current;
-    if (Math.abs(deltaY) >= 40) {
-      draggedRef.current = true;
-      const next = nextSnapOnSwipe(snap, deltaY);
-      dragStartYRef.current = event.clientY;
-      if (next !== snap) applySnap(next);
-    }
+    if (!gestureRef.current) return;
+    if (drawerGestureMoved(gestureRef.current, event.clientY)) draggedRef.current = true;
   };
 
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragStartYRef.current !== null && !draggedRef.current) {
-      const deltaY = event.clientY - dragStartYRef.current;
-      const next = nextSnapOnSwipe(snap, deltaY);
-      if (next !== snap) applySnap(next);
+    const gesture = gestureRef.current;
+    gestureRef.current = null;
+    if (!gesture) return;
+    const next = finishDrawerGesture(gesture, event.clientY);
+    if (next !== null && next !== gesture.startSnap) {
+      draggedRef.current = true;
+      applySnap(next);
     }
-    dragStartYRef.current = null;
+  };
+
+  const onPointerCancel = () => {
+    gestureRef.current = null;
   };
 
   return (
@@ -90,9 +99,7 @@ export function MobileBottomDrawer({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          dragStartYRef.current = null;
-        }}
+        onPointerCancel={onPointerCancel}
       >
         <button
           type="button"

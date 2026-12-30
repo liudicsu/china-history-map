@@ -7,7 +7,11 @@ import {
   MOBILE_COMPARE_SUBMODES,
   MOBILE_MODE_OPTIONS,
   drawerHeightPercent,
+  beginDrawerGesture,
+  drawerGestureMoved,
+  finishDrawerGesture,
   formatMobileYearBadge,
+  placeLongPressMenu,
   isCompareSubModeAllowedOnMobile,
   isLongPressMoved,
   isMobileViewport,
@@ -214,5 +218,95 @@ describe('M6 6.1 mobile modes, compare constraints, 3D default off, and long-pre
     expect(isLongPressMoved(100, 100, 105, 105)).toBe(false);
     expect(isLongPressMoved(100, 100, 100 + LONG_PRESS_MOVE_TOLERANCE_PX + 1, 100)).toBe(true);
     expect(isLongPressMoved(Number.NaN, 100, 100, 100)).toBe(true);
+  });
+});
+
+describe('M6 6.1 single swipe changes at most one drawer snap', () => {
+  it('stops a single 120px upward swipe from collapsed at half, not full', () => {
+    const gesture = beginDrawerGesture(600, 'collapsed');
+    expect(finishDrawerGesture(gesture, 600 - 120)).toBe('half');
+    expect(finishDrawerGesture(gesture, 600 - 90)).toBe('half');
+    expect(finishDrawerGesture(gesture, 600 - 150)).toBe('half');
+    expect(finishDrawerGesture(gesture, 600 - 600)).toBe('half');
+  });
+
+  it('advances one snap per gesture from half and clamps downward swipes', () => {
+    expect(finishDrawerGesture(beginDrawerGesture(400, 'half'), 400 - 150)).toBe('full');
+    expect(finishDrawerGesture(beginDrawerGesture(200, 'full'), 200 + 150)).toBe('half');
+    expect(finishDrawerGesture(beginDrawerGesture(300, 'half'), 300 + 150)).toBe('collapsed');
+    expect(finishDrawerGesture(beginDrawerGesture(300, 'collapsed'), 300 + 150)).toBe('collapsed');
+  });
+
+  it('keeps the snap for sub-threshold or invalid gesture input (negative)', () => {
+    expect(finishDrawerGesture(beginDrawerGesture(300, 'collapsed'), 285)).toBe('collapsed');
+    expect(finishDrawerGesture(beginDrawerGesture(300, 'half'), Number.NaN)).toBe('half');
+    expect(finishDrawerGesture(null, 100)).toBeNull();
+    expect(beginDrawerGesture(Number.NaN, 'collapsed')).toBeNull();
+    expect(drawerGestureMoved(beginDrawerGesture(300, 'collapsed'), 250)).toBe(true);
+    expect(drawerGestureMoved(beginDrawerGesture(300, 'collapsed'), 290)).toBe(false);
+  });
+});
+
+describe('M6 6.1 long-press menu stays inside the container', () => {
+  const base = { menuWidth: 156, menuHeight: 40, containerWidth: 360, containerHeight: 500 };
+
+  function expectInside(p: { left: number; top: number }, margin = 8) {
+    expect(p.left).toBeGreaterThanOrEqual(margin);
+    expect(p.top).toBeGreaterThanOrEqual(margin);
+    expect(p.left + base.menuWidth).toBeLessThanOrEqual(base.containerWidth - margin);
+    expect(p.top + base.menuHeight).toBeLessThanOrEqual(base.containerHeight - margin);
+  }
+
+  it('clamps the menu at the left edge (previously left ≈ -38)', () => {
+    const p = placeLongPressMenu({ ...base, anchorX: 2, anchorY: 250 });
+    expectInside(p);
+    expect(p.left).toBe(8);
+  });
+
+  it('clamps the menu at the right edge', () => {
+    const p = placeLongPressMenu({ ...base, anchorX: 358, anchorY: 250 });
+    expectInside(p);
+    expect(p.left + base.menuWidth).toBe(base.containerWidth - 8);
+  });
+
+  it('flips the menu below the anchor near the top edge', () => {
+    const p = placeLongPressMenu({ ...base, anchorX: 180, anchorY: 4 });
+    expectInside(p);
+    expect(p.placement).toBe('below');
+    expect(p.top).toBeGreaterThanOrEqual(4);
+  });
+
+  it('keeps the menu inside near the bottom edge and at corners', () => {
+    expectInside(placeLongPressMenu({ ...base, anchorX: 180, anchorY: 498 }));
+    expectInside(placeLongPressMenu({ ...base, anchorX: 0, anchorY: 0 }));
+    expectInside(placeLongPressMenu({ ...base, anchorX: 360, anchorY: 500 }));
+  });
+
+  it('centers above the anchor when there is room', () => {
+    const p = placeLongPressMenu({ ...base, anchorX: 180, anchorY: 250 });
+    expect(p.placement).toBe('above');
+    expect(p.left).toBe(180 - 78);
+    expect(p.top).toBe(250 - 12 - 40);
+  });
+
+  it('falls back to the safe margin when the menu is wider than the container (negative)', () => {
+    const p = placeLongPressMenu({
+      anchorX: 10,
+      anchorY: 100,
+      menuWidth: 500,
+      menuHeight: 40,
+      containerWidth: 360,
+      containerHeight: 500,
+    });
+    expect(p.left).toBe(8);
+    const bad = placeLongPressMenu({
+      anchorX: Number.NaN,
+      anchorY: Number.NaN,
+      menuWidth: 156,
+      menuHeight: 40,
+      containerWidth: 360,
+      containerHeight: 500,
+    });
+    expectInside(bad);
   });
 });
