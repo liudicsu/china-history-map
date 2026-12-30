@@ -2,8 +2,8 @@
   "generatedBy": "scripts/validate/review.ts",
   "entities": 562,
   "reviewed": 562,
-  "pass": 175,
-  "doubt": 387,
+  "pass": 197,
+  "doubt": 365,
   "fail": 0,
   "coverage": 100
 }
