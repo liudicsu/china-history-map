@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hd-xianzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷086（河東路）逐字核验「憲州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hd-xianzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "憲州，中，汾源郡，軍事。初治樓煩，咸平五年，移治靜樂軍、縣，遂廢軍，又廢，樓煩改隸嵐州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认憲州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "憲州，中，汾源郡，軍事。初治樓煩，咸平五年，移治靜樂軍、縣，遂廢軍，又廢，樓煩改隸嵐州。",
+        "sha256": "72ed7f67c2023de36621d67a181203adbc22d83c0cec02a6181bb9303171c094",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "憲州，中，汾源郡，軍事。初治樓煩，咸平五年，移治靜樂軍、縣，遂廢軍，又廢，樓煩改隸嵐州。",
+    "sha256": "72ed7f67c2023de36621d67a181203adbc22d83c0cec02a6181bb9303171c094",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

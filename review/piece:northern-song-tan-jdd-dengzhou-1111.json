@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jdd-dengzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷085（京東東路）逐字核验「登州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jdd-dengzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "登州，上，東牟郡，防禦。崇甯戸八萬一千二百七十三，口一十七萬三千四百八十四。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085（京東東路）中逐字核验通过，确认登州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "登州，上，東牟郡，防禦。崇甯戸八萬一千二百七十三，口一十七萬三千四百八十四。",
+        "sha256": "c5d8ead984cc35f23679025a2cc3f512fb68fe20f655855d35e5ab1b78673207",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630",
+        "locator": {
+          "page": "宋史/卷085"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "登州，上，東牟郡，防禦。崇甯戸八萬一千二百七十三，口一十七萬三千四百八十四。",
+    "sha256": "c5d8ead984cc35f23679025a2cc3f512fb68fe20f655855d35e5ab1b78673207",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630",
+    "locator": {
+      "page": "宋史/卷085"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

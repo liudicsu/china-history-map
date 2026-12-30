@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jdd-huaiyangjun-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷085（京東東路）逐字核验「淮陽軍」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jdd-huaiyangjun-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "淮陽軍，同下州。太平興國七年，以徐州下邳縣建爲軍，並以宿遷來屬。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085（京東東路）中逐字核验通过，确认淮陽軍建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "淮陽軍，同下州。太平興國七年，以徐州下邳縣建爲軍，並以宿遷來屬。",
+        "sha256": "699b9a0aef4fb3c89fef21757c997cc2ca40f6bc2c33172a786711ca20c2fa49",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630",
+        "locator": {
+          "page": "宋史/卷085"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "淮陽軍，同下州。太平興國七年，以徐州下邳縣建爲軍，並以宿遷來屬。",
+    "sha256": "699b9a0aef4fb3c89fef21757c997cc2ca40f6bc2c33172a786711ca20c2fa49",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630",
+    "locator": {
+      "page": "宋史/卷085"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

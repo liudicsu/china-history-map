@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jn-jizhou-jiangxi-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷088（江南西路）逐字核验「吉州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jn-jizhou-jiangxi-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "吉州，上，廬陵郡，軍事。崇甯戸三十三萬五千七百一十，口九十五萬七千二百五十六。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷088（江南西路）中逐字核验通过，确认吉州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "吉州，上，廬陵郡，軍事。崇甯戸三十三萬五千七百一十，口九十五萬七千二百五十六。",
+        "sha256": "5ba828ab14d0c72d541e7b92754146ccb0d552b7aad1d5b634e85834e00f48a0",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+        "textBasis": "wikisource@1873924",
+        "locator": {
+          "page": "宋史/卷088"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "吉州，上，廬陵郡，軍事。崇甯戸三十三萬五千七百一十，口九十五萬七千二百五十六。",
+    "sha256": "5ba828ab14d0c72d541e7b92754146ccb0d552b7aad1d5b634e85834e00f48a0",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷088.txt",
+    "textBasis": "wikisource@1873924",
+    "locator": {
+      "page": "宋史/卷088"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hd-shizhou-lishi-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷086（河東路）逐字核验「石州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hd-shizhou-lishi-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "石州，下，昌化郡，軍事。舊帶嵐、石、隰三州都巡檢使。元豐五年，置葭蘆、呉堡二砦隸州，因置二砦沿邊都巡檢使，遂令三州各帶沿邊都巡檢使。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认石州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "石州，下，昌化郡，軍事。舊帶嵐、石、隰三州都巡檢使。元豐五年，置葭蘆、呉堡二砦隸州，因置二砦沿邊都巡檢使，遂令三州各帶沿邊都巡檢使。",
+        "sha256": "3352760950e206ab3d689fa2dab94ea128358ccaa3bc8cabd5e80921a1239151",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "石州，下，昌化郡，軍事。舊帶嵐、石、隰三州都巡檢使。元豐五年，置葭蘆、呉堡二砦隸州，因置二砦沿邊都巡檢使，遂令三州各帶沿邊都巡檢使。",
+    "sha256": "3352760950e206ab3d689fa2dab94ea128358ccaa3bc8cabd5e80921a1239151",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

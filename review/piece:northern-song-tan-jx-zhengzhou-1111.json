@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jx-zhengzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷085（京西北路）逐字核验「鄭州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jx-zhengzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "鄭州，輔，滎陽郡，奉寧軍節度。熙寧五年，廢州，以管城、新鄭隸開封府；省滎陽、滎澤縣爲鎭入管城，原武縣爲鎭入陽武。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085（京西北路）中逐字核验通过，确认鄭州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "鄭州，輔，滎陽郡，奉寧軍節度。熙寧五年，廢州，以管城、新鄭隸開封府；省滎陽、滎澤縣爲鎭入管城，原武縣爲鎭入陽武。",
+        "sha256": "97a86a564fcdaa6d82c9602185c37b3673d22040151cde47052e67cf6f2e525d",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630",
+        "locator": {
+          "page": "宋史/卷085"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "鄭州，輔，滎陽郡，奉寧軍節度。熙寧五年，廢州，以管城、新鄭隸開封府；省滎陽、滎澤縣爲鎭入管城，原武縣爲鎭入陽武。",
+    "sha256": "97a86a564fcdaa6d82c9602185c37b3673d22040151cde47052e67cf6f2e525d",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630",
+    "locator": {
+      "page": "宋史/卷085"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }

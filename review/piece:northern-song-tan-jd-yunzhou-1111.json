@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-jd-yunzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-193 冻结原典逐字核查，在 宋史/卷085（京東西路）逐字核验「鄆州（宋史作東平府）」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-jd-yunzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "東平府，東平郡，天平軍節度。本鄆州。慶暦二年，初置京東西路安撫使。大觀元年，升大都督府。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085（京東西路）中逐字核验通过，确认鄆州（宋史作東平府）建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "東平府，東平郡，天平軍節度。本鄆州。慶暦二年，初置京東西路安撫使。大觀元年，升大都督府。",
+        "sha256": "66bb8c30f01abda8f0a41b6082ebdfbc7fc19226e262c069002d2b6602ee6c38",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630",
+        "locator": {
+          "page": "宋史/卷085"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "東平府，東平郡，天平軍節度。本鄆州。慶暦二年，初置京東西路安撫使。大觀元年，升大都督府。",
+    "sha256": "66bb8c30f01abda8f0a41b6082ebdfbc7fc19226e262c069002d2b6602ee6c38",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630",
+    "locator": {
+      "page": "宋史/卷085"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-193-primary-source-audit"
 }
