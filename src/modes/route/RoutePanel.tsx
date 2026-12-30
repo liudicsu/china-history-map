@@ -1,12 +1,15 @@
 /**
- * Route form + result + cross-era compare (TASKS 4.6 / DATA §8).
+ * Route form + result + cross-era compare (TASKS 4.6 / DATA §8 / M6 6.2).
  * Days: always 「暂无可靠程限数据」 while speed-song rules stay empty.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatRouteDaysLabel, hasLiveSpeedRules, ROUTE_DAYS_UNAVAILABLE } from '@/routes/speed';
-import { loadRouteGraph, resolvePlace } from '@/routes/graph';
+import { formatPlaceLabel, loadRouteGraph, resolvePlace } from '@/routes/graph';
 import { findRoute, type RouteResult, type Traveler } from '@/routes/pathfind';
 import type { RouteGraphBundle } from '@/routes/types';
+import { parseRouteParams, parseYearParam } from '@/map/url';
+import { TryExamples } from '@/onboarding/TryExamples';
+import type { TryExample } from '@/onboarding/examples';
 import './route-panel.css';
 
 const TRAVELERS: { id: Traveler; label: string }[] = [
@@ -17,26 +20,96 @@ const TRAVELERS: { id: Traveler; label: string }[] = [
   { id: 'army', label: '行军' },
 ];
 
-export function RoutePanel() {
+function readInitialRouteForm() {
+  const search = typeof window !== 'undefined' ? window.location.search : '';
+  const rp = parseRouteParams(search);
+  const hasDeepLink = Boolean(rp.rf && rp.rt);
+  const from = rp.rf ? formatPlaceLabel(rp.rf) : '开封';
+  const to = rp.rt ? formatPlaceLabel(rp.rt) : '杭州';
+  const year = rp.ry[0] ?? (hasDeepLink ? parseYearParam(search) : 1100);
+  const yearB = rp.ry[1] ?? (year === 1100 ? 1135 : 1142);
+  const traveler = (rp.rmode as Traveler | null) ?? (hasDeepLink ? 'official' : 'grain-barge');
+  return { hasDeepLink, from, to, year, yearB, traveler };
+}
+
+export interface RoutePanelProps {
+  urlEpoch?: number;
+  onSelectExample?: (example: TryExample) => void;
+}
+
+export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
+  const [initial] = useState(readInitialRouteForm);
   const [graph, setGraph] = useState<RouteGraphBundle | null>(null);
-  const [from, setFrom] = useState('开封');
-  const [to, setTo] = useState('杭州');
-  const [year, setYear] = useState(1100);
-  const [yearB, setYearB] = useState(1135);
-  const [traveler, setTraveler] = useState<Traveler>('grain-barge');
+  const [from, setFrom] = useState(initial.from);
+  const [to, setTo] = useState(initial.to);
+  const [year, setYear] = useState(initial.year);
+  const [yearB, setYearB] = useState(initial.yearB);
+  const [traveler, setTraveler] = useState<Traveler>(initial.traveler);
   const [borderRules, setBorderRules] = useState(true);
   const [blocked, setBlocked] = useState('');
   const [result, setResult] = useState<RouteResult | null>(null);
   const [resultB, setResultB] = useState<RouteResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const runWithParams = useCallback(
+    (
+      activeGraph: RouteGraphBundle,
+      params: {
+        from: string;
+        to: string;
+        year: number;
+        yearB: number;
+        traveler: Traveler;
+        borderRules: boolean;
+        blocked: string;
+      },
+    ) => {
+      setError(null);
+      const q = {
+        from: resolvePlace(params.from),
+        to: resolvePlace(params.to),
+        year: params.year,
+        traveler: params.traveler,
+        borderRules: params.borderRules,
+        blockedNodes: params.blocked
+          .split(/[,，\s]+/)
+          .map((s) => resolvePlace(s))
+          .filter(Boolean),
+        algorithm: 'astar' as const,
+      };
+      const a = findRoute(activeGraph, q);
+      setResult(a);
+      const b = findRoute(activeGraph, { ...q, year: params.yearB });
+      setResultB(b);
+      (window as Window & { __chmLastRoute?: RouteResult }).__chmLastRoute = a;
+    },
+    [],
+  );
+
   useEffect(() => {
     let cancelled = false;
     void loadRouteGraph()
       .then((g) => {
-        if (!cancelled) {
-          setGraph(g);
-          (window as Window & { __chmRouteGraph?: RouteGraphBundle }).__chmRouteGraph = g;
+        if (cancelled) return;
+        setGraph(g);
+        (window as Window & { __chmRouteGraph?: RouteGraphBundle }).__chmRouteGraph = g;
+        // Auto-run when opened via deep link carrying rf & rt (DESIGN §3.9 / M6 6.2).
+        const current = readInitialRouteForm();
+        if (current.hasDeepLink) {
+          setFrom(current.from);
+          setTo(current.to);
+          setYear(current.year);
+          setYearB(current.yearB);
+          setTraveler(current.traveler);
+          runWithParams(g, {
+            from: current.from,
+            to: current.to,
+            year: current.year,
+            yearB: current.yearB,
+            traveler: current.traveler,
+            borderRules: true,
+            blocked: '',
+          });
         }
       })
       .catch((e: unknown) => {
@@ -45,7 +118,7 @@ export function RoutePanel() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [runWithParams, urlEpoch]);
 
   const daysLabel = useMemo(() => {
     // speed-song rules empty → never show numeric days
@@ -54,25 +127,34 @@ export function RoutePanel() {
 
   const run = useCallback(() => {
     if (!graph) return;
-    setError(null);
-    const q = {
-      from: resolvePlace(from),
-      to: resolvePlace(to),
-      year,
-      traveler,
-      borderRules,
-      blockedNodes: blocked
-        .split(/[,，\s]+/)
-        .map((s) => resolvePlace(s))
-        .filter(Boolean),
-      algorithm: 'astar' as const,
-    };
-    const a = findRoute(graph, q);
-    setResult(a);
-    const b = findRoute(graph, { ...q, year: yearB });
-    setResultB(b);
-    (window as Window & { __chmLastRoute?: RouteResult }).__chmLastRoute = a;
-  }, [graph, from, to, year, yearB, traveler, borderRules, blocked]);
+    runWithParams(graph, { from, to, year, yearB, traveler, borderRules, blocked });
+  }, [graph, from, to, year, yearB, traveler, borderRules, blocked, runWithParams]);
+
+  const handleTryExample = (example: TryExample) => {
+    if (onSelectExample) {
+      onSelectExample(example);
+    }
+    if (!example.route) return;
+    const nextFrom = formatPlaceLabel(example.route.from);
+    const nextTo = formatPlaceLabel(example.route.to);
+    setFrom(nextFrom);
+    setTo(nextTo);
+    setYear(example.route.year);
+    setYearB(example.route.yearB);
+    setTraveler(example.route.traveler);
+    setBlocked('');
+    if (graph) {
+      runWithParams(graph, {
+        from: nextFrom,
+        to: nextTo,
+        year: example.route.year,
+        yearB: example.route.yearB,
+        traveler: example.route.traveler,
+        borderRules: true,
+        blocked: '',
+      });
+    }
+  };
 
   return (
     <aside className="route-panel" data-testid="route-panel">
@@ -185,7 +267,14 @@ export function RoutePanel() {
             <p data-testid="route-empty">{result.message ?? '无路径'}</p>
           )
         ) : (
-          <p>尚未寻路</p>
+          <>
+            <p>尚未寻路</p>
+            <TryExamples
+              mode="route"
+              onSelectExample={handleTryExample}
+              heading="试试看 · 经典路线"
+            />
+          </>
         )}
       </section>
 

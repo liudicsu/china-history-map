@@ -8,7 +8,7 @@ export async function loadRouteGraph(url: string = DEFAULT_URL): Promise<RouteGr
   return (await res.json()) as RouteGraphBundle;
 }
 
-/** Resolve Chinese place labels used in accept cases to stable node ids. */
+/** Resolve Chinese place labels & URL slugs (DESIGN §3.9) used in accept cases to stable node ids. */
 export const PLACE_ALIASES: Record<string, string> = {
   开封: 'node:kaifeng',
   杭州: 'node:hangzhou',
@@ -22,6 +22,17 @@ export const PLACE_ALIASES: Record<string, string> = {
   京兆府: 'node:changan',
   成都: 'node:chengdu',
   剑门关: 'node:jianmen',
+  kaifeng: 'node:kaifeng',
+  hangzhou: 'node:hangzhou',
+  linan: 'node:linan',
+  zhongdu: 'node:zhongdu',
+  sizhou: 'node:sizhou',
+  xuyi: 'node:xuyi',
+  yangzhou: 'node:yangzhou',
+  jingkou: 'node:jingkou',
+  changan: 'node:changan',
+  chengdu: 'node:chengdu',
+  jianmen: 'node:jianmen',
   'node:kaifeng': 'node:kaifeng',
   'node:hangzhou': 'node:hangzhou',
   'node:linan': 'node:linan',
@@ -35,7 +46,26 @@ export const PLACE_ALIASES: Record<string, string> = {
   'node:jianmen': 'node:jianmen',
 };
 
+export const NODE_LABELS: Record<string, string> = {
+  'node:kaifeng': '开封',
+  'node:hangzhou': '杭州',
+  'node:linan': '临安',
+  'node:zhongdu': '中都',
+  'node:sizhou': '泗州',
+  'node:xuyi': '盱眙',
+  'node:yangzhou': '扬州',
+  'node:jingkou': '京口',
+  'node:changan': '京兆府',
+  'node:chengdu': '成都',
+  'node:jianmen': '剑门关',
+};
+
 export function resolvePlace(input: string): string {
   const t = input.trim();
-  return PLACE_ALIASES[t] ?? t;
+  return PLACE_ALIASES[t] ?? PLACE_ALIASES[t.toLowerCase()] ?? t;
+}
+
+export function formatPlaceLabel(input: string): string {
+  const nodeId = resolvePlace(input);
+  return NODE_LABELS[nodeId] ?? input.trim();
 }

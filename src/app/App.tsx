@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AiNotice } from '@/app/AiNotice';
 import { LessonMenu } from '@/learn/LessonMenu';
 import { LessonPanel } from '@/learn/LessonPanel';
@@ -16,16 +16,20 @@ import {
   parseLessonParam,
   parseModeParam,
   parseStoryParam,
+  parseViewParams,
   parseYearParam,
   replaceEntityInLocation,
   replaceLessonInLocation,
+  replaceYearInLocation,
   withCompareParams,
   withModeParam,
+  withRouteParams,
   withStoryParams,
   withYearParam,
 } from '@/map/url';
 import { CompareShell, useCompareSession } from '@/modes/compare';
 import { StoryPanel } from '@/modes/story/StoryPanel';
+import { StoryEmptyPanel } from '@/modes/story/StoryEmptyPanel';
 import { RoutePanel } from '@/modes/route/RoutePanel';
 import { loadStories } from '@/modes/story/load';
 import { useStorySession } from '@/modes/story/store';
@@ -45,9 +49,33 @@ import '@/search/search.css';
 import '@/mobile/mobile.css';
 import { MobileBottomDrawer } from '@/mobile/MobileBottomDrawer';
 import { MobileHeaderTools } from '@/mobile/MobileHeaderTools';
-import type { MobileAppMode } from '@/mobile/layout-model';
+import { normalizeCompareSubModeForViewport, type MobileAppMode } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { useMobileUi } from '@/store/mobile-ui';
+import { OnboardingBubble } from '@/onboarding/OnboardingBubble';
+import { TryExamples } from '@/onboarding/TryExamples';
+import type { TryExample } from '@/onboarding/examples';
+import {
+  createInitialOnboardingState,
+  getCurrentOnboardingStep,
+  nextOnboardingStep,
+  ONBOARDING_DEMO_HANGZHOU,
+  ONBOARDING_DEMO_STORY_ID,
+  ONBOARDING_DEMO_YEAR,
+  prevOnboardingStep,
+  skipOnboarding,
+  type OnboardingStepId,
+} from '@/onboarding/model';
+
+const DESKTOP_MODE_OPTIONS: ReadonlyArray<{
+  id: 'explore' | 'story' | 'compare' | 'route';
+  label: string;
+}> = [
+  { id: 'explore', label: '探索' },
+  { id: 'story', label: '专题' },
+  { id: 'compare', label: '对比' },
+  { id: 'route', label: '路线' },
+];
 
 export default function App() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -63,6 +91,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchEpoch, setSearchEpoch] = useState(0);
   const [stories, setStories] = useState<Story[]>([]);
+  const [onboarding, setOnboarding] = useState(() => createInitialOnboardingState());
   const priceCardOpen = usePriceCard((s) => s.open);
   const togglePriceCard = usePriceCard((s) => s.toggleCard);
   const openStorySession = useStorySession((s) => s.openStory);
@@ -232,7 +261,7 @@ export default function App() {
       openStorySession(urlStoryId, urlChapter ?? 1);
       return;
     }
-    if (urlMode !== 'story' && storySessionId) {
+    if ((urlMode !== 'story' || !urlStoryId) && storySessionId) {
       closeStorySession();
     }
   }, [urlMode, urlStoryId, urlChapter, openStorySession, closeStorySession, storySessionId]);
@@ -345,9 +374,81 @@ export default function App() {
     }
   };
 
+  const applyDeepLink = useCallback(
+    (example: TryExample) => {
+      const nextUrl = new URL(example.href, window.location.href);
+      const nextSearch = nextUrl.search;
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${nextSearch}${window.location.hash}`,
+      );
+
+      const nextMode = parseModeParam(nextSearch);
+      const nextYear = parseYearParam(nextSearch);
+      const nextView = parseViewParams(nextSearch);
+      const nextEntity = parseEntityParam(nextSearch);
+      const nextStory = parseStoryParam(nextSearch);
+      const nextChapter = parseChapterParam(nextSearch);
+
+      setFollowLessonUrl(false);
+      setActiveId(null);
+
+      if (nextMode !== 'compare' && compareActive) closeCompare();
+      if (nextMode !== 'story' && storySessionId) closeStorySession();
+
+      if (nextMode === 'story' && nextStory) {
+        openStorySession(nextStory, nextChapter ?? 1);
+      } else if (nextMode === 'compare') {
+        const yearB = parseCompareBYearParam(nextSearch, nextYear);
+        const cmp = normalizeCompareSubModeForViewport(
+          parseCompareSubModeParam(nextSearch),
+          isMobile,
+        );
+        openCompare({
+          yearA: nextYear,
+          yearB,
+          cmp,
+          pos: parseComparePosParam(nextSearch),
+        });
+        if (nextSearch.includes('c=')) {
+          useMapCommands.getState().go({ camera: nextView });
+        }
+      } else if (nextEntity) {
+        useMapCommands.getState().go({
+          year: nextYear,
+          focusUnit: {
+            unitId: nextEntity,
+            flyTo: nextSearch.includes('c=') ? nextView : undefined,
+          },
+        });
+        openEntity(nextEntity);
+        if (isMobile) setMobileDrawerSnap('half');
+      } else {
+        useMapCommands.getState().go({
+          year: nextYear,
+          camera: nextSearch.includes('c=') ? nextView : undefined,
+        });
+      }
+
+      setUrlEpoch((n) => n + 1);
+    },
+    [
+      compareActive,
+      closeCompare,
+      storySessionId,
+      closeStorySession,
+      openStorySession,
+      openCompare,
+      openEntity,
+      isMobile,
+      setMobileDrawerSnap,
+    ],
+  );
+
   const currentMobileMode: MobileAppMode = compareActive
     ? 'compare'
-    : urlMode === 'story' && storySessionId
+    : urlMode === 'story'
       ? 'story'
       : urlMode === 'route'
         ? 'route'
@@ -355,14 +456,103 @@ export default function App() {
           ? 'lesson'
           : 'explore';
 
+  const currentDesktopMode: 'explore' | 'story' | 'compare' | 'route' = compareActive
+    ? 'compare'
+    : urlMode === 'story'
+      ? 'story'
+      : urlMode === 'route'
+        ? 'route'
+        : 'explore';
+
+  const handleDesktopModeChange = (nextMode: 'explore' | 'story' | 'compare' | 'route') => {
+    if (nextMode === 'explore') {
+      closeLesson();
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      const search = withRouteParams(
+        withCompareParams(
+          withStoryParams(withModeParam(window.location.search, null), null, null),
+          { tB: null, cmp: null, pos: null },
+        ),
+        { rf: null, rt: null, rmode: null, ry: null },
+      );
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      return;
+    }
+
+    if (nextMode === 'story') {
+      closeLesson();
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      const search = withRouteParams(
+        withCompareParams(
+          withStoryParams(withModeParam(window.location.search, 'story'), null, null),
+          { tB: null, cmp: null, pos: null },
+        ),
+        { rf: null, rt: null, rmode: null, ry: null },
+      );
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      return;
+    }
+
+    if (nextMode === 'compare') {
+      closeLesson();
+      if (storySessionId) closeStorySession();
+      const yearA = year;
+      const yearB = yearA === 1111 ? 1142 : 1111;
+      openCompare({ yearA, yearB, cmp: 'swipe', pos: 0.5 });
+      const search = withCompareParams(withModeParam(window.location.search, 'compare'), {
+        tB: yearB,
+        cmp: 'swipe',
+        pos: 0.5,
+      });
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      return;
+    }
+
+    if (nextMode === 'route') {
+      closeLesson();
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      const search = withCompareParams(
+        withStoryParams(withModeParam(window.location.search, 'route'), null, null),
+        { tB: null, cmp: null, pos: null },
+      );
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+    }
+  };
+
   const handleMobileModeChange = (nextMode: MobileAppMode) => {
     if (nextMode === 'explore') {
       closeLesson();
       if (compareActive) closeCompare();
       if (storySessionId) closeStorySession();
-      const search = withCompareParams(
-        withStoryParams(withModeParam(window.location.search, null), null, null),
-        { tB: null, cmp: null, pos: null },
+      const search = withRouteParams(
+        withCompareParams(
+          withStoryParams(withModeParam(window.location.search, null), null, null),
+          { tB: null, cmp: null, pos: null },
+        ),
+        { rf: null, rt: null, rmode: null, ry: null },
       );
       window.history.replaceState(
         null,
@@ -452,6 +642,81 @@ export default function App() {
     }
   };
 
+  const handleOnboardingDemo = (stepId: OnboardingStepId) => {
+    if (stepId === 'timeline') {
+      useMapCommands.getState().go({ year: ONBOARDING_DEMO_YEAR });
+      replaceYearInLocation(ONBOARDING_DEMO_YEAR);
+      setUrlEpoch((n) => n + 1);
+      return;
+    }
+    if (stepId === 'county') {
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      useMapCommands.getState().go({
+        year: ONBOARDING_DEMO_HANGZHOU.year,
+        camera: {
+          center: [ONBOARDING_DEMO_HANGZHOU.center[0], ONBOARDING_DEMO_HANGZHOU.center[1]],
+          zoom: ONBOARDING_DEMO_HANGZHOU.zoom,
+        },
+      });
+      handleOpenEntity(ONBOARDING_DEMO_HANGZHOU.unitId);
+      if (isMobile) setMobileDrawerSnap('half');
+      return;
+    }
+    if (stepId === 'mode') {
+      if (storySessionId) closeStorySession();
+      const cmp = isMobile ? 'swipe' : 'diff';
+      openCompare({ yearA: 955, yearB: 1111, cmp, pos: 0.5 });
+      const search = withCompareParams(
+        withYearParam(withModeParam(window.location.search, 'compare'), 955),
+        { tB: 1111, cmp, pos: 0.5 },
+      );
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      return;
+    }
+    if (stepId === 'story') {
+      if (compareActive) closeCompare();
+      const openDemoStory = (loaded: Story[]) => {
+        const target = loaded.find((s) => s.id === ONBOARDING_DEMO_STORY_ID) ?? loaded[0];
+        if (!target) return;
+        openStorySession(target.id, 1);
+        const search = withStoryParams(
+          withModeParam(window.location.search, 'story'),
+          target.id,
+          1,
+        );
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${search}${window.location.hash}`,
+        );
+        setUrlEpoch((n) => n + 1);
+      };
+      if (stories.length > 0) {
+        openDemoStory(stories);
+      } else {
+        void loadStories(baseHref).then((loaded) => {
+          setStories(loaded);
+          openDemoStory(loaded);
+        });
+      }
+    }
+  };
+
+  const onboardingStep = getCurrentOnboardingStep(onboarding);
+  const showOnboardingBubble = Boolean(onboardingStep && !searchOpen && !priceCardOpen && !active);
+  const isExploreEmpty =
+    !compareActive &&
+    urlMode !== 'story' &&
+    urlMode !== 'route' &&
+    !active &&
+    !(entityOpen && entityId);
+
   const mobileEntityTitle =
     entityOpen && entityId ? (unitIndex?.units[entityId]?.name ?? entityId) : null;
 
@@ -466,6 +731,24 @@ export default function App() {
           loading={loadingLessons}
           error={lessonError}
         />
+        <nav
+          className="desktop-mode-switcher"
+          data-testid="desktop-mode-switcher"
+          aria-label="任务模式切换"
+        >
+          {DESKTOP_MODE_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={currentDesktopMode === opt.id ? 'is-active' : undefined}
+              data-testid={`desktop-mode-${opt.id}`}
+              aria-pressed={currentDesktopMode === opt.id}
+              onClick={() => handleDesktopModeChange(opt.id)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </nav>
         <div className="app-header-search">
           <button
             type="button"
@@ -522,37 +805,69 @@ export default function App() {
           }}
           mobileOpen={isMobile && mobilePlaceTreeOpen}
           onCloseMobile={() => setMobilePlaceTreeOpen(false)}
+          showExploreExamples={!isMobile && isExploreEmpty}
+          onSelectExample={applyDeepLink}
         />
         <MapView />
+        {isMobile && isExploreEmpty ? (
+          <TryExamples
+            mode="explore"
+            compact
+            className="mobile-explore-try-bar"
+            heading="试试看"
+            onSelectExample={applyDeepLink}
+          />
+        ) : null}
         {active ? <LessonPanel key={active.id} lesson={active} onClose={closeLesson} /> : null}
-        {urlMode === 'story' && storySessionId
-          ? (() => {
-              const activeStory = stories.find((s) => s.id === storySessionId);
-              return activeStory ? (
-                <StoryPanel
-                  key={activeStory.id}
-                  story={activeStory}
-                  onClose={() => {
-                    closeStorySession();
-                    const search = withStoryParams(
-                      withModeParam(window.location.search, null),
-                      null,
-                      null,
-                    );
-                    window.history.replaceState(
-                      null,
-                      '',
-                      `${window.location.pathname}${search}${window.location.hash}`,
-                    );
-                  }}
-                />
-              ) : null;
-            })()
-          : null}
-        {urlMode === 'route' ? <RoutePanel /> : null}
+        {urlMode === 'story' && storySessionId ? (
+          (() => {
+            const activeStory = stories.find((s) => s.id === storySessionId);
+            return activeStory ? (
+              <StoryPanel
+                key={activeStory.id}
+                story={activeStory}
+                onClose={() => {
+                  closeStorySession();
+                  const search = withStoryParams(
+                    withModeParam(window.location.search, null),
+                    null,
+                    null,
+                  );
+                  window.history.replaceState(
+                    null,
+                    '',
+                    `${window.location.pathname}${search}${window.location.hash}`,
+                  );
+                  setUrlEpoch((n) => n + 1);
+                }}
+              />
+            ) : null;
+          })()
+        ) : urlMode === 'story' && !storySessionId ? (
+          <StoryEmptyPanel
+            onSelectExample={applyDeepLink}
+            onClose={() => {
+              const search = withStoryParams(
+                withModeParam(window.location.search, null),
+                null,
+                null,
+              );
+              window.history.replaceState(
+                null,
+                '',
+                `${window.location.pathname}${search}${window.location.hash}`,
+              );
+              setUrlEpoch((n) => n + 1);
+            }}
+          />
+        ) : null}
+        {urlMode === 'route' ? (
+          <RoutePanel urlEpoch={urlEpoch} onSelectExample={applyDeepLink} />
+        ) : null}
         {compareActive ? (
           <CompareShell
             index={unitIndex}
+            onSelectExample={applyDeepLink}
             onClose={() => {
               closeCompare();
               const search = withCompareParams(withModeParam(window.location.search, null), {
@@ -565,6 +880,7 @@ export default function App() {
                 '',
                 `${window.location.pathname}${search}${window.location.hash}`,
               );
+              setUrlEpoch((n) => n + 1);
             }}
           />
         ) : null}
@@ -603,6 +919,15 @@ export default function App() {
               />
             ) : null}
           </MobileBottomDrawer>
+        ) : null}
+        {showOnboardingBubble && onboardingStep ? (
+          <OnboardingBubble
+            step={onboardingStep}
+            onDemo={handleOnboardingDemo}
+            onPrev={() => setOnboarding((s) => prevOnboardingStep(s))}
+            onNext={() => setOnboarding((s) => nextOnboardingStep(s))}
+            onSkip={() => setOnboarding((s) => skipOnboarding(s))}
+          />
         ) : null}
       </main>
       <SearchPalette

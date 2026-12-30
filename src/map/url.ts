@@ -160,7 +160,8 @@ export function replaceLessonInLocation(
 
 /** M2 2.8 — open EntityPanel by unit id (`entity=unit:hvd_…`). */
 export function parseEntityParam(search: string): string | null {
-  const raw = new URLSearchParams(search).get('entity')?.trim() ?? '';
+  const params = new URLSearchParams(search);
+  const raw = (params.get('entity') ?? params.get('sel'))?.trim() ?? '';
   if (!raw) return null;
   if (!/^unit:[A-Za-z0-9_.:-]+$/.test(raw)) return null;
   return raw;
@@ -294,4 +295,47 @@ export function replaceTerrainInLocation(enabled: boolean): void {
   });
   const url = `${window.location.pathname}${next}${window.location.hash}`;
   window.history.replaceState(window.history.state, '', url);
+}
+
+/** Route mode deep-link params (DESIGN §3.9: rf, rt, rmode, ry). */
+export interface RouteUrlParams {
+  rf: string | null;
+  rt: string | null;
+  rmode: string | null;
+  ry: number[];
+}
+
+const ROUTE_TRAVELERS = new Set(['official', 'courier', 'merchant', 'grain-barge', 'army']);
+
+export function parseRouteParams(search: string): RouteUrlParams {
+  const params = new URLSearchParams(search);
+  const rf = params.get('rf')?.trim() || null;
+  const rt = params.get('rt')?.trim() || null;
+  const rawMode = params.get('rmode')?.trim() || '';
+  const rmode = ROUTE_TRAVELERS.has(rawMode) ? rawMode : null;
+  const rawRy = params.get('ry')?.trim() || '';
+  const ry = rawRy
+    ? rawRy
+        .split(',')
+        .map((part) => Number(part.trim()))
+        .filter((n) => Number.isInteger(n) && n >= YEAR_RANGE[0] && n <= YEAR_RANGE[1])
+    : [];
+  return { rf, rt, rmode, ry };
+}
+
+export function withRouteParams(
+  search: string,
+  opts: {
+    rf?: string | null;
+    rt?: string | null;
+    rmode?: string | null;
+    ry?: number[] | null;
+  },
+): string {
+  return withQueryParams(search, {
+    rf: opts.rf ?? null,
+    rt: opts.rt ?? null,
+    rmode: opts.rmode ?? null,
+    ry: opts.ry && opts.ry.length > 0 ? opts.ry.join(',') : null,
+  });
 }
