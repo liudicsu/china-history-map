@@ -400,7 +400,8 @@
   }
 
   /* Secondary tools move into ≡ menu on mobile */
-  .app-header-price-btn {
+  .app-header-price-btn,
+  .app-header-help-btn {
     display: none;
   }
 

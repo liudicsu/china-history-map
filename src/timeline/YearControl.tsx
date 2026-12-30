@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { YEAR_RANGE } from '@/map/url';
+import { useShortcuts } from '@/store/shortcuts';
 
 export function YearControl({
   year,
@@ -12,7 +13,21 @@ export function YearControl({
   const sliderMax = YEAR_RANGE[1] - YEAR_RANGE[0];
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(year));
-  const [playing, setPlaying] = useState(false);
+  const playing = useShortcuts((s) => s.timelinePlaying);
+  const setPlaying = useShortcuts((s) => s.setTimelinePlaying);
+  const togglePlaying = useShortcuts((s) => s.toggleTimelinePlaying);
+  const numberInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    useShortcuts.getState().registerMapHandlers({
+      focusYearInput: () => {
+        const el = numberInputRef.current;
+        if (!el) return;
+        el.focus();
+        el.select();
+      },
+    });
+  }, []);
 
   const goPrev = () => {
     setPlaying(false);
@@ -33,7 +48,7 @@ export function YearControl({
       onChange(Math.min(YEAR_RANGE[1], year + 1));
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [playing, year, onChange]);
+  }, [playing, year, onChange, setPlaying]);
 
   const commitDraft = (raw: string) => {
     setEditing(false);
@@ -57,7 +72,7 @@ export function YearControl({
         aria-label={playing ? '暂停播放' : '播放年份'}
         aria-pressed={playing}
         disabled={atEnd && !playing}
-        onClick={() => setPlaying((v) => !v)}
+        onClick={() => togglePlaying()}
       >
         {playing ? '❚❚' : '▶'}
       </button>
@@ -77,9 +92,11 @@ export function YearControl({
         />
       </div>
       <input
+        ref={numberInputRef}
         type="number"
         inputMode="numeric"
         step={1}
+        data-testid="year-input"
         value={editing ? draft : String(year)}
         aria-label="年份数字"
         onFocus={() => {
