@@ -1,0 +1,309 @@
+.chart-dock {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  pointer-events: none;
+  font-family: system-ui, sans-serif;
+  color: #3a3226;
+}
+
+.chart-dock > * {
+  pointer-events: auto;
+}
+
+.chart-dock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 4px 6px;
+  background: rgba(244, 238, 223, 0.92);
+  border: 1px solid #3a3226;
+  border-radius: 4px 4px 0 0;
+}
+
+.chart-dock:not(.is-open) .chart-dock-bar {
+  border-radius: 4px;
+  align-self: flex-start;
+}
+
+.chart-dock-toggle,
+.chart-dock-pin {
+  font: inherit;
+  font-size: 12px;
+  color: #3a3226;
+  background: #f4eedf;
+  border: 1px solid #3a3226;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.chart-dock-pin.is-pinned {
+  background: #d9a441;
+  border-color: #3a3226;
+}
+
+.chart-dock-pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.chart-dock-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px 8px;
+  background: rgba(244, 238, 223, 0.96);
+  border: 1px solid #3a3226;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
+}
+
+.chart-dock-charts {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+}
+
+.chart-dock-empty-local,
+.chart-dock-empty,
+.chart-dock-error {
+  margin: 0;
+  font-size: 12px;
+}
+
+.chart-dock-empty-local {
+  color: #6b5b45;
+}
+
+.series-chart {
+  flex: 1 1 0;
+  min-width: 180px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.series-chart-meta {
+  font-size: 11px;
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+.series-chart-title {
+  font-weight: 600;
+}
+
+.series-chart-sub {
+  color: #6b5b45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.series-chart-source {
+  max-width: 12em;
+}
+
+.series-chart-svg {
+  display: block;
+  touch-action: none;
+  cursor: ew-resize;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.series-chart-grid {
+  stroke: rgba(58, 50, 38, 0.12);
+  stroke-width: 1;
+}
+
+.series-chart-tick {
+  fill: #6b5b45;
+  font-size: 9px;
+}
+
+.series-chart-line {
+  stroke: #3a3226;
+  stroke-width: 1.5;
+}
+
+.series-chart-mark {
+  fill: #3a3226;
+}
+
+.series-chart-gap-label {
+  fill: #9a8b74;
+  font-size: 10px;
+}
+
+.series-chart-t-cursor {
+  stroke: #c45c26;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+  pointer-events: none;
+}
+
+/* TR-180 lead review: definition labels + legend for local hukou cross-sections. */
+.series-chart-def-label {
+  fill: #3a3226;
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.series-chart-mark-kehu {
+  fill: #f4eedf;
+  stroke: #3a3226;
+  stroke-width: 1.2;
+}
+
+.series-chart-mark-registered {
+  fill: #5b6f8a;
+}
+
+.series-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 10px;
+  color: #6b5b45;
+}
+
+.series-chart-legend-item::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  background: #3a3226;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.series-chart-legend-item.is-kehu::before {
+  background: #f4eedf;
+  border: 1px solid #3a3226;
+  border-radius: 0;
+}
+
+.series-chart-legend-item.is-registered::before {
+  background: #5b6f8a;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+/* TR-180 lead review: an open dock must not cover the bottom-right map corner
+   (attribution, terrain, profile). ChartDock renders immediately before .map-corner. */
+.chart-dock.is-open ~ .map-corner {
+  bottom: calc(200px + 64px);
+}
+
+/* Short viewports: shrink the open dock so the lifted corner still fits above it. */
+@media (max-height: 620px) {
+  .chart-dock.is-open .chart-dock-body {
+    height: 120px !important;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: calc(120px + 64px);
+  }
+}
+
+@media (max-height: 499px) and (min-width: 601px) and (max-width: 800px) {
+  .chart-dock.is-open .chart-dock-body {
+    height: 88px !important;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: calc(88px + 64px);
+  }
+}
+
+/* Narrow screens: put the open dock in normal flow under a compact corner row,
+   so the corner stays visible without shrinking the charts. */
+@media (max-width: 600px) {
+  .chart-dock.is-open {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    order: 3;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: auto;
+    order: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+  .chart-dock.is-open .chart-dock-body {
+    height: 200px !important;
+  }
+}
+
+/* Mid widths: lay the corner out as a row at the bottom and raise the dock above that row. */
+@media (min-width: 801px) and (max-width: 1099px) {
+  .chart-dock.is-open ~ .map-corner {
+    bottom: 4px;
+    flex-direction: row;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .chart-dock.is-open {
+    bottom: 304px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1099px) and (max-height: 620px) {
+  .chart-dock.is-open {
+    bottom: 300px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1099px) and (max-height: 540px) {
+  .chart-dock.is-open .chart-dock-body {
+    height: 84px !important;
+  }
+  .chart-dock.is-open {
+    bottom: 296px;
+  }
+}
+
+/* Wide screens: keep the dock beside the corner so a tall corner stack is not pushed off the top. */
+@media (min-width: 1100px) {
+  .chart-dock.is-open {
+    right: 440px;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: 4px;
+  }
+}
+
+@media (max-height: 499px) and (min-width: 1100px) {
+  .chart-dock.is-open ~ .map-corner {
+    bottom: -20px;
+  }
+}
+
+@media (max-height: 499px) and (min-width: 801px) and (max-width: 1099px) {
+  .chart-dock.is-open {
+    right: calc(min(420px, 100% - 16px) + 16px);
+    bottom: 8px;
+  }
+  .chart-dock.is-open ~ .map-corner {
+    bottom: -20px;
+    flex-direction: column;
+  }
+}

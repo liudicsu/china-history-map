@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { labelMatchesHover } from '@/charts/hover-broadcast';
+import { useChartDock } from '@/store/chart-dock';
 import { AiBadge } from '@/app/AiBadge';
 import type { LookupStore } from '@/workers/lookup-types';
 import { lookupEntity } from '@/workers/lookup-query';
@@ -54,6 +56,7 @@ export function EntityPanel({ entityId, year, store, onClose, onYearChange, onOp
   const sources = useMemo(() => sourcesFromEntity(result), [result]);
   const claims = useMemo(() => claimsFromEntity(result), [result]);
   const titleName = result.entry?.name ?? entityId;
+  const chartHoverId = useChartDock((s) => s.hoverEntityId);
   const currentName = nameAtYear(result.lineage, year, titleName);
 
   const tabEnabled: Record<EntityPanelTab, boolean> = {
@@ -94,7 +97,20 @@ export function EntityPanel({ entityId, year, store, onClose, onYearChange, onOp
   }
 
   return (
-    <aside className="entity-panel" data-testid="entity-panel" data-entity={entityId}>
+    <aside
+      className={
+        labelMatchesHover(titleName, chartHoverId) || labelMatchesHover(currentName, chartHoverId)
+          ? 'entity-panel is-chart-hover'
+          : 'entity-panel'
+      }
+      data-testid="entity-panel"
+      data-entity={entityId}
+      data-chart-hover={
+        labelMatchesHover(titleName, chartHoverId) || labelMatchesHover(currentName, chartHoverId)
+          ? '1'
+          : '0'
+      }
+    >
       <header className="entity-panel-head">
         <div className="entity-panel-titles">
           <h2 data-testid="entity-panel-title">{titleName}</h2>
