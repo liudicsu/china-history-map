@@ -80,7 +80,6 @@ export const CLEAN_DATA_VALIDATORS = [
   'coverage',
   'duplicate-keys',
   'eras',
-  'licenses',
   'lineage',
   'numbers',
   'readme-licenses',
