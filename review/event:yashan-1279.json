@@ -1,16 +1,50 @@
 {
   "entityId": "event:yashan-1279",
   "type": "event",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 3 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "兵力与几何",
-      "status": "doubt",
-      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+      "claim": "己卯，都元帥張弘范、李恒征崖山",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "己卯，都元帥張弘范、李恒征崖山",
+        "sha256": "4956ab918bc397af807771ba6ad6fa15fffa1b7bee3dc6d3f5bad1d139135a3a",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷047.txt",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷047 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "陸秀夫走衛王舟，王舟大，且諸舟環結，度不得出走，乃負昺投海中",
+        "sha256": "b353eed26aaa51b93329b1cdbfeb7fc1043715357712618a549d8f74f120ba15",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷047.txt",
+        "textBasis": "wikisource@2642866"
+      }
+    },
+    {
+      "claim": "頃刻并破七舟，宋師大潰。宋臣抱其主昺赴水死。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷156 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "頃刻并破七舟，宋師大潰。宋臣抱其主昺赴水死。",
+        "sha256": "2528e3994cd7a5d8f6105d67dfb99753fd489ec7fecd37bd08b77d07e54618dd",
+        "sourcePath": "data-src/wikisource-frozen/元史/卷156.txt",
+        "textBasis": "wikisource@2277334"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "tr-176-local-qc"
+  "evidence": {
+    "excerpt": "己卯，都元帥張弘范、李恒征崖山",
+    "sha256": "4956ab918bc397af807771ba6ad6fa15fffa1b7bee3dc6d3f5bad1d139135a3a",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷047.txt",
+    "textBasis": "wikisource@2642866"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

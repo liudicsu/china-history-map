@@ -1,16 +1,28 @@
 {
   "entityId": "water:liangshan-po:expansion-1000-1128",
   "type": "water",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 1 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "梁山泊（扩张期）",
-      "status": "doubt",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "claim": "戊寅，河決鄭州原武埽，溢入利津陽武溝、刁馬河，歸納梁山濼。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴/卷077 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "戊寅，河決鄭州原武埽，溢入利津陽武溝、刁馬河，歸納梁山濼。",
+        "sha256": "8aa7d2f67efe31c209848bbfb5f86dae7927ef9ba6fe82b24a1f1b45c11e771b",
+        "sourcePath": "data-src/wikisource-frozen/续资治通鉴/卷077.txt",
+        "textBasis": "wikisource@2295393"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "戊寅，河決鄭州原武埽，溢入利津陽武溝、刁馬河，歸納梁山濼。",
+    "sha256": "8aa7d2f67efe31c209848bbfb5f86dae7927ef9ba6fe82b24a1f1b45c11e771b",
+    "sourcePath": "data-src/wikisource-frozen/续资治通鉴/卷077.txt",
+    "textBasis": "wikisource@2295393"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

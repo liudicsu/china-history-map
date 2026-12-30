@@ -1,16 +1,39 @@
 {
   "entityId": "event:caishi-1161",
   "type": "event",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 2 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "兵力与几何",
-      "status": "doubt",
-      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+      "claim": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之",
+        "sha256": "77723e549aa474b5f8d608ade115a51c0c7a61d6de298f244a7c902b9afd9214",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷032.txt",
+        "textBasis": "wikisource@2315065"
+      }
+    },
+    {
+      "claim": "是日，金人弑其主亮於揚州龜山寺",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷032 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是日，金人弑其主亮於揚州龜山寺",
+        "sha256": "ef3b2b5bc7e208ae275bac34cfa1f723138d5931cec675887e5138a15e2e39d1",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷032.txt",
+        "textBasis": "wikisource@2315065"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "tr-176-local-qc"
+  "evidence": {
+    "excerpt": "丙子，虞允文督建康諸軍統制官張振、王琪、時俊、戴皋等以舟師拒金主亮於東採石，戰勝，卻之",
+    "sha256": "77723e549aa474b5f8d608ade115a51c0c7a61d6de298f244a7c902b9afd9214",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷032.txt",
+    "textBasis": "wikisource@2315065"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

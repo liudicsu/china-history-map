@@ -1,16 +1,28 @@
 {
   "entityId": "story:bian-river:xiande-context",
   "type": "story-chapter",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 1 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "story:bian-river:xiande-context",
-      "status": "doubt",
-      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+      "claim": "汴水自唐末潰決，自埇橋東南悉為污澤。上謀擊唐，先命武寧節度使武行德發民夫，因故堤疏導之，東至泗上。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 资治通鉴/卷292 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "汴水自唐末潰決，自埇橋東南悉為污澤。上謀擊唐，先命武寧節度使武行德發民夫，因故堤疏導之，東至泗上。",
+        "sha256": "1146eddfd6974f78d271dda6878b3c36e770895649ec486320c0ba6aa3212c5f",
+        "sourcePath": "data-src/wikisource-frozen/资治通鉴/卷292.txt",
+        "textBasis": "wikisource@1769707"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "汴水自唐末潰決，自埇橋東南悉為污澤。上謀擊唐，先命武寧節度使武行德發民夫，因故堤疏導之，東至泗上。",
+    "sha256": "1146eddfd6974f78d271dda6878b3c36e770895649ec486320c0ba6aa3212c5f",
+    "sourcePath": "data-src/wikisource-frozen/资治通鉴/卷292.txt",
+    "textBasis": "wikisource@1769707"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

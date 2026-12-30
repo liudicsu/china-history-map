@@ -1,16 +1,39 @@
 {
   "entityId": "work:guangji-he",
   "type": "work",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 2 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "广济河",
-      "status": "doubt",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "claim": "壬申，疏五丈河。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷001 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "壬申，疏五丈河。",
+        "sha256": "9c529b8a4ad4cfbbb2ee340c43ec59663694ee6c73d968252201e35b6843fbef",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷001.txt",
+        "textBasis": "wikisource@2570510"
+      }
+    },
+    {
+      "claim": "廣濟河，上曰咸豐，下曰善利，舊名咸通。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "廣濟河，上曰咸豐，下曰善利，舊名咸通。",
+        "sha256": "3a2262af7a8e99284516e428bfd42a0f76c429383f4cb352c6fe373118624529",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "壬申，疏五丈河。",
+    "sha256": "9c529b8a4ad4cfbbb2ee340c43ec59663694ee6c73d968252201e35b6843fbef",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷001.txt",
+    "textBasis": "wikisource@2570510"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

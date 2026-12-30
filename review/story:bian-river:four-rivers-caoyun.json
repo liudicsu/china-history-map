@@ -1,16 +1,50 @@
 {
   "entityId": "story:bian-river:four-rivers-caoyun",
   "type": "story-chapter",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 3 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "story:bian-river:four-rivers-caoyun",
-      "status": "doubt",
-      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+      "claim": "惠民河，上曰普濟，下曰廣利。廣濟河，上曰咸豐，下曰善利，舊名咸通。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "惠民河，上曰普濟，下曰廣利。廣濟河，上曰咸豐，下曰善利，舊名咸通。",
+        "sha256": "8bcd7363aeb47414cc2123e35922dbd5dce8003005db8831db0dca35f80f93f0",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630"
+      }
+    },
+    {
+      "claim": "有岳台、浚水、沙台、崇台、夷門山、蔡河、金水河、廣濟河、寒泉河。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷25 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "有岳台、浚水、沙台、崇台、夷門山、蔡河、金水河、廣濟河、寒泉河。",
+        "sha256": "9d099203111ab9eadee3403870011992c1c7ce8783bf4eac0c48a4d15affa3c5",
+        "sourcePath": "data-src/wikisource-frozen/金史/卷25.txt",
+        "textBasis": "wikisource@2607110"
+      }
+    },
+    {
+      "claim": "初，東南六路糧斛，自江、浙起綱，至於淮甸以及真、揚、楚、泗，為倉七，以聚畜軍儲，復自楚、泗置汴納，般運上京，以江淮發運使董之，故常有六百萬石以供京師，而諸倉常有數年之積。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 续资治通鉴/卷089 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "初，東南六路糧斛，自江、浙起綱，至於淮甸以及真、揚、楚、泗，為倉七，以聚畜軍儲，復自楚、泗置汴納，般運上京，以江淮發運使董之，故常有六百萬石以供京師，而諸倉常有數年之積。",
+        "sha256": "85091a044a5963586e85fb0bf377878de9d92712fb1a12ffebb094338cdd294d",
+        "sourcePath": "data-src/wikisource-frozen/续资治通鉴/卷089.txt",
+        "textBasis": "wikisource@2299127"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "惠民河，上曰普濟，下曰廣利。廣濟河，上曰咸豐，下曰善利，舊名咸通。",
+    "sha256": "8bcd7363aeb47414cc2123e35922dbd5dce8003005db8831db0dca35f80f93f0",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+    "textBasis": "wikisource@2618630"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

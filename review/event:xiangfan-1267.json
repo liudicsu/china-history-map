@@ -1,16 +1,50 @@
 {
   "entityId": "event:xiangfan-1267",
   "type": "event",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 3 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "兵力与几何",
-      "status": "doubt",
-      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+      "claim": "八月戊辰朔，築環城以逼襄陽。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷007 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "八月戊辰朔，築環城以逼襄陽。",
+        "sha256": "2e4c109969c8b8dfe940b71547a0fd6eb391c0e8fa22f8f62da2d8db652ddfe5",
+        "sourcePath": "data-src/wikisource-frozen/元史/卷007.txt",
+        "textBasis": "wikisource@1812913"
+      }
+    },
+    {
+      "claim": "蒙古都元帥阿朮、漢軍都元帥劉整、阿里海牙督本軍破樊城外郛",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷007 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "蒙古都元帥阿朮、漢軍都元帥劉整、阿里海牙督本軍破樊城外郛",
+        "sha256": "9f77ff3163595c707747e05e36f03e873877c48a4a55b99a7143bab067e47568",
+        "sourcePath": "data-src/wikisource-frozen/元史/卷007.txt",
+        "textBasis": "wikisource@1812913"
+      }
+    },
+    {
+      "claim": "丁未，宋京西安撫使、知襄陽府呂文煥以城降。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元史/卷008 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "丁未，宋京西安撫使、知襄陽府呂文煥以城降。",
+        "sha256": "78250b72b59b7d7bb74bb48fc92b72833653f787f78f828734addab8fb5ecb33",
+        "sourcePath": "data-src/wikisource-frozen/元史/卷008.txt",
+        "textBasis": "wikisource@2307786"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "tr-176-local-qc"
+  "evidence": {
+    "excerpt": "八月戊辰朔，築環城以逼襄陽。",
+    "sha256": "2e4c109969c8b8dfe940b71547a0fd6eb391c0e8fa22f8f62da2d8db652ddfe5",
+    "sourcePath": "data-src/wikisource-frozen/元史/卷007.txt",
+    "textBasis": "wikisource@1812913"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

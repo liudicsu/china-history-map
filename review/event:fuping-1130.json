@@ -1,16 +1,39 @@
 {
   "entityId": "event:fuping-1130",
   "type": "event",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 2 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "兵力与几何",
-      "status": "doubt",
-      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+      "claim": "癸亥，宗輔等敗宋張浚軍于富平。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 金史/卷3 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "癸亥，宗輔等敗宋張浚軍于富平。",
+        "sha256": "7d2c90205d186510ca281193b4b6c8f0131a2c5e704239b673e8e424c1c5800b",
+        "sourcePath": "data-src/wikisource-frozen/金史/卷3.txt",
+        "textBasis": "wikisource@2432693"
+      }
+    },
+    {
+      "claim": "庚子，張浚以富平之敗上疏待罪，詔免。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷026 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "庚子，張浚以富平之敗上疏待罪，詔免。",
+        "sha256": "7777bcf317aac2421fb087ac5fe972145e547c9d58db3314d05991a9409b3b37",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷026.txt",
+        "textBasis": "wikisource@2285122"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "tr-176-local-qc"
+  "evidence": {
+    "excerpt": "癸亥，宗輔等敗宋張浚軍于富平。",
+    "sha256": "7d2c90205d186510ca281193b4b6c8f0131a2c5e704239b673e8e424c1c5800b",
+    "sourcePath": "data-src/wikisource-frozen/金史/卷3.txt",
+    "textBasis": "wikisource@2432693"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

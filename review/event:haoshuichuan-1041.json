@@ -1,16 +1,39 @@
 {
   "entityId": "event:haoshuichuan-1041",
   "type": "event",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "正史纪传可证战役存在与大致地点；兵力数字与行军折线本票宁缺（不发明 strength/geom）。地名以中国文献/遗产名为准，不以英文维基坐标为权威。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 2 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "兵力与几何",
-      "status": "doubt",
-      "rationale": "无可靠可钉数字与折线；面板显示「暂无可靠数据」/「无可靠几何」。"
+      "claim": "是月，元昊寇渭州，環慶路馬步軍副總管任福敗于好水川，福及將佐軍士死者六千余人。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷011 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "是月，元昊寇渭州，環慶路馬步軍副總管任福敗于好水川，福及將佐軍士死者六千余人。",
+        "sha256": "b409e6ed4d8cfde927c1653cc08fcfb2eb10edbb61746bb600a7524eff109c2f",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷011.txt",
+        "textBasis": "wikisource@2285045"
+      }
+    },
+    {
+      "claim": "慶曆元年二月，攻渭州，逼懷遠城。韓琦徼巡邊至高平，盡發鎮戎兵及募勇士得萬人，命行營總管任福等併擊之",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷485 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "慶曆元年二月，攻渭州，逼懷遠城。韓琦徼巡邊至高平，盡發鎮戎兵及募勇士得萬人，命行營總管任福等併擊之",
+        "sha256": "b45905ebed6ed02810a414df6055a79fc2f894ceba42a336b1d94106a9b5837d",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷485.txt",
+        "textBasis": "wikisource@2325722"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "tr-176-local-qc"
+  "evidence": {
+    "excerpt": "是月，元昊寇渭州，環慶路馬步軍副總管任福敗于好水川，福及將佐軍士死者六千余人。",
+    "sha256": "b409e6ed4d8cfde927c1653cc08fcfb2eb10edbb61746bb600a7524eff109c2f",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷011.txt",
+    "textBasis": "wikisource@2285045"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }

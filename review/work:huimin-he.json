@@ -1,16 +1,50 @@
 {
   "entityId": "work:huimin-he",
   "type": "work",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-190 冻结原典逐字核查，全部 3 条一手引文均在 data-src/wikisource-frozen/ 中逐字命中并与实体断言一致。",
   "sentences": [
     {
-      "claim": "惠民河",
-      "status": "doubt",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "claim": "十二月庚子，幸惠民河觀築堰。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷003 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "十二月庚子，幸惠民河觀築堰。",
+        "sha256": "955a64548a8282bbf7bcded58c81257ccf265d61d3a24eb019ec74eba86ab6b1",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷003.txt",
+        "textBasis": "wikisource@2285055"
+      }
+    },
+    {
+      "claim": "惠民河，上曰普濟，下曰廣利。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷085 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "惠民河，上曰普濟，下曰廣利。",
+        "sha256": "1d20b59e96b4c3687c1dbb07260c0e1270604452c775f88d45aa46466361be10",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷085.txt",
+        "textBasis": "wikisource@2618630"
+      }
+    },
+    {
+      "claim": "赤，開封。六鄉。赤倉一鎮。有汴河、惠民河、通濟渠、浚溝、逢澤、沙海、蓼隄、吹臺。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 元丰九域志/卷001 中逐字核验通过。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "赤，開封。六鄉。赤倉一鎮。有汴河、惠民河、通濟渠、浚溝、逢澤、沙海、蓼隄、吹臺。",
+        "sha256": "c1aef47fb09d4aa7d425652f477d9a5c3d56642a7af2a67feea48bb28f7d5096",
+        "sourcePath": "data-src/wikisource-frozen/元丰九域志/卷001.txt",
+        "textBasis": "wikisource@1343455"
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "十二月庚子，幸惠民河觀築堰。",
+    "sha256": "955a64548a8282bbf7bcded58c81257ccf265d61d3a24eb019ec74eba86ab6b1",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷003.txt",
+    "textBasis": "wikisource@2285055"
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-190-primary-source-audit"
 }
