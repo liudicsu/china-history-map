@@ -19,48 +19,15 @@
   pointer-events: auto;
 }
 
-/* 桌面端定位：避开顶栏、左侧今政区树（约 220px）、右上角 map-corner 与底部时间轴 */
-.onboarding-bubble--timeline {
-  left: 244px;
-  bottom: 92px;
-}
-
-.onboarding-bubble--timeline::after {
-  content: '';
-  position: absolute;
-  left: 28px;
-  bottom: -6px;
-  width: 10px;
-  height: 10px;
-  background: var(--paper-raised, #faf6ee);
-  border-right: 1px solid var(--ink-muted, #6b5e4e);
-  border-bottom: 1px solid var(--ink-muted, #6b5e4e);
-  transform: rotate(45deg);
-}
-
-.onboarding-bubble--map {
-  left: 244px;
-  top: 72px;
-}
-
+/* 桌面端定位（>= 768px）：四步统一放在左侧图例/时间轴右侧、右侧实体面板左侧的空白地图区，
+   位于时间轴（左上）与右侧实体面板下缘之下，且不压右侧栏、底部控件。 */
+.onboarding-bubble--timeline,
+.onboarding-bubble--map,
 .onboarding-bubble--mode,
 .onboarding-bubble--story {
-  left: 244px;
-  top: 58px;
-}
-
-.onboarding-bubble--mode::before,
-.onboarding-bubble--story::before {
-  content: '';
-  position: absolute;
-  left: 28px;
-  top: -6px;
-  width: 10px;
-  height: 10px;
-  background: var(--paper-raised, #faf6ee);
-  border-left: 1px solid var(--ink-muted, #6b5e4e);
-  border-top: 1px solid var(--ink-muted, #6b5e4e);
-  transform: rotate(45deg);
+  left: clamp(600px, 47vw, 640px);
+  top: 536px;
+  bottom: auto;
 }
 
 .onboarding-bubble__header {
@@ -345,37 +312,16 @@
     display: none;
   }
 
-  /* 移动端气泡默认（步骤 1）置于时间轴与试试看条上方（bottom: 118px，z-index: 18），
-     严格避开顶栏、年份角标弹窗、上/左/右边缘长按区、底部抽屉（z-index: 30）与时间轴；
-     推进至步骤 2–4 时避让下半屏抽屉/专题面板，定位在上半屏地图区（top: 56px / 152px）。 */
+  /* 移动端（< 768px）：四步统一放在年份角标（约 y 178–209）下方、
+     半屏抽屉顶边（360×740 时约 y 370）上方的地图区，避开顶栏、时间轴、年份角标与抽屉手柄。 */
   .onboarding-bubble,
-  .onboarding-bubble--timeline {
-    left: 18px;
-    right: 18px;
-    top: auto;
-    bottom: 118px;
-    z-index: 18;
-    width: auto;
-    max-width: calc(100vw - 36px);
-    padding: 8px 10px;
-  }
-
+  .onboarding-bubble--timeline,
   .onboarding-bubble--map,
+  .onboarding-bubble--mode,
   .onboarding-bubble--story {
     left: 18px;
     right: 18px;
-    top: 56px;
-    bottom: auto;
-    z-index: 28;
-    width: auto;
-    max-width: calc(100vw - 36px);
-    padding: 8px 10px;
-  }
-
-  .onboarding-bubble--mode {
-    left: 18px;
-    right: 18px;
-    top: 152px;
+    top: 216px;
     bottom: auto;
     z-index: 28;
     width: auto;

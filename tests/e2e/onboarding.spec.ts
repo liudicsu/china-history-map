@@ -1,4 +1,40 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+type Box = { x: number; y: number; width: number; height: number };
+
+function intersects(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+/** 气泡完整在视口内，且与时间轴、年份角标（若可见）、顶栏、底部抽屉手柄（若可见）矩形不相交。 */
+async function expectBubbleClear(page: Page, step: string) {
+  const viewport = page.viewportSize()!;
+  const bubble = page.getByTestId('onboarding-bubble');
+  await expect(bubble).toBeVisible();
+  const bb = await bubble.boundingBox();
+  expect(bb, step + ': bubble box').not.toBeNull();
+  expect(bb!.x, step + ': bubble left in viewport').toBeGreaterThanOrEqual(0);
+  expect(bb!.y, step + ': bubble top in viewport').toBeGreaterThanOrEqual(0);
+  expect(bb!.x + bb!.width, step + ': bubble right in viewport').toBeLessThanOrEqual(
+    viewport.width,
+  );
+  expect(bb!.y + bb!.height, step + ': bubble bottom in viewport').toBeLessThanOrEqual(
+    viewport.height,
+  );
+  const targets: Array<[string, string]> = [
+    ['year-control', '[data-testid="year-control"]'],
+    ['mobile-year-badge', '[data-testid="mobile-year-badge"]'],
+    ['app-header', '.app-header'],
+    ['mobile-drawer-handle', '[data-testid="mobile-drawer-handle"]'],
+  ];
+  for (const [name, selector] of targets) {
+    const loc = page.locator(selector).first();
+    if ((await loc.count()) === 0 || !(await loc.isVisible())) continue;
+    const tb = await loc.boundingBox();
+    if (!tb) continue;
+    expect(intersects(bb!, tb), step + ': bubble must not intersect ' + name).toBe(false);
+  }
+}
 
 test.describe('M6 6.2 新手引导与各模式空状态「试试看」示例', () => {
   test('首次访问显示 4 步轻引导气泡（非模态框、不遮挡），可走完 4 步并记住不再弹出', async ({
@@ -22,6 +58,7 @@ test.describe('M6 6.2 新手引导与各模式空状态「试试看」示例', (
     expect(bb!.y + bb!.height).toBeLessThanOrEqual(viewport.height + 1);
     await expect(page.getByTestId('search-open')).toBeVisible();
     await expect(page.getByTestId('year-play-toggle')).toBeVisible();
+    await expectBubbleClear(page, 'step1 timeline');
 
     // ① 拖时间轴：演示 955
     await page.getByTestId('onboarding-demo').click();
@@ -31,23 +68,29 @@ test.describe('M6 6.2 新手引导与各模式空状态「试试看」示例', (
     await page.getByTestId('onboarding-next').click();
     await expect(bubble).toHaveAttribute('data-step', 'county');
     await expect(page.getByTestId('onboarding-progress')).toContainText('2 / 4');
+    await expectBubbleClear(page, 'step2 county');
     await page.getByTestId('onboarding-demo').click();
     await expect(page.getByTestId('entity-panel')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('entity-panel')).toContainText('钱塘');
+    await expectBubbleClear(page, 'step2 county after demo');
 
     // 下一步 → ③ 切换模式（演示对比模式）
     await page.getByTestId('onboarding-next').click();
     await expect(bubble).toHaveAttribute('data-step', 'mode');
     await expect(page.getByTestId('onboarding-progress')).toContainText('3 / 4');
+    await expectBubbleClear(page, 'step3 mode');
     await page.getByTestId('onboarding-demo').click();
     await expect(page.getByTestId('compare-shell')).toBeVisible({ timeout: 15_000 });
+    await expectBubbleClear(page, 'step3 mode after demo');
 
     // 下一步 → ④ 打开一个专题（演示汴河专题）
     await page.getByTestId('onboarding-next').click();
     await expect(bubble).toHaveAttribute('data-step', 'story');
     await expect(page.getByTestId('onboarding-progress')).toContainText('4 / 4');
+    await expectBubbleClear(page, 'step4 story');
     await page.getByTestId('onboarding-demo').click();
     await expect(page.getByTestId('story-panel')).toBeVisible({ timeout: 15_000 });
+    await expectBubbleClear(page, 'step4 story after demo');
 
     // 点击完成 → 气泡消失且刷新后记住不再自动弹出
     await page.getByTestId('onboarding-next').click();
