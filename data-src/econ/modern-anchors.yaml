@@ -52,17 +52,17 @@ anchors:
       kind: 'primary'
       locator: '国家统计局 2025 年统计公报：人均 GDP 99,665 元（DATA §9.5）'
   silverSpotRmbPerG:
-    lo: 7.0
-    hi: 9.0
+    lo: 8.0
+    hi: 10.0
     unit: 'RMB/g'
     date: '2026-10'
     method: 'spot-silver-reference-band'
-    referenceNote: '仅作金属含银量参照，随贵金属行情波动，不代表历史购买力'
+    referenceNote: '仅作金属含银量参照（约 8–10 元/克 ⚠️，随贵金属行情波动，不代表历史购买力）'
     source:
       id: 'silver-spot-ref-2026'
       license: 'LicenseRef-citation-only'
       kind: 'estimate'
-      locator: 'DATA §9.5 白银法（仅参照）：克银×今银价（⚠️随行情，取参照区间 7.0–9.0 元/g）'
+      locator: 'docs/research/C_economy_prices.md §4.3 白银法：以克银计价 × 今天银价（约 8–10 元/克 ⚠️，随行情变化，只作参照）'
   rmbPerUsd:
     lo: 6.68
     hi: 6.68

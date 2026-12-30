@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import { labelMatchesHover } from '@/charts/hover-broadcast';
-import { evaluatePrice, formatIntervalRmb, formatIntervalUsd } from '@/lib/price';
+import {
+  CURRENCY_UNIT_LABELS,
+  evaluatePrice,
+  formatIntervalRmb,
+  formatIntervalUsd,
+} from '@/lib/price';
 import { useChartDock } from '@/store/chart-dock';
 import { usePriceCard } from '@/store/price-card';
 import { AiBadge } from '@/app/AiBadge';
@@ -227,14 +232,16 @@ export function EntityPanel({ entityId, year, store, onClose, onYearChange, onOp
                   断面：{econPriceEval.yearLabel}（{econPriceEval.region}）
                 </p>
                 {econPriceEval.methods.rice ? (
-                  <p>
-                    🍚 米价法：{formatIntervalRmb(econPriceEval.methods.rice.rmb)}（约{' '}
+                  <p data-testid="entity-econ-rice">
+                    🍚 米价法：1 {CURRENCY_UNIT_LABELS[econPriceEval.inputUnit]} ≈{' '}
+                    {formatIntervalRmb(econPriceEval.methods.rice.rmb)}（约{' '}
                     {formatIntervalUsd(econPriceEval.methods.rice.usdNominal)}，名义汇率）
                   </p>
                 ) : null}
                 {econPriceEval.methods.wage ? (
-                  <p>
-                    🛠 工资法：{formatIntervalRmb(econPriceEval.methods.wage.rmb)}（约{' '}
+                  <p data-testid="entity-econ-wage">
+                    🛠 工资法：1 {CURRENCY_UNIT_LABELS[econPriceEval.inputUnit]} ≈{' '}
+                    {formatIntervalRmb(econPriceEval.methods.wage.rmb)}（约{' '}
                     {formatIntervalUsd(econPriceEval.methods.wage.usdNominal)}，名义汇率）
                   </p>
                 ) : (

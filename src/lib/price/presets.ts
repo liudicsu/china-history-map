@@ -157,7 +157,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
           locator:
-            'C_economy_prices.md §4.6 北宋银钱比价因地因时差异大（约 1,000–2,000 文/两，待逐条核对彭信威表）',
+            'docs/research/C_economy_prices.md §4.6 北宋银钱比价约 1,000–2,000 文/两（⚠️待核对彭信威表，因地因时差异大）',
         },
       },
       wenPerGuanShengmo: {
@@ -169,41 +169,6 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           license: 'PD',
           kind: 'primary',
           locator: '《宋史·食货志》钱币：太平兴国以后官制省陌「以七十七为百」（1 贯省陌 = 770 文）',
-        },
-      },
-      tieqianPerCopperWen: {
-        lo: 2,
-        hi: 3,
-        yearLabel: '1071–1085',
-        source: {
-          id: 'songshi-shihuo-tieqian',
-          license: 'PD',
-          kind: 'primary',
-          locator:
-            '《宋史·食货志》川陕铁钱区：北宋中后期常以铁钱 2–3 文当铜钱 1 文（因地因时浮动）',
-        },
-      },
-      wenPerJiaoziGuan: {
-        lo: 350,
-        hi: 770,
-        yearLabel: '1023–1105',
-        source: {
-          id: 'songshi-shihuo-jiaozi',
-          license: 'PD',
-          kind: 'primary',
-          locator:
-            '《宋史·食货志》天圣元年（1023）益州官交子：每贯初以省陌 770 文为本位，熙丰以后渐贬',
-        },
-      },
-      wenPerJuanPi: {
-        lo: 1000,
-        hi: 1300,
-        yearLabel: '1071–1080',
-        source: {
-          id: 'songshi-shihuo-juan',
-          license: 'PD',
-          kind: 'primary',
-          locator: '《宋史·食货志》北宋中叶和买/折帛绢价常见 1,000–1,300 文/匹',
         },
       },
       liangSilverPerShiRice: {
@@ -279,7 +244,8 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'peng-xinwei-citation',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator: 'C_economy_prices.md §4.6 北宋银钱比价约 1,000–2,000 文/两',
+          locator:
+            'docs/research/C_economy_prices.md §4.6 北宋银钱比价约 1,000–2,000 文/两（⚠️待核对彭信威表）',
         },
       },
       wenPerGuanShengmo: {
@@ -291,28 +257,6 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           license: 'PD',
           kind: 'primary',
           locator: '《宋史·食货志》省陌「以七十七为百」（1 贯省陌 = 770 文）',
-        },
-      },
-      tieqianPerCopperWen: {
-        lo: 2,
-        hi: 3,
-        yearLabel: '1081–1100',
-        source: {
-          id: 'songshi-shihuo-tieqian',
-          license: 'PD',
-          kind: 'primary',
-          locator: '《宋史·食货志》川陕铁钱区：铁钱 2–3 文当铜钱 1 文',
-        },
-      },
-      wenPerJiaoziGuan: {
-        lo: 350,
-        hi: 770,
-        yearLabel: '1081–1105',
-        source: {
-          id: 'songshi-shihuo-jiaozi',
-          license: 'PD',
-          kind: 'primary',
-          locator: '《宋史·食货志》北宋中后期益州官交子折铜钱区间',
         },
       },
       liangSilverPerShiRice: {
@@ -347,7 +291,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       locator:
         '《宋史·食货志》会子（绍兴三十年 1160 始行）；米价参 public/data/econ-nc decade=1151-60',
     },
-    defaultUnit: 'huizi',
+    defaultUnit: 'liang_silver',
     unitSpec: {
       shengL: { lo: 0.67, hi: 0.67 },
       douL: { lo: 6.7, hi: 6.7 },
@@ -391,29 +335,6 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           locator: '《宋史·食货志》南宋仍沿省陌 770 文/贯',
         },
       },
-      wenPerHuiziGuan: {
-        lo: 500,
-        hi: 770,
-        yearLabel: '1160–1173',
-        source: {
-          id: 'songshi-shihuo-huizi',
-          license: 'PD',
-          kind: 'primary',
-          locator:
-            '《宋史·食货志》绍兴末至乾道间新界会子约折铜钱 500–770 文/贯（后期嘉定端平再贬）',
-        },
-      },
-      wenPerLiangSilver: {
-        lo: 2000,
-        hi: 3000,
-        yearLabel: '1160–1173',
-        source: {
-          id: 'peng-xinwei-citation',
-          license: 'LicenseRef-citation-only',
-          kind: 'secondary-compilation',
-          locator: '彭信威《中国货币史》南宋初至乾道银钱比价约 2,000–3,000 文/两（引用）',
-        },
-      },
       liangSilverPerShiRice: {
         lo: (67 * 0.727) / 37.68,
         hi: (67 * 0.727) / 37.68,
@@ -426,7 +347,8 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         },
       },
     },
-    unitChainSummary: '南宋会子 1 贯（1160–1173 初界）≈ 500–770 文铜钱；宋两 37.68 g',
+    unitChainSummary:
+      '南宋米价 0.727 克银/升（1151–1160 十年平均）；宋两 37.68 g（会子/银钱比价本库未收录）',
   },
   {
     id: 'ming-wanli-1590',
@@ -490,17 +412,6 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       redistributable: true,
     },
     exchangeRates: {
-      wenPerLiangSilver: {
-        lo: 700,
-        hi: 1000,
-        yearLabel: '1573–1620',
-        source: {
-          id: 'peng-xinwei-citation',
-          license: 'LicenseRef-citation-only',
-          kind: 'secondary-compilation',
-          locator: '彭信威《中国货币史》明万历银钱比价约 700–1,000 文/两（引用）',
-        },
-      },
       liangSilverPerShiRice: {
         lo: 0.638,
         hi: 0.638,
@@ -596,17 +507,6 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       redistributable: false,
     },
     exchangeRates: {
-      wenPerLiangSilver: {
-        lo: 800,
-        hi: 950,
-        yearLabel: '1760',
-        source: {
-          id: 'peng-xinwei-citation',
-          license: 'LicenseRef-citation-only',
-          kind: 'secondary-compilation',
-          locator: '清乾隆中期京师/江南银钱比价约 800–950 文/两（引用）',
-        },
-      },
       liangSilverPerShiRice: {
         lo: (103.5 * 0.6106) / 37.3,
         hi: (103.5 * 0.85 * 1.345) / 37.3,
@@ -702,17 +602,6 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       redistributable: false,
     },
     exchangeRates: {
-      wenPerLiangSilver: {
-        lo: 1200,
-        hi: 1500,
-        yearLabel: '1900',
-        source: {
-          id: 'gpih-ma-wages',
-          license: 'LicenseRef-citation-only',
-          kind: 'secondary-compilation',
-          locator: '光绪二十六年前后京津银钱比价区间（约 1,200–1,500 文/两，引用）',
-        },
-      },
       liangSilverPerShiRice: {
         lo: (103.5 * 0.8972) / 37.3,
         hi: (103.5 * 0.85 * 2.806) / 37.3,

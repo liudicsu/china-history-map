@@ -160,14 +160,15 @@ function buildExchangeGraph(preset: HistoricalPricePreset): Map<CurrencyUnit, Gr
 
   if (r.wenPerLiangSilver) {
     const e = r.wenPerLiangSilver;
+    const unverifiedTag = e.source.locator?.includes('待核对') ? '（⚠️待核对）' : '';
     addBidirectionalEdge(
       adj,
       'liang_silver',
       'wen',
       e.lo,
       e.hi,
-      '1 两银 ≈ ' + formatRatio(e.lo, e.hi) + ' 文',
-      formatRatio(e.lo, e.hi) + ' 文 ≈ 1 两银',
+      '1 两银 ≈ ' + formatRatio(e.lo, e.hi) + ' 文' + unverifiedTag,
+      formatRatio(e.lo, e.hi) + ' 文 ≈ 1 两银' + unverifiedTag,
       e.yearLabel,
       e.source,
     );

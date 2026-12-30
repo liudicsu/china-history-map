@@ -67,7 +67,7 @@ function assertStrictIntervalResult(
 }
 
 describe('M5 5.4 Price card & currency conversion @m5', () => {
-  it('loads modern-anchors.yaml with exact DATA §9.5 anchor bounds', () => {
+  it('loads modern-anchors.yaml with exact DATA §9.5 & C_economy_prices.md §4.3 anchor bounds', () => {
     const a = DEFAULT_MODERN_ANCHORS.anchors;
     expect(a.riceRetailRmbPerKg.lo).toBe(5.0);
     expect(a.riceRetailRmbPerKg.hi).toBe(6.5);
@@ -77,6 +77,10 @@ describe('M5 5.4 Price card & currency conversion @m5', () => {
     expect(a.unskilledDailyWageRmb.lo).toBe(175);
     expect(a.unskilledDailyWageRmb.hi).toBe(231);
     expect(a.gdpPerCapitaRmb.lo).toBe(99665);
+    // MUST-FIX #3: silver reference band 8–10 RMB/g citing docs/research/C_economy_prices.md §4.3
+    expect(a.silverSpotRmbPerG.lo).toBe(8.0);
+    expect(a.silverSpotRmbPerG.hi).toBe(10.0);
+    expect(a.silverSpotRmbPerG.source.locator).toContain('C_economy_prices.md §4.3');
     expect(a.rmbPerUsd.lo).toBe(6.68);
     expect(a.rmbPerUsd.date).toBe('2026-10-22');
   });
@@ -100,21 +104,20 @@ describe('M5 5.4 Price card & currency conversion @m5', () => {
     const evalRes = evaluatePrice({ preset, quantity: 1, unit: 'liang_silver', purpose: 'goods' });
     assertStrictIntervalResult(evalRes.methods.rice);
 
-    // Overlap >= 80% with DATA §9.5 expected [260, 380]
     const iou = intervalOverlapIoU(evalRes.methods.rice.rmb, { lo: 260, hi: 380 });
     expect(iou).toBeGreaterThanOrEqual(0.8);
     assertWithinPct(evalRes.methods.rice.rmb.lo, 260, 0.05);
     assertWithinPct(evalRes.methods.rice.rmb.hi, 380, 0.05);
 
-    // Song wage data missing -> strictly null (never fabricated)
     expect(evalRes.methods.wage).toBeNull();
     expect(evalRes.methodUnavailableReasons.wage).toContain('数据不足');
 
-    // Silver method is reference-only
     assertStrictIntervalResult(evalRes.methods.silver);
     expect(evalRes.methods.silver.referenceOnly).toBe(true);
+    // Silver reference uses 8–10 RMB/g × 37.68 g = 301.44–376.80 RMB
+    expect(evalRes.methods.silver.rmb.lo).toBeCloseTo(37.68 * 8.0, 2);
+    expect(evalRes.methods.silver.rmb.hi).toBeCloseTo(37.68 * 10.0, 2);
 
-    // 1075 is NOT a Maddison snapshot year -> GDP share strictly null (no interpolation)
     expect(evalRes.methods.gdp_share).toBeNull();
   });
 
@@ -166,38 +169,84 @@ describe('M5 5.4 Price card & currency conversion @m5', () => {
     expect(defaultMethodForPurpose('fiscal_project')).toBe('gdp_share');
   });
 
-  it('GDP share method works ONLY on exact Maddison 2023 snapshot years (1000/1090/1150) and NEVER interpolates', () => {
+  it('GDP share enforces same-unit 2011 PPP & preset eraRange & exact Maddison snapshots (MUST-FIX #1 & #2)', () => {
     expect([...MADDISON_EXACT_SNAPSHOTS.keys()].sort((a, b) => a - b)).toEqual([1000, 1090, 1150]);
     const preset1090 = getPresetById('song-yuanyou-1090')!;
+    const tang725 = getPresetById('tang-kaiyuan-725')!;
 
-    // Exact snapshot year 1090 -> succeeds with strict interval
+    // MUST-FIX #1: Without a verified same-unit 2011 intl. $ (PPP) price chain,
+    // MUST return null rather than dividing 2026 nominal USD by 2011 PPP intl. $!
+    expect(
+      computeGdpShareMethod(preset1090, 1, 'liang_silver', DEFAULT_MODERN_ANCHORS, 1090),
+    ).toBeNull();
+    const eval1090 = evaluatePrice({
+      preset: preset1090,
+      year: 1090,
+      quantity: 1,
+      unit: 'liang_silver',
+      purpose: 'fiscal_project',
+    });
+    expect(eval1090.methods.gdp_share).toBeNull();
+    expect(eval1090.methodUnavailableReasons.gdp_share).toContain('2011 国际元（PPP）');
+    expect(eval1090.methodUnavailableReasons.gdp_share).toContain('严禁混用 2026 名义美元');
+
+    // When an explicit same-unit 2011 intl. $ (PPP) interval IS provided on exact snapshot 1090 -> succeeds
+    const validSameUnitPpp = { lo: 50, hi: 80 };
     const gdp1090 = computeGdpShareMethod(
       preset1090,
       1,
       'liang_silver',
       DEFAULT_MODERN_ANCHORS,
       1090,
+      validSameUnitPpp,
     );
     assertStrictIntervalResult(gdp1090);
+    expect(gdp1090.rmb.lo).toBeCloseTo((50 / 1221.711) * 99665, 2);
+    expect(gdp1090.rmb.hi).toBeCloseTo((80 / 1221.711) * 99665, 2);
     expect(
       gdp1090.steps.some((s) => s.yearLabel === '1090' && s.source.id === 'maddison-2023'),
     ).toBe(true);
 
-    // Non-snapshot adjacent years -> strictly null (no interpolation!)
+    // MUST-FIX #2: Tang 725 preset passed exactYear=1090 MUST return null (year outside preset.eraRange)
     expect(
-      computeGdpShareMethod(preset1090, 1, 'liang_silver', DEFAULT_MODERN_ANCHORS, 1089),
+      computeGdpShareMethod(tang725, 1, 'wen', DEFAULT_MODERN_ANCHORS, 1090, validSameUnitPpp),
+    ).toBeNull();
+
+    // Non-snapshot adjacent years inside Song eraRange -> strictly null (no interpolation)
+    expect(
+      computeGdpShareMethod(
+        preset1090,
+        1,
+        'liang_silver',
+        DEFAULT_MODERN_ANCHORS,
+        1089,
+        validSameUnitPpp,
+      ),
     ).toBeNull();
     expect(
-      computeGdpShareMethod(preset1090, 1, 'liang_silver', DEFAULT_MODERN_ANCHORS, 1091),
+      computeGdpShareMethod(
+        preset1090,
+        1,
+        'liang_silver',
+        DEFAULT_MODERN_ANCHORS,
+        1091,
+        validSameUnitPpp,
+      ),
     ).toBeNull();
     expect(
-      computeGdpShareMethod(preset1090, 1, 'liang_silver', DEFAULT_MODERN_ANCHORS, 1120),
+      computeGdpShareMethod(
+        preset1090,
+        1,
+        'liang_silver',
+        DEFAULT_MODERN_ANCHORS,
+        1120,
+        validSameUnitPpp,
+      ),
     ).toBeNull();
   });
 
-  it('converts all 9 currency/commodity units with explicit source & year on every step', () => {
+  it('converts documented currency/commodity units with explicit source, year, and 待核对 flags (MUST-FIX #4)', () => {
     const song = getPresetById('song-xining-1071')!;
-    const nanSong = getPresetById('song-nan-huizi-1160')!;
     const tang = getPresetById('tang-kaiyuan-725')!;
 
     // 贯 (足陌) -> 文
@@ -210,22 +259,11 @@ describe('M5 5.4 Price card & currency conversion @m5', () => {
     expect(sm2w?.targetRange).toEqual({ lo: 770, hi: 770 });
     expect(sm2w?.steps[0]?.yearLabel).toBe('960–1127');
 
-    // 铁钱 -> 文
-    const tq2w = convertCurrency(song, 30, 'tieqian', 'wen');
-    expect(tq2w).not.toBeNull();
-    expect(tq2w!.targetRange.lo).toBeCloseTo(10, 6);
-    expect(tq2w!.targetRange.hi).toBeCloseTo(15, 6);
-    expect(tq2w!.steps[0]?.source.id).toBe('songshi-shihuo-tieqian');
-
-    // 交子 -> 铜钱文 (北宋)
-    const jz2w = convertCurrency(song, 1, 'jiaozi', 'wen');
-    expect(jz2w?.targetRange).toEqual({ lo: 350, hi: 770 });
-    expect(jz2w?.steps[0]?.yearLabel).toBe('1023–1105');
-
-    // 会子 -> 铜钱文 (南宋)
-    const hz2w = convertCurrency(nanSong, 1, 'huizi', 'wen');
-    expect(hz2w?.targetRange).toEqual({ lo: 500, hi: 770 });
-    expect(hz2w?.steps[0]?.yearLabel).toBe('1160–1173');
+    // 北宋 两银 -> 文 (retained from C_economy_prices.md §4.6 with explicit ⚠️待核对)
+    const l2w = convertCurrency(song, 1, 'liang_silver', 'wen');
+    expect(l2w?.targetRange).toEqual({ lo: 1000, hi: 2000 });
+    expect(l2w?.steps[0]?.label).toContain('待核对');
+    expect(l2w?.steps[0]?.source.locator).toContain('待核对');
 
     // 绢匹 -> 石米 (唐开元)
     const juan2shi = convertCurrency(tang, 1, 'juan_pi', 'shi_rice');
@@ -243,29 +281,53 @@ describe('M5 5.4 Price card & currency conversion @m5', () => {
     expect(l2shi!.steps[0]?.source.locator).toBeTruthy();
   });
 
+  it('negative tests: all 8 removed unverified exchange pairs return null (MUST-FIX #4)', () => {
+    const song = getPresetById('song-xining-1071')!;
+    const song1090 = getPresetById('song-yuanyou-1090')!;
+    const nanSong = getPresetById('song-nan-huizi-1160')!;
+    const ming = getPresetById('ming-wanli-1590')!;
+    const qing1760 = getPresetById('qing-qianlong-1760')!;
+    const qing1900 = getPresetById('qing-guangxu-1900')!;
+
+    // 1. 铁钱 2–3 文/铜钱 removed
+    expect(convertCurrency(song, 10, 'tieqian', 'wen')).toBeNull();
+    expect(convertCurrency(song1090, 10, 'tieqian', 'wen')).toBeNull();
+    // 2. 交子 350–770 文 removed
+    expect(convertCurrency(song, 1, 'jiaozi', 'wen')).toBeNull();
+    expect(convertCurrency(song1090, 1, 'jiaozi', 'wen')).toBeNull();
+    // 3. 北宋绢 1,000–1,300 文/匹 removed
+    expect(convertCurrency(song, 1, 'juan_pi', 'wen')).toBeNull();
+    // 4. 会子 500–770 文 removed
+    expect(convertCurrency(nanSong, 1, 'huizi', 'wen')).toBeNull();
+    // 5. 南宋银 2,000–3,000 文/两 removed
+    expect(convertCurrency(nanSong, 1, 'liang_silver', 'wen')).toBeNull();
+    // 6. 明 700–1,000 文/两 removed
+    expect(convertCurrency(ming, 1, 'liang_silver', 'wen')).toBeNull();
+    // 7. 清 1760 800–950 文/两 removed
+    expect(convertCurrency(qing1760, 1, 'liang_silver', 'wen')).toBeNull();
+    // 8. 清 1900 1,200–1,500 文/两 removed
+    expect(convertCurrency(qing1900, 1, 'liang_silver', 'wen')).toBeNull();
+  });
+
   it('negative tests: missing wage returns null, out-of-era returns null/无可靠数据, invalid inputs rejected', () => {
-    // 1. Out-of-era year (e.g. 500 CE) -> selectPresetForYear returns null, evaluatePrice returns all-null + 无可靠数据
     expect(selectPresetForYear(500)).toBeNull();
     const outOfEra = evaluatePrice({ year: 500, quantity: 1, unit: 'wen' });
     expect(outOfEra.hasAnyReliableData).toBe(false);
     expect(outOfEra.missingReason).toBe('无可靠数据');
     expect(outOfEra.methods).toEqual({ rice: null, wage: null, silver: null, gdp_share: null });
 
-    // 2. Anachronistic unit (交子 in Tang 725, 会子 in Qing 1760) -> null
     const tang = getPresetById('tang-kaiyuan-725')!;
     const qing = getPresetById('qing-qianlong-1760')!;
     expect(convertCurrency(tang, 1, 'jiaozi', 'wen')).toBeNull();
     expect(convertCurrency(qing, 1, 'huizi', 'wen')).toBeNull();
     expect(computeRiceMethod(tang, 1, 'jiaozi')).toBeNull();
 
-    // 3. Invalid/non-positive quantities -> null
     expect(computeRiceMethod(tang, 0, 'wen')).toBeNull();
     expect(computeRiceMethod(tang, -5, 'wen')).toBeNull();
     expect(computeRiceMethod(tang, Number.NaN, 'wen')).toBeNull();
     expect(computeWageMethod(tang, 0, 'wen')).toBeNull();
     expect(computeSilverMethod(qing, -1, 'liang_silver')).toBeNull();
 
-    // 4. makeStrictInterval rejects equal bounds (single values) & reversed bounds
     expect(makeStrictInterval(10, 10)).toBeNull();
     expect(makeStrictInterval(20, 10)).toBeNull();
     expect(makeStrictInterval(0, 10)).toBeNull();
@@ -294,7 +356,6 @@ describe('M5 5.4 Price card & currency conversion @m5', () => {
     for (const obs of nc.observations) {
       expect(obs.redistributable).toBe(false);
     }
-    // And in presets, every GPIH/Peng rice quote must also stay redistributable: false
     for (const preset of HISTORICAL_PRICE_PRESETS) {
       for (const rq of preset.riceQuotes) {
         if (rq.source.id.startsWith('gpih-')) {

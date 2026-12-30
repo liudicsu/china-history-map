@@ -581,43 +581,54 @@ export function computeSilverMethod(
 
 /**
  * Method 4: GDP 份额法（可选，基于 maddison-china-song.yaml 精确断面，严禁插值）(DATA §9.5).
- * Only returns a result when the requested year is an EXACT Maddison snapshot year (1000 / 1090 / 1150).
+ *
+ * Strict unit & era guards:
+ * 1. exactYear MUST fall within preset.eraRange (never cross-apply across eras).
+ * 2. exactYear MUST be an EXACT Maddison 2023 snapshot year (1000 / 1090 / 1150; no interpolation).
+ * 3. Requires a verified same-unit historical price interval in 2011 intl. $ (PPP).
+ *    NEVER divide 2026 nominal USD by 2011 intl. $ (PPP); when no traceable 2011-PPP
+ *    price chain exists in the dataset, strictly return null per DATA §9.5 missing-step rule.
  */
 export function computeGdpShareMethod(
   preset: HistoricalPricePreset,
   quantity: number,
-  inputUnit: CurrencyUnit,
+  _inputUnit: CurrencyUnit,
   anchors: ModernAnchors = DEFAULT_MODERN_ANCHORS,
   exactYear: number = preset.representativeYear,
+  ancientPriceIn2011IntlPpp?: PriceInterval | null,
 ): PriceMethodResult | null {
   if (!Number.isFinite(quantity) || quantity <= 0) return null;
+  // Guard 1: exactYear must belong to the active preset's documented eraRange
+  if (exactYear < preset.eraRange[0] || exactYear > preset.eraRange[1]) return null;
+  // Guard 2: exact Maddison 2023 snapshot only (no interpolation)
   const snapshot = MADDISON_EXACT_SNAPSHOTS.get(exactYear);
   if (!snapshot) return null;
-
-  // Use rice-basket purchasing power in nominal USD as the 2011-intl-$ proxy band,
-  // then scale by (modern China GDP per capita / Maddison ancient GDP per capita).
-  const riceResult = computeRiceMethod(preset, quantity, inputUnit, anchors);
-  if (!riceResult) return null;
+  // Guard 3: require same-unit 2011 intl. $ (PPP) price interval — never mix 2026 nominal USD
+  if (!ancientPriceIn2011IntlPpp) return null;
+  const validatedPpp = makeStrictInterval(
+    ancientPriceIn2011IntlPpp.lo * quantity,
+    ancientPriceIn2011IntlPpp.hi * quantity,
+  );
+  if (!validatedPpp) return null;
 
   const gdpNow = anchors.anchors.gdpPerCapitaRmb;
-  const shareLo = riceResult.usdNominal.lo / snapshot.gdppc2011Intl;
-  const shareHi = riceResult.usdNominal.hi / snapshot.gdppc2011Intl;
+  const shareLo = validatedPpp.lo / snapshot.gdppc2011Intl;
+  const shareHi = validatedPpp.hi / snapshot.gdppc2011Intl;
   const rmb = makeStrictInterval(shareLo * gdpNow.lo, shareHi * gdpNow.hi);
   if (!rmb) return null;
   const usdNominal = rmbToNominalUsd(rmb, anchors);
   if (!usdNominal) return null;
 
   const steps: ConversionStep[] = [
-    ...riceResult.steps,
     {
-      fromUnit: '米价法美元区间',
+      fromUnit: '2011 国际元（PPP）',
       toUnit: '占当时人均 GDP 份额',
       label:
         '÷ Maddison 2023 ' +
         snapshot.year +
         ' 年精确断面 ' +
         snapshot.gdppc2011Intl.toFixed(1) +
-        '（2011 国际元/人，不插值）',
+        '（2011 国际元/人 PPP，不插值）',
       ratioLo: 1 / snapshot.gdppc2011Intl,
       ratioHi: 1 / snapshot.gdppc2011Intl,
       yearLabel: String(snapshot.year),
@@ -645,14 +656,9 @@ export function computeGdpShareMethod(
     explanation:
       '基于 Maddison 2023（Broadberry–Guan–Li）' +
       snapshot.year +
-      ' 年精确断面（1,000/1,090/1,150 稀疏点，严禁插值）估算该笔钱占当时人均 GDP 的份额，再乘以 2025 年人均 GDP。适合工程与财政规模对比。',
+      ' 年精确断面（2011 国际元 PPP，严禁插值）与同口径历史价格（2011 国际元 PPP）计算人均 GDP 份额，再乘以 2025 年人均 GDP。',
     steps,
-    sources: dedupeSources([
-      ...riceResult.sources,
-      snapshot.source,
-      gdpNow.source,
-      anchors.anchors.rmbPerUsd.source,
-    ]),
+    sources: dedupeSources([snapshot.source, gdpNow.source, anchors.anchors.rmbPerUsd.source]),
   };
 }
 
@@ -663,6 +669,8 @@ export interface EvaluatePriceOptions {
   readonly unit?: CurrencyUnit;
   readonly purpose?: PricePurpose;
   readonly anchors?: ModernAnchors;
+  /** Optional same-unit historical price in 2011 intl. $ (PPP) for GDP share method. */
+  readonly ancientPriceIn2011IntlPpp?: PriceInterval | null;
 }
 
 /**
@@ -716,7 +724,14 @@ export function evaluatePrice(options: EvaluatePriceOptions): PriceEvaluation {
   const rice = computeRiceMethod(preset, quantity, inputUnit, anchors);
   const wage = computeWageMethod(preset, quantity, inputUnit, anchors);
   const silver = computeSilverMethod(preset, quantity, inputUnit, anchors);
-  const gdpShare = computeGdpShareMethod(preset, quantity, inputUnit, anchors, exactGdpYear);
+  const gdpShare = computeGdpShareMethod(
+    preset,
+    quantity,
+    inputUnit,
+    anchors,
+    exactGdpYear,
+    options.ancientPriceIn2011IntlPpp,
+  );
 
   const methodUnavailableReasons: Partial<Record<PriceMethodId, string>> = {};
   if (!rice) methodUnavailableReasons.rice = '该单位或年代缺少可追溯米价换算链，无可靠数据';
@@ -726,8 +741,18 @@ export function evaluatePrice(options: EvaluatePriceOptions): PriceEvaluation {
   }
   if (!silver) methodUnavailableReasons.silver = '该年代缺少银两折算比价或衡重依据，无可靠数据';
   if (!gdpShare) {
-    methodUnavailableReasons.gdp_share =
-      'Maddison 2023 中国仅收录 1000/1090/1150 精确断面，' + exactGdpYear + ' 年无断面（严禁插值）';
+    if (exactGdpYear < preset.eraRange[0] || exactGdpYear > preset.eraRange[1]) {
+      methodUnavailableReasons.gdp_share =
+        exactGdpYear + ' 年不在当前断面年代范围内（不跨朝代套用），无可靠数据';
+    } else if (!MADDISON_EXACT_SNAPSHOTS.has(exactGdpYear)) {
+      methodUnavailableReasons.gdp_share =
+        'Maddison 2023 中国仅收录 1000/1090/1150 精确断面，' +
+        exactGdpYear +
+        ' 年无断面（严禁插值）';
+    } else {
+      methodUnavailableReasons.gdp_share =
+        '仓库仅有 Maddison 2023 人均 GDP（2011 国际元 PPP），缺少历史货币折 2011 国际元（PPP）同口径换算链（严禁混用 2026 名义美元），无可靠数据';
+    }
   }
 
   const hasAnyReliableData = Boolean(rice || wage || silver || gdpShare);
