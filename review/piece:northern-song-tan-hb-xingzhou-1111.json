@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hb-xingzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河北西路）逐字核验「邢州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hb-xingzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "信德府，次府，鉅鹿郡。後唐安國軍節度。本邢州。宣和元年，升爲府。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河北西路）中逐字核验通过，确认邢州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "信德府，次府，鉅鹿郡。後唐安國軍節度。本邢州。宣和元年，升爲府。",
+        "sha256": "0b44da940912933f677188851e23de7184f5f04526dcb6da8aaf1260e1fd2662",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "信德府，次府，鉅鹿郡。後唐安國軍節度。本邢州。宣和元年，升爲府。",
+    "sha256": "0b44da940912933f677188851e23de7184f5f04526dcb6da8aaf1260e1fd2662",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

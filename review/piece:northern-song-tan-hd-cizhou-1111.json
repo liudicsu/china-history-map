@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hd-cizhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河東路）逐字核验「慈州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hd-cizhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "慈州，下，團練。舊領吉鄕、文城、鄕寧三縣。熙寧五年廢州，以吉鄕隸隰州，即縣治置吉鄕軍使，仍省文城爲鎭，隸焉。又以鄕甯隸晉州襄陵縣。元祐元年，復吉鄕軍爲慈州。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认慈州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "慈州，下，團練。舊領吉鄕、文城、鄕寧三縣。熙寧五年廢州，以吉鄕隸隰州，即縣治置吉鄕軍使，仍省文城爲鎭，隸焉。又以鄕甯隸晉州襄陵縣。元祐元年，復吉鄕軍爲慈州。",
+        "sha256": "c961a4e1f96f9f70e4e259ae0d538f28eea5f4e0338c07829b8366e8c2a80157",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "慈州，下，團練。舊領吉鄕、文城、鄕寧三縣。熙寧五年廢州，以吉鄕隸隰州，即縣治置吉鄕軍使，仍省文城爲鎭，隸焉。又以鄕甯隸晉州襄陵縣。元祐元年，復吉鄕軍爲慈州。",
+    "sha256": "c961a4e1f96f9f70e4e259ae0d538f28eea5f4e0338c07829b8366e8c2a80157",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

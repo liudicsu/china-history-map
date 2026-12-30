@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hb-mozhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河北東路）逐字核验「莫州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hb-mozhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "莫州，上，文安郡，防禦。熙甯六年，省長豐縣爲鎭，又省鄚縣入任丘。元祐二年，復鄚縣，尋又罷爲鎭。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河北東路）中逐字核验通过，确认莫州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "莫州，上，文安郡，防禦。熙甯六年，省長豐縣爲鎭，又省鄚縣入任丘。元祐二年，復鄚縣，尋又罷爲鎭。",
+        "sha256": "5195776bd8228180d1102bb6d0185b2d4b0dc5508711d8bde07157af7846d725",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "莫州，上，文安郡，防禦。熙甯六年，省長豐縣爲鎭，又省鄚縣入任丘。元祐二年，復鄚縣，尋又罷爲鎭。",
+    "sha256": "5195776bd8228180d1102bb6d0185b2d4b0dc5508711d8bde07157af7846d725",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

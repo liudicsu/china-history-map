@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-gn-guang-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷090（廣南東路）逐字核验「廣州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-gn-guang-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "廣州，中，都督府，南海郡，淸海軍節度。開寶五年，廢咸寧、番禺、蒙化、游水四縣。大觀元年，升爲帥府。舊領廣南東路兵馬鈐轄，兼本路經略、安撫使。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷090（廣南東路）中逐字核验通过，确认廣州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "廣州，中，都督府，南海郡，淸海軍節度。開寶五年，廢咸寧、番禺、蒙化、游水四縣。大觀元年，升爲帥府。舊領廣南東路兵馬鈐轄，兼本路經略、安撫使。",
+        "sha256": "dd184fa110fc9ea43a79b8c9ca794a2dd8ee3d37381156fed09fc6a3045d38cf",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷090.txt",
+        "textBasis": "wikisource@2619985",
+        "locator": {
+          "page": "宋史/卷090"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "廣州，中，都督府，南海郡，淸海軍節度。開寶五年，廢咸寧、番禺、蒙化、游水四縣。大觀元年，升爲帥府。舊領廣南東路兵馬鈐轄，兼本路經略、安撫使。",
+    "sha256": "dd184fa110fc9ea43a79b8c9ca794a2dd8ee3d37381156fed09fc6a3045d38cf",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷090.txt",
+    "textBasis": "wikisource@2619985",
+    "locator": {
+      "page": "宋史/卷090"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

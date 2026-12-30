@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hd-liaozhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河東路）逐字核验「遼州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hd-liaozhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "遼州，下，樂平郡。熙寧七年州廢，省平城、和順二縣爲鎭，入遼山縣，隸平定軍；省楡社縣爲鎭，入威勝軍武鄕縣。元豐八年，復置州，縣鎭並復來隸。元祐元年，復置和順、楡社、平城縣。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河東路）中逐字核验通过，确认遼州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "遼州，下，樂平郡。熙寧七年州廢，省平城、和順二縣爲鎭，入遼山縣，隸平定軍；省楡社縣爲鎭，入威勝軍武鄕縣。元豐八年，復置州，縣鎭並復來隸。元祐元年，復置和順、楡社、平城縣。",
+        "sha256": "60cf79ec6343983926e5fb389ff70a1bde268e1e45db2e12bbacb0c59ea36162",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "遼州，下，樂平郡。熙寧七年州廢，省平城、和順二縣爲鎭，入遼山縣，隸平定軍；省楡社縣爲鎭，入威勝軍武鄕縣。元豐八年，復置州，縣鎭並復來隸。元祐元年，復置和順、楡社、平城縣。",
+    "sha256": "60cf79ec6343983926e5fb389ff70a1bde268e1e45db2e12bbacb0c59ea36162",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

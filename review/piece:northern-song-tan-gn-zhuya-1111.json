@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-gn-zhuya-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷090（廣南西路）逐字核验「朱崖軍」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-gn-zhuya-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "吉陽軍，同下州。本朱崖軍，即崖州。熙寧六年，廢爲軍。紹興六年，廢軍爲寧遠縣。十三年復。後改名吉陽軍。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷090（廣南西路）中逐字核验通过，确认朱崖軍建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "吉陽軍，同下州。本朱崖軍，即崖州。熙寧六年，廢爲軍。紹興六年，廢軍爲寧遠縣。十三年復。後改名吉陽軍。",
+        "sha256": "fc68774b3e11869a8dd1f22654d31b3f2a543a1119c75be16adc771e8f24ee30",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷090.txt",
+        "textBasis": "wikisource@2619985",
+        "locator": {
+          "page": "宋史/卷090"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "吉陽軍，同下州。本朱崖軍，即崖州。熙寧六年，廢爲軍。紹興六年，廢軍爲寧遠縣。十三年復。後改名吉陽軍。",
+    "sha256": "fc68774b3e11869a8dd1f22654d31b3f2a543a1119c75be16adc771e8f24ee30",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷090.txt",
+    "textBasis": "wikisource@2619985",
+    "locator": {
+      "page": "宋史/卷090"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }

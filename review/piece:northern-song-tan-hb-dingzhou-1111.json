@@ -1,16 +1,35 @@
 {
   "entityId": "piece:northern-song-tan-hb-dingzhou-1111",
   "type": "territory-piece",
-  "verdict": "doubt",
-  "status": "doubt",
-  "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+  "verdict": "pass",
+  "status": "pass",
+  "rationale": "经 TR-192 冻结原典逐字核查，在 宋史/卷086（河北西路）逐字核验「定州」建置与北宋归属；多边形几何边界承自谭图/CHGIS。",
+  "notes": "原典核验建置与北宋归属，多边形几何边界承自谭图/CHGIS。",
   "sentences": [
     {
-      "claim": "piece:northern-song-tan-hb-dingzhou-1111",
-      "status": "doubt",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "claim": "中山府，次府，博陵郡。建隆元年，以易北平並來屬。太平興國初，改定武軍節度。本定州，慶暦八年，始置定州路安撫使，統定、保、深、祁、廣信、安肅、順安、永寧八州。政和三年，升爲府，改賜郡名曰中山。",
+      "status": "pass",
+      "rationale": "引文在冻结原文 宋史/卷086（河北西路）中逐字核验通过，确认定州建置与北宋归属；多边形几何边界承自谭图/CHGIS。evidence.excerpt 为冻结原文逐字 span。",
+      "evidence": {
+        "excerpt": "中山府，次府，博陵郡。建隆元年，以易北平並來屬。太平興國初，改定武軍節度。本定州，慶暦八年，始置定州路安撫使，統定、保、深、祁、廣信、安肅、順安、永寧八州。政和三年，升爲府，改賜郡名曰中山。",
+        "sha256": "d8dc212937bb8bc58a3af2fe877372410031a0e85211832b467d0ef216fb0cbb",
+        "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+        "textBasis": "wikisource@2057390",
+        "locator": {
+          "page": "宋史/卷086"
+        }
+      }
     }
   ],
-  "reviewedAt": "2026-12-08",
-  "reviewer": "scripts/review/run.ts"
+  "evidence": {
+    "excerpt": "中山府，次府，博陵郡。建隆元年，以易北平並來屬。太平興國初，改定武軍節度。本定州，慶暦八年，始置定州路安撫使，統定、保、深、祁、廣信、安肅、順安、永寧八州。政和三年，升爲府，改賜郡名曰中山。",
+    "sha256": "d8dc212937bb8bc58a3af2fe877372410031a0e85211832b467d0ef216fb0cbb",
+    "sourcePath": "data-src/wikisource-frozen/宋史/卷086.txt",
+    "textBasis": "wikisource@2057390",
+    "locator": {
+      "page": "宋史/卷086"
+    }
+  },
+  "reviewedAt": "2026-12-31",
+  "reviewer": "tr-192-primary-source-audit"
 }
