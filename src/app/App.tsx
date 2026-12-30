@@ -42,6 +42,12 @@ import type { LookupStore } from '@/workers/lookup-types';
 import type { Lesson } from '../../schema/lesson';
 import '@/learn/learn.css';
 import '@/search/search.css';
+import '@/mobile/mobile.css';
+import { MobileBottomDrawer } from '@/mobile/MobileBottomDrawer';
+import { MobileHeaderTools } from '@/mobile/MobileHeaderTools';
+import type { MobileAppMode } from '@/mobile/layout-model';
+import { useIsMobile } from '@/mobile/useIsMobile';
+import { useMobileUi } from '@/store/mobile-ui';
 
 export default function App() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -76,6 +82,11 @@ export default function App() {
   const openEntity = useEntityPanel((s) => s.openEntity);
   const closeEntity = useEntityPanel((s) => s.close);
   const mapYear = useMapCommands((s) => s.year);
+  const isMobile = useIsMobile();
+  const mobilePlaceTreeOpen = useMobileUi((s) => s.placeTreeOpen);
+  const setMobilePlaceTreeOpen = useMobileUi((s) => s.setPlaceTreeOpen);
+  const setMobileDrawerSnap = useMobileUi((s) => s.setDrawerSnap);
+  const mobileMapActions = useMobileUi((s) => s.mapActions);
   const baseHref = useMemo(
     () => new URL(import.meta.env.BASE_URL, window.location.origin).href,
     [],
@@ -210,8 +221,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (urlEntityId) openEntity(urlEntityId);
-  }, [urlEntityId, openEntity]);
+    if (urlEntityId) {
+      openEntity(urlEntityId);
+      if (isMobile) setMobileDrawerSnap('half');
+    }
+  }, [urlEntityId, openEntity, isMobile, setMobileDrawerSnap]);
 
   useEffect(() => {
     if (urlMode === 'story' && urlStoryId) {
@@ -331,6 +345,116 @@ export default function App() {
     }
   };
 
+  const currentMobileMode: MobileAppMode = compareActive
+    ? 'compare'
+    : urlMode === 'story' && storySessionId
+      ? 'story'
+      : urlMode === 'route'
+        ? 'route'
+        : active
+          ? 'lesson'
+          : 'explore';
+
+  const handleMobileModeChange = (nextMode: MobileAppMode) => {
+    if (nextMode === 'explore') {
+      closeLesson();
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      const search = withCompareParams(
+        withStoryParams(withModeParam(window.location.search, null), null, null),
+        { tB: null, cmp: null, pos: null },
+      );
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      return;
+    }
+
+    if (nextMode === 'compare') {
+      closeLesson();
+      if (storySessionId) closeStorySession();
+      const yearA = year;
+      const yearB = yearA === 1111 ? 1142 : 1111;
+      openCompare({ yearA, yearB, cmp: 'swipe', pos: 0.5 });
+      const search = withCompareParams(withModeParam(window.location.search, 'compare'), {
+        tB: yearB,
+        cmp: 'swipe',
+        pos: 0.5,
+      });
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      return;
+    }
+
+    if (nextMode === 'story') {
+      closeLesson();
+      if (compareActive) closeCompare();
+      const activateStory = (firstStory: Story | undefined) => {
+        if (!firstStory) return;
+        openStorySession(firstStory.id, 1);
+        const search = withStoryParams(
+          withModeParam(window.location.search, 'story'),
+          firstStory.id,
+          1,
+        );
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${search}${window.location.hash}`,
+        );
+        setUrlEpoch((n) => n + 1);
+      };
+      if (stories[0]) {
+        activateStory(stories[0]);
+      } else {
+        void loadStories(baseHref).then((loaded) => {
+          setStories(loaded);
+          activateStory(loaded[0]);
+        });
+      }
+      return;
+    }
+
+    if (nextMode === 'route') {
+      closeLesson();
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      const search = withModeParam(window.location.search, 'route');
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      return;
+    }
+
+    if (nextMode === 'lesson') {
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      const search = withModeParam(window.location.search, null);
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
+      setUrlEpoch((n) => n + 1);
+      if (!active && lessons.length > 0) {
+        openLesson(lessons[0]!.id);
+      }
+    }
+  };
+
+  const mobileEntityTitle =
+    entityOpen && entityId ? (unitIndex?.units[entityId]?.name ?? entityId) : null;
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -363,6 +487,10 @@ export default function App() {
           >
             ¥ 物价
           </button>
+          <MobileHeaderTools
+            currentMode={currentMobileMode}
+            onModeChange={handleMobileModeChange}
+          />
         </div>
       </header>
       {lessonError ? (
@@ -382,11 +510,18 @@ export default function App() {
           </button>
         </div>
       ) : null}
-      <main className="app-main app-main-with-tree">
+      <main
+        className={`app-main app-main-with-tree${isMobile && active ? ' has-mobile-lesson' : ''}`}
+      >
         <PlaceTreePanel
           index={unitIndex}
           selectedPlaceId={modernPlaceId}
-          onSelectPlace={handleTreeSelect}
+          onSelectPlace={(placeId) => {
+            handleTreeSelect(placeId);
+            if (isMobile) setMobilePlaceTreeOpen(false);
+          }}
+          mobileOpen={isMobile && mobilePlaceTreeOpen}
+          onCloseMobile={() => setMobilePlaceTreeOpen(false)}
         />
         <MapView />
         {active ? <LessonPanel key={active.id} lesson={active} onClose={closeLesson} /> : null}
@@ -433,7 +568,7 @@ export default function App() {
             }}
           />
         ) : null}
-        {entityOpen && entityId && lookupStore ? (
+        {!isMobile && entityOpen && entityId && lookupStore ? (
           <EntityPanel
             entityId={entityId}
             year={year}
@@ -442,6 +577,32 @@ export default function App() {
             onYearChange={(y) => useMapCommands.getState().go({ year: y })}
             onOpenEntity={handleOpenEntity}
           />
+        ) : null}
+        {isMobile ? (
+          <MobileBottomDrawer
+            entityOpen={Boolean(entityOpen && entityId && lookupStore)}
+            entityTitle={mobileEntityTitle}
+            onOpenDetail={(id) => {
+              handleOpenEntity(id);
+            }}
+            onCloseAll={() => {
+              handleCloseEntity();
+              mobileMapActions.clearSelection?.();
+              useMobileUi.getState().clearMultiSelect();
+              setMobileDrawerSnap('collapsed');
+            }}
+          >
+            {entityOpen && entityId && lookupStore ? (
+              <EntityPanel
+                entityId={entityId}
+                year={year}
+                store={lookupStore}
+                onClose={handleCloseEntity}
+                onYearChange={(y) => useMapCommands.getState().go({ year: y })}
+                onOpenEntity={handleOpenEntity}
+              />
+            ) : null}
+          </MobileBottomDrawer>
         ) : null}
       </main>
       <SearchPalette

@@ -1,8 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
+import { useMobileUi } from '@/store/mobile-ui';
+import {
+  LONG_PRESS_MS,
+  isLongPressMoved,
+  isMobileViewport,
+  placeLongPressMenu,
+  shouldDefaultEnable3dTerrain,
+  type LongPressMenuPlacement,
+  snapOnMapTap,
+} from '@/mobile/layout-model';
+import { useIsMobile } from '@/mobile/useIsMobile';
+import { MobileYearBadge } from '@/mobile/MobileYearBadge';
 import { YearControl } from '@/timeline/YearControl';
 import { ChartDock } from '@/charts/ChartDock';
 import {
@@ -336,7 +348,12 @@ export function MapView() {
           ctrl.markFirstFrame(ms);
           setFirstFrameSettled(true);
           setTerrainTick((value) => value + 1);
-          if (parseTerrainParam(window.location.search)) {
+          if (
+            shouldDefaultEnable3dTerrain({
+              mobile: isMobileViewport(window.innerWidth),
+              urlTerrainParam: parseTerrainParam(window.location.search),
+            })
+          ) {
             await ctrl.enable();
             setTerrainTick((value) => value + 1);
           }
@@ -1566,6 +1583,173 @@ export function MapView() {
     };
   }, [map, caoyunEnabled, bianHeFeature, caoyunResolution]);
 
+  const isMobile = useIsMobile();
+  const longPress = useMobileUi((s) => s.longPress);
+  const longPressMenuRef = useRef<HTMLDivElement | null>(null);
+  const [longPressPlacement, setLongPressPlacement] = useState<LongPressMenuPlacement | null>(null);
+
+  useLayoutEffect(() => {
+    const menu = longPressMenuRef.current;
+    const host = menu?.parentElement;
+    if (!longPress || !menu || !host) {
+      setLongPressPlacement(null);
+      return;
+    }
+    setLongPressPlacement(
+      placeLongPressMenu({
+        anchorX: longPress.x,
+        anchorY: longPress.y,
+        menuWidth: menu.offsetWidth,
+        menuHeight: menu.offsetHeight,
+        containerWidth: host.clientWidth,
+        containerHeight: host.clientHeight,
+      }),
+    );
+  }, [longPress]);
+  const setLongPress = useMobileUi((s) => s.setLongPress);
+  const addMultiSelect = useMobileUi((s) => s.addMultiSelect);
+
+  // Sync admin selection into mobile bottom drawer (tap keeps drawer collapsed with summary card).
+  useEffect(() => {
+    const activeItem = selection?.items[selection.activeIndex] ?? null;
+    if (!activeItem) {
+      useMobileUi.getState().setSelectedSummary(null);
+      return;
+    }
+    const idxEntry = unitIndexRef.current?.units[activeItem.unitId];
+    const lifespan =
+      idxEntry?.vf != null && idxEntry.vt != null ? `${idxEntry.vf}–${idxEntry.vt - 1}` : '';
+    useMobileUi.getState().setSelectedSummary({
+      unitId: activeItem.unitId,
+      label: activeItem.label,
+      level: activeItem.level,
+      lifespan,
+      overlapCount: selection?.items.length ?? 1,
+    });
+    if (isMobileViewport(window.innerWidth)) {
+      useMobileUi.getState().setDrawerSnap(snapOnMapTap(useMobileUi.getState().drawerSnap));
+    }
+  }, [selection]);
+
+  // Sync map tool status for the mobile ≡ menu.
+  useEffect(() => {
+    const tState = terrainController?.getState();
+    useMobileUi.getState().syncMapStatus({
+      terrainEnabled: tState?.enabled ?? false,
+      terrainDisabled: tState?.disable3d ?? false,
+      terrainDisableReason: tState?.disableReason ?? null,
+      hukouEnabled,
+      caoyunEnabled,
+      profileActive,
+    });
+  }, [terrainController, terrainEnabled, terrainTick, hukouEnabled, caoyunEnabled, profileActive]);
+
+  // Register imperative map actions for the mobile ≡ menu and bottom drawer.
+  useEffect(() => {
+    useMobileUi.getState().registerMapActions({
+      toggleTerrain: () => {
+        if (!terrainController) return;
+        void terrainController.toggle().then(() => {
+          replaceTerrainInLocation(terrainController.getState().enabled);
+          setTerrainTick((value) => value + 1);
+        });
+      },
+      toggleProfile: () => setProfileActive((value) => !value),
+      toggleHukou: () => setHukouEnabled((value) => !value),
+      toggleCaoyun: () => setCaoyunEnabled((value) => !value),
+      clearSelection: () => {
+        selectionRef.current = null;
+        setSelection(null);
+      },
+      openDetail: (unitId: string) => openDetail(unitId),
+      startProfileAt: (point: { lng: number; lat: number }) => {
+        setProfileActive(true);
+        setProfileVertices([point]);
+      },
+    });
+  }, [terrainController, openDetail]);
+
+  // DESIGN §14: long-press on mobile map opens multi-select / profile start actions without breaking pan or tap.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !map) return;
+    let timer: number | null = null;
+    let startX = 0;
+    let startY = 0;
+
+    const cancelTimer = () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!isMobileViewport(window.innerWidth)) return;
+      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      cancelTimer();
+      const rect = container.getBoundingClientRect();
+      startX = event.clientX;
+      startY = event.clientY;
+      const relX = event.clientX - rect.left;
+      const relY = event.clientY - rect.top;
+      timer = window.setTimeout(() => {
+        timer = null;
+        const current = mapRef.current;
+        if (!current) return;
+        const lngLat = current.unproject([relX, relY]);
+        const layers = adminHitLayerIds(lodRef.current.level).filter((id) => current.getLayer(id));
+        let hitUnit: { unitId: string; label: string; level: string } | null = null;
+        if (layers.length > 0) {
+          const feats = current.queryRenderedFeatures([relX, relY], { layers });
+          const first = feats[0];
+          if (first) {
+            const hit = hitFromFeatureProps(
+              first.properties as Record<string, unknown>,
+              first.sourceLayer ?? undefined,
+              first.id,
+            );
+            if (hit) {
+              const built = buildSelectionFromHits([hit], unitIndexRef.current);
+              const item = built?.items[0];
+              if (item) {
+                hitUnit = { unitId: item.unitId, label: item.label, level: item.level };
+              }
+            }
+          }
+        }
+        // 记录相对 .map-view（菜单的定位容器）的原始锚点；夹紧交给 placeLongPressMenu 按菜单实测尺寸计算。
+        const hostRect = container.parentElement?.getBoundingClientRect() ?? rect;
+        useMobileUi.getState().setLongPress({
+          lng: lngLat.lng,
+          lat: lngLat.lat,
+          x: event.clientX - hostRect.left,
+          y: event.clientY - hostRect.top,
+          hitUnit,
+        });
+      }, LONG_PRESS_MS);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (timer === null) return;
+      if (isLongPressMoved(startX, startY, event.clientX, event.clientY)) {
+        cancelTimer();
+      }
+    };
+
+    container.addEventListener('pointerdown', onPointerDown);
+    container.addEventListener('pointermove', onPointerMove);
+    container.addEventListener('pointerup', cancelTimer);
+    container.addEventListener('pointercancel', cancelTimer);
+    return () => {
+      cancelTimer();
+      container.removeEventListener('pointerdown', onPointerDown);
+      container.removeEventListener('pointermove', onPointerMove);
+      container.removeEventListener('pointerup', cancelTimer);
+      container.removeEventListener('pointercancel', cancelTimer);
+    };
+  }, [map]);
+
   return (
     <section
       data-walls={wallNarratives.length}
@@ -1575,6 +1759,53 @@ export function MapView() {
       data-year={year}
     >
       <div ref={containerRef} className="map-canvas" data-testid="map-canvas" />
+      {isMobile && longPress ? (
+        <div
+          ref={longPressMenuRef}
+          className="mobile-longpress-menu"
+          data-testid="mobile-longpress-menu"
+          data-placement={longPressPlacement?.placement ?? 'above'}
+          style={
+            longPressPlacement
+              ? { left: `${longPressPlacement.left}px`, top: `${longPressPlacement.top}px` }
+              : { left: 0, top: 0, visibility: 'hidden' }
+          }
+          role="menu"
+          aria-label="长按地图操作"
+        >
+          <button
+            type="button"
+            data-testid="mobile-longpress-profile-start"
+            onClick={() => {
+              setProfileActive(true);
+              setProfileVertices([{ lng: longPress.lng, lat: longPress.lat }]);
+              setLongPress(null);
+            }}
+          >
+            设为剖面起点
+          </button>
+          {longPress.hitUnit ? (
+            <button
+              type="button"
+              data-testid="mobile-longpress-multiselect"
+              onClick={() => {
+                addMultiSelect(longPress.hitUnit!);
+                useMobileUi.getState().setDrawerSnap('collapsed');
+                setLongPress(null);
+              }}
+            >
+              加入多选（{longPress.hitUnit.label}）
+            </button>
+          ) : null}
+          <button
+            type="button"
+            data-testid="mobile-longpress-cancel"
+            onClick={() => setLongPress(null)}
+          >
+            取消
+          </button>
+        </div>
+      ) : null}
       <CapitalLabels map={map} capitals={capitals} />
       <AdminUnitLabels map={map} labels={adminLabels} />
       <div className="map-overlay-top">
@@ -1590,6 +1821,7 @@ export function MapView() {
             }
           }}
         />
+        <MobileYearBadge year={year} territoryIndex={index} />
         <SubYearBadges index={index} year={year} />
         <TerritoryLegend index={index} year={year} />
         <div
@@ -1639,22 +1871,24 @@ export function MapView() {
             }}
           />
         ) : null}
-        <AdminSelectionCard
-          selection={selection}
-          hoverBroadcastId={chartHoverId}
-          legendHint={lodInfo.legendHint}
-          onPickIndex={(i) => {
-            if (!selectionRef.current) return;
-            const next = { ...selectionRef.current, activeIndex: i };
-            selectionRef.current = next;
-            setSelection(next);
-          }}
-          onClear={() => {
-            selectionRef.current = null;
-            setSelection(null);
-          }}
-          onOpenDetail={openDetail}
-        />
+        {!isMobile ? (
+          <AdminSelectionCard
+            selection={selection}
+            hoverBroadcastId={chartHoverId}
+            legendHint={lodInfo.legendHint}
+            onPickIndex={(i) => {
+              if (!selectionRef.current) return;
+              const next = { ...selectionRef.current, activeIndex: i };
+              selectionRef.current = next;
+              setSelection(next);
+            }}
+            onClear={() => {
+              selectionRef.current = null;
+              setSelection(null);
+            }}
+            onOpenDetail={openDetail}
+          />
+        ) : null}
       </div>
       <ChartDock
         year={year}

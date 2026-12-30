@@ -11,16 +11,27 @@ type Props = {
   index: UnitIndex | null;
   selectedPlaceId: string | null;
   onSelectPlace: (placeId: string) => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 };
 
-export function PlaceTreePanel({ index, selectedPlaceId, onSelectPlace }: Props) {
+export function PlaceTreePanel({
+  index,
+  selectedPlaceId,
+  onSelectPlace,
+  mobileOpen,
+  onCloseMobile,
+}: Props) {
   const tree = useMemo(() => (index ? buildPlaceTreeFromIndex(index) : null), [index]);
   const [openProv, setOpenProv] = useState<string | null>('place:cn-330000');
   const [openPref, setOpenPref] = useState<string | null>('place:cn-330600');
 
   if (!tree) {
     return (
-      <aside className="place-tree" data-testid="place-tree">
+      <aside
+        className={mobileOpen ? 'place-tree is-mobile-open' : 'place-tree'}
+        data-testid="place-tree"
+      >
         <h2>今政区树</h2>
         <p className="search-empty">索引未加载</p>
       </aside>
@@ -28,8 +39,31 @@ export function PlaceTreePanel({ index, selectedPlaceId, onSelectPlace }: Props)
   }
 
   return (
-    <aside className="place-tree" data-testid="place-tree" aria-label="今政区树">
-      <h2>今政区树</h2>
+    <aside
+      className={mobileOpen ? 'place-tree is-mobile-open' : 'place-tree'}
+      data-testid="place-tree"
+      aria-label="今政区树"
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '6px',
+        }}
+      >
+        <h2>今政区树</h2>
+        {mobileOpen && onCloseMobile ? (
+          <button
+            type="button"
+            data-testid="place-tree-mobile-close"
+            aria-label="关闭今政区树"
+            onClick={onCloseMobile}
+          >
+            ✕
+          </button>
+        ) : null}
+      </div>
       <p className="place-tree-notice" data-testid="place-tree-notice">
         {tree.notice || MODERN_ADMIN_BOUNDARY_NOTICE}
       </p>

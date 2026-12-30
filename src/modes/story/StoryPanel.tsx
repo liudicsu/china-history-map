@@ -204,7 +204,7 @@ export function StoryPanel({ story, onClose }: StoryPanelProps) {
   }, [safeChapter, exploring]);
 
   return (
-    <aside className="story-panel" aria-label={`专题 ${story.title}`}>
+    <aside className="story-panel" data-testid="story-panel" aria-label={`专题 ${story.title}`}>
       <div className="story-meta">
         <h2>{story.title}</h2>
         <span>

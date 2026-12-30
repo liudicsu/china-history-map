@@ -1,3 +1,5 @@
+import { useIsMobile } from '@/mobile/useIsMobile';
+import { isCompareSubModeAllowedOnMobile } from '@/mobile/layout-model';
 import { useCompareSession } from './store';
 import type { CompareSubMode } from './types';
 
@@ -11,6 +13,7 @@ const SUBS: Array<{ id: CompareSubMode; label: string; desktopOnly?: boolean }> 
 type Props = { onClose: () => void };
 
 export function CompareBar({ onClose }: Props) {
+  const isMobile = useIsMobile();
   const yearA = useCompareSession((s) => s.yearA);
   const yearB = useCompareSession((s) => s.yearB);
   const cmp = useCompareSession((s) => s.cmp);
@@ -20,6 +23,8 @@ export function CompareBar({ onClose }: Props) {
   const swapYears = useCompareSession((s) => s.swapYears);
   const setCmp = useCompareSession((s) => s.setCmp);
   const setCameraSync = useCompareSession((s) => s.setCameraSync);
+
+  const visibleSubs = isMobile ? SUBS.filter((s) => isCompareSubModeAllowedOnMobile(s.id)) : SUBS;
 
   return (
     <div className="compare-bar" data-testid="compare-bar">
@@ -45,7 +50,7 @@ export function CompareBar({ onClose }: Props) {
         />
       </label>
       <div className="compare-submodes" role="tablist" aria-label="对比子模式">
-        {SUBS.map((s) => (
+        {visibleSubs.map((s) => (
           <button
             key={s.id}
             type="button"
@@ -59,7 +64,7 @@ export function CompareBar({ onClose }: Props) {
           </button>
         ))}
       </div>
-      {cmp === 'side' ? (
+      {!isMobile && cmp === 'side' ? (
         <label>
           <input
             type="checkbox"
