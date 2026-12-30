@@ -3,6 +3,12 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { buildReviewReportForRoot } from './scripts/validate/review';
+import {
+  buildPrecacheList,
+  computePrecacheVersion,
+  PRECACHE_DATA_FILES,
+} from './src/offline/precache-manifest';
+import { renderServiceWorkerSource } from './src/offline/sw-template';
 
 const AI_META = '<meta name="ai-generated" content="true" />';
 const ROBOTS_META = '<meta name="robots" content="noindex" />';
@@ -66,13 +72,41 @@ function buildInfo(buildKind: 'preview' | 'release', projectRoot: string): Plugi
   };
 }
 
+function serviceWorkerPlugin(): Plugin {
+  return {
+    name: 'china-history-map:service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const bundleFiles = Object.keys(bundle);
+      const precacheUrls = buildPrecacheList(bundleFiles, PRECACHE_DATA_FILES);
+      const version = computePrecacheVersion(precacheUrls, resolveCommit());
+      const manifest = { version, precacheUrls };
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw-precache.json',
+        source: `${JSON.stringify(manifest, null, 2)}\n`,
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: renderServiceWorkerSource({ version, precacheUrls }),
+      });
+    },
+  };
+}
+
 export default defineConfig(() => {
   const buildKind = process.env.BUILD_KIND === 'release' ? 'release' : 'preview';
   const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
   return {
     base: '/china-history-map/',
-    plugins: [react(), previewGate(buildKind), buildInfo(buildKind, projectRoot)],
+    plugins: [
+      react(),
+      previewGate(buildKind),
+      buildInfo(buildKind, projectRoot),
+      serviceWorkerPlugin(),
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

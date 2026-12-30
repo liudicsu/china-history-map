@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AiNotice } from '@/app/AiNotice';
+import { OfflineBanner } from '@/offline/OfflineBanner';
 import { LessonMenu } from '@/learn/LessonMenu';
 import { LessonPanel } from '@/learn/LessonPanel';
 import { loadLessons } from '@/learn/load';
@@ -978,6 +979,7 @@ export default function App() {
           />
         </div>
       </header>
+      <OfflineBanner />
       {lessonError ? (
         <div role="alert" className="lesson-load-error" data-testid="lesson-load-error">
           <p>{lessonError}</p>

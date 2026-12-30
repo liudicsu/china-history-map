@@ -6,6 +6,7 @@ import type { Map as MapLibreMap, RasterDEMSourceSpecification } from 'maplibre-
 import { PMTiles } from 'pmtiles';
 import { getPmtilesProtocol } from '../maplibre-setup';
 import { shouldDisable3dTerrain } from './capabilities';
+import { getInitialOnlineState, shouldDowngradeTerrainForOffline } from '@/offline/network-status';
 import {
   AWS_TERRAIN_TILES,
   DEM_PRIMARY_TIMEOUT_MS,
@@ -96,18 +97,27 @@ export class TerrainController {
   private probePromise: Promise<DemProvider> | null = null;
   private probeStartedAt: number | null = null;
   private probeFinishedAt: number | null = null;
+  private baseDisable3d: boolean;
+  private baseDisableReason: string | null;
+  private offlineMode: boolean;
 
   constructor(map: MapLibreMap, opts: TerrainControllerOptions) {
     this.map = map;
     this.opts = opts;
     const downgrade = shouldDisable3dTerrain();
+    this.baseDisable3d = downgrade.disable3d;
+    this.baseDisableReason = downgrade.reason;
+    const initialOnline = getInitialOnlineState();
+    const offlineDecision = shouldDowngradeTerrainForOffline(initialOnline);
+    this.offlineMode = offlineDecision.downgrade;
+    const effectiveDisable3d = this.baseDisable3d || this.offlineMode;
     this.state = {
       enabled: false,
-      provider: 'mapterhorn',
+      provider: this.offlineMode ? 'local' : 'mapterhorn',
       exaggeration: DEFAULT_EXAGGERATION,
-      disable3d: downgrade.disable3d,
-      disableReason: downgrade.reason,
-      hillshadeOnly: downgrade.disable3d,
+      disable3d: effectiveDisable3d,
+      disableReason: this.baseDisable3d ? this.baseDisableReason : offlineDecision.reason,
+      hillshadeOnly: effectiveDisable3d,
     };
     this.installSources();
   }
@@ -142,6 +152,9 @@ export class TerrainController {
     this.probeStartedAt = this.opts.now?.() ?? performance.now();
     this.probeFinishedAt = null;
     this.probePromise = (async () => {
+      if (this.offlineMode || !getInitialOnlineState()) {
+        return 'local';
+      }
       const ok = await probeMapterhorn(fetchImpl, DEM_PRIMARY_TIMEOUT_MS);
       if (ok) return 'mapterhorn';
       // AWS probe (short); on failure → local
@@ -203,9 +216,25 @@ export class TerrainController {
     else await this.enable();
   }
 
+  setOfflineMode(offline: boolean): void {
+    const decision = shouldDowngradeTerrainForOffline(!offline);
+    this.offlineMode = decision.downgrade;
+    if (this.offlineMode) {
+      this.state.provider = 'local';
+      this.probePromise = null;
+    }
+    const effectiveDisable3d = this.baseDisable3d || this.offlineMode;
+    this.state.disable3d = effectiveDisable3d;
+    this.state.hillshadeOnly = effectiveDisable3d;
+    this.state.disableReason = this.baseDisable3d ? this.baseDisableReason : decision.reason;
+    if (this.state.enabled) this.applyTerrain();
+  }
+
   markFirstFrame(ms: number): void {
     const downgrade = shouldDisable3dTerrain({ firstFrameMs: ms });
     if (downgrade.disable3d) {
+      this.baseDisable3d = true;
+      this.baseDisableReason = downgrade.reason;
       this.state.disable3d = true;
       this.state.disableReason = downgrade.reason;
       this.state.hillshadeOnly = true;
