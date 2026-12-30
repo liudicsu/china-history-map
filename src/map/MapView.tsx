@@ -886,17 +886,27 @@ export function MapView() {
 
   // TR-168 ghost: A-year admin/territory dashes on B-year map.
   useEffect(() => {
-    if (!map || compareGhostYear == null) return;
+    if (!map) return;
     let cancelled = false;
     const run = () => {
+      if (cancelled) return;
+      if (!map.isStyleLoaded()) {
+        map.once('idle', run);
+        return;
+      }
       void import('./compare-ghost-layers').then(({ setCompareGhostYear }) => {
         if (!cancelled) setCompareGhostYear(map, compareGhostYear);
       });
     };
     if (map.isStyleLoaded()) run();
-    else map.once('load', run);
+    else {
+      map.once('load', run);
+      map.once('idle', run);
+    }
     return () => {
       cancelled = true;
+      map.off('load', run);
+      map.off('idle', run);
     };
   }, [map, compareGhostYear]);
 

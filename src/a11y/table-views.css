@@ -1,10 +1,13 @@
 .table-views-panel {
   position: fixed;
-  right: 1rem;
-  bottom: 2.75rem;
+  /* 桌面：放在时间轴下方、左侧图例一带，避开顶栏、时间轴、右侧实体面板与底部引导气泡 */
+  left: 228px;
+  right: auto;
+  top: 132px;
+  bottom: auto;
   z-index: 36;
-  width: min(640px, calc(100vw - 2rem));
-  max-height: min(46vh, 420px);
+  width: 360px;
+  max-height: min(72vh, 540px);
   display: flex;
   flex-direction: column;
   background: #fbfaf7;
@@ -144,9 +147,11 @@
   .table-views-panel {
     left: 0.5rem;
     right: 0.5rem;
-    bottom: 0.5rem;
+    /* 年份角标/引导气泡下方、底部抽屉手柄上方 */
+    top: 364px;
+    bottom: auto;
     width: auto;
-    max-height: 46vh;
+    max-height: min(240px, calc(100vh - 364px - 132px));
     z-index: 44;
   }
 

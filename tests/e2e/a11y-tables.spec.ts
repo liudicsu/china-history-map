@@ -173,3 +173,102 @@ test.describe('M6 6.5 — 表格替代视图、无障碍与 axe-core', () => {
     );
   });
 });
+
+type Box = { x: number; y: number; width: number; height: number };
+
+function boxesOverlap(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+async function visibleBox(page: Page, selector: string): Promise<Box | null> {
+  const loc = page.locator(selector).first();
+  if ((await loc.count()) === 0 || !(await loc.isVisible())) return null;
+  return loc.boundingBox();
+}
+
+test.describe('M6 6.5 — 表格替代视图布局不遮挡关键控件', () => {
+  test('桌面 1280×720 首次访问展开表格面板时不遮挡引导气泡、顶栏、时间轴与右侧实体面板', async ({
+    page,
+  }) => {
+    const vp = page.viewportSize()!;
+    test.skip(vp.width < 768, '桌面首次访问布局');
+
+    await page.goto('./?t=955&z=4&c=114,34');
+    await expect(page.getByTestId('year-control')).toBeVisible({ timeout: 15_000 });
+    const bubble = page.getByTestId('onboarding-bubble');
+    await expect(bubble).toBeVisible({ timeout: 15_000 });
+
+    await page.getByTestId('table-views-open').click();
+    const panel = page.getByTestId('table-views-panel');
+    await expect(panel).toBeVisible({ timeout: 10_000 });
+    await expect(bubble).toBeVisible();
+
+    const panelBox = await panel.boundingBox();
+    expect(panelBox).not.toBeNull();
+
+    for (const [label, selector] of [
+      ['引导气泡', '[data-testid="onboarding-bubble"]'],
+      ['顶栏', '.app-header'],
+      ['时间轴', '[data-testid="year-control"]'],
+    ] as const) {
+      const other = await visibleBox(page, selector);
+      expect(other, label + ' 应可见').not.toBeNull();
+      expect(boxesOverlap(panelBox!, other!), '表格面板不应遮挡' + label).toBe(false);
+    }
+
+    await page.getByTestId('onboarding-bubble').getByRole('button', { name: '跳过' }).click();
+    await expect(bubble).toBeHidden();
+    const county = page.locator('[data-testid^="place-county-"]').first();
+    await expect(county).toBeVisible({ timeout: 10_000 });
+    await county.click();
+    const entity = page.locator('.entity-panel').first();
+    await expect(entity).toBeVisible({ timeout: 15_000 });
+    await expect(panel).toBeVisible();
+    const panelAfter = await panel.boundingBox();
+    const entityBox = await entity.boundingBox();
+    expect(panelAfter).not.toBeNull();
+    expect(entityBox).not.toBeNull();
+    expect(boxesOverlap(panelAfter!, entityBox!), '表格面板不应遮挡右侧实体面板').toBe(false);
+  });
+
+  test('窄屏 360×740 展开表格面板时不遮挡顶栏、时间轴、年份角标、引导气泡与抽屉手柄', async ({
+    page,
+  }) => {
+    const vp = page.viewportSize()!;
+    test.skip(vp.width >= 768, '窄屏布局');
+
+    await page.goto('./?t=1111&z=3&c=105,35');
+    await expect(page.getByTestId('year-control')).toBeVisible({ timeout: 15_000 });
+    const bubble = page.getByTestId('onboarding-bubble');
+    await expect(bubble).toBeVisible({ timeout: 15_000 });
+
+    await page.getByTestId('search-open').evaluate((el) => (el as HTMLElement).click());
+    const searchInput = page.getByTestId('search-input');
+    await expect(searchInput).toBeVisible({ timeout: 10_000 });
+    await searchInput.fill('钱塘');
+    const firstHit = page.locator('[data-testid^="search-hit-"]').first();
+    await expect(firstHit).toBeVisible({ timeout: 15_000 });
+    await firstHit.evaluate((el) => (el as HTMLElement).click());
+    await expect(page.getByTestId('mobile-drawer-handle')).toBeVisible({ timeout: 15_000 });
+
+    await page.getByTestId('mobile-menu-toggle').evaluate((el) => (el as HTMLElement).click());
+    await page.getByTestId('mobile-menu-table-views').evaluate((el) => (el as HTMLElement).click());
+    const panel = page.getByTestId('table-views-panel');
+    await expect(panel).toBeVisible({ timeout: 10_000 });
+
+    const panelBox = await panel.boundingBox();
+    expect(panelBox).not.toBeNull();
+
+    for (const [label, selector] of [
+      ['顶栏', '.app-header'],
+      ['时间轴', '[data-testid="year-control"]'],
+      ['年份角标', '.mobile-year-badge'],
+      ['引导气泡', '[data-testid="onboarding-bubble"]'],
+      ['底部抽屉手柄', '[data-testid="mobile-drawer-handle"]'],
+    ] as const) {
+      const other = await visibleBox(page, selector);
+      expect(other, label + ' 应可见').not.toBeNull();
+      expect(boxesOverlap(panelBox!, other!), '表格面板不应遮挡' + label).toBe(false);
+    }
+  });
+});
