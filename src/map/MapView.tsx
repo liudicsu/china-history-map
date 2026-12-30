@@ -622,6 +622,7 @@ export function MapView() {
     };
 
     const markSourceReady = () => {
+      if (adminSourceReadyRef.current) return;
       const src = map.getSource(ADMIN_UNITS_SOURCE_ID) as { loaded?: () => boolean } | undefined;
       if (src && typeof src.loaded === 'function' && !src.loaded()) return;
       adminSourceReadyRef.current = true;

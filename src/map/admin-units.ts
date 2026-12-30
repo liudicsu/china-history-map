@@ -290,7 +290,8 @@ export function opaqueFillIds(level: AdminLodLevel): ReadonlySet<AdminLayerId> {
 }
 
 export function applyAdminLod(
-  map: Pick<MapLibreMap, 'getLayer' | 'setLayoutProperty' | 'setPaintProperty'>,
+  map: Pick<MapLibreMap, 'getLayer' | 'setLayoutProperty' | 'setPaintProperty'> &
+    Partial<Pick<MapLibreMap, 'getLayoutProperty' | 'getPaintProperty'>>,
   zoom: number,
   adminLevel: AdminLevelMode = 'auto',
   missing: Partial<Record<'county' | 'r2' | 'r1', boolean>> = {},
@@ -302,13 +303,25 @@ export function applyAdminLod(
   for (const id of ADMIN_LAYER_IDS) {
     if (!map.getLayer(id)) continue;
     const visibility = layout[id];
-    map.setLayoutProperty(id, 'visibility', visibility);
+    const currentVis =
+      typeof map.getLayoutProperty === 'function'
+        ? map.getLayoutProperty(id, 'visibility')
+        : undefined;
+    if (currentVis !== visibility) {
+      map.setLayoutProperty(id, 'visibility', visibility);
+    }
     if (id.endsWith('-fill')) {
       const target = visibility === 'visible' && opaque.has(id) ? 0.14 : 0;
-      if (!reduced) {
-        map.setPaintProperty(id, 'fill-opacity-transition', { duration: LOD_FADE_MS });
+      const currentOpacity =
+        typeof map.getPaintProperty === 'function'
+          ? map.getPaintProperty(id, 'fill-opacity')
+          : undefined;
+      if (currentOpacity !== target) {
+        if (!reduced) {
+          map.setPaintProperty(id, 'fill-opacity-transition', { duration: LOD_FADE_MS });
+        }
+        map.setPaintProperty(id, 'fill-opacity', target);
       }
-      map.setPaintProperty(id, 'fill-opacity', target);
     }
   }
   return vis;

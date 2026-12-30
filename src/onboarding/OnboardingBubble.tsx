@@ -40,9 +40,9 @@ export function OnboardingBubble({ step, onDemo, onPrev, onNext, onSkip }: Onboa
         </button>
       </div>
 
-      <h3 className="onboarding-bubble__title" data-testid="onboarding-title">
+      <h2 className="onboarding-bubble__title" data-testid="onboarding-title">
         {step.index + 1}. {step.title}
-      </h3>
+      </h2>
       <p className="onboarding-bubble__desc">{step.description}</p>
 
       <div className="onboarding-bubble__actions">
