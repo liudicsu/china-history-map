@@ -1,5 +1,7 @@
 import { Suspense } from 'react';
+import { DoubtBadge } from '@/app/DoubtBadge';
 import { createRetryableLazy } from '@/app/retryable-lazy';
+import { findDoubtForEntity, useReviewDoubt, type ReviewDoubtItem } from '@/data/review-doubt';
 import type { ProfileSeries } from './sample';
 
 const ElevationProfile = createRetryableLazy(() =>
@@ -16,6 +18,8 @@ export function ProfileControl({
   onHoverT,
   busy,
   error,
+  selectedPass = null,
+  doubtMap,
 }: {
   active: boolean;
   vertexCount: number;
@@ -26,7 +30,11 @@ export function ProfileControl({
   onHoverT: (t: number | null) => void;
   busy: boolean;
   error: string | null;
+  selectedPass?: { id: string; name: string } | null;
+  doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
 }) {
+  const resolvedDoubtMap = useReviewDoubt(doubtMap);
+  const passDoubt = selectedPass ? findDoubtForEntity(resolvedDoubtMap, selectedPass.id) : null;
   return (
     <div className="profile-control" data-testid="profile-control">
       <div className="profile-control-row">
@@ -61,6 +69,7 @@ export function ProfileControl({
               : '可继续加点；Esc 退出'}
         </p>
       ) : null}
+      {passDoubt ? <DoubtBadge item={passDoubt} compact /> : null}
       {error ? (
         <p className="profile-error" data-testid="profile-error">
           {error}

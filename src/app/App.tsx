@@ -3,6 +3,7 @@ import { AiNotice } from '@/app/AiNotice';
 import { ErrorBoundary } from '@/app/ErrorBoundary';
 import { createRetryableLazy } from '@/app/retryable-lazy';
 import { OfflineBanner } from '@/offline/OfflineBanner';
+import { YearClampNotice } from '@/app/YearClampNotice';
 const LessonMenu = createRetryableLazy(() =>
   import('@/learn/LessonMenu').then((m) => ({ default: m.LessonMenu })),
 );
@@ -28,6 +29,7 @@ import {
   parseModeParam,
   parseStoryParam,
   parseViewParams,
+  parseYearClampInfo,
   parseYearParam,
   replaceEntityInLocation,
   replaceLessonInLocation,
@@ -128,6 +130,9 @@ export default function App() {
   const [followLessonUrl, setFollowLessonUrl] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [urlEpoch, setUrlEpoch] = useState(0);
+  const [yearClampNotice, setYearClampNotice] = useState(() =>
+    parseYearClampInfo(window.location.search),
+  );
   const [lookupStore, setLookupStore] = useState<LookupStore | null>(null);
   const [unitIndex, setUnitIndex] = useState<UnitIndex | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -1058,6 +1063,7 @@ export default function App() {
         </div>
       </header>
       <OfflineBanner />
+      <YearClampNotice info={yearClampNotice} onDismiss={() => setYearClampNotice(null)} />
       {lessonError ? (
         <div role="alert" className="lesson-load-error" data-testid="lesson-load-error">
           <p>{lessonError}</p>

@@ -10,6 +10,7 @@ import {
   escapeXml,
   filterRedistributable,
   generateStaticPages,
+  getRegimeMapOverlap,
   normalizeSlug,
   parseStaticPagesArgs,
   renderPlacePageHtml,
@@ -354,5 +355,217 @@ describe('M6 6.6 — generateStaticPages integration & negative tests', () => {
       const errors = issues.filter((i) => i.level === 'error');
       expect(errors, `style-lint error in ${file}: ${JSON.stringify(errors)}`).toEqual([]);
     }
+  });
+});
+
+describe('TR-198 P1-2 & P1-3 — regime overlap bounds & static-page doubt indicators', () => {
+  it('computes overlap with 907–1368 and clamps intersection entry year', () => {
+    expect(getRegimeMapOverlap(960, 1127)).toEqual({ overlaps: true, entryYear: 960 });
+    expect(getRegimeMapOverlap(618, 907)).toEqual({ overlaps: true, entryYear: 907 });
+    expect(getRegimeMapOverlap(1368, 1644)).toEqual({ overlaps: true, entryYear: 1368 });
+    expect(getRegimeMapOverlap(-221, -206)).toEqual({ overlaps: false, entryYear: null });
+    expect(getRegimeMapOverlap(265, 316)).toEqual({ overlaps: false, entryYear: null });
+    expect(getRegimeMapOverlap(1644, 1662)).toEqual({ overlaps: false, entryYear: null });
+  });
+
+  it('hides cross-boundary ?t= CTA for out-of-range regimes and shows coverage notice + home link', () => {
+    const html = renderRegimePageHtml({
+      regime: { id: 'regime:ddbc-39', name: '西晋' },
+      slug: 'ddbc-39',
+      regimeEras: [
+        {
+          id: 'era:ddbc-xijin',
+          regimeId: 'regime:ddbc-39',
+          name: '泰始',
+          startYear: 265,
+          endYear: 274,
+        },
+      ],
+      rulerMap: new Map(),
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+    });
+
+    expect(html).not.toContain('class="cta-link"');
+    expect(html).not.toContain('?t=265');
+    expect(html).toContain('data-range-out-of-bounds="true"');
+    expect(html).toContain('超出本站 907–1368 地图覆盖范围');
+    expect(html).toContain('class="home-link" href="/china-history-map/"');
+  });
+
+  it('clamps edge-overlapping regime deep link into 907–1368', () => {
+    const html = renderRegimePageHtml({
+      regime: { id: 'regime:tang', name: '唐' },
+      slug: 'tang',
+      regimeEras: [
+        {
+          id: 'era:ddbc-tang-1',
+          regimeId: 'regime:tang',
+          name: '武德',
+          startYear: 618,
+          endYear: 626,
+        },
+        {
+          id: 'era:ddbc-tang-end',
+          regimeId: 'regime:tang',
+          name: '天祐',
+          startYear: 904,
+          endYear: 907,
+        },
+      ],
+      rulerMap: new Map(),
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+    });
+
+    expect(html).toContain('class="cta-link" href="/china-history-map/?t=907"');
+    expect(html).not.toContain('data-range-out-of-bounds');
+  });
+
+  it('renders doubt indicator only for matching doubt items and never for pass items', () => {
+    const doubtMap = new Map([
+      [
+        'story:bian-river:abandoned-after-1128',
+        {
+          entityId: 'story:bian-river:abandoned-after-1128',
+          type: 'story',
+          rationale: '本章无 quote.text 可核；诚实存疑。',
+        },
+      ],
+    ]);
+
+    const storyWithDoubtHtml = renderStoryPageHtml({
+      story: {
+        id: 'bian-river',
+        title: '汴河：北宋的命脉',
+        aiGenerated: true,
+        chapters: [
+          { id: 'xiande-context', t: 959, title: '后周显德', text: '已核章节。' },
+          { id: 'abandoned-after-1128', t: 1128, title: '南渡之后', text: '存疑章节。' },
+        ],
+      },
+      slug: 'bian-river',
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+      doubtMap,
+    });
+
+    expect(storyWithDoubtHtml).toContain('data-review-status="doubt"');
+    expect(storyWithDoubtHtml).toContain('待复核 / 存疑');
+    expect(storyWithDoubtHtml).toContain('本章无 quote.text 可核；诚实存疑。');
+    // Only 1 chapter row should carry the chapter doubt note
+    expect(storyWithDoubtHtml.match(/class="doubt-chapter-note"/g)?.length).toBe(1);
+
+    // Clean pass story renders zero doubt markers
+    const cleanStoryHtml = renderStoryPageHtml({
+      story: {
+        id: 'clean-story',
+        title: '全绿专题',
+        aiGenerated: true,
+        chapters: [{ id: 'ch-1', t: 1000, title: '已核章', text: '全部通过。' }],
+      },
+      slug: 'clean-story',
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+      doubtMap,
+    });
+    expect(cleanStoryHtml).not.toContain('data-review-status="doubt"');
+    expect(cleanStoryHtml).not.toContain('待复核 / 存疑');
+
+    // Regime with doubt vs without doubt
+    const doubtRegimeHtml = renderRegimePageHtml({
+      regime: { id: 'regime:guge', name: '古格' },
+      slug: 'guge',
+      regimeEras: [
+        { id: 'e1', regimeId: 'regime:guge', name: '某年号', startYear: 1000, endYear: 1020 },
+      ],
+      rulerMap: new Map(),
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+      doubtItem: {
+        entityId: 'regime:guge',
+        type: 'regime',
+        rationale: '实体无可核验的冻结原文引文；诚实存疑。',
+      },
+    });
+    expect(doubtRegimeHtml).toContain('data-review-status="doubt"');
+    expect(doubtRegimeHtml).toContain('实体无可核验的冻结原文引文；诚实存疑。');
+  });
+
+  it('falls back to scanning repo review/*.json when --data-dir has no core/review-doubt.json (MUST-FIX #1)', () => {
+    const parsedDefault = parseStaticPagesArgs(['--out-dir', 'dist-cli', '--data-dir', '/tmp/d']);
+    expect(parsedDefault.reviewRootDir).toBeTruthy();
+    const parsedOverride = parseStaticPagesArgs([
+      '--out-dir',
+      'dist-cli',
+      '--review-root',
+      '/tmp/custom-root',
+    ]);
+    expect(parsedOverride.reviewRootDir).toBe('/tmp/custom-root');
+
+    const dataDir = makeTempDir('chm-no-doubt-json-');
+    const outDir = makeTempDir('chm-no-doubt-out-');
+    mkdirSync(join(dataDir, 'core'), { recursive: true });
+    writeFileSync(
+      join(dataDir, 'core', 'stories.json'),
+      JSON.stringify({
+        stories: [
+          {
+            id: 'bian-river',
+            title: '汴河',
+            aiGenerated: true,
+            chapters: [
+              { id: 'xiande-context', t: 959, title: '已核章', text: 'pass' },
+              { id: 'abandoned-after-1128', t: 1128, title: '存疑章', text: 'doubt' },
+            ],
+          },
+          {
+            id: 'huanghe-beiliu',
+            title: '黄河北流',
+            aiGenerated: true,
+            chapters: [
+              { id: 'han-course-before', t: 907, title: '存疑1', text: 'd1' },
+              { id: 'ergu-dongliu', t: 1060, title: '存疑2', text: 'd2' },
+              { id: 'du-chong-1128', t: 1128, title: '存疑3', text: 'd3' },
+            ],
+          },
+          {
+            id: 'song-jin-huaiqin',
+            title: '宋金淮秦',
+            aiGenerated: true,
+            chapters: [
+              { id: 'jianmen-3d', t: 1131, title: '存疑4', text: 'd4' },
+              { id: 'tongguan-3d', t: 1130, title: '存疑5', text: 'd5' },
+            ],
+          },
+        ],
+      }),
+    );
+
+    // Note: intentionally no dataDir/core/review-doubt.json and no explicit reviewRootDir
+    generateStaticPages({
+      outDir,
+      dataDir,
+      buildKind: 'release',
+    });
+
+    const bianHtml = readFileSync(join(outDir, 'story', 'bian-river', 'index.html'), 'utf8');
+    const huangheHtml = readFileSync(join(outDir, 'story', 'huanghe-beiliu', 'index.html'), 'utf8');
+    const songJinHtml = readFileSync(
+      join(outDir, 'story', 'song-jin-huaiqin', 'index.html'),
+      'utf8',
+    );
+
+    expect(bianHtml.match(/class="doubt-chapter-note"/g)?.length).toBe(1);
+    expect(huangheHtml.match(/class="doubt-chapter-note"/g)?.length).toBe(3);
+    expect(songJinHtml.match(/class="doubt-chapter-note"/g)?.length).toBe(2);
+    expect(bianHtml).toContain('data-review-status="doubt"');
+    expect(huangheHtml).toContain('data-review-status="doubt"');
+    expect(songJinHtml).toContain('data-review-status="doubt"');
   });
 });

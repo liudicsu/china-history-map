@@ -104,9 +104,14 @@ test.describe('M6 6.6 — 静态摘要页与 sitemap.xml', () => {
       // Deep link to main map
       const ctaHref = await page.locator('a.cta-link').getAttribute('href');
       switch (sample.kind) {
-        case 'regime':
-          expect(ctaHref, sample.path).toMatch(/^\/china-history-map\/\?t=/);
+        case 'regime': {
+          expect(ctaHref, sample.path).toMatch(/^\/china-history-map\/\?t=(-?\d+)$/);
+          const tMatch = ctaHref?.match(/\?t=(-?\d+)$/);
+          const year = Number(tMatch?.[1]);
+          expect(year, `${sample.path} 深链年份应在 907–1368 内`).toBeGreaterThanOrEqual(907);
+          expect(year, `${sample.path} 深链年份应在 907–1368 内`).toBeLessThanOrEqual(1368);
           break;
+        }
         case 'place':
         case 'story':
           expect(ctaHref, sample.path).toMatch(/^\/china-history-map\/\?m=/);
@@ -137,6 +142,78 @@ test.describe('M6 6.6 — 静态摘要页与 sitemap.xml', () => {
       // axe-core WCAG 2.1 AA: 0 serious / 0 critical
       await assertNoSeriousOrCriticalAxeViolations(page, sample.path);
     }
+  });
+
+  test('超出 907–1368 的政权静态页隐藏跨界 ?t= CTA 并显示范围说明（P1-2）', async ({ page }) => {
+    for (const outPath of ['./regime/ddbc-39/', './regime/ddbc-13/']) {
+      const response = await page.goto(outPath, { waitUntil: 'domcontentloaded' });
+      expect(response?.status(), `${outPath} 应返回 HTTP 200`).toBe(200);
+      await expect(page.locator('a.cta-link')).toHaveCount(0);
+      const notice = page.locator('[data-range-out-of-bounds="true"]');
+      await expect(notice).toBeVisible();
+      await expect(notice).toContainText('907–1368');
+      const homeHref = await page.locator('a.home-link').getAttribute('href');
+      expect(homeHref).toBe('/china-history-map/');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `${outPath} 不应出现横向溢出`).toBeLessThanOrEqual(1);
+      await assertNoSeriousOrCriticalAxeViolations(page, outPath);
+    }
+  });
+
+  test('静态摘要页对 doubt 专题显示待复核标识，pass 页不误显示（P1-3）', async ({ page }) => {
+    await page.goto('./story/bian-river/', { waitUntil: 'domcontentloaded' });
+    const doubtNodes = page.locator('[data-review-status="doubt"]');
+    expect(await doubtNodes.count()).toBeGreaterThanOrEqual(2);
+    await expect(doubtNodes.first()).toContainText('待复核 / 存疑');
+    await assertNoSeriousOrCriticalAxeViolations(page, './story/bian-river/');
+
+    await page.goto('./place/hvd-40079/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-review-status="doubt"]')).toHaveCount(0);
+
+    // 主站交互 StoryPanel 运行时加载 data/core/review-doubt.json 并仅对存疑章展示标识
+    await page.addInitScript(() => {
+      window.localStorage.setItem('chm.onboarding.v1.status', 'completed');
+    });
+    await page.goto('./?m=story&story=bian-river&ch=7', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('story-panel')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('story-doubt-summary')).toBeVisible({ timeout: 10_000 });
+    const chapterDoubtBadge = page
+      .getByTestId('story-panel')
+      .locator('[data-entity-id="story:bian-river:abandoned-after-1128"]');
+    await expect(chapterDoubtBadge).toHaveCount(1);
+    await expect(chapterDoubtBadge).toContainText('待复核 / 存疑');
+  });
+
+  test('主站 URL ?t= 超出 907–1368 时显示可关闭年份夹紧轻提示，正常年份不显示（P1-2）', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem('chm.onboarding.v1.status', 'completed');
+    });
+
+    await page.goto('./?t=800', { waitUntil: 'domcontentloaded' });
+    const notice = page.getByTestId('year-clamp-notice');
+    await expect(notice).toBeVisible({ timeout: 15_000 });
+    await expect(notice).toContainText('907–1368');
+    await expect(notice).toContainText('907 年');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+
+    await page.getByTestId('year-clamp-notice-close').click();
+    await expect(notice).toHaveCount(0);
+
+    await page.goto('./?t=1644', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('year-clamp-notice')).toContainText('1368 年', {
+      timeout: 15_000,
+    });
+
+    await page.goto('./?t=1111', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('year-control')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('year-clamp-notice')).toHaveCount(0);
   });
 
   test('静态摘要页深链可打开主地图且不被 Service Worker 劫持', async ({ page }) => {

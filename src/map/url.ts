@@ -84,6 +84,26 @@ export function withQueryParams(search: string, updates: QueryUpdates): string {
   return next.length === 0 ? '' : `?${next.join('&')}`;
 }
 
+export interface YearClampInfo {
+  requestedYear: number;
+  clampedYear: number;
+}
+
+/**
+ * TR-198 (P1-2)：当 URL 显式传入 ?t=<year> 且超出 YEAR_RANGE（907–1368）被夹紧时，
+ * 返回原始请求年份与夹紧后目标年份；未传或已在范围内返回 null。
+ */
+export function parseYearClampInfo(search: string): YearClampInfo | null {
+  const raw = new URLSearchParams(search).get('t');
+  const value = raw?.trim() ?? '';
+  if (!/^-?\d+$/.test(value)) return null;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return null;
+  const clamped = Math.min(YEAR_RANGE[1], Math.max(YEAR_RANGE[0], parsed));
+  if (clamped === parsed) return null;
+  return { requestedYear: parsed, clampedYear: clamped };
+}
+
 export function parseYearParam(search: string): number {
   const raw = new URLSearchParams(search).get('t');
   const value = raw?.trim() ?? '';

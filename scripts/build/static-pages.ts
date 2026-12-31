@@ -18,9 +18,17 @@ import { buildUnitLineageTable } from '../../src/a11y/table-views';
 import type { UnitIndex, UnitIndexEntry } from '../../src/map/unit-index';
 import { createLookupStore, isUsableSeat, lookupEntity } from '../../src/workers/lookup-query';
 import { isMain } from '../lib/cli';
+import { ROOT_DIR } from '../lib/io';
+import {
+  buildReviewDoubtBundle,
+  type ReviewDoubtBundle,
+  type ReviewDoubtItem,
+} from './review-doubt';
 
 export const DEFAULT_BASE_URL = 'https://liudicsu.github.io/china-history-map/';
 export const DEFAULT_SITE_BASE = '/china-history-map/';
+export const MAP_YEAR_MIN = 907;
+export const MAP_YEAR_MAX = 1368;
 
 export const ERAS_ATTRIBUTION_TEXT =
   '纪年与年号数据（eras 数据包，CC BY-SA 4.0）改编自法鼓文理学院（DILA）佛学数位典藏组「DDBC 时间规范资料库」（原许可 CC BY-SA 3.0 Unported，上游提交 ff797ea05708759c3b06c750a74fd0b5cff3fa04，已按简体与历史纪年整数改编）。';
@@ -98,6 +106,8 @@ export interface PlaceSelectionItem {
 export interface StaticPagesOptions {
   outDir: string;
   dataDir?: string;
+  reviewRootDir?: string;
+  doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
   baseUrl?: string;
   siteBase?: string;
   buildKind?: 'preview' | 'release';
@@ -107,6 +117,8 @@ export interface StaticPagesSummary {
   outDir: string;
   placeCount: number;
   regimeCount: number;
+  regimeInRangeCount: number;
+  regimeOutOfRangeCount: number;
   storyCount: number;
   totalPages: number;
   sitemapUrlCount: number;
@@ -249,6 +261,61 @@ h2 {
 .cta-link:hover {
   background: var(--accent-hover);
   color: #ffffff;
+}
+.home-link {
+  display: inline-block;
+  padding: 8px 15px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.home-link:hover {
+  background: var(--table-head);
+  color: var(--accent-hover);
+}
+.range-notice {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  background: var(--table-head);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--ink-muted);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 0.94rem;
+}
+.doubt-notice {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  background: #fffbeb;
+  border: 1px solid #d97706;
+  border-left: 4px solid #b45309;
+  border-radius: 6px;
+  color: #5c2808;
+  font-size: 0.92rem;
+}
+.doubt-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  margin-right: 6px;
+  border-radius: 4px;
+  background: #fef3c7;
+  border: 1px solid #b45309;
+  color: #5c2808;
+  font-weight: 700;
+  font-size: 0.8rem;
+  vertical-align: baseline;
+}
+.doubt-chapter-note {
+  margin-top: 6px;
+  padding: 5px 8px;
+  background: #fffbeb;
+  border-left: 3px solid #b45309;
+  border-radius: 4px;
+  color: #5c2808;
+  font-size: 0.84rem;
 }
 .table-wrap {
   width: 100%;
@@ -550,6 +617,44 @@ ${params.bodyHtml}
 `;
 }
 
+export interface RegimeMapOverlap {
+  overlaps: boolean;
+  entryYear: number | null;
+}
+
+/**
+ * 判断政权存续时段 [minYear, maxYear] 与本站地图覆盖范围 [907, 1368] 是否有交集。
+ * 有交集时返回交集起始年（必落在 [907, 1368] 内）；无交集返回 { overlaps: false, entryYear: null }。
+ */
+export function getRegimeMapOverlap(minYear: number, maxYear: number): RegimeMapOverlap {
+  if (!Number.isFinite(minYear) || !Number.isFinite(maxYear)) {
+    return { overlaps: false, entryYear: null };
+  }
+  const start = Math.min(minYear, maxYear);
+  const end = Math.max(minYear, maxYear);
+  if (start > MAP_YEAR_MAX || end < MAP_YEAR_MIN) {
+    return { overlaps: false, entryYear: null };
+  }
+  const entryYear = Math.max(MAP_YEAR_MIN, Math.min(MAP_YEAR_MAX, start));
+  return { overlaps: true, entryYear };
+}
+
+function renderDoubtNoticeHtml(item: ReviewDoubtItem): string {
+  return `      <div class="doubt-notice" role="note" data-review-status="doubt" data-entity-id="${escapeHtml(item.entityId)}">
+        <span class="doubt-badge">待复核 / 存疑</span>${escapeHtml(item.rationale)}
+      </div>`;
+}
+
+function indexDoubtItems(items: readonly ReviewDoubtItem[]): Map<string, ReviewDoubtItem> {
+  const map = new Map<string, ReviewDoubtItem>();
+  for (const item of items) {
+    if (item && typeof item.entityId === 'string' && item.entityId.trim() !== '') {
+      map.set(item.entityId.trim(), item);
+    }
+  }
+  return map;
+}
+
 /**
  * 1. 生成政区 / 地名摘要页（/place/<slug>/index.html）
  * 复用 src/a11y/table-views.ts 的 buildUnitLineageTable 纯构建函数。
@@ -560,8 +665,9 @@ export function renderPlacePageHtml(params: {
   baseUrl: string;
   siteBase: string;
   buildKind: 'preview' | 'release';
+  doubtItem?: ReviewDoubtItem | null;
 }): string {
-  const { item, unitIndex, baseUrl, siteBase, buildKind } = params;
+  const { item, unitIndex, baseUrl, siteBase, buildKind, doubtItem = null } = params;
   const store = createLookupStore(unitIndex, []);
   const lookupResult = lookupEntity(store, { id: item.unitId, t: item.refYear });
   const lineageTable = buildUnitLineageTable(item.unitId, item.refYear, lookupResult, unitIndex);
@@ -591,7 +697,8 @@ export function renderPlacePageHtml(params: {
               <td colspan="5">${escapeHtml(lineageTable.emptyMessage ?? '暂无可核验的建置沿革记录。')}</td>
             </tr>`;
 
-  const bodyHtml = `      <p class="lead">本页展示「${escapeHtml(item.entry.name)}」在已公开政区索引中的建置沿革与参考年隶属摘要。</p>
+  const doubtHtml = doubtItem ? `\n${renderDoubtNoticeHtml(doubtItem)}` : '';
+  const bodyHtml = `      <p class="lead">本页展示「${escapeHtml(item.entry.name)}」在已公开政区索引中的建置沿革与参考年隶属摘要。</p>${doubtHtml}
       <dl class="meta-list">
         <div><dt>政区层级</dt><dd>${escapeHtml(levelLabel)}</dd></div>
         <div><dt>存续年代</dt><dd>${escapeHtml(spanLabel)}</dd></div>
@@ -645,19 +752,29 @@ export function renderRegimePageHtml(params: {
   baseUrl: string;
   siteBase: string;
   buildKind: 'preview' | 'release';
+  doubtItem?: ReviewDoubtItem | null;
 }): string {
-  const { regime, slug, regimeEras, rulerMap, baseUrl, siteBase, buildKind } = params;
+  const {
+    regime,
+    slug,
+    regimeEras,
+    rulerMap,
+    baseUrl,
+    siteBase,
+    buildKind,
+    doubtItem = null,
+  } = params;
   const sortedEras = [...regimeEras].sort(
     (a, b) => a.startYear - b.startYear || a.id.localeCompare(b.id),
   );
   const minYear = sortedEras[0]?.startYear ?? 955;
   const maxYear = sortedEras.reduce((acc, e) => Math.max(acc, e.endYear), minYear);
-  const overlapsMvp = minYear <= 1279 && maxYear >= 907;
-  const repYear = overlapsMvp ? Math.max(907, Math.min(1279, minYear)) : minYear;
-  const deepLink = buildRegimeDeepLink(siteBase, repYear);
+  const overlap = getRegimeMapOverlap(minYear, maxYear);
   const canonicalUrl = `${normalizeBaseUrl(baseUrl)}regime/${slug}/`;
   const spanLabel = formatYearRange(minYear, maxYear);
-  const description = `${regime.name}政权年号与纪年摘要表，收录 ${sortedEras.length} 条真实纪年记录（${spanLabel}），可直达中国历史地图对应年份。`;
+  const description = overlap.overlaps
+    ? `${regime.name}政权年号与纪年摘要表，收录 ${sortedEras.length} 条真实纪年记录（${spanLabel}），可直达中国历史地图对应年份。`
+    : `${regime.name}政权年号与纪年摘要表，收录 ${sortedEras.length} 条真实纪年记录（${spanLabel}）；该政权存续时段超出本站 ${MAP_YEAR_MIN}–${MAP_YEAR_MAX} 地图覆盖范围，本页仅提供纪年摘要。`;
 
   const rowsHtml = sortedEras
     .map((era) => {
@@ -674,16 +791,29 @@ export function renderRegimePageHtml(params: {
     })
     .join('\n');
 
-  const bodyHtml = `      <p class="lead">本页汇总「${escapeHtml(regime.name)}」在公开纪年数据包中的年号与公元起止对照，共收录 ${sortedEras.length} 条记录。</p>
+  const doubtHtml = doubtItem ? `\n${renderDoubtNoticeHtml(doubtItem)}` : '';
+  const mapEntryMetaHtml =
+    overlap.overlaps && overlap.entryYear !== null
+      ? `<div><dt>地图入口年份</dt><dd>${escapeHtml(formatHistoricalYear(overlap.entryYear))}</dd></div>`
+      : `<div><dt>地图覆盖范围</dt><dd>超出 ${MAP_YEAR_MIN}–${MAP_YEAR_MAX} 范围</dd></div>`;
+  const ctaSectionHtml =
+    overlap.overlaps && overlap.entryYear !== null
+      ? `      <div class="cta-row">
+        <a class="cta-link" href="${escapeHtml(buildRegimeDeepLink(siteBase, overlap.entryYear))}">在互动地图中打开 ${escapeHtml(formatHistoricalYear(overlap.entryYear))}</a>
+      </div>`
+      : `      <p class="range-notice" data-range-out-of-bounds="true">该政权存续时段（${escapeHtml(spanLabel)}）超出本站 ${MAP_YEAR_MIN}–${MAP_YEAR_MAX} 地图覆盖范围，本页仅提供纪年摘要。</p>
+      <div class="cta-row">
+        <a class="home-link" href="${escapeHtml(normalizeSiteBase(siteBase))}">返回地图首页（${MAP_YEAR_MIN}–${MAP_YEAR_MAX}）</a>
+      </div>`;
+
+  const bodyHtml = `      <p class="lead">本页汇总「${escapeHtml(regime.name)}」在公开纪年数据包中的年号与公元起止对照，共收录 ${sortedEras.length} 条记录。</p>${doubtHtml}
       <dl class="meta-list">
         <div><dt>政权名称</dt><dd>${escapeHtml(regime.name)}</dd></div>
         <div><dt>纪年跨度</dt><dd>${escapeHtml(spanLabel)}</dd></div>
         <div><dt>收录年号/纪年条目</dt><dd>${sortedEras.length} 条</dd></div>
-        <div><dt>地图入口年份</dt><dd>${escapeHtml(formatHistoricalYear(repYear))}</dd></div>
+        ${mapEntryMetaHtml}
       </dl>
-      <div class="cta-row">
-        <a class="cta-link" href="${escapeHtml(deepLink)}">在主地图中查看 ${escapeHtml(formatHistoricalYear(repYear))}</a>
-      </div>
+${ctaSectionHtml}
       <section aria-labelledby="regime-eras-heading">
         <h2 id="regime-eras-heading">年号与纪年对照表</h2>
         <div class="table-wrap" tabindex="0" role="region" aria-label="${escapeHtml(regime.name)}年号纪年表">
@@ -728,8 +858,9 @@ export function renderStoryPageHtml(params: {
   baseUrl: string;
   siteBase: string;
   buildKind: 'preview' | 'release';
+  doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
 }): string {
-  const { story, slug, baseUrl, siteBase, buildKind } = params;
+  const { story, slug, baseUrl, siteBase, buildKind, doubtMap } = params;
   const chapters = filterRedistributable(story.chapters ?? []);
   const deepLink = buildStoryDeepLink(siteBase, story.id, 1);
   const canonicalUrl = `${normalizeBaseUrl(baseUrl)}story/${slug}/`;
@@ -738,16 +869,33 @@ export function renderStoryPageHtml(params: {
     years.length > 0 ? formatYearRange(Math.min(...years), Math.max(...years)) : '—';
   const description = `${story.title}——中国历史地图专题摘要，共 ${chapters.length} 章（${spanLabel}），支持直达专题模式逐章阅读。`;
 
+  const storyDoubt = doubtMap?.get(`story:${story.id}`) ?? null;
+  const chapterDoubtCount = chapters.reduce(
+    (acc, ch) => acc + (doubtMap?.has(`story:${story.id}:${ch.id}`) ? 1 : 0),
+    0,
+  );
+  const storyDoubtNoticeHtml = storyDoubt
+    ? `\n${renderDoubtNoticeHtml(storyDoubt)}`
+    : chapterDoubtCount > 0
+      ? `\n      <div class="doubt-notice" role="note" data-review-status="doubt" data-entity-id="story:${escapeHtml(story.id)}">
+        <span class="doubt-badge">待复核 / 存疑</span>本专题包含 ${chapterDoubtCount} 章尚待复核的存疑内容（详见下表标注），请勿与已核验通过条目混同。
+      </div>`
+      : '';
+
   const rowsHtml =
     chapters.length > 0
       ? chapters
           .map((ch, idx) => {
             const chLink = buildStoryDeepLink(siteBase, story.id, idx + 1);
+            const chDoubt = doubtMap?.get(`story:${story.id}:${ch.id}`) ?? null;
+            const chDoubtHtml = chDoubt
+              ? `<div class="doubt-chapter-note" data-review-status="doubt" data-entity-id="${escapeHtml(chDoubt.entityId)}"><span class="doubt-badge">待复核 / 存疑</span>${escapeHtml(chDoubt.rationale)}</div>`
+              : '';
             return `            <tr>
               <th scope="row">第 ${idx + 1} 章</th>
               <td>${escapeHtml(formatHistoricalYear(ch.t))}</td>
               <td>${escapeHtml(ch.title)}</td>
-              <td>${escapeHtml(ch.text)}</td>
+              <td>${escapeHtml(ch.text)}${chDoubtHtml}</td>
               <td><a href="${escapeHtml(chLink)}">打开本章</a></td>
             </tr>`;
           })
@@ -757,7 +905,7 @@ export function renderStoryPageHtml(params: {
             </tr>`;
 
   const badge = story.aiGenerated ? '历史专题摘要 · AI 生成' : '历史专题摘要';
-  const bodyHtml = `      <p class="lead">本页为历史专题「${escapeHtml(story.title)}」的静态章节摘要，共 ${chapters.length} 章，涵盖 ${escapeHtml(spanLabel)}。</p>
+  const bodyHtml = `      <p class="lead">本页为历史专题「${escapeHtml(story.title)}」的静态章节摘要，共 ${chapters.length} 章，涵盖 ${escapeHtml(spanLabel)}。</p>${storyDoubtNoticeHtml}
       <div class="cta-row">
         <a class="cta-link" href="${escapeHtml(deepLink)}">在主地图专题模式中阅读</a>
       </div>
@@ -852,9 +1000,21 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
 
   mkdirSync(outDir, { recursive: true });
 
+  const doubtBundleFromData = readJsonIfExists<ReviewDoubtBundle>(
+    join(dataDir, 'core', 'review-doubt.json'),
+  );
+  const resolvedReviewRootDir = options.reviewRootDir ?? ROOT_DIR;
+  const doubtMap: ReadonlyMap<string, ReviewDoubtItem> =
+    options.doubtMap ??
+    (doubtBundleFromData && Array.isArray(doubtBundleFromData.items)
+      ? indexDoubtItems(doubtBundleFromData.items)
+      : indexDoubtItems(buildReviewDoubtBundle(resolvedReviewRootDir).items));
+
   const relativeUrls: string[] = [''];
   let placeCount = 0;
   let regimeCount = 0;
+  let regimeInRangeCount = 0;
+  let regimeOutOfRangeCount = 0;
   let storyCount = 0;
 
   // 1. /place/<slug>/index.html
@@ -868,6 +1028,7 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
         baseUrl,
         siteBase,
         buildKind,
+        doubtItem: doubtMap.get(item.unitId) ?? null,
       });
       writePageFile(join(outDir, 'place', item.slug, 'index.html'), html);
       relativeUrls.push(`place/${item.slug}/`);
@@ -904,6 +1065,14 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
       const slug = normalizeSlug(regime.id);
       if (usedRegimeSlugs.has(slug)) continue;
       usedRegimeSlugs.add(slug);
+      const sortedEras = [...regimeEras].sort(
+        (a, b) => a.startYear - b.startYear || a.id.localeCompare(b.id),
+      );
+      const minYear = sortedEras[0]?.startYear ?? 955;
+      const maxYear = sortedEras.reduce((acc, e) => Math.max(acc, e.endYear), minYear);
+      const overlap = getRegimeMapOverlap(minYear, maxYear);
+      if (overlap.overlaps) regimeInRangeCount += 1;
+      else regimeOutOfRangeCount += 1;
       const html = renderRegimePageHtml({
         regime,
         slug,
@@ -912,6 +1081,7 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
         baseUrl,
         siteBase,
         buildKind,
+        doubtItem: doubtMap.get(regime.id) ?? null,
       });
       writePageFile(join(outDir, 'regime', slug, 'index.html'), html);
       relativeUrls.push(`regime/${slug}/`);
@@ -936,6 +1106,7 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
         baseUrl,
         siteBase,
         buildKind,
+        doubtMap,
       });
       writePageFile(join(outDir, 'story', slug, 'index.html'), html);
       relativeUrls.push(`story/${slug}/`);
@@ -952,6 +1123,8 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
     outDir,
     placeCount,
     regimeCount,
+    regimeInRangeCount,
+    regimeOutOfRangeCount,
     storyCount,
     totalPages: placeCount + regimeCount + storyCount,
     sitemapUrlCount: urls.length,
@@ -963,6 +1136,7 @@ export function parseStaticPagesArgs(argv: readonly string[]): StaticPagesOption
   const options: StaticPagesOptions = {
     outDir: 'dist',
     dataDir: 'public/data',
+    reviewRootDir: ROOT_DIR,
     baseUrl: DEFAULT_BASE_URL,
     siteBase: DEFAULT_SITE_BASE,
   };
@@ -976,6 +1150,10 @@ export function parseStaticPagesArgs(argv: readonly string[]): StaticPagesOption
     } else if (flag === '--data-dir') {
       if (!next || next.startsWith('--')) throw new Error('--data-dir 缺少目录值');
       options.dataDir = next;
+      i += 1;
+    } else if (flag === '--review-root') {
+      if (!next || next.startsWith('--')) throw new Error('--review-root 缺少目录值');
+      options.reviewRootDir = next;
       i += 1;
     } else if (flag === '--base-url') {
       if (!next || next.startsWith('--')) throw new Error('--base-url 缺少 URL 值');

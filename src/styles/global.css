@@ -217,3 +217,95 @@ p {
   border-color: #1f3a60;
   color: #ffffff;
 }
+
+/* TR-198 (P1-2): URL ?t= 超出 907–1368 年份夹紧轻提示 */
+.year-clamp-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.42rem 0.75rem;
+  background: #fffbeb;
+  border-bottom: 1px solid #d97706;
+  color: #5c2808;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.year-clamp-notice-text {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.year-clamp-notice-close {
+  flex: 0 0 auto;
+  border: 1px solid #b45309;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #5c2808;
+  font-size: 0.78rem;
+  line-height: 1;
+  padding: 0.25rem 0.45rem;
+  cursor: pointer;
+}
+
+.year-clamp-notice-close:hover {
+  background: #fde68a;
+}
+
+/* TR-198 (P1-3): review/*.json status === 'doubt' 待复核 / 存疑标识 */
+.review-doubt-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0.5rem 0.75rem;
+  padding: 0.48rem 0.65rem;
+  background: #fffbeb;
+  border: 1px solid #d97706;
+  border-left: 3px solid #b45309;
+  border-radius: 6px;
+  color: #5c2808;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.review-doubt-notice.is-compact {
+  margin: 0.4rem 0;
+  padding: 0.36rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+.review-doubt-pill {
+  display: inline-block;
+  flex: 0 0 auto;
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  background: #fef3c7;
+  border: 1px solid #b45309;
+  color: #5c2808;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.review-doubt-text {
+  min-width: 0;
+}
+
+.legend-doubt-details {
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  color: #5c2808;
+}
+
+.legend-doubt-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  background: #fffbeb;
+  border: 1px solid #d97706;
+}
