@@ -26,7 +26,7 @@ function CitationCard({ citation, index }: { citation: LessonCitation; index: nu
       </div>
       <blockquote>「{citation.quote}」</blockquote>
       <div className="lesson-citation-basis">
-        维基文库冻结版本 revid {citation.locator.textBasis.replace('wikisource@', '')}
+        维基文库收录版本 revid {citation.locator.textBasis.replace('wikisource@', '')}
         {url ? (
           <>
             {' · '}
@@ -216,7 +216,7 @@ export function buildCopyCitationText(
     linkLine,
     `来源：`,
     ...sourceLines,
-    `说明：本课正文由 AI 生成；引文逐字照录已冻结的维基文库底本，并标注 revid。地图疆域借谭图近似，不是该年实测。`,
+    `说明：本课正文由 AI 生成；引文逐字照录维基文库整理底本，并标注 revid。地图疆域借谭图近似，不是该年实测。`,
   ].join('\n');
 }
 

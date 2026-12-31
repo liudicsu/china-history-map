@@ -14,7 +14,7 @@ anchors:
       id: 'chinabaogao-rice-2026-09'
       license: 'LicenseRef-citation-only'
       kind: 'secondary-compilation'
-      locator: 'DATA §9.5 / C_economy_prices.md §4.2 观研报告网转述 2026-09 粳米零售均价 5.85 元/kg（计算区间 5.0–6.5 元/kg）'
+      locator: '观研报告网转述 2026-09 粳米零售均价 5.85 元/kg（计算区间 5.0–6.5 元/kg）'
   riceBulkDensityKgPerL:
     lo: 0.75
     hi: 0.85
@@ -26,7 +26,7 @@ anchors:
       id: 'agronomy-rice-density'
       license: 'PD'
       kind: 'estimate'
-      locator: 'DATA §9.5 / C_economy_prices.md §4.2 精米容重 0.75–0.85 kg/L'
+      locator: '精米容重 0.75–0.85 kg/L'
   unskilledDailyWageRmb:
     lo: 175
     hi: 231
@@ -50,7 +50,7 @@ anchors:
       id: 'nbs-2025-gdp-per-capita'
       license: 'PD'
       kind: 'primary'
-      locator: '国家统计局 2025 年统计公报：人均 GDP 99,665 元（DATA §9.5）'
+      locator: '国家统计局 2025 年统计公报：人均 GDP 99,665 元'
   silverSpotRmbPerG:
     lo: 8.0
     hi: 10.0
@@ -62,7 +62,7 @@ anchors:
       id: 'silver-spot-ref-2026'
       license: 'LicenseRef-citation-only'
       kind: 'estimate'
-      locator: 'docs/research/C_economy_prices.md §4.3 白银法：以克银计价 × 今天银价（约 8–10 元/克 ⚠️，随行情变化，只作参照）'
+      locator: '白银法：以克银计价 × 今天银价（约 8–10 元/克 ⚠️，随行情变化，只作参照）'
   rmbPerUsd:
     lo: 6.68
     hi: 6.68
@@ -74,4 +74,4 @@ anchors:
       id: 'fx-rmb-usd-2026-10-22'
       license: 'LicenseRef-citation-only'
       kind: 'secondary-compilation'
-      locator: 'DATA §9.5 / C_economy_prices.md §4.2 汇率约 6.68 元/美元（2026-10-22，FXStreet / 广发银行牌价）'
+      locator: '汇率约 6.68 元/美元（2026-10-22，FXStreet / 广发银行牌价）'
