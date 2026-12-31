@@ -31,8 +31,9 @@ export type ContentRangeInfo = {
 
 export function isPmtilesUrl(input: string | URL): boolean {
   try {
-    const url = typeof input === 'string' ? new URL(input, 'http://localhost') : input;
-    return url.pathname.toLowerCase().endsWith('.pmtiles');
+    // 只判断路径是否以 .pmtiles 结尾：去掉 query / hash 后比较，相对路径无需借助占位 base URL 解析。
+    const path = typeof input === 'string' ? (input.split(/[?#]/, 1)[0] ?? '') : input.pathname;
+    return path.toLowerCase().endsWith('.pmtiles');
   } catch {
     return false;
   }
