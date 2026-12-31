@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   checkQuote,
+  defaultQuotesRoots,
   eraExpectQuoteIssues,
   extractVerbatimExcerpt,
   locateNormalizedQuoteSpan,
@@ -322,5 +323,78 @@ describe('era-expect.json quote gate', () => {
     expect(result.status, output).toBe(1);
     expect(output).toContain('引文未在原文中找到');
     expect(output).toContain('tests/fixtures/era-expect.json');
+  });
+});
+
+describe('quotes wikisource-frozen read-only fallback (TR-203)', () => {
+  it('falls back from missing data-raw/wikisource to data-src/wikisource-frozen and still fails on mismatch', () => {
+    const root = mkdtempSync(join(tmpdir(), 'china-history-map-quotes-fallback-'));
+    roots.push(root);
+    mkdirSync(join(root, 'data-src', 'wikisource-frozen', '宋史'), { recursive: true });
+    writeFileSync(
+      join(root, 'data-src', 'wikisource-frozen', '宋史', '卷486.txt'),
+      '秋，吳城邗，溝通江淮。\n',
+      'utf8',
+    );
+    const candidates = defaultQuotesRoots(root);
+    expect(
+      checkQuote('秋，吴城邗，沟通江淮。', { book: '宋史', chapter: '卷486' }, candidates),
+    ).toMatchObject({
+      ok: true,
+      textFile: join(root, 'data-src', 'wikisource-frozen', '宋史', '卷486.txt'),
+    });
+    expect(
+      checkQuote('此句不存在于原文', { book: '宋史', chapter: '卷486' }, candidates),
+    ).toMatchObject({
+      ok: false,
+      reason: 'not-found',
+    });
+    expect(
+      checkQuote('秋，吴城邗，沟通江淮。', { book: '宋史', chapter: '卷999' }, candidates),
+    ).toMatchObject({
+      ok: false,
+      reason: 'missing-file',
+    });
+  });
+
+  it('CLI falls back to data-src/wikisource-frozen when QUOTES_ROOT is unset and still rejects bad quotes', () => {
+    const root = mkdtempSync(join(tmpdir(), 'china-history-map-quotes-cli-fallback-'));
+    roots.push(root);
+    mkdirSync(join(root, 'data-src', 'wikisource-frozen', '宋史'), { recursive: true });
+    writeFileSync(
+      join(root, 'data-src', 'wikisource-frozen', '宋史', '卷486.txt'),
+      '秋，吳城邗，溝通江淮。\n',
+      'utf8',
+    );
+    writeFileSync(
+      join(root, 'data-src', 'quotes.yaml'),
+      '- quote: 秋，吴城邗，沟通江淮。\n  locator: 宋史·卷486\n',
+      'utf8',
+    );
+
+    const env: Record<string, string | undefined> = { ...process.env, VALIDATE_ROOT: root };
+    delete env.QUOTES_ROOT;
+    delete env.QUOTES_ALLOW_MISSING;
+
+    const okRes = spawnSync(process.execPath, [tsxCli, quotesScript], {
+      cwd: repo,
+      env,
+      encoding: 'utf8',
+    });
+    expect(okRes.status, `${okRes.stdout}${okRes.stderr}`).toBe(0);
+
+    writeFileSync(
+      join(root, 'data-src', 'quotes.yaml'),
+      '- quote: 篡改后的不存在引文\n  locator: 宋史·卷486\n',
+      'utf8',
+    );
+    const badRes = spawnSync(process.execPath, [tsxCli, quotesScript], {
+      cwd: repo,
+      env,
+      encoding: 'utf8',
+    });
+    const badOut = `${badRes.stdout}${badRes.stderr}`;
+    expect(badRes.status, badOut).toBe(1);
+    expect(badOut).toContain('引文未在原文中找到');
   });
 });

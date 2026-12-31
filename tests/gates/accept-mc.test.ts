@@ -119,7 +119,7 @@ describe('accept:mc clean and full modes', () => {
   const clean = buildAcceptMcSteps('/tmp/full-dist');
   const full = buildAcceptMcSteps('/tmp/full-dist', true);
 
-  it('runs the 15 clean-tree validators serially by default', () => {
+  it('runs the 17 clean-tree validators serially by default', () => {
     const expected = [
       'attribution-consistency',
       'baselines',
@@ -128,19 +128,23 @@ describe('accept:mc clean and full modes', () => {
       'coverage',
       'duplicate-keys',
       'eras',
+      'lessons',
       'licenses',
       'lineage',
       'locators',
       'numbers',
+      'quotes',
       'readme-licenses',
       'refs',
       'regimes',
       'schema',
     ];
     expect([...CLEAN_DATA_VALIDATORS]).toEqual(expected);
-    expect(CLEAN_DATA_VALIDATORS).toHaveLength(15);
+    expect(CLEAN_DATA_VALIDATORS).toHaveLength(17);
+    expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('lessons');
     expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('licenses');
     expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('locators');
+    expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('quotes');
     expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('refs');
     const step = clean.find((item) => item.id === 'data-validate-clean');
     expect(step?.substeps?.map((sub) => sub.id)).toEqual(expected);
@@ -159,8 +163,16 @@ describe('accept:mc clean and full modes', () => {
       'tests/gates/readme-licenses.test.ts',
       'tests/unit/attribution.test.ts',
       'tests/gates/attribution-consistency.test.ts',
+      'tests/gates/lessons.test.ts',
       'tests/gates/locator-map.test.ts',
+      'tests/gates/quotes.test.ts',
       'tests/gates/size.test.ts',
+      'tests/unit/ai-notice.test.ts',
+      'tests/unit/econ.test.ts',
+      'tests/unit/error-boundary.test.ts',
+      'tests/unit/hukou-layer.test.ts',
+      'tests/unit/review-doubt.test.ts',
+      'tests/unit/year-clamp-notice.test.ts',
     ]) {
       expect(CLEAN_TEST_FILES).toContain(file);
     }
@@ -168,7 +180,7 @@ describe('accept:mc clean and full modes', () => {
     for (const file of CLEAN_TEST_FILES) {
       expect(existsSync(resolve(repo, file)), file).toBe(true);
     }
-    for (const file of ['tests/gates/lessons.test.ts', 'tests/gates/territory.test.ts']) {
+    for (const file of ['tests/gates/territory.test.ts']) {
       expect(
         CLEAN_TEST_FILES.some((filter) => file.includes(filter)),
         file,

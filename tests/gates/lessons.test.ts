@@ -12,6 +12,7 @@ import {
   checkLesson,
   defaultLessonContext,
   loadLessons,
+  resolveLessonRawPath,
   stripConversionMarkup,
 } from '../../scripts/lib/lessons';
 
@@ -63,10 +64,7 @@ describe('lessons gate (TR-97)', () => {
     expect(data.citations.length).toBeGreaterThanOrEqual(10);
     for (const citation of data.citations) {
       const locator = citation.locator as { book: string; page: string; textBasis: string };
-      const raw = readFileSync(
-        join(repo, 'data-raw', 'wikisource', locator.book, `${locator.page}.txt`),
-        'utf8',
-      );
+      const raw = readFileSync(resolveLessonRawPath(context, locator.book, locator.page), 'utf8');
       expect(stripConversionMarkup(raw)).toContain(citation.quote as string);
       const pinned = context.pinned.get(`${locator.book}\u0000${locator.page}`);
       expect(locator.textBasis).toBe(`wikisource@${pinned?.revid}`);
@@ -290,10 +288,7 @@ describe('lessons gate (TR-98: 1142 绍兴和议, 1234 蔡州金亡)', () => {
       const data = load(file);
       for (const citation of data.citations) {
         const locator = citation.locator as { book: string; page: string; textBasis: string };
-        const raw = readFileSync(
-          join(repo, 'data-raw', 'wikisource', locator.book, `${locator.page}.txt`),
-          'utf8',
-        );
+        const raw = readFileSync(resolveLessonRawPath(context, locator.book, locator.page), 'utf8');
         expect(stripConversionMarkup(raw)).toContain(citation.quote as string);
         const pinned = context.pinned.get(`${locator.book}\u0000${locator.page}`);
         expect(pinned?.sha256, `${file} ${locator.book}/${locator.page}`).toMatch(/^[0-9a-f]{64}$/);
@@ -1055,7 +1050,7 @@ describe('lessons gate (TR-118: 1227 西夏亡)', () => {
       expect(loc.textBasis).toBe(`wikisource@${pin?.revid}`);
       expect(
         stripConversionMarkup(
-          readFileSync(join(repo, 'data-raw', 'wikisource', loc.book, `${loc.page}.txt`), 'utf8'),
+          readFileSync(resolveLessonRawPath(context, loc.book, loc.page), 'utf8'),
         ),
       ).toContain(c.quote);
     }
@@ -1223,7 +1218,7 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
       );
       expect(
         stripConversionMarkup(
-          readFileSync(join(repo, 'data-raw', 'wikisource', loc.book, `${loc.page}.txt`), 'utf8'),
+          readFileSync(resolveLessonRawPath(context, loc.book, loc.page), 'utf8'),
         ),
       ).toContain(c.quote);
     }
@@ -1259,6 +1254,29 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
     expect(
       checkLesson(inline, lesson1215File, context).some((i) =>
         i.message.includes('不在本段所引引文之内'),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('lessons wikisource-frozen read-only fallback (TR-203)', () => {
+  it('resolves frozen pages when data-raw/wikisource is absent and still catches tampered quotes', () => {
+    const frozenOnlyContext = {
+      ...context,
+      rawDir: join(repo, 'nonexistent-data-raw-wikisource'),
+      fallbackRawDir: join(repo, 'data-src', 'wikisource-frozen'),
+    };
+    const resolved = resolveLessonRawPath(frozenOnlyContext, '宋史', '卷001');
+    expect(resolved).toBe(join(repo, 'data-src', 'wikisource-frozen', '宋史', '卷001.txt'));
+
+    const clean = lesson();
+    expect(checkLesson(clean, lessonFile, frozenOnlyContext)).toEqual([]);
+
+    const tampered = lesson() as Mutable;
+    tampered.citations[0].quote = String(tampered.citations[0].quote).replace('鉤', '钩');
+    expect(
+      checkLesson(tampered, lessonFile, frozenOnlyContext).some((i) =>
+        i.message.includes('未在冻结原文中逐字出现'),
       ),
     ).toBe(true);
   });
