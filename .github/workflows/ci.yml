@@ -4,9 +4,15 @@ name: CI
 # webkit/mobile only on workflow_dispatch with full_browsers input.
 #
 # Jobs:
+#   clean-gate – TR-206: blocking offline gate on every PR/push; no external data download
+#         (Harvard Dataverse etc.). tsc, eslint, prettier, clean-tree tests and the 17
+#         clean-tree data validators (same lists as accept:mc CLEAN_TEST_FILES /
+#         CLEAN_DATA_VALIDATORS), style-lint, ai-label, release review, release vite build.
 #   ci  – merged jobs (tools+data+test+accept): checkout, setup tools, fetch/build data,
 #         check, e2e chromium (+ release-chromium if part of default), accept milestone,
 #         upload reports/dist artifacts. chromium-only on PR/push.
+#         TR-206: non-blocking (continue-on-error) because `Fetch raw data` fails whenever
+#         Harvard Dataverse answers 403/429; its internal steps are unchanged.
 #   browsers-extra – workflow_dispatch only with inputs.full_browsers == true; runs webkit + mobile-iphone13
 #   qa  – main/workflow_dispatch only, gated by the `data-private` environment
 
@@ -32,8 +38,63 @@ env:
   APT_ARCHIVES_DIR: /home/runner/.cache/apt-archives
 
 jobs:
+  clean-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify Node satisfies package.json engines
+        run: npx --yes semver -r "$(node -p "require('./package.json').engines.node")" "$(node -v)"
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: ESLint (--max-warnings=0)
+        run: npx eslint . --max-warnings=0
+
+      - name: Prettier
+        run: npx prettier --check .
+
+      # Each step reuses accept-mc.ts (same lists, commands and pass/fail evaluation), including
+      # style-lint 0 warnings and ai-label 100% coverage, which their own exit codes do not enforce.
+      - name: Clean-tree unit and gates tests
+        run: npx tsx scripts/validate/accept-mc.ts --step test-clean
+
+      - name: Clean-tree data validators
+        run: npx tsx scripts/validate/accept-mc.ts --step data-validate-clean
+
+      - name: style-lint (0 error / 0 warning)
+        run: npx tsx scripts/validate/accept-mc.ts --step style-lint
+
+      - name: ai-label (100%)
+        run: npx tsx scripts/validate/accept-mc.ts --step ai-label
+
+      - name: review (BUILD_KIND=release, coverage 100%, 0 fail)
+        env:
+          BUILD_KIND: release
+        run: npx tsx scripts/validate/accept-mc.ts --step review
+
+      - name: Build release
+        env:
+          BUILD_KIND: release
+        run: npx vite build
+
   ci:
     runs-on: ubuntu-24.04
+    # TR-206: full-data pipeline depends on Harvard Dataverse (403/429); keep every step,
+    # but do not block PR/push status. The blocking offline gate is clean-gate.
+    continue-on-error: true
     # run 41383363938: Accept M1 Vitest~72m + Check~76m + Build/E2E OK, then Accept milestone killed at jobs.ci 180 wall. Lead: raise to 300 for headroom; do not split job.
     timeout-minutes: 300
     steps:

@@ -161,6 +161,7 @@ export const CLEAN_TEST_FILES: readonly string[] = [
   'tests/gates/territory-tr49.test.ts',
   'tests/gates/territory-tr53.test.ts',
   'tests/gates/territory-tr54.test.ts',
+  'tests/gates/validate-fails.test.ts',
   'tests/gates/wikisource.test.ts',
   'tests/gates/yaml-errors.test.ts',
   'tests/unit/a11y-tables-budget.test.ts',
@@ -536,7 +537,50 @@ function runStep(step: AcceptMcStep, rootDir: string): StepOutcome {
   return evaluateStep(step, result.status, output);
 }
 
+/** Pre-build clean-tree steps that CI clean-gate runs one by one before the release build. */
+export const CLEAN_CI_STEPS = [
+  'test-clean',
+  'data-validate-clean',
+  'style-lint',
+  'ai-label',
+  'review',
+] as const;
+
+/**
+ * CI: `tsx scripts/validate/accept-mc.ts --step <id>` runs one pre-build clean-tree step
+ * with exactly the same command and pass/fail evaluation as the full accept:mc run.
+ */
+function runSingleCleanStep(argv: string[]): void {
+  const id = argv[1];
+  if (
+    argv.length !== 2 ||
+    id === undefined ||
+    !(CLEAN_CI_STEPS as readonly string[]).includes(id)
+  ) {
+    console.error(
+      'accept:mc: 用法：tsx scripts/validate/accept-mc.ts --step <' +
+        CLEAN_CI_STEPS.join('|') +
+        '>',
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const step = buildAcceptMcSteps(resolve(ROOT_DIR, 'dist')).find((item) => item.id === id);
+  if (!step) {
+    console.error('accept:mc: 未找到步骤 ' + String(id));
+    process.exitCode = 1;
+    return;
+  }
+  const outcome = runStep(step, ROOT_DIR);
+  console.log((outcome.ok ? 'PASS' : 'FAIL') + '  ' + step.id + '  ' + outcome.detail);
+  if (!outcome.ok) process.exitCode = 1;
+}
+
 export function main(): void {
+  if (process.argv[2] === '--step') {
+    runSingleCleanStep(process.argv.slice(2));
+    return;
+  }
   const args = parseAcceptMcArgs(process.argv.slice(2));
   if (args.help) {
     console.log(USAGE);
