@@ -59,7 +59,7 @@ chapters:
   - id: subei-coast
     t: 1050
     title: 苏北岸线与范公堤
-    text: 十一世纪范公堤约束苏北海岸；岸线帧与黄淮局势相关，本票不新绘岸段。
+    text: 十一世纪范公堤修筑后约束苏北海岸，其演进与黄淮水势息息相关（岸线变化依既有历史岸线示意）。
     camera: { center: [120.0, 33.2], zoom: 6.2, durationMs: 900 }
     show: [water:subei-coast:fan-gong-di-11c]
     dim: []
@@ -79,7 +79,7 @@ chapters:
   - id: ergu-dongliu
     t: 1060
     title: 1060 二股东流
-    text: 嘉祐五年二股河东流开通；北流与东流一度并存。程昉传「釃二股河導之使東」属熙宁初枣强决后事，不挂作本章引文。
+    text: 嘉祐五年二股河东流开通，北流与东流并存；《宋史·程昉传》「酾二股河导之使东」属熙宁初枣强决后事，时间稍晚。
     camera: { center: [116.0, 35.5], zoom: 6.0, durationMs: 900 }
     show:
       - water:yellow-river:1048-beiliu
@@ -163,7 +163,7 @@ chapters:
   - id: du-chong-1128
     t: 1129
     title: 1128 夺淮
-    text: 建炎初杜充守汴；黄河此后南流夺淮。本票不把 1128 写成统一或疆域底定。决河夺淮原文未见本库冻结河渠志，故本章不设 quote。
+    text: 建炎初杜充守汴决河，黄河此后南流夺淮；1128 年战局仍在变动，非疆域定局。《河渠志》原文暂未收录，不列引录。
     camera: { center: [117.5, 34.0], zoom: 5.8, durationMs: 900 }
     show: [water:yellow-river:1128-nanliu]
     dim:

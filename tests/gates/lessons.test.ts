@@ -687,7 +687,7 @@ describe('lessons gate (TR-113: 1161 采石之战)', () => {
     expect(q3.answer).toBe(1161);
     expect(q3.tolerance).toBe(0);
     expect(String(q3.explanation)).toContain('绍兴三十一年');
-    expect(String(q3.explanation)).toContain('不能拖到隔年的隆兴和议');
+    expect(String(q3.explanation)).toContain('不能拖到数年后（1165 年）的隆兴和议');
   });
 
   it('lesson 1161: invasion, Caishi, accession and Liang’s death are quoted from already-frozen pages', () => {
@@ -843,10 +843,10 @@ describe('lessons gate (TR-116: 1276 临安降)', () => {
     expect(data.paragraphs.length).toBeLessThanOrEqual(4);
     expect(String(data.mapNote)).toContain('不是 1276 年的实测图幅');
     expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
-    expect(String(data.mapNote)).toContain('白名单 89 面');
-    expect(String(data.mapNote)).toContain('白名单 68 面');
+    expect(String(data.mapNote)).toContain('核心区收录 89 面');
+    expect(String(data.mapNote)).toContain('收录 68 面');
     expect(String(data.mapNote)).toContain('不是按临安出降条款重画');
-    expect(String(data.mapNote)).toContain('不补和林、上都、大都');
+    expect(String(data.mapNote)).toContain('未另行增补和林、上都、大都');
     expect(String(data.summary)).toContain('不是疆域大定');
     expect(String(data.summary)).toContain('也不是统一');
     expect(String(data.summary)).not.toMatch(/南宋建立/);
@@ -867,7 +867,7 @@ describe('lessons gate (TR-116: 1276 临安降)', () => {
     expect(String(q3.explanation)).toContain('1273');
     expect(String(q3.explanation)).toContain('1275');
     expect(String(q3.explanation)).toContain('1279');
-    expect(String(q1.explanation)).toContain('不改几何');
+    expect(String(q1.explanation)).toContain('不等于按出降条款重画了全部疆域');
   });
 
   it('lesson 1276: surrender, seal and later events are quoted from already-frozen pages', () => {
@@ -939,7 +939,7 @@ describe('lessons gate (TR-117: 1125 灭辽)', () => {
     expect(String(q3.explanation)).toContain('1122');
     expect(String(q3.explanation)).toContain('1123');
     expect(String(q3.explanation)).toContain('1127');
-    expect(String(q1.explanation)).toContain('不改几何');
+    expect(String(q1.explanation)).toContain('这并非按灭辽过程重画的实测疆界');
     expect(String(q1.explanation)).toContain('燕山');
   });
 
@@ -1008,7 +1008,7 @@ describe('lessons gate (TR-118: 1227 西夏亡)', () => {
     expect(q2.accept).toEqual(['睍']);
     expect(q3.answer).toBe(1227);
     expect(q3.tolerance).toBe(0);
-    expect(String(q1.explanation)).toContain('不改几何');
+    expect(String(q1.explanation)).toContain('不以暂无可靠依据的西夏缺面作答');
     const map = String(data.mapNote);
     for (const phrase of [
       '西夏 1207–1227',
@@ -1025,7 +1025,7 @@ describe('lessons gate (TR-118: 1227 西夏亡)', () => {
       '借 1142 谭图（非本年实测）',
       '不是 1227 年的实测图幅',
       '不是按灭夏过程重画',
-      '左闭右开口径',
+      '各府州在退出当年即不再绘制',
     ])
       expect(map).toContain(phrase);
   });
@@ -1131,13 +1131,13 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
       '北宋 1127',
       '金 1200 未借的 3 面',
       '明 1368',
-      '不补和林、上都、大都',
+      '未另行增补和林、上都、大都',
       '不是 1215 年的实测图幅',
       '借 1111 谭图（非本年实测）',
       '借 1142 谭图（非本年实测）',
       '借 1208 谭图（非本年实测）',
       '不是按贞祐南迁路线或中都陷过程重画',
-      '左闭右开口径',
+      '各府州在退出当年即不再绘制',
     ])
       expect(map).toContain(phrase);
   });
@@ -1165,7 +1165,7 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
     ).toMatchObject({ from: 1211, tr: 'TR-86' });
     const explanation = String(load(lesson1215File).quiz[0].explanation);
     expect(explanation).toContain('金的退出年为 1211');
-    expect(explanation).toContain('左闭右开口径自 1211 年起退出');
+    expect(explanation).toContain('自 1211 年起即不再绘为金');
     expect(explanation).toContain('而非金早期借辽面时段（1116–1141）的终点');
     expect(explanation).toContain('蒙古／元按 1211–1233 借辽面时段自 1211 年起绘制该面');
     expect(explanation).not.toContain('金在 TR-82 窗的 to 为 1211');
@@ -1288,7 +1288,8 @@ describe('TR-213 P1-1 & P1-4: reader-facing lesson copy quality', () => {
   });
 
   it('keeps internal engineering tokens out of all 15 lessons reader-facing fields', () => {
-    const internalRe = /TR-\d+|piece:|firstJdn|lastJdn|jdnToDate|era:ddbc-/;
+    const internalRe =
+      /本票|本库|不设\s*quote|pass:|piece:|unit:|regime:|story:|lesson:|\bDEM\b|\bt=\d+|不改几何|不发明|不新绘|不新造|已冻|未冻结|冻结引文|卷0\d{2}|DATA\s*§|\bMVP\b|TR-\d+|OPEN_ISSUES|data-src|npm\s+run|GeoJSON|PMTiles|研究笔记|仍待核|左闭右开|不挂作|firstJdn|lastJdn|jdnToDate|era:ddbc-/i;
     const lessonFiles = readdirSync(join(repo, 'data-src/lessons'))
       .filter((name) => name.endsWith('.yaml'))
       .sort()
@@ -1321,5 +1322,84 @@ describe('TR-213 P1-1 & P1-4: reader-facing lesson copy quality', () => {
         expect(text, `${file} ${field}`).not.toMatch(internalRe);
       }
     }
+  });
+
+  it('TR-217 P1-1/P1-2: keeps historical eras and calendar wording accurate', () => {
+    const overview = load('data-src/lessons/five-dynasties-to-yuan.yaml') as unknown as {
+      chapters: { id: string; paragraphs: { text: string }[] }[];
+    };
+    const ch1127 = overview.chapters.find((c) => c.id === 'ch-1127')!;
+    expect(ch1127.paragraphs[0].text).toContain('靖康元年闰十一月');
+    expect(ch1127.paragraphs[0].text).toContain('靖康二年（1127）四月');
+    expect(ch1127.paragraphs[0].text).not.toContain('靖康二年（1127），金军破开封');
+
+    const yashan = load('data-src/lessons/yashan-song-1279.yaml') as unknown as {
+      paragraphs: { title: string; text: string }[];
+    };
+    const p3 = yashan.paragraphs.find((p) => p.title === '移驻崖山')!;
+    expect(p3.text).toContain('景炎三年（1278）四月');
+    expect(p3.text).toContain('次月改元祥兴');
+    expect(p3.text).not.toContain('祥兴元年（1278）四月');
+
+    const mieliao = load('data-src/lessons/mieliao-1125.yaml') as unknown as {
+      paragraphs: { title: string; text: string }[];
+      quiz: { id: string; explanation: string }[];
+    };
+    const mP4 = mieliao.paragraphs.find((p) => p.title === '天祚被获')!;
+    const mQ3 = mieliao.quiz.find((q) => q.id === 'q3')!;
+    expect(mP4.text).not.toContain('保大五年二月整月已是 1125 年 3 月 7 日至 3 月 26 日');
+    expect(mP4.text).not.toContain('仍在保大五年二月的末日');
+    expect(mP4.text).toContain('3 月 7 日至 4 月 5 日');
+    expect(mQ3.explanation).not.toContain(
+      '保大五年二月整月按 DDBC 月表已是 1125 年 3 月 7 日至 3 月 26 日',
+    );
+    expect(mQ3.explanation).toContain('3 月 7 日至 4 月 5 日');
+
+    const caishi = load('data-src/lessons/caishi-1161.yaml') as unknown as {
+      summary: string;
+      paragraphs: { text: string }[];
+      quiz: { explanation: string }[];
+    };
+    const caishiText = [
+      caishi.summary,
+      ...caishi.paragraphs.map((p) => p.text),
+      ...caishi.quiz.map((q) => q.explanation),
+    ].join('\n');
+    expect(caishiText).not.toContain('隔年');
+  });
+
+  it('TR-217 P1-3: rejects internal engineering jargon in reader-facing lesson fields while ignoring verbatim quotes', () => {
+    const base = load('data-src/lessons/caishi-1161.yaml') as unknown as {
+      paragraphs: { title: string; text: string; cites: string[] }[];
+      quiz: { explanation: string }[];
+      citations: { key: string; label: string; quote: string; locator: unknown }[];
+    };
+    const badParagraph = structuredClone(base);
+    badParagraph.paragraphs[0].text += '（本票不改几何，取 t=1161）';
+    const issues1 = checkLesson(badParagraph, 'data-src/lessons/caishi-1161.yaml', context);
+    expect(
+      issues1.some(
+        (i) =>
+          i.level === 'error' &&
+          i.path === '$.paragraphs[0].text' &&
+          i.message.includes('内部工程术语'),
+      ),
+    ).toBe(true);
+
+    const badQuiz = structuredClone(base);
+    badQuiz.quiz[0].explanation += ' 详见 DATA §8。';
+    const issues2 = checkLesson(badQuiz, 'data-src/lessons/caishi-1161.yaml', context);
+    expect(
+      issues2.some(
+        (i) =>
+          i.level === 'error' &&
+          i.path === '$.quiz[0].explanation' &&
+          i.message.includes('内部工程术语'),
+      ),
+    ).toBe(true);
+
+    // Verbatim quote and locator.page (e.g. 卷032) must NOT trigger reader-jargon errors
+    const cleanIssues = checkLesson(base, 'data-src/lessons/caishi-1161.yaml', context);
+    expect(cleanIssues.filter((i) => i.message.includes('内部工程术语'))).toHaveLength(0);
   });
 });

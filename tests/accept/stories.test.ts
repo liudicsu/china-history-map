@@ -7,7 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkQuote } from '../../scripts/validate/quotes';
-import { buildStoriesBundle, chapterFromParam, loadStories } from '../../scripts/lib/stories';
+import {
+  buildStoriesBundle,
+  chapterFromParam,
+  loadStories,
+  validateStory,
+} from '../../scripts/lib/stories';
 import { runStoriesBuild } from '../../scripts/build/stories';
 import {
   parseChapterParam,
@@ -273,6 +278,32 @@ describe('M3 3.4 formal stories', () => {
     expect(ergu.quote).toBeUndefined();
     const du = hh.chapters.find((c) => c.id === 'du-chong-1128')!;
     expect(du.quote).toBeUndefined();
+  });
+
+  it('TR-217 P1-3: rejects internal engineering jargon in formal story reader-facing fields while allowing verbatim quotes', () => {
+    const { stories, issues } = loadStories(ROOT);
+    expect(issues.filter((i) => i.level === 'error')).toHaveLength(0);
+    expect(issues.filter((i) => i.level === 'warn')).toHaveLength(0);
+
+    const sample = structuredClone(stories.find((s) => s.id === 'bian-river')!);
+    sample.chapters[0].text = '本票不设 quote，复用 pass:jianmen 与 DEM。';
+    const badIssues = validateStory(sample, 'data-src/stories/bian-river.yaml', ROOT);
+    expect(
+      badIssues.some(
+        (i) =>
+          i.level === 'error' &&
+          i.path === '$.chapters[0].text' &&
+          i.message.includes('内部工程术语'),
+      ),
+    ).toBe(true);
+
+    // Verbatim quote.text & locator.page (e.g. 卷001) are never flagged as reader jargon
+    const cleanIssues = validateStory(
+      stories.find((s) => s.id === 'bian-river')!,
+      'data-src/stories/bian-river.yaml',
+      ROOT,
+    );
+    expect(cleanIssues.filter((i) => i.message.includes('内部工程术语'))).toHaveLength(0);
   });
 });
 
