@@ -1,5 +1,4 @@
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -9,6 +8,7 @@ import {
   useState,
 } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { createRetryableLazy } from '@/app/retryable-lazy';
 import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
@@ -118,12 +118,16 @@ function parseObservationsPayload(raw: unknown): Observation[] {
   return [];
 }
 import type { HukouLayerMode } from './hukou/model';
-const LazyHukouLayerController = lazy(() => import('./hukou/HukouLayerController'));
-const WallJinPanel = lazy(() => import('./walls/panel').then((m) => ({ default: m.WallJinPanel })));
-const CampaignPanel = lazy(() =>
+const LazyHukouLayerController = createRetryableLazy(() => import('./hukou/HukouLayerController'));
+const WallJinPanel = createRetryableLazy(() =>
+  import('./walls/panel').then((m) => ({ default: m.WallJinPanel })),
+);
+const CampaignPanel = createRetryableLazy(() =>
   import('./campaigns/panel').then((m) => ({ default: m.CampaignPanel })),
 );
-const LazyCaoyunLayerController = lazy(() => import('./caoyun/CaoyunLayerController'));
+const LazyCaoyunLayerController = createRetryableLazy(
+  () => import('./caoyun/CaoyunLayerController'),
+);
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';

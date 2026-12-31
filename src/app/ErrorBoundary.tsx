@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { resetFailedLazy } from '@/app/retryable-lazy';
 
 export type ErrorBoundaryProps = {
   children: ReactNode;
@@ -12,6 +13,7 @@ export type ErrorBoundaryProps = {
 type ErrorBoundaryState = {
   hasError: boolean;
   message: string | null;
+  error?: unknown;
 };
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -22,17 +24,26 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
     const message = error instanceof Error && error.message ? error.message : null;
-    return { hasError: true, message };
+    return { hasError: true, message, error };
   }
 
   override componentDidUpdate(prevProps: ErrorBoundaryProps): void {
     if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
-      this.setState({ hasError: false, message: null });
+      resetFailedLazy(this.state.error);
+      this.setState({ hasError: false, message: null, error: undefined });
+    }
+  }
+
+  override componentWillUnmount(): void {
+    // 关闭失败面板后再次打开，也应重新加载，而不是复用上次的拒绝结果。
+    if (this.state.hasError) {
+      resetFailedLazy(this.state.error);
     }
   }
 
   private handleRetry = (): void => {
-    this.setState({ hasError: false, message: null });
+    resetFailedLazy(this.state.error);
+    this.setState({ hasError: false, message: null, error: undefined });
     this.props.onReset?.();
   };
 

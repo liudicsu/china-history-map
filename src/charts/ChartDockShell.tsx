@@ -1,9 +1,12 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { createRetryableLazy } from '@/app/retryable-lazy';
 import { useChartDock } from '@/store/chart-dock';
 import type { ChartDockProps } from './ChartDock';
 import './chart-dock.css';
 
-const LazyChartDock = lazy(() => import('./ChartDock').then((m) => ({ default: m.ChartDock })));
+const LazyChartDock = createRetryableLazy(() =>
+  import('./ChartDock').then((m) => ({ default: m.ChartDock })),
+);
 
 /**
  * 轻量图表坞外壳（M6 6.5 首屏代码分割）：

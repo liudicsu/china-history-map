@@ -1,18 +1,21 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiNotice } from '@/app/AiNotice';
 import { ErrorBoundary } from '@/app/ErrorBoundary';
+import { createRetryableLazy } from '@/app/retryable-lazy';
 import { OfflineBanner } from '@/offline/OfflineBanner';
-const LessonMenu = lazy(() =>
+const LessonMenu = createRetryableLazy(() =>
   import('@/learn/LessonMenu').then((m) => ({ default: m.LessonMenu })),
 );
-const LessonPanel = lazy(() =>
+const LessonPanel = createRetryableLazy(() =>
   import('@/learn/LessonPanel').then((m) => ({ default: m.LessonPanel })),
 );
-const MapView = lazy(() => import('@/map/MapView').then((m) => ({ default: m.MapView })));
-const SearchPalette = lazy(() =>
+const MapView = createRetryableLazy(() =>
+  import('@/map/MapView').then((m) => ({ default: m.MapView })),
+);
+const SearchPalette = createRetryableLazy(() =>
   import('@/search/SearchPalette').then((m) => ({ default: m.SearchPalette })),
 );
-const PlaceTreePanel = lazy(() =>
+const PlaceTreePanel = createRetryableLazy(() =>
   import('@/search/PlaceTreePanel').then((m) => ({ default: m.PlaceTreePanel })),
 );
 import {
@@ -36,25 +39,25 @@ import {
   withYearParam,
 } from '@/map/url';
 import { useCompareSession } from '@/modes/compare/store';
-const CompareShell = lazy(() =>
+const CompareShell = createRetryableLazy(() =>
   import('@/modes/compare/CompareShell').then((m) => ({ default: m.CompareShell })),
 );
-const StoryPanel = lazy(() =>
+const StoryPanel = createRetryableLazy(() =>
   import('@/modes/story/StoryPanel').then((m) => ({ default: m.StoryPanel })),
 );
-const StoryEmptyPanel = lazy(() =>
+const StoryEmptyPanel = createRetryableLazy(() =>
   import('@/modes/story/StoryEmptyPanel').then((m) => ({ default: m.StoryEmptyPanel })),
 );
-const RoutePanel = lazy(() =>
+const RoutePanel = createRetryableLazy(() =>
   import('@/modes/route/RoutePanel').then((m) => ({ default: m.RoutePanel })),
 );
 import { useStorySession } from '@/modes/story/store';
 import type { Story } from '../../schema/story';
-const EntityPanel = lazy(() =>
+const EntityPanel = createRetryableLazy(() =>
   import('@/panels/EntityPanel').then((m) => ({ default: m.EntityPanel })),
 );
 import type { SearchHit } from '@/lib/search/types';
-const PriceCardPanel = lazy(() =>
+const PriceCardPanel = createRetryableLazy(() =>
   import('@/price/PriceCardPanel').then((m) => ({ default: m.PriceCardPanel })),
 );
 import { useChartDock } from '@/store/chart-dock';
@@ -63,8 +66,8 @@ import { usePriceCard } from '@/store/price-card';
 import { useMapCommands } from '@/store/map-commands';
 import { useShortcuts } from '@/store/shortcuts';
 import { useTableViews } from '@/store/table-views';
-const ShortcutHelpOverlay = lazy(() => import('@/shortcuts/ShortcutHelpOverlay'));
-const TableViewsPanel = lazy(() => import('@/a11y/TableViewsPanel'));
+const ShortcutHelpOverlay = createRetryableLazy(() => import('@/shortcuts/ShortcutHelpOverlay'));
+const TableViewsPanel = createRetryableLazy(() => import('@/a11y/TableViewsPanel'));
 import {
   isEditableTarget,
   resolveNextEscClose,
@@ -80,16 +83,16 @@ import type { Lesson } from '../../schema/lesson';
 import '@/learn/learn.css';
 import '@/search/search.css';
 import '@/mobile/mobile.css';
-const MobileBottomDrawer = lazy(() =>
+const MobileBottomDrawer = createRetryableLazy(() =>
   import('@/mobile/MobileBottomDrawer').then((m) => ({ default: m.MobileBottomDrawer })),
 );
-const MobileHeaderTools = lazy(() =>
+const MobileHeaderTools = createRetryableLazy(() =>
   import('@/mobile/MobileHeaderTools').then((m) => ({ default: m.MobileHeaderTools })),
 );
 import { normalizeCompareSubModeForViewport, type MobileAppMode } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { useMobileUi } from '@/store/mobile-ui';
-const OnboardingBubble = lazy(() =>
+const OnboardingBubble = createRetryableLazy(() =>
   import('@/onboarding/OnboardingBubble').then((m) => ({ default: m.OnboardingBubble })),
 );
 import { TryExamples } from '@/onboarding/TryExamples';

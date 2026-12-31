@@ -103,7 +103,19 @@ test.describe('M6 6.6 — 静态摘要页与 sitemap.xml', () => {
 
       // Deep link to main map
       const ctaHref = await page.locator('a.cta-link').getAttribute('href');
-      expect(ctaHref).toMatch(/^\/china-history-map\/\?(?:m=|t=)/);
+      switch (sample.kind) {
+        case 'regime':
+          expect(ctaHref, sample.path).toMatch(/^\/china-history-map\/\?t=/);
+          break;
+        case 'place':
+        case 'story':
+          expect(ctaHref, sample.path).toMatch(/^\/china-history-map\/\?m=/);
+          break;
+        default: {
+          const unknownKind: never = sample.kind;
+          throw new Error(`未知的静态页类型：${String(unknownKind)}`);
+        }
+      }
 
       // Footer eras attribution (DDBC / CC BY-SA 4.0)
       const erasAttrib = await page.locator('[data-attribution="eras"]').textContent();
