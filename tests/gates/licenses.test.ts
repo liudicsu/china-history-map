@@ -13,6 +13,8 @@ import {
   classifyLicense,
   loadAndCheck,
 } from '../../scripts/validate/licenses';
+import { collectSourcesFromData, upsertBundleSourcesRecord } from '../../scripts/lib/sources-json';
+import { runCoreSourcesSync } from '../../scripts/build/sources';
 
 const here = import.meta.dirname;
 const roots: string[] = [];
@@ -686,5 +688,155 @@ describe('licenses gate', () => {
 
   it('@m1 reports no data-src source licence issues in the repository', () => {
     expect(checkDataSrcSourceLicenses()).toHaveLength(0);
+  });
+});
+
+describe('core SOURCES.json entity registration (TR-201)', () => {
+  it('collects nested entity sources and passes checkPackageLicenses once registered', () => {
+    const root = (() => {
+      const d = mkdtempSync(join(tmpdir(), 'chm-lic-tr201-'));
+      roots.push(d);
+      return d;
+    })();
+    const coreDir = join(root, 'public', 'data', 'core');
+    mkdirSync(coreDir, { recursive: true });
+    writeFileSync(join(coreDir, 'LICENSE.md'), 'CC-BY-NC-4.0\n', 'utf8');
+
+    const bundle = {
+      stories: [
+        {
+          id: 'story:test',
+          chapters: [
+            {
+              id: 'ch1',
+              sources: [
+                {
+                  id: 'songshi-taizu',
+                  license: 'LicenseRef-citation-only',
+                  kind: 'primary',
+                  locator: '宋史/卷001',
+                },
+                {
+                  id: 'tgaz',
+                  license: 'CC-BY-NC-4.0',
+                  kind: 'dataset',
+                  locator: 'hvd_44323',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    writeFileSync(join(coreDir, 'stories.json'), JSON.stringify(bundle, null, 2));
+
+    const collected = collectSourcesFromData(bundle);
+    expect(collected.map((s) => s.id)).toEqual(['songshi-taizu', 'tgaz']);
+
+    upsertBundleSourcesRecord(
+      join(coreDir, 'SOURCES.json'),
+      'core/stories.json',
+      bundle,
+      'scripts/build/stories.ts',
+    );
+    expect(checkPackage('core', coreDir)).toHaveLength(0);
+  });
+
+  it('syncs missing entity sources across built core/*.json without dropping existing metadata', () => {
+    const root = (() => {
+      const d = mkdtempSync(join(tmpdir(), 'chm-lic-tr201-'));
+      roots.push(d);
+      return d;
+    })();
+    const coreDir = join(root, 'public', 'data', 'core');
+    mkdirSync(coreDir, { recursive: true });
+    writeFileSync(join(coreDir, 'LICENSE.md'), 'CC-BY-NC-4.0\n', 'utf8');
+    writeFileSync(
+      join(coreDir, 'SOURCES.json'),
+      JSON.stringify(
+        [
+          {
+            file: 'core/lessons.json',
+            sources: [
+              {
+                id: 'songshi-wikisource',
+                license: 'PD',
+                kind: 'primary',
+                url: 'https://zh.wikisource.org/wiki/宋史',
+              },
+            ],
+            builtAt: '2026-01-01T00:00:00.000Z',
+            script: 'scripts/build/lessons.ts',
+          },
+        ],
+        null,
+        2,
+      ),
+    );
+    writeFileSync(
+      join(coreDir, 'lessons.json'),
+      JSON.stringify({
+        lessons: [
+          {
+            id: 'five-dynasties-to-yuan',
+            sources: [
+              { id: 'songshi-wikisource', license: 'PD', kind: 'primary' },
+              { id: 'xin-wudaishi-wikisource', license: 'PD', kind: 'primary' },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const summary = runCoreSourcesSync(root);
+    expect(summary.updatedFiles).toEqual(['core/lessons.json']);
+    expect(summary.totalRegisteredSources).toBe(2);
+    expect(checkPackage('core', coreDir)).toHaveLength(0);
+    const synced = JSON.parse(readFileSync(join(coreDir, 'SOURCES.json'), 'utf8')) as Array<{
+      file: string;
+      sources: Array<{ id: string; url?: string }>;
+    }>;
+    expect(synced[0]?.sources.find((s) => s.id === 'songshi-wikisource')?.url).toBe(
+      'https://zh.wikisource.org/wiki/宋史',
+    );
+  });
+
+  it('still rejects unregistered entity sources when omitted from SOURCES.json', () => {
+    const root = (() => {
+      const d = mkdtempSync(join(tmpdir(), 'chm-lic-tr201-'));
+      roots.push(d);
+      return d;
+    })();
+    const coreDir = join(root, 'public', 'data', 'core');
+    mkdirSync(coreDir, { recursive: true });
+    writeFileSync(join(coreDir, 'LICENSE.md'), 'CC-BY-NC-4.0\n', 'utf8');
+
+    const registeredBundle = {
+      items: [{ id: 'a', sources: [{ id: 'tgaz', license: 'CC-BY-NC-4.0', kind: 'dataset' }] }],
+    };
+    upsertBundleSourcesRecord(
+      join(coreDir, 'SOURCES.json'),
+      'core/items.json',
+      registeredBundle,
+      'scripts/build/items.ts',
+    );
+
+    const bundleWithExtra = {
+      items: [
+        {
+          id: 'a',
+          sources: [
+            { id: 'tgaz', license: 'CC-BY-NC-4.0', kind: 'dataset' },
+            { id: 'unregistered-src', license: 'LicenseRef-citation-only', kind: 'primary' },
+          ],
+        },
+      ],
+    };
+    writeFileSync(join(coreDir, 'items.json'), JSON.stringify(bundleWithExtra, null, 2));
+
+    const issues = checkPackage('core', coreDir);
+    expect(
+      issues.some((i) => i.message.includes('实体来源未在 SOURCES.json 登记：unregistered-src')),
+    ).toBe(true);
   });
 });

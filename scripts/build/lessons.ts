@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { reportIssues } from '../lib/issues';
-import { upsertSourcesRecords } from '../lib/sources-json';
+import { upsertBundleSourcesRecord } from '../lib/sources-json';
 import { LESSONS_BUNDLE, loadLessons } from '../lib/lessons';
 import type { LessonsBundle } from '../../schema/lesson';
 
@@ -22,19 +22,12 @@ export function runLessonsBuild(rootDir: string = ROOT_DIR): LessonsBundle {
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
   // 包内 SOURCES.json 登记课程用到的全部来源（licenses 门禁：实体来源须在 SOURCES.json 登记）。
-  const seen = new Set<string>();
-  const sources = lessons
-    .flatMap((lesson) => lesson.sources)
-    .filter((source) => (seen.has(source.id) ? false : (seen.add(source.id), true)))
-    .map((source) => ({ id: source.id, license: source.license, kind: source.kind }));
-  upsertSourcesRecords(join(dirname(outPath), 'SOURCES.json'), [
-    {
-      file: 'core/lessons.json',
-      sources,
-      builtAt: new Date().toISOString(),
-      script: 'scripts/build/lessons.ts',
-    },
-  ]);
+  upsertBundleSourcesRecord(
+    join(dirname(outPath), 'SOURCES.json'),
+    'core/lessons.json',
+    bundle,
+    'scripts/build/lessons.ts',
+  );
   console.log(`lessons: wrote ${lessons.length} lesson(s) → ${LESSONS_BUNDLE}`);
   return bundle;
 }

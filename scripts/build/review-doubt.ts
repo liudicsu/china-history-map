@@ -79,12 +79,14 @@ export function buildReviewDoubtBundle(rootDir: string = ROOT_DIR): ReviewDoubtB
   };
 }
 
+export const REVIEW_DOUBT_BUNDLE = 'public/data/core/review-doubt.json';
+
 export function runReviewDoubtBuild(rootDir: string = ROOT_DIR): ReviewDoubtBundle {
   const bundle = buildReviewDoubtBundle(rootDir);
-  const outPath = join(rootDir, 'public', 'data', 'core', 'review-doubt.json');
+  const outPath = join(rootDir, 'public/data/core/review-doubt.json');
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
-  console.log(`[review-doubt] 已写入 ${outPath}（${bundle.count} 条 doubt）`);
+  console.log(`[review-doubt] 已写入 ${REVIEW_DOUBT_BUNDLE} (${bundle.count} 条 doubt)`);
   return bundle;
 }
 

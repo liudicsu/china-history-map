@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { reportIssues } from '../lib/issues';
+import { upsertBundleSourcesRecord } from '../lib/sources-json';
 import { STORIES_BUNDLE, buildStoriesBundle, loadStories } from '../lib/stories';
 import { runStoryGeomsBuild } from './story-geoms';
 
@@ -21,6 +22,12 @@ export function runStoriesBuild(rootDir: string = ROOT_DIR): void {
   const out = join(rootDir, STORIES_BUNDLE);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
+  upsertBundleSourcesRecord(
+    join(dirname(out), 'SOURCES.json'),
+    'core/stories.json',
+    bundle,
+    'scripts/build/stories.ts',
+  );
   console.log(`stories: wrote ${bundle.stories.length} → ${STORIES_BUNDLE}`);
   runStoryGeomsBuild(rootDir);
 }

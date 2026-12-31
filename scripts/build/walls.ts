@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { reportIssues } from '../lib/issues';
+import { upsertBundleSourcesRecord } from '../lib/sources-json';
 import {
   OSM_PACKAGE_ZIP,
   OSM_SOURCES,
@@ -71,6 +72,13 @@ export async function runWallsBuild(rootDir: string = ROOT_DIR): Promise<void> {
 
   await writeOsmPackageZip(rootDir);
 
+  const wallCount = runWallsCoreBuild(rootDir);
+  console.log(
+    `walls: osm features=${geojson.features.length} mapRows=${mapRows.length} core=${wallCount}`,
+  );
+}
+
+export function runWallsCoreBuild(rootDir: string = ROOT_DIR): number {
   const { walls, issues } = loadWallNarratives(rootDir);
   const errors = issues.filter((i) => i.level === 'error');
   if (errors.length > 0) {
@@ -85,15 +93,15 @@ export async function runWallsBuild(rootDir: string = ROOT_DIR): Promise<void> {
     generatedBy: 'scripts/build/walls.ts',
     walls,
   };
-  writeFileSync(
-    coreOut,
-    `${JSON.stringify(bundle, null, 2)}
-`,
-    'utf8',
+  writeFileSync(coreOut, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
+  upsertBundleSourcesRecord(
+    join(dirname(coreOut), 'SOURCES.json'),
+    'core/walls.json',
+    bundle,
+    'scripts/build/walls.ts',
   );
-  console.log(
-    `walls: osm features=${geojson.features.length} mapRows=${mapRows.length} core=${walls.length}`,
-  );
+  console.log(`walls-core: wrote ${walls.length} → ${WALLS_CORE_BUNDLE}`);
+  return walls.length;
 }
 
 if (isMain(import.meta.url)) {
