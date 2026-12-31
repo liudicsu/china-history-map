@@ -39,7 +39,7 @@ export function HomonymPanel({ name, homonyms, samePlace, onOpenEntity }: Props)
         </ul>
       ) : outOfRange.length > 0 ? (
         <p className="panel-empty" data-testid="homonym-outside-hint">
-          区间外：MVP [{MVP_RANGE[0]}, {MVP_RANGE[1]}) 内无其他同名异地存续 （另有{' '}
+          区间外：当前 {MVP_RANGE[0]}–{MVP_RANGE[1] - 1} 年范围内无其他同名异地存续（另有{' '}
           {outOfRange.length} 条窗外记录）
         </p>
       ) : (

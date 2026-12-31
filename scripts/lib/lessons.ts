@@ -17,6 +17,7 @@ import { MVP_RANGE } from '../../src/config';
 import { normalizeText } from '../validate/quotes';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from './io';
 import type { Issue } from './issues';
+import { checkReaderJargon } from './reader-jargon';
 import { LESSON_QUIZ_KINDS, flattenLessonChapters, type Lesson } from '../../schema/lesson';
 import { sortLessonsByYear } from '../../src/learn/order';
 
@@ -162,8 +163,11 @@ export function checkLesson(
 
   if (data.id !== expectedId) push('$.id', `课程 id 须与文件名一致：期望 ${expectedId}`);
   if (!isNonEmptyString(data.title)) push('$.title', '缺少标题');
+  else checkReaderJargon(data.title, file, '$.title', issues);
   if (!isNonEmptyString(data.summary)) push('$.summary', '缺少导语 summary');
+  else checkReaderJargon(data.summary, file, '$.summary', issues);
   if (!isNonEmptyString(data.mapNote)) push('$.mapNote', '缺少地图说明 mapNote');
+  else checkReaderJargon(data.mapNote, file, '$.mapNote', issues);
   if (data.aiGenerated !== true)
     push('$.aiGenerated', '课程须标 aiGenerated: true（DESIGN §17 C7）');
   if (!inRange(data.t, range))
@@ -197,6 +201,7 @@ export function checkLesson(
     }
     if (quotesByKey.has(key)) push(`${path}.key`, `引文 key 重复：${key}`);
     if (!isNonEmptyString(citation.label)) push(`${path}.label`, '缺少出处标签 label');
+    else checkReaderJargon(citation.label, file, `${path}.label`, issues);
     const quote = citation.quote;
     if (!isNonEmptyString(quote)) {
       push(`${path}.quote`, '缺少引文 quote');
@@ -293,6 +298,10 @@ export function checkLesson(
       push(path, '叙事段须有 text');
       return;
     }
+    if (typeof paragraph.title === 'string') {
+      checkReaderJargon(paragraph.title, file, `${path}.title`, issues);
+    }
+    checkReaderJargon(paragraph.text, file, `${path}.text`, issues);
     const cites = checkCites(paragraph.cites, path);
     checkInlineQuotes(paragraph.text, cites, `${path}.text`);
   };
@@ -307,7 +316,9 @@ export function checkLesson(
     else if (quizIds.has(item.id)) push(`${path}.id`, `题目 id 重复：${item.id}`);
     else quizIds.add(item.id);
     if (!isNonEmptyString(item.prompt)) push(`${path}.prompt`, '缺少题干');
+    else checkReaderJargon(item.prompt, file, `${path}.prompt`, issues);
     if (!isNonEmptyString(item.explanation)) push(`${path}.explanation`, '缺少讲解');
+    else checkReaderJargon(item.explanation, file, `${path}.explanation`, issues);
     const cites = checkCites(item.cites, path);
     checkInlineQuotes(item.prompt, cites, `${path}.prompt`);
     checkInlineQuotes(item.explanation, cites, `${path}.explanation`);
@@ -323,6 +334,9 @@ export function checkLesson(
           push(`${path}.options`, 'which-regime 至少两个非空选项');
           break;
         }
+        options.forEach((option, oIdx) =>
+          checkReaderJargon(option, file, `${path}.options[${oIdx}]`, issues),
+        );
         const normalized = options.map((option) => normalizeText(option));
         if (new Set(normalized).size !== normalized.length)
           push(`${path}.options`, '选项（繁简归一后）重复，答案不唯一');
@@ -405,6 +419,10 @@ export function checkLesson(
       else if (chapterIds.has(chapter.id)) push(`${path}.id`, `章节 id 重复：${chapter.id}`);
       else chapterIds.add(chapter.id);
       if (!isNonEmptyString(chapter.title)) push(`${path}.title`, '缺少章节标题');
+      else checkReaderJargon(chapter.title, file, `${path}.title`, issues);
+      if (typeof chapter.mapNote === 'string') {
+        checkReaderJargon(chapter.mapNote, file, `${path}.mapNote`, issues);
+      }
       if (!inRange(chapter.t, range))
         push(`${path}.t`, `年份 t 须为 ${range[0]}–${range[1]} 之间的整数（滑杆范围）`);
       checkCameraAt(chapter.camera, `${path}.camera`);

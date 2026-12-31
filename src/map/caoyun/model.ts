@@ -128,7 +128,7 @@ export const BIAN_HE_SOURCED_HUBS: readonly CaoyunHubNode[] = [
   {
     id: 'hub:sizhou',
     name: '泗州',
-    role: '汴河入淮口 / 真扬楚泗转运枢纽（转般仓系统见 DATA §9.2）',
+    role: '汴河入淮口 / 真扬楚泗转运枢纽（北宋江淮转般仓要津）',
     coordinates: [118.46812, 33.0234],
     sourceLocator: 'bian-he.geojson & zhen-yang-chu-si-locks.geojson (TGAZ 泗州 hvd_33335)',
   },
@@ -156,7 +156,7 @@ export const BIAN_HE_SOURCED_HUBS: readonly CaoyunHubNode[] = [
 ];
 
 export const BIAN_HE_WAREHOUSE_CAVEAT =
-  '沿线仓储以文献所见北宋「真、扬、楚、泗」江淮转运/转般枢纽与开封受粮中枢作节点标注（据 DATA §9.2 与 works 治所坐标）；单仓容量与精确仓址未冻结原始文献，不编造数值。';
+  '沿线仓储以文献所见北宋「真、扬、楚、泗」江淮转运/转般枢纽与开封受粮中枢作节点标注（依历史治所坐标示意）；单仓容量与精确仓址暂无逐字核实原始文献，故不估算数值。';
 
 /** Resolve Song 1 升 in liters from unitconv-song.json (m³ -> L), falling back to 0.67 L. */
 export function songShengLitersFromUnitConv(unitConv: readonly UnitConv[] = []): number {

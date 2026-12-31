@@ -11,7 +11,7 @@ chapters:
   - id: xiande-context
     t: 959
     title: 后周显德与汴水
-    text: 后周显德年间已有治汴水传统（研究笔记）；本库冻结《宋史》卷001「周顯德中」仅记宣祖事，未见浚汴原文，故本章不设 quote。
+    text: 后周显德年间已有治汴水之举；《宋史》卷一「周显德中」条仅记宣祖事，未载浚汴原文，故本章不列原文引录。
     camera: { center: [114.35, 34.79], zoom: 7.2, durationMs: 900 }
     show: [work:bian-he]
     dim: []
@@ -139,7 +139,7 @@ chapters:
   - id: four-rivers-caoyun
     t: 1100
     title: 四河与岁漕
-    text: 汴、惠民、广济、金水并称东京四河；岁漕「约六百万石」常见引用仍待核。
+    text: 汴、惠民、广济、金水并称东京四河；后世常见「岁漕约六百万石」之说，具体各年定额与实运额因史料口径有别，仍有待进一步核考。
     camera: { center: [115.5, 34.4], zoom: 6.0, durationMs: 900 }
     show: [work:bian-he, work:huimin-he, work:guangji-he, work:jinshui-he]
     dim: []
@@ -160,7 +160,7 @@ chapters:
   - id: abandoned-after-1128
     t: 1129
     title: 1128 后汴河废弃
-    text: 金兵南下后汴河断航；本票不以统一或疆域底定表述 1128。
+    text: 金兵南下后汴河断航，北宋东京漕运体系随之瓦解；1128 年战局仍在变动，并不意味着疆域就此定局。
     camera: { center: [116.0, 34.0], zoom: 5.8, durationMs: 900 }
     show: [work:bian-he]
     dim: [work:huimin-he, work:guangji-he, work:jinshui-he]
