@@ -119,7 +119,7 @@ describe('accept:mc clean and full modes', () => {
   const clean = buildAcceptMcSteps('/tmp/full-dist');
   const full = buildAcceptMcSteps('/tmp/full-dist', true);
 
-  it('runs the 12 clean-tree validators serially by default', () => {
+  it('runs the 14 clean-tree validators serially by default', () => {
     const expected = [
       'attribution-consistency',
       'baselines',
@@ -128,15 +128,18 @@ describe('accept:mc clean and full modes', () => {
       'coverage',
       'duplicate-keys',
       'eras',
+      'licenses',
       'lineage',
+      'locators',
       'numbers',
       'readme-licenses',
       'regimes',
       'schema',
     ];
     expect([...CLEAN_DATA_VALIDATORS]).toEqual(expected);
-    expect(CLEAN_DATA_VALIDATORS).toHaveLength(12);
-    expect(CLEAN_DATA_VALIDATORS as readonly string[]).not.toContain('licenses');
+    expect(CLEAN_DATA_VALIDATORS).toHaveLength(14);
+    expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('licenses');
+    expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('locators');
     const step = clean.find((item) => item.id === 'data-validate-clean');
     expect(step?.substeps?.map((sub) => sub.id)).toEqual(expected);
     for (const sub of step?.substeps ?? []) {
@@ -154,6 +157,7 @@ describe('accept:mc clean and full modes', () => {
       'tests/gates/readme-licenses.test.ts',
       'tests/unit/attribution.test.ts',
       'tests/gates/attribution-consistency.test.ts',
+      'tests/gates/locator-map.test.ts',
       'tests/gates/size.test.ts',
     ]) {
       expect(CLEAN_TEST_FILES).toContain(file);
@@ -162,11 +166,7 @@ describe('accept:mc clean and full modes', () => {
     for (const file of CLEAN_TEST_FILES) {
       expect(existsSync(resolve(repo, file)), file).toBe(true);
     }
-    for (const file of [
-      'tests/gates/lessons.test.ts',
-      'tests/gates/locator-map.test.ts',
-      'tests/gates/territory.test.ts',
-    ]) {
+    for (const file of ['tests/gates/lessons.test.ts', 'tests/gates/territory.test.ts']) {
       expect(
         CLEAN_TEST_FILES.some((filter) => file.includes(filter)),
         file,

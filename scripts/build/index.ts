@@ -9,13 +9,14 @@ import { runUnitsBuild } from './units-run';
 import { runUnitIndexBuild } from './unit-index';
 import { buildDem } from './dem';
 import { runPassesBuild } from './passes';
-import { runWallsBuild } from './walls';
+import { runWallsBuild, runWallsCoreBuild } from './walls';
 import { runCampaignsBuild } from './campaigns';
 import { runGraphBuild } from './graph';
 import { runOffroadBuild } from './offroad';
 import { runEconBuild } from './econ';
 import { runAttributionBuild } from './attribution';
 import { runReviewDoubtBuild } from './review-doubt';
+import { runCoreSourcesSync } from './sources';
 
 const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
 const only = onlyArg?.slice('--only='.length);
@@ -71,6 +72,10 @@ async function main(): Promise<void> {
     await runWallsBuild();
     return;
   }
+  if (only === 'walls-core') {
+    runWallsCoreBuild();
+    return;
+  }
   if (only === 'campaigns') {
     runCampaignsBuild();
     return;
@@ -86,6 +91,10 @@ async function main(): Promise<void> {
   }
   if (only === 'review-doubt') {
     runReviewDoubtBuild();
+    return;
+  }
+  if (only === 'sources') {
+    runCoreSourcesSync();
     return;
   }
   if (only === 'attribution') {
@@ -110,12 +119,13 @@ async function main(): Promise<void> {
     runEconBuild();
     buildDem();
     runReviewDoubtBuild();
+    runCoreSourcesSync();
     runAttributionBuild();
     return;
   }
 
   console.log(
-    `no builder named ${only}; available: eras, basemap, regimes, lessons, stories, units, places, blocks, unit-index, dem, passes, walls, campaigns, graph, econ, review-doubt, attribution`,
+    `no builder named ${only}; available: eras, basemap, regimes, lessons, stories, units, places, blocks, unit-index, dem, passes, walls, walls-core, campaigns, graph, econ, review-doubt, sources, attribution`,
   );
 }
 

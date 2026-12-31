@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { reportIssues } from '../lib/issues';
+import { upsertBundleSourcesRecord } from '../lib/sources-json';
 import { PASSES_BUNDLE, buildPassesBundle, loadPasses } from '../lib/passes';
 
 export function runPassesBuild(rootDir: string = ROOT_DIR): void {
@@ -20,6 +21,12 @@ export function runPassesBuild(rootDir: string = ROOT_DIR): void {
   const out = join(rootDir, PASSES_BUNDLE);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
+  upsertBundleSourcesRecord(
+    join(dirname(out), 'SOURCES.json'),
+    'core/passes.json',
+    bundle,
+    'scripts/build/passes.ts',
+  );
   console.log(`passes: wrote ${bundle.passes.length} → ${PASSES_BUNDLE}`);
 }
 

@@ -18,7 +18,7 @@
 
 ## 1. 自动化门禁
 
-`npm run accept:mc -- --dist-dir <完整发布目录>` 默认串行执行：`tsc --noEmit`、`eslint . --max-warnings=0`、`prettier --check .`、`style-lint.ts`（强制 0 error / 0 warning）、`ai-label.ts`（100%）、`BUILD_KIND=release review.ts`（覆盖 100%、0 fail，如实输出 pass/doubt/fail 计数）、`validate:bundle`、`size.ts`（≤ 450 MB）。默认另外执行不依赖已抓取或构建数据的 12 项数据校验（`licenses` 仅在 `--full` 模式运行），以及干净树上可运行的 unit/gates 测试；加 `--full` 则改为执行全量 `npm run data:validate` 与全量 `npx vitest run --project unit --project gates`。
+`npm run accept:mc -- --dist-dir <完整发布目录>` 默认串行执行：`tsc --noEmit`、`eslint . --max-warnings=0`、`prettier --check .`、`style-lint.ts`（强制 0 error / 0 warning）、`ai-label.ts`（100%）、`BUILD_KIND=release review.ts`（覆盖 100%、0 fail，如实输出 pass/doubt/fail 计数）、`validate:bundle`、`size.ts`（≤ 450 MB）。默认另外执行不依赖已抓取或构建数据的 14 项数据校验（已纳入 `licenses` 与 `locators`），以及干净树上可运行的 unit/gates 测试（已纳入 `tests/gates/locator-map.test.ts`）；加 `--full` 则改为执行全量 `npm run data:validate` 与全量 `npx vitest run --project unit --project gates`。
 
 自动化门禁通过不等于 M-C 通过：C.1、C.2、C.3 抽检与 C.5 仍需人工完成。
 

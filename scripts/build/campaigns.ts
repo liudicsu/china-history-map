@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
 import { reportIssues } from '../lib/issues';
+import { upsertBundleSourcesRecord } from '../lib/sources-json';
 import { CAMPAIGNS_BUNDLE, buildCampaignsBundle, loadCampaigns } from '../lib/campaigns';
 
 export function runCampaignsBuild(rootDir: string = ROOT_DIR): void {
@@ -20,6 +21,12 @@ export function runCampaignsBuild(rootDir: string = ROOT_DIR): void {
   const out = join(rootDir, CAMPAIGNS_BUNDLE);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
+  upsertBundleSourcesRecord(
+    join(dirname(out), 'SOURCES.json'),
+    'core/campaigns.json',
+    bundle,
+    'scripts/build/campaigns.ts',
+  );
   console.log(`campaigns: wrote ${bundle.campaigns.length} → ${CAMPAIGNS_BUNDLE}`);
 }
 
