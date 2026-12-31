@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react';
-import { YEAR_RANGE } from '@/map/url';
+import { MVP_RANGE } from '@/config';
 
-export const YEAR_INPUT_MIN = YEAR_RANGE[0];
-export const YEAR_INPUT_MAX = YEAR_RANGE[1];
+export const YEAR_INPUT_MIN = MVP_RANGE[0];
+export const YEAR_INPUT_MAX = MVP_RANGE[1] - 1;
 
 /** 夹紧到 907–1368；非有限数回退到 fallback。 */
 export function clampYearInput(year: number, fallback: number): number {
