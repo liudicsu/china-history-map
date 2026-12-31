@@ -14,6 +14,7 @@ import {
 import { checkQuote, parseLocatorValue } from '../validate/quotes';
 import { ROOT_DIR, displayPath, isRecord, parseDataFileResult } from './io';
 import type { Issue } from './issues';
+import { checkReaderJargon } from './reader-jargon';
 
 export const STORIES_DIR = 'data-src/stories';
 export const STORIES_BUNDLE = 'public/data/core/stories.json';
@@ -113,8 +114,14 @@ export function validateStory(raw: unknown, file: string, rootDir: string = ROOT
       ),
     );
   }
+  const isFixture = typeof raw.id === 'string' && isFixtureStoryId(raw.id);
   if (typeof raw.title !== 'string' || raw.title.trim() === '') {
     issues.push(issue(file, '$.title', 'title 必填'));
+  } else if (!isFixture) {
+    checkReaderJargon(raw.title, file, '$.title', issues);
+  }
+  if (!isFixture && typeof raw.summary === 'string') {
+    checkReaderJargon(raw.summary, file, '$.summary', issues);
   }
   if (raw.aiGenerated !== true) {
     issues.push(issue(file, '$.aiGenerated', 'aiGenerated 必须为字面量 true'));
@@ -149,11 +156,20 @@ export function validateStory(raw: unknown, file: string, rootDir: string = ROOT
     }
     if (typeof chapter.title !== 'string' || chapter.title.trim() === '') {
       issues.push(issue(file, `${path}.title`, 'chapter.title 必填'));
+    } else if (!isFixture) {
+      checkReaderJargon(chapter.title, file, `${path}.title`, issues);
     }
     if (typeof chapter.text !== 'string' || chapter.text.trim() === '') {
       issues.push(issue(file, `${path}.text`, 'chapter.text 必填'));
-    } else if ([...chapter.text].length > 60) {
-      issues.push(issue(file, `${path}.text`, 'chapter.text 建议 ≤ 60 字（DESIGN §8.2）', 'warn'));
+    } else {
+      if (!isFixture) {
+        checkReaderJargon(chapter.text, file, `${path}.text`, issues);
+      }
+      if ([...chapter.text].length > 60) {
+        issues.push(
+          issue(file, `${path}.text`, 'chapter.text 建议 ≤ 60 字（DESIGN §8.2）', 'warn'),
+        );
+      }
     }
     asCamera(chapter.camera, file, `${path}.camera`, issues);
     for (const key of ['show', 'dim'] as const) {

@@ -176,7 +176,7 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
     <aside className="route-panel" data-testid="route-panel" aria-label="路线规划" tabIndex={0}>
       <header className="route-panel__head">
         <h2>路线</h2>
-        <p className="route-panel__hint">北宋 / 南宋·金 路网示意（DATA §8）</p>
+        <p className="route-panel__hint">北宋 / 南宋·金 路网示意（依据历史文献整理）</p>
       </header>
 
       <form
