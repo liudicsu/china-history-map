@@ -464,4 +464,49 @@ describe('TR-198 P1-3 — review-doubt.json extraction & UI indicators', () => {
     expect(storyHtml).toContain('data-entity-id="work:jiangnan-canal"');
     expect(storyHtml).toContain('江南运河无冻结原文引文。');
   });
+
+  it('deduplicates shared work:bian-he DoubtBadge across 7 chapters in StoryPanel while keeping chapter-unique doubts (TR-199)', () => {
+    const doubtMap = new Map<string, ReviewDoubtItem>([
+      [
+        'work:bian-he',
+        { entityId: 'work:bian-he', type: 'work', rationale: '汴河存在无法核验引文。' },
+      ],
+      [
+        'work:zhen-yang-chu-si-locks',
+        {
+          entityId: 'work:zhen-yang-chu-si-locks',
+          type: 'work',
+          rationale: '真扬楚泗船闸无冻结原文引文。',
+        },
+      ],
+      [
+        'story:bian-river:abandoned-after-1128',
+        {
+          entityId: 'story:bian-river:abandoned-after-1128',
+          type: 'story-chapter',
+          rationale: '本章无 quote.text 可核；诚实存疑。',
+        },
+      ],
+    ]);
+
+    const bianStory: Story = {
+      id: 'bian-river',
+      title: '汴河漕运',
+      aiGenerated: true,
+      chapters: Array.from({ length: 7 }, (_, idx) => ({
+        id: idx === 6 ? 'abandoned-after-1128' : `ch-${idx + 1}`,
+        t: 960 + idx * 25,
+        title: `第 ${idx + 1} 章`,
+        text: '汴河章节正文。',
+        camera: { center: [116.2, 34.0] as [number, number], zoom: 7 },
+        show: idx === 2 ? ['work:bian-he', 'work:zhen-yang-chu-si-locks'] : ['work:bian-he'],
+      })),
+    };
+
+    const html = renderToStaticMarkup(createElement(StoryPanel, { story: bianStory, doubtMap }));
+    expect(html).toContain('data-testid="story-shared-doubts"');
+    expect(html.match(/data-entity-id="work:bian-he"/g)?.length).toBe(1);
+    expect(html.match(/data-entity-id="work:zhen-yang-chu-si-locks"/g)?.length).toBe(1);
+    expect(html.match(/data-entity-id="story:bian-river:abandoned-after-1128"/g)?.length).toBe(1);
+  });
 });

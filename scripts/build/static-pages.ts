@@ -590,6 +590,7 @@ function renderHtmlDocument(params: {
     <meta name="description" content="${escapeHtml(params.description)}" />
     <meta name="ai-generated" content="true" />${robotsMeta}
     <link rel="canonical" href="${escapeHtml(params.canonicalUrl)}" />
+    <link rel="icon" type="image/svg+xml" href="${escapeHtml(siteBase)}favicon.svg" />
     <style>${STATIC_PAGE_CSS}</style>
   </head>
   <body>

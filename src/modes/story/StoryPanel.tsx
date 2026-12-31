@@ -32,6 +32,7 @@ function ChapterCard({
   active,
   doubtItem,
   doubtMap,
+  sharedDoubtIds,
   cardRef,
 }: {
   chapter: StoryChapter;
@@ -39,6 +40,7 @@ function ChapterCard({
   active: boolean;
   doubtItem: ReviewDoubtItem | null;
   doubtMap: ReadonlyMap<string, ReviewDoubtItem>;
+  sharedDoubtIds: ReadonlySet<string>;
   cardRef: (el: HTMLElement | null) => void;
 }) {
   const plan = useMemo(() => {
@@ -46,7 +48,7 @@ function ChapterCard({
     return prefersReducedMotion() ? planForReducedMotion(base) : base;
   }, [chapter]);
   const shownDoubts = useMemo(() => {
-    const seen = new Set<string>();
+    const seen = new Set<string>(sharedDoubtIds);
     if (doubtItem) seen.add(doubtItem.entityId);
     const list: ReviewDoubtItem[] = [];
     for (const id of plan.show) {
@@ -57,7 +59,7 @@ function ChapterCard({
       }
     }
     return list;
-  }, [plan.show, doubtItem, doubtMap]);
+  }, [plan.show, doubtItem, doubtMap, sharedDoubtIds]);
 
   return (
     <article
@@ -106,6 +108,34 @@ export function StoryPanel({ story, onClose, doubtMap }: StoryPanelProps) {
     () => findDoubtsForStory(resolvedDoubtMap, story.id),
     [resolvedDoubtMap, story.id],
   );
+  const { sharedShownDoubts, sharedDoubtIds } = useMemo(() => {
+    const counts = new Map<string, number>();
+    const itemsById = new Map<string, ReviewDoubtItem>();
+    for (const ch of story.chapters) {
+      const chShow = planChapterChoreography(ch).show;
+      const chapterSeen = new Set<string>();
+      for (const id of chShow) {
+        const hit = findDoubtForEntity(resolvedDoubtMap, id);
+        if (!hit || chapterSeen.has(hit.entityId)) continue;
+        chapterSeen.add(hit.entityId);
+        counts.set(hit.entityId, (counts.get(hit.entityId) ?? 0) + 1);
+        itemsById.set(hit.entityId, hit);
+      }
+    }
+    const shared: ReviewDoubtItem[] = [];
+    const ids = new Set<string>();
+    if (storyDoubt) ids.add(storyDoubt.entityId);
+    for (const [entityId, count] of counts.entries()) {
+      if (count > 1 && !ids.has(entityId)) {
+        const item = itemsById.get(entityId);
+        if (item) {
+          shared.push(item);
+          ids.add(entityId);
+        }
+      }
+    }
+    return { sharedShownDoubts: shared, sharedDoubtIds: ids };
+  }, [story.chapters, resolvedDoubtMap, storyDoubt]);
   const chapter = useStorySession((s) => s.chapter);
   const playing = useStorySession((s) => s.playing);
   const exploring = useStorySession((s) => s.exploring);
@@ -263,6 +293,13 @@ export function StoryPanel({ story, onClose, doubtMap }: StoryPanelProps) {
           </span>
         </div>
       ) : null}
+      {sharedShownDoubts.length > 0 ? (
+        <div className="story-shared-doubts" data-testid="story-shared-doubts">
+          {sharedShownDoubts.map((item) => (
+            <DoubtBadge key={item.entityId} item={item} compact />
+          ))}
+        </div>
+      ) : null}
       {exploring ? (
         <div className="story-explore-banner" role="status">
           自由探索中：地图已解锁。滚动不会抢回镜头；点「回到叙事」恢复本章编排。
@@ -279,6 +316,7 @@ export function StoryPanel({ story, onClose, doubtMap }: StoryPanelProps) {
               active={index1 === safeChapter}
               doubtItem={findDoubtForStoryChapter(resolvedDoubtMap, story.id, ch.id)}
               doubtMap={resolvedDoubtMap}
+              sharedDoubtIds={sharedDoubtIds}
               cardRef={(el) => setCardRef(index1, el)}
             />
           );

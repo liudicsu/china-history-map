@@ -7,6 +7,7 @@ import { reportIssues, type Issue } from '../lib/issues';
 export interface SizeOptions {
   maxTotalMB?: number;
   maxFileMB?: number;
+  warnFileMB?: number;
 }
 
 export interface DirSizeBreakdown {
@@ -107,7 +108,7 @@ export function summarizeSize(distDir: string): SizeSummary {
 }
 
 export function checkSize(distDir: string, options: SizeOptions = {}): Issue[] {
-  const { maxTotalMB = 450, maxFileMB = 100 } = options;
+  const { maxTotalMB = 450, maxFileMB = 100, warnFileMB = 95 } = options;
   const issues: Issue[] = [];
   if (!existsSync(distDir) || !statSync(distDir).isDirectory()) return issues;
 
@@ -123,6 +124,13 @@ export function checkSize(distDir: string, options: SizeOptions = {}): Issue[] {
         file: relative(distDir, filePath),
         path: '$',
         message: `单文件 ${(size / MB).toFixed(2)} MB 超过上限 ${maxFileMB} MB`,
+      });
+    } else if (size >= warnFileMB * MB) {
+      issues.push({
+        level: 'warn',
+        file: relative(distDir, filePath),
+        path: '$',
+        message: `单文件 ${(size / MB).toFixed(2)} MiB 已达预警阈值 ${warnFileMB} MiB，接近 GitHub ${maxFileMB} MiB 硬上限，请预留余量`,
       });
     }
   }

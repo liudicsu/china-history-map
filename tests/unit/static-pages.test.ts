@@ -568,4 +568,22 @@ describe('TR-198 P1-2 & P1-3 — regime overlap bounds & static-page doubt indic
     expect(huangheHtml).toContain('data-review-status="doubt"');
     expect(songJinHtml).toContain('data-review-status="doubt"');
   });
+
+  it('includes favicon.svg link in <head> for generated static pages (TR-199 P2-1)', () => {
+    const html = renderStoryPageHtml({
+      story: {
+        id: 'favicon-check',
+        title: '图标检查',
+        aiGenerated: true,
+        chapters: [{ id: 'ch-1', t: 1000, title: '第一章', text: '测试。' }],
+      },
+      slug: 'favicon-check',
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+    });
+    expect(html).toContain(
+      '<link rel="icon" type="image/svg+xml" href="/china-history-map/favicon.svg" />',
+    );
+  });
 });
