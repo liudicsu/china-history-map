@@ -124,7 +124,7 @@
   kind: secondary
   group: 甲
   cnAuthority: false
-  verifiedBy: https://obnb.uk/p9537614-the-new-islamic-dynasties-a-chronological-and-genealogical-manual
+  verifiedBy: https://hollis.harvard.edu/primaws/rest/pub/pnxs/L/alma99160328196403941?vid=01HVD_INST:HVD2&lang=en
   verified: false
   verifyNote: '待核实：Open British National Bibliography（GB96Z0707）确认书名、作者、出版社、1996 年、ISBN 074860684X；喀喇汗条在 Chapter Ten（章首页码各书目说法不一），正文页码未核；仅引书名、章节，不录原文'
 
@@ -293,7 +293,7 @@
   kind: secondary
   group: 乙
   cnAuthority: true
-  verifiedBy: https://zggds.pku.edu.cn/xzxz/28zggdsyjzx58173.htm
+  verifiedBy: https://hollis.harvard.edu/primaws/rest/pub/pnxs/L/alma990136463060203941?vid=01HVD_INST:HVD2&lang=en
 - id: peng-xiangqian-xixia-liri
   title: 俄藏西夏历日文献整理研究
   author: 彭向前
@@ -313,7 +313,7 @@
   kind: secondary
   group: 乙
   cnAuthority: true
-  verifiedBy: https://book.douban.com/subject/4305013/
+  verifiedBy: https://lccn.loc.gov/96458170/marcxml
 - id: zhang-shaowei-dongxia-nianhao
   title: 东夏年号的研究
   author: 张绍维、李莲
@@ -323,7 +323,8 @@
   kind: secondary
   group: 乙
   cnAuthority: true
-  verifiedBy: https://www.qikanchina.com/thesis/detail/92977
+  verified: false
+  verifyNote: '待核实：原 verifiedBy（www.qikanchina.com）非出版社页面、CIP 数据或图书馆书目记录；未实测核实到规范图书馆书目记录，故移除 verifiedBy；仅引篇名、期刊、年期，不录原文'
 - id: li-jiarui-dali-jinian
   title: 用文物补正南诏及大理国的纪年
   author: 李家瑞
@@ -367,7 +368,6 @@
   kind: secondary
   group: 乙
   cnAuthority: true
-  verifiedBy: https://ci.nii.ac.jp/ncid/BB26430902
   verified: false
   verifyNote: '待核实：CiNii 书目（NCID BB26430902）确认书名、分卷主编、出版社、2016.4 第1版；章节据中国藏学研究中心书讯 http://www.tibetology.ac.cn/2021-11/12/content_41706802.htm；分卷 ISBN 与页码均未能核实（该书讯与明代卷书讯给出同一 ISBN）；仅引书名、卷、章节，不录原文'
 - id: huangbo-guge-zhengzhishi
@@ -391,9 +391,9 @@
   kind: secondary
   group: 乙
   cnAuthority: true
-  verifiedBy: http://www.tibetology.ac.cn/2024-08/03/content_42883379.htm
+  verifiedBy: https://lccn.loc.gov/2025435287/marcxml
   verified: false
-  verifyNote: '待核实：未找到出版社页面或图书馆书目记录；书名、作者、出版社、2024 年 6 月、ISBN 9787553119151 据中国藏学研究中心书评与书店目录；页码未核；仅引书名、章节，不录原文'
+  verifyNote: '待核实：美国国会图书馆书目记录（LCCN 2025435287）确认书名、作者、出版社（成都：巴蜀書社）、2024 年、第1版、ISBN 9787553119151；页码未核；仅引书名、章节，不录原文'
 - id: wei-liangtao-karakhanid
   title: 喀喇汗王朝史稿
   author: 魏良弢
@@ -403,7 +403,7 @@
   kind: secondary
   group: 乙
   cnAuthority: true
-  verifiedBy: https://ci.nii.ac.jp/ncid/BA56081383
+  verifiedBy: https://lccn.loc.gov/87123642/marcxml
   verified: false
   verifyNote: '待核实：CiNii Books（NCID BA56081383）确认书名、作者、出版社（乌鲁木齐：新疆人民出版社，中亚文化研究丛书）、1986.1、249 页、统一书号 11098-52（无 ISBN）；页码未核；仅引书名，不录原文'
 

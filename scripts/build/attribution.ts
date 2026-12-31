@@ -339,11 +339,35 @@ export function renderAttribution(
       datasets,
     );
     if (credits.length > 0) {
-      lines.push(`署名 / Attribution：${credits.map((line) => escapeCell(line)).join('；')}`, '');
+      lines.push(...renderCreditLines(credits.map((line) => escapeCell(line))), '');
     }
   }
 
   return `${lines.join('\n').trimEnd()}\n`;
+}
+
+/**
+ * Render the package attribution line(s).
+ *
+ * attribution-consistency.ts rejects a line that mentions both geoBoundaries and a plain
+ * CC BY licence (geoBoundaries is PDDL-1.0). When the joined credits would trip that rule,
+ * the plain CC BY credits move to their own attribution line; otherwise output is unchanged.
+ */
+const PLAIN_CC_BY = /CC\s*[-\s]?BY(?!\s*[-\s]\s*(?:NC|SA|ND)\b)/i;
+
+export function renderCreditLines(credits: readonly string[]): string[] {
+  const joined = credits.join('；');
+  const conflict =
+    joined.toLowerCase().includes('geoboundaries') &&
+    credits.some((line) => PLAIN_CC_BY.test(line));
+  if (!conflict) return [`署名 / Attribution：${joined}`];
+
+  const plain = credits.filter((line) => !PLAIN_CC_BY.test(line));
+  const ccBy = credits.filter((line) => PLAIN_CC_BY.test(line));
+  const out: string[] = [];
+  if (plain.length > 0) out.push(`署名 / Attribution：${plain.join('；')}`);
+  if (ccBy.length > 0) out.push(`署名 / Attribution：${ccBy.join('；')}`);
+  return out;
 }
 
 interface CliOptions {

@@ -158,6 +158,7 @@ export const CLEAN_TEST_FILES: readonly string[] = [
   'tests/gates/territory-tr48-pingzhou.test.ts',
   'tests/gates/territory-tr49-concave.test.ts',
   'tests/gates/territory-tr49.test.ts',
+  'tests/gates/territory-tr53.test.ts',
   'tests/gates/territory-tr54.test.ts',
   'tests/gates/wikisource.test.ts',
   'tests/gates/yaml-errors.test.ts',
