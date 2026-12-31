@@ -1,14 +1,15 @@
 {
-  "version": "chm-v1-8fedd971-3e58586d",
+  "version": "chm-v1-a78cd95e-f3fd27fa",
   "precacheUrls": [
     "./",
     "assets/config-BYBJDbsL.js",
+    "assets/index-B1NHbNoX.js",
     "assets/index-D0Sv_bi0.css",
-    "assets/index-DbveWl54.js",
     "assets/react-sySUN5R7.js",
     "build-info.json",
     "data/admin/unit-index.json",
     "data/core/lessons.json",
+    "data/core/review-doubt.json",
     "data/core/stories.json",
     "data/core/territory-hand.json",
     "data/eras/eras.json",
