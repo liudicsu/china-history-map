@@ -124,11 +124,17 @@ export function loadPlaceAdm2Map(
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
         return new Map<string, string>();
       }
+      const entries = Object.entries(raw as Record<string, unknown>);
+      if (entries.length === 0) {
+        return new Map<string, string>();
+      }
       const map = new Map<string, string>();
-      for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      for (const [k, v] of entries) {
         if (typeof v === 'string' && v.trim()) map.set(k, v.trim());
       }
-      cachedAdm2Map = map;
+      if (map.size > 0) {
+        cachedAdm2Map = map;
+      }
       return map;
     } catch {
       return new Map<string, string>();

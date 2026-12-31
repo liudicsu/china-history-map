@@ -238,6 +238,7 @@ export const CLEAN_TEST_FILES: readonly string[] = [
   'tests/unit/walls.test.ts',
   'tests/unit/wikisource-nav-chrome.test.ts',
   'tests/unit/year-clamp-notice.test.ts',
+  'tests/unit/async-resilience.test.ts',
   'tests/unit/tr214-p2.test.ts',
   'tests/unit/z-index-layers.test.ts',
   'tests/unit/zh.test.ts',

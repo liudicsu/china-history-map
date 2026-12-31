@@ -807,8 +807,8 @@ export function MapView() {
     if (!chartHoverId && chartHoverTargetsRef.current.length === 0) return;
     let cancelled = false;
     const apply = () => {
-      void import('@/charts/hover-broadcast').then(
-        ({ syncChartHoverFeatureState, unitsForHoverPlace }) => {
+      void import('@/charts/hover-broadcast')
+        .then(({ syncChartHoverFeatureState, unitsForHoverPlace }) => {
           if (cancelled) return;
           const matches = unitsForHoverPlace(unitIndex?.units, chartHoverId, yearRef.current);
           const next: FeatureStateTarget[] = [];
@@ -834,8 +834,10 @@ export function MapView() {
             chartHoverTargetsRef.current,
             next,
           );
-        },
-      );
+        })
+        .catch(() => {
+          /* optional chart-hover highlight; skip on chunk load failure */
+        });
     };
     apply();
     // Tiles may load after the hover starts; retry when the admin source settles.
@@ -947,10 +949,15 @@ export function MapView() {
         return;
       }
       if (!modernPlaceId && !map.getSource('modern-outline')) return;
-      void import('./modern-outline-layer').then((m) => {
-        m.ensureModernOutlineLayer(map);
-        return m.applyModernPlaceOutline(map, baseHref, modernPlaceId);
-      });
+      void import('./modern-outline-layer')
+        .then((m) => {
+          if (cancelled) return;
+          m.ensureModernOutlineLayer(map);
+          return m.applyModernPlaceOutline(map, baseHref, modernPlaceId);
+        })
+        .catch(() => {
+          /* optional modern outline overlay; skip on chunk/network failure */
+        });
     };
     run();
     return () => {
@@ -1337,9 +1344,11 @@ export function MapView() {
       closeCampaignPanel: () => {
         setSelectedCampaign(null);
         if (map)
-          void import('./campaigns').then(({ syncCampaignGeometry }) =>
-            syncCampaignGeometry(map, null),
-          );
+          void import('./campaigns')
+            .then(({ syncCampaignGeometry }) => syncCampaignGeometry(map, null))
+            .catch(() => {
+              /* optional campaign geometry cleanup */
+            });
       },
       closeHukouPanel: () => setHukouEnabled(false),
       closeCaoyunPanel: () => {
@@ -1368,11 +1377,15 @@ export function MapView() {
         onClick = (ev: maplibregl.MapLayerMouseEvent) => {
           const wallId = ev.features?.[0]?.properties?.wallId;
           if (typeof wallId !== 'string') return;
-          void loadWallNarratives().then((walls) => {
-            if (cancelled) return;
-            const hit = findWall(walls, wallId);
-            if (hit) setSelectedWall(hit);
-          });
+          void loadWallNarratives()
+            .then((walls) => {
+              if (cancelled) return;
+              const hit = findWall(walls, wallId);
+              if (hit) setSelectedWall(hit);
+            })
+            .catch(() => {
+              /* wall narrative unavailable */
+            });
         };
         const expose = (geom: GeoJSON.FeatureCollection, walls: WallNarrative[]) => {
           const w = window as Window & {
@@ -1466,14 +1479,15 @@ export function MapView() {
         const lesson = hit.tags?.find((t) => t.startsWith('lesson:'))?.slice('lesson:'.length);
         if (lesson) {
           try {
-            const doc = (await (
-              await fetch(`${import.meta.env.BASE_URL}data/core/lessons.json`)
-            ).json()) as {
-              lessons?: { id: string; camera?: { center: [number, number]; zoom: number } }[];
-            };
-            const L = (doc.lessons ?? []).find((x) => x.id === lesson);
-            if (L?.camera?.center) {
-              map.flyTo({ center: L.camera.center, zoom: L.camera.zoom ?? 6, essential: true });
+            const res = await fetch(`${import.meta.env.BASE_URL}data/core/lessons.json`);
+            if (res.ok) {
+              const doc = (await res.json()) as {
+                lessons?: { id: string; camera?: { center: [number, number]; zoom: number } }[];
+              };
+              const L = (doc.lessons ?? []).find((x) => x.id === lesson);
+              if (L?.camera?.center) {
+                map.flyTo({ center: L.camera.center, zoom: L.camera.zoom ?? 6, essential: true });
+              }
             }
           } catch {
             /* lesson camera optional */
@@ -1872,9 +1886,11 @@ export function MapView() {
               onClose={() => {
                 setSelectedCampaign(null);
                 if (map)
-                  void import('./campaigns').then(({ syncCampaignGeometry }) =>
-                    syncCampaignGeometry(map, null),
-                  );
+                  void import('./campaigns')
+                    .then(({ syncCampaignGeometry }) => syncCampaignGeometry(map, null))
+                    .catch(() => {
+                      /* optional campaign geometry cleanup */
+                    });
               }}
             />
           </Suspense>
