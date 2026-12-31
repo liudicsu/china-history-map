@@ -1,5 +1,4 @@
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -9,6 +8,7 @@ import {
   useState,
 } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { createRetryableLazy } from '@/app/retryable-lazy';
 import { mapAttribution } from '@/lib/attribution';
 import { useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
@@ -118,12 +118,16 @@ function parseObservationsPayload(raw: unknown): Observation[] {
   return [];
 }
 import type { HukouLayerMode } from './hukou/model';
-const LazyHukouLayerController = lazy(() => import('./hukou/HukouLayerController'));
-const WallJinPanel = lazy(() => import('./walls/panel').then((m) => ({ default: m.WallJinPanel })));
-const CampaignPanel = lazy(() =>
+const LazyHukouLayerController = createRetryableLazy(() => import('./hukou/HukouLayerController'));
+const WallJinPanel = createRetryableLazy(() =>
+  import('./walls/panel').then((m) => ({ default: m.WallJinPanel })),
+);
+const CampaignPanel = createRetryableLazy(() =>
   import('./campaigns/panel').then((m) => ({ default: m.CampaignPanel })),
 );
-const LazyCaoyunLayerController = lazy(() => import('./caoyun/CaoyunLayerController'));
+const LazyCaoyunLayerController = createRetryableLazy(
+  () => import('./caoyun/CaoyunLayerController'),
+);
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
@@ -848,29 +852,33 @@ export function MapView() {
     if (!map) return;
     let cancelled = false;
     const baseHref = new URL(import.meta.env.BASE_URL, window.location.origin).href;
-    void import('./story-layers').then(
-      ({ applyStoryFeatureStates, filterStoryGeomsByYear, loadStoryGeoms, setStoryGeomData }) => {
-        if (cancelled) return;
-        const sync = (features: StoryGeomFeature[]) => {
+    void import('./story-layers')
+      .then(
+        ({ applyStoryFeatureStates, filterStoryGeomsByYear, loadStoryGeoms, setStoryGeomData }) => {
           if (cancelled) return;
-          const active = filterStoryGeomsByYear(features, yearRef.current);
-          setStoryGeomData(map, active);
-          applyStoryFeatureStates(map, storyHighlightRef.current, null);
-        };
-        if (storyGeomsRef.current) {
-          sync(storyGeomsRef.current);
-          return;
-        }
-        void loadStoryGeoms(baseHref)
-          .then((features) => {
-            storyGeomsRef.current = features;
-            sync(features);
-          })
-          .catch(() => {
-            /* story-geoms.json is a build artifact; honest empty until built */
-          });
-      },
-    );
+          const sync = (features: StoryGeomFeature[]) => {
+            if (cancelled) return;
+            const active = filterStoryGeomsByYear(features, yearRef.current);
+            setStoryGeomData(map, active);
+            applyStoryFeatureStates(map, storyHighlightRef.current, null);
+          };
+          if (storyGeomsRef.current) {
+            sync(storyGeomsRef.current);
+            return;
+          }
+          void loadStoryGeoms(baseHref)
+            .then((features) => {
+              storyGeomsRef.current = features;
+              sync(features);
+            })
+            .catch(() => {
+              /* story-geoms.json is a build artifact; honest empty until built */
+            });
+        },
+      )
+      .catch(() => {
+        /* offline or transient chunk load failure: keep base map usable */
+      });
     return () => {
       cancelled = true;
     };
@@ -882,9 +890,13 @@ export function MapView() {
     storyHighlightRef.current = storyHighlight;
     if (!storyHighlight && !previous) return;
     let cancelled = false;
-    void import('./story-layers').then(({ applyStoryFeatureStates }) => {
-      if (!cancelled) applyStoryFeatureStates(map, storyHighlight, previous);
-    });
+    void import('./story-layers')
+      .then(({ applyStoryFeatureStates }) => {
+        if (!cancelled) applyStoryFeatureStates(map, storyHighlight, previous);
+      })
+      .catch(() => {
+        /* offline or transient chunk load failure: keep base map usable */
+      });
     return () => {
       cancelled = true;
     };

@@ -24,6 +24,42 @@ export function resolveSwRegistrationPaths(
   };
 }
 
+function collectLoadedScopedAssets(scopePathname: string, origin: string): string[] {
+  if (typeof performance === 'undefined' || typeof performance.getEntriesByType !== 'function') {
+    return [];
+  }
+  const seen = new Set<string>();
+  const prefix = `${scopePathname}assets/`;
+  for (const entry of performance.getEntriesByType('resource')) {
+    if (!entry || typeof entry.name !== 'string') continue;
+    try {
+      const parsed = new URL(entry.name);
+      if (parsed.origin !== origin) continue;
+      if (!parsed.pathname.startsWith(prefix)) continue;
+      if (parsed.pathname.endsWith('.map') || parsed.pathname.endsWith('.pmtiles')) continue;
+      seen.add(parsed.href);
+    } catch {
+      // Ignore malformed entry URLs.
+    }
+  }
+  return Array.from(seen);
+}
+
+function notifySwWarmUsedAssets(
+  worker: ServiceWorker | null | undefined,
+  scopePathname: string,
+  origin: string,
+): void {
+  if (!worker) return;
+  const urls = collectLoadedScopedAssets(scopePathname, origin);
+  if (urls.length === 0) return;
+  try {
+    worker.postMessage({ type: 'CHM_WARM_USED_ASSETS', urls });
+  } catch {
+    // Ignore postMessage failures safely.
+  }
+}
+
 export function registerServiceWorker(
   opts: SwRegistrationOptions = {},
 ): Promise<ServiceWorkerRegistration | null> {
@@ -41,12 +77,20 @@ export function registerServiceWorker(
   return navigator.serviceWorker
     .register(scriptUrl, { scope })
     .then((registration) => {
+      const warmCurrent = () => {
+        const target = navigator.serviceWorker.controller ?? registration.active;
+        notifySwWarmUsedAssets(target, scope, origin);
+      };
+      if (registration.active) {
+        warmCurrent();
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', warmCurrent, { once: true });
       registration.addEventListener('updatefound', () => {
         const installing = registration.installing;
         if (!installing) return;
         installing.addEventListener('statechange', () => {
           if (installing.state === 'activated') {
-            // New SW activated cleanly; old precaches were purged in activate handler.
+            warmCurrent();
           }
         });
       });

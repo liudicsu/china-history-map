@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { createRetryableLazy } from '@/app/retryable-lazy';
 import type { ProfileSeries } from './sample';
 
-const ElevationProfile = lazy(() =>
+const ElevationProfile = createRetryableLazy(() =>
   import('../../charts/ElevationProfile').then((m) => ({ default: m.ElevationProfile })),
 );
 

@@ -7,8 +7,10 @@ import { generateStaticPages } from './scripts/build/static-pages';
 import { buildReviewReportForRoot } from './scripts/validate/review';
 import {
   buildPrecacheList,
+  collectShellBundleAssets,
   computePrecacheVersion,
   PRECACHE_DATA_FILES,
+  type BundleItemLike,
 } from './src/offline/precache-manifest';
 import { renderServiceWorkerSource } from './src/offline/sw-template';
 
@@ -79,8 +81,10 @@ function serviceWorkerPlugin(): Plugin {
     name: 'china-history-map:service-worker',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const bundleFiles = Object.keys(bundle);
-      const precacheUrls = buildPrecacheList(bundleFiles, PRECACHE_DATA_FILES);
+      const shellFiles = collectShellBundleAssets(
+        bundle as unknown as Record<string, BundleItemLike>,
+      );
+      const precacheUrls = buildPrecacheList(shellFiles, PRECACHE_DATA_FILES);
       const version = computePrecacheVersion(precacheUrls, resolveCommit());
       const manifest = { version, precacheUrls };
       this.emitFile({

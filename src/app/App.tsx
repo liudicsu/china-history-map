@@ -1,17 +1,21 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AiNotice } from '@/app/AiNotice';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
+import { createRetryableLazy } from '@/app/retryable-lazy';
 import { OfflineBanner } from '@/offline/OfflineBanner';
-const LessonMenu = lazy(() =>
+const LessonMenu = createRetryableLazy(() =>
   import('@/learn/LessonMenu').then((m) => ({ default: m.LessonMenu })),
 );
-const LessonPanel = lazy(() =>
+const LessonPanel = createRetryableLazy(() =>
   import('@/learn/LessonPanel').then((m) => ({ default: m.LessonPanel })),
 );
-import { MapView } from '@/map/MapView';
-const SearchPalette = lazy(() =>
+const MapView = createRetryableLazy(() =>
+  import('@/map/MapView').then((m) => ({ default: m.MapView })),
+);
+const SearchPalette = createRetryableLazy(() =>
   import('@/search/SearchPalette').then((m) => ({ default: m.SearchPalette })),
 );
-const PlaceTreePanel = lazy(() =>
+const PlaceTreePanel = createRetryableLazy(() =>
   import('@/search/PlaceTreePanel').then((m) => ({ default: m.PlaceTreePanel })),
 );
 import {
@@ -35,25 +39,25 @@ import {
   withYearParam,
 } from '@/map/url';
 import { useCompareSession } from '@/modes/compare/store';
-const CompareShell = lazy(() =>
+const CompareShell = createRetryableLazy(() =>
   import('@/modes/compare/CompareShell').then((m) => ({ default: m.CompareShell })),
 );
-const StoryPanel = lazy(() =>
+const StoryPanel = createRetryableLazy(() =>
   import('@/modes/story/StoryPanel').then((m) => ({ default: m.StoryPanel })),
 );
-const StoryEmptyPanel = lazy(() =>
+const StoryEmptyPanel = createRetryableLazy(() =>
   import('@/modes/story/StoryEmptyPanel').then((m) => ({ default: m.StoryEmptyPanel })),
 );
-const RoutePanel = lazy(() =>
+const RoutePanel = createRetryableLazy(() =>
   import('@/modes/route/RoutePanel').then((m) => ({ default: m.RoutePanel })),
 );
 import { useStorySession } from '@/modes/story/store';
 import type { Story } from '../../schema/story';
-const EntityPanel = lazy(() =>
+const EntityPanel = createRetryableLazy(() =>
   import('@/panels/EntityPanel').then((m) => ({ default: m.EntityPanel })),
 );
 import type { SearchHit } from '@/lib/search/types';
-const PriceCardPanel = lazy(() =>
+const PriceCardPanel = createRetryableLazy(() =>
   import('@/price/PriceCardPanel').then((m) => ({ default: m.PriceCardPanel })),
 );
 import { useChartDock } from '@/store/chart-dock';
@@ -62,8 +66,8 @@ import { usePriceCard } from '@/store/price-card';
 import { useMapCommands } from '@/store/map-commands';
 import { useShortcuts } from '@/store/shortcuts';
 import { useTableViews } from '@/store/table-views';
-const ShortcutHelpOverlay = lazy(() => import('@/shortcuts/ShortcutHelpOverlay'));
-const TableViewsPanel = lazy(() => import('@/a11y/TableViewsPanel'));
+const ShortcutHelpOverlay = createRetryableLazy(() => import('@/shortcuts/ShortcutHelpOverlay'));
+const TableViewsPanel = createRetryableLazy(() => import('@/a11y/TableViewsPanel'));
 import {
   isEditableTarget,
   resolveNextEscClose,
@@ -79,16 +83,16 @@ import type { Lesson } from '../../schema/lesson';
 import '@/learn/learn.css';
 import '@/search/search.css';
 import '@/mobile/mobile.css';
-const MobileBottomDrawer = lazy(() =>
+const MobileBottomDrawer = createRetryableLazy(() =>
   import('@/mobile/MobileBottomDrawer').then((m) => ({ default: m.MobileBottomDrawer })),
 );
-const MobileHeaderTools = lazy(() =>
+const MobileHeaderTools = createRetryableLazy(() =>
   import('@/mobile/MobileHeaderTools').then((m) => ({ default: m.MobileHeaderTools })),
 );
 import { normalizeCompareSubModeForViewport, type MobileAppMode } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { useMobileUi } from '@/store/mobile-ui';
-const OnboardingBubble = lazy(() =>
+const OnboardingBubble = createRetryableLazy(() =>
   import('@/onboarding/OnboardingBubble').then((m) => ({ default: m.OnboardingBubble })),
 );
 import { TryExamples } from '@/onboarding/TryExamples';
@@ -964,21 +968,23 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <h1>舆图千年</h1>
-        <Suspense
-          fallback={
-            <button type="button" className="lesson-menu-btn" disabled>
-              课程
-            </button>
-          }
-        >
-          <LessonMenu
-            lessons={lessons}
-            activeId={resolvedActiveId}
-            onOpen={openLesson}
-            loading={loadingLessons}
-            error={lessonError}
-          />
-        </Suspense>
+        <ErrorBoundary title="课程菜单加载失败" variant="inline">
+          <Suspense
+            fallback={
+              <button type="button" className="lesson-menu-btn" disabled>
+                课程
+              </button>
+            }
+          >
+            <LessonMenu
+              lessons={lessons}
+              activeId={resolvedActiveId}
+              onOpen={openLesson}
+              loading={loadingLessons}
+              error={lessonError}
+            />
+          </Suspense>
+        </ErrorBoundary>
         <nav
           className="desktop-mode-switcher"
           data-testid="desktop-mode-switcher"
@@ -1040,12 +1046,14 @@ export default function App() {
             ?
           </button>
           {isMobile ? (
-            <Suspense fallback={null}>
-              <MobileHeaderTools
-                currentMode={currentMobileMode}
-                onModeChange={handleMobileModeChange}
-              />
-            </Suspense>
+            <ErrorBoundary title="顶栏工具加载失败" variant="inline" resetKey={currentMobileMode}>
+              <Suspense fallback={null}>
+                <MobileHeaderTools
+                  currentMode={currentMobileMode}
+                  onModeChange={handleMobileModeChange}
+                />
+              </Suspense>
+            </ErrorBoundary>
           ) : null}
         </div>
       </header>
@@ -1070,21 +1078,37 @@ export default function App() {
       <main
         className={`app-main app-main-with-tree${isMobile && active ? ' has-mobile-lesson' : ''}`}
       >
-        <Suspense fallback={<aside className="place-tree" aria-hidden="true" />}>
-          <PlaceTreePanel
-            index={unitIndex}
-            selectedPlaceId={modernPlaceId}
-            onSelectPlace={(placeId) => {
-              handleTreeSelect(placeId);
-              if (isMobile) setMobilePlaceTreeOpen(false);
-            }}
-            mobileOpen={isMobile && mobilePlaceTreeOpen}
-            onCloseMobile={() => setMobilePlaceTreeOpen(false)}
-            showExploreExamples={!isMobile && isExploreEmpty}
-            onSelectExample={applyDeepLink}
-          />
-        </Suspense>
-        <MapView />
+        <ErrorBoundary title="地名目录加载失败" variant="panel">
+          <Suspense fallback={<aside className="place-tree" aria-hidden="true" />}>
+            <PlaceTreePanel
+              index={unitIndex}
+              selectedPlaceId={modernPlaceId}
+              onSelectPlace={(placeId) => {
+                handleTreeSelect(placeId);
+                if (isMobile) setMobilePlaceTreeOpen(false);
+              }}
+              mobileOpen={isMobile && mobilePlaceTreeOpen}
+              onCloseMobile={() => setMobilePlaceTreeOpen(false)}
+              showExploreExamples={!isMobile && isExploreEmpty}
+              onSelectExample={applyDeepLink}
+            />
+          </Suspense>
+        </ErrorBoundary>
+        <ErrorBoundary title="地图引擎加载失败" variant="map">
+          <Suspense
+            fallback={
+              <div
+                className="map-view map-view-loading"
+                role="status"
+                aria-label="正在加载地图引擎"
+              >
+                正在加载历史地图…
+              </div>
+            }
+          >
+            <MapView />
+          </Suspense>
+        </ErrorBoundary>
         {isMobile && isExploreEmpty ? (
           <TryExamples
             mode="explore"
@@ -1095,167 +1119,191 @@ export default function App() {
           />
         ) : null}
         {active ? (
-          <Suspense fallback={null}>
-            <LessonPanel key={active.id} lesson={active} onClose={closeLesson} />
-          </Suspense>
+          <ErrorBoundary title="课程面板加载失败" variant="panel" resetKey={active.id}>
+            <Suspense fallback={null}>
+              <LessonPanel key={active.id} lesson={active} onClose={closeLesson} />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {urlMode === 'story' && storySessionId ? (
           (() => {
             const activeStory = stories.find((s) => s.id === storySessionId);
             return activeStory ? (
-              <Suspense fallback={null}>
-                <StoryPanel
-                  key={activeStory.id}
-                  story={activeStory}
-                  onClose={() => {
-                    closeStorySession();
-                    const search = withStoryParams(
-                      withModeParam(window.location.search, null),
-                      null,
-                      null,
-                    );
-                    window.history.replaceState(
-                      null,
-                      '',
-                      `${window.location.pathname}${search}${window.location.hash}`,
-                    );
-                    setUrlEpoch((n) => n + 1);
-                  }}
-                />
-              </Suspense>
+              <ErrorBoundary title="专题面板加载失败" variant="panel" resetKey={activeStory.id}>
+                <Suspense fallback={null}>
+                  <StoryPanel
+                    key={activeStory.id}
+                    story={activeStory}
+                    onClose={() => {
+                      closeStorySession();
+                      const search = withStoryParams(
+                        withModeParam(window.location.search, null),
+                        null,
+                        null,
+                      );
+                      window.history.replaceState(
+                        null,
+                        '',
+                        `${window.location.pathname}${search}${window.location.hash}`,
+                      );
+                      setUrlEpoch((n) => n + 1);
+                    }}
+                  />
+                </Suspense>
+              </ErrorBoundary>
             ) : null;
           })()
         ) : urlMode === 'story' && !storySessionId ? (
-          <Suspense fallback={null}>
-            <StoryEmptyPanel
-              onSelectExample={applyDeepLink}
-              onClose={() => {
-                const search = withStoryParams(
-                  withModeParam(window.location.search, null),
-                  null,
-                  null,
-                );
-                window.history.replaceState(
-                  null,
-                  '',
-                  `${window.location.pathname}${search}${window.location.hash}`,
-                );
-                setUrlEpoch((n) => n + 1);
-              }}
-            />
-          </Suspense>
+          <ErrorBoundary title="专题入口加载失败" variant="panel" resetKey={urlEpoch}>
+            <Suspense fallback={null}>
+              <StoryEmptyPanel
+                onSelectExample={applyDeepLink}
+                onClose={() => {
+                  const search = withStoryParams(
+                    withModeParam(window.location.search, null),
+                    null,
+                    null,
+                  );
+                  window.history.replaceState(
+                    null,
+                    '',
+                    `${window.location.pathname}${search}${window.location.hash}`,
+                  );
+                  setUrlEpoch((n) => n + 1);
+                }}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {urlMode === 'route' ? (
-          <Suspense fallback={null}>
-            <RoutePanel urlEpoch={urlEpoch} onSelectExample={applyDeepLink} />
-          </Suspense>
+          <ErrorBoundary title="路线估算面板加载失败" variant="panel" resetKey={urlEpoch}>
+            <Suspense fallback={null}>
+              <RoutePanel urlEpoch={urlEpoch} onSelectExample={applyDeepLink} />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {compareActive ? (
-          <Suspense fallback={null}>
-            <CompareShell
-              index={unitIndex}
-              onSelectExample={applyDeepLink}
-              onClose={() => {
-                closeCompare();
-                const search = withCompareParams(withModeParam(window.location.search, null), {
-                  tB: null,
-                  cmp: null,
-                  pos: null,
-                });
-                window.history.replaceState(
-                  null,
-                  '',
-                  `${window.location.pathname}${search}${window.location.hash}`,
-                );
-                setUrlEpoch((n) => n + 1);
-              }}
-            />
-          </Suspense>
+          <ErrorBoundary title="对比视图加载失败" variant="panel" resetKey={urlEpoch}>
+            <Suspense fallback={null}>
+              <CompareShell
+                index={unitIndex}
+                onSelectExample={applyDeepLink}
+                onClose={() => {
+                  closeCompare();
+                  const search = withCompareParams(withModeParam(window.location.search, null), {
+                    tB: null,
+                    cmp: null,
+                    pos: null,
+                  });
+                  window.history.replaceState(
+                    null,
+                    '',
+                    `${window.location.pathname}${search}${window.location.hash}`,
+                  );
+                  setUrlEpoch((n) => n + 1);
+                }}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {!isMobile && entityOpen && entityId && lookupStore ? (
-          <Suspense fallback={null}>
-            <EntityPanel
-              entityId={entityId}
-              year={year}
-              store={lookupStore}
-              onClose={handleCloseEntity}
-              onYearChange={(y) => useMapCommands.getState().go({ year: y })}
-              onOpenEntity={handleOpenEntity}
-            />
-          </Suspense>
+          <ErrorBoundary title="地名详情面板加载失败" variant="panel" resetKey={entityId}>
+            <Suspense fallback={null}>
+              <EntityPanel
+                entityId={entityId}
+                year={year}
+                store={lookupStore}
+                onClose={handleCloseEntity}
+                onYearChange={(y) => useMapCommands.getState().go({ year: y })}
+                onOpenEntity={handleOpenEntity}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {isMobile ? (
-          <Suspense fallback={null}>
-            <MobileBottomDrawer
-              entityOpen={Boolean(entityOpen && entityId && lookupStore)}
-              entityTitle={mobileEntityTitle}
-              onOpenDetail={(id) => {
-                handleOpenEntity(id);
-              }}
-              onCloseAll={() => {
-                handleCloseEntity();
-                mobileMapActions.clearSelection?.();
-                useMobileUi.getState().clearMultiSelect();
-                setMobileDrawerSnap('collapsed');
-              }}
-            >
-              {entityOpen && entityId && lookupStore ? (
-                <Suspense fallback={null}>
-                  <EntityPanel
-                    entityId={entityId}
-                    year={year}
-                    store={lookupStore}
-                    onClose={handleCloseEntity}
-                    onYearChange={(y) => useMapCommands.getState().go({ year: y })}
-                    onOpenEntity={handleOpenEntity}
-                  />
-                </Suspense>
-              ) : null}
-            </MobileBottomDrawer>
-          </Suspense>
+          <ErrorBoundary title="移动端抽屉加载失败" variant="panel" resetKey={entityId ?? 'drawer'}>
+            <Suspense fallback={null}>
+              <MobileBottomDrawer
+                entityOpen={Boolean(entityOpen && entityId && lookupStore)}
+                entityTitle={mobileEntityTitle}
+                onOpenDetail={(id) => {
+                  handleOpenEntity(id);
+                }}
+                onCloseAll={() => {
+                  handleCloseEntity();
+                  mobileMapActions.clearSelection?.();
+                  useMobileUi.getState().clearMultiSelect();
+                  setMobileDrawerSnap('collapsed');
+                }}
+              >
+                {entityOpen && entityId && lookupStore ? (
+                  <Suspense fallback={null}>
+                    <EntityPanel
+                      entityId={entityId}
+                      year={year}
+                      store={lookupStore}
+                      onClose={handleCloseEntity}
+                      onYearChange={(y) => useMapCommands.getState().go({ year: y })}
+                      onOpenEntity={handleOpenEntity}
+                    />
+                  </Suspense>
+                ) : null}
+              </MobileBottomDrawer>
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {showOnboardingBubble && onboardingStep ? (
-          <Suspense fallback={null}>
-            <OnboardingBubble
-              step={onboardingStep}
-              onDemo={handleOnboardingDemo}
-              onPrev={() => setOnboarding((s) => prevOnboardingStep(s))}
-              onNext={() => setOnboarding((s) => nextOnboardingStep(s))}
-              onSkip={() => setOnboarding((s) => skipOnboarding(s))}
-            />
-          </Suspense>
+          <ErrorBoundary title="引导提示加载失败" variant="inline" resetKey={onboardingStep.id}>
+            <Suspense fallback={null}>
+              <OnboardingBubble
+                step={onboardingStep}
+                onDemo={handleOnboardingDemo}
+                onPrev={() => setOnboarding((s) => prevOnboardingStep(s))}
+                onNext={() => setOnboarding((s) => nextOnboardingStep(s))}
+                onSkip={() => setOnboarding((s) => skipOnboarding(s))}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
       </main>
       {searchOpen ? (
-        <Suspense fallback={null}>
-          <SearchPalette
-            key={searchEpoch}
-            open={searchOpen}
-            index={unitIndex}
-            onClose={() => setSearchOpen(false)}
-            onSelect={handleSearchSelect}
-          />
-        </Suspense>
+        <ErrorBoundary title="搜索面板加载失败" variant="panel" resetKey={searchEpoch}>
+          <Suspense fallback={null}>
+            <SearchPalette
+              key={searchEpoch}
+              open={searchOpen}
+              index={unitIndex}
+              onClose={() => setSearchOpen(false)}
+              onSelect={handleSearchSelect}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
       {priceCardOpen ? (
-        <Suspense fallback={null}>
-          <PriceCardPanel year={year} />
-        </Suspense>
+        <ErrorBoundary title="物价换算面板加载失败" variant="panel" resetKey={year}>
+          <Suspense fallback={null}>
+            <PriceCardPanel year={year} />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
       {helpOpen ? (
-        <Suspense fallback={null}>
-          <ShortcutHelpOverlay open={helpOpen} onClose={() => setHelpOpen(false)} />
-        </Suspense>
+        <ErrorBoundary title="快捷键帮助加载失败" variant="panel">
+          <Suspense fallback={null}>
+            <ShortcutHelpOverlay open={helpOpen} onClose={() => setHelpOpen(false)} />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
       {tableViewsOpen ? (
-        <Suspense fallback={null}>
-          <TableViewsPanel
-            year={year}
-            entityId={entityId}
-            lookupStore={lookupStore}
-            unitIndex={unitIndex}
-          />
-        </Suspense>
+        <ErrorBoundary title="表格视图加载失败" variant="panel" resetKey={year}>
+          <Suspense fallback={null}>
+            <TableViewsPanel
+              year={year}
+              entityId={entityId}
+              lookupStore={lookupStore}
+              unitIndex={unitIndex}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
       <AiNotice />
     </div>
