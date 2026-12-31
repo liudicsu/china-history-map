@@ -154,15 +154,17 @@ export function AppWorkspaceShell({
         </Suspense>
       </ErrorBoundary>
       {isMobile && isExploreEmpty ? (
-        <Suspense fallback={null}>
-          <TryExamples
-            mode="explore"
-            compact
-            className="mobile-explore-try-bar"
-            heading="试试看"
-            onSelectExample={onSelectExample}
-          />
-        </Suspense>
+        <ErrorBoundary title="示例入口加载失败" variant="inline" resetKey={urlEpoch}>
+          <Suspense fallback={null}>
+            <TryExamples
+              mode="explore"
+              compact
+              className="mobile-explore-try-bar"
+              heading="试试看"
+              onSelectExample={onSelectExample}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
       {activeLesson ? (
         <ErrorBoundary title="课程面板加载失败" variant="panel" resetKey={activeLesson.id}>

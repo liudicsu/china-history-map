@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createElement, lazy, Suspense, type ReactElement } from 'react';
 import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -240,5 +242,12 @@ describe('TR-197 review fix: retryable lazy chunk loading', () => {
     findButtonByTestId(boundary.render(), 'error-boundary-retry')!.onClick!();
     await captureRenderError(createElement(Other));
     expect(otherLoader).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('TR-210: mobile TryExamples lazy boundary guard', () => {
+  it('wraps mobile lazy TryExamples in AppWorkspaceShell with an ErrorBoundary', () => {
+    const src = readFileSync(resolve(process.cwd(), 'src/app/AppWorkspaceShell.tsx'), 'utf8');
+    expect(src).toMatch(/<ErrorBoundary[^>]*>\s*<Suspense[^>]*>\s*<TryExamples\b/);
   });
 });
