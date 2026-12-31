@@ -1,0 +1,1 @@
+var e=`暂无可靠程限数据`,t=`（模型估计）`;function n(e){return Array.isArray(e)&&e.length>0}function r(r){if(!n(r.rules)||r.days==null)return e;let[i,a]=r.days;return i===a?`约 ${i} 天${t}`:`约 ${i}–${a} 天${t}`}export{r as n,n as r,e as t};
