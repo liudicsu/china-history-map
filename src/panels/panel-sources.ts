@@ -2,7 +2,7 @@
  * Honest SourceList / ClaimsChip inputs from unit-index + lookup result.
  * Never invent chronicle quotes.
  */
-import type { EntityLookupResult } from '@/workers/lookup-types';
+import type { DerivedChange, EntityLookupResult } from '@/workers/lookup-types';
 
 export type PanelSourceItem = {
   id: string;
@@ -13,6 +13,13 @@ export type PanelSourceItem = {
   note?: string;
 };
 
+/** 读者可见的推导依据说明（内部标识 seat-lineage-abut / parent-link-boundary 不直接展示）。 */
+export function derivedFromLabel(derivedFrom: DerivedChange['derivedFrom']): string {
+  return derivedFrom === 'seat-lineage-abut'
+    ? '据治所谱系前后相接推导'
+    : '据上级隶属关系的变更推导';
+}
+
 export function sourcesFromEntity(result: EntityLookupResult): PanelSourceItem[] {
   if (!result.found || !result.entry) return [];
   const items: PanelSourceItem[] = [];
@@ -20,11 +27,11 @@ export function sourcesFromEntity(result: EntityLookupResult): PanelSourceItem[]
   if (tgaz) {
     items.push({
       id: 'tgaz',
-      label: 'TGAZ / CHGIS placename',
+      label: 'TGAZ / CHGIS 历史地名',
       locator: tgaz[1]!,
       license: 'CC-BY-NC-4.0',
-      kind: 'dataset',
-      note: '古名与治所来自 TGAZ UnitVersion（经 unit-index）',
+      kind: '数据集',
+      note: '古名与治所来自 TGAZ 历史地名资料',
     });
   }
   if (result.entry.placeId) {
@@ -32,8 +39,8 @@ export function sourcesFromEntity(result: EntityLookupResult): PanelSourceItem[]
       id: 'place',
       label: '今政区对照',
       locator: result.entry.placeId,
-      kind: 'derived',
-      note: '今名仅在 dissolve placeId 可解时显示；今界为 2017 年近似，名称为 2024 年',
+      kind: '推导',
+      note: '今名仅在能够对应到今政区时显示；今界为 2017 年近似，名称为 2024 年',
     });
   }
   for (const c of result.changes) {
@@ -41,8 +48,8 @@ export function sourcesFromEntity(result: EntityLookupResult): PanelSourceItem[]
       id: `change:${c.id}`,
       label: c.kind === 'rename' ? '改名（由谱系邻接推导）' : '改隶（由上级链接推导）',
       locator: c.id,
-      kind: 'derived',
-      note: `${c.derivedFrom}: ${c.note ?? ''}`.trim(),
+      kind: '推导',
+      note: `${derivedFromLabel(c.derivedFrom)}${c.note ? '：' + c.note : ''}`,
     });
   }
   return items;

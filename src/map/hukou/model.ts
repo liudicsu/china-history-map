@@ -21,7 +21,7 @@ export const HUKOU_MAX_EFFECTIVE_YEAR = 1127;
 export const KOU_PER_HU_WARNING_THRESHOLD = 2;
 
 export const CHONGNING_KOU_QUALITY_CLAIM =
-  '崇宁元年（1102）《宋史·地理志》所载口数相对户数偏低，部分路/府州户均不足 2 口（学界有「男口说」或漏报讨论；本库按既有口径如实收录，不发明校正系数，详见 DATA §9.3 与 OPEN_ISSUES）。';
+  '崇宁元年（1102）《宋史·地理志》所载口数相对户数偏低，部分路/府州户均不足 2 口（学界有「男口说」或漏报讨论；此处按《宋史·地理志》原貌如实呈现，不作现代人口推算或校正）。';
 
 export type HukouLayerMode = 'households' | 'kou-per-hu';
 

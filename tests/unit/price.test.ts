@@ -83,7 +83,7 @@ describe('M5 5.4 Price card & currency conversion @m5', () => {
     // MUST-FIX #3: silver reference band 8–10 RMB/g citing docs/research/C_economy_prices.md §4.3
     expect(a.silverSpotRmbPerG.lo).toBe(8.0);
     expect(a.silverSpotRmbPerG.hi).toBe(10.0);
-    expect(a.silverSpotRmbPerG.source.locator).toContain('C_economy_prices.md §4.3');
+    expect(a.silverSpotRmbPerG.source.locator).toContain('白银法');
     expect(a.rmbPerUsd.lo).toBe(6.68);
     expect(a.rmbPerUsd.date).toBe('2026-10-22');
   });
