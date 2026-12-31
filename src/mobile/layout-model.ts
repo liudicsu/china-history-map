@@ -1,12 +1,18 @@
 import type { YearLabel } from '../../schema/types';
 import type { CompareSubMode } from '@/modes/compare/types';
+import {
+  isCompareSubModeAllowedOnMobile,
+  isMobileViewport,
+  MOBILE_BREAKPOINT_PX,
+  normalizeCompareSubModeForViewport,
+} from './viewport';
 
-/** DESIGN §14 移动端断点（严格 < 768px）。 */
-export const MOBILE_BREAKPOINT_PX = 768;
-
-export function isMobileViewport(width: number): boolean {
-  return Number.isFinite(width) && width > 0 && width < MOBILE_BREAKPOINT_PX;
-}
+export {
+  isCompareSubModeAllowedOnMobile,
+  isMobileViewport,
+  MOBILE_BREAKPOINT_PX,
+  normalizeCompareSubModeForViewport,
+};
 
 /** 底部三档抽屉状态（DESIGN §14：收起 / 半屏 / 全屏）。 */
 export type DrawerSnap = 'collapsed' | 'half' | 'full';
@@ -110,18 +116,6 @@ export const MOBILE_MODE_OPTIONS: ReadonlyArray<{ id: MobileAppMode; label: stri
 
 /** DESIGN §14：移动端对比模式仅提供卷帘与政区差异，不堆叠桌面并排视图。 */
 export const MOBILE_COMPARE_SUBMODES: readonly CompareSubMode[] = ['swipe', 'diff'] as const;
-
-export function isCompareSubModeAllowedOnMobile(cmp: CompareSubMode): boolean {
-  return cmp === 'swipe' || cmp === 'diff';
-}
-
-export function normalizeCompareSubModeForViewport(
-  cmp: CompareSubMode,
-  mobile: boolean,
-): CompareSubMode {
-  if (!mobile) return cmp;
-  return isCompareSubModeAllowedOnMobile(cmp) ? cmp : 'swipe';
-}
 
 /**
  * DESIGN §14：移动端 3D 地形默认关闭，允许用户手动开启。

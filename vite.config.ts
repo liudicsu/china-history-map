@@ -149,6 +149,25 @@ export default defineConfig(() => {
     base: '/china-history-map/',
     build: {
       manifest: true,
+      rolldownOptions: {
+        output: {
+          // 合并首屏已有的小型共享依赖，减少静态依赖请求与独立压缩开销。
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react',
+                test: /node_modules\/(react|react-dom|scheduler|zustand)\//,
+                includeDependenciesRecursively: false,
+              },
+              {
+                name: 'config',
+                test: /src\/(config\.ts|timeline\/year-clamp\.ts)/,
+                includeDependenciesRecursively: false,
+              },
+            ],
+          },
+        },
+      },
     },
     plugins: [
       react(),

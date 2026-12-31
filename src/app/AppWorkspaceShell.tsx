@@ -6,7 +6,7 @@ import type { AppMode } from '@/map/url';
 import { useCompareSession } from '@/modes/compare/store';
 import { useStorySession } from '@/modes/story/store';
 import type { TryExample } from '@/onboarding/examples';
-import type { OnboardingStep, OnboardingStepId } from '@/onboarding/model';
+import type { OnboardingDemoPayload } from '@/onboarding/OnboardingHost';
 import { useEntityPanel } from '@/store/entity-panel';
 import { useMapCommands } from '@/store/map-commands';
 import { useMobileUi } from '@/store/mobile-ui';
@@ -41,8 +41,8 @@ const EntityPanel = createRetryableLazy(() =>
 const MobileBottomDrawer = createRetryableLazy(() =>
   import('@/mobile/MobileBottomDrawer').then((m) => ({ default: m.MobileBottomDrawer })),
 );
-const OnboardingBubble = createRetryableLazy(() =>
-  import('@/onboarding/OnboardingBubble').then((m) => ({ default: m.OnboardingBubble })),
+const OnboardingHost = createRetryableLazy(() =>
+  import('@/onboarding/OnboardingHost').then((m) => ({ default: m.OnboardingHost })),
 );
 const TryExamples = createRetryableLazy(() =>
   import('@/onboarding/TryExamples').then((m) => ({ default: m.TryExamples })),
@@ -58,7 +58,8 @@ export interface AppWorkspaceShellProps {
   unitIndex: UnitIndex | null;
   lookupStore: LookupStore | null;
   showOnboarding: boolean;
-  onboardingStep: OnboardingStep | null;
+  onboardingStepIndex: number;
+  onOnboardingStepChange: (stepIndex: number) => void;
   onSelectPlace: (placeId: string) => void;
   onSelectExample: (example: TryExample) => void;
   onCloseLesson: () => void;
@@ -68,10 +69,8 @@ export interface AppWorkspaceShellProps {
   onCloseCompare: () => void;
   onOpenEntity: (id: string) => void;
   onCloseEntity: () => void;
-  onOnboardingDemo: (stepId: OnboardingStepId) => void;
-  onOnboardingPrev: () => void;
-  onOnboardingNext: () => void;
-  onOnboardingSkip: () => void;
+  onOnboardingDemo: (payload: OnboardingDemoPayload) => void;
+  onOnboardingDismiss: () => void;
 }
 
 export function AppWorkspaceShell({
@@ -84,7 +83,8 @@ export function AppWorkspaceShell({
   unitIndex,
   lookupStore,
   showOnboarding,
-  onboardingStep,
+  onboardingStepIndex,
+  onOnboardingStepChange,
   onSelectPlace,
   onSelectExample,
   onCloseLesson,
@@ -95,9 +95,7 @@ export function AppWorkspaceShell({
   onOpenEntity,
   onCloseEntity,
   onOnboardingDemo,
-  onOnboardingPrev,
-  onOnboardingNext,
-  onOnboardingSkip,
+  onOnboardingDismiss,
 }: AppWorkspaceShellProps) {
   const storySessionId = useStorySession((s) => s.storyId);
   const compareActive = useCompareSession((s) => s.active);
@@ -265,15 +263,14 @@ export function AppWorkspaceShell({
           </Suspense>
         </ErrorBoundary>
       ) : null}
-      {showOnboarding && onboardingStep ? (
-        <ErrorBoundary title="引导提示加载失败" variant="inline" resetKey={onboardingStep.id}>
+      {showOnboarding ? (
+        <ErrorBoundary title="引导提示加载失败" variant="inline" resetKey="onboarding">
           <Suspense fallback={null}>
-            <OnboardingBubble
-              step={onboardingStep}
+            <OnboardingHost
+              stepIndex={onboardingStepIndex}
+              onStepChange={onOnboardingStepChange}
               onDemo={onOnboardingDemo}
-              onPrev={onOnboardingPrev}
-              onNext={onOnboardingNext}
-              onSkip={onOnboardingSkip}
+              onDismiss={onOnboardingDismiss}
             />
           </Suspense>
         </ErrorBoundary>

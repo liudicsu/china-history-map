@@ -25,7 +25,7 @@ import {
   type ViewParams,
   type YearClampInfo,
 } from '@/map/url';
-import { normalizeCompareSubModeForViewport } from '@/mobile/layout-model';
+import { normalizeCompareSubModeForViewport } from '@/mobile/viewport';
 import { useCompareSession } from '@/modes/compare/store';
 import { useStorySession } from '@/modes/story/store';
 import type { TryExample } from '@/onboarding/examples';

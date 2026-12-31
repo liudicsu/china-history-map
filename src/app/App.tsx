@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppHeader, type DesktopAppMode } from '@/app/AppHeader';
 import { AppOverlays } from '@/app/AppOverlays';
+import { AppStatusBanners } from '@/app/AppStatusBanners';
 import { AppWorkspaceShell } from '@/app/AppWorkspaceShell';
 import { useAppKeyboardShortcuts } from '@/app/useAppKeyboardShortcuts';
 import {
@@ -20,19 +21,8 @@ import type { MobileAppMode } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { useCompareSession } from '@/modes/compare/store';
 import { useStorySession } from '@/modes/story/store';
-import {
-  createInitialOnboardingState,
-  getCurrentOnboardingStep,
-  nextOnboardingStep,
-  ONBOARDING_DEMO_HANGZHOU,
-  ONBOARDING_DEMO_STORY_ID,
-  ONBOARDING_DEMO_YEAR,
-  prevOnboardingStep,
-  skipOnboarding,
-  type OnboardingStepId,
-} from '@/onboarding/model';
-import { OfflineBanner } from '@/offline/OfflineBanner';
-import { SwUpdateNotice } from '@/offline/SwUpdateNotice';
+import type { OnboardingDemoPayload } from '@/onboarding/OnboardingHost';
+import { readOnboardingStatus, writeOnboardingStatus } from '@/onboarding/storage';
 import type { ShortcutModeId } from '@/shortcuts/model';
 import { useMapCommands } from '@/store/map-commands';
 import { useMobileUi } from '@/store/mobile-ui';
@@ -59,7 +49,8 @@ export default function App() {
   const [searchEpoch, setSearchEpoch] = useState(0);
   const [stories, setStories] = useState<Story[]>([]);
   const [storiesError, setStoriesError] = useState<string | null>(null);
-  const [onboarding, setOnboarding] = useState(() => createInitialOnboardingState());
+  const [onboardingActive, setOnboardingActive] = useState(() => readOnboardingStatus() === null);
+  const [onboardingStepIndex, setOnboardingStepIndex] = useState(0);
 
   const priceCardOpen = usePriceCard((s) => s.open);
   const helpOpen = useShortcuts((s) => s.helpOpen);
@@ -362,28 +353,28 @@ export default function App() {
     }
   };
 
-  const handleOnboardingDemo = (stepId: OnboardingStepId) => {
-    if (stepId === 'timeline') {
-      useMapCommands.getState().go({ year: ONBOARDING_DEMO_YEAR });
-      replaceYearInLocation(ONBOARDING_DEMO_YEAR);
+  const handleOnboardingDemo = (payload: OnboardingDemoPayload) => {
+    if (payload.kind === 'timeline') {
+      useMapCommands.getState().go({ year: payload.year });
+      replaceYearInLocation(payload.year);
       bumpUrlEpoch();
       return;
     }
-    if (stepId === 'county') {
+    if (payload.kind === 'county') {
       if (compareActive) closeCompare();
       if (storySessionId) closeStorySession();
       useMapCommands.getState().go({
-        year: ONBOARDING_DEMO_HANGZHOU.year,
+        year: payload.year,
         camera: {
-          center: [ONBOARDING_DEMO_HANGZHOU.center[0], ONBOARDING_DEMO_HANGZHOU.center[1]],
-          zoom: ONBOARDING_DEMO_HANGZHOU.zoom,
+          center: [payload.center[0], payload.center[1]],
+          zoom: payload.zoom,
         },
       });
-      handleOpenEntity(ONBOARDING_DEMO_HANGZHOU.unitId);
+      handleOpenEntity(payload.unitId);
       if (isMobile) setMobileDrawerSnap('half');
       return;
     }
-    if (stepId === 'mode') {
+    if (payload.kind === 'mode') {
       if (storySessionId) closeStorySession();
       const cmp = isMobile ? 'swipe' : 'diff';
       openCompare({ yearA: 955, yearB: 1111, cmp, pos: 0.5 });
@@ -392,10 +383,10 @@ export default function App() {
       );
       return;
     }
-    if (stepId === 'story') {
+    if (payload.kind === 'story') {
       if (compareActive) closeCompare();
       const openDemoStory = (loaded: Story[]) => {
-        const target = loaded.find((s) => s.id === ONBOARDING_DEMO_STORY_ID) ?? loaded[0];
+        const target = loaded.find((s) => s.id === payload.storyId) ?? loaded[0];
         if (!target) {
           setStoriesError('当前暂无可用专题，请稍后重试。');
           return;
@@ -419,9 +410,18 @@ export default function App() {
     }
   };
 
-  const onboardingStep = getCurrentOnboardingStep(onboarding);
+  const handleDismissOnboarding = () => {
+    setOnboardingActive(false);
+    setOnboardingStepIndex(0);
+  };
+
+  const handleSkipOnboarding = () => {
+    writeOnboardingStatus('skipped');
+    handleDismissOnboarding();
+  };
+
   const showOnboarding = Boolean(
-    onboardingStep &&
+    onboardingActive &&
     !helpOpen &&
     !searchOpen &&
     !priceCardOpen &&
@@ -458,7 +458,7 @@ export default function App() {
     hasActiveLesson: Boolean(active),
     onOpenSearch: handleOpenSearch,
     onCloseSearch: () => setSearchOpen(false),
-    onSkipOnboarding: () => setOnboarding((s) => skipOnboarding(s)),
+    onSkipOnboarding: handleSkipOnboarding,
     onCloseEntity: handleCloseEntity,
     onCloseLesson: closeLesson,
     onSwitchMode: handleShortcutModeSwitch,
@@ -480,8 +480,7 @@ export default function App() {
         onMobileMode={handleMobileModeChange}
         onOpenSearch={handleOpenSearch}
       />
-      <OfflineBanner />
-      <SwUpdateNotice />
+      <AppStatusBanners />
       <YearClampNotice info={yearClampNotice} onDismiss={dismissYearClampNotice} />
       {lessonError ? (
         <div role="alert" className="lesson-load-error" data-testid="lesson-load-error">
@@ -541,7 +540,8 @@ export default function App() {
         unitIndex={unitIndex}
         lookupStore={lookupStore}
         showOnboarding={showOnboarding}
-        onboardingStep={onboardingStep}
+        onboardingStepIndex={onboardingStepIndex}
+        onOnboardingStepChange={setOnboardingStepIndex}
         onSelectPlace={handleTreeSelect}
         onSelectExample={applyDeepLink}
         onCloseLesson={closeLesson}
@@ -552,9 +552,7 @@ export default function App() {
         onOpenEntity={handleOpenEntity}
         onCloseEntity={handleCloseEntity}
         onOnboardingDemo={handleOnboardingDemo}
-        onOnboardingPrev={() => setOnboarding((s) => prevOnboardingStep(s))}
-        onOnboardingNext={() => setOnboarding((s) => nextOnboardingStep(s))}
-        onOnboardingSkip={() => setOnboarding((s) => skipOnboarding(s))}
+        onOnboardingDismiss={handleDismissOnboarding}
       />
       <AppOverlays
         year={year}
