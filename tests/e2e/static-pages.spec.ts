@@ -179,9 +179,11 @@ test.describe('M6 6.6 — 静态摘要页与 sitemap.xml', () => {
     await page.goto('./?m=story&story=bian-river&ch=7', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('story-panel')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('story-doubt-summary')).toBeVisible({ timeout: 10_000 });
-    const runtimeBadges = page.getByTestId('review-doubt-badge');
-    await expect(runtimeBadges).toHaveCount(1);
-    await expect(runtimeBadges.first()).toContainText('待复核 / 存疑');
+    const chapterDoubtBadge = page
+      .getByTestId('story-panel')
+      .locator('[data-entity-id="story:bian-river:abandoned-after-1128"]');
+    await expect(chapterDoubtBadge).toHaveCount(1);
+    await expect(chapterDoubtBadge).toContainText('待复核 / 存疑');
   });
 
   test('主站 URL ?t= 超出 907–1368 时显示可关闭年份夹紧轻提示，正常年份不显示（P1-2）', async ({

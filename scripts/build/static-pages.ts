@@ -18,6 +18,7 @@ import { buildUnitLineageTable } from '../../src/a11y/table-views';
 import type { UnitIndex, UnitIndexEntry } from '../../src/map/unit-index';
 import { createLookupStore, isUsableSeat, lookupEntity } from '../../src/workers/lookup-query';
 import { isMain } from '../lib/cli';
+import { ROOT_DIR } from '../lib/io';
 import {
   buildReviewDoubtBundle,
   type ReviewDoubtBundle,
@@ -1002,13 +1003,12 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
   const doubtBundleFromData = readJsonIfExists<ReviewDoubtBundle>(
     join(dataDir, 'core', 'review-doubt.json'),
   );
+  const resolvedReviewRootDir = options.reviewRootDir ?? ROOT_DIR;
   const doubtMap: ReadonlyMap<string, ReviewDoubtItem> =
     options.doubtMap ??
     (doubtBundleFromData && Array.isArray(doubtBundleFromData.items)
       ? indexDoubtItems(doubtBundleFromData.items)
-      : options.reviewRootDir
-        ? indexDoubtItems(buildReviewDoubtBundle(options.reviewRootDir).items)
-        : new Map());
+      : indexDoubtItems(buildReviewDoubtBundle(resolvedReviewRootDir).items));
 
   const relativeUrls: string[] = [''];
   let placeCount = 0;
@@ -1136,6 +1136,7 @@ export function parseStaticPagesArgs(argv: readonly string[]): StaticPagesOption
   const options: StaticPagesOptions = {
     outDir: 'dist',
     dataDir: 'public/data',
+    reviewRootDir: ROOT_DIR,
     baseUrl: DEFAULT_BASE_URL,
     siteBase: DEFAULT_SITE_BASE,
   };
@@ -1149,6 +1150,10 @@ export function parseStaticPagesArgs(argv: readonly string[]): StaticPagesOption
     } else if (flag === '--data-dir') {
       if (!next || next.startsWith('--')) throw new Error('--data-dir 缺少目录值');
       options.dataDir = next;
+      i += 1;
+    } else if (flag === '--review-root') {
+      if (!next || next.startsWith('--')) throw new Error('--review-root 缺少目录值');
+      options.reviewRootDir = next;
       i += 1;
     } else if (flag === '--base-url') {
       if (!next || next.startsWith('--')) throw new Error('--base-url 缺少 URL 值');

@@ -194,6 +194,8 @@ export function MapView() {
   const [profileSeries, setProfileSeries] = useState<ProfileSeries | null>(null);
   const [profileHoverT, setProfileHoverT] = useState<number | null>(null);
   const [profileBusy, setProfileBusy] = useState(false);
+  const [selectedPass, setSelectedPass] = useState<{ id: string; name: string } | null>(null);
+  const [activeStoryGeomIds, setActiveStoryGeomIds] = useState<string[]>([]);
   const [profileError, setProfileError] = useState<string | null>(null);
   const profileActiveRef = useRef(false);
   const profileMarkerRef = useRef<maplibregl.Marker | null>(null);
@@ -859,6 +861,7 @@ export function MapView() {
           const sync = (features: StoryGeomFeature[]) => {
             if (cancelled) return;
             const active = filterStoryGeomsByYear(features, yearRef.current);
+            setActiveStoryGeomIds(active.map((f) => f.properties.id));
             setStoryGeomData(map, active);
             applyStoryFeatureStates(map, storyHighlightRef.current, null);
           };
@@ -1225,6 +1228,7 @@ export function MapView() {
         const verts: LngLat[] = pass.profileLine.map(([lng, lat]) => ({ lng, lat }));
         if (verts.length < 2) return;
         passSelAppliedRef.current = passId;
+        setSelectedPass({ id: pass.id, name: pass.name });
         setProfileActive(true);
         setProfileVertices(verts);
         replaceProfileInLocation(verts);
@@ -1271,6 +1275,7 @@ export function MapView() {
     setProfileHoverT(null);
     setProfileError(null);
     setProfileBusy(false);
+    setSelectedPass(null);
     replaceProfileInLocation(null);
     profileMarkerRef.current?.remove();
     profileMarkerRef.current = null;
@@ -1758,7 +1763,7 @@ export function MapView() {
         />
         <MobileYearBadge year={year} territoryIndex={index} />
         <SubYearBadges index={index} year={year} />
-        <TerritoryLegend index={index} year={year} />
+        <TerritoryLegend index={index} year={year} activeGeomIds={activeStoryGeomIds} />
         <div
           className="econ-layer-toggles"
           data-testid="econ-layer-toggles"
@@ -1847,6 +1852,7 @@ export function MapView() {
           hoverT={profileHoverT}
           busy={profileBusy}
           error={profileError}
+          selectedPass={selectedPass}
           onToggle={() => setProfileActive((value) => !value)}
           onClear={() => {
             setProfileActive(false);

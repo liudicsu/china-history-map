@@ -1,5 +1,8 @@
+import { DoubtBadge } from '@/app/DoubtBadge';
+import { findDoubtForEntity, useReviewDoubt, type ReviewDoubtItem } from '@/data/review-doubt';
 import {
   BIAN_HE_SOURCED_HUBS,
+  BIAN_HE_WORK_ID,
   BIAN_HE_WAREHOUSE_CAVEAT,
   CAOYUN_TRANSPORT_COLORS,
   type CaoyunLegendStep,
@@ -15,6 +18,7 @@ export type CaoyunPanelProps = {
   detailOpen: boolean;
   onToggleDetail: () => void;
   onClose: () => void;
+  doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
 };
 
 function fmtWanShi(shi: number): string {
@@ -32,7 +36,12 @@ export function CaoyunPanel({
   detailOpen,
   onToggleDetail,
   onClose,
+  doubtMap,
 }: CaoyunPanelProps) {
+  const resolvedDoubtMap = useReviewDoubt(doubtMap);
+  const workDoubts = [BIAN_HE_WORK_ID, 'work:zhen-yang-chu-si-locks']
+    .map((id) => findDoubtForEntity(resolvedDoubtMap, id))
+    .filter((item): item is ReviewDoubtItem => item !== null);
   return (
     <aside className="caoyun-panel" data-testid="caoyun-panel" aria-label="汴河漕运流图面板">
       <header className="caoyun-panel-head">
@@ -55,6 +64,9 @@ export function CaoyunPanel({
         </button>
       </header>
 
+      {workDoubts.map((item) => (
+        <DoubtBadge key={item.entityId} item={item} compact />
+      ))}
       <p className="caoyun-note" data-testid="caoyun-status-note">
         {resolution.statusNote}
       </p>

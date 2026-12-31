@@ -294,3 +294,18 @@ p {
 .review-doubt-text {
   min-width: 0;
 }
+
+.legend-doubt-details {
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  color: #5c2808;
+}
+
+.legend-doubt-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  background: #fffbeb;
+  border: 1px solid #d97706;
+}

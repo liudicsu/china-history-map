@@ -496,4 +496,76 @@ describe('TR-198 P1-2 & P1-3 — regime overlap bounds & static-page doubt indic
     expect(doubtRegimeHtml).toContain('data-review-status="doubt"');
     expect(doubtRegimeHtml).toContain('实体无可核验的冻结原文引文；诚实存疑。');
   });
+
+  it('falls back to scanning repo review/*.json when --data-dir has no core/review-doubt.json (MUST-FIX #1)', () => {
+    const parsedDefault = parseStaticPagesArgs(['--out-dir', 'dist-cli', '--data-dir', '/tmp/d']);
+    expect(parsedDefault.reviewRootDir).toBeTruthy();
+    const parsedOverride = parseStaticPagesArgs([
+      '--out-dir',
+      'dist-cli',
+      '--review-root',
+      '/tmp/custom-root',
+    ]);
+    expect(parsedOverride.reviewRootDir).toBe('/tmp/custom-root');
+
+    const dataDir = makeTempDir('chm-no-doubt-json-');
+    const outDir = makeTempDir('chm-no-doubt-out-');
+    mkdirSync(join(dataDir, 'core'), { recursive: true });
+    writeFileSync(
+      join(dataDir, 'core', 'stories.json'),
+      JSON.stringify({
+        stories: [
+          {
+            id: 'bian-river',
+            title: '汴河',
+            aiGenerated: true,
+            chapters: [
+              { id: 'xiande-context', t: 959, title: '已核章', text: 'pass' },
+              { id: 'abandoned-after-1128', t: 1128, title: '存疑章', text: 'doubt' },
+            ],
+          },
+          {
+            id: 'huanghe-beiliu',
+            title: '黄河北流',
+            aiGenerated: true,
+            chapters: [
+              { id: 'han-course-before', t: 907, title: '存疑1', text: 'd1' },
+              { id: 'ergu-dongliu', t: 1060, title: '存疑2', text: 'd2' },
+              { id: 'du-chong-1128', t: 1128, title: '存疑3', text: 'd3' },
+            ],
+          },
+          {
+            id: 'song-jin-huaiqin',
+            title: '宋金淮秦',
+            aiGenerated: true,
+            chapters: [
+              { id: 'jianmen-3d', t: 1131, title: '存疑4', text: 'd4' },
+              { id: 'tongguan-3d', t: 1130, title: '存疑5', text: 'd5' },
+            ],
+          },
+        ],
+      }),
+    );
+
+    // Note: intentionally no dataDir/core/review-doubt.json and no explicit reviewRootDir
+    generateStaticPages({
+      outDir,
+      dataDir,
+      buildKind: 'release',
+    });
+
+    const bianHtml = readFileSync(join(outDir, 'story', 'bian-river', 'index.html'), 'utf8');
+    const huangheHtml = readFileSync(join(outDir, 'story', 'huanghe-beiliu', 'index.html'), 'utf8');
+    const songJinHtml = readFileSync(
+      join(outDir, 'story', 'song-jin-huaiqin', 'index.html'),
+      'utf8',
+    );
+
+    expect(bianHtml.match(/class="doubt-chapter-note"/g)?.length).toBe(1);
+    expect(huangheHtml.match(/class="doubt-chapter-note"/g)?.length).toBe(3);
+    expect(songJinHtml.match(/class="doubt-chapter-note"/g)?.length).toBe(2);
+    expect(bianHtml).toContain('data-review-status="doubt"');
+    expect(huangheHtml).toContain('data-review-status="doubt"');
+    expect(songJinHtml).toContain('data-review-status="doubt"');
+  });
 });

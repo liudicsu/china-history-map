@@ -12,6 +12,10 @@ import {
   resetReviewDoubtCacheForTest,
   type ReviewDoubtItem,
 } from '@/data/review-doubt';
+import { CaoyunPanel } from '@/map/caoyun/CaoyunPanel';
+import { ProfileControl } from '@/map/profile/ProfileControl';
+import { TerritoryLegend } from '@/map/TerritoryLegend';
+import type { TerritoryIndex } from '@/map/territory';
 import { WallJinPanel } from '@/map/walls/panel';
 import { StoryPanel } from '@/modes/story/StoryPanel';
 import { EntityPanel } from '@/panels/EntityPanel';
@@ -224,5 +228,240 @@ describe('TR-198 P1-3 — review-doubt.json extraction & UI indicators', () => {
       createElement(WallJinPanel, { wall, onClose: () => {}, doubtMap: new Map() }),
     );
     expect(passHtml).not.toContain('data-testid="review-doubt-badge"');
+  });
+  it('renders DoubtBadge in TerritoryLegend for regime, territory-piece, and active water/work geoms (positive & negative)', () => {
+    const index: TerritoryIndex = {
+      schema: 'territory-hand/1',
+      range: [907, 1369],
+      pieces: [
+        {
+          id: 'piece:northern-song-chgis-1000',
+          regimeId: 'regime:northern-song',
+          vf: 1000,
+          vt: 1000,
+        },
+        {
+          id: 'piece:northern-song-pass-1001',
+          regimeId: 'regime:northern-song',
+          vf: 1001,
+          vt: 1001,
+        },
+      ],
+      missing: [{ regimeId: 'regime:guge', from: 950, to: 1630, fids: [] }],
+      capitals: [],
+      tribal: [],
+      regimes: [
+        { id: 'regime:northern-song', name: '北宋', start: 960, end: 1127 },
+        { id: 'regime:guge', name: '古格', start: 950, end: 1630 },
+      ],
+    };
+
+    const doubtMap = new Map<string, ReviewDoubtItem>([
+      [
+        'regime:guge',
+        { entityId: 'regime:guge', type: 'regime', rationale: '古格无可核验冻结原文引文。' },
+      ],
+      [
+        'piece:northern-song-chgis-1000',
+        {
+          entityId: 'piece:northern-song-chgis-1000',
+          type: 'territory-piece',
+          rationale: 'CHGIS 北宋 1000 几何切片无冻结原文引文。',
+        },
+      ],
+      [
+        'water:tai-hu:1000-modern-proxy',
+        {
+          entityId: 'water:tai-hu:1000-modern-proxy',
+          type: 'water',
+          rationale: '太湖今岸代理几何无冻结原文引文。',
+        },
+      ],
+      [
+        'water:yellow-river:1060-ergu-dongliu',
+        {
+          entityId: 'water:yellow-river:1060-ergu-dongliu',
+          type: 'water',
+          rationale: '二股东流河道无冻结原文引文。',
+        },
+      ],
+    ]);
+
+    // Positive: year 1000 has regime:guge + piece:northern-song-chgis-1000 + active water doubts
+    const doubtHtml = renderToStaticMarkup(
+      createElement(TerritoryLegend, {
+        index,
+        year: 1000,
+        activeGeomIds: ['water:tai-hu:1000-modern-proxy', 'water:yellow-river:1060-ergu-dongliu'],
+        doubtMap,
+      }),
+    );
+    expect(doubtHtml).toContain('data-entity-id="regime:guge"');
+    expect(doubtHtml).toContain('古格无可核验冻结原文引文。');
+    expect(doubtHtml).toContain('data-testid="territory-legend-piece-doubts"');
+    expect(doubtHtml).toContain('data-entity-id="piece:northern-song-chgis-1000"');
+    expect(doubtHtml).toContain('data-testid="territory-legend-geom-doubts"');
+    expect(doubtHtml).toContain('data-entity-id="water:tai-hu:1000-modern-proxy"');
+    expect(doubtHtml).toContain('data-entity-id="water:yellow-river:1060-ergu-dongliu"');
+
+    // Negative: year 1001 with empty doubtMap renders zero doubt indicators
+    const passHtml = renderToStaticMarkup(
+      createElement(TerritoryLegend, {
+        index,
+        year: 1001,
+        activeGeomIds: ['water:subei-coast:fan-gong-di-11c'],
+        doubtMap: new Map(),
+      }),
+    );
+    expect(passHtml).not.toContain('data-testid="review-doubt-badge"');
+    expect(passHtml).not.toContain('territory-legend-piece-doubts');
+    expect(passHtml).not.toContain('territory-legend-geom-doubts');
+  });
+
+  it('renders DoubtBadge in ProfileControl for doubt passes (pass:jianmen/juyong/tongguan/yanmen) and not for pass items', () => {
+    const doubtMap = new Map<string, ReviewDoubtItem>([
+      [
+        'pass:jianmen',
+        {
+          entityId: 'pass:jianmen',
+          type: 'pass',
+          rationale: '剑门关钉点取自社区坐标，无可核验冻结原文引文。',
+        },
+      ],
+    ]);
+
+    const doubtHtml = renderToStaticMarkup(
+      createElement(ProfileControl, {
+        active: true,
+        vertexCount: 2,
+        series: null,
+        hoverT: null,
+        busy: false,
+        error: null,
+        onToggle: () => {},
+        onClear: () => {},
+        onHoverT: () => {},
+        selectedPass: { id: 'pass:jianmen', name: '剑门关' },
+        doubtMap,
+      }),
+    );
+    expect(doubtHtml).toContain('data-testid="review-doubt-badge"');
+    expect(doubtHtml).toContain('data-entity-id="pass:jianmen"');
+    expect(doubtHtml).toContain('剑门关钉点取自社区坐标');
+
+    const cleanHtml = renderToStaticMarkup(
+      createElement(ProfileControl, {
+        active: false,
+        vertexCount: 0,
+        series: null,
+        hoverT: null,
+        busy: false,
+        error: null,
+        onToggle: () => {},
+        onClear: () => {},
+        onHoverT: () => {},
+        selectedPass: null,
+        doubtMap,
+      }),
+    );
+    expect(cleanHtml).not.toContain('data-testid="review-doubt-badge"');
+  });
+
+  it('renders DoubtBadge in CaoyunPanel and StoryPanel for doubt works (work:bian-he / zhen-yang-chu-si-locks / jiangnan-canal)', () => {
+    const doubtMap = new Map<string, ReviewDoubtItem>([
+      [
+        'work:bian-he',
+        { entityId: 'work:bian-he', type: 'work', rationale: '汴河存在无法核验引文。' },
+      ],
+      [
+        'work:zhen-yang-chu-si-locks',
+        {
+          entityId: 'work:zhen-yang-chu-si-locks',
+          type: 'work',
+          rationale: '真扬楚泗船闸无冻结原文引文。',
+        },
+      ],
+      [
+        'work:jiangnan-canal',
+        { entityId: 'work:jiangnan-canal', type: 'work', rationale: '江南运河无冻结原文引文。' },
+      ],
+    ]);
+
+    const caoyunHtml = renderToStaticMarkup(
+      createElement(CaoyunPanel, {
+        resolution: {
+          requestedYear: 1007,
+          status: 'observed',
+          activeObservation: null,
+          nearestObservation: null,
+          thinDashed: false,
+          lineWidthPx: 6,
+          particleCount: 10,
+          transportMode: 'canal',
+          color: '#c89b3c',
+          dataYearLabel: '1007 年',
+          statusNote: '北宋汴河漕运活跃。',
+          speedBadge: '示意速度',
+          speedNotice: '仅示意流向。',
+        },
+        series: [],
+        legendSteps: [],
+        detailOpen: false,
+        onToggleDetail: () => {},
+        onClose: () => {},
+        doubtMap,
+      }),
+    );
+    expect(caoyunHtml).toContain('data-entity-id="work:bian-he"');
+    expect(caoyunHtml).toContain('data-entity-id="work:zhen-yang-chu-si-locks"');
+
+    const cleanCaoyunHtml = renderToStaticMarkup(
+      createElement(CaoyunPanel, {
+        resolution: {
+          requestedYear: 1007,
+          status: 'observed',
+          activeObservation: null,
+          nearestObservation: null,
+          thinDashed: false,
+          lineWidthPx: 6,
+          particleCount: 10,
+          transportMode: 'canal',
+          color: '#c89b3c',
+          dataYearLabel: '1007 年',
+          statusNote: '北宋汴河漕运活跃。',
+          speedBadge: '示意速度',
+          speedNotice: '仅示意流向。',
+        },
+        series: [],
+        legendSteps: [],
+        detailOpen: false,
+        onToggleDetail: () => {},
+        onClose: () => {},
+        doubtMap: new Map(),
+      }),
+    );
+    expect(cleanCaoyunHtml).not.toContain('data-testid="review-doubt-badge"');
+
+    // StoryPanel also surfaces shown work:jiangnan-canal doubt
+    const canalStory: Story = {
+      id: 'canal-demo',
+      title: '运河专题',
+      aiGenerated: true,
+      chapters: [
+        {
+          id: 'ch-jiangnan',
+          t: 1000,
+          title: '江南运河',
+          text: '展示江南运河。',
+          camera: { center: [120, 31], zoom: 7 },
+          show: ['work:jiangnan-canal'],
+        },
+      ],
+    };
+    const storyHtml = renderToStaticMarkup(
+      createElement(StoryPanel, { story: canalStory, doubtMap }),
+    );
+    expect(storyHtml).toContain('data-entity-id="work:jiangnan-canal"');
+    expect(storyHtml).toContain('江南运河无冻结原文引文。');
   });
 });

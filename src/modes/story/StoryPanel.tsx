@@ -31,18 +31,33 @@ function ChapterCard({
   index1,
   active,
   doubtItem,
+  doubtMap,
   cardRef,
 }: {
   chapter: StoryChapter;
   index1: number;
   active: boolean;
   doubtItem: ReviewDoubtItem | null;
+  doubtMap: ReadonlyMap<string, ReviewDoubtItem>;
   cardRef: (el: HTMLElement | null) => void;
 }) {
   const plan = useMemo(() => {
     const base = planChapterChoreography(chapter);
     return prefersReducedMotion() ? planForReducedMotion(base) : base;
   }, [chapter]);
+  const shownDoubts = useMemo(() => {
+    const seen = new Set<string>();
+    if (doubtItem) seen.add(doubtItem.entityId);
+    const list: ReviewDoubtItem[] = [];
+    for (const id of plan.show) {
+      const hit = findDoubtForEntity(doubtMap, id);
+      if (hit && !seen.has(hit.entityId)) {
+        seen.add(hit.entityId);
+        list.push(hit);
+      }
+    }
+    return list;
+  }, [plan.show, doubtItem, doubtMap]);
 
   return (
     <article
@@ -57,6 +72,9 @@ function ChapterCard({
         {chapter.t} · {chapter.title}
       </h3>
       {doubtItem ? <DoubtBadge item={doubtItem} compact /> : null}
+      {shownDoubts.map((item) => (
+        <DoubtBadge key={item.entityId} item={item} compact />
+      ))}
       <p className="story-text">{chapter.text}</p>
       {chapter.quote ? (
         <blockquote cite={chapter.quote.source}>
@@ -260,6 +278,7 @@ export function StoryPanel({ story, onClose, doubtMap }: StoryPanelProps) {
               index1={index1}
               active={index1 === safeChapter}
               doubtItem={findDoubtForStoryChapter(resolvedDoubtMap, story.id, ch.id)}
+              doubtMap={resolvedDoubtMap}
               cardRef={(el) => setCardRef(index1, el)}
             />
           );
