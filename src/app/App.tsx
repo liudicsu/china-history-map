@@ -1,8 +1,9 @@
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AiNotice } from '@/app/AiNotice';
 import { ErrorBoundary } from '@/app/ErrorBoundary';
 import { createRetryableLazy } from '@/app/retryable-lazy';
 import { OfflineBanner } from '@/offline/OfflineBanner';
+import { SwUpdateNotice } from '@/offline/SwUpdateNotice';
 import { YearClampNotice } from '@/app/YearClampNotice';
 const LessonMenu = createRetryableLazy(() =>
   import('@/learn/LessonMenu').then((m) => ({ default: m.LessonMenu })),
@@ -30,6 +31,7 @@ import {
   parseStoryParam,
   parseViewParams,
   parseYearClampInfo,
+  resolveUrlEntitySyncAction,
   parseYearParam,
   replaceEntityInLocation,
   replaceLessonInLocation,
@@ -79,7 +81,7 @@ import {
   stepYearClamped,
   type ShortcutModeId,
 } from '@/shortcuts/model';
-import { loadUnitIndex, type UnitIndex } from '@/map/unit-index';
+import { clearUnitIndexCache, loadUnitIndex, type UnitIndex } from '@/map/unit-index';
 import type { LookupStore } from '@/workers/lookup-types';
 import type { Lesson } from '../../schema/lesson';
 import '@/learn/learn.css';
@@ -135,6 +137,10 @@ export default function App() {
   );
   const [lookupStore, setLookupStore] = useState<LookupStore | null>(null);
   const [unitIndex, setUnitIndex] = useState<UnitIndex | null>(null);
+  const [unitIndexLoading, setUnitIndexLoading] = useState(true);
+  const [unitIndexError, setUnitIndexError] = useState<string | null>(null);
+  const [indexRequest, setIndexRequest] = useState(0);
+  const lastEntityUrlEpochRef = useRef(0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchEpoch, setSearchEpoch] = useState(0);
   const [stories, setStories] = useState<Story[]>([]);
@@ -256,25 +262,52 @@ export default function App() {
       .then(({ loadLookupStore }) => loadLookupStore(baseHref))
       .then((store) => {
         if (!cancelled) setLookupStore(store);
+      })
+      .catch(() => {
+        if (!cancelled) setLookupStore(null);
       });
     return () => {
       cancelled = true;
     };
-  }, [baseHref]);
+  }, [baseHref, indexRequest]);
 
   useEffect(() => {
     let cancelled = false;
-    void loadUnitIndex(baseHref).then((idx) => {
-      if (!cancelled) setUnitIndex(idx);
-    });
+    void loadUnitIndex(baseHref)
+      .then((idx) => {
+        if (cancelled) return;
+        setUnitIndex(idx);
+        if (!idx) {
+          setUnitIndexError('政区索引加载失败，请检查网络后重试。');
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setUnitIndex(null);
+        setUnitIndexError('政区索引加载失败，请检查网络后重试。');
+      })
+      .finally(() => {
+        if (!cancelled) setUnitIndexLoading(false);
+      });
     return () => {
       cancelled = true;
     };
+  }, [baseHref, indexRequest]);
+
+  const handleRetryIndexes = useCallback(() => {
+    clearUnitIndexCache(baseHref);
+    void import('@/panels/load-lookup-store')
+      .then(({ clearLookupStoreCache }) => clearLookupStoreCache(baseHref))
+      .catch(() => undefined);
+    setUnitIndexLoading(true);
+    setUnitIndexError(null);
+    setIndexRequest((n) => n + 1);
   }, [baseHref]);
 
   useEffect(() => {
     const onPop = () => {
       setFollowLessonUrl(true);
+      setYearClampNotice(parseYearClampInfo(window.location.search));
       setUrlEpoch((value) => value + 1);
     };
     window.addEventListener('popstate', onPop);
@@ -282,11 +315,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (urlEntityId) {
-      openEntity(urlEntityId);
+    const epochChanged = urlEpoch !== lastEntityUrlEpochRef.current;
+    lastEntityUrlEpochRef.current = urlEpoch;
+    const action = resolveUrlEntitySyncAction({
+      urlEntityId,
+      epochChanged,
+      entityOpen: useEntityPanel.getState().open,
+    });
+    if (action.type === 'open') {
+      openEntity(action.entityId);
       if (isMobile) setMobileDrawerSnap('half');
+    } else if (action.type === 'close') {
+      closeEntity();
     }
-  }, [urlEntityId, openEntity, isMobile, setMobileDrawerSnap]);
+  }, [urlEntityId, urlEpoch, openEntity, closeEntity, isMobile, setMobileDrawerSnap]);
 
   useEffect(() => {
     if (urlMode === 'story' && urlStoryId) {
@@ -427,6 +469,7 @@ export default function App() {
 
       setFollowLessonUrl(false);
       setActiveId(null);
+      setYearClampNotice(parseYearClampInfo(nextSearch));
 
       if (nextMode !== 'compare' && compareActive) closeCompare();
       if (nextMode !== 'story' && storySessionId) closeStorySession();
@@ -1063,6 +1106,7 @@ export default function App() {
         </div>
       </header>
       <OfflineBanner />
+      <SwUpdateNotice />
       <YearClampNotice info={yearClampNotice} onDismiss={() => setYearClampNotice(null)} />
       {lessonError ? (
         <div role="alert" className="lesson-load-error" data-testid="lesson-load-error">
@@ -1279,6 +1323,9 @@ export default function App() {
               key={searchEpoch}
               open={searchOpen}
               index={unitIndex}
+              loading={unitIndexLoading}
+              error={unitIndexError}
+              onRetry={handleRetryIndexes}
               onClose={() => setSearchOpen(false)}
               onSelect={handleSearchSelect}
             />

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogFocus } from '@/a11y/useDialogFocus';
 import type { EraIndex } from '@/lib/era';
 import { getCachedEraIndex, loadEraIndex } from '@/lib/era/load';
 import { paintedRegimes, type TerritoryIndex } from '@/map/territory';
@@ -15,6 +16,20 @@ export function MobileYearBadge({
   const isMobile = useIsMobile();
   const [eraIndex, setEraIndex] = useState<EraIndex | null>(() => getCachedEraIndex());
   const [expanded, setExpanded] = useState(false);
+  const triggerBtnRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const outsideIgnoreRefs = useMemo(() => [triggerBtnRef], []);
+  const handleClose = useCallback(() => setExpanded(false), []);
+
+  useDialogFocus({
+    open: expanded,
+    containerRef: popoverRef,
+    initialFocusRef: closeBtnRef,
+    onEscape: handleClose,
+    onClickOutside: handleClose,
+    outsideIgnoreRefs,
+  });
 
   useEffect(() => {
     if (!isMobile || eraIndex) return;
@@ -40,6 +55,7 @@ export function MobileYearBadge({
   return (
     <div className="mobile-year-badge-wrap" data-testid="mobile-year-badge-wrap">
       <button
+        ref={triggerBtnRef}
         type="button"
         className="mobile-year-badge"
         data-testid="mobile-year-badge"
@@ -54,6 +70,8 @@ export function MobileYearBadge({
       </button>
       {expanded ? (
         <div
+          ref={popoverRef}
+          tabIndex={-1}
           className="mobile-year-badge-popover"
           data-testid="mobile-year-badge-popover"
           role="dialog"
@@ -64,10 +82,11 @@ export function MobileYearBadge({
               {year} 年{badge.ganzhi ? ` · ${badge.ganzhi}` : ''}
             </strong>
             <button
+              ref={closeBtnRef}
               type="button"
               data-testid="mobile-year-badge-close"
               aria-label="收起年份角标详情"
-              onClick={() => setExpanded(false)}
+              onClick={handleClose}
             >
               ✕
             </button>

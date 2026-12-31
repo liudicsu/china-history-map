@@ -1,11 +1,16 @@
 /**
  * Production Service Worker registration scoped strictly to site base path (M6 6.4).
+ * TR-207 (P1-3): distinguish first install vs version upgrade on controllerchange;
+ * notify page for an optional dismissible refresh prompt without forced reload.
  */
+
+export const SW_UPDATE_EVENT = 'chm:sw-update-available';
 
 export type SwRegistrationOptions = {
   baseUrl?: string;
   origin?: string;
   isProd?: boolean;
+  onUpdateAvailable?: () => void;
 };
 
 export function resolveSwRegistrationPaths(
@@ -73,6 +78,8 @@ export function registerServiceWorker(
   const baseUrl = opts.baseUrl ?? import.meta.env.BASE_URL ?? '/';
   const origin = opts.origin ?? window.location.origin;
   const { scriptUrl, scope } = resolveSwRegistrationPaths(baseUrl, origin);
+  let hasController = Boolean(navigator.serviceWorker.controller);
+  let notified = false;
 
   return navigator.serviceWorker
     .register(scriptUrl, { scope })
@@ -81,10 +88,26 @@ export function registerServiceWorker(
         const target = navigator.serviceWorker.controller ?? registration.active;
         notifySwWarmUsedAssets(target, scope, origin);
       };
+      const onControllerChange = () => {
+        warmCurrent();
+        if (!hasController) {
+          hasController = true;
+          return;
+        }
+        if (notified) return;
+        notified = true;
+        if (typeof navigator.serviceWorker.removeEventListener === 'function') {
+          navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+        }
+        opts.onUpdateAvailable?.();
+        if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          window.dispatchEvent(new CustomEvent(SW_UPDATE_EVENT));
+        }
+      };
       if (registration.active) {
         warmCurrent();
       }
-      navigator.serviceWorker.addEventListener('controllerchange', warmCurrent, { once: true });
+      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
       registration.addEventListener('updatefound', () => {
         const installing = registration.installing;
         if (!installing) return;

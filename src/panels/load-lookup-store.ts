@@ -2,7 +2,7 @@
  * M2 2.8 — build a LookupStore from unit-index + optional sourced dissolve faces.
  * Faces are never committed; load from explicit URLs or caller-supplied GeoJSON.
  */
-import { loadUnitIndex, type UnitIndex } from '@/map/unit-index';
+import { clearUnitIndexCache, loadUnitIndex, type UnitIndex } from '@/map/unit-index';
 import { createLookupStore } from '@/workers/lookup-query';
 import { dissolveFacesFromGeoJsonFeatures, type GeoJsonFeature } from '@/workers/lookup-spatial';
 import type { DissolveFace, LookupStore } from '@/workers/lookup-types';
@@ -45,15 +45,43 @@ export function lookupStoreFromIndex(
   return createLookupStore(index, faces);
 }
 
-export async function loadLookupStore(baseHref: string): Promise<LookupStore | null> {
-  const index = await loadUnitIndex(baseHref);
-  if (!index) return null;
-  // Product path: published units.pmtiles. Optional geojson is a local fallback only.
-  let faces = await loadFacesFromUnitsPmtilesUrl(unitsPmtilesUrl(baseHref));
-  if (faces.length === 0) {
-    faces = await loadOptionalDissolveFaces(baseHref);
+const lookupStoreCache = new Map<string, Promise<LookupStore | null>>();
+
+export function clearLookupStoreCache(baseHref?: string): void {
+  if (!baseHref) {
+    lookupStoreCache.clear();
+  } else {
+    lookupStoreCache.delete(baseHref);
   }
-  return lookupStoreFromIndex(index, faces);
+  clearUnitIndexCache(baseHref);
+}
+
+export async function loadLookupStore(baseHref: string): Promise<LookupStore | null> {
+  const existing = lookupStoreCache.get(baseHref);
+  if (existing) return existing;
+
+  const promise = (async (): Promise<LookupStore | null> => {
+    const index = await loadUnitIndex(baseHref);
+    if (!index) return null;
+    // Product path: published units.pmtiles. Optional geojson is a local fallback only.
+    let faces = await loadFacesFromUnitsPmtilesUrl(unitsPmtilesUrl(baseHref));
+    if (faces.length === 0) {
+      faces = await loadOptionalDissolveFaces(baseHref);
+    }
+    return lookupStoreFromIndex(index, faces);
+  })().then(
+    (result) => {
+      if (!result) lookupStoreCache.delete(baseHref);
+      return result;
+    },
+    (err) => {
+      lookupStoreCache.delete(baseHref);
+      throw err;
+    },
+  );
+
+  lookupStoreCache.set(baseHref, promise);
+  return promise;
 }
 
 /** Node/tests: build faces from already-parsed FeatureCollections. */

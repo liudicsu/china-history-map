@@ -316,3 +316,61 @@ p {
   background: #fffbeb;
   border: 1px solid #d97706;
 }
+
+/* TR-207 (P1-3): Service Worker 版本升级轻提示（360px 窄屏无溢出） */
+.sw-update-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.6rem;
+  padding: 0.42rem 0.75rem;
+  background: #eff6ff;
+  border-bottom: 1px solid #2563eb;
+  color: #1e3a5f;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.sw-update-notice-text {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.sw-update-notice-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+
+.sw-update-notice-reload,
+.sw-update-notice-close {
+  flex: 0 0 auto;
+  border: 1px solid #1d4ed8;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  line-height: 1;
+  padding: 0.28rem 0.52rem;
+  cursor: pointer;
+}
+
+.sw-update-notice-reload {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.sw-update-notice-reload:hover {
+  background: #1e40af;
+}
+
+.sw-update-notice-close {
+  background: #dbeafe;
+  color: #1e3a5f;
+}
+
+.sw-update-notice-close:hover {
+  background: #bfdbfe;
+}

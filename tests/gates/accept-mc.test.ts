@@ -170,6 +170,8 @@ describe('accept:mc clean and full modes', () => {
       'tests/gates/size.test.ts',
       'tests/gates/style-sources.test.ts',
       'tests/gates/validate-fails.test.ts',
+      'tests/unit/dialog-focus.test.ts',
+      'tests/unit/app-url-index-sync.test.ts',
       'tests/unit/entity-panel.test.ts',
       'tests/unit/ai-notice.test.ts',
       'tests/unit/econ.test.ts',

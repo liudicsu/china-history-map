@@ -359,3 +359,25 @@ export function withRouteParams(
     ry: opts.ry && opts.ry.length > 0 ? opts.ry.join(',') : null,
   });
 }
+
+export type UrlEntitySyncAction =
+  { type: 'open'; entityId: string } | { type: 'close' } | { type: 'noop' };
+
+/**
+ * TR-207 (P1-2)：根据 URL entity 参数与 urlEpoch 变化计算 EntityPanel 动作。
+ * 仅在 urlEpoch 变化（如 popstate 前进/后退）且新 URL 不含 entity= 时关闭已打开面板，
+ * 避免误关用户点击地图打开且未改变 urlEpoch 的面板。
+ */
+export function resolveUrlEntitySyncAction(params: {
+  urlEntityId: string | null;
+  epochChanged: boolean;
+  entityOpen: boolean;
+}): UrlEntitySyncAction {
+  if (params.urlEntityId) {
+    return { type: 'open', entityId: params.urlEntityId };
+  }
+  if (params.epochChanged && params.entityOpen) {
+    return { type: 'close' };
+  }
+  return { type: 'noop' };
+}

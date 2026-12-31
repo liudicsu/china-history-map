@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useDialogFocus } from '@/a11y/useDialogFocus';
 import { buildSearchEntries, searchUnits, type SearchGroup, type SearchHit } from '@/lib/search';
 import type { UnitIndex } from '@/map/unit-index';
 import './search.css';
@@ -6,33 +7,82 @@ import './search.css';
 type Props = {
   open: boolean;
   index: UnitIndex | null;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   onClose: () => void;
   onSelect: (hit: SearchHit) => void;
 };
 
-export function SearchPalette({ open, index, onClose, onSelect }: Props) {
+export function SearchPalette({
+  open,
+  index,
+  loading = false,
+  error = null,
+  onRetry,
+  onClose,
+  onSelect,
+}: Props) {
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const entries = useMemo(() => (index ? buildSearchEntries(index) : []), [index]);
   const groups: SearchGroup[] = useMemo(
     () => (query.trim() ? searchUnits(entries, query) : []),
     [entries, query],
   );
+  const flatHits: SearchHit[] = useMemo(() => groups.flatMap((g) => g.hits), [groups]);
 
-  useEffect(() => {
-    if (!open) return;
-    const t = window.setTimeout(() => inputRef.current?.focus(), 0);
-    return () => window.clearTimeout(t);
-  }, [open]);
+  const { suppressRestoreFocus } = useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    initialFocusRef: inputRef,
+    onEscape: onClose,
+  });
+
+  const normalizedActiveIndex =
+    flatHits.length === 0 ? -1 : Math.min(Math.max(activeIndex, 0), flatHits.length - 1);
+
+  const selectHit = (hit: SearchHit) => {
+    // 选中结果后焦点将进入目标面板/地图，关闭时不再把焦点抢回触发按钮。
+    suppressRestoreFocus();
+    onSelect(hit);
+    onClose();
+  };
 
   if (!open) return null;
 
+  let hitCursor = 0;
+
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="search-palette-backdrop"
       data-testid="search-palette"
       role="dialog"
+      aria-modal="true"
       aria-label="搜索"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      onKeyDown={(event) => {
+        if (flatHits.length === 0) return;
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          setActiveIndex((prev) => (prev + 1) % flatHits.length);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActiveIndex((prev) => (prev - 1 + flatHits.length) % flatHits.length);
+        } else if (event.key === 'Enter' && event.target === inputRef.current) {
+          const hit = flatHits[normalizedActiveIndex];
+          if (hit) {
+            event.preventDefault();
+            selectHit(hit);
+          }
+        }
+      }}
     >
       <div className="search-palette">
         <div className="search-palette-bar">
@@ -42,15 +92,55 @@ export function SearchPalette({ open, index, onClose, onSelect }: Props) {
             value={query}
             placeholder="搜索古今地名（如 杭州、应天府、关:剑门）"
             aria-label="搜索"
+            aria-activedescendant={
+              normalizedActiveIndex >= 0
+                ? `search-hit-opt-${flatHits[normalizedActiveIndex]!.unitId}`
+                : undefined
+            }
             data-testid="search-input"
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIndex(0);
+            }}
           />
           <button type="button" data-testid="search-close" onClick={onClose}>
             关闭
           </button>
         </div>
         {!index ? (
-          <p className="search-empty">政区索引未加载</p>
+          loading ? (
+            <p className="search-empty" data-testid="search-loading">
+              正在加载政区索引…
+            </p>
+          ) : error ? (
+            <div className="search-error" role="alert" data-testid="search-error">
+              <span>{error}</span>
+              {onRetry ? (
+                <button
+                  type="button"
+                  className="search-retry-btn"
+                  data-testid="search-retry"
+                  onClick={onRetry}
+                >
+                  重试
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <div className="search-error" data-testid="search-unloaded">
+              <span>政区索引未加载</span>
+              {onRetry ? (
+                <button
+                  type="button"
+                  className="search-retry-btn"
+                  data-testid="search-retry"
+                  onClick={onRetry}
+                >
+                  重试
+                </button>
+              ) : null}
+            </div>
+          )
         ) : query.trim() === '' ? (
           <p className="search-empty">输入地名；繁简与拼音首字母可选。快捷键 / 或 Ctrl/Cmd+K</p>
         ) : groups.length === 0 ? (
@@ -63,26 +153,31 @@ export function SearchPalette({ open, index, onClose, onSelect }: Props) {
               <li key={g.placeKey} className="search-group" data-place-key={g.placeKey}>
                 <div className="search-group-label">今地：{g.placeLabel}</div>
                 <ul>
-                  {g.hits.map((hit) => (
-                    <li key={hit.unitId}>
-                      <button
-                        type="button"
-                        className="search-hit"
-                        data-testid={`search-hit-${hit.unitId}`}
-                        data-unit-id={hit.unitId}
-                        onClick={() => {
-                          onSelect(hit);
-                          onClose();
-                        }}
-                      >
-                        <span className="search-hit-name">{hit.name}</span>
-                        <span className="search-hit-meta">
-                          {hit.level}
-                          {hit.vf != null && hit.vt != null ? ` · ${hit.vf}–${hit.vt}` : ''}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                  {g.hits.map((hit) => {
+                    const idx = hitCursor++;
+                    const isActive = idx === normalizedActiveIndex;
+                    return (
+                      <li key={hit.unitId}>
+                        <button
+                          id={`search-hit-opt-${hit.unitId}`}
+                          type="button"
+                          className={`search-hit${isActive ? ' is-active' : ''}`}
+                          data-testid={`search-hit-${hit.unitId}`}
+                          data-unit-id={hit.unitId}
+                          data-active={isActive ? 'true' : 'false'}
+                          aria-current={isActive ? 'true' : undefined}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={() => selectHit(hit)}
+                        >
+                          <span className="search-hit-name">{hit.name}</span>
+                          <span className="search-hit-meta">
+                            {hit.level}
+                            {hit.vf != null && hit.vt != null ? ` · ${hit.vf}–${hit.vt}` : ''}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </li>
             ))}
