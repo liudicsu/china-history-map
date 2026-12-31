@@ -3,7 +3,7 @@
  * 正例——仓库内全部课程 0 error，第一课 1111 的引文、年份、题目与地图说明锁定；
  * 负例——引文改一字、revid 不符、未冻结页、年份越出滑杆、题目答案不唯一、「」短引不在所引引文内等各自报错。
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -911,13 +911,11 @@ describe('lessons gate (TR-117: 1125 灭辽)', () => {
     expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
     expect(String(data.mapNote)).toContain('禁止回填');
     expect(String(data.mapNote)).toContain('不是按灭辽过程重画');
-    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0519-dongjing-1111');
-    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0518-dongjing-1111');
-    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0518-shangjing-1111');
-    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0516-zhongjing-1111');
-    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m051b-nanjing-1111');
-    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m0517-shangjing-1111');
-    expect(String(data.mapNote)).toContain('piece:khitan-liao-tan-m051b-xijing-1111');
+    expect(String(data.mapNote)).toContain('东京道两面');
+    expect(String(data.mapNote)).toContain('上京道临潢附近一面');
+    expect(String(data.mapNote)).toContain('中京道一面');
+    expect(String(data.mapNote)).toContain('南京道一面自 1126 年起画');
+    expect(String(data.mapNote)).toContain('西京道一面本年亦不画');
     expect(String(data.mapNote)).toContain('实画 4 面');
     expect(String(data.mapNote)).toContain('从 1127 年起');
     expect(String(data.summary)).toContain('不是统一');
@@ -1020,7 +1018,6 @@ describe('lessons gate (TR-118: 1227 西夏亡)', () => {
       '金 18 面',
       '蒙古／元 94 面',
       '后理 1 面',
-      'TR-91',
       '1143–1253',
       '1111 谭图',
       '1142 谭图',
@@ -1028,7 +1025,7 @@ describe('lessons gate (TR-118: 1227 西夏亡)', () => {
       '借 1142 谭图（非本年实测）',
       '不是 1227 年的实测图幅',
       '不是按灭夏过程重画',
-      '[from, to)',
+      '左闭右开口径',
     ])
       expect(map).toContain(phrase);
   });
@@ -1089,14 +1086,8 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
     expect(data.paragraphs.length).toBeLessThanOrEqual(4);
     const blob = JSON.stringify(data);
     for (const phrase of [
-      '2163421',
-      '2163450',
       '1211 年 2 月 15 日至 3 月 16 日',
-      '2164632',
-      '2164660',
       '1214 年 6 月 10 日至 7 月 8 日',
-      '2164986',
-      '2165015',
       '1215 年 5 月 30 日至 6 月 28 日',
       '承晖死之',
       '完颜福兴仰药死',
@@ -1116,26 +1107,21 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
     const [q1, q2, q3] = data.quiz;
     expect(q1.options).toEqual(['金', '蒙古（大元）', '南宋']);
     expect(q1.answer).toBe(1);
-    expect(String(q1.explanation)).toContain('piece:khitan-liao-tan-m051b-nanjing-1111');
+    expect(String(q1.explanation)).toContain('原辽南京道借图面');
     expect(String(q1.explanation)).toContain('不按城陷过程在 1215 改画');
     expect(q2.accept).toEqual(['汴']);
     expect([q3.answer, q3.tolerance]).toEqual([1215, 0]);
     const map = String(data.mapNote);
     for (const phrase of [
       '南宋 183 面',
-      'TR-65',
       '1209–1216',
       '金 58 面',
-      'TR-72',
+      '1211–1233',
       '蒙古／元 53 面',
       '北宋源 49 面、辽源 3 面',
-      'TR-86',
       '漠北 1 面借 1208 谭图',
-      'TR-92',
       '1209–1368',
       '后理 1 面',
-      'piece:later-dali-tan-m056a-1142',
-      'TR-91',
       '1143–1253',
       '295 面',
       '西夏 1215 年仍标缺数据（1207–1227）',
@@ -1151,7 +1137,7 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
       '借 1142 谭图（非本年实测）',
       '借 1208 谭图（非本年实测）',
       '不是按贞祐南迁路线或中都陷过程重画',
-      'entry.to 为半开 [from, to)',
+      '左闭右开口径',
     ])
       expect(map).toContain(phrase);
   });
@@ -1178,10 +1164,10 @@ describe('lessons gate (TR-119: 1215 中都陷与贞祐南迁)', () => {
       entries.find((e) => e.pieceId === pieceId && e.regimeId === 'regime:mongol-yuan'),
     ).toMatchObject({ from: 1211, tr: 'TR-86' });
     const explanation = String(load(lesson1215File).quiz[0].explanation);
-    expect(explanation).toContain('入出年表中金的 to=1211');
-    expect(explanation).toContain('半开 [from, to) 从 1211 起退出');
-    expect(explanation).toContain('不是 TR-82 窗终点（该窗为 1116–1141）');
-    expect(explanation).toContain('TR-86 相应借辽面窗（1211–1233）与该面 from=1211');
+    expect(explanation).toContain('金的退出年为 1211');
+    expect(explanation).toContain('左闭右开口径自 1211 年起退出');
+    expect(explanation).toContain('而非金早期借辽面时段（1116–1141）的终点');
+    expect(explanation).toContain('蒙古／元按 1211–1233 借辽面时段自 1211 年起绘制该面');
     expect(explanation).not.toContain('金在 TR-82 窗的 to 为 1211');
   });
 
@@ -1279,5 +1265,61 @@ describe('lessons wikisource-frozen read-only fallback (TR-203)', () => {
         i.message.includes('未在冻结原文中逐字出现'),
       ),
     ).toBe(true);
+  });
+});
+
+describe('TR-213 P1-1 & P1-4: reader-facing lesson copy quality', () => {
+  it('mieliao-1125 accurately calls 天祚 a 尊号简称/史书通称 rather than 庙号', () => {
+    const data = load('data-src/lessons/mieliao-1125.yaml');
+    const q2 = data.quiz[1];
+    expect(String(q2?.prompt ?? '')).not.toContain('庙号');
+    expect(String(q2?.prompt ?? '')).toContain('尊号简称');
+    const readerTexts = [
+      String(data.title),
+      String(data.summary),
+      String(data.mapNote),
+      ...data.paragraphs.map((p) => String(p.text)),
+      ...data.quiz.flatMap((q) => [String(q.prompt), String(q.explanation)]),
+    ].join('\n');
+    expect(readerTexts).not.toContain('所称庙号');
+    expect(readerTexts).not.toContain('没有的庙号');
+    expect(readerTexts).toContain('无庙号');
+    expect(readerTexts).toContain('尊号简称');
+  });
+
+  it('keeps internal engineering tokens out of all 15 lessons reader-facing fields', () => {
+    const internalRe = /TR-\d+|piece:|firstJdn|lastJdn|jdnToDate|era:ddbc-/;
+    const lessonFiles = readdirSync(join(repo, 'data-src/lessons'))
+      .filter((name) => name.endsWith('.yaml'))
+      .sort()
+      .map((name) => join('data-src/lessons', name));
+    expect(lessonFiles).toHaveLength(15);
+    for (const file of lessonFiles) {
+      const data = load(file);
+      const paragraphs = Array.isArray(data.paragraphs) ? data.paragraphs : [];
+      const quizzes = Array.isArray(data.quiz) ? data.quiz : [];
+      const fields: [string, string][] = [
+        ['title', String(data.title ?? '')],
+        ['summary', String(data.summary ?? '')],
+        ['mapNote', String(data.mapNote ?? '')],
+        ...paragraphs.map((p, idx): [string, string] => [
+          `paragraphs[${idx}].text`,
+          String(p.text ?? ''),
+        ]),
+        ...quizzes.flatMap((q, idx): [string, string][] => [
+          [`quiz[${idx}].prompt`, String(q.prompt ?? '')],
+          [`quiz[${idx}].explanation`, String(q.explanation ?? '')],
+        ]),
+        ...(Array.isArray(data.sources)
+          ? (data.sources as { note?: unknown }[]).map((s, idx): [string, string] => [
+              `sources[${idx}].note`,
+              String(s.note ?? ''),
+            ])
+          : []),
+      ];
+      for (const [field, text] of fields) {
+        expect(text, `${file} ${field}`).not.toMatch(internalRe);
+      }
+    }
   });
 });

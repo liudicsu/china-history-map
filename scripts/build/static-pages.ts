@@ -754,9 +754,13 @@ export function getRegimeMapOverlap(minYear: number, maxYear: number): RegimeMap
   return { overlaps: true, entryYear };
 }
 
+function doubtDisplayText(item: ReviewDoubtItem): string {
+  return item.userNote && item.userNote.trim() !== '' ? item.userNote.trim() : item.rationale;
+}
+
 function renderDoubtNoticeHtml(item: ReviewDoubtItem): string {
   return `      <div class="doubt-notice" role="note" data-review-status="doubt" data-entity-id="${escapeHtml(item.entityId)}">
-        <span class="doubt-badge">待复核 / 存疑</span>${escapeHtml(item.rationale)}
+        <span class="doubt-badge">待复核 / 存疑</span>${escapeHtml(doubtDisplayText(item))}
       </div>`;
 }
 
@@ -1050,7 +1054,7 @@ export function renderStoryPageHtml(params: {
             const chLink = buildStoryDeepLink(siteBase, story.id, idx + 1);
             const chDoubt = doubtMap?.get(`story:${story.id}:${ch.id}`) ?? null;
             const chDoubtHtml = chDoubt
-              ? `<div class="doubt-chapter-note" data-review-status="doubt" data-entity-id="${escapeHtml(chDoubt.entityId)}"><span class="doubt-badge">待复核 / 存疑</span>${escapeHtml(chDoubt.rationale)}</div>`
+              ? `<div class="doubt-chapter-note" data-review-status="doubt" data-entity-id="${escapeHtml(chDoubt.entityId)}"><span class="doubt-badge">待复核 / 存疑</span>${escapeHtml(doubtDisplayText(chDoubt))}</div>`
               : '';
             return `            <tr>
               <th scope="row">第 ${idx + 1} 章</th>

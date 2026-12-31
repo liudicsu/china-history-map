@@ -93,10 +93,6 @@ function ChapterCard({
           ))}
         </ul>
       ) : null}
-      <p className="story-meta" data-animate={plan.animate.map((a) => a.kind).join(',')}>
-        编排：show {plan.show.length} · dim {plan.dim.length} · animate{' '}
-        {plan.animate.map((a) => a.kind).join('/') || '—'}
-      </p>
     </article>
   );
 }

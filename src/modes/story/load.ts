@@ -20,7 +20,7 @@ export async function loadStories(
     return (raw as StoriesBundle).stories;
   } catch (error) {
     throw new Error(
-      `专题加载失败（${STORIES_PATH}）：${error instanceof Error ? error.message : String(error)}。请先 npm run data:build -- --only=stories。`,
+      `专题数据加载失败，请稍后刷新重试（${error instanceof Error ? error.message : String(error)}）。`,
       { cause: error },
     );
   }

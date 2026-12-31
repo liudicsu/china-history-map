@@ -15,6 +15,7 @@ import {
   replaceLessonInLocation,
   resolveUrlEntitySyncAction,
   withCompareParams,
+  withLessonParam,
   withModeParam,
   withRouteParams,
   withStoryParams,
@@ -151,6 +152,41 @@ export function buildLessonModeSearch(currentSearch: string, clearOtherModes = f
   return buildExploreSearch(currentSearch);
 }
 
+/** 打开课程时清除对比/专题/路线等互斥模式参数，并写入 lesson=<id>。 */
+export function buildOpenLessonSearch(currentSearch: string, lessonId: string): string {
+  return withLessonParam(buildExploreSearch(currentSearch), lessonId);
+}
+
+/** 初载或 popstate 进入对比模式时按视口归一子模式（移动端禁止并排 side）。 */
+export function resolveCompareUrlInit(
+  search: string,
+  isMobile: boolean,
+): { yearA: number; yearB: number; cmp: CompareSubMode; pos: number } {
+  const yearA = parseYearParam(search);
+  return {
+    yearA,
+    yearB: parseCompareBYearParam(search, yearA),
+    cmp: normalizeCompareSubModeForViewport(parseCompareSubModeParam(search), isMobile),
+    pos: parseComparePosParam(search),
+  };
+}
+
+/** 会挂载独立面板、与课程面板互斥的 URL 模式。place / period 不挂载此类面板，不抑制课程。 */
+const EXCLUSIVE_LESSON_MODES: ReadonlySet<AppMode> = new Set(['compare', 'story', 'route']);
+
+/** 互斥解析当前激活课程：URL 同时携带 m=compare|story|route 与 lesson= 时，以 m= 模式优先，避免双面板叠层。 */
+export function resolveActiveLessonId(
+  followLessonUrl: boolean,
+  urlLessonId: string | null,
+  activeId: string | null,
+  urlMode: AppMode | null,
+): string | null {
+  if (followLessonUrl) {
+    return urlMode !== null && EXCLUSIVE_LESSON_MODES.has(urlMode) ? null : urlLessonId;
+  }
+  return activeId;
+}
+
 export interface DeepLinkIntent {
   nextSearch: string;
   nextMode: AppMode | null;
@@ -265,7 +301,7 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
     return parseChapterParam(window.location.search);
   }, [urlEpoch]);
 
-  const resolvedActiveId = followLessonUrl ? urlLessonId : activeId;
+  const resolvedActiveId = resolveActiveLessonId(followLessonUrl, urlLessonId, activeId, urlMode);
 
   const bumpUrlEpoch = useCallback(() => {
     setUrlEpoch((value) => value + 1);
@@ -320,17 +356,11 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
     if (urlMode === 'compare') {
       // Open once from URL; do not re-parse after MapView year sync (would clobber A with B).
       if (compareActive) return;
-      const yearA = parseYearParam(window.location.search);
-      openCompare({
-        yearA,
-        yearB: parseCompareBYearParam(window.location.search, yearA),
-        cmp: parseCompareSubModeParam(window.location.search),
-        pos: parseComparePosParam(window.location.search),
-      });
+      openCompare(resolveCompareUrlInit(window.location.search, isMobile));
     } else if (compareActive) {
       closeCompare();
     }
-  }, [urlMode, openCompare, closeCompare, compareActive, urlEpoch]);
+  }, [urlMode, openCompare, closeCompare, compareActive, urlEpoch, isMobile]);
 
   useEffect(() => {
     if (!compareActive) return;
@@ -351,11 +381,16 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
     );
   }, [storySessionId, storySessionChapter]);
 
-  const openLesson = useCallback((id: string) => {
-    setFollowLessonUrl(false);
-    setActiveId(id);
-    replaceLessonInLocation(id);
-  }, []);
+  const openLesson = useCallback(
+    (id: string) => {
+      if (compareActive) closeCompare();
+      if (storySessionId) closeStorySession();
+      setFollowLessonUrl(false);
+      setActiveId(id);
+      replaceSearchAndBump(buildOpenLessonSearch(window.location.search, id));
+    },
+    [compareActive, closeCompare, storySessionId, closeStorySession, replaceSearchAndBump],
+  );
 
   const closeLesson = useCallback(() => {
     setFollowLessonUrl(false);

@@ -4,6 +4,13 @@ export interface ReviewDoubtItem {
   entityId: string;
   type: string;
   rationale: string;
+  userNote?: string;
+}
+
+/** 面向读者的存疑展示文本：优先返回自然中文 userNote，缺省时回退 rationale。 */
+export function getDoubtDisplayText(item: ReviewDoubtItem): string {
+  const note = typeof item.userNote === 'string' ? item.userNote.trim() : '';
+  return note !== '' ? note : item.rationale;
 }
 
 export interface ReviewDoubtBundle {
@@ -26,10 +33,15 @@ export function indexReviewDoubt(
   const map = new Map<string, ReviewDoubtItem>();
   for (const item of bundle.items) {
     if (!item || typeof item.entityId !== 'string' || item.entityId.trim() === '') continue;
+    const userNote =
+      typeof item.userNote === 'string' && item.userNote.trim() !== ''
+        ? item.userNote.trim()
+        : undefined;
     map.set(item.entityId.trim(), {
       entityId: item.entityId.trim(),
       type: typeof item.type === 'string' ? item.type : (item.entityId.split(':')[0] ?? 'unknown'),
       rationale: typeof item.rationale === 'string' ? item.rationale : '',
+      ...(userNote ? { userNote } : {}),
     });
   }
   return map;

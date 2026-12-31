@@ -196,7 +196,7 @@ describe('lesson grading (TR-119: 1215 中都陷)', () => {
       false,
     ]);
     expect(answerText(a)).toBe('蒙古（大元）');
-    expect(String(a.explanation)).toContain('piece:khitan-liao-tan-m051b-nanjing-1111');
+    expect(String(a.explanation)).toContain('原辽南京道借图面');
     expect(b.accept).toEqual(['汴']);
     expect(gradeQuiz(b, { kind: 'name-at-time', input: ' 汴 ' })).toBe(true);
     for (const input of ['南京', '汴京', '中都', ''])

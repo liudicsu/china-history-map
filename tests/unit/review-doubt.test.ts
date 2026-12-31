@@ -7,11 +7,15 @@ import {
   findDoubtForEntity,
   findDoubtForStoryChapter,
   findDoubtsForStory,
+  getDoubtDisplayText,
   indexReviewDoubt,
   loadReviewDoubt,
   resetReviewDoubtCacheForTest,
   type ReviewDoubtItem,
 } from '@/data/review-doubt';
+import { DoubtBadge } from '@/app/DoubtBadge';
+import { StoryEmptyPanel } from '@/modes/story/StoryEmptyPanel';
+import { loadStories as loadStoriesClient } from '@/modes/story/load';
 import { CaoyunPanel } from '@/map/caoyun/CaoyunPanel';
 import { ProfileControl } from '@/map/profile/ProfileControl';
 import { TerritoryLegend } from '@/map/TerritoryLegend';
@@ -508,5 +512,68 @@ describe('TR-198 P1-3 — review-doubt.json extraction & UI indicators', () => {
     expect(html.match(/data-entity-id="work:bian-he"/g)?.length).toBe(1);
     expect(html.match(/data-entity-id="work:zhen-yang-chu-si-locks"/g)?.length).toBe(1);
     expect(html.match(/data-entity-id="story:bian-river:abandoned-after-1128"/g)?.length).toBe(1);
+  });
+
+  it('TR-213 P1-4: all 27 built doubt items have reader-friendly userNote free of internal jargon', () => {
+    const bundle = buildReviewDoubtBundle();
+    expect(bundle.count).toBe(27);
+    const jargonRe =
+      /quote\.text|OPEN_ISSUES|dynastyGuess|reviewed\s*=|osmium|无\s*fail|TR-\d+|battles|doubt|ODbL|本票|Geofabrik|greatwallarchive/i;
+    for (const item of bundle.items) {
+      const note = item.userNote ?? '';
+      expect(note.trim().length, item.entityId).toBeGreaterThanOrEqual(12);
+      expect(note, item.entityId).not.toMatch(jargonRe);
+      expect(getDoubtDisplayText(item)).toBe(note);
+    }
+
+    const badgeHtml = renderToStaticMarkup(createElement(DoubtBadge, { item: bundle.items[0]! }));
+    const visibleText = badgeHtml.replace(/<[^>]+>/g, '');
+    expect(visibleText).toContain(bundle.items[0]!.userNote ?? '');
+    expect(visibleText).not.toMatch(jargonRe);
+  });
+
+  it('TR-213 P1-4: StoryPanel/StoryEmptyPanel/story load copy hides internal debug and CLI tokens', async () => {
+    const emptyHtml = renderToStaticMarkup(
+      createElement(StoryEmptyPanel, { onSelectExample: () => {}, onClose: () => {} }),
+    );
+    expect(emptyHtml).not.toContain('MVP');
+    expect(emptyHtml).toContain('精选专题');
+
+    const storyHtml = renderToStaticMarkup(
+      createElement(StoryPanel, {
+        story: {
+          id: 'bian-river',
+          title: '汴河',
+          chapters: [
+            {
+              id: 'ch1',
+              title: '第一章',
+              t: 1000,
+              camera: { center: [114.3, 34.8], zoom: 6 },
+              text: '正文',
+              show: ['work:bian-he'],
+              dim: [],
+              animate: [{ entity: 'work:bian-he', kind: 'pulse' }],
+              sources: [{ id: 'songshi-wikisource', license: 'CC0-1.0' }],
+            },
+          ],
+        },
+        onClose: () => {},
+        doubtMap: new Map(),
+      }),
+    );
+    expect(storyHtml).not.toContain('编排：');
+    expect(storyHtml).not.toContain('animate');
+
+    await expect(
+      loadStoriesClient('https://example.com/', async () => {
+        throw new Error('offline');
+      }),
+    ).rejects.toThrow(/请稍后刷新重试/);
+    await expect(
+      loadStoriesClient('https://example.com/', async () => {
+        throw new Error('offline');
+      }),
+    ).rejects.not.toThrow(/npm run data:build/);
   });
 });
