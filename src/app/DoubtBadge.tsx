@@ -1,4 +1,4 @@
-import type { ReviewDoubtItem } from '@/data/review-doubt';
+import { getDoubtDisplayText, type ReviewDoubtItem } from '@/data/review-doubt';
 
 export interface DoubtBadgeProps {
   item: ReviewDoubtItem;
@@ -19,7 +19,7 @@ export function DoubtBadge({ item, compact = false }: DoubtBadgeProps) {
       data-entity-id={item.entityId}
     >
       <span className="review-doubt-pill">待复核 / 存疑</span>
-      <span className="review-doubt-text">{item.rationale}</span>
+      <span className="review-doubt-text">{getDoubtDisplayText(item)}</span>
     </div>
   );
 }

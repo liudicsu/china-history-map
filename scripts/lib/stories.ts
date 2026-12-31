@@ -17,6 +17,12 @@ import type { Issue } from './issues';
 
 export const STORIES_DIR = 'data-src/stories';
 export const STORIES_BUNDLE = 'public/data/core/stories.json';
+/** 内部测试夹具专题 ID：仅用于单测验证引擎，绝不写入生产 stories.json。 */
+export const FIXTURE_STORY_IDS: ReadonlySet<string> = new Set(['engine-smoke']);
+
+export function isFixtureStoryId(id: string): boolean {
+  return FIXTURE_STORY_IDS.has(id);
+}
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const ENTITY_REF = /^[a-z][a-z0-9-]*:[A-Za-z0-9_.:-]+$/;
@@ -235,8 +241,18 @@ export function loadStories(rootDir: string = ROOT_DIR): {
   return { stories, issues };
 }
 
-export function buildStoriesBundle(stories: Story[]): StoriesBundle {
-  return { stories: [...stories].sort((a, b) => a.id.localeCompare(b.id)) };
+export interface BuildStoriesBundleOptions {
+  /** 默认 false：排除内部测试夹具（如 engine-smoke），仅输出正式专题。 */
+  includeFixtures?: boolean;
+}
+
+export function buildStoriesBundle(
+  stories: Story[],
+  options: BuildStoriesBundleOptions = {},
+): StoriesBundle {
+  const includeFixtures = options.includeFixtures === true;
+  const filtered = includeFixtures ? stories : stories.filter((s) => !isFixtureStoryId(s.id));
+  return { stories: [...filtered].sort((a, b) => a.id.localeCompare(b.id)) };
 }
 
 export function isAnimateKind(value: string): value is StoryAnimateKind {

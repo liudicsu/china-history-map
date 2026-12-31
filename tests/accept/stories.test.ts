@@ -58,7 +58,7 @@ describe('M3 3.3 story engine', () => {
     expect(result.ok, result.reason).toBe(true);
   });
 
-  it('@m3 yaml→JSON build writes stories bundle', () => {
+  it('@m3 yaml→JSON build excludes engine-smoke fixture and outputs only 3 real stories', () => {
     mkdirSync(join(SCRATCH_BUILD, 'data-src/stories'), { recursive: true });
     mkdirSync(join(SCRATCH_BUILD, 'data-src/wikisource-frozen/左传'), { recursive: true });
     mkdirSync(join(SCRATCH_BUILD, 'tests/fixtures/wikisource/左传'), { recursive: true });
@@ -77,10 +77,21 @@ describe('M3 3.3 story engine', () => {
     runStoriesBuild(SCRATCH_BUILD);
     const bundle = JSON.parse(
       readFileSync(join(SCRATCH_BUILD, 'public/data/core/stories.json'), 'utf8'),
-    ) as { stories: unknown[] };
-    expect(bundle.stories.length).toBe(1);
-    const fromLoad = buildStoriesBundle(loadStories(SCRATCH_BUILD).stories);
-    expect(fromLoad.stories[0]?.id).toBe('engine-smoke');
+    ) as { stories: { id: string }[] };
+    expect(bundle.stories).toEqual([]);
+
+    const withFixtures = buildStoriesBundle(loadStories(SCRATCH_BUILD).stories, {
+      includeFixtures: true,
+    });
+    expect(withFixtures.stories[0]?.id).toBe('engine-smoke');
+
+    const prodBundle = buildStoriesBundle(loadStories(ROOT).stories);
+    expect(prodBundle.stories.map((s) => s.id)).toEqual([
+      'bian-river',
+      'huanghe-beiliu',
+      'song-jin-huaiqin',
+    ]);
+    expect(prodBundle.stories.some((s) => s.id === 'engine-smoke')).toBe(false);
   });
 
   it('@m3 URL parses m=story&story=&ch= (1-based chapter)', () => {

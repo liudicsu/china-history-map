@@ -8,11 +8,14 @@ import {
   buildCompareSearch,
   buildExploreSearch,
   buildLessonModeSearch,
+  buildOpenLessonSearch,
   buildRouteSearch,
   buildStoryEntrySearch,
   buildStorySessionSearch,
   parseDeepLinkIntent,
   replaceLocationSearch,
+  resolveActiveLessonId,
+  resolveCompareUrlInit,
   resolveUrlEntitySyncAction,
   type HistoryLocationTarget,
   type PopStateWindowLike,
@@ -237,6 +240,52 @@ describe('TR-209 P2-5: parseDeepLinkIntent & App.tsx modularization invariants',
     expect(storyIntent.nextMode).toBe('story');
     expect(storyIntent.nextStory).toBe('bian-river');
     expect(storyIntent.nextChapter).toBe(3);
+  });
+
+  it('TR-213 P1-3: buildOpenLessonSearch clears mutually exclusive compare/story/route params', () => {
+    const fromCompare = buildOpenLessonSearch(
+      '?m=compare&t=1111&tB=1142&cmp=swipe&pos=0.4',
+      'chenqiao-960',
+    );
+    expect(fromCompare).toContain('lesson=chenqiao-960');
+    expect(fromCompare).not.toContain('m=');
+    expect(fromCompare).not.toContain('tB=');
+    expect(fromCompare).not.toContain('cmp=');
+    expect(fromCompare).not.toContain('pos=');
+
+    const fromStory = buildOpenLessonSearch(
+      '?m=story&story=bian-river&ch=2&t=1000',
+      'mieliao-1125',
+    );
+    expect(fromStory).toContain('lesson=mieliao-1125');
+    expect(fromStory).not.toContain('m=');
+    expect(fromStory).not.toContain('story=');
+    expect(fromStory).not.toContain('ch=');
+
+    const fromRoute = buildOpenLessonSearch(
+      '?m=route&rf=unit:a&rt=unit:b&rmode=foot&ry=1111',
+      'jingkang-1127',
+    );
+    expect(fromRoute).toContain('lesson=jingkang-1127');
+    expect(fromRoute).not.toContain('m=');
+    expect(fromRoute).not.toContain('rf=');
+    expect(fromRoute).not.toContain('rt=');
+  });
+
+  it('TR-213 P1-3: resolveCompareUrlInit normalizes cmp=side to swipe on mobile viewports', () => {
+    const mobileInit = resolveCompareUrlInit('?m=compare&t=955&tB=1111&cmp=side&pos=0.4', true);
+    expect(mobileInit).toEqual({ yearA: 955, yearB: 1111, cmp: 'swipe', pos: 0.4 });
+
+    const desktopInit = resolveCompareUrlInit('?m=compare&t=955&tB=1111&cmp=side&pos=0.4', false);
+    expect(desktopInit).toEqual({ yearA: 955, yearB: 1111, cmp: 'side', pos: 0.4 });
+  });
+
+  it('TR-213 P1-3: resolveActiveLessonId prevents dual panel mount when URL has both m= and lesson=', () => {
+    expect(resolveActiveLessonId(true, 'chenqiao-960', null, 'compare')).toBeNull();
+    expect(resolveActiveLessonId(true, 'chenqiao-960', null, 'story')).toBeNull();
+    expect(resolveActiveLessonId(true, 'chenqiao-960', null, 'route')).toBeNull();
+    expect(resolveActiveLessonId(true, 'chenqiao-960', null, null)).toBe('chenqiao-960');
+    expect(resolveActiveLessonId(false, null, 'chenqiao-960', null)).toBe('chenqiao-960');
   });
 
   it('keeps App.tsx concise (<= 600 lines) with zero raw window.history.replaceState calls', () => {

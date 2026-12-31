@@ -7,7 +7,7 @@ export interface StoryEmptyPanelProps {
 }
 
 /**
- * M6 6.2 专题模式空状态（未选具体专题时展示 3 个真实 MVP 专题「试试看」深链）。
+ * M6 6.2 专题模式空状态（未选具体专题时展示 3 个精选专题「试试看」深链）。
  */
 export function StoryEmptyPanel({ onSelectExample, onClose }: StoryEmptyPanelProps) {
   return (
@@ -23,7 +23,7 @@ export function StoryEmptyPanel({ onSelectExample, onClose }: StoryEmptyPanelPro
           关闭
         </button>
       </header>
-      <p className="story-empty-panel__hint">尚未选择专题。可从下方任选一个 MVP 专题开始导览：</p>
+      <p className="story-empty-panel__hint">尚未选择专题。可从下方任选一个精选专题开始导览：</p>
       <TryExamples mode="story" onSelectExample={onSelectExample} heading="试试看 · 精选专题" />
     </aside>
   );
