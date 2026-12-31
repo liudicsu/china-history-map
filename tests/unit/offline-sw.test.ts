@@ -641,50 +641,68 @@ describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice'
     expect(sw.putCalls).toHaveLength(0);
   });
 
-  it('does NOT fire upgrade notice on first install, and fires dismissible notice only on upgrade without forced reload', async () => {
+  function setupMockSwEnv(initialController: ServiceWorker | null) {
     const reloadSpy = vi.fn();
     const dispatchedEvents: string[] = [];
+    type Listener = { fn: () => void; once: boolean };
+    const swListeners = new Map<string, Listener[]>();
+    const registration = {
+      active: initialController,
+      installing: null,
+      addEventListener: vi.fn(),
+    } as unknown as ServiceWorkerRegistration;
 
-    const setupMockEnv = (initialController: ServiceWorker | null) => {
-      const swListeners = new Map<string, Array<() => void>>();
-      const registration = {
-        active: initialController,
-        installing: null,
-        addEventListener: vi.fn(),
-      } as unknown as ServiceWorkerRegistration;
-
-      const swContainer = {
-        controller: initialController,
-        register: vi.fn(async () => registration),
-        addEventListener: vi.fn((type: string, fn: () => void) => {
+    const swContainer = {
+      controller: initialController,
+      register: vi.fn(async () => registration),
+      addEventListener: vi.fn(
+        (type: string, fn: () => void, options?: boolean | { once?: boolean }) => {
+          const once = typeof options === 'object' && options !== null && options.once === true;
           const list = swListeners.get(type) ?? [];
-          list.push(fn);
+          list.push({ fn, once });
           swListeners.set(type, list);
-        }),
-      };
-
-      vi.stubGlobal('window', {
-        location: { origin: 'https://example.test', reload: reloadSpy },
-        dispatchEvent: (ev: { type?: string }) => {
-          if (ev?.type) dispatchedEvents.push(ev.type);
-          return true;
         },
-      });
-      vi.stubGlobal('navigator', { serviceWorker: swContainer });
-
-      return {
-        triggerControllerChange(nextController: ServiceWorker) {
-          swContainer.controller = nextController;
-          for (const fn of swListeners.get('controllerchange') ?? []) {
-            fn();
-          }
-        },
-      };
+      ),
+      removeEventListener: vi.fn((type: string, fn: () => void) => {
+        const list = swListeners.get(type) ?? [];
+        swListeners.set(
+          type,
+          list.filter((entry) => entry.fn !== fn),
+        );
+      }),
     };
 
+    vi.stubGlobal('window', {
+      location: { origin: 'https://example.test', reload: reloadSpy },
+      dispatchEvent: (ev: { type?: string }) => {
+        if (ev?.type) dispatchedEvents.push(ev.type);
+        return true;
+      },
+    });
+    vi.stubGlobal('navigator', { serviceWorker: swContainer });
+
+    return {
+      reloadSpy,
+      dispatchedEvents,
+      triggerControllerChange(nextController: ServiceWorker) {
+        swContainer.controller = nextController;
+        for (const entry of [...(swListeners.get('controllerchange') ?? [])]) {
+          if (entry.once) {
+            swListeners.set(
+              'controllerchange',
+              (swListeners.get('controllerchange') ?? []).filter((item) => item !== entry),
+            );
+          }
+          entry.fn();
+        }
+      },
+    };
+  }
+
+  it('does NOT fire upgrade notice on first install, and fires dismissible notice only on upgrade without forced reload', async () => {
     try {
       // Case 1: First install (no prior controller) -> NO upgrade notice
-      const firstInstall = setupMockEnv(null);
+      const firstInstall = setupMockSwEnv(null);
       const onFirstUpdate = vi.fn();
       await registerServiceWorker({
         isProd: true,
@@ -694,11 +712,11 @@ describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice'
       });
       firstInstall.triggerControllerChange({ postMessage: vi.fn() } as unknown as ServiceWorker);
       expect(onFirstUpdate).not.toHaveBeenCalled();
-      expect(dispatchedEvents).toHaveLength(0);
-      expect(reloadSpy).not.toHaveBeenCalled();
+      expect(firstInstall.dispatchedEvents).toHaveLength(0);
+      expect(firstInstall.reloadSpy).not.toHaveBeenCalled();
 
       // Case 2: Version upgrade (prior controller exists) -> fires notice once, never auto-reloads
-      const upgradeEnv = setupMockEnv({ postMessage: vi.fn() } as unknown as ServiceWorker);
+      const upgradeEnv = setupMockSwEnv({ postMessage: vi.fn() } as unknown as ServiceWorker);
       const onUpgrade = vi.fn();
       await registerServiceWorker({
         isProd: true,
@@ -708,8 +726,39 @@ describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice'
       });
       upgradeEnv.triggerControllerChange({ postMessage: vi.fn() } as unknown as ServiceWorker);
       expect(onUpgrade).toHaveBeenCalledTimes(1);
-      expect(dispatchedEvents).toEqual([SW_UPDATE_EVENT]);
-      expect(reloadSpy).not.toHaveBeenCalled();
+      expect(upgradeEnv.dispatchedEvents).toEqual([SW_UPDATE_EVENT]);
+      expect(upgradeEnv.reloadSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('notifies once for a same-session upgrade after first install controllerchange', async () => {
+    try {
+      const env = setupMockSwEnv(null);
+      const onUpdateAvailable = vi.fn();
+      await registerServiceWorker({
+        isProd: true,
+        baseUrl: '/china-history-map/',
+        origin: 'https://example.test',
+        onUpdateAvailable,
+      });
+
+      const firstWorker = { postMessage: vi.fn() } as unknown as ServiceWorker;
+      env.triggerControllerChange(firstWorker);
+      expect(onUpdateAvailable).not.toHaveBeenCalled();
+      expect(env.dispatchedEvents).toHaveLength(0);
+
+      const upgradedWorker = { postMessage: vi.fn() } as unknown as ServiceWorker;
+      env.triggerControllerChange(upgradedWorker);
+      expect(onUpdateAvailable).toHaveBeenCalledTimes(1);
+      expect(env.dispatchedEvents).toEqual([SW_UPDATE_EVENT]);
+      expect(env.reloadSpy).not.toHaveBeenCalled();
+
+      env.triggerControllerChange({ postMessage: vi.fn() } as unknown as ServiceWorker);
+      expect(onUpdateAvailable).toHaveBeenCalledTimes(1);
+      expect(env.dispatchedEvents).toEqual([SW_UPDATE_EVENT]);
+      expect(env.reloadSpy).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
     }

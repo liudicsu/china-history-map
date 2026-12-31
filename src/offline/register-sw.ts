@@ -78,9 +78,8 @@ export function registerServiceWorker(
   const baseUrl = opts.baseUrl ?? import.meta.env.BASE_URL ?? '/';
   const origin = opts.origin ?? window.location.origin;
   const { scriptUrl, scope } = resolveSwRegistrationPaths(baseUrl, origin);
-  // 首次安装时 controller 为 null；仅当注册前已存在旧 controller 时，controllerchange 才代表版本升级。
-  const hadController = Boolean(navigator.serviceWorker.controller);
-  let updateNotified = false;
+  let hasController = Boolean(navigator.serviceWorker.controller);
+  let notified = false;
 
   return navigator.serviceWorker
     .register(scriptUrl, { scope })
@@ -91,8 +90,15 @@ export function registerServiceWorker(
       };
       const onControllerChange = () => {
         warmCurrent();
-        if (!hadController || updateNotified) return;
-        updateNotified = true;
+        if (!hasController) {
+          hasController = true;
+          return;
+        }
+        if (notified) return;
+        notified = true;
+        if (typeof navigator.serviceWorker.removeEventListener === 'function') {
+          navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+        }
         opts.onUpdateAvailable?.();
         if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
           window.dispatchEvent(new CustomEvent(SW_UPDATE_EVENT));
@@ -101,9 +107,7 @@ export function registerServiceWorker(
       if (registration.active) {
         warmCurrent();
       }
-      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange, {
-        once: true,
-      });
+      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
       registration.addEventListener('updatefound', () => {
         const installing = registration.installing;
         if (!installing) return;
