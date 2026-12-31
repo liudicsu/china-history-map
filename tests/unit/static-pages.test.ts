@@ -17,6 +17,7 @@ import {
   renderRegimePageHtml,
   renderSitemapXml,
   renderStoryPageHtml,
+  serializeJsonLd,
 } from '../../scripts/build/static-pages';
 import { lintValue, loadTerms } from '../../scripts/validate/style-lint';
 import { parseModeParam } from '../../src/map/url';
@@ -585,5 +586,148 @@ describe('TR-198 P1-2 & P1-3 — regime overlap bounds & static-page doubt indic
     expect(html).toContain(
       '<link rel="icon" type="image/svg+xml" href="/china-history-map/favicon.svg" />',
     );
+  });
+
+  it('renders Open Graph meta tags and valid JSON-LD (BreadcrumbList + Place/Article) with safe escaping (TR-208 P2-1)', () => {
+    // Escaping guard against </script> injection
+    const escaped = serializeJsonLd({ note: 'foo </script><script>alert(1)</script> & bar' });
+    expect(escaped).not.toContain('</script>');
+    expect(escaped).not.toContain('<script>');
+    expect(JSON.parse(escaped)).toEqual({ note: 'foo </script><script>alert(1)</script> & bar' });
+
+    const outDir = makeTempDir('chm-static-p21-');
+    const dataDir = makeTempDir('chm-static-p21-data-');
+    mkdirSync(join(dataDir, 'admin'), { recursive: true });
+    mkdirSync(join(dataDir, 'eras'), { recursive: true });
+    mkdirSync(join(dataDir, 'core'), { recursive: true });
+
+    writeFileSync(
+      join(dataDir, 'admin', 'unit-index.json'),
+      JSON.stringify({
+        units: {
+          'unit:hvd_44323': {
+            name: '开封县',
+            level: 'county',
+            vf: 960,
+            vt: 1127,
+            placeId: 'place:kaifeng',
+            parents: [],
+            seat: { lng: 114.3, lat: 34.8 },
+          },
+          'unit:hvd_40079': {
+            name: '钱塘县',
+            level: 'county',
+            vf: 960,
+            vt: 1279,
+            placeId: 'place:hangzhou',
+            parents: [],
+            seat: { lng: 120.15, lat: 30.25 },
+          },
+        },
+        places: {
+          'place:kaifeng': { modern: '河南省开封市' },
+          'place:hangzhou': { modern: '浙江省杭州市' },
+        },
+      }),
+    );
+    writeFileSync(
+      join(dataDir, 'eras', 'eras.json'),
+      JSON.stringify({
+        regimes: [
+          { id: 'regime:northern-song', name: '北宋' },
+          { id: 'regime:jin', name: '金' },
+        ],
+        rulers: [{ id: 'ruler:taizu', name: '宋太祖', regimeId: 'regime:northern-song' }],
+        eras: [
+          {
+            id: 'era:jianlong',
+            regimeId: 'regime:northern-song',
+            rulerId: 'ruler:taizu',
+            name: '建隆',
+            startYear: 960,
+            endYear: 963,
+          },
+          {
+            id: 'era:tianhui',
+            regimeId: 'regime:jin',
+            name: '天会',
+            startYear: 1123,
+            endYear: 1137,
+          },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(dataDir, 'core', 'stories.json'),
+      JSON.stringify({
+        stories: [
+          {
+            id: 'bian-river',
+            title: '汴河：北宋的命脉',
+            aiGenerated: true,
+            chapters: [
+              { id: 'ch-1', t: 961, title: '疏浚汴河', text: '北宋定都开封，漕运仰赖汴河。' },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const summary = generateStaticPages({
+      outDir,
+      dataDir,
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+    });
+
+    // Collect every generated relative page path for strict 0-dead-link verification
+    const generatedPaths = new Set<string>(summary.urls.map((u) => new URL(u).pathname));
+    expect(summary.totalPages).toBe(5);
+
+    const checkPage = (
+      relPath: string,
+      expectedOgType: 'website' | 'article',
+      expectedMainType: 'Place' | 'Article',
+    ) => {
+      const html = readFileSync(join(outDir, relPath, 'index.html'), 'utf8');
+      expect(html).toContain('<meta property="og:title"');
+      expect(html).toContain('<meta property="og:description"');
+      expect(html).toContain(`<meta property="og:url" content="${DEFAULT_BASE_URL}${relPath}/" />`);
+      expect(html).toContain(`<meta property="og:type" content="${expectedOgType}" />`);
+
+      const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      expect(ldMatch, `missing JSON-LD in ${relPath}`).not.toBeNull();
+      const parsed = JSON.parse(ldMatch![1]!) as {
+        '@context': string;
+        '@graph': Array<{ '@type': string }>;
+      };
+      expect(parsed['@context']).toBe('https://schema.org');
+      const types = parsed['@graph'].map((n) => n['@type']);
+      expect(types).toContain('BreadcrumbList');
+      expect(types).toContain(expectedMainType);
+
+      // Verify every related cross-link points to an actually generated static page (0 dead links)
+      const relatedMatches = [
+        ...html.matchAll(/data-related-kind="(?:place|regime|story)" href="([^"]+)"/g),
+      ];
+      expect(relatedMatches.length).toBeGreaterThan(0);
+      for (const m of relatedMatches) {
+        expect(generatedPaths.has(m[1]!), `dead related link ${m[1]} in ${relPath}`).toBe(true);
+      }
+      return html;
+    };
+
+    const placeHtml = checkPage('place/hvd-44323', 'website', 'Place');
+    expect(placeHtml).toContain('href="/china-history-map/regime/northern-song/"');
+    expect(placeHtml).toContain('href="/china-history-map/story/bian-river/"');
+
+    const regimeHtml = checkPage('regime/northern-song', 'article', 'Article');
+    expect(regimeHtml).toContain('href="/china-history-map/place/hvd-44323/"');
+    expect(regimeHtml).toContain('href="/china-history-map/story/bian-river/"');
+
+    const storyHtml = checkPage('story/bian-river', 'article', 'Article');
+    expect(storyHtml).toContain('href="/china-history-map/regime/northern-song/"');
+    expect(storyHtml).toContain('href="/china-history-map/place/hvd-44323/"');
   });
 });

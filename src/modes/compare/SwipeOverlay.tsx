@@ -2,7 +2,52 @@ import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
 import { CompareMapPane, type CompareCamera } from './CompareMapPane';
 import { useCompareSession } from './store';
 
-/** Dual MapLibre maps + CSS clip; handle ←/→ ±5% (DESIGN §7.2). */
+export function formatSwipeValueText(yearA: number, yearB: number, pos: number): string {
+  const pct = Math.round(pos * 100);
+  return `左侧 ${yearA} 年占 ${pct}%，右侧 ${yearB} 年占 ${100 - pct}%`;
+}
+
+export function handleSwipeSliderKey(
+  event: Pick<KeyboardEvent<HTMLDivElement>, 'key' | 'preventDefault' | 'stopPropagation'>,
+  actions: { nudgePos: (delta: number) => void; setPos: (pos: number) => void },
+): boolean {
+  switch (event.key) {
+    case 'ArrowLeft':
+      event.preventDefault();
+      event.stopPropagation();
+      actions.nudgePos(-0.05);
+      return true;
+    case 'ArrowRight':
+      event.preventDefault();
+      event.stopPropagation();
+      actions.nudgePos(0.05);
+      return true;
+    case 'PageDown':
+      event.preventDefault();
+      event.stopPropagation();
+      actions.nudgePos(-0.1);
+      return true;
+    case 'PageUp':
+      event.preventDefault();
+      event.stopPropagation();
+      actions.nudgePos(0.1);
+      return true;
+    case 'Home':
+      event.preventDefault();
+      event.stopPropagation();
+      actions.setPos(0);
+      return true;
+    case 'End':
+      event.preventDefault();
+      event.stopPropagation();
+      actions.setPos(1);
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** Dual MapLibre maps + CSS clip; handle ←/→ ±5%, PageUp/PageDown ±10%, Home/End 0%/100% (DESIGN §7.2). */
 export function SwipeOverlay() {
   const pos = useCompareSession((s) => s.pos);
   const yearA = useCompareSession((s) => s.yearA);
@@ -14,19 +59,9 @@ export function SwipeOverlay() {
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        event.stopPropagation();
-        nudgePos(-0.05);
-        return;
-      }
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        event.stopPropagation();
-        nudgePos(0.05);
-      }
+      handleSwipeSliderKey(event, { nudgePos, setPos });
     },
-    [nudgePos],
+    [nudgePos, setPos],
   );
 
   const clientToPos = (clientX: number, el: HTMLElement) => {
@@ -34,6 +69,9 @@ export function SwipeOverlay() {
     if (rect.width <= 0) return pos;
     return Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
   };
+
+  const pct = Math.round(pos * 100);
+  const valueText = formatSwipeValueText(yearA, yearB, pos);
 
   return (
     <div className="compare-swipe" data-testid="compare-swipe" aria-hidden={false}>
@@ -67,7 +105,8 @@ export function SwipeOverlay() {
         tabIndex={0}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(pos * 100)}
+        aria-valuenow={pct}
+        aria-valuetext={valueText}
         aria-label="卷帘拖柄"
         style={{ left: `${pos * 100}%` }}
         onKeyDown={onKeyDown}

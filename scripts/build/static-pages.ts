@@ -362,6 +362,42 @@ tbody th[scope="row"] {
   font-weight: 600;
   color: var(--ink);
 }
+.related-links {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #d6cfc2;
+}
+.related-group {
+  margin-top: 0.85rem;
+}
+.related-group h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  color: #44403c;
+}
+.related-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.related-list a {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #c7c0b3;
+  border-radius: 999px;
+  background: #f5f2eb;
+  color: #1f3a60;
+  text-decoration: none;
+  font-size: 0.86rem;
+}
+.related-list a:hover,
+.related-list a:focus-visible {
+  background: #e9e3d5;
+  text-decoration: underline;
+}
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
@@ -567,11 +603,57 @@ export function selectPlaceEntries(unitIndex: UnitIndex): PlaceSelectionItem[] {
   return Array.from(selected.values()).sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
+export interface RelatedLinkItem {
+  href: string;
+  label: string;
+  kind: 'place' | 'regime' | 'story';
+}
+
+export interface RelatedLinkGroup {
+  heading: string;
+  items: RelatedLinkItem[];
+}
+
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
+function renderRelatedLinksHtml(groups: readonly RelatedLinkGroup[]): string {
+  const nonEmpty = groups.filter((g) => g.items.length > 0);
+  if (nonEmpty.length === 0) return '';
+  const groupsHtml = nonEmpty
+    .map((group) => {
+      const itemsHtml = group.items
+        .map(
+          (item) =>
+            `            <li><a data-related-kind="${item.kind}" href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>`,
+        )
+        .join('\n');
+      return `        <div class="related-group">
+          <h3>${escapeHtml(group.heading)}</h3>
+          <ul class="related-list">
+${itemsHtml}
+          </ul>
+        </div>`;
+    })
+    .join('\n');
+  return `\n      <section class="related-links" data-testid="related-links" aria-labelledby="related-heading">
+        <h2 id="related-heading">相关历史摘要</h2>
+${groupsHtml}
+      </section>`;
+}
+
 function renderHtmlDocument(params: {
   title: string;
   description: string;
   canonicalUrl: string;
+  baseUrl: string;
   siteBase: string;
+  ogType: 'website' | 'article';
+  jsonLdMain: Record<string, unknown>;
   badge: string;
   heading: string;
   bodyHtml: string;
@@ -579,18 +661,50 @@ function renderHtmlDocument(params: {
   buildKind: 'preview' | 'release';
 }): string {
   const siteBase = normalizeSiteBase(params.siteBase);
+  const baseUrl = normalizeBaseUrl(params.baseUrl);
+  const fullTitle = `${params.title} · 中国历史地图`;
   const robotsMeta =
     params.buildKind === 'release' ? '' : '\n    <meta name="robots" content="noindex" />';
+  const jsonLdPayload = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: '中国历史地图',
+            item: baseUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: params.title,
+            item: params.canonicalUrl,
+          },
+        ],
+      },
+      params.jsonLdMain,
+    ],
+  };
   return `<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(params.title)} · 中国历史地图</title>
+    <title>${escapeHtml(fullTitle)}</title>
     <meta name="description" content="${escapeHtml(params.description)}" />
     <meta name="ai-generated" content="true" />${robotsMeta}
+    <meta property="og:title" content="${escapeHtml(fullTitle)}" />
+    <meta property="og:description" content="${escapeHtml(params.description)}" />
+    <meta property="og:url" content="${escapeHtml(params.canonicalUrl)}" />
+    <meta property="og:type" content="${escapeHtml(params.ogType)}" />
+    <meta property="og:site_name" content="中国历史地图" />
+    <meta property="og:locale" content="zh_CN" />
     <link rel="canonical" href="${escapeHtml(params.canonicalUrl)}" />
     <link rel="icon" type="image/svg+xml" href="${escapeHtml(siteBase)}favicon.svg" />
+    <script type="application/ld+json">${serializeJsonLd(jsonLdPayload)}</script>
     <style>${STATIC_PAGE_CSS}</style>
   </head>
   <body>
@@ -667,8 +781,17 @@ export function renderPlacePageHtml(params: {
   siteBase: string;
   buildKind: 'preview' | 'release';
   doubtItem?: ReviewDoubtItem | null;
+  relatedLinks?: readonly RelatedLinkGroup[];
 }): string {
-  const { item, unitIndex, baseUrl, siteBase, buildKind, doubtItem = null } = params;
+  const {
+    item,
+    unitIndex,
+    baseUrl,
+    siteBase,
+    buildKind,
+    doubtItem = null,
+    relatedLinks = [],
+  } = params;
   const store = createLookupStore(unitIndex, []);
   const lookupResult = lookupEntity(store, { id: item.unitId, t: item.refYear });
   const lineageTable = buildUnitLineageTable(item.unitId, item.refYear, lookupResult, unitIndex);
@@ -724,13 +847,32 @@ ${rowsHtml}
             </tbody>
           </table>
         </div>
-      </section>`;
+      </section>${renderRelatedLinksHtml(relatedLinks)}`;
+
+  const placeJsonLd: Record<string, unknown> = {
+    '@type': 'Place',
+    name: item.entry.name,
+    description,
+    url: canonicalUrl,
+    ...(isUsableSeat(item.entry.seat)
+      ? {
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: item.entry.seat.lat,
+            longitude: item.entry.seat.lng,
+          },
+        }
+      : {}),
+  };
 
   return renderHtmlDocument({
     title: `${item.entry.name}建置沿革`,
     description,
     canonicalUrl,
+    baseUrl,
     siteBase,
+    ogType: 'website',
+    jsonLdMain: placeJsonLd,
     badge: '政区与地名摘要',
     heading: `${item.entry.name}（建置沿革摘要）`,
     bodyHtml,
@@ -754,6 +896,7 @@ export function renderRegimePageHtml(params: {
   siteBase: string;
   buildKind: 'preview' | 'release';
   doubtItem?: ReviewDoubtItem | null;
+  relatedLinks?: readonly RelatedLinkGroup[];
 }): string {
   const {
     regime,
@@ -764,6 +907,7 @@ export function renderRegimePageHtml(params: {
     siteBase,
     buildKind,
     doubtItem = null,
+    relatedLinks = [],
   } = params;
   const sortedEras = [...regimeEras].sort(
     (a, b) => a.startYear - b.startYear || a.id.localeCompare(b.id),
@@ -834,13 +978,28 @@ ${rowsHtml}
             </tbody>
           </table>
         </div>
-      </section>`;
+      </section>${renderRelatedLinksHtml(relatedLinks)}`;
+
+  const regimeJsonLd: Record<string, unknown> = {
+    '@type': 'Article',
+    headline: `${regime.name}（政权与年号纪年摘要）`,
+    description,
+    url: canonicalUrl,
+    inLanguage: 'zh-CN',
+    about: {
+      '@type': 'Thing',
+      name: regime.name,
+    },
+  };
 
   return renderHtmlDocument({
     title: `${regime.name}年号纪年`,
     description,
     canonicalUrl,
+    baseUrl,
     siteBase,
+    ogType: 'article',
+    jsonLdMain: regimeJsonLd,
     badge: '政权与纪年摘要',
     heading: `${regime.name}（政权与年号纪年摘要）`,
     bodyHtml,
@@ -860,8 +1019,9 @@ export function renderStoryPageHtml(params: {
   siteBase: string;
   buildKind: 'preview' | 'release';
   doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
+  relatedLinks?: readonly RelatedLinkGroup[];
 }): string {
-  const { story, slug, baseUrl, siteBase, buildKind, doubtMap } = params;
+  const { story, slug, baseUrl, siteBase, buildKind, doubtMap, relatedLinks = [] } = params;
   const chapters = filterRedistributable(story.chapters ?? []);
   const deepLink = buildStoryDeepLink(siteBase, story.id, 1);
   const canonicalUrl = `${normalizeBaseUrl(baseUrl)}story/${slug}/`;
@@ -929,13 +1089,24 @@ ${rowsHtml}
             </tbody>
           </table>
         </div>
-      </section>`;
+      </section>${renderRelatedLinksHtml(relatedLinks)}`;
+
+  const storyJsonLd: Record<string, unknown> = {
+    '@type': 'Article',
+    headline: story.title,
+    description,
+    url: canonicalUrl,
+    inLanguage: 'zh-CN',
+  };
 
   return renderHtmlDocument({
     title: story.title,
     description,
     canonicalUrl,
+    baseUrl,
     siteBase,
+    ogType: 'article',
+    jsonLdMain: storyJsonLd,
     badge,
     heading: story.title,
     bodyHtml,
@@ -1012,35 +1183,24 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
       : indexDoubtItems(buildReviewDoubtBundle(resolvedReviewRootDir).items));
 
   const relativeUrls: string[] = [''];
-  let placeCount = 0;
-  let regimeCount = 0;
-  let regimeInRangeCount = 0;
-  let regimeOutOfRangeCount = 0;
-  let storyCount = 0;
-
-  // 1. /place/<slug>/index.html
+  // Pass 1: collect all actually-generated place, regime, and story records so cross-links
+  // strictly reference generated pages (guaranteed 0 dead links).
   const unitIndex = readJsonIfExists<UnitIndex>(join(dataDir, 'admin', 'unit-index.json'));
-  if (unitIndex && unitIndex.units && unitIndex.places) {
-    const selectedPlaces = selectPlaceEntries(unitIndex);
-    for (const item of selectedPlaces) {
-      const html = renderPlacePageHtml({
-        item,
-        unitIndex,
-        baseUrl,
-        siteBase,
-        buildKind,
-        doubtItem: doubtMap.get(item.unitId) ?? null,
-      });
-      writePageFile(join(outDir, 'place', item.slug, 'index.html'), html);
-      relativeUrls.push(`place/${item.slug}/`);
-      placeCount += 1;
-    }
-  }
+  const selectedPlaces: PlaceSelectionItem[] =
+    unitIndex && unitIndex.units && unitIndex.places ? selectPlaceEntries(unitIndex) : [];
 
-  // 2. /regime/<slug>/index.html
   const erasBundle = readJsonIfExists<ErasBundleData>(join(dataDir, 'eras', 'eras.json'));
+  const rulerMap = new Map<string, string>();
+  interface PreparedRegime {
+    regime: EraRegimeRecord;
+    slug: string;
+    regimeEras: EraEntryRecord[];
+    minYear: number;
+    maxYear: number;
+    overlap: RegimeMapOverlap;
+  }
+  const preparedRegimes: PreparedRegime[] = [];
   if (erasBundle && Array.isArray(erasBundle.regimes) && Array.isArray(erasBundle.eras)) {
-    const rulerMap = new Map<string, string>();
     for (const ruler of erasBundle.rulers ?? []) {
       if (ruler && ruler.id && ruler.name) {
         rulerMap.set(ruler.id, ruler.name);
@@ -1072,26 +1232,19 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
       const minYear = sortedEras[0]?.startYear ?? 955;
       const maxYear = sortedEras.reduce((acc, e) => Math.max(acc, e.endYear), minYear);
       const overlap = getRegimeMapOverlap(minYear, maxYear);
-      if (overlap.overlaps) regimeInRangeCount += 1;
-      else regimeOutOfRangeCount += 1;
-      const html = renderRegimePageHtml({
-        regime,
-        slug,
-        regimeEras,
-        rulerMap,
-        baseUrl,
-        siteBase,
-        buildKind,
-        doubtItem: doubtMap.get(regime.id) ?? null,
-      });
-      writePageFile(join(outDir, 'regime', slug, 'index.html'), html);
-      relativeUrls.push(`regime/${slug}/`);
-      regimeCount += 1;
+      preparedRegimes.push({ regime, slug, regimeEras, minYear, maxYear, overlap });
     }
   }
 
-  // 3. /story/<id>/index.html
   const storiesBundle = readJsonIfExists<StoriesBundleData>(join(dataDir, 'core', 'stories.json'));
+  interface PreparedStory {
+    story: StoryRecord;
+    slug: string;
+    minYear: number;
+    maxYear: number;
+    searchText: string;
+  }
+  const preparedStories: PreparedStory[] = [];
   if (storiesBundle && Array.isArray(storiesBundle.stories)) {
     const stories = filterRedistributable(storiesBundle.stories)
       .filter((s) => s && s.id && s.title && !EXCLUDED_STORY_IDS.has(s.id))
@@ -1101,20 +1254,249 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
       const slug = normalizeSlug(story.id);
       if (usedStorySlugs.has(slug)) continue;
       usedStorySlugs.add(slug);
-      const html = renderStoryPageHtml({
-        story,
-        slug,
-        baseUrl,
-        siteBase,
-        buildKind,
-        doubtMap,
-      });
-      writePageFile(join(outDir, 'story', slug, 'index.html'), html);
-      relativeUrls.push(`story/${slug}/`);
-      storyCount += 1;
+      const chapters = filterRedistributable(story.chapters ?? []);
+      const years = chapters.map((c) => c.t).filter((y) => Number.isFinite(y));
+      const minYear = years.length > 0 ? Math.min(...years) : MAP_YEAR_MIN;
+      const maxYear = years.length > 0 ? Math.max(...years) : MAP_YEAR_MAX;
+      const searchText = [story.title, ...chapters.map((c) => `${c.title} ${c.text}`)].join(' ');
+      preparedStories.push({ story, slug, minYear, maxYear, searchText });
     }
   }
 
+  const featuredPlaceSet = new Set(FEATURED_PLACE_UNIT_IDS);
+  const rangesOverlap = (aStart: number, aEnd: number, bStart: number, bEnd: number): boolean =>
+    Math.min(aStart, aEnd) <= Math.max(bStart, bEnd) &&
+    Math.max(aStart, aEnd) >= Math.min(bStart, bEnd);
+  const placeStem = (name: string): string => name.replace(/(县|州|府|军|监|路|省|道)$/, '').trim();
+
+  const buildPlaceRelatedLinks = (item: PlaceSelectionItem): RelatedLinkGroup[] => {
+    const pStart = item.entry.vf ?? item.refYear;
+    const pEnd = item.entry.vt ?? item.refYear;
+    const stem = placeStem(item.entry.name);
+    const matchedRegimes = preparedRegimes
+      .filter((r) => rangesOverlap(pStart, pEnd, r.minYear, r.maxYear))
+      .sort((a, b) => {
+        const aContainsRef = a.minYear <= item.refYear && item.refYear <= a.maxYear ? 1 : 0;
+        const bContainsRef = b.minYear <= item.refYear && item.refYear <= b.maxYear ? 1 : 0;
+        if (bContainsRef !== aContainsRef) return bContainsRef - aContainsRef;
+        if (a.overlap.overlaps !== b.overlap.overlaps) return a.overlap.overlaps ? -1 : 1;
+        return a.minYear - b.minYear || a.slug.localeCompare(b.slug);
+      })
+      .slice(0, 6)
+      .map((r): RelatedLinkItem => ({
+        href: `${siteBase}regime/${r.slug}/`,
+        label: r.regime.name,
+        kind: 'regime',
+      }));
+
+    const matchedStories = preparedStories
+      .filter(
+        (s) =>
+          rangesOverlap(pStart, pEnd, s.minYear, s.maxYear) ||
+          s.searchText.includes(item.entry.name) ||
+          (stem.length >= 2 && s.searchText.includes(stem)),
+      )
+      .sort((a, b) => {
+        const aMention =
+          a.searchText.includes(item.entry.name) ||
+          (stem.length >= 2 && a.searchText.includes(stem))
+            ? 1
+            : 0;
+        const bMention =
+          b.searchText.includes(item.entry.name) ||
+          (stem.length >= 2 && b.searchText.includes(stem))
+            ? 1
+            : 0;
+        if (bMention !== aMention) return bMention - aMention;
+        return a.slug.localeCompare(b.slug);
+      })
+      .slice(0, 3)
+      .map((s): RelatedLinkItem => ({
+        href: `${siteBase}story/${s.slug}/`,
+        label: s.story.title,
+        kind: 'story',
+      }));
+
+    const groups: RelatedLinkGroup[] = [];
+    if (matchedRegimes.length > 0) groups.push({ heading: '同期政权纪年', items: matchedRegimes });
+    if (matchedStories.length > 0) groups.push({ heading: '相关历史专题', items: matchedStories });
+    return groups;
+  };
+
+  const buildRegimeRelatedLinks = (pr: PreparedRegime): RelatedLinkGroup[] => {
+    const matchedPlaces = selectedPlaces
+      .filter((p) => {
+        const pStart = p.entry.vf ?? p.refYear;
+        const pEnd = p.entry.vt ?? p.refYear;
+        return rangesOverlap(pStart, pEnd, pr.minYear, pr.maxYear);
+      })
+      .sort((a, b) => {
+        const aFeat = featuredPlaceSet.has(a.unitId) ? 1 : 0;
+        const bFeat = featuredPlaceSet.has(b.unitId) ? 1 : 0;
+        if (bFeat !== aFeat) return bFeat - aFeat;
+        const aDist = Math.abs(a.refYear - pr.minYear);
+        const bDist = Math.abs(b.refYear - pr.minYear);
+        if (aDist !== bDist) return aDist - bDist;
+        return a.slug.localeCompare(b.slug);
+      })
+      .slice(0, 6)
+      .map((p): RelatedLinkItem => ({
+        href: `${siteBase}place/${p.slug}/`,
+        label: p.entry.name,
+        kind: 'place',
+      }));
+
+    const matchedStories = preparedStories
+      .filter(
+        (s) =>
+          rangesOverlap(pr.minYear, pr.maxYear, s.minYear, s.maxYear) ||
+          (pr.regime.name.length >= 2 && s.searchText.includes(pr.regime.name)),
+      )
+      .sort((a, b) => {
+        const aMention =
+          pr.regime.name.length >= 2 && a.searchText.includes(pr.regime.name) ? 1 : 0;
+        const bMention =
+          pr.regime.name.length >= 2 && b.searchText.includes(pr.regime.name) ? 1 : 0;
+        if (bMention !== aMention) return bMention - aMention;
+        return a.slug.localeCompare(b.slug);
+      })
+      .slice(0, 3)
+      .map((s): RelatedLinkItem => ({
+        href: `${siteBase}story/${s.slug}/`,
+        label: s.story.title,
+        kind: 'story',
+      }));
+
+    const groups: RelatedLinkGroup[] = [];
+    if (matchedPlaces.length > 0) groups.push({ heading: '同期政区沿革', items: matchedPlaces });
+    if (matchedStories.length > 0) groups.push({ heading: '相关历史专题', items: matchedStories });
+    return groups;
+  };
+
+  const buildStoryRelatedLinks = (ps: PreparedStory): RelatedLinkGroup[] => {
+    const matchedRegimes = preparedRegimes
+      .filter(
+        (r) =>
+          rangesOverlap(r.minYear, r.maxYear, ps.minYear, ps.maxYear) ||
+          (r.regime.name.length >= 2 && ps.searchText.includes(r.regime.name)),
+      )
+      .sort((a, b) => {
+        const aMention = a.regime.name.length >= 2 && ps.searchText.includes(a.regime.name) ? 1 : 0;
+        const bMention = b.regime.name.length >= 2 && ps.searchText.includes(b.regime.name) ? 1 : 0;
+        if (bMention !== aMention) return bMention - aMention;
+        if (a.overlap.overlaps !== b.overlap.overlaps) return a.overlap.overlaps ? -1 : 1;
+        return a.minYear - b.minYear || a.slug.localeCompare(b.slug);
+      })
+      .slice(0, 6)
+      .map((r): RelatedLinkItem => ({
+        href: `${siteBase}regime/${r.slug}/`,
+        label: r.regime.name,
+        kind: 'regime',
+      }));
+
+    const matchedPlaces = selectedPlaces
+      .filter((p) => {
+        const pStart = p.entry.vf ?? p.refYear;
+        const pEnd = p.entry.vt ?? p.refYear;
+        const stem = placeStem(p.entry.name);
+        return (
+          ps.searchText.includes(p.entry.name) ||
+          (stem.length >= 2 && ps.searchText.includes(stem)) ||
+          rangesOverlap(pStart, pEnd, ps.minYear, ps.maxYear)
+        );
+      })
+      .sort((a, b) => {
+        const aStem = placeStem(a.entry.name);
+        const bStem = placeStem(b.entry.name);
+        const aMention =
+          ps.searchText.includes(a.entry.name) ||
+          (aStem.length >= 2 && ps.searchText.includes(aStem))
+            ? 1
+            : 0;
+        const bMention =
+          ps.searchText.includes(b.entry.name) ||
+          (bStem.length >= 2 && ps.searchText.includes(bStem))
+            ? 1
+            : 0;
+        if (bMention !== aMention) return bMention - aMention;
+        const aFeat = featuredPlaceSet.has(a.unitId) ? 1 : 0;
+        const bFeat = featuredPlaceSet.has(b.unitId) ? 1 : 0;
+        if (bFeat !== aFeat) return bFeat - aFeat;
+        return a.slug.localeCompare(b.slug);
+      })
+      .slice(0, 6)
+      .map((p): RelatedLinkItem => ({
+        href: `${siteBase}place/${p.slug}/`,
+        label: p.entry.name,
+        kind: 'place',
+      }));
+
+    const groups: RelatedLinkGroup[] = [];
+    if (matchedRegimes.length > 0) groups.push({ heading: '相关政权纪年', items: matchedRegimes });
+    if (matchedPlaces.length > 0) groups.push({ heading: '相关政区沿革', items: matchedPlaces });
+    return groups;
+  };
+
+  // Pass 2: render HTML pages with verified zero-dead-link cross-references.
+  let placeCount = 0;
+  let regimeCount = 0;
+  let regimeInRangeCount = 0;
+  let regimeOutOfRangeCount = 0;
+  let storyCount = 0;
+
+  // 1. /place/<slug>/index.html
+  if (unitIndex && unitIndex.units && unitIndex.places) {
+    for (const item of selectedPlaces) {
+      const html = renderPlacePageHtml({
+        item,
+        unitIndex,
+        baseUrl,
+        siteBase,
+        buildKind,
+        doubtItem: doubtMap.get(item.unitId) ?? null,
+        relatedLinks: buildPlaceRelatedLinks(item),
+      });
+      writePageFile(join(outDir, 'place', item.slug, 'index.html'), html);
+      relativeUrls.push(`place/${item.slug}/`);
+      placeCount += 1;
+    }
+  }
+
+  // 2. /regime/<slug>/index.html
+  for (const pr of preparedRegimes) {
+    if (pr.overlap.overlaps) regimeInRangeCount += 1;
+    else regimeOutOfRangeCount += 1;
+    const html = renderRegimePageHtml({
+      regime: pr.regime,
+      slug: pr.slug,
+      regimeEras: pr.regimeEras,
+      rulerMap,
+      baseUrl,
+      siteBase,
+      buildKind,
+      doubtItem: doubtMap.get(pr.regime.id) ?? null,
+      relatedLinks: buildRegimeRelatedLinks(pr),
+    });
+    writePageFile(join(outDir, 'regime', pr.slug, 'index.html'), html);
+    relativeUrls.push(`regime/${pr.slug}/`);
+    regimeCount += 1;
+  }
+
+  // 3. /story/<id>/index.html
+  for (const ps of preparedStories) {
+    const html = renderStoryPageHtml({
+      story: ps.story,
+      slug: ps.slug,
+      baseUrl,
+      siteBase,
+      buildKind,
+      doubtMap,
+      relatedLinks: buildStoryRelatedLinks(ps),
+    });
+    writePageFile(join(outDir, 'story', ps.slug, 'index.html'), html);
+    relativeUrls.push(`story/${ps.slug}/`);
+    storyCount += 1;
+  }
   // 4. sitemap.xml
   const sitemapXml = renderSitemapXml(baseUrl, relativeUrls);
   writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');

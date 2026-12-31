@@ -215,7 +215,9 @@ describe('M6 6.4 Precache manifest, SW scope, and offline downgrade', () => {
     expect(list).toContain('data/core/territory-hand.json');
     expect(list).toContain('data/core/stories.json');
     expect(list).toContain('data/core/lessons.json');
+    expect(list).toContain('data/core/review-doubt.json');
     expect(list).toContain('build-info.json');
+    expect(PRECACHE_DATA_FILES).toContain('data/core/review-doubt.json');
 
     expect(list).not.toContain('assets/index-abc123.js.map');
     expect(list).not.toContain('data/core/basemap.pmtiles');

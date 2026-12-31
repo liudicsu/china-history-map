@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { deriveGpihRiceSong, getDefaultPengPath } from '../../scripts/lib/econ/series';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -347,20 +350,52 @@ describe('M5 5.4 Price card & currency conversion @m5', () => {
     }
   });
 
-  it('license guard: public/data/econ-nc/econ-observations.json keeps redistributable: false', () => {
-    const ncPath = resolve(REPO_ROOT, 'public/data/econ-nc/econ-observations.json');
-    const nc = JSON.parse(readFileSync(ncPath, 'utf8')) as {
-      observations: Array<{ redistributable: boolean; dataset: string }>;
-    };
-    expect(nc.observations.length).toBeGreaterThan(0);
-    for (const obs of nc.observations) {
-      expect(obs.redistributable).toBe(false);
-    }
+  it('license guard: econ-nc observations and GPIH presets keep redistributable: false', () => {
+    // 1. Always enforce preset-level GPIH non-redistributable guard (works on clean CI runners).
+    let gpihPresetQuotes = 0;
     for (const preset of HISTORICAL_PRICE_PRESETS) {
       for (const rq of preset.riceQuotes) {
         if (rq.source.id.startsWith('gpih-')) {
+          gpihPresetQuotes += 1;
           expect(rq.redistributable).toBe(false);
         }
+      }
+    }
+    expect(gpihPresetQuotes).toBeGreaterThan(0);
+
+    // 2. Always verify GPIH derivation enforces redistributable: false via isolated synthetic fixture.
+    const tmpDir = mkdtempSync(join(tmpdir(), 'chm-price-gpih-'));
+    try {
+      const syntheticCsv = join(tmpDir, 'peng_synthetic.csv');
+      writeFileSync(
+        syntheticCsv,
+        ['decade,raw_unit,g_silver_per_liter', '1061-1070,1.0,0.42', '1101-1110,1.1,0.58'].join(
+          '\n',
+        ),
+        'utf8',
+      );
+      const derived = deriveGpihRiceSong(syntheticCsv);
+      expect(derived.observations.length).toBe(2);
+      for (const obs of derived.observations) {
+        expect(obs.dataset).toBe('gpih-peng-rice-song');
+        expect(obs.redistributable).toBe(false);
+      }
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
+
+    // 3. When public/data/econ-nc/econ-observations.json is present, verify every row is non-redistributable.
+    const ncPath = resolve(REPO_ROOT, 'public/data/econ-nc/econ-observations.json');
+    if (existsSync(ncPath)) {
+      const nc = JSON.parse(readFileSync(ncPath, 'utf8')) as {
+        observations: Array<{ redistributable: boolean; dataset: string }>;
+      };
+      expect(Array.isArray(nc.observations)).toBe(true);
+      if (existsSync(getDefaultPengPath())) {
+        expect(nc.observations.length).toBeGreaterThan(0);
+      }
+      for (const obs of nc.observations) {
+        expect(obs.redistributable).toBe(false);
       }
     }
   });

@@ -28,6 +28,12 @@ export type ModernAnchorsFile = {
   };
 };
 
+export interface EconBuildOptions {
+  gePath?: string;
+  bkPath?: string;
+  pengPath?: string;
+}
+
 export type EconBundle = {
   generatedAt: string;
   coreObservations: Observation[];
@@ -55,7 +61,10 @@ function loadModernAnchors(path: string): ModernAnchorsFile {
   return raw;
 }
 
-export function buildEconBundle(rootDir: string = ROOT_DIR): EconBundle {
+export function buildEconBundle(
+  rootDir: string = ROOT_DIR,
+  options?: EconBuildOptions,
+): EconBundle {
   const residuals: string[] = [];
   const core: Observation[] = [];
 
@@ -70,15 +79,15 @@ export function buildEconBundle(rootDir: string = ROOT_DIR): EconBundle {
   core.push(...cn.observations);
   residuals.push(...cn.residuals);
 
-  const ge = parseGe2013();
+  const ge = parseGe2013(options?.gePath);
   core.push(...ge.observations);
   residuals.push(...ge.residuals);
 
-  const bk = parseBaiKung();
+  const bk = parseBaiKung(options?.bkPath);
   core.push(...bk.observations);
   residuals.push(...bk.residuals);
 
-  const gpih = deriveGpihRiceSong();
+  const gpih = deriveGpihRiceSong(options?.pengPath);
   residuals.push(...gpih.residuals);
 
   const unitConv = loadUnitConv(join(rootDir, 'data-src/econ/unitconv-song.yaml'));
