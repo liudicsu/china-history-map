@@ -77,11 +77,13 @@ export function parsePlaceCrosswalk(csvText: string): Map<string, PlaceCrosswalk
 }
 
 let cachedAdm2Map: Map<string, string> | null = null;
+let inFlightAdm2Map: Promise<Map<string, string>> | null = null;
 
 /** Hydrate in-memory placeId → adm2ShapeId map (runtime fetch result or test fixture). */
 export function hydratePlaceAdm2Map(
   source: Record<string, string> | ReadonlyMap<string, string> | null,
 ): void {
+  inFlightAdm2Map = null;
   if (!source) {
     cachedAdm2Map = null;
     return;
@@ -97,26 +99,45 @@ export function hydratePlaceAdm2Map(
   cachedAdm2Map = map;
 }
 
-/** Fetch compact placeId → adm2ShapeId JSON asynchronously (cached in SW). */
-export async function loadPlaceAdm2Map(
+/** Test helper: reset cached and in-flight ADM2 map state. */
+export function resetPlaceAdm2CacheForTest(): void {
+  hydratePlaceAdm2Map(null);
+}
+
+/**
+ * Fetch compact placeId → adm2ShapeId JSON asynchronously (cached in SW).
+ * Only successful HTTP 200 JSON objects are cached in memory; transient network/HTTP/parse
+ * failures clear the in-flight promise so subsequent calls can retry automatically.
+ */
+export function loadPlaceAdm2Map(
   baseHref: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<Map<string, string>> {
-  try {
-    const url = new URL(PLACE_ADM2_MAP_PATH, baseHref).href;
-    const res = await fetchImpl(url);
-    if (!res.ok) return new Map();
-    const raw: unknown = await res.json();
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return new Map();
-    const map = new Map<string, string>();
-    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-      if (typeof v === 'string' && v.trim()) map.set(k, v.trim());
+  if (cachedAdm2Map) return Promise.resolve(cachedAdm2Map);
+  if (inFlightAdm2Map) return inFlightAdm2Map;
+  const promise = (async () => {
+    try {
+      const url = new URL(PLACE_ADM2_MAP_PATH, baseHref).href;
+      const res = await fetchImpl(url);
+      if (!res.ok) return new Map<string, string>();
+      const raw: unknown = await res.json();
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        return new Map<string, string>();
+      }
+      const map = new Map<string, string>();
+      for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof v === 'string' && v.trim()) map.set(k, v.trim());
+      }
+      cachedAdm2Map = map;
+      return map;
+    } catch {
+      return new Map<string, string>();
+    } finally {
+      inFlightAdm2Map = null;
     }
-    cachedAdm2Map = map;
-    return map;
-  } catch {
-    return new Map();
-  }
+  })();
+  inFlightAdm2Map = promise;
+  return promise;
 }
 
 export function placeCrosswalkByPlaceId(): Map<string, string> {

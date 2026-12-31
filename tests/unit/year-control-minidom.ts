@@ -73,6 +73,13 @@ export class MiniNode {
     child.parentNode = this;
     return child;
   }
+  contains(other: unknown): boolean {
+    if (!(other instanceof MiniNode)) return false;
+    for (let cur: MiniNode | null = other; cur; cur = cur.parentNode) {
+      if (cur === this) return true;
+    }
+    return false;
+  }
 }
 
 class MiniText extends MiniNode {
@@ -165,6 +172,32 @@ export class MiniElement extends MiniNode {
     const index = this.parentNode.childNodes.indexOf(this);
     return this.parentNode.childNodes[index - 1] ?? null;
   }
+  get isConnected(): boolean {
+    if (!this.ownerDocument) return false;
+    return this.ownerDocument.documentElement.contains(this);
+  }
+  querySelectorAll(): MiniElement[] {
+    const out: MiniElement[] = [];
+    const walk = (node: MiniNode) => {
+      for (const child of node.childNodes) {
+        if (child instanceof MiniElement) {
+          const tag = child.tagName;
+          const focusable =
+            ((tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') &&
+              !child.disabled) ||
+            child.hasAttribute('href') ||
+            (child.hasAttribute('tabindex') && child.getAttribute('tabindex') !== '-1');
+          if (focusable) out.push(child);
+          walk(child);
+        }
+      }
+    };
+    walk(this);
+    return out;
+  }
+  querySelector(): MiniElement | null {
+    return this.querySelectorAll()[0] ?? null;
+  }
 }
 
 class MiniDocument extends MiniNode {
@@ -226,18 +259,38 @@ class MiniWindow {
   HTMLIFrameElement = function HTMLIFrameElement() {};
   HTMLElement = MiniElement;
   HTMLInputElement = MiniElement;
+  HTMLTextAreaElement = MiniElement;
   Element = MiniElement;
   Node = MiniNode;
   Text = MiniText;
   Document = MiniDocument;
   Event = MiniEvent;
   KeyboardEvent = MiniEvent;
+  MouseEvent = MiniEvent;
+  PointerEvent = MiniEvent;
   navigator = { userAgent: 'node' };
+  listeners = new Map<string, Set<(event: MiniEvent) => void>>();
   constructor(document: MiniDocument) {
     this.document = document;
   }
-  addEventListener() {}
-  removeEventListener() {}
+  addEventListener(type: string, fn: (event: MiniEvent) => void) {
+    const set = this.listeners.get(type) ?? new Set();
+    set.add(fn);
+    this.listeners.set(type, set);
+  }
+  removeEventListener(type: string, fn: (event: MiniEvent) => void) {
+    this.listeners.get(type)?.delete(fn);
+  }
+  dispatchEvent(event: MiniEvent) {
+    for (const fn of this.listeners.get(event.type) ?? []) fn(event);
+    return true;
+  }
+  setTimeout(fn: () => void, ms?: number) {
+    return globalThis.setTimeout(fn, ms);
+  }
+  clearTimeout(id: ReturnType<typeof setTimeout>) {
+    globalThis.clearTimeout(id);
+  }
   getSelection() {
     return {
       rangeCount: 0,
@@ -287,6 +340,7 @@ assign('window', window);
 assign('document', document);
 assign('HTMLElement', MiniElement);
 assign('HTMLInputElement', MiniElement);
+assign('HTMLTextAreaElement', MiniElement);
 assign('Element', MiniElement);
 assign('Node', MiniNode);
 assign('Text', MiniText);
@@ -295,9 +349,30 @@ assign('DocumentFragment', MiniElement);
 assign('SVGElement', MiniElement);
 assign('Event', MiniEvent);
 assign('KeyboardEvent', MiniEvent);
+assign('MouseEvent', MiniEvent);
+assign('PointerEvent', MiniEvent);
 assign('IS_REACT_ACT_ENVIRONMENT', true);
 
 export const miniDocument = document;
+export const miniWindow = window;
+
+export function queryByTestId(root: MiniNode, testId: string): MiniElement | null {
+  const walk = (node: MiniNode): MiniElement | null => {
+    if (node instanceof MiniElement && node.getAttribute('data-testid') === testId) return node;
+    for (const child of node.childNodes) {
+      const hit = walk(child);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  return walk(root);
+}
+
+export function findByTestId(root: MiniNode, testId: string): MiniElement {
+  const found = queryByTestId(root, testId);
+  if (!found) throw new Error(`missing data-testid=${testId}`);
+  return found;
+}
 
 export function findByAriaLabel(root: MiniNode, label: string): MiniElement {
   const walk = (node: MiniNode): MiniElement | null => {

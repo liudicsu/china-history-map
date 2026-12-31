@@ -10,7 +10,7 @@ import {
   outlineForModernPlace,
   type OutlineFeatureCollection,
 } from '@/lib/search/modern-outline';
-import { loadPlaceAdm2Map } from '@/lib/search/place-crosswalk';
+import { hydratePlaceAdm2Map, loadPlaceAdm2Map } from '@/lib/search/place-crosswalk';
 
 const OUTLINE_COLOR = '#6a6a6a';
 
@@ -60,7 +60,6 @@ export function clearModernOutline(
  * Missing boundaries file or empty shapeId → clear outline (honest).
  */
 let boundariesCache: Promise<OutlineFeatureCollection | null> | null = null;
-let adm2MapCache: Promise<Map<string, string>> | null = null;
 
 export function getAdm2BoundariesCached(
   baseHref: string,
@@ -72,16 +71,13 @@ export function getAdm2BoundariesCached(
 }
 
 export function getPlaceAdm2MapCached(baseHref: string): Promise<Map<string, string>> {
-  if (!adm2MapCache) {
-    adm2MapCache = loadPlaceAdm2Map(baseHref);
-  }
-  return adm2MapCache;
+  return loadPlaceAdm2Map(baseHref);
 }
 
 /** Test helper: reset cache between cases. */
 export function resetAdm2BoundariesCache(): void {
   boundariesCache = null;
-  adm2MapCache = null;
+  hydratePlaceAdm2Map(null);
 }
 
 export async function applyModernPlaceOutline(
