@@ -213,6 +213,19 @@
   background: #f4eedf;
 }
 
+/* TR-208: keep desktop legend & top overlay within left column so DoubtBadge wraps cleanly
+   without stretching year-control/legend into .table-views-panel (left: 580px). */
+@media (min-width: 768px) {
+  .map-overlay-top {
+    max-width: min(336px, calc(100% - 16px));
+  }
+
+  .territory-legend {
+    max-height: calc(100vh - 260px);
+    overflow-y: auto;
+  }
+}
+
 /* Narrow screens need two non-overlapping flow rows, not competing absolute corners. */
 @media (max-width: 600px) {
   .map-view {

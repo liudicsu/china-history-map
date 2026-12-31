@@ -232,6 +232,8 @@ export const CLEAN_TEST_FILES: readonly string[] = [
   'tests/unit/timeline-years.test.ts',
   'tests/unit/units-pipeline.test.ts',
   'tests/unit/viewport.test.ts',
+  'tests/unit/swipe-overlay.test.ts',
+  'tests/unit/wall-retry.test.ts',
   'tests/unit/walls.test.ts',
   'tests/unit/wikisource-nav-chrome.test.ts',
   'tests/unit/year-clamp-notice.test.ts',

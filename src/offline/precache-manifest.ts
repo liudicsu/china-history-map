@@ -15,6 +15,7 @@ export const PRECACHE_DATA_FILES: readonly string[] = [
   'data/core/territory-hand.json',
   'data/core/stories.json',
   'data/core/lessons.json',
+  'data/core/review-doubt.json',
   'build-info.json',
 ];
 

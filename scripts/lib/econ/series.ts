@@ -4,11 +4,27 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type { Observation } from '../../../schema/types';
 
-const GE_DEFAULT = '/workspace/research/probe/ge2013.txt';
-const BK_DEFAULT = '/workspace/research/probe/bk_main.tab';
-const PENG_DEFAULT = '/workspace/research/C_data/peng_rice_silver_decadal_961_1910_via_GPIH.csv';
+import { join } from 'node:path';
 
-export function parseGe2013(filePath: string = GE_DEFAULT): {
+const DEFAULT_RESEARCH_DIR = '/workspace/research';
+
+export function getResearchBaseDir(): string {
+  return process.env.CHM_RESEARCH_DIR || DEFAULT_RESEARCH_DIR;
+}
+
+export function getDefaultGePath(): string {
+  return join(getResearchBaseDir(), 'probe/ge2013.txt');
+}
+
+export function getDefaultBkPath(): string {
+  return join(getResearchBaseDir(), 'probe/bk_main.tab');
+}
+
+export function getDefaultPengPath(): string {
+  return join(getResearchBaseDir(), 'C_data/peng_rice_silver_decadal_961_1910_via_GPIH.csv');
+}
+
+export function parseGe2013(filePath: string = getDefaultGePath()): {
   observations: Observation[];
   residuals: string[];
 } {
@@ -85,7 +101,7 @@ export function parseGe2013(filePath: string = GE_DEFAULT): {
   return { observations, residuals };
 }
 
-export function parseBaiKung(filePath: string = BK_DEFAULT): {
+export function parseBaiKung(filePath: string = getDefaultBkPath()): {
   observations: Observation[];
   residuals: string[];
 } {
@@ -169,7 +185,7 @@ export function parseBaiKung(filePath: string = BK_DEFAULT): {
 
 /** Derived GPIH/Peng rice silver points for Song window; never copies raw table into repo. */
 export function deriveGpihRiceSong(
-  filePath: string = PENG_DEFAULT,
+  filePath: string = getDefaultPengPath(),
   maxYear = 1279,
 ): { observations: Observation[]; residuals: string[] } {
   const residuals: string[] = [];
@@ -215,7 +231,7 @@ export function deriveGpihRiceSong(
 
 export function researchPathsExist(rootDir: string): string[] {
   const notes: string[] = [];
-  for (const p of [GE_DEFAULT, BK_DEFAULT, PENG_DEFAULT]) {
+  for (const p of [getDefaultGePath(), getDefaultBkPath(), getDefaultPengPath()]) {
     notes.push(`${p}: ${existsSync(p) ? 'ok' : 'MISSING'}`);
   }
   notes.push(`repo=${rootDir}`);

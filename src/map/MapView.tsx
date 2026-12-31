@@ -1351,10 +1351,13 @@ export function MapView() {
     let clickBound = false;
     let wallHitLayer = 'walls-jin-hit';
     let onClick: ((ev: maplibregl.MapLayerMouseEvent) => void) | null = null;
+    let disposeRetry: (() => void) | null = null;
     void (async () => {
       try {
-        const { WALL_HIT_LAYER, ensureWallLayers, findWall, loadWallGeometry, loadWallNarratives } =
-          await import('./walls');
+        const [
+          { WALL_HIT_LAYER, ensureWallLayers, findWall, loadWallGeometry, loadWallNarratives },
+          { bindWallLayerRetry },
+        ] = await Promise.all([import('./walls'), import('./wall-retry')]);
         if (cancelled) return;
         wallHitLayer = WALL_HIT_LAYER;
         onClick = (ev: maplibregl.MapLayerMouseEvent) => {
@@ -1399,25 +1402,15 @@ export function MapView() {
         if (cancelled) return;
         expose(geom, walls); // e2e can select even before style/layers settle
         if (apply(geom, walls)) return;
-        const retry = () => {
-          if (cancelled) return;
-          if (apply(geom, walls)) {
-            map.off('load', retry);
-            map.off('styledata', retry);
-          }
-        };
-        map.on('load', retry);
-        map.on('styledata', retry);
-        const poll = window.setInterval(() => {
-          if (cancelled || apply(geom, walls)) window.clearInterval(poll);
-        }, 250);
-        window.setTimeout(() => window.clearInterval(poll), 30_000);
+        disposeRetry = bindWallLayerRetry(map, () => Boolean(!cancelled && apply(geom, walls)));
       } catch (error) {
         console.warn('walls load failed', error);
       }
     })();
     return () => {
       cancelled = true;
+      disposeRetry?.();
+      disposeRetry = null;
       try {
         if (clickBound && onClick) map.off('click', wallHitLayer, onClick);
       } catch {

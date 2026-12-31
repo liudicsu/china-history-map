@@ -177,7 +177,7 @@
     top: 364px;
     bottom: auto;
     width: auto;
-    max-height: min(200px, calc(100vh - 364px - 176px));
+    max-height: min(164px, calc(100vh - 364px - 212px));
     z-index: 44;
   }
 
