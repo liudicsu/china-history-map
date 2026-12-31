@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -738,5 +746,242 @@ describe('TR-198 P1-2 & P1-3 — regime overlap bounds & static-page doubt indic
     const storyHtml = checkPage('story/bian-river', 'article', 'Article');
     expect(storyHtml).toContain('href="/china-history-map/regime/northern-song/"');
     expect(storyHtml).toContain('href="/china-history-map/place/hvd-44323/"');
+  });
+});
+
+describe('TR-220 — BUILD_KIND=release static-pages & homepage regression guard', () => {
+  function collectGeneratedHtmlRelPaths(outDir: string): string[] {
+    const found: string[] = [];
+    for (const category of ['place', 'regime', 'story']) {
+      const catDir = join(outDir, category);
+      if (!existsSync(catDir)) continue;
+      for (const entry of readdirSync(catDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const pageFile = join(catDir, entry.name, 'index.html');
+        if (existsSync(pageFile)) {
+          found.push(`${category}/${entry.name}`);
+        }
+      }
+    }
+    return found.sort();
+  }
+
+  function setupReleaseFixture(rootDir: string): { dataDir: string; outDir: string } {
+    const dataDir = join(rootDir, 'data');
+    const outDir = join(rootDir, 'dist');
+    mkdirSync(join(dataDir, 'admin'), { recursive: true });
+    mkdirSync(join(dataDir, 'eras'), { recursive: true });
+    mkdirSync(join(dataDir, 'core'), { recursive: true });
+    mkdirSync(outDir, { recursive: true });
+
+    const unitIndex: UnitIndex = {
+      schema: 'unit-index/1',
+      units: {
+        'unit:hvd_44323': {
+          name: '祥符县',
+          level: 'county',
+          vf: 1009,
+          vt: 1369,
+          parents: [{ id: 'unit:hvd_31618', from: 1009, to: 1127 }],
+          seat: { lng: 114.34, lat: 34.8 },
+          placeId: 'place:cn-410200',
+        },
+        'unit:hvd_40079': {
+          name: '钱塘县',
+          level: 'county',
+          vf: 907,
+          vt: 1369,
+          parents: [{ id: 'unit:hvd_32336', from: 907, to: 1129 }],
+          seat: { lng: 120.16862, lat: 30.29412 },
+          placeId: 'place:cn-330102',
+        },
+        'unit:hvd_31618': {
+          name: '开封府',
+          level: 'r2',
+          vf: 907,
+          vt: 1369,
+          parents: [],
+        },
+        'unit:hvd_32336': {
+          name: '杭州',
+          level: 'r2',
+          vf: 907,
+          vt: 1129,
+          parents: [],
+        },
+      },
+      places: {
+        'place:cn-410200': { name: '河南省开封市' },
+        'place:cn-330102': { name: '浙江省杭州市上城区' },
+      },
+    };
+    writeFileSync(join(dataDir, 'admin', 'unit-index.json'), JSON.stringify(unitIndex));
+
+    const eras = {
+      schema: 'eras/1',
+      regimes: [
+        { id: 'regime:northern-song', name: '北宋' },
+        { id: 'regime:later-zhou', name: '后周' },
+      ],
+      eras: [
+        {
+          id: 'era:ddbc-555',
+          regimeId: 'regime:later-zhou',
+          name: '显德',
+          ruler: '世宗柴荣',
+          start: '954-01-01',
+          end: '960-02-03',
+        },
+        {
+          id: 'era:ddbc-600',
+          regimeId: 'regime:northern-song',
+          name: '政和',
+          ruler: '徽宗赵佶',
+          start: '1111-01-01',
+          end: '1118-11-30',
+        },
+      ],
+      years: {},
+    };
+    writeFileSync(join(dataDir, 'eras', 'eras.json'), JSON.stringify(eras));
+
+    const stories = {
+      schema: 'stories/1',
+      stories: [
+        {
+          id: 'bian-river',
+          title: '汴河漕运',
+          subtitle: '北宋东京生命线',
+          summary: '梳理北宋汴河漕运兴衰。',
+          yearRange: [960, 1127],
+          chapters: [
+            {
+              id: 'ch1',
+              title: '建都开封',
+              t: 1111,
+              camera: { center: [114.34, 34.8], zoom: 8 },
+              text: '北宋以开封为东京，仰赖汴河转输东南财赋。',
+              sources: [{ work: '宋史', locator: '志第四十六·河渠三', quote: '唯汴水横亘中国。' }],
+              citations: ['《宋史·河渠志》'],
+              entityId: 'unit:hvd_44323',
+            },
+          ],
+        },
+      ],
+    };
+    writeFileSync(join(dataDir, 'core', 'stories.json'), JSON.stringify(stories));
+
+    return { dataDir, outDir };
+  }
+
+  it('guarantees 0 noindex, full canonical/OG/JSON-LD/brand, and bidirectional sitemap parity in BUILD_KIND=release', () => {
+    const tmp = makeTempDir('chm-tr220-release-guard-');
+    const { dataDir, outDir } = setupReleaseFixture(tmp);
+
+    const result = generateStaticPages({
+      outDir,
+      dataDir,
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+    });
+
+    expect(result.placeCount).toBeGreaterThanOrEqual(2);
+    expect(result.regimeCount).toBeGreaterThanOrEqual(2);
+    expect(result.storyCount).toBeGreaterThanOrEqual(1);
+
+    const generatedRelPaths = collectGeneratedHtmlRelPaths(outDir);
+    expect(generatedRelPaths.length).toBe(
+      result.placeCount + result.regimeCount + result.storyCount,
+    );
+    expect(generatedRelPaths.some((p) => p.startsWith('place/'))).toBe(true);
+    expect(generatedRelPaths.some((p) => p.startsWith('regime/'))).toBe(true);
+    expect(generatedRelPaths.some((p) => p.startsWith('story/'))).toBe(true);
+
+    for (const relPath of generatedRelPaths) {
+      const html = readFileSync(join(outDir, relPath, 'index.html'), 'utf8');
+      const expectedUrl = `${DEFAULT_BASE_URL}${relPath}/`;
+
+      // 0 noindex
+      expect(html, `release page ${relPath} must not contain noindex`).not.toMatch(/noindex/i);
+      expect(html).not.toMatch(/<meta[^>]+name=["']robots["'][^>]*noindex/i);
+
+      // canonical + Open Graph + unified brand
+      expect(html).toContain(`<link rel="canonical" href="${expectedUrl}" />`);
+      expect(html).toMatch(/<meta property="og:title" content="[^"]+" \/>/);
+      expect(html).toMatch(/<meta property="og:description" content="[^"]+" \/>/);
+      expect(html).toContain(`<meta property="og:url" content="${expectedUrl}" />`);
+      expect(html).toMatch(/<meta property="og:type" content="(?:website|article)" \/>/);
+      expect(html).toContain(`<meta property="og:site_name" content="${SITE_BRAND_NAME}" />`);
+      expect(html).toContain('舆图千年 · 中国历史地图');
+
+      // Valid JSON-LD with @context and valid @type
+      const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      expect(ldMatch, `missing JSON-LD in ${relPath}`).not.toBeNull();
+      const ld = JSON.parse(ldMatch![1]!) as {
+        '@context'?: string;
+        '@type'?: string;
+        '@graph'?: Array<{ '@type'?: string }>;
+      };
+      expect(ld['@context']).toBe('https://schema.org');
+      const types = Array.isArray(ld['@graph'])
+        ? ld['@graph'].map((n) => n['@type']).filter((t): t is string => Boolean(t))
+        : ld['@type']
+          ? [ld['@type']]
+          : [];
+      expect(types.length).toBeGreaterThan(0);
+    }
+
+    // Bidirectional sitemap.xml parity (0 dead links, 0 missing pages, 0 duplicates)
+    const sitemapXml = readFileSync(join(outDir, 'sitemap.xml'), 'utf8');
+    const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
+    expect(new Set(locs).size).toBe(locs.length);
+    expect(locs).toContain(DEFAULT_BASE_URL);
+
+    const sitemapRelPaths: string[] = [];
+    for (const loc of locs) {
+      if (loc === DEFAULT_BASE_URL) continue;
+      expect(loc.startsWith(DEFAULT_BASE_URL), `unexpected loc prefix: ${loc}`).toBe(true);
+      const rel = loc.slice(DEFAULT_BASE_URL.length).replace(/\/$/, '');
+      const targetHtml = join(outDir, rel, 'index.html');
+      expect(existsSync(targetHtml), `dead sitemap link: ${loc}`).toBe(true);
+      sitemapRelPaths.push(rel);
+    }
+    expect(sitemapRelPaths.sort()).toEqual(generatedRelPaths);
+  });
+
+  it('keeps noindex on preview builds so the release 0-noindex guard is non-vacuous', () => {
+    const tmp = makeTempDir('chm-tr220-preview-guard-');
+    const { dataDir, outDir } = setupReleaseFixture(tmp);
+
+    generateStaticPages({
+      outDir,
+      dataDir,
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'preview',
+    });
+
+    const relPaths = collectGeneratedHtmlRelPaths(outDir);
+    expect(relPaths.length).toBeGreaterThan(0);
+    for (const relPath of relPaths) {
+      const html = readFileSync(join(outDir, relPath, 'index.html'), 'utf8');
+      expect(html).toContain('<meta name="robots" content="noindex" />');
+    }
+  });
+
+  it('verifies index.html contains canonical, full Open Graph metadata, and unified title', () => {
+    const indexHtmlPath = join(process.cwd(), 'index.html');
+    const html = readFileSync(indexHtmlPath, 'utf8');
+
+    expect(html).toContain(`<title>${SITE_BRAND_NAME}</title>`);
+    expect(html).toContain(`<link rel="canonical" href="${DEFAULT_BASE_URL}" />`);
+    expect(html).toContain(`<meta property="og:title" content="${SITE_BRAND_NAME}" />`);
+    expect(html).toMatch(/<meta\s+property="og:description"\s+content="[^"]+"\s*\/>/);
+    expect(html).toContain(`<meta property="og:url" content="${DEFAULT_BASE_URL}" />`);
+    expect(html).toContain('<meta property="og:type" content="website" />');
+    expect(html).toContain(`<meta property="og:site_name" content="${SITE_BRAND_NAME}" />`);
+    expect(html).toContain('<meta property="og:locale" content="zh_CN" />');
+    expect(html).not.toMatch(/noindex/i);
   });
 });

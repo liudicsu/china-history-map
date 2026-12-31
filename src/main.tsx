@@ -2,9 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '@/app/App';
 import '@/styles/global.css';
-import { registerServiceWorker } from '@/offline/register-sw';
+import { scheduleServiceWorkerRegistration } from '@/offline/schedule-sw';
 
-void registerServiceWorker();
+void scheduleServiceWorkerRegistration();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

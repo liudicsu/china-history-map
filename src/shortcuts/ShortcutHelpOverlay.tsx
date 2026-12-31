@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useDialogFocus } from '@/a11y/useDialogFocus';
-import { SHORTCUT_HELP_GROUPS } from './model';
+import { SHORTCUT_HELP_GROUPS } from './help-groups';
 import './shortcuts.css';
 
 type Props = {

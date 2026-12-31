@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MOBILE_BREAKPOINT_PX, isMobileViewport } from './layout-model';
+import { MOBILE_BREAKPOINT_PX, isMobileViewport } from './viewport';
 
 const QUERY = `(max-width: ${MOBILE_BREAKPOINT_PX - 1}px)`;
 

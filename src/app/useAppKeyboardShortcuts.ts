@@ -1,23 +1,6 @@
-import { useEffect } from 'react';
-import { replaceYearInLocation, type AppMode } from '@/map/url';
-import { useCompareSession } from '@/modes/compare/store';
-import { useStorySession } from '@/modes/story/store';
-import {
-  isEditableTarget,
-  resolveNextEscClose,
-  resolveShortcut,
-  stepKeyframeYear,
-  stepStoryChapter,
-  stepYearClamped,
-  type ShortcutModeId,
-} from '@/shortcuts/model';
-import { useChartDock } from '@/store/chart-dock';
-import { useEntityPanel } from '@/store/entity-panel';
-import { useMapCommands } from '@/store/map-commands';
-import { useMobileUi } from '@/store/mobile-ui';
-import { usePriceCard } from '@/store/price-card';
-import { useShortcuts } from '@/store/shortcuts';
-import { useTableViews } from '@/store/table-views';
+import { useEffect, useRef } from 'react';
+import type { AppMode } from '@/map/url';
+import type { ShortcutModeId } from '@/shortcuts/model';
 import type { Story } from '../../schema/story';
 
 export interface UseAppKeyboardShortcutsOptions {
@@ -37,196 +20,87 @@ export interface UseAppKeyboardShortcutsOptions {
   onExitModeToExplore: () => void;
 }
 
-export function useAppKeyboardShortcuts({
-  year,
-  urlMode,
-  stories,
-  isMobile,
-  searchOpen,
-  showOnboarding,
-  hasActiveLesson,
-  onOpenSearch,
-  onCloseSearch,
-  onSkipOnboarding,
-  onCloseEntity,
-  onCloseLesson,
-  onSwitchMode,
-  onExitModeToExplore,
-}: UseAppKeyboardShortcutsOptions): void {
+export interface KeyboardShortcutDispatcherModule {
+  dispatchKeyboardShortcut: (event: KeyboardEvent, options: UseAppKeyboardShortcutsOptions) => void;
+}
+
+export interface KeyboardShortcutLoader {
+  getLoaded: () => KeyboardShortcutDispatcherModule | null;
+  load: () => Promise<KeyboardShortcutDispatcherModule | null>;
+}
+
+const MODIFIER_ONLY_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta']);
+
+/**
+ * 快捷键分发器懒加载器：首次按键时才动态加载快捷键模型与 Esc 栈分发逻辑；
+ * 加载失败时通过 .catch() 安全兜底并清除挂起状态，不永久缓存失败 Promise，允许下次按键自动重试。
+ */
+export function createKeyboardShortcutLoader(
+  importer: () => Promise<KeyboardShortcutDispatcherModule> = () =>
+    import('@/app/keyboard-shortcut-dispatcher'),
+  onError?: (error: unknown) => void,
+): KeyboardShortcutLoader {
+  let loaded: KeyboardShortcutDispatcherModule | null = null;
+  let pending: Promise<KeyboardShortcutDispatcherModule | null> | null = null;
+
+  return {
+    getLoaded: () => loaded,
+    load: () => {
+      if (loaded) return Promise.resolve(loaded);
+      if (pending) return pending;
+      pending = Promise.resolve()
+        .then(importer)
+        .then((mod) => {
+          loaded = mod;
+          return mod;
+        })
+        .catch((error: unknown) => {
+          onError?.(error);
+          return null;
+        })
+        .finally(() => {
+          pending = null;
+        });
+      return pending;
+    },
+  };
+}
+
+const defaultShortcutLoader = createKeyboardShortcutLoader();
+
+export function useAppKeyboardShortcuts(
+  options: UseAppKeyboardShortcutsOptions,
+  loader: KeyboardShortcutLoader = defaultShortcutLoader,
+): void {
+  const optionsRef = useRef(options);
+
+  useEffect(() => {
+    optionsRef.current = options;
+  });
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const action = resolveShortcut(event, { helpOpen: useShortcuts.getState().helpOpen });
-      if (!action) return;
+      if (event.isComposing || MODIFIER_ONLY_KEYS.has(event.key)) return;
 
-      switch (action.type) {
-        case 'open-search': {
-          event.preventDefault();
-          onOpenSearch();
-          return;
-        }
-        case 'toggle-help': {
-          event.preventDefault();
-          useShortcuts.getState().toggleHelp();
-          return;
-        }
-        case 'switch-mode': {
-          event.preventDefault();
-          onSwitchMode(action.mode);
-          return;
-        }
-        case 'toggle-play': {
-          event.preventDefault();
-          useShortcuts.getState().toggleTimelinePlaying();
-          return;
-        }
-        case 'step-year': {
-          event.preventDefault();
-          useShortcuts.getState().setTimelinePlaying(false);
-          const nextYear = stepYearClamped(year, action.delta);
-          useMapCommands.getState().go({ year: nextYear });
-          replaceYearInLocation(nextYear);
-          return;
-        }
-        case 'step-keyframe': {
-          event.preventDefault();
-          const st = useStorySession.getState();
-          if (urlMode === 'story' && st.storyId) {
-            const activeStory = stories.find((s) => s.id === st.storyId);
-            if (activeStory && activeStory.chapters.length > 0) {
-              st.setChapter(
-                stepStoryChapter(st.chapter, action.direction, activeStory.chapters.length),
-              );
-              return;
-            }
-          }
-          useShortcuts.getState().setTimelinePlaying(false);
-          const nextYear = stepKeyframeYear(
-            year,
-            action.direction,
-            useShortcuts.getState().keyframeYears,
-          );
-          useMapCommands.getState().go({ year: nextYear });
-          replaceYearInLocation(nextYear);
-          return;
-        }
-        case 'focus-year': {
-          event.preventDefault();
-          useShortcuts.getState().mapHandlers.focusYearInput?.();
-          return;
-        }
-        case 'toggle-lock-place': {
-          event.preventDefault();
-          const cur = useMapCommands.getState();
-          cur.setLockPlace(!cur.lockPlace);
-          return;
-        }
-        case 'toggle-terrain': {
-          event.preventDefault();
-          useShortcuts.getState().mapHandlers.toggleTerrain?.();
-          return;
-        }
-        case 'toggle-profile': {
-          event.preventDefault();
-          useShortcuts.getState().mapHandlers.toggleProfile?.();
-          return;
-        }
-        case 'escape': {
-          const sc = useShortcuts.getState();
-          const mob = useMobileUi.getState();
-          const ent = useEntityPanel.getState();
-          const target = resolveNextEscClose({
-            helpOpen: sc.helpOpen,
-            searchOpen,
-            onboardingVisible: showOnboarding,
-            priceCardOpen: usePriceCard.getState().open,
-            mobileMenuOpen: mob.menuOpen,
-            longPressOpen: mob.longPress !== null,
-            adminSelectionOpen: sc.mapOverlays.adminSelectionOpen,
-            wallPanelOpen: sc.mapOverlays.wallPanelOpen,
-            campaignPanelOpen: sc.mapOverlays.campaignPanelOpen,
-            tableViewsOpen: useTableViews.getState().open,
-            entityPanelOpen: ent.open && Boolean(ent.entityId),
-            chartDockOpen: useChartDock.getState().open,
-            hukouPanelOpen: sc.mapOverlays.hukouPanelOpen,
-            caoyunPanelOpen: sc.mapOverlays.caoyunPanelOpen,
-            lessonPanelOpen: hasActiveLesson,
-            placeTreeOpen: isMobile && mob.placeTreeOpen,
-            profileActive: sc.mapOverlays.profileActive,
-            storyModeOpen: urlMode === 'story',
-            compareModeOpen: useCompareSession.getState().active,
-            routeModeOpen: urlMode === 'route',
-          });
-
-          if (!target) {
-            if (isEditableTarget(event.target)) {
-              (event.target as HTMLElement).blur?.();
-            }
-            return;
-          }
-
-          event.preventDefault();
-          switch (target) {
-            case 'help-overlay':
-              sc.setHelpOpen(false);
-              return;
-            case 'search-palette':
-              onCloseSearch();
-              return;
-            case 'onboarding-bubble':
-              onSkipOnboarding();
-              return;
-            case 'price-card':
-              usePriceCard.getState().closeCard();
-              return;
-            case 'mobile-menu':
-              mob.setMenuOpen(false);
-              return;
-            case 'long-press-menu':
-              mob.setLongPress(null);
-              return;
-            case 'admin-selection-card':
-              sc.mapHandlers.closeAdminSelection?.();
-              return;
-            case 'wall-panel':
-              sc.mapHandlers.closeWallPanel?.();
-              return;
-            case 'campaign-panel':
-              sc.mapHandlers.closeCampaignPanel?.();
-              return;
-            case 'table-views':
-              useTableViews.getState().setOpen(false);
-              return;
-            case 'entity-panel':
-              onCloseEntity();
-              return;
-            case 'chart-dock':
-              useChartDock.getState().setOpen(false);
-              return;
-            case 'hukou-panel':
-              sc.mapHandlers.closeHukouPanel?.();
-              return;
-            case 'caoyun-panel':
-              sc.mapHandlers.closeCaoyunPanel?.();
-              return;
-            case 'lesson-panel':
-              onCloseLesson();
-              return;
-            case 'place-tree':
-              mob.setPlaceTreeOpen(false);
-              return;
-            case 'profile-tool':
-              sc.mapHandlers.clearProfile?.();
-              return;
-            case 'story-mode':
-            case 'compare-mode':
-            case 'route-mode':
-              onExitModeToExplore();
-              return;
-          }
-        }
+      const loaded = loader.getLoaded();
+      if (loaded) {
+        loaded.dispatchKeyboardShortcut(event, optionsRef.current);
+        return;
       }
+
+      // Ctrl/Cmd+K 需同步阻止浏览器默认地址栏/搜索聚焦
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+      }
+
+      void loader
+        .load()
+        .then((mod) => {
+          mod?.dispatchKeyboardShortcut(event, optionsRef.current);
+        })
+        .catch(() => undefined);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [loader]);
 }

@@ -185,6 +185,7 @@ describe('accept:mc clean and full modes', () => {
       'tests/unit/async-resilience.test.ts',
       'tests/unit/tr214-p2.test.ts',
       'tests/unit/tr218-p2.test.ts',
+      'tests/unit/tr220-lazy-loading.test.ts',
       'tests/unit/z-index-layers.test.ts',
     ]) {
       expect(CLEAN_TEST_FILES).toContain(file);

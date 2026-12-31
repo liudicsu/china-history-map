@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { clampYearInput } from '@/timeline/YearNumberInput';
+import { clampYearInput } from '@/timeline/year-clamp';
 import type { CompareSubMode, DiffListItem } from './types';
 
 type CompareState = {
