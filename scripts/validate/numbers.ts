@@ -17,6 +17,21 @@ import { reportIssues, type Issue } from '../lib/issues';
 
 const NUMBER_KEYS = ['value', 'raw', 'lo', 'hi', 'count', 'troops', 'strength'] as const;
 
+/**
+ * 派生公开审查状态索引（scripts/build/review-doubt.ts 生成）不是历史数字声明。
+ * 仅按仓库根相对路径精确排除这三个规范位置，避免误伤 data-src 或其他同名文件。
+ */
+const DERIVED_REVIEW_DOUBT_PATHS = new Set([
+  'public/data/core/review-doubt.json',
+  'data/core/review-doubt.json',
+  'core/review-doubt.json',
+]);
+
+export function isDerivedReviewDoubtPath(file: string): boolean {
+  const normalized = file.replaceAll('\\', '/').replace(/^(?:\.\/)+/, '');
+  return DERIVED_REVIEW_DOUBT_PATHS.has(normalized);
+}
+
 function isNumeric(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
@@ -110,7 +125,11 @@ export function checkNumbers(entity: unknown, file = ''): Issue[] {
 
 export function main(): void {
   const { documents, issues } = contentDocumentsWithIssues();
-  issues.push(...documents.flatMap((document) => checkNumbers(document.data, document.file)));
+  issues.push(
+    ...documents
+      .filter((document) => !isDerivedReviewDoubtPath(document.file))
+      .flatMap((document) => checkNumbers(document.data, document.file)),
+  );
   reportIssues('numbers', issues);
 }
 
