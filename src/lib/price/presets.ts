@@ -33,7 +33,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'qiuguangming',
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
-        locator: 'DATA §9.5 唐大升 594–600 ml（1 斗 = 5.94 L，1 石 = 10 斗 = 59.4 L）',
+        locator: '唐大升 594–600 ml（1 斗 = 5.94 L，1 石 = 10 斗 = 59.4 L）',
       },
     },
     riceQuotes: [
@@ -113,7 +113,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       license: 'LicenseRef-citation-only',
       kind: 'secondary-compilation',
       locator:
-        'public/data/econ-nc/econ-observations.json decade=1071-80 (0.551 g silver/L; redistributable: false)',
+        '彭信威→刘光临→GPIH 米价整理数据：1071–1080 十年平均 0.551 克银/升（仅供引用，不可再分发）',
     },
     defaultUnit: 'liang_silver',
     unitSpec: {
@@ -125,7 +125,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'wu-chengluo',
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
-        locator: 'data-src/econ/unitconv-song.yaml：宋升 670 ml（1 石 = 67 L）、宋两 37.68 g',
+        locator: '宋代度量衡换算：宋升 670 ml（1 石 = 67 L）、宋两 37.68 g',
       },
     },
     riceQuotes: [
@@ -140,13 +140,14 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'gpih-peng-rice',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator: 'derived g_silver_per_liter decade=1071-80 (0.551 g/L; redistributable: false)',
+          locator:
+            '彭信威→GPIH 米价换算值：1071–1080 十年平均 0.551 克银/升（仅供引用，不可再分发）',
         },
         redistributable: false,
       },
     ],
     wageQuote: null,
-    wageMissingNote: '宋代非熟练工日工资资料零散（程民生等），按 DATA §9.5 暂不给估值（数据不足）',
+    wageMissingNote: '宋代非熟练工日工资资料零散（程民生等），暂不给估值（数据不足）',
     exchangeRates: {
       wenPerLiangSilver: {
         lo: 1000,
@@ -156,8 +157,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'peng-xinwei-citation',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator:
-            'docs/research/C_economy_prices.md §4.6 北宋银钱比价约 1,000–2,000 文/两（⚠️待核对彭信威表，因地因时差异大）',
+          locator: '北宋银钱比价约 1,000–2,000 文/两（⚠️待核对彭信威表，因地因时差异大）',
         },
       },
       wenPerGuanShengmo: {
@@ -201,7 +201,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       id: 'maddison-2023',
       license: 'CC-BY-4.0',
       kind: 'secondary-compilation',
-      locator: 'data-src/econ/maddison-china-song.yaml year=1090 gdppc_2011intl=1221.711',
+      locator: 'Maddison 2023 中国数据：1090 年人均 GDP 1,221.711（2011 国际元）',
     },
     defaultUnit: 'liang_silver',
     unitSpec: {
@@ -213,7 +213,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'wu-chengluo',
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
-        locator: 'data-src/econ/unitconv-song.yaml：宋升 670 ml、宋两 37.68 g',
+        locator: '宋代度量衡换算：宋升 670 ml、宋两 37.68 g',
       },
     },
     riceQuotes: [
@@ -228,13 +228,14 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'gpih-peng-rice',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator: 'derived g_silver_per_liter decade=1081-90 (0.3225 g/L; redistributable: false)',
+          locator:
+            '彭信威→GPIH 米价换算值：1081–1090 十年平均 0.3225 克银/升（仅供引用，不可再分发）',
         },
         redistributable: false,
       },
     ],
     wageQuote: null,
-    wageMissingNote: '宋代非熟练工日工资资料零散，按 DATA §9.5 标「数据不足」',
+    wageMissingNote: '宋代非熟练工日工资资料零散，故标「数据不足」',
     exchangeRates: {
       wenPerLiangSilver: {
         lo: 1000,
@@ -244,8 +245,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'peng-xinwei-citation',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator:
-            'docs/research/C_economy_prices.md §4.6 北宋银钱比价约 1,000–2,000 文/两（⚠️待核对彭信威表）',
+          locator: '北宋银钱比价约 1,000–2,000 文/两（⚠️待核对彭信威表）',
         },
       },
       wenPerGuanShengmo: {
@@ -288,8 +288,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       id: 'songshi-shihuo-huizi',
       license: 'PD',
       kind: 'primary',
-      locator:
-        '《宋史·食货志》会子（绍兴三十年 1160 始行）；米价参 public/data/econ-nc decade=1151-60',
+      locator: '《宋史·食货志》会子（绍兴三十年 1160 始行）；米价参彭信威→GPIH 1151–1160 十年平均',
     },
     defaultUnit: 'liang_silver',
     unitSpec: {
@@ -301,7 +300,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'wu-chengluo',
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
-        locator: 'data-src/econ/unitconv-song.yaml：宋升 670 ml、宋两 37.68 g',
+        locator: '宋代度量衡换算：宋升 670 ml、宋两 37.68 g',
       },
     },
     riceQuotes: [
@@ -316,13 +315,14 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'gpih-peng-rice',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator: 'derived g_silver_per_liter decade=1151-60 (0.727 g/L; redistributable: false)',
+          locator:
+            '彭信威→GPIH 米价换算值：1151–1160 十年平均 0.727 克银/升（仅供引用，不可再分发）',
         },
         redistributable: false,
       },
     ],
     wageQuote: null,
-    wageMissingNote: '南宋非熟练工日工资资料零散，按 DATA §9.5 标「数据不足」',
+    wageMissingNote: '南宋非熟练工日工资资料零散，故标「数据不足」',
     exchangeRates: {
       wenPerGuanShengmo: {
         lo: 770,
@@ -348,7 +348,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       },
     },
     unitChainSummary:
-      '南宋米价 0.727 克银/升（1151–1160 十年平均）；宋两 37.68 g（会子/银钱比价本库未收录）',
+      '南宋米价 0.727 克银/升（1151–1160 十年平均）；宋两 37.68 g（会子与银钱的比价暂未收录）',
   },
   {
     id: 'ming-wanli-1590',
@@ -363,8 +363,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       id: 'gpih-peng-rice',
       license: 'LicenseRef-citation-only',
       kind: 'secondary-compilation',
-      locator:
-        'DATA §9.5 / C_economy_prices.md §4.6 彭信威明万历平均米价 0.638 两/石（经 GPIH；redistributable: false）',
+      locator: '彭信威明万历平均米价 0.638 两/石（经 GPIH；仅供引用，不可再分发）',
     },
     defaultUnit: 'liang_silver',
     unitSpec: {
@@ -374,7 +373,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'qiuguangming',
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
-        locator: 'DATA §9.5 明石 100–107.3 L、明两 36.9–37.3 g',
+        locator: '明石 100–107.3 L、明两 36.9–37.3 g',
       },
     },
     riceQuotes: [
@@ -389,7 +388,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'gpih-peng-rice',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator: 'DATA §9.5 万历米价 0.638 两/石（彭信威，经 GPIH；redistributable: false）',
+          locator: '万历米价 0.638 两/石（彭信威，经 GPIH；仅供引用，不可再分发）',
         },
         redistributable: false,
       },
@@ -406,8 +405,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'wanshu-zaji-citation',
         license: 'LicenseRef-citation-only',
         kind: 'estimate',
-        locator:
-          'C_economy_prices.md §4.6 明万历雇工日银约 0.03–0.05 两（⚠️ 低置信，待核对《宛署杂记》）',
+        locator: '明万历雇工日银约 0.03–0.05 两（⚠️ 低置信，待核对《宛署杂记》）',
       },
       redistributable: true,
     },
@@ -420,7 +418,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'gpih-peng-rice',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator: 'DATA §9.5 万历米价 0.638 两/石（彭信威，经 GPIH）',
+          locator: '万历米价 0.638 两/石（彭信威，经 GPIH）',
         },
       },
     },
@@ -442,8 +440,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       id: 'gpih-allen-2011',
       license: 'LicenseRef-citation-only',
       kind: 'secondary-compilation',
-      locator:
-        'DATA §9.5 / C_economy_prices.md §4.6 Allen et al. 2011 & 彭信威→GPIH (1760; redistributable: false)',
+      locator: 'Allen et al. 2011 与彭信威→GPIH：1760 年前后米价与工资（仅供引用，不可再分发）',
     },
     defaultUnit: 'liang_silver',
     unitSpec: {
@@ -453,7 +450,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'qiuguangming',
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
-        locator: 'DATA §9.5 清石 103.5 L、库平两 37.3 g',
+        locator: '清石 103.5 L、库平两 37.3 g',
       },
     },
     riceQuotes: [
@@ -469,7 +466,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
           locator:
-            'Allen et al. 2011 (EHR) via GPIH: 北京 1760 米价 1.345 克银/公斤（redistributable: false）',
+            'Allen et al. 2011 (EHR) via GPIH: 北京 1760 米价 1.345 克银/公斤（仅供引用，不可再分发）',
         },
         redistributable: false,
       },
@@ -484,7 +481,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'gpih-peng-rice',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator: '彭信威→GPIH 1751–1760 十年平均米价 0.6106 克银/升（redistributable: false）',
+          locator: '彭信威→GPIH 1751–1760 十年平均米价 0.6106 克银/升（仅供引用，不可再分发）',
         },
         redistributable: false,
       },
@@ -502,7 +499,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
         locator:
-          'Allen et al. 2011 (EHR) via GPIH: 北京 1760 非熟练工日工资 3.24 克银（redistributable: false）',
+          'Allen et al. 2011 (EHR) via GPIH: 北京 1760 非熟练工日工资 3.24 克银（仅供引用，不可再分发）',
       },
       redistributable: false,
     },
@@ -537,8 +534,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
       id: 'gpih-allen-2011',
       license: 'LicenseRef-citation-only',
       kind: 'secondary-compilation',
-      locator:
-        'DATA §9.5 / C_economy_prices.md §4.6 Allen 2011、马德斌、彭信威→GPIH (1900; redistributable: false)',
+      locator: 'Allen 2011、马德斌、彭信威→GPIH：1900 年前后米价与工资（仅供引用，不可再分发）',
     },
     defaultUnit: 'liang_silver',
     unitSpec: {
@@ -548,7 +544,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'qiuguangming',
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
-        locator: 'DATA §9.5 清石 103.5 L、库平两 37.3 g',
+        locator: '清石 103.5 L、库平两 37.3 g',
       },
     },
     riceQuotes: [
@@ -564,7 +560,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
           locator:
-            'Allen et al. 2011 via GPIH: 北京 1900 米价 2.806 克银/公斤（redistributable: false）',
+            'Allen et al. 2011 via GPIH: 北京 1900 米价 2.806 克银/公斤（仅供引用，不可再分发）',
         },
         redistributable: false,
       },
@@ -579,7 +575,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
           id: 'gpih-peng-rice',
           license: 'LicenseRef-citation-only',
           kind: 'secondary-compilation',
-          locator: '彭信威→GPIH 1891–1900 十年平均米价 0.8972 克银/升（redistributable: false）',
+          locator: '彭信威→GPIH 1891–1900 十年平均米价 0.8972 克银/升（仅供引用，不可再分发）',
         },
         redistributable: false,
       },
@@ -597,7 +593,7 @@ export const HISTORICAL_PRICE_PRESETS: readonly HistoricalPricePreset[] = [
         id: 'gpih-ma-wages',
         license: 'LicenseRef-citation-only',
         kind: 'secondary-compilation',
-        locator: 'Allen 2011 (7.04 g银/日) / 马德斌 GPIH (6.29 g银/日)（redistributable: false）',
+        locator: 'Allen 2011 (7.04 g银/日) / 马德斌 GPIH (6.29 g银/日)（仅供引用，不可再分发）',
       },
       redistributable: false,
     },

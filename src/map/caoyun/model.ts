@@ -35,7 +35,7 @@ export const CAOYUN_MAX_PARTICLES = 28;
 export const CAOYUN_SCHEMATIC_SPEED_PER_SEC = 0.055;
 export const CAOYUN_SPEED_BADGE = '示意';
 export const CAOYUN_SPEED_NOTICE =
-  '粒子速度为保守固定「示意」速度（宋代程限暂无可靠冻结史料，见 speed-song.yaml，严禁编造程限或挪用《唐六典》）。';
+  '粒子速度为保守固定「示意」速度（宋代程限暂无可靠史料可据，故仅作示意，不推算具体程限，也不挪用《唐六典》的记载）。';
 
 /**
  * DATA §9.5 rice bulk density range (kg/L) and default Song sheng volume (L)

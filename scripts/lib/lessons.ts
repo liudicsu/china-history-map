@@ -455,6 +455,7 @@ export function checkLesson(
     if (!isRecord(source) || !isNonEmptyString(source.id) || !isNonEmptyString(source.license)) {
       push(`$.sources[${index}]`, '来源须有 id 与 license');
     }
+    if (isRecord(source)) checkReaderJargon(source.note, file, `$.sources[${index}].note`, issues);
   });
 
   return issues;

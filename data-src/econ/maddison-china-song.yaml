@@ -15,7 +15,7 @@ observations:
       id: maddison-2023
       license: CC-BY-4.0
       kind: secondary-compilation
-      locator: 'maddison2023_CHN_to1913.csv year=1000 gdppc_2011intl'
+      locator: 'Maddison 2023 中国数据：1000 年人均 GDP（2011 国际元）'
     confidence: medium
     redistributable: true
   - dataset: maddison-2023-china
@@ -28,7 +28,7 @@ observations:
       id: maddison-2023
       license: CC-BY-4.0
       kind: secondary-compilation
-      locator: 'maddison2023_CHN_to1913.csv year=1000 pop_thousands'
+      locator: 'Maddison 2023 中国数据：1000 年人口（千人）'
     confidence: medium
     redistributable: true
   - dataset: maddison-2023-china
@@ -42,7 +42,7 @@ observations:
       id: maddison-2023
       license: CC-BY-4.0
       kind: secondary-compilation
-      locator: 'maddison2023_CHN_to1913.csv year=1090 gdppc_2011intl'
+      locator: 'Maddison 2023 中国数据：1090 年人均 GDP（2011 国际元）'
     confidence: medium
     redistributable: true
   - dataset: maddison-2023-china
@@ -56,6 +56,6 @@ observations:
       id: maddison-2023
       license: CC-BY-4.0
       kind: secondary-compilation
-      locator: 'maddison2023_CHN_to1913.csv year=1150 gdppc_2011intl'
+      locator: 'Maddison 2023 中国数据：1150 年人均 GDP（2011 国际元）'
     confidence: medium
     redistributable: true

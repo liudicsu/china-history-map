@@ -41,7 +41,7 @@ const ZUMO_SOURCE: SourceRef = {
   id: 'data-9-5-zumo',
   license: 'PD',
   kind: 'secondary-compilation',
-  locator: 'DATA §9.5 铜钱足陌定义：1 贯 = 1,000 文',
+  locator: '铜钱足陌定义：1 贯 = 1,000 文',
 };
 
 interface GraphEdge {

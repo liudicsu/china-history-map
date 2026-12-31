@@ -63,6 +63,6 @@ export function localMvpDemSource(appOrigin: string, baseUrl: string) {
     encoding: 'terrarium' as const,
     tileSize: 512,
     maxzoom: DEM_MAX_ZOOM,
-    attribution: '© Copernicus DEM（同源兜底 · MVP 走廊）',
+    attribution: '© Copernicus DEM（同源兜底 · 主要展示区域）',
   };
 }

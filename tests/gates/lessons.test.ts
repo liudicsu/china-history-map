@@ -724,7 +724,7 @@ describe('lessons gate (TR-114: 1165 隆兴和议)', () => {
     expect(String(data.mapNote)).toContain('不是 1165 年的实测图幅');
     expect(String(data.mapNote)).toContain('借 1111 谭图（非本年实测）');
     expect(String(data.mapNote)).toContain('1165–1205');
-    expect(String(data.mapNote)).toContain('恢复整份白名单');
+    expect(String(data.mapNote)).toContain('恢复借图范围内的全部 183 面');
     expect(String(data.mapNote)).toContain('并不是按海、泗、唐、邓等和议条款重画');
     expect(String(data.summary)).toContain('不是疆域大定');
     expect(String(data.summary)).not.toMatch(/南宋建立|重新划定疆域/);
