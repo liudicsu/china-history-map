@@ -848,29 +848,33 @@ export function MapView() {
     if (!map) return;
     let cancelled = false;
     const baseHref = new URL(import.meta.env.BASE_URL, window.location.origin).href;
-    void import('./story-layers').then(
-      ({ applyStoryFeatureStates, filterStoryGeomsByYear, loadStoryGeoms, setStoryGeomData }) => {
-        if (cancelled) return;
-        const sync = (features: StoryGeomFeature[]) => {
+    void import('./story-layers')
+      .then(
+        ({ applyStoryFeatureStates, filterStoryGeomsByYear, loadStoryGeoms, setStoryGeomData }) => {
           if (cancelled) return;
-          const active = filterStoryGeomsByYear(features, yearRef.current);
-          setStoryGeomData(map, active);
-          applyStoryFeatureStates(map, storyHighlightRef.current, null);
-        };
-        if (storyGeomsRef.current) {
-          sync(storyGeomsRef.current);
-          return;
-        }
-        void loadStoryGeoms(baseHref)
-          .then((features) => {
-            storyGeomsRef.current = features;
-            sync(features);
-          })
-          .catch(() => {
-            /* story-geoms.json is a build artifact; honest empty until built */
-          });
-      },
-    );
+          const sync = (features: StoryGeomFeature[]) => {
+            if (cancelled) return;
+            const active = filterStoryGeomsByYear(features, yearRef.current);
+            setStoryGeomData(map, active);
+            applyStoryFeatureStates(map, storyHighlightRef.current, null);
+          };
+          if (storyGeomsRef.current) {
+            sync(storyGeomsRef.current);
+            return;
+          }
+          void loadStoryGeoms(baseHref)
+            .then((features) => {
+              storyGeomsRef.current = features;
+              sync(features);
+            })
+            .catch(() => {
+              /* story-geoms.json is a build artifact; honest empty until built */
+            });
+        },
+      )
+      .catch(() => {
+        /* offline or transient chunk load failure: keep base map usable */
+      });
     return () => {
       cancelled = true;
     };
@@ -882,9 +886,13 @@ export function MapView() {
     storyHighlightRef.current = storyHighlight;
     if (!storyHighlight && !previous) return;
     let cancelled = false;
-    void import('./story-layers').then(({ applyStoryFeatureStates }) => {
-      if (!cancelled) applyStoryFeatureStates(map, storyHighlight, previous);
-    });
+    void import('./story-layers')
+      .then(({ applyStoryFeatureStates }) => {
+        if (!cancelled) applyStoryFeatureStates(map, storyHighlight, previous);
+      })
+      .catch(() => {
+        /* offline or transient chunk load failure: keep base map usable */
+      });
     return () => {
       cancelled = true;
     };

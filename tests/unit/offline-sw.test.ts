@@ -16,12 +16,19 @@ import {
 import {
   PRECACHE_DATA_FILES,
   buildPrecacheList,
+  collectShellBundleAssets,
   computePrecacheVersion,
   shouldPrecacheAsset,
+  type BundleItemLike,
 } from '@/offline/precache-manifest';
 import { OFFLINE_TERRAIN_REASON, shouldDowngradeTerrainForOffline } from '@/offline/network-status';
 import { registerServiceWorker, resolveSwRegistrationPaths } from '@/offline/register-sw';
-import { renderServiceWorkerSource } from '@/offline/sw-template';
+import {
+  getObsoleteCacheNames,
+  isCoreJsonDataPath,
+  renderServiceWorkerSource,
+  resolveSwCacheNames,
+} from '@/offline/sw-template';
 
 describe('M6 6.4 PMTiles LRU eviction (200 MB limit)', () => {
   it('enforces exact 200 MB constant', () => {
@@ -197,11 +204,13 @@ describe('M6 6.4 Precache manifest, SW scope, and offline downgrade', () => {
     expect(list).toContain('assets/noto-serif-subset.woff2');
     expect(list).toContain('data/eras/eras.json');
     expect(list).toContain('data/admin/unit-index.json');
+    expect(list).toContain('data/core/territory-hand.json');
+    expect(list).toContain('data/core/stories.json');
+    expect(list).toContain('data/core/lessons.json');
     expect(list).toContain('build-info.json');
 
     expect(list).not.toContain('assets/index-abc123.js.map');
     expect(list).not.toContain('data/core/basemap.pmtiles');
-    expect(list).not.toContain('data/core/lessons.json');
     expect(list).not.toContain('sw.js');
     expect(list).not.toContain('review-summary.json');
     expect(shouldPrecacheAsset('data/dem/dem-cn-z7.pmtiles')).toBe(false);
@@ -244,5 +253,261 @@ describe('M6 6.4 Precache manifest, SW scope, and offline downgrade', () => {
       downgrade: false,
       reason: null,
     });
+  });
+});
+
+describe('TR-197 P1-1 SW version isolation, core JSON offline fallback & shell-only precache', () => {
+  it('excludes lazy JS chunks and static summary pages from shell precache list', () => {
+    const mockBundle: Record<string, BundleItemLike> = {
+      'index.html': { type: 'asset', fileName: 'index.html' },
+      'build-info.json': { type: 'asset', fileName: 'build-info.json' },
+      'assets/index-entry.js': {
+        type: 'chunk',
+        fileName: 'assets/index-entry.js',
+        isEntry: true,
+        imports: ['assets/react-vendor.js'],
+        viteMetadata: { importedCss: new Set(['assets/index-entry.css']) },
+      },
+      'assets/react-vendor.js': {
+        type: 'chunk',
+        fileName: 'assets/react-vendor.js',
+        isEntry: false,
+        imports: [],
+      },
+      'assets/index-entry.css': { type: 'asset', fileName: 'assets/index-entry.css' },
+      'assets/noto-serif.woff2': { type: 'asset', fileName: 'assets/noto-serif.woff2' },
+      // Large lazy chunks & lazy CSS must NOT be precached during install
+      'assets/MapView-lazy.js': {
+        type: 'chunk',
+        fileName: 'assets/MapView-lazy.js',
+        isEntry: false,
+        imports: ['assets/maplibre-setup-lazy.js'],
+        viteMetadata: { importedCss: new Set(['assets/MapView-lazy.css']) },
+      },
+      'assets/maplibre-setup-lazy.js': {
+        type: 'chunk',
+        fileName: 'assets/maplibre-setup-lazy.js',
+        isEntry: false,
+      },
+      'assets/normalize-huge.js': {
+        type: 'chunk',
+        fileName: 'assets/normalize-huge.js',
+        isEntry: false,
+      },
+      'assets/MapView-lazy.css': { type: 'asset', fileName: 'assets/MapView-lazy.css' },
+      // Static pages & pmtiles must NEVER enter precache
+      'place/hangzhou/index.html': { type: 'asset', fileName: 'place/hangzhou/index.html' },
+      'regime/northern-song/index.html': {
+        type: 'asset',
+        fileName: 'regime/northern-song/index.html',
+      },
+      'story/bian-river/index.html': { type: 'asset', fileName: 'story/bian-river/index.html' },
+      'sitemap.xml': { type: 'asset', fileName: 'sitemap.xml' },
+      'data/core/basemap.pmtiles': { type: 'asset', fileName: 'data/core/basemap.pmtiles' },
+    };
+
+    const shellAssets = collectShellBundleAssets(mockBundle);
+    const precache = buildPrecacheList(shellAssets, PRECACHE_DATA_FILES);
+
+    expect(precache).toContain('index.html');
+    expect(precache).toContain('assets/index-entry.js');
+    expect(precache).toContain('assets/react-vendor.js');
+    expect(precache).toContain('assets/index-entry.css');
+    expect(precache).toContain('assets/noto-serif.woff2');
+    expect(precache).toContain('data/core/territory-hand.json');
+
+    expect(precache).not.toContain('assets/MapView-lazy.js');
+    expect(precache).not.toContain('assets/maplibre-setup-lazy.js');
+    expect(precache).not.toContain('assets/normalize-huge.js');
+    expect(precache).not.toContain('assets/MapView-lazy.css');
+    expect(precache).not.toContain('place/hangzhou/index.html');
+    expect(precache).not.toContain('regime/northern-song/index.html');
+    expect(precache).not.toContain('story/bian-river/index.html');
+    expect(precache).not.toContain('sitemap.xml');
+    expect(precache).not.toContain('data/core/basemap.pmtiles');
+  });
+
+  it('versions PMTiles and core data caches and purges obsolete versions including legacy v1', () => {
+    const names = resolveSwCacheNames('chm-v1-abc12345-deadbeef');
+    expect(names.precache).toBe('chm-precache-chm-v1-abc12345-deadbeef');
+    expect(names.coreData).toBe('chm-core-data-chm-v1-abc12345-deadbeef');
+    expect(names.pmtiles).toBe('chm-pmtiles-chm-v1-abc12345-deadbeef');
+    expect(names.pmtilesMeta).toBe('chm-pmtiles-meta-chm-v1-abc12345-deadbeef');
+
+    const obsolete = getObsoleteCacheNames(
+      [
+        'chm-precache-chm-v1-old00000-00000000',
+        'chm-core-data-chm-v1-old00000-00000000',
+        'chm-pmtiles-v1',
+        'chm-pmtiles-meta-v1',
+        'chm-pmtiles-chm-v1-old00000-00000000',
+        'chm-pmtiles-meta-chm-v1-old00000-00000000',
+        names.precache,
+        names.coreData,
+        names.pmtiles,
+        names.pmtilesMeta,
+        'unrelated-external-cache',
+      ],
+      'chm-v1-abc12345-deadbeef',
+    );
+
+    expect(obsolete.sort()).toEqual([
+      'chm-core-data-chm-v1-old00000-00000000',
+      'chm-pmtiles-chm-v1-old00000-00000000',
+      'chm-pmtiles-meta-chm-v1-old00000-00000000',
+      'chm-pmtiles-meta-v1',
+      'chm-pmtiles-v1',
+      'chm-precache-chm-v1-old00000-00000000',
+    ]);
+  });
+
+  it('matches core JSON runtime files while strictly excluding .pmtiles', () => {
+    expect(isCoreJsonDataPath('data/core/territory-hand.json')).toBe(true);
+    expect(isCoreJsonDataPath('data/core/stories.json')).toBe(true);
+    expect(isCoreJsonDataPath('data/core/lessons.json')).toBe(true);
+    expect(isCoreJsonDataPath('data/admin/unit-index.json')).toBe(true);
+    expect(isCoreJsonDataPath('data/econ-nc/prices.json')).toBe(true);
+
+    expect(isCoreJsonDataPath('data/core/basemap.pmtiles')).toBe(false);
+    expect(isCoreJsonDataPath('data/dem/dem-cn-z7.pmtiles')).toBe(false);
+    expect(isCoreJsonDataPath('place/hangzhou/index.html')).toBe(false);
+  });
+
+  it('executes generated SW activate and fetch handlers for version purge and core JSON Network-First fallback', async () => {
+    const version = 'chm-v1-99999999-12345678';
+    const swCode = renderServiceWorkerSource({
+      version,
+      precacheUrls: ['./', 'index.html', 'data/core/territory-hand.json'],
+    });
+
+    const store = new Map<string, Map<string, Response>>();
+    const ensureCache = (name: string) => {
+      let bucket = store.get(name);
+      if (!bucket) {
+        bucket = new Map<string, Response>();
+        store.set(name, bucket);
+      }
+      return {
+        async match(key: string | Request) {
+          const k = typeof key === 'string' ? key : key.url;
+          const hit = bucket!.get(k);
+          return hit ? hit.clone() : undefined;
+        },
+        async put(key: string | Request, value: Response) {
+          const k = typeof key === 'string' ? key : key.url;
+          bucket!.set(k, value.clone());
+        },
+        async delete(key: string | Request) {
+          const k = typeof key === 'string' ? key : key.url;
+          return bucket!.delete(k);
+        },
+      };
+    };
+
+    // Seed obsolete caches including legacy unversioned PMTiles v1
+    ensureCache('chm-pmtiles-v1');
+    ensureCache('chm-pmtiles-meta-v1');
+    ensureCache('chm-pmtiles-chm-v1-older');
+    ensureCache('chm-core-data-chm-v1-older');
+    ensureCache('chm-precache-chm-v1-older');
+    ensureCache('external-keep');
+
+    const mockCaches = {
+      async open(name: string) {
+        return ensureCache(name);
+      },
+      async keys() {
+        return Array.from(store.keys());
+      },
+      async delete(name: string) {
+        return store.delete(name);
+      },
+    };
+
+    let fetchOnline = true;
+    let onlinePayload = JSON.stringify({ version: 'online-v2' });
+    const mockFetch = async () => {
+      if (!fetchOnline) {
+        throw new TypeError('Network offline');
+      }
+      return new Response(onlinePayload, {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+
+    const listeners = new Map<string, (event: unknown) => void>();
+    const mockSelf = {
+      location: {
+        origin: 'https://liudicsu.github.io',
+        href: 'https://liudicsu.github.io/china-history-map/sw.js',
+      },
+      registration: {
+        scope: 'https://liudicsu.github.io/china-history-map/',
+      },
+      clients: {
+        claim: async () => undefined,
+      },
+      skipWaiting: async () => undefined,
+      addEventListener(type: string, fn: (event: unknown) => void) {
+        listeners.set(type, fn);
+      },
+    };
+
+    const runSw = new Function('self', 'caches', 'fetch', swCode) as (
+      s: unknown,
+      c: unknown,
+      f: unknown,
+    ) => void;
+    runSw(mockSelf, mockCaches, mockFetch);
+
+    // 1. Trigger activate -> obsolete caches purged
+    let activatePromise: Promise<unknown> = Promise.resolve();
+    listeners.get('activate')?.({
+      waitUntil(p: Promise<unknown>) {
+        activatePromise = p;
+      },
+    });
+    await activatePromise;
+
+    const remainingKeys = await mockCaches.keys();
+    expect(remainingKeys).not.toContain('chm-pmtiles-v1');
+    expect(remainingKeys).not.toContain('chm-pmtiles-meta-v1');
+    expect(remainingKeys).not.toContain('chm-pmtiles-chm-v1-older');
+    expect(remainingKeys).not.toContain('chm-core-data-chm-v1-older');
+    expect(remainingKeys).not.toContain('chm-precache-chm-v1-older');
+    expect(remainingKeys).toContain('external-keep');
+
+    // 2. Online fetch for data/core/territory-hand.json -> Network-First & writes versioned core cache
+    const coreReq = new Request(
+      'https://liudicsu.github.io/china-history-map/data/core/territory-hand.json',
+      { method: 'GET' },
+    );
+    let responsePromise: Promise<Response> | null = null;
+    listeners.get('fetch')?.({
+      request: coreReq,
+      respondWith(p: Promise<Response>) {
+        responsePromise = p;
+      },
+    });
+    expect(responsePromise).not.toBeNull();
+    const onlineRes = await responsePromise!;
+    expect(onlineRes.status).toBe(200);
+    expect(await onlineRes.json()).toEqual({ version: 'online-v2' });
+    expect(await mockCaches.keys()).toContain(`chm-core-data-${version}`);
+
+    // 3. Offline fetch -> Cache-Fallback returns cached JSON instead of failing
+    fetchOnline = false;
+    onlinePayload = JSON.stringify({ version: 'should-not-be-used' });
+    responsePromise = null;
+    listeners.get('fetch')?.({
+      request: coreReq,
+      respondWith(p: Promise<Response>) {
+        responsePromise = p;
+      },
+    });
+    const offlineRes = await responsePromise!;
+    expect(offlineRes.status).toBe(200);
+    expect(await offlineRes.json()).toEqual({ version: 'online-v2' });
   });
 });

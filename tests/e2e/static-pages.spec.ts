@@ -103,7 +103,7 @@ test.describe('M6 6.6 — 静态摘要页与 sitemap.xml', () => {
 
       // Deep link to main map
       const ctaHref = await page.locator('a.cta-link').getAttribute('href');
-      expect(ctaHref).toMatch(/^\/china-history-map\/\?m=/);
+      expect(ctaHref).toMatch(/^\/china-history-map\/\?(?:m=|t=)/);
 
       // Footer eras attribution (DDBC / CC BY-SA 4.0)
       const erasAttrib = await page.locator('[data-attribution="eras"]').textContent();

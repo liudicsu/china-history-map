@@ -74,6 +74,11 @@ test.describe('M6 6.4 Service Worker & Offline fallback', () => {
       timeout: 15_000,
     });
 
+    // Warm lazy SearchPalette chunk through the active SW so runtime cache covers previously used panels
+    await page.getByTestId('search-open').click();
+    await expect(page.getByTestId('search-input')).toBeVisible({ timeout: 10_000 });
+    await page.keyboard.press('Escape');
+
     // Warm a PMTiles Range request through the active SW so it enters chm-pmtiles-v1 as 200-wrapped
     const onlineRange = await page.evaluate(async () => {
       const res = await fetch('data/core/basemap.pmtiles', {
@@ -89,10 +94,15 @@ test.describe('M6 6.4 Service Worker & Offline fallback', () => {
     expect(onlineRange.status).toBe(206);
     expect(onlineRange.byteLength).toBe(1024);
 
-    // Wait briefly for async LRU put to settle and confirm Cache Storage stores 200 (never 206)
+    // Wait briefly for async LRU put to settle and confirm versioned PMTiles Cache Storage stores 200 (never 206)
     await page.waitForFunction(
       async () => {
-        const cache = await caches.open('chm-pmtiles-v1');
+        const names = await caches.keys();
+        const pmtilesName = names.find(
+          (n) => n.startsWith('chm-pmtiles-') && !n.startsWith('chm-pmtiles-meta-'),
+        );
+        if (!pmtilesName || pmtilesName === 'chm-pmtiles-v1') return false;
+        const cache = await caches.open(pmtilesName);
         const keys = await cache.keys();
         return keys.some(
           (k) => k.url.includes('basemap.pmtiles') && k.url.includes('__chm_range=0-1023'),
@@ -102,17 +112,23 @@ test.describe('M6 6.4 Service Worker & Offline fallback', () => {
       { timeout: 10_000 },
     );
 
-    const storedStatus = await page.evaluate(async () => {
-      const cache = await caches.open('chm-pmtiles-v1');
+    const storedInfo = await page.evaluate(async () => {
+      const names = await caches.keys();
+      const pmtilesName = names.find(
+        (n) => n.startsWith('chm-pmtiles-') && !n.startsWith('chm-pmtiles-meta-'),
+      );
+      if (!pmtilesName) return { pmtilesName: null, status: null };
+      const cache = await caches.open(pmtilesName);
       const keys = await cache.keys();
       const target = keys.find(
         (k) => k.url.includes('basemap.pmtiles') && k.url.includes('__chm_range=0-1023'),
       );
-      if (!target) return null;
+      if (!target) return { pmtilesName, status: null };
       const res = await cache.match(target);
-      return res?.status ?? null;
+      return { pmtilesName, status: res?.status ?? null };
     });
-    expect(storedStatus).toBe(200);
+    expect(storedInfo.pmtilesName).toMatch(/^chm-pmtiles-chm-v1-/);
+    expect(storedInfo.status).toBe(200);
 
     // 3. Go offline and reload page
     await context.setOffline(true);
@@ -144,6 +160,16 @@ test.describe('M6 6.4 Service Worker & Offline fallback', () => {
       expect(eraOffline.status).toBe(200);
       expect(eraOffline.hasJianlong).toBe(true);
 
+      // Core JSON runtime data (data/core/territory-hand.json) serves from SW cache offline
+      const coreOffline = await page.evaluate(async () => {
+        const res = await fetch('data/core/territory-hand.json');
+        const text = await res.text();
+        return { ok: res.ok, status: res.status, nonEmpty: text.length > 10 };
+      });
+      expect(coreOffline.ok).toBe(true);
+      expect(coreOffline.status).toBe(200);
+      expect(coreOffline.nonEmpty).toBe(true);
+
       // Cached PMTiles Range request serves valid 206 Partial Content offline
       const pmtilesOffline = await page.evaluate(async () => {
         const res = await fetch('data/core/basemap.pmtiles', {
@@ -170,6 +196,12 @@ test.describe('M6 6.4 Service Worker & Offline fallback', () => {
       await expect(searchInput).toBeVisible();
       await searchInput.fill('杭州');
       await expect(page.getByTestId('search-groups')).toContainText('杭州', { timeout: 10_000 });
+      await page.keyboard.press('Escape');
+
+      // Unvisited lazy chunk (PriceCardPanel) fails gracefully into ErrorBoundary offline (no white screen)
+      await page.getByTestId('price-card-open').click();
+      await expect(page.getByTestId('error-boundary-fallback')).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByTestId('error-boundary-retry')).toBeVisible();
       await page.keyboard.press('Escape');
 
       // Terrain auto-downgrades offline to local DEM / 2D hillshade-only
