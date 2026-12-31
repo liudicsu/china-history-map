@@ -12,7 +12,7 @@ chapters:
   - id: jingkang-1127
     t: 1127
     title: 靖康：东京城破
-    text: 金军再围东京，城陷；二帝北迁，北宋亡。详见 lesson:jingkang-1127。
+    text: 金军再围东京，城陷；二帝北迁，北宋亡。详见课程「1127 靖康之变：开封城破与北宋灭亡」。
     quote:
       text: 秦元領保甲斬關遁，京城陷。
       source: 宋史·钦宗纪
@@ -129,7 +129,7 @@ chapters:
   - id: caishi-1161
     t: 1161
     title: 采石之战
-    text: 完颜亮南侵，采石江防拒敌。详见 lesson:caishi-1161。不发明江面折线。
+    text: 完颜亮南侵，采石江防拒敌。详见课程「1161 采石之战：完颜亮南侵失败」。不发明江面折线。
     quote:
       text: 辛丑，金人自渦口渡淮。
       source: 宋史·高宗纪
@@ -157,7 +157,7 @@ chapters:
   - id: kaixi-1206
     t: 1206
     title: 开禧北伐
-    text: 开禧二年五月下诏伐金；两淮主战场。地图与课见 lesson:jiading-1208（TR-115），不新造课。
+    text: 开禧二年五月下诏伐金；两淮主战场。地图与课见课程「1208 开禧北伐与嘉定和议」，不新造课。
     quote:
       text: 丁亥，下詔伐金。
       source: 宋史·宁宗纪
@@ -185,7 +185,7 @@ chapters:
   - id: caizhou-1234
     t: 1234
     title: 蔡州：金亡
-    text: 金哀宗迁蔡，蒙古围城；金亡。详见 lesson:caizhou-jin-1234。
+    text: 金哀宗迁蔡，蒙古围城；金亡。详见课程「1234 蔡州：金亡」。
     quote:
       text: 辛亥，大元兵築長壘圍蔡城。
       source: 金史·哀宗纪
@@ -230,7 +230,7 @@ chapters:
   - id: yashan-1279
     t: 1279
     title: 崖山：宋亡
-    text: 宋元决战崖山，陆秀夫负帝投海。详见 lesson:yashan-song-1279。
+    text: 宋元决战崖山，陆秀夫负帝投海。详见课程「1279 崖山：宋亡」。
     quote:
       text: 己卯，都元帥張弘范、李恒征崖山。
       source: 宋史·瀛国公纪

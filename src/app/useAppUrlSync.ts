@@ -171,6 +171,9 @@ export function resolveCompareUrlInit(
   };
 }
 
+/** 会挂载独立面板、与课程面板互斥的 URL 模式。place / period 不挂载此类面板，不抑制课程。 */
+const EXCLUSIVE_LESSON_MODES: ReadonlySet<AppMode> = new Set(['compare', 'story', 'route']);
+
 /** 互斥解析当前激活课程：URL 同时携带 m=compare|story|route 与 lesson= 时，以 m= 模式优先，避免双面板叠层。 */
 export function resolveActiveLessonId(
   followLessonUrl: boolean,
@@ -179,7 +182,7 @@ export function resolveActiveLessonId(
   urlMode: AppMode | null,
 ): string | null {
   if (followLessonUrl) {
-    return urlMode === null ? urlLessonId : null;
+    return urlMode !== null && EXCLUSIVE_LESSON_MODES.has(urlMode) ? null : urlLessonId;
   }
   return activeId;
 }

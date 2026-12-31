@@ -285,6 +285,8 @@ describe('TR-209 P2-5: parseDeepLinkIntent & App.tsx modularization invariants',
     expect(resolveActiveLessonId(true, 'chenqiao-960', null, 'story')).toBeNull();
     expect(resolveActiveLessonId(true, 'chenqiao-960', null, 'route')).toBeNull();
     expect(resolveActiveLessonId(true, 'chenqiao-960', null, null)).toBe('chenqiao-960');
+    expect(resolveActiveLessonId(true, 'chenqiao-960', null, 'place')).toBe('chenqiao-960');
+    expect(resolveActiveLessonId(true, 'chenqiao-960', null, 'period')).toBe('chenqiao-960');
     expect(resolveActiveLessonId(false, null, 'chenqiao-960', null)).toBe('chenqiao-960');
   });
 
