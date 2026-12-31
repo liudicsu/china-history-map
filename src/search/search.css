@@ -1,7 +1,8 @@
 .search-palette-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  /* Explicitly above header / lesson menu (40) and mobile drawer (45); below price card (420) and shortcut help (1200). */
+  z-index: 60;
   background: rgba(30, 24, 16, 0.35);
   display: flex;
   align-items: flex-start;
