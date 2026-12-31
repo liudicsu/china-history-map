@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -63,5 +63,42 @@ describe('size gate', () => {
 
     const parsedMissing = parseSizeArgs(['--dir'], '/default/dist');
     expect(parsedMissing.issue?.level).toBe('error');
+  });
+
+  it('warns at >= 95 MiB (< 100 MiB) without failing, stays silent below 95 MiB, and fails above 100 MiB (TR-199 P2-2)', () => {
+    const MiB = 1024 * 1024;
+
+    const belowDir = makeDist();
+    const belowFile = join(belowDir, 'below.bin');
+    writeFileSync(belowFile, '');
+    truncateSync(belowFile, 95 * MiB - 1);
+    expect(checkSize(belowDir)).toHaveLength(0);
+
+    const atWarnDir = makeDist();
+    const atWarnFile = join(atWarnDir, 'dem-cn-z7.pmtiles');
+    writeFileSync(atWarnFile, '');
+    truncateSync(atWarnFile, 95 * MiB);
+    const atWarnIssues = checkSize(atWarnDir);
+    expect(atWarnIssues.filter((i) => i.level === 'error')).toHaveLength(0);
+    expect(atWarnIssues.filter((i) => i.level === 'warn')).toHaveLength(1);
+    expect(atWarnIssues[0]?.file).toBe('dem-cn-z7.pmtiles');
+    expect(atWarnIssues[0]?.message).toContain('95 MiB');
+
+    const midWarnDir = makeDist();
+    const midWarnFile = join(midWarnDir, 'dem-cn-z7.pmtiles');
+    writeFileSync(midWarnFile, '');
+    truncateSync(midWarnFile, 102_351_427); // 97.61 MiB
+    const midWarnIssues = checkSize(midWarnDir);
+    expect(midWarnIssues.filter((i) => i.level === 'error')).toHaveLength(0);
+    expect(midWarnIssues.filter((i) => i.level === 'warn')).toHaveLength(1);
+    expect(midWarnIssues[0]?.message).toContain('97.61 MiB');
+
+    const overLimitDir = makeDist();
+    const overLimitFile = join(overLimitDir, 'too-big.pmtiles');
+    writeFileSync(overLimitFile, '');
+    truncateSync(overLimitFile, 100 * MiB + 1);
+    const overLimitIssues = checkSize(overLimitDir);
+    expect(overLimitIssues.filter((i) => i.level === 'error')).toHaveLength(1);
+    expect(overLimitIssues.filter((i) => i.level === 'warn')).toHaveLength(0);
   });
 });

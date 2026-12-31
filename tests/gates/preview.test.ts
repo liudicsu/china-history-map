@@ -95,4 +95,28 @@ describe('@m0 preview build gate', () => {
     expect(typeof summary.entities).toBe('number');
     expect(typeof summary.coverage).toBe('number');
   });
+
+  it('emits robots.txt (release with Sitemap, preview with Disallow) and lightweight favicon.svg', () => {
+    const releaseRobots = readFileSync(join(tmpRoot, 'release', 'robots.txt'), 'utf8');
+    const previewRobots = readFileSync(join(tmpRoot, 'preview', 'robots.txt'), 'utf8');
+    expect(releaseRobots).toContain('User-agent: *');
+    expect(releaseRobots).toContain('Allow: /');
+    expect(releaseRobots).toContain(
+      'Sitemap: https://liudicsu.github.io/china-history-map/sitemap.xml',
+    );
+    expect(previewRobots).toContain('User-agent: *');
+    expect(previewRobots).toContain('Disallow: /');
+
+    for (const dir of ['preview', 'release']) {
+      const svgPath = join(tmpRoot, dir, 'favicon.svg');
+      expect(existsSync(svgPath)).toBe(true);
+      const svg = readFileSync(svgPath, 'utf8');
+      expect(svg).toContain('<svg');
+      expect(Buffer.byteLength(svg, 'utf8')).toBeLessThan(2048);
+    }
+
+    expect(releaseHtml).toContain('href="/china-history-map/favicon.svg"');
+    expect(releaseHtml).not.toContain('href="data:,"');
+    expect(previewHtml).toContain('href="/china-history-map/favicon.svg"');
+  });
 });

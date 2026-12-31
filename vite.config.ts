@@ -65,6 +65,16 @@ function buildInfo(buildKind: 'preview' | 'release', projectRoot: string): Plugi
         source: `${JSON.stringify(info, null, 2)}\n`,
       });
 
+      const robotsTxt =
+        buildKind === 'release'
+          ? 'User-agent: *\nAllow: /\n\nSitemap: https://liudicsu.github.io/china-history-map/sitemap.xml\n'
+          : 'User-agent: *\nDisallow: /\n';
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: robotsTxt,
+      });
+
       const doubtBundle = buildReviewDoubtBundle(projectRoot);
       this.emitFile({
         type: 'asset',

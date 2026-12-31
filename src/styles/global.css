@@ -94,6 +94,13 @@ p {
   text-align: center;
 }
 
+.ai-notice-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
 /* M6 6.5 — 顶栏次要工具按钮首屏样式（面板本身按需懒加载） */
 .app-header-price-btn,
 .app-header-table-btn,
