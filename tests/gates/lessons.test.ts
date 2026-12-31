@@ -738,7 +738,7 @@ describe('lessons gate (TR-114: 1165 隆兴和议)', () => {
     expect((q1.options as string[])[q1.answer as number]).toBe('金');
     expect(q1.answer).toBe(1);
     expect(String(q1.explanation)).toContain('不等于本课地图已按海、泗、唐、邓等条款重画');
-    expect(q2.accept).toEqual(['侄']);
+    expect(q2.accept).toEqual(['侄', '姪']);
     expect(q3.answer).toBe(1165);
     expect(q3.tolerance).toBe(0);
     expect(String(q3.explanation)).toContain('1165 年 1 月 14 日');

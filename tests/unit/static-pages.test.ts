@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   DEFAULT_BASE_URL,
+  SITE_BRAND_NAME,
   buildRegimeDeepLink,
   ERAS_ATTRIBUTION_TEXT,
   escapeHtml,
@@ -155,6 +156,14 @@ describe('M6 6.6 — HTML & sitemap rendering', () => {
     expect(html).toContain(
       '<link rel="canonical" href="https://liudicsu.github.io/china-history-map/place/hvd-40079/" />',
     );
+    // TR-218 P2-4：静态页品牌口径与主站 index.html 统一为「舆图千年 · 中国历史地图」。
+    expect(SITE_BRAND_NAME).toBe('舆图千年 · 中国历史地图');
+    expect(html).toContain(`<title>钱塘县建置沿革 · ${SITE_BRAND_NAME}</title>`);
+    expect(html).toContain(`<meta property="og:site_name" content="${SITE_BRAND_NAME}" />`);
+    expect(html).toContain(
+      `<a class="site-brand" href="/china-history-map/">${SITE_BRAND_NAME}</a>`,
+    );
+    expect(html).toContain(`"name":"${SITE_BRAND_NAME}"`);
     expect(html).toContain('<caption>钱塘县建置沿革表（参考年 1111 年）</caption>');
     expect(html).toContain('?m=place&amp;t=1111&amp;entity=unit%3Ahvd_40079');
     expect(html).toContain(ERAS_ATTRIBUTION_TEXT);

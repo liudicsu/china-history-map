@@ -27,6 +27,8 @@ import {
 
 export const DEFAULT_BASE_URL = 'https://liudicsu.github.io/china-history-map/';
 export const DEFAULT_SITE_BASE = '/china-history-map/';
+/** 主站与静态页统一的品牌展示名（TR-218 P2-4），与 index.html <title> 一致。 */
+export const SITE_BRAND_NAME = '舆图千年 · 中国历史地图';
 export const MAP_YEAR_MIN = 907;
 export const MAP_YEAR_MAX = 1368;
 
@@ -662,7 +664,7 @@ function renderHtmlDocument(params: {
 }): string {
   const siteBase = normalizeSiteBase(params.siteBase);
   const baseUrl = normalizeBaseUrl(params.baseUrl);
-  const fullTitle = `${params.title} · 中国历史地图`;
+  const fullTitle = `${params.title} · ${SITE_BRAND_NAME}`;
   const robotsMeta =
     params.buildKind === 'release' ? '' : '\n    <meta name="robots" content="noindex" />';
   const jsonLdPayload = {
@@ -674,7 +676,7 @@ function renderHtmlDocument(params: {
           {
             '@type': 'ListItem',
             position: 1,
-            name: '中国历史地图',
+            name: SITE_BRAND_NAME,
             item: baseUrl,
           },
           {
@@ -700,7 +702,7 @@ function renderHtmlDocument(params: {
     <meta property="og:description" content="${escapeHtml(params.description)}" />
     <meta property="og:url" content="${escapeHtml(params.canonicalUrl)}" />
     <meta property="og:type" content="${escapeHtml(params.ogType)}" />
-    <meta property="og:site_name" content="中国历史地图" />
+    <meta property="og:site_name" content="${escapeHtml(SITE_BRAND_NAME)}" />
     <meta property="og:locale" content="zh_CN" />
     <link rel="canonical" href="${escapeHtml(params.canonicalUrl)}" />
     <link rel="icon" type="image/svg+xml" href="${escapeHtml(siteBase)}favicon.svg" />
@@ -711,7 +713,7 @@ function renderHtmlDocument(params: {
     <header class="site-header">
       <div class="site-header-inner">
         <nav class="site-nav" aria-label="站点导航">
-          <a class="site-brand" href="${escapeHtml(siteBase)}">中国历史地图</a>
+          <a class="site-brand" href="${escapeHtml(siteBase)}">${escapeHtml(SITE_BRAND_NAME)}</a>
           <a href="${escapeHtml(siteBase)}">返回交互式主地图</a>
         </nav>
       </div>

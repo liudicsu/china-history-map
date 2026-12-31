@@ -184,6 +184,7 @@ describe('accept:mc clean and full modes', () => {
       'tests/unit/year-clamp-notice.test.ts',
       'tests/unit/async-resilience.test.ts',
       'tests/unit/tr214-p2.test.ts',
+      'tests/unit/tr218-p2.test.ts',
       'tests/unit/tr219-reader-jargon.test.ts',
       'tests/unit/z-index-layers.test.ts',
     ]) {

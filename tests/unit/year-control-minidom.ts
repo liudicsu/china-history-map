@@ -30,6 +30,13 @@ export class MiniNode {
   ownerDocument: MiniDocument | null = null;
   nodeName = '';
   textContent = '';
+  /** React 更新文本节点时写 firstChild.nodeValue；与 textContent 保持同步。 */
+  get nodeValue(): string {
+    return this.textContent;
+  }
+  set nodeValue(next: string) {
+    this.textContent = String(next);
+  }
   listeners = new Map<string, Set<(event: MiniEvent) => void>>();
   addEventListener(type: string, fn: (event: MiniEvent) => void) {
     const set = this.listeners.get(type) ?? new Set();
@@ -155,6 +162,20 @@ export class MiniElement extends MiniNode {
   click() {
     if (this.disabled) return;
     this.dispatchEvent(new MiniEvent('click', { bubbles: true }));
+  }
+  /** <select> 的 options（HTMLOptionsCollection 近似），供含下拉框的面板挂载测试。 */
+  get options(): MiniElement[] {
+    const out: MiniElement[] = [];
+    const walk = (node: MiniNode) => {
+      for (const child of node.childNodes) {
+        if (child instanceof MiniElement) {
+          if (child.tagName === 'OPTION') out.push(child);
+          else walk(child);
+        }
+      }
+    };
+    walk(this);
+    return out;
   }
   get firstChild() {
     return this.childNodes[0] ?? null;
