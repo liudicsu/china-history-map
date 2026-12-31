@@ -145,10 +145,39 @@ export function loadNoTextBooks(
   return { names };
 }
 
+export function defaultQuotesRoots(repoRoot: string = ROOT_DIR): readonly string[] {
+  return [
+    join(repoRoot, 'data-raw', 'wikisource'),
+    join(repoRoot, 'data-src', 'wikisource-frozen'),
+  ];
+}
+
+function resolveQuoteTextFile(
+  book: string,
+  page: string,
+  rootDir: string | readonly string[],
+):
+  | { ok: true; textFile: string }
+  | { ok: false; reason: 'bad-locator' | 'missing-file'; textFile?: string } {
+  const roots = Array.isArray(rootDir) ? rootDir : [rootDir];
+  if (roots.length === 0) return { ok: false, reason: 'missing-file' };
+
+  let primaryTextFile: string | undefined;
+  for (const candidate of roots) {
+    const root = resolve(candidate);
+    const textFile = resolve(root, book, `${page}.txt`);
+    if (!textFile.startsWith(`${root}${sep}`)) return { ok: false, reason: 'bad-locator' };
+    primaryTextFile ??= textFile;
+    if (existsSync(textFile)) return { ok: true, textFile };
+  }
+
+  return { ok: false, reason: 'missing-file', textFile: primaryTextFile };
+}
+
 export function checkQuote(
   quote: string,
   location: QuoteLocation,
-  rootDir: string = join(ROOT_DIR, 'data-raw', 'wikisource'),
+  rootDir: string | readonly string[] = defaultQuotesRoots(),
 ): QuoteCheckResult {
   const normalizedQuote = normalizeText(quote);
   if (normalizedQuote.length === 0) return { ok: false, reason: 'empty-quote' };
@@ -162,10 +191,13 @@ export function checkQuote(
   if (!isSafeSegment(page)) return { ok: false, reason: 'bad-locator' };
   if (location.heading !== undefined && !location.page) return { ok: false, reason: 'bad-locator' };
 
-  const root = resolve(rootDir);
-  const textFile = resolve(root, location.book, `${page}.txt`);
-  if (!textFile.startsWith(`${root}${sep}`)) return { ok: false, reason: 'bad-locator' };
-  if (!existsSync(textFile)) return { ok: false, reason: 'missing-file', textFile };
+  const resolved = resolveQuoteTextFile(location.book, page, rootDir);
+  if (!resolved.ok) {
+    return resolved.textFile
+      ? { ok: false, reason: resolved.reason, textFile: resolved.textFile }
+      : { ok: false, reason: resolved.reason };
+  }
+  const textFile = resolved.textFile;
 
   const raw = readFileSync(textFile, 'utf8');
   if (location.heading !== undefined) {
@@ -285,7 +317,7 @@ export interface VerbatimExcerptResult {
 export function extractVerbatimExcerpt(
   quote: string,
   location: QuoteLocation,
-  rootDir: string = join(ROOT_DIR, 'data-raw', 'wikisource'),
+  rootDir: string | readonly string[] = defaultQuotesRoots(),
 ): VerbatimExcerptResult | null {
   const checked = checkQuote(quote, location, rootDir);
   if (!checked.ok || !checked.textFile) return null;
@@ -336,7 +368,7 @@ function quoteIssueForLocation(
   label: string,
   file: string,
   path: string,
-  rootDir: string,
+  rootDir: string | readonly string[],
   noTextNames: Set<string>,
   allowMissing: boolean,
 ): Issue | null {
@@ -394,7 +426,7 @@ function quoteIssue(
   locator: unknown,
   file: string,
   path: string,
-  rootDir: string,
+  rootDir: string | readonly string[],
   noTextNames: Set<string>,
   allowMissing: boolean,
 ): Issue | null {
@@ -432,7 +464,7 @@ function quoteIssue(
 export function eraExpectQuoteIssues(
   data: unknown,
   file: string,
-  rootDir: string,
+  rootDir: string | readonly string[],
   noTextNames: Set<string>,
   allowMissing: boolean,
 ): Issue[] {
@@ -490,9 +522,9 @@ export function eraExpectQuoteIssues(
 }
 
 export function main(): void {
-  const rootDir = process.env.QUOTES_ROOT
+  const rootDir: string | readonly string[] = process.env.QUOTES_ROOT
     ? resolve(process.env.QUOTES_ROOT)
-    : join(ROOT_DIR, 'data-raw', 'wikisource');
+    : defaultQuotesRoots();
   const allowMissing = process.env.QUOTES_ALLOW_MISSING === '1';
   const noTextBooks = loadNoTextBooks();
   const { documents, issues } = contentDocumentsWithIssues();

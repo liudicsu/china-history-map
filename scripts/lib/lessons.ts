@@ -38,7 +38,23 @@ export interface LessonCheckContext {
   pinned: Map<string, PinnedPage>;
   /** data-raw/wikisource 根目录。 */
   rawDir: string;
+  /** 可选只读回退目录（默认仓库已提交的 data-src/wikisource-frozen）。 */
+  fallbackRawDir?: string;
   yearRange?: readonly [number, number];
+}
+
+export function resolveLessonRawPath(
+  context: Pick<LessonCheckContext, 'rawDir' | 'fallbackRawDir'>,
+  book: string,
+  page: string,
+): string {
+  const rawPath = join(context.rawDir, book, `${page}.txt`);
+  if (existsSync(rawPath)) return rawPath;
+  if (context.fallbackRawDir) {
+    const frozenPath = join(context.fallbackRawDir, book, `${page}.txt`);
+    if (existsSync(frozenPath)) return frozenPath;
+  }
+  return rawPath;
 }
 
 export function pinnedKey(book: string, page: string): string {
@@ -86,7 +102,11 @@ export function defaultLessonContext(rootDir: string = ROOT_DIR): {
 } {
   const { pinned, issue } = loadPinnedPages(join(rootDir, 'data-src', 'wikisource-books.yaml'));
   return {
-    context: { pinned, rawDir: join(rootDir, 'data-raw', 'wikisource') },
+    context: {
+      pinned,
+      rawDir: join(rootDir, 'data-raw', 'wikisource'),
+      fallbackRawDir: join(rootDir, 'data-src', 'wikisource-frozen'),
+    },
     issues: issue ? [issue] : [],
   };
 }
@@ -215,7 +235,7 @@ export function checkLesson(
       push(`${path}.locator`, 'locator 含非法路径字符');
       return;
     }
-    const rawPath = join(context.rawDir, locator.book, `${locator.page}.txt`);
+    const rawPath = resolveLessonRawPath(context, locator.book, locator.page);
     const raw = readRaw(rawPath);
     if (raw === null) {
       push(
