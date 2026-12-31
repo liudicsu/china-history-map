@@ -165,6 +165,7 @@ describe('accept:mc clean and full modes', () => {
       'tests/gates/attribution-consistency.test.ts',
       'tests/gates/lessons.test.ts',
       'tests/gates/locator-map.test.ts',
+      'tests/gates/territory-tr53.test.ts',
       'tests/gates/quotes.test.ts',
       'tests/gates/size.test.ts',
       'tests/unit/ai-notice.test.ts',

@@ -40,13 +40,14 @@
 
 ## `core` — CC-BY-NC-4.0
 
-- 构建脚本 / script: `scripts/build/basemap.ts`, `scripts/build/econ.ts`, `scripts/build/lessons.ts`, `scripts/build/regimes.ts`
-- 构建时间 / builtAt: `2026-11-16T15:41:09.651Z`, `2026-11-16T16:21:08.053Z`, `2026-11-16T17:28:39.066Z`, `2026-12-12T04:33:34.856Z`, `2026-12-30T12:14:33.351Z`
+- 构建脚本 / script: `scripts/build/basemap.ts`, `scripts/build/campaigns.ts`, `scripts/build/econ.ts`, `scripts/build/graph.ts`, `scripts/build/lessons.ts`, `scripts/build/passes.ts`, `scripts/build/regimes.ts`, `scripts/build/stories.ts`, `scripts/build/story-geoms.ts`, `scripts/build/walls.ts`
+- 构建时间 / builtAt: `2026-11-16T15:41:09.651Z`, `2026-11-16T16:21:08.053Z`, `2026-12-31T03:33:49.807Z`, `2026-12-31T04:19:57.362Z`, `2026-12-31T04:19:58.530Z`, `2026-12-31T04:19:59.696Z`, `2026-12-31T04:20:00.865Z`, `2026-12-31T04:20:00.872Z`, `2026-12-31T04:20:01.898Z`, `2026-12-31T04:20:03.048Z`
 
 | 来源 id / Source | 许可 / License | URL | 版本 / Version | 使用文件 / Files |
 | --- | --- | --- | --- | --- |
 | `agronomy-rice-density` | PD | — | — | `core/modern-anchors.json` |
 | `bai-kung-2011` | CC0-1.0 | — | — | `core/econ-observations.json` |
+| `bigemap-tongguan-gucheng` | LicenseRef-citation-only | — | — | `core/passes.json` |
 | `bzdt-gs2023-2767` | LicenseRef-bzdt-standard-map | — | — | `core/basemap.pmtiles` |
 | `chgis-v6` | LicenseRef-CHGIS-EULA | — | v6 | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
 | `chinabaogao-rice-2026-09` | LicenseRef-citation-only | — | — | `core/modern-anchors.json` |
@@ -55,27 +56,41 @@
 | `fx-rmb-usd-2026-10-22` | LicenseRef-citation-only | — | — | `core/modern-anchors.json` |
 | `ge-2013` | PD | — | — | `core/econ-observations.json` |
 | `geoboundaries-chn-adm2` | PDDL-1.0 | https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/CHN/ADM2/geoBoundaries-CHN-ADM2.geojson | 9469f09592ced973a3448cf66b6100b741b64c0d | `core/basemap.pmtiles` |
+| `greatwallarchive` | CC-BY-4.0 | — | — | `core/walls.json` |
+| `houhanshu` | LicenseRef-citation-only | — | — | `core/stories.json`<br>`core/story-geoms.json` |
 | `jianyan-xinian-yaolu` | PD | — | — | `core/lessons.json` |
 | `jinshi-1975` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
+| `jinshi-2020` | LicenseRef-citation-only | — | — | `core/campaigns.json`<br>`core/stories.json` |
+| `jinshi-wikisource` | LicenseRef-citation-only | — | — | `core/stories.json` |
 | `jinshi-wikisource` | PD | — | — | `core/lessons.json` |
 | `jiu-tangshu` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
 | `jiu-wudaishi-1976` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
+| `lanpeilu` | LicenseRef-citation-only | — | — | `core/route-graph.json` |
 | `liaoshi-1974` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
+| `liaoshi-wikisource` | LicenseRef-citation-only | — | — | `core/campaigns.json` |
 | `liaoshi-wikisource` | PD | — | — | `core/lessons.json` |
 | `maddison-2023` | CC-BY-4.0 | — | — | `core/econ-observations.json` |
 | `naturalearth` | PD | — | 5.1.1 | `core/basemap.pmtiles` |
+| `naturalearth` | PD | — | v5.1.1 | `core/story-geoms.json` |
 | `nbs-2025-gdp-per-capita` | PD | — | — | `core/modern-anchors.json` |
 | `nbs-migrant-workers-2025` | PD | — | — | `core/modern-anchors.json` |
+| `osm` | ODbL-1.0 | — | — | `core/walls.json` |
 | `prc-baselines` | PD | — | — | `core/basemap.pmtiles` |
 | `qidan-guozhi` | PD | — | — | `core/lessons.json` |
 | `qiuguangming` | LicenseRef-citation-only | — | — | `core/econ-observations.json`<br>`core/unitconv-song.json` |
+| `research-b` | LicenseRef-citation-only | — | — | `core/campaigns.json`<br>`core/passes.json`<br>`core/stories.json`<br>`core/walls.json` |
 | `research-c-caoyun` | LicenseRef-citation-only | — | — | `core/econ-observations.json` |
+| `shaanxi-wenwuzhi` | LicenseRef-citation-only | — | — | `core/passes.json` |
+| `shanxi-difangzhi-yanmen` | LicenseRef-citation-only | — | — | `core/passes.json` |
 | `silver-spot-ref-2026` | LicenseRef-citation-only | — | — | `core/modern-anchors.json` |
 | `songshi` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
-| `songshi-wikisource` | LicenseRef-citation-only | — | — | `core/econ-observations.json` |
+| `songshi-wikisource` | LicenseRef-citation-only | — | — | `core/campaigns.json`<br>`core/econ-observations.json`<br>`core/route-graph.json`<br>`core/stories.json`<br>`core/story-geoms.json` |
 | `songshi-wikisource` | PD | — | — | `core/lessons.json` |
+| `state-council-guobao` | LicenseRef-citation-only | — | — | `core/campaigns.json`<br>`core/passes.json`<br>`core/stories.json` |
+| `suishu` | LicenseRef-citation-only | — | — | `core/route-graph.json`<br>`core/story-geoms.json` |
 | `tan-atlas-5` | LicenseRef-citation-only | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
-| `tan-atlas-6` | LicenseRef-citation-only | — | — | `core/lessons.json`<br>`core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
+| `tan-atlas-6` | LicenseRef-citation-only | — | — | `core/lessons.json`<br>`core/route-graph.json`<br>`core/story-geoms.json`<br>`core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
+| `tgaz` | CC-BY-NC-4.0 | — | — | `core/route-graph.json`<br>`core/story-geoms.json` |
 | `wikidata` | CC0-1.0 | — | revision 1952540223 | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
 | `wikidata` | CC0-1.0 | — | revision 2332636624 | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
 | `wikidata` | CC0-1.0 | — | revision 2460133463 | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
@@ -121,12 +136,20 @@
 | `wu-chengluo` | LicenseRef-citation-only | — | — | `core/econ-observations.json`<br>`core/unitconv-song.json` |
 | `xin-tangshu` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
 | `xin-wudaishi-1974` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
-| `yuanfeng-jiuyu-zhi` | LicenseRef-citation-only | — | — | `core/econ-observations.json` |
+| `xin-wudaishi-wikisource` | PD | — | — | `core/lessons.json` |
+| `xu-zizhi-tongjian` | LicenseRef-citation-only | — | — | `core/stories.json` |
+| `xu-zizhi-tongjian` | PD | — | — | `core/lessons.json` |
+| `yuanfeng-jiuyu-zhi` | LicenseRef-citation-only | — | — | `core/econ-observations.json`<br>`core/route-graph.json` |
 | `yuanshi` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
+| `yuanshi-wikisource` | LicenseRef-citation-only | — | — | `core/campaigns.json` |
 | `yuanshi-wikisource` | PD | — | — | `core/lessons.json` |
+| `zhwiki-community-coords` | LicenseRef-citation-only | — | — | `core/passes.json` |
 | `zizhi-tongjian` | PD | — | — | `core/territory-hand.json`<br>`core/territory-hand.pmtiles` |
+| `zuozhuan` | LicenseRef-citation-only | — | — | `core/stories.json` |
+| `zuozhuan` | PD | — | — | `core/route-graph.json`<br>`core/story-geoms.json` |
 
-署名 / Attribution：CHGIS Version 6（Harvard & Fudan）；DDBC Authority Databases（法鼓文理学院时间规范数据库，CC BY-SA 3.0）；geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据；Maddison Project Database 2023（Bolt & van Zanden 2024）；Natural Earth（公有领域，v5.1.1）
+署名 / Attribution：CHGIS Version 6（Harvard & Fudan）；DDBC Authority Databases（法鼓文理学院时间规范数据库，CC BY-SA 3.0）；geoBoundaries（Runfola et al. 2020）；原始数据：国家测绘地理信息局 1:400 万基础地理数据；Maddison Project Database 2023（Bolt & van Zanden 2024）；Natural Earth（公有领域，v5.1.1）；© OpenStreetMap contributors；TGAZ Temporal Gazetteer（CHGIS，CC BY-NC 4.0）
+署名 / Attribution：greatwallarchive（CC BY 4.0；源自 2012 国家长城资源调查）
 
 ## `admin` — CC-BY-NC-SA-4.0
 
