@@ -1,11 +1,13 @@
 {
-  "version": "chm-v1-29dd2ea7-c5b05496",
+  "version": "chm-v1-3c5c87da-26c577fb",
   "precacheUrls": [
     "./",
     "assets/config-BYBJDbsL.js",
-    "assets/index-CntHF28E.js",
+    "assets/index-BLNkPRcO.js",
     "assets/index-MQbuF27y.css",
-    "assets/react-sySUN5R7.js",
+    "assets/jsx-runtime-LKYXHABd.js",
+    "assets/react-DlmbjZJV.js",
+    "assets/rolldown-runtime-XKyaHtl9.js",
     "build-info.json",
     "data/admin/unit-index.json",
     "data/core/lessons.json",
