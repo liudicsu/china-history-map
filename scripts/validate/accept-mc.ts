@@ -168,6 +168,7 @@ export const CLEAN_TEST_FILES: readonly string[] = [
   'tests/unit/admin-units.test.ts',
   'tests/unit/ai-notice.test.ts',
   'tests/unit/app-url-index-sync.test.ts',
+  'tests/unit/app-url-sync.test.ts',
   'tests/unit/attribution.test.ts',
   'tests/unit/basemap-build.test.ts',
   'tests/unit/basemap-gap-report.test.ts',
