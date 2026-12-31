@@ -8,6 +8,7 @@ import { formatPlaceLabel, loadRouteGraph, resolvePlace } from '@/routes/graph';
 import { findRoute, type RouteResult, type Traveler } from '@/routes/pathfind';
 import type { RouteGraphBundle } from '@/routes/types';
 import { parseRouteParams, parseYearParam } from '@/map/url';
+import { YearNumberInput, clampYearInput } from '@/timeline/YearNumberInput';
 import { TryExamples } from '@/onboarding/TryExamples';
 import type { TryExample } from '@/onboarding/examples';
 import { useTableViews } from '@/store/table-views';
@@ -27,8 +28,8 @@ function readInitialRouteForm() {
   const hasDeepLink = Boolean(rp.rf && rp.rt);
   const from = rp.rf ? formatPlaceLabel(rp.rf) : '开封';
   const to = rp.rt ? formatPlaceLabel(rp.rt) : '杭州';
-  const year = rp.ry[0] ?? (hasDeepLink ? parseYearParam(search) : 1100);
-  const yearB = rp.ry[1] ?? (year === 1100 ? 1135 : 1142);
+  const year = clampYearInput(rp.ry[0] ?? (hasDeepLink ? parseYearParam(search) : 1100), 1100);
+  const yearB = clampYearInput(rp.ry[1] ?? (year === 1100 ? 1135 : 1142), 1135);
   const traveler = (rp.rmode as Traveler | null) ?? (hasDeepLink ? 'official' : 'grain-barge');
   return { hasDeepLink, from, to, year, yearB, traveler };
 }
@@ -43,8 +44,17 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
   const [graph, setGraph] = useState<RouteGraphBundle | null>(null);
   const [from, setFrom] = useState(initial.from);
   const [to, setTo] = useState(initial.to);
-  const [year, setYear] = useState(initial.year);
-  const [yearB, setYearB] = useState(initial.yearB);
+  const [year, setYearState] = useState(initial.year);
+  const [yearB, setYearBState] = useState(initial.yearB);
+  // 兜底夹紧到 [907, 1368]，防止任何来源写入越界年份（TR-218 P2-1）。
+  const setYear = useCallback(
+    (next: number) => setYearState((prev) => clampYearInput(next, prev)),
+    [],
+  );
+  const setYearB = useCallback(
+    (next: number) => setYearBState((prev) => clampYearInput(next, prev)),
+    [],
+  );
   const [traveler, setTraveler] = useState<Traveler>(initial.traveler);
   const [borderRules, setBorderRules] = useState(true);
   const [blocked, setBlocked] = useState('');
@@ -134,7 +144,7 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
     return () => {
       cancelled = true;
     };
-  }, [runWithParams, urlEpoch]);
+  }, [runWithParams, urlEpoch, setYear, setYearB]);
 
   const daysLabel = useMemo(() => {
     // speed-song rules empty → never show numeric days
@@ -197,21 +207,11 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
         </label>
         <label>
           年份
-          <input
-            data-testid="route-year"
-            type="number"
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-          />
+          <YearNumberInput data-testid="route-year" year={year} onCommit={setYear} />
         </label>
         <label>
           比较年
-          <input
-            data-testid="route-year-b"
-            type="number"
-            value={yearB}
-            onChange={(e) => setYearB(Number(e.target.value))}
-          />
+          <YearNumberInput data-testid="route-year-b" year={yearB} onCommit={setYearB} />
         </label>
         <label>
           行旅

@@ -345,7 +345,8 @@ export function checkLesson(
           push(`${path}.accept`, 'name-at-time 须给出 accept（同一答案的繁简写法）');
           break;
         }
-        const answers = new Set(accept.map((value) => normalizeText(value)));
+        // 「姪」是「侄」的异体字，OpenCC 繁→简不折叠；仅在 accept 唯一性判定中视为同一答案（TR-218 P2-4）。
+        const answers = new Set(accept.map((value) => normalizeText(value).replaceAll('姪', '侄')));
         if (answers.size !== 1)
           push(`${path}.accept`, `accept 繁简归一后须只有一个答案，现有 ${answers.size} 个`);
         break;

@@ -1,5 +1,6 @@
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { isCompareSubModeAllowedOnMobile } from '@/mobile/layout-model';
+import { YearNumberInput } from '@/timeline/YearNumberInput';
 import { useCompareSession } from './store';
 import type { CompareSubMode } from './types';
 
@@ -29,25 +30,13 @@ export function CompareBar({ onClose }: Props) {
   return (
     <div className="compare-bar" data-testid="compare-bar">
       <label>
-        A{' '}
-        <input
-          data-testid="compare-year-a"
-          type="number"
-          value={yearA}
-          onChange={(e) => setYearA(Number(e.target.value))}
-        />
+        A <YearNumberInput data-testid="compare-year-a" year={yearA} onCommit={setYearA} />
       </label>
       <button type="button" data-testid="compare-swap" aria-label="交换 A/B" onClick={swapYears}>
         ⇄
       </button>
       <label>
-        B{' '}
-        <input
-          data-testid="compare-year-b"
-          type="number"
-          value={yearB}
-          onChange={(e) => setYearB(Number(e.target.value))}
-        />
+        B <YearNumberInput data-testid="compare-year-b" year={yearB} onCommit={setYearB} />
       </label>
       <div className="compare-submodes" role="tablist" aria-label="对比子模式">
         {visibleSubs.map((s) => (
@@ -57,7 +46,7 @@ export function CompareBar({ onClose }: Props) {
             role="tab"
             data-testid={`compare-mode-${s.id}`}
             data-desktop-only={s.desktopOnly ? 'true' : undefined}
-            aria-pressed={cmp === s.id}
+            aria-selected={cmp === s.id}
             onClick={() => setCmp(s.id)}
           >
             {s.label}

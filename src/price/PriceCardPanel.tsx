@@ -116,6 +116,8 @@ export function PriceCardPanel({ year }: Props) {
   );
 
   const parsedQty = Number(qtyText);
+  // 区分「输入数量无效」与「史料缺少比价」（TR-218 P2-3）。
+  const qtyInvalid = qtyText.trim() === '' || !Number.isFinite(parsedQty) || parsedQty <= 0;
   const converterEval = useMemo(
     () =>
       evaluatePrice({
@@ -398,7 +400,15 @@ export function PriceCardPanel({ year }: Props) {
                 </div>
 
                 <div className="price-converter-result" data-testid="converter-target-result">
-                  {unitConversion ? (
+                  {qtyInvalid ? (
+                    <div
+                      className="price-qty-invalid"
+                      data-testid="converter-qty-invalid"
+                      role="alert"
+                    >
+                      请输入大于 0 的数量
+                    </div>
+                  ) : unitConversion ? (
                     <>
                       <div>
                         <strong>
@@ -414,7 +424,9 @@ export function PriceCardPanel({ year }: Props) {
                         <ol className="price-steps-list" data-testid="converter-steps">
                           {unitConversion.steps.map((step, i) => (
                             <li key={i}>
-                              {step.fromUnit} → {step.toUnit}：{step.label}
+                              {CURRENCY_UNIT_LABELS[step.fromUnit as CurrencyUnit] ?? step.fromUnit}{' '}
+                              → {CURRENCY_UNIT_LABELS[step.toUnit as CurrencyUnit] ?? step.toUnit}：{' '}
+                              {step.label}
                               <span className="price-step-meta">
                                 年份：{step.yearLabel} · 来源：
                                 {step.source.locator ?? step.source.id}
@@ -437,7 +449,11 @@ export function PriceCardPanel({ year }: Props) {
 
                 <div className="price-methods-list" data-testid="converter-modern-results">
                   <strong>折合当代人民币 / 美元区间（全部严格为区间，无单值）：</strong>
-                  {!converterEval.hasAnyReliableData ? (
+                  {qtyInvalid ? (
+                    <div className="price-qty-invalid" data-testid="converter-modern-qty-invalid">
+                      请输入大于 0 的数量
+                    </div>
+                  ) : !converterEval.hasAnyReliableData ? (
                     <div className="price-no-data">
                       <strong>无可靠数据</strong>：无法由所选单位推算当代购买力区间。
                     </div>
