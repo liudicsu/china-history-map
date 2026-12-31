@@ -318,9 +318,16 @@ async function handlePmtilesFetch(request) {
     return buildPmtilesResponseFromCache(cached, rangeHeader);
   }
 
+  const upstreamHeaders = new Headers(request.headers);
+  const upstreamRequest = new Request(request.url, {
+    method: 'GET',
+    headers: upstreamHeaders,
+    cache: 'no-store',
+    signal: request.signal,
+  });
   let upstream;
   try {
-    upstream = await fetch(request);
+    upstream = await fetch(upstreamRequest);
   } catch (err) {
     if ((err && err.name === 'AbortError') || (request.signal && request.signal.aborted)) {
       throw err;

@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import {
   PMTILES_LRU_MAX_BYTES,
@@ -777,13 +778,196 @@ describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice'
   });
 });
 
-describe('TR-211: SW PMTiles aborted request guard', () => {
-  it('rethrows AbortError instead of turning cancelled PMTiles Range fetches into HTTP 503', () => {
-    const sw = renderServiceWorkerSource({
-      version: 'test-abort',
-      precacheUrls: ['./index.html'],
+describe('TR-212: SW PMTiles VM execution for AbortError, offline 503 & no-store Range fetch', () => {
+  function instantiateSwInVm(fetchImpl: (req: Request) => Promise<Response>) {
+    const src = renderServiceWorkerSource({
+      version: 'chm-v1-tr212-vm',
+      precacheUrls: ['./', 'index.html'],
     });
-    expect(sw).toContain("err.name === 'AbortError'");
-    expect(sw).toContain('request.signal && request.signal.aborted');
+    const cacheStores = new Map<string, Map<string, Response>>();
+    const putCalls: Array<{ cacheName: string; key: string; status: number }> = [];
+    const getStore = (name: string) => {
+      let s = cacheStores.get(name);
+      if (!s) {
+        s = new Map();
+        cacheStores.set(name, s);
+      }
+      return s;
+    };
+    const cachesMock = {
+      async open(name: string) {
+        const store = getStore(name);
+        return {
+          async match(key: string) {
+            return store.get(typeof key === 'string' ? key : String(key));
+          },
+          async put(key: string, resp: Response) {
+            putCalls.push({ cacheName: name, key: String(key), status: resp.status });
+            store.set(String(key), resp);
+          },
+          async delete(key: string) {
+            return store.delete(String(key));
+          },
+          async addAll() {
+            return undefined;
+          },
+        };
+      },
+      async keys() {
+        return Array.from(cacheStores.keys());
+      },
+      async delete(name: string) {
+        return cacheStores.delete(name);
+      },
+    };
+
+    const listeners = new Map<string, (event: unknown) => void>();
+    const selfMock = {
+      registration: { scope: 'https://example.test/china-history-map/' },
+      location: {
+        origin: 'https://example.test',
+        href: 'https://example.test/china-history-map/sw.js',
+      },
+      addEventListener(type: string, fn: (event: unknown) => void) {
+        listeners.set(type, fn);
+      },
+      skipWaiting: async () => undefined,
+      clients: { claim: async () => undefined },
+    };
+
+    const sandbox = {
+      self: selfMock,
+      caches: cachesMock,
+      fetch: fetchImpl,
+      Response,
+      Headers,
+      Request,
+      URL,
+      Set,
+      Promise,
+      Date,
+      Number,
+      String,
+      Array,
+      JSON,
+      DOMException,
+      TypeError,
+      Error,
+    };
+    vm.runInNewContext(src, sandbox, { filename: 'sw.generated.js' });
+
+    return {
+      putCalls,
+      async dispatchFetch(request: Request): Promise<Response> {
+        let promised: Promise<Response> | null = null;
+        const listener = listeners.get('fetch');
+        if (!listener) throw new Error('SW did not register fetch listener');
+        listener({
+          request,
+          respondWith(p: Promise<Response>) {
+            promised = p;
+          },
+        });
+        if (!promised) throw new Error('SW did not call respondWith');
+        return promised;
+      },
+    };
+  }
+
+  it('rethrows DOMException AbortError from fetch() without returning 503 or caching', async () => {
+    const abortErr = new DOMException('Aborted', 'AbortError');
+    const sw = instantiateSwInVm(async () => {
+      throw abortErr;
+    });
+
+    const req = new Request('https://example.test/china-history-map/data/admin/units.pmtiles', {
+      method: 'GET',
+      headers: { range: 'bytes=0-1023' },
+    });
+    await expect(sw.dispatchFetch(req)).rejects.toBe(abortErr);
+    expect(sw.putCalls).toHaveLength(0);
+  });
+
+  it('rethrows when request.signal.aborted is true even if fetch() throws a non-AbortError', async () => {
+    const netErr = new TypeError('Failed to fetch');
+    const sw = instantiateSwInVm(async () => {
+      throw netErr;
+    });
+
+    const controller = new AbortController();
+    controller.abort();
+    const req = new Request('https://example.test/china-history-map/data/admin/units.pmtiles', {
+      method: 'GET',
+      headers: { range: 'bytes=1024-2047' },
+      signal: controller.signal,
+    });
+    await expect(sw.dispatchFetch(req)).rejects.toBe(netErr);
+    expect(sw.putCalls).toHaveLength(0);
+  });
+
+  it('rethrows AbortError from upstream.arrayBuffer() without returning 503 or caching', async () => {
+    const bodyAbortErr = new DOMException('Body stream aborted', 'AbortError');
+    const sw = instantiateSwInVm(
+      async () =>
+        ({
+          status: 206,
+          statusText: 'Partial Content',
+          headers: new Headers({ 'content-range': 'bytes 0-15/100' }),
+          arrayBuffer: async () => {
+            throw bodyAbortErr;
+          },
+        }) as unknown as Response,
+    );
+
+    const req = new Request('https://example.test/china-history-map/data/admin/units.pmtiles', {
+      method: 'GET',
+      headers: { range: 'bytes=0-15' },
+    });
+    await expect(sw.dispatchFetch(req)).rejects.toBe(bodyAbortErr);
+    expect(sw.putCalls).toHaveLength(0);
+  });
+
+  it('returns 503 Offline and writes 0 cache entries for non-aborted network errors', async () => {
+    const sw = instantiateSwInVm(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+
+    const req = new Request('https://example.test/china-history-map/data/admin/units.pmtiles', {
+      method: 'GET',
+      headers: { range: 'bytes=0-1023' },
+    });
+    const res = await sw.dispatchFetch(req);
+    expect(res.status).toBe(503);
+    expect(await res.text()).toBe('Offline');
+    expect(sw.putCalls).toHaveLength(0);
+  });
+
+  it('issues upstream PMTiles Range fetches with cache: no-store while preserving Range and signal', async () => {
+    let seenRequest: Request | null = null;
+    const sw = instantiateSwInVm(async (req) => {
+      seenRequest = req;
+      const bytes = new Uint8Array([1, 2, 3, 4]);
+      return new Response(bytes, {
+        status: 206,
+        statusText: 'Partial Content',
+        headers: {
+          'content-range': 'bytes 0-3/100',
+          'content-type': 'application/octet-stream',
+        },
+      });
+    });
+
+    const controller = new AbortController();
+    const req = new Request('https://example.test/china-history-map/data/admin/units.pmtiles', {
+      method: 'GET',
+      headers: { range: 'bytes=0-3' },
+      signal: controller.signal,
+    });
+    const res = await sw.dispatchFetch(req);
+    expect(res.status).toBe(206);
+    expect(seenRequest).not.toBeNull();
+    expect((seenRequest as unknown as Request).cache).toBe('no-store');
+    expect((seenRequest as unknown as Request).headers.get('range')).toBe('bytes=0-3');
+    expect((seenRequest as unknown as Request).signal.aborted).toBe(false);
   });
 });
