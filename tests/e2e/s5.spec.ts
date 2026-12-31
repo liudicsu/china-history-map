@@ -19,6 +19,7 @@ test.describe('E2E S5 今政区树 越城区', () => {
     // Default open state targets Zhejiang / Shaoxing in PlaceTreePanel.
     await page.getByTestId('place-county-330602').click();
     await page.getByTestId('entity-panel').waitFor({ state: 'visible', timeout: 15000 });
+    await page.getByTestId('entity-tab-affiliation').click();
     const stairs = page.getByTestId('parent-stairs');
     await expect(stairs).toBeVisible();
     const now = page.getByTestId('parent-stairs-now');

@@ -62,6 +62,8 @@ export default function App() {
 
   const priceCardOpen = usePriceCard((s) => s.open);
   const helpOpen = useShortcuts((s) => s.helpOpen);
+  const profileActive = useShortcuts((s) => s.mapOverlays.profileActive);
+  const compareDiffOpen = useCompareSession((s) => s.active && s.cmp === 'diff');
   const openStorySession = useStorySession((s) => s.openStory);
   const storySessionId = useStorySession((s) => s.storyId);
   const closeStorySession = useStorySession((s) => s.closeStory);
@@ -392,7 +394,14 @@ export default function App() {
 
   const onboardingStep = getCurrentOnboardingStep(onboarding);
   const showOnboarding = Boolean(
-    onboardingStep && !helpOpen && !searchOpen && !priceCardOpen && !active && !mobileLongPress,
+    onboardingStep &&
+    !helpOpen &&
+    !searchOpen &&
+    !priceCardOpen &&
+    !active &&
+    !mobileLongPress &&
+    !profileActive &&
+    !compareDiffOpen,
   );
 
   const handleShortcutModeSwitch = (nextMode: ShortcutModeId) => {

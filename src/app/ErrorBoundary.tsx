@@ -7,6 +7,7 @@ export type ErrorBoundaryProps = {
   description?: string;
   variant?: 'map' | 'panel' | 'inline';
   resetKey?: string | number | null;
+  fallbackClassName?: string;
   onReset?: () => void;
 };
 
@@ -67,7 +68,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     return (
       <div
         role="alert"
-        className={`error-boundary-fallback error-boundary-${variant}`}
+        className={[
+          'error-boundary-fallback',
+          `error-boundary-${variant}`,
+          this.props.fallbackClassName,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         data-testid="error-boundary-fallback"
       >
         <div className="error-boundary-card">

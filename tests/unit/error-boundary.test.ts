@@ -245,9 +245,54 @@ describe('TR-197 review fix: retryable lazy chunk loading', () => {
   });
 });
 
-describe('TR-210: mobile TryExamples lazy boundary guard', () => {
-  it('wraps mobile lazy TryExamples in AppWorkspaceShell with an ErrorBoundary', () => {
+describe('TR-210/TR-211: mobile TryExamples lazy boundary guard & fallback', () => {
+  it('wraps mobile lazy TryExamples in AppWorkspaceShell with title, variant, resetKey, and viewport fallbackClassName', () => {
     const src = readFileSync(resolve(process.cwd(), 'src/app/AppWorkspaceShell.tsx'), 'utf8');
-    expect(src).toMatch(/<ErrorBoundary[^>]*>\s*<Suspense[^>]*>\s*<TryExamples\b/);
+    const match = src.match(/<ErrorBoundary([\s\S]*?)>\s*<Suspense[^>]*>\s*<TryExamples\b/);
+    expect(match).not.toBeNull();
+    const attrs = match![1];
+    expect(attrs).toContain('title="示例入口加载失败"');
+    expect(attrs).toContain('variant="inline"');
+    expect(attrs).toContain('resetKey={urlEpoch}');
+    expect(attrs).toContain('fallbackClassName="mobile-explore-try-error"');
+  });
+
+  it('degrades to an inline viewport-positioned alert card and recovers when mobile TryExamples fails to load', async () => {
+    const ExampleBar = () =>
+      createElement('div', { 'data-testid': 'try-examples-recovered' }, '试试看已恢复');
+    const loader = vi
+      .fn<() => Promise<{ default: typeof ExampleBar }>>()
+      .mockRejectedValueOnce(new Error('Failed to fetch TryExamples chunk'))
+      .mockResolvedValue({ default: ExampleBar });
+    const LazyTryExamples = createRetryableLazy(loader);
+    const child = createElement(LazyTryExamples);
+
+    const err = await captureRenderError(child);
+    const boundary = new ErrorBoundary({
+      title: '示例入口加载失败',
+      variant: 'inline',
+      resetKey: 1,
+      fallbackClassName: 'mobile-explore-try-error',
+      children: child,
+    });
+    boundary.state = ErrorBoundary.getDerivedStateFromError(err);
+    boundary.setState = ((patch: Partial<typeof boundary.state>) => {
+      boundary.state = { ...boundary.state, ...patch };
+    }) as typeof boundary.setState;
+
+    const fallbackEl = boundary.render() as ReactElement;
+    const html = renderToStaticMarkup(fallbackEl);
+    expect(html).toContain('role="alert"');
+    expect(html).toContain(
+      'error-boundary-fallback error-boundary-inline mobile-explore-try-error',
+    );
+    expect(html).toContain('示例入口加载失败');
+    expect(html).toContain('Failed to fetch TryExamples chunk');
+
+    findButtonByTestId(fallbackEl, 'error-boundary-retry')!.onClick!();
+    expect(boundary.state.hasError).toBe(false);
+    const recoveredHtml = await renderLazy(boundary.render() as ReactElement);
+    expect(recoveredHtml).toContain('data-testid="try-examples-recovered"');
+    expect(loader).toHaveBeenCalledTimes(2);
   });
 });

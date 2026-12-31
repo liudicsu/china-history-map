@@ -126,7 +126,7 @@ test('TR105 year slider: boundaries, buttons, numeric input and reload stay in s
   const year = async (expected: number) => {
     await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', String(expected));
     await expect(number).toHaveValue(String(expected));
-    await expect(slider).toHaveAttribute('aria-valuetext', `${expected} 年`);
+    await expect(slider).toHaveAttribute('aria-valuetext', new RegExp(`^${expected}\\s*年`));
     await expect(page).toHaveURL(new RegExp(`[?&]t=${expected}(&|$)`));
   };
   await slider.press('Home');

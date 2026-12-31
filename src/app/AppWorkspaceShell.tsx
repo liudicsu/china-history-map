@@ -154,7 +154,12 @@ export function AppWorkspaceShell({
         </Suspense>
       </ErrorBoundary>
       {isMobile && isExploreEmpty ? (
-        <ErrorBoundary title="示例入口加载失败" variant="inline" resetKey={urlEpoch}>
+        <ErrorBoundary
+          title="示例入口加载失败"
+          variant="inline"
+          resetKey={urlEpoch}
+          fallbackClassName="mobile-explore-try-error"
+        >
           <Suspense fallback={null}>
             <TryExamples
               mode="explore"

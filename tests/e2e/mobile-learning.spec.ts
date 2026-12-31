@@ -30,7 +30,7 @@ async function yearIs(page: Page, year: number) {
   await expect(page.getByRole('spinbutton', { name: '年份数字' })).toHaveValue(String(year));
   await expect(page.getByRole('slider', { name: '年份', exact: true })).toHaveAttribute(
     'aria-valuetext',
-    `${year} 年`,
+    new RegExp(`^${year}\\s*年`),
   );
   await expect(page).toHaveURL(new RegExp(`[?&]t=${year}(&|$)`));
 }

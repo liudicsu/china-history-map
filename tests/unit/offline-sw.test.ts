@@ -708,7 +708,6 @@ describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice'
       const onFirstUpdate = vi.fn();
       await registerServiceWorker({
         isProd: true,
-        baseUrl: '/china-history-map/',
         origin: 'https://example.test',
         onUpdateAvailable: onFirstUpdate,
       });
@@ -722,7 +721,6 @@ describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice'
       const onUpgrade = vi.fn();
       await registerServiceWorker({
         isProd: true,
-        baseUrl: '/china-history-map/',
         origin: 'https://example.test',
         onUpdateAvailable: onUpgrade,
       });
@@ -741,7 +739,6 @@ describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice'
       const onUpdateAvailable = vi.fn();
       await registerServiceWorker({
         isProd: true,
-        baseUrl: '/china-history-map/',
         origin: 'https://example.test',
         onUpdateAvailable,
       });
@@ -777,5 +774,16 @@ describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice'
     expect(visibleHtml).toContain('data-testid="sw-update-reload"');
     expect(visibleHtml).toContain('data-testid="sw-update-dismiss"');
     expect(visibleHtml).toContain('站点已更新');
+  });
+});
+
+describe('TR-211: SW PMTiles aborted request guard', () => {
+  it('rethrows AbortError instead of turning cancelled PMTiles Range fetches into HTTP 503', () => {
+    const sw = renderServiceWorkerSource({
+      version: 'test-abort',
+      precacheUrls: ['./index.html'],
+    });
+    expect(sw).toContain("err.name === 'AbortError'");
+    expect(sw).toContain('request.signal && request.signal.aborted');
   });
 });
