@@ -22,7 +22,15 @@ import {
   type BundleItemLike,
 } from '@/offline/precache-manifest';
 import { OFFLINE_TERRAIN_REASON, shouldDowngradeTerrainForOffline } from '@/offline/network-status';
-import { registerServiceWorker, resolveSwRegistrationPaths } from '@/offline/register-sw';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { vi } from 'vitest';
+import {
+  SW_UPDATE_EVENT,
+  registerServiceWorker,
+  resolveSwRegistrationPaths,
+} from '@/offline/register-sw';
+import { SwUpdateNotice } from '@/offline/SwUpdateNotice';
 import {
   getObsoleteCacheNames,
   isCoreJsonDataPath,
@@ -509,5 +517,214 @@ describe('TR-197 P1-1 SW version isolation, core JSON offline fallback & shell-o
     const offlineRes = await responsePromise!;
     expect(offlineRes.status).toBe(200);
     expect(await offlineRes.json()).toEqual({ version: 'online-v2' });
+  });
+});
+
+describe('TR-207 P1-3: handlePmtilesFetch 503 fallback & SW upgrade-only notice', () => {
+  function instantiateSwFetchHandler(fetchImpl: (req: Request) => Promise<Response>) {
+    const src = renderServiceWorkerSource({
+      version: 'chm-v1-tr207-test',
+      precacheUrls: ['./', 'index.html'],
+    });
+    const cacheStores = new Map<string, Map<string, Response>>();
+    const putCalls: Array<{ cacheName: string; key: string; status: number }> = [];
+    const getStore = (name: string) => {
+      let s = cacheStores.get(name);
+      if (!s) {
+        s = new Map();
+        cacheStores.set(name, s);
+      }
+      return s;
+    };
+    const cachesMock = {
+      async open(name: string) {
+        const store = getStore(name);
+        return {
+          async match(key: string) {
+            return store.get(typeof key === 'string' ? key : String(key));
+          },
+          async put(key: string, resp: Response) {
+            putCalls.push({ cacheName: name, key: String(key), status: resp.status });
+            store.set(String(key), resp);
+          },
+          async delete(key: string) {
+            return store.delete(String(key));
+          },
+          async addAll() {
+            return undefined;
+          },
+        };
+      },
+      async keys() {
+        return Array.from(cacheStores.keys());
+      },
+      async delete(name: string) {
+        return cacheStores.delete(name);
+      },
+    };
+
+    const listeners = new Map<string, (event: unknown) => void>();
+    const selfMock = {
+      registration: { scope: 'https://example.test/china-history-map/' },
+      location: {
+        origin: 'https://example.test',
+        href: 'https://example.test/china-history-map/sw.js',
+      },
+      addEventListener(type: string, fn: (event: unknown) => void) {
+        listeners.set(type, fn);
+      },
+      skipWaiting: async () => undefined,
+      clients: { claim: async () => undefined },
+    };
+
+    const runner = new Function(
+      'self',
+      'caches',
+      'fetch',
+      'Response',
+      'Headers',
+      'Request',
+      'URL',
+      src,
+    );
+    runner(selfMock, cachesMock, fetchImpl, Response, Headers, Request, URL);
+
+    return {
+      putCalls,
+      async dispatchFetch(request: Request): Promise<Response> {
+        let promised: Promise<Response> | null = null;
+        const listener = listeners.get('fetch');
+        if (!listener) throw new Error('SW did not register fetch listener');
+        listener({
+          request,
+          respondWith(p: Promise<Response>) {
+            promised = p;
+          },
+        });
+        if (!promised) throw new Error('SW did not call respondWith');
+        return promised;
+      },
+    };
+  }
+
+  it('returns 503 Offline and does not cache error when uncached PMTiles fetch rejects', async () => {
+    const sw = instantiateSwFetchHandler(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+
+    const req = new Request('https://example.test/china-history-map/data/core/basemap.pmtiles', {
+      method: 'GET',
+      headers: { range: 'bytes=0-1023' },
+    });
+    const res = await sw.dispatchFetch(req);
+    expect(res.status).toBe(503);
+    expect(sw.putCalls).toHaveLength(0);
+  });
+
+  it('returns 503 Offline and does not cache when upstream body stream rejects mid-read', async () => {
+    const brokenResponse = {
+      status: 206,
+      statusText: 'Partial Content',
+      headers: new Headers({ 'content-range': 'bytes 0-15/100' }),
+      arrayBuffer: async () => {
+        throw new Error('stream aborted');
+      },
+    } as unknown as Response;
+
+    const sw = instantiateSwFetchHandler(async () => brokenResponse);
+    const req = new Request('https://example.test/china-history-map/data/core/basemap.pmtiles', {
+      method: 'GET',
+      headers: { range: 'bytes=0-15' },
+    });
+    const res = await sw.dispatchFetch(req);
+    expect(res.status).toBe(503);
+    expect(sw.putCalls).toHaveLength(0);
+  });
+
+  it('does NOT fire upgrade notice on first install, and fires dismissible notice only on upgrade without forced reload', async () => {
+    const reloadSpy = vi.fn();
+    const dispatchedEvents: string[] = [];
+
+    const setupMockEnv = (initialController: ServiceWorker | null) => {
+      const swListeners = new Map<string, Array<() => void>>();
+      const registration = {
+        active: initialController,
+        installing: null,
+        addEventListener: vi.fn(),
+      } as unknown as ServiceWorkerRegistration;
+
+      const swContainer = {
+        controller: initialController,
+        register: vi.fn(async () => registration),
+        addEventListener: vi.fn((type: string, fn: () => void) => {
+          const list = swListeners.get(type) ?? [];
+          list.push(fn);
+          swListeners.set(type, list);
+        }),
+      };
+
+      vi.stubGlobal('window', {
+        location: { origin: 'https://example.test', reload: reloadSpy },
+        dispatchEvent: (ev: { type?: string }) => {
+          if (ev?.type) dispatchedEvents.push(ev.type);
+          return true;
+        },
+      });
+      vi.stubGlobal('navigator', { serviceWorker: swContainer });
+
+      return {
+        triggerControllerChange(nextController: ServiceWorker) {
+          swContainer.controller = nextController;
+          for (const fn of swListeners.get('controllerchange') ?? []) {
+            fn();
+          }
+        },
+      };
+    };
+
+    try {
+      // Case 1: First install (no prior controller) -> NO upgrade notice
+      const firstInstall = setupMockEnv(null);
+      const onFirstUpdate = vi.fn();
+      await registerServiceWorker({
+        isProd: true,
+        baseUrl: '/china-history-map/',
+        origin: 'https://example.test',
+        onUpdateAvailable: onFirstUpdate,
+      });
+      firstInstall.triggerControllerChange({ postMessage: vi.fn() } as unknown as ServiceWorker);
+      expect(onFirstUpdate).not.toHaveBeenCalled();
+      expect(dispatchedEvents).toHaveLength(0);
+      expect(reloadSpy).not.toHaveBeenCalled();
+
+      // Case 2: Version upgrade (prior controller exists) -> fires notice once, never auto-reloads
+      const upgradeEnv = setupMockEnv({ postMessage: vi.fn() } as unknown as ServiceWorker);
+      const onUpgrade = vi.fn();
+      await registerServiceWorker({
+        isProd: true,
+        baseUrl: '/china-history-map/',
+        origin: 'https://example.test',
+        onUpdateAvailable: onUpgrade,
+      });
+      upgradeEnv.triggerControllerChange({ postMessage: vi.fn() } as unknown as ServiceWorker);
+      expect(onUpgrade).toHaveBeenCalledTimes(1);
+      expect(dispatchedEvents).toEqual([SW_UPDATE_EVENT]);
+      expect(reloadSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('SwUpdateNotice renders hidden by default and shows reload + dismiss buttons when visible', () => {
+    const hiddenHtml = renderToStaticMarkup(createElement(SwUpdateNotice));
+    expect(hiddenHtml).toBe('');
+
+    const visibleHtml = renderToStaticMarkup(
+      createElement(SwUpdateNotice, { initialVisible: true }),
+    );
+    expect(visibleHtml).toContain('data-testid="sw-update-notice"');
+    expect(visibleHtml).toContain('data-testid="sw-update-reload"');
+    expect(visibleHtml).toContain('data-testid="sw-update-dismiss"');
+    expect(visibleHtml).toContain('站点已更新');
   });
 });

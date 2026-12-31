@@ -107,6 +107,9 @@ test.describe('M6 6.3 快捷键与 ? 帮助浮层', () => {
     await expect(page.getByTestId('search-input')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('search-palette')).toBeHidden();
+    // TR-207 (P1-1): 关闭搜索框后焦点归还打开前的年份输入框，再按 Esc 失焦后 / 可打开搜索框
+    await expect(page.getByTestId('year-input')).toBeFocused();
+    await page.keyboard.press('Escape');
 
     // / 同样打开搜索框
     await page.keyboard.press('/');

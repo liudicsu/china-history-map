@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogFocus } from './useDialogFocus';
 import { getCachedEraIndex, loadEraIndex } from '@/lib/era/load';
 import type { EraIndex } from '@/lib/era';
 import type { UnitIndex } from '@/map/unit-index';
@@ -38,7 +39,16 @@ export function TableViewsPanel({ year, entityId, lookupStore, unitIndex }: Prop
   const routeSnapshot = useTableViews((s) => s.routeSnapshot);
   const paintedRegimes = useTableViews((s) => s.paintedRegimes);
   const [eraIndex, setEraIndex] = useState<EraIndex | null>(() => getCachedEraIndex());
+  const panelRef = useRef<HTMLElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const handleClose = useCallback(() => setOpen(false), [setOpen]);
+
+  useDialogFocus({
+    open,
+    containerRef: panelRef,
+    initialFocusRef: closeBtnRef,
+    onEscape: handleClose,
+  });
 
   useEffect(() => {
     if (!open || eraIndex) return;
@@ -50,12 +60,6 @@ export function TableViewsPanel({ year, entityId, lookupStore, unitIndex }: Prop
       cancelled = true;
     };
   }, [open, eraIndex]);
-
-  useEffect(() => {
-    if (!open) return;
-    const t = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
-    return () => window.clearTimeout(t);
-  }, [open]);
 
   const regimeTable = useMemo(() => {
     const yearLabel = eraIndex ? eraIndex.getYearLabels(year) : null;
@@ -74,6 +78,8 @@ export function TableViewsPanel({ year, entityId, lookupStore, unitIndex }: Prop
 
   return (
     <aside
+      ref={panelRef}
+      tabIndex={-1}
       className="table-views-panel"
       data-testid="table-views-panel"
       aria-label="地图表格替代视图"

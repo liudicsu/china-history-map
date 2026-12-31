@@ -111,23 +111,59 @@ export function historicalNameForUnit(
   return index.units[unitId]?.name ?? null;
 }
 
-export async function loadUnitIndex(baseHref: string): Promise<UnitIndex | null> {
+const unitIndexCache = new Map<string, Promise<UnitIndex | null>>();
+
+export function clearUnitIndexCache(baseHref?: string): void {
+  if (!baseHref) {
+    unitIndexCache.clear();
+    return;
+  }
   try {
-    const url = new URL(UNIT_INDEX_PATH, baseHref).href;
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const raw: unknown = await res.json();
-    if (!raw || typeof raw !== 'object') return null;
-    const obj = raw as Partial<UnitIndex>;
-    if (obj.schema !== 'unit-index/1') return null;
-    if (!obj.units || typeof obj.units !== 'object') return null;
-    return {
-      schema: 'unit-index/1',
-      notice: typeof obj.notice === 'string' ? obj.notice : undefined,
-      units: obj.units,
-      places: obj.places && typeof obj.places === 'object' ? obj.places : {},
-    };
+    unitIndexCache.delete(new URL(UNIT_INDEX_PATH, baseHref).href);
+  } catch {
+    unitIndexCache.clear();
+  }
+}
+
+export async function loadUnitIndex(baseHref: string): Promise<UnitIndex | null> {
+  let url: string;
+  try {
+    url = new URL(UNIT_INDEX_PATH, baseHref).href;
   } catch {
     return null;
   }
+  const existing = unitIndexCache.get(url);
+  if (existing) return existing;
+
+  const promise = (async (): Promise<UnitIndex | null> => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const raw: unknown = await res.json();
+      if (!raw || typeof raw !== 'object') return null;
+      const obj = raw as Partial<UnitIndex>;
+      if (obj.schema !== 'unit-index/1') return null;
+      if (!obj.units || typeof obj.units !== 'object') return null;
+      return {
+        schema: 'unit-index/1',
+        notice: typeof obj.notice === 'string' ? obj.notice : undefined,
+        units: obj.units,
+        places: obj.places && typeof obj.places === 'object' ? obj.places : {},
+      };
+    } catch {
+      return null;
+    }
+  })().then(
+    (result) => {
+      if (!result) unitIndexCache.delete(url);
+      return result;
+    },
+    (err) => {
+      unitIndexCache.delete(url);
+      throw err;
+    },
+  );
+
+  unitIndexCache.set(url, promise);
+  return promise;
 }

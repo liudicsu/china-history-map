@@ -318,12 +318,22 @@ async function handlePmtilesFetch(request) {
     return buildPmtilesResponseFromCache(cached, rangeHeader);
   }
 
-  const upstream = await fetch(request);
-  if (upstream.status !== 200 && upstream.status !== 206) {
-    return upstream;
+  let upstream;
+  try {
+    upstream = await fetch(request);
+  } catch {
+    return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+  }
+  if (!upstream || (upstream.status !== 200 && upstream.status !== 206)) {
+    return upstream || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
   }
 
-  const bodyBytes = await upstream.arrayBuffer();
+  let bodyBytes;
+  try {
+    bodyBytes = await upstream.arrayBuffer();
+  } catch {
+    return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+  }
   const wrapped = wrapPmtilesResponseForCache(upstream, bodyBytes.slice(0), rangeHeader);
 
   enqueueLruOp(async () => {
