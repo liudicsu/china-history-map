@@ -85,14 +85,15 @@ export const CLEAN_DATA_VALIDATORS = [
   'locators',
   'numbers',
   'readme-licenses',
+  'refs',
   'regimes',
   'schema',
 ] as const;
 
 /**
  * Unit/gates test files verified to pass quickly on a clean tree.
- * Tests needing fetched/built data, existing locators/refs failures and slow
- * territory tests remain part of --full.
+ * Tests needing fetched/built data and slow territory tests remain part of
+ * --full.
  */
 export const CLEAN_TEST_FILES: readonly string[] = [
   'src/learn/grade.test.ts',

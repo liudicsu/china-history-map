@@ -44,15 +44,15 @@ whyHere:
     label: 两崖相逼，通道极窄
 battles: []
 sources:
-  - id: zhwiki-guobao-sichuan-jianmen
+  - id: zhwiki-community-coords
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: 中文维基「四川省境内的全国重点文物保护单位列表」条目「剑门蜀道遗址」社区坐标 32°12′47″N 105°33′48″E（非国务院公布坐标；国保名单本身不含经纬度）
-  - id: guobao-jianmen-locality
+  - id: state-council-guobao
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: 第六批全国重点文物保护单位「剑门蜀道遗址」（国务院 2006）——确认剑阁县官方遗址地名；名单无坐标，本票钉点不归因于国务院
-  - id: research-b-passes
+  - id: research-b
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: docs/research/B_geo_military_routes.md §4.1 剑门关（通道/战事说明；其 Wikidata 初值不作本票钉点权威）

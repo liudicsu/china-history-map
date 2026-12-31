@@ -21,7 +21,7 @@ steps:
     to: 采石
     confidence: medium
     source:
-      id: song-xiaozong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》相关本纪；引文见 lesson:caishi-1161
@@ -31,7 +31,7 @@ steps:
     from: 采石
     confidence: medium
     source:
-      id: song-xiaozong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》相关本纪；引文见 lesson:caishi-1161
@@ -39,11 +39,11 @@ outcome: 采石大捷，完颜亮不久被杀。详见 lesson:caishi-1161。不�
 tags:
   - lesson:caishi-1161
 sources:
-  - id: song-xiaozong
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史》相关本纪；引文见 lesson:caishi-1161
-  - id: jin-hailing
+  - id: jinshi-2020
     license: LicenseRef-citation-only
     kind: primary
     locator: 《金史》海陵纪等；见 lesson:caishi-1161

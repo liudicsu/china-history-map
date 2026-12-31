@@ -119,7 +119,7 @@ describe('accept:mc clean and full modes', () => {
   const clean = buildAcceptMcSteps('/tmp/full-dist');
   const full = buildAcceptMcSteps('/tmp/full-dist', true);
 
-  it('runs the 14 clean-tree validators serially by default', () => {
+  it('runs the 15 clean-tree validators serially by default', () => {
     const expected = [
       'attribution-consistency',
       'baselines',
@@ -133,13 +133,15 @@ describe('accept:mc clean and full modes', () => {
       'locators',
       'numbers',
       'readme-licenses',
+      'refs',
       'regimes',
       'schema',
     ];
     expect([...CLEAN_DATA_VALIDATORS]).toEqual(expected);
-    expect(CLEAN_DATA_VALIDATORS).toHaveLength(14);
+    expect(CLEAN_DATA_VALIDATORS).toHaveLength(15);
     expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('licenses');
     expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('locators');
+    expect(CLEAN_DATA_VALIDATORS as readonly string[]).toContain('refs');
     const step = clean.find((item) => item.id === 'data-validate-clean');
     expect(step?.substeps?.map((sub) => sub.id)).toEqual(expected);
     for (const sub of step?.substeps ?? []) {

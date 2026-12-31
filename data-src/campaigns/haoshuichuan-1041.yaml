@@ -22,7 +22,7 @@ steps:
     to: 好水川
     confidence: medium
     source:
-      id: song-rencheng
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库
@@ -32,17 +32,17 @@ steps:
     from: 好水川
     confidence: medium
     source:
-      id: song-rencheng
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库
 outcome: 宋军惨败。行军折线与兵力本票无可靠可钉几何/数字，geom 与 strength 均缺。
 sources:
-  - id: song-rencheng
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库
-  - id: xixia-shu
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史·夏国传》记好水川之役

@@ -34,7 +34,7 @@ chapters:
       - { label: 文献年, value: 前 486（左传）, confidence: high }
     charts: []
     sources:
-      - id: zuozhuan-aigong9
+      - id: zuozhuan
         license: LicenseRef-citation-only
         kind: primary
         locator: 左传·哀公九年（wikisource@7908334）
@@ -57,7 +57,7 @@ chapters:
       - { label: 示意节点, value: 楚州—扬州, confidence: medium }
     charts: []
     sources:
-      - id: research-b-canal
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/research/B_geo_military_routes.md §2.1 山阳渎/淮南运河；几何见 work:huainan-canal

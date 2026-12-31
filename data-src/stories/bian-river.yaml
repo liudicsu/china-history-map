@@ -19,11 +19,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: research-b-canal
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/research/B_geo_military_routes.md §2.1 北宋汴河四河（显德治汴为二次整理；本库无冻结世宗本纪浚汴句）
-      - id: songshi-taizu-limit
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 宋史/卷001 wikisource@2570510「周顯德中，宣祖貴…」——非浚汴记载，故不引作浚汴出处
@@ -46,11 +46,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-taizu
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 宋史/卷001 建隆二年二月壬申「疏五丈河」wikisource@2570510
-      - id: work-guangji
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: work:guangji-he（五丈河；TR-165）
@@ -73,11 +73,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-taizu
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 宋史/卷001 乾德二年二月「浚汴河」wikisource@2570510
-      - id: work-bian-he
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: work:bian-he（TR-165；status open[907,1128) abandoned[1128,1280)）
@@ -100,11 +100,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-taizu
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 宋史/卷003 本纪第三太祖三 开宝八年十二月庚子「幸惠民河觀築堰」wikisource@2285055
-      - id: work-huimin
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: work:huimin-he（TR-165；淮宁/陈州锚点）
@@ -127,11 +127,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-taizu
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 宋史/卷003 本纪第三太祖三 开宝九年五月己巳「觀漁金水河」wikisource@2285055
-      - id: work-jinshui
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: work:jinshui-he（confidence=low；TR-165）
@@ -148,11 +148,11 @@ chapters:
       - { label: 岁漕定额（常见引用）, value: 约 600 万石, confidence: low }
     charts: []
     sources:
-      - id: research-b-canal
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/research/B_geo_military_routes.md §2.1「年漕运额常见数据六百万石（待核，景德/大中祥符定额）」
-      - id: songshi-hequ-absent
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 《宋史·河渠志》尚未冻结于本库；本票不编造河渠志引文
@@ -168,11 +168,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: research-b-canal
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/research/B_geo_military_routes.md §2.1「1128 金兵南下后断航，元代淤平」
-      - id: work-bian-he
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: work:bian-he status abandoned[1128,1280)；无《宋史·河渠志》冻结引文，故本章不设 quote

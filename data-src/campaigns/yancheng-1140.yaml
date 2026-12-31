@@ -21,7 +21,7 @@ steps:
     to: 郾城
     confidence: medium
     source:
-      id: song-yuefei
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史·岳飞传》记郾城之战
@@ -31,17 +31,17 @@ steps:
     from: 郾城
     confidence: medium
     source:
-      id: song-yuefei
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史·岳飞传》记郾城之战
 outcome: 郾城大捷之一役。阵列几何与兵力本票无可靠数字/折线，不发明。
 sources:
-  - id: song-yuefei
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史·岳飞传》记郾城之战
-  - id: jin-wushu
+  - id: jinshi-2020
     license: LicenseRef-citation-only
     kind: primary
     locator: 《金史》宗弼传等相关记载

@@ -15,6 +15,27 @@ const CHONGNING_HU =
 const PREF_HEAD = /^(?:[東西南北]?京，)?([^，。\s]{2,12}(?:府|州|軍|监|監))[，。]/;
 const LU_HEAD = /^([\u4e00-\u9fff]{2,12}路)$/;
 
+const SONGSHI_DILI_TEXT_BASIS: Record<string, string> = {
+  卷085: 'wikisource@2618630',
+  卷086: 'wikisource@2057390',
+  卷087: 'wikisource@2599839',
+  卷088: 'wikisource@1873924',
+  卷089: 'wikisource@1875817',
+  卷090: 'wikisource@2619985',
+};
+
+function resolveWikisourceDir(rootDir: string, book: string): string {
+  const rawDir = join(rootDir, 'data-raw/wikisource', book);
+  if (existsSync(rawDir)) return rawDir;
+  return join(rootDir, 'data-src/wikisource-frozen', book);
+}
+
+function resolveWikisourceVol(rootDir: string, book: string, vol: string): string {
+  const rawPath = join(rootDir, 'data-raw/wikisource', book, `${vol}.txt`);
+  if (existsSync(rawPath)) return rawPath;
+  return join(rootDir, 'data-src/wikisource-frozen', book, `${vol}.txt`);
+}
+
 export type HukouParseReport = {
   observations: Observation[];
   residuals: string[];
@@ -36,16 +57,15 @@ export function parseYuanfeng1080(rootDir: string): {
   observations: Observation[];
   residuals: string[];
 } {
-  const path = join(rootDir, 'data-raw/wikisource/元丰九域志/卷001.txt');
+  const path = resolveWikisourceVol(rootDir, '元丰九域志', '卷001');
   const residuals: string[] = [];
   const observations: Observation[] = [];
   if (!existsSync(path)) {
     residuals.push('元丰九域志/卷001.txt missing');
     return { observations, residuals };
   }
-  const vols = existsSync(join(rootDir, 'data-raw/wikisource/元丰九域志'))
-    ? readdirSync(join(rootDir, 'data-raw/wikisource/元丰九域志')).filter((f) => f.endsWith('.txt'))
-    : [];
+  const yfDir = resolveWikisourceDir(rootDir, '元丰九域志');
+  const vols = existsSync(yfDir) ? readdirSync(yfDir).filter((f) => f.endsWith('.txt')) : [];
   if (vols.length < 2) {
     residuals.push(
       `元丰九域志 only frozen volume(s): ${vols.join(',') || 'none'} — 1080 路断面仅能解析已冻卷，不补缺卷`,
@@ -172,16 +192,19 @@ export function parseChongning1102(rootDir: string): {
 } {
   const residuals: string[] = [];
   const observations: Observation[] = [];
-  const byLu = new Map<string, { hu: number; kou: number; prefs: number }>();
+  const byLu = new Map<
+    string,
+    { hu: number; kou: number; prefs: number; vol: string; textBasis: string }
+  >();
   let currentLu = '未分路';
 
   for (const vol of ['卷085', '卷086', '卷087', '卷088', '卷089', '卷090']) {
-    const path = join(rootDir, 'data-raw/wikisource/宋史', `${vol}.txt`);
+    const path = resolveWikisourceVol(rootDir, '宋史', vol);
     if (!existsSync(path)) {
       residuals.push(`missing 宋史/${vol}.txt`);
       continue;
     }
-    const textBasis = vol === '卷085' ? 'wikisource@2618630' : undefined;
+    const textBasis = SONGSHI_DILI_TEXT_BASIS[vol];
     const lines = readFileSync(path, 'utf8').split(/\r?\n/);
     for (const line of lines) {
       const t = line.trim();
@@ -316,7 +339,13 @@ export function parseChongning1102(rootDir: string): {
           },
         }),
       );
-      const agg = byLu.get(currentLu) ?? { hu: 0, kou: 0, prefs: 0 };
+      const agg = byLu.get(currentLu) ?? {
+        hu: 0,
+        kou: 0,
+        prefs: 0,
+        vol,
+        textBasis: textBasis ?? 'wikisource@2618630',
+      };
       agg.hu += hu;
       agg.kou += kou;
       agg.prefs += 1;
@@ -342,7 +371,8 @@ export function parseChongning1102(rootDir: string): {
           id: 'songshi-wikisource',
           license: 'LicenseRef-citation-only',
           kind: 'primary',
-          locator: `宋史·地理志 derived circuit sum ${lu}`,
+          locator: `宋史/${agg.vol} derived circuit sum ${lu}`,
+          textBasis: agg.textBasis,
           pageVerified: false,
         },
       }),

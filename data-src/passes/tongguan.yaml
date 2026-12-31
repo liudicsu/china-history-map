@@ -48,15 +48,15 @@ sources:
     license: LicenseRef-citation-only
     kind: dataset
     locator: Bigemap 在线地图「潼关古城」POI（经度 110.28981、纬度 34.603203；页面记述港口镇杨家庄、城北村故城遗迹）http://www.bigemap.net/city-696.html
-  - id: guobao-tongguan-locality
+  - id: state-council-guobao
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: 第七批全国重点文物保护单位「潼关故城」（国务院 2013；7-0453-1-453）——确认港口镇杨家庄、城北村一带地名；名单无坐标，钉点不归因于国务院
-  - id: shaanxi-wwz-tongguan
+  - id: shaanxi-wenwuzhi
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: 陕西省文物志/省局转述——故城北临黄河、南接潼洛川口；天授二年迁塬下（唐—明城址）
-  - id: research-b-passes
+  - id: research-b
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: docs/research/B_geo_military_routes.md §4.1 潼关（剖面几何示意；高程须 z10 重测；不用其 Wikidata 初值作钉点权威）

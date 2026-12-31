@@ -36,18 +36,16 @@
         "events": [],
         "sources": [
           {
-            "id": "suishu-hequ",
+            "id": "suishu",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
-            "locator": "《隋书》大业六年江南河；research/B §2.1 江南运河 610 通，宋元明清持续",
-            "pageVerified": false
+            "locator": "《隋书》大业六年江南河；research/B §2.1 江南运河 610 通，宋元明清持续"
           },
           {
-            "id": "songshi-hequ",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
-            "locator": "《宋史·河渠志》江南运河相关条（文献对照）",
-            "pageVerified": false
+            "locator": "《宋史·河渠志》江南运河相关条（文献对照）"
           },
           {
             "id": "tgaz",

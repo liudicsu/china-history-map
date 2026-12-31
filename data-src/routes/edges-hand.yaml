@@ -89,7 +89,7 @@ edges:
     lengthKm: 520
     confidence: low
     sources:
-      - id: songshi-hequ
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: estimate
         locator: 汴河 1128 后废（Work.status）；陆路趋淮示意边，本票无逐站九域志边
@@ -117,7 +117,7 @@ edges:
     lengthKm: 40
     confidence: medium
     sources:
-      - id: songshi-hequ
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: 江淮运河至京口衔接示意（Work 廊道端点）

@@ -23,7 +23,7 @@ steps:
     to: 襄阳
     confidence: medium
     source:
-      id: song-duzong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》度宗纪等记襄樊之役
@@ -33,17 +33,17 @@ steps:
     from: 襄阳
     confidence: medium
     source:
-      id: song-duzong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》度宗纪等记襄樊之役
 outcome: 襄樊失守，长江中游门户洞开。围城线几何与兵力本票宁缺。
 sources:
-  - id: song-duzong
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史》度宗纪等记襄樊之役
-  - id: yuan-shizu
+  - id: yuanshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《元史》世祖纪、阿术传等

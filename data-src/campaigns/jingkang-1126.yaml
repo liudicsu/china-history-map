@@ -23,7 +23,7 @@ steps:
     to: 东京
     confidence: medium
     source:
-      id: song-qinzong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》钦宗纪等；引文见 lesson:jingkang-1127
@@ -33,7 +33,7 @@ steps:
     from: 东京
     confidence: medium
     source:
-      id: song-qinzong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》钦宗纪等；引文见 lesson:jingkang-1127
@@ -41,11 +41,11 @@ outcome: 北宋灭亡。详见 lesson:jingkang-1127。进军路线几何与兵�
 tags:
   - lesson:jingkang-1127
 sources:
-  - id: song-qinzong
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史》钦宗纪等；引文见 lesson:jingkang-1127
-  - id: jin-taizong
+  - id: jinshi-2020
     license: LicenseRef-citation-only
     kind: primary
     locator: 《金史》太宗纪等；见 lesson:jingkang-1127

@@ -17,11 +17,10 @@
         "method": "waypoints",
         "sources": [
           {
-            "id": "songshi-fan-gong-di",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》及相关志乘：天圣间（1024–1027）范仲淹主持海堤；岸线约当 11 世纪苏北海岸",
-            "pageVerified": false,
             "tracedFrom": "pd-historic-map"
           },
           {
