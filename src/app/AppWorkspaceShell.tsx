@@ -62,6 +62,7 @@ export interface AppWorkspaceShellProps {
   onSelectPlace: (placeId: string) => void;
   onSelectExample: (example: TryExample) => void;
   onCloseLesson: () => void;
+  onSelectStory: (storyId: string) => void;
   onCloseStory: () => void;
   onCloseStoryEmpty: () => void;
   onCloseCompare: () => void;
@@ -87,6 +88,7 @@ export function AppWorkspaceShell({
   onSelectPlace,
   onSelectExample,
   onCloseLesson,
+  onSelectStory,
   onCloseStory,
   onCloseStoryEmpty,
   onCloseCompare,
@@ -182,7 +184,13 @@ export function AppWorkspaceShell({
         activeStory ? (
           <ErrorBoundary title="专题面板加载失败" variant="panel" resetKey={activeStory.id}>
             <Suspense fallback={null}>
-              <StoryPanel key={activeStory.id} story={activeStory} onClose={onCloseStory} />
+              <StoryPanel
+                key={activeStory.id}
+                story={activeStory}
+                stories={stories}
+                onSelectStory={onSelectStory}
+                onClose={onCloseStory}
+              />
             </Suspense>
           </ErrorBoundary>
         ) : null

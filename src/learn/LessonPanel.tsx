@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AiBadge } from '@/app/AiBadge';
 import { useMapCommands } from '@/store/map-commands';
 import type { Lesson, LessonChapter, LessonCitation, LessonQuiz } from '../../schema/lesson';
@@ -80,6 +80,7 @@ function QuizCard({
   year,
   numbers,
   citations,
+  savedCorrect = false,
   onAnswer,
 }: {
   quiz: LessonQuiz;
@@ -87,6 +88,7 @@ function QuizCard({
   year: number | null;
   numbers: Map<string, number>;
   citations: Map<string, LessonCitation>;
+  savedCorrect?: boolean;
   onAnswer: (quiz: LessonQuiz, correct: boolean) => void;
 }) {
   const [result, setResult] = useState<{ correct: boolean; picked?: number } | null>(null);
@@ -102,6 +104,11 @@ function QuizCard({
     <li className="lesson-quiz" data-testid={testId} data-kind={quiz.kind}>
       <div className="lesson-quiz-prompt">
         {number}. {quiz.prompt}
+        {savedCorrect && result === null ? (
+          <span className="lesson-quiz-saved" data-testid={`${testId}-saved-correct`} role="status">
+            （本题已答对）
+          </span>
+        ) : null}
       </div>
       {quiz.kind === 'which-regime' ? (
         <div className="lesson-quiz-options" role="group" aria-label={`第 ${number} 题选项`}>
@@ -184,16 +191,29 @@ function QuizCard({
   );
 }
 
-function buildCopyCitationText(lesson: Lesson, chapter: LessonChapter | null): string {
+export function buildCopyCitationText(
+  lesson: Lesson,
+  chapter: LessonChapter | null,
+  pageUrl?: string,
+): string {
   const year = chapter?.t ?? lesson.t;
   const title = chapter ? `${lesson.title} · ${chapter.title}` : lesson.title;
   const sourceLines = lesson.sources.map((source) => {
     const note = source.note ? `（${source.note}）` : '';
     return `- ${source.id} [${source.license}]${note}`;
   });
+  const resolvedUrl =
+    pageUrl !== undefined
+      ? pageUrl
+      : typeof window !== 'undefined' && window.location?.href
+        ? window.location.href
+        : '';
+  const linkLine = resolvedUrl
+    ? `链接：${resolvedUrl}`
+    : '深链提示：可在站点打开课程后分享含 t、sel、m、lesson 的 URL。';
   return [
     `引用：${title}（地图年份 ${year}）`,
-    `深链提示：可在站点打开课程后分享含 t、sel、m 的 URL。`,
+    linkLine,
     `来源：`,
     ...sourceLines,
     `说明：本课正文由 AI 生成；引文逐字照录已冻结的维基文库底本，并标注 revid。地图疆域借谭图近似，不是该年实测。`,
@@ -214,6 +234,9 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [importText, setImportText] = useState('');
   const [ready, setReady] = useState(false);
+  const [confirmResetLessonId, setConfirmResetLessonId] = useState<string | null>(null);
+  const confirmReset = confirmResetLessonId === lesson.id;
+  const resetBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const activeChapter = chapters && chapters.length > 0 ? chapters[chapterIndex] : null;
   const numbers = useMemo(
@@ -309,11 +332,17 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
           ×
         </button>
       </div>
-      <div>
+      <div className="lesson-reset-row">
         <button
+          ref={resetBtnRef}
           type="button"
           data-testid="lesson-reset"
           onClick={() => {
+            if (note.trim().length > 0 && !confirmReset) {
+              setConfirmResetLessonId(lesson.id);
+              return;
+            }
+            setConfirmResetLessonId(null);
             resetLessonProgress(lesson.id);
             void flushLearnState().then(() => {
               setProgress(undefined);
@@ -325,6 +354,36 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
           重练本课
         </button>{' '}
         <small>仅清除本课答题进度与笔记</small>
+        {confirmReset ? (
+          <div className="lesson-reset-confirm" data-testid="lesson-reset-confirm-box" role="alert">
+            <span>本课已有学习笔记，重练将一并清空，确定继续？</span>
+            <button
+              type="button"
+              data-testid="lesson-reset-confirm"
+              onClick={() => {
+                setConfirmResetLessonId(null);
+                resetLessonProgress(lesson.id);
+                void flushLearnState().then(() => {
+                  setProgress(undefined);
+                  setNote('');
+                  setAttempt((value) => value + 1);
+                });
+              }}
+            >
+              确认重练
+            </button>
+            <button
+              type="button"
+              data-testid="lesson-reset-cancel"
+              onClick={() => {
+                setConfirmResetLessonId(null);
+                resetBtnRef.current?.focus();
+              }}
+            >
+              取消
+            </button>
+          </div>
+        ) : null}
       </div>
       <div className="lesson-toolbar">
         <button
@@ -403,6 +462,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
             year={year}
             numbers={numbers}
             citations={citations}
+            savedCorrect={progress?.answers?.[quiz.id] === true}
             onAnswer={onAnswer}
           />
         ))}

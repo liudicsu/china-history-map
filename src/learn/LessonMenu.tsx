@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Lesson } from '../../schema/lesson';
 import { sortLessonsByYear } from './order';
 import { hydrateLearnState, readProgress, type ProgressMap } from './progress';
@@ -19,6 +19,8 @@ export function LessonMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState<ProgressMap>({});
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -31,9 +33,36 @@ export function LessonMenu({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    const onPointerDown = (event: MouseEvent | PointerEvent) => {
+      const target = event.target;
+      if (
+        containerRef.current &&
+        target instanceof Node &&
+        !containerRef.current.contains(target)
+      ) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [open]);
+
   return (
-    <div className="lesson-menu">
+    <div className="lesson-menu" ref={containerRef}>
       <button
+        ref={triggerRef}
         type="button"
         className="lesson-menu-button"
         data-testid="lesson-menu-button"

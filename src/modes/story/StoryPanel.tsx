@@ -17,6 +17,8 @@ import './story.css';
 
 export interface StoryPanelProps {
   story: Story;
+  stories?: readonly Story[];
+  onSelectStory?: (storyId: string) => void;
   onClose?: () => void;
   doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
 }
@@ -97,7 +99,7 @@ function ChapterCard({
   );
 }
 
-export function StoryPanel({ story, onClose, doubtMap }: StoryPanelProps) {
+export function StoryPanel({ story, stories, onSelectStory, onClose, doubtMap }: StoryPanelProps) {
   const resolvedDoubtMap = useReviewDoubt(doubtMap);
   const storyDoubt = findDoubtForEntity(resolvedDoubtMap, `story:${story.id}`);
   const storyDoubtItems = useMemo(
@@ -267,6 +269,27 @@ export function StoryPanel({ story, onClose, doubtMap }: StoryPanelProps) {
 
   return (
     <aside className="story-panel" data-testid="story-panel" aria-label={`专题 ${story.title}`}>
+      {stories && stories.length > 1 && onSelectStory ? (
+        <nav className="story-switcher" data-testid="story-switcher" aria-label="切换专题">
+          {stories.map((item) => {
+            const active = item.id === story.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={active ? 'is-active' : undefined}
+                data-testid={`story-switch-${item.id}`}
+                aria-current={active ? 'true' : undefined}
+                onClick={() => {
+                  if (!active) onSelectStory(item.id);
+                }}
+              >
+                {item.title}
+              </button>
+            );
+          })}
+        </nav>
+      ) : null}
       <div className="story-meta">
         <h2>{story.title}</h2>
         <span>

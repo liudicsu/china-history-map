@@ -182,6 +182,7 @@ describe('accept:mc clean and full modes', () => {
       'tests/unit/hukou-layer.test.ts',
       'tests/unit/review-doubt.test.ts',
       'tests/unit/year-clamp-notice.test.ts',
+      'tests/unit/tr214-p2.test.ts',
       'tests/unit/z-index-layers.test.ts',
     ]) {
       expect(CLEAN_TEST_FILES).toContain(file);

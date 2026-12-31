@@ -915,9 +915,14 @@ export function MapView() {
         map.once('idle', run);
         return;
       }
-      void import('./compare-ghost-layers').then(({ setCompareGhostYear }) => {
-        if (!cancelled) setCompareGhostYear(map, compareGhostYear);
-      });
+      if (compareGhostYear == null && !map.getLayer('compare-ghost-territory-line')) return;
+      void import('./compare-ghost-layers')
+        .then(({ setCompareGhostYear }) => {
+          if (!cancelled) setCompareGhostYear(map, compareGhostYear);
+        })
+        .catch(() => {
+          // Offline or transient chunk load failure: skip ghost overlay cleanly.
+        });
     };
     if (map.isStyleLoaded()) run();
     else {

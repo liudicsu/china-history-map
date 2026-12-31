@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogFocus } from '@/a11y/useDialogFocus';
 import { buildSearchEntries, searchUnits, type SearchGroup, type SearchHit } from '@/lib/search';
 import type { UnitIndex } from '@/map/unit-index';
@@ -27,7 +27,21 @@ export function SearchPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const entries = useMemo(() => (index ? buildSearchEntries(index) : []), [index]);
+  const [initialsFn, setInitialsFn] = useState<((text: string) => string) | null>(null);
+  useEffect(() => {
+    if (!open || initialsFn) return;
+    let cancelled = false;
+    void import('@/lib/search/pinyin').then((mod) => {
+      if (!cancelled) setInitialsFn(() => mod.pinyinInitials);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, initialsFn]);
+  const entries = useMemo(
+    () => (index ? buildSearchEntries(index, initialsFn ?? undefined) : []),
+    [index, initialsFn],
+  );
   const groups: SearchGroup[] = useMemo(
     () => (query.trim() ? searchUnits(entries, query) : []),
     [entries, query],

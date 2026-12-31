@@ -53,8 +53,9 @@ export function outlineFeatureCollection(
 export function outlineForModernPlace(
   placeId: string | null | undefined,
   collection: OutlineFeatureCollection | null | undefined,
+  adm2Map?: ReadonlyMap<string, string> | Record<string, string> | null,
 ): OutlineFeatureCollection {
-  const shapeId = shapeIdForPlace(placeId);
+  const shapeId = shapeIdForPlace(placeId, adm2Map);
   if (!shapeId) return EMPTY_OUTLINE;
   return outlineFeatureCollection(featureForShapeId(collection, shapeId));
 }

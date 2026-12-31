@@ -58,6 +58,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchEpoch, setSearchEpoch] = useState(0);
   const [stories, setStories] = useState<Story[]>([]);
+  const [storiesError, setStoriesError] = useState<string | null>(null);
   const [onboarding, setOnboarding] = useState(() => createInitialOnboardingState());
 
   const priceCardOpen = usePriceCard((s) => s.open);
@@ -287,6 +288,12 @@ export default function App() {
     replaceSearchAndBump(buildRouteSearch(window.location.search, true));
   };
 
+  const handleSelectStory = (storyId: string) => {
+    setStoriesError(null);
+    openStorySession(storyId, 1);
+    replaceSearchAndBump(buildStorySessionSearch(window.location.search, storyId, 1));
+  };
+
   const handleMobileModeChange = (nextMode: MobileAppMode) => {
     if (nextMode === 'explore') {
       closeLesson();
@@ -310,18 +317,24 @@ export default function App() {
       closeLesson();
       if (compareActive) closeCompare();
       const activateStory = (firstStory: Story | undefined) => {
-        if (!firstStory) return;
-        openStorySession(firstStory.id, 1);
-        replaceSearchAndBump(buildStorySessionSearch(window.location.search, firstStory.id, 1));
+        if (!firstStory) {
+          setStoriesError('当前暂无可用专题，请稍后重试。');
+          return;
+        }
+        handleSelectStory(firstStory.id);
       };
       if (stories[0]) {
         activateStory(stories[0]);
       } else {
+        setStoriesError(null);
         void import('@/modes/story/load')
           .then(({ loadStories }) => loadStories(baseHref))
           .then((loaded) => {
             setStories(loaded);
             activateStory(loaded[0]);
+          })
+          .catch(() => {
+            setStoriesError('专题数据加载失败，请检查网络或离线缓存后重试。');
           });
       }
       return;
@@ -375,18 +388,24 @@ export default function App() {
       if (compareActive) closeCompare();
       const openDemoStory = (loaded: Story[]) => {
         const target = loaded.find((s) => s.id === ONBOARDING_DEMO_STORY_ID) ?? loaded[0];
-        if (!target) return;
-        openStorySession(target.id, 1);
-        replaceSearchAndBump(buildStorySessionSearch(window.location.search, target.id, 1));
+        if (!target) {
+          setStoriesError('当前暂无可用专题，请稍后重试。');
+          return;
+        }
+        handleSelectStory(target.id);
       };
       if (stories.length > 0) {
         openDemoStory(stories);
       } else {
+        setStoriesError(null);
         void import('@/modes/story/load')
           .then(({ loadStories }) => loadStories(baseHref))
           .then((loaded) => {
             setStories(loaded);
             openDemoStory(loaded);
+          })
+          .catch(() => {
+            setStoriesError('专题数据加载失败，请检查网络或离线缓存后重试。');
           });
       }
     }
@@ -473,6 +492,37 @@ export default function App() {
           </button>
         </div>
       ) : null}
+      {storiesError ? (
+        <div role="alert" className="lesson-load-error" data-testid="stories-load-error">
+          <p>{storiesError}</p>
+          <button
+            type="button"
+            data-testid="stories-load-retry"
+            onClick={() => {
+              setStoriesError(null);
+              void import('@/modes/story/load')
+                .then(({ loadStories }) => loadStories(baseHref))
+                .then((loaded) => {
+                  setStories(loaded);
+                  if (loaded[0]) handleSelectStory(loaded[0].id);
+                  else setStoriesError('当前暂无可用专题，请稍后重试。');
+                })
+                .catch(() => {
+                  setStoriesError('专题数据加载失败，请检查网络或离线缓存后重试。');
+                });
+            }}
+          >
+            重试加载专题
+          </button>
+          <button
+            type="button"
+            data-testid="stories-load-dismiss"
+            onClick={() => setStoriesError(null)}
+          >
+            关闭
+          </button>
+        </div>
+      ) : null}
       <AppWorkspaceShell
         isMobile={isMobile}
         year={year}
@@ -487,6 +537,7 @@ export default function App() {
         onSelectPlace={handleTreeSelect}
         onSelectExample={applyDeepLink}
         onCloseLesson={closeLesson}
+        onSelectStory={handleSelectStory}
         onCloseStory={closeStoryAndClearUrl}
         onCloseStoryEmpty={closeStoryEmptyAndClearUrl}
         onCloseCompare={closeCompareAndClearUrl}

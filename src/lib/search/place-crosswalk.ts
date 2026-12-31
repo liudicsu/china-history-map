@@ -1,8 +1,11 @@
 /**
- * M2 2.9 — sourced placeId → geoBoundaries ADM2 shapeId from committed place-crosswalk.csv.
+ * M2 2.9 / TR-214 P2-4 — sourced placeId → geoBoundaries ADM2 shapeId.
+ * Runtime fetches compact static JSON (`assets/place-adm2-map.json`, ~56 KB)
+ * instead of inlining the 728 KB `data-src/place-crosswalk.csv` into JS bundles.
  * Empty adm2ShapeId rows stay unmatched (no invented fills).
  */
-import crosswalkCsv from '../../../data-src/place-crosswalk.csv?raw';
+
+export const PLACE_ADM2_MAP_PATH = 'assets/place-adm2-map.json';
 
 export type PlaceCrosswalkRow = {
   placeId: string;
@@ -73,14 +76,62 @@ export function parsePlaceCrosswalk(csvText: string): Map<string, PlaceCrosswalk
   return map;
 }
 
-let cached: Map<string, PlaceCrosswalkRow> | null = null;
+let cachedAdm2Map: Map<string, string> | null = null;
 
-export function placeCrosswalkByPlaceId(): Map<string, PlaceCrosswalkRow> {
-  if (!cached) cached = parsePlaceCrosswalk(crosswalkCsv);
-  return cached;
+/** Hydrate in-memory placeId → adm2ShapeId map (runtime fetch result or test fixture). */
+export function hydratePlaceAdm2Map(
+  source: Record<string, string> | ReadonlyMap<string, string> | null,
+): void {
+  if (!source) {
+    cachedAdm2Map = null;
+    return;
+  }
+  if (source instanceof Map) {
+    cachedAdm2Map = new Map(source);
+    return;
+  }
+  const map = new Map<string, string>();
+  for (const [k, v] of Object.entries(source)) {
+    if (typeof v === 'string' && v.trim()) map.set(k, v.trim());
+  }
+  cachedAdm2Map = map;
 }
 
-export function shapeIdForPlace(placeId: string | null | undefined): string | null {
+/** Fetch compact placeId → adm2ShapeId JSON asynchronously (cached in SW). */
+export async function loadPlaceAdm2Map(
+  baseHref: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Map<string, string>> {
+  try {
+    const url = new URL(PLACE_ADM2_MAP_PATH, baseHref).href;
+    const res = await fetchImpl(url);
+    if (!res.ok) return new Map();
+    const raw: unknown = await res.json();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return new Map();
+    const map = new Map<string, string>();
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (typeof v === 'string' && v.trim()) map.set(k, v.trim());
+    }
+    cachedAdm2Map = map;
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+export function placeCrosswalkByPlaceId(): Map<string, string> {
+  return cachedAdm2Map ?? new Map();
+}
+
+export function shapeIdForPlace(
+  placeId: string | null | undefined,
+  adm2Map?: ReadonlyMap<string, string> | Record<string, string> | null,
+): string | null {
   if (!placeId) return null;
-  return placeCrosswalkByPlaceId().get(placeId)?.adm2ShapeId ?? null;
+  if (adm2Map instanceof Map) return adm2Map.get(placeId) ?? null;
+  if (adm2Map && typeof adm2Map === 'object') {
+    const v = (adm2Map as Record<string, unknown>)[placeId];
+    return typeof v === 'string' && v ? v : null;
+  }
+  return cachedAdm2Map?.get(placeId) ?? null;
 }
