@@ -1,0 +1,1 @@
+var e=[907,1369],t=`release`,n=e[0],r=e[1]-1;function i(e,t){return Number.isFinite(e)?Math.min(r,Math.max(n,Math.trunc(e))):t}export{e as a,t as i,n,i as r,r as t};

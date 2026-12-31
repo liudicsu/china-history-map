@@ -1,0 +1,1 @@
+import{n as e}from"./react-D1vu6qx8.js";import{r as t}from"./network-status-DtvU9upR.js";var n=e();function r(){return t()?null:(0,n.jsx)(`div`,{role:`status`,"aria-live":`polite`,className:`offline-banner`,"data-testid":`offline-banner`,children:`离线模式：已切换本地缓存（应用壳、年号表与已访问瓦片可用，地形自动降级为 2D 晕渲 / 同源 DEM）`})}export{r as OfflineBanner};

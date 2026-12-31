@@ -1,0 +1,1 @@
+import{n as e}from"./react-D1vu6qx8.js";var t=e();function n(){return(0,t.jsx)(`span`,{"data-testid":`ai-badge`,children:`AI 生成`})}export{n as t};
