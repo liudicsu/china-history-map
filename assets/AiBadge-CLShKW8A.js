@@ -1,1 +1,0 @@
-import{et as e}from"./index-DdkRY1lF.js";var t=e();function n(){return(0,t.jsx)(`span`,{"data-testid":`ai-badge`,children:`AI 生成`})}export{n as t};
