@@ -595,6 +595,39 @@ describe('TR-214 P2-4 & TR-215: static place-adm2-map.json async fetch, retry on
     expect(calls).toBe(3);
   });
 
+  it('TR-216: does not poison cache on HTTP 200 empty object {} and retries on next call', async () => {
+    resetPlaceAdm2CacheForTest();
+
+    let calls = 0;
+    const fetchMock: typeof fetch = async () => {
+      calls += 1;
+      if (calls === 1) {
+        return new Response(JSON.stringify({}), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ 'place:cn-140621': 'CHN-ADM2-140621' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+
+    const first = await loadPlaceAdm2Map('https://example.com/', fetchMock);
+    expect(first.size).toBe(0);
+    expect(shapeIdForPlace('place:cn-140621')).toBeNull();
+    expect(calls).toBe(1);
+
+    const second = await loadPlaceAdm2Map('https://example.com/', fetchMock);
+    expect(second.get('place:cn-140621')).toBe('CHN-ADM2-140621');
+    expect(shapeIdForPlace('place:cn-140621')).toBe('CHN-ADM2-140621');
+    expect(calls).toBe(2);
+
+    const third = await loadPlaceAdm2Map('https://example.com/', fetchMock);
+    expect(third.get('place:cn-140621')).toBe('CHN-ADM2-140621');
+    expect(calls).toBe(2);
+  });
+
   it('TR-215: getPlaceAdm2MapCached retries after transient 503 via global fetch', async () => {
     resetAdm2BoundariesCache();
     const fetchSpy = vi

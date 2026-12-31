@@ -102,11 +102,15 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    void import('@/learn/progress').then(({ hydrateLearnState, installLearnFlushHooks }) => {
-      if (cancelled) return;
-      installLearnFlushHooks();
-      void hydrateLearnState();
-    });
+    void import('@/learn/progress')
+      .then(({ hydrateLearnState, installLearnFlushHooks }) => {
+        if (cancelled) return;
+        installLearnFlushHooks();
+        return hydrateLearnState();
+      })
+      .catch(() => {
+        /* progress storage optional; degrade without unhandledrejection */
+      });
     return () => {
       cancelled = true;
     };
@@ -219,30 +223,34 @@ export default function App() {
   const handleTreeSelect = (placeId: string) => {
     const y = year;
     if (!unitIndex) return;
-    void import('@/lib/search/resolve-place').then(({ resolveModernPlaceSelection }) => {
-      const resolved = resolveModernPlaceSelection(unitIndex, placeId, y, {
-        store: lookupStore,
+    void import('@/lib/search/resolve-place')
+      .then(({ resolveModernPlaceSelection }) => {
+        const resolved = resolveModernPlaceSelection(unitIndex, placeId, y, {
+          store: lookupStore,
+        });
+        useMapCommands.getState().setModernPlaceId(placeId);
+        if (resolved.unitId) {
+          const camera = resolved.seat
+            ? { center: [resolved.seat.lng, resolved.seat.lat] as [number, number], zoom: 9 }
+            : undefined;
+          useMapCommands.getState().go({
+            focusUnit: {
+              unitId: resolved.unitId,
+              flyTo: camera,
+              modernPlaceId: placeId,
+            },
+          });
+          return;
+        }
+        if (resolved.seat && !useMapCommands.getState().lockPlace) {
+          useMapCommands.getState().go({
+            camera: { center: [resolved.seat.lng, resolved.seat.lat], zoom: 9 },
+          });
+        }
+      })
+      .catch(() => {
+        /* transient chunk load failure: keep current map view usable */
       });
-      useMapCommands.getState().setModernPlaceId(placeId);
-      if (resolved.unitId) {
-        const camera = resolved.seat
-          ? { center: [resolved.seat.lng, resolved.seat.lat] as [number, number], zoom: 9 }
-          : undefined;
-        useMapCommands.getState().go({
-          focusUnit: {
-            unitId: resolved.unitId,
-            flyTo: camera,
-            modernPlaceId: placeId,
-          },
-        });
-        return;
-      }
-      if (resolved.seat && !useMapCommands.getState().lockPlace) {
-        useMapCommands.getState().go({
-          camera: { center: [resolved.seat.lng, resolved.seat.lat], zoom: 9 },
-        });
-      }
-    });
   };
 
   const currentMobileMode: MobileAppMode = compareActive

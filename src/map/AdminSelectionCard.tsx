@@ -30,15 +30,19 @@ export function AdminSelectionCard({
     const label = active?.label;
     if (!hoverBroadcastId || !label) return;
     let cancelled = false;
-    void import('@/charts/hover-broadcast').then(({ labelMatchesHover }) => {
-      if (!cancelled) {
-        setHoverMatch({
-          label,
-          id: hoverBroadcastId,
-          matched: labelMatchesHover(label, hoverBroadcastId),
-        });
-      }
-    });
+    void import('@/charts/hover-broadcast')
+      .then(({ labelMatchesHover }) => {
+        if (!cancelled) {
+          setHoverMatch({
+            label,
+            id: hoverBroadcastId,
+            matched: labelMatchesHover(label, hoverBroadcastId),
+          });
+        }
+      })
+      .catch(() => {
+        /* optional chart-hover highlight; skip on chunk load failure */
+      });
     return () => {
       cancelled = true;
     };
