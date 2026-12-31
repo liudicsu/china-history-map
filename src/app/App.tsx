@@ -50,6 +50,7 @@ export default function App() {
   const [stories, setStories] = useState<Story[]>([]);
   const [storiesError, setStoriesError] = useState<string | null>(null);
   const [onboardingActive, setOnboardingActive] = useState(() => readOnboardingStatus() === null);
+  const [onboardingStepIndex, setOnboardingStepIndex] = useState(0);
 
   const priceCardOpen = usePriceCard((s) => s.open);
   const helpOpen = useShortcuts((s) => s.helpOpen);
@@ -409,9 +410,14 @@ export default function App() {
     }
   };
 
+  const handleDismissOnboarding = () => {
+    setOnboardingActive(false);
+    setOnboardingStepIndex(0);
+  };
+
   const handleSkipOnboarding = () => {
     writeOnboardingStatus('skipped');
-    setOnboardingActive(false);
+    handleDismissOnboarding();
   };
 
   const showOnboarding = Boolean(
@@ -534,6 +540,8 @@ export default function App() {
         unitIndex={unitIndex}
         lookupStore={lookupStore}
         showOnboarding={showOnboarding}
+        onboardingStepIndex={onboardingStepIndex}
+        onOnboardingStepChange={setOnboardingStepIndex}
         onSelectPlace={handleTreeSelect}
         onSelectExample={applyDeepLink}
         onCloseLesson={closeLesson}
@@ -544,7 +552,7 @@ export default function App() {
         onOpenEntity={handleOpenEntity}
         onCloseEntity={handleCloseEntity}
         onOnboardingDemo={handleOnboardingDemo}
-        onOnboardingDismiss={() => setOnboardingActive(false)}
+        onOnboardingDismiss={handleDismissOnboarding}
       />
       <AppOverlays
         year={year}

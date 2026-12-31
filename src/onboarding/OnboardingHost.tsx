@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   createInitialOnboardingState,
   getCurrentOnboardingStep,
@@ -25,6 +24,9 @@ export type OnboardingDemoPayload =
   | { kind: 'story'; storyId: string };
 
 export interface OnboardingHostProps {
+  /** 当前步骤保存在上层，临时隐藏引导气泡后重新挂载仍可恢复。 */
+  stepIndex: number;
+  onStepChange: (stepIndex: number) => void;
   onDemo: (payload: OnboardingDemoPayload) => void;
   onDismiss: () => void;
 }
@@ -33,8 +35,13 @@ export interface OnboardingHostProps {
  * 懒加载的新手引导宿主：把 4 步引导文案、演示坐标与状态机收敛到非首屏异步 chunk 中，
  * 避免老用户或跳过引导时把引导文案静态打入首屏入口包。
  */
-export function OnboardingHost({ onDemo, onDismiss }: OnboardingHostProps) {
-  const [state, setState] = useState(() => createInitialOnboardingState());
+export function OnboardingHost({
+  stepIndex,
+  onStepChange,
+  onDemo,
+  onDismiss,
+}: OnboardingHostProps) {
+  const state = { ...createInitialOnboardingState(), stepIndex };
   const step = getCurrentOnboardingStep(state);
 
   if (!step) return null;
@@ -63,12 +70,17 @@ export function OnboardingHost({ onDemo, onDismiss }: OnboardingHostProps) {
 
   const handleNext = () => {
     const next = nextOnboardingStep(state);
-    setState(next);
-    if (!next.active) onDismiss();
+    if (!next.active) {
+      onStepChange(0);
+      onDismiss();
+      return;
+    }
+    onStepChange(next.stepIndex);
   };
 
   const handleSkip = () => {
-    setState((s) => skipOnboarding(s));
+    skipOnboarding(state);
+    onStepChange(0);
     onDismiss();
   };
 
@@ -76,7 +88,7 @@ export function OnboardingHost({ onDemo, onDismiss }: OnboardingHostProps) {
     <OnboardingBubble
       step={step}
       onDemo={handleDemo}
-      onPrev={() => setState((s) => prevOnboardingStep(s))}
+      onPrev={() => onStepChange(prevOnboardingStep(state).stepIndex)}
       onNext={handleNext}
       onSkip={handleSkip}
     />

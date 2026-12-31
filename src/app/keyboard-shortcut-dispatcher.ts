@@ -1,5 +1,4 @@
 import { replaceYearInLocation } from '@/map/url';
-import { useCompareSession } from '@/modes/compare/store';
 import { useStorySession } from '@/modes/story/store';
 import {
   isEditableTarget,
@@ -9,8 +8,8 @@ import {
   stepStoryChapter,
   stepYearClamped,
 } from '@/shortcuts/model';
+import { getAppEscSnapshot } from './shortcut-default';
 import { useChartDock } from '@/store/chart-dock';
-import { useEntityPanel } from '@/store/entity-panel';
 import { useMapCommands } from '@/store/map-commands';
 import { useMobileUi } from '@/store/mobile-ui';
 import { usePriceCard } from '@/store/price-card';
@@ -26,10 +25,6 @@ export function dispatchKeyboardShortcut(
     year,
     urlMode,
     stories,
-    isMobile,
-    searchOpen,
-    showOnboarding,
-    hasActiveLesson,
     onOpenSearch,
     onCloseSearch,
     onSkipOnboarding,
@@ -117,29 +112,7 @@ export function dispatchKeyboardShortcut(
     case 'escape': {
       const sc = useShortcuts.getState();
       const mob = useMobileUi.getState();
-      const ent = useEntityPanel.getState();
-      const target = resolveNextEscClose({
-        helpOpen: sc.helpOpen,
-        searchOpen,
-        onboardingVisible: showOnboarding,
-        priceCardOpen: usePriceCard.getState().open,
-        mobileMenuOpen: mob.menuOpen,
-        longPressOpen: mob.longPress !== null,
-        adminSelectionOpen: sc.mapOverlays.adminSelectionOpen,
-        wallPanelOpen: sc.mapOverlays.wallPanelOpen,
-        campaignPanelOpen: sc.mapOverlays.campaignPanelOpen,
-        tableViewsOpen: useTableViews.getState().open,
-        entityPanelOpen: ent.open && Boolean(ent.entityId),
-        chartDockOpen: useChartDock.getState().open,
-        hukouPanelOpen: sc.mapOverlays.hukouPanelOpen,
-        caoyunPanelOpen: sc.mapOverlays.caoyunPanelOpen,
-        lessonPanelOpen: hasActiveLesson,
-        placeTreeOpen: isMobile && mob.placeTreeOpen,
-        profileActive: sc.mapOverlays.profileActive,
-        storyModeOpen: urlMode === 'story',
-        compareModeOpen: useCompareSession.getState().active,
-        routeModeOpen: urlMode === 'route',
-      });
+      const target = resolveNextEscClose(getAppEscSnapshot(options));
 
       if (!target) {
         if (isEditableTarget(event.target)) {

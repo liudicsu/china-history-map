@@ -58,6 +58,8 @@ export interface AppWorkspaceShellProps {
   unitIndex: UnitIndex | null;
   lookupStore: LookupStore | null;
   showOnboarding: boolean;
+  onboardingStepIndex: number;
+  onOnboardingStepChange: (stepIndex: number) => void;
   onSelectPlace: (placeId: string) => void;
   onSelectExample: (example: TryExample) => void;
   onCloseLesson: () => void;
@@ -81,6 +83,8 @@ export function AppWorkspaceShell({
   unitIndex,
   lookupStore,
   showOnboarding,
+  onboardingStepIndex,
+  onOnboardingStepChange,
   onSelectPlace,
   onSelectExample,
   onCloseLesson,
@@ -262,7 +266,12 @@ export function AppWorkspaceShell({
       {showOnboarding ? (
         <ErrorBoundary title="引导提示加载失败" variant="inline" resetKey="onboarding">
           <Suspense fallback={null}>
-            <OnboardingHost onDemo={onOnboardingDemo} onDismiss={onOnboardingDismiss} />
+            <OnboardingHost
+              stepIndex={onboardingStepIndex}
+              onStepChange={onOnboardingStepChange}
+              onDemo={onOnboardingDemo}
+              onDismiss={onOnboardingDismiss}
+            />
           </Suspense>
         </ErrorBoundary>
       ) : null}

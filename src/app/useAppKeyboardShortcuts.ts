@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { AppMode } from '@/map/url';
+import { shouldPreventShortcutDefault } from './shortcut-default';
 import type { ShortcutModeId } from '@/shortcuts/model';
 import type { Story } from '../../schema/story';
 
@@ -88,8 +89,8 @@ export function useAppKeyboardShortcuts(
         return;
       }
 
-      // Ctrl/Cmd+K 需同步阻止浏览器默认地址栏/搜索聚焦
-      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+      // 必须在原始 keydown 事件结束前同步阻止默认行为（滚动页面、浏览器快捷键等）。
+      if (shouldPreventShortcutDefault(event, optionsRef.current)) {
         event.preventDefault();
       }
 
