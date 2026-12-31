@@ -4,6 +4,37 @@ import { buildSearchEntries, searchUnits, type SearchGroup, type SearchHit } fro
 import type { UnitIndex } from '@/map/unit-index';
 import './search.css';
 
+export type PinyinInitialsFn = (text: string) => string;
+type PinyinLoader = () => Promise<{ pinyinInitials: PinyinInitialsFn }>;
+
+const defaultPinyinLoader: PinyinLoader = () => import('@/lib/search/pinyin');
+let pinyinLoader: PinyinLoader = defaultPinyinLoader;
+let cachedInitialsFn: PinyinInitialsFn | null = null;
+let inFlightInitials: Promise<PinyinInitialsFn | null> | null = null;
+
+function loadPinyinInitials(): Promise<PinyinInitialsFn | null> {
+  if (cachedInitialsFn) return Promise.resolve(cachedInitialsFn);
+  if (inFlightInitials) return inFlightInitials;
+  const promise = pinyinLoader()
+    .then((mod) => {
+      cachedInitialsFn = mod.pinyinInitials;
+      return mod.pinyinInitials;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inFlightInitials = null;
+    });
+  inFlightInitials = promise;
+  return promise;
+}
+
+/** Test helper: override or reset the lazy pinyin loader and cached module state. */
+export function setPinyinLoaderForTest(loader: PinyinLoader | null): void {
+  pinyinLoader = loader ?? defaultPinyinLoader;
+  cachedInitialsFn = null;
+  inFlightInitials = null;
+}
+
 type Props = {
   open: boolean;
   index: UnitIndex | null;
@@ -27,12 +58,12 @@ export function SearchPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [initialsFn, setInitialsFn] = useState<((text: string) => string) | null>(null);
+  const [initialsFn, setInitialsFn] = useState<PinyinInitialsFn | null>(() => cachedInitialsFn);
   useEffect(() => {
     if (!open || initialsFn) return;
     let cancelled = false;
-    void import('@/lib/search/pinyin').then((mod) => {
-      if (!cancelled) setInitialsFn(() => mod.pinyinInitials);
+    void loadPinyinInitials().then((fn) => {
+      if (!cancelled && fn) setInitialsFn(() => fn);
     });
     return () => {
       cancelled = true;
