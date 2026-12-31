@@ -43,15 +43,15 @@ whyHere:
     label: 太行军都陉要冲，京师西北门
 battles: []
 sources:
-  - id: zhwiki-juyong-yuntai-coords
+  - id: zhwiki-community-coords
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: 中文维基「居庸关云台」条目社区坐标 40°17′20.4″N 116°4′4.8″E（非国务院公布坐标；国保名单本身不含经纬度）
-  - id: guobao-juyong-locality
+  - id: state-council-guobao
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: 第一批全国重点文物保护单位「居庸关云台」（国务院 1961；1-98）及北京市文物局名录——确认昌平区南口镇居庸关关城内；名单无坐标
-  - id: research-b-passes
+  - id: research-b
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: docs/research/B_geo_military_routes.md §4.1 居庸关（西→东剖面几何示意）

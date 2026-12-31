@@ -38,7 +38,7 @@
         "events": [],
         "sources": [
           {
-            "id": "zuozhuan-aigong9",
+            "id": "zuozhuan",
             "license": "PD",
             "kind": "primary",
             "locator": "左传·哀公",
@@ -47,11 +47,10 @@
             "quote": "吴城邗，沟通江淮"
           },
           {
-            "id": "songshi-hequ",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
-            "locator": "《宋史·河渠志》淮南运河/楚州—扬州漕路；research/B §2.1 山阳渎—里运河",
-            "pageVerified": false
+            "locator": "《宋史·河渠志》淮南运河/楚州—扬州漕路；research/B §2.1 山阳渎—里运河"
           },
           {
             "id": "tgaz",

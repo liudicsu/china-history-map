@@ -20,11 +20,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: water-han-course
+      - id: houhanshu
         license: LicenseRef-citation-only
         kind: dataset
         locator: water:yellow-river:han-course-907-1048（TR-164；[907,1048)）
-      - id: research-b-yellow
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/research/B_geo_military_routes.md §1；DATA §6 黄河关键帧
@@ -47,11 +47,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-renzong
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 宋史/卷011 wikisource@2285045「河決澶州商胡埽」
-      - id: water-beiliu
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: water:yellow-river:1048-beiliu（[1048,1128)）
@@ -67,11 +67,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: water-subei
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: water:subei-coast:fan-gong-di-11c（[1024,1128)；TR-164）
-      - id: research-b-coast
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/research/B_geo_military_routes.md §1 苏北海岸；DESIGN §8.3
@@ -89,15 +89,15 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: water-ergu
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: water:yellow-river:1060-ergu-dongliu（[1060,1128)，与北流并存；TR-164）
-      - id: research-b-yellow
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/research/B_geo_military_routes.md；DATA §6（嘉祐东流开通；本库无冻结嘉祐东流本纪句）
-      - id: songshi-chengfang-not-used
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 宋史/卷468 程昉传「釃二股河導之使東」为熙宁初河决枣强后事，不引作 1060 章 quote
@@ -122,11 +122,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: xu-zizhi-069
+      - id: xu-zizhi-tongjian
         license: LicenseRef-citation-only
         kind: primary
         locator: 续资治通鉴/卷069 熙宁五年闰月「昨修二股，費至少而公私田皆出」wikisource@2299555
-      - id: research-b-yellow
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/research/B_geo_military_routes.md；DESIGN §8.3「三次回河之争」
@@ -151,11 +151,11 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: xu-zizhi-077
+      - id: xu-zizhi-tongjian
         license: LicenseRef-citation-only
         kind: primary
         locator: 续资治通鉴/卷077 元丰五年八月「歸納梁山濼」（原武决溢；同年永乐城）wikisource@2295393
-      - id: water-liangshan
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: water:liangshan-po:expansion-1000-1128（[1000,1128)；TR-164）
@@ -173,15 +173,15 @@ chapters:
     numbers: []
     charts: []
     sources:
-      - id: songshi-duchong
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: primary
         locator: 宋史/卷475 杜充传（人物与守汴可参；「杜充，字公美」仅为传首，不作决河引文；决河夺淮细节未见冻结河渠志）
-      - id: water-nanliu
+      - id: songshi-wikisource
         license: LicenseRef-citation-only
         kind: dataset
         locator: water:yellow-river:1128-nanliu（[1128,1195)；TR-164）
-      - id: research-b-yellow
+      - id: research-b
         license: LicenseRef-citation-only
         kind: secondary-compilation
         locator: docs/DATA.md §6；research/B「1128 杜充决河南流夺泗入淮」

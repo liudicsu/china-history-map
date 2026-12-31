@@ -41,11 +41,10 @@
         "events": [],
         "sources": [
           {
-            "id": "songshi-hequ",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
-            "locator": "《宋史·河渠志》五丈河/广济河；research/B §2.1 北宋汴河四河（广济/五丈）",
-            "pageVerified": false
+            "locator": "《宋史·河渠志》五丈河/广济河；research/B §2.1 北宋汴河四河（广济/五丈）"
           },
           {
             "id": "tgaz",

@@ -86,13 +86,15 @@ describe('pass YAML MVP four (TR-174)', () => {
     expect(yanmen.versions[0]?.lat).toBeCloseTo(39.18694, 4);
     expect(yanmen.versions[0]?.note ?? '').toMatch(/西陉/);
     expect(yanmen.versions[0]?.note ?? '').toMatch(/未钉/);
-    expect(yanmen.sources.some((s) => s.id === 'zhwiki-yanmen-article-coords')).toBe(true);
+    expect(yanmen.sources.some((s) => s.id === 'zhwiki-community-coords')).toBe(true);
     expect(
       yanmen.sources.some(
-        (s) => s.id === 'zhwiki-yanmen-article-coords' && s.locator.includes('雁门关」条目'),
+        (s) => s.id === 'zhwiki-community-coords' && s.locator.includes('雁门关」条目'),
       ),
     ).toBe(true);
     expect(yanmen.sources.every((s) => !s.locator.includes('山西国保列表」社区坐标'))).toBe(true);
-    expect(yanmen.sources.some((s) => s.id.includes('xijing'))).toBe(true);
+    expect(
+      yanmen.sources.some((s) => s.id === 'shanxi-difangzhi-yanmen' && s.locator.includes('西陉')),
+    ).toBe(true);
   });
 });

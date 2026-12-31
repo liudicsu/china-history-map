@@ -17,7 +17,7 @@
         "method": "modern-proxy",
         "sources": [
           {
-            "id": "naturalearth-10m-lakes",
+            "id": "naturalearth",
             "license": "PD",
             "kind": "dataset",
             "tracedFrom": "naturalearth",

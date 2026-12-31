@@ -13,7 +13,6 @@ observations:
       license: LicenseRef-citation-only
       kind: secondary-compilation
       locator: 'docs/DATA.md §9.2 已核对：太平兴国初 400 万'
-      pageVerified: false
     confidence: low
     redistributable: true
   - dataset: song-caoyun-bian
@@ -27,7 +26,6 @@ observations:
       license: LicenseRef-citation-only
       kind: secondary-compilation
       locator: 'docs/DATA.md §9.2 已核对：981 分河 550 万（汴河米 300 万＋菽 100 万…）'
-      pageVerified: false
     confidence: low
     redistributable: true
   - dataset: song-caoyun-bian
@@ -41,7 +39,6 @@ observations:
       license: LicenseRef-citation-only
       kind: secondary-compilation
       locator: 'docs/DATA.md §9.2 已核对：995 汴河 580 万'
-      pageVerified: false
     confidence: low
     redistributable: true
   - dataset: song-caoyun-bian
@@ -55,7 +52,6 @@ observations:
       license: LicenseRef-citation-only
       kind: secondary-compilation
       locator: 'docs/DATA.md §9.2 已核对：1007 定额 600 万'
-      pageVerified: false
     confidence: low
     redistributable: true
   - dataset: song-caoyun-bian
@@ -69,6 +65,5 @@ observations:
       license: LicenseRef-citation-only
       kind: secondary-compilation
       locator: 'docs/DATA.md §9.2 已核对：大中祥符初 700 万'
-      pageVerified: false
     confidence: low
     redistributable: true

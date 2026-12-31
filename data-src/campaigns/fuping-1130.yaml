@@ -21,7 +21,7 @@ steps:
     to: 富平
     confidence: medium
     source:
-      id: song-gaozong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》高宗纪、张浚传等记富平之役
@@ -31,17 +31,17 @@ steps:
     from: 富平
     confidence: medium
     source:
-      id: song-gaozong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》高宗纪、张浚传等记富平之役
 outcome: 宋军溃败，陕西战局恶化。具体阵列与兵力数字本票不录。
 sources:
-  - id: song-gaozong
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史》高宗纪、张浚传等记富平之役
-  - id: jin-shi
+  - id: jinshi-2020
     license: LicenseRef-citation-only
     kind: primary
     locator: 《金史》相关列传记富平

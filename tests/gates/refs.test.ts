@@ -4,6 +4,8 @@ import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import {
   checkBibliographyPageReferences,
+  checkRefs,
+  loadDatasetIds,
   checkPageVerifiedReferences,
   checkVerifiedBySources,
   classifyVerifiedBy,
@@ -344,5 +346,40 @@ describe('loadDatasetLicenses', () => {
     expect(() => loadDatasetLicenses('/nonexistent/path/datasets.json')).toThrow(
       'Dataset licenses file not found: /nonexistent/path/datasets.json',
     );
+  });
+});
+
+describe('checkRefs canonical registry regression (TR-202)', () => {
+  it('accepts canonical bibliography and dataset IDs and still rejects unregistered IDs', () => {
+    const { entries } = loadBibliographyEntriesWithIssues();
+    const knownIds = new Set([...entries.map((entry) => entry.id), ...loadDatasetIds()]);
+    const goodEntity = {
+      sources: [
+        { id: 'zuozhuan', license: 'PD', locator: '左传·哀公' },
+        { id: 'suishu', license: 'LicenseRef-citation-only', locator: '《隋书》江南河' },
+        {
+          id: 'research-b',
+          license: 'LicenseRef-citation-only',
+          locator: 'B_geo_military_routes.md §1',
+        },
+        {
+          id: 'state-council-guobao',
+          license: 'LicenseRef-citation-only',
+          locator: '全国重点文物保护单位',
+        },
+        { id: 'naturalearth', license: 'PD', locator: 'ne_10m_lakes' },
+      ],
+    };
+    expect(checkRefs(goodEntity, 'good.yaml', knownIds)).toEqual([]);
+
+    const badEntity = {
+      sources: [
+        { id: 'unregistered-alias-source', license: 'LicenseRef-citation-only', locator: 'x' },
+      ],
+    };
+    const issues = checkRefs(badEntity, 'bad.yaml', knownIds);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.level).toBe('error');
+    expect(issues[0]?.message).toContain('来源 id 未登记：unregistered-alias-source');
   });
 });

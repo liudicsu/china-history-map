@@ -31,11 +31,10 @@
         "events": [],
         "sources": [
           {
-            "id": "songshi-hequ",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
-            "locator": "《宋史·河渠志》真扬楚泗闸堰/运道记载；TASKS M3 3.2 真扬楚泗诸闸",
-            "pageVerified": false
+            "locator": "《宋史·河渠志》真扬楚泗闸堰/运道记载；TASKS M3 3.2 真扬楚泗诸闸"
           },
           {
             "id": "tgaz",

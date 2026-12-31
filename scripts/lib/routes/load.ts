@@ -140,7 +140,7 @@ export function canalEdgesFromWorks(rootDir: string = ROOT_DIR): {
           ? feature.properties.sources
           : [
               {
-                id: 'songshi-hequ',
+                id: 'songshi-wikisource',
                 license: 'LicenseRef-citation-only',
                 kind: 'primary' as const,
                 locator: `${corridor.label} Work.status → canal edge`,

@@ -17,11 +17,10 @@
         "method": "waypoints",
         "sources": [
           {
-            "id": "houhanshu-wangjing",
+            "id": "houhanshu",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《后汉书·王景传》；谭其骧《何以黄河在东汉以后会出现一个长期安流的局面》（文献对照，坐标取 TGAZ 治所，非谭图栅格读点）",
-            "pageVerified": false,
             "tracedFrom": "pd-historic-map"
           },
           {
@@ -177,11 +176,10 @@
         "method": "waypoints",
         "sources": [
           {
-            "id": "songshi-hequzhi",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史·河渠志》",
-            "pageVerified": false,
             "tracedFrom": "pd-historic-map"
           },
           {
@@ -265,11 +263,10 @@
             "school": "cn-mainstream",
             "sources": [
               {
-                "id": "songshi-hequzhi",
+                "id": "songshi-wikisource",
                 "license": "LicenseRef-citation-only",
                 "kind": "primary",
-                "locator": "《宋史·河渠志》",
-                "pageVerified": false
+                "locator": "《宋史·河渠志》"
               },
               {
                 "id": "tan-atlas-6",
@@ -309,11 +306,10 @@
         "method": "waypoints",
         "sources": [
           {
-            "id": "songshi-hequzhi",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史·河渠志》",
-            "pageVerified": false,
             "tracedFrom": "pd-historic-map"
           },
           {
@@ -409,11 +405,10 @@
             "school": "cn-mainstream",
             "sources": [
               {
-                "id": "songshi-hequzhi",
+                "id": "songshi-wikisource",
                 "license": "LicenseRef-citation-only",
                 "kind": "primary",
-                "locator": "《宋史·河渠志》",
-                "pageVerified": false
+                "locator": "《宋史·河渠志》"
               },
               {
                 "id": "tan-atlas-6",
@@ -454,11 +449,10 @@
         "method": "waypoints",
         "sources": [
           {
-            "id": "songshi-hequzhi",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史·河渠志》",
-            "pageVerified": false,
             "tracedFrom": "pd-historic-map"
           },
           {
@@ -542,11 +536,10 @@
             "school": "cn-mainstream",
             "sources": [
               {
-                "id": "songshi-hequzhi",
+                "id": "songshi-wikisource",
                 "license": "LicenseRef-citation-only",
                 "kind": "primary",
-                "locator": "《宋史·河渠志》",
-                "pageVerified": false
+                "locator": "《宋史·河渠志》"
               }
             ],
             "note": "建炎二年滑州李固渡决后多股分流；本帧仅夺泗入淮一股（白马→徐州→泗州→淮阴），不含汴支（故不开封治）。"

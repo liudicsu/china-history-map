@@ -31,11 +31,10 @@
         "events": [],
         "sources": [
           {
-            "id": "songshi-hequ",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
-            "locator": "《宋史·河渠志》及北宋东京三辅漕渠记载；research/B §2.1 北宋汴河四河（惠民）",
-            "pageVerified": false
+            "locator": "《宋史·河渠志》及北宋东京三辅漕渠记载；research/B §2.1 北宋汴河四河（惠民）"
           },
           {
             "id": "tgaz",

@@ -21,7 +21,7 @@ steps:
     to: 崖山
     confidence: medium
     source:
-      id: song-benji
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279
@@ -31,7 +31,7 @@ steps:
     from: 崖山
     confidence: medium
     source:
-      id: song-benji
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279
@@ -39,11 +39,11 @@ outcome: 南宋灭亡。详见 lesson:yashan-song-1279。海战阵列不发明�
 tags:
   - lesson:yashan-song-1279
 sources:
-  - id: song-benji
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279
-  - id: yuan-zhang
+  - id: yuanshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《元史》张弘范传等；见 lesson:yashan-song-1279

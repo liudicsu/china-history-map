@@ -1164,3 +1164,171 @@
   cnAuthority: false
   verified: false
   verifyNote: '食货志 volumes not frozen; points entered as secondary-compilation only'
+
+- id: zuozhuan
+  title: 春秋左氏传
+  author: 左丘明（传统题）
+  publisher: 维基文库（公版文本）
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  cnAuthority: true
+  verified: false
+  verifyNote: '待核实：所据维基文库底本的版次与年份；引文以 textBasis 为准'
+
+- id: suishu
+  title: 隋书
+  author: 魏徵等
+  publisher: null
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  cnAuthority: true
+  verified: false
+  verifyNote: '待核实：标点本版次与年份；当前仅作无页码文献对照'
+
+- id: research-b
+  title: docs/research/B_geo_military_routes.md（项目内地理/水系/运河/关隘/战役二次整理）
+  author: null
+  publisher: china-history-map
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: '项目内部二次整理文档，具体章节见各实体 locator；不作权威坐标或原始引文来源'
+
+- id: state-council-guobao
+  title: 全国重点文物保护单位名录（国务院历批核定公布）
+  author: 中华人民共和国国务院
+  publisher: 中华人民共和国国务院
+  year: null
+  edition: null
+  kind: primary
+  group: 丙
+  cnAuthority: true
+  verified: false
+  verifyNote: '各批公告年份与编号见各实体 locator；名录仅确认官方遗址地名，不含经纬度'
+
+- id: zhwiki-community-coords
+  title: 中文维基百科条目社区坐标参考
+  author: null
+  publisher: Wikipedia
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: '仅作非权威社区坐标参考，具体条目名与坐标见各实体 locator'
+
+- id: bigemap-tongguan-gucheng
+  title: Bigemap 在线地图「潼关古城」POI 坐标参考
+  author: null
+  publisher: Bigemap
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: '在线地图 POI 坐标参考，详见实体 locator'
+
+- id: shaanxi-wenwuzhi
+  title: 陕西省文物志（省文物局转述）
+  author: null
+  publisher: null
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丙
+  cnAuthority: true
+  verified: false
+  verifyNote: '待核实：原书版次与出版年份；当前仅作潼关故城位置无页码文献对照'
+
+- id: shanxi-difangzhi-yanmen
+  title: 乾隆《宁武府志》与《读史方舆纪要》（山西省文物局/地方志转述）
+  author: null
+  publisher: null
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丙
+  cnAuthority: true
+  verified: false
+  verifyNote: '待核实：原书版次与出版年份；当前仅作雁门关旧址迁徙无页码文献对照'
+
+- id: chinabaogao-rice-2026-09
+  title: 2026年9月粳米零售均价参考（观研报告网转述，DATA §9.5）
+  author: null
+  publisher: null
+  year: 2026
+  edition: null
+  kind: secondary-compilation
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: '现代零售米价参照区间（5.0–6.5 元/kg），见 docs/DATA.md §9.5 与 docs/research/C_economy_prices.md §4.2'
+
+- id: agronomy-rice-density
+  title: 精米容重常规农学参考区间（0.75–0.85 kg/L）
+  author: null
+  publisher: null
+  year: null
+  edition: null
+  kind: secondary-compilation
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: '用于宋代容量（升/石）向重量（kg）换算的现代农学容重区间，见 docs/DATA.md §9.5'
+
+- id: nbs-migrant-workers-2025
+  title: 2025年农民工监测调查报告
+  author: 国家统计局
+  publisher: 国家统计局
+  year: 2025
+  edition: null
+  kind: dataset
+  group: 丁
+  cnAuthority: true
+  verified: false
+  verifyNote: '现代非熟练日薪锚点参照，见 docs/DATA.md §9.5'
+
+- id: nbs-2025-gdp-per-capita
+  title: 2025年国民经济和社会发展统计公报（人均 GDP）
+  author: 国家统计局
+  publisher: 国家统计局
+  year: 2025
+  edition: null
+  kind: dataset
+  group: 丁
+  cnAuthority: true
+  verified: false
+  verifyNote: '现代人均 GDP 锚点参照（99,665 元），见 docs/DATA.md §9.5'
+
+- id: silver-spot-ref-2026
+  title: 现代现货白银价格参照区间（2026）
+  author: null
+  publisher: null
+  year: 2026
+  edition: null
+  kind: secondary-compilation
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: '随行情变化仅作白银法参照，见 docs/research/C_economy_prices.md §4.3'
+
+- id: fx-rmb-usd-2026-10-22
+  title: 人民币/美元汇率参照（2026-10-22，FXStreet / 广发银行牌价）
+  author: null
+  publisher: null
+  year: 2026
+  edition: null
+  kind: secondary-compilation
+  group: 丁
+  cnAuthority: false
+  verified: false
+  verifyNote: '汇率约 6.68 元/美元，见 docs/DATA.md §9.5 与 docs/research/C_economy_prices.md §4.2'

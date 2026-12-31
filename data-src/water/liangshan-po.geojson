@@ -17,11 +17,10 @@
         "method": "waypoints",
         "sources": [
           {
-            "id": "songshi-hequzhi",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史·河渠志》等：五代后晋 944、北宋 1019/1077 决灌后梁山泊扩张；1128 南徙后淤缩",
-            "pageVerified": false,
             "tracedFrom": "pd-historic-map"
           },
           {

@@ -28,7 +28,7 @@ sources:
     license: CC-BY-4.0
     kind: dataset
     locator: great-wall-heritage-sites.csv 金代点；2 km 缓冲赋 dynastyGuess（reviewed:false）
-  - id: research-b-walls
+  - id: research-b
     license: LicenseRef-citation-only
     kind: secondary-compilation
     locator: docs/research/B_geo_military_routes.md §3.2 / §4 金界壕（大定—承安）

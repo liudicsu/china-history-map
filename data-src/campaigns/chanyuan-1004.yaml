@@ -22,7 +22,7 @@ steps:
     to: 澶州
     confidence: medium
     source:
-      id: song-zhenzong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本
@@ -32,7 +32,7 @@ steps:
     to: 澶州
     confidence: medium
     source:
-      id: song-zhenzong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本
@@ -42,7 +42,7 @@ steps:
     from: 澶州
     confidence: medium
     source:
-      id: song-zhenzong
+      id: songshi-wikisource
       license: LicenseRef-citation-only
       kind: primary
       locator: 《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本
@@ -50,11 +50,11 @@ outcome: 宋辽约为兄弟之国，宋岁输银绢；详见 lesson:chanyuan-100
 tags:
   - lesson:chanyuan-1004
 sources:
-  - id: song-zhenzong
+  - id: songshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本
-  - id: liao-shengzong
+  - id: liaoshi-wikisource
     license: LicenseRef-citation-only
     kind: primary
     locator: 《辽史》卷十四《圣宗纪》；引文见 lesson:chanyuan-1004 冻结本
