@@ -40,9 +40,17 @@ export function loadCampaigns(): Promise<Campaign[]> {
         if (!r.ok) throw new Error(`campaigns.json HTTP ${r.status}`);
         return r.json();
       })
-      .then((doc: { campaigns?: Campaign[] }) => doc.campaigns ?? []);
+      .then((doc: { campaigns?: Campaign[] }) => doc.campaigns ?? [])
+      .catch((err) => {
+        promise = null;
+        throw err;
+      });
   }
   return promise;
+}
+
+export function resetCampaignsCacheForTest(): void {
+  promise = null;
 }
 
 export function findCampaign(list: Campaign[], id: string): Campaign | undefined {

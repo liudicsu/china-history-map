@@ -36,7 +36,11 @@ export function loadWallNarratives(): Promise<WallNarrative[]> {
         if (!r.ok) throw new Error(`walls.json HTTP ${r.status}`);
         return r.json();
       })
-      .then((doc: { walls?: WallNarrative[] }) => doc.walls ?? []);
+      .then((doc: { walls?: WallNarrative[] }) => doc.walls ?? [])
+      .catch((err) => {
+        narrativesPromise = null;
+        throw err;
+      });
   }
   return narrativesPromise;
 }
@@ -48,9 +52,18 @@ export function loadWallGeometry(): Promise<GeoJSON.FeatureCollection> {
         if (!r.ok) throw new Error(`walls-jin-jiehao.geojson HTTP ${r.status}`);
         return r.json();
       })
-      .then((doc: GeoJSON.FeatureCollection) => doc);
+      .then((doc: GeoJSON.FeatureCollection) => doc)
+      .catch((err) => {
+        geomPromise = null;
+        throw err;
+      });
   }
   return geomPromise;
+}
+
+export function resetWallLoadCacheForTest(): void {
+  narrativesPromise = null;
+  geomPromise = null;
 }
 
 export function findWall(walls: WallNarrative[], id: string): WallNarrative | undefined {

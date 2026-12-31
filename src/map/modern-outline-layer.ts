@@ -65,7 +65,16 @@ export function getAdm2BoundariesCached(
   baseHref: string,
 ): Promise<OutlineFeatureCollection | null> {
   if (!boundariesCache) {
-    boundariesCache = loadAdm2Boundaries(baseHref);
+    boundariesCache = loadAdm2Boundaries(baseHref).then(
+      (result) => {
+        if (!result) boundariesCache = null;
+        return result;
+      },
+      (err) => {
+        boundariesCache = null;
+        throw err;
+      },
+    );
   }
   return boundariesCache;
 }

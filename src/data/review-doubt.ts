@@ -23,7 +23,7 @@ export const REVIEW_DOUBT_PATH = 'data/core/review-doubt.json';
 
 const EMPTY_MAP: ReadonlyMap<string, ReviewDoubtItem> = new Map();
 
-let cachedPromise: Promise<ReadonlyMap<string, ReviewDoubtItem>> | null = null;
+let inFlightPromise: Promise<ReadonlyMap<string, ReviewDoubtItem>> | null = null;
 let cachedMap: ReadonlyMap<string, ReviewDoubtItem> | null = null;
 
 export function indexReviewDoubt(
@@ -50,18 +50,24 @@ export function indexReviewDoubt(
 export function loadReviewDoubt(
   baseUrl: string = import.meta.env.BASE_URL,
 ): Promise<ReadonlyMap<string, ReviewDoubtItem>> {
-  if (cachedPromise) return cachedPromise;
+  if (cachedMap) return Promise.resolve(cachedMap);
+  if (inFlightPromise) return inFlightPromise;
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  cachedPromise = fetch(`${normalizedBase}${REVIEW_DOUBT_PATH}`)
+  const promise = fetch(`${normalizedBase}${REVIEW_DOUBT_PATH}`)
     .then(async (res) => {
       if (!res.ok) return EMPTY_MAP;
       const json = (await res.json()) as ReviewDoubtBundle;
+      if (!json || !Array.isArray(json.items)) return EMPTY_MAP;
       const indexed = indexReviewDoubt(json);
       cachedMap = indexed;
       return indexed;
     })
-    .catch(() => EMPTY_MAP);
-  return cachedPromise;
+    .catch(() => EMPTY_MAP)
+    .finally(() => {
+      inFlightPromise = null;
+    });
+  inFlightPromise = promise;
+  return promise;
 }
 
 export function findDoubtForEntity(
@@ -116,6 +122,6 @@ export function useReviewDoubt(
 }
 
 export function resetReviewDoubtCacheForTest(): void {
-  cachedPromise = null;
+  inFlightPromise = null;
   cachedMap = null;
 }
