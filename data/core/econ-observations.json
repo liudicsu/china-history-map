@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:33:34.776Z",
+  "generatedAt": "2026-12-31T04:20:02.961Z",
   "observations": [
     {
       "dataset": "maddison-2023-china",
@@ -140,8 +140,7 @@
         "id": "research-c-caoyun",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation",
-        "locator": "docs/DATA.md §9.2 已核对：太平兴国初 400 万",
-        "pageVerified": false
+        "locator": "docs/DATA.md §9.2 已核对：太平兴国初 400 万"
       },
       "confidence": "low",
       "redistributable": true
@@ -169,8 +168,7 @@
         "id": "research-c-caoyun",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation",
-        "locator": "docs/DATA.md §9.2 已核对：981 分河 550 万（汴河米 300 万＋菽 100 万…）",
-        "pageVerified": false
+        "locator": "docs/DATA.md §9.2 已核对：981 分河 550 万（汴河米 300 万＋菽 100 万…）"
       },
       "confidence": "low",
       "redistributable": true
@@ -198,8 +196,7 @@
         "id": "research-c-caoyun",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation",
-        "locator": "docs/DATA.md §9.2 已核对：995 汴河 580 万",
-        "pageVerified": false
+        "locator": "docs/DATA.md §9.2 已核对：995 汴河 580 万"
       },
       "confidence": "low",
       "redistributable": true
@@ -227,8 +224,7 @@
         "id": "research-c-caoyun",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation",
-        "locator": "docs/DATA.md §9.2 已核对：1007 定额 600 万",
-        "pageVerified": false
+        "locator": "docs/DATA.md §9.2 已核对：1007 定额 600 万"
       },
       "confidence": "low",
       "redistributable": true
@@ -260,8 +256,7 @@
         "id": "research-c-caoyun",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation",
-        "locator": "docs/DATA.md §9.2 已核对：大中祥符初 700 万",
-        "pageVerified": false
+        "locator": "docs/DATA.md §9.2 已核对：大中祥符初 700 万"
       },
       "confidence": "low",
       "redistributable": true
@@ -2902,6 +2897,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 大名府 崇甯戸一十五萬五千二百五十三口五十六萬八千九百七十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -2931,6 +2927,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 大名府 崇甯戸一十五萬五千二百五十三口五十六萬八千九百七十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -2960,6 +2957,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 開德府 崇甯戸三萬一千八百七十八口八萬二千八百二十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -2989,6 +2987,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 開德府 崇甯戸三萬一千八百七十八口八萬二千八百二十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3018,6 +3017,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸六萬五千八百五十一口一十一萬八千二百一十八",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3047,6 +3047,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸六萬五千八百五十一口一十一萬八千二百一十八",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3076,6 +3077,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸六萬六千二百四十四口一十萬一千三十",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3105,6 +3107,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸六萬六千二百四十四口一十萬一千三十",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3134,6 +3137,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 河間府 崇甯戸三萬一千九百三十口六萬二百六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3163,6 +3167,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 河間府 崇甯戸三萬一千九百三十口六萬二百六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3192,6 +3197,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸四萬六千四百九十二口九萬一千三百三十三",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3221,6 +3227,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸四萬六千四百九十二口九萬一千三百三十三",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3250,6 +3257,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬九千一百三十七口五萬七千二百三十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3279,6 +3287,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬九千一百三十七口五萬七千二百三十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3308,6 +3317,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬四千五百六十口三萬一千九百九十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3337,6 +3347,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬四千五百六十口三萬一千九百九十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3366,6 +3377,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬三千一十三口五萬二千九百六十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3395,6 +3407,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬三千一十三口五萬二千九百六十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3424,6 +3437,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬五千九百一十八口二萬一千五百一十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3453,6 +3467,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬五千九百一十八口二萬一千五百一十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3482,6 +3497,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸四萬四千五百九十一口八萬二千二十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3511,6 +3527,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸四萬四千五百九十一口八萬二千二十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3540,6 +3557,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸四萬九千九百九十一口一十一萬四千九百八十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3569,6 +3587,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸四萬九千九百九十一口一十一萬四千九百八十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3598,6 +3617,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸五萬一千三百四十二口八萬五千九百八十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3627,6 +3647,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸五萬一千三百四十二口八萬五千九百八十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3656,6 +3677,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 永靜軍 崇甯戸三萬四千一百九十三口三萬九千二十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3685,6 +3707,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 永靜軍 崇甯戸三萬四千一百九十三口三萬九千二十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3714,6 +3737,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 眞定府 崇甯戸九萬二千三百五十三口一十六萬三千一百九十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3743,6 +3767,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 眞定府 崇甯戸九萬二千三百五十三口一十六萬三千一百九十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3772,6 +3797,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬六千三百四十口七萬一千六百三十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3801,6 +3827,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬六千三百四十口七萬一千六百三十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3830,6 +3857,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 中山府 崇甯戸六萬五千九百三十五口一十八萬六千三百五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3859,6 +3887,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 中山府 崇甯戸六萬五千九百三十五口一十八萬六千三百五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3888,6 +3917,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 信德府 崇甯戸五萬三千六百一十三口九萬五千五百五十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3917,6 +3947,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 信德府 崇甯戸五萬三千六百一十三口九萬五千五百五十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3946,6 +3977,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬二千三百一十一口八萬八千一百八十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -3975,6 +4007,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬二千三百一十一口八萬八千一百八十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4004,6 +4037,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬三千二百四口四萬六千三百六十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4033,6 +4067,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬三千二百四口四萬六千三百六十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4062,6 +4097,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬八千八百一十七口七萬三千六百",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4091,6 +4127,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬八千八百一十七口七萬三千六百",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4120,6 +4157,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬八千三十六口八萬三千七百一十",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4149,6 +4187,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬八千三十六口八萬三千七百一十",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4178,6 +4217,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬六千四百九十一口九萬六千九百二十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4207,6 +4247,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬六千四百九十一口九萬六千九百二十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4236,6 +4277,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸二萬四千四百八十四口四萬九千九百七十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4265,6 +4307,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸二萬四千四百八十四口四萬九千九百七十五",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4294,6 +4337,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 慶源府 崇甯戸三萬四千一百四十一口六萬一百三十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4323,6 +4367,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 慶源府 崇甯戸三萬四千一百四十一口六萬一百三十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4352,6 +4397,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸二萬七千四百五十六口二十三萬二百三十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4381,6 +4427,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸二萬七千四百五十六口二十三萬二百三十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4410,6 +4457,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 太原府 崇甯戸一十五萬五千二百六十三口一百二十四萬一千七百六十八",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4439,6 +4487,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 太原府 崇甯戸一十五萬五千二百六十三口一百二十四萬一千七百六十八",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4468,6 +4517,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 隆德府 崇甯戸五萬二千九百九十七口一十三萬三千一百四十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4497,6 +4547,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 隆德府 崇甯戸五萬二千九百九十七口一十三萬三千一百四十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4526,6 +4577,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 平陽府 崇甯戸七萬五千九百八口一十八萬五千二百五十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4555,6 +4607,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 平陽府 崇甯戸七萬五千九百八口一十八萬五千二百五十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4584,6 +4637,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸五萬九千九百三口九萬四千二百三十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4613,6 +4667,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸五萬九千九百三口九萬四千二百三十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4642,6 +4697,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸四萬四千一百三十三口九萬一千八百五十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4671,6 +4727,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸四萬四千一百三十三口九萬一千八百五十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4700,6 +4757,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬三千二百五十八口一十五萬九千八百五十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4729,6 +4787,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬三千二百五十八口一十五萬九千八百五十七",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4758,6 +4817,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬八千一百八十六口四萬二千二百三十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4787,6 +4847,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬八千一百八十六口四萬二千二百三十二",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4816,6 +4877,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸五萬一千六百九十七口一十八萬五千六百九十八",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4845,6 +4907,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸五萬一千六百九十七口一十八萬五千六百九十八",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4874,6 +4937,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬三千二百六十九口六萬六千二百二十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4903,6 +4967,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬三千二百六十九口六萬六千二百二十四",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4932,6 +4997,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬五千八百九口七萬二千九百二十九",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4961,6 +5027,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸一萬五千八百九口七萬二千九百二十九",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -4990,6 +5057,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬八千二百八十四口一十三萬八千四百三十九",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -5019,6 +5087,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 未知 崇甯戸三萬八千二百八十四口一十三萬八千四百三十九",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -5048,6 +5117,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 威勝軍 崇甯戸一萬九千九百六十二口三萬七千七百二十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -5077,6 +5147,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷086 威勝軍 崇甯戸一萬九千九百六十二口三萬七千七百二十六",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -5106,6 +5177,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 京兆府 崇甯戸二十三萬四千六百九十九口五十三萬七千二百八十八",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5135,6 +5207,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 京兆府 崇甯戸二十三萬四千六百九十九口五十三萬七千二百八十八",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5164,6 +5237,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 河中府 崇甯戸七萬九千九百六十四口二十二萬七千三十",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5193,6 +5267,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 河中府 崇甯戸七萬九千九百六十四口二十二萬七千三十",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5222,6 +5297,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸三萬二千三百五十六口一十一萬三千三百二十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5251,6 +5327,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸三萬二千三百五十六口一十一萬三千三百二十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5280,6 +5357,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸四萬七千八百六口一十三萬五千七百一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5309,6 +5387,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸四萬七千八百六口一十三萬五千七百一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5338,6 +5417,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸七萬三千一百二十九口一十六萬二千五百三十四",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5367,6 +5447,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸七萬三千一百二十九口一十六萬二千五百三十四",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5396,6 +5477,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬二千四百九十口四萬七千五百六十三",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5425,6 +5507,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬二千四百九十口四萬七千五百六十三",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5454,6 +5537,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸八萬一千一十一口二十三萬三千九百六十五",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5483,6 +5567,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸八萬一千一十一口二十三萬三千九百六十五",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5512,6 +5597,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸九萬四千七百五十口二十六萬九千三百八十",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5541,6 +5627,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸九萬四千七百五十口二十六萬九千三百八十",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5570,6 +5657,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 延安府 崇甯戸五萬九百二十六口一十六萬九千二百一十六",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5599,6 +5687,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 延安府 崇甯戸五萬九百二十六口一十六萬九千二百一十六",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5628,6 +5717,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸三萬五千四百一口九萬二千四百一十五",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5657,6 +5747,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸三萬五千四百一口九萬二千四百一十五",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5686,6 +5777,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸一萬三千四百八口四萬一百九十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5715,6 +5807,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸一萬三千四百八口四萬一百九十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5744,6 +5837,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 慶陽府 崇甯戸二萬七千八百五十三口九萬六千四百三十三",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5773,6 +5867,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 慶陽府 崇甯戸二萬七千八百五十三口九萬六千四百三十三",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5802,6 +5897,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸五萬八千二百五十五口一十六萬二千一百六十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5831,6 +5927,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸五萬八千二百五十五口一十六萬二千一百六十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5860,6 +5957,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸三萬七千五百五十八口一十二萬二千四十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5889,6 +5987,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸三萬七千五百五十八口一十二萬二千四十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5918,6 +6017,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸四萬八千六百四十八口一十二萬三千二十二",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5947,6 +6047,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸四萬八千六百四十八口一十二萬三千二十二",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -5976,6 +6077,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 鳳翔府 崇甯戸一十四萬三千三百七十四口三十二萬二千三百七十八",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6005,6 +6107,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 鳳翔府 崇甯戸一十四萬三千三百七十四口三十二萬二千三百七十八",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6034,6 +6137,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬八千三百七十口八萬九千七百五十",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6063,6 +6167,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬八千三百七十口八萬九千七百五十",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6092,6 +6197,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸一萬二千九百六十四口三萬三千九百九十五",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6121,6 +6227,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸一萬二千九百六十四口三萬三千九百九十五",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6150,6 +6257,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸三萬七千七百九十六口六萬一千一百四十五",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6179,6 +6287,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸三萬七千七百九十六口六萬一千一百四十五",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6208,6 +6317,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬六百七十四口四萬九千五百二十",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6237,6 +6347,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬六百七十四口四萬九千五百二十",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6266,6 +6377,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬六千五百八十四口六萬三千五百一十二",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6295,6 +6407,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬六千五百八十四口六萬三千五百一十二",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6324,6 +6437,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬八千四百一十一口八萬八千六百九十九",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6353,6 +6467,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬八千四百一十一口八萬八千六百九十九",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6382,6 +6497,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬三千三十六口六萬三千四百九十九",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6411,6 +6527,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸二萬三千三十六口六萬三千四百九十九",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6440,6 +6557,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 德順軍 崇甯戸二萬九千二百六十九口一十二萬六千二百四十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6469,6 +6587,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 德順軍 崇甯戸二萬九千二百六十九口一十二萬六千二百四十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6498,6 +6617,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸四萬五百七十口六萬七千七百三十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6527,6 +6647,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷087 未知 崇甯戸四萬五百七十口六萬七千七百三十一",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -6556,6 +6677,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 臨安府 崇甯戸二十萬三千五百七十四口二十九萬六千六百一十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6585,6 +6707,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 臨安府 崇甯戸二十萬三千五百七十四口二十九萬六千六百一十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6614,6 +6737,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 紹興府 崇甯戸二十七萬九千三百六口三十六萬七千三百九十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6643,6 +6767,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 紹興府 崇甯戸二十七萬九千三百六口三十六萬七千三百九十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6672,6 +6797,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 平江府 崇甯戸一十五萬二千八百二十一口四十四萬八千三百一十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6701,6 +6827,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 平江府 崇甯戸一十五萬二千八百二十一口四十四萬八千三百一十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6730,6 +6857,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 鎭江府 崇甯戸六萬三千六百五十七口一十六萬四千五百六十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6759,6 +6887,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 鎭江府 崇甯戸六萬三千六百五十七口一十六萬四千五百六十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6788,6 +6917,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十六萬二千三百三十五口三十六萬一千六百九十八",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6817,6 +6947,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十六萬二千三百三十五口三十六萬一千六百九十八",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6846,6 +6977,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十三萬四千八十口二十六萬一千六百七十八",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6875,6 +7007,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十三萬四千八十口二十六萬一千六百七十八",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6904,6 +7037,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 慶元府 崇甯戸一十一萬六千一百四十口二十二萬一十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6933,6 +7067,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 慶元府 崇甯戸一十一萬六千一百四十口二十二萬一十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6962,6 +7097,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十六萬五千一百一十六口二十四萬六千九百九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -6991,6 +7127,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十六萬五千一百一十六口二十四萬六千九百九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7020,6 +7157,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 里安府 崇甯戸一十一萬九千六百四十口二十六萬二千七百一十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7049,6 +7187,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 里安府 崇甯戸一十一萬九千六百四十口二十六萬二千七百一十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7078,6 +7217,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十五萬六千七百九十二口三十五萬一千九百五十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7107,6 +7247,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十五萬六千七百九十二口三十五萬一千九百五十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7136,6 +7277,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 建德府 崇甯戸八萬二千三百四十一口一十萬七千五百二十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7165,6 +7307,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 建德府 崇甯戸八萬二千三百四十一口一十萬七千五百二十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7194,6 +7337,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 嘉興府 崇甯戸一十二萬二千八百一十三口二十二萬八千六百七十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7223,6 +7367,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 嘉興府 崇甯戸一十二萬二千八百一十三口二十二萬八千六百七十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7252,6 +7397,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸五萬六千四百八十五口十萬七千五百七十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7281,6 +7427,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸五萬六千四百八十五口十萬七千五百七十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7310,6 +7457,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十三萬一百一十九口一十八萬三千五百八十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7339,6 +7487,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十三萬一百一十九口一十八萬三千五百八十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7368,6 +7517,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸九萬一千四百八十三口一十六萬七千三百七十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7397,6 +7547,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸九萬一千四百八十三口一十六萬七千三百七十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7426,6 +7577,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸七萬八千五百四十九口二十萬七千二百二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7455,6 +7607,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸七萬八千五百四十九口二十萬七千二百二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7484,6 +7637,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸五萬四千八百三十口九萬九千七百五十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7513,6 +7667,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸五萬四千八百三十口九萬九千七百五十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7542,6 +7697,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸五萬六千九百七十二口一十一萬七千二百七十四",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7571,6 +7727,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸五萬六千九百七十二口一十一萬七千二百七十四",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7600,6 +7757,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸六萬三千六百三十二口一十五萬七千三百五十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7629,6 +7787,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸六萬三千六百三十二口一十五萬七千三百五十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7658,6 +7817,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸四萬二十六口九萬七千八十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7687,6 +7847,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸四萬二十六口九萬七千八十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7716,6 +7877,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸二萬四千二百四十二口八萬二千四十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7745,6 +7907,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸二萬四千二百四十二口八萬二千四十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7774,6 +7937,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸二萬七千五百二十七口四萬三千一百八十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7803,6 +7967,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸二萬七千五百二十七口四萬三千一百八十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7832,6 +7997,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 髙郵軍 崇甯戸二萬八百一十三口三萬八千七百五十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7861,6 +8027,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 髙郵軍 崇甯戸二萬八百一十三口三萬八千七百五十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7890,6 +8057,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 安東州 崇甯戸一萬九千五百七十九口四萬七百八十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7919,6 +8087,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 安東州 崇甯戸一萬九千五百七十九口四萬七百八十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7948,6 +8117,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 壽春府 崇甯戸一十二萬六千三百八十三口二十四萬六千三百八十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -7977,6 +8147,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 壽春府 崇甯戸一十二萬六千三百八十三口二十四萬六千三百八十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8006,6 +8177,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬三千五十六口一十七萬八千三百五十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8035,6 +8207,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬三千五十六口一十七萬八千三百五十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8064,6 +8237,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十一萬四千九十七口一十九萬三千一百一十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8093,6 +8267,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十一萬四千九十七口一十九萬三千一百一十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8122,6 +8297,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸三萬四千一百四口六萬六千三百七十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8151,6 +8327,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸三萬四千一百四口六萬六千三百七十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8180,6 +8357,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 安慶府 崇甯戸一十二萬八千三百五十口三十四萬一千八百六十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8209,6 +8387,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 安慶府 崇甯戸一十二萬八千三百五十口三十四萬一千八百六十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8238,6 +8417,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸六萬四千五百七十口一十五萬三千四百五十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8267,6 +8447,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸六萬四千五百七十口一十五萬三千四百五十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8296,6 +8477,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一萬二千二百六十八口一十五萬六千四百六十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8325,6 +8507,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一萬二千二百六十八口一十五萬六千四百六十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8354,6 +8537,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬六千九百五十三口一十三萬五千九百一十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8383,6 +8567,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬六千九百五十三口一十三萬五千九百一十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8412,6 +8597,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 無爲軍 崇甯戸六萬一百三十八口一十一萬二千一百九十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8441,6 +8627,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 無爲軍 崇甯戸六萬一百三十八口一十一萬二千一百九十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8470,6 +8657,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 江寧府 崇甯戸一十二萬七百一十三口二十萬二百七十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8499,6 +8687,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 江寧府 崇甯戸一十二萬七百一十三口二十萬二百七十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8528,6 +8717,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 甯國府 崇甯戸十四萬七千四十口四十七萬七百四十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8557,6 +8747,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 甯國府 崇甯戸十四萬七千四十口四十七萬七百四十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8586,6 +8777,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十三萬五千五十九口二十萬六千九百三十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8615,6 +8807,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十三萬五千五十九口二十萬六千九百三十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8644,6 +8837,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十八萬一千三百口三十三萬六千八百四十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8673,6 +8867,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十八萬一千三百口三十三萬六千八百四十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8702,6 +8897,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十五萬四千三百六十四口三十三萬四千九十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8731,6 +8927,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十五萬四千三百六十四口三十三萬四千九十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8760,6 +8957,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 太平州 崇甯戸五萬三千二百六十一口八萬一百三十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8789,6 +8987,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 太平州 崇甯戸五萬三千二百六十一口八萬一百三十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8818,6 +9017,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 南康軍 崇甯戸七萬六百一十五口一十一萬二千三百四十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8847,6 +9047,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 南康軍 崇甯戸七萬六百一十五口一十一萬二千三百四十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8876,6 +9077,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 廣德軍 崇甯戸四萬一千五百口一十萬七百二十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8905,6 +9107,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 廣德軍 崇甯戸四萬一千五百口一十萬七百二十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8934,6 +9137,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 隆興府 崇甯戸二十六萬一千一百五口五十三萬二千四百四十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8963,6 +9167,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 隆興府 崇甯戸二十六萬一千一百五口五十三萬二千四百四十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -8992,6 +9197,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬四千五百六十九口一十三萬八千五百九十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9021,6 +9227,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬四千五百六十九口一十三萬八千五百九十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9050,6 +9257,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸二十七萬二千四百三十二口七十萬二千一百二十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9079,6 +9287,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸二十七萬二千四百三十二口七十萬二千一百二十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9108,6 +9317,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸三十三萬五千七百一十口九十五萬七千二百五十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9137,6 +9347,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸三十三萬五千七百一十口九十五萬七千二百五十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9166,6 +9377,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十三萬二千二百九十九口三十二萬四千三百五十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9195,6 +9407,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十三萬二千二百九十九口三十二萬四千三百五十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9224,6 +9437,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十六萬一千四百八十口三十七萬三千六百五十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9253,6 +9467,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十六萬一千四百八十口三十七萬三千六百五十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9282,6 +9497,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十一萬一千四百二十一口二十萬四千五百六十四",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9311,6 +9527,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十一萬一千四百二十一口二十萬四千五百六十四",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9340,6 +9557,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 興國軍 崇甯戸六萬三千四百二十二口一十萬五千三百五十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9369,6 +9587,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 興國軍 崇甯戸六萬三千四百二十二口一十萬五千三百五十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9398,6 +9617,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 南安軍 崇甯戸三萬七千七百二十一口五萬五千五百八十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9427,6 +9647,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 南安軍 崇甯戸三萬七千七百二十一口五萬五千五百八十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9456,6 +9677,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 臨江軍 崇甯戸九萬一千六百九十九口二十萬二千六百五十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9485,6 +9707,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 臨江軍 崇甯戸九萬一千六百九十九口二十萬二千六百五十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9514,6 +9737,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 建昌軍 崇甯戸一十一萬二千八百八十七口一十八萬五千三十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9543,6 +9767,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 建昌軍 崇甯戸一十一萬二千八百八十七口一十八萬五千三十六",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9572,6 +9797,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 江陵府 崇甯戸八萬五千八百一口二十二萬三千二百八十四",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9601,6 +9827,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 江陵府 崇甯戸八萬五千八百一口二十二萬三千二百八十四",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9630,6 +9857,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸九萬六千七百六十九口二十四萬七百六十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9659,6 +9887,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸九萬六千七百六十九口二十四萬七百六十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9688,6 +9917,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 德安府 崇甯戸五萬九千一百八十六口一十四萬三千八百九十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9717,6 +9947,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 德安府 崇甯戸五萬九千一百八十六口一十四萬三千八百九十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9746,6 +9977,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 常德府 崇甯戸五萬八千二百九十七口一十三萬八百六十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9775,6 +10007,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 常德府 崇甯戸五萬八千二百九十七口一十三萬八百六十五",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9804,6 +10037,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬一千六百七十三口二十三萬六千九百二十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9833,6 +10067,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬一千六百七十三口二十三萬六千九百二十一",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9862,6 +10097,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸四萬九百八十口一十一萬六千四百",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9891,6 +10127,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸四萬九百八十口一十一萬六千四百",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9920,6 +10157,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸九萬七千七百九十一口一十二萬八千四百五十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9949,6 +10187,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸九萬七千七百九十一口一十二萬八千四百五十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -9978,6 +10217,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸二萬一千五十八口五萬二千一百四十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10007,6 +10247,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸二萬一千五十八口五萬二千一百四十七",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10036,6 +10277,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一萬七百三十口二萬三千三百五十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10065,6 +10307,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一萬七百三十口二萬三千三百五十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10094,6 +10337,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸四十三萬九千九百八十八口九十六萬二千八百五十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10123,6 +10367,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸四十三萬九千九百八十八口九十六萬二千八百五十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10152,6 +10397,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十六萬八千九十五口三十萬八千二百五十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10181,6 +10427,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸一十六萬八千九十五口三十萬八千二百五十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10210,6 +10457,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸四萬一千五百三十五口八萬六千五百五十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10239,6 +10487,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸四萬一千五百三十五口八萬六千五百五十三",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10268,6 +10517,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬九千三百八十七口二十四萬三千三百二十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10297,6 +10547,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸八萬九千三百八十七口二十四萬三千三百二十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10326,6 +10577,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸三萬九千三百九十二口一十三萬八千五百九十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10355,6 +10607,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸三萬九千三百九十二口一十三萬八千五百九十九",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10384,6 +10637,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 寶慶府 崇甯戸九萬八千八百六十一口二十一萬八千一百六十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10413,6 +10667,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 寶慶府 崇甯戸九萬八千八百六十一口二十一萬八千一百六十",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10442,6 +10697,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸三萬四千六百六十三口一十萬六千四百三十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10471,6 +10727,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 未知 崇甯戸三萬四千六百六十三口一十萬六千四百三十二",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10500,6 +10757,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 桂陽軍 崇甯戸四萬四百七十六口一十一萬五千九百",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10529,6 +10787,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷088 桂陽軍 崇甯戸四萬四百七十六口一十一萬五千九百",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -10558,6 +10817,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 成都府 崇甯戸一十八萬二千九十口五十八萬九千九百三十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10587,6 +10847,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 成都府 崇甯戸一十八萬二千九十口五十八萬九千九百三十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10616,6 +10877,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸七萬二千八百九口一十九萬二千三百八十四",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10645,6 +10907,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸七萬二千八百九口一十九萬二千三百八十四",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10674,6 +10937,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 崇慶府 崇甯戸六萬七千八百三十五口二十七萬三千五十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10703,6 +10967,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 崇慶府 崇甯戸六萬七千八百三十五口二十七萬三千五十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10732,6 +10997,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一十二萬二千九百一十五口二十三萬四百九",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10761,6 +11027,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一十二萬二千九百一十五口二十三萬四百九",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10790,6 +11057,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 嘉定府 崇甯戸七萬一千六百五十二口二十一萬四百七十二",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10819,6 +11087,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 嘉定府 崇甯戸七萬一千六百五十二口二十一萬四百七十二",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10848,6 +11117,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸七萬九千二百七十九口一十九萬三千三十二",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10877,6 +11147,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸七萬九千二百七十九口一十九萬三千三十二",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10906,6 +11177,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬一千八百八十八口九萬五千六百一十九",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10935,6 +11207,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬一千八百八十八口九萬五千六百一十九",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10964,6 +11237,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸二萬七千四百六十四口六萬二千三百七十八",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -10993,6 +11267,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸二萬七千四百六十四口六萬二千三百七十八",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11022,6 +11297,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 仙井監 崇甯戸三萬二千八百五十三口一十萬四千五百四十五",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11051,6 +11327,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 仙井監 崇甯戸三萬二千八百五十三口一十萬四千五百四十五",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11080,6 +11357,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 遂甯府 崇甯戸四萬九千一百三十二口一十萬二千五百五十五",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11109,6 +11387,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 遂甯府 崇甯戸四萬九千一百三十二口一十萬二千五百五十五",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11138,6 +11417,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 順慶府 崇甯戸五萬五千四百九十三口一十三萬三百一十三",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11167,6 +11447,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 順慶府 崇甯戸五萬五千四百九十三口一十三萬三百一十三",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11196,6 +11477,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸三萬二千二百八十七口四萬七千二百一十九",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11225,6 +11507,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸三萬二千二百八十七口四萬七千二百一十九",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11254,6 +11537,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸三萬二千一百一十八口七萬三千二百二十一",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11283,6 +11567,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸三萬二千一百一十八口七萬三千二百二十一",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11312,6 +11597,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸三萬六千四百五十六口九萬二千五十五",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11341,6 +11627,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸三萬六千四百五十六口九萬二千五十五",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11370,6 +11657,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一萬六千四百四十八口三萬六千六百六十八",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11399,6 +11687,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一萬六千四百四十八口三萬六千六百六十八",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11428,6 +11717,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬四千六百一十一口九萬五千四百一十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11457,6 +11747,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬四千六百一十一口九萬五千四百一十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11486,6 +11777,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬八千二百七十七口八萬四千四百八十四",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11515,6 +11807,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬八千二百七十七口八萬四千四百八十四",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11544,6 +11837,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一萬六千六百六十七口五萬二千八十七",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11573,6 +11867,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一萬六千六百六十七口五萬二千八十七",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11602,6 +11897,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸三萬二千八百七十七口六萬三千八百三十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11631,6 +11927,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸三萬二千八百七十七口六萬三千八百三十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11660,6 +11957,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 懷安軍 崇甯戸二萬九千六百二十五口一十七萬四千九百八十五",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11689,6 +11987,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 懷安軍 崇甯戸二萬九千六百二十五口一十七萬四千九百八十五",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11718,6 +12017,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 寧西軍 崇甯戸四萬七千五十七口一十一萬一千七百五十四",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11747,6 +12047,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 寧西軍 崇甯戸四萬七千五十七口一十一萬一千七百五十四",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11776,6 +12077,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 富順監 崇甯戸一萬一千二百四十一口二萬三千七百一十六",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11805,6 +12107,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 富順監 崇甯戸一萬一千二百四十一口二萬三千七百一十六",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11834,6 +12137,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 興元府 崇甯戸六萬二百八十四口一十二萬三千五百四十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11863,6 +12167,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 興元府 崇甯戸六萬二百八十四口一十二萬三千五百四十",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11892,6 +12197,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸二萬五千三百七十三口五萬一千五百三十九",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11921,6 +12227,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸二萬五千三百七十三口五萬一千五百三十九",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11950,6 +12257,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬五千四百九十口九萬八千五百六十七",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -11979,6 +12287,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬五千四百九十口九萬八千五百六十七",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12008,6 +12317,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬三千九百三十六口一十萬九百七",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12037,6 +12347,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸四萬三千九百三十六口一十萬九百七",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12066,6 +12377,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 隆慶府 崇甯戸三萬五千二十三口一十萬七千五百七十三",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12095,6 +12407,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 隆慶府 崇甯戸三萬五千二十三口一十萬七千五百七十三",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12124,6 +12437,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸二萬三千三百三十七口四萬一千五百一十六",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12153,6 +12467,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸二萬三千三百三十七口四萬一千五百一十六",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12182,6 +12497,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一萬二千五百三十一口二萬二千七十八",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12211,6 +12527,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一萬二千五百三十一口二萬二千七十八",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12240,6 +12557,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一萬二千四百三十口一萬九千六百七十三",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12269,6 +12587,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸一萬二千四百三十口一萬九千六百七十三",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12298,6 +12617,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸二萬七千八百二十七口五萬一千四百七十二",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12327,6 +12647,7 @@
         "license": "LicenseRef-citation-only",
         "kind": "primary",
         "locator": "宋史/卷089 未知 崇甯戸二萬七千八百二十七口五萬一千四百七十二",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12355,7 +12676,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 京畿路",
+        "locator": "宋史/卷085 derived circuit sum 京畿路",
+        "textBasis": "wikisource@2618630",
         "pageVerified": false
       }
     },
@@ -12384,7 +12706,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 京東東路",
+        "locator": "宋史/卷085 derived circuit sum 京東東路",
+        "textBasis": "wikisource@2618630",
         "pageVerified": false
       }
     },
@@ -12413,7 +12736,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 京東西路",
+        "locator": "宋史/卷085 derived circuit sum 京東西路",
+        "textBasis": "wikisource@2618630",
         "pageVerified": false
       }
     },
@@ -12442,7 +12766,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 京西南路",
+        "locator": "宋史/卷085 derived circuit sum 京西南路",
+        "textBasis": "wikisource@2618630",
         "pageVerified": false
       }
     },
@@ -12471,7 +12796,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 京西北路",
+        "locator": "宋史/卷085 derived circuit sum 京西北路",
+        "textBasis": "wikisource@2618630",
         "pageVerified": false
       }
     },
@@ -12500,7 +12826,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 河北東路",
+        "locator": "宋史/卷086 derived circuit sum 河北東路",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -12529,7 +12856,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 河北西路",
+        "locator": "宋史/卷086 derived circuit sum 河北西路",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -12558,7 +12886,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 河東路",
+        "locator": "宋史/卷086 derived circuit sum 河東路",
+        "textBasis": "wikisource@2057390",
         "pageVerified": false
       }
     },
@@ -12587,7 +12916,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 永興軍路",
+        "locator": "宋史/卷087 derived circuit sum 永興軍路",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -12616,7 +12946,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 秦鳳路",
+        "locator": "宋史/卷087 derived circuit sum 秦鳳路",
+        "textBasis": "wikisource@2599839",
         "pageVerified": false
       }
     },
@@ -12645,7 +12976,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 兩浙路",
+        "locator": "宋史/卷088 derived circuit sum 兩浙路",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -12674,7 +13006,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 淮南東路",
+        "locator": "宋史/卷088 derived circuit sum 淮南東路",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -12703,7 +13036,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 淮南西路",
+        "locator": "宋史/卷088 derived circuit sum 淮南西路",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -12732,7 +13066,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 江南東路",
+        "locator": "宋史/卷088 derived circuit sum 江南東路",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -12761,7 +13096,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 江南西路",
+        "locator": "宋史/卷088 derived circuit sum 江南西路",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -12790,7 +13126,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 荊湖北路",
+        "locator": "宋史/卷088 derived circuit sum 荊湖北路",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -12819,7 +13156,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 荊湖南路",
+        "locator": "宋史/卷088 derived circuit sum 荊湖南路",
+        "textBasis": "wikisource@1873924",
         "pageVerified": false
       }
     },
@@ -12848,7 +13186,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 成都府路",
+        "locator": "宋史/卷089 derived circuit sum 成都府路",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12877,7 +13216,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 潼川府路",
+        "locator": "宋史/卷089 derived circuit sum 潼川府路",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -12906,7 +13246,8 @@
         "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary",
-        "locator": "宋史·地理志 derived circuit sum 利州路",
+        "locator": "宋史/卷089 derived circuit sum 利州路",
+        "textBasis": "wikisource@1875817",
         "pageVerified": false
       }
     },
@@ -47190,6 +47531,6 @@
     "ge2013 rows: 200 decades × PLS+PC",
     "bai-kung decades: 206",
     "gpih derived decades ≤1279: 30",
-    "core observations: 1666; econ-nc (GPIH derived): 30; unitConv: 4"
+    "core observations: 1666; econ-nc (GPIH derived): 30; unitConv: 4; modernAnchors: 6"
   ]
 }

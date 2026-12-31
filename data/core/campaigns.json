@@ -36,7 +36,7 @@
           "to": "采石",
           "confidence": "medium",
           "source": {
-            "id": "song-xiaozong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》相关本纪；引文见 lesson:caishi-1161"
@@ -52,7 +52,7 @@
           "from": "采石",
           "confidence": "medium",
           "source": {
-            "id": "song-xiaozong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》相关本纪；引文见 lesson:caishi-1161"
@@ -65,13 +65,13 @@
       ],
       "sources": [
         {
-          "id": "song-xiaozong",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史》相关本纪；引文见 lesson:caishi-1161"
         },
         {
-          "id": "jin-hailing",
+          "id": "jinshi-2020",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《金史》海陵纪等；见 lesson:caishi-1161"
@@ -114,7 +114,7 @@
           "to": "澶州",
           "confidence": "medium",
           "source": {
-            "id": "song-zhenzong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本"
@@ -130,7 +130,7 @@
           "to": "澶州",
           "confidence": "medium",
           "source": {
-            "id": "song-zhenzong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本"
@@ -146,7 +146,7 @@
           "from": "澶州",
           "confidence": "medium",
           "source": {
-            "id": "song-zhenzong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本"
@@ -159,13 +159,13 @@
       ],
       "sources": [
         {
-          "id": "song-zhenzong",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史》卷七《真宗纪》；引文见 lesson:chanyuan-1004 冻结本"
         },
         {
-          "id": "liao-shengzong",
+          "id": "liaoshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《辽史》卷十四《圣宗纪》；引文见 lesson:chanyuan-1004 冻结本"
@@ -213,7 +213,7 @@
           "to": "钓鱼城",
           "confidence": "medium",
           "source": {
-            "id": "song-lishi",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》理宗纪、王坚相关记载；《元史》宪宗纪记钓鱼山"
@@ -229,7 +229,7 @@
           "from": "钓鱼城",
           "confidence": "medium",
           "source": {
-            "id": "song-lishi",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》理宗纪、王坚相关记载；《元史》宪宗纪记钓鱼山"
@@ -239,13 +239,13 @@
       "outcome": "钓鱼城坚守。攻城阵地几何本票不发明；兵力暂无可靠数据。",
       "sources": [
         {
-          "id": "song-lishi",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史》理宗纪、王坚相关记载；《元史》宪宗纪记钓鱼山"
         },
         {
-          "id": "guobao-diaoyu",
+          "id": "state-council-guobao",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "全国重点文物保护单位「钓鱼城遗址」确认合川地名（名单本身无经纬度）"
@@ -287,7 +287,7 @@
           "to": "富平",
           "confidence": "medium",
           "source": {
-            "id": "song-gaozong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》高宗纪、张浚传等记富平之役"
@@ -303,7 +303,7 @@
           "from": "富平",
           "confidence": "medium",
           "source": {
-            "id": "song-gaozong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》高宗纪、张浚传等记富平之役"
@@ -313,13 +313,13 @@
       "outcome": "宋军溃败，陕西战局恶化。具体阵列与兵力数字本票不录。",
       "sources": [
         {
-          "id": "song-gaozong",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史》高宗纪、张浚传等记富平之役"
         },
         {
-          "id": "jin-shi",
+          "id": "jinshi-2020",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《金史》相关列传记富平"
@@ -362,7 +362,7 @@
           "to": "好水川",
           "confidence": "medium",
           "source": {
-            "id": "song-rencheng",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库"
@@ -378,7 +378,7 @@
           "from": "好水川",
           "confidence": "medium",
           "source": {
-            "id": "song-rencheng",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库"
@@ -388,13 +388,13 @@
       "outcome": "宋军惨败。行军折线与兵力本票无可靠可钉几何/数字，geom 与 strength 均缺。",
       "sources": [
         {
-          "id": "song-rencheng",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史》相关纪传（任福、夏国传）卷次；本票不新抓维基文库"
         },
         {
-          "id": "xixia-shu",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史·夏国传》记好水川之役"
@@ -448,7 +448,7 @@
           "to": "东京",
           "confidence": "medium",
           "source": {
-            "id": "song-qinzong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》钦宗纪等；引文见 lesson:jingkang-1127"
@@ -464,7 +464,7 @@
           "from": "东京",
           "confidence": "medium",
           "source": {
-            "id": "song-qinzong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》钦宗纪等；引文见 lesson:jingkang-1127"
@@ -477,13 +477,13 @@
       ],
       "sources": [
         {
-          "id": "song-qinzong",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史》钦宗纪等；引文见 lesson:jingkang-1127"
         },
         {
-          "id": "jin-taizong",
+          "id": "jinshi-2020",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《金史》太宗纪等；见 lesson:jingkang-1127"
@@ -531,7 +531,7 @@
           "to": "襄阳",
           "confidence": "medium",
           "source": {
-            "id": "song-duzong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》度宗纪等记襄樊之役"
@@ -547,7 +547,7 @@
           "from": "襄阳",
           "confidence": "medium",
           "source": {
-            "id": "song-duzong",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》度宗纪等记襄樊之役"
@@ -557,13 +557,13 @@
       "outcome": "襄樊失守，长江中游门户洞开。围城线几何与兵力本票宁缺。",
       "sources": [
         {
-          "id": "song-duzong",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史》度宗纪等记襄樊之役"
         },
         {
-          "id": "yuan-shizu",
+          "id": "yuanshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《元史》世祖纪、阿术传等"
@@ -605,7 +605,7 @@
           "to": "郾城",
           "confidence": "medium",
           "source": {
-            "id": "song-yuefei",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史·岳飞传》记郾城之战"
@@ -621,7 +621,7 @@
           "from": "郾城",
           "confidence": "medium",
           "source": {
-            "id": "song-yuefei",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史·岳飞传》记郾城之战"
@@ -631,13 +631,13 @@
       "outcome": "郾城大捷之一役。阵列几何与兵力本票无可靠数字/折线，不发明。",
       "sources": [
         {
-          "id": "song-yuefei",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史·岳飞传》记郾城之战"
         },
         {
-          "id": "jin-wushu",
+          "id": "jinshi-2020",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《金史》宗弼传等相关记载"
@@ -685,7 +685,7 @@
           "to": "崖山",
           "confidence": "medium",
           "source": {
-            "id": "song-benji",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279"
@@ -701,7 +701,7 @@
           "from": "崖山",
           "confidence": "medium",
           "source": {
-            "id": "song-benji",
+            "id": "songshi-wikisource",
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279"
@@ -714,13 +714,13 @@
       ],
       "sources": [
         {
-          "id": "song-benji",
+          "id": "songshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《宋史》瀛国公/二王相关纪；引文见 lesson:yashan-song-1279"
         },
         {
-          "id": "yuan-zhang",
+          "id": "yuanshi-wikisource",
           "license": "LicenseRef-citation-only",
           "kind": "primary",
           "locator": "《元史》张弘范传等；见 lesson:yashan-song-1279"

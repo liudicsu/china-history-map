@@ -6330,7 +6330,7 @@
         "note": "Song UnitConv"
       }
     ],
-    "builtAt": "2026-12-12T04:33:34.856Z",
+    "builtAt": "2026-12-31T04:20:03.048Z",
     "script": "scripts/build/econ.ts"
   },
   {
@@ -6347,7 +6347,7 @@
         "note": "Song UnitConv"
       }
     ],
-    "builtAt": "2026-12-12T04:33:34.856Z",
+    "builtAt": "2026-12-31T04:20:03.048Z",
     "script": "scripts/build/econ.ts"
   },
   {
@@ -6384,121 +6384,16 @@
         "note": "DATA §9.5 / C_economy_prices.md §4.2 汇率约 6.68 元/美元（2026-10-22，FXStreet / 广发银行牌价）"
       }
     ],
-    "builtAt": "2026-12-30T12:14:33.351Z",
+    "builtAt": "2026-12-31T04:20:03.048Z",
     "script": "scripts/build/econ.ts"
   },
   {
     "file": "core/stories.json",
     "sources": [
       {
-        "id": "research-b-canal",
+        "id": "research-b",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation"
-      },
-      {
-        "id": "songshi-taizu-limit",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "songshi-taizu",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "work-guangji",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "work-bian-he",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "work-huimin",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "work-jinshui",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "songshi-hequ-absent",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "zuozhuan-aigong9",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "water-han-course",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "research-b-yellow",
-        "license": "LicenseRef-citation-only",
-        "kind": "secondary-compilation"
-      },
-      {
-        "id": "songshi-renzong",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "water-beiliu",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "water-subei",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "research-b-coast",
-        "license": "LicenseRef-citation-only",
-        "kind": "secondary-compilation"
-      },
-      {
-        "id": "water-ergu",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "songshi-chengfang-not-used",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "xu-zizhi-069",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "xu-zizhi-077",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "water-liangshan",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "songshi-duchong",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "water-nanliu",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
       },
       {
         "id": "songshi-wikisource",
@@ -6506,37 +6401,22 @@
         "kind": "primary"
       },
       {
-        "id": "event-jingkang",
+        "id": "zuozhuan",
+        "license": "LicenseRef-citation-only",
+        "kind": "primary"
+      },
+      {
+        "id": "houhanshu",
         "license": "LicenseRef-citation-only",
         "kind": "dataset"
       },
       {
-        "id": "event-fuping",
+        "id": "xu-zizhi-tongjian",
         "license": "LicenseRef-citation-only",
-        "kind": "dataset"
+        "kind": "primary"
       },
       {
-        "id": "pass-jianmen",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "lesson-song-jin-1142",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "pass-tongguan",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "event-caishi",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "lesson-jiading-1208",
+        "id": "state-council-guobao",
         "license": "LicenseRef-citation-only",
         "kind": "dataset"
       },
@@ -6546,29 +6426,19 @@
         "kind": "primary"
       },
       {
-        "id": "lesson-caizhou",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "event-diaoyucheng",
-        "license": "LicenseRef-citation-only",
-        "kind": "dataset"
-      },
-      {
-        "id": "event-yashan",
+        "id": "jinshi-2020",
         "license": "LicenseRef-citation-only",
         "kind": "dataset"
       }
     ],
-    "builtAt": "2026-12-31T03:33:44.452Z",
+    "builtAt": "2026-12-31T04:20:00.865Z",
     "script": "scripts/build/stories.ts"
   },
   {
     "file": "core/story-geoms.json",
     "sources": [
       {
-        "id": "songshi-hequzhi",
+        "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       },
@@ -6578,23 +6448,13 @@
         "kind": "secondary-compilation"
       },
       {
-        "id": "songshi-fan-gong-di",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "naturalearth-10m-lakes",
+        "id": "naturalearth",
         "license": "PD",
         "kind": "dataset",
         "version": "v5.1.1"
       },
       {
-        "id": "houhanshu-wangjing",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "songshi-hequ",
+        "id": "houhanshu",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       },
@@ -6604,44 +6464,34 @@
         "kind": "dataset"
       },
       {
-        "id": "zuozhuan-aigong9",
+        "id": "zuozhuan",
         "license": "PD",
         "kind": "primary"
       },
       {
-        "id": "suishu-hequ",
+        "id": "suishu",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       }
     ],
-    "builtAt": "2026-12-31T03:33:44.459Z",
+    "builtAt": "2026-12-31T04:20:00.872Z",
     "script": "scripts/build/story-geoms.ts"
   },
   {
     "file": "core/passes.json",
     "sources": [
       {
-        "id": "zhwiki-guobao-sichuan-jianmen",
+        "id": "zhwiki-community-coords",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation"
       },
       {
-        "id": "guobao-jianmen-locality",
+        "id": "state-council-guobao",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation"
       },
       {
-        "id": "research-b-passes",
-        "license": "LicenseRef-citation-only",
-        "kind": "secondary-compilation"
-      },
-      {
-        "id": "zhwiki-juyong-yuntai-coords",
-        "license": "LicenseRef-citation-only",
-        "kind": "secondary-compilation"
-      },
-      {
-        "id": "guobao-juyong-locality",
+        "id": "research-b",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation"
       },
@@ -6651,54 +6501,34 @@
         "kind": "dataset"
       },
       {
-        "id": "guobao-tongguan-locality",
+        "id": "shaanxi-wenwuzhi",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation"
       },
       {
-        "id": "shaanxi-wwz-tongguan",
-        "license": "LicenseRef-citation-only",
-        "kind": "secondary-compilation"
-      },
-      {
-        "id": "zhwiki-yanmen-article-coords",
-        "license": "LicenseRef-citation-only",
-        "kind": "secondary-compilation"
-      },
-      {
-        "id": "guobao-yanmen-locality",
-        "license": "LicenseRef-citation-only",
-        "kind": "secondary-compilation"
-      },
-      {
-        "id": "yanmen-xijing-move",
+        "id": "shanxi-difangzhi-yanmen",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation"
       }
     ],
-    "builtAt": "2026-12-31T03:33:45.559Z",
+    "builtAt": "2026-12-31T04:19:58.530Z",
     "script": "scripts/build/passes.ts"
   },
   {
     "file": "core/campaigns.json",
     "sources": [
       {
-        "id": "song-xiaozong",
+        "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       },
       {
-        "id": "jin-hailing",
+        "id": "jinshi-2020",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       },
       {
-        "id": "song-zhenzong",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "liao-shengzong",
+        "id": "liaoshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       },
@@ -6708,84 +6538,24 @@
         "kind": "secondary-compilation"
       },
       {
-        "id": "song-lishi",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "guobao-diaoyu",
+        "id": "state-council-guobao",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation"
       },
       {
-        "id": "song-gaozong",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "jin-shi",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "song-rencheng",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "xixia-shu",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "song-qinzong",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "jin-taizong",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "song-duzong",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "yuan-shizu",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "song-yuefei",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "jin-wushu",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "song-benji",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
-        "id": "yuan-zhang",
+        "id": "yuanshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       }
     ],
-    "builtAt": "2026-12-31T03:33:46.612Z",
+    "builtAt": "2026-12-31T04:19:57.362Z",
     "script": "scripts/build/campaigns.ts"
   },
   {
     "file": "core/route-graph.json",
     "sources": [
       {
-        "id": "songshi-hequ",
+        "id": "songshi-wikisource",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       },
@@ -6800,12 +6570,12 @@
         "kind": "dataset"
       },
       {
-        "id": "zuozhuan-aigong9",
+        "id": "zuozhuan",
         "license": "PD",
         "kind": "primary"
       },
       {
-        "id": "suishu-hequ",
+        "id": "suishu",
         "license": "LicenseRef-citation-only",
         "kind": "primary"
       },
@@ -6820,7 +6590,7 @@
         "kind": "primary"
       }
     ],
-    "builtAt": "2026-12-31T03:33:47.636Z",
+    "builtAt": "2026-12-31T04:20:01.898Z",
     "script": "scripts/build/graph.ts"
   },
   {
@@ -6837,12 +6607,12 @@
         "kind": "dataset"
       },
       {
-        "id": "research-b-walls",
+        "id": "research-b",
         "license": "LicenseRef-citation-only",
         "kind": "secondary-compilation"
       }
     ],
-    "builtAt": "2026-12-31T03:33:48.741Z",
+    "builtAt": "2026-12-31T04:19:59.696Z",
     "script": "scripts/build/walls.ts"
   }
 ]

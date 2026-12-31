@@ -44,13 +44,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "research-b-canal",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md §2.1 北宋汴河四河（显德治汴为二次整理；本库无冻结世宗本纪浚汴句）"
             },
             {
-              "id": "songshi-taizu-limit",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "宋史/卷001 wikisource@2570510「周顯德中，宣祖貴…」——非浚汴记载，故不引作浚汴出处"
@@ -96,13 +96,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "songshi-taizu",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "宋史/卷001 建隆二年二月壬申「疏五丈河」wikisource@2570510"
             },
             {
-              "id": "work-guangji",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "work:guangji-he（五丈河；TR-165）"
@@ -147,13 +147,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "songshi-taizu",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "宋史/卷001 乾德二年二月「浚汴河」wikisource@2570510"
             },
             {
-              "id": "work-bian-he",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "work:bian-he（TR-165；status open[907,1128) abandoned[1128,1280)）"
@@ -199,13 +199,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "songshi-taizu",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "宋史/卷003 本纪第三太祖三 开宝八年十二月庚子「幸惠民河觀築堰」wikisource@2285055"
             },
             {
-              "id": "work-huimin",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "work:huimin-he（TR-165；淮宁/陈州锚点）"
@@ -251,13 +251,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "songshi-taizu",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "宋史/卷003 本纪第三太祖三 开宝九年五月己巳「觀漁金水河」wikisource@2285055"
             },
             {
-              "id": "work-jinshui",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "work:jinshui-he（confidence=low；TR-165）"
@@ -302,13 +302,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "research-b-canal",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md §2.1「年漕运额常见数据六百万石（待核，景德/大中祥符定额）」"
             },
             {
-              "id": "songshi-hequ-absent",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "《宋史·河渠志》尚未冻结于本库；本票不编造河渠志引文"
@@ -348,13 +348,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "research-b-canal",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md §2.1「1128 金兵南下后断航，元代淤平」"
             },
             {
-              "id": "work-bian-he",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "work:bian-he status abandoned[1128,1280)；无《宋史·河渠志》冻结引文，故本章不设 quote"
@@ -426,7 +426,7 @@
           "charts": [],
           "sources": [
             {
-              "id": "zuozhuan-aigong9",
+              "id": "zuozhuan",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "左传·哀公九年（wikisource@7908334）"
@@ -473,7 +473,7 @@
           "charts": [],
           "sources": [
             {
-              "id": "research-b-canal",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md §2.1 山阳渎/淮南运河；几何见 work:huainan-canal"
@@ -527,13 +527,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "water-han-course",
+              "id": "houhanshu",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "water:yellow-river:han-course-907-1048（TR-164；[907,1048)）"
             },
             {
-              "id": "research-b-yellow",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md §1；DATA §6 黄河关键帧"
@@ -578,13 +578,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "songshi-renzong",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "宋史/卷011 wikisource@2285045「河決澶州商胡埽」"
             },
             {
-              "id": "water-beiliu",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "water:yellow-river:1048-beiliu（[1048,1128)）"
@@ -620,13 +620,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "water-subei",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "water:subei-coast:fan-gong-di-11c（[1024,1128)；TR-164）"
             },
             {
-              "id": "research-b-coast",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md §1 苏北海岸；DESIGN §8.3"
@@ -663,19 +663,19 @@
           "charts": [],
           "sources": [
             {
-              "id": "water-ergu",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "water:yellow-river:1060-ergu-dongliu（[1060,1128)，与北流并存；TR-164）"
             },
             {
-              "id": "research-b-yellow",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md；DATA §6（嘉祐东流开通；本库无冻结嘉祐东流本纪句）"
             },
             {
-              "id": "songshi-chengfang-not-used",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "宋史/卷468 程昉传「釃二股河導之使東」为熙宁初河决枣强后事，不引作 1060 章 quote"
@@ -721,13 +721,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "xu-zizhi-069",
+              "id": "xu-zizhi-tongjian",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "续资治通鉴/卷069 熙宁五年闰月「昨修二股，費至少而公私田皆出」wikisource@2299555"
             },
             {
-              "id": "research-b-yellow",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/research/B_geo_military_routes.md；DESIGN §8.3「三次回河之争」"
@@ -773,13 +773,13 @@
           "charts": [],
           "sources": [
             {
-              "id": "xu-zizhi-077",
+              "id": "xu-zizhi-tongjian",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "续资治通鉴/卷077 元丰五年八月「歸納梁山濼」（原武决溢；同年永乐城）wikisource@2295393"
             },
             {
-              "id": "water-liangshan",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "water:liangshan-po:expansion-1000-1128（[1000,1128)；TR-164）"
@@ -818,19 +818,19 @@
           "charts": [],
           "sources": [
             {
-              "id": "songshi-duchong",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "primary",
               "locator": "宋史/卷475 杜充传（人物与守汴可参；「杜充，字公美」仅为传首，不作决河引文；决河夺淮细节未见冻结河渠志）"
             },
             {
-              "id": "water-nanliu",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "water:yellow-river:1128-nanliu（[1128,1195)；TR-164）"
             },
             {
-              "id": "research-b-yellow",
+              "id": "research-b",
               "license": "LicenseRef-citation-only",
               "kind": "secondary-compilation",
               "locator": "docs/DATA.md §6；research/B「1128 杜充决河南流夺泗入淮」"
@@ -900,7 +900,7 @@
               "locator": "宋史/卷023「秦元領保甲斬關遁，京城陷。」wikisource@2630041"
             },
             {
-              "id": "event-jingkang",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "event:jingkang-1126；lesson:jingkang-1127（TR-176 / 既有课）"
@@ -936,7 +936,7 @@
           "charts": [],
           "sources": [
             {
-              "id": "event-fuping",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "event:fuping-1130（TR-176；《宋史》高宗纪等见战役 sources；本章不新编 quote）"
@@ -974,7 +974,7 @@
           "charts": [],
           "sources": [
             {
-              "id": "pass-jianmen",
+              "id": "state-council-guobao",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "pass:jianmen cameraPreset / profileLine（TR-174）；本章无新 quote"
@@ -1027,7 +1027,7 @@
               "locator": "宋史/卷029「約以淮水中流畫疆…」wikisource@2285125；lesson:song-jin-1142"
             },
             {
-              "id": "lesson-song-jin-1142",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "lesson:song-jin-1142（TR-115；1141 立誓 / 1142 金方受誓）"
@@ -1065,7 +1065,7 @@
           "charts": [],
           "sources": [
             {
-              "id": "pass-tongguan",
+              "id": "state-council-guobao",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "pass:tongguan cameraPreset / profileLine（TR-174）；本章无新 quote"
@@ -1117,7 +1117,7 @@
               "locator": "宋史/卷032「辛丑，金人自渦口渡淮。」wikisource@2315065"
             },
             {
-              "id": "event-caishi",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "event:caishi-1161；lesson:caishi-1161"
@@ -1168,7 +1168,7 @@
               "locator": "宋史/卷038「丁亥，下詔伐金。」wikisource@2285218（开禧二年五月＝1206）"
             },
             {
-              "id": "lesson-jiading-1208",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "lesson:jiading-1208 mapNote / TR-115；本专题不新造第十五课"
@@ -1219,7 +1219,7 @@
               "locator": "金史/卷18「辛亥，大元兵築長壘圍蔡城。」wikisource@2432702"
             },
             {
-              "id": "lesson-caizhou",
+              "id": "jinshi-2020",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "lesson:caizhou-jin-1234"
@@ -1255,7 +1255,7 @@
           "charts": [],
           "sources": [
             {
-              "id": "event-diaoyucheng",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "event:diaoyucheng-1259（TR-176；不发明围城折线）"
@@ -1307,7 +1307,7 @@
               "locator": "宋史/卷047「己卯，都元帥張弘范、李恒征崖山。」wikisource@2642866"
             },
             {
-              "id": "event-yashan",
+              "id": "songshi-wikisource",
               "license": "LicenseRef-citation-only",
               "kind": "dataset",
               "locator": "event:yashan-1279；lesson:yashan-song-1279"

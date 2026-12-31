@@ -86,19 +86,19 @@
       "battles": [],
       "sources": [
         {
-          "id": "zhwiki-guobao-sichuan-jianmen",
+          "id": "zhwiki-community-coords",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "中文维基「四川省境内的全国重点文物保护单位列表」条目「剑门蜀道遗址」社区坐标 32°12′47″N 105°33′48″E（非国务院公布坐标；国保名单本身不含经纬度）"
         },
         {
-          "id": "guobao-jianmen-locality",
+          "id": "state-council-guobao",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "第六批全国重点文物保护单位「剑门蜀道遗址」（国务院 2006）——确认剑阁县官方遗址地名；名单无坐标，本票钉点不归因于国务院"
         },
         {
-          "id": "research-b-passes",
+          "id": "research-b",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "docs/research/B_geo_military_routes.md §4.1 剑门关（通道/战事说明；其 Wikidata 初值不作本票钉点权威）"
@@ -191,19 +191,19 @@
       "battles": [],
       "sources": [
         {
-          "id": "zhwiki-juyong-yuntai-coords",
+          "id": "zhwiki-community-coords",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "中文维基「居庸关云台」条目社区坐标 40°17′20.4″N 116°4′4.8″E（非国务院公布坐标；国保名单本身不含经纬度）"
         },
         {
-          "id": "guobao-juyong-locality",
+          "id": "state-council-guobao",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "第一批全国重点文物保护单位「居庸关云台」（国务院 1961；1-98）及北京市文物局名录——确认昌平区南口镇居庸关关城内；名单无坐标"
         },
         {
-          "id": "research-b-passes",
+          "id": "research-b",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "docs/research/B_geo_military_routes.md §4.1 居庸关（西→东剖面几何示意）"
@@ -306,19 +306,19 @@
           "locator": "Bigemap 在线地图「潼关古城」POI（经度 110.28981、纬度 34.603203；页面记述港口镇杨家庄、城北村故城遗迹）http://www.bigemap.net/city-696.html"
         },
         {
-          "id": "guobao-tongguan-locality",
+          "id": "state-council-guobao",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "第七批全国重点文物保护单位「潼关故城」（国务院 2013；7-0453-1-453）——确认港口镇杨家庄、城北村一带地名；名单无坐标，钉点不归因于国务院"
         },
         {
-          "id": "shaanxi-wwz-tongguan",
+          "id": "shaanxi-wenwuzhi",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "陕西省文物志/省局转述——故城北临黄河、南接潼洛川口；天授二年迁塬下（唐—明城址）"
         },
         {
-          "id": "research-b-passes",
+          "id": "research-b",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "docs/research/B_geo_military_routes.md §4.1 潼关（剖面几何示意；高程须 z10 重测；不用其 Wikidata 初值作钉点权威）"
@@ -403,25 +403,25 @@
       "battles": [],
       "sources": [
         {
-          "id": "zhwiki-yanmen-article-coords",
+          "id": "zhwiki-community-coords",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "中文维基「雁门关」条目社区坐标 39°11′13″N 112°51′48″E（112.86333, 39.18694）；非国务院公布坐标；中文维基山西国保列表该行仅有代县/明代、无经纬度"
         },
         {
-          "id": "guobao-yanmen-locality",
+          "id": "state-council-guobao",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "第五批全国重点文物保护单位「长城—雁门关段」（国务院 2001；5-442(7)）——确认代县官方遗址地名；名单无坐标"
         },
         {
-          "id": "yanmen-xijing-move",
+          "id": "shanxi-difangzhi-yanmen",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "山西省文物局/地方志转述乾隆《宁武府志》「旧关在雁门山上，明洪武七年移至今址」；《读史方舆纪要》西陉在今关西数里；西陉/铁裹门约在今关西南 5 km——本票未钉旧关坐标"
         },
         {
-          "id": "research-b-passes",
+          "id": "research-b",
           "license": "LicenseRef-citation-only",
           "kind": "secondary-compilation",
           "locator": "docs/research/B_geo_military_routes.md §4.1 雁门关（战事说明；不用英文维基国保列表或 Wikidata P625 作钉点权威）"
