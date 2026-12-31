@@ -11,6 +11,7 @@ import {
   buildPlaceTreeFromIndex,
   buildSearchEntries,
   featureForShapeId,
+  hydratePlaceAdm2Map,
   outlineForModernPlace,
   parseSearchQuery,
   resolveModernPlaceSelection,
@@ -99,6 +100,9 @@ describe('M2 2.9 search groups (今地不同, no lng=0 ghosts)', () => {
     expect(a.length).toBe(b.length);
   });
 });
+
+const ADM2_MAP_PATH = join(process.cwd(), 'public/assets/place-adm2-map.json');
+hydratePlaceAdm2Map(JSON.parse(readFileSync(ADM2_MAP_PATH, 'utf8')) as Record<string, string>);
 
 describe('M2 2.9 modern outline (sourced ADM2 shapeId)', () => {
   it('越城区 place:cn-330602 has empty adm2ShapeId → no outline feature', () => {

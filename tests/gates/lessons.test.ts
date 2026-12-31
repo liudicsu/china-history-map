@@ -794,7 +794,7 @@ describe('lessons gate (TR-115: 1208 开禧北伐与嘉定和议)', () => {
     const [q1, q2, q3] = data.quiz;
     expect((q1.options as string[])[q1.answer as number]).toBe('南宋');
     expect(q1.answer).toBe(1);
-    expect(q2.accept).toEqual(['韩侂胄']);
+    expect(q2.accept).toEqual(['韩侂胄', '韓侂冑']);
     expect(q3.answer).toBe(1208);
     expect(q3.tolerance).toBe(0);
     expect(String(q3.explanation)).toContain('1208 年 10 月 12 日');

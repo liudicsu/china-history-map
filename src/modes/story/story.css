@@ -109,3 +109,27 @@
   border-radius: 6px;
   background: color-mix(in srgb, canvastext 8%, transparent);
 }
+
+.story-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.story-switcher button {
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, canvastext 25%, transparent);
+  background: canvas;
+  color: inherit;
+  cursor: pointer;
+}
+
+.story-switcher button.is-active {
+  background: color-mix(in srgb, canvastext 14%, canvas);
+  border-color: color-mix(in srgb, canvastext 55%, transparent);
+  font-weight: 600;
+}

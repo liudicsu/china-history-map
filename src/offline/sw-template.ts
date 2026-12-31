@@ -48,7 +48,7 @@ export function getObsoleteCacheNames(existingKeys: readonly string[], version: 
 
 export function isCoreJsonDataPath(relPath: string): boolean {
   const normalized = relPath.replace(/^\.?\//, '').toLowerCase();
-  if (!normalized.endsWith('.json')) return false;
+  if (!normalized.endsWith('.json') && !normalized.endsWith('.geojson')) return false;
   return (
     normalized.startsWith('data/core/') ||
     normalized.startsWith('data/admin/') ||

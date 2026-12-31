@@ -1,4 +1,4 @@
-export { parseSearchQuery, pinyinInitials, simplifyChinese, type ParsedQuery } from './normalize';
+export { parseSearchQuery, simplifyChinese, type ParsedQuery } from './normalize';
 export {
   buildSearchEntries,
   pickUnitForModernPlace,
@@ -38,6 +38,9 @@ export {
   type OutlineFeatureCollection,
 } from './modern-outline';
 export {
+  PLACE_ADM2_MAP_PATH,
+  hydratePlaceAdm2Map,
+  loadPlaceAdm2Map,
   parsePlaceCrosswalk,
   placeCrosswalkByPlaceId,
   shapeIdForPlace,

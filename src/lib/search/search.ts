@@ -4,7 +4,7 @@
  */
 import { modernNameForPlace, type UnitIndex } from '@/map/unit-index';
 import { isUsableSeat } from '@/workers/lookup-query';
-import { parseSearchQuery, pinyinInitials, simplifyChinese } from './normalize';
+import { parseSearchQuery, simplifyChinese } from './normalize';
 import type { SearchGroup, SearchHit } from './types';
 
 export type SearchableEntry = {
@@ -44,7 +44,10 @@ function placeKeyFor(
   return null;
 }
 
-export function buildSearchEntries(index: UnitIndex): SearchableEntry[] {
+export function buildSearchEntries(
+  index: UnitIndex,
+  initialsFn?: (text: string) => string,
+): SearchableEntry[] {
   const out: SearchableEntry[] = [];
   for (const [unitId, entry] of Object.entries(index.units)) {
     const name = entry.name?.trim();
@@ -57,7 +60,7 @@ export function buildSearchEntries(index: UnitIndex): SearchableEntry[] {
       unitId,
       name,
       nameSimplified,
-      initials: pinyinInitials(nameSimplified),
+      initials: initialsFn ? initialsFn(nameSimplified) : '',
       level: entry.level ?? 'unknown',
       vf: entry.vf ?? null,
       vt: entry.vt ?? null,
