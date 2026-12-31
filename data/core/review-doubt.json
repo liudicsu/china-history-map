@@ -5,137 +5,164 @@
     {
       "entityId": "pass:jianmen",
       "type": "pass",
-      "rationale": "钉点取自社区/商业地图坐标并核对官方地名（中文维基四川国保列表社区坐标 32°12′47″N 105°33′48″E；人工核对落在剑阁县剑门关镇。国务院/省局名单确认遗址但不含坐标）。无可核验冻结原文引文；不把坐标归因于国务院国保名单。battles 暂空见 OPEN_ISSUES。"
+      "rationale": "钉点取自社区/商业地图坐标并核对官方地名（中文维基四川国保列表社区坐标 32°12′47″N 105°33′48″E；人工核对落在剑阁县剑门关镇。国务院/省局名单确认遗址但不含坐标）。无可核验冻结原文引文；不把坐标归因于国务院国保名单。battles 暂空见 OPEN_ISSUES。",
+      "userNote": "坐标取自公开地图并经官方地名核对，暂无一手古籍引文，战例待补。"
     },
     {
       "entityId": "pass:juyong",
       "type": "pass",
-      "rationale": "钉点取自社区/商业地图坐标并核对官方地名（中文维基「居庸关云台」社区坐标 40°17′20.4″N 116°4′4.8″E；人工核对南口镇关城内。国保名单不含坐标）。无可核验冻结原文引文；不把坐标归因于国务院国保名单。battles 暂空见 OPEN_ISSUES。"
+      "rationale": "钉点取自社区/商业地图坐标并核对官方地名（中文维基「居庸关云台」社区坐标 40°17′20.4″N 116°4′4.8″E；人工核对南口镇关城内。国保名单不含坐标）。无可核验冻结原文引文；不把坐标归因于国务院国保名单。battles 暂空见 OPEN_ISSUES。",
+      "userNote": "坐标取自公开地图并经官方地名核对，暂无一手古籍引文，战例待补。"
     },
     {
       "entityId": "pass:tongguan",
       "type": "pass",
-      "rationale": "钉点取自社区/商业地图坐标并核对官方地名（Bigemap「潼关古城」POI 110.28981,34.603203；人工核对港口镇城北村唐—明故城。国保确认地名但不含坐标）。无可核验冻结原文引文；不把坐标归因于国务院国保名单。battles 暂空见 OPEN_ISSUES。"
+      "rationale": "钉点取自社区/商业地图坐标并核对官方地名（Bigemap「潼关古城」POI 110.28981,34.603203；人工核对港口镇城北村唐—明故城。国保确认地名但不含坐标）。无可核验冻结原文引文；不把坐标归因于国务院国保名单。battles 暂空见 OPEN_ISSUES。",
+      "userNote": "坐标取自公开地图并经官方地名核对，暂无一手古籍引文，战例待补。"
     },
     {
       "entityId": "pass:yanmen",
       "type": "pass",
-      "rationale": "钉点取自中文维基「雁门关」条目社区坐标 39°11′13″N 112°51′48″E，并核对代县官方地名。中文维基山西国保列表该行无经纬度；国务院国保名单确认遗址但不含坐标。西陉在西南约 5 km 未钉。无可核验冻结原文引文。battles 暂空见 OPEN_ISSUES。"
+      "rationale": "钉点取自中文维基「雁门关」条目社区坐标 39°11′13″N 112°51′48″E，并核对代县官方地名。中文维基山西国保列表该行无经纬度；国务院国保名单确认遗址但不含坐标。西陉在西南约 5 km 未钉。无可核验冻结原文引文。battles 暂空见 OPEN_ISSUES。",
+      "userNote": "坐标取自公开资料并经代县地名核对，暂无一手古籍引文，战例待补。"
     },
     {
       "entityId": "piece:northern-song-chgis-1000",
       "type": "territory-piece",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+      "userNote": "疆域切片依据历史地理数据集绘制，暂无一手古籍原文引文。"
     },
     {
       "entityId": "piece:northern-song-chgis-1040",
       "type": "territory-piece",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+      "userNote": "疆域切片依据历史地理数据集绘制，暂无一手古籍原文引文。"
     },
     {
       "entityId": "piece:northern-song-chgis-1080",
       "type": "territory-piece",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+      "userNote": "疆域切片依据历史地理数据集绘制，暂无一手古籍原文引文。"
     },
     {
       "entityId": "piece:northern-song-chgis-1100",
       "type": "territory-piece",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+      "userNote": "疆域切片依据历史地理数据集绘制，暂无一手古籍原文引文。"
     },
     {
       "entityId": "piece:northern-song-chgis-1111",
       "type": "territory-piece",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+      "userNote": "疆域切片依据历史地理数据集绘制，暂无一手古籍原文引文。"
     },
     {
       "entityId": "piece:northern-song-chgis-1126",
       "type": "territory-piece",
-      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。"
+      "rationale": "疆域切片主要为几何/数据集来源，无可用冻结原文引文可核；诚实存疑。",
+      "userNote": "疆域切片依据历史地理数据集绘制，暂无一手古籍原文引文。"
     },
     {
       "entityId": "regime:guge",
       "type": "regime",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+      "userNote": "暂无可逐字核验的一手古籍原文引文，暂标待复核。"
     },
     {
       "entityId": "story:bian-river:abandoned-after-1128",
       "type": "story-chapter",
-      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+      "userNote": "本节目前为综合整理说明，暂无一手古籍原文引文。"
     },
     {
       "entityId": "story:huanghe-beiliu:du-chong-1128",
       "type": "story-chapter",
-      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+      "userNote": "本节目前为综合整理说明，暂无一手古籍原文引文。"
     },
     {
       "entityId": "story:huanghe-beiliu:ergu-dongliu",
       "type": "story-chapter",
-      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+      "userNote": "本节目前为综合整理说明，暂无一手古籍原文引文。"
     },
     {
       "entityId": "story:huanghe-beiliu:han-course-before",
       "type": "story-chapter",
-      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+      "userNote": "本节目前为综合整理说明，暂无一手古籍原文引文。"
     },
     {
       "entityId": "story:song-jin-huaiqin:jianmen-3d",
       "type": "story-chapter",
-      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+      "userNote": "本节目前为综合整理说明，暂无一手古籍原文引文。"
     },
     {
       "entityId": "story:song-jin-huaiqin:tongguan-3d",
       "type": "story-chapter",
-      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。"
+      "rationale": "本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。",
+      "userNote": "本节目前为综合整理说明，暂无一手古籍原文引文。"
     },
     {
       "entityId": "wall:jin-jiehao-central",
       "type": "wall",
-      "rationale": "金界壕段：几何来自 Geofabrik china + osmium（ODbL）；dynastyGuess 来自 greatwallarchive 金代点 2 km 缓冲且 reviewed=false。塘泊/堡寨本票省略。无可核验冻结原文引文钉死逐段始建年。"
+      "rationale": "金界壕段：几何来自 Geofabrik china + osmium（ODbL）；dynastyGuess 来自 greatwallarchive 金代点 2 km 缓冲且 reviewed=false。塘泊/堡寨本票省略。无可核验冻结原文引文钉死逐段始建年。",
+      "userNote": "金界壕走向据公开地理与长城资料推算，尚待逐段复核，始建年缺一手引文。"
     },
     {
       "entityId": "wall:jin-jiehao-east",
       "type": "wall",
-      "rationale": "金界壕段：几何来自 Geofabrik china + osmium（ODbL）；dynastyGuess 来自 greatwallarchive 金代点 2 km 缓冲且 reviewed=false。塘泊/堡寨本票省略。无可核验冻结原文引文钉死逐段始建年。"
+      "rationale": "金界壕段：几何来自 Geofabrik china + osmium（ODbL）；dynastyGuess 来自 greatwallarchive 金代点 2 km 缓冲且 reviewed=false。塘泊/堡寨本票省略。无可核验冻结原文引文钉死逐段始建年。",
+      "userNote": "金界壕走向据公开地理与长城资料推算，尚待逐段复核，始建年缺一手引文。"
     },
     {
       "entityId": "wall:jin-jiehao-west",
       "type": "wall",
-      "rationale": "金界壕段：几何来自 Geofabrik china + osmium（ODbL）；dynastyGuess 来自 greatwallarchive 金代点 2 km 缓冲且 reviewed=false。塘泊/堡寨本票省略。无可核验冻结原文引文钉死逐段始建年。"
+      "rationale": "金界壕段：几何来自 Geofabrik china + osmium（ODbL）；dynastyGuess 来自 greatwallarchive 金代点 2 km 缓冲且 reviewed=false。塘泊/堡寨本票省略。无可核验冻结原文引文钉死逐段始建年。",
+      "userNote": "金界壕走向据公开地理与长城资料推算，尚待逐段复核，始建年缺一手引文。"
     },
     {
       "entityId": "water:tai-hu:1000-modern-proxy",
       "type": "water",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+      "userNote": "暂无可逐字核验的一手古籍原文引文，暂标待复核。"
     },
     {
       "entityId": "water:yellow-river:1060-ergu-dongliu",
       "type": "water",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+      "userNote": "暂无可逐字核验的一手古籍原文引文，暂标待复核。"
     },
     {
       "entityId": "water:yellow-river:1128-nanliu",
       "type": "water",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+      "userNote": "暂无可逐字核验的一手古籍原文引文，暂标待复核。"
     },
     {
       "entityId": "water:yellow-river:han-course-907-1048",
       "type": "water",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+      "userNote": "暂无可逐字核验的一手古籍原文引文，暂标待复核。"
     },
     {
       "entityId": "work:bian-he",
       "type": "work",
-      "rationale": "无 fail，但存在无法核验的引文或缺页/定位问题；诚实存疑（doubt 不得视为已发布核验通过）。"
+      "rationale": "无 fail，但存在无法核验的引文或缺页/定位问题；诚实存疑（doubt 不得视为已发布核验通过）。",
+      "userNote": "部分史料引文或卷页定位尚待进一步核校，暂标待复核。"
     },
     {
       "entityId": "work:jiangnan-canal",
       "type": "work",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+      "userNote": "暂无可逐字核验的一手古籍原文引文，暂标待复核。"
     },
     {
       "entityId": "work:zhen-yang-chu-si-locks",
       "type": "work",
-      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。"
+      "rationale": "实体无可核验的冻结原文引文；诚实存疑，不编造摘录。",
+      "userNote": "暂无可逐字核验的一手古籍原文引文，暂标待复核。"
     }
   ]
 }

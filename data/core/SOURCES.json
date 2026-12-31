@@ -6233,7 +6233,27 @@
     "file": "core/lessons.json",
     "sources": [
       {
+        "id": "xin-wudaishi-wikisource",
+        "license": "PD",
+        "kind": "primary"
+      },
+      {
         "id": "songshi-wikisource",
+        "license": "PD",
+        "kind": "primary"
+      },
+      {
+        "id": "liaoshi-wikisource",
+        "license": "PD",
+        "kind": "primary"
+      },
+      {
+        "id": "jinshi-wikisource",
+        "license": "PD",
+        "kind": "primary"
+      },
+      {
+        "id": "xu-zizhi-tongjian",
         "license": "PD",
         "kind": "primary"
       },
@@ -6248,17 +6268,7 @@
         "kind": "dataset"
       },
       {
-        "id": "liaoshi-wikisource",
-        "license": "PD",
-        "kind": "primary"
-      },
-      {
         "id": "qidan-guozhi",
-        "license": "PD",
-        "kind": "primary"
-      },
-      {
-        "id": "jinshi-wikisource",
         "license": "PD",
         "kind": "primary"
       },
@@ -6271,19 +6281,9 @@
         "id": "yuanshi-wikisource",
         "license": "PD",
         "kind": "primary"
-      },
-      {
-        "id": "xin-wudaishi-wikisource",
-        "license": "PD",
-        "kind": "primary"
-      },
-      {
-        "id": "xu-zizhi-tongjian",
-        "license": "PD",
-        "kind": "primary"
       }
     ],
-    "builtAt": "2026-12-31T03:33:49.807Z",
+    "builtAt": "2026-12-31T16:48:13.754Z",
     "script": "scripts/build/lessons.ts"
   },
   {
@@ -6401,11 +6401,6 @@
         "kind": "primary"
       },
       {
-        "id": "zuozhuan",
-        "license": "LicenseRef-citation-only",
-        "kind": "primary"
-      },
-      {
         "id": "houhanshu",
         "license": "LicenseRef-citation-only",
         "kind": "dataset"
@@ -6431,7 +6426,7 @@
         "kind": "dataset"
       }
     ],
-    "builtAt": "2026-12-31T04:20:00.865Z",
+    "builtAt": "2026-12-31T16:48:14.531Z",
     "script": "scripts/build/stories.ts"
   },
   {
@@ -6474,7 +6469,7 @@
         "kind": "primary"
       }
     ],
-    "builtAt": "2026-12-31T04:20:00.872Z",
+    "builtAt": "2026-12-31T16:48:14.540Z",
     "script": "scripts/build/story-geoms.ts"
   },
   {

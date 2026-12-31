@@ -1,0 +1,1 @@
+async function e(e,t=fetch){try{let n=await t(new URL(`data/core/stories.json`,e));if(!n.ok)throw Error(`HTTP ${n.status}`);let r=await n.json();if(typeof r!=`object`||!r||!Array.isArray(r.stories))throw Error(`专题数据格式无效`);return r.stories}catch(e){throw Error(`专题数据加载失败，请稍后刷新重试（${e instanceof Error?e.message:String(e)}）。`,{cause:e})}}export{e as loadStories};
