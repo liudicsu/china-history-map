@@ -129,6 +129,61 @@ h2 {
   background: var(--accent-hover);
   color: #ffffff;
 }
+.home-link {
+  display: inline-block;
+  padding: 8px 15px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.home-link:hover {
+  background: var(--table-head);
+  color: var(--accent-hover);
+}
+.range-notice {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  background: var(--table-head);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--ink-muted);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 0.94rem;
+}
+.doubt-notice {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  background: #fffbeb;
+  border: 1px solid #d97706;
+  border-left: 4px solid #b45309;
+  border-radius: 6px;
+  color: #5c2808;
+  font-size: 0.92rem;
+}
+.doubt-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  margin-right: 6px;
+  border-radius: 4px;
+  background: #fef3c7;
+  border: 1px solid #b45309;
+  color: #5c2808;
+  font-weight: 700;
+  font-size: 0.8rem;
+  vertical-align: baseline;
+}
+.doubt-chapter-note {
+  margin-top: 6px;
+  padding: 5px 8px;
+  background: #fffbeb;
+  border-left: 3px solid #b45309;
+  border-radius: 4px;
+  color: #5c2808;
+  font-size: 0.84rem;
+}
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -200,6 +255,9 @@ tbody th[scope="row"] {
       <p class="page-badge">历史专题摘要 · AI 生成</p>
       <h1>宋金对峙：淮河—秦岭一线</h1>
       <p class="lead">本页为历史专题「宋金对峙：淮河—秦岭一线」的静态章节摘要，共 10 章，涵盖 1127 年 – 1279 年。</p>
+      <div class="doubt-notice" role="note" data-review-status="doubt" data-entity-id="story:song-jin-huaiqin">
+        <span class="doubt-badge">待复核 / 存疑</span>本专题包含 2 章尚待复核的存疑内容（详见下表标注），请勿与已核验通过条目混同。
+      </div>
       <div class="cta-row">
         <a class="cta-link" href="/china-history-map/?m=story&amp;story=song-jin-huaiqin&amp;ch=1">在主地图专题模式中阅读</a>
       </div>
@@ -236,7 +294,7 @@ tbody th[scope="row"] {
               <th scope="row">第 3 章</th>
               <td>1130 年</td>
               <td>剑门关（3D）</td>
-              <td>入蜀孔道剑门；复用 pass:jianmen 镜头与剖面，不改关隘或 DEM 数据。</td>
+              <td>入蜀孔道剑门；复用 pass:jianmen 镜头与剖面，不改关隘或 DEM 数据。<div class="doubt-chapter-note" data-review-status="doubt" data-entity-id="story:song-jin-huaiqin:jianmen-3d"><span class="doubt-badge">待复核 / 存疑</span>本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。</div></td>
               <td><a href="/china-history-map/?m=story&amp;story=song-jin-huaiqin&amp;ch=3">打开本章</a></td>
             </tr>
             <tr>
@@ -250,7 +308,7 @@ tbody th[scope="row"] {
               <th scope="row">第 5 章</th>
               <td>1141 年</td>
               <td>潼关（3D）</td>
-              <td>河山之间的东西孔道；复用 pass:tongguan 镜头与剖面，不改关隘或 DEM。</td>
+              <td>河山之间的东西孔道；复用 pass:tongguan 镜头与剖面，不改关隘或 DEM。<div class="doubt-chapter-note" data-review-status="doubt" data-entity-id="story:song-jin-huaiqin:tongguan-3d"><span class="doubt-badge">待复核 / 存疑</span>本章/专题无 quote.text 可核（或仅有二次整理说明）；诚实存疑，不编造摘录。</div></td>
               <td><a href="/china-history-map/?m=story&amp;story=song-jin-huaiqin&amp;ch=5">打开本章</a></td>
             </tr>
             <tr>
