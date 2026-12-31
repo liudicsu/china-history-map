@@ -69,10 +69,12 @@ describe('TR-207 P1-2: popstate EntityPanel & yearClampNotice sync', () => {
     expect(parseYearClampInfo('')).toBeNull();
   });
 
-  it('App.tsx wires onPop yearClampNotice refresh and .catch() on loadLookupStore/loadUnitIndex', () => {
+  it('App.tsx and useAppUrlSync.ts wire onPop yearClampNotice refresh and .catch() on loadLookupStore/loadUnitIndex', () => {
     const appSrc = readFileSync(join(process.cwd(), 'src/app/App.tsx'), 'utf8');
-    expect(appSrc).toContain('setYearClampNotice(parseYearClampInfo(window.location.search))');
-    expect(appSrc).toContain('resolveUrlEntitySyncAction(');
+    const urlSyncSrc = readFileSync(join(process.cwd(), 'src/app/useAppUrlSync.ts'), 'utf8');
+    expect(appSrc).toContain('useAppUrlSync(');
+    expect(urlSyncSrc).toContain('parseYearClampInfo(win.location.search)');
+    expect(urlSyncSrc).toContain('resolveUrlEntitySyncAction(');
     expect(appSrc).toMatch(/loadLookupStore\(baseHref\)[\s\S]{0,250}\.catch\(/);
     expect(appSrc).toMatch(/loadUnitIndex\(baseHref\)[\s\S]{0,350}\.catch\(/);
     expect(appSrc).toContain('clearUnitIndexCache(baseHref)');
