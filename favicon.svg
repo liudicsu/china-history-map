@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="舆图千年">
+  <rect x="2" y="2" width="28" height="28" rx="6" fill="#9e2a2b" />
+  <rect x="5" y="5" width="22" height="22" rx="3" fill="none" stroke="#f7efe2" stroke-width="1.5" />
+  <path d="M9 11h14M16 11v12M11 17h10M10 23h12" stroke="#f7efe2" stroke-width="1.8" stroke-linecap="round" />
+</svg>
