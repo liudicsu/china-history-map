@@ -168,6 +168,8 @@ describe('accept:mc clean and full modes', () => {
       'tests/gates/territory-tr53.test.ts',
       'tests/gates/quotes.test.ts',
       'tests/gates/size.test.ts',
+      'tests/gates/style-sources.test.ts',
+      'tests/unit/entity-panel.test.ts',
       'tests/unit/ai-notice.test.ts',
       'tests/unit/econ.test.ts',
       'tests/unit/error-boundary.test.ts',

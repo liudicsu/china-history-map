@@ -162,7 +162,12 @@ describe('EntityPanel with fixture store', () => {
     );
     expect(html).toContain('data-testid="entity-tab-geo"');
     expect(html).toMatch(/data-testid="entity-tab-geo"[^>]*data-enabled="false"/);
-    expect(html).toMatch(/data-testid="entity-tab-econ"[^>]*data-enabled="false"/);
+    // M5（TR-182，f663378）起经济页签展示当前年份的物价与货币参照，实体存在时启用；
+    // 仍无数据的地理、军事页签保持置灰禁用。
+    expect(html).toContain('data-testid="entity-tab-econ"');
+    expect(html).toMatch(/data-testid="entity-tab-econ"[^>]*data-enabled="true"/);
+    expect(html).toContain('data-testid="entity-tab-military"');
+    expect(html).toMatch(/data-testid="entity-tab-military"[^>]*data-enabled="false"/);
   });
 
   it('@m1 sources and claims derive from TGAZ id without inventing quotes', () => {

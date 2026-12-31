@@ -22,9 +22,15 @@ const APP_ORIGIN = 'http://localhost:4173';
 const BASE_HREF = `${APP_ORIGIN}/china-history-map/`;
 const SRC_DIR = resolve(here, '../../src');
 
-// 非运行时文档链接白名单；目前 src 中没有这类 URL，保持为空。
-const RUNTIME_URL_ALLOWLIST: string[] = [];
+// 非运行时文档链接白名单：仅精确列出课程引文「查看原文（需联网）」的用户点击外链模板
+// （src/learn/load.ts citationUrl，TR-97），它不是运行时资源请求。模板串会被扫描截到 `${` 之前。
+const RUNTIME_URL_ALLOWLIST: string[] = ['https://zh.wikisource.org/w/index.php?oldid=${match[1'];
 const HTTP_URL_PATTERN = /https?:\/\/[^\s'"`<>)\]}]+/g;
+
+/** 运行时源文件：src 下的 ts/tsx/css，排除不进入产物的同目录单测。 */
+function isRuntimeSourceFile(name: string): boolean {
+  return /\.(?:ts|tsx|css)$/.test(name) && !/\.test\.tsx?$/.test(name);
+}
 
 function collectHttpUrls(text: string): string[] {
   return text.match(HTTP_URL_PATTERN) ?? [];
@@ -419,9 +425,45 @@ describe('@m1 src third-party runtime URL gate', () => {
     ]);
   });
 
+  it('@m1 citation-link allowlist is exact and still flags other third-party URLs', () => {
+    expect(
+      disallowedRuntimeUrls(
+        'return match ? `https://zh.wikisource.org/w/index.php?oldid=${match[1]}` : null;',
+      ),
+    ).toEqual([]);
+    expect(disallowedRuntimeUrls("fetch('https://zh.wikisource.org/w/api.php');")).toEqual([
+      'https://zh.wikisource.org/w/api.php',
+    ]);
+    expect(disallowedRuntimeUrls("'https://zh.wikisource.org/w/index.php?oldid=123&x=1'")).toEqual([
+      'https://zh.wikisource.org/w/index.php?oldid=123&x=1',
+    ]);
+    expect(disallowedRuntimeUrls("const u = 'https://tile.openstreetmap.org/1/2/3.png';")).toEqual([
+      'https://tile.openstreetmap.org/1/2/3.png',
+    ]);
+  });
+
+  it('@m1 runtime scan skips colocated unit tests but still covers runtime sources', () => {
+    const names = readdirSync(SRC_DIR, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name);
+    expect(names).toContain('load.test.ts');
+    expect(isRuntimeSourceFile('load.test.ts')).toBe(false);
+    expect(isRuntimeSourceFile('panel.test.tsx')).toBe(false);
+    expect(isRuntimeSourceFile('load.ts')).toBe(true);
+    expect(isRuntimeSourceFile('pmtiles-range.ts')).toBe(true);
+    // 运行时文件里的第三方 URL 与本地测试 base 以外的 URL 仍会被拦截。
+    expect(disallowedRuntimeUrls("const base = 'http://127.0.0.1/china-history-map/';")).toEqual([
+      'http://127.0.0.1/china-history-map/',
+    ]);
+  });
+
   it('@m1 src contains no third-party runtime URLs', () => {
     const files = readdirSync(SRC_DIR, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile() && /\.(?:ts|tsx|css)$/.test(entry.name))
+      .filter(
+        (entry) =>
+          // 同目录单测（*.test.ts / *.test.tsx）不进入运行时产物，其中的本地测试 base 不算运行时 URL。
+          entry.isFile() && isRuntimeSourceFile(entry.name),
+      )
       .map((entry) => join(entry.parentPath, entry.name));
     expect(files.length).toBeGreaterThan(0);
 
