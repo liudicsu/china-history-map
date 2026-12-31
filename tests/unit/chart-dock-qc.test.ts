@@ -172,7 +172,7 @@ describe('ChartDock hover broadcast → other views @m5', () => {
     expect(useChartDock.getState().hoverEntityId).toBeNull();
   });
 
-  it('selection card lightly highlights the same place and ignores global series ids', () => {
+  it('selection card lightly highlights the same place and ignores global series ids', async () => {
     const selection = {
       items: [
         {
@@ -184,37 +184,40 @@ describe('ChartDock hover broadcast → other views @m5', () => {
       ],
       activeIndex: 0,
     };
-    const on = renderToStaticMarkup(
-      createElement(AdminSelectionCard, {
-        selection,
-        legendHint: null,
-        onPickIndex: () => {},
-        onClear: () => {},
-        hoverBroadcastId: 'place:开封府',
-      }),
-    );
-    expect(on).toContain('data-chart-hover="1"');
-    expect(on).toContain('is-chart-hover');
-    const other = renderToStaticMarkup(
-      createElement(AdminSelectionCard, {
-        selection,
-        legendHint: null,
-        onPickIndex: () => {},
-        onClear: () => {},
-        hoverBroadcastId: 'place:大名府',
-      }),
-    );
-    expect(other).toContain('data-chart-hover="0"');
-    const global = renderToStaticMarkup(
-      createElement(AdminSelectionCard, {
-        selection,
-        legendHint: null,
-        onPickIndex: () => {},
-        onClear: () => {},
-        hoverBroadcastId: 'series:caoyun',
-      }),
-    );
-    expect(global).toContain('data-chart-hover="0"');
+    const renderCard = async (hoverBroadcastId: string | null) => {
+      const host = miniDocument.createElement('div');
+      miniDocument.body.appendChild(host);
+      const root = createRoot(host as unknown as Element);
+      roots.push(root);
+      await act(async () => {
+        root.render(
+          createElement(AdminSelectionCard, {
+            selection,
+            legendHint: null,
+            onPickIndex: () => {},
+            onClear: () => {},
+            hoverBroadcastId,
+          }),
+        );
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      return findByTestId(host, 'admin-selection-label');
+    };
+
+    const on = await renderCard('place:开封府');
+    expect(on).not.toBeNull();
+    expect(on!.getAttribute('data-chart-hover')).toBe('1');
+    expect(on!.getAttribute('class') ?? '').toContain('is-chart-hover');
+
+    const other = await renderCard('place:大名府');
+    expect(other).not.toBeNull();
+    expect(other!.getAttribute('data-chart-hover')).toBe('0');
+    expect(other!.getAttribute('class') ?? '').not.toContain('is-chart-hover');
+
+    const global = await renderCard('series:caoyun');
+    expect(global).not.toBeNull();
+    expect(global!.getAttribute('data-chart-hover')).toBe('0');
     expect(labelMatchesHover('开封府', 'series:ge-temp-pls')).toBe(false);
   });
 
