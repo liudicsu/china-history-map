@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import semver from 'semver';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
+import { CLEAN_CI_STEPS } from '../../scripts/validate/accept-mc';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -151,15 +152,31 @@ describe('ci-config gate', () => {
   it('@m0 validates setup-tools.sh on ubuntu-24.04 in CI before npm ci', () => {
     const ci = readWorkflow('ci.yml');
     for (const job of Object.values(jobsOf(ci))) expect(job['runs-on']).toBe('ubuntu-24.04');
-    const runs = collectSteps(ci).map((step) =>
-      typeof step.run === 'string' ? step.run.trim() : '',
-    );
-    const install = runs.findIndex((run) => run === 'bash scripts/setup-tools.sh');
-    const check = runs.findIndex((run) => run === 'bash scripts/setup-tools.sh --check');
-    const npmCi = runs.findIndex((run) => run === 'npm ci');
-    expect(install).toBeGreaterThanOrEqual(0);
-    expect(check).toBeGreaterThan(install);
-    expect(npmCi).toBeGreaterThan(check);
+    // TR-206: checked per job. Every job that installs system tools must install and verify
+    // them before its own `npm ci`; the offline clean-gate job installs no system tools and
+    // must not fetch or build external data.
+    let toolJobs = 0;
+    for (const [jobName, job] of Object.entries(jobsOf(ci))) {
+      const steps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : [];
+      const runs = steps.map((step) => (typeof step.run === 'string' ? step.run.trim() : ''));
+      const install = runs.findIndex((run) => run === 'bash scripts/setup-tools.sh');
+      const npmCi = runs.findIndex((run) => run === 'npm ci');
+      expect(npmCi, `${jobName}: npm ci`).toBeGreaterThanOrEqual(0);
+      if (install < 0) {
+        expect(
+          runs.some(
+            (run) => run.includes('npm run data:fetch') || run.includes('npm run data:build'),
+          ),
+          `${jobName}: jobs without setup-tools must not fetch/build data`,
+        ).toBe(false);
+        continue;
+      }
+      toolJobs += 1;
+      const check = runs.findIndex((run) => run === 'bash scripts/setup-tools.sh --check');
+      expect(check, `${jobName}: setup-tools --check`).toBeGreaterThan(install);
+      expect(npmCi, `${jobName}: npm ci after setup-tools --check`).toBeGreaterThan(check);
+    }
+    expect(toolJobs).toBeGreaterThanOrEqual(3);
   });
 
   it('@m0 keeps generated reports out of git', () => {
@@ -458,7 +475,7 @@ describe('ci-config gate', () => {
   it('@m1 CI has ci / browsers-extra / qa jobs with the merged pipeline', () => {
     const ci = readWorkflow('ci.yml');
     const jobs = jobsOf(ci);
-    expect(Object.keys(jobs).sort()).toEqual(['browsers-extra', 'ci', 'qa']);
+    expect(Object.keys(jobs).sort()).toEqual(['browsers-extra', 'ci', 'clean-gate', 'qa']);
 
     const ciSteps = collectSteps({ jobs: { ci: jobs.ci } });
     const runs = ciSteps.map((step) => String(step.run ?? '').trim());
@@ -496,6 +513,99 @@ describe('ci-config gate', () => {
         ),
         `uploads ${artifact}`,
       ).toBe(true);
+    }
+  });
+
+  it('@m1 clean-gate is a blocking offline gate with every clean-tree check, and the full-data ci job stays intact but non-blocking', () => {
+    const ci = readWorkflow('ci.yml');
+    const jobs = jobsOf(ci);
+    const gate = jobs['clean-gate'];
+    expect(gate).toBeDefined();
+    if (!gate) return;
+
+    // Runs on every pull_request / push (workflow triggers), and blocks.
+    expect(gate.if).toBeUndefined();
+    expect(gate['continue-on-error']).toBeUndefined();
+    expect(gate.needs).toBeUndefined();
+    const on = ci.on;
+    expect(isRecord(on) && isRecord(on.pull_request) && isRecord(on.push)).toBe(true);
+
+    const steps = Array.isArray(gate.steps) ? gate.steps.filter(isRecord) : [];
+    for (const step of steps) {
+      expect(step['continue-on-error'], String(step.name)).toBeUndefined();
+      expect(step.if, String(step.name)).toBeUndefined();
+    }
+    const runs = steps.map((step) => String(step.run ?? ''));
+    const text = runs.join('\n');
+
+    // No external data download and no private data.
+    expect(text).not.toContain('data:fetch');
+    expect(text).not.toContain('dataverse');
+    expect(JSON.stringify(gate)).not.toContain('data-private');
+    expect(JSON.stringify(gate)).not.toContain('secrets.');
+
+    const indexOfRun = (predicate: (run: string) => boolean) => runs.findIndex(predicate);
+    const npmCi = indexOfRun((run) => run.trim() === 'npm ci');
+    const required: [string, (run: string) => boolean][] = [
+      ['tsc', (run) => run.trim() === 'npx tsc --noEmit'],
+      ['eslint', (run) => run.trim() === 'npx eslint . --max-warnings=0'],
+      ['prettier', (run) => run.trim() === 'npx prettier --check .'],
+      ...CLEAN_CI_STEPS.map((id): [string, (run: string) => boolean] => [
+        id,
+        (run) => run.trim() === 'npx tsx scripts/validate/accept-mc.ts --step ' + id,
+      ]),
+      ['release build', (run) => run.trim() === 'npx vite build'],
+    ];
+    expect(npmCi).toBeGreaterThanOrEqual(0);
+    let previous = npmCi;
+    for (const [label, predicate] of required) {
+      const index = indexOfRun(predicate);
+      expect(index, `clean-gate runs ${label}`).toBeGreaterThan(previous);
+      previous = index;
+    }
+    const review = steps.find(
+      (step) =>
+        String(step.run ?? '').trim() === 'npx tsx scripts/validate/accept-mc.ts --step review',
+    );
+    expect(isRecord(review?.env) ? review?.env.BUILD_KIND : undefined).toBe('release');
+    const build = steps.find((step) => String(step.run ?? '').trim() === 'npx vite build');
+    expect(isRecord(build?.env) ? build?.env.BUILD_KIND : undefined).toBe('release');
+
+    expect([...CLEAN_CI_STEPS]).toEqual([
+      'test-clean',
+      'data-validate-clean',
+      'style-lint',
+      'ai-label',
+      'review',
+    ]);
+    // Only clean-gate may omit system tools.
+    for (const [jobName, job] of Object.entries(jobs)) {
+      if (jobName === 'clean-gate') continue;
+      const jobSteps = Array.isArray(job.steps) ? job.steps.filter(isRecord) : [];
+      expect(
+        jobSteps.some((step) => String(step.run ?? '').trim() === 'bash scripts/setup-tools.sh'),
+        jobName + ': installs system tools',
+      ).toBe(true);
+    }
+
+    // Full-data job: non-blocking, but every original step is still present and blocking within it.
+    const full = jobs.ci;
+    expect(full['continue-on-error']).toBe(true);
+    const fullSteps = Array.isArray(full.steps) ? full.steps.filter(isRecord) : [];
+    const fullRuns = fullSteps.map((step) => String(step.run ?? '').trim());
+    for (const command of [
+      'npm run data:fetch',
+      'npm run data:build',
+      'npm run accept:m1:vitest',
+      'npm run check',
+      'npm run build',
+    ]) {
+      expect(fullRuns, `ci keeps ${command}`).toContain(command);
+    }
+    for (const step of fullSteps) {
+      if (String(step.run ?? '').includes('playwright install') && step.id === 'pw-install')
+        continue;
+      expect(step['continue-on-error'], `ci step ${String(step.name)}`).toBeUndefined();
     }
   });
 

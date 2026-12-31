@@ -23,9 +23,11 @@ const BASE_HREF = `${APP_ORIGIN}/china-history-map/`;
 const SRC_DIR = resolve(here, '../../src');
 
 // 非运行时文档链接白名单：仅精确列出课程引文「查看原文（需联网）」的用户点击外链模板
-// （src/learn/load.ts citationUrl，TR-97），它不是运行时资源请求。模板串会被扫描截到 `${` 之前。
-const RUNTIME_URL_ALLOWLIST: string[] = ['https://zh.wikisource.org/w/index.php?oldid=${match[1'];
-const HTTP_URL_PATTERN = /https?:\/\/[^\s'"`<>)\]}]+/g;
+// （src/learn/load.ts citationUrl，TR-97），它不是运行时资源请求。按完整模板串精确匹配。
+const RUNTIME_URL_ALLOWLIST: string[] = ['https://zh.wikisource.org/w/index.php?oldid=${match[1]}'];
+// TR-206：URL 内的模板插值 `${...}`（其中可含 `]`，如 `${match[1]}`）整体作为一个片段扫描，
+// 避免在插值内部的 `]` 处提前截断而使 `${match[1]}&extra=1` 之类的后缀绕过精确白名单。
+const HTTP_URL_PATTERN = /https?:\/\/(?:\$\{[^}]*\}|[^\s'"`<>)\]}])+/g;
 
 /** 运行时源文件：src 下的 ts/tsx/css，排除不进入产物的同目录单测。 */
 function isRuntimeSourceFile(name: string): boolean {
@@ -437,6 +439,17 @@ describe('@m1 src third-party runtime URL gate', () => {
     expect(disallowedRuntimeUrls("'https://zh.wikisource.org/w/index.php?oldid=123&x=1'")).toEqual([
       'https://zh.wikisource.org/w/index.php?oldid=123&x=1',
     ]);
+    // TR-206：插值后追加参数的模板必须被完整扫描并拦截，不得在 `]` 处截断成白名单串。
+    expect(
+      disallowedRuntimeUrls(
+        'return `https://zh.wikisource.org/w/index.php?oldid=${match[1]}&extra=1`;',
+      ),
+    ).toEqual(['https://zh.wikisource.org/w/index.php?oldid=${match[1]}&extra=1']);
+    expect(
+      disallowedRuntimeUrls(
+        'return `https://zh.wikisource.org/w/index.php?oldid=${match[1]}&amp;extra=1`;',
+      ),
+    ).toEqual(['https://zh.wikisource.org/w/index.php?oldid=${match[1]}&amp;extra=1']);
     expect(disallowedRuntimeUrls("const u = 'https://tile.openstreetmap.org/1/2/3.png';")).toEqual([
       'https://tile.openstreetmap.org/1/2/3.png',
     ]);
