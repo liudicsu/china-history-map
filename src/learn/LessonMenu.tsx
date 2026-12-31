@@ -44,6 +44,13 @@ export function LessonMenu({
     const onPointerDown = (event: MouseEvent | PointerEvent) => {
       const target = event.target;
       if (
+        target instanceof Element &&
+        typeof target.closest === 'function' &&
+        target.closest('[data-testid="lesson-load-error"]')
+      ) {
+        return;
+      }
+      if (
         containerRef.current &&
         target instanceof Node &&
         !containerRef.current.contains(target)
