@@ -321,7 +321,10 @@ async function handlePmtilesFetch(request) {
   let upstream;
   try {
     upstream = await fetch(request);
-  } catch {
+  } catch (err) {
+    if ((err && err.name === 'AbortError') || (request.signal && request.signal.aborted)) {
+      throw err;
+    }
     return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
   }
   if (!upstream || (upstream.status !== 200 && upstream.status !== 206)) {
@@ -331,7 +334,10 @@ async function handlePmtilesFetch(request) {
   let bodyBytes;
   try {
     bodyBytes = await upstream.arrayBuffer();
-  } catch {
+  } catch (err) {
+    if ((err && err.name === 'AbortError') || (request.signal && request.signal.aborted)) {
+      throw err;
+    }
     return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
   }
   const wrapped = wrapPmtilesResponseForCache(upstream, bodyBytes.slice(0), rangeHeader);

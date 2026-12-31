@@ -24,7 +24,7 @@
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
-  z-index: 10;
+  z-index: 40;
   min-width: 200px;
   margin: 0;
   padding: 4px;

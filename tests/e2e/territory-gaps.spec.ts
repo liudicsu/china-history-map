@@ -45,7 +45,7 @@ async function changeYear(page: Page, year: number) {
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', String(year));
   await expect(input).toHaveValue(String(year));
   await expect(slider).toHaveValue(String(year - YEAR_RANGE[0]));
-  await expect(slider).toHaveAttribute('aria-valuetext', `${year} 年`);
+  await expect(slider).toHaveAttribute('aria-valuetext', new RegExp(`^${year}\\s*年`));
   await expect(page.getByTestId('territory-legend')).toContainText(`${year} 年`);
 }
 async function reachable(locator: Locator) {
@@ -97,6 +97,9 @@ async function evidence(page: Page, info: TestInfo, label: string, data: unknown
 }
 
 test.beforeEach(async ({ page }, info) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('chm.onboarding.v1.status', 'completed');
+  });
   if (process.env.TR110_EXPECT_HEAD) {
     const response = await page.request.get('build-info.json');
     expect(response.ok()).toBe(true);

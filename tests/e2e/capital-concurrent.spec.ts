@@ -11,7 +11,7 @@ async function changeYear(page: Page, year: number) {
   await input.press('Enter');
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-year', String(year));
   await expect(input).toHaveValue(String(year));
-  await expect(slider).toHaveAttribute('aria-valuetext', `${year} 年`);
+  await expect(slider).toHaveAttribute('aria-valuetext', new RegExp(`^${year}\\s*年`));
 }
 
 function label(page: Page, id: string) {

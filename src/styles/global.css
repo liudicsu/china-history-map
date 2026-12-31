@@ -168,6 +168,24 @@ p {
   padding: 4px 8px;
 }
 
+.error-boundary-fallback.mobile-explore-try-error {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 74px;
+  z-index: 22;
+  padding: 0;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+
+.error-boundary-fallback.mobile-explore-try-error .error-boundary-card {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+
 .error-boundary-card {
   max-width: 420px;
   padding: 16px 20px;
