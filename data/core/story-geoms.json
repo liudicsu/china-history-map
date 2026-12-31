@@ -1554,8 +1554,7 @@
             "license": "LicenseRef-citation-only",
             "kind": "primary",
             "locator": "《宋史·河渠志》汴河条；DATA §6 / research/B §2.1：北宋汴河 960–1127，1128 后淤废",
-            "pageVerified": false,
-            "quote": "汴河，横亘中国，首承大河，漕引江湖，利尽南海"
+            "pageVerified": false
           },
           {
             "id": "tan-atlas-6",
@@ -1722,9 +1721,10 @@
         "sources": [
           {
             "id": "zuozhuan-aigong9",
-            "license": "LicenseRef-citation-only",
+            "license": "PD",
             "kind": "primary",
-            "locator": "《左传·哀公九年》「吴城邗，沟通江淮」（起源文献；本票年窗自 907）",
+            "locator": "左传·哀公",
+            "textBasis": "wikisource@7908334",
             "pageVerified": false,
             "quote": "吴城邗，沟通江淮"
           },
