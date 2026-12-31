@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { join, resolve } from 'node:path';
+import { buildReviewDoubtBundle } from './scripts/build/review-doubt';
 import { generateStaticPages } from './scripts/build/static-pages';
 import { buildReviewReportForRoot } from './scripts/validate/review';
 import {
@@ -64,6 +65,13 @@ function buildInfo(buildKind: 'preview' | 'release', projectRoot: string): Plugi
         source: `${JSON.stringify(info, null, 2)}\n`,
       });
 
+      const doubtBundle = buildReviewDoubtBundle(projectRoot);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'data/core/review-doubt.json',
+        source: `${JSON.stringify(doubtBundle, null, 2)}\n`,
+      });
+
       if (buildKind === 'release') {
         const report = buildReviewReportForRoot(projectRoot);
         this.emitFile({
@@ -115,6 +123,7 @@ function staticPagesPlugin(buildKind: 'preview' | 'release', projectRoot: string
       generateStaticPages({
         outDir: resolvedOutDir,
         dataDir: join(projectRoot, 'public', 'data'),
+        reviewRootDir: projectRoot,
         siteBase: resolvedBase,
         buildKind,
       });

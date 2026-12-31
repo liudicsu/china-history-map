@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { AiBadge } from '@/app/AiBadge';
+import { DoubtBadge } from '@/app/DoubtBadge';
+import {
+  findDoubtForEntity,
+  findDoubtForStoryChapter,
+  findDoubtsForStory,
+  useReviewDoubt,
+  type ReviewDoubtItem,
+} from '@/data/review-doubt';
 import { useMapCommands } from '@/store/map-commands';
 import type { Story, StoryChapter } from '../../../schema/story';
 import { planChapterChoreography, planForReducedMotion } from './choreography';
@@ -10,6 +18,7 @@ import './story.css';
 export interface StoryPanelProps {
   story: Story;
   onClose?: () => void;
+  doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
 }
 
 function prefersReducedMotion(): boolean {
@@ -21,11 +30,13 @@ function ChapterCard({
   chapter,
   index1,
   active,
+  doubtItem,
   cardRef,
 }: {
   chapter: StoryChapter;
   index1: number;
   active: boolean;
+  doubtItem: ReviewDoubtItem | null;
   cardRef: (el: HTMLElement | null) => void;
 }) {
   const plan = useMemo(() => {
@@ -45,6 +56,7 @@ function ChapterCard({
       <h3>
         {chapter.t} · {chapter.title}
       </h3>
+      {doubtItem ? <DoubtBadge item={doubtItem} compact /> : null}
       <p className="story-text">{chapter.text}</p>
       {chapter.quote ? (
         <blockquote cite={chapter.quote.source}>
@@ -69,7 +81,13 @@ function ChapterCard({
   );
 }
 
-export function StoryPanel({ story, onClose }: StoryPanelProps) {
+export function StoryPanel({ story, onClose, doubtMap }: StoryPanelProps) {
+  const resolvedDoubtMap = useReviewDoubt(doubtMap);
+  const storyDoubt = findDoubtForEntity(resolvedDoubtMap, `story:${story.id}`);
+  const storyDoubtItems = useMemo(
+    () => findDoubtsForStory(resolvedDoubtMap, story.id),
+    [resolvedDoubtMap, story.id],
+  );
   const chapter = useStorySession((s) => s.chapter);
   const playing = useStorySession((s) => s.playing);
   const exploring = useStorySession((s) => s.exploring);
@@ -212,6 +230,21 @@ export function StoryPanel({ story, onClose }: StoryPanelProps) {
         </span>
       </div>
       <AiBadge />
+      {storyDoubt ? (
+        <DoubtBadge item={storyDoubt} compact />
+      ) : storyDoubtItems.length > 0 ? (
+        <div
+          className="review-doubt-notice is-compact"
+          role="note"
+          data-testid="story-doubt-summary"
+          data-review-status="doubt"
+        >
+          <span className="review-doubt-pill">待复核 / 存疑</span>
+          <span className="review-doubt-text">
+            本专题含 {storyDoubtItems.length} 章待复核内容（详见章节标注）。
+          </span>
+        </div>
+      ) : null}
       {exploring ? (
         <div className="story-explore-banner" role="status">
           自由探索中：地图已解锁。滚动不会抢回镜头；点「回到叙事」恢复本章编排。
@@ -226,6 +259,7 @@ export function StoryPanel({ story, onClose }: StoryPanelProps) {
               chapter={ch}
               index1={index1}
               active={index1 === safeChapter}
+              doubtItem={findDoubtForStoryChapter(resolvedDoubtMap, story.id, ch.id)}
               cardRef={(el) => setCardRef(index1, el)}
             />
           );

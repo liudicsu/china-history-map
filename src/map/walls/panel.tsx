@@ -1,8 +1,20 @@
+import { DoubtBadge } from '@/app/DoubtBadge';
+import { findDoubtForEntity, useReviewDoubt, type ReviewDoubtItem } from '@/data/review-doubt';
 import { remainsLabel, type WallNarrative } from './load';
 
 const UNKNOWN = '未知';
 
-export function WallJinPanel({ wall, onClose }: { wall: WallNarrative; onClose: () => void }) {
+export function WallJinPanel({
+  wall,
+  onClose,
+  doubtMap,
+}: {
+  wall: WallNarrative;
+  onClose: () => void;
+  doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
+}) {
+  const resolvedDoubtMap = useReviewDoubt(doubtMap);
+  const doubtItem = findDoubtForEntity(resolvedDoubtMap, wall.id);
   const context = wall.context && wall.context.length > 0 ? wall.context.join('、') : UNKNOWN;
   const remains = remainsLabel(wall.remains);
   const builder = wall.builder?.trim() ? wall.builder : UNKNOWN;
@@ -27,6 +39,7 @@ export function WallJinPanel({ wall, onClose }: { wall: WallNarrative; onClose: 
           ✕
         </button>
       </header>
+      {doubtItem ? <DoubtBadge item={doubtItem} compact /> : null}
       <dl className="wall-jin-panel-fields">
         <div>
           <dt>建造者</dt>

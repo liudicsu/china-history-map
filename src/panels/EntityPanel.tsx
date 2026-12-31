@@ -9,6 +9,8 @@ import {
 import { useChartDock } from '@/store/chart-dock';
 import { usePriceCard } from '@/store/price-card';
 import { AiBadge } from '@/app/AiBadge';
+import { DoubtBadge } from '@/app/DoubtBadge';
+import { findDoubtForEntity, useReviewDoubt, type ReviewDoubtItem } from '@/data/review-doubt';
 import type { LookupStore } from '@/workers/lookup-types';
 import { lookupEntity } from '@/workers/lookup-query';
 import { ChangeEventList } from './ChangeEventList';
@@ -43,6 +45,7 @@ type Props = {
   onClose: () => void;
   onYearChange?: (year: number) => void;
   onOpenEntity?: (id: string) => void;
+  doubtMap?: ReadonlyMap<string, ReviewDoubtItem>;
 };
 
 function nameAtYear(
@@ -54,7 +57,17 @@ function nameAtYear(
   return hit?.name ?? fallback;
 }
 
-export function EntityPanel({ entityId, year, store, onClose, onYearChange, onOpenEntity }: Props) {
+export function EntityPanel({
+  entityId,
+  year,
+  store,
+  onClose,
+  onYearChange,
+  onOpenEntity,
+  doubtMap,
+}: Props) {
+  const resolvedDoubtMap = useReviewDoubt(doubtMap);
+  const doubtItem = findDoubtForEntity(resolvedDoubtMap, entityId);
   const [tab, setTab] = useState<EntityPanelTab>('overview');
   const result = useMemo(
     () => lookupEntity(store, { id: entityId, t: year }),
@@ -147,6 +160,7 @@ export function EntityPanel({ entityId, year, store, onClose, onYearChange, onOp
         </button>
       </header>
 
+      {doubtItem ? <DoubtBadge item={doubtItem} /> : null}
       <nav className="entity-panel-tabs" data-testid="entity-panel-tabs" aria-label="详情页签">
         {TABS.map((t) => (
           <button
