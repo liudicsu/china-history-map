@@ -299,15 +299,52 @@ S1（DESIGN）：「我在杭州，两千年来这里叫什么、归谁管、西
 6. 上传 `reports-v0.1-mvp` artifact（保留 90 天）及 `dist` Pages artifact；
 7. `deploy` 作业通过 `actions/deploy-pages@v4` 发布至 `github-pages` 环境，并轮询 `https://liudicsu.github.io/china-history-map/`（最多 8 次、间隔 15s）确认返回 HTTP 200。
 
-### 6.2 Harvard Dataverse 403/429 失败应对与手动 `pages-site` 发布 / 回滚
+### 6.2 当前部署源、Harvard Dataverse 403/429 失败应对与手动 `pages-site` 发布 / 回滚
 
+- **当前 GitHub Pages 实际部署源**：`pages-site` 分支根目录 `/`（legacy branch deployment）。GitHub API 已确认 `build_type=legacy`、`source={branch: "pages-site", path: "/"}`。线上站点以 `origin/pages-site` 分支根目录内容为准。
 - **已知风险（Harvard Dataverse 403/429）**：当 `data-raw-chgis-*` 缓存未命中时，`npm run data:fetch` 会向 Harvard Dataverse 请求 CHGIS V6 压缩包；若遭遇 403/429 限流或拦截，CI `build` 作业会直接失败中止（严禁绕过或伪造数据）。
 - **应对步骤**：
   1. 先等待限流窗口后在 GitHub Actions 重跑，或在具备本地已验证 `data-raw/chgis-v6` 与 `origin/pages-site` 56 个冻结 `data/` 文件的环境中复核构建；
   2. 若需采用已验证的 `pages-site` 分支发布链路：基于最新 `origin/main` 执行 `BUILD_KIND=release npm run build` 产出站点壳与 `review-doubt.json`/`robots.txt`/`favicon.svg`，合入经校验的 `origin/pages-site` 56 个 `data/` 文件，执行 `npm run build:static-pages -- --out-dir <dist> --data-dir <dist>/data --build-kind release`，串行跑通 `npm run accept:mc -- --dist-dir <dist>`（10/10 PASS）后再发布。
-- **回滚到上一个已知良好 `pages-site` 提交**：
-  1. 确认上一个已知良好的 `pages-site` 提交 SHA（例如 `f3261553` 或 `5cbc05be`，可通过 `git log origin/pages-site --oneline -n 10` 核对）；
-  2. 在独立工作树或发布分支中以该已知良好提交内容恢复 `pages-site`（或在 GitHub Actions 重新触发上一个已知良好 `v*` tag 的 `pages.yml` 部署），部署完成后按 §6.3 复核线上状态。
+- **回滚到上一个已知良好 `pages-site` 提交（Harvard Dataverse 403/429 恢复前的优先路径）**：
+  在 Harvard Dataverse 403/429 恢复前，优先直接基于 `pages-site` 分支上一个已知正常提交执行回退推送，不要优先重新触发依赖 `data:fetch` 的 `.github/workflows/pages.yml`。采用新建回滚提交的标准、非破坏性 git 流程（不改写历史、不强推）：
+  1. 获取远端 `pages-site` 并选择已知正常提交：
+
+     ```bash
+     git fetch origin pages-site
+     git log origin/pages-site --oneline -n 10
+     ```
+
+  2. 在新的独立工作树中以 detached HEAD 基于 `origin/pages-site`，并记录当前状态：
+
+     ```bash
+     git worktree add --detach ../pages-site-rollback origin/pages-site
+     cd ../pages-site-rollback
+     git log -1 --oneline
+     git status --short
+     ```
+
+  3. 将整个工作树和索引精确恢复为目标提交（会一并删除目标提交中不存在的新文件）：
+
+     ```bash
+     git read-tree -u --reset <已知正常 SHA>
+     ```
+
+  4. 用 `git diff --cached <已知正常 SHA>` 检查恢复内容（输出应为空），然后创建一个新的回滚提交：
+
+     ```bash
+     git diff --cached <已知正常 SHA>
+     git commit -m "Rollback pages-site to <已知正常 SHA>"
+     ```
+
+  5. 核对新提交与已知正常提交内容完全一致（`git diff <已知正常 SHA> HEAD` 应为空），完成验收后普通推送，禁止强推：
+
+     ```bash
+     git diff <已知正常 SHA> HEAD
+     git push origin HEAD:pages-site
+     ```
+
+  6. 部署完成后按 §6.3 核对线上状态。
 
 ### 6.3 公开站上线后 3 分钟核对（待上线后由所有者逐项勾选）
 
