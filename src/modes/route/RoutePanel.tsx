@@ -7,7 +7,8 @@ import { formatRouteDaysLabel, hasLiveSpeedRules, ROUTE_DAYS_UNAVAILABLE } from 
 import { formatPlaceLabel, loadRouteGraph, resolvePlace } from '@/routes/graph';
 import { findRoute, type RouteResult, type Traveler } from '@/routes/pathfind';
 import type { RouteGraphBundle } from '@/routes/types';
-import { parseRouteParams, parseYearParam, withRouteParams } from '@/map/url';
+import { parseYearParam, withRouteParams } from '@/map/url';
+import { parseRouteParams } from '@/map/url-deferred';
 import { YearNumberInput, clampYearInput } from '@/timeline/YearNumberInput';
 import { TryExamples } from '@/onboarding/TryExamples';
 import type { TryExample } from '@/onboarding/examples';

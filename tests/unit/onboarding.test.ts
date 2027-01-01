@@ -32,10 +32,10 @@ import {
   parseCompareSubModeParam,
   parseEntityParam,
   parseModeParam,
-  parseRouteParams,
   parseStoryParam,
   parseYearParam,
 } from '@/map/url';
+import { parseRouteParams } from '@/map/url-deferred';
 import { resolvePlace } from '@/routes/graph';
 import { findRoute } from '@/routes/pathfind';
 import type { RouteGraphBundle } from '@/routes/types';

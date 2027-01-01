@@ -1,0 +1,244 @@
+import { Suspense } from 'react';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
+import { createRetryableLazy } from '@/app/retryable-lazy';
+import type { UnitIndex } from '@/map/unit-index';
+import type { AppMode } from '@/map/url';
+import { useCompareSession } from '@/modes/compare/store';
+import { useStorySession } from '@/modes/story/store';
+import type { TryExample } from '@/onboarding/examples';
+import type { OnboardingDemoPayload } from '@/onboarding/OnboardingHost';
+import { useEntityPanel } from '@/store/entity-panel';
+import { useMapCommands } from '@/store/map-commands';
+import { useMobileUi } from '@/store/mobile-ui';
+import type { LookupStore } from '@/workers/lookup-types';
+import type { Lesson } from '../../schema/lesson';
+import type { Story } from '../../schema/story';
+
+const LessonPanel = createRetryableLazy(() =>
+  import('@/learn/LessonPanel').then((m) => ({ default: m.LessonPanel })),
+);
+const CompareShell = createRetryableLazy(() =>
+  import('@/modes/compare/CompareShell').then((m) => ({ default: m.CompareShell })),
+);
+const StoryPanel = createRetryableLazy(() =>
+  import('@/modes/story/StoryPanel').then((m) => ({ default: m.StoryPanel })),
+);
+const StoryEmptyPanel = createRetryableLazy(() =>
+  import('@/modes/story/StoryEmptyPanel').then((m) => ({ default: m.StoryEmptyPanel })),
+);
+const RoutePanel = createRetryableLazy(() =>
+  import('@/modes/route/RoutePanel').then((m) => ({ default: m.RoutePanel })),
+);
+const EntityPanel = createRetryableLazy(() =>
+  import('@/panels/EntityPanel').then((m) => ({ default: m.EntityPanel })),
+);
+const MobileBottomDrawer = createRetryableLazy(() =>
+  import('@/mobile/MobileBottomDrawer').then((m) => ({ default: m.MobileBottomDrawer })),
+);
+const OnboardingHost = createRetryableLazy(() =>
+  import('@/onboarding/OnboardingHost').then((m) => ({ default: m.OnboardingHost })),
+);
+const TryExamples = createRetryableLazy(() =>
+  import('@/onboarding/TryExamples').then((m) => ({ default: m.TryExamples })),
+);
+
+export interface WorkspacePanelsProps {
+  isMobile: boolean;
+  year: number;
+  urlEpoch: number;
+  urlMode: AppMode | null;
+  activeLesson: Lesson | null;
+  stories: Story[];
+  unitIndex: UnitIndex | null;
+  lookupStore: LookupStore | null;
+  showOnboarding: boolean;
+  onboardingStepIndex: number;
+  onOnboardingStepChange: (stepIndex: number) => void;
+  onSelectExample: (example: TryExample) => void;
+  onCloseLesson: () => void;
+  onSelectStory: (storyId: string) => void;
+  onCloseStory: () => void;
+  onCloseStoryEmpty: () => void;
+  onCloseCompare: () => void;
+  onOpenEntity: (id: string) => void;
+  onCloseEntity: () => void;
+  onOnboardingDemo: (payload: OnboardingDemoPayload) => void;
+  onOnboardingDismiss: () => void;
+}
+
+/**
+ * TR-226：非首屏必需的模式面板、移动抽屉、示例入口与引导浮层的挂载逻辑。
+ * 由 AppWorkspaceShell 通过 createRetryableLazy 动态加载，不进入首屏入口 chunk。
+ */
+export function WorkspacePanels({
+  isMobile,
+  year,
+  urlEpoch,
+  urlMode,
+  activeLesson,
+  stories,
+  unitIndex,
+  lookupStore,
+  showOnboarding,
+  onboardingStepIndex,
+  onOnboardingStepChange,
+  onSelectExample,
+  onCloseLesson,
+  onSelectStory,
+  onCloseStory,
+  onCloseStoryEmpty,
+  onCloseCompare,
+  onOpenEntity,
+  onCloseEntity,
+  onOnboardingDemo,
+  onOnboardingDismiss,
+}: WorkspacePanelsProps) {
+  const storySessionId = useStorySession((s) => s.storyId);
+  const compareActive = useCompareSession((s) => s.active);
+  const entityId = useEntityPanel((s) => s.entityId);
+  const entityOpen = useEntityPanel((s) => s.open);
+  const setMobileDrawerSnap = useMobileUi((s) => s.setDrawerSnap);
+  const mobileMapActions = useMobileUi((s) => s.mapActions);
+
+  const isExploreEmpty =
+    !compareActive &&
+    urlMode !== 'story' &&
+    urlMode !== 'route' &&
+    !activeLesson &&
+    !(entityOpen && entityId);
+
+  const mobileEntityTitle =
+    entityOpen && entityId ? (unitIndex?.units[entityId]?.name ?? entityId) : null;
+
+  const activeStory =
+    urlMode === 'story' && storySessionId
+      ? stories.find((s) => s.id === storySessionId)
+      : undefined;
+
+  return (
+    <>
+      {isMobile && isExploreEmpty ? (
+        <ErrorBoundary
+          title="示例入口加载失败"
+          variant="inline"
+          resetKey={urlEpoch}
+          fallbackClassName="mobile-explore-try-error"
+        >
+          <Suspense fallback={null}>
+            <TryExamples
+              mode="explore"
+              compact
+              className="mobile-explore-try-bar"
+              heading="试试看"
+              onSelectExample={onSelectExample}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+      {activeLesson ? (
+        <ErrorBoundary title="课程面板加载失败" variant="panel" resetKey={activeLesson.id}>
+          <Suspense fallback={null}>
+            <LessonPanel key={activeLesson.id} lesson={activeLesson} onClose={onCloseLesson} />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+      {urlMode === 'story' && storySessionId ? (
+        activeStory ? (
+          <ErrorBoundary title="专题面板加载失败" variant="panel" resetKey={activeStory.id}>
+            <Suspense fallback={null}>
+              <StoryPanel
+                key={activeStory.id}
+                story={activeStory}
+                stories={stories}
+                onSelectStory={onSelectStory}
+                onClose={onCloseStory}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        ) : null
+      ) : urlMode === 'story' && !storySessionId ? (
+        <ErrorBoundary title="专题入口加载失败" variant="panel" resetKey={urlEpoch}>
+          <Suspense fallback={null}>
+            <StoryEmptyPanel onSelectExample={onSelectExample} onClose={onCloseStoryEmpty} />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+      {urlMode === 'route' ? (
+        <ErrorBoundary title="路线估算面板加载失败" variant="panel" resetKey={urlEpoch}>
+          <Suspense fallback={null}>
+            <RoutePanel urlEpoch={urlEpoch} onSelectExample={onSelectExample} />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+      {compareActive ? (
+        <ErrorBoundary title="对比视图加载失败" variant="panel" resetKey={urlEpoch}>
+          <Suspense fallback={null}>
+            <CompareShell
+              index={unitIndex}
+              onSelectExample={onSelectExample}
+              onClose={onCloseCompare}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+      {!isMobile && entityOpen && entityId && lookupStore ? (
+        <ErrorBoundary title="地名详情面板加载失败" variant="panel" resetKey={entityId}>
+          <Suspense fallback={null}>
+            <EntityPanel
+              entityId={entityId}
+              year={year}
+              store={lookupStore}
+              onClose={onCloseEntity}
+              onYearChange={(y) => useMapCommands.getState().go({ year: y })}
+              onOpenEntity={onOpenEntity}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+      {isMobile ? (
+        <ErrorBoundary title="移动端抽屉加载失败" variant="panel" resetKey={entityId ?? 'drawer'}>
+          <Suspense fallback={null}>
+            <MobileBottomDrawer
+              entityOpen={Boolean(entityOpen && entityId && lookupStore)}
+              entityTitle={mobileEntityTitle}
+              onOpenDetail={(id) => {
+                onOpenEntity(id);
+              }}
+              onCloseAll={() => {
+                onCloseEntity();
+                mobileMapActions.clearSelection?.();
+                useMobileUi.getState().clearMultiSelect();
+                setMobileDrawerSnap('collapsed');
+              }}
+            >
+              {entityOpen && entityId && lookupStore ? (
+                <Suspense fallback={null}>
+                  <EntityPanel
+                    entityId={entityId}
+                    year={year}
+                    store={lookupStore}
+                    onClose={onCloseEntity}
+                    onYearChange={(y) => useMapCommands.getState().go({ year: y })}
+                    onOpenEntity={onOpenEntity}
+                  />
+                </Suspense>
+              ) : null}
+            </MobileBottomDrawer>
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+      {showOnboarding ? (
+        <ErrorBoundary title="引导提示加载失败" variant="inline" resetKey="onboarding">
+          <Suspense fallback={null}>
+            <OnboardingHost
+              stepIndex={onboardingStepIndex}
+              onStepChange={onOnboardingStepChange}
+              onDemo={onOnboardingDemo}
+              onDismiss={onOnboardingDismiss}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
+    </>
+  );
+}

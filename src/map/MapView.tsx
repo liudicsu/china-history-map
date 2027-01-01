@@ -80,15 +80,13 @@ import { loadUnitIndex, type UnitIndex } from './unit-index';
 import { basemapStyle, visibleDatasetIds } from './style';
 import {
   parseModeParam,
-  parseTerrainParam,
   parseViewParams,
   parseYearParam,
   replaceEntityInLocation,
-  replaceTerrainInLocation,
-  replaceViewInLocation,
   replaceYearInLocation,
   YEAR_RANGE,
 } from './url';
+import { parseTerrainParam, replaceTerrainInLocation, replaceViewInLocation } from './url-deferred';
 import { shouldShowScsInset, viewportBounds } from './viewport';
 import { exposeMapForTests, presentFinalFrame, sharePmtilesArchives } from './maplibre-setup';
 import { measureFirstFrameMs, TerrainControl, TerrainController } from './terrain';

@@ -8,7 +8,6 @@ import {
   parseLessonParam,
   parseModeParam,
   parseStoryParam,
-  parseViewParams,
   parseYearClampInfo,
   parseYearParam,
   replaceEntityInLocation,
@@ -22,7 +21,6 @@ import {
   withYearParam,
   type AppMode,
   type CompareSubMode,
-  type ViewParams,
   type YearClampInfo,
 } from '@/map/url';
 import { normalizeCompareSubModeForViewport } from '@/mobile/viewport';
@@ -88,17 +86,6 @@ export function buildExploreSearch(currentSearch: string): string {
   );
 }
 
-export function buildStoryEntrySearch(currentSearch: string): string {
-  return withRouteParams(
-    withCompareParams(withStoryParams(withModeParam(currentSearch, 'story'), null, null), {
-      tB: null,
-      cmp: null,
-      pos: null,
-    }),
-    { rf: null, rt: null, rmode: null, ry: null },
-  );
-}
-
 export function buildStorySessionSearch(
   currentSearch: string,
   storyId: string,
@@ -134,24 +121,6 @@ export function buildClearCompareSearch(currentSearch: string): string {
   });
 }
 
-export function buildRouteSearch(currentSearch: string, clearOtherModes = true): string {
-  if (!clearOtherModes) {
-    return withModeParam(currentSearch, 'route');
-  }
-  return withCompareParams(withStoryParams(withModeParam(currentSearch, 'route'), null, null), {
-    tB: null,
-    cmp: null,
-    pos: null,
-  });
-}
-
-export function buildLessonModeSearch(currentSearch: string, clearOtherModes = false): string {
-  if (!clearOtherModes) {
-    return withModeParam(currentSearch, null);
-  }
-  return buildExploreSearch(currentSearch);
-}
-
 /** 打开课程时清除对比/专题/路线等互斥模式参数，并写入 lesson=<id>。 */
 export function buildOpenLessonSearch(currentSearch: string, lessonId: string): string {
   return withLessonParam(buildExploreSearch(currentSearch), lessonId);
@@ -185,63 +154,6 @@ export function resolveActiveLessonId(
     return urlMode !== null && EXCLUSIVE_LESSON_MODES.has(urlMode) ? null : urlLessonId;
   }
   return activeId;
-}
-
-export interface DeepLinkIntent {
-  nextSearch: string;
-  nextMode: AppMode | null;
-  nextYear: number;
-  nextView: ViewParams;
-  hasCamera: boolean;
-  nextEntity: string | null;
-  nextStory: string | null;
-  nextChapter: number | null;
-  yearClampNotice: YearClampInfo | null;
-  compareParams: {
-    yearA: number;
-    yearB: number;
-    cmp: CompareSubMode;
-    pos: number;
-  } | null;
-}
-
-export function parseDeepLinkIntent(
-  href: string,
-  baseHref: string,
-  isMobile: boolean,
-): DeepLinkIntent {
-  const nextUrl = new URL(href, baseHref);
-  const nextSearch = nextUrl.search;
-  const nextMode = parseModeParam(nextSearch);
-  const nextYear = parseYearParam(nextSearch);
-  const nextView = parseViewParams(nextSearch);
-  const hasCamera = nextSearch.includes('c=');
-  const nextEntity = parseEntityParam(nextSearch);
-  const nextStory = parseStoryParam(nextSearch);
-  const nextChapter = parseChapterParam(nextSearch);
-  const yearClampNotice = parseYearClampInfo(nextSearch);
-  const compareParams =
-    nextMode === 'compare'
-      ? {
-          yearA: nextYear,
-          yearB: parseCompareBYearParam(nextSearch, nextYear),
-          cmp: normalizeCompareSubModeForViewport(parseCompareSubModeParam(nextSearch), isMobile),
-          pos: parseComparePosParam(nextSearch),
-        }
-      : null;
-
-  return {
-    nextSearch,
-    nextMode,
-    nextYear,
-    nextView,
-    hasCamera,
-    nextEntity,
-    nextStory,
-    nextChapter,
-    yearClampNotice,
-    compareParams,
-  };
 }
 
 export interface UseAppUrlSyncOptions {
@@ -462,41 +374,47 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
 
   const applyDeepLink = useCallback(
     (example: TryExample) => {
-      const intent = parseDeepLinkIntent(example.href, window.location.href, isMobile);
-      replaceLocationSearch(intent.nextSearch);
+      void import('@/app/deep-link-intent')
+        .then(({ parseDeepLinkIntent }) => {
+          const intent = parseDeepLinkIntent(example.href, window.location.href, isMobile);
+          replaceLocationSearch(intent.nextSearch);
 
-      setFollowLessonUrl(false);
-      setActiveId(null);
-      setYearClampNotice(intent.yearClampNotice);
+          setFollowLessonUrl(false);
+          setActiveId(null);
+          setYearClampNotice(intent.yearClampNotice);
 
-      if (intent.nextMode !== 'compare' && compareActive) closeCompare();
-      if (intent.nextMode !== 'story' && storySessionId) closeStorySession();
+          if (intent.nextMode !== 'compare' && compareActive) closeCompare();
+          if (intent.nextMode !== 'story' && storySessionId) closeStorySession();
 
-      if (intent.nextMode === 'story' && intent.nextStory) {
-        openStorySession(intent.nextStory, intent.nextChapter ?? 1);
-      } else if (intent.nextMode === 'compare' && intent.compareParams) {
-        openCompare(intent.compareParams);
-        if (intent.hasCamera) {
-          useMapCommands.getState().go({ camera: intent.nextView });
-        }
-      } else if (intent.nextEntity) {
-        useMapCommands.getState().go({
-          year: intent.nextYear,
-          focusUnit: {
-            unitId: intent.nextEntity,
-            flyTo: intent.hasCamera ? intent.nextView : undefined,
-          },
+          if (intent.nextMode === 'story' && intent.nextStory) {
+            openStorySession(intent.nextStory, intent.nextChapter ?? 1);
+          } else if (intent.nextMode === 'compare' && intent.compareParams) {
+            openCompare(intent.compareParams);
+            if (intent.hasCamera) {
+              useMapCommands.getState().go({ camera: intent.nextView });
+            }
+          } else if (intent.nextEntity) {
+            useMapCommands.getState().go({
+              year: intent.nextYear,
+              focusUnit: {
+                unitId: intent.nextEntity,
+                flyTo: intent.hasCamera ? intent.nextView : undefined,
+              },
+            });
+            openEntity(intent.nextEntity);
+            if (isMobile) setMobileDrawerSnap('half');
+          } else {
+            useMapCommands.getState().go({
+              year: intent.nextYear,
+              camera: intent.hasCamera ? intent.nextView : undefined,
+            });
+          }
+
+          setUrlEpoch((n) => n + 1);
+        })
+        .catch(() => {
+          /* transient chunk load failure: keep current view usable */
         });
-        openEntity(intent.nextEntity);
-        if (isMobile) setMobileDrawerSnap('half');
-      } else {
-        useMapCommands.getState().go({
-          year: intent.nextYear,
-          camera: intent.hasCamera ? intent.nextView : undefined,
-        });
-      }
-
-      setUrlEpoch((n) => n + 1);
     },
     [
       compareActive,
