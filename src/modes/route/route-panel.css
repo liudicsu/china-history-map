@@ -62,3 +62,19 @@
 .route-panel__days-note {
   opacity: 0.85;
 }
+
+/* TR-228 P2-4：路网加载失败后的内联「重试加载」按钮 */
+.route-panel__retry {
+  margin-left: 8px;
+  padding: 2px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .route-panel__retry {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

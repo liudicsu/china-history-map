@@ -1,6 +1,7 @@
 import type { PanelSourceItem } from './panel-sources';
 
-const INTERNAL_ID_RE = /^(?:unit|place|regime|node|pass|piece|era):/;
+// TR-228 P2-1：变更推导 ID（chg:rename:... / chg:reparent:...）同样不向读者展示
+const INTERNAL_ID_RE = /^(?:unit|place|regime|node|pass|piece|era|chg):/;
 
 type Props = { sources: PanelSourceItem[] };
 

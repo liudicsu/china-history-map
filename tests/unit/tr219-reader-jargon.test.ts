@@ -26,7 +26,7 @@ import { findReaderJargon } from '../../scripts/lib/reader-jargon';
 const ROOT = resolve(fileURLToPath(import.meta.url), '../../..');
 
 const INTERNAL_TERMS =
-  /DATA\s*§|DESIGN\s*§|OPEN_ISSUES|本库|本票|白名单|MVP\s*走廊|\bMVP\b|维基文库冻结|已冻结的维基文库|冻结史料|speed-song\.yaml|data-src\/|docs\/research\/|public\/data\/|redistributable|seat-lineage-abut|parent-link-boundary|unit-index|UnitVersion|dissolve|placeId|\bderived\b|\bdataset\b/;
+  /DATA\s*§|DESIGN\s*§|OPEN_ISSUES|本库|本票|白名单|MVP\s*走廊|\bMVP\b|维基文库冻结|已冻结的维基文库|冻结史料|speed-song\.yaml|data-src\/|docs\/research\/|public\/data\/|redistributable|seat-lineage-abut|parent-link-boundary|unit-index|UnitVersion|UnitChange|dissolve|placeId|\bderived\b|\bdataset\b/;
 
 describe('TR-219 指定 6 处读者可见内部术语已清理', () => {
   it('户口面板：保留史料边界说明，不含内部规范与文件名', () => {
@@ -194,7 +194,7 @@ function listSourceFiles(dir: string, out: string[] = []): string[] {
 }
 
 const SCAN_PATTERN =
-  /DATA\s*§|DESIGN\s*§|OPEN_ISSUES|本库|本票|白名单|MVP\s*走廊|维基文库冻结|已冻结的维基文库|冻结史料|speed-song\.yaml|data-src\/|docs\/research\/|redistributable\s*:|seat-lineage-abut|parent-link-boundary|dissolve placeId|UnitVersion|[\u4e00-\u9fff][^\n]*\.(?:yaml|md)\b|\.(?:yaml|md)\b[^\n]*[\u4e00-\u9fff]/;
+  /DATA\s*§|DESIGN\s*§|OPEN_ISSUES|本库|本票|白名单|MVP\s*走廊|维基文库冻结|已冻结的维基文库|冻结史料|speed-song\.yaml|data-src\/|docs\/research\/|redistributable\s*:|seat-lineage-abut|parent-link-boundary|dissolve placeId|UnitVersion|UnitChange|[\u4e00-\u9fff][^\n]*\.(?:yaml|md)\b|\.(?:yaml|md)\b[^\n]*[\u4e00-\u9fff]/;
 
 /** TR-223 P2-4：面向读者的 JSX 文本及 placeholder/aria-label/title 属性绝不得暴露内部实体/节点 ID。 */
 const READER_JSX_ATTRS = new Set(['placeholder', 'aria-label', 'title']);

@@ -348,8 +348,10 @@
     border-top: 1px solid var(--rule, #d6ccb8);
   }
 
+  /* TR-228 P2-3：对比条按钮放大到 44px 后在 360px 折为两行（底边约 179px），
+     原 top: 108px 会盖住第一行按钮下沿与第二行「关闭」按钮，故下移到对比条下方。 */
   .compare-try-bar {
-    top: 108px;
+    top: 232px;
     left: 12px;
     right: 12px;
     transform: none;

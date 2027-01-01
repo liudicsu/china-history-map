@@ -165,7 +165,7 @@ export function DiffPanel({ index, useKaifengBbox = false, clientFactory }: Prop
         </button>
       </div>
       <p className="compare-diff-missing" data-testid="compare-diff-missing-kinds">
-        诚实缺失（无 UnitChange 产品）：新设/析置、省并/撤销未列出
+        当前数据仅提供改名与改隶推导，新设/析置、省并/撤销暂未收录
       </p>
       {error ? (
         <p role="alert" data-testid="compare-diff-error">

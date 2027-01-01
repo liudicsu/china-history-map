@@ -30,7 +30,7 @@
   gap: 0.25rem;
   flex-wrap: wrap;
 }
-.compare-submodes button[aria-pressed='true'] {
+.compare-submodes button[aria-selected='true'] {
   font-weight: 700;
   outline: 2px solid #b45309;
 }
@@ -215,4 +215,23 @@
 }
 .compare-swipe-clip {
   /* legacy test id kept on a-wrap */
+}
+
+/* TR-228 P2-3：窄屏对比条放大到 44px 并折为两行后，卷帘层仍从 7.2rem（约 115px）开始，
+   44px 宽的卷帘手柄顶端会伸入 B 年份输入框右下角并抢走点击。让手柄从对比条下方
+   （相对卷帘层下移 64px）开始。放在本文件以保证在懒加载的 CompareShell 样式中生效。 */
+@media (max-width: 767px) {
+  .compare-shell-dual .compare-swipe .compare-swipe-handle {
+    top: 64px;
+  }
+}
+
+/* TR-228 P2-3：窄屏对比条按钮放大到 44px 后折为两行，第二行「关闭」按钮落入卷帘地图层
+   （z-index 7，pointer-events: none）的覆盖范围，虽可点击但被地图与 A 年份标签遮住。
+   提升对比条层级，使其绘制在卷帘层之上。 */
+@media (max-width: 767px) {
+  .compare-shell .compare-bar {
+    position: relative;
+    z-index: 9;
+  }
 }

@@ -190,6 +190,7 @@ describe('accept:mc clean and full modes', () => {
       'tests/unit/tr222-p1.test.ts',
       'tests/unit/tr223-p2.test.ts',
       'tests/unit/tr225-search-pinyin-boundary.test.ts',
+      'tests/unit/tr228-r6-p2.test.ts',
       'tests/unit/z-index-layers.test.ts',
     ]) {
       expect(CLEAN_TEST_FILES).toContain(file);

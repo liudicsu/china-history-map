@@ -689,3 +689,71 @@
     flex-wrap: nowrap;
   }
 }
+
+/* TR-228 P2-3：360px 窄屏下时间轴控件、对比条按钮、卷帘手柄与浮层关闭按钮补齐真实 ≥ 44×44px
+   盒模型（min-width / min-height / 显式尺寸），不使用 ::after 外扩热区。仅作用于 < 768px。 */
+@media (max-width: 767px) {
+  .year-control button,
+  .year-control .year-control-play {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+
+  .year-control input[type='number'] {
+    box-sizing: border-box;
+    min-width: 56px;
+    min-height: 44px;
+  }
+
+  .year-control .year-control-ribbon {
+    box-sizing: border-box;
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+    flex: 1 1 60px;
+  }
+
+  .year-control .year-control-ribbon input[type='range'] {
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .compare-bar button,
+  .compare-bar input[type='number'] {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .compare-swipe-handle {
+    box-sizing: border-box;
+    width: 44px;
+    min-width: 44px;
+    margin-left: -22px;
+  }
+
+  .caoyun-close-btn,
+  .hukou-close-btn,
+  .year-clamp-notice-close {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 8px;
+  }
+}
+
+/* TR-228 P2-3：对比模式下对比条覆盖在主时间轴之上（对比条自带 A/B 年份输入），窄屏下
+   时间轴控件放大到 44px 后与对比条控件的重叠区域更大。对比模式中隐藏被覆盖的主时间轴，
+   避免出现看不见却占位重叠的控件。 */
+@media (max-width: 767px) {
+  .app-main:has(.compare-shell) .map-overlay-top .year-control {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
