@@ -1883,6 +1883,9 @@ export function MapView() {
           <Suspense fallback={null}>
             <CampaignPanel
               campaign={selectedCampaign}
+              regimeNames={
+                index ? new Map(index.regimes.map((regime) => [regime.id, regime.name])) : undefined
+              }
               onClose={() => {
                 setSelectedCampaign(null);
                 if (map)

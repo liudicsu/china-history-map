@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatRouteDaysLabel, hasLiveSpeedRules, ROUTE_DAYS_UNAVAILABLE } from '@/routes/speed';
 import { formatPlaceLabel, loadRouteGraph, resolvePlace } from '@/routes/graph';
+import { confidenceLabel } from '@/lib/level-label';
 import { findRoute, type RouteResult, type Traveler } from '@/routes/pathfind';
 import type { RouteGraphBundle } from '@/routes/types';
 import { parseRouteParams, parseYearParam, withRouteParams } from '@/map/url';
@@ -13,6 +14,25 @@ import { TryExamples } from '@/onboarding/TryExamples';
 import type { TryExample } from '@/onboarding/examples';
 import { useTableViews } from '@/store/table-views';
 import './route-panel.css';
+
+/** TR-224：路线结果中的内部 node/edge/rule id 与英文提示改为面向读者的中文。 */
+const ROUTE_MESSAGE_LABELS: Readonly<Record<string, string>> = {
+  'unknown node': '未找到起点或终点地名，请换用历史地名或今地名重试。',
+  'endpoint blocked': '起点或终点已被封锁，无法寻路。',
+  'no path': '当前条件下没有可通行的路线。',
+};
+
+function routeMessageLabel(message: string | undefined, fallback: string): string {
+  if (!message) return fallback;
+  const known = ROUTE_MESSAGE_LABELS[message];
+  if (known) return known;
+  if (/^[\x20-\x7e]+$/.test(message)) return '路线数据暂时无法加载，请稍后重试。';
+  return message;
+}
+
+const BORDER_RULE_LABELS: Readonly<Record<string, string>> = {
+  'border:song-jin-1142-1234': '宋金边界',
+};
 
 const TRAVELERS: { id: Traveler; label: string }[] = [
   { id: 'official', label: '官差' },
@@ -67,6 +87,12 @@ export interface RoutePanelProps {
 export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
   const [initial] = useState(readInitialRouteForm);
   const [graph, setGraph] = useState<RouteGraphBundle | null>(null);
+  const nodeLabel = (id: string): string => {
+    const named = graph?.nodes.find((n) => n.id === id)?.name;
+    if (named) return named;
+    const label = formatPlaceLabel(id);
+    return label.startsWith('node:') ? '未命名地点' : label;
+  };
   const [from, setFrom] = useState(initial.from);
   const [to, setTo] = useState(initial.to);
   const [year, setYearState] = useState(initial.year);
@@ -176,7 +202,13 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
         }
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+        if (!cancelled)
+          setError(
+            routeMessageLabel(
+              e instanceof Error ? e.message : String(e),
+              '路线数据暂时无法加载，请稍后重试。',
+            ),
+          );
       });
     return () => {
       cancelled = true;
@@ -317,16 +349,23 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
             <>
               <p data-testid="route-length">里程约 {Math.round(result.lengthKm)} km</p>
               <p data-testid="route-days">{daysLabel}</p>
-              <p data-testid="route-confidence">置信：{result.confidence}</p>
+              <p data-testid="route-confidence">置信：{confidenceLabel(result.confidence)}</p>
               <ol data-testid="route-nodes">
                 {result.nodes.map((n) => (
-                  <li key={n}>{n}</li>
+                  <li key={n} data-node-id={n}>
+                    {nodeLabel(n)}
+                  </li>
                 ))}
               </ol>
               {result.crossings.length > 0 && (
                 <p data-testid="route-crossings">
                   过境：
-                  {result.crossings.map((c) => `${c.nodeId}（${c.ruleId}）`).join('；')}
+                  {result.crossings
+                    .map(
+                      (c) =>
+                        `${nodeLabel(c.nodeId)}（${BORDER_RULE_LABELS[c.ruleId] ?? '过境规则'}）`,
+                    )
+                    .join('；')}
                 </p>
               )}
               {!hasLiveSpeedRules([]) && (
@@ -334,7 +373,7 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
               )}
             </>
           ) : (
-            <p data-testid="route-empty">{result.message ?? '无路径'}</p>
+            <p data-testid="route-empty">{routeMessageLabel(result.message, '无路径')}</p>
           )
         ) : (
           <>
@@ -354,10 +393,10 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
           <>
             <p data-testid="route-length-b">里程约 {Math.round(resultB.lengthKm)} km</p>
             <p data-testid="route-days-b">{daysLabel}</p>
-            <p data-testid="route-edges-b">{resultB.edgeIds.join(', ')}</p>
+            <p data-testid="route-edges-b">{resultB.nodes.map((n) => nodeLabel(n)).join(' → ')}</p>
           </>
         ) : (
-          <p data-testid="route-compare-empty">{resultB?.message ?? '—'}</p>
+          <p data-testid="route-compare-empty">{routeMessageLabel(resultB?.message, '—')}</p>
         )}
       </section>
     </aside>

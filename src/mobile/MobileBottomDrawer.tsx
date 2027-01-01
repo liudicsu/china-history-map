@@ -10,6 +10,7 @@ import {
   type DrawerSnap,
 } from './layout-model';
 import { useMobileUi } from '@/store/mobile-ui';
+import { levelLabel } from '@/lib/level-label';
 
 type Props = {
   entityOpen: boolean;
@@ -124,7 +125,7 @@ export function MobileBottomDrawer({
             </strong>
             {summary && snap === 'collapsed' ? (
               <span className="mobile-drawer-sub">
-                {summary.level}
+                {levelLabel(summary.level)}
                 {summary.lifespan ? ` · ${summary.lifespan}` : ''}
               </span>
             ) : null}
