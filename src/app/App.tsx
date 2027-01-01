@@ -376,7 +376,7 @@ export default function App() {
     }
     if (payload.kind === 'mode') {
       if (storySessionId) closeStorySession();
-      const cmp = isMobile ? 'swipe' : 'diff';
+      const cmp = 'swipe' as const;
       openCompare({ yearA: 955, yearB: 1111, cmp, pos: 0.5 });
       replaceSearchAndBump(
         buildCompareSearch(window.location.search, { yearA: 955, yearB: 1111, cmp, pos: 0.5 }),
