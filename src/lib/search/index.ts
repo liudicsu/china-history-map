@@ -5,6 +5,7 @@ export {
   searchUnitIndex,
   searchUnits,
   unitsForModernPlace,
+  type PinyinExtractor,
   type SearchableEntry,
 } from './search';
 export {

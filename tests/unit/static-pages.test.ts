@@ -20,7 +20,9 @@ import {
   filterRedistributable,
   generateStaticPages,
   getRegimeMapOverlap,
+  normalizeRegimeSlug,
   normalizeSlug,
+  selectPlaceEntries,
   parseStaticPagesArgs,
   renderPlacePageHtml,
   renderRegimePageHtml,
@@ -983,5 +985,206 @@ describe('TR-220 — BUILD_KIND=release static-pages & homepage regression guard
     expect(html).toContain(`<meta property="og:site_name" content="${SITE_BRAND_NAME}" />`);
     expect(html).toContain('<meta property="og:locale" content="zh_CN" />');
     expect(html).not.toMatch(/noindex/i);
+  });
+});
+
+describe('TR-223 P2-1 & P2-4 — 同名静态页消歧、精选今地、去 pending- 前缀与南唐注记', () => {
+  it('normalizeRegimeSlug 剥离 pending- 内部前缀，避免公开 URL 泄露', () => {
+    expect(normalizeRegimeSlug('regime:pending-northern-yuan')).toBe('northern-yuan');
+    expect(normalizeRegimeSlug('regime:southern-tang')).toBe('southern-tang');
+    expect(() => normalizeRegimeSlug('regime:pending-')).toThrow();
+  });
+
+  it('为同名地名与同名政权自动补充消歧后缀，补齐精选地名今地对照，且静态页零内部术语/ID/pending-', () => {
+    const tmp = makeTempDir('chm-tr223-static-pages-');
+    const dataDir = join(tmp, 'data');
+    const outDir = join(tmp, 'dist');
+    mkdirSync(join(dataDir, 'admin'), { recursive: true });
+    mkdirSync(join(dataDir, 'eras'), { recursive: true });
+    mkdirSync(join(dataDir, 'core'), { recursive: true });
+
+    const unitIndex: UnitIndex = {
+      schema: 'unit-index/1',
+      units: {
+        // 3 个精选核心地名均缺失 placeId，应回落到权威今地对照
+        'unit:hvd_40079': {
+          name: '钱塘县',
+          level: 'county',
+          vf: 907,
+          vt: 1369,
+          parents: [{ id: 'unit:hangzhou', from: 907, to: 1129 }],
+          seat: { lng: 120.16862, lat: 30.29412 },
+        },
+        'unit:hvd_40762': {
+          name: '山阴县',
+          level: 'county',
+          vf: 907,
+          vt: 1369,
+          parents: [{ id: 'unit:yuezhou', from: 907, to: 1131 }],
+          seat: { lng: 120.57826, lat: 30.00451 },
+        },
+        'unit:hvd_44323': {
+          name: '开封县',
+          level: 'county',
+          vf: 907,
+          vt: 1368,
+          parents: [{ id: 'unit:kaifengfu', from: 907, to: 1288 }],
+          seat: { lng: 114.34333, lat: 34.78548 },
+        },
+        // 同名异地县：两个定远县
+        'unit:hvd_43089': {
+          name: '定远县',
+          level: 'county',
+          vf: 907,
+          vt: 1369,
+          placeId: 'place:cn-341125',
+          parents: [{ id: 'unit:haozhou', from: 907, to: 1369 }],
+          seat: { lng: 117.68, lat: 32.53 },
+        },
+        'unit:hvd_44686': {
+          name: '定远县',
+          level: 'county',
+          vf: 1267,
+          vt: 1369,
+          placeId: 'place:cn-511622',
+          parents: [{ id: 'unit:hezhou', from: 1267, to: 1369 }],
+          seat: { lng: 106.29, lat: 30.35 },
+        },
+      },
+      places: {
+        'place:cn-330100': { name: '杭州市' },
+        'place:cn-330600': { name: '绍兴市' },
+        'place:cn-410200': { name: '开封市' },
+        'place:cn-341125': { name: '定远县' },
+        'place:cn-511622': { name: '武胜县' },
+      },
+    };
+    writeFileSync(join(dataDir, 'admin', 'unit-index.json'), JSON.stringify(unitIndex));
+
+    const eras = {
+      regimes: [
+        { id: 'regime:chu-ma', name: '楚' },
+        { id: 'regime:ddbc-29', name: '楚' },
+        { id: 'regime:pending-northern-yuan', name: '北元' },
+        { id: 'regime:southern-tang', name: '南唐' },
+      ],
+      rulers: [{ id: 'ruler:li-jing', name: '李璟' }],
+      eras: [
+        {
+          id: 'era:chu-ma-1',
+          regimeId: 'regime:chu-ma',
+          name: '开平',
+          startYear: 907,
+          endYear: 950,
+          confidence: 'exact',
+        },
+        {
+          id: 'era:ddbc-29-1',
+          regimeId: 'regime:ddbc-29',
+          name: '义帝',
+          startYear: -208,
+          endYear: -202,
+          confidence: 'exact',
+        },
+        {
+          id: 'era:ny-1',
+          regimeId: 'regime:pending-northern-yuan',
+          name: '至正',
+          startYear: 1368,
+          endYear: 1370,
+          confidence: 'exact',
+        },
+        {
+          id: 'era:st-1',
+          regimeId: 'regime:southern-tang',
+          rulerId: 'ruler:li-jing',
+          name: '交泰',
+          startYear: 958,
+          endYear: 958,
+          confidence: 'exact',
+        },
+        {
+          id: 'era:st-0',
+          regimeId: 'regime:southern-tang',
+          name: '昇元',
+          startYear: 937,
+          endYear: 943,
+          confidence: 'exact',
+        },
+      ],
+    };
+    writeFileSync(join(dataDir, 'eras', 'eras.json'), JSON.stringify(eras));
+    writeFileSync(join(dataDir, 'core', 'stories.json'), JSON.stringify({ stories: [] }));
+
+    // 先验证 selectPlaceEntries 为 3 个精选核心地名补齐今地名
+    const selected = selectPlaceEntries(unitIndex);
+    expect(selected.find((x) => x.unitId === 'unit:hvd_40079')?.modernName).toBe('杭州市');
+    expect(selected.find((x) => x.unitId === 'unit:hvd_40762')?.modernName).toBe('绍兴市');
+    expect(selected.find((x) => x.unitId === 'unit:hvd_44323')?.modernName).toBe('开封市');
+
+    generateStaticPages({
+      outDir,
+      dataDir,
+      baseUrl: DEFAULT_BASE_URL,
+      siteBase: '/china-history-map/',
+      buildKind: 'release',
+    });
+
+    // 北元公开路径不含 pending-
+    expect(existsSync(join(outDir, 'regime', 'northern-yuan', 'index.html'))).toBe(true);
+    expect(existsSync(join(outDir, 'regime', 'pending-northern-yuan', 'index.html'))).toBe(false);
+
+    // 精选核心地名页含今地对照
+    const qiantangHtml = readFileSync(join(outDir, 'place', 'hvd-40079', 'index.html'), 'utf8');
+    const shanyinHtml = readFileSync(join(outDir, 'place', 'hvd-40762', 'index.html'), 'utf8');
+    const kaifengHtml = readFileSync(join(outDir, 'place', 'hvd-44323', 'index.html'), 'utf8');
+    expect(qiantangHtml).toContain('今杭州市');
+    expect(shanyinHtml).toContain('今绍兴市');
+    expect(kaifengHtml).toContain('今开封市');
+
+    // 南唐页含 958–975 奉正朔注记
+    const stHtml = readFileSync(join(outDir, 'regime', 'southern-tang', 'index.html'), 'utf8');
+    expect(stHtml).toContain('data-regime-chronology-note="true"');
+    expect(stHtml).toContain('958');
+    expect(stHtml).toContain('975');
+    expect(stHtml).toContain('江南国主');
+
+    // 全量扫描：0 重复 <title>、0 重复 <h1>、0 pending-、0 可见内部 ID 与术语
+    const relPaths: string[] = [];
+    for (const section of ['place', 'regime', 'story']) {
+      const dir = join(outDir, section);
+      if (!existsSync(dir)) continue;
+      for (const slug of readdirSync(dir)) {
+        if (existsSync(join(dir, slug, 'index.html'))) relPaths.push(`${section}/${slug}`);
+      }
+    }
+    const titles = new Map<string, string>();
+    const h1s = new Map<string, string>();
+    for (const rel of relPaths) {
+      expect(rel).not.toContain('pending-');
+      const html = readFileSync(join(outDir, rel, 'index.html'), 'utf8');
+      const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? '';
+      const h1 = html.match(/<h1>([^<]+)<\/h1>/)?.[1] ?? '';
+      expect(title.length).toBeGreaterThan(0);
+      expect(h1.length).toBeGreaterThan(0);
+      expect(
+        titles.has(title),
+        `duplicate <title>: ${title} (${rel} vs ${titles.get(title)})`,
+      ).toBe(false);
+      expect(h1s.has(h1), `duplicate <h1>: ${h1} (${rel} vs ${h1s.get(h1)})`).toBe(false);
+      titles.set(title, rel);
+      h1s.set(h1, rel);
+
+      const visibleText = html
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ');
+      expect(visibleText).not.toMatch(/\b(?:unit|node):[a-z0-9_-]+/i);
+      expect(visibleText).not.toMatch(/DATA\s*§|OPEN_ISSUES|\bMVP\b|pending-/i);
+    }
+
+    const sitemapXml = readFileSync(join(outDir, 'sitemap.xml'), 'utf8');
+    expect(sitemapXml).not.toContain('pending-');
+    expect(sitemapXml).toContain(`${DEFAULT_BASE_URL}regime/northern-yuan/`);
   });
 });
