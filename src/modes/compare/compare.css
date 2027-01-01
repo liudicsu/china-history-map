@@ -222,7 +222,7 @@
    （相对卷帘层下移 64px）开始。放在本文件以保证在懒加载的 CompareShell 样式中生效。 */
 @media (max-width: 767px) {
   .compare-shell-dual .compare-swipe .compare-swipe-handle {
-    top: 64px;
+    top: var(--compare-swipe-offset, 64px);
   }
 }
 
@@ -233,5 +233,19 @@
   .compare-shell .compare-bar {
     position: relative;
     z-index: 9;
+  }
+}
+
+/* TR-231：卷帘拖柄从示例条下方开始，地图本身仍铺满原有区域。 */
+@media (min-width: 768px) {
+  .compare-shell-dual .compare-swipe .compare-swipe-handle {
+    top: var(--compare-swipe-offset, 0px);
+  }
+}
+
+/* 移动端差异面板放在示例条下方，避免示例条遮住差异列表及其工具栏。 */
+@media (max-width: 767px) {
+  .compare-shell > .compare-diff-panel {
+    top: var(--compare-diff-top, 7.2rem);
   }
 }

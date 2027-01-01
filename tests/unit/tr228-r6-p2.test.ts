@@ -19,6 +19,9 @@ import {
   collectPuaWarningsFromValue,
   findPuaChars,
 } from '../../scripts/lib/pua-chars';
+import postcss, { type Rule } from 'postcss';
+import { syncCompareSwipeOffset } from '../../src/modes/compare/compare-layout';
+import { TryExamples } from '../../src/onboarding/TryExamples';
 import { CLEAN_TEST_FILES } from '../../scripts/validate/accept-mc';
 import { scanReaderStrings } from './tr219-reader-jargon.test';
 import { miniDocument, miniWindow, type MiniElement, type MiniNode } from './year-control-minidom';
@@ -307,5 +310,270 @@ describe('TR-228 P2-4 Unicode 私用区（PUA）字符告警', () => {
 describe('TR-228 纳入干净树测试清单', () => {
   it('CLEAN_TEST_FILES 包含 tr228-r6-p2.test.ts', () => {
     expect(CLEAN_TEST_FILES).toContain('tests/unit/tr228-r6-p2.test.ts');
+  });
+});
+
+describe('TR-231 对比模式「试试看」示例条避让布局', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function fixture(mode: 'swipe' | 'diff' | 'side' = 'swipe') {
+    const properties = new Map<string, string>();
+    const geometry = {
+      shell: { top: 0, bottom: 800 },
+      bar: { top: 67, bottom: 107 },
+      examples: { top: 115, bottom: 155 },
+      swipe: { top: 115, bottom: 800 },
+      diff: { top: 115, bottom: 800 },
+    };
+    const element = (key: keyof typeof geometry) => ({
+      key,
+      getBoundingClientRect: () => ({ ...geometry[key] }),
+    });
+    const children = new Map<string, ReturnType<typeof element>>([
+      [':scope > .compare-bar', element('bar')],
+      [':scope > .compare-try-bar', element('examples')],
+    ]);
+    if (mode === 'swipe') children.set(':scope > .compare-swipe', element('swipe'));
+    if (mode === 'diff') children.set(':scope > .compare-diff-panel', element('diff'));
+    const shell = {
+      ...element('shell'),
+      querySelector: (selector: string) => children.get(selector) ?? null,
+      style: {
+        setProperty: (name: string, value: string) => properties.set(name, value),
+        removeProperty: (name: string) => properties.delete(name),
+      },
+    };
+    const listeners = new Set<() => void>();
+    const win = {
+      listeners,
+      addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+      resize: () => {
+        for (const listener of listeners) listener();
+      },
+    };
+    const observed = new Set<unknown>();
+    let notify = () => {};
+    const disconnect = vi.fn();
+    class Observer {
+      constructor(callback: () => void) {
+        notify = callback;
+      }
+      observe(target: unknown) {
+        observed.add(target);
+      }
+      disconnect() {
+        disconnect();
+        observed.clear();
+      }
+    }
+    vi.stubGlobal('window', win);
+    vi.stubGlobal('ResizeObserver', Observer);
+    return {
+      shell: shell as unknown as HTMLElement,
+      geometry,
+      properties,
+      observed,
+      win,
+      disconnect,
+      notify: () => notify(),
+      children,
+    };
+  }
+
+  it.each([
+    { name: '1280×800', bar: 107, examples: 154.8 },
+    { name: '360×800', bar: 178.8, examples: 271.4 },
+    { name: '360×740', bar: 178.8, examples: 271.4 },
+  ])('$name 下卷帘拖柄起点位于对比条和示例条下方', ({ bar, examples }) => {
+    const f = fixture();
+    f.geometry.bar.bottom = bar;
+    f.geometry.examples.bottom = examples;
+    f.geometry.swipe.top = 115.2;
+    const cleanup = syncCompareSwipeOffset(f.shell);
+    const offset = parseFloat(f.properties.get('--compare-swipe-offset')!);
+    const handleTop = f.geometry.swipe.top + offset;
+    expect(handleTop).toBeGreaterThanOrEqual(Math.max(bar, examples) + 8);
+    expect(handleTop).toBeLessThan(Math.max(bar, examples) + 9);
+    expect(f.observed.size).toBe(3);
+    cleanup();
+  });
+
+  it('对比条折行或示例条增高时重新定位，窗口调整后同步更新', () => {
+    const f = fixture();
+    const cleanup = syncCompareSwipeOffset(f.shell);
+    expect(f.properties.get('--compare-swipe-offset')).toBe('48px');
+
+    f.geometry.bar.bottom = 180;
+    f.notify();
+    expect(f.properties.get('--compare-swipe-offset')).toBe('73px');
+
+    f.geometry.examples.bottom = 260;
+    f.notify();
+    expect(f.properties.get('--compare-swipe-offset')).toBe('153px');
+
+    f.geometry.bar.bottom = 100;
+    f.geometry.examples.bottom = 110;
+    f.win.resize();
+    expect(f.properties.get('--compare-swipe-offset')).toBe('3px');
+
+    f.geometry.examples.bottom = 90;
+    f.win.resize();
+    expect(f.properties.get('--compare-swipe-offset')).toBe('0px');
+    cleanup();
+  });
+
+  it('卸载时断开观察器、移除监听并清除偏移量', () => {
+    const f = fixture();
+    const cleanup = syncCompareSwipeOffset(f.shell);
+    expect(f.properties.has('--compare-swipe-offset')).toBe(true);
+    cleanup();
+    expect(f.disconnect).toHaveBeenCalledTimes(1);
+    expect(f.win.listeners.size).toBe(0);
+    expect(f.properties.size).toBe(0);
+    f.geometry.examples.bottom = 400;
+    f.win.resize();
+    expect(f.properties.size).toBe(0);
+  });
+
+  it('差异面板跟随示例条下边界，切换到并排模式时不设置偏移', () => {
+    const f = fixture('diff');
+    f.geometry.shell.top = 10;
+    const cleanup = syncCompareSwipeOffset(f.shell);
+    expect(f.properties.get('--compare-diff-top')).toBe('153px');
+    f.geometry.examples.bottom = 271.4;
+    f.notify();
+    expect(f.properties.get('--compare-diff-top')).toBe('270px');
+    cleanup();
+    expect(f.properties.size).toBe(0);
+
+    const side = fixture('side');
+    syncCompareSwipeOffset(side.shell)();
+    expect(side.properties.size).toBe(0);
+    expect(side.observed.size).toBe(0);
+  });
+
+  it('不支持 ResizeObserver 时仍通过窗口调整更新位置', () => {
+    const f = fixture();
+    vi.stubGlobal('ResizeObserver', undefined);
+    const cleanup = syncCompareSwipeOffset(f.shell);
+    f.geometry.examples.bottom = 220;
+    f.win.resize();
+    expect(f.properties.get('--compare-swipe-offset')).toBe('113px');
+    cleanup();
+    expect(f.properties.size).toBe(0);
+  });
+
+  function declarations(file: string, selector: string, media: string | null = null) {
+    const result: Record<string, string> = {};
+    postcss.parse(read(file)).walkRules((rule: Rule) => {
+      const parent = rule.parent;
+      const condition = parent?.type === 'atrule' ? (parent as postcss.AtRule).params : null;
+      if (condition !== media || !rule.selectors.includes(selector)) return;
+      rule.walkDecls((decl) => {
+        result[decl.prop] = decl.value;
+      });
+    });
+    return result;
+  }
+
+  it('示例条跟随对比条正常排列，不再使用覆盖对比条的固定坐标', () => {
+    const base = '.compare-try-bar.try-examples--compact';
+    const desktop = declarations('src/onboarding/onboarding.css', base);
+    expect(desktop).toMatchObject({
+      position: 'relative',
+      inset: 'auto',
+      transform: 'none',
+      margin: '8px 12px 0',
+      flex: '0 0 auto',
+      'box-sizing': 'border-box',
+      width: 'max-content',
+    });
+    expect(declarations('src/modes/compare/compare.css', '.compare-shell')).toMatchObject({
+      display: 'flex',
+      'flex-direction': 'column',
+    });
+    expect(
+      declarations(
+        'src/modes/compare/compare.css',
+        '.compare-shell-dual .compare-swipe .compare-swipe-handle',
+        '(min-width: 768px)',
+      ).top,
+    ).toBe('var(--compare-swipe-offset, 0px)');
+    expect(
+      declarations(
+        'src/modes/compare/compare.css',
+        '.compare-shell-dual .compare-swipe .compare-swipe-handle',
+        '(max-width: 767px)',
+      ).top,
+    ).toBe('var(--compare-swipe-offset, 64px)');
+    expect(
+      declarations(
+        'src/modes/compare/compare.css',
+        '.compare-shell > .compare-diff-panel',
+        '(max-width: 767px)',
+      ).top,
+    ).toBe('var(--compare-diff-top, 7.2rem)');
+  });
+
+  it('360px 下三个示例同时显示且保持真实 44px 触控盒，点击示例仍触发对应内容', async () => {
+    const media = '(max-width: 767px)';
+    const base = '.compare-try-bar.try-examples--compact';
+    expect(declarations('src/onboarding/onboarding.css', base, media)).toMatchObject({
+      width: 'auto',
+      'max-width': 'calc(100vw - 24px)',
+      margin: '8px 12px 0',
+    });
+    expect(
+      declarations('src/onboarding/onboarding.css', base + ' .try-examples__list', media),
+    ).toMatchObject({
+      display: 'grid',
+      'grid-template-columns': 'repeat(3, minmax(0, 1fr))',
+    });
+    const link = declarations(
+      'src/onboarding/onboarding.css',
+      base + ' .try-examples__link',
+      media,
+    );
+    expect(parseFloat(link['min-height']!)).toBeGreaterThanOrEqual(44);
+    expect(parseFloat(link['min-width']!)).toBeGreaterThanOrEqual(44);
+    expect(link['box-sizing']).toBe('border-box');
+
+    const selected = vi.fn();
+    const host = miniDocument.createElement('div');
+    miniDocument.body.appendChild(host);
+    const root = createRoot(host as unknown as Element);
+    try {
+      act(() => {
+        root.render(
+          createElement(TryExamples, {
+            mode: 'compare',
+            compact: true,
+            className: 'compare-try-bar',
+            onSelectExample: selected,
+          }),
+        );
+      });
+      const find = (node: MiniNode, id: string): MiniElement | null => {
+        if ((node as MiniElement).attrs?.['data-testid'] === id) return node as MiniElement;
+        for (const child of node.childNodes) {
+          const hit = find(child, id);
+          if (hit) return hit;
+        }
+        return null;
+      };
+      const ids = ['compare-s4-kaifeng', 'compare-s3-huanghe', 'compare-s11-songjin'];
+      for (const id of ids) {
+        const target = find(host as unknown as MiniNode, 'try-example-' + id);
+        expect(target, id).not.toBeNull();
+        act(() => target!.click());
+      }
+      expect(selected.mock.calls.map(([example]) => (example as { id: string }).id)).toEqual(ids);
+    } finally {
+      act(() => root.unmount());
+      miniDocument.body.removeChild(host);
+    }
   });
 });
