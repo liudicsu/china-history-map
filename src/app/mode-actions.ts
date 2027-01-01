@@ -13,6 +13,7 @@ import { replaceYearInLocation } from '@/map/url';
 import type { MobileAppMode } from '@/mobile/layout-model';
 import type { OnboardingDemoPayload } from '@/onboarding/OnboardingHost';
 import type { ShortcutModeId } from '@/shortcuts/model';
+import { useCompareSession } from '@/modes/compare/store';
 import { useMapCommands } from '@/store/map-commands';
 import type { Lesson } from '../../schema/lesson';
 import type { Story } from '../../schema/story';
@@ -163,6 +164,7 @@ export function runOnboardingDemo(ctx: ModeActionContext, payload: OnboardingDem
     ctx.replaceSearchAndBump(
       buildCompareSearch(window.location.search, { yearA: 955, yearB: 1111, cmp, pos: 0.5 }),
     );
+    useCompareSession.setState({ guidedDemo: true });
     return;
   }
   if (payload.kind === 'story') {

@@ -4,6 +4,8 @@ import type { CompareSubMode, DiffListItem } from './types';
 
 type CompareState = {
   active: boolean;
+  /** 当前对比由新手引导第 3 步演示打开；其他入口打开或关闭对比时清除。 */
+  guidedDemo: boolean;
   yearA: number;
   yearB: number;
   cmp: CompareSubMode;
@@ -29,6 +31,7 @@ type CompareState = {
 
 export const useCompareSession = create<CompareState>((set, get) => ({
   active: false,
+  guidedDemo: false,
   yearA: 955,
   yearB: 1111,
   cmp: 'swipe',
@@ -41,12 +44,13 @@ export const useCompareSession = create<CompareState>((set, get) => ({
   open: (init) =>
     set({
       active: true,
+      guidedDemo: false,
       yearA: clampYearInput(init?.yearA ?? get().yearA, get().yearA),
       yearB: clampYearInput(init?.yearB ?? get().yearB, get().yearB),
       cmp: init?.cmp ?? get().cmp,
       pos: init?.pos ?? get().pos,
     }),
-  close: () => set({ active: false, selectedId: null, selectedItem: null }),
+  close: () => set({ active: false, guidedDemo: false, selectedId: null, selectedItem: null }),
   // 兜底夹紧到 [907, 1368]；非有限数保持当前年份（TR-218 P2-1）。
   setYearA: (yearA) => set({ yearA: clampYearInput(yearA, get().yearA) }),
   setYearB: (yearB) => set({ yearB: clampYearInput(yearB, get().yearB) }),
