@@ -62,6 +62,14 @@ type Props = {
   onSelect: (hit: SearchHit) => void;
 };
 
+export function isImeComposingKeyEvent(event: {
+  nativeEvent?: { isComposing?: boolean };
+  isComposing?: boolean;
+  keyCode?: number;
+}): boolean {
+  return Boolean(event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229);
+}
+
 export function SearchPalette({
   open,
   index,
@@ -131,6 +139,7 @@ export function SearchPalette({
         if (event.target === event.currentTarget) onClose();
       }}
       onKeyDown={(event) => {
+        if (isImeComposingKeyEvent(event)) return;
         if (flatHits.length === 0) return;
         if (event.key === 'ArrowDown') {
           event.preventDefault();

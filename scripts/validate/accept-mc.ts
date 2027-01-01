@@ -253,6 +253,7 @@ export const CLEAN_TEST_FILES: readonly string[] = [
   'tests/unit/tr233-r7-p1.test.ts',
   'tests/unit/tr234-r7-p2.test.ts',
   'tests/unit/tr235-focus-and-guided-dock.test.ts',
+  'tests/unit/tr236-r8-p1.test.ts',
   'tests/unit/z-index-layers.test.ts',
   'tests/unit/zh.test.ts',
 ];

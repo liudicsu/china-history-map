@@ -156,10 +156,14 @@ export function MapView() {
     () => new URLSearchParams(window.location.search).get('hukou') === '1',
   );
   const [hukouEverEnabled, setHukouEverEnabled] = useState(hukouEnabled);
+  const [hukouAttempt, setHukouAttempt] = useState(0);
   const setHukouEnabled = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
     setHukouEnabledRaw((prev) => {
       const val = typeof next === 'function' ? next(prev) : next;
-      if (val) setHukouEverEnabled(true);
+      if (val) {
+        setHukouEverEnabled(true);
+        setHukouAttempt((n) => n + 1);
+      }
       return val;
     });
   }, []);
@@ -172,10 +176,14 @@ export function MapView() {
     () => new URLSearchParams(window.location.search).get('caoyun') === '1',
   );
   const [caoyunEverEnabled, setCaoyunEverEnabled] = useState(caoyunEnabled);
+  const [caoyunAttempt, setCaoyunAttempt] = useState(0);
   const setCaoyunEnabled = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
     setCaoyunEnabledRaw((prev) => {
       const val = typeof next === 'function' ? next(prev) : next;
-      if (val) setCaoyunEverEnabled(true);
+      if (val) {
+        setCaoyunEverEnabled(true);
+        setCaoyunAttempt((n) => n + 1);
+      }
       return val;
     });
   }, []);
@@ -1800,35 +1808,56 @@ export function MapView() {
           </button>
         </div>
         {hukouEverEnabled ? (
-          <Suspense fallback={null}>
-            <LazyHukouLayerController
-              map={map}
-              enabled={hukouEnabled}
-              year={year}
-              mode={hukouMode}
-              econObservations={econObservations}
-              unitIndex={unitIndex}
-              onModeChange={setHukouMode}
-              onClose={() => setHukouEnabled(false)}
-            />
-          </Suspense>
+          <ErrorBoundary
+            title="户口密度图层加载失败"
+            variant="overlay"
+            resetKey={hukouAttempt}
+            onDismiss={() => {
+              setHukouEnabled(false);
+              setHukouEverEnabled(false);
+            }}
+          >
+            <Suspense fallback={null}>
+              <LazyHukouLayerController
+                map={map}
+                enabled={hukouEnabled}
+                year={year}
+                mode={hukouMode}
+                econObservations={econObservations}
+                unitIndex={unitIndex}
+                onModeChange={setHukouMode}
+                onClose={() => setHukouEnabled(false)}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {caoyunEverEnabled ? (
-          <Suspense fallback={null}>
-            <LazyCaoyunLayerController
-              map={map}
-              enabled={caoyunEnabled}
-              year={year}
-              econObservations={econObservations}
-              storyGeomsRef={storyGeomsRef}
-              detailOpen={caoyunDetailOpen}
-              onDetailOpenChange={setCaoyunDetailOpen}
-              onClose={() => {
-                setCaoyunEnabled(false);
-                setCaoyunDetailOpen(false);
-              }}
-            />
-          </Suspense>
+          <ErrorBoundary
+            title="汴河漕运图层加载失败"
+            variant="overlay"
+            resetKey={caoyunAttempt}
+            onDismiss={() => {
+              setCaoyunEnabled(false);
+              setCaoyunDetailOpen(false);
+              setCaoyunEverEnabled(false);
+            }}
+          >
+            <Suspense fallback={null}>
+              <LazyCaoyunLayerController
+                map={map}
+                enabled={caoyunEnabled}
+                year={year}
+                econObservations={econObservations}
+                storyGeomsRef={storyGeomsRef}
+                detailOpen={caoyunDetailOpen}
+                onDetailOpenChange={setCaoyunDetailOpen}
+                onClose={() => {
+                  setCaoyunEnabled(false);
+                  setCaoyunDetailOpen(false);
+                }}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {!isMobile ? (
           <AdminSelectionCard
