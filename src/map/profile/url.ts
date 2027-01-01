@@ -17,7 +17,11 @@ export function parseProfileParam(search: string): LngLat[] | null {
   if (parts.length < 2) return null;
   const points: LngLat[] = [];
   for (const part of parts) {
-    const [lngRaw, latRaw] = part.split(',');
+    const coords = part.split(',');
+    if (coords.length !== 2) return null;
+    const lngRaw = coords[0]?.trim() ?? '';
+    const latRaw = coords[1]?.trim() ?? '';
+    if (!lngRaw || !latRaw) return null;
     const lng = Number(lngRaw);
     const lat = Number(latRaw);
     if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;

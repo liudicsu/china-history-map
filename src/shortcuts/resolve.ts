@@ -37,6 +37,7 @@ export interface ShortcutKeyEventLike {
   altKey?: boolean;
   shiftKey?: boolean;
   isComposing?: boolean;
+  keyCode?: number;
   target?: EventTarget | ShortcutKeyTargetLike | null;
 }
 
@@ -118,7 +119,7 @@ export function resolveShortcut(
   event: ShortcutKeyEventLike,
   options?: ResolveShortcutOptions,
 ): ShortcutAction | null {
-  if (event.isComposing) return null;
+  if (event.isComposing || event.keyCode === 229) return null;
 
   const key = event.key;
   const lower = key.toLowerCase();

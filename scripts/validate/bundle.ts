@@ -15,6 +15,7 @@ import { gzipSync } from 'node:zlib';
 import { ROOT_DIR } from '../lib/io';
 
 export const MAX_INITIAL_JS_GZIP_BYTES = 400 * 1024; // 400 KB
+export const SOFT_WARN_INITIAL_JS_GZIP_BYTES = 80 * 1024; // 80 KB 软告警线（TR-237 P2-1）
 export const MAX_INITIAL_DATA_GZIP_BYTES = 1024 * 1024; // 1 MB
 
 export const INITIAL_DATA_FILES: readonly string[] = [
@@ -49,10 +50,12 @@ export interface BundleBudgetReport {
   totalJsRawBytes: number;
   totalJsGzipBytes: number;
   maxJsGzipBytes: number;
+  softWarnJsGzipBytes: number;
   dataFiles: AssetSizeItem[];
   totalDataRawBytes: number;
   totalDataGzipBytes: number;
   maxDataGzipBytes: number;
+  warnings: string[];
   errors: string[];
 }
 
@@ -96,10 +99,13 @@ export function evaluateBundleBudget(input: {
   jsChunks: readonly AssetSizeItem[];
   dataFiles: readonly AssetSizeItem[];
   maxJsGzipBytes?: number;
+  softWarnJsGzipBytes?: number;
   maxDataGzipBytes?: number;
 }): BundleBudgetReport {
   const maxJsGzipBytes = input.maxJsGzipBytes ?? MAX_INITIAL_JS_GZIP_BYTES;
+  const softWarnJsGzipBytes = input.softWarnJsGzipBytes ?? SOFT_WARN_INITIAL_JS_GZIP_BYTES;
   const maxDataGzipBytes = input.maxDataGzipBytes ?? MAX_INITIAL_DATA_GZIP_BYTES;
+  const warnings: string[] = [];
   const errors: string[] = [];
 
   if (input.jsChunks.length === 0) {
@@ -115,6 +121,10 @@ export function evaluateBundleBudget(input: {
     errors.push(
       `首屏入口 JS gzip 超出预算：${(totalJsGzipBytes / 1024).toFixed(2)} KB > ${(maxJsGzipBytes / 1024).toFixed(0)} KB`,
     );
+  } else if (totalJsGzipBytes > softWarnJsGzipBytes) {
+    warnings.push(
+      `首屏入口 JS gzip 超过软告警线：${(totalJsGzipBytes / 1024).toFixed(2)} KB > ${(softWarnJsGzipBytes / 1024).toFixed(0)} KB（硬上限 ${(maxJsGzipBytes / 1024).toFixed(0)} KB）`,
+    );
   }
 
   if (totalDataGzipBytes > maxDataGzipBytes) {
@@ -129,10 +139,12 @@ export function evaluateBundleBudget(input: {
     totalJsRawBytes,
     totalJsGzipBytes,
     maxJsGzipBytes,
+    softWarnJsGzipBytes,
     dataFiles: [...input.dataFiles],
     totalDataRawBytes,
     totalDataGzipBytes,
     maxDataGzipBytes,
+    warnings,
     errors,
   };
 }
@@ -219,6 +231,10 @@ function runCli(): void {
   console.log(
     `首屏数据合计：raw ${formatKb(report.totalDataRawBytes)} | gzip ${formatKb(report.totalDataGzipBytes)}（上限 ${formatKb(report.maxDataGzipBytes)}）`,
   );
+
+  for (const warn of report.warnings) {
+    console.warn(`[WARN] ${warn}`);
+  }
 
   if (!report.ok) {
     for (const err of report.errors) {

@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { AppHeader, type DesktopAppMode } from '@/app/AppHeader';
 import { beginIntent, invalidateIntent, isCurrentIntent } from '@/app/intent-sequence';
 import { LazyLoadNotice } from '@/app/LazyLoadNotice';
@@ -9,9 +17,14 @@ import { AppWorkspaceShell } from '@/app/AppWorkspaceShell';
 import { useAppKeyboardShortcuts } from '@/app/useAppKeyboardShortcuts';
 import { useAppUrlSync } from '@/app/useAppUrlSync';
 import type { ModeActionContext } from '@/app/mode-actions';
-import { YearClampNotice } from '@/app/YearClampNotice';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
+import { createRetryableLazy } from '@/app/retryable-lazy';
+
+const YearClampNotice = createRetryableLazy(() =>
+  import('@/app/YearClampNotice').then((m) => ({ default: m.YearClampNotice })),
+);
 import type { SearchHit } from '@/lib/search/types';
-import { clearUnitIndexCache, loadUnitIndex, type UnitIndex } from '@/map/unit-index';
+import type { UnitIndex } from '@/map/unit-index';
 import type { MobileAppMode } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { useCompareSession } from '@/modes/compare/store';
@@ -164,7 +177,8 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    void loadUnitIndex(baseHref)
+    void import('@/map/unit-index')
+      .then(({ loadUnitIndex }) => loadUnitIndex(baseHref))
       .then((idx) => {
         if (cancelled) return;
         setUnitIndex(idx);
@@ -186,7 +200,9 @@ export default function App() {
   }, [baseHref, indexRequest]);
 
   const handleRetryIndexes = useCallback(() => {
-    clearUnitIndexCache(baseHref);
+    void import('@/map/unit-index')
+      .then(({ clearUnitIndexCache }) => clearUnitIndexCache(baseHref))
+      .catch(() => undefined);
     void import('@/panels/load-lookup-store')
       .then(({ clearLookupStoreCache }) => clearLookupStoreCache(baseHref))
       .catch(() => undefined);
@@ -445,7 +461,13 @@ export default function App() {
       />
       <AppStatusBanners />
       <LazyLoadNotice />
-      <YearClampNotice info={yearClampNotice} onDismiss={dismissYearClampNotice} />
+      {yearClampNotice ? (
+        <ErrorBoundary variant="inline" fallbackClassName="year-clamp-notice-boundary">
+          <Suspense fallback={null}>
+            <YearClampNotice info={yearClampNotice} onDismiss={dismissYearClampNotice} />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
       {lessonError ? (
         <div role="alert" className="lesson-load-error" data-testid="lesson-load-error">
           <p>{lessonError}</p>
