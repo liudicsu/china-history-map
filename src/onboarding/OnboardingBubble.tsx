@@ -3,6 +3,7 @@ import './onboarding.css';
 
 export interface OnboardingBubbleProps {
   step: OnboardingStep;
+  guidedCompare?: boolean;
   onDemo: (stepId: OnboardingStepId) => void;
   onPrev: () => void;
   onNext: () => void;
@@ -12,17 +13,25 @@ export interface OnboardingBubbleProps {
 /**
  * DESIGN §3.9 首次访问 4 步轻引导地图指示气泡（无全屏模态遮罩）。
  */
-export function OnboardingBubble({ step, onDemo, onPrev, onNext, onSkip }: OnboardingBubbleProps) {
+export function OnboardingBubble({
+  step,
+  guidedCompare = false,
+  onDemo,
+  onPrev,
+  onNext,
+  onSkip,
+}: OnboardingBubbleProps) {
   const total = ONBOARDING_STEPS.length;
   const isFirst = step.index === 0;
   const isLast = step.index === total - 1;
 
   return (
     <aside
-      className={`onboarding-bubble onboarding-bubble--${step.targetHint}`}
+      className={`onboarding-bubble onboarding-bubble--${step.targetHint}${guidedCompare ? ' onboarding-bubble--guided-compare' : ''}`}
       data-testid="onboarding-bubble"
       data-step={step.id}
       data-step-index={step.index}
+      data-guided-compare={guidedCompare ? 'true' : undefined}
       role="region"
       aria-label="新手引导"
     >

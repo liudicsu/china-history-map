@@ -15,11 +15,17 @@ import './compare.css';
 
 type Props = {
   index: UnitIndex | null;
+  guidedOnboardingVisible?: boolean;
   onClose: () => void;
   onSelectExample?: (example: TryExample) => void;
 };
 
-export function CompareShell({ index, onClose, onSelectExample }: Props) {
+export function CompareShell({
+  index,
+  guidedOnboardingVisible = false,
+  onClose,
+  onSelectExample,
+}: Props) {
   const shellRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const cmp = useCompareSession((s) => s.cmp);
@@ -54,9 +60,11 @@ export function CompareShell({ index, onClose, onSelectExample }: Props) {
 
   useLayoutEffect(() => {
     if ((effectiveCmp === 'swipe' || effectiveCmp === 'diff') && shellRef.current) {
-      return syncCompareSwipeOffset(shellRef.current);
+      return syncCompareSwipeOffset(shellRef.current, {
+        guidedBubble: guidedOnboardingVisible,
+      });
     }
-  }, [effectiveCmp, isMobile]);
+  }, [effectiveCmp, isMobile, guidedOnboardingVisible]);
 
   const dual = effectiveCmp === 'swipe' || effectiveCmp === 'side';
 

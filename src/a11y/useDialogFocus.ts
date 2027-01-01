@@ -3,8 +3,13 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react';
 export const DIALOG_FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+export const DEFAULT_DIALOG_FALLBACK_SELECTOR =
+  'button[data-testid="mobile-menu-toggle"]:not([disabled])';
+
 export interface FocusableElementLike {
   isConnected?: boolean;
+  disabled?: boolean;
+  getClientRects?: () => { length: number };
   focus(): void;
 }
 
@@ -18,6 +23,11 @@ export interface DialogContainerLike extends FocusableElementLike {
 
 export interface DialogDocumentLike {
   activeElement: unknown;
+  body?: unknown;
+  documentElement?: unknown;
+  querySelector?: <T extends FocusableElementLike = FocusableElementLike>(
+    selector: string,
+  ) => T | null;
   addEventListener(type: string, listener: (event: unknown) => void, capture?: boolean): void;
   removeEventListener(type: string, listener: (event: unknown) => void, capture?: boolean): void;
 }
@@ -26,6 +36,7 @@ export interface AttachDialogFocusParams {
   doc: DialogDocumentLike;
   getContainer: () => DialogContainerLike | null;
   getInitialFocus?: () => FocusableElementLike | null;
+  getFallbackFocus?: () => FocusableElementLike | null;
   shouldRestoreFocus: () => boolean;
   isRestoreSuppressed: () => boolean;
   getOnEscape?: () => (() => void) | undefined;
@@ -44,6 +55,19 @@ function isFocusableLike(value: unknown): value is FocusableElementLike {
   );
 }
 
+export function isRestorableFocusTarget(
+  target: FocusableElementLike | null | undefined,
+  doc: DialogDocumentLike,
+): target is FocusableElementLike {
+  if (!target || target.isConnected === false) return false;
+  if (target === doc.body || target === doc.documentElement) return false;
+  if (target.disabled) return false;
+  if (typeof target.getClientRects === 'function' && target.getClientRects().length === 0) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * 纯 DOM 焦点陷阱与归还控制器，便于在 Node 单测与 React Hook 中复用。
  */
@@ -51,6 +75,7 @@ export function attachDialogFocus({
   doc,
   getContainer,
   getInitialFocus,
+  getFallbackFocus,
   shouldRestoreFocus,
   isRestoreSuppressed,
   getOnEscape,
@@ -145,15 +170,15 @@ export function attachDialogFocus({
       doc.removeEventListener('pointerdown', onOutsidePointer, true);
       doc.removeEventListener('mousedown', onOutsidePointer, true);
     }
-    if (
-      shouldRestoreFocus() &&
-      !isRestoreSuppressed() &&
-      previousFocus &&
-      previousFocus.isConnected !== false
-    ) {
+    if (shouldRestoreFocus() && !isRestoreSuppressed()) {
       schedule(() => {
-        if (previousFocus.isConnected !== false) {
+        if (isRestorableFocusTarget(previousFocus, doc)) {
           previousFocus.focus();
+          return;
+        }
+        const fallback = getFallbackFocus?.();
+        if (isRestorableFocusTarget(fallback, doc)) {
+          fallback.focus();
         }
       });
     }
@@ -164,6 +189,8 @@ export interface UseDialogFocusOptions {
   open: boolean;
   containerRef: RefObject<HTMLElement | null>;
   initialFocusRef?: RefObject<HTMLElement | null>;
+  /** 原触发元素已卸载或不可聚焦时的回退焦点目标（默认回落到可见的移动端 ≡ 菜单按钮）。 */
+  fallbackFocusRef?: RefObject<FocusableElementLike | null>;
   /** 关闭时是否将焦点归还触发元素；默认 true。 */
   restoreFocusOnClose?: boolean;
   /** 按下 Escape 时关闭回调（可选）。 */
@@ -185,6 +212,7 @@ export function useDialogFocus({
   open,
   containerRef,
   initialFocusRef,
+  fallbackFocusRef,
   restoreFocusOnClose = true,
   onEscape,
   onClickOutside,
@@ -193,12 +221,14 @@ export function useDialogFocus({
 }: UseDialogFocusOptions): UseDialogFocusHandle {
   const skipRestoreRef = useRef(false);
   const restoreRef = useRef(restoreFocusOnClose);
+  const fallbackRef = useRef(fallbackFocusRef);
   const onEscapeRef = useRef(onEscape);
   const onClickOutsideRef = useRef(onClickOutside);
   const outsideIgnoreRef = useRef(outsideIgnoreRefs);
 
   useEffect(() => {
     restoreRef.current = restoreFocusOnClose;
+    fallbackRef.current = fallbackFocusRef;
     onEscapeRef.current = onEscape;
     onClickOutsideRef.current = onClickOutside;
     outsideIgnoreRef.current = outsideIgnoreRefs;
@@ -211,19 +241,26 @@ export function useDialogFocus({
   useEffect(() => {
     if (!open) return;
     skipRestoreRef.current = false;
+    const docLike = document as unknown as DialogDocumentLike;
     return attachDialogFocus({
-      doc: document as unknown as DialogDocumentLike,
-      getContainer: () => containerRef.current as unknown as DialogContainerLike | null,
+      doc: docLike,
+      getContainer: () => containerRef.current as DialogContainerLike | null,
       getInitialFocus: () => initialFocusRef?.current ?? null,
+      getFallbackFocus: () => {
+        const explicit = fallbackRef.current?.current ?? null;
+        if (isRestorableFocusTarget(explicit, docLike)) return explicit;
+        if (typeof document === 'undefined' || typeof document.querySelector !== 'function') {
+          return null;
+        }
+        return document.querySelector<HTMLElement>(DEFAULT_DIALOG_FALLBACK_SELECTOR);
+      },
       shouldRestoreFocus: () => restoreRef.current,
       isRestoreSuppressed: () => skipRestoreRef.current,
       getOnEscape: () => onEscapeRef.current,
       getOnClickOutside: () => onClickOutsideRef.current,
       getOutsideIgnored: () =>
-        outsideIgnoreRef.current?.map((r) => r.current as unknown as DialogContainerLike | null),
+        outsideIgnoreRef.current?.map((r) => r.current as DialogContainerLike | null),
       trapFocus,
-      schedule: (fn) => window.setTimeout(fn, 0) as unknown as ReturnType<typeof setTimeout>,
-      cancelSchedule: (id) => window.clearTimeout(id as unknown as number),
     });
   }, [open, containerRef, initialFocusRef, trapFocus]);
 
