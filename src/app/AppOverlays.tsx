@@ -9,6 +9,25 @@ import { useShortcuts } from '@/store/shortcuts';
 import { useTableViews } from '@/store/table-views';
 import type { LookupStore } from '@/workers/lookup-types';
 
+export interface OverlayOpenState {
+  searchOpen: boolean;
+  priceCardOpen: boolean;
+  helpOpen: boolean;
+  tableViewsOpen: boolean;
+}
+
+/**
+ * TR-230：外层 OverlayPanels chunk 自身加载失败时，内层各浮层的错误边界尚未挂载。
+ * 外层边界按当前打开的浮层给出与内层一致的失败标题。
+ */
+export function overlayLoadFailureTitle(state: OverlayOpenState): string {
+  if (state.priceCardOpen) return '物价换算面板加载失败';
+  if (state.searchOpen) return '搜索面板加载失败';
+  if (state.helpOpen) return '快捷键帮助加载失败';
+  if (state.tableViewsOpen) return '表格视图加载失败';
+  return '浮层加载失败';
+}
+
 const OverlayPanels = createRetryableLazy(() =>
   import('@/app/OverlayPanels').then((m) => ({ default: m.OverlayPanels })),
 );
@@ -45,7 +64,10 @@ export function AppOverlays({
   return (
     <>
       {searchOpen || priceCardOpen || helpOpen || tableViewsOpen ? (
-        <ErrorBoundary title="浮层加载失败" variant="panel">
+        <ErrorBoundary
+          title={overlayLoadFailureTitle({ searchOpen, priceCardOpen, helpOpen, tableViewsOpen })}
+          variant="panel"
+        >
           <Suspense fallback={null}>
             <OverlayPanels
               year={year}

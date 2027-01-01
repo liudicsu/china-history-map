@@ -10,7 +10,7 @@ import {
 import * as maplibregl from 'maplibre-gl';
 import { createRetryableLazy } from '@/app/retryable-lazy';
 import { mapAttribution } from '@/lib/attribution';
-import { useMapCommands } from '@/store/map-commands';
+import { subscribeMapCommands, useMapCommands } from '@/store/map-commands';
 import { useEntityPanel } from '@/store/entity-panel';
 import { useMobileUi } from '@/store/mobile-ui';
 import { useShortcuts } from '@/store/shortcuts';
@@ -743,9 +743,8 @@ export function MapView() {
   // TR-97 / M2 2.9：跳年、飞视野、搜索/树 focusUnit；lockPlace 时跳年不改相机。
   useEffect(
     () =>
-      useMapCommands.subscribe((state, previous) => {
-        const command = state.command;
-        if (!command || command === previous.command) return;
+      subscribeMapCommands((command) => {
+        // TR-230：订阅建立前已发出的命令（懒加载期间的早期点击）在此补执行。
         if (command.year !== undefined) applyYear(command.year, true);
         const current = mapRef.current;
         const locked = lockPlaceRef.current;
