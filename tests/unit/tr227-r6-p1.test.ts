@@ -285,6 +285,11 @@ describe('TR-227 P1-2 懒加载失败提示', () => {
       api.apply!({ href: '?m=route&t=1100' });
     });
     await release(g);
+    // 动态导入完成时间不稳定，等待提示出现后再执行原有断言
+    for (let i = 0; i < 100 && !queryByTestId(host, 'lazy-load-notice'); i += 1) {
+      await flush();
+      await new Promise((r) => setTimeout(r, 10));
+    }
     const notice = queryByTestId(host, 'lazy-load-notice');
     expect(notice).not.toBeNull();
     expect(textOf(notice!)).toContain('当前离线或网络波动，未能打开该功能，请稍后重试。');
@@ -357,6 +362,11 @@ describe('TR-227 P1-1 首次懒加载期间的模式切换竞态', () => {
     expect(calls).toHaveLength(2);
     // 后发出的先完成。
     await release(calls[1]!);
+    // 后发出的请求在门控释放后仍需完成动态导入
+    for (let i = 0; i < 100 && modeOf() !== 'route'; i += 1) {
+      await flush();
+      await new Promise((r) => setTimeout(r, 10));
+    }
     expect(modeOf()).toBe('route');
     // 先发出的后完成，不得覆盖后发出的示例。
     await release(calls[0]!);
