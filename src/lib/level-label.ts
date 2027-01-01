@@ -31,8 +31,13 @@ const CONFIDENCE_LABELS: Readonly<Record<string, string>> = {
   none: '未评级',
 };
 
-/** 置信度枚举 → 中文；未知值原样返回。 */
+/** 置信度枚举 → 中文；未知的纯 ASCII 枚举兜底为「未评级」，不向读者透出英文。 */
 export function confidenceLabel(confidence: string | null | undefined): string {
   if (!confidence) return '';
-  return CONFIDENCE_LABELS[confidence] ?? confidence;
+  const known = Object.hasOwn(CONFIDENCE_LABELS, confidence)
+    ? CONFIDENCE_LABELS[confidence]
+    : undefined;
+  if (known) return known;
+  if (/^[\x20-\x7e]+$/.test(confidence)) return '未评级';
+  return confidence;
 }

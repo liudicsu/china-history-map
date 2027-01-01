@@ -30,6 +30,7 @@ import { claimsFromEntity, sourcesFromEntity } from '../../src/panels/panel-sour
 import { lookupStoreFromIndex } from '../../src/panels/load-lookup-store';
 import { createLookupStore, lookupEntity } from '../../src/workers/lookup-query';
 import { levelLabel, confidenceLabel } from '../../src/lib/level-label';
+import { buildRouteGraphBundle } from '../../scripts/lib/routes/load';
 import { AdminSelectionCard } from '../../src/map/AdminSelectionCard';
 import { MobileBottomDrawer } from '../../src/mobile/MobileBottomDrawer';
 import { useMobileUi } from '../../src/store/mobile-ui';
@@ -397,6 +398,13 @@ describe('TR-224 读者可见层级与内部 ID 清理', () => {
     expect(confidenceLabel('low')).toBe('低');
   });
 
+  it('confidenceLabel 将未知纯 ASCII 枚举兜底为「未评级」', () => {
+    expect(confidenceLabel('uncertain')).toBe('未评级');
+    expect(confidenceLabel('toString')).toBe('未评级');
+    expect(confidenceLabel('待核实')).toBe('待核实');
+    expect(confidenceLabel('')).toBe('');
+  });
+
   it('EntityPanel 副标题展示中文层级与年份，不含英文枚举与 unit: 内部 ID，data-entity 保留', () => {
     for (const [id, label] of [
       [hangId, '州府'],
@@ -584,9 +592,8 @@ describe('TR-224 RoutePanel 寻路结果不暴露 node: 内部 ID 与英文置�
       vi.fn(async (url: string) => {
         const u = String(url);
         if (u.includes('route-graph.json')) {
-          const data = JSON.parse(
-            readFileSync(join(process.cwd(), 'public/data/core/route-graph.json'), 'utf8'),
-          );
+          // 干净 checkout 中没有 public/data 构建产物，直接用仓内已跟踪的 data-src 源数据构建。
+          const data = buildRouteGraphBundle(process.cwd());
           return { ok: true, status: 200, json: async () => data };
         }
         return { ok: false, status: 404, json: async () => ({}) };
@@ -644,7 +651,11 @@ describe('TR-224 RoutePanel 寻路结果不暴露 node: 内部 ID 与英文置�
     expect(nodeText).not.toContain('node:');
     const conf = textOf(collect(host, 'route-confidence')[0]!);
     expect(conf).toMatch(/^置信：[高中低]$|未评级/);
+    expect(conf).toBe('置信：中');
     expect(conf).not.toMatch(/high|medium|low|none/);
+    const blocked = collect(host, 'route-blocked');
+    expect(blocked.length).toBe(1);
+    expect(blocked[0]!.attrs['placeholder']).toBe('例如：剑门关、泗州');
     const edgesB = collect(host, 'route-edges-b');
     if (edgesB.length) expect(textOf(edgesB[0]!)).not.toMatch(/edge:|node:/);
     const all = textOf(host).replace(/\s+/g, ' ');
@@ -657,7 +668,12 @@ describe('TR-224 RoutePanel 寻路结果不暴露 node: 内部 ID 与英文置�
     expect(cross.length, textOf(host)).toBe(1);
     const t = textOf(cross[0]!);
     expect(t).toContain('宋金边界');
+    expect(t).toMatch(/盱眙|泗州/);
     expect(t).not.toMatch(/node:|border:/);
+    const routeText = collect(host, 'route-nodes')
+      .map((n) => textOf(n))
+      .join('');
+    expect(routeText).toContain('临安');
     expect(textOf(collect(host, 'route-nodes')[0]!)).not.toContain('node:');
   });
 
