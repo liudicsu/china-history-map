@@ -5,31 +5,113 @@
  */
 import { pinyin } from 'pinyin-pro';
 
-export type PinyinKeys = {
+export type PinyinReading = {
   initials: string;
   full: string;
   syllables: string[];
 };
 
+export type PinyinKeys = PinyinReading & {
+  /** TR-227 P1-3：历史地名多音字的备选读音（如 会稽 → kuaiji），仅在与默认读音不同时出现。 */
+  alternates?: PinyinReading[];
+};
+
+/**
+ * TR-227 P1-3：高频历史地名多音字的标准读音。pinyin-pro 只给出通用读音，
+ * 这里按地名中出现的固定搭配补充历史读音，作为备选检索键。
+ */
+const HISTORICAL_PLACE_READINGS: readonly { phrase: string; readings: readonly string[] }[] = [
+  { phrase: '会稽', readings: ['kuai', 'ji'] },
+  { phrase: '蔚州', readings: ['yu', 'zhou'] },
+  { phrase: '歙县', readings: ['she', 'xian'] },
+  { phrase: '歙州', readings: ['she', 'zhou'] },
+  { phrase: '解州', readings: ['xie', 'zhou'] },
+  { phrase: '解县', readings: ['xie', 'xian'] },
+  { phrase: '单县', readings: ['shan', 'xian'] },
+  { phrase: '单父', readings: ['shan', 'fu'] },
+  { phrase: '乐陵', readings: ['lao', 'ling'] },
+  { phrase: '泌阳', readings: ['bi', 'yang'] },
+  { phrase: '洪洞', readings: ['hong', 'tong'] },
+  { phrase: '涡阳', readings: ['guo', 'yang'] },
+  { phrase: '番禺', readings: ['pan', 'yu'] },
+  { phrase: '六安', readings: ['lu', 'an'] },
+];
+
+/** 小写、去声调，并把 ü（含 NFD 组合形式与 v 写法）归一为 u，避免 ü 被当作非字母删除。 */
+export function normalizePinyinSyllable(syllable: string): string {
+  return syllable
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\u0308/g, '')
+    .replace(/ü/g, 'u')
+    .replace(/v/g, 'u')
+    .replace(/[^a-z]/g, '');
+}
+
+function readingOf(syllables: readonly string[]): PinyinReading {
+  let initials = '';
+  let full = '';
+  const parts: string[] = [];
+  for (const syllable of syllables) {
+    if (!syllable) continue;
+    initials += syllable[0]!;
+    full += syllable;
+    parts.push(syllable);
+  }
+  return { initials, full, syllables: parts };
+}
+
 /** Tone-less pinyin initials and full spelling in one pass (杭州 → { initials: 'hz', full: 'hangzhou' }). */
 export function pinyinKeys(text: string): PinyinKeys {
   if (!text) return { initials: '', full: '', syllables: [] };
   try {
-    const syllables = pinyin(text, { toneType: 'none', type: 'array' }) as string[];
-    let initials = '';
-    let full = '';
-    const parts: string[] = [];
-    for (const s of syllables) {
+    const raw = pinyin(text, { toneType: 'none', type: 'array' }) as string[];
+    // 仅保留以字母开头的音节，并记录其在原文中的字符位置，便于替换多音字读音。
+    const chars = Array.from(text);
+    const aligned = raw.length === chars.length;
+    const syllables: string[] = [];
+    const charIndexes: number[] = [];
+    raw.forEach((s, i) => {
       if (s && /^[a-z]/i.test(s)) {
-        const lower = s.toLowerCase().replace(/[^a-z]/g, '');
+        const lower = normalizePinyinSyllable(s);
         if (lower) {
-          initials += lower[0]!;
-          full += lower;
-          parts.push(lower);
+          syllables.push(lower);
+          charIndexes.push(i);
         }
       }
+    });
+    const base = readingOf(syllables);
+    const result: PinyinKeys = { ...base };
+    if (!aligned || syllables.length === 0) return result;
+
+    const alternates: PinyinReading[] = [];
+    const seen = new Set<string>([base.full]);
+    for (const { phrase, readings } of HISTORICAL_PLACE_READINGS) {
+      let from = 0;
+      for (;;) {
+        const at = text.indexOf(phrase, from);
+        if (at < 0) break;
+        from = at + 1;
+        const startChar = Array.from(text.slice(0, at)).length;
+        const next = syllables.slice();
+        let replaced = false;
+        for (let k = 0; k < readings.length; k += 1) {
+          const pos = charIndexes.indexOf(startChar + k);
+          if (pos < 0) continue;
+          if (next[pos] !== readings[k]) {
+            next[pos] = readings[k]!;
+            replaced = true;
+          }
+        }
+        if (!replaced) continue;
+        const alt = readingOf(next);
+        if (seen.has(alt.full)) continue;
+        seen.add(alt.full);
+        alternates.push(alt);
+      }
     }
-    return { initials, full, syllables: parts };
+    if (alternates.length > 0) result.alternates = alternates;
+    return result;
   } catch {
     return { initials: '', full: '', syllables: [] };
   }
