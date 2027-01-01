@@ -130,8 +130,16 @@ describe('TR-223 P2-2 — 搜索拼音全拼、今地名首字母与同分排序
   });
 
   it('pinyinKeys / pinyinFull 正确生成无声调全拼与首字母', () => {
-    expect(pinyinKeys('开封')).toEqual({ initials: 'kf', full: 'kaifeng' });
-    expect(pinyinKeys('杭州')).toEqual({ initials: 'hz', full: 'hangzhou' });
+    expect(pinyinKeys('开封')).toEqual({
+      initials: 'kf',
+      full: 'kaifeng',
+      syllables: ['kai', 'feng'],
+    });
+    expect(pinyinKeys('杭州')).toEqual({
+      initials: 'hz',
+      full: 'hangzhou',
+      syllables: ['hang', 'zhou'],
+    });
     expect(pinyinFull('钱塘县')).toBe('qiantangxian');
     expect(pinyinInitials('杭州市')).toBe('hzs');
   });
@@ -156,7 +164,7 @@ describe('TR-223 P2-2 — 搜索拼音全拼、今地名首字母与同分排序
     expect(hzIds).toContain('unit:hangzhou');
     expect(hzIds).toContain('unit:linan');
     expect(hzIds).toContain('unit:qiantang');
-    // 1135 年海州在置而杭州（907-1129）不在置，同为 r2 且同分（40）时在置的海州排在杭州前面
+    // 1135 年海州在置而杭州（907-1129）不在置，同为 r2 且同分（36）时在置的海州排在杭州前面
     expect(hzIds.indexOf('unit:haizhou')).toBeLessThan(hzIds.indexOf('unit:hangzhou'));
   });
 

@@ -12,7 +12,11 @@ import { levelLabel } from '@/lib/level-label';
 import './search.css';
 
 export type PinyinInitialsFn = (text: string) => string;
-export type PinyinKeysFn = (text: string) => { initials: string; full: string };
+export type PinyinKeysFn = (text: string) => {
+  initials: string;
+  full: string;
+  syllables?: readonly string[];
+};
 type PinyinLoader = () => Promise<{
   pinyinInitials: PinyinInitialsFn;
   pinyinKeys?: PinyinKeysFn;

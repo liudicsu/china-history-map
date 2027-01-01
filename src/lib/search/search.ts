@@ -8,7 +8,9 @@ import { isUsableSeat } from '@/workers/lookup-query';
 import { parseSearchQuery, simplifyChinese } from './normalize';
 import type { SearchGroup, SearchHit } from './types';
 
-export type PinyinExtractor = (text: string) => string | { initials: string; full: string };
+export type PinyinExtractor = (
+  text: string,
+) => string | { initials: string; full: string; syllables?: readonly string[] };
 
 export type SearchableEntry = {
   unitId: string;
@@ -16,6 +18,7 @@ export type SearchableEntry = {
   nameSimplified: string;
   initials: string;
   pinyinFull: string;
+  pinyinOffsets?: readonly number[];
   level: string;
   vf: number | null;
   vt: number | null;
@@ -24,8 +27,10 @@ export type SearchableEntry = {
   modernSimplified: string | null;
   modernInitials: string;
   modernPinyinFull: string;
+  modernPinyinOffsets?: readonly number[];
   modernStemInitials: string;
   modernStemPinyinFull: string;
+  modernStemPinyinOffsets?: readonly number[];
   seat: { lng: number; lat: number } | null;
 };
 
@@ -35,14 +40,29 @@ function stripModernAdminSuffix(name: string): string {
   return stripped.length >= 2 ? stripped : name;
 }
 
-function extractPinyin(
-  text: string | null,
-  fn?: PinyinExtractor,
-): { initials: string; full: string } {
-  if (!text || !fn) return { initials: '', full: '' };
+type ExtractedPinyin = { initials: string; full: string; offsets: readonly number[] };
+
+function extractPinyin(text: string | null, fn?: PinyinExtractor): ExtractedPinyin {
+  if (!text || !fn) return { initials: '', full: '', offsets: [] };
   const out = fn(text);
-  if (typeof out === 'string') return { initials: out, full: '' };
-  return { initials: out.initials || '', full: out.full || '' };
+  if (typeof out === 'string') return { initials: out, full: '', offsets: [] };
+  const full = out.full || '';
+  const offsets: number[] = [];
+  if (full) {
+    const syllables = out.syllables;
+    if (syllables && syllables.length > 0 && syllables.join('') === full) {
+      let offset = 0;
+      for (const syllable of syllables) {
+        if (!syllable) continue;
+        offsets.push(offset);
+        offset += syllable.length;
+      }
+    } else {
+      // Without syllable metadata, only the beginning of the name is a known boundary.
+      offsets.push(0);
+    }
+  }
+  return { initials: out.initials || '', full, offsets };
 }
 
 /**
@@ -76,7 +96,14 @@ export function buildSearchEntries(
   // Cache modern-place pinyin across units sharing the same modernName to avoid redundant work.
   const modernPyCache = new Map<
     string,
-    { initials: string; full: string; stemInitials: string; stemFull: string }
+    {
+      initials: string;
+      full: string;
+      offsets: readonly number[];
+      stemInitials: string;
+      stemFull: string;
+      stemOffsets: readonly number[];
+    }
   >();
   for (const [unitId, entry] of Object.entries(index.units)) {
     const name = entry.name?.trim();
@@ -87,7 +114,14 @@ export function buildSearchEntries(
     const nameSimplified = simplifyChinese(name);
     const namePy = extractPinyin(nameSimplified, pinyinFn);
     const modernSimplified = modernName ? simplifyChinese(modernName) : null;
-    let modernPy = { initials: '', full: '', stemInitials: '', stemFull: '' };
+    let modernPy: {
+      initials: string;
+      full: string;
+      offsets: readonly number[];
+      stemInitials: string;
+      stemFull: string;
+      stemOffsets: readonly number[];
+    } = { initials: '', full: '', offsets: [], stemInitials: '', stemFull: '', stemOffsets: [] };
     if (modernSimplified && pinyinFn) {
       const cached = modernPyCache.get(modernSimplified);
       if (cached) {
@@ -99,8 +133,10 @@ export function buildSearchEntries(
         modernPy = {
           initials: fullPy.initials,
           full: fullPy.full,
+          offsets: fullPy.offsets,
           stemInitials: stemPy.initials,
           stemFull: stemPy.full,
+          stemOffsets: stemPy.offsets,
         };
         modernPyCache.set(modernSimplified, modernPy);
       }
@@ -111,6 +147,7 @@ export function buildSearchEntries(
       nameSimplified,
       initials: namePy.initials,
       pinyinFull: namePy.full,
+      pinyinOffsets: namePy.offsets,
       level: entry.level ?? 'unknown',
       vf: entry.vf ?? null,
       vt: entry.vt ?? null,
@@ -119,8 +156,10 @@ export function buildSearchEntries(
       modernSimplified,
       modernInitials: modernPy.initials,
       modernPinyinFull: modernPy.full,
+      modernPinyinOffsets: modernPy.offsets,
       modernStemInitials: modernPy.stemInitials,
       modernStemPinyinFull: modernPy.stemFull,
+      modernStemPinyinOffsets: modernPy.stemOffsets,
       seat,
     });
   }
@@ -157,7 +196,87 @@ function activeAtYearRank(entry: SearchableEntry, year: number | undefined): num
   return 0;
 }
 
-function scoreEntry(entry: SearchableEntry, text: string): number {
+const MAX_RAW_QUERY_LENGTH = 2048;
+const MAX_QUERY_LENGTH = 160;
+const PINYIN_SEPARATOR = /[\s\-'’‘ʼ′\u2010-\u2015_]/u;
+const START_OFFSET: readonly number[] = [0];
+
+type PinyinQuery = {
+  q: string;
+  /** Positions in q immediately following a user-entered separator. */
+  separators: number[];
+};
+
+type PreparedQuery = {
+  text: string;
+  pinyin: PinyinQuery | null;
+};
+
+function preparePinyinQuery(text: string): PinyinQuery | null {
+  const normalized = text
+    .normalize('NFKC')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  let q = '';
+  const separators: number[] = [];
+  let pendingSeparator = false;
+  for (const ch of normalized) {
+    if (ch >= 'a' && ch <= 'z') {
+      if (pendingSeparator && q.length > 0) separators.push(q.length);
+      pendingSeparator = false;
+      q += ch;
+    } else if (PINYIN_SEPARATOR.test(ch)) {
+      pendingSeparator = true;
+    } else {
+      return null;
+    }
+  }
+  return q ? { q, separators } : null;
+}
+
+/** 1 = from the first syllable, 2 = from a later syllable, 0 = no match. */
+function matchFullPinyin(
+  full: string,
+  storedOffsets: readonly number[] | undefined,
+  query: PinyinQuery,
+): 0 | 1 | 2 {
+  if (!full) return 0;
+  const offsets = storedOffsets ?? START_OFFSET;
+  for (let i = 0; i < offsets.length; i += 1) {
+    // Later syllables require at least two letters to avoid noisy one-letter matches.
+    if (i > 0 && query.q.length < 2) break;
+    const offset = offsets[i]!;
+    if (!full.startsWith(query.q, offset)) continue;
+    let aligned = true;
+    for (const separator of query.separators) {
+      if (!offsets.includes(offset + separator)) {
+        aligned = false;
+        break;
+      }
+    }
+    if (aligned) return i === 0 ? 1 : 2;
+  }
+  return 0;
+}
+
+function scoreFullPinyin(
+  full: string,
+  offsets: readonly number[] | undefined,
+  query: PinyinQuery,
+  historical: boolean,
+): number {
+  const match = matchFullPinyin(full, offsets, query);
+  if (match === 1) {
+    if (full === query.q) return historical ? 48 : 46;
+    return historical ? 44 : 42;
+  }
+  if (match === 2) return historical ? 38 : 37;
+  return 0;
+}
+
+function scoreEntry(entry: SearchableEntry, query: PreparedQuery): number {
+  const text = query.text;
   if (!text) return 0;
   const n = entry.nameSimplified;
   const m = entry.modernSimplified;
@@ -168,45 +287,37 @@ function scoreEntry(entry: SearchableEntry, text: string): number {
   if (n.includes(text)) return 60;
   if (m?.includes(text)) return 50;
 
-  const q = text.toLowerCase();
-  if (!/^[a-z]+$/.test(q)) return 0;
+  const p = query.pinyin;
+  if (!p) return 0;
+  const q = p.q;
 
-  // Full pinyin exact / prefix (historical & modern)
-  if (entry.pinyinFull && entry.pinyinFull === q) return 48;
-  if (
-    (entry.modernPinyinFull && entry.modernPinyinFull === q) ||
-    (entry.modernStemPinyinFull && entry.modernStemPinyinFull === q)
-  ) {
-    return 46;
-  }
-  if (entry.pinyinFull && entry.pinyinFull.startsWith(q)) return 44;
-  if (
-    (entry.modernPinyinFull && entry.modernPinyinFull.startsWith(q)) ||
-    (entry.modernStemPinyinFull && entry.modernStemPinyinFull.startsWith(q))
-  ) {
-    return 42;
-  }
+  // 全拼（第 0 个音节）> 全拼（中段音节）> 首字母简拼
+  let score = scoreFullPinyin(entry.pinyinFull, entry.pinyinOffsets, p, true);
+  if (score === 48) return score;
+  score = Math.max(
+    score,
+    scoreFullPinyin(entry.modernPinyinFull, entry.modernPinyinOffsets, p, false),
+    scoreFullPinyin(entry.modernStemPinyinFull, entry.modernStemPinyinOffsets, p, false),
+  );
+  if (score > 0) return score;
 
   // Pinyin initials exact / prefix / includes (historical & modern)
-  if (entry.initials && entry.initials === q) return 40;
+  if (entry.initials && entry.initials === q) return 36;
   if (
     (entry.modernInitials && entry.modernInitials === q) ||
     (entry.modernStemInitials && entry.modernStemInitials === q)
   ) {
-    return 39;
+    return 35;
   }
-  if (entry.initials && entry.initials.startsWith(q)) return 36;
+  if (entry.initials && entry.initials.startsWith(q)) return 34;
   if (
     (entry.modernInitials && entry.modernInitials.startsWith(q)) ||
     (entry.modernStemInitials && entry.modernStemInitials.startsWith(q))
   ) {
-    return 35;
+    return 33;
   }
   if (entry.initials && entry.initials.includes(q)) return 30;
   if (entry.modernInitials && entry.modernInitials.includes(q)) return 28;
-
-  if (q.length >= 3 && entry.pinyinFull && entry.pinyinFull.includes(q)) return 26;
-  if (q.length >= 3 && entry.modernPinyinFull && entry.modernPinyinFull.includes(q)) return 24;
   return 0;
 }
 
@@ -215,15 +326,27 @@ export function searchUnits(
   rawQuery: string,
   options?: { limit?: number; year?: number },
 ): SearchGroup[] {
+  if (
+    typeof rawQuery !== 'string' ||
+    rawQuery.length > MAX_RAW_QUERY_LENGTH ||
+    !/[\p{L}\p{N}]/u.test(rawQuery)
+  ) {
+    return [];
+  }
   const parsed = parseSearchQuery(rawQuery);
   if (!parsed.text && !parsed.typePrefix) return [];
   const text = parsed.text;
+  if (text.length > MAX_QUERY_LENGTH || (text && !/[\p{L}\p{N}]/u.test(text))) return [];
+  const query: PreparedQuery = {
+    text,
+    pinyin: text ? preparePinyinQuery(text) : null,
+  };
   const limit = options?.limit ?? 80;
   const year = options?.year;
   const scored: { entry: SearchableEntry; score: number }[] = [];
   for (const entry of entries) {
     if (!levelMatchesPrefix(entry.level, parsed.typePrefix)) continue;
-    const score = text ? scoreEntry(entry, text) : parsed.typePrefix ? 10 : 0;
+    const score = text ? scoreEntry(entry, query) : parsed.typePrefix ? 10 : 0;
     if (score <= 0) continue;
     scored.push({ entry, score });
   }

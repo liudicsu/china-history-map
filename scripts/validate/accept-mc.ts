@@ -245,6 +245,7 @@ export const CLEAN_TEST_FILES: readonly string[] = [
   'tests/unit/tr220-lazy-loading.test.ts',
   'tests/unit/tr222-p1.test.ts',
   'tests/unit/tr223-p2.test.ts',
+  'tests/unit/tr225-search-pinyin-boundary.test.ts',
   'tests/unit/z-index-layers.test.ts',
   'tests/unit/zh.test.ts',
 ];
