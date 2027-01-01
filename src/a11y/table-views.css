@@ -1,13 +1,14 @@
 .table-views-panel {
   position: fixed;
-  /* 桌面：放在疆域图例右侧、实体面板左侧、引导气泡上方的空白地图区 */
-  left: 580px;
-  right: auto;
-  top: 96px;
+  /* 桌面：相对视口右侧响应式定位，避免 768–843px 窄桌面右溢，且高于实体/课程面板（z-index: 40） */
+  left: auto;
+  right: 16px;
+  top: 64px;
   bottom: auto;
-  z-index: 36;
-  width: 264px;
-  max-height: 424px;
+  z-index: 48;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 112px);
+  max-height: calc(100dvh - 112px);
   display: flex;
   flex-direction: column;
   background: #fbfaf7;
@@ -148,57 +149,70 @@
 
 @media (min-width: 768px) {
   .table-views-header {
-    padding: 0.5rem;
+    padding: 0.5rem 0.75rem;
   }
 
   .table-views-tabs {
     flex-wrap: wrap;
-    gap: 0.25rem;
-    padding: 0.45rem 0.4rem;
+    gap: 0.3rem;
+    padding: 0.45rem 0.75rem;
   }
 
   .table-views-tab {
-    padding: 0.3rem 0.35rem;
-    font-size: 0.78rem;
+    padding: 0.3rem 0.55rem;
+    font-size: 0.8rem;
     white-space: nowrap;
   }
 
   .table-views-body {
-    padding: 0.5rem;
+    padding: 0.6rem 0.75rem;
   }
 }
 
 @media (max-width: 767px) {
   .table-views-panel {
-    /* 右侧让出剖面按钮所在区域 */
+    /* TR-233 P1-2：全宽可用高度浮层，避免 360×640 内容区被裁为 0px */
     left: 8px;
-    right: 68px;
-    /* 年份角标/引导气泡下方、图表坞按钮与底部抽屉手柄上方 */
-    top: 364px;
-    bottom: auto;
+    right: 8px;
+    top: 56px;
+    bottom: 16px;
     width: auto;
-    max-height: min(164px, calc(100vh - 364px - 212px));
-    z-index: 44;
+    max-height: calc(100vh - 72px);
+    max-height: calc(100dvh - 72px);
+    z-index: 48;
   }
 
   .table-views-header {
-    padding: 0.5rem;
+    padding: 0.45rem 0.6rem;
+  }
+
+  .table-views-close {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.4rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .table-views-tabs {
     flex-wrap: wrap;
-    gap: 0.25rem;
-    padding: 0.4rem;
+    gap: 0.35rem;
+    padding: 0.45rem 0.6rem;
   }
 
   .table-views-tab {
-    padding: 0.3rem 0.35rem;
-    font-size: 0.78rem;
+    min-height: 44px;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.82rem;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .table-views-body {
-    padding: 0.5rem;
+    padding: 0.55rem 0.65rem;
   }
 }
 

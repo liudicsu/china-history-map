@@ -23,6 +23,7 @@ import { useMapCommands } from '@/store/map-commands';
 import { useMobileUi } from '@/store/mobile-ui';
 import { usePriceCard } from '@/store/price-card';
 import { useShortcuts } from '@/store/shortcuts';
+import { useTableViews } from '@/store/table-views';
 import type { LookupStore } from '@/workers/lookup-types';
 import type { Lesson } from '../../schema/lesson';
 import type { Story } from '../../schema/story';
@@ -55,6 +56,7 @@ export default function App() {
 
   const priceCardOpen = usePriceCard((s) => s.open);
   const helpOpen = useShortcuts((s) => s.helpOpen);
+  const tableViewsOpen = useTableViews((s) => s.open);
   const profileActive = useShortcuts((s) => s.mapOverlays.profileActive);
   // 引导第 3 步演示打开的卷帘对比保留引导气泡；其余对比模式（含差异面板）暂停引导。
   const guidedCompare = useCompareSession((s) => s.active && s.guidedDemo && s.cmp !== 'diff');
@@ -396,6 +398,7 @@ export default function App() {
     !helpOpen &&
     !searchOpen &&
     !priceCardOpen &&
+    !tableViewsOpen &&
     !active &&
     !mobileLongPress &&
     !profileActive &&

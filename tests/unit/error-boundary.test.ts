@@ -54,7 +54,9 @@ describe('TR-197 P1-1 React ErrorBoundary fallback & retry recovery', () => {
       new Error('Failed to fetch dynamically imported module'),
     );
     expect(nextState.hasError).toBe(true);
-    expect(nextState.message).toContain('Failed to fetch dynamically imported module');
+    expect(nextState.message).not.toBeNull();
+    expect(nextState.message).not.toContain('Failed to fetch');
+    expect(nextState.message).toContain('离线');
 
     boundary.state = nextState;
     const fallbackEl = boundary.render();
@@ -62,7 +64,8 @@ describe('TR-197 P1-1 React ErrorBoundary fallback & retry recovery', () => {
     expect(fallbackHtml).toContain('role="alert"');
     expect(fallbackHtml).toContain('data-testid="error-boundary-fallback"');
     expect(fallbackHtml).toContain('地图引擎加载失败');
-    expect(fallbackHtml).toContain('Failed to fetch dynamically imported module');
+    expect(fallbackHtml).not.toContain('Failed to fetch dynamically imported module');
+    expect(fallbackHtml).toContain('离线');
     expect(fallbackHtml).toContain('重试');
     expect(fallbackHtml).toContain('刷新页面');
 
@@ -287,7 +290,8 @@ describe('TR-210/TR-211: mobile TryExamples lazy boundary guard & fallback', () 
       'error-boundary-fallback error-boundary-inline mobile-explore-try-error',
     );
     expect(html).toContain('示例入口加载失败');
-    expect(html).toContain('Failed to fetch TryExamples chunk');
+    expect(html).not.toContain('Failed to fetch TryExamples chunk');
+    expect(html).toContain('离线');
 
     findButtonByTestId(fallbackEl, 'error-boundary-retry')!.onClick!();
     expect(boundary.state.hasError).toBe(false);

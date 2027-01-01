@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
 import { createRetryableLazy } from '@/app/retryable-lazy';
 import { mapAttribution } from '@/lib/attribution';
 import { subscribeMapCommands, useMapCommands } from '@/store/map-commands';
@@ -1872,28 +1873,52 @@ export function MapView() {
         <TerrainControl controller={terrainController} />
         <ScsInset style={baseStyle} visible={insetVisible} />
         {selectedWall ? (
-          <Suspense fallback={null}>
-            <WallJinPanel wall={selectedWall} onClose={() => setSelectedWall(null)} />
-          </Suspense>
+          <ErrorBoundary
+            title="金界壕面板加载失败"
+            variant="overlay"
+            resetKey={selectedWall.id}
+            onDismiss={() => setSelectedWall(null)}
+          >
+            <Suspense fallback={null}>
+              <WallJinPanel wall={selectedWall} onClose={() => setSelectedWall(null)} />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {selectedCampaign ? (
-          <Suspense fallback={null}>
-            <CampaignPanel
-              campaign={selectedCampaign}
-              regimeNames={
-                index ? new Map(index.regimes.map((regime) => [regime.id, regime.name])) : undefined
-              }
-              onClose={() => {
-                setSelectedCampaign(null);
-                if (map)
-                  void import('./campaigns')
-                    .then(({ syncCampaignGeometry }) => syncCampaignGeometry(map, null))
-                    .catch(() => {
-                      /* optional campaign geometry cleanup */
-                    });
-              }}
-            />
-          </Suspense>
+          <ErrorBoundary
+            title="战役面板加载失败"
+            variant="overlay"
+            resetKey={selectedCampaign.id}
+            onDismiss={() => {
+              setSelectedCampaign(null);
+              if (map)
+                void import('./campaigns')
+                  .then(({ syncCampaignGeometry }) => syncCampaignGeometry(map, null))
+                  .catch(() => {
+                    /* optional campaign geometry cleanup */
+                  });
+            }}
+          >
+            <Suspense fallback={null}>
+              <CampaignPanel
+                campaign={selectedCampaign}
+                regimeNames={
+                  index
+                    ? new Map(index.regimes.map((regime) => [regime.id, regime.name]))
+                    : undefined
+                }
+                onClose={() => {
+                  setSelectedCampaign(null);
+                  if (map)
+                    void import('./campaigns')
+                      .then(({ syncCampaignGeometry }) => syncCampaignGeometry(map, null))
+                      .catch(() => {
+                        /* optional campaign geometry cleanup */
+                      });
+                }}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         <MapAttribution
           lines={mapAttribution([
