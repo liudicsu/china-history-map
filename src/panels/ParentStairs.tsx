@@ -1,5 +1,6 @@
 import type { UnitIndex, UnitParentLink } from '@/map/unit-index';
 import type { ParentChainStep } from '@/workers/lookup-types';
+import { levelLabel } from '@/lib/level-label';
 
 type Props = {
   parentLinks: UnitParentLink[];
@@ -15,7 +16,7 @@ export function ParentStairs({ parentLinks, parentChainAtT, index, year }: Props
     const e = index.units[p.id];
     return {
       id: p.id,
-      name: e?.name ?? p.id,
+      name: e?.name ?? '未命名政区',
       from: p.from,
       to: p.to,
       level: e?.level ?? 'unknown',
@@ -77,13 +78,6 @@ export function ParentStairs({ parentLinks, parentChainAtT, index, year }: Props
       )}
     </section>
   );
-}
-
-function levelLabel(level: string): string {
-  if (level === 'county') return '县';
-  if (level === 'r2') return '州府';
-  if (level === 'r1') return '路省';
-  return level;
 }
 
 export default ParentStairs;

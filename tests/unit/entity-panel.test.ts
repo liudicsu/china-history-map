@@ -1,3 +1,19 @@
+import './year-control-minidom';
+import { act } from 'react';
+import { afterEach, beforeEach, vi } from 'vitest';
+import type { Root } from 'react-dom/client';
+import { RoutePanel } from '../../src/modes/route/RoutePanel';
+import { createRoot } from 'react-dom/client';
+import {
+  findByTestId,
+  MiniEvent,
+  miniDocument,
+  miniWindow,
+  setNativeValue,
+  type MiniElement,
+  type MiniNode,
+} from './year-control-minidom';
+import { SearchPalette } from '../../src/search/SearchPalette';
 /**
  * M2 2.8 — EntityPanel + lookup wiring (no search / 2.9).
  */
@@ -13,6 +29,11 @@ import { connectorBetween, NameLineageSwimlane } from '../../src/panels/NameLine
 import { claimsFromEntity, sourcesFromEntity } from '../../src/panels/panel-sources';
 import { lookupStoreFromIndex } from '../../src/panels/load-lookup-store';
 import { createLookupStore, lookupEntity } from '../../src/workers/lookup-query';
+import { levelLabel, confidenceLabel } from '../../src/lib/level-label';
+import { AdminSelectionCard } from '../../src/map/AdminSelectionCard';
+import { MobileBottomDrawer } from '../../src/mobile/MobileBottomDrawer';
+import { useMobileUi } from '../../src/store/mobile-ui';
+import { CampaignPanel } from '../../src/map/campaigns/panel';
 
 type ExpectFile = {
   entries: Array<{
@@ -324,5 +345,326 @@ describe('EntityPanel real unit-index (when present)', () => {
     expect(Object.values(index!.units).some((u) => u.name === '上元县')).toBe(true);
     expect(Object.values(index!.units).some((u) => u.name === '江宁县')).toBe(true);
     expect(Object.values(index!.units).some((u) => u.name === '建康府')).toBe(true);
+  });
+});
+
+describe('TR-224 读者可见层级与内部 ID 清理', () => {
+  const hang = entry('杭州', 'hvd_32336');
+  const hangId = hang.unitId ?? 'unit:' + hang.tgazId;
+  const INDEX: UnitIndex = {
+    schema: 'unit-index/1',
+    units: {
+      [hangId]: {
+        name: hang.name,
+        level: 'r2',
+        vf: hang.from,
+        vt: hang.to,
+        seat: { lng: 120.16862, lat: 30.29412 },
+        parents: [],
+      },
+      'unit:shanyin-zj': {
+        name: '山阴县',
+        level: 'county',
+        vf: 907,
+        vt: 1369,
+        placeId: 'place:cn-140621',
+        seat: { lng: 120.57826, lat: 30.00451 },
+        parents: [],
+      },
+      'unit:circuit': { name: '两浙路', level: 'r1', vf: 907, vt: 1278, parents: [] },
+      'unit:direct': { name: '京师', level: 'regime-direct', vf: 907, vt: 960, parents: [] },
+    },
+    places: { 'place:cn-140621': { name: '山阴县' } },
+  };
+  const store = createLookupStore(INDEX, []);
+
+  function subText(html: string): string {
+    const m = /<div class="entity-panel-sub"[^>]*>(.*?)<\/div>/.exec(html);
+    expect(m, 'entity-panel-sub missing').toBeTruthy();
+    return m![1]!.replace(/<[^>]+>/g, '');
+  }
+
+  it('levelLabel 将全部层级枚举映射为中文，未知 ASCII 枚举不回显', () => {
+    expect(levelLabel('county')).toBe('县');
+    expect(levelLabel('r2')).toBe('州府');
+    expect(levelLabel('r1')).toBe('路省');
+    expect(levelLabel('regime-direct')).toBe('直辖');
+    expect(levelLabel('sub')).toBe('基层');
+    expect(levelLabel('seat')).toBe('治所');
+    expect(levelLabel('unknown')).toBe('政区');
+    expect(levelLabel(undefined)).toBe('');
+    expect(confidenceLabel('medium')).toBe('中');
+    expect(confidenceLabel('low')).toBe('低');
+  });
+
+  it('EntityPanel 副标题展示中文层级与年份，不含英文枚举与 unit: 内部 ID，data-entity 保留', () => {
+    for (const [id, label] of [
+      [hangId, '州府'],
+      ['unit:shanyin-zj', '县'],
+      ['unit:circuit', '路省'],
+      ['unit:direct', '直辖'],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        createElement(EntityPanel, { entityId: id, year: 950, store, onClose: () => undefined }),
+      );
+      const sub = subText(html);
+      expect(sub.startsWith(label), sub).toBe(true);
+      expect(sub).not.toMatch(/unit:|\bcounty\b|\br1\b|\br2\b|regime-direct/);
+      expect(html).toContain('data-entity="' + id + '"');
+    }
+    const html = renderToStaticMarkup(
+      createElement(EntityPanel, {
+        entityId: 'unit:shanyin-zj',
+        year: 1100,
+        store,
+        onClose: () => undefined,
+      }),
+    );
+    expect(subText(html)).toBe('县 · 907–1368');
+  });
+
+  it('EntityPanel 未找到实体时不向读者回显内部 id', () => {
+    const html = renderToStaticMarkup(
+      createElement(EntityPanel, {
+        entityId: 'unit:hvd_99999999',
+        year: 1100,
+        store,
+        onClose: () => undefined,
+      }),
+    );
+    expect(html).toContain('未找到实体');
+    expect(html).not.toContain('unit:hvd_99999999</p>');
+    expect(html).toContain('data-entity="unit:hvd_99999999"');
+  });
+
+  it('EntityPanel 来源列表不展示 place: 内部 ID', () => {
+    const html = renderToStaticMarkup(
+      createElement(EntityPanel, {
+        entityId: 'unit:shanyin-zj',
+        year: 1100,
+        store,
+        onClose: () => undefined,
+      }),
+    );
+    const list = /<ul class="source-list"[\s\S]*?<\/ul>/.exec(html)?.[0] ?? '';
+    expect(list).toContain('今政区对照');
+    expect(list.replace(/data-testid="[^"]*"/g, '')).not.toContain('place:cn-');
+  });
+
+  it('AdminSelectionCard 元信息只显示中文层级，unit id 仅在 data-unit-id', () => {
+    const html = renderToStaticMarkup(
+      createElement(AdminSelectionCard, {
+        selection: {
+          items: [{ unitId: 'unit:hvd_40079', fid: 1, level: 'county', label: '钱塘县' }],
+          activeIndex: 0,
+        },
+        legendHint: null,
+        onPickIndex: () => undefined,
+        onClear: () => undefined,
+      }),
+    );
+    const meta = /<div class="admin-selection-meta"[\s\S]*?<\/div>/.exec(html)?.[0] ?? '';
+    expect(meta).toContain('县');
+    expect(meta).toContain('data-unit-id="unit:hvd_40079"');
+    expect(meta.replace(/data-unit-id="[^"]*"/g, '')).not.toContain('unit:');
+    expect(meta).not.toContain('county<');
+  });
+
+  it('MobileBottomDrawer 收起态摘要显示中文层级', () => {
+    useMobileUi.setState({
+      selectedSummary: {
+        unitId: 'unit:hvd_40079',
+        label: '钱塘县',
+        level: 'county',
+        lifespan: '907–1129',
+        overlapCount: 1,
+      },
+      drawerSnap: 'collapsed',
+    });
+    const host = miniDocument.createElement('div');
+    miniDocument.body.appendChild(host);
+    const root = createRoot(host as unknown as Element);
+    act(() => {
+      root.render(
+        createElement(MobileBottomDrawer, {
+          entityOpen: false,
+          entityTitle: null,
+          onOpenDetail: () => undefined,
+          onCloseAll: () => undefined,
+        }),
+      );
+    });
+    const texts: string[] = [];
+    const walk = (n: MiniNode, inSub: boolean) => {
+      const el = n as MiniElement;
+      const sub = inSub || el.attrs?.class === 'mobile-drawer-sub';
+      if (sub && n.nodeType === 3) texts.push(n.textContent);
+      for (const c of n.childNodes) walk(c, sub);
+    };
+    walk(host as unknown as MiniNode, false);
+    act(() => root.unmount());
+    expect(texts.join('')).toBe('县 · 907–1129');
+    useMobileUi.setState({ selectedSummary: null });
+  });
+
+  it('SearchPalette 搜索结果副信息显示中文层级，不含英文枚举', () => {
+    const host = miniDocument.createElement('div');
+    miniDocument.body.appendChild(host);
+    const root = createRoot(host as unknown as Element);
+    act(() => {
+      root.render(
+        createElement(SearchPalette, {
+          open: true,
+          index: INDEX,
+          onClose: () => undefined,
+          onSelect: () => undefined,
+        }),
+      );
+    });
+    const input = findByTestId(host as unknown as MiniNode, 'search-input');
+    act(() => {
+      setNativeValue(input, '山阴县');
+      input.dispatchEvent(new MiniEvent('input', { bubbles: true }));
+    });
+    const texts: string[] = [];
+    const levels: string[] = [];
+    const walk = (n: MiniNode, inMeta: boolean) => {
+      const el = n as MiniElement;
+      const meta = inMeta || (el.attrs?.class ?? '').split(' ').includes('search-hit-meta');
+      if (meta && el.attrs?.['data-level']) levels.push(el.attrs['data-level']!);
+      if (meta && n.nodeType === 3) texts.push(n.textContent);
+      for (const c of n.childNodes) walk(c, meta);
+    };
+    walk(host as unknown as MiniNode, false);
+    act(() => root.unmount());
+    expect(levels).toContain('county');
+    expect(texts.join('|')).toContain('县');
+    expect(texts.join('|')).not.toMatch(/county|\br[12]\b/);
+  });
+
+  it('CampaignPanel 副标题与双方政权显示中文，不含 regime: 与英文类型', () => {
+    const campaign = {
+      id: 'event:caishi-1161',
+      type: 'event' as const,
+      kind: 'battle',
+      name: '采石之战',
+      date: { y: 1161 },
+      sides: [{ regime: 'regime:southern-song' }, { regime: 'regime:jin' }],
+      steps: [],
+      confidence: 'medium',
+    };
+    const html = renderToStaticMarkup(
+      createElement(CampaignPanel, {
+        campaign,
+        onClose: () => undefined,
+        regimeNames: new Map([
+          ['regime:southern-song', '南宋'],
+          ['regime:jin', '金'],
+        ]),
+      }),
+    );
+    expect(html).toContain('战役 · 1161');
+    expect(html).toContain('>南宋<');
+    expect(html).toContain('>金<');
+    const visible = html.replace(/data-[a-z-]+="[^"]*"/g, '');
+    expect(visible).not.toMatch(/regime:|battle/);
+    expect(html).toContain('data-campaign="event:caishi-1161"');
+  });
+});
+
+function setLocationSearch(search: string) {
+  (miniWindow as unknown as { location: { search: string } }).location = { search };
+}
+
+describe('TR-224 RoutePanel 寻路结果不暴露 node: 内部 ID 与英文置信度', () => {
+  const roots2: Root[] = [];
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const u = String(url);
+        if (u.includes('route-graph.json')) {
+          const data = JSON.parse(
+            readFileSync(join(process.cwd(), 'public/data/core/route-graph.json'), 'utf8'),
+          );
+          return { ok: true, status: 200, json: async () => data };
+        }
+        return { ok: false, status: 404, json: async () => ({}) };
+      }),
+    );
+  });
+  afterEach(() => {
+    while (roots2.length) {
+      const r = roots2.pop()!;
+      act(() => r.unmount());
+    }
+    vi.unstubAllGlobals();
+    setLocationSearch('');
+  });
+
+  function textOf(n: MiniNode): string {
+    if (n.childNodes.length === 0) return n.textContent;
+    return n.childNodes.map(textOf).join('');
+  }
+  function collect(root: MiniNode, testId: string): MiniElement[] {
+    const out: MiniElement[] = [];
+    const walk = (n: MiniNode) => {
+      const el = n as MiniElement;
+      if (el.attrs?.['data-testid'] === testId) out.push(el);
+      for (const c of n.childNodes) walk(c);
+    };
+    walk(root);
+    return out;
+  }
+
+  async function runRoute(search: string): Promise<MiniNode> {
+    setLocationSearch(search);
+    const host = miniDocument.createElement('div');
+    miniDocument.body.appendChild(host);
+    const root = createRoot(host as unknown as Element);
+    roots2.push(root);
+    act(() => {
+      root.render(createElement(RoutePanel, {}));
+    });
+    for (let i = 0; i < 6; i += 1) {
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 0));
+      });
+    }
+    return host as unknown as MiniNode;
+  }
+
+  it('深链自动寻路：节点列表显示中文地名，置信度显示中文', async () => {
+    const host = await runRoute('?m=route&rf=kaifeng&rt=hangzhou&ry=1100,1135');
+    const nodes = collect(host, 'route-nodes');
+    expect(nodes.length).toBe(1);
+    const nodeText = textOf(nodes[0]!);
+    expect(nodeText).toContain('开封');
+    expect(nodeText).toContain('杭州');
+    expect(nodeText).not.toContain('node:');
+    const conf = textOf(collect(host, 'route-confidence')[0]!);
+    expect(conf).toMatch(/^置信：[高中低]$|未评级/);
+    expect(conf).not.toMatch(/high|medium|low|none/);
+    const edgesB = collect(host, 'route-edges-b');
+    if (edgesB.length) expect(textOf(edgesB[0]!)).not.toMatch(/edge:|node:/);
+    const all = textOf(host).replace(/\s+/g, ' ');
+    expect(all).not.toMatch(/\bnode:[a-z]/);
+  });
+
+  it('跨宋金边界路线的过境提示显示中文地名与规则名', async () => {
+    const host = await runRoute('?m=route&rf=linan&rt=zhongdu&ry=1160,1135&rmode=post');
+    const cross = collect(host, 'route-crossings');
+    expect(cross.length, textOf(host)).toBe(1);
+    const t = textOf(cross[0]!);
+    expect(t).toContain('宋金边界');
+    expect(t).not.toMatch(/node:|border:/);
+    expect(textOf(collect(host, 'route-nodes')[0]!)).not.toContain('node:');
+  });
+
+  it('未知地名时的错误提示为中文，不回显 unknown node', async () => {
+    const host = await runRoute('?m=route&rf=不存在的地名xyz&rt=hangzhou&ry=1100,1135');
+    const empty = collect(host, 'route-empty');
+    expect(empty.length).toBe(1);
+    expect(textOf(empty[0]!)).toBe('未找到起点或终点地名，请换用历史地名或今地名重试。');
   });
 });

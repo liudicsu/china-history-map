@@ -224,7 +224,7 @@ export function PriceCardPanel({ year }: Props) {
                   <div>{cardEval.quote}</div>
                   {cardEval.quoteSource ? (
                     <div className="price-quote-source">
-                      出处：{cardEval.quoteSource.locator ?? cardEval.quoteSource.id}
+                      出处：{cardEval.quoteSource.locator ?? '原始文献'}
                     </div>
                   ) : null}
                 </div>
@@ -323,7 +323,7 @@ export function PriceCardPanel({ year }: Props) {
                       )
                       .map((src) => (
                         <li key={src.id + '|' + (src.locator ?? '')}>
-                          <strong>{src.id}</strong>（{src.license}）：{src.locator ?? '—'}
+                          <strong>{src.locator ?? '原始文献'}</strong>（{src.license}）
                         </li>
                       ))}
                   </ul>
@@ -429,7 +429,7 @@ export function PriceCardPanel({ year }: Props) {
                               {step.label}
                               <span className="price-step-meta">
                                 年份：{step.yearLabel} · 来源：
-                                {step.source.locator ?? step.source.id}
+                                {step.source.locator ?? '原始文献'}
                               </span>
                             </li>
                           ))}

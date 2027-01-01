@@ -27,7 +27,9 @@ export function ChangeEventList({ changes, onSelectYear }: Props) {
           >
             <span className="change-chip-year">{c.year}</span>
             <span className="change-chip-kind">{c.kind === 'rename' ? '改名' : '改隶'}</span>
-            <span className="change-chip-note">{c.note ?? c.id}</span>
+            <span className="change-chip-note">
+              {c.note ?? (c.kind === 'rename' ? '改名' : '改隶')}
+            </span>
             <span className="change-chip-derived">{derivedFromLabel(c.derivedFrom)}</span>
           </button>
         </li>
