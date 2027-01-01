@@ -417,6 +417,7 @@ export function LessonPanel({ lesson, onClose }: { lesson: Lesson; onClose: () =
         <textarea
           className="lesson-import-box"
           data-testid="lesson-import-text"
+          aria-label="学习进度导入 JSON"
           rows={3}
           placeholder="粘贴导出的 JSON，再点导入"
           value={importText}

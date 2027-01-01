@@ -39,6 +39,9 @@ const HISTORICAL_PLACE_READINGS: readonly { phrase: string; readings: readonly s
   { phrase: '浚州', readings: ['xun', 'zhou'] },
   { phrase: '什邡', readings: ['shi', 'fang'] },
   { phrase: '乐清', readings: ['yue', 'qing'] },
+  { phrase: '长乐', readings: ['chang', 'le'] },
+  { phrase: '乐亭', readings: ['lao', 'ting'] },
+  { phrase: '朝邑', readings: ['zhao', 'yi'] },
 ];
 
 /** 小写、去声调，并把 ü（含 NFD 组合形式与 v 写法）归一为 u，避免 ü 被当作非字母删除。 */
