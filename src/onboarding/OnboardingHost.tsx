@@ -26,6 +26,7 @@ export type OnboardingDemoPayload =
 export interface OnboardingHostProps {
   /** 当前步骤保存在上层，临时隐藏引导气泡后重新挂载仍可恢复。 */
   stepIndex: number;
+  guidedCompare?: boolean;
   onStepChange: (stepIndex: number) => void;
   onDemo: (payload: OnboardingDemoPayload) => void;
   onDismiss: () => void;
@@ -37,6 +38,7 @@ export interface OnboardingHostProps {
  */
 export function OnboardingHost({
   stepIndex,
+  guidedCompare = false,
   onStepChange,
   onDemo,
   onDismiss,
@@ -87,6 +89,7 @@ export function OnboardingHost({
   return (
     <OnboardingBubble
       step={step}
+      guidedCompare={guidedCompare}
       onDemo={handleDemo}
       onPrev={() => onStepChange(prevOnboardingStep(state).stepIndex)}
       onNext={handleNext}

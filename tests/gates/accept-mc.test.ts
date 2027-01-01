@@ -196,6 +196,7 @@ describe('accept:mc clean and full modes', () => {
       'tests/unit/tr232-onboarding-compare.test.ts',
       'tests/unit/tr233-r7-p1.test.ts',
       'tests/unit/tr234-r7-p2.test.ts',
+      'tests/unit/tr235-focus-and-guided-dock.test.ts',
       'tests/unit/z-index-layers.test.ts',
     ]) {
       expect(CLEAN_TEST_FILES).toContain(file);

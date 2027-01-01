@@ -223,6 +223,7 @@
 @media (max-width: 767px) {
   .compare-shell-dual .compare-swipe .compare-swipe-handle {
     top: var(--compare-swipe-offset, 64px);
+    bottom: var(--compare-swipe-bottom, 0px);
   }
 }
 

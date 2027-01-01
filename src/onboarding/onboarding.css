@@ -30,6 +30,14 @@
   bottom: auto;
 }
 
+/* TR-235：引导第 3 步演示卷帘对比态，桌面端停靠右下安全区，避开顶部对比条/示例条与中部 50% 卷帘手柄。 */
+.onboarding-bubble.onboarding-bubble--guided-compare {
+  left: auto;
+  right: 16px;
+  top: auto;
+  bottom: 44px;
+}
+
 .onboarding-bubble__header {
   display: flex;
   align-items: center;
@@ -355,6 +363,16 @@
     width: auto;
     max-width: calc(100vw - 36px);
     padding: 8px 10px;
+  }
+
+  /* TR-235：移动端引导演示卷帘对比态停靠在底部安全区，完全避开对比条、示例条与卷帘手柄。 */
+  .onboarding-bubble.onboarding-bubble--guided-compare {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: calc(100vw - 24px);
   }
 
   .onboarding-bubble--timeline::after,

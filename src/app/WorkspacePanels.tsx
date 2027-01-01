@@ -95,6 +95,7 @@ export function WorkspacePanels({
 }: WorkspacePanelsProps) {
   const storySessionId = useStorySession((s) => s.storyId);
   const compareActive = useCompareSession((s) => s.active);
+  const guidedCompare = useCompareSession((s) => s.active && s.guidedDemo && s.cmp !== 'diff');
   const entityId = useEntityPanel((s) => s.entityId);
   const entityOpen = useEntityPanel((s) => s.open);
   const setMobileDrawerSnap = useMobileUi((s) => s.setDrawerSnap);
@@ -175,6 +176,7 @@ export function WorkspacePanels({
           <Suspense fallback={null}>
             <CompareShell
               index={unitIndex}
+              guidedOnboardingVisible={showOnboarding && guidedCompare}
               onSelectExample={onSelectExample}
               onClose={onCloseCompare}
             />
@@ -232,6 +234,7 @@ export function WorkspacePanels({
           <Suspense fallback={null}>
             <OnboardingHost
               stepIndex={onboardingStepIndex}
+              guidedCompare={guidedCompare}
               onStepChange={onOnboardingStepChange}
               onDemo={onOnboardingDemo}
               onDismiss={onOnboardingDismiss}
