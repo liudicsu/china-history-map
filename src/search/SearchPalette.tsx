@@ -1,24 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogFocus } from '@/a11y/useDialogFocus';
-import { buildSearchEntries, searchUnits, type SearchGroup, type SearchHit } from '@/lib/search';
+import {
+  buildSearchEntries,
+  searchUnits,
+  type PinyinExtractor,
+  type SearchGroup,
+  type SearchHit,
+} from '@/lib/search';
 import type { UnitIndex } from '@/map/unit-index';
 import './search.css';
 
 export type PinyinInitialsFn = (text: string) => string;
-type PinyinLoader = () => Promise<{ pinyinInitials: PinyinInitialsFn }>;
+export type PinyinKeysFn = (text: string) => { initials: string; full: string };
+type PinyinLoader = () => Promise<{
+  pinyinInitials: PinyinInitialsFn;
+  pinyinKeys?: PinyinKeysFn;
+}>;
 
 const defaultPinyinLoader: PinyinLoader = () => import('@/lib/search/pinyin');
 let pinyinLoader: PinyinLoader = defaultPinyinLoader;
-let cachedInitialsFn: PinyinInitialsFn | null = null;
-let inFlightInitials: Promise<PinyinInitialsFn | null> | null = null;
+let cachedInitialsFn: PinyinExtractor | null = null;
+let inFlightInitials: Promise<PinyinExtractor | null> | null = null;
 
-function loadPinyinInitials(): Promise<PinyinInitialsFn | null> {
+function loadPinyinInitials(): Promise<PinyinExtractor | null> {
   if (cachedInitialsFn) return Promise.resolve(cachedInitialsFn);
   if (inFlightInitials) return inFlightInitials;
   const promise = pinyinLoader()
     .then((mod) => {
-      cachedInitialsFn = mod.pinyinInitials;
-      return mod.pinyinInitials;
+      const fn: PinyinExtractor = mod.pinyinKeys ?? mod.pinyinInitials;
+      cachedInitialsFn = fn;
+      return fn;
     })
     .catch(() => null)
     .finally(() => {
@@ -38,6 +49,7 @@ export function setPinyinLoaderForTest(loader: PinyinLoader | null): void {
 type Props = {
   open: boolean;
   index: UnitIndex | null;
+  year?: number;
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
@@ -48,6 +60,7 @@ type Props = {
 export function SearchPalette({
   open,
   index,
+  year,
   loading = false,
   error = null,
   onRetry,
@@ -58,7 +71,7 @@ export function SearchPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [initialsFn, setInitialsFn] = useState<PinyinInitialsFn | null>(() => cachedInitialsFn);
+  const [initialsFn, setInitialsFn] = useState<PinyinExtractor | null>(() => cachedInitialsFn);
   useEffect(() => {
     if (!open || initialsFn) return;
     let cancelled = false;
@@ -74,8 +87,8 @@ export function SearchPalette({
     [index, initialsFn],
   );
   const groups: SearchGroup[] = useMemo(
-    () => (query.trim() ? searchUnits(entries, query) : []),
-    [entries, query],
+    () => (query.trim() ? searchUnits(entries, query, year != null ? { year } : undefined) : []),
+    [entries, query, year],
   );
   const flatHits: SearchHit[] = useMemo(() => groups.flatMap((g) => g.hits), [groups]);
 

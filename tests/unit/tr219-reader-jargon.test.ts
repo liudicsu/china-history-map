@@ -196,6 +196,25 @@ function listSourceFiles(dir: string, out: string[] = []): string[] {
 const SCAN_PATTERN =
   /DATA\s*§|DESIGN\s*§|OPEN_ISSUES|本库|本票|白名单|MVP\s*走廊|维基文库冻结|已冻结的维基文库|冻结史料|speed-song\.yaml|data-src\/|docs\/research\/|redistributable\s*:|seat-lineage-abut|parent-link-boundary|dissolve placeId|UnitVersion|[\u4e00-\u9fff][^\n]*\.(?:yaml|md)\b|\.(?:yaml|md)\b[^\n]*[\u4e00-\u9fff]/;
 
+/** TR-223 P2-4：面向读者的 JSX 文本及 placeholder/aria-label/title 属性绝不得暴露内部实体/节点 ID。 */
+const READER_JSX_ATTRS = new Set(['placeholder', 'aria-label', 'title']);
+const INTERNAL_ID_PATTERN = /\b(?:unit|node|pass|piece|regime|story|lesson):[a-z0-9_-]+/i;
+
+function isInsideReaderJsxAttr(node: ts.Node): boolean {
+  let cur: ts.Node | undefined = node.parent;
+  while (cur) {
+    if (ts.isJsxAttribute(cur)) {
+      const attrName = ts.isIdentifier(cur.name) ? cur.name.text : cur.name.getText();
+      return READER_JSX_ATTRS.has(attrName);
+    }
+    if (ts.isJsxElement(cur) || ts.isJsxSelfClosingElement(cur) || ts.isStatement(cur)) {
+      return false;
+    }
+    cur = cur.parent;
+  }
+  return false;
+}
+
 export function scanReaderStrings(file: string, source: string): string[] {
   const sf = ts.createSourceFile(
     file,
@@ -214,6 +233,7 @@ export function scanReaderStrings(file: string, source: string): string[] {
       return;
     }
     let text: string | null = null;
+    let checkInternalId = false;
     if (
       ts.isStringLiteral(node) ||
       ts.isNoSubstitutionTemplateLiteral(node) ||
@@ -222,10 +242,16 @@ export function scanReaderStrings(file: string, source: string): string[] {
       ts.isTemplateTail(node)
     ) {
       text = node.text;
+      checkInternalId = isInsideReaderJsxAttr(node);
     } else if (ts.isJsxText(node)) {
       text = node.text;
+      checkInternalId = true;
     }
-    if (text !== null && !NON_READER_STRINGS.has(text) && SCAN_PATTERN.test(text)) {
+    if (
+      text !== null &&
+      !NON_READER_STRINGS.has(text) &&
+      (SCAN_PATTERN.test(text) || (checkInternalId && INTERNAL_ID_PATTERN.test(text)))
+    ) {
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart());
       hits.push(`${relative(ROOT, file)}:${line + 1}: ${text.trim().slice(0, 120)}`);
     }
@@ -251,6 +277,8 @@ describe('TR-219 全仓 src/ 读者文案防回归扫描', () => {
       "const b = '详见 DATA §9.5';",
       "const c = '冻结史料，见 speed-song.yaml';",
       'const d = <p title="MVP 走廊">本库白名单</p>;',
+      'const e = <input placeholder="node:jianmen" aria-label="unit:hvd_40079" title="regime:southern-tang" />;',
+      "const internalMap = { 剑门关: 'node:jianmen' };",
     ].join('\n');
     const hits = scanReaderStrings(join(ROOT, 'src/sample.tsx'), sample);
     expect(hits.map((h) => h.split(': ')[1])).toEqual([
@@ -258,6 +286,9 @@ describe('TR-219 全仓 src/ 读者文案防回归扫描', () => {
       '冻结史料，见 speed-song.yaml',
       'MVP 走廊',
       '本库白名单',
+      'node:jianmen',
+      'unit:hvd_40079',
+      'regime:southern-tang',
     ]);
   });
 });
