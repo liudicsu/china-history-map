@@ -114,6 +114,9 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
   const [result, setResult] = useState<RouteResult | null>(null);
   const [resultB, setResultB] = useState<RouteResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // TR-228 P2-4：路网加载失败时提供「重试加载」入口；graphReloadKey 递增即重新触发加载。
+  const [graphLoadFailed, setGraphLoadFailed] = useState(false);
+  const [graphReloadKey, setGraphReloadKey] = useState(0);
   useEffect(() => {
     if (!urlDirty) return;
     syncRouteParamsToUrl({ from, to, year, yearB, traveler });
@@ -182,6 +185,7 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
       .then((g) => {
         if (cancelled) return;
         setGraph(g);
+        setGraphLoadFailed(false);
         (window as Window & { __chmRouteGraph?: RouteGraphBundle }).__chmRouteGraph = g;
         // Auto-run when opened via deep link carrying rf & rt (DESIGN §3.9 / M6 6.2).
         const current = readInitialRouteForm();
@@ -203,18 +207,20 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
         }
       })
       .catch((e: unknown) => {
-        if (!cancelled)
+        if (!cancelled) {
+          setGraphLoadFailed(true);
           setError(
             routeMessageLabel(
               e instanceof Error ? e.message : String(e),
               '路线数据暂时无法加载，请稍后重试。',
             ),
           );
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [runWithParams, urlEpoch, setYear, setYearB]);
+  }, [runWithParams, urlEpoch, setYear, setYearB, graphReloadKey]);
 
   const daysLabel = useMemo(() => {
     // speed-song rules empty → never show numeric days
@@ -340,6 +346,20 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
       {error && (
         <p className="route-panel__error" data-testid="route-error">
           {error}
+          {graphLoadFailed && !graph ? (
+            <button
+              type="button"
+              className="route-panel__retry"
+              data-testid="route-retry"
+              onClick={() => {
+                setError(null);
+                setGraphLoadFailed(false);
+                setGraphReloadKey((k) => k + 1);
+              }}
+            >
+              重试加载
+            </button>
+          ) : null}
         </p>
       )}
 

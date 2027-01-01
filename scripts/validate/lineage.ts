@@ -9,8 +9,10 @@
  * errors mix same-name overlaps and parent coverage; do not invent 析置/省并).
  * Missing unit-index / unit-versions → warn + skip those checks (like tiles).
  */
+import { join } from 'node:path';
 import { isMain } from '../lib/cli';
 import { ROOT_DIR } from '../lib/io';
+import { collectPuaWarningsFromJsonFile } from '../lib/pua-chars';
 import { reportIssues } from '../lib/issues';
 import { validateLineage } from '../lib/lineage-validate';
 
@@ -26,7 +28,12 @@ export function main(argv: string[] = process.argv.slice(2)): void {
       `lineage: versions=${result.stats.versions} indexUnits=${result.stats.indexUnits} expectSeeds=${result.stats.expectSeeds} mode=${all ? 'all' : 'expect'}`,
     );
   }
-  reportIssues('lineage', result.issues);
+  // TR-228 P2-4：政区名称中的 Unicode 私用区字符仅告警（warning），不阻断。
+  const puaIssues = [
+    'public/data/admin/unit-index.json',
+    'data-build/admin/units/unit-versions.json',
+  ].flatMap((rel) => collectPuaWarningsFromJsonFile(join(ROOT_DIR, rel), rel));
+  reportIssues('lineage', [...result.issues, ...puaIssues]);
 }
 
 if (isMain(import.meta.url)) main();
