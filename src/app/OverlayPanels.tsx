@@ -46,14 +46,21 @@ export function OverlayPanels({
 }: OverlayPanelsProps) {
   const entityId = useEntityPanel((s) => s.entityId);
   const priceCardOpen = usePriceCard((s) => s.open);
+  const closePriceCard = usePriceCard((s) => s.closeCard);
   const helpOpen = useShortcuts((s) => s.helpOpen);
   const setHelpOpen = useShortcuts((s) => s.setHelpOpen);
   const tableViewsOpen = useTableViews((s) => s.open);
+  const setTableViewsOpen = useTableViews((s) => s.setOpen);
 
   return (
     <>
       {searchOpen ? (
-        <ErrorBoundary title="搜索面板加载失败" variant="panel" resetKey={searchEpoch}>
+        <ErrorBoundary
+          title="搜索面板加载失败"
+          variant="overlay"
+          resetKey={searchEpoch}
+          onDismiss={onCloseSearch}
+        >
           <Suspense fallback={null}>
             <SearchPalette
               key={searchEpoch}
@@ -70,21 +77,35 @@ export function OverlayPanels({
         </ErrorBoundary>
       ) : null}
       {priceCardOpen ? (
-        <ErrorBoundary title="物价换算面板加载失败" variant="panel" resetKey={year}>
+        <ErrorBoundary
+          title="物价换算面板加载失败"
+          variant="overlay"
+          resetKey={year}
+          onDismiss={closePriceCard}
+        >
           <Suspense fallback={null}>
             <PriceCardPanel year={year} />
           </Suspense>
         </ErrorBoundary>
       ) : null}
       {helpOpen ? (
-        <ErrorBoundary title="快捷键帮助加载失败" variant="panel">
+        <ErrorBoundary
+          title="快捷键帮助加载失败"
+          variant="overlay"
+          onDismiss={() => setHelpOpen(false)}
+        >
           <Suspense fallback={null}>
             <ShortcutHelpOverlay open={helpOpen} onClose={() => setHelpOpen(false)} />
           </Suspense>
         </ErrorBoundary>
       ) : null}
       {tableViewsOpen ? (
-        <ErrorBoundary title="表格视图加载失败" variant="panel" resetKey={year}>
+        <ErrorBoundary
+          title="表格视图加载失败"
+          variant="overlay"
+          resetKey={year}
+          onDismiss={() => setTableViewsOpen(false)}
+        >
           <Suspense fallback={null}>
             <TableViewsPanel
               year={year}

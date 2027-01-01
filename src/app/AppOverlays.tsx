@@ -61,12 +61,23 @@ export function AppOverlays({
   const helpOpen = useShortcuts((s) => s.helpOpen);
   const tableViewsOpen = useTableViews((s) => s.open);
 
+  const overlayResetKey = `${+searchOpen}${+priceCardOpen}${+helpOpen}${+tableViewsOpen}${searchEpoch}`;
+
+  const handleDismissOverlays = () => {
+    onCloseSearch();
+    usePriceCard.getState().closeCard();
+    useShortcuts.getState().setHelpOpen(false);
+    useTableViews.getState().setOpen(false);
+  };
+
   return (
     <>
       {searchOpen || priceCardOpen || helpOpen || tableViewsOpen ? (
         <ErrorBoundary
           title={overlayLoadFailureTitle({ searchOpen, priceCardOpen, helpOpen, tableViewsOpen })}
-          variant="panel"
+          variant="overlay"
+          resetKey={overlayResetKey}
+          onDismiss={handleDismissOverlays}
         >
           <Suspense fallback={null}>
             <OverlayPanels

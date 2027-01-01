@@ -17,7 +17,7 @@ export type PinyinKeys = PinyinReading & {
 };
 
 /**
- * TR-227 P1-3：高频历史地名多音字的标准读音。pinyin-pro 只给出通用读音，
+ * TR-227 P1-3 / TR-233 P1-3：高频历史地名多音字的标准读音。pinyin-pro 只给出通用读音，
  * 这里按地名中出现的固定搭配补充历史读音，作为备选检索键。
  */
 const HISTORICAL_PLACE_READINGS: readonly { phrase: string; readings: readonly string[] }[] = [
@@ -35,6 +35,10 @@ const HISTORICAL_PLACE_READINGS: readonly { phrase: string; readings: readonly s
   { phrase: '涡阳', readings: ['guo', 'yang'] },
   { phrase: '番禺', readings: ['pan', 'yu'] },
   { phrase: '六安', readings: ['lu', 'an'] },
+  { phrase: '六合', readings: ['lu', 'he'] },
+  { phrase: '浚州', readings: ['xun', 'zhou'] },
+  { phrase: '什邡', readings: ['shi', 'fang'] },
+  { phrase: '乐清', readings: ['yue', 'qing'] },
 ];
 
 /** 小写、去声调，并把 ü（含 NFD 组合形式与 v 写法）归一为 u，避免 ü 被当作非字母删除。 */
@@ -110,6 +114,25 @@ export function pinyinKeys(text: string): PinyinKeys {
         alternates.push(alt);
       }
     }
+
+    // TR-233 P1-3：地名中的「都」默认按 dou 索引时，自动补充标准地名读音 du 的备选键，
+    // 使大都路/江都府/洪都府/益都路/宁都州/都昌县等全部 43 个含「都」政区均可用 du 命中。
+    const duNext = syllables.slice();
+    let duReplaced = false;
+    for (let pos = 0; pos < charIndexes.length; pos += 1) {
+      if (chars[charIndexes[pos]!] === '都' && duNext[pos] === 'dou') {
+        duNext[pos] = 'du';
+        duReplaced = true;
+      }
+    }
+    if (duReplaced) {
+      const alt = readingOf(duNext);
+      if (!seen.has(alt.full)) {
+        seen.add(alt.full);
+        alternates.push(alt);
+      }
+    }
+
     if (alternates.length > 0) result.alternates = alternates;
     return result;
   } catch {
