@@ -224,6 +224,7 @@ export default function App() {
     const treeToken = treeSelectSeqRef.current;
     void import('@/lib/search/resolve-place')
       .then(({ resolveModernPlaceSelection }) => {
+        if (treeToken !== treeSelectSeqRef.current) return;
         const resolved = resolveModernPlaceSelection(unitIndex, placeId, y, {
           store: lookupStore,
         });
@@ -320,10 +321,11 @@ export default function App() {
     modeActionContextRef.current = modeActionContext();
   });
 
-  const latestModeActionContext = (): ModeActionContext => ({
+  const latestModeActionContext = (intentToken?: number): ModeActionContext => ({
     ...(modeActionContextRef.current ?? modeActionContext()),
     compareActive: useCompareSession.getState().active,
     storySessionId: useStorySession.getState().storyId,
+    intentToken,
   });
 
   const runModeAction = (
@@ -332,13 +334,13 @@ export default function App() {
     const token = beginIntent();
     const loaded = modeActionsRef.current;
     if (loaded) {
-      run(loaded, latestModeActionContext());
+      run(loaded, latestModeActionContext(token));
       return;
     }
     void loadModeActions()
       .then((mod) => {
         if (!isCurrentIntent(token)) return;
-        run(mod, latestModeActionContext());
+        run(mod, latestModeActionContext(token));
       })
       .catch(() => {
         if (isCurrentIntent(token)) useLazyLoadNotice.getState().show();

@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { join, resolve } from 'node:path';
 import { buildReviewDoubtBundle } from './scripts/build/review-doubt';
+import { pruneUnusedReleaseAssets } from './scripts/build/release-prune';
 import { generateStaticPages } from './scripts/build/static-pages';
 import { buildReviewReportForRoot } from './scripts/validate/review';
 import {
@@ -130,6 +131,7 @@ function staticPagesPlugin(buildKind: 'preview' | 'release', projectRoot: string
       resolvedBase = config.base;
     },
     closeBundle() {
+      pruneUnusedReleaseAssets(resolvedOutDir, buildKind);
       generateStaticPages({
         outDir: resolvedOutDir,
         dataDir: join(projectRoot, 'public', 'data'),
