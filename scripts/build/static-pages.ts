@@ -41,6 +41,24 @@ export const FEATURED_PLACE_UNIT_IDS: readonly string[] = [
   'unit:hvd_44323', // 开封县（北宋开封，MVP S10）
 ];
 
+/**
+ * 精选核心地名今地对照兜底（TR-223 P2-1）：
+ * 当 unit-index.json 中精选核心政区缺少 placeId 时，按仓内权威今地编码回查 places 映射。
+ */
+export const FEATURED_PLACE_MODERN_FALLBACK: Readonly<
+  Record<string, { placeId: string; name: string }>
+> = {
+  'unit:hvd_40079': { placeId: 'place:cn-330100', name: '杭州市' },
+  'unit:hvd_40762': { placeId: 'place:cn-330600', name: '绍兴市' },
+  'unit:hvd_44323': { placeId: 'place:cn-410200', name: '开封市' },
+};
+
+/** 政权纪年口径补充注记（TR-223 P2-1），仅用于静态页说明，与年号表格隔离呈现。 */
+export const REGIME_CHRONOLOGY_NOTES: Readonly<Record<string, string>> = {
+  'regime:southern-tang':
+    '纪年口径说明：南唐自建年号止于 958 年（交泰元年）。同年中主李璟去帝号、改称江南国主，此后南唐奉后周及北宋中原正朔直至 975 年灭亡，故本表自建年号仅列至 958 年。',
+};
+
 const EXCLUDED_STORY_IDS = new Set(['engine-smoke']);
 
 export interface EraRegimeRecord {
@@ -103,6 +121,7 @@ export interface PlaceSelectionItem {
   entry: UnitIndexEntry;
   refYear: number;
   modernName: string | null;
+  disambiguator?: string | null;
 }
 
 export interface StaticPagesOptions {
@@ -430,6 +449,18 @@ export function normalizeSlug(raw: string): string {
   return stripped;
 }
 
+/**
+ * 规范化政权公开 URL slug：在 normalizeSlug 基础上剥离内部待归属前缀 `pending-`（TR-223 P2-1）。
+ */
+export function normalizeRegimeSlug(raw: string): string {
+  const base = normalizeSlug(raw);
+  const cleaned = base.replace(/^pending(?:-|$)/, '');
+  if (!cleaned) {
+    throw new Error(`无法从 "${raw}" 生成有效的政权 URL slug`);
+  }
+  return cleaned;
+}
+
 export function escapeHtml(input: string): string {
   return input
     .replace(/&/g, '&amp;')
@@ -553,16 +584,19 @@ export function selectPlaceEntries(unitIndex: UnitIndex): PlaceSelectionItem[] {
     const slug = normalizeSlug(unitId);
     if (usedSlugs.has(slug)) return;
     usedSlugs.add(slug);
+    const fallback = FEATURED_PLACE_MODERN_FALLBACK[unitId];
+    const resolvedPlaceId = entry.placeId ?? fallback?.placeId ?? null;
     const modernName =
-      entry.placeId && unitIndex.places[entry.placeId]
-        ? unitIndex.places[entry.placeId]!.name
-        : null;
+      resolvedPlaceId && unitIndex.places[resolvedPlaceId]
+        ? unitIndex.places[resolvedPlaceId]!.name
+        : (fallback?.name ?? null);
     selected.set(unitId, {
       unitId,
       slug,
       entry,
       refYear: pickReferenceYear(entry.vf, entry.vt),
       modernName,
+      disambiguator: null,
     });
   };
 
@@ -602,7 +636,30 @@ export function selectPlaceEntries(unitIndex: UnitIndex): PlaceSelectionItem[] {
     }
   }
 
-  return Array.from(selected.values()).sort((a, b) => a.slug.localeCompare(b.slug));
+  const items = Array.from(selected.values()).sort((a, b) => a.slug.localeCompare(b.slug));
+  const nameCounts = new Map<string, number>();
+  for (const item of items) {
+    nameCounts.set(item.entry.name, (nameCounts.get(item.entry.name) ?? 0) + 1);
+  }
+  const byNameAndDisambig = new Map<string, PlaceSelectionItem[]>();
+  for (const item of items) {
+    if ((nameCounts.get(item.entry.name) ?? 0) <= 1) continue;
+    const baseDisambig = item.modernName
+      ? `今${item.modernName}`
+      : formatYearRange(item.entry.vf, item.entry.vt);
+    item.disambiguator = baseDisambig;
+    const key = `${item.entry.name}::${baseDisambig}`;
+    const list = byNameAndDisambig.get(key) ?? [];
+    list.push(item);
+    byNameAndDisambig.set(key, list);
+  }
+  for (const list of byNameAndDisambig.values()) {
+    if (list.length <= 1) continue;
+    for (const item of list) {
+      item.disambiguator = `${item.disambiguator} · ${formatYearRange(item.entry.vf, item.entry.vt)}`;
+    }
+  }
+  return items;
 }
 
 export interface RelatedLinkItem {
@@ -788,6 +845,7 @@ export function renderPlacePageHtml(params: {
   buildKind: 'preview' | 'release';
   doubtItem?: ReviewDoubtItem | null;
   relatedLinks?: readonly RelatedLinkGroup[];
+  disambiguator?: string | null;
 }): string {
   const {
     item,
@@ -855,9 +913,15 @@ ${rowsHtml}
         </div>
       </section>${renderRelatedLinksHtml(relatedLinks)}`;
 
+  const disambig = params.disambiguator ?? item.disambiguator ?? null;
+  const displayName = disambig ? `${item.entry.name}（${disambig}）` : item.entry.name;
+  const heading = disambig
+    ? `${item.entry.name}（${disambig} · 建置沿革摘要）`
+    : `${item.entry.name}（建置沿革摘要）`;
+
   const placeJsonLd: Record<string, unknown> = {
     '@type': 'Place',
-    name: item.entry.name,
+    name: displayName,
     description,
     url: canonicalUrl,
     ...(isUsableSeat(item.entry.seat)
@@ -872,7 +936,7 @@ ${rowsHtml}
   };
 
   return renderHtmlDocument({
-    title: `${item.entry.name}建置沿革`,
+    title: `${displayName}建置沿革`,
     description,
     canonicalUrl,
     baseUrl,
@@ -880,7 +944,7 @@ ${rowsHtml}
     ogType: 'website',
     jsonLdMain: placeJsonLd,
     badge: '政区与地名摘要',
-    heading: `${item.entry.name}（建置沿革摘要）`,
+    heading,
     bodyHtml,
     extraAttribution:
       '政区名称与隶属索引来自公开发布的 admin 数据包（CC BY-NC-SA 4.0，含 TGAZ 地名志与 geoBoundaries CHN-ADM2 现代县级底图）。',
@@ -903,6 +967,7 @@ export function renderRegimePageHtml(params: {
   buildKind: 'preview' | 'release';
   doubtItem?: ReviewDoubtItem | null;
   relatedLinks?: readonly RelatedLinkGroup[];
+  disambiguator?: string | null;
 }): string {
   const {
     regime,
@@ -943,6 +1008,10 @@ export function renderRegimePageHtml(params: {
     .join('\n');
 
   const doubtHtml = doubtItem ? `\n${renderDoubtNoticeHtml(doubtItem)}` : '';
+  const chronologyNote = REGIME_CHRONOLOGY_NOTES[regime.id] ?? null;
+  const chronologyNoteHtml = chronologyNote
+    ? `\n      <p class="range-notice" data-regime-chronology-note="true">${escapeHtml(chronologyNote)}</p>`
+    : '';
   const mapEntryMetaHtml =
     overlap.overlaps && overlap.entryYear !== null
       ? `<div><dt>地图入口年份</dt><dd>${escapeHtml(formatHistoricalYear(overlap.entryYear))}</dd></div>`
@@ -963,7 +1032,7 @@ export function renderRegimePageHtml(params: {
         <div><dt>纪年跨度</dt><dd>${escapeHtml(spanLabel)}</dd></div>
         <div><dt>收录年号/纪年条目</dt><dd>${sortedEras.length} 条</dd></div>
         ${mapEntryMetaHtml}
-      </dl>
+      </dl>${chronologyNoteHtml}
 ${ctaSectionHtml}
       <section aria-labelledby="regime-eras-heading">
         <h2 id="regime-eras-heading">年号与纪年对照表</h2>
@@ -986,20 +1055,26 @@ ${rowsHtml}
         </div>
       </section>${renderRelatedLinksHtml(relatedLinks)}`;
 
+  const disambig = params.disambiguator ?? null;
+  const displayName = disambig ? `${regime.name}（${disambig}）` : regime.name;
+  const heading = disambig
+    ? `${regime.name}（${disambig} · 政权与年号纪年摘要）`
+    : `${regime.name}（政权与年号纪年摘要）`;
+
   const regimeJsonLd: Record<string, unknown> = {
     '@type': 'Article',
-    headline: `${regime.name}（政权与年号纪年摘要）`,
+    headline: heading,
     description,
     url: canonicalUrl,
     inLanguage: 'zh-CN',
     about: {
       '@type': 'Thing',
-      name: regime.name,
+      name: displayName,
     },
   };
 
   return renderHtmlDocument({
-    title: `${regime.name}年号纪年`,
+    title: `${displayName}年号纪年`,
     description,
     canonicalUrl,
     baseUrl,
@@ -1007,7 +1082,7 @@ ${rowsHtml}
     ogType: 'article',
     jsonLdMain: regimeJsonLd,
     badge: '政权与纪年摘要',
-    heading: `${regime.name}（政权与年号纪年摘要）`,
+    heading,
     bodyHtml,
     extraAttribution:
       '本页政权纪年表格独立呈现 eras 数据包（CC BY-SA 4.0）条目，与 NC 叙述正文隔离展示。',
@@ -1204,6 +1279,7 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
     minYear: number;
     maxYear: number;
     overlap: RegimeMapOverlap;
+    disambiguator: string | null;
   }
   const preparedRegimes: PreparedRegime[] = [];
   if (erasBundle && Array.isArray(erasBundle.regimes) && Array.isArray(erasBundle.eras)) {
@@ -1229,7 +1305,7 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
       if (!regime || !regime.id || !regime.name) continue;
       const regimeEras = erasByRegime.get(regime.id);
       if (!regimeEras || regimeEras.length === 0) continue;
-      const slug = normalizeSlug(regime.id);
+      const slug = normalizeRegimeSlug(regime.id);
       if (usedRegimeSlugs.has(slug)) continue;
       usedRegimeSlugs.add(slug);
       const sortedEras = [...regimeEras].sort(
@@ -1238,7 +1314,24 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
       const minYear = sortedEras[0]?.startYear ?? 955;
       const maxYear = sortedEras.reduce((acc, e) => Math.max(acc, e.endYear), minYear);
       const overlap = getRegimeMapOverlap(minYear, maxYear);
-      preparedRegimes.push({ regime, slug, regimeEras, minYear, maxYear, overlap });
+      preparedRegimes.push({
+        regime,
+        slug,
+        regimeEras,
+        minYear,
+        maxYear,
+        overlap,
+        disambiguator: null,
+      });
+    }
+    const regimeNameCounts = new Map<string, number>();
+    for (const pr of preparedRegimes) {
+      regimeNameCounts.set(pr.regime.name, (regimeNameCounts.get(pr.regime.name) ?? 0) + 1);
+    }
+    for (const pr of preparedRegimes) {
+      if ((regimeNameCounts.get(pr.regime.name) ?? 0) > 1) {
+        pr.disambiguator = formatYearRange(pr.minYear, pr.maxYear);
+      }
     }
   }
 
@@ -1482,6 +1575,7 @@ export function generateStaticPages(options: StaticPagesOptions): StaticPagesSum
       buildKind,
       doubtItem: doubtMap.get(pr.regime.id) ?? null,
       relatedLinks: buildRegimeRelatedLinks(pr),
+      disambiguator: pr.disambiguator,
     });
     writePageFile(join(outDir, 'regime', pr.slug, 'index.html'), html);
     relativeUrls.push(`regime/${pr.slug}/`);

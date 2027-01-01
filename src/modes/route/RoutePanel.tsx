@@ -7,7 +7,7 @@ import { formatRouteDaysLabel, hasLiveSpeedRules, ROUTE_DAYS_UNAVAILABLE } from 
 import { formatPlaceLabel, loadRouteGraph, resolvePlace } from '@/routes/graph';
 import { findRoute, type RouteResult, type Traveler } from '@/routes/pathfind';
 import type { RouteGraphBundle } from '@/routes/types';
-import { parseRouteParams, parseYearParam } from '@/map/url';
+import { parseRouteParams, parseYearParam, withRouteParams } from '@/map/url';
 import { YearNumberInput, clampYearInput } from '@/timeline/YearNumberInput';
 import { TryExamples } from '@/onboarding/TryExamples';
 import type { TryExample } from '@/onboarding/examples';
@@ -21,6 +21,31 @@ const TRAVELERS: { id: Traveler; label: string }[] = [
   { id: 'grain-barge', label: '漕运' },
   { id: 'army', label: '行军' },
 ];
+
+/**
+ * 将当前路线参数同步写回浏览器地址栏（TR-223 P2-3），采用 replaceState 避免污染历史栈或循环更新。
+ */
+export function syncRouteParamsToUrl(params: {
+  from: string;
+  to: string;
+  year: number;
+  yearB: number;
+  traveler: Traveler;
+}): void {
+  if (typeof window === 'undefined' || !window.location || !window.history?.replaceState) return;
+  const rf = params.from.trim();
+  const rt = params.to.trim();
+  if (!rf || !rt) return;
+  const nextSearch = withRouteParams(window.location.search, {
+    rf,
+    rt,
+    rmode: params.traveler,
+    ry: [params.year, params.yearB],
+  });
+  if (nextSearch === window.location.search) return;
+  const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+  window.history.replaceState(null, '', nextUrl);
+}
 
 function readInitialRouteForm() {
   const search = typeof window !== 'undefined' ? window.location.search : '';
@@ -46,21 +71,26 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
   const [to, setTo] = useState(initial.to);
   const [year, setYearState] = useState(initial.year);
   const [yearB, setYearBState] = useState(initial.yearB);
+  const [urlDirty, setUrlDirty] = useState(false);
   // 兜底夹紧到 [907, 1368]，防止任何来源写入越界年份（TR-218 P2-1）。
-  const setYear = useCallback(
-    (next: number) => setYearState((prev) => clampYearInput(next, prev)),
-    [],
-  );
-  const setYearB = useCallback(
-    (next: number) => setYearBState((prev) => clampYearInput(next, prev)),
-    [],
-  );
+  const setYear = useCallback((next: number) => {
+    setUrlDirty(true);
+    setYearState((prev) => clampYearInput(next, prev));
+  }, []);
+  const setYearB = useCallback((next: number) => {
+    setUrlDirty(true);
+    setYearBState((prev) => clampYearInput(next, prev));
+  }, []);
   const [traveler, setTraveler] = useState<Traveler>(initial.traveler);
   const [borderRules, setBorderRules] = useState(true);
   const [blocked, setBlocked] = useState('');
   const [result, setResult] = useState<RouteResult | null>(null);
   const [resultB, setResultB] = useState<RouteResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!urlDirty) return;
+    syncRouteParamsToUrl({ from, to, year, yearB, traveler });
+  }, [urlDirty, from, to, year, yearB, traveler]);
 
   const runWithParams = useCallback(
     (
@@ -83,11 +113,18 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
         traveler: params.traveler,
         borderRules: params.borderRules,
         blockedNodes: params.blocked
-          .split(/[,，\s]+/)
+          .split(/[,，、\s]+/)
           .map((s) => resolvePlace(s))
           .filter(Boolean),
         algorithm: 'astar' as const,
       };
+      syncRouteParamsToUrl({
+        from: params.from,
+        to: params.to,
+        year: params.year,
+        yearB: params.yearB,
+        traveler: params.traveler,
+      });
       const a = findRoute(activeGraph, q);
       setResult(a);
       const b = findRoute(activeGraph, { ...q, year: params.yearB });
@@ -199,11 +236,25 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
       >
         <label>
           起点
-          <input data-testid="route-from" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <input
+            data-testid="route-from"
+            value={from}
+            onChange={(e) => {
+              setUrlDirty(true);
+              setFrom(e.target.value);
+            }}
+          />
         </label>
         <label>
           终点
-          <input data-testid="route-to" value={to} onChange={(e) => setTo(e.target.value)} />
+          <input
+            data-testid="route-to"
+            value={to}
+            onChange={(e) => {
+              setUrlDirty(true);
+              setTo(e.target.value);
+            }}
+          />
         </label>
         <label>
           年份
@@ -218,7 +269,10 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
           <select
             data-testid="route-traveler"
             value={traveler}
-            onChange={(e) => setTraveler(e.target.value as Traveler)}
+            onChange={(e) => {
+              setUrlDirty(true);
+              setTraveler(e.target.value as Traveler);
+            }}
           >
             {TRAVELERS.map((t) => (
               <option key={t.id} value={t.id}>
@@ -240,7 +294,7 @@ export function RoutePanel({ urlEpoch = 0, onSelectExample }: RoutePanelProps) {
           封锁节点
           <input
             data-testid="route-blocked"
-            placeholder="node:jianmen"
+            placeholder="例如：剑门关、泗州"
             value={blocked}
             onChange={(e) => setBlocked(e.target.value)}
           />

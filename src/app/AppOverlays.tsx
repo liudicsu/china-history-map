@@ -59,6 +59,7 @@ export function AppOverlays({
               key={searchEpoch}
               open={searchOpen}
               index={unitIndex}
+              year={year}
               loading={unitIndexLoading}
               error={unitIndexError}
               onRetry={onRetryIndexes}
