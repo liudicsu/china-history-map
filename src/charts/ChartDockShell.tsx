@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
 import { createRetryableLazy } from '@/app/retryable-lazy';
 import { useChartDock } from '@/store/chart-dock';
 import type { ChartDockProps } from './ChartDock';
@@ -37,24 +38,31 @@ export function ChartDockShell(props: ChartDockProps) {
   }
 
   return (
-    <Suspense
-      fallback={
-        <div className="chart-dock is-open" data-testid="chart-dock" data-open="1">
-          <div className="chart-dock-bar">
-            <button
-              type="button"
-              className="chart-dock-toggle"
-              data-testid="chart-dock-toggle"
-              aria-expanded={true}
-              onClick={toggleOpen}
-            >
-              图表坞▾
-            </button>
-          </div>
-        </div>
-      }
+    <ErrorBoundary
+      title="图表坞加载失败"
+      variant="overlay"
+      resetKey={open ? 'open' : 'closed'}
+      onDismiss={toggleOpen}
     >
-      <LazyChartDock {...props} />
-    </Suspense>
+      <Suspense
+        fallback={
+          <div className="chart-dock is-open" data-testid="chart-dock" data-open="1">
+            <div className="chart-dock-bar">
+              <button
+                type="button"
+                className="chart-dock-toggle"
+                data-testid="chart-dock-toggle"
+                aria-expanded={true}
+                onClick={toggleOpen}
+              >
+                图表坞▾
+              </button>
+            </div>
+          </div>
+        }
+      >
+        <LazyChartDock {...props} />
+      </Suspense>
+    </ErrorBoundary>
   );
 }

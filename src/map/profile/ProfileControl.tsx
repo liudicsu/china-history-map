@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { DoubtBadge } from '@/app/DoubtBadge';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
 import { createRetryableLazy } from '@/app/retryable-lazy';
 import { findDoubtForEntity, useReviewDoubt, type ReviewDoubtItem } from '@/data/review-doubt';
 import type { ProfileSeries } from './sample';
@@ -76,17 +77,24 @@ export function ProfileControl({
         </p>
       ) : null}
       {series && series.samples.length >= 2 ? (
-        <Suspense fallback={null}>
-          <ElevationProfile
-            samples={series.samples}
-            annotations={series.annotations}
-            hoverT={hoverT}
-            onHoverT={onHoverT}
-            width={320}
-            height={150}
-            className="profile-chart"
-          />
-        </Suspense>
+        <ErrorBoundary
+          title="地形剖面面板加载失败"
+          variant="overlay"
+          resetKey={`${series.samples.length}:${series.samples[series.samples.length - 1]?.distanceM ?? 0}`}
+          onDismiss={onClear}
+        >
+          <Suspense fallback={null}>
+            <ElevationProfile
+              samples={series.samples}
+              annotations={series.annotations}
+              hoverT={hoverT}
+              onHoverT={onHoverT}
+              width={320}
+              height={150}
+              className="profile-chart"
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
     </div>
   );

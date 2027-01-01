@@ -106,10 +106,13 @@ export function attachDialogFocus({
   const onKeyDown = (rawEvent: unknown) => {
     const event = rawEvent as {
       key?: string;
+      keyCode?: number;
+      isComposing?: boolean;
       shiftKey?: boolean;
       preventDefault?: () => void;
       stopPropagation?: () => void;
     };
+    if (event.isComposing || event.keyCode === 229) return;
     const onEscape = getOnEscape?.();
     if (event.key === 'Escape' && onEscape) {
       event.preventDefault?.();
