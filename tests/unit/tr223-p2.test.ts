@@ -13,7 +13,7 @@ import { pinyinFull, pinyinInitials, pinyinKeys } from '@/lib/search/pinyin';
 import { buildSearchEntries, searchUnits } from '@/lib/search/search';
 import { SearchPalette, setPinyinLoaderForTest } from '@/search/SearchPalette';
 import { RoutePanel, syncRouteParamsToUrl } from '@/modes/route/RoutePanel';
-import { parseRouteParams } from '@/map/url';
+import { parseRouteParams } from '@/map/url-deferred';
 import { resolvePlace } from '@/routes/graph';
 import type { UnitIndex } from '@/map/unit-index';
 

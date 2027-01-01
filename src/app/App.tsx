@@ -1,22 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppHeader, type DesktopAppMode } from '@/app/AppHeader';
 import { AppOverlays } from '@/app/AppOverlays';
 import { AppStatusBanners } from '@/app/AppStatusBanners';
 import { AppWorkspaceShell } from '@/app/AppWorkspaceShell';
 import { useAppKeyboardShortcuts } from '@/app/useAppKeyboardShortcuts';
-import {
-  buildCompareSearch,
-  buildExploreSearch,
-  buildLessonModeSearch,
-  buildRouteSearch,
-  buildStoryEntrySearch,
-  buildStorySessionSearch,
-  useAppUrlSync,
-} from '@/app/useAppUrlSync';
+import { useAppUrlSync } from '@/app/useAppUrlSync';
+import type { ModeActionContext } from '@/app/mode-actions';
 import { YearClampNotice } from '@/app/YearClampNotice';
 import type { SearchHit } from '@/lib/search/types';
 import { clearUnitIndexCache, loadUnitIndex, type UnitIndex } from '@/map/unit-index';
-import { replaceYearInLocation } from '@/map/url';
 import type { MobileAppMode } from '@/mobile/layout-model';
 import { useIsMobile } from '@/mobile/useIsMobile';
 import { useCompareSession } from '@/modes/compare/store';
@@ -262,152 +254,79 @@ export default function App() {
         ? 'route'
         : 'explore';
 
-  const handleDesktopModeChange = (nextMode: DesktopAppMode) => {
-    closeLesson();
-    if (nextMode !== 'compare' && compareActive) closeCompare();
-    if (storySessionId) closeStorySession();
+  const modeActionsRef = useRef<typeof import('@/app/mode-actions') | null>(null);
+  const modeActionsPendingRef = useRef<Promise<typeof import('@/app/mode-actions')> | null>(null);
 
-    if (nextMode === 'explore') {
-      replaceSearchAndBump(buildExploreSearch(window.location.search));
+  const loadModeActions = () => {
+    if (modeActionsRef.current) return Promise.resolve(modeActionsRef.current);
+    if (!modeActionsPendingRef.current) {
+      modeActionsPendingRef.current = import('@/app/mode-actions')
+        .then((mod) => {
+          modeActionsRef.current = mod;
+          return mod;
+        })
+        .catch((error: unknown) => {
+          modeActionsPendingRef.current = null;
+          throw error;
+        });
+    }
+    return modeActionsPendingRef.current;
+  };
+
+  const modeActionContext = (): ModeActionContext => ({
+    year,
+    isMobile,
+    baseHref,
+    lessons,
+    stories,
+    active,
+    compareActive,
+    storySessionId,
+    closeLesson,
+    closeCompare,
+    closeStorySession,
+    openCompare,
+    openStorySession,
+    openLesson,
+    replaceSearchAndBump,
+    bumpUrlEpoch,
+    handleOpenEntity,
+    setMobileDrawerSnap: (snap) => setMobileDrawerSnap(snap),
+    setStories,
+    setStoriesError,
+  });
+
+  const runModeAction = (
+    run: (mod: typeof import('@/app/mode-actions'), ctx: ModeActionContext) => void,
+  ) => {
+    const loaded = modeActionsRef.current;
+    if (loaded) {
+      run(loaded, modeActionContext());
       return;
     }
-    if (nextMode === 'story') {
-      replaceSearchAndBump(buildStoryEntrySearch(window.location.search));
-      return;
-    }
-    if (nextMode === 'compare') {
-      const yearA = year;
-      const yearB = yearA === 1111 ? 1142 : 1111;
-      openCompare({ yearA, yearB, cmp: 'swipe', pos: 0.5 });
-      replaceSearchAndBump(
-        buildCompareSearch(window.location.search, { yearB, cmp: 'swipe', pos: 0.5 }),
-      );
-      return;
-    }
-    replaceSearchAndBump(buildRouteSearch(window.location.search, true));
+    void loadModeActions()
+      .then((mod) => {
+        run(mod, modeActionContext());
+      })
+      .catch(() => {
+        /* transient chunk load failure: keep current view usable */
+      });
+  };
+
+  const handleDesktopModeChange = (nextMode: DesktopAppMode) => {
+    runModeAction((mod, ctx) => mod.changeDesktopMode(ctx, nextMode));
   };
 
   const handleSelectStory = (storyId: string) => {
-    setStoriesError(null);
-    openStorySession(storyId, 1);
-    replaceSearchAndBump(buildStorySessionSearch(window.location.search, storyId, 1));
+    runModeAction((mod, ctx) => mod.selectStory(ctx, storyId));
   };
 
   const handleMobileModeChange = (nextMode: MobileAppMode) => {
-    if (nextMode === 'explore') {
-      closeLesson();
-      if (compareActive) closeCompare();
-      if (storySessionId) closeStorySession();
-      replaceSearchAndBump(buildExploreSearch(window.location.search));
-      return;
-    }
-    if (nextMode === 'compare') {
-      closeLesson();
-      if (storySessionId) closeStorySession();
-      const yearA = year;
-      const yearB = yearA === 1111 ? 1142 : 1111;
-      openCompare({ yearA, yearB, cmp: 'swipe', pos: 0.5 });
-      replaceSearchAndBump(
-        buildCompareSearch(window.location.search, { yearB, cmp: 'swipe', pos: 0.5 }),
-      );
-      return;
-    }
-    if (nextMode === 'story') {
-      closeLesson();
-      if (compareActive) closeCompare();
-      const activateStory = (firstStory: Story | undefined) => {
-        if (!firstStory) {
-          setStoriesError('当前暂无可用专题，请稍后重试。');
-          return;
-        }
-        handleSelectStory(firstStory.id);
-      };
-      if (stories[0]) {
-        activateStory(stories[0]);
-      } else {
-        setStoriesError(null);
-        void import('@/modes/story/load')
-          .then(({ loadStories }) => loadStories(baseHref))
-          .then((loaded) => {
-            setStories(loaded);
-            activateStory(loaded[0]);
-          })
-          .catch(() => {
-            setStoriesError('专题数据加载失败，请检查网络或离线缓存后重试。');
-          });
-      }
-      return;
-    }
-    if (nextMode === 'route') {
-      closeLesson();
-      if (compareActive) closeCompare();
-      if (storySessionId) closeStorySession();
-      replaceSearchAndBump(buildRouteSearch(window.location.search, false));
-      return;
-    }
-    if (compareActive) closeCompare();
-    if (storySessionId) closeStorySession();
-    replaceSearchAndBump(buildLessonModeSearch(window.location.search, false));
-    if (!active && lessons.length > 0) {
-      openLesson(lessons[0]!.id);
-    }
+    runModeAction((mod, ctx) => mod.changeMobileMode(ctx, nextMode));
   };
 
   const handleOnboardingDemo = (payload: OnboardingDemoPayload) => {
-    if (payload.kind === 'timeline') {
-      useMapCommands.getState().go({ year: payload.year });
-      replaceYearInLocation(payload.year);
-      bumpUrlEpoch();
-      return;
-    }
-    if (payload.kind === 'county') {
-      if (compareActive) closeCompare();
-      if (storySessionId) closeStorySession();
-      useMapCommands.getState().go({
-        year: payload.year,
-        camera: {
-          center: [payload.center[0], payload.center[1]],
-          zoom: payload.zoom,
-        },
-      });
-      handleOpenEntity(payload.unitId);
-      if (isMobile) setMobileDrawerSnap('half');
-      return;
-    }
-    if (payload.kind === 'mode') {
-      if (storySessionId) closeStorySession();
-      const cmp = 'swipe' as const;
-      openCompare({ yearA: 955, yearB: 1111, cmp, pos: 0.5 });
-      replaceSearchAndBump(
-        buildCompareSearch(window.location.search, { yearA: 955, yearB: 1111, cmp, pos: 0.5 }),
-      );
-      return;
-    }
-    if (payload.kind === 'story') {
-      if (compareActive) closeCompare();
-      const openDemoStory = (loaded: Story[]) => {
-        const target = loaded.find((s) => s.id === payload.storyId) ?? loaded[0];
-        if (!target) {
-          setStoriesError('当前暂无可用专题，请稍后重试。');
-          return;
-        }
-        handleSelectStory(target.id);
-      };
-      if (stories.length > 0) {
-        openDemoStory(stories);
-      } else {
-        setStoriesError(null);
-        void import('@/modes/story/load')
-          .then(({ loadStories }) => loadStories(baseHref))
-          .then((loaded) => {
-            setStories(loaded);
-            openDemoStory(loaded);
-          })
-          .catch(() => {
-            setStoriesError('专题数据加载失败，请检查网络或离线缓存后重试。');
-          });
-      }
-    }
+    runModeAction((mod, ctx) => mod.runOnboardingDemo(ctx, payload));
   };
 
   const handleDismissOnboarding = () => {
@@ -432,20 +351,7 @@ export default function App() {
   );
 
   const handleShortcutModeSwitch = (nextMode: ShortcutModeId) => {
-    if (isMobile) {
-      handleMobileModeChange(nextMode);
-      return;
-    }
-    if (nextMode === 'lesson') {
-      if (compareActive) closeCompare();
-      if (storySessionId) closeStorySession();
-      replaceSearchAndBump(buildLessonModeSearch(window.location.search, true));
-      if (!active && lessons.length > 0) {
-        openLesson(lessons[0]!.id);
-      }
-      return;
-    }
-    handleDesktopModeChange(nextMode);
+    runModeAction((mod, ctx) => mod.switchShortcutMode(ctx, nextMode));
   };
 
   useAppKeyboardShortcuts({
@@ -462,7 +368,7 @@ export default function App() {
     onCloseEntity: handleCloseEntity,
     onCloseLesson: closeLesson,
     onSwitchMode: handleShortcutModeSwitch,
-    onExitModeToExplore: () => handleDesktopModeChange('explore'),
+    onExitModeToExplore: () => runModeAction((mod, ctx) => mod.exitModeToExplore(ctx)),
   });
 
   return (

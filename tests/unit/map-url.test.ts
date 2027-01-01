@@ -6,10 +6,10 @@ import {
   parseViewParams,
   parseYearParam,
   withLessonParam,
-  withViewParams,
   withYearParam,
   YEAR_RANGE,
 } from '../../src/map/url';
+import { withViewParams } from '../../src/map/url-deferred';
 
 describe('@m1 parseViewParams', () => {
   it('parses a fractional zoom and centre', () => {

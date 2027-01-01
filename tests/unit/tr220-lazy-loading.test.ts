@@ -733,11 +733,14 @@ describe('TR-220 regression — onboarding step survives temporary hiding', () =
   it('keeps the persistent step in App and passes it through AppWorkspaceShell', () => {
     const app = readFileSync(join(process.cwd(), 'src/app/App.tsx'), 'utf8');
     const shell = readFileSync(join(process.cwd(), 'src/app/AppWorkspaceShell.tsx'), 'utf8');
+    const panels = readFileSync(join(process.cwd(), 'src/app/WorkspacePanels.tsx'), 'utf8');
     expect(app).toContain('const [onboardingStepIndex, setOnboardingStepIndex] = useState(0);');
     expect(app).toContain('onboardingStepIndex={onboardingStepIndex}');
     expect(app).toContain('onOnboardingStepChange={setOnboardingStepIndex}');
-    expect(shell).toContain('stepIndex={onboardingStepIndex}');
-    expect(shell).toContain('onStepChange={onOnboardingStepChange}');
+    expect(shell).toContain('onboardingStepIndex={onboardingStepIndex}');
+    expect(shell).toContain('onOnboardingStepChange={onOnboardingStepChange}');
+    expect(panels).toContain('stepIndex={onboardingStepIndex}');
+    expect(panels).toContain('onStepChange={onOnboardingStepChange}');
   });
 });
 
@@ -754,11 +757,72 @@ describe('TR-221 release E2E regression guards', () => {
   });
 
   it('uses swipe compare mode for onboarding step-3 demo so desktop bubble is not hidden by compareDiffOpen', () => {
-    const app = readFileSync(join(process.cwd(), 'src/app/App.tsx'), 'utf8');
+    const app = readFileSync(join(process.cwd(), 'src/app/mode-actions.ts'), 'utf8');
     const modeIdx = app.indexOf("if (payload.kind === 'mode')");
     expect(modeIdx).toBeGreaterThan(-1);
     const block = app.slice(modeIdx, modeIdx + 240);
     expect(block).toContain("const cmp = 'swipe'");
     expect(block).not.toContain("isMobile ? 'swipe' : 'diff'");
+  });
+});
+
+describe('TR-226 — deferred first-screen modules stay dynamically imported', () => {
+  const read = (rel: string) => readFileSync(join(process.cwd(), rel), 'utf8');
+
+  it('loads workspace panels, overlay panels, and mode actions through dynamic import()', () => {
+    const shell = read('src/app/AppWorkspaceShell.tsx');
+    const overlays = read('src/app/AppOverlays.tsx');
+    const app = read('src/app/App.tsx');
+    expect(shell).toContain("import('@/app/WorkspacePanels')");
+    expect(shell).not.toMatch(/import\s+\{[^}]*WorkspacePanels[^}]*\}\s+from/);
+    expect(overlays).toContain("import('@/app/OverlayPanels')");
+    expect(overlays).not.toMatch(/import\s+\{[^}]*OverlayPanels[^}]*\}\s+from/);
+    expect(app).toContain("import('@/app/mode-actions')");
+    expect(app).not.toMatch(/import\s+\{[^}]*\}\s+from '@\/app\/mode-actions'/);
+    expect(app).toContain("import type { ModeActionContext } from '@/app/mode-actions'");
+  });
+
+  it('does not statically re-export deferred URL helpers back into the entry modules', () => {
+    const url = read('src/map/url.ts');
+    const sync = read('src/app/useAppUrlSync.ts');
+    expect(url).not.toContain('url-deferred');
+    expect(sync).not.toContain('mode-search-builders');
+    expect(sync).toContain("import('@/app/deep-link-intent')");
+    expect(sync).not.toMatch(/from '@\/app\/deep-link-intent'/);
+  });
+
+  it('dynamically imports the split panel modules and keeps their exported behavior', async () => {
+    const panels = await import('@/app/WorkspacePanels');
+    const overlays = await import('@/app/OverlayPanels');
+    const actions = await import('@/app/mode-actions');
+    const deep = await import('@/app/deep-link-intent');
+    expect(typeof panels.WorkspacePanels).toBe('function');
+    expect(typeof overlays.OverlayPanels).toBe('function');
+    expect(typeof actions.changeDesktopMode).toBe('function');
+    expect(typeof actions.selectStory).toBe('function');
+    const intent = deep.parseDeepLinkIntent(
+      '?m=story&story=bian-river&ch=3',
+      'https://example.test/china-history-map/',
+      false,
+    );
+    expect(intent.nextMode).toBe('story');
+    expect(intent.nextStory).toBe('bian-river');
+    expect(intent.nextChapter).toBe(3);
+  });
+
+  it('keeps OfflineBanner static, first-key preventDefault synchronous, and pinyin-pro lazy', () => {
+    const banners = read('src/app/AppStatusBanners.tsx');
+    const keys = read('src/app/useAppKeyboardShortcuts.ts');
+    const palette = read('src/search/SearchPalette.tsx');
+    expect(banners).toContain("import { OfflineBanner } from '@/offline/OfflineBanner'");
+    expect(keys).toContain('event.preventDefault()');
+    expect(keys).toContain('shouldPreventShortcutDefault');
+    expect(palette).toContain("import('@/lib/search/pinyin')");
+    expect(palette).not.toMatch(/from '@\/lib\/search\/pinyin'/);
+  });
+
+  it('disables modulepreload dependency tables without dropping lazy CSS injection support', () => {
+    const vite = read('vite.config.ts');
+    expect(vite).toMatch(/modulePreload:\s*false/);
   });
 });

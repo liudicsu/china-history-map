@@ -353,3 +353,28 @@ describe('TR-222 P1-2 compare deep link and popstate sync (hook)', () => {
     expect(new URLSearchParams(loc.search).get('t')).toBe('1050');
   });
 });
+
+describe('TR-226 residual 360px touch targets', () => {
+  it('gives the mobile lesson button, menu items, and collapsed drawer actions a real >= 44px box', () => {
+    const css = readFileSync(join(ROOT, 'src/mobile/mobile.css'), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      '',
+    );
+    expect(css).not.toMatch(/[^{}]*::after[^{}]*\{/);
+    const blocks = css.split('@media (max-width: 767px)').slice(1);
+    const block = blocks.find((b) => b.includes('.mobile-drawer-collapsed-actions button')) ?? '';
+    const rule = (selector: string): string => {
+      const idx = block.lastIndexOf(`${selector} {`);
+      expect(idx, selector).toBeGreaterThanOrEqual(0);
+      return block.slice(idx, block.indexOf('}', idx));
+    };
+    const lesson = rule('.lesson-menu-button');
+    expect(lesson).toMatch(/min-width:\s*44px/);
+    expect(lesson).toMatch(/min-height:\s*44px/);
+    expect(lesson).not.toContain('::after');
+    expect(rule('.mobile-menu-drawer button')).toMatch(/min-height:\s*44px/);
+    const collapsed = rule('.mobile-drawer-collapsed-actions button');
+    expect(collapsed).toMatch(/min-width:\s*44px/);
+    expect(collapsed).toMatch(/min-height:\s*44px/);
+  });
+});

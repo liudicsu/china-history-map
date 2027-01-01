@@ -247,7 +247,7 @@ describe('TR-197 review fix: retryable lazy chunk loading', () => {
 
 describe('TR-210/TR-211: mobile TryExamples lazy boundary guard & fallback', () => {
   it('wraps mobile lazy TryExamples in AppWorkspaceShell with title, variant, resetKey, and viewport fallbackClassName', () => {
-    const src = readFileSync(resolve(process.cwd(), 'src/app/AppWorkspaceShell.tsx'), 'utf8');
+    const src = readFileSync(resolve(process.cwd(), 'src/app/WorkspacePanels.tsx'), 'utf8');
     const match = src.match(/<ErrorBoundary([\s\S]*?)>\s*<Suspense[^>]*>\s*<TryExamples\b/);
     expect(match).not.toBeNull();
     const attrs = match![1];

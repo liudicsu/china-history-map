@@ -3,7 +3,8 @@
  * Bottom expandable series dock aligned with the main timeline.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_GLOBAL_SERIES, PINNABLE_GLOBALS, useChartDock } from '@/store/chart-dock';
+import { useChartDock } from '@/store/chart-dock';
+import { DEFAULT_GLOBAL_SERIES, PINNABLE_GLOBALS } from '@/store/chart-dock-series';
 import { SeriesChart } from './SeriesChart';
 import {
   buildGlobalSeriesCatalog,

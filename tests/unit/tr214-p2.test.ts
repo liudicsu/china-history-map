@@ -531,10 +531,15 @@ describe('TR-214 P2-3: StoryPanel switcher & App.tsx loadStories error fallback'
 
   it('App.tsx guards dynamic loadStories calls with .catch() and user-facing error alert', () => {
     const src = readFileSync(join(ROOT, 'src/app/App.tsx'), 'utf8');
+    const actions = readFileSync(join(ROOT, 'src/app/mode-actions.ts'), 'utf8');
     expect(src).toContain('data-testid="stories-load-error"');
     expect(src).toContain('data-testid="stories-load-retry"');
-    const loadCalls = src.match(/import\('@\/modes\/story\/load'\)/g)?.length ?? 0;
-    const catchBlocks = src.match(/专题数据加载失败/g)?.length ?? 0;
+    const loadCalls =
+      (src.match(/import\('@\/modes\/story\/load'\)/g)?.length ?? 0) +
+      (actions.match(/import\('@\/modes\/story\/load'\)/g)?.length ?? 0);
+    const catchBlocks =
+      (src.match(/专题数据加载失败/g)?.length ?? 0) +
+      (actions.match(/专题数据加载失败/g)?.length ?? 0);
     expect(loadCalls).toBeGreaterThanOrEqual(3);
     expect(catchBlocks).toBeGreaterThanOrEqual(3);
   });

@@ -7,12 +7,8 @@ import {
   buildClearStorySearch,
   buildCompareSearch,
   buildExploreSearch,
-  buildLessonModeSearch,
   buildOpenLessonSearch,
-  buildRouteSearch,
-  buildStoryEntrySearch,
   buildStorySessionSearch,
-  parseDeepLinkIntent,
   replaceLocationSearch,
   resolveActiveLessonId,
   resolveCompareUrlInit,
@@ -20,6 +16,12 @@ import {
   type HistoryLocationTarget,
   type PopStateWindowLike,
 } from '@/app/useAppUrlSync';
+import { parseDeepLinkIntent } from '@/app/deep-link-intent';
+import {
+  buildLessonModeSearch,
+  buildRouteSearch,
+  buildStoryEntrySearch,
+} from '@/app/mode-search-builders';
 import type { YearClampInfo } from '@/map/url';
 
 function createMockHistoryTarget(initial: { pathname?: string; search?: string; hash?: string }): {

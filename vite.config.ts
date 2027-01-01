@@ -149,6 +149,9 @@ export default defineConfig(() => {
     base: '/china-history-map/',
     build: {
       manifest: true,
+      // TR-226：关闭动态依赖的 modulepreload 提示与依赖表，缩小首屏入口 JS；
+      // 懒加载 chunk 仍由原生 import 加载，其 CSS 依赖仍由预加载辅助函数注入。
+      modulePreload: false,
       rolldownOptions: {
         output: {
           // 合并首屏已有的小型共享依赖，减少静态依赖请求与独立压缩开销。

@@ -4,7 +4,7 @@
  */
 import type { Observation } from '../../schema/types';
 import type { ChartSeriesId } from '../store/chart-dock';
-import { DEFAULT_GLOBAL_SERIES } from '../store/chart-dock';
+import { DEFAULT_GLOBAL_SERIES } from '../store/chart-dock-series';
 import type { ChartPoint } from './path-segments';
 import { simplifyChinese } from '../lib/search/normalize';
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { TerrainController } from './controller';
 import { DEFAULT_EXAGGERATION } from './controller';
-import { replaceTerrainInLocation } from '../url';
+import { replaceTerrainInLocation } from '../url-deferred';
 
 export function TerrainControl({ controller }: { controller: TerrainController | null }) {
   const [tick, setTick] = useState(0);
