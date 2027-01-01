@@ -1,6 +1,26 @@
 import { strengthDisplay, type Campaign } from './load';
 
-export function CampaignPanel({ campaign, onClose }: { campaign: Campaign; onClose: () => void }) {
+/** TR-224：战役类型枚举 → 面向读者的中文。 */
+const CAMPAIGN_KIND_LABELS: Readonly<Record<string, string>> = {
+  battle: '战役',
+  campaign: '征战',
+  siege: '围城',
+};
+
+function campaignKindLabel(kind: string): string {
+  return CAMPAIGN_KIND_LABELS[kind] ?? '战事';
+}
+
+export function CampaignPanel({
+  campaign,
+  onClose,
+  regimeNames,
+}: {
+  campaign: Campaign;
+  onClose: () => void;
+  /** regime id → 政权中文名（来自疆域索引）；缺失时不回显内部 id。 */
+  regimeNames?: ReadonlyMap<string, string>;
+}) {
   const dateLabel = Array.isArray(campaign.date)
     ? `${campaign.date[0].y}–${campaign.date[1].y}`
     : String(campaign.date.y);
@@ -16,7 +36,7 @@ export function CampaignPanel({ campaign, onClose }: { campaign: Campaign; onClo
         <div>
           <h2 data-testid="campaign-panel-title">{campaign.name}</h2>
           <div className="campaign-panel-sub">
-            {campaign.kind} · {dateLabel}
+            {campaignKindLabel(campaign.kind)} · {dateLabel}
             {campaign.present ? ` · ${campaign.present}` : ''}
           </div>
         </div>
@@ -35,7 +55,9 @@ export function CampaignPanel({ campaign, onClose }: { campaign: Campaign; onClo
         <ul>
           {campaign.sides.map((side, i) => (
             <li key={`${side.regime}-${i}`}>
-              <strong>{side.regime}</strong>
+              <strong data-regime-id={side.regime}>
+                {regimeNames?.get(side.regime) ?? '未注明政权'}
+              </strong>
               {side.commander ? ` · ${side.commander}` : ''}
               <div data-testid={`campaign-strength-${i}`}>兵力：{strengthDisplay(side)}</div>
             </li>

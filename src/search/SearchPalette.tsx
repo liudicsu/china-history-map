@@ -8,6 +8,7 @@ import {
   type SearchHit,
 } from '@/lib/search';
 import type { UnitIndex } from '@/map/unit-index';
+import { levelLabel } from '@/lib/level-label';
 import './search.css';
 
 export type PinyinInitialsFn = (text: string) => string;
@@ -228,8 +229,8 @@ export function SearchPalette({
                           onClick={() => selectHit(hit)}
                         >
                           <span className="search-hit-name">{hit.name}</span>
-                          <span className="search-hit-meta">
-                            {hit.level}
+                          <span className="search-hit-meta" data-level={hit.level}>
+                            {levelLabel(hit.level)}
                             {hit.vf != null && hit.vt != null ? ` · ${hit.vf}–${hit.vt}` : ''}
                           </span>
                         </button>

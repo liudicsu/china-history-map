@@ -6,6 +6,7 @@ import { extent } from 'd3-array';
 import { scaleLinear } from 'd3-scale';
 import { YEAR_RANGE } from '@/map/url';
 import type { ChartSeries } from './series-model';
+import { confidenceLabel } from '@/lib/level-label';
 import {
   breakIntoSegments,
   gapLabelsForSegments,
@@ -84,7 +85,7 @@ export function SeriesChart({
         <div className="series-chart-sub">
           <span data-testid="series-unit">{series.unit}</span>
           <span aria-hidden="true"> · </span>
-          <span data-testid="series-confidence">{series.confidence}</span>
+          <span data-testid="series-confidence">{confidenceLabel(series.confidence)}</span>
           <span aria-hidden="true"> · </span>
           <span
             className="series-chart-source"

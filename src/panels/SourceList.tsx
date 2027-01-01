@@ -1,5 +1,7 @@
 import type { PanelSourceItem } from './panel-sources';
 
+const INTERNAL_ID_RE = /^(?:unit|place|regime|node|pass|piece|era):/;
+
 type Props = { sources: PanelSourceItem[] };
 
 export function SourceList({ sources }: Props) {
@@ -15,7 +17,9 @@ export function SourceList({ sources }: Props) {
               {s.license ? <span className="source-list-license"> · {s.license}</span> : null}
             </div>
             <div className="source-list-locator">
-              {s.kind}: {s.locator}
+              {s.kind}
+              {/* TR-224：place:/unit: 等内部 ID 不向读者展示 */}
+              {INTERNAL_ID_RE.test(s.locator) ? '' : `：${s.locator}`}
             </div>
             {s.note ? <div className="source-list-note">{s.note}</div> : null}
           </li>

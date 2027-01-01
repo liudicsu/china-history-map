@@ -3,6 +3,7 @@
  * Never invent chronicle quotes.
  */
 import type { DerivedChange, EntityLookupResult } from '@/workers/lookup-types';
+import { levelLabel } from '@/lib/level-label';
 
 export type PanelSourceItem = {
   id: string;
@@ -78,11 +79,4 @@ export function claimsFromEntity(result: EntityLookupResult): ClaimChip[] {
     chips.push({ id: 'rename-derived', label: '改名由邻接谱系推导' });
   }
   return chips;
-}
-
-function levelLabel(level: string): string {
-  if (level === 'county') return '县';
-  if (level === 'r2') return '州府';
-  if (level === 'r1') return '路省';
-  return level;
 }
