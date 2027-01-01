@@ -1,5 +1,6 @@
 /**
- * M2 2.9 — historical / modern name search over unit-index.
+ * M2 2.9 / TR-223 P2-2 — historical / modern name search over unit-index.
+ * Supports full pinyin, modern-place pinyin initials/full, and level + active-year tie-breaking.
  * Groups by 今地 (placeId or distinct usable seat). No invented geometry.
  */
 import { modernNameForPlace, type UnitIndex } from '@/map/unit-index';
@@ -7,19 +8,42 @@ import { isUsableSeat } from '@/workers/lookup-query';
 import { parseSearchQuery, simplifyChinese } from './normalize';
 import type { SearchGroup, SearchHit } from './types';
 
+export type PinyinExtractor = (text: string) => string | { initials: string; full: string };
+
 export type SearchableEntry = {
   unitId: string;
   name: string;
   nameSimplified: string;
   initials: string;
+  pinyinFull: string;
   level: string;
   vf: number | null;
   vt: number | null;
   placeId: string | null;
   modernName: string | null;
   modernSimplified: string | null;
+  modernInitials: string;
+  modernPinyinFull: string;
+  modernStemInitials: string;
+  modernStemPinyinFull: string;
   seat: { lng: number; lat: number } | null;
 };
+
+function stripModernAdminSuffix(name: string): string {
+  if (name.length <= 2) return name;
+  const stripped = name.replace(/(?:自治州|地区|市|盟)$/, '');
+  return stripped.length >= 2 ? stripped : name;
+}
+
+function extractPinyin(
+  text: string | null,
+  fn?: PinyinExtractor,
+): { initials: string; full: string } {
+  if (!text || !fn) return { initials: '', full: '' };
+  const out = fn(text);
+  if (typeof out === 'string') return { initials: out, full: '' };
+  return { initials: out.initials || '', full: out.full || '' };
+}
 
 /**
  * Group key for 今地不同. Returns null for TGAZ lng=0 / unusable-seat ghosts
@@ -46,9 +70,14 @@ function placeKeyFor(
 
 export function buildSearchEntries(
   index: UnitIndex,
-  initialsFn?: (text: string) => string,
+  pinyinFn?: PinyinExtractor,
 ): SearchableEntry[] {
   const out: SearchableEntry[] = [];
+  // Cache modern-place pinyin across units sharing the same modernName to avoid redundant work.
+  const modernPyCache = new Map<
+    string,
+    { initials: string; full: string; stemInitials: string; stemFull: string }
+  >();
   for (const [unitId, entry] of Object.entries(index.units)) {
     const name = entry.name?.trim();
     if (!name) continue;
@@ -56,17 +85,42 @@ export function buildSearchEntries(
     const placeId = entry.placeId ?? null;
     const modernName = modernNameForPlace(index, placeId);
     const nameSimplified = simplifyChinese(name);
+    const namePy = extractPinyin(nameSimplified, pinyinFn);
+    const modernSimplified = modernName ? simplifyChinese(modernName) : null;
+    let modernPy = { initials: '', full: '', stemInitials: '', stemFull: '' };
+    if (modernSimplified && pinyinFn) {
+      const cached = modernPyCache.get(modernSimplified);
+      if (cached) {
+        modernPy = cached;
+      } else {
+        const fullPy = extractPinyin(modernSimplified, pinyinFn);
+        const stem = stripModernAdminSuffix(modernSimplified);
+        const stemPy = stem !== modernSimplified ? extractPinyin(stem, pinyinFn) : fullPy;
+        modernPy = {
+          initials: fullPy.initials,
+          full: fullPy.full,
+          stemInitials: stemPy.initials,
+          stemFull: stemPy.full,
+        };
+        modernPyCache.set(modernSimplified, modernPy);
+      }
+    }
     out.push({
       unitId,
       name,
       nameSimplified,
-      initials: initialsFn ? initialsFn(nameSimplified) : '',
+      initials: namePy.initials,
+      pinyinFull: namePy.full,
       level: entry.level ?? 'unknown',
       vf: entry.vf ?? null,
       vt: entry.vt ?? null,
       placeId,
       modernName,
-      modernSimplified: modernName ? simplifyChinese(modernName) : null,
+      modernSimplified,
+      modernInitials: modernPy.initials,
+      modernPinyinFull: modernPy.full,
+      modernStemInitials: modernPy.stemInitials,
+      modernStemPinyinFull: modernPy.stemFull,
       seat,
     });
   }
@@ -82,6 +136,27 @@ function levelMatchesPrefix(level: string, prefix: string | null): boolean {
   return true;
 }
 
+function levelRank(level: string): number {
+  switch (level) {
+    case 'regime-direct':
+      return 4;
+    case 'r1':
+      return 3;
+    case 'r2':
+      return 2;
+    case 'county':
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+function activeAtYearRank(entry: SearchableEntry, year: number | undefined): number {
+  if (year == null || !Number.isFinite(year)) return 0;
+  if (entry.vf != null && entry.vt != null && entry.vf <= year && year < entry.vt) return 1;
+  return 0;
+}
+
 function scoreEntry(entry: SearchableEntry, text: string): number {
   if (!text) return 0;
   const n = entry.nameSimplified;
@@ -92,21 +167,59 @@ function scoreEntry(entry: SearchableEntry, text: string): number {
   if (m?.startsWith(text)) return 70;
   if (n.includes(text)) return 60;
   if (m?.includes(text)) return 50;
+
   const q = text.toLowerCase();
-  if (entry.initials && entry.initials.startsWith(q)) return 40;
+  if (!/^[a-z]+$/.test(q)) return 0;
+
+  // Full pinyin exact / prefix (historical & modern)
+  if (entry.pinyinFull && entry.pinyinFull === q) return 48;
+  if (
+    (entry.modernPinyinFull && entry.modernPinyinFull === q) ||
+    (entry.modernStemPinyinFull && entry.modernStemPinyinFull === q)
+  ) {
+    return 46;
+  }
+  if (entry.pinyinFull && entry.pinyinFull.startsWith(q)) return 44;
+  if (
+    (entry.modernPinyinFull && entry.modernPinyinFull.startsWith(q)) ||
+    (entry.modernStemPinyinFull && entry.modernStemPinyinFull.startsWith(q))
+  ) {
+    return 42;
+  }
+
+  // Pinyin initials exact / prefix / includes (historical & modern)
+  if (entry.initials && entry.initials === q) return 40;
+  if (
+    (entry.modernInitials && entry.modernInitials === q) ||
+    (entry.modernStemInitials && entry.modernStemInitials === q)
+  ) {
+    return 39;
+  }
+  if (entry.initials && entry.initials.startsWith(q)) return 36;
+  if (
+    (entry.modernInitials && entry.modernInitials.startsWith(q)) ||
+    (entry.modernStemInitials && entry.modernStemInitials.startsWith(q))
+  ) {
+    return 35;
+  }
   if (entry.initials && entry.initials.includes(q)) return 30;
+  if (entry.modernInitials && entry.modernInitials.includes(q)) return 28;
+
+  if (q.length >= 3 && entry.pinyinFull && entry.pinyinFull.includes(q)) return 26;
+  if (q.length >= 3 && entry.modernPinyinFull && entry.modernPinyinFull.includes(q)) return 24;
   return 0;
 }
 
 export function searchUnits(
   entries: readonly SearchableEntry[],
   rawQuery: string,
-  options?: { limit?: number },
+  options?: { limit?: number; year?: number },
 ): SearchGroup[] {
   const parsed = parseSearchQuery(rawQuery);
   if (!parsed.text && !parsed.typePrefix) return [];
   const text = parsed.text;
   const limit = options?.limit ?? 80;
+  const year = options?.year;
   const scored: { entry: SearchableEntry; score: number }[] = [];
   for (const entry of entries) {
     if (!levelMatchesPrefix(entry.level, parsed.typePrefix)) continue;
@@ -114,7 +227,13 @@ export function searchUnits(
     if (score <= 0) continue;
     scored.push({ entry, score });
   }
-  scored.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name, 'zh'));
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      levelRank(b.entry.level) - levelRank(a.entry.level) ||
+      activeAtYearRank(b.entry, year) - activeAtYearRank(a.entry, year) ||
+      a.entry.name.localeCompare(b.entry.name, 'zh'),
+  );
 
   const groups = new Map<string, SearchGroup>();
   let added = 0;
@@ -146,8 +265,12 @@ export function searchUnits(
   return [...groups.values()];
 }
 
-export function searchUnitIndex(index: UnitIndex, rawQuery: string): SearchGroup[] {
-  return searchUnits(buildSearchEntries(index), rawQuery);
+export function searchUnitIndex(
+  index: UnitIndex,
+  rawQuery: string,
+  options?: { limit?: number; year?: number },
+): SearchGroup[] {
+  return searchUnits(buildSearchEntries(index), rawQuery, options);
 }
 
 export function unitsForModernPlace(index: UnitIndex, placeId: string): string[] {
