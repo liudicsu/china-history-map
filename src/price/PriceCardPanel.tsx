@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogFocus } from '@/a11y/useDialogFocus';
 import { AiBadge } from '@/app/AiBadge';
 import {
   ALL_CURRENCY_UNITS,
@@ -64,6 +65,16 @@ export function PriceCardPanel({ year }: Props) {
   const setActiveTab = usePriceCard((s) => s.setActiveTab);
   const setSelectedPresetId = usePriceCard((s) => s.setSelectedPresetId);
   const setPurpose = usePriceCard((s) => s.setPurpose);
+
+  const panelRef = useRef<HTMLElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useDialogFocus({
+    open,
+    containerRef: panelRef,
+    initialFocusRef: closeBtnRef,
+    onEscape: closeCard,
+  });
 
   const [anchors, setAnchors] = useState<ModernAnchors>(DEFAULT_MODERN_ANCHORS);
   const [qtyText, setQtyText] = useState('1');
@@ -140,12 +151,19 @@ export function PriceCardPanel({ year }: Props) {
   if (!open) return null;
 
   return (
-    <aside className="price-card-panel" data-testid="price-card-panel" aria-label="物价卡与换算器">
+    <aside
+      ref={panelRef}
+      role="dialog"
+      className="price-card-panel"
+      data-testid="price-card-panel"
+      aria-label="物价卡与换算器"
+    >
       <header className="price-card-head">
         <h2>物价卡与换算器</h2>
         <div className="price-card-head-actions">
           <AiBadge />
           <button
+            ref={closeBtnRef}
             type="button"
             className="price-card-close"
             data-testid="price-card-close"
@@ -157,9 +175,11 @@ export function PriceCardPanel({ year }: Props) {
         </div>
       </header>
 
-      <nav className="price-card-tabs" aria-label="物价卡视图切换">
+      <div className="price-card-tabs" role="tablist" aria-label="物价卡视图切换">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'card'}
           className={activeTab === 'card' ? 'is-active' : undefined}
           data-testid="price-tab-card"
           onClick={() => setActiveTab('card')}
@@ -168,13 +188,15 @@ export function PriceCardPanel({ year }: Props) {
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'converter'}
           className={activeTab === 'converter' ? 'is-active' : undefined}
           data-testid="price-tab-converter"
           onClick={() => setActiveTab('converter')}
         >
           换算器
         </button>
-      </nav>
+      </div>
 
       <div className="price-card-body">
         <div className="price-controls-row">

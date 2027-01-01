@@ -52,7 +52,8 @@ export function isCoreJsonDataPath(relPath: string): boolean {
   return (
     normalized.startsWith('data/core/') ||
     normalized.startsWith('data/admin/') ||
-    normalized.startsWith('data/econ-nc/')
+    normalized.startsWith('data/econ-nc/') ||
+    normalized.startsWith('data/osm/')
   );
 }
 
@@ -110,11 +111,12 @@ function isPmtilesPath(pathname) {
 
 function isCoreJsonDataPath(relPath) {
   const lower = String(relPath || '').toLowerCase();
-  if (!lower.endsWith('.json')) return false;
+  if (!lower.endsWith('.json') && !lower.endsWith('.geojson')) return false;
   return (
     lower.startsWith('data/core/') ||
     lower.startsWith('data/admin/') ||
-    lower.startsWith('data/econ-nc/')
+    lower.startsWith('data/econ-nc/') ||
+    lower.startsWith('data/osm/')
   );
 }
 

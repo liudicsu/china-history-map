@@ -1,25 +1,3 @@
-.app-header-price-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 11px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.app-header-price-btn:hover,
-.app-header-price-btn[aria-pressed='true'] {
-  border-color: #b8432f;
-  background: #f9efe5;
-  color: #8f2d1d;
-}
-
 .price-card-panel {
   position: fixed;
   top: 76px;
@@ -338,5 +316,16 @@
     right: 8px;
     width: auto;
     max-height: 76vh;
+  }
+
+  .price-card-panel button {
+    min-height: 44px;
+  }
+
+  .price-card-close {
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }

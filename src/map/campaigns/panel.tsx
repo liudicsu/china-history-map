@@ -11,6 +11,16 @@ function campaignKindLabel(kind: string): string {
   return CAMPAIGN_KIND_LABELS[kind] ?? '战事';
 }
 
+function stepSideLabel(
+  campaign: Campaign,
+  sideIndex: number,
+  regimeNames?: ReadonlyMap<string, string>,
+): string {
+  const side = campaign.sides[sideIndex];
+  if (!side) return '参战方';
+  return regimeNames?.get(side.regime) ?? '参战方';
+}
+
 export function CampaignPanel({
   campaign,
   onClose,
@@ -71,11 +81,11 @@ export function CampaignPanel({
           {campaign.steps.map((step, i) => (
             <li key={i}>
               <span data-testid={`campaign-step-${i}`}>
-                [{step.side}] {step.action}
+                [{stepSideLabel(campaign, step.side, regimeNames)}] {step.action}
                 {step.from || step.to
                   ? `（${[step.from, step.to].filter(Boolean).join('→')}）`
                   : ''}
-                {!step.geom ? ' · 无可靠几何' : ''}
+                {!step.geom ? ' · 暂缺确切行军路线' : ''}
               </span>
             </li>
           ))}

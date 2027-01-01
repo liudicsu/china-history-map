@@ -1,4 +1,5 @@
 import type { DesktopAppMode } from '@/app/AppHeader';
+import { isCurrentIntent } from '@/app/intent-sequence';
 import {
   buildCompareSearch,
   buildExploreSearch,
@@ -43,6 +44,12 @@ export interface ModeActionContext {
   setMobileDrawerSnap: (snap: 'half') => void;
   setStories: (stories: Story[]) => void;
   setStoriesError: (message: string | null) => void;
+  /** TR-234 P2-4：异步专题回调意图序号，防止过期回调覆盖当前态。 */
+  intentToken?: number;
+}
+
+function isStaleIntent(ctx: ModeActionContext): boolean {
+  return ctx.intentToken !== undefined && !isCurrentIntent(ctx.intentToken);
 }
 
 export function selectStory(ctx: ModeActionContext, storyId: string): void {
@@ -112,10 +119,12 @@ export function changeMobileMode(ctx: ModeActionContext, nextMode: MobileAppMode
       void import('@/modes/story/load')
         .then(({ loadStories }) => loadStories(ctx.baseHref))
         .then((loaded) => {
+          if (isStaleIntent(ctx)) return;
           ctx.setStories(loaded);
           activateStory(loaded[0]);
         })
         .catch(() => {
+          if (isStaleIntent(ctx)) return;
           ctx.setStoriesError('专题数据加载失败，请检查网络或离线缓存后重试。');
         });
     }
@@ -184,10 +193,12 @@ export function runOnboardingDemo(ctx: ModeActionContext, payload: OnboardingDem
       void import('@/modes/story/load')
         .then(({ loadStories }) => loadStories(ctx.baseHref))
         .then((loaded) => {
+          if (isStaleIntent(ctx)) return;
           ctx.setStories(loaded);
           openDemoStory(loaded);
         })
         .catch(() => {
+          if (isStaleIntent(ctx)) return;
           ctx.setStoriesError('专题数据加载失败，请检查网络或离线缓存后重试。');
         });
     }

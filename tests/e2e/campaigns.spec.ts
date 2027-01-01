@@ -21,6 +21,6 @@ test.describe('Campaigns @m4', () => {
     await expect(page.getByTestId('campaign-panel')).toBeVisible();
     await expect(page.getByTestId('campaign-panel-title')).toContainText('澶渊');
     await expect(page.getByTestId('campaign-strength-0')).toContainText('暂无可靠数据');
-    await expect(page.getByTestId('campaign-step-0')).toContainText('无可靠几何');
+    await expect(page.getByTestId('campaign-step-0')).toContainText('暂缺确切行军路线');
   });
 });
