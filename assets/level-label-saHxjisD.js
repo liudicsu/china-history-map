@@ -1,0 +1,1 @@
+var e={county:`县`,r2:`州府`,r1:`路省`,"regime-direct":`直辖`,sub:`基层`,seat:`治所`,prefecture:`州府`,capital:`都城`,regime:`政权`,pass:`关隘`};function t(t){return t?e[t]||(/^[\x20-\x7e]+$/.test(t)?`政区`:t):``}var n={high:`高`,medium:`中`,low:`低`,none:`未评级`};function r(e){return e?(Object.hasOwn(n,e)?n[e]:void 0)||(/^[\x20-\x7e]+$/.test(e)?`未评级`:e):``}export{t as n,r as t};
