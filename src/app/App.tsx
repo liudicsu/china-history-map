@@ -17,6 +17,7 @@ import { AppWorkspaceShell } from '@/app/AppWorkspaceShell';
 import { useAppKeyboardShortcuts } from '@/app/useAppKeyboardShortcuts';
 import { useAppUrlSync } from '@/app/useAppUrlSync';
 import type { ModeActionContext } from '@/app/mode-actions';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
 import { createRetryableLazy } from '@/app/retryable-lazy';
 
 const YearClampNotice = createRetryableLazy(() =>
@@ -461,9 +462,11 @@ export default function App() {
       <AppStatusBanners />
       <LazyLoadNotice />
       {yearClampNotice ? (
-        <Suspense fallback={null}>
-          <YearClampNotice info={yearClampNotice} onDismiss={dismissYearClampNotice} />
-        </Suspense>
+        <ErrorBoundary variant="inline" fallbackClassName="year-clamp-notice-boundary">
+          <Suspense fallback={null}>
+            <YearClampNotice info={yearClampNotice} onDismiss={dismissYearClampNotice} />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
       {lessonError ? (
         <div role="alert" className="lesson-load-error" data-testid="lesson-load-error">

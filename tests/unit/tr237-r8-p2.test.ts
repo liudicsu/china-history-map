@@ -24,9 +24,25 @@ import {
   SOFT_WARN_INITIAL_JS_GZIP_BYTES,
 } from '../../scripts/validate/bundle';
 import type { Lesson } from '../../schema/lesson';
-import { miniDocument, miniWindow, MiniEvent, queryByTestId } from './year-control-minidom';
+import {
+  miniDocument,
+  miniWindow,
+  MiniEvent,
+  queryByTestId,
+  type MiniElement,
+  type MiniNode,
+} from './year-control-minidom';
 
 const REPO_ROOT = resolve(__dirname, '../..');
+
+const yearClampChunk = vi.hoisted(() => ({ fail: false }));
+
+vi.mock('@/app/YearClampNotice', async (importOriginal) => {
+  if (yearClampChunk.fail) {
+    throw new TypeError('Failed to fetch dynamically imported module: YearClampNotice');
+  }
+  return importOriginal<typeof import('@/app/YearClampNotice')>();
+});
 const roots: Root[] = [];
 
 function createOptions(
@@ -227,5 +243,86 @@ describe('TR-237 P2-3 — profile URL empty-coordinate validation & LessonPanel 
     const textarea = queryByTestId(host, 'lesson-import-text');
     expect(textarea).not.toBeNull();
     expect(textarea?.getAttribute('aria-label')).toBe('学习进度导入 JSON');
+  });
+});
+
+describe('TR-237 MUST-FIX — lazy YearClampNotice chunk failure is isolated from App', () => {
+  type Loc = { pathname: string; search: string; hash: string; origin: string; href: string };
+
+  async function mountAppAt(search: string): Promise<{ host: MiniElement; uncaught: unknown[] }> {
+    const loc: Loc = {
+      pathname: '/china-history-map/',
+      search,
+      hash: '',
+      origin: 'http://localhost',
+      href: 'http://localhost/china-history-map/' + search,
+    };
+    const w = miniWindow as unknown as Record<string, unknown>;
+    w.location = loc;
+    w.history = { replaceState: () => undefined, pushState: () => undefined };
+    (globalThis as Record<string, unknown>).location = loc;
+    (globalThis as Record<string, unknown>).history = w.history;
+    const fetchStub = async () => new Response('{}', { status: 404 });
+    (globalThis as Record<string, unknown>).fetch = fetchStub;
+    w.fetch = fetchStub;
+
+    const uncaught: unknown[] = [];
+    const { default: App } = await import('@/app/App');
+    const host = miniDocument.createElement('div');
+    miniDocument.body.appendChild(host);
+    const root = createRoot(host as unknown as Element, {
+      onUncaughtError: (error: unknown) => {
+        uncaught.push(error);
+      },
+    });
+    roots.push(root);
+    await act(async () => {
+      root.render(createElement(App));
+    });
+    for (let i = 0; i < 6; i += 1) {
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 10));
+      });
+    }
+    return { host, uncaught };
+  }
+
+  function hasClass(node: MiniNode, cls: string): boolean {
+    const el = node as MiniElement;
+    if ((el.getAttribute('class') ?? '').split(/\s+/).includes(cls)) return true;
+    return node.childNodes.some((child) => hasClass(child, cls));
+  }
+
+  afterEach(() => {
+    yearClampChunk.fail = false;
+    vi.resetModules();
+  });
+
+  it('keeps the app shell rendered when the YearClampNotice chunk fails to load', async () => {
+    yearClampChunk.fail = true;
+    const { host, uncaught } = await mountAppAt('?t=500');
+    expect(uncaught).toEqual([]);
+    expect(hasClass(host, 'app-shell')).toBe(true);
+    expect(hasClass(host, 'app-header')).toBe(true);
+    expect(queryByTestId(host, 'search-open')).not.toBeNull();
+    expect(queryByTestId(host, 'year-clamp-notice')).toBeNull();
+    // 失败被独立边界接住：边界回退出现在提示位置，而不是整页被卸载。
+    expect(queryByTestId(host, 'error-boundary-fallback')).not.toBeNull();
+    // 失败被独立边界接住：边界回退出现在提示位置，而不是整页被卸载。
+    expect(queryByTestId(host, 'error-boundary-fallback')).not.toBeNull();
+  });
+
+  it('renders the clamp notice when its chunk loads', async () => {
+    const { host, uncaught } = await mountAppAt('?t=500');
+    expect(queryByTestId(host, 'year-clamp-notice')).not.toBeNull();
+    expect(uncaught).toEqual([]);
+  });
+
+  it('wraps the lazy YearClampNotice in an ErrorBoundary in App.tsx', () => {
+    const app = readFileSync(resolve(REPO_ROOT, 'src/app/App.tsx'), 'utf8');
+    expect(app).toContain("import('@/app/YearClampNotice')");
+    expect(app).toMatch(
+      /\{yearClampNotice \? \(\s*<ErrorBoundary[^>]*>\s*<Suspense fallback=\{null\}>\s*<YearClampNotice/,
+    );
   });
 });
