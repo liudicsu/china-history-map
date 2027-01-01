@@ -188,6 +188,8 @@ export function parseEntityParam(search: string): string | null {
 }
 
 export function withEntityParam(search: string, entityId: string | null): string {
+  // 关闭实体面板时同步清除兼容参数 sel=，避免刷新或前进/后退再次弹出面板。
+  if (entityId === null) return withQueryParams(search, { entity: null, sel: null });
   return withQueryParams(search, { entity: entityId });
 }
 
@@ -283,6 +285,8 @@ export function parseCompareSubModeParam(search: string): CompareSubMode {
 /** Swipe handle position in [0, 1]; default 0.5. */
 export function parseComparePosParam(search: string): number {
   const raw = new URLSearchParams(search).get('pos')?.trim() ?? '';
+  // 缺失或空串（?pos=）时 Number('') === 0，须显式回落到默认 0.5。
+  if (raw === '') return 0.5;
   const n = Number(raw);
   if (!Number.isFinite(n)) return 0.5;
   return Math.min(1, Math.max(0, n));

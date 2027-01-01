@@ -863,7 +863,11 @@ export function renderPlacePageHtml(params: {
   const canonicalUrl = `${normalizeBaseUrl(baseUrl)}place/${item.slug}/`;
   const levelLabel =
     (item.entry.level && LEVEL_LABELS[item.entry.level]) || item.entry.level || '政区';
-  const spanLabel = formatYearRange(item.entry.vf, item.entry.vt);
+  // 地名存续区间为左闭右开 [vf, vt)，展示为闭区间（右端点 vt - 1），与沿革表 formatYearSpan 一致。
+  const spanLabel = formatYearRange(
+    item.entry.vf,
+    item.entry.vt != null ? item.entry.vt - 1 : item.entry.vt,
+  );
   const description = item.modernName
     ? `${item.entry.name}（今${item.modernName}）历史建置沿革摘要，存续年代 ${spanLabel}，支持直达中国历史地图交互查看。`
     : `${item.entry.name}历史建置沿革摘要，存续年代 ${spanLabel}，支持直达中国历史地图交互查看。`;

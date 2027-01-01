@@ -415,6 +415,8 @@
   }
 
   .mobile-mode-select {
+    /* TR-222 P1-3：select 不支持 ::after，直接撑到 44px 触控高度 */
+    min-height: 44px;
     font-family: system-ui, sans-serif;
     font-size: 12px;
     padding: 3px 6px;
@@ -586,5 +588,80 @@
 
   .app-main .compare-bar input[type='number'] {
     width: 3.6rem;
+  }
+}
+
+/* TR-222 P1-3（评审补修）：360px 移动端高频控件触控尺寸 ≥ 44×44px。
+   一律使用真实按钮盒尺寸（min-width / min-height）与内边距，不再用透明 ::after 外扩，
+   避免相邻控件（间距仅 3–4px）的命中盒互相覆盖、抢走点击。仅作用于 < 768px。 */
+@media (max-width: 767px) {
+  .mobile-drawer-handle {
+    min-height: 44px;
+  }
+
+  .mobile-drawer-head {
+    gap: 8px;
+  }
+
+  .mobile-drawer-snap-group {
+    gap: 6px;
+  }
+
+  .mobile-drawer-snap-group button,
+  .mobile-drawer-close {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .mobile-year-badge {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+
+  .mobile-year-badge-popover-head button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-longpress-menu {
+    gap: 8px;
+  }
+
+  .mobile-longpress-menu button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+
+  .mobile-header-tools {
+    gap: 6px;
+  }
+
+  .mobile-menu-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-mode-select {
+    min-height: 44px;
+  }
+
+  .app-header-search button[data-testid='search-open'] {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 8px;
+  }
+}
+
+/* TR-222 P1-3（评审补修）：其后加载的 global.css 中 .app-header 规则覆盖了上方移动端的
+   padding / gap / nowrap，顶栏控件放大到 44px 后会折成两行并盖住全屏抽屉拖柄与对比标签。
+   这里用更高特异性恢复移动端紧凑顶栏，使 360px 下顶栏保持单行。 */
+@media (max-width: 767px) {
+  header.app-header {
+    padding: 8px 10px;
+    gap: 6px;
+    flex-wrap: nowrap;
   }
 }
