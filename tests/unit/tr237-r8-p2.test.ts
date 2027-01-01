@@ -308,8 +308,6 @@ describe('TR-237 MUST-FIX — lazy YearClampNotice chunk failure is isolated fro
     expect(queryByTestId(host, 'year-clamp-notice')).toBeNull();
     // 失败被独立边界接住：边界回退出现在提示位置，而不是整页被卸载。
     expect(queryByTestId(host, 'error-boundary-fallback')).not.toBeNull();
-    // 失败被独立边界接住：边界回退出现在提示位置，而不是整页被卸载。
-    expect(queryByTestId(host, 'error-boundary-fallback')).not.toBeNull();
   });
 
   it('renders the clamp notice when its chunk loads', async () => {
