@@ -56,7 +56,8 @@ export default function App() {
   const priceCardOpen = usePriceCard((s) => s.open);
   const helpOpen = useShortcuts((s) => s.helpOpen);
   const profileActive = useShortcuts((s) => s.mapOverlays.profileActive);
-  const compareDiffOpen = useCompareSession((s) => s.active && s.cmp === 'diff');
+  // 引导第 3 步演示打开的卷帘对比保留引导气泡；其余对比模式（含差异面板）暂停引导。
+  const guidedCompare = useCompareSession((s) => s.active && s.guidedDemo && s.cmp !== 'diff');
   const openStorySession = useStorySession((s) => s.openStory);
   const storySessionId = useStorySession((s) => s.storyId);
   const closeStorySession = useStorySession((s) => s.closeStory);
@@ -398,7 +399,7 @@ export default function App() {
     !active &&
     !mobileLongPress &&
     !profileActive &&
-    !compareDiffOpen,
+    (!(compareActive || urlMode === 'compare') || guidedCompare),
   );
 
   const handleShortcutModeSwitch = (nextMode: ShortcutModeId) => {

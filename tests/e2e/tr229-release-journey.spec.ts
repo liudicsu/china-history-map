@@ -100,6 +100,42 @@ async function switchMode(
   }
 }
 
+/**
+ * 地图初始化或 popstate 触发 moveend 时，会把默认相机 c=105,35&z=3.5 写回地址栏。
+ * 这里只分离这两个相机参数，其余地址信息（含重复查询参数）保持原样参与完整比较。
+ */
+function withoutCamera(href: string) {
+  const url = new URL(href);
+  const params = [...url.searchParams.entries()].filter(([key]) => key !== 'c' && key !== 'z');
+  return { origin: url.origin, pathname: url.pathname, hash: url.hash, params };
+}
+
+const DEFAULT_COMPARE_PARAMS = { t: '955', m: 'compare', tB: '1111', cmp: 'swipe', pos: '0.5' };
+
+function coreCompareParams(page: Page) {
+  const params = new URL(page.url()).searchParams;
+  return Object.fromEntries(
+    Object.keys(DEFAULT_COMPARE_PARAMS).map((key) => [key, params.getAll(key)]),
+  );
+}
+
+async function expectDefaultCompare(page: Page) {
+  const expected = Object.fromEntries(
+    Object.entries(DEFAULT_COMPARE_PARAMS).map(([key, value]) => [key, [value]]),
+  );
+  await expect.poll(() => coreCompareParams(page)).toEqual(expected);
+  const params = new URL(page.url()).searchParams;
+  const camera = [...params.entries()].filter(([key]) => key === 'c' || key === 'z');
+  // 相机尚未写回时两项都不存在；写回后必须是该用例的默认视口，且不得重复。
+  expect([
+    [],
+    [
+      ['c', '105,35'],
+      ['z', '3.5'],
+    ],
+  ]).toContainEqual(camera);
+}
+
 function modeParam(page: Page): string | null {
   return new URL(page.url()).searchParams.get('m');
 }
@@ -218,12 +254,14 @@ test.describe('TR-229 release journey regression', () => {
       await expect(page.getByTestId('mobile-mode-select')).toHaveValue('compare');
     }
     const compareUrl = page.url();
+    await expectDefaultCompare(page);
 
     // 通过一次新的导航压入历史，再用浏览器后退/前进触发 popstate
     await page.goto('./?m=route&t=1100');
     await expect(page.getByTestId('route-panel')).toBeVisible({ timeout: 20_000 });
     await page.goBack();
-    await expect.poll(() => page.url()).toBe(compareUrl);
+    await expect.poll(() => withoutCamera(page.url())).toEqual(withoutCamera(compareUrl));
+    await expectDefaultCompare(page);
     await expect(shell).toBeVisible({ timeout: 20_000 });
     await expect.poll(() => modeParam(page)).toBe('compare');
     await expect(page.getByTestId('route-panel')).toHaveCount(0);
@@ -236,6 +274,8 @@ test.describe('TR-229 release journey regression', () => {
     await page.goBack();
     await expect(shell).toBeVisible({ timeout: 20_000 });
     await expect.poll(() => modeParam(page)).toBe('compare');
+    await expect.poll(() => withoutCamera(page.url())).toEqual(withoutCamera(compareUrl));
+    await expectDefaultCompare(page);
 
     // 同一文档内的历史前进/后退：确保应用内 popstate 处理生效，而不只是重新加载页面
     const base = new URL(page.url());
@@ -257,17 +297,23 @@ test.describe('TR-229 release journey regression', () => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     }, exploreUrl.pathname + exploreUrl.search);
     await expect(shell).toHaveCount(0, { timeout: 10_000 });
+    await expect.poll(() => modeParam(page)).toBeNull();
+    for (const key of ['tB', 'cmp', 'pos']) {
+      expect(new URL(page.url()).searchParams.has(key)).toBe(false);
+    }
     await page.evaluate((u) => {
       window.history.pushState(null, '', u);
       window.dispatchEvent(new PopStateEvent('popstate'));
     }, base.pathname + base.search);
     await expect(shell).toBeVisible({ timeout: 20_000 });
+    await expectDefaultCompare(page);
     await page.goBack();
     await expect(shell).toHaveCount(0, { timeout: 10_000 });
     await expect.poll(() => modeParam(page)).not.toBe('compare');
     await page.goForward();
     await expect(shell).toBeVisible({ timeout: 20_000 });
     await expect.poll(() => modeParam(page)).toBe('compare');
+    await expectDefaultCompare(page);
     expect(
       await page.evaluate(() => (window as Window & { __tr229Marker?: boolean }).__tr229Marker),
     ).toBe(true);
@@ -277,6 +323,12 @@ test.describe('TR-229 release journey regression', () => {
     await expect.poll(() => modeParam(page)).not.toBe('compare');
     await expect(page.getByTestId('compare-bar')).toHaveCount(0);
     await expect(page.getByTestId('route-panel')).toHaveCount(0);
+    await expect.poll(() => modeParam(page)).toBeNull();
+    const closedParams = new URL(page.url()).searchParams;
+    expect(closedParams.get('t')).toBe('955');
+    for (const key of ['tB', 'cmp', 'pos']) {
+      expect(closedParams.has(key)).toBe(false);
+    }
     if (!narrow) {
       await expect(page.getByTestId('desktop-mode-explore')).toHaveAttribute(
         'aria-pressed',
