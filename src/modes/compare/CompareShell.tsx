@@ -4,12 +4,13 @@ import { useIsMobile } from '@/mobile/useIsMobile';
 import { TryExamples } from '@/onboarding/TryExamples';
 import type { TryExample } from '@/onboarding/examples';
 import { useMapCommands } from '@/store/map-commands';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { CompareBar } from './CompareBar';
 import { DiffPanel } from './DiffPanel';
 import { SideBySide } from './SideBySide';
 import { SwipeOverlay } from './SwipeOverlay';
 import { useCompareSession } from './store';
+import { syncCompareSwipeOffset } from './compare-layout';
 import './compare.css';
 
 type Props = {
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function CompareShell({ index, onClose, onSelectExample }: Props) {
+  const shellRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const cmp = useCompareSession((s) => s.cmp);
   const setCmp = useCompareSession((s) => s.setCmp);
@@ -50,6 +52,12 @@ export function CompareShell({ index, onClose, onSelectExample }: Props) {
     return () => setCompareGhostYear(null);
   }, [effectiveCmp, yearA, setCompareGhostYear]);
 
+  useLayoutEffect(() => {
+    if ((effectiveCmp === 'swipe' || effectiveCmp === 'diff') && shellRef.current) {
+      return syncCompareSwipeOffset(shellRef.current);
+    }
+  }, [effectiveCmp, isMobile]);
+
   const dual = effectiveCmp === 'swipe' || effectiveCmp === 'side';
 
   const handleSelectExample = (example: TryExample) => {
@@ -66,6 +74,7 @@ export function CompareShell({ index, onClose, onSelectExample }: Props) {
 
   return (
     <div
+      ref={shellRef}
       className={`compare-shell${dual ? ' compare-shell-dual' : ''}`}
       data-testid="compare-shell"
       data-cmp={effectiveCmp}
