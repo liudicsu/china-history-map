@@ -62,3 +62,30 @@ export const useMapCommands = create<MapCommandState>((set, get) => ({
   setStoryHighlight: (spec) => set({ storyHighlight: spec }),
   setCompareGhostYear: (year) => set({ compareGhostYear: year }),
 }));
+
+/**
+ * TR-230：MapView 为懒加载 chunk，挂载前发出的命令（如页面刚打开就点今政区树）
+ * 不会被尚未订阅的 MapView 收到。记录已执行的命令序号，订阅建立时补执行
+ * 尚未执行的最新命令；已执行过的命令在 MapView 重新挂载时不会重复执行。
+ */
+let lastHandledCommandSeq = 0;
+
+export function subscribeMapCommands(handler: (command: MapCommand) => void): () => void {
+  const applyPending = (command: MapCommand | null): void => {
+    if (!command || command.seq <= lastHandledCommandSeq) return;
+    lastHandledCommandSeq = command.seq;
+    handler(command);
+  };
+  const unsubscribe = useMapCommands.subscribe((state, previous) => {
+    if (state.command === previous.command) return;
+    applyPending(state.command);
+  });
+  // 先订阅再检查，避免订阅建立前后之间发出的命令被漏掉。
+  applyPending(useMapCommands.getState().command);
+  return unsubscribe;
+}
+
+/** 仅供测试重置模块级已执行序号。 */
+export function resetHandledMapCommandSeqForTests(): void {
+  lastHandledCommandSeq = 0;
+}
