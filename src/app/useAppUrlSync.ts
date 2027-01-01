@@ -24,6 +24,8 @@ import {
   type YearClampInfo,
 } from '@/map/url';
 import { normalizeCompareSubModeForViewport } from '@/mobile/viewport';
+import { beginIntent, invalidateIntent, isCurrentIntent } from '@/app/intent-sequence';
+import { useLazyLoadNotice } from '@/app/lazy-load-notice';
 import { useCompareSession } from '@/modes/compare/store';
 import { useStorySession } from '@/modes/story/store';
 import type { TryExample } from '@/onboarding/examples';
@@ -34,6 +36,11 @@ import type { Lesson } from '../../schema/lesson';
 import type { Story } from '../../schema/story';
 
 export { parseYearClampInfo, resolveUrlEntitySyncAction };
+
+/** 保持动态 import()，测试可替换该加载函数以模拟首次懒加载延迟或失败。 */
+export const deepLinkIntentLoader = {
+  load: (): Promise<typeof import('@/app/deep-link-intent')> => import('@/app/deep-link-intent'),
+};
 
 export interface PopStateWindowLike {
   location: { search: string };
@@ -239,6 +246,8 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
         onFollowLessonUrl: setFollowLessonUrl,
         onYearClampNotice: setYearClampNotice,
         onBumpUrlEpoch: () => {
+          // 浏览器前进/后退是新的用户意图，丢弃仍在等待懒加载的过期回调。
+          invalidateIntent();
           bumpUrlEpoch();
           setPopEpoch((value) => value + 1);
         },
@@ -374,8 +383,14 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
 
   const applyDeepLink = useCallback(
     (example: TryExample) => {
-      void import('@/app/deep-link-intent')
+      const token = beginIntent();
+      void deepLinkIntentLoader
+        .load()
         .then(({ parseDeepLinkIntent }) => {
+          if (!isCurrentIntent(token)) return;
+          // 读取实时状态，避免使用点击当帧捕获的过期快照。
+          const compareActive = useCompareSession.getState().active;
+          const storySessionId = useStorySession.getState().storyId;
           const intent = parseDeepLinkIntent(example.href, window.location.href, isMobile);
           replaceLocationSearch(intent.nextSearch);
 
@@ -413,13 +428,11 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
           setUrlEpoch((n) => n + 1);
         })
         .catch(() => {
-          /* transient chunk load failure: keep current view usable */
+          if (isCurrentIntent(token)) useLazyLoadNotice.getState().show();
         });
     },
     [
-      compareActive,
       closeCompare,
-      storySessionId,
       closeStorySession,
       openStorySession,
       openCompare,

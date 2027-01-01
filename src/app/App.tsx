@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppHeader, type DesktopAppMode } from '@/app/AppHeader';
+import { beginIntent, invalidateIntent, isCurrentIntent } from '@/app/intent-sequence';
+import { LazyLoadNotice } from '@/app/LazyLoadNotice';
+import { useLazyLoadNotice } from '@/app/lazy-load-notice';
 import { AppOverlays } from '@/app/AppOverlays';
 import { AppStatusBanners } from '@/app/AppStatusBanners';
 import { AppWorkspaceShell } from '@/app/AppWorkspaceShell';
@@ -26,6 +29,12 @@ import type { Story } from '../../schema/story';
 import '@/learn/learn.css';
 import '@/search/search.css';
 import '@/mobile/mobile.css';
+
+/** 保持动态 import()，测试可替换该加载函数以模拟首次懒加载延迟或失败。 */
+export const modeActionsLoader = {
+  load: (): Promise<typeof import('@/app/mode-actions')> => import('@/app/mode-actions'),
+};
+const loadModeActionsModule = () => modeActionsLoader.load();
 
 export default function App() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -203,9 +212,13 @@ export default function App() {
     });
   };
 
+  const treeSelectSeqRef = useRef(0);
+
   const handleTreeSelect = (placeId: string) => {
     const y = year;
     if (!unitIndex) return;
+    treeSelectSeqRef.current += 1;
+    const treeToken = treeSelectSeqRef.current;
     void import('@/lib/search/resolve-place')
       .then(({ resolveModernPlaceSelection }) => {
         const resolved = resolveModernPlaceSelection(unitIndex, placeId, y, {
@@ -232,7 +245,8 @@ export default function App() {
         }
       })
       .catch(() => {
-        /* transient chunk load failure: keep current map view usable */
+        // 仅最近一次选择仍有效时提示；被后续选择取代的失败不再打扰读者。
+        if (treeToken === treeSelectSeqRef.current) useLazyLoadNotice.getState().show();
       });
   };
 
@@ -260,7 +274,7 @@ export default function App() {
   const loadModeActions = () => {
     if (modeActionsRef.current) return Promise.resolve(modeActionsRef.current);
     if (!modeActionsPendingRef.current) {
-      modeActionsPendingRef.current = import('@/app/mode-actions')
+      modeActionsPendingRef.current = loadModeActionsModule()
         .then((mod) => {
           modeActionsRef.current = mod;
           return mod;
@@ -272,6 +286,8 @@ export default function App() {
     }
     return modeActionsPendingRef.current;
   };
+
+  const modeActionContextRef = useRef<ModeActionContext | null>(null);
 
   const modeActionContext = (): ModeActionContext => ({
     year,
@@ -296,21 +312,56 @@ export default function App() {
     setStoriesError,
   });
 
+  // 每次提交后刷新，异步回调据此读取最新上下文，而不是点击当帧的快照。
+  useLayoutEffect(() => {
+    modeActionContextRef.current = modeActionContext();
+  });
+
+  const latestModeActionContext = (): ModeActionContext => ({
+    ...(modeActionContextRef.current ?? modeActionContext()),
+    compareActive: useCompareSession.getState().active,
+    storySessionId: useStorySession.getState().storyId,
+  });
+
   const runModeAction = (
     run: (mod: typeof import('@/app/mode-actions'), ctx: ModeActionContext) => void,
   ) => {
+    const token = beginIntent();
     const loaded = modeActionsRef.current;
     if (loaded) {
-      run(loaded, modeActionContext());
+      run(loaded, latestModeActionContext());
       return;
     }
     void loadModeActions()
       .then((mod) => {
-        run(mod, modeActionContext());
+        if (!isCurrentIntent(token)) return;
+        run(mod, latestModeActionContext());
       })
       .catch(() => {
-        /* transient chunk load failure: keep current view usable */
+        if (isCurrentIntent(token)) useLazyLoadNotice.getState().show();
       });
+  };
+
+  // 同步完成的竞争操作（开课、关闭课程/对比/专题）同样推进序号，丢弃仍在等待的过期回调。
+  const openLessonFromUi = (id: string) => {
+    invalidateIntent();
+    openLesson(id);
+  };
+  const closeLessonFromUi = () => {
+    invalidateIntent();
+    closeLesson();
+  };
+  const closeCompareFromUi = () => {
+    invalidateIntent();
+    closeCompareAndClearUrl();
+  };
+  const closeStoryFromUi = () => {
+    invalidateIntent();
+    closeStoryAndClearUrl();
+  };
+  const closeStoryEmptyFromUi = () => {
+    invalidateIntent();
+    closeStoryEmptyAndClearUrl();
   };
 
   const handleDesktopModeChange = (nextMode: DesktopAppMode) => {
@@ -366,7 +417,7 @@ export default function App() {
     onCloseSearch: () => setSearchOpen(false),
     onSkipOnboarding: handleSkipOnboarding,
     onCloseEntity: handleCloseEntity,
-    onCloseLesson: closeLesson,
+    onCloseLesson: closeLessonFromUi,
     onSwitchMode: handleShortcutModeSwitch,
     onExitModeToExplore: () => runModeAction((mod, ctx) => mod.exitModeToExplore(ctx)),
   });
@@ -381,12 +432,13 @@ export default function App() {
         desktopMode={currentDesktopMode}
         mobileMode={currentMobileMode}
         isMobile={isMobile}
-        onOpenLesson={openLesson}
+        onOpenLesson={openLessonFromUi}
         onDesktopMode={handleDesktopModeChange}
         onMobileMode={handleMobileModeChange}
         onOpenSearch={handleOpenSearch}
       />
       <AppStatusBanners />
+      <LazyLoadNotice />
       <YearClampNotice info={yearClampNotice} onDismiss={dismissYearClampNotice} />
       {lessonError ? (
         <div role="alert" className="lesson-load-error" data-testid="lesson-load-error">
@@ -450,11 +502,11 @@ export default function App() {
         onOnboardingStepChange={setOnboardingStepIndex}
         onSelectPlace={handleTreeSelect}
         onSelectExample={applyDeepLink}
-        onCloseLesson={closeLesson}
+        onCloseLesson={closeLessonFromUi}
         onSelectStory={handleSelectStory}
-        onCloseStory={closeStoryAndClearUrl}
-        onCloseStoryEmpty={closeStoryEmptyAndClearUrl}
-        onCloseCompare={closeCompareAndClearUrl}
+        onCloseStory={closeStoryFromUi}
+        onCloseStoryEmpty={closeStoryEmptyFromUi}
+        onCloseCompare={closeCompareFromUi}
         onOpenEntity={handleOpenEntity}
         onCloseEntity={handleCloseEntity}
         onOnboardingDemo={handleOnboardingDemo}

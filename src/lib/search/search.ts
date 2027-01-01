@@ -8,9 +8,15 @@ import { isUsableSeat } from '@/workers/lookup-query';
 import { parseSearchQuery, simplifyChinese } from './normalize';
 import type { SearchGroup, SearchHit } from './types';
 
+export type PinyinReadingLike = {
+  initials: string;
+  full: string;
+  syllables?: readonly string[];
+};
+
 export type PinyinExtractor = (
   text: string,
-) => string | { initials: string; full: string; syllables?: readonly string[] };
+) => string | (PinyinReadingLike & { alternates?: readonly PinyinReadingLike[] });
 
 export type SearchableEntry = {
   unitId: string;
@@ -19,6 +25,8 @@ export type SearchableEntry = {
   initials: string;
   pinyinFull: string;
   pinyinOffsets?: readonly number[];
+  /** TR-227 P1-3：历史多音字地名的备选读音键。 */
+  pinyinAlternates?: readonly PinyinKey[];
   level: string;
   vf: number | null;
   vt: number | null;
@@ -31,6 +39,8 @@ export type SearchableEntry = {
   modernStemInitials: string;
   modernStemPinyinFull: string;
   modernStemPinyinOffsets?: readonly number[];
+  modernPinyinAlternates?: readonly PinyinKey[];
+  modernStemPinyinAlternates?: readonly PinyinKey[];
   seat: { lng: number; lat: number } | null;
 };
 
@@ -40,29 +50,46 @@ function stripModernAdminSuffix(name: string): string {
   return stripped.length >= 2 ? stripped : name;
 }
 
-type ExtractedPinyin = { initials: string; full: string; offsets: readonly number[] };
+type PinyinKey = { initials: string; full: string; offsets: readonly number[] };
+type ExtractedPinyin = PinyinKey & { alternates: readonly PinyinKey[] };
+
+function offsetsOf(full: string, syllables: readonly string[] | undefined): number[] {
+  const offsets: number[] = [];
+  if (!full) return offsets;
+  if (syllables && syllables.length > 0 && syllables.join('') === full) {
+    let offset = 0;
+    for (const syllable of syllables) {
+      if (!syllable) continue;
+      offsets.push(offset);
+      offset += syllable.length;
+    }
+  } else {
+    // Without syllable metadata, only the beginning of the name is a known boundary.
+    offsets.push(0);
+  }
+  return offsets;
+}
 
 function extractPinyin(text: string | null, fn?: PinyinExtractor): ExtractedPinyin {
-  if (!text || !fn) return { initials: '', full: '', offsets: [] };
+  if (!text || !fn) return { initials: '', full: '', offsets: [], alternates: [] };
   const out = fn(text);
-  if (typeof out === 'string') return { initials: out, full: '', offsets: [] };
+  if (typeof out === 'string') return { initials: out, full: '', offsets: [], alternates: [] };
   const full = out.full || '';
-  const offsets: number[] = [];
-  if (full) {
-    const syllables = out.syllables;
-    if (syllables && syllables.length > 0 && syllables.join('') === full) {
-      let offset = 0;
-      for (const syllable of syllables) {
-        if (!syllable) continue;
-        offsets.push(offset);
-        offset += syllable.length;
-      }
-    } else {
-      // Without syllable metadata, only the beginning of the name is a known boundary.
-      offsets.push(0);
-    }
+  const alternates: PinyinKey[] = [];
+  for (const alt of out.alternates ?? []) {
+    if (!alt.full || alt.full === full) continue;
+    alternates.push({
+      initials: alt.initials || '',
+      full: alt.full,
+      offsets: offsetsOf(alt.full, alt.syllables),
+    });
   }
-  return { initials: out.initials || '', full, offsets };
+  return {
+    initials: out.initials || '',
+    full,
+    offsets: offsetsOf(full, out.syllables),
+    alternates,
+  };
 }
 
 /**
@@ -103,6 +130,8 @@ export function buildSearchEntries(
       stemInitials: string;
       stemFull: string;
       stemOffsets: readonly number[];
+      alternates: readonly PinyinKey[];
+      stemAlternates: readonly PinyinKey[];
     }
   >();
   for (const [unitId, entry] of Object.entries(index.units)) {
@@ -121,7 +150,18 @@ export function buildSearchEntries(
       stemInitials: string;
       stemFull: string;
       stemOffsets: readonly number[];
-    } = { initials: '', full: '', offsets: [], stemInitials: '', stemFull: '', stemOffsets: [] };
+      alternates: readonly PinyinKey[];
+      stemAlternates: readonly PinyinKey[];
+    } = {
+      initials: '',
+      full: '',
+      offsets: [],
+      stemInitials: '',
+      stemFull: '',
+      stemOffsets: [],
+      alternates: [],
+      stemAlternates: [],
+    };
     if (modernSimplified && pinyinFn) {
       const cached = modernPyCache.get(modernSimplified);
       if (cached) {
@@ -137,6 +177,8 @@ export function buildSearchEntries(
           stemInitials: stemPy.initials,
           stemFull: stemPy.full,
           stemOffsets: stemPy.offsets,
+          alternates: fullPy.alternates,
+          stemAlternates: stemPy.alternates,
         };
         modernPyCache.set(modernSimplified, modernPy);
       }
@@ -148,6 +190,7 @@ export function buildSearchEntries(
       initials: namePy.initials,
       pinyinFull: namePy.full,
       pinyinOffsets: namePy.offsets,
+      pinyinAlternates: namePy.alternates,
       level: entry.level ?? 'unknown',
       vf: entry.vf ?? null,
       vt: entry.vt ?? null,
@@ -160,6 +203,8 @@ export function buildSearchEntries(
       modernStemInitials: modernPy.stemInitials,
       modernStemPinyinFull: modernPy.stemFull,
       modernStemPinyinOffsets: modernPy.stemOffsets,
+      modernPinyinAlternates: modernPy.alternates,
+      modernStemPinyinAlternates: modernPy.stemAlternates,
       seat,
     });
   }
@@ -232,7 +277,9 @@ function preparePinyinQuery(text: string): PinyinQuery | null {
       return null;
     }
   }
-  return q ? { q, separators } : null;
+  if (!q) return null;
+  // TR-227 P1-3：兼容 ü 的 v 写法（lv/nv/lve/nve → lu/nu/lue/nue），长度不变，分隔位置不受影响。
+  return { q: q.replace(/([ln])v/g, '$1u'), separators };
 }
 
 /** 1 = from the first syllable, 2 = from a later syllable, 0 = no match. */
@@ -292,32 +339,48 @@ function scoreEntry(entry: SearchableEntry, query: PreparedQuery): number {
   const q = p.q;
 
   // 全拼（第 0 个音节）> 全拼（中段音节）> 首字母简拼
-  let score = scoreFullPinyin(entry.pinyinFull, entry.pinyinOffsets, p, true);
+  const historicalKeys: PinyinKey[] = [
+    {
+      initials: entry.initials,
+      full: entry.pinyinFull,
+      offsets: entry.pinyinOffsets ?? START_OFFSET,
+    },
+    ...(entry.pinyinAlternates ?? []),
+  ];
+  const modernKeys: PinyinKey[] = [
+    {
+      initials: entry.modernInitials,
+      full: entry.modernPinyinFull,
+      offsets: entry.modernPinyinOffsets ?? START_OFFSET,
+    },
+    {
+      initials: entry.modernStemInitials,
+      full: entry.modernStemPinyinFull,
+      offsets: entry.modernStemPinyinOffsets ?? START_OFFSET,
+    },
+    ...(entry.modernPinyinAlternates ?? []),
+    ...(entry.modernStemPinyinAlternates ?? []),
+  ];
+
+  let score = 0;
+  for (const key of historicalKeys) {
+    score = Math.max(score, scoreFullPinyin(key.full, key.offsets, p, true));
+  }
   if (score === 48) return score;
-  score = Math.max(
-    score,
-    scoreFullPinyin(entry.modernPinyinFull, entry.modernPinyinOffsets, p, false),
-    scoreFullPinyin(entry.modernStemPinyinFull, entry.modernStemPinyinOffsets, p, false),
-  );
+  for (const key of modernKeys) {
+    score = Math.max(score, scoreFullPinyin(key.full, key.offsets, p, false));
+  }
   if (score > 0) return score;
 
-  // Pinyin initials exact / prefix / includes (historical & modern)
-  if (entry.initials && entry.initials === q) return 36;
-  if (
-    (entry.modernInitials && entry.modernInitials === q) ||
-    (entry.modernStemInitials && entry.modernStemInitials === q)
-  ) {
-    return 35;
-  }
-  if (entry.initials && entry.initials.startsWith(q)) return 34;
-  if (
-    (entry.modernInitials && entry.modernInitials.startsWith(q)) ||
-    (entry.modernStemInitials && entry.modernStemInitials.startsWith(q))
-  ) {
-    return 33;
-  }
-  if (entry.initials && entry.initials.includes(q)) return 30;
-  if (entry.modernInitials && entry.modernInitials.includes(q)) return 28;
+  // Pinyin initials exact / prefix / includes (historical & modern, including alternate readings)
+  const historicalInitials = historicalKeys.map((k) => k.initials).filter(Boolean);
+  const modernInitials = modernKeys.map((k) => k.initials).filter(Boolean);
+  if (historicalInitials.some((i) => i === q)) return 36;
+  if (modernInitials.some((i) => i === q)) return 35;
+  if (historicalInitials.some((i) => i.startsWith(q))) return 34;
+  if (modernInitials.some((i) => i.startsWith(q))) return 33;
+  if (historicalInitials.some((i) => i.includes(q))) return 30;
+  if (modernInitials.some((i) => i.includes(q))) return 28;
   return 0;
 }
 
