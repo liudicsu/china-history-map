@@ -187,6 +187,7 @@ describe('accept:mc clean and full modes', () => {
       'tests/unit/tr218-p2.test.ts',
       'tests/unit/tr219-reader-jargon.test.ts',
       'tests/unit/tr220-lazy-loading.test.ts',
+      'tests/unit/tr222-p1.test.ts',
       'tests/unit/z-index-layers.test.ts',
     ]) {
       expect(CLEAN_TEST_FILES).toContain(file);

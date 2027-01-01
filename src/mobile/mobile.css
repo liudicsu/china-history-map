@@ -415,6 +415,8 @@
   }
 
   .mobile-mode-select {
+    /* TR-222 P1-3：select 不支持 ::after，直接撑到 44px 触控高度 */
+    min-height: 44px;
     font-family: system-ui, sans-serif;
     font-size: 12px;
     padding: 3px 6px;
@@ -587,4 +589,37 @@
   .app-main .compare-bar input[type='number'] {
     width: 3.6rem;
   }
+}
+
+/* TR-222 P1-3：360px 移动端高频控件触控热区 ≥ 44×44px。
+   手柄用真实高度撑开（抽屉 overflow:hidden 会裁掉向外扩展的伪元素）；
+   其余按钮用透明 ::after 扩展热区，保持视觉尺寸与紧凑布局不变。 */
+.mobile-drawer-handle {
+  min-height: 44px;
+}
+
+.mobile-drawer-snap-group button,
+.mobile-drawer-close,
+.mobile-year-badge,
+.mobile-year-badge-popover-head button,
+.mobile-longpress-menu button,
+.mobile-menu-btn,
+.app-header-search button[data-testid='search-open'] {
+  position: relative;
+}
+
+.mobile-drawer-snap-group button::after,
+.mobile-drawer-close::after,
+.mobile-year-badge::after,
+.mobile-year-badge-popover-head button::after,
+.mobile-longpress-menu button::after,
+.mobile-menu-btn::after,
+.app-header-search button[data-testid='search-open']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
