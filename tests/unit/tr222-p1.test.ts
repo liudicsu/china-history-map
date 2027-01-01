@@ -195,23 +195,44 @@ describe('TR-222 P1-3 focus-visible and mobile touch targets', () => {
     expect(css).toMatch(/:focus:not\(:focus-visible\)\s*\{[^}]*outline:\s*none/);
   });
 
-  it('mobile.css gives frequent 360px controls a >= 44px touch target', () => {
-    const css = readFileSync(join(ROOT, 'src/mobile/mobile.css'), 'utf8');
-    expect(css).toMatch(/\.mobile-drawer-handle\s*\{[^}]*min-height:\s*44px/);
-    expect(css).toMatch(/\.mobile-mode-select\s*\{[^}]*min-height:\s*44px/);
-    const afterBlock = css.slice(css.indexOf('.mobile-drawer-snap-group button::after'));
-    for (const sel of [
-      '.mobile-drawer-snap-group button::after',
-      '.mobile-drawer-close::after',
-      '.mobile-year-badge::after',
-      '.mobile-longpress-menu button::after',
-      '.mobile-menu-btn::after',
-      ".app-header-search button[data-testid='search-open']::after",
+  it('mobile.css gives frequent 360px controls a >= 44px real box without overlapping ::after expansion', () => {
+    const css = readFileSync(join(ROOT, 'src/mobile/mobile.css'), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      '',
+    );
+    // 评审 MUST-FIX：不得再用透明 ::after 向四周外扩命中盒（会覆盖相邻控件与抽屉拖柄）。
+    expect(css).not.toMatch(/[^{}]*::after[^{}]*\{/);
+    // 补修规则位于文件末尾的 < 768px 媒体块内。
+    const blocks = css.split('@media (max-width: 767px)').slice(1);
+    const block = blocks.find((b) => b.includes('.mobile-drawer-handle')) ?? '';
+    expect(block).toContain('.mobile-drawer-snap-group button');
+    expect(css).toContain('@media (max-width: 767px)');
+    const rule = (selector: string): string => {
+      const idx = block.indexOf(`${selector} {`);
+      expect(idx, selector).toBeGreaterThanOrEqual(0);
+      return block.slice(idx, block.indexOf('}', idx));
+    };
+    expect(rule('.mobile-drawer-handle')).toMatch(/min-height:\s*44px/);
+    for (const selector of [
+      '.mobile-drawer-snap-group button,\n  .mobile-drawer-close',
+      '.mobile-longpress-menu button',
     ]) {
-      expect(css).toContain(sel);
+      const body = rule(selector);
+      expect(body, selector).toMatch(/min-width:\s*44px/);
+      expect(body, selector).toMatch(/min-height:\s*44px/);
     }
-    expect(afterBlock).toMatch(/height:\s*max\(100%,\s*44px\)/);
-    expect(afterBlock).toMatch(/width:\s*max\(100%,\s*44px\)/);
+    for (const selector of ['.mobile-year-badge', '.mobile-mode-select']) {
+      expect(rule(selector), selector).toMatch(/min-height:\s*44px/);
+    }
+    for (const selector of [
+      '.mobile-year-badge-popover-head button',
+      '.mobile-menu-btn',
+      ".app-header-search button[data-testid='search-open']",
+    ]) {
+      const body = rule(selector);
+      expect(body, selector).toMatch(/min-width:\s*44px/);
+      expect(body, selector).toMatch(/min-height:\s*44px/);
+    }
   });
 });
 
