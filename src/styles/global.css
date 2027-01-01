@@ -392,3 +392,19 @@ p {
 .sw-update-notice-close:hover {
   background: #bfdbfe;
 }
+
+/* TR-222 P1-3：统一高对比度键盘焦点外框；鼠标点击（:focus:not(:focus-visible)）保持原观感。 */
+:focus-visible {
+  outline: 2px solid #1f3a60;
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* 深蓝底按钮上改用浅色焦点环，保证对比度。 */
+.table-views-tab.is-active:focus-visible,
+.sw-update-notice-reload:focus-visible {
+  outline-color: #f5d78e;
+}
