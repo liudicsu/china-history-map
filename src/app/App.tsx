@@ -462,7 +462,13 @@ export default function App() {
       <AppStatusBanners />
       <LazyLoadNotice />
       {yearClampNotice ? (
-        <ErrorBoundary variant="inline" fallbackClassName="year-clamp-notice-boundary">
+        <ErrorBoundary
+          title="年份提示加载失败"
+          variant="inline"
+          resetKey={`${yearClampNotice.requestedYear}-${yearClampNotice.clampedYear}`}
+          fallbackClassName="year-clamp-notice-boundary"
+          onDismiss={dismissYearClampNotice}
+        >
           <Suspense fallback={null}>
             <YearClampNotice info={yearClampNotice} onDismiss={dismissYearClampNotice} />
           </Suspense>
