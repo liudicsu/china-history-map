@@ -8,27 +8,30 @@ import { pinyin } from 'pinyin-pro';
 export type PinyinKeys = {
   initials: string;
   full: string;
+  syllables: string[];
 };
 
 /** Tone-less pinyin initials and full spelling in one pass (杭州 → { initials: 'hz', full: 'hangzhou' }). */
 export function pinyinKeys(text: string): PinyinKeys {
-  if (!text) return { initials: '', full: '' };
+  if (!text) return { initials: '', full: '', syllables: [] };
   try {
     const syllables = pinyin(text, { toneType: 'none', type: 'array' }) as string[];
     let initials = '';
     let full = '';
+    const parts: string[] = [];
     for (const s of syllables) {
       if (s && /^[a-z]/i.test(s)) {
         const lower = s.toLowerCase().replace(/[^a-z]/g, '');
         if (lower) {
           initials += lower[0]!;
           full += lower;
+          parts.push(lower);
         }
       }
     }
-    return { initials, full };
+    return { initials, full, syllables: parts };
   } catch {
-    return { initials: '', full: '' };
+    return { initials: '', full: '', syllables: [] };
   }
 }
 
