@@ -740,3 +740,25 @@ describe('TR-220 regression — onboarding step survives temporary hiding', () =
     expect(shell).toContain('onStepChange={onOnboardingStepChange}');
   });
 });
+
+describe('TR-221 release E2E regression guards', () => {
+  it('statically imports OfflineBanner in AppStatusBanners so offline mode never needs a network chunk fetch', () => {
+    const banners = readFileSync(join(process.cwd(), 'src/app/AppStatusBanners.tsx'), 'utf8');
+    expect(banners).toContain("import { OfflineBanner } from '@/offline/OfflineBanner'");
+    expect(banners).not.toMatch(/createRetryableLazy\([^)]*OfflineBanner/);
+  });
+
+  it('keeps LessonMenu open when clicking inside the lesson-load-error retry banner', () => {
+    const menu = readFileSync(join(process.cwd(), 'src/learn/LessonMenu.tsx'), 'utf8');
+    expect(menu).toContain(`target.closest('[data-testid="lesson-load-error"]')`);
+  });
+
+  it('uses swipe compare mode for onboarding step-3 demo so desktop bubble is not hidden by compareDiffOpen', () => {
+    const app = readFileSync(join(process.cwd(), 'src/app/App.tsx'), 'utf8');
+    const modeIdx = app.indexOf("if (payload.kind === 'mode')");
+    expect(modeIdx).toBeGreaterThan(-1);
+    const block = app.slice(modeIdx, modeIdx + 240);
+    expect(block).toContain("const cmp = 'swipe'");
+    expect(block).not.toContain("isMobile ? 'swipe' : 'diff'");
+  });
+});
