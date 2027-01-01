@@ -1,14 +1,28 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test.describe('M5 5.4 Price card & currency converter', () => {
-  test('opens from topbar ¥ button, shows strict intervals, missing wage/GDP notice, and converter steps', async ({
-    page,
-  }) => {
-    await page.goto('./?t=1075&e2e=1');
-
+async function openPriceCard(page: Page, isMobile: boolean): Promise<void> {
+  if (isMobile) {
+    const menuToggle = page.getByTestId('mobile-menu-toggle');
+    await expect(menuToggle).toBeVisible();
+    await menuToggle.click();
+    const menuPrice = page.getByTestId('mobile-menu-price');
+    await expect(menuPrice).toBeVisible();
+    await menuPrice.click();
+  } else {
     const openBtn = page.getByTestId('price-card-open');
     await expect(openBtn).toBeVisible();
     await openBtn.click();
+  }
+}
+
+test.describe('M5 5.4 Price card & currency converter', () => {
+  test('opens from topbar ¥ button (or mobile ≡ menu), shows strict intervals, missing wage/GDP notice, and converter steps', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('./?t=1075&e2e=1');
+
+    await openPriceCard(page, isMobile);
 
     const panel = page.getByTestId('price-card-panel');
     await expect(panel).toBeVisible();
@@ -57,10 +71,11 @@ test.describe('M5 5.4 Price card & currency converter', () => {
 
   test('shows 无可靠数据 for out-of-era year without extrapolating and labels unit in EntityPanel 经济 tab', async ({
     page,
+    isMobile,
   }) => {
     // Year 1005 has no documented price preset -> must show 无可靠数据
     await page.goto('./?t=1005&e2e=1');
-    await page.getByTestId('price-card-open').click();
+    await openPriceCard(page, isMobile);
     await expect(page.getByTestId('price-no-data')).toBeVisible();
     await expect(page.getByTestId('price-no-data')).toContainText('无可靠数据');
 

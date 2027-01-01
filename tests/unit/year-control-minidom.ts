@@ -7,20 +7,40 @@ export class MiniEvent {
   bubbles: boolean;
   cancelable: boolean;
   defaultPrevented = false;
+  propagationStopped = false;
+  immediatePropagationStopped = false;
   target: MiniElement | MiniNode | null = null;
   currentTarget: MiniElement | MiniNode | null = null;
   key?: string;
-  constructor(type: string, init: { bubbles?: boolean; cancelable?: boolean; key?: string } = {}) {
+  isComposing?: boolean;
+  keyCode?: number;
+  constructor(
+    type: string,
+    init: {
+      bubbles?: boolean;
+      cancelable?: boolean;
+      key?: string;
+      isComposing?: boolean;
+      keyCode?: number;
+    } = {},
+  ) {
     this.type = type;
     this.bubbles = init.bubbles ?? false;
     this.cancelable = init.cancelable ?? false;
     this.key = init.key;
+    this.isComposing = init.isComposing;
+    this.keyCode = init.keyCode;
   }
   preventDefault() {
     this.defaultPrevented = true;
   }
-  stopPropagation() {}
-  stopImmediatePropagation() {}
+  stopPropagation() {
+    this.propagationStopped = true;
+  }
+  stopImmediatePropagation() {
+    this.propagationStopped = true;
+    this.immediatePropagationStopped = true;
+  }
 }
 
 export class MiniNode {
@@ -141,6 +161,9 @@ export class MiniElement extends MiniNode {
   }
   getAttribute(name: string) {
     return this.attrs[name] ?? null;
+  }
+  getAttributeNames() {
+    return Object.keys(this.attrs);
   }
   hasAttribute(name: string) {
     return Object.prototype.hasOwnProperty.call(this.attrs, name);
@@ -290,20 +313,41 @@ class MiniWindow {
   MouseEvent = MiniEvent;
   PointerEvent = MiniEvent;
   navigator = { userAgent: 'node' };
+  captureListeners = new Map<string, Set<(event: MiniEvent) => void>>();
   listeners = new Map<string, Set<(event: MiniEvent) => void>>();
   constructor(document: MiniDocument) {
     this.document = document;
   }
-  addEventListener(type: string, fn: (event: MiniEvent) => void) {
-    const set = this.listeners.get(type) ?? new Set();
+  addEventListener(
+    type: string,
+    fn: (event: MiniEvent) => void,
+    options?: boolean | AddEventListenerOptions,
+  ) {
+    const capture = typeof options === 'boolean' ? options : Boolean(options?.capture);
+    const map = capture ? this.captureListeners : this.listeners;
+    const set = map.get(type) ?? new Set();
     set.add(fn);
-    this.listeners.set(type, set);
+    map.set(type, set);
   }
-  removeEventListener(type: string, fn: (event: MiniEvent) => void) {
-    this.listeners.get(type)?.delete(fn);
+  removeEventListener(
+    type: string,
+    fn: (event: MiniEvent) => void,
+    options?: boolean | EventListenerOptions,
+  ) {
+    const capture = typeof options === 'boolean' ? options : Boolean(options?.capture);
+    const map = capture ? this.captureListeners : this.listeners;
+    map.get(type)?.delete(fn);
   }
   dispatchEvent(event: MiniEvent) {
-    for (const fn of this.listeners.get(event.type) ?? []) fn(event);
+    for (const fn of [...(this.captureListeners.get(event.type) ?? [])]) {
+      if (event.immediatePropagationStopped) return true;
+      fn(event);
+    }
+    if (event.immediatePropagationStopped || event.propagationStopped) return true;
+    for (const fn of [...(this.listeners.get(event.type) ?? [])]) {
+      if (event.immediatePropagationStopped) return true;
+      fn(event);
+    }
     return true;
   }
   setTimeout(fn: () => void, ms?: number) {
