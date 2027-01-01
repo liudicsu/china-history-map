@@ -512,14 +512,19 @@ self.addEventListener('fetch', (event) => {
   if (isHashedAsset) {
     event.respondWith(
       (async () => {
-        const cache = await caches.open(PRECACHE_NAME);
-        const cached = await cache.match(url.href);
-        if (cached) return cached;
-        const networkResponse = await fetch(request);
-        if (networkResponse && networkResponse.ok) {
-          await cache.put(url.href, networkResponse.clone());
+        try {
+          const cache = await caches.open(PRECACHE_NAME);
+          const cached = await cache.match(url.href);
+          if (cached) return cached;
+          const networkResponse = await fetch(request);
+          if (networkResponse && networkResponse.ok) {
+            await cache.put(url.href, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch {
+          // 离线且未缓存的按需资源：返回 503，避免在 SW 内抛出未捕获异常。
+          return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
         }
-        return networkResponse;
       })(),
     );
     return;
