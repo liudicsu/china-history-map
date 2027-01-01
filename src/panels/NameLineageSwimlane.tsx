@@ -1,5 +1,6 @@
 import { MVP_RANGE } from '@/config';
 import type { DerivedChange, LineageSegment } from '@/workers/lookup-types';
+import { levelLabel } from '@/lib/level-label';
 
 type Props = {
   lineage: LineageSegment[];
@@ -105,13 +106,6 @@ export function NameLineageSwimlane({ lineage, changes, year, onSelectYear, onSe
       </div>
     </section>
   );
-}
-
-function levelLabel(level: string): string {
-  if (level === 'county') return '县';
-  if (level === 'r2') return '州府';
-  if (level === 'r1') return '路省';
-  return level;
 }
 
 export default NameLineageSwimlane;

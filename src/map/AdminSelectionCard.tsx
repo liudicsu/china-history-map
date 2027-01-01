@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AdminSelectionState } from './admin-selection';
+import { levelLabel } from '@/lib/level-label';
 
 type Props = {
   selection: AdminSelectionState | null;
@@ -82,7 +83,8 @@ export function AdminSelectionCard({
           </div>
           <div className="admin-selection-meta" data-testid="admin-selection-meta">
             <span data-level={active.level}>{levelLabel(active.level)}</span>
-            <span className="admin-selection-id">{active.unitId}</span>
+            {/* TR-224：内部 unit id 仅保留在 data 属性中供调试与测试读取，不再向读者展示。 */}
+            <span className="admin-selection-id" data-unit-id={active.unitId} hidden />
           </div>
           {selection.items.length > 1 ? (
             <ul className="admin-selection-overlap" data-testid="admin-selection-overlap">
@@ -127,11 +129,4 @@ export function AdminSelectionCard({
       ) : null}
     </aside>
   );
-}
-
-function levelLabel(level: string): string {
-  if (level === 'county') return '县';
-  if (level === 'r2') return '州府';
-  if (level === 'r1') return '路省';
-  return level;
 }

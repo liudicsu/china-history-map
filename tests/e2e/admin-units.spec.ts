@@ -154,13 +154,17 @@ test.describe('M2 2.6 admin units selection', () => {
 
     const meta = selectionMeta(page);
     await expect(meta.locator('[data-level="county"]')).toBeVisible();
-    await expect(meta.locator('.admin-selection-id')).toHaveText(COUNTY_UNIT_ID);
+    await expect(meta.locator('.admin-selection-id')).toHaveAttribute(
+      'data-unit-id',
+      COUNTY_UNIT_ID,
+    );
+    await expect(meta).not.toContainText('unit:');
     await expect(label).toContainText(COUNTY_NAME);
 
     // Re-click same spot → roll up to sourced r2 parent (杭州 unit:hvd_32336 @1100).
     await page.mouse.click(x, y);
     await expect(meta.locator('[data-level="r2"]')).toBeVisible({ timeout: 10_000 });
-    await expect(meta.locator('.admin-selection-id')).toHaveText(R2_UNIT_ID);
+    await expect(meta.locator('.admin-selection-id')).toHaveAttribute('data-unit-id', R2_UNIT_ID);
     await expect(label).toContainText(R2_NAME);
     await expect(card).toBeVisible();
   });

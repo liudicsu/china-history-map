@@ -191,6 +191,19 @@ function QuizCard({
   );
 }
 
+const LESSON_SOURCE_TITLES: Readonly<Record<string, string>> = {
+  'songshi-wikisource': '《宋史》（维基文库）',
+  'jinshi-wikisource': '《金史》（维基文库）',
+  'liaoshi-wikisource': '《辽史》（维基文库）',
+  'yuanshi-wikisource': '《元史》（维基文库）',
+  'xin-wudaishi-wikisource': '《新五代史》（维基文库）',
+  'jianyan-xinian-yaolu': '《建炎以来系年要录》',
+  'qidan-guozhi': '《契丹国志》',
+  'xu-zizhi-tongjian': '《续资治通鉴》',
+  'tan-atlas-6': '《中国历史地图集·第六册》',
+  'ddbc-time': '法鼓文理学院时间规范数据库（年号与公元换算）',
+};
+
 export function buildCopyCitationText(
   lesson: Lesson,
   chapter: LessonChapter | null,
@@ -200,7 +213,9 @@ export function buildCopyCitationText(
   const title = chapter ? `${lesson.title} · ${chapter.title}` : lesson.title;
   const sourceLines = lesson.sources.map((source) => {
     const note = source.note ? `（${source.note}）` : '';
-    return `- ${source.id} [${source.license}]${note}`;
+    // TR-224：复制引用文本面向读者，用来源书名而非内部来源 id。
+    const name = LESSON_SOURCE_TITLES[source.id] ?? '课程引用史料';
+    return `- ${name} [${source.license}]${note}`;
   });
   const resolvedUrl =
     pageUrl !== undefined

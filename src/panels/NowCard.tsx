@@ -1,4 +1,5 @@
 import type { EntityLookupResult, ParentChainStep } from '@/workers/lookup-types';
+import { levelLabel } from '@/lib/level-label';
 
 type Props = {
   year: number;
@@ -38,13 +39,6 @@ export function NowCard({ year, result, nameAtT, parents }: Props) {
       </div>
     </section>
   );
-}
-
-function levelLabel(level: string): string {
-  if (level === 'county') return '县';
-  if (level === 'r2') return '州府';
-  if (level === 'r1') return '路省';
-  return level;
 }
 
 export default NowCard;

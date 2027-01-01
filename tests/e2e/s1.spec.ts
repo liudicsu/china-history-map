@@ -124,7 +124,7 @@ async function searchAndSelectHangzhou(page: Page): Promise<void> {
     await page
       .locator('.search-hit')
       .filter({ has: page.locator('.search-hit-name', { hasText: /^杭州$/ }) })
-      .filter({ has: page.locator('.search-hit-meta', { hasText: /r2/ }) })
+      .filter({ has: page.locator('.search-hit-meta[data-level="r2"]') })
       .first()
       .click();
   }
@@ -247,7 +247,7 @@ test.describe('E2E S1 search 杭州', () => {
       await page
         .locator('.search-hit')
         .filter({ has: page.locator('.search-hit-name', { hasText: /^杭州$/ }) })
-        .filter({ has: page.locator('.search-hit-meta', { hasText: /r2/ }) })
+        .filter({ has: page.locator('.search-hit-meta[data-level="r2"]') })
         .first()
         .click();
     }

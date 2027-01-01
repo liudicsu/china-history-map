@@ -259,6 +259,11 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
     parseYearClampInfo(window.location.search),
   );
   const lastEntityUrlEpochRef = useRef(0);
+  /** 仅在浏览器前进/后退（popstate）时递增，用于区分对比模式内的外部 URL 切换。 */
+  const [popEpoch, setPopEpoch] = useState(0);
+  const lastComparePopEpochRef = useRef(0);
+  /** popstate 已切换对比 URL、但 store 尚未同步时为 true，阻止旧状态写回覆盖新 URL。 */
+  const pendingComparePopSyncRef = useRef(false);
 
   const openStorySession = useStorySession((s) => s.openStory);
   const storySessionId = useStorySession((s) => s.storyId);
@@ -321,7 +326,10 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
       attachPopStateSync(window, {
         onFollowLessonUrl: setFollowLessonUrl,
         onYearClampNotice: setYearClampNotice,
-        onBumpUrlEpoch: bumpUrlEpoch,
+        onBumpUrlEpoch: () => {
+          bumpUrlEpoch();
+          setPopEpoch((value) => value + 1);
+        },
       }),
     [bumpUrlEpoch],
   );
@@ -353,17 +361,44 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
   }, [urlMode, urlStoryId, urlChapter, openStorySession, closeStorySession, storySessionId]);
 
   useEffect(() => {
+    const popChanged = popEpoch !== lastComparePopEpochRef.current;
+    lastComparePopEpochRef.current = popEpoch;
     if (urlMode === 'compare') {
       // Open once from URL; do not re-parse after MapView year sync (would clobber A with B).
-      if (compareActive) return;
-      openCompare(resolveCompareUrlInit(window.location.search, isMobile));
+      // 例外：浏览器前进/后退（popstate）切换到另一组对比参数时，按新 URL 重新同步。
+      if (compareActive && !popChanged) return;
+      const init = resolveCompareUrlInit(window.location.search, isMobile);
+      if (compareActive) {
+        const current = useCompareSession.getState();
+        const same =
+          current.yearA === init.yearA &&
+          current.yearB === init.yearB &&
+          current.cmp === init.cmp &&
+          current.pos === init.pos;
+        // 参数完全一致时 store 不会变化，无需挂起写回。
+        pendingComparePopSyncRef.current = !same;
+        if (same) return;
+      }
+      openCompare(init);
     } else if (compareActive) {
+      pendingComparePopSyncRef.current = false;
       closeCompare();
     }
-  }, [urlMode, openCompare, closeCompare, compareActive, urlEpoch, isMobile]);
+  }, [urlMode, openCompare, closeCompare, compareActive, urlEpoch, popEpoch, isMobile]);
 
   useEffect(() => {
     if (!compareActive) return;
+    if (pendingComparePopSyncRef.current) {
+      const init = resolveCompareUrlInit(window.location.search, isMobile);
+      const synced =
+        init.yearA === compareYearA &&
+        init.yearB === compareYearB &&
+        init.cmp === compareCmp &&
+        init.pos === comparePos;
+      // store 仍是 popstate 之前的旧值：不要把旧状态写回地址栏。
+      if (!synced) return;
+      pendingComparePopSyncRef.current = false;
+    }
     replaceLocationSearch(
       buildCompareSearch(window.location.search, {
         yearA: compareYearA,
@@ -372,7 +407,7 @@ export function useAppUrlSync({ lessons, stories, isMobile }: UseAppUrlSyncOptio
         pos: comparePos,
       }),
     );
-  }, [compareActive, compareYearA, compareYearB, compareCmp, comparePos]);
+  }, [compareActive, compareYearA, compareYearB, compareCmp, comparePos, isMobile]);
 
   useEffect(() => {
     if (!storySessionId) return;

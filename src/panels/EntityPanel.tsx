@@ -13,6 +13,7 @@ import { DoubtBadge } from '@/app/DoubtBadge';
 import { findDoubtForEntity, useReviewDoubt, type ReviewDoubtItem } from '@/data/review-doubt';
 import type { LookupStore } from '@/workers/lookup-types';
 import { lookupEntity } from '@/workers/lookup-query';
+import { levelLabel } from '@/lib/level-label';
 import { ChangeEventList } from './ChangeEventList';
 import { ClaimsChip } from './ClaimsChip';
 import { HomonymPanel } from './HomonymPanel';
@@ -75,7 +76,7 @@ export function EntityPanel({
   );
   const sources = useMemo(() => sourcesFromEntity(result), [result]);
   const claims = useMemo(() => claimsFromEntity(result), [result]);
-  const titleName = result.entry?.name ?? entityId;
+  const titleName = result.entry?.name ?? '未命名地名';
   const chartHoverId = useChartDock((s) => s.hoverEntityId);
   const openPriceCard = usePriceCard((s) => s.openCard);
   const econPriceEval = useMemo(
@@ -116,7 +117,7 @@ export function EntityPanel({
             ✕
           </button>
         </header>
-        <p className="panel-empty">未知 id：{entityId}</p>
+        <p className="panel-empty">未找到对应的历史地名，请通过搜索重新选择。</p>
       </aside>
     );
   }
@@ -139,12 +140,15 @@ export function EntityPanel({
       <header className="entity-panel-head">
         <div className="entity-panel-titles">
           <h2 data-testid="entity-panel-title">{titleName}</h2>
-          <div className="entity-panel-sub">
-            {result.entry?.level ?? ''}
-            {result.entry?.vf != null && result.entry.vt != null
-              ? ` · ${result.entry.vf}–${result.entry.vt - 1}`
-              : ''}
-            {` · ${entityId}`}
+          <div className="entity-panel-sub" data-level={result.entry?.level ?? ''}>
+            {[
+              levelLabel(result.entry?.level),
+              result.entry?.vf != null && result.entry.vt != null
+                ? `${result.entry.vf}–${result.entry.vt - 1}`
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </div>
         </div>
         <AiBadge />

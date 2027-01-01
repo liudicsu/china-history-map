@@ -132,11 +132,35 @@ export function formatTimelineAriaValueText(year: number, yearLabel: YearLabel |
   return `${year} 年`;
 }
 
+/**
+ * 政区存续区间为左闭右开 [vf, vt)（与 MVP_RANGE = [907, 1369) 同口径），
+ * 面向读者展示为闭区间：右端点取 vt - 1，避免出现越界的「1369 年」。
+ * 起止同年时只显示单年（如「1127 年」）。
+ */
 function formatYearSpan(vf: number | null | undefined, vt: number | null | undefined): string {
   if (vf == null && vt == null) return '—';
+  const endYear = vt != null ? vt - 1 : null;
+  if (vf != null && endYear != null && vf === endYear) return `${vf} 年`;
   const start = vf != null ? `${vf} 年` : '起年不详';
-  const end = vt != null ? `${vt} 年` : '迄年不详';
+  const end = endYear != null ? `${endYear} 年` : '迄年不详';
   return `${start} – ${end}`;
+}
+
+/**
+ * 将沿革变更中的政区 ID（如 unit:hvd_…）转为读者可读地名；
+ * 索引无记录时给出「未详」，绝不向读者露出内部 ID。已是地名的文本原样保留。
+ */
+function readerUnitLabel(id: string, unitIndex?: UnitIndex | null): string {
+  const name = unitIndex?.units[id]?.name?.trim();
+  if (name && !/^(unit|node|place):/.test(name)) return name;
+  const trimmed = id.trim();
+  if (trimmed && !/^(unit|node|place):/.test(trimmed)) return trimmed;
+  return '未详';
+}
+
+function readerUnitLabels(ids: readonly string[], unitIndex?: UnitIndex | null): string {
+  if (ids.length === 0) return '未详';
+  return ids.map((id) => readerUnitLabel(id, unitIndex)).join('/');
 }
 
 function formatLevelLabel(level: string | undefined): string {
@@ -229,7 +253,7 @@ export function buildUnitLineageTable(
     };
   }
 
-  const fallbackName = unitIndex?.units[unitId]?.name ?? unitId;
+  const fallbackName = readerUnitLabel(unitId, unitIndex);
   if (!lookupResult || !lookupResult.found || !lookupResult.entry) {
     return {
       caption: `${fallbackName}建置沿革表`,
@@ -288,7 +312,9 @@ export function buildUnitLineageTable(
     if (isActiveAtYear) noteParts.push(`${year} 年在置`);
     for (const ch of matchingChanges) {
       const kindLabel = ch.kind === 'rename' ? '改名' : '改隶';
-      noteParts.push(`${ch.year} 年${kindLabel}（${ch.from.join('/')} → ${ch.to.join('/')}）`);
+      noteParts.push(
+        `${ch.year} 年${kindLabel}（${readerUnitLabels(ch.from, unitIndex)} → ${readerUnitLabels(ch.to, unitIndex)}）`,
+      );
     }
 
     return {
